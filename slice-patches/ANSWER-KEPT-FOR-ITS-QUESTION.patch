@@ -1,6 +1,6 @@
-From 134f541bf52bb0bfc0f2b898f9c0c00957f08baa Mon Sep 17 00:00:00 2001
+From ec4847ae8045656852fdb857e81a013877be0876 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 19:25:22 +0000
+Date: Sat, 26 Dec 2026 19:28:13 +0000
 Subject: [PATCH] An answer is kept only for the question it was typed on
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -12,9 +12,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  src/App.jsx                                   | 16 ++--
  src/QuestionEngine.jsx                        |  9 +-
  src/app/student/assignmentWorkspaceView.jsx   |  2 +
- .../draftSaveNoticeReloadJourneys.mjs         | 51 ++++++++++
+ .../draftSaveNoticeReloadJourneys.mjs         | 58 ++++++++++++
  .../answerKeptForItsQuestion.test.mjs         | 93 +++++++++++++++++++
- 9 files changed, 183 insertions(+), 10 deletions(-)
+ 9 files changed, 190 insertions(+), 10 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/answer-kept-for-its-question.md
  create mode 100644 tests/platform/answerKeptForItsQuestion.test.mjs
 
@@ -220,7 +220,7 @@ index 12a2bb66d0..9101637bad 100644
                attemptSignalContext={renderMemo('attemptSignalContext', [currentQuestionIndex, runtimeActivityRole], () => ({ questionIndex: currentQuestionIndex, activityRole: runtimeActivityRole }))}
                question={questions[currentQuestionIndex]}
 diff --git a/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs b/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
-index feffe2480e..fbebb5e3b1 100644
+index feffe2480e..ac1b0255d0 100644
 --- a/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
 @@ -15,6 +15,9 @@
@@ -229,11 +229,11 @@ index feffe2480e..fbebb5e3b1 100644
  //       submitted elsewhere) is not shown after a reload.
 +//   K   An answer is kept only for the question it was typed on: Next,
 +//       Previous, the question list, the keyboard and the way back to
-+//       assignments.
++//       assignments; and the next question keeps the one typed on it.
  //
  // The refusal is planted the way draftSaveHealth.js keeps it (the guard that
  // refuses a real draft is covered by draftSaveFailureNotice.test.mjs). At
-@@ -109,6 +112,54 @@ check(!(await says(page, /Some work needs attention/, 2000)), 'Home does not say
+@@ -109,6 +112,61 @@ check(!(await says(page, /Some work needs attention/, 2000)), 'Home does not say
  check((await kept(page)) === null, 'and it is dropped', String(await kept(page)));
  
  await context.close();
@@ -281,6 +281,13 @@ index feffe2480e..fbebb5e3b1 100644
 +    await view.waitForTimeout(2600);
 +    const now = await answersKept(view);
 +    check(now === `kept-${n}=7 classwork`, `K  ${way}, ${when}: the answer is kept for its own question and for no other`, now || 'nothing kept');
++    if (way === 'Next') {
++      await view.locator('.mathmaster-question-stage math-field').first().click();
++      await view.keyboard.type('4');
++      await view.waitForTimeout(2600);
++      const both = await answersKept(view);
++      check(both === `kept-${n}=7 classwork, kept-${n + 1}=4 classwork`, `K  ${way}, ${when}, then an answer typed there: each question keeps its own`, both || 'nothing kept');
++    }
 +    await school.close();
 +  }
 +}

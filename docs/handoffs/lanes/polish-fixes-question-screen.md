@@ -1,5 +1,22 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 19:30 UTC: `ANSWER-KEPT-FOR-ITS-QUESTION` lands first, alone; final cut; the others are cut behind it
+
+- **The lanes lead, 19:29 UTC, in short:** the patch lands FIRST, alone, on bare main. Enough for READY: the whole unit suite and the 17 browser jobs on the final form, and the emulator suites for the end of a section. The eleven get a form for after it.
+- **Final cut: `86492909d06349231e21d9f6a2fe0ab86734bea712bc789a466db8e9ad39dc52`,** main `f92c3c2183ee`, tree `54c91b86d56bf7295e22dcc6e3ebcaacec502147` (from `73acb57870cf`: one browser check more, no product line). Runs going now. The after-the-eleven form is taken off: that order is not used.
+- **The eleven, for after it: `QUESTION-SCREEN-SET-OF-ELEVEN-AFTER-ANSWER-KEPT` `8e9f4881261bba10174d706f4725361364a5565fbe3a145cf928c4a0faeacb58`.** Product and test lines are the same as in `ffce9dddcbb5`; one record file is joined (`QuestionEngine.jsx.json`). Trees: `20d4fb68692d` on main and the patch, `8a0eeabb4c04` with the fourth set between them. The fourth set's 82 files apply after the patch as they are, tree `af6742dfccc2`.
+- **The rest, after main, the patch, the fourth set and the eleven. Ledger 0:**
+
+  | Patch | sha256 | Tree after it | |
+  | --- | --- | --- | --- |
+  | `ONE-SUBMIT-AFTER-THE-ELEVEN` | `42aa7ad02e59` | `e27d035d17cc` | same bytes |
+  | `QUESTION-HEADING-NOT-TOOL-NAME` | `021fbf306acb` | `f4e4b47cd09f` | same bytes |
+  | `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc` | `bf9ba9403b5a` | same bytes |
+  | `ONE-TRY-SAID-ONCE` | `5cdbed2b54bc` | `2973cfc16a96` | same bytes |
+  | `DRAFT-SAVED-ONLY-WHEN-TYPED` | `86ba79fe2c9e` | `146c6a27ea8a` | records joined |
+- **`DRAFT-SAVED-ONLY-WHEN-TYPED` is `86ba79fe2c9e54d6bdeda99a2fdc481ec3ab3da58420bffe2f678937619970a6` now:** one record file joined, no product line moved. Its note still owes audit two's sentence on a reload.
+- **Emulator suites, from the teacher data lane (19:29 UTC):** `test:warmup-reopen:emulator` and `test:challenge-finish`. They follow the browser jobs.
+
 ## 26 Dec, 19:27 UTC: CLAIM, first of all my work
 
 - **CLAIM: QuestionEngine: an answer is kept only for its own question.**

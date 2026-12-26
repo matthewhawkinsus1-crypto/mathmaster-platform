@@ -1,0 +1,2188 @@
+From 5b1ae7c702006c78ca92f5e7a7170eb00c9c9e41 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:01:32 +0000
+Subject: [PATCH 01/23] STAAR view: an answer box takes the student's colour
+ choice
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/staar-answer-box-colours.md         | 25 +++++++++
+ src/components/staar/StaarShell.css           | 11 ++++
+ .../assignmentChromeJourneys.mjs              | 53 +++++++++++++++++++
+ tests/platform/staarShell.test.mjs            | 21 ++++++++
+ 4 files changed, 110 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/staar-answer-box-colours.md
+
+diff --git a/docs/plans/switch-ledger/notes/staar-answer-box-colours.md b/docs/plans/switch-ledger/notes/staar-answer-box-colours.md
+new file mode 100644
+index 0000000000..4f03cd2a8c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staar-answer-box-colours.md
+@@ -0,0 +1,25 @@
++# STAAR view: an answer box takes the student's colour choice (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. **Held: it waits for the owner's own yes.** Colours only.
++
++**What was wrong:** STAAR view lets a student choose colours. The question took them and the answer box did not, so what a student typed stayed dark gray. Words need 4.5 to 1:
++
++| Choice | Typed, before | Typed, after | Sample, before | Sample, after |
++| --- | --- | --- | --- | --- |
++| White on Black | 1.30 | 21.00 | 4.34 | 13.08 |
++| White on Red | 1.61 | 10.01 | 2.07 | 6.64 |
++| Yellow on Blue | 1.01 | 14.91 | 3.31 | 9.32 |
++| Gray on Green | 14.37 | 10.15 | 4.31 | 5.73 |
++| Black on Light Blue | 11.96 | 15.60 | 3.59 | 10.32 |
++| Black on Light Magenta | 11.61 | 15.14 | 3.49 | 10.11 |
++| Black on Light Yellow | 15.66 | 20.43 | 4.70 | 12.41 |
++| Red on White | 16.10 | 7.38 | 4.83 | 5.59 |
++| Black on White | 16.10 | 21.00 | 4.83 | 12.63 |
++
++These are worked out from the colours, in a light browser.
++
++**What changes:** the box, what is typed, its sample and its cursor take the choice. The sample is the same colour, paler. **A marked box keeps the choice's ground too:** its pale red or green fill would sit under white or yellow words. The box's edge and the words beside it still tell the verdict.
++
++**What does not:** the standard colours, the ordinary screen, the tools' own windows, marking.
++
++Held by `staarShell.test.mjs`, for all nine, and by `staarBoxColours` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, in a light and a dark browser, while answering, marked wrong and marked right.
+diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
+index 246b2d1fda..56735de14f 100644
+--- a/src/components/staar/StaarShell.css
++++ b/src/components/staar/StaarShell.css
+@@ -82,8 +82,19 @@
+   --mm-border: var(--staar-fg);
+   --mm-border-strong: var(--staar-fg);
+   --mm-tint-border: var(--staar-fg);
++  /* An answer box too: it kept its own dark text, 1.01 to 1 against Yellow on Blue. Its sample is the same colour, paler. */
++  --mm-input-bg: var(--staar-bg);
++  --mm-input-text: var(--staar-fg);
++  --mm-input-placeholder: color-mix(in srgb, var(--staar-fg) 80%, var(--staar-bg));
+   color: var(--staar-fg);
+ }
++/* Marked right or wrong, the box stays on that ground: the pale fill it takes would sit under white or yellow words. Its
++   edge and the words beside it tell the verdict. */
++.staar-shell:not([data-staar-scheme='default']) .staar-scroll :is(math-field, input, textarea) {
++  --caret-color: var(--staar-fg);
++  --mm-error-subtle: var(--staar-bg);
++  --mm-success-subtle: var(--staar-bg);
++}
+ .staar-shell[data-staar-scheme='blackOnWhite'] { --staar-bg: #ffffff; --staar-fg: #000000; }
+ .staar-shell[data-staar-scheme='grayOnGreen'] { --staar-bg: #ccffcc; --staar-fg: #3a3a3a; }
+ .staar-shell[data-staar-scheme='lightBlue'] { --staar-bg: #c6e2f5; --staar-fg: #000000; }
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index abd9393114..115abc790c 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -835,6 +835,59 @@ if (wanted('dolTimer')) {
+   }
+ }
+ 
++/* --------------------------------------------------- staarBoxColours */
++// staarBoxColours: in STAAR view, whatever colours the student has chosen, what they type in an answer box, its sample
++// and its cursor can be read: 4.5 to 1 for words and 3 to 1 for the cursor, in a light and a dark browser.
++if (wanted('staarBoxColours')) {
++  for (const colorScheme of ['light', 'dark']) {
++    const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, colorScheme });
++    const page = await context.newPage();
++    await page.goto(`${ORIGIN}/assignments/a-today/practice/1?as=student&studentId=910003&questions=staar&p3StartMin=40`);
++    const field = page.locator('.staar-scroll math-field').first();
++    await field.waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(800);
++    // A sample in the box to read, as an author writes one; then an answer.
++    const read = () => field.evaluate((box) => {
++      const rgb = (value) => { const pad = document.createElement('canvas'); pad.width = 1; pad.height = 1; const pen = pad.getContext('2d'); pen.fillStyle = value; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data]; };
++      const light = ([r, g, b]) => { const part = (v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4); return 0.2126 * part(r) + 0.7152 * part(g) + 0.0722 * part(b); };
++      const against = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100; };
++      let ground = [0, 0, 0, 0];
++      for (let node = box; node && ground[3] < 255; node = node.parentElement) ground = rgb(getComputedStyle(node).backgroundColor);
++      const style = getComputedStyle(box);
++      const probe = document.createElement('i');
++      box.parentElement.append(probe);
++      const named = (name) => { probe.style.color = `var(${name})`; return rgb(getComputedStyle(probe).color); };
++      const seen = { typed: against(rgb(style.webkitTextFillColor), ground), sample: against(named('--mm-input-placeholder'), ground) };
++      // Read beside the box, never in it: anything added inside a math box makes it start again, empty.
++      probe.style.color = style.getPropertyValue('--caret-color');
++      seen.caret = against(rgb(getComputedStyle(probe).color), ground);
++      probe.remove();
++      return { ...seen, holds: box.value };
++    });
++    // While the student answers, then marked wrong, then marked right: a marked box takes a pale fill of its own.
++    const submit = async () => { await page.locator('.staar-scroll .mathmaster-desktop-action-bar-primary button').first().click(); await page.waitForTimeout(1800); };
++    for (const [answer, state] of [['25', 'answering'], ['25', 'marked wrong'], ['11', 'marked right']]) {
++      if (state === 'answering' || state === 'marked right') {
++        await field.click();
++        await page.keyboard.press('ControlOrMeta+a');
++        await page.keyboard.type(answer);
++      }
++      if (state !== 'answering') await submit();
++      for (const choice of ['default', 'blackOnWhite', 'grayOnGreen', 'lightBlue', 'lightMagenta', 'lightYellow', 'redOnWhite', 'whiteOnBlack', 'whiteOnRed', 'yellowOnBlue']) {
++        await page.getByRole('button', { name: /Settings/ }).first().click();
++        await page.locator(`.staar-shell input[value="${choice}"]`).check();
++        await page.keyboard.press('Escape');
++        await page.waitForTimeout(250);
++        const at = await read();
++        check(at.typed >= 4.5 && at.sample >= 4.5 && at.caret >= 3 && at.holds === answer, `${colorScheme}, ${choice}, ${state}: the answer is kept, and it, its sample and the cursor can be read`, JSON.stringify(at));
++        if (process.env.SCREENSHOTS && choice === 'yellowOnBlue') await page.screenshot({ path: `${process.env.SCREENSHOTS}/scheme-${colorScheme}-${state.replace(' ', '-')}.png`, caret: 'initial' });
++      }
++    }
++    check(await page.getByText('Correct', { exact: false }).count() > 0, `${colorScheme}: and the last answer was marked right`);
++    await context.close();
++  }
++}
++
+ /* --------------------------------------------------------- lobbyInvite */
+ if (wanted('lobbyInvite')) {
+   // What the teacher's "Open lobby" writes for this student (as the
+diff --git a/tests/platform/staarShell.test.mjs b/tests/platform/staarShell.test.mjs
+index 1ca0989463..393b9785ec 100644
+--- a/tests/platform/staarShell.test.mjs
++++ b/tests/platform/staarShell.test.mjs
+@@ -231,3 +231,24 @@ test('on the STAAR screen the work bar draws no second calculator, scratchpad or
+   const shell = read('src/components/staar/StaarShell.jsx');
+   assert.match(shell, /<StaarHostContext\.Provider value=\{hostContext\}>\{children\}<\/StaarHostContext\.Provider>/);
+ });
++
++test('in every colour choice an answer box takes the choice, and its words and sample are at least 4.5 to 1', () => {
++  const sheet = readFileSync(new URL('../../src/components/staar/StaarShell.css', import.meta.url), 'utf8');
++  const block = sheet.match(/\.staar-shell:not\(\[data-staar-scheme='default'\]\) \.staar-floating \{([\s\S]*?)\n\}/)[1];
++  assert.match(block, /--mm-input-bg: var\(--staar-bg\);/);
++  assert.match(block, /--mm-input-text: var\(--staar-fg\);/);
++  const share = Number(block.match(/--mm-input-placeholder: color-mix\(in srgb, var\(--staar-fg\) (\d+)%, var\(--staar-bg\)\);/)[1]) / 100;
++  const box = sheet.match(/\.staar-scroll :is\(math-field, input, textarea\) \{([\s\S]*?)\n\}/)[1];
++  assert.match(box, /--caret-color: var\(--staar-fg\);/);
++  assert.match(box, /--mm-error-subtle: var\(--staar-bg\);\s*--mm-success-subtle: var\(--staar-bg\);/, 'a marked box stays on the same ground');
++  const rgb = (hex) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
++  const light = (parts) => parts.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((sum, v, at) => sum + v * [0.2126, 0.7152, 0.0722][at], 0);
++  const against = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
++  const choices = [...sheet.matchAll(/\[data-staar-scheme='(\w+)'\] \{ --staar-bg: (#\w{6}); --staar-fg: (#\w{6});/g)];
++  assert.equal(choices.length, 9);
++  for (const [, name, bg, fg] of choices) {
++    const [ground, ink] = [rgb(bg), rgb(fg)];
++    assert.ok(against(ink, ground) >= 4.5, `${name}: what is typed`);
++    assert.ok(against(ink.map((v, at) => v * share + ground[at] * (1 - share)), ground) >= 4.5, `${name}: its sample`);
++  }
++});
+-- 
+2.43.0
+
+
+From a6870a815939c2dfb603bdfc3f137c1a62a5bc8d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:44:07 +0000
+Subject: [PATCH 02/23] Ledger: STAAR view: an answer box takes the student's
+ colour choice, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/components/staar/StaarShell.css.json    | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+index b3cc908f1b..3a5136a506 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"}
++{"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
++{"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
++{"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
+ ]
+-- 
+2.43.0
+
+
+From 85574b57613161361fed37c8b70d7a59ed5ee15f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:34 +0000
+Subject: [PATCH 03/23] The regression table has the page's own boxes and
+ button
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/regression-table-drawn.md           | 11 ++++++++++
+ .../assessment/LinearRegressionPanel.jsx      | 15 ++++++++-----
+ .../assignmentChromeJourneys.mjs              | 22 +++++++++++++++++++
+ 3 files changed, 43 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/regression-table-drawn.md
+
+diff --git a/docs/plans/switch-ledger/notes/regression-table-drawn.md b/docs/plans/switch-ledger/notes/regression-table-drawn.md
+new file mode 100644
+index 0000000000..ee7e5cb61d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/regression-table-drawn.md
+@@ -0,0 +1,11 @@
++# The regression table has the page's own boxes and button (lane: polish fixes, question screen; polish walk row 148)
++
++Box **a**, a visible change with no switch. The owner's yes: Q347, 24 December 2026.
++
++**What was wrong:** the linear regression calculator was a table of the browser's bare boxes and its grey button.
++
++**What changes:** the boxes and the button are drawn as the page's others are, 44 pixels tall, with the table in the middle. The boxes' edges are at least 3 to 1 against the page in light mode.
++
++**What does not:** what it works out, what is saved, and where it is offered.
++
++Held by `regressionBoxes` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/components/assessment/LinearRegressionPanel.jsx b/src/components/assessment/LinearRegressionPanel.jsx
+index 3f7d2b6117..2e846b5eab 100644
+--- a/src/components/assessment/LinearRegressionPanel.jsx
++++ b/src/components/assessment/LinearRegressionPanel.jsx
+@@ -1,6 +1,11 @@
+ import React, { useState } from 'react';
+ import { regressionCalculatorStats } from '../../../functions/shared/pathRegressionCalculatorGrading.mjs';
+ 
++// The page's own box and second button, not the browser's. The box's edge is at least 3:1 against the page.
++const CELL = { width: '100%', minHeight: 44, padding: '10px 12px', boxSizing: 'border-box', border: '1px solid var(--mm-text-muted)', borderRadius: 9, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontSize: 'calc(16 * var(--mm-px))', fontFamily: 'inherit' };
++const HEAD = { padding: '0 0 4px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' };
++const CALCULATE = { minHeight: 44, marginTop: 10, padding: '10px 17px', border: '1px solid var(--mm-primary)', borderRadius: 9, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontSize: 'calc(15 * var(--mm-px))', fontFamily: 'inherit', fontWeight: 800, cursor: 'pointer' };
++
+ // Permitted technology: students enter data and obtain a fitted line. It does
+ // not import the question's table, fill answers, predict, or give feedback.
+ export default function LinearRegressionPanel({ value = null, onChange = null, onUsed = null }) {
+@@ -13,18 +18,18 @@ export default function LinearRegressionPanel({ value = null, onChange = null, o
+   return <details style={{ margin: '18px 0', border: '1px solid var(--mm-border)', borderRadius: 8, padding: 12 }}>
+     <summary style={{ cursor: 'pointer', fontWeight: 800 }}>Linear regression calculator</summary>
+     <p>Enter the data pairs, then calculate the fitted line y = mx + b.</p>
+-    <table style={{ width: '100%', maxWidth: 420 }}>
+-      <thead><tr><th scope="col">x</th><th scope="col">y</th></tr></thead>
+-      <tbody>{state.rows.map((row, index) => <tr key={index}>{row.map((cell, column) => <td key={column}>
++    <table style={{ width: '100%', maxWidth: 420, margin: '0 auto', borderCollapse: 'separate', borderSpacing: '8px 6px' }}>
++      <thead><tr><th scope="col" style={HEAD}>x</th><th scope="col" style={HEAD}>y</th></tr></thead>
++      <tbody>{state.rows.map((row, index) => <tr key={index}>{row.map((cell, column) => <td key={column} style={{ padding: 0 }}>
+         <input aria-label={`Regression row ${index + 1} ${column ? 'y' : 'x'}`} type="text" inputMode="decimal" value={cell}
+           onChange={(event) => { setNotice(''); update({ rows: state.rows.map((r, i) => i === index ? r.map((v, j) => j === column ? event.target.value : v) : r), ran: false }); }}
+-          style={{ minHeight: 40, width: '100%', boxSizing: 'border-box' }} />
++          style={CELL} />
+       </td>)}</tr>)}</tbody>
+     </table>
+     <button type="button" onClick={() => {
+       if (points.length !== state.rows.length || !regressionCalculatorStats(points)) { setNotice('Enter six complete numeric pairs with varying x and y.'); return; }
+       update({ ...state, ran: true }); onUsed?.(); setNotice('');
+-    }} style={{ minHeight: 42, marginTop: 10 }}>Calculate linear regression</button>
++    }} style={CALCULATE}>Calculate linear regression</button>
+     {notice && <p role="status">{notice}</p>}
+     {stats && <output style={{ display: 'block', padding: 10 }}>m = {Number(stats.m.toFixed(8))} · b = {Number(stats.b.toFixed(8))} · r = {Number(stats.r.toFixed(8))}</output>}
+   </details>;
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 115abc790c..ea23a256b4 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -488,6 +488,28 @@ if (wanted('warmup')) {
+   await context.close();
+ }
+ 
++/* --------------------------------------------------- regressionBoxes */
++// regressionBoxes: the linear regression table is drawn with the page's own boxes and button, and still finds the line.
++if (wanted('regressionBoxes')) {
++  const { context, page } = await openOnly({ type: 'multiAnswer', prompt: 'Find the slope of the line of best fit.', permittedTools: ['linearRegression'], answerFields: [{ id: 'm', label: 'Slope', answer: '2', answerFormat: 'number' }] });
++  await page.getByText('Linear regression calculator').click();
++  const drawn = await page.evaluate(() => {
++    const box = getComputedStyle(document.querySelector('[aria-label="Regression row 1 x"]'));
++    const button = [...document.querySelectorAll('button')].find((element) => /Calculate linear/.test(element.innerText));
++    return { box: [box.borderTopStyle, box.borderTopWidth, box.borderTopLeftRadius], button: [getComputedStyle(button).borderTopStyle, getComputedStyle(button).borderTopLeftRadius], heights: [button.getBoundingClientRect().height, document.querySelector('[aria-label="Regression row 1 x"]').getBoundingClientRect().height] };
++  });
++  check(drawn.box.join() === 'solid,1px,9px' && drawn.button.join() === 'solid,9px', 'its boxes and its button are the page\'s own, not the browser\'s', JSON.stringify(drawn));
++  check(drawn.heights.every((height) => height >= 44), 'each at least 44px tall', JSON.stringify(drawn.heights));
++  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/148.png` });
++  for (let row = 1; row <= 6; row += 1) {
++    await page.getByLabel(`Regression row ${row} x`).fill(String(row));
++    await page.getByLabel(`Regression row ${row} y`).fill(String(2 * row + 1));
++  }
++  await page.getByRole('button', { name: 'Calculate linear regression' }).click();
++  check(/m = 2 · b = 1/.test(await page.locator('output').innerText()), 'and it still finds the line', await page.locator('output').innerText());
++  await context.close();
++}
++
+ /* ----------------------------------------------------------- carriedIn */
+ if (wanted('carriedIn')) {
+   const NOTICES = [
+-- 
+2.43.0
+
+
+From 9e9d184086d88028575d5ad78d44f91e4c9c747a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:34 +0000
+Subject: [PATCH 04/23] Ledger: The regression table has the page's own boxes
+ and button, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../components/assessment/LinearRegressionPanel.jsx.json    | 6 ++++++
+ 1 file changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/assessment/LinearRegressionPanel.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/assessment/LinearRegressionPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/LinearRegressionPanel.jsx.json
+new file mode 100644
+index 0000000000..ed52c1cf10
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/LinearRegressionPanel.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"11e7dd83fe685d02","at":"+21,3","box":"a","what":"The regression table has the page's own boxes and button (the owner's yes, Q347) (notes/regression-table-drawn.md)"},
++{"key":"38456e1675a2d82b","at":"+26","box":"a","what":"The regression table has the page's own boxes and button (the owner's yes, Q347) (notes/regression-table-drawn.md)"},
++{"key":"b31f0d63f3e2f75f","at":"+32","box":"a","what":"The regression table has the page's own boxes and button (the owner's yes, Q347) (notes/regression-table-drawn.md)"},
++{"key":"ec97c1ce4cd0de9c","at":"+4,5","box":"a","what":"The regression table has the page's own boxes and button (the owner's yes, Q347) (notes/regression-table-drawn.md)"}
++]
+-- 
+2.43.0
+
+
+From 0f88195b00866cd8334f28e51aae4b46c5383192 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:36 +0000
+Subject: [PATCH 05/23] In dark mode the sample in a math box is paler than an
+ answer
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/math-sample-pale-in-dark.md         | 13 ++++++++++++
+ src/components/common/WorkViewShell.css       |  8 ++++++++
+ .../assignmentChromeJourneys.mjs              | 20 +++++++++++++++++++
+ 3 files changed, 41 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/math-sample-pale-in-dark.md
+
+diff --git a/docs/plans/switch-ledger/notes/math-sample-pale-in-dark.md b/docs/plans/switch-ledger/notes/math-sample-pale-in-dark.md
+new file mode 100644
+index 0000000000..725abc15ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/math-sample-pale-in-dark.md
+@@ -0,0 +1,13 @@
++# In dark mode the sample in a math box is paler than an answer (lane: polish fixes, question screen; polish walk row 229)
++
++Box **a**, a visible change with no switch. The owner's yes: Q347, 24 December 2026.
++
++**What was wrong:** in dark mode the sample in an empty math box, such as "(x, y)", was as white as a typed answer.
++
++**Why:** in dark mode a rule every page loads paints all text in a box white, and the sample inherited that paint over its own colour.
++
++**What changes:** the sample is painted in the hint's colour, as in a plain text box. The rule is in the question's own sheet, so nothing is added to the first load.
++
++**What does not:** light mode, what is typed, plain text boxes.
++
++Held by `sampleIsPaleInDark` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/components/common/WorkViewShell.css b/src/components/common/WorkViewShell.css
+index 7fd2e43b63..92d7c83d3d 100644
+--- a/src/components/common/WorkViewShell.css
++++ b/src/components/common/WorkViewShell.css
+@@ -894,6 +894,14 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
+   }
+ }
+ 
++/* A MATH BOX'S SAMPLE IS PAINTED IN ITS OWN COLOUR IN DARK MODE. The sheet every page loads first gives the sample its
++   colour (index.css) and, in dark mode, paints everything typed in a box white with -webkit-text-fill-color. The sample
++   inherited that paint, so "(x, y)" was as white as an answer. It is here because this sheet comes with the question
++   and adds nothing to the first load. */
++math-field::part(placeholder) {
++  -webkit-text-fill-color: var(--mm-input-placeholder);
++}
++
+ /*
+  * ONE ROW OF WORK VIEW CONTROLS ON A PHONE.
+  *
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index ea23a256b4..7375e4242d 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -588,6 +588,26 @@ if (wanted('warmupBand')) {
+   await staarContext.close();
+ }
+ 
++/* ------------------------------------------------- sampleIsPaleInDark */
++// sampleIsPaleInDark: in light and in dark, the sample in an empty math box is painted in the hint's colour, and what is
++// typed in the box's own.
++if (wanted('sampleIsPaleInDark')) {
++  for (const theme of ['light', 'dark']) {
++    const { context, page } = await openOnly({ type: 'orderedPair', prompt: 'Name the vertex.', answer: '(2, -3)' });
++    await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
++    await page.waitForTimeout(400);
++    const paint = await page.evaluate(() => {
++      const box = document.querySelector('.mathmaster-question-stage math-field');
++      const colour = (value) => { const probe = document.createElement('i'); probe.style.color = value; document.body.append(probe); const read = getComputedStyle(probe).color; probe.remove(); return read; };
++      const sample = box.shadowRoot.querySelector('[part~="placeholder"]');
++      return { sample: getComputedStyle(sample).webkitTextFillColor, typed: getComputedStyle(box).webkitTextFillColor, hint: colour('var(--mm-input-placeholder)'), text: colour('var(--mm-input-text)') };
++    });
++    check(paint.sample === paint.hint && paint.sample !== paint.text, `${theme}: the sample is painted in the hint's colour`, JSON.stringify(paint));
++    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/229-${theme}.png` });
++    await context.close();
++  }
++}
++
+ /* ---------------------------------------------------------- cleanEdges */
+ if (wanted('cleanEdges')) {
+   const { context, page } = await openLesson(CHROMEBOOK, { params: { questions: 'systems' }, prepare: clearLesson });
+-- 
+2.43.0
+
+
+From 340a75f422c39e52d42b8324208ef8d8c26a1ec1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:36 +0000
+Subject: [PATCH 06/23] Ledger: In dark mode the sample in a math box is paler
+ than an answer, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/components/common/WorkViewShell.css.json | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+index 1d13a21037..252f5019b3 100644
+--- a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
++++ b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"}
++{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
++{"key":"e3281d27b8afbd1a","at":"+897,8","box":"a","what":"In dark mode the sample in a math box is paler than an answer (the owner's yes, Q347) (notes/math-sample-pale-in-dark.md)"}
+ ]
+-- 
+2.43.0
+
+
+From 994ba1eb5161021191ddd4add8cc67d5b2955a01 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:39:06 +0000
+Subject: [PATCH 07/23] A STAAR question's task card is pinned right under the
+ question's header
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/staar-task-card-pinned.md           | 15 +++++++
+ src/components/staar/StaarShell.css           |  7 ++++
+ .../assignmentChromeJourneys.mjs              | 40 +++++++++++++++++++
+ 3 files changed, 62 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/staar-task-card-pinned.md
+
+diff --git a/docs/plans/switch-ledger/notes/staar-task-card-pinned.md b/docs/plans/switch-ledger/notes/staar-task-card-pinned.md
+new file mode 100644
+index 0000000000..9cadd78d0e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staar-task-card-pinned.md
+@@ -0,0 +1,15 @@
++# A STAAR question's task card is pinned right under the question's header (lane: polish fixes, question screen; polish walk row 285)
++
++Box **a**, a visible change with no switch. The owner's yes: Q3, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
++
++**What was wrong:** in STAAR view the task card stayed 45 pixels below the question's header as a student scrolled, and the work slid past in the gap.
++
++**Why:** the card left room for the bars of the ordinary screen, 99 pixels. In STAAR view only the question's own header is above it, 54 pixels.
++
++**What changes:** the card is right under that header. Anything else that is pinned under the card in STAAR view moves up with it. The header is now drawn over the card, because its menu opens across it.
++
++**With another lane's patch:** the lines that lift the header are the same, word for word, as in the polish fixes lane's `STAAR-QUESTION-MENU`, so the two merge.
++
++**What does not:** the ordinary screen, and the test's own bars.
++
++Held by `staarTaskPinned` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/components/staar/StaarShell.css b/src/components/staar/StaarShell.css
+index 56735de14f..3bf86a93c8 100644
+--- a/src/components/staar/StaarShell.css
++++ b/src/components/staar/StaarShell.css
+@@ -306,6 +306,13 @@ body.mm-staar-active [data-teacher-question-review] { z-index: 21600 !important;
+   background: var(--staar-bg);
+   -webkit-overflow-scrolling: touch;
+ }
++/* The question's pinned things (the task card, a comparison that follows the
++   scroll) sit right under the question's header, which is 54px tall (60px
++   at 200% text, where it covers 6px of the card's empty top edge) and is pinned at the top of this scroller. They left the 99px that
++   the ordinary screen's bars take, and the work scrolled past in the gap. */
++@media (min-width: 769px) {
++  .staar-question { --mm-sticky-task-top: 54px; }
++}
+ .staar-column {
+   box-sizing: border-box;
+   width: 100%;
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 7375e4242d..5e0b703a1c 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -318,6 +318,46 @@ if (wanted('noEmptyFormula')) {
+   }
+ }
+ 
++/* --------------------------------------------------- staarTaskPinned */
++// staarTaskPinned: in a STAAR section the task card is pinned right under the question's header, at both heights of a
++// Chromebook, with no gap for the work to show through; and the header, its number and its menu are never under the card.
++if (wanted('staarTaskPinned')) {
++  for (const height of [768, 633]) {
++    const context = await newSchoolContext(browser, { viewport: { width: 1366, height } });
++    const page = await context.newPage();
++    await page.goto(`${ORIGIN}/assignments/a-today/practice/1?as=student&studentId=910003&questions=staar&p3StartMin=40`);
++    await page.locator('.staar-scroll .mathmaster-desktop-question-anchor').waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(800);
++    // A long question: the shortest of these fits a window whole and never scrolls.
++    await page.evaluate(() => {
++      const long = document.createElement('div');
++      long.style.height = '1200px';
++      document.querySelector('.staar-scroll .mathmaster-desktop-question-anchor').parentElement.append(long);
++    });
++    for (const scrolled of [0, 400]) {
++      const seen = await page.evaluate(async (top) => {
++        const scroller = document.querySelector('.staar-scroll');
++        scroller.scrollTop = top;
++        await new Promise((resolve) => { setTimeout(resolve, 400); });
++        const header = scroller.querySelector('.staar-qheader').getBoundingClientRect();
++        const card = scroller.querySelector('.mathmaster-desktop-question-anchor').getBoundingClientRect();
++        const number = scroller.querySelector('.staar-badge');
++        const box = number.getBoundingClientRect();
++        return { gap: Math.round(card.top - header.bottom), number: number.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)) };
++      }, scrolled);
++      check(seen.number && seen.gap >= 0 && (scrolled === 0 || seen.gap <= 4), `1366×${height}, scrolled ${scrolled}: the task card is right under the question's header`, JSON.stringify(seen));
++      await page.locator('.staar-qmenu-button').click();
++      const covered = await page.locator('.staar-qmenu-list button').evaluateAll((all) => all.filter((element) => {
++        const box = element.getBoundingClientRect();
++        return !element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
++      }).map((element) => element.innerText));
++      check(covered.length === 0, `1366×${height}, scrolled ${scrolled}: every line of the question's menu can be pressed`, JSON.stringify(covered));
++      if (process.env.SCREENSHOTS && scrolled) { await page.keyboard.press('Escape'); await page.screenshot({ path: `${process.env.SCREENSHOTS}/285-${height}.png` }); } else await page.keyboard.press('Escape');
++    }
++    await context.close();
++  }
++}
++
+ /* ----------------------------------------------------------- focusView */
+ /*
+  * HOW STILL IS "IN PLACE": 3px. The navigator's toggle scrolls the page by
+-- 
+2.43.0
+
+
+From 0997c4a6cc9a5b355ece239f049f381c8ea09458 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:39:07 +0000
+Subject: [PATCH 08/23] Ledger: A STAAR question's task card is pinned right
+ under the question's header, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/components/staar/StaarShell.css.json      | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+index 3a5136a506..7c85652035 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
+ {"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
++{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"},
++{"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"},
+ {"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
+ ]
+-- 
+2.43.0
+
+
+From 6f38a38070c0a4825e1f05bace2a083cb8b8395b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:05:28 +0000
+Subject: [PATCH 09/23] Function Operations: two by two in the new teacher
+ view's Math Tools Lab too
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/function-cards-in-the-lab.md        | 11 ++++++
+ .../FunctionOperationsLab.jsx                 |  5 +--
+ .../assignmentChromeJourneys.mjs              | 35 +++++++++++++++++++
+ 3 files changed, 49 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/function-cards-in-the-lab.md
+
+diff --git a/docs/plans/switch-ledger/notes/function-cards-in-the-lab.md b/docs/plans/switch-ledger/notes/function-cards-in-the-lab.md
+new file mode 100644
+index 0000000000..f8f8901322
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/function-cards-in-the-lab.md
+@@ -0,0 +1,11 @@
++# Function Operations: two by two in the new teacher view's Math Tools Lab too (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. It goes on top of `function-operations-boxes.md`.
++
++**What was wrong:** that patch asks for 400 pixels a card. Two cards and the gap need 818, and the grid in the new teacher view's Math Tools Lab is 816 wide on a laptop, so its four cards went to one column.
++
++**What changes:** it asks for 390. In that view the four cards sit two by two again.
++
++**What does not:** a student's screen: the cards stand in as many columns as with 400 at every width measured, from 390 to 1920. The classic view's Math Tools Lab, where they are in one column.
++
++Held by `operationCardsInLab` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, in both teacher views.
+diff --git a/src/tools/functionOperations/FunctionOperationsLab.jsx b/src/tools/functionOperations/FunctionOperationsLab.jsx
+index dd2bb04282..546d6b809c 100644
+--- a/src/tools/functionOperations/FunctionOperationsLab.jsx
++++ b/src/tools/functionOperations/FunctionOperationsLab.jsx
+@@ -119,8 +119,9 @@ export default function FunctionOperationsLab({ questionData = {}, onAction }) {
+         </div>
+       </Panel>
+ 
+-      {/* Four cards sit two by two: three in a row left the fourth alone beside a blank. */}
+-      <ToolGrid min={operations.length === 4 ? 400 : 300}>
++      {/* Four cards sit two by two: three in a row left the fourth alone beside a blank. 390, not 400: the new teacher
++          view's Math Tools Lab is 816px wide here on a laptop, and two of 400 and the gap need 818. */}
++      <ToolGrid min={operations.length === 4 ? 390 : 300}>
+         {operations.map((operation) => {
+           const meta = OPERATION_META[operation];
+           const title = operation === 'composition' ? compositionLabel : meta.title;
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 5e0b703a1c..ca121e8184 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -497,6 +497,41 @@ if (wanted('operationBoxes')) {
+   }
+ }
+ 
++/* ---------------------------------------------- operationCardsInLab */
++// operationCardsInLab: a teacher opens Function Operations in the Math Tools Lab, in the classic view and in the new one.
++// In the new one its four cards sit two by two; in the classic one, whose bench is half as wide, one above the other.
++if (wanted('operationCardsInLab')) {
++  const place = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&parity=1&p3Over=1`;
++  for (const [view, expected] of [['classic', '1,1,1,1'], ['new', '2,2']]) {
++    const context = await newSchoolContext(browser, { viewport: CHROMEBOOK.viewport });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${view} view: page error ${error.message}`));
++    await page.goto(place, { timeout: 180000 });
++    // The view is remembered per teacher on the device (teacherViewPreference.js): set it, then open the app.
++    await page.evaluate((on) => (on ? window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on') : window.localStorage.removeItem('mathmaster:newTeacherView:harness-teacher-uid')), view === 'new');
++    await page.goto(place, { timeout: 180000 });
++    if (view === 'new') {
++      await page.locator('nav[aria-label="Teacher places"] button[data-place="setup"]').first().click({ timeout: 180000 });
++      await page.locator('.tn-tabs').getByRole('button', { name: 'Math Tools', exact: true }).click();
++    } else {
++      const lab = page.locator('nav, aside').getByRole('button', { name: /Math Tools Lab$/ }).first();
++      await lab.waitFor({ state: 'attached', timeout: 180000 });
++      await lab.evaluate((button) => button.click());
++    }
++    const tool = page.locator('.mm-tools-lab-list button', { hasText: /^Function Operations/ }).first();
++    await tool.waitFor({ state: 'attached', timeout: 60000 });
++    // By the element: the classic Lab opens its first tool full screen, over the list.
++    await tool.evaluate((button) => button.click());
++    const cards = page.locator('.mm-tools-lab-tool .mathmaster-tool-grid > *', { has: page.locator('math-field') });
++    await cards.first().waitFor({ state: 'attached', timeout: 60000 });
++    await page.waitForTimeout(1500);
++    const tops = await cards.evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)));
++    const rows = Object.values(tops.reduce((all, top) => ({ ...all, [top]: (all[top] || 0) + 1 }), {})).join();
++    check(rows === expected, `the ${view} teacher view's Math Tools Lab: the four operations stand ${view === 'new' ? 'two by two' : 'one above the other'}`, rows);
++    await context.close();
++  }
++}
++
+ /* -------------------------------------------------------------- warmup */
+ if (wanted('warmup')) {
+   // Class started five minutes ago: the Warm-Up is open, and this student
+-- 
+2.43.0
+
+
+From b2c8d9bdd8d2110b42b0f27c336196c37d2c4f38 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 02:05:31 +0000
+Subject: [PATCH 10/23] Ledger: Function Operations: two by two in the new
+ teacher view's Math Tools Lab too, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/tools/functionOperations/FunctionOperationsLab.jsx.json  | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+index 85162a0b24..b8126f57ce 100644
+--- a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"4673350740bc6d69","at":"+137","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"},
++{"key":"716b4a57100eb2ab","at":"+122,3","box":"a","what":"Function Operations' four cards sit two by two in the new teacher view's Math Tools Lab (notes/function-cards-in-the-lab.md)"},
+ {"key":"7b720a7cbf98a768","at":"+122,2","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"}
+ ]
+-- 
+2.43.0
+
+
+From cea5997f614c49645d87d949b0e4ab5f9e28b490 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:54 +0000
+Subject: [PATCH 11/23] Mapping diagram: the circles sit in the middle of the
+ oval
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/mapping-circles-in-the-oval.md      | 11 ++++++++++
+ src/tools/relationMapping/RelationMapping.jsx |  3 ++-
+ .../assignmentChromeJourneys.mjs              | 22 +++++++++++++++++++
+ 3 files changed, 35 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
+
+diff --git a/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md b/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
+new file mode 100644
+index 0000000000..7c1ad94d0d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
+@@ -0,0 +1,11 @@
++# Mapping diagram: the circles sit in the middle of the oval (lane: polish fixes, question screen; polish walk row 295)
++
++Box **a**, a visible change with no switch. The owner's yes: Q4, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
++
++**What was wrong:** the circles were drawn half a row too high, so the first sat on the oval's rim and the last left a blank.
++
++**What changes:** they move down half a row, and the arrows with them.
++
++**What does not:** the oval, the drawing's size, marking.
++
++Held by `mappingCircles` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/tools/relationMapping/RelationMapping.jsx b/src/tools/relationMapping/RelationMapping.jsx
+index 33e8a648d3..3a8c2e4928 100644
+--- a/src/tools/relationMapping/RelationMapping.jsx
++++ b/src/tools/relationMapping/RelationMapping.jsx
+@@ -296,7 +296,8 @@ export default function RelationMapping({ questionData = {}, onAction, coachingR
+   const plotBounds = useMemo(() => relationPlotBounds(pairs), [pairs]);
+ 
+   const height = Math.max(domainValues.length, rangeValues.length) * ROW + PAD_Y * 2;
+-  const yFor = (index, count) => PAD_Y + index * ROW + (Math.max(domainValues.length, rangeValues.length) - count) * ROW / 2;
++  // The middle of its row: without the half row the first circle sat on the oval's rim and the last left a blank.
++  const yFor = (index, count) => PAD_Y + (index + 0.5) * ROW + (Math.max(domainValues.length, rangeValues.length) - count) * ROW / 2;
+ 
+   const toggleArrow = (x, y) => {
+     clearFeedback();
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index ca121e8184..d260619539 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -408,6 +408,28 @@ if (wanted('complexWords')) {
+   }
+ }
+ 
++/* ---------------------------------------------------- mappingCircles */
++// mappingCircles: in a mapping diagram every circle is inside its oval, with the same room above the first as below the last.
++if (wanted('mappingCircles')) {
++  for (const count of [3, 5]) {
++    const pairs = [[-2, 3], [1, 2], [3, -1], [5, 6], [7, 8]].slice(0, count).map(([x, y]) => ({ x, y }));
++    const { context, page } = await openOnly({ type: 'relationMapping', prompt: 'Draw the mapping.', pairs, ask: ['mapping', 'domain', 'range', 'isFunction'] });
++    const sides = await page.evaluate(() => {
++      const drawing = document.querySelector('svg[aria-label="Mapping diagram"]');
++      return ['[data-domain-node]', '[data-range-node]'].map((selector, side) => {
++        const box = (element) => element.getBoundingClientRect();
++        const oval = box(drawing.querySelectorAll('ellipse')[side]);
++        const circles = [...drawing.querySelectorAll(`${selector} circle`)].map(box);
++        const scale = oval.width / 116;
++        return { above: Math.round((circles[0].top - oval.top) / scale), below: Math.round((oval.bottom - circles.at(-1).bottom) / scale) };
++      });
++    });
++    check(sides.every(({ above, below }) => above >= 12 && Math.abs(above - below) <= 1), `${count} values: the circles sit in the middle of their ovals`, JSON.stringify(sides));
++    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/295-${count}.png`, caret: 'initial' });
++    await context.close();
++  }
++}
++
+ /* ------------------------------------------------------------- tabClear */
+ if (wanted('tabClear')) {
+   const { context, page } = await openLesson(CHROMEBOOK, {
+-- 
+2.43.0
+
+
+From a1d1cfb2df5b534d12c757f92e9989698ddfba82 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:54 +0000
+Subject: [PATCH 12/23] Ledger: Mapping diagram: the circles sit in the middle
+ of the oval, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/tools/relationMapping/RelationMapping.jsx.json         | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json b/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
+index 7ae8ef96ef..7a744e180d 100644
+--- a/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"3939038acf9f9029","at":"+641","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+-{"key":"69546d45d59af299","at":"+25","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
++{"key":"69546d45d59af299","at":"+25","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"7446fea5c390a885","at":"+299,2","box":"a","what":"Mapping diagram: the circles sit in the middle of the oval (the owner's yes, Q4) (notes/mapping-circles-in-the-oval.md)"}
+ ]
+-- 
+2.43.0
+
+
+From 7d42b4f6796adcbee46e5ef65af237dc9356a183 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:44:45 +0000
+Subject: [PATCH 13/23] The calculator says "Tap a point", not "a gray point"
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/calculator-point-hint.md            | 18 ++++++++++++++
+ .../assessment/graphingCalculatorPoints.js    |  2 +-
+ .../assignmentChromeJourneys.mjs              | 24 +++++++++++++++++++
+ .../graphingCalculatorPoints.test.mjs         |  3 ++-
+ .../graphingCalculatorSolutionHints.test.mjs  |  3 ++-
+ 5 files changed, 47 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/calculator-point-hint.md
+
+diff --git a/docs/plans/switch-ledger/notes/calculator-point-hint.md b/docs/plans/switch-ledger/notes/calculator-point-hint.md
+new file mode 100644
+index 0000000000..5827cae453
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/calculator-point-hint.md
+@@ -0,0 +1,18 @@
++# The calculator says "Tap a point", not "a gray point" (lane: polish fixes, question screen; polish walk row 326)
++
++Box **a**, a visible change with no switch. The owner's yes: Q5, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
++
++**What was wrong:** the graphing calculator says "Tap a gray point on line 1". A STAAR colour choice, such as Yellow on Blue, draws the points in that colour.
++
++**What changes:** "Tap a point on line 1 to see its coordinates."
++
++**The two expectations that moved,** each with its reason beside it: `graphingCalculatorPoints.test.mjs` and `graphingCalculatorSolutionHints.test.mjs` held the old words.
++
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `graphingCalculatorPoints.test.mjs` | "Tap a gray point on line 1…" | "Tap a point on line 1…" | exit 1, that one red |
++| `graphingCalculatorSolutionHints.test.mjs` | the same words | the same words | exit 1, that one red |
++
++Held by `calculatorPointHint` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/platform/assessment/graphingCalculatorPoints.js b/src/platform/assessment/graphingCalculatorPoints.js
+index 1e82023e1d..5c33bdcfbd 100644
+--- a/src/platform/assessment/graphingCalculatorPoints.js
++++ b/src/platform/assessment/graphingCalculatorPoints.js
+@@ -207,7 +207,7 @@ export const pointHint = (entries, selected, points, { solutions = false } = {})
+     if (relation === 'never-meet') return `The two sides of line ${line} never meet, wherever you look: the equation has no solution.`;
+     if (relation === 'same') return `The two sides of line ${line} are the same line: every x is a solution (infinitely many solutions).`;
+   }
+-  if (Array.isArray(points) && points.length) return `Tap a gray point on line ${line} to see its coordinates.`;
++  if (Array.isArray(points) && points.length) return `Tap a point on line ${line} to see its coordinates.`;
+   if (solutions !== true && entry.kind === ENTRY_KINDS.EQUATION) return `Both sides of line ${line} are graphed. Make each side its own line to see its intercepts.`;
+   return solutions === true
+     ? `Line ${line} has no intercepts, turns or crossings on screen. Move or zoom to look somewhere else.`
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index d260619539..af51c593c3 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -201,6 +201,30 @@ if (wanted('room')) {
+   }
+ }
+ 
++/* ----------------------------------------------- calculatorPointHint */
++// calculatorPointHint: the calculator asks for a point by name and not by a colour, which a STAAR colour choice changes.
++if (wanted('calculatorPointHint')) {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  const page = await context.newPage();
++  await page.goto(`${ORIGIN}/assignments/a-today/practice/1?as=student&studentId=910003&questions=staar&p3StartMin=40`);
++  await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(1200);
++  await page.getByRole('button', { name: /System Settings/ }).click();
++  await page.locator('input[name=staar-color-scheme][value=yellowOnBlue]').check({ force: true });
++  await page.keyboard.press('Escape');
++  await page.getByRole('button', { name: /^Calculator/ }).first().click();
++  await page.getByRole('button', { name: /Graphing/ }).first().click();
++  await page.waitForTimeout(2000);
++  await page.keyboard.type('x^2', { delay: 60 });
++  await page.keyboard.press('ArrowRight');
++  await page.keyboard.type('-4', { delay: 60 });
++  await page.locator('[data-graphing-point]').first().waitFor({ timeout: 15_000 });
++  const hint = await page.locator('[data-graphing-point-hint]').innerText();
++  check(hint === 'Tap a point on line 1 to see its coordinates.', 'with yellow points it says "Tap a point"', hint);
++  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/326.png` });
++  await context.close();
++}
++
+ /* --------------------------------------------------------- graphFits */
+ // graphFits: a question's own graph can be seen whole at some place of the scroll, between the pinned task and the
+ // work bar. An inline height switched the app's cap off, so at 633 a Graphing Lines graph was 85% there at best and
+diff --git a/tests/platform/graphingCalculatorPoints.test.mjs b/tests/platform/graphingCalculatorPoints.test.mjs
+index f9d6f93300..221e0e443f 100644
+--- a/tests/platform/graphingCalculatorPoints.test.mjs
++++ b/tests/platform/graphingCalculatorPoints.test.mjs
+@@ -267,7 +267,8 @@ test('an equation with no solution, or every x a solution, says so instead of "m
+   const hintFor = (text) => pointHint(parseGraphEntries([text]), 0, pointsFor([text]), PRACTICE);
+   assert.equal(hintFor('2x + 1 = 2x + 3'), 'The two sides of line 1 never meet, wherever you look: the equation has no solution.');
+   assert.equal(hintFor('2(x + 1) = 2x + 2'), 'The two sides of line 1 are the same line: every x is a solution (infinitely many solutions).');
+-  assert.equal(hintFor('2x + 3 = 7'), 'Tap a gray point on line 1 to see its coordinates.');
++  // It said "a gray point": a STAAR colour choice draws them in another colour (polish walk, row 326).
++  assert.equal(hintFor('2x + 3 = 7'), 'Tap a point on line 1 to see its coordinates.');
+   // The line's own caption agrees (with keyPoints and solutions on): it never says "they cross at the solution" when they do not.
+   const on = { keyPoints: true, solutions: true };
+   assert.equal(equationCaption(parseGraphEntry('2x + 1 = 2x + 3'), 'blue solid line', on), 'Both sides graphed as the blue solid line. They never meet: no solution.');
+diff --git a/tests/platform/graphingCalculatorSolutionHints.test.mjs b/tests/platform/graphingCalculatorSolutionHints.test.mjs
+index beb5b23d0c..d805f63323 100644
+--- a/tests/platform/graphingCalculatorSolutionHints.test.mjs
++++ b/tests/platform/graphingCalculatorSolutionHints.test.mjs
+@@ -131,7 +131,8 @@ test('assessment work keeps graph, table and one line\'s intercepts where key po
+   const points = pointsOfInterest(parseGraphEntries(SYSTEM), 0, VIEW, { solutions: flags.keyPoints && flags.solutionHints });
+   assert.deepEqual(points.map(({ x, y, kinds }) => [x, y, kinds.join(' ')]), [[-1.5, 0, 'x-intercept'], [0, 3, 'y-intercept']]);
+   assert.deepEqual(tableOfValues(parseGraphEntry('y = 2x + 3'), { start: 0, step: 1, rows: 3 }).map(({ x, y }) => [x, y]), [[0, 3], [1, 5], [2, 7]], 'the table still reads the line');
+-  assert.match(pointHint(parseGraphEntries(SYSTEM), 0, points, { solutions: false }), /^Tap a gray point on line 1/);
++  // It said "a gray point": a STAAR colour choice draws them in another colour (polish walk, row 326).
++  assert.match(pointHint(parseGraphEntries(SYSTEM), 0, points, { solutions: false }), /^Tap a point on line 1/);
+   assert.equal(pointHint(parseGraphEntries([NO_SOLUTION]), 0, [], { solutions: false }), 'Both sides of line 1 are graphed. Make each side its own line to see its intercepts.', 'an equation: no hint at its solution count');
+ });
+ 
+-- 
+2.43.0
+
+
+From 43fc778251b38045446b33600aa9abe3b6db6eda Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:44:45 +0000
+Subject: [PATCH 14/23] Ledger: The calculator says "Tap a point", not "a gray
+ point", box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/platform/assessment/graphingCalculatorPoints.js.json   | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json b/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
+new file mode 100644
+index 0000000000..ae7f9673ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1a96e3288727f704","at":"+210","box":"a","what":"The calculator says \"Tap a point\", not \"a gray point\" (the owner's yes, Q5) (notes/calculator-point-hint.md)"}
++]
+-- 
+2.43.0
+
+
+From e05b1309082a2851ebcf1d637244e06f6db60bb1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:19:00 +0000
+Subject: [PATCH 15/23] The step solver keeps the keyboard's place after a move
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/step-solver-keeps-the-keyboard.md   | 13 +++++
+ src/StepByStepAlgebraCore.jsx                 | 17 +++++-
+ src/platform/algebra/boardFocus.js            | 14 +++++
+ tests/browser/stepAlgebraFirstOperand.mjs     | 52 ++++++++++++++++++-
+ tests/platform/stepAlgebraBoardFocus.test.mjs | 25 +++++++++
+ 5 files changed, 118 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/step-solver-keeps-the-keyboard.md
+
+diff --git a/docs/plans/switch-ledger/notes/step-solver-keeps-the-keyboard.md b/docs/plans/switch-ledger/notes/step-solver-keeps-the-keyboard.md
+new file mode 100644
+index 0000000000..0ff7975aba
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/step-solver-keeps-the-keyboard.md
+@@ -0,0 +1,13 @@
++# After a move that leaves terms to cancel, the keyboard's place stays on the equation (lane: polish fixes, question screen)
++
++Box **a**, a change with no switch. Nothing is drawn differently, except the focus ring on the equation for a student who uses the keyboard. The owner's yes: Q8, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
++
++**What was wrong:** a student puts "divide by 5" on both sides of 5x = 35. The control that placed it goes, and focus fell to the page. The message then says to Tab to a term, but the next Tab started from the wrong place, and a screen reader had lost the board.
++
++**What changes:** the cursor goes to the equation as a whole, and the next Tab is on a term to cancel.
++
++**Never straight to a term.** Only the terms that cancel take the cursor, so with hints off that would give the pair away.
++
++**What does not:** where the cursor goes after a finished step (the operation tile, as before) or when there is something to simplify (its box). A student who has already pressed or clicked somewhere else keeps their place. Marking, tries and what is saved.
++
++Held by `stepAlgebraBoardFocus.test.mjs` and by `toCancel` in `tests/browser/stepAlgebraFirstOperand.mjs`, on a Chromebook and a phone.
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 06af2636cc..0543d16a2d 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -105,7 +105,7 @@ import { hintCostSentence } from './platform/supports/hints/hintCopy.js';
+ import { isStepNotQueued } from './platform/student/submissionNotQueued.js';
+ import { focusForEnter, resolveToolEnterAction } from './platform/interaction/answerEntryUx.js';
+ import { useDeferredFocusHost } from './platform/interaction/answerFocusPolicy.js';
+-import { focusFellToPage, operationTileAfterStep, operationTileKeyAction, typeAheadIntoOperand } from './platform/algebra/boardFocus.js';
++import { focusEquationBoard, focusFellToPage, operationTileAfterStep, operationTileKeyAction, typeAheadIntoOperand } from './platform/algebra/boardFocus.js';
+ import { START_OVER } from './platform/student/studentWords.js';
+ import { SR_ONLY_STYLE } from './ui/srOnly.js';
+ 
+@@ -732,6 +732,19 @@ export default function StepByStepAlgebra({
+     return () => window.cancelAnimationFrame(frame);
+   }, [stepCommitFocus, deferredFocusHost]);
+ 
++  // A MOVE THAT LEAVES TERMS TO CANCEL takes the control that placed it off the board. The cursor goes to the equation,
++  // by the same rules as above.
++  const [cancellationFocus, setCancellationFocus] = useState(null);
++  useEffect(() => {
++    if (!cancellationFocus) return undefined;
++    const frame = window.requestAnimationFrame(() => {
++      const { ticket } = cancellationFocus;
++      if (ticket && !deferredFocusHost?.isLive(ticket)) return;
++      if (focusFellToPage(document)) focusEquationBoard(boardRootRef.current);
++    });
++    return () => window.cancelAnimationFrame(frame);
++  }, [cancellationFocus, deferredFocusHost]);
++
+   // The committed equation as LaTeX, once per equation: the board's
+   // data-math-state, the operand keyboard's letters and the reported work all read it.
+   // A side can be one the student typed that the parser cannot read on its
+@@ -1639,6 +1652,7 @@ export default function StepByStepAlgebra({
+       setMessage({ tone: 'growth', text: 'Enter the value or expression for the operation first.' });
+       return;
+     }
++    const focusTicket = deferredFocusHost?.ticket({ since: 'now', channel: 'step-commit' }) || null;
+     setMessage(null);
+     let move;
+     try {
+@@ -1688,6 +1702,7 @@ export default function StepByStepAlgebra({
+         await commitMove(move);
+       }
+     } else {
++      setCancellationFocus({ ticket: focusTicket });
+       // +12 and −12 are opposite TERMS; only × and ÷ leave matching factors.
+       const cancelledPieces = ['add', 'subtract'].includes(move.operation) ? 'opposite terms' : 'matching factors';
+       setMessage({
+diff --git a/src/platform/algebra/boardFocus.js b/src/platform/algebra/boardFocus.js
+index 8e209ac631..c89fafd841 100644
+--- a/src/platform/algebra/boardFocus.js
++++ b/src/platform/algebra/boardFocus.js
+@@ -74,6 +74,20 @@ export const operationTileAfterStep = (root, { label = '', side = 'left', phone
+   return null;
+ };
+ 
++/**
++ * AFTER A MOVE THAT LEAVES TERMS TO CANCEL the control that placed it is gone, and focus fell to the page. The cursor
++ * goes to the equation as a whole, and the next Tab reaches its terms. Never to a term: only the ones that cancel take
++ * the cursor, so with hints off that would give the pair away. The equation can hold the cursor only until it leaves.
++ */
++export const focusEquationBoard = (root) => {
++  const equation = root?.querySelector?.('.algebra-equation-stage');
++  if (!equation) return false;
++  equation.setAttribute('tabindex', '-1');
++  equation.addEventListener('blur', () => equation.removeAttribute('tabindex'), { once: true });
++  equation.focus({ preventScroll: true });
++  return true;
++};
++
+ /** A key that types one character: not Space or Enter (they press the tile), not a shortcut, not mid-composition. */
+ export const typesACharacter = (event) => Boolean(
+   event
+diff --git a/tests/browser/stepAlgebraFirstOperand.mjs b/tests/browser/stepAlgebraFirstOperand.mjs
+index 64f2da0c37..dac3d2b069 100644
+--- a/tests/browser/stepAlgebraFirstOperand.mjs
++++ b/tests/browser/stepAlgebraFirstOperand.mjs
+@@ -5,7 +5,7 @@
+ //   npx vite --host 127.0.0.1 --port 5199 --strictPort &
+ //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/stepAlgebraFirstOperand.mjs
+ //
+-//   ONLY=plain,cold,steps,list,blind,space,check,cancel,double   some journeys (names below)
++//   ONLY=plain,cold,steps,list,blind,space,check,toCancel,cancel,double   some journeys (names below)
+ //   REPEAT=<n>       fresh stages raced in each journey, per device and speed
+ //                    (default 3)
+ //   THROTTLE=1,4,6   CPU throttling rates (default 1,4)
+@@ -81,7 +81,7 @@
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ 
+ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
+-const JOURNEYS = ['plain', 'cold', 'steps', 'list', 'blind', 'space', 'check', 'cancel', 'double'];
++const JOURNEYS = ['plain', 'cold', 'steps', 'list', 'blind', 'space', 'check', 'toCancel', 'cancel', 'double'];
+ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+ const REPEAT = Number(process.env.REPEAT ?? 3);
+ const THROTTLE = (process.env.THROTTLE || '1,4').split(',').map(Number).filter((rate) => rate >= 1);
+@@ -518,6 +518,54 @@ if (wanted('check')) {
+   }
+ }
+ 
++/* =========================================== a move that leaves terms to cancel */
++
++// Divide by 5 placed on both sides of 5x = 35: the control that placed it goes, and the 5s are left to cross out. The
++// cursor fell to the page there, while the message said to Tab to a term. It goes to the equation, never to a term (only
++// the ones that cancel take it, which would give the pair away with hints off), and the next Tab is on a 5.
++if (wanted('toCancel')) {
++  console.log('\ntoCancel');
++  for (const device of deviceNames) {
++    const { context, page, cdp } = await open('plain', device);
++    for (const rate of THROTTLE) {
++      for (const how of device === 'phone' ? ['pointer'] : ['keyboard', 'pointer']) {
++        const label = `toCancel ${device} ×${rate}, placed by ${how}`;
++        await throttle(cdp, rate);
++        await freshStage(page);
++        await divide(page).waitFor({ timeout: 120_000 });
++        await press(divide(page), device);
++        await operandBox(page).waitFor({ timeout: 60_000 });
++        await painted(page);
++        if (device === 'phone') {
++          await page.locator('.algebra-operation-composer button[aria-label="Insert 5"]').first().tap();
++          await settle(page, 200);
++          await page.locator('.algebra-pickup-button').first().tap();
++        } else {
++          await page.keyboard.type('5');
++          await settle(page, 200);
++          await page.keyboard.press('Enter');
++        }
++        for (const side of ['left', 'right']) {
++          await settle(page, 300);
++          const place = page.locator(`[aria-label$="on the ${side} side"]`).first();
++          if (how === 'keyboard') { await place.focus(); await page.keyboard.press('Enter'); } else await press(place, device);
++        }
++        await page.locator('[aria-label$="mark this factor for cancellation"]').first().waitFor({ timeout: 30_000 });
++        await settle(page, 300 * rate);
++        const cursor = await cursorOn(page);
++        check(cursor === 'div "Interactive algebra balance scale"', `${label}: the cursor is on the equation, not on the page and not on a term`, cursor);
++        await page.keyboard.press('Tab');
++        const next = await cursorOn(page);
++        check(/mark this factor for cancellation"$/.test(next), `${label}: the next Tab is on a term to cancel`, next);
++        const stop = await page.evaluate(() => document.querySelector('.algebra-equation-stage').hasAttribute('tabindex'));
++        check(!stop, `${label}: and the equation is no stop of its own after that`);
++      }
++    }
++    await throttle(cdp, 1);
++    await context.close();
++  }
++}
++
+ /* ============================================ a pair cancelled on its own */
+ 
+ // One term of the pair, pressed the way the directions say (Tab to it and
+diff --git a/tests/platform/stepAlgebraBoardFocus.test.mjs b/tests/platform/stepAlgebraBoardFocus.test.mjs
+index ab69557ffe..1a65deef31 100644
+--- a/tests/platform/stepAlgebraBoardFocus.test.mjs
++++ b/tests/platform/stepAlgebraBoardFocus.test.mjs
+@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ 
+ import {
++  focusEquationBoard,
+   focusFellToPage,
+   operationTileAfterStep,
+   operationTileKeyAction,
+@@ -262,3 +263,27 @@ test('Space on a tile chooses it as it goes down; a character goes to the box on
+   assert.equal(operationTileKeyAction(key('Tab'), { chosen: true }), null);
+   assert.equal(operationTileKeyAction(null), null);
+ });
++
++test('after a move that leaves terms to cancel the cursor goes to the equation, never to a term', () => {
++  const calls = [];
++  const equation = {
++    setAttribute: (name, value) => calls.push(`${name}=${value}`), removeAttribute: (name) => calls.push(`no ${name}`),
++    addEventListener: (type, act, options) => { calls.push(`${type} ${options.once}`); equation.leave = act; },
++    focus: (options) => calls.push(`focus ${options.preventScroll}`),
++  };
++  const asked = [];
++  assert.equal(focusEquationBoard({ querySelector: (selector) => { asked.push(selector); return equation; } }), true);
++  assert.deepEqual(asked, ['.algebra-equation-stage'], 'a term would give the pair away with hints off');
++  assert.deepEqual(calls, ['tabindex=-1', 'blur true', 'focus true']);
++  equation.leave();
++  assert.equal(calls.at(-1), 'no tabindex', 'the equation is not a stop of its own once the cursor has left');
++  assert.equal(focusEquationBoard({ querySelector: () => null }), false);
++  assert.equal(focusEquationBoard(null), false);
++
++  const move = region(board, 'const attemptMove = async', 'const localPoint', 'attemptMove');
++  const ticket = move.indexOf("const focusTicket = deferredFocusHost?.ticket({ since: 'now', channel: 'step-commit' }) || null;");
++  assert.ok(ticket > -1 && ticket < move.indexOf('makePendingMove('), 'from the moment of the press');
++  assert.match(move.slice(move.indexOf('requiredCancellationSides.length === 0')), /\} else \{\s*setCancellationFocus\(\{ ticket: focusTicket \}\);/, 'only where something is left to cancel');
++  const effect = region(board, 'if (!cancellationFocus) return undefined;', '}, [cancellationFocus', 'the cancellation focus effect');
++  assert.match(effect, /if \(ticket && !deferredFocusHost\?\.isLive\(ticket\)\) return;\s*if \(focusFellToPage\(document\)\) focusEquationBoard\(boardRootRef\.current\);/);
++});
+-- 
+2.43.0
+
+
+From e28d5a58d0a2d93ea54a447e2bf3165be504da7d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:19:01 +0000
+Subject: [PATCH 16/23] Ledger: The step solver keeps the keyboard's place
+ after a move, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json   | 4 ++++
+ .../switch-ledger/src/platform/algebra/boardFocus.js.json     | 3 +++
+ 2 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
+
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+index 587a965b7e..d219b1411e 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -1,13 +1,17 @@
+ [
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"21fb4d85a22d2614","at":"+731,13","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"6199c73c5b27f0e5","at":"+107","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
++{"key":"63031f4db2a8a7f2","at":"+1651","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"6384ca34ab8f54d9","at":"+2367","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
+ {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"70ad5e9e36de34eb","at":"+1264","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"70d0b3cc1011e4be","at":"+1254","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"7987ac1369518d2f","at":"+3160,2","box":"a","what":"The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454); waits for the owner's yes; notes/cancel-words-and-the-beam.md"},
+ {"key":"8caf94d69fc613b7","at":"+128,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
++{"key":"9938c53b9bce1141","at":"+1701","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json b/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
+new file mode 100644
+index 0000000000..528b5b4c2f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c07733dc2a2cc628","at":"+77,14","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"}
++]
+-- 
+2.43.0
+
+
+From d85eef9c501e4f8b314f571ae0793f883a19d9cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 00:34:03 +0000
+Subject: [PATCH 17/23] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writ?=
+ =?UTF-8?q?es=20z=C2=B2=20and=20z=C2=B3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/complex-plane-powers-notation.md    | 13 ++++++++++
+ src/tools/complexPlane/ComplexPlaneLab.jsx    | 12 ++++-----
+ .../assignmentChromeJourneys.mjs              | 25 +++++++++++++++++++
+ 3 files changed, 44 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/complex-plane-powers-notation.md
+
+diff --git a/docs/plans/switch-ledger/notes/complex-plane-powers-notation.md b/docs/plans/switch-ledger/notes/complex-plane-powers-notation.md
+new file mode 100644
+index 0000000000..4dbea92337
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/complex-plane-powers-notation.md
+@@ -0,0 +1,13 @@
++# Complex Plane's Powers panel writes z² and z³ (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. The owner's yes: Q10, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
++
++Follows COMPLEX-PLANE-NOTATION, so the whole tool has one notation.
++
++**What was wrong:** the Powers panel's title read "Compute z^2".
++
++**What it reads now:** "Compute z²", "Compute z³". The name of the answer's point changes the same way; it is drawn only in the teacher's Math Tools Lab, never on a student's question.
++
++**What does not:** marking, saved answers, and the shared formatter in `functions/shared`.
++
++Held by `complexWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
+diff --git a/src/tools/complexPlane/ComplexPlaneLab.jsx b/src/tools/complexPlane/ComplexPlaneLab.jsx
+index c45fe9afaa..45ff661bbb 100644
+--- a/src/tools/complexPlane/ComplexPlaneLab.jsx
++++ b/src/tools/complexPlane/ComplexPlaneLab.jsx
+@@ -27,8 +27,8 @@ import {
+ 
+ // As a student writes it: 3 + i, not 3 + 1i.
+ const complexText = (value) => formatComplex(value).replace(/(^|[^\d.])1i$/, '$1i');
+-// i, i², i³: the power as a raised number, as the hints write it, and no power on a plain i.
+-const powerOfI = (power) => (power === 1 ? 'i' : `i${String(power).replace(/[-\d]/g, (mark) => (mark === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(mark)]))}`);
++// i, i², z³: the power as a raised number, as the hints write it, and no power on a plain i or z.
++const raised = (letter, power) => (power === 1 ? letter : `${letter}${String(power).replace(/[-\d]/g, (mark) => (mark === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(mark)]))}`);
+ const COMPLEX_AXES = { x: 'Re', y: 'Im' };
+ 
+ const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
+@@ -216,8 +216,8 @@ function Powers({ questionData, feedback, submit, onAction }) {
+   return <ToolShell title="Complex Plane Lab" subtitle="Find integer powers of a complex number and watch how the size changes." badge="Algebra II · Powers">
+     <TaskCard question={questionData} task='Compute the power and its magnitude.' steps={['Multiply z by itself the required number of times.', 'Replace i² with −1 each time it appears.', 'Then find the distance of the result from the origin.']} />
+     <ToolGrid min={330}>
+-      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `z^${exponent}`, color: '#137333', isAnswer: true }]} title="Base and power" />
+-      <Panel title={`Compute z^${exponent}`}>
++      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: raised('z', exponent), color: '#137333', isAnswer: true }]} title="Base and power" />
++      <Panel title={`Compute ${raised('z', exponent)}`}>
+         <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {complexText(z)}</p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>For integer powers, multiply complex factors carefully. Magnitudes multiply too: |zⁿ| = |z|ⁿ.</p>
+         <NumberFormsLine />
+@@ -248,8 +248,8 @@ function Rotation({ questionData, feedback, submit, onAction }) {
+   return <ToolShell title="Complex Plane Lab" subtitle="Explore what multiplying by powers of i does to a point." badge="Algebra II · Multiplication as Rotation">
+     <TaskCard question={questionData} task='Multiply by the power of i, give the result, and name the net rotation.' steps={['Reduce the exponent on i modulo 4.', 'Apply that many 90° counterclockwise quarter-turns to the point.', 'Enter the new coordinates and pick the matching rotation.']} />
+     <ToolGrid min={330}>
+-      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `${powerOfI(quarterTurns)}z`, color: '#8a3ffc', isAnswer: true }]} title="Before and after rotation" />
+-      <Panel title={`Multiply by ${powerOfI(quarterTurns)}`}>
++      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `${raised('i', quarterTurns)}z`, color: '#8a3ffc', isAnswer: true }]} title="Before and after rotation" />
++      <Panel title={`Multiply by ${raised('i', quarterTurns)}`}>
+         <p><strong>Starting point:</strong> {complexText(z)}</p>
+         {/* The rule the item measures ("powers of i cycle every four turns") is not
+             written on the work: the task card's steps carry the method, and are
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index af51c593c3..210e340a0c 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -430,6 +430,31 @@ if (wanted('complexWords')) {
+     }
+     await context.close();
+   }
++  // The Powers panel: z², z³, never z^2.
++  for (const [exponent, title] of [[2, 'Compute z²'], [3, 'Compute z³']]) {
++    const { context, page } = await openOnly({ type: 'complexPlaneLab', mode: 'powers', z: { re: 1, im: 1 }, exponent });
++    const work = page.locator('.mathmaster-tool-shell');
++    for (const height of CHROMEBOOK_HEIGHTS) {
++      await setHeight(page, height);
++      const words = (await work.innerText()).replace(/\s+/g, ' ');
++      check(await work.getByRole('heading', { name: title, exact: true }).count() === 1 && !/\^/.test(words), `1366×${height}: the card says "${title}"`, words.slice(0, 160));
++    }
++    // The answer's point is drawn only where answers are shown (a teacher's bench, never a student's question), so the
++    // tool is drawn there as well, to read its name.
++    const names = await page.evaluate(async (power) => {
++      const [{ default: React }, client, { default: Lab }, { ToolRuntimeProvider }] = await Promise.all([import('/@id/react'), import('/@id/react-dom/client'), import('/src/tools/complexPlane/ComplexPlaneLab.jsx'), import('/src/tools/shared/ToolRuntimeContext.jsx')]);
++      const host = document.body.appendChild(document.createElement('div'));
++      const root = (client.createRoot || client.default.createRoot)(host);
++      root.render(React.createElement(ToolRuntimeProvider, { revealAnswers: true }, React.createElement(Lab, { questionData: { mode: 'powers', z: { re: 1, im: 1 }, exponent: power }, onAction: () => {} })));
++      await new Promise((resolve) => { setTimeout(resolve, 500); });
++      const found = [...host.querySelectorAll('svg.mathmaster-responsive-canvas text')].map((text) => text.textContent).filter((text) => /^z./.test(text));
++      root.unmount();
++      host.remove();
++      return found;
++    }, exponent);
++    check(names.length > 0 && names.every((name) => name === title.slice(-2)), `where answers are shown, the answer's point is named ${title.slice(-2)}`, names.join());
++    await context.close();
++  }
+ }
+ 
+ /* ---------------------------------------------------- mappingCircles */
+-- 
+2.43.0
+
+
+From ee8c1973b57e40485a11f21d5a923a403cdefdc4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 00:34:04 +0000
+Subject: [PATCH 18/23] =?UTF-8?q?Ledger:=20Complex=20Plane's=20Powers=20pa?=
+ =?UTF-8?q?nel=20writes=20z=C2=B2=20and=20z=C2=B3,=20box=20a?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/tools/complexPlane/ComplexPlaneLab.jsx.json            | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
+index 71def1d613..b075c5cefd 100644
+--- a/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/complexPlane/ComplexPlaneLab.jsx.json
+@@ -12,9 +12,12 @@
+ {"key":"42681118059d58d2","at":"+217","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
+ {"key":"48dad525038cb57f","at":"+79","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
+ {"key":"6dfe91b43200f47b","at":"+8","box":"d","what":"EXACT-FORM-IS-RIGHT (owner decision Q243): the student is told the forms the box takes: \"Write a decimal, a fraction or a square root.\" No mark changes here. Tests: tests/tools/exactFormIsRight.test.mjs."},
++{"key":"881ea1bf02da1f79","at":"+246,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (the owner's yes, Q10) (notes/complex-plane-powers-notation.md)"},
++{"key":"8eb3c87c5b32d795","at":"+215,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (the owner's yes, Q10) (notes/complex-plane-powers-notation.md)"},
+ {"key":"9711770c39459354","at":"+187","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
+ {"key":"a67ae18302364000","at":"+222","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
+ {"key":"a6b391e86800e44d","at":"+246,3","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
++{"key":"b0e0dde19f02bcb3","at":"+29,2","box":"a","what":"Complex Plane's Powers panel writes a raised number (the owner's yes, Q10) (notes/complex-plane-powers-notation.md)"},
+ {"key":"bc15d1af5d98fd6b","at":"+156","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"},
+ {"key":"f9ca3b004e7809bc","at":"+27,6","box":"a","what":"Complex Plane writes complex numbers and its axes as a textbook does (waits for the owner's yes) (notes/complex-plane-notation.md)"}
+ ]
+-- 
+2.43.0
+
+
+From 871613bda1d2b7ceb4a71e479fecd1fcbe15dabb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:11:54 +0000
+Subject: [PATCH 19/23] The example above an empty answer box is heard
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/example-above-is-heard.md           | 18 ++++++
+ src/InteractiveGraphWorkspace.jsx             | 10 ++-
+ src/MathInput.jsx                             |  5 +-
+ src/MultiAnswerGrader.jsx                     | 12 +++-
+ src/platform/math/mathFieldDescription.js     |  3 +-
+ tests/browser/studentAccessibleNames.mjs      | 16 +++--
+ .../assignmentChromeJourneys.mjs              | 63 +++++++++++++++++++
+ tests/platform/answerExampleHeard.test.mjs    | 61 ++++++++++++++++++
+ .../graphWorkspacePresentation.test.mjs       |  2 +
+ tests/platform/mathFieldDescription.test.mjs  |  4 +-
+ 10 files changed, 180 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/example-above-is-heard.md
+ create mode 100644 tests/platform/answerExampleHeard.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/example-above-is-heard.md b/docs/plans/switch-ledger/notes/example-above-is-heard.md
+new file mode 100644
+index 0000000000..5e1f7b3bc6
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/example-above-is-heard.md
+@@ -0,0 +1,18 @@
++# The example above an empty answer box is heard (lane: polish fixes, question screen)
++
++Box **a**: nothing on the screen changes, and what a screen reader says does. The owner's yes: O72, group 4, in the lanes lead's chat, 25 December 2026, 16:00 UTC.
++
++**What is wrong on main:** EMPTY-BOX-IS-EMPTY (polish walk, row 13) took the example out of the answer box, because it looked like an answer already typed. A plain text box used to offer that example to a screen reader as its placeholder. The line above now says it, but nothing ties the line to the box, so a student who lands in the box by keyboard does not hear it. The three tools changed by the same patch do tie theirs; the multi-answer boxes and the boxes under a graph question do not.
++
++**What changes:** the line is each empty box's description. A plain text box points at it (`aria-describedby`). A math box is given the line's words as well, because an id cannot reach the element focus lands on inside it: while it is empty it says the line, and once it holds something it says that, as before. Once an answer is marked, the mark is said first.
++
++**What does not:** anything drawn; marking; the name a screen reader gives the box; a box with no example above it, or with an author's own words in it.
++
++**The expectations that moved, and why:**
++
++- `mathFieldDescription.test.mjs`, one: how a math box's description is put together. An empty box now says the line above it. A filled box still says only what it holds, and a closed question's box nothing.
++- `tests/browser/studentAccessibleNames.mjs`, three: an empty math box described nothing; it now says that line and nothing else. What a filled box says did not move.
++
++`graphWorkspacePresentation.test.mjs` gains a line and loses none.
++
++Held by `answerExampleHeard.test.mjs` and `emptyAnswerBox` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, which reads Chromium's own accessibility tree at 1366 by 768.
+diff --git a/src/InteractiveGraphWorkspace.jsx b/src/InteractiveGraphWorkspace.jsx
+index f003aa7ef6..96e3e01100 100644
+--- a/src/InteractiveGraphWorkspace.jsx
++++ b/src/InteractiveGraphWorkspace.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useMemo, useRef, useState } from 'react';
++import { useEffect, useId, useMemo, useRef, useState } from 'react';
+ import { selfCheckCostSentence } from './platform/supports/hints/hintCopy.js';
+ import { zoomedWindow } from './graphWorkspaceViewport.js';
+ import { clientPointToViewBox, viewBoxRenderScale } from './utils/responsiveCoordinates.js';
+@@ -362,6 +362,7 @@ export default function InteractiveGraphWorkspace({
+   onSupportEvidence = null,
+ }) {
+   const mobileInteraction = useMobileInteractionMode();
++  const exampleBase = useId();
+   const svgRef = useRef(null);
+   const drawingRef = useRef([]);
+   // The browser follows a drag with a click on the same plane. When the drag
+@@ -1649,10 +1650,13 @@ export default function InteractiveGraphWorkspace({
+                 const offersAllRealNumbers = ['domain', 'range'].includes(part.kind)
+                   && String(part.notation || '').toLowerCase() === 'inequality';
+                 const answerShape = analysisAnswerShape(part);
++                // The line above the box says the example, so the box is empty and the
++                // line is its description, as in MultiAnswerGrader.
++                const exampleId = answerShape.hint && answerShape.example ? `${exampleBase}-${part.id}-example` : '';
+                 return <div key={part.id} className={`mathmaster-analysis-part mathmaster-analysis-part-${part.kind}`} style={{ marginTop: '9px', padding: '10px', borderRadius: '9px', border: `2px solid ${grade ? (grade.isCorrect ? '#188038' : '#d93025') : activeAnalysisPartId === part.id ? '#1a73e8' : 'var(--mm-tint-border)'}`, background: grade && !grade.isCorrect ? 'var(--mm-error-subtle)' : 'var(--mm-surface)' }}>
+                   <button type="button" onClick={() => setActiveAnalysisPartId(part.id)} style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'left', fontWeight: 'bold', color: 'var(--mm-text-strong)' }}><MathText>{part.label}</MathText></button>
+                   {answerShape.hint && !['point', 'inversePoint'].includes(part.kind) && (
+-                    <p style={{ margin: '5px 0 0', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4, color: 'var(--mm-text-muted)' }}>
++                    <p id={exampleId || undefined} style={{ margin: '5px 0 0', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4, color: 'var(--mm-text-muted)' }}>
+                       {answerShape.hint}
+                       {answerShape.example ? <> For example <strong style={{ color: 'var(--mm-text)' }}>{answerShape.example}</strong>.</> : null}
+                     </p>
+@@ -1688,7 +1692,7 @@ export default function InteractiveGraphWorkspace({
+                     </div>
+                     {/* Named by its part, as the point cards are. Without a name of
+                         its own the field was called "Math answer". */}
+-                    <MathInput value={analysis.answers[part.id] || ''} onChange={(value) => analysisHistory.setValue((current) => ({ ...current, answers: { ...current.answers, [part.id]: value } }))} toolProfile={analysisKeypadProfile(part)} answerFormat={analysisAnswerFormatFor(part)} showToolsInitially compact={analysisKeypadProfile(part) === 'interval'} fieldOwnRow={analysisKeypadProfile(part) === 'interval'} ariaLabel={toPlainMath(part.label)} inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
++                    <MathInput value={analysis.answers[part.id] || ''} onChange={(value) => analysisHistory.setValue((current) => ({ ...current, answers: { ...current.answers, [part.id]: value } }))} toolProfile={analysisKeypadProfile(part)} answerFormat={analysisAnswerFormatFor(part)} showToolsInitially compact={analysisKeypadProfile(part) === 'interval'} fieldOwnRow={analysisKeypadProfile(part) === 'interval'} ariaLabel={toPlainMath(part.label)} ariaDescribedBy={exampleId} describedAs={exampleId ? `${answerShape.hint} For example ${answerShape.example}.` : ''} inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
+                   </div>}
+                 </div>;
+               })}
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index cbcb263870..e67f9e32e5 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -266,6 +266,9 @@ export default function MathInput({
+   // (GradedEntryMark.jsx, VH-13).
+   ariaInvalid = false,
+   ariaDescribedBy = '',
++  // The words of a line outside the box that describe it while it is empty: an
++  // id cannot reach the keyboard sink, where focus lands (mathFieldDescription.js).
++  describedAs = '',
+   focusSignal = 0,
+   compact = false,
+   maxWidth = 540,
+@@ -510,7 +513,7 @@ export default function MathInput({
+     () => mathFieldAccessibleDescription({ value, closed: questionTerminal }),
+     [value, questionTerminal],
+   );
+-  useMathFieldDescription(mfRef, fieldDescription);
++  useMathFieldDescription(mfRef, fieldDescription || (questionTerminal ? '' : describedAs));
+ 
+   useEffect(() => {
+     const mathField = mfRef.current;
+diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
+index f726ad0c6c..2fef6926fa 100644
+--- a/src/MultiAnswerGrader.jsx
++++ b/src/MultiAnswerGrader.jsx
+@@ -459,10 +459,16 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+   const fieldBox = (field) => {
+     const grade = feedback?.partGrades?.find((part) => part.id === field.id);
+     const markId = `${markBase}-${field.id}-mark`;
++    const exampleId = `${markBase}-${field.id}-example`;
+     const { choiceOptions, inferredRequiredSymbols, requiredSymbols, answerShape, box, toolProfile, withheldKeys } = fieldPresentation.get(field.id);
+     const step = stepOf(field);
+     const stepKey = checkpointWorkKey(field.id);
+     const stepOpen = stepIsOpen(field);
++    // The line above a box it leaves empty is the box's description, so the
++    // example is still heard when focus lands there. Once graded, the mark is
++    // said first.
++    const lineWords = box.example ? [answerShape.hint, `For example ${box.example}.`].filter(Boolean).join(' ') : '';
++    const describedBy = [grade ? markId : '', lineWords ? exampleId : ''].filter(Boolean).join(' ');
+     return (
+       <div key={field.id} data-answer-box-index={safeFields.indexOf(field)} data-answer-box-kind={shouldUsePlainTextInput(field) ? 'text' : undefined} style={{ padding: '16px', border: `2px solid ${grade ? (grade.isCorrect ? '#188038' : '#d93025') : 'var(--mm-border)'}`, borderRadius: '10px', background: grade && !grade.isCorrect ? 'var(--mm-error-subtle)' : 'var(--mm-surface)' }}>
+         <label style={{ display: 'block', marginBottom: '10px', fontWeight: 'bold', color: 'var(--mm-text)' }}>
+@@ -487,7 +493,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+         {stepOpen ? (
+         <>
+         {(answerShape.hint || box.example) && !choiceOptions && (
+-          <p style={{ margin: '-4px 0 10px', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.4, color: 'var(--mm-text-muted)', fontWeight: 600 }}>
++          <p id={exampleId} style={{ margin: '-4px 0 10px', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.4, color: 'var(--mm-text-muted)', fontWeight: 600 }}>
+             {answerShape.hint}
+             {box.example ? <>{answerShape.hint ? ' ' : ''}For example <strong style={{ color: 'var(--mm-text)' }}>{box.example}</strong>.</> : null}
+           </p>
+@@ -516,6 +522,7 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+             placeholder={box.placeholder}
+             aria-label={accessibleFieldLabel(shown(field))}
+             {...gradedEntryInputProps(grade, markId)}
++            aria-describedby={describedBy || undefined}
+             autoComplete="off"
+             spellCheck={false}
+             style={{
+@@ -546,7 +553,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+             showToolsInitially={shouldUseSetInput(field) || shouldUseInequalityInput(field) || (!withheldKeys && inferredRequiredSymbols.length > 0)}
+             inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'}
+             ariaInvalid={grade ? !grade.isCorrect : false}
+-            ariaDescribedBy={grade ? markId : ''}
++            ariaDescribedBy={describedBy}
++            describedAs={lineWords}
+           />
+         )}
+         <GradedEntryMark grade={grade} id={markId} />
+diff --git a/src/platform/math/mathFieldDescription.js b/src/platform/math/mathFieldDescription.js
+index e566a2cbd1..798796091d 100644
+--- a/src/platform/math/mathFieldDescription.js
++++ b/src/platform/math/mathFieldDescription.js
+@@ -12,7 +12,8 @@
+  * the name and the role: "Slope, edit text, 3 over 4". It is said in the words
+  * MathDisplay uses for the same math (../language/mathSpeechLabel.js).
+  *
+- *   - an empty box has no description;
++ *   - an empty box has no description of its own: it says the line above it
++ *     that gives its example, where there is one (MathInput `describedAs`);
+  *   - a closed question's box has none either: nothing in it can change, and
+  *     where it can be reached its NAME carries the answer (AX01), so it is
+  *     never said twice;
+diff --git a/tests/browser/studentAccessibleNames.mjs b/tests/browser/studentAccessibleNames.mjs
+index c8730a3b0f..af85c2cbd3 100644
+--- a/tests/browser/studentAccessibleNames.mjs
++++ b/tests/browser/studentAccessibleNames.mjs
+@@ -30,8 +30,8 @@
+  *           ""), on first focus and again after typing, leaving and coming
+  *           back (MathLive rewrites the sink's label on every focus). And (AX11)
+  *           it says what it holds: the focused element's description is the
+- *           box's content in words ("3 over 4") once there is some, absent on
+- *           an empty box, and gone again when the box is cleared.
++ *           box's content in words ("3 over 4") once there is some, and on
++ *           an empty box only the line above it that gives its example, if any.
+  *   Complete badge (pass 3, A11Y-7): a finished section's "Complete" badge
+  *           on the section tabs is at least 12px.
+  * Exits non-zero on any failure.
+@@ -164,7 +164,9 @@ const focusedName = async (page) => {
+     let active = document.activeElement;
+     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+     const host = active?.getRootNode?.()?.host;
+-    return { part: active?.getAttribute?.('part') || '', host: host?.tagName?.toLowerCase() || '', hostName: host?.getAttribute?.('aria-label') || '' };
++    // The words of the line above the box that is tied to it, where there is one (its example).
++    const line = (host?.getAttribute?.('aria-describedby') || '').split(' ').filter(Boolean).map((id) => document.getElementById(id)?.textContent.trim() || `(nothing has the id ${id})`).join(' ');
++    return { part: active?.getAttribute?.('part') || '', host: host?.tagName?.toLowerCase() || '', hostName: host?.getAttribute?.('aria-label') || '', line };
+   });
+   const cdp = await page.context().newCDPSession(page);
+   await cdp.send('Accessibility.enable');
+@@ -181,7 +183,9 @@ const checkBoxNamed = async (page, field, where) => {
+   const first = await focusedName(page);
+   check(first.host === 'math-field' && first.part === 'keyboard-sink', `${where}: focus lands in the math box's keyboard sink (${first.host || 'no host'} ${first.part || first.role})`);
+   check(first.name !== '' && first.name === first.hostName, `${where}: the focused element is named "${first.hostName}" (got ${first.role} "${first.name}")`);
+-  check(first.description === '', `${where}: an empty box describes nothing (got "${first.description}")`);
++  // Moved from nothing at all: the box is empty now where the line above gives its example, so the box says that line
++  // (polish walk, row 13). With no such line it still describes nothing.
++  check(first.description === first.line && /^$|For example /.test(first.line), `${where}: an empty box says the line that gives its example, or nothing (line "${first.line}", got "${first.description}")`);
+   await page.keyboard.type('1');
+   await page.keyboard.press('Tab');
+   await field.click();
+@@ -192,7 +196,7 @@ const checkBoxNamed = async (page, field, where) => {
+   await page.keyboard.press('Backspace');
+   await page.waitForTimeout(250);
+   const emptied = await focusedName(page);
+-  check(emptied.description === '', `${where}: emptied, it describes nothing again (got "${emptied.description}")`);
++  check(emptied.description === emptied.line && /^$|For example /.test(emptied.line), `${where}: emptied, it says only that line again (line "${emptied.line}", got "${emptied.description}")`);
+ };
+ 
+ // A fraction is said in words, and what a box holds follows what is typed into
+@@ -219,7 +223,7 @@ const checkBoxDescribed = async (page, field, where) => {
+   await page.keyboard.press('Backspace');
+   await page.waitForTimeout(250);
+   const cleared = await focusedName(page);
+-  check(cleared.description === '', `${where}: cleared, it describes nothing again (got "${cleared.description}")`);
++  check(cleared.description === cleared.line && /^$|For example /.test(cleared.line), `${where}: cleared, it says only the line above it again (line "${cleared.line}", got "${cleared.description}")`);
+ };
+ 
+ const runMathBoxes = async (page, viewport) => {
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 210e340a0c..056f3f82d3 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -964,6 +964,69 @@ if (wanted('sections')) {
+   await context.close();
+ }
+ 
++/* ----------------------------------------------------- emptyAnswerBox */
++// emptyAnswerBox: where the line above an answer box gives an example, the box itself is empty, so nothing in it reads
++// as an answer already typed. A box with no example above it keeps "Type your answer", and an author's words stay.
++if (wanted('emptyAnswerBox')) {
++  const { context, page } = await openOnly({
++    type: 'multiAnswer', prompt: 'Solve the system x + y = 5, x − y = 1.', presentation: 'all',
++    answerFields: [
++      { id: 'x', label: 'x =', answer: '3', answerFormat: 'number' },
++      { id: 'w', label: 'Which method did you use?', answer: 'elimination' },
++      { id: 'm', label: 'Time taken', answer: '4', answerFormat: 'number', placeholder: 'minutes' },
++      { id: 'p', label: 'Name the point', type: 'text', answer: '(3, 2)', answerFormat: 'orderedPair' },
++    ],
++  });
++  const read = () => page.evaluate(() => {
++    const box = [...document.querySelectorAll('.mathmaster-question-stage math-field, .mathmaster-question-stage input[type="text"]')].find((element) => element.getBoundingClientRect().height > 0);
++    const words = String(box.placeholder || box.getAttribute('placeholder') || '').replace(/^\\text\{|\}$/g, '');
++    return { words, above: /For example/.test(document.querySelector('.mathmaster-question-stage').innerText), name: box.getAttribute('aria-label') || '' };
++  });
++  for (const height of CHROMEBOOK_HEIGHTS) {
++    await setHeight(page, height);
++    const box = await read();
++    check(box.above && box.words === '', `1366×${height}: the line above gives the example, and the box is empty`, JSON.stringify(box));
++  }
++  // What a screen reader is given where focus lands: Chromium's own accessibility tree, not the attributes.
++  const heard = async () => {
++    await page.locator('.mathmaster-question-stage math-field, .mathmaster-question-stage input[type="text"]').first().click();
++    await page.waitForTimeout(200);
++    const cdp = await page.context().newCDPSession(page);
++    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
++    await cdp.detach();
++    const on = nodes.filter((node) => !node.ignored && node.properties?.some((entry) => entry.name === 'focused' && entry.value.value) && node.role?.value === 'textbox').pop();
++    return { name: on?.name?.value || '', description: on?.description?.value || '' };
++  };
++  const nextPart = async () => {
++    await page.keyboard.type('3');
++    await page.getByRole('button', { name: /^Next part/ }).click();
++    await page.waitForTimeout(500);
++  };
++  const math = await heard();
++  check(/For example -?\d+\.$/.test(math.description), 'a math box is heard with the example above it', JSON.stringify(math));
++  for (const words of ['Type your answer', 'minutes']) {
++    await nextPart();
++    const box = await read();
++    check(!box.above && box.words === words, `a box with no example above it says "${words}"`, JSON.stringify(box));
++    const said = await heard();
++    check(!/For example/.test(said.description), `and it is heard with no example ("${words}")`, JSON.stringify(said));
++  }
++  await nextPart();
++  const typed = await read();
++  const text = await heard();
++  check(typed.above && typed.words === '' && text.description.endsWith('For example (2, -5).'), 'a plain text box is empty too, and is heard with the example above it', JSON.stringify({ typed, text }));
++  await context.close();
++  // The boxes under a graph question have a line of their own above them, and are empty and heard the same way.
++  const graph = await openOnly({ type: 'graphAnalysis', prompt: 'Give the domain and the range of the graph.', functionSpec: { type: 'quadratic', a: 1, h: 2, k: -3 }, analysisRequests: [{ id: 'd', kind: 'domain' }, { id: 'r', kind: 'range' }] });
++  const under = await graph.page.evaluate(() => [...document.querySelectorAll('.mathmaster-analysis-part math-field')].map((box) => ({
++    words: String(box.placeholder || '').replace(/^\\text\{|\}$/g, ''),
++    line: document.getElementById(box.getAttribute('aria-describedby') || '')?.innerText.trim() || '',
++    heard: box.shadowRoot.querySelector('[part="keyboard-sink"]')?.getAttribute('aria-description') || '',
++  })));
++  check(under.length === 2 && under.every(({ words, line, heard }) => words === '' && /For example /.test(line) && heard === line), 'under a graph the boxes are empty, and heard with the example above them', JSON.stringify(under));
++  await graph.context.close();
++}
++
+ /* ------------------------------------------------------------ dolTimer */
+ if (wanted('dolTimer')) {
+   for (const device of [CHROMEBOOK, PHONE]) {
+diff --git a/tests/platform/answerExampleHeard.test.mjs b/tests/platform/answerExampleHeard.test.mjs
+new file mode 100644
+index 0000000000..7430575ec9
+--- /dev/null
++++ b/tests/platform/answerExampleHeard.test.mjs
+@@ -0,0 +1,61 @@
++// The example above an answer box is heard when focus lands in the box (polish walk, row 13).
++//
++// The box used to hold the example as its placeholder, which a screen reader reads out in a plain text box. The box is
++// empty now, so the line above it is tied to it: by id in a text box, and as words on MathLive's keyboard sink in an
++// empty math box, because an id cannot cross into the shadow root where focus lands (mathFieldDescription.js). What Chromium makes
++// of both is read from its accessibility tree by `emptyAnswerBox` in tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++const FIELDS = [
++  { id: 'word', label: 'Name the point', type: 'text', answer: '(3, 1)', answerFormat: 'orderedPair' },
++  { id: 'value', label: 'Slope', answer: '5', answerFormat: 'number' },
++  { id: 'plain', label: 'Method', type: 'text', answer: 'elimination' },
++  { id: 'author', label: 'Time taken', answer: '4', answerFormat: 'number', placeholder: 'minutes' },
++];
++
++test('each box the example line empties is described by that line, and no other box is', async () => {
++  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { default: MultiAnswerGrader } = await server.ssrLoadModule('/src/MultiAnswerGrader.jsx');
++    const question = { type: 'multiAnswer', questionId: 'row13', prompt: 'Answer each part.', answerFields: FIELDS };
++    // What describes the box with this label: the words of every element its aria-describedby names, in order.
++    const described = (markup, label) => {
++      const [tag] = [...markup.matchAll(/<(?:input|math-field)\b[^>]*>/g)].map(([found]) => found).filter((found) => found.includes(`aria-label="${label}"`));
++      assert.ok(tag, `a box named "${label}"`);
++      const ids = tag.match(/\saria-describedby="([^"]*)"/)?.[1].split(' ') || [];
++      return ids.map((id) => {
++        const from = markup.indexOf(`id="${id}"`);
++        assert.notEqual(from, -1, `"${label}" is described by an element that is on the screen`);
++        const element = markup.slice(markup.lastIndexOf('<', from));
++        const name = element.match(/^<(\w+)/)[1];
++        // The mark is a span with one span inside it; the line is a paragraph with none.
++        const end = name === 'span' ? element.indexOf('</span>', element.indexOf('</span>') + 1) : element.indexOf(`</${name}>`);
++        return element.slice(0, end).replace(/<[^>]*>/g, '').trim();
++      });
++    };
++    const render = (props) => renderToStaticMarkup(React.createElement(MultiAnswerGrader, { question, onStateChange: () => {}, ...props }));
++
++    const open = render({});
++    for (const [label, example] of [['Name the point', /For example \(2, -5\)\.$/], ['Slope', /For example -\d+\.$/]]) {
++      const [line, ...rest] = described(open, label);
++      assert.deepEqual(rest, [], label);
++      assert.match(line, example, label);
++    }
++    assert.deepEqual(described(open, 'Method'), [], 'no example above it: nothing to tie');
++    assert.deepEqual(described(open, 'Time taken'), [], "an author's own words stay in the box: nothing to tie");
++
++    const graded = render({ feedback: { partGrades: FIELDS.map(({ id }) => ({ id, isCorrect: false })) } });
++    for (const label of ['Name the point', 'Slope']) {
++      const [mark, line] = described(graded, label);
++      assert.match(mark, /Check this$/, `${label}: the mark first`);
++      assert.match(line, /For example /, `${label}: then the line`);
++    }
++    assert.equal(described(graded, 'Method').length, 1, 'the mark alone');
++  } finally {
++    await server.close();
++  }
++});
+diff --git a/tests/platform/graphWorkspacePresentation.test.mjs b/tests/platform/graphWorkspacePresentation.test.mjs
+index 0b57e91c74..f9f96e6cf3 100644
+--- a/tests/platform/graphWorkspacePresentation.test.mjs
++++ b/tests/platform/graphWorkspacePresentation.test.mjs
+@@ -23,6 +23,8 @@ test('the example is no longer the part that gets cut off', () => {
+   assert.doesNotMatch(source, /for example x ≥ 2|for example \[2, ∞\)|analysisPlaceholderFor/);
+   // Nor is it in the field at all: there it looked like an answer already typed.
+   assert.doesNotMatch(source, /placeholder=\{answerShape/);
++  // That line is the empty field's description, so the example is still heard there.
++  assert.match(source, /ariaDescribedBy=\{exampleId\}/);
+   // The words move above the field, where they can wrap.
+   assert.match(source, /answerShape\.hint &&/);
+   assert.match(source, /For example <strong/);
+diff --git a/tests/platform/mathFieldDescription.test.mjs b/tests/platform/mathFieldDescription.test.mjs
+index 24b0a6b5d5..5e73a48d0f 100644
+--- a/tests/platform/mathFieldDescription.test.mjs
++++ b/tests/platform/mathFieldDescription.test.mjs
+@@ -167,7 +167,9 @@ test('MathInput describes its sink from the box\'s value, and not once the quest
+   const body = region(MATH_INPUT, 'export default function MathInput(', '\n  return (', 'MathInput hooks');
+   const description = body.match(/const (\w+) = useMemo\(\s*\(\) => mathFieldAccessibleDescription\(\{ value, closed: questionTerminal \}\),\s*\[value, questionTerminal\],\s*\);/);
+   assert.ok(description, 'one description, worked out from the value and whether the question is closed, once per value');
+-  assert.match(body, new RegExp(`useMathFieldDescription\\(mfRef, ${description[1]}\\);`), 'on the sink of THIS field');
++  // Moved from the description alone: an empty box says the line above it that gives its example (polish walk, row 13).
++  // A filled box still says only what it holds, and a closed question's box still nothing.
++  assert.match(body, new RegExp(`useMathFieldDescription\\(mfRef, ${description[1]} \\|\\| \\(questionTerminal \\? '' : describedAs\\)\\);`), 'on the sink of THIS field');
+   assert.match(body, /const \{ terminal: questionTerminal \} = useQuestionLifecycle\(\);/);
+   // The host keeps only its name: the description belongs where focus lands.
+   const host = region(MATH_INPUT, '<math-field', '/>', 'the math-field host');
+-- 
+2.43.0
+
+
+From 1338656db3e8832880d34e24d7a7d2cd7e13aa2f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:11:54 +0000
+Subject: [PATCH 20/23] Ledger: The example above an empty answer box is heard,
+ box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/InteractiveGraphWorkspace.jsx.json   | 7 ++++++-
+ docs/plans/switch-ledger/src/MathInput.jsx.json            | 4 +++-
+ docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json    | 5 +++++
+ .../src/platform/math/mathFieldDescription.js.json         | 3 +++
+ 4 files changed, 17 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json
+
+diff --git a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+index 52b34d6b0d..d6341e6a3d 100644
+--- a/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/InteractiveGraphWorkspace.jsx.json
+@@ -1,4 +1,9 @@
+ [
+ {"key":"5b0f66925f0aa5ab","at":"+274,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+-{"key":"6123dd18c8731072","at":"+1690,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."}
++{"key":"6123dd18c8731072","at":"+1690,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
++{"key":"70928755f6eb62cd","at":"+1659","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
++{"key":"9e4e3da1de00810c","at":"+1653,3","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
++{"key":"a1651645b4b101fe","at":"+1695","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
++{"key":"b1eda8e4b7d1e8a1","at":"+1","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
++{"key":"e5adc9496091a6d2","at":"+365","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+index 85fd4d93cb..c5367bc6ed 100644
+--- a/docs/plans/switch-ledger/src/MathInput.jsx.json
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"96a4e8006cb9a553","at":"+878","box":"a","what":"THE OWNER'S YES IS Q476. F39: the answer box's edge is a name high contrast can change"},
+ {"key":"bb5e218b5b97e365","at":"+899","box":"a","what":"THE OWNER'S YES IS Q476. F39: that name's own colour, the blue the edge has always had"},
++{"key":"cd69841dd59fb64e","at":"+516","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
+ {"key":"d33951c0c57e1246","at":"+30","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."},
+-{"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."}
++{"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."},
++{"key":"fea1a7063e09fdbd","at":"+269,3","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+index fbf01983eb..b6480ac701 100644
+--- a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+@@ -3,5 +3,10 @@
+ {"key":"2939d1e1d20b1bf9","at":"+125,2","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"},
+ {"key":"430592cca56d8346","at":"+348,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+ {"key":"62118755382ed070","at":"+214","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
++{"key":"8bd81896de10b12c","at":"+555,2","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
++{"key":"d000218ec5aa1626","at":"+524","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
++{"key":"d987746143ca3c05","at":"+461","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
++{"key":"dd72e77b042e7a66","at":"+495","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
++{"key":"fa4a23509c6e000d","at":"+466,5","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
+ {"key":"fbda95e57ce2d3cd","at":"+147","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json b/docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json
+new file mode 100644
+index 0000000000..60d160ada9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/math/mathFieldDescription.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"94e157e741825ff6","at":"+15,2","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"}
++]
+-- 
+2.43.0
+
+
+From be5ac6cdca391a2463bccd22f2e665a5b99aaa66 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:31:37 +0000
+Subject: [PATCH 21/23] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"?=
+ =?UTF-8?q?Loading=20the=20tool=E2=80=A6"?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/notes/loading-the-tool.md   | 17 ++++++++++++++
+ src/QuestionEngine.jsx                        |  2 +-
+ tests/browser/draftEditTime.mjs               |  2 +-
+ tests/browser/draftPersistence.mjs            |  2 +-
+ tests/browser/everyQuestionRenders.mjs        |  4 ++--
+ tests/browser/familyPinContainment.mjs        |  2 +-
+ .../assignmentChromeJourneys.mjs              | 22 +++++++++++++++++++
+ .../teacherWorkflow/warmupReopenJourneys.mjs  |  6 ++---
+ tests/browser/warmupReopenDraft.mjs           |  2 +-
+ tests/browser/workViewMatrix.mjs              |  6 ++---
+ tests/browser/workViewOpenerCover.mjs         |  2 +-
+ tests/platform/phoneOpenerLane.test.mjs       |  2 +-
+ .../platform/workViewMatrixFindings.test.mjs  |  6 ++---
+ 13 files changed, 57 insertions(+), 18 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/loading-the-tool.md
+
+diff --git a/docs/plans/switch-ledger/notes/loading-the-tool.md b/docs/plans/switch-ledger/notes/loading-the-tool.md
+new file mode 100644
+index 0000000000..e53d350f6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/loading-the-tool.md
+@@ -0,0 +1,17 @@
++# A tool that is loading says "Loading the tool…" (lane: polish fixes, question screen; polish walk row 356)
++
++Box **a**, a visible change with no switch. The owner's yes: Q7, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
++
++**What was wrong:** while any tool loads, the page said "Opening Work View…", though no Work View was opening.
++
++**What changes:** the words.
++
++**Tests and drivers that named the old words** now name the new ones: two platform tests and eight browser drivers. Most of the drivers wait for that line to go; with the old words they would have stopped waiting, silently.
++
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `workViewMatrixFindings.test.mjs`, eight browser drivers | "Opening Work View…" | "Loading the tool…" | exit 1, that one red; most drivers would have stopped waiting and passed |
++
++Held by `toolLoadingWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index c2b049bddc..300c1bfd85 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -2869,7 +2869,7 @@ function QuestionEngineBody({
+               {/* Named, so the phone's room under the Work View button does not
+                   open for this line and close again when the tool loads
+                   (WorkViewShell.css). */}
+-              <Suspense fallback={<p role="status" className="mathmaster-work-view-loading">Opening Work View…</p>}>
++              <Suspense fallback={<p role="status" className="mathmaster-work-view-loading">Loading the tool…</p>}>
+                 <WorkViewReadySignal span={workViewSpan} />
+                 <Tool questionData={presentationQuestion} onAction={handleMissingToolAction} draftKey={draftKey} />
+                 {/* After the tool, so its rungs are published first (hint-ladder timing). */}
+diff --git a/tests/browser/draftEditTime.mjs b/tests/browser/draftEditTime.mjs
+index a42c3e5d95..ec4ea98807 100644
+--- a/tests/browser/draftEditTime.mjs
++++ b/tests/browser/draftEditTime.mjs
+@@ -49,7 +49,7 @@ page.on('pageerror', (error) => failures.push(`page error: ${error.message}`));
+ 
+ const ready = async (sceneId) => {
+   await page.waitForSelector(`[data-draft-scene="${sceneId}"]`, { timeout: 15000 });
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 15000 });
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 15000 });
+   await page.waitForTimeout(500);
+ };
+ const go = async (index) => {
+diff --git a/tests/browser/draftPersistence.mjs b/tests/browser/draftPersistence.mjs
+index 8c688d475e..3ce1f86a93 100644
+--- a/tests/browser/draftPersistence.mjs
++++ b/tests/browser/draftPersistence.mjs
+@@ -58,7 +58,7 @@ const note = (sceneId, journey, detail) => findings.push({ sceneId, journey, det
+ const ready = async (page, sceneId) => {
+   await page.waitForSelector(`[data-draft-scene="${sceneId}"]`, { timeout: 15000 });
+   // Lazy tool chunks and MathLive both resolve after the first paint.
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 15000 });
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 15000 });
+   await page.waitForTimeout(350);
+ };
+ 
+diff --git a/tests/browser/everyQuestionRenders.mjs b/tests/browser/everyQuestionRenders.mjs
+index aa34471678..95b141b8c0 100644
+--- a/tests/browser/everyQuestionRenders.mjs
++++ b/tests/browser/everyQuestionRenders.mjs
+@@ -151,7 +151,7 @@ const readScreen = () => {
+     ].join(',')).length;
+     out.loading = [...workspace.querySelectorAll('[role="status"], [aria-busy="true"]')]
+       .some((element) => element.getAttribute('aria-busy') === 'true' || /^\s*Loading/i.test(element.textContent || ''));
+-    if (!out.loading && /^\s*(Loading\b|Opening Work View)/i.test(workspace.innerText || '')) out.loading = true;
++    if (!out.loading && /^\s*Loading\b/i.test(workspace.innerText || '')) out.loading = true;
+   }
+   const boundary = stage.querySelector('[data-harness-boundary], [data-question-resolution-failure], [data-screen-code-failed]')
+     || [...stage.querySelectorAll('[role="alert"] h3, [role="alert"] h2')].find((heading) => /could not be displayed|could not load|was just updated|could not be prepared/i.test(heading.textContent || ''));
+@@ -362,7 +362,7 @@ const showQuestion = async (page, item, { everyPart = false } = {}) => {
+     const workspace = document.querySelector('main .mathmaster-question-tool-workspace');
+     const busy = document.querySelector('main [aria-busy="true"]');
+     const loading = [...document.querySelectorAll('main [role="status"]')].some((element) => /^\s*Loading/i.test(element.textContent || ''))
+-      || /Opening Work View…/.test(workspace?.innerText || '');
++      || /Loading the tool…/.test(workspace?.innerText || '');
+     const failed = document.querySelector('main [role="alert"], main [data-question-resolution-failure]');
+     return failed || (workspace && !busy && !loading);
+   }, null, { timeout: 8000 }).catch(() => {});
+diff --git a/tests/browser/familyPinContainment.mjs b/tests/browser/familyPinContainment.mjs
+index e162678e72..511ddec9d7 100644
+--- a/tests/browser/familyPinContainment.mjs
++++ b/tests/browser/familyPinContainment.mjs
+@@ -45,7 +45,7 @@ const api = (page, expr, ...args) => page.evaluate(([source, values]) => {
+ 
+ const failurePanel = (page) => page.locator('[data-question-resolution-failure]');
+ const settle = async (page) => {
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 60000 }).catch(() => {});
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 60000 }).catch(() => {});
+   await page.waitForTimeout(SLOW ? 900 : 300);
+ };
+ const uncaught = async (page) => (await api(page, (pins) => pins.errors())).filter((entry) => entry.source === 'react.uncaught' || entry.source === 'window.error');
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 056f3f82d3..6e23d5bf72 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -931,6 +931,28 @@ if (wanted('labTeksLine')) {
+   }
+ }
+ 
++/* -------------------------------------------------- toolLoadingWords */
++// toolLoadingWords: a tool that is still loading says so, and not that Work View is opening.
++if (wanted('toolLoadingWords')) {
++  const context = await newSchoolContext(browser, { viewport: CHROMEBOOK.viewport });
++  const page = await context.newPage();
++  // The tool's own file is slow to come, as on a school's network.
++  await page.route(/TransformationsLab/, async (route) => { await new Promise((resolve) => { setTimeout(resolve, 7000); }); await route.fallback(); });
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${STUDENT}&questions=real&p3StartMin=40`, { timeout: 180_000 });
++  await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
++  await page.waitForTimeout(800);
++  await page.evaluate(askOnly, { lesson: LESSON, student: STUDENT, question: { type: 'transformationsLab', prompt: 'Match the target.', mode: 'match', family: 'absolute', target: { a: 1, h: 2, k: -1 } } });
++  await page.waitForTimeout(600);
++  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
++  const line = page.locator('.mathmaster-work-view-loading');
++  await line.waitFor({ timeout: 30_000 });
++  check(await line.innerText() === 'Loading the tool…', 'while the tool loads, the page says so', await line.innerText());
++  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/356.png` });
++  await page.locator('.mathmaster-tool-shell').first().waitFor({ timeout: 60_000 });
++  check(await line.count() === 0, 'and the line goes when the tool is there');
++  await context.close();
++}
++
+ /* ------------------------------------------------------------ sections */
+ if (wanted('sections')) {
+   const { context, page } = await openLesson(CHROMEBOOK, {
+diff --git a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
+index d203d652fb..925d734336 100644
+--- a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
++++ b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
+@@ -195,7 +195,7 @@ const openTodayWarmup = async (page) => {
+   // question waits for its pin (RT15), and the question's code then loads
+   // with the stage still on screen. Wait for the question itself.
+   await page.waitForFunction(() => !/Loading this question/.test(document.querySelector('.mathmaster-question-stage')?.innerText || ''), null, { timeout: 60000 * SLOW_FACTOR });
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 60000 * SLOW_FACTOR });
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 60000 * SLOW_FACTOR });
+   await page.waitForTimeout(600 * SLOW_FACTOR);
+ };
+ 
+@@ -473,7 +473,7 @@ const openBridge = async (device) => {
+     await next.click();
+     await device.page.waitForFunction((previous) => {
+       const text = (document.querySelector('.mathmaster-question-stage')?.innerText || '').replace(/\s+/g, ' ');
+-      return text !== previous && !document.body.textContent.includes('Opening Work View…');
++      return text !== previous && !document.body.textContent.includes('Loading the tool…');
+     }, before, { timeout: 30000 * SLOW_FACTOR });
+     await device.page.waitForFunction((source) => new RegExp(source, 'i').test(document.querySelector('.mathmaster-question-stage')?.innerText || ''), target.source, { timeout: 5000 * SLOW_FACTOR }).catch(() => {});
+   }
+@@ -641,7 +641,7 @@ const goToQ1 = async (device) => {
+   const picker = questionPicker(device.page);
+   if ((await picker.inputValue()) !== '0') await picker.selectOption('0');
+   await device.page.waitForFunction(() => /Two different lines are hiding in these cards/.test(document.querySelector('.mathmaster-question-stage')?.innerText || '')
+-    && !document.body.textContent.includes('Opening Work View…'), null, { timeout: 30000 * SLOW_FACTOR });
++    && !document.body.textContent.includes('Loading the tool…'), null, { timeout: 30000 * SLOW_FACTOR });
+   await device.page.waitForTimeout(800 * SLOW_FACTOR);
+ };
+ 
+diff --git a/tests/browser/warmupReopenDraft.mjs b/tests/browser/warmupReopenDraft.mjs
+index 21ada30901..8be423aa8a 100644
+--- a/tests/browser/warmupReopenDraft.mjs
++++ b/tests/browser/warmupReopenDraft.mjs
+@@ -67,7 +67,7 @@ const slowNetwork = async () => {
+ const url = `${ORIGIN}/tests/browser/warmupReopenDraft.html?q=${QUESTION}${FAMILY ? '&family=1' : ''}`;
+ const ready = async () => {
+   await page.waitForSelector(`[data-question-id="${QUESTION}"]`, { timeout: 120000 });
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 60000 });
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 60000 });
+   await page.waitForTimeout(300);
+ };
+ const wu = (expr, ...args) => page.evaluate(([source, values]) => {
+diff --git a/tests/browser/workViewMatrix.mjs b/tests/browser/workViewMatrix.mjs
+index e709d308b2..bd579d5a22 100644
+--- a/tests/browser/workViewMatrix.mjs
++++ b/tests/browser/workViewMatrix.mjs
+@@ -809,7 +809,7 @@ const shoot = async (page, name) => {
+  * THE TOOL ITSELF, NOT ITS PLACEHOLDER.
+  *
+  * A scene's tool is loaded on demand, and until it is the question shows
+- * "Opening Work View…" (QuestionEngine's Suspense fallback). A fixed 450ms
++ * "Loading the tool…" (QuestionEngine's Suspense fallback). A fixed 450ms
+  * after mounting was enough on a quiet machine; at a load average of 15 to 24
+  * the Systems scene was still that placeholder when its state was first read,
+  * and the run failed it for "opening Work View changed the mathematics" and
+@@ -844,7 +844,7 @@ for (const device of DEVICES) {
+     await page.evaluate((payload) => window.__mmWorkView(payload), { id: scene.id, question: scene.question });
+     await page.waitForSelector(`[data-scene-id="${scene.id}"]`);
+     if (!(await toolLoaded(page))) {
+-      problems.push({ rule: 'controls', detail: `the tool was still loading ("Opening Work View…") ${TOOL_LOAD_TIMEOUT_MS / 1000}s after the scene mounted` });
++      problems.push({ rule: 'controls', detail: `the tool was still loading ("Loading the tool…") ${TOOL_LOAD_TIMEOUT_MS / 1000}s after the scene mounted` });
+       rows.push({ device: device.id, scene: scene.id, opened: false });
+       findings.push({ device: device.id, scene: scene.id, problems });
+       continue;
+@@ -863,7 +863,7 @@ for (const device of DEVICES) {
+     const loadedInView = await toolLoaded(page);
+     await page.waitForTimeout(400);
+     if (!loadedInView) {
+-      problems.push({ rule: 'controls', detail: `the tool was still loading ("Opening Work View…") ${TOOL_LOAD_TIMEOUT_MS / 1000}s after Work View opened` });
++      problems.push({ rule: 'controls', detail: `the tool was still loading ("Loading the tool…") ${TOOL_LOAD_TIMEOUT_MS / 1000}s after Work View opened` });
+       rows.push({ device: device.id, scene: scene.id, opened: false });
+       findings.push({ device: device.id, scene: scene.id, problems });
+       continue;
+diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
+index 8b453aeaaf..93265f0a0c 100644
+--- a/tests/browser/workViewOpenerCover.mjs
++++ b/tests/browser/workViewOpenerCover.mjs
+@@ -129,7 +129,7 @@ export const hasWorkView = (size) => size.width > PHONE_WIDTH_MAX;
+ 
+ const goToQuestion = async (page, id, { opener = true } = {}) => {
+   await page.evaluate((qid) => window.__ux.go(qid), id);
+-  // Mounted, its tool loaded (the "Opening Work View…" line gone) and, where the size has one, its opener drawn.
++  // Mounted, its tool loaded (the "Loading the tool…" line gone) and, where the size has one, its opener drawn.
+   await page.waitForFunction(([qid, wantsOpener]) => {
+     const question = document.querySelector(`[data-question-id="${qid}"]`);
+     if (!question?.querySelector('.mathmaster-work-view-surface') || question.querySelector('.mathmaster-work-view-loading')) return false;
+diff --git a/tests/platform/phoneOpenerLane.test.mjs b/tests/platform/phoneOpenerLane.test.mjs
+index 25b5345cd0..8019c882c8 100644
+--- a/tests/platform/phoneOpenerLane.test.mjs
++++ b/tests/platform/phoneOpenerLane.test.mjs
+@@ -71,7 +71,7 @@ test('every row that already makes room for the button is exempt from the defaul
+     '.mathmaster-guided-notes': 'the Guided Notes card has its own room under the button (below)',
+     '.mathmaster-top-panel-row': 'the help panel\'s row starts below it',
+     '.mathmaster-closed-verdict-row': 'the closed verdict chip is the button\'s row',
+-    '.mathmaster-work-view-loading': 'the "Opening Work View…" line would otherwise open the room and close it again when the tool loads',
++    '.mathmaster-work-view-loading': 'the "Loading the tool…" line would otherwise open the room and close it again when the tool loads',
+     '.algebra-toolbar': 'Step Algebra\'s toolbar starts below it',
+     '.algebra-relation-toolbar': 'and so does the relation workspace\'s',
+   };
+diff --git a/tests/platform/workViewMatrixFindings.test.mjs b/tests/platform/workViewMatrixFindings.test.mjs
+index 525718d75e..af1af265bf 100644
+--- a/tests/platform/workViewMatrixFindings.test.mjs
++++ b/tests/platform/workViewMatrixFindings.test.mjs
+@@ -77,7 +77,7 @@ test('the standard it held them to is the one Stage 3A committed to', () => {
+   assert.ok(audit.minMobileWorkspaceShare > 0.5, 'the mathematics gets the majority of a phone screen');
+ });
+ 
+-test('the matrix reads a tool once it has loaded, not its "Opening Work View…" placeholder, and a tool that never loads fails by name', () => {
++test('the matrix reads a tool once it has loaded, not its "Loading the tool…" placeholder, and a tool that never loads fails by name', () => {
+   // A fixed 450ms after mounting read the Systems scene's placeholder at a load average of 15 to 24, and the run
+   // blamed the tool for arriving late. Each reading waits for the placeholder to go: after the scene mounts and
+   // again after Work View opens, before the state the STATE rule compares is read.
+@@ -95,8 +95,8 @@ test('the matrix reads a tool once it has loaded, not its "Opening Work View…"
+   assert.ok(mounted < firstWait && firstWait < embedded, 'the first state is read after the tool has loaded');
+   assert.ok(opened < secondWait && secondWait < openedState, 'the state in Work View is read after the tool has loaded there');
+   // Never loaded: the scene fails, and says why, rather than being measured as an empty tool.
+-  assert.match(scene, /problems\.push\(\{ rule: 'controls', detail: `the tool was still loading \("Opening Work View…"\) \$\{TOOL_LOAD_TIMEOUT_MS \/ 1000\}s after the scene mounted` \}\);\s*rows\.push\(\{ device: device\.id, scene: scene\.id, opened: false \}\);\s*findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;/);
+-  assert.match(scene, /problems\.push\(\{ rule: 'controls', detail: `the tool was still loading \("Opening Work View…"\) \$\{TOOL_LOAD_TIMEOUT_MS \/ 1000\}s after Work View opened` \}\);\s*rows\.push\(\{ device: device\.id, scene: scene\.id, opened: false \}\);\s*findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;/);
++  assert.match(scene, /problems\.push\(\{ rule: 'controls', detail: `the tool was still loading \("Loading the tool…"\) \$\{TOOL_LOAD_TIMEOUT_MS \/ 1000\}s after the scene mounted` \}\);\s*rows\.push\(\{ device: device\.id, scene: scene\.id, opened: false \}\);\s*findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;/);
++  assert.match(scene, /problems\.push\(\{ rule: 'controls', detail: `the tool was still loading \("Loading the tool…"\) \$\{TOOL_LOAD_TIMEOUT_MS \/ 1000\}s after Work View opened` \}\);\s*rows\.push\(\{ device: device\.id, scene: scene\.id, opened: false \}\);\s*findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;/);
+   // What it checks is unchanged: the two readings are still compared.
+   assert.match(scene, /if \(JSON\.stringify\(openedState\) !== JSON\.stringify\(embedded\)\) \{[\s\S]*?problems\.push\(\{ rule: 'state', detail: 'opening Work View changed the mathematics' \}\);/);
+ });
+-- 
+2.43.0
+
+
+From 976e6f337923c10472466fb2bc74ddadb46e57da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:31:37 +0000
+Subject: [PATCH 22/23] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading?=
+ =?UTF-8?q?=20says=20"Loading=20the=20tool=E2=80=A6",=20box=20a?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/QuestionEngine.jsx.json | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 45d35a610d..fc7bd8f699 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -49,6 +49,7 @@
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (the owner's yes, Q7) (notes/loading-the-tool.md)"},
+ {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
+-- 
+2.43.0
+
+
+From e68fd070fe187d3bff63da236b4474c3d26e45f5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 22:40:49 +0000
+Subject: [PATCH 23/23] Ledger: one row of main's is as main has it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../plans/switch-ledger/src/components/staar/StaarShell.css.json | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+index 7c85652035..6dd39aaf09 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -1,7 +1,6 @@
+ [
+ {"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
+ {"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
+-{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"},
+ {"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"},
+ {"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
+ ]
+-- 
+2.43.0
+

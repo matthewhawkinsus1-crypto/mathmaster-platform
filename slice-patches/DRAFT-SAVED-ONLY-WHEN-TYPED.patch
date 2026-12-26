@@ -1,4 +1,4 @@
-From bf302c45a5fc5567c63be3b70865a5bdd1f747d3 Mon Sep 17 00:00:00 2001
+From cbbfdc80eecbd84331eae19ebd3fc00c41589485 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 17:45:54 +0000
 Subject: [PATCH 1/2] "Draft saved" only under a question a student typed in
@@ -50,10 +50,10 @@ index 0000000000..d23dce6120
 +
 +Held by `submitAndFinish.test.mjs`.
 diff --git a/src/App.jsx b/src/App.jsx
-index 6953d3786f..082ad5da1e 100644
+index 13625348a2..7ec3f0def3 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -2146,7 +2146,7 @@ function App() {
+@@ -2145,7 +2145,7 @@ function App() {
      ? describeDraftSaveProblems(draftSaveProblemsFor({ studentId: user?.id, assignmentId: activeAssignmentId }))
      : null;
    const studentSaveLineShown = studentPersistenceStatus !== 'idle'
@@ -62,7 +62,7 @@ index 6953d3786f..082ad5da1e 100644
    // A routine line is not drawn on a phone (saveStatusModel.saveLineIsRoutine).
    const studentSaveLineRoutine = saveLineIsRoutine({ persistenceStatus: studentPersistenceStatus });
    // What the save line says aloud: only when the student must act.
-@@ -3697,6 +3697,8 @@ function App() {
+@@ -3699,6 +3699,8 @@ function App() {
        if (!queued) return;
        checkpointFingerprintRef.current.set(documentId, fingerprint);
        setStudentOutboxDepth((depth) => depth + 1);
@@ -273,7 +273,7 @@ index 40840f07cb..8294461816 100644
 2.43.0
 
 
-From b0364e89dcfaae51bbc5e6eba903dff279069e1b Mon Sep 17 00:00:00 2001
+From 2ea514bd6e47cf977965a677af1fea3c76adfe58 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 17:46:00 +0000
 Subject: [PATCH 2/2] Ledger: "Draft saved" only where typed, box a
@@ -301,23 +301,23 @@ index d23dce6120..b57768c899 100644
  
  | Check | Old | New |
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 61c9a1dcef..28a6af9fab 100644
+index 59c27225e3..ee86ffde29 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -13,6 +13,7 @@
+@@ -14,6 +14,7 @@
  {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"3d6167eafd6c073a","at":"+3700,2","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"},
  {"key":"49e0164a9e7abef7","at":"+153","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"49fdee3f01091f7b","at":"+3642","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
-@@ -42,5 +43,6 @@
- {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
- {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+@@ -50,5 +51,6 @@
  {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
--{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
-+{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"f58c7cdb9352a14c","at":"+3643,0","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+-{"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"}
++{"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 +{"key":"fab4116490fbd20b","at":"+2149","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json b/docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json
