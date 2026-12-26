@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 23:25 UTC: the keyboard lane's five on the new main: CONFIRMED
+
+**Covers:** `claude/lane-keyboard-names-new-views` at `f09be7bfa`, base main `7205e19b49f0` with the 82 files of the rejoined fourth set (tree `88e52fb3442d`, built by me). Every tree is the lane's.
+
+| Patch | sha256 | Tree | Against the cut I took |
+|---|---|---|---|
+| 1 `NEW-VIEWS-KEEP-KEYBOARD-PLACE` | `7098ca1ca44061bb624e68171fff16ead0fe3a57f70b1ecaadb0c1962671396f` | `52510407ac24` | smaller, read below |
+| 2 `NEW-VIEWS-NAMES-SAY-WHO` | `a5a14b2c51a60a1bb61518e2fa834c80902c61ff466653f8e92e4ad1f8a6b52e` | `55a48bd2aba0` | same bytes |
+| 3 `NEW-VIEWS-FIND-HEARD` | `e2de1f7093a021f534523bbefcfddc8bd8ed4d73497981d5a0922a7b56f75434` | `40c53eaa52fa` | same bytes |
+| 4 `NEW-TEACHER-VIEW-PAGE-TITLES` | `82a4fdee48bbb35ff17305d450b5ba8a58290885afc2ba763713c6344a8c6cb1` | `ceec424fe02a` | same lines, records moved |
+| 5 `NEW-VIEWS-STUDENT-HEARD` | `4eeb704a7174200a46b1f31840e4ff632f8b8c6b0c6575e109c8d06514732ee9` | `71a6644760a9` | same lines, records moved |
+
+**All five CONFIRMED.** The owner's words are owed as before: my earlier entries on 2 and 5 stand, and 5 stays **TAKE once the owner says yes.**
+
+**What moved in patch 1.** Its own "Skip to main content", with the import and the style rule, is gone, because main now draws that link first in the student's frame. I checked that nothing is lost: main hands the link to the frame, draws it before the places, and has its own rule hiding the second one, so a student meets one link, not two. The patch's browser steps still ask for exactly one. What is left is one import and one effect under main's own `drawsTop`, which is the same condition the old line used, so a secure exam still keeps its own keyboard handling. Two breaks of mine each go red: the effect taken out, and its condition turned round.
+
+**Ledger:** 0 for the five in one step, from main and from the set. Patch 4 alone on patch 3 exits 1, as in earlier cuts: it lands with patch 1. **Near tests:** 1,735 of 1,735 in 166 files, none skipped. No server write, callable, list of a whole role, or comparison of districts is added.
+
+**Not run by me on this base:** any browser job, so the one link is read in the code here and not seen on the screen; first load; `tests/tools` beyond the near ones; CI's plain checks.
+
 ## 26 December 2026, 23:15 UTC: row 37 and the sample district view on the new main, and one file of records: CONFIRMED
 
 **Covers,** all on `claude/lane-coordinator-reports-design` at `7c820cdf75`, base main `7205e19b49f0` with the 82 files of the rejoined fourth set, whose end tree I built myself: `88e52fb3442d`, ledger 0 from main.
