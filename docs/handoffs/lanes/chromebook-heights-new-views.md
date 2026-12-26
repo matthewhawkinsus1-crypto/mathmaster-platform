@@ -2,6 +2,18 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 26 December 2026, 15:11 UTC: the three files on the fourth set
+
+The fourth set, rejoined on main (`claude/lane-polish-fixes-assignments-library` at `bd30b7bb8`, `slice-patches/fourth-set-on-main/`), ends at tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`; the older `25d7b23ae8eb` is gone. It lands first, so **use these**, in this order:
+
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `on-fourth-set/NEW-VIEWS-SCHOOL-HEIGHTS` | `96f143a6e330d2d27c90f0d0662c97a783167132e373071838497b0326d8721e` | `0858304d2826dc67afe8821667c23a0863ddbf63` |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP`, as below | `d0784914aeff` | `aa49e047c2cf6531ac32853fec8ab0a1f206a31e` |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT`, as below | `e8613c59bdd2` | `46b30006ebc9e6c06a34c8bc9cb3d232afde7031` |
+
+Only ledger records moved in the first: every code and test line is that of `501253cdd3ca`, the cut for bare main. Ledger 0 in one step.
+
 ## 26 December 2026, 15:01 UTC: on main `f92c3c2183ee`; three of the six files are withdrawn
 
 Main's new student view has its own frame now: the task card stands to the left of the work, the tools to the right, and today's name bar and yellow Warm-Up banner are not drawn. **I measured every fault again on main alone before keeping its repair.** Nothing of this lane is on main yet.
