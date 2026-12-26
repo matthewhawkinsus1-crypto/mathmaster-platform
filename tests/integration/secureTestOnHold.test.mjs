@@ -15,6 +15,8 @@ import { TEST_AVAILABILITY_POLICY } from '../../functions/shared/testCycleAvaila
 import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
 import { db, fns, readRecord, refusal, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
 import { bankHolds, givenBeforeTheHold, publishedSecureFiles, withNewNumbers } from './support/testGivenBeforeTheHold.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 // This file's own namespace (CI08): every integration file shares one emulator.
 const CLASS_ID = 'hold-class';
@@ -60,7 +62,8 @@ const openings = () => {
 before(async () => {
   for (const [classId, student, period] of [[CLASS_ID, STUDENT, 'Period 3'], [OTHER_CLASS, OTHER_STUDENT, 'Period 4']]) {
     // eslint-disable-next-line no-await-in-loop
-    await db.collection('classes').doc(classId).set({ name: 'Hold', course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord: TEACHER_EMAIL, status: 'active' });
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    await db.collection('classes').doc(classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Hold', course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord: TEACHER_EMAIL, status: 'active' });
     // eslint-disable-next-line no-await-in-loop
     await db.collection('grades').doc(student).set({ displayName: student, classId, classPeriod: period, assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: {} });
   }

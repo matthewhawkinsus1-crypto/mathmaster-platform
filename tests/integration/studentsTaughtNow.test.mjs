@@ -54,8 +54,9 @@ const teamsDocId = (classId, key) => `${classId}~${createHash('sha256').update(`
 
 before(async () => {
   await Promise.all([A, B].map((email) => db.collection('teacherDirectory').doc(email).set({ email, active: true })));
-  await db.collection('classes').doc(CLASS_A).set({ name: 'Algebra, period 1', period: 'Period 1', teacherOfRecord: A, status: 'active', course: 'algebra1' });
-  await db.collection('classes').doc(CLASS_B).set({ name: 'Algebra, period 4', period: 'Period 4', teacherOfRecord: B, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS_A).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Algebra, period 1', period: 'Period 1', teacherOfRecord: A, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(CLASS_B).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Algebra, period 4', period: 'Period 4', teacherOfRecord: B, status: 'active', course: 'algebra1' });
   const row = (id, classId, teacher) => db.collection('grades').doc(id).set({
     classId, assignedTeacherEmail: teacher, status: 'active', displayName: NAMES[id], sisStudentId: SIS[id], gradesByAssignment: {},
   });
@@ -337,7 +338,7 @@ test('Classroom grades: a new grade goes to the course of the student\'s teacher
 
 test('weekly Path grades: a course mapping left by the class\'s earlier teacher is not used', async () => {
   const classId = `${RUN}-handed-over`;
-  await db.collection('classes').doc(classId).set({ name: 'Handed over', period: 'Period 2', teacherOfRecord: B, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Handed over', period: 'Period 2', teacherOfRecord: B, status: 'active', course: 'algebra1' });
   await mapping(A, `${RUN}-course-old`, classId);
   const run = () => fns.runWeeklyPathClassroomSyncNow.run(asB({ classId, weekKey: '2026-12-14', dryRun: true }));
   assert.equal((await run()).reason, 'class_is_not_linked_to_a_google_classroom_course');
