@@ -170,7 +170,7 @@ export default function StartingValuesPage({ classes = [], initialClassId = null
       await changed();
       setMessage({ ok: true, text: `Saved for ${forWhom}. New lessons start this way. Lessons already made do not change.` });
     } catch (error) {
-      if (/aborted$/.test(String(error?.code || ''))) { setEdits({}); await changed(); }
+      if (String(error?.code || '').endsWith('aborted')) { setEdits({}); await changed(); }
       setMessage({ ok: false, text: refusedInWords(error) });
     } finally {
       setBusy(false);

@@ -77,7 +77,7 @@ test('Create and Assign starts with the sections, questions and versions chosen'
 });
 
 test('the classes that start differently are named, for what this lesson has', () => {
-  const valuesOf = (id) => ({ a: first, b: first, c: second, d: resolveTeachingSettings({ class: { ...{ dueDays: 3, lateDays: 10, warmupClosesAfter: 12, practiceDoor: 'closed' }, exitTicketMinutes: 9 } }) }[id]);
+  const valuesOf = (id) => ({ a: first, b: first, c: second, d: resolveTeachingSettings({ class: { dueDays: 3, lateDays: 10, warmupClosesAfter: 12, practiceDoor: 'closed', exitTicketMinutes: 9 } }) }[id]);
   assert.deepEqual(classesStartingDifferently(['a', 'b', 'c', 'd'], valuesOf, ALL), ['c', 'd']);
   assert.deepEqual(classesStartingDifferently(['a', 'd'], valuesOf, ['classwork', 'practice']), [], 'a lesson with no exit ticket');
   assert.deepEqual(classesStartingDifferently([], valuesOf, ALL), []);
