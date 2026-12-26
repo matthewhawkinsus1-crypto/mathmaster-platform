@@ -96,7 +96,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 22:50 UTC, 26 December: a clash to tell you of, integrator: rows 42 and 43 and `src/platform/district/`
+## 22:48 UTC, 26 December: a clash to tell you of, integrator: rows 42 and 43 and `src/platform/district/`
 
 By your note of 22:35 I tell you the clash. **The solver fourteen (rows 42 and 43), in their first file SOLVER-SUPPORT-0, add lines in `src/platform/district/districtLaterScreens.js`: a switch `solverSupport: false` and its screen entry.** They also change `functions/shared/districtFeatures.mjs` and `districtFeatureGate.mjs`. R1 did not move those three files. **Do those lines stay as they are, or should the switch be declared another way?** The lane changes nothing there until you say. No new callable, trigger, server write or role-wide browser list in the fourteen; files 3A and 3B add solver fields to what the existing submission and checkpoint functions already write, and their emulator suites will be run again on the new main, since the server now labels what it creates.
 
