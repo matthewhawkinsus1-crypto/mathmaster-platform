@@ -17,3 +17,5 @@ The fourth set rejoined: tree `88e52fb3442d`. **No file of this lane changed for
 **Why 1 in one step for rows 483 and 99:** their lines stand right beside lines of the heights file and of the eleven. Counted from main with those not merged, two neighbours are one hunk, and its record has another key. Landed after them, as they must be, the ledger is 0. If someone joins them in ONE pull request, the records are joined then.
 
 `fourteen-after-answer-kept/` is VOID: it was cut on ANSWER-KEPT `86492909d063`, which its lane has withdrawn.
+
+**Near tests, once, on everything together** (the set, the eleven, the fourteen, Start over, 99, 711, 102, the heights file, 483; tree `b1ca09ca3991`): 7,483 of 7,483 in 701 files, 0 skipped, 26 December, 23:07 UTC. No browser job and no emulator suite yet.
