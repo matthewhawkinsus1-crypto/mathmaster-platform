@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-26, 20:47 UTC: row 277, new cut: its sentence is held to the app's one sentence for a refused save
+
+`MOVE-TO-FOLDER-SAYS-IF-IT-FAILED.patch`, sha256 `3f2b6d3ede757357f99ecdf0fc82cd6d165fdc12aa58952a8ae48f55c073f8f1`, on `a03ea60b50c3`: tree `b0b28e4449029e8589230d3d3cb43b1a5a6c70e0`; after the two ready pieces `ce4094b935624545a9f53af68326bc2bba1c17df`. Ledger 0, lint 0. **No source line changed since `ef22689b968a`:** one test and the note.
+
+- **The same words, not the helper.** `REFUSED-SAVES-SAID-PLAINLY` (the empty-states lane, `9a2f60494c04`) says "Something went wrong on our side. Try again in a moment." This patch says exactly that. Its helper, `teacherErrorSentence`, was tried here and measured: 18 bytes more in a student's first load and 28 in a teacher's. So the two screens write the sentence out, and the test compares them with the helper's own sentence: red if either changes.
+- **The lead, 20:47 UTC, in full:** "277: a fault, but its sentence is new words a teacher reads, so it is the owner's (I put it to him now); also check your sentence against the empty-states lane's REFUSED-SAVES-SAID-PLAINLY (claude/lane-empty-loading-error-states, 9a2f60494c04; it words refused saves across the app and waits for his E5): use its helper and its wording for "our side" if it has one, so two lanes do not say the same thing two ways; say which you did. Audit: audit three; send it there. Run teacher-new-view and the one CI job that opens Assignments once. Next: nothing. Stay idle; N102 to N105 are with the owner and none is built until he answers."
+- **Running now:** `teacher-new-view` and `app-urls` (it opens Assignments, and holds the check of refused controls).
+
 ## 2026-12-26, 20:45 UTC: row 277 is built: Move to Folder says so when the save is refused
 
 `slice-patches/assignments-library/MOVE-TO-FOLDER-SAYS-IF-IT-FAILED.patch`, sha256 `ef22689b968a048f3e6a87342b84d8ab22d684635f23fc9c2380440d0f990914`.
