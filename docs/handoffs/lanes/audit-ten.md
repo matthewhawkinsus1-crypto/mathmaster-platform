@@ -90,7 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
-| District R1 joined to main `f92c3c2183ee`: commit `781c75a3a977`, tree `4c52f8abe9f7` | **TAKE WITH CHANGES**. One line refuses a question repair between an older and a newer lesson; one test fails |
+| District R1 joined to main `f92c3c2183ee`: commit `065a6bcab8e0`, tree `aaff82028b58` | **TAKE**. Both changes owed at `781c75a3a977` are made |
 | #1016, the joining only, head `331d9694e526`, tree `2a67e105fa8f`, on main `2b184350aae7` | **TAKE**. Each part is the audited change and nothing more |
 | TESTS-REACH-OUT `6cfef640d6f7…` (student view frame lane), tests only, on main `e079f93ece87` | **TAKE**. Two test files no longer ask the live project, and prove as much as before |
 | EXACT-ENDS `9f9ef8081877…` (built-in AI lane), on #1013 `6a770f227557` | **TAKE**. Inside #1013 nothing is owed; as its own pull request after #1013, its ledger records are written again |
@@ -1316,7 +1316,21 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
 
-## District R1 on main `f92c3c2183ee` (26 December): TAKE WITH CHANGES
+## District R1, the two changes made: `065a6bcab8e0` (26 December): TAKE
+
+Two commits on `781c75a3a977`, tree `aaff82028b58`. Four files: the fix, its tests, the ledger and a note.
+
+- **The fix** is the one asked for: a missing label is read as the current district's, on both sides.
+- **The tests:** the audit record's expectation gains the label, so it is stricter. A new test covers all four mixes and another district's source. 18 of 18 on the emulator; with the old comparison put back, the new test goes red. No test name is lost.
+- **Ledger** from main: 0. Lint: 0.
+
+**Is any other comparison new since `d9b7ad8b57e4` reading "no label" as another district?** None found that R1 turns wrong. I searched every added line of `functions`, `functions-path-admin`, `scripts`, `src` and `firestore.rules` for a label being read:
+
+- **Browser and rules:** none.
+- **Functions:** the status-list clean-up reads a missing label as the current district's. The two job queries by label run only with `scopeJobWalks`, which is off. Student goals (`functions/mathPathFunctions.js:1620`) refuse a class with no label. R1 does not change that, since they also need a label on the sign-in; but once sign-ins carry one, a class not yet backfilled still has no goals.
+- **Scripts:** the student purge leaves out rows with no label, and counts them, unless told `--assume-current-district`; then it takes both kinds. Its leftover search and the account purge treat only a different label as another district. Three read-only reports (`blankAttemptsCount`, `lateArrivalsCount`, `literalKeysReport`) list unlabelled records under their own heading, so one district shows as two; the totals are right.
+
+## District R1 on main `f92c3c2183ee`, first read (26 December): TAKE WITH CHANGES
 
 The question: does anything that came onto main since `d9b7ad8b57e4` go wrong once `stampNewWrites` and `dualWriteDistrictSettings` are on?
 
