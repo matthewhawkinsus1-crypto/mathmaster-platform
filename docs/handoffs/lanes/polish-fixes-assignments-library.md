@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-26, 14:43 UTC: THE FOURTH SET ON MAIN: unit suite, tools tests and first load are through
+
+On `25d7b23ae8eb`, one browser check away from the end tree `a03ea60b50c3`:
+
+| What | Asked | Passed | Red |
+| --- | --- | --- | --- |
+| The whole platform suite | 24,924, of which 2 skipped | 24,921 | 1, `testsAffected.test.mjs`, "over past pull requests" |
+| The same file on bare main `f92c3c2183ee`, in this clone | 5 | 4 | the same 1: the clone's history is shortened |
+| `tests/tools` | 2,201 | 2,201 | 0 |
+
+**First load by content against main:** sign-in 0, student Home −5 bytes, teacher Home −1,884 bytes; the budget check passes. **So N51 falls away:** set B alone added 3 bytes to each Home; in the fourth set, which is how it lands, both are smaller than main's.
+
+**Browser jobs start now on `a03ea60b50c3`.**
+
 ## 2026-12-26, 14:36 UTC: THE FOURTH SET: the check is mended; end tree `a03ea60b50c3`
 
 - **The student screens lane's new cut is in as commit 42** (`92c28f7d57e4`): one line of `assignmentChromeJourneys.mjs`, with its reason. That lane ran the part alone on this end tree: exit 0, and exit 1 with the old line. Its audit is asked.

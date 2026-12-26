@@ -33,4 +33,4 @@
 
 **Before Gate Rider or Plane Space is switched on,** the case review needs the tool's name in `src/components/teacher/caseReview/questionKind.js`; its test goes red without it. Gate Rider's is in its held switch-on patch; Plane Space's is the first commit of `../assignments-library/AFTER-SET-B-THREE.patch`.
 
-Some titles and notes say "HELD" or "for the owner's yes": they were written before the owner's answers of 25 December. **Still open with the owner:** N51 (3 bytes more on each Home's first load, from set B) and X6 (a pasted reply cannot mark an exit ticket; if no, commits 19 to 23 need a new cut).
+Some titles and notes say "HELD" or "for the owner's yes": they were written before the owner's answers of 25 December. **First load against main:** sign-in 0, student Home 5 bytes smaller, teacher Home 1,884 bytes smaller, so N51 (3 bytes more from set B alone) falls away. **Still open with the owner:** X6 (a pasted reply cannot mark an exit ticket; if no, commits 19 to 23 need a new cut).
