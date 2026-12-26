@@ -6,19 +6,19 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 
 | | Rows |
 | --- | --- |
-| Gone already, on the base or in the third set | 11 |
+| Gone already, on the base or in the third set | 10 |
 | Already built, the whole row or all that the page gives to nobody | 26 |
 | Built in part: only the last column is still free | 25 |
 | On files that are not in the base: nobody can build these now | 15 |
 | Old screen only: left, by the page's own rule | 8 |
 | Open, but not simply free to claim | 28 |
-| Free, as far as this search shows | 158 |
+| Free, as far as this search shows | 159 |
 
 ## Before you claim a row
 
-- **158 rows are free by this search. 9 of them have been claimed since** (named in the last column), which leaves 149.
-- **27 were looked at by the solver lane on 26 December,** on main with the fourth set (`a03ea60b50c3`); the last column says what it found. Sizes and exact words: `docs/handoffs/lanes/solver-anywhere-design.md` on `claude/lane-solver-anywhere-design`, "The free survey rows".
-- **117 say "Check first".** Another lane has an unmerged patch in the same file. The list at the foot of this page names each patch. It is a reason to look, not a sign that the row is cured.
+- **159 rows are free by this search. 9 of them have been claimed since** (named in the last column), which leaves 150.
+- **28 were looked at by the solver lane on 26 December,** on main with the fourth set (`a03ea60b50c3`); the last column says what it found. Sizes and exact words: `docs/handoffs/lanes/solver-anywhere-design.md` on `claude/lane-solver-anywhere-design`, "The free survey rows".
+- **118 say "Check first".** Another lane has an unmerged patch in the same file. The list at the foot of this page names each patch. It is a reason to look, not a sign that the row is cured.
 - **14 have no file I could fix on,** so nothing could be checked for them. The rest had no such patch.
 - **I read the opening lines of every patch's note on that list** against the rows, and the code of the likely ones. Five rows left the free table: N9 and 735 (built), 484 (already on `main`), 199 and 211 (built in part). Two that came close stay free, 277 and 98: `SETTINGS-NOT-SAVED-OVER` says when a folder is not added, renamed or removed, not when a lesson is not moved; `CASE-REVIEW-READS-CLEAR` changes that page and leaves the 14 tabs.
 - **Which file:** the page names it for some rows. For the others I found it by the words on the screen, so a cure in a second file can still be missed.
@@ -32,11 +32,11 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 - **"Free" means nothing was found. It is not proof.** A cure under quite different words, or not pushed yet, would be missed. Post the claim line first, as always.
 - **sha256** is the first 12 characters. Where a patch was cut more than once I give one cut; its lane's page names the newest.
 - **On #1015's head `07714767a9ef`,** these do not go on by themselves, because of code, a test or a CI file, and need the patch before them or a new cut: rows 93, 218, 250, 679, 696, 708 (its first half), N4, N41, 172 and 490. The others do, some of them with their ledger records to be made again.
-- **Corrected 26 December, from the solver lane's look at the screens:** 75 and 397 are gone and left the free table.
+- **Corrected 26 December, from the solver lane's look at the screens:** 397 is gone and left the free table. That lane also called 75 gone; it is not: the card is in `QuestionEngine.jsx`, line 3905, and shows after a last miss too.
 - **Corrected again 25 December, 23:51 UTC:** N9, 735, 484, 199 and 211 left the free table; the file check and the column of rows held since were added.
 - **Corrected 25 December, 23:43 UTC:** the first version called row 108 and part of row 189 built by patches that had been withdrawn. No other patch named here is under a ruling of that kind that I could find.
 
-## Gone already, on the base or in the third set (11)
+## Gone already, on the base or in the third set (10)
 
 | Row | What the page says | Where it went |
 | --- | --- | --- |
@@ -49,7 +49,6 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 687 | A small empty grey box stands above "y =", where the formula would be. | Read in the code: `src/LiteralGrader.jsx` draws the box only for a formula |
 | 651 | "week of 2026-12-14" and "Nico Ashdown", under a table with "Dec 9, 2026" and "Ashdown,  | The names: third set (#1015), `WEEKLY-PATH-NAMES-LAST-FIRST` `c53d63677975`, `lane-student-view-screens`. The date: `STUDENT-RECORDS-IN-WORDS` `c79f56c70964`, `lane-walk-coordinator-admin` (not merged) |
 | N87 | The "Question complete" label sits half under the lesson strip. | Not seen by the worksheet lane, nor by this one in 8 runs, both student views; on a laptop the whole label can be behind the pinned task card |
-| 75 | "Exit ticket (DOL) complete ✓ section milestone" directly under "That was your only try. | The solver lane, 26 December, and this lane: the words are nowhere in the code. Not looked at on a screen |
 | 397 | 5x − 5x stays on the right and cannot be crossed out. Simplify does clear it. | The solver lane, 26 December, on a screen: the race board lets the two terms be crossed out. `lane-solver-anywhere-design` |
 
 ## Already built, the whole row or all that the page gives to nobody (26)
@@ -179,13 +178,14 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 622 | "Module 3" in December. The class did Module 4's subject in November. | The made-up demo school only |  |
 | 716 | "Shortcut: press Enter again to continue." on a screen with no keyboard. | Waits for ONE-NEXT-BUTTON, which changes the same lines |  |
 
-## Free, as far as this search shows (158)
+## Free, as far as this search shows (159)
 
 | Row | What the page says | Unmerged patches of other lanes in its file (how many) | Held, or looked at, since the survey |
 | --- | --- | --- | --- |
 | 66 | On the basic calculator the blue "=" sits alone on a last row at the left. The drag hand | **Check first:** `CalculatorPanel.jsx` (7) | Seen: mostly gone on the scientific calculator; the small handle stays. The four-function one was not seen |
 | 70 | "Draft saved on this device. You may keep working." before anything is typed. In a Warm- | **Check first:** `saveStatusModel.js` (1) | Seen: gone on a classwork question, laptop, both views. The Warm-Up line was not looked at |
 | 71 | Before the question: "This has one try — a hint is available. Hints never lower your gra | **Check first:** `QuestionEngine.jsx` (19) | Seen: real |
+| 75 | "Exit ticket (DOL) complete ✓ section milestone" directly under "That was your only try. | **Check first:** `QuestionEngine.jsx` (19) | Real, by reading the code; not seen |
 | 74 | Three or four lines of instructions above every question. In the inequality game, "Tap t | **Check first:** `GraphFeatureRushRound.jsx` (1) |  |
 | 77 | Tied champions stand at different heights, and others tied for first are listed below as | **Check first:** `LiveChallengeArenaProjector.jsx` (6) |  |
 | 78 | "T-1st" on one board, "T-1" on the other; names centred on one and left on the other; ti | **Check first:** `challengeStandingsModel.js` (2), `LiveChallengeArenaProjector.jsx` (6) |  |
