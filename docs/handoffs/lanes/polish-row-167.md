@@ -2,6 +2,16 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## Row 583: the list of answers that arrived after the close, 26 December
+
+**`slice-patches/LATE-ANSWERS-LOOK-AFTER-ROW-60.patch`**, sha256 `f9eabcce21470b66fbc7d47c33fd2a9eca62e5aabf4247ed9aeffe48bc484988`, on the five below (tree `32786021760a`): tree `5fb997d7371e8a6aedcb67e58cbb6cf5f0f9db8e`. A visible change: it waits for the audit and for the owner's yes.
+
+- **What was wrong:** on a tablet and a laptop the two buttons were squeezed into a ragged stack; the student, the lesson and three full dates ran on as one line; on a phone a date broke in the middle and the question's Cancel fell to a line of its own; on the classic Home the list touched the card below.
+- **What changes:** the buttons stand side by side while they fit; the three times stand under the student and the lesson, a little smaller, each one whole; a little more room in a row; 16 pixels before the next card on the classic Home.
+- **What does not:** any word, what a button does, the order of decisions, what is counted, and where a decided row's line stands (the accessibility lane's change, on main).
+- **Pictures, made-up students:** [phone, before and after](polish-row-167/late-answers-phone-before-after.jpg), [laptop](polish-row-167/late-answers-laptop-before-after.jpg).
+- **Checked:** both teacher views at 390, 768 and 1366, and at 390, 360 and 1366 with text at 200%: no page slides sideways. Four breaks made on purpose each turn the `late` journey red (buttons squeezed, a date broken, no room under the buttons, Cancel alone). Near tests 3,497 of 3,497. Ledger 0. The `teacher-new-view` job and the first load are running.
+
 ## After the fourth set, on main `f92c3c2183ee`: 26 December, 17:01 UTC
 
 Base: the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`, rebuilt here. **Five patches, all taken by the audit (16:49 UTC for the Bell Schedule); the sixth is withdrawn.** Ledger 0 at each step, near tests 3,351 of 3,351 (every platform test that names `tests/browser` among them). None of the five is on main yet.
