@@ -952,8 +952,16 @@ Base: main `f92c3c2183ee`, tree `ad62c9cc72ec`. **None of this lane's patches is
 
 **AFTER THE FOURTH SET ON MAIN** (`fourth-set-on-main/` at `cb83a9a5b6`, with the new 01 at 42: tree there `f95113d59ffa`, end tree `a03ea60b50c3`, ledger 0; the set holds 01 to 10): **11 to 20 and 20b apply unchanged, same sha256.** End tree of 11 to 20 `290cea9a0e84`, with 20b `3f66a1305426`. Then 21 to 24 `7a927ae03fc3`, 26 `3421a7a4de97`, 27 `951d916d7726`, 26b `80ff2c933d8e`. Ledger 0 from main in one step after 26b.
 
-- **STILL RUNNING on `3f66a1305426`, so not READY:** eight browser jobs, both halves of `polish-screens` and of `pass3-student-journeys` among them, and the nearby platform tests. The runs begun on `d6e911842471` were stopped at their start and count for nothing.
-- Pictures of row 531: the first ones did not show the card and are taken away; they are taken again.
+**11 TO 20 AND 20b ARE READY, after the fourth set (26 December, 16:09 UTC). Everything ran once, on `3f66a1305426`:**
+
+- **Browser: 11 jobs asked, 11 ran, 11 passed, 136 commands; no alarm.** `polish-screens` 28, `polish-screens-2` 31, `pass3-student-journeys` 8, `pass3-student-journeys-2` 11, `browser-accessibility-keyboard-and-names` 25, `pass3-student-screens-2` 22, `student-teaching` 7, and one each: `submit-and-finish`, `radical-workshop`, `restored-draft-focus`, `pass3-test-cycle-lifecycle`.
+- `pass3-student-screens-2` took 44 minutes here, with unit tests running beside it; its limit in CI is 35 and it took about 25 before. Not a failure here, but CI's own time is worth a look.
+- **Nearby platform tests, with 21 to 24, 26, 27 and 26b on as well (`80ff2c933d8e`):** 766 files, 7,744 run, 7,744 passed.
+- **First load by content, against the fourth set (`a03ea60b50c3`):** sign-in 0, student Home 78 bytes less, teacher Home 78 bytes less; the same with the six that wait.
+- **The audit (14:52 UTC):** TAKE on 01 to 20b, the new 01 and 10 and 20b among them; TAKE on 21 to 24, 26 and 27 with 26b once the owner says yes.
+- **26 and 27 on `80ff2c933d8e`:** `submitAndFinishJourneys.mjs` exit 0, `liveChallengeGame.mjs` exit 0, 10 of 10 steps. With today's lines `submitAndFinishJourneys.mjs` is red at 26's four checks.
+- **Pictures of row 531,** today at the left, proposed at the right: `pictures/row-531-laptop-today-and-proposed.jpg`, `pictures/row-531-phone-today-and-proposed.jpg`.
+- The first runs begun on `d6e911842471` were stopped at their start and count for nothing.
 
 ## Polish notes
 
