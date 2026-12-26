@@ -17,10 +17,10 @@ index 000000000..2665878bd
 +]
 diff --git a/docs/plans/switch-ledger/notes/weekly-path-practice-exists.md b/docs/plans/switch-ledger/notes/weekly-path-practice-exists.md
 new file mode 100644
-index 000000000..06d4d5fd0
+index 000000000..c517fdf7d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/weekly-path-practice-exists.md
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,85 @@
 +# A week holds only skills that have practice (the owner's Q253; polish walk row 26)
 +
 +**First load: 34 bytes less on each Home, sign-in the same** (compressed, by content, file names held still, on main `f92c3c2183ee` with the
@@ -62,7 +62,7 @@ index 000000000..06d4d5fd0
 +- **`skillsWithoutPractice.js`** (new) makes the plan again without the skills whose practice cannot start (`isSkillLaunchable`, the launch's own question). With no index, or an index with nothing ready in it (an empty question bank), it leaves nothing out, as today.
 +  It is a step after the planner because the planner is in both Homes' first load; it imports nothing of the planner or the engine, which would split their files. The student's screen fetches it with the index and waits for both; if it cannot be fetched nothing is left out.
 +- **`coursePractice.js`** (new) is the same for a teacher's screens: the course's index and the rule, for a plan of that course.
-+- **`weeklyPathPlan.js`** returns what it was made from and itself, so the step can make it again. Its choices are not changed.
++- **`weeklyPathPlan.js`** carries one function, `made`, that hands the step what the plan was made from, so it can be made again. It is a function so that a plan read as data is byte for byte main's (`tests/platform/assignmentAverageSecureAtMost.test.mjs`, unchanged). Its choices are not changed.
 +- **`MyMathPathApp.jsx`**: the week waits for the index to answer, or it would be frozen for seven days without it; Mastery Overview's quick practice names only a skill with practice.
 +- **`functions/lib/weeklyPathServerPlan.js`**, the one server file: the server's own plan for a short week takes the same step (one more read, for a short week only). Without it the server would plan a longer week and refuse the honest one.
 +- **Teachers:** the learning profile (roster and drawer) and the simulator take the step as they draw. The class table shows counts, not skills, so its plan is as made; the screen says what is left out. Each goal there carries its plan, in place of a second copy of the plan's held-back list, which nothing on that screen read. App's hooks: the same effects, in the same order.
@@ -70,6 +70,11 @@ index 000000000..06d4d5fd0
 +
 +**What it does not do.** A frozen week keeps a session that cannot start until it closes. A retention check due on such a skill is still offered on the Path map.
 +The server refuses a week shorter than its own plan, which knows no practice history, and cannot plan Grades 6 to 8 with no pacing saved: so the short weeks above are refused until a skill's pause ends, as today.
++
++**One of main's browser checks changes, because its expectation is the changed behaviour:** `tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs`,
++laptop and phone. Old: a NEW week holds the skill with no practice, its card says the practice is being prepared, and the other three can
++start. New: a new week has four sessions, none on that skill, and all four can start; and a week ALREADY GIVEN that holds it still shows
++that card, with every old check of the card unchanged. The given week is set with the harness's own `weekFreeze=1`.
 +
 +Each mutant alone, and the tests it turned red (`weeklyPathPracticeExists.test.mjs`):
 +
@@ -260,22 +265,22 @@ index 000000000..eb5bdaa95
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/skillsWithoutPractice.js.json b/docs/plans/switch-ledger/src/platform/path/skillsWithoutPractice.js.json
 new file mode 100644
-index 000000000..a5dfc9112
+index 000000000..cf03f3409
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/skillsWithoutPractice.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0c1bcb8e48b2e018","at":"+1,88 (added)","box":"a","what":"Q253 (the owner, 23 December 2026): the rule, a skill with no practice is left out of the week until practice exists; an index with nothing ready leaves nothing out"}
++{"key":"3d0f0f8b11264565","at":"+1,88 (added)","box":"a","what":"Q253 (the owner, 23 December 2026): the rule, a skill with no practice is left out of the week until practice exists; an index with nothing ready leaves nothing out"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
 new file mode 100644
-index 000000000..c81683236
+index 000000000..f8b54b652
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"2a26e05517ff2371","at":"+255,3","box":"a","what":"Q253 (the owner, 23 December 2026): the plan carries what it was made from, so it can be made again without them; its choices are not changed"},
-+{"key":"9f9c60a5560dab97","at":"+185,26","box":"a","what":"Q253 (the owner, 23 December 2026): the plan carries what it was made from, so it can be made again without them; its choices are not changed"}
++{"key":"9f9c60a5560dab97","at":"+185,26","box":"a","what":"Q253 (the owner, 23 December 2026): the plan carries what it was made from, so it can be made again without them; its choices are not changed"},
++{"key":"fdb55a54d2d22dea","at":"+256,3","box":"a","what":"Q253 (the owner, 23 December 2026): the plan carries what it was made from, so it can be made again without them; its choices are not changed"}
 +]
 diff --git a/functions/lib/weeklyPathServerPlan.js b/functions/lib/weeklyPathServerPlan.js
 index dab582fcf..f3f0c2991 100644
@@ -650,7 +655,7 @@ index 000000000..8b91674d7
 +};
 diff --git a/src/platform/path/skillsWithoutPractice.js b/src/platform/path/skillsWithoutPractice.js
 new file mode 100644
-index 000000000..e62a5b4c5
+index 000000000..e4db8cc43
 --- /dev/null
 +++ b/src/platform/path/skillsWithoutPractice.js
 @@ -0,0 +1,88 @@
@@ -669,7 +674,7 @@ index 000000000..e62a5b4c5
 + * It is a step after the planner, not a part of it, because the planner is in both Homes' first load. Every screen that
 + * gives or shows a week's sessions takes it: the student's My Math Path, the server's own plan for a short week, a
 + * student's learning profile and the Path Simulator. Only those load this file, and it imports nothing of the planner or
-+ * the engine: that would split their files into more, in both first loads. The plan brings what is needed (`inputs`, `remake`).
++ * the engine: that would split their files into more, in both first loads. The plan brings what is needed (`made`).
 + */
 +import { isSkillLaunchable } from '../../../functions/shared/pathCoverageLookup.mjs';
 +
@@ -688,7 +693,7 @@ index 000000000..e62a5b4c5
 +/** The skills a week's options hold that have no practice, those the teacher chose first and marked. */
 +export const skillsLeftOut = (plan, coverage) => {
 +  if (!plan || !saysWhatHasPractice(coverage)) return [];
-+  const { options, pinnedSkills } = plan.inputs;
++  const { options, pinnedSkills } = plan.made((inputs) => inputs);
 +  // The plan considered every one of these rows, and names each.
 +  const named = new Map(plan.considered.map((entry) => [entry.skillId, entry]));
 +  const pinned = new Set((pinnedSkills || []).map(String));
@@ -714,7 +719,7 @@ index 000000000..e62a5b4c5
 +export const withPractice = (plan, coverage) => {
 +  const leftOut = skillsLeftOut(plan, coverage);
 +  if (!leftOut.length) return plan;
-+  const week = plan.remake({ ...plan.inputs, options: optionsWithPractice(plan.inputs.options, coverage), coverage });
++  const week = plan.made((inputs, build) => build({ ...inputs, options: optionsWithPractice(inputs.options, coverage), coverage }));
 +  return { ...week, suppressed: [...leftOut.filter((entry) => entry.teacherChose), ...week.suppressed, ...leftOut.filter((entry) => !entry.teacherChose)] };
 +};
 +
@@ -743,7 +748,7 @@ index 000000000..e62a5b4c5
 +  return `Left out of the week: ${skills.map(({ studentLabel, teksCode }) => (studentLabel ? `${studentLabel} (${teksCode})` : teksCode)).join(', ')}. You assigned or recommended ${one ? 'this skill, but it has' : 'these skills, but they have'} no practice yet. ${one ? 'It comes' : 'They come'} back when practice is added.${noWeek ? ' You select every session and none of your choices has practice, so this class has no Weekly Path until you choose another skill or let MathMaster select.' : ''}`;
 +};
 diff --git a/src/platform/path/weeklyPathPlan.js b/src/platform/path/weeklyPathPlan.js
-index 5ade76898..313c418a4 100644
+index 5ade76898..d5185613f 100644
 --- a/src/platform/path/weeklyPathPlan.js
 +++ b/src/platform/path/weeklyPathPlan.js
 @@ -182,30 +182,32 @@ export const evaluatedRetentionSchedules = ({ masteryProfilesByTeks = {}, retent
@@ -807,18 +812,73 @@ index 5ade76898..313c418a4 100644
  
    return {
      ...week,
-+    // What it was made from, so it can be made again without the skills that have no practice (skillsWithoutPractice.js).
-+    inputs,
-+    remake: buildWeeklyPathPlan,
++    // So it can be made again without the skills that have no practice (skillsWithoutPractice.js). A function, not two
++    // fields: a plan that is stored or compared as data says what it always said.
++    made: (use) => use(inputs, buildWeeklyPathPlan),
      courseId,
      profile: learningProfile,
      // Both engines' views, so a teacher screen can show "the curriculum said
+diff --git a/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs b/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
+index 6d724c139..1f9ec7783 100644
+--- a/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
++++ b/tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
+@@ -1,8 +1,10 @@
+ // My Math Path, "Your Weekly Math Path": the page never recommends a skill and
+ // then refuses it.
+ //
++//   - a new week leaves out a skill with no practice, and every session of it
++//     can be started
+ //   - "Do this next" is a session whose skill has published practice
+-//   - a session whose skill has none yet says so, in the Path map's own words,
++//   - a session already given whose skill has none yet says so, in the Path map's own words,
+ //     and offers no Start and no "Recommended for you"
+ //   - every Start on the page opens a session, never the refusal
+ //   - with no practice published at all, no card claims to be next
+@@ -36,14 +38,14 @@ for (const [name, options] of [['laptop', { viewport: { width: 1366, height: 100
+   const context = await newSchoolContext(browser, { ...options, deviceScaleFactor: 2 });
+   await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
+   const page = await context.newPage();
+-  const openPath = async (coverage, more = '') => {
+-    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002${more}`, { timeout: 180_000 });
++  const openPath = async (coverage, more = '', { keep = false } = {}) => {
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?${keep ? '' : 'reset=1&'}as=student&studentId=910002${more}`, { timeout: 180_000 });
+     await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
+     if (coverage) {
+       // Home reads the index once a session, so the app is opened again on it.
+       await page.evaluate((index) => window.__mmHarnessStore.set('pathCoverage/algebra2', index), coverage);
+       await page.waitForTimeout(500);
+-      await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?as=student&studentId=910002`, { timeout: 180_000 });
++      await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?as=student&studentId=910002${more}`, { timeout: 180_000 });
+       await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
+     }
+     await page.waitForTimeout(800);
+@@ -56,11 +58,18 @@ for (const [name, options] of [['laptop', { viewport: { width: 1366, height: 100
+     text: card.innerText, next: /Do this next/i.test(card.innerText), start: [...card.querySelectorAll('button')].filter((button) => /^(Start|Resume) session/.test(button.textContent)).length,
+   })));
+ 
+-  // One thin skill among ready ones.
++  // One thin skill among ready ones. A new week does not hold it.
+   await openPath(coverageWithout(THIN.code));
++  const fresh = await cards();
++  check(fresh.length === 4 && !fresh.some((card) => card.text.includes(THIN.label)), `${name}: a new week has four sessions, none on the thin skill`, String(fresh.length));
++  check(fresh.every((card) => card.start === 1 && !card.text.includes(PREPARED)) && fresh.filter((card) => card.next).length === 1, `${name}: all four can be started, and one is next`);
++
++  // A week given before anyone could say what has practice (`weekFreeze=1` gives it, as the server does) keeps its sessions.
++  await openPath(null, '&weekFreeze=1');
++  await openPath(coverageWithout(THIN.code), '&weekFreeze=1', { keep: true });
+   const week = await cards();
+   const thin = week.find((card) => card.text.includes(THIN.label));
+-  check(week.length === 4 && Boolean(thin), `${name}: the week has the thin skill in it`, String(week.length));
++  check(week.length === 4 && Boolean(thin), `${name}: the week already given still has the thin skill in it`, String(week.length));
+   check(thin?.text.includes(PREPARED), `${name}: its card says the practice is being prepared`);
+   check(thin?.start === 0 && !/Recommended for you/.test(thin?.text || ''), `${name}: its card offers no Start and is not "Recommended for you"`);
+   check(week.filter((card) => card.next).length === 1 && !thin?.next, `${name}: "Do this next" is one session that can be started`);
 diff --git a/tests/platform/weeklyPathPracticeExists.test.mjs b/tests/platform/weeklyPathPracticeExists.test.mjs
 new file mode 100644
-index 000000000..a1e9ee4ee
+index 000000000..ffb0e8c7e
 --- /dev/null
 +++ b/tests/platform/weeklyPathPracticeExists.test.mjs
-@@ -0,0 +1,352 @@
+@@ -0,0 +1,356 @@
 +// A WEEK HOLDS ONLY SKILLS THAT HAVE PRACTICE (the owner's Q253; polish walk row 26).
 +//
 +// The bundled bank has no course question for 12 of the 237 skills My Math Path can recommend, all personal finance in
@@ -1140,8 +1200,12 @@ index 000000000..a1e9ee4ee
 +  assert.match(practice.words(week.suppressed[0]), /^you chose this, but it has no practice yet/);
 +  assert.match(practice.leftOut([{ ...weekOf(chosen).goal, plan }], null), /^Left out of the week: .*\(7\.13B\)/);
 +  assert.equal(practice.leftOut([{ ...goal, assignmentState: 'assigned' }], null), null, 'a week already given that holds it is not said to leave it out');
-+  const other = weekOf({ courseId: 'algebra1' }).plan;
-+  assert.equal(practice.week(other), other, 'a plan of another course is left as it is');
++  // While a teacher changes course the plan on screen is still the old course's. An index that lists only its own course
++  // would call every one of its skills without practice.
++  putDocument('pathCoverage/grade8', { courseId: 'grade8', skills: { '8.2A': { studentReady: true } } });
++  const next = await coursePractice('grade8');
++  assert.equal(next.week(plan), plan, 'a plan of another course is left as it is');
++  assert.equal(next.leftOut([{ plan, sessions: [], assignmentState: 'proposed' }], null), null, 'and nothing of it is said to be left out');
 +  const none = await coursePractice(undefined);
 +  assert.equal(none.week(plan), plan);
 +  assert.equal(none.coverage, null);

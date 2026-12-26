@@ -41,6 +41,20 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-26 16:18 UTC: row 26, what audit two asked for; its runs are under way
+
+Audit two said NOT YET to `d64762d85f8c`: two of main's own checks went red, and this lane had said none changed. It was right; the first was missed because this lane's list of near tests was picked by file name. Both forms sit on the fourth set's end tree `a03ea60b50c3` with 1 to 4.
+
+| Use | File in `slice-patches/on-fourth-set/` | sha256 | Tree | Ledger |
+|---|---|---|---|---|
+| 1 to 5 in one pull request | `5-WEEKLY-PATH-PRACTICE-EXISTS.patch` | `6f3bf596c48aef5f5c4788ed9c79c9464f3264a26a15eed97735623e00f11e5a` | `516ba8b67a59d58870eb0a8290de0fba603e4f18` | 0 from main |
+| after 1 to 4 have merged | `5-AFTER-1-TO-4-ARE-ON-MAIN.patch`, same code, other records | `6279219583538f80055366d0a6699eaaa8c676d452640219208332385a95f823` | `d941c32a8235f4e4cf56bafc55e3573efc8887fa` | 0 from the tree of 1 to 4 |
+
+1. **`assignmentAverageSecureAtMost.test.mjs`, unchanged and green.** The plan carries one function, `made`, in place of `inputs` and `remake`, so a plan read as data is main's to the byte.
+2. **An expectation of main's changes:** `tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs` (job app-urls), laptop and phone. Old: a new week holds the skill with no practice and its card says so; the other three can start. New: a new week has four sessions, none on that skill, all four can start; and a week already given that holds it still shows that card, with every old check of the card. The given week is made with the harness's `weekFreeze=1`.
+3. **The two guards in `coursePractice.js`** are held now: an index that lists only its own course. Each taken out turns the test red.
+4. **Running once** on `516ba8b67a59`: lint, the whole platform suite, first load, app-urls.
+
 ## 2026-12-26 15:07 UTC: row 26 cut again so that it adds nothing to a first load
 
 By the lanes lead's ruling, on the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1` (rebuilt here from its 82 files on main `f92c3c2183ee`), with 1 to 4 under it. It takes the place of `a4b03a807fdd` and `e08bacb53379`.
