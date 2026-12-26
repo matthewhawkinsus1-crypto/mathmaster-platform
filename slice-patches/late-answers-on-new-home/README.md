@@ -16,7 +16,7 @@ Asked for by the places lane, 25 December. Goes on top of landing file 92. Every
 - Switch on: the student's first load grows by 39 bytes as downloaded, 110 as written (file names taken out); still inside the budget. The card, its words' listener and the store come after Home is drawn.
 - No new read: the student's own waiting receipts, as today's Home listens to them, and only for a signed-in student with closed work.
 - Switch ledger 0, lint 0.
-- Related tests (every file that names this code, 3,192 tests): a first run had six failures, all because this machine lacked the `@anthropic-ai/sdk` package the third set adds. With it installed those two files pass, 30 of 30. The whole related run is being repeated; its result goes here.
+- Related tests, 298 files: 3192 tests, 0 fail, 0 skipped. A run before it had six failures, because this machine lacked the `@anthropic-ai/sdk` package the third set adds; it was installed and everything run again.
 - `newStudentViewScreens.mjs`: 114 of 114, 28 of them new: the card at laptop, laptop dark, phone, and a small phone at 200% text, with the app's own listener, axe, row heights, Enter on a row, and a row leaving when the teacher decides.
 - Seven planted faults, all caught.
 
