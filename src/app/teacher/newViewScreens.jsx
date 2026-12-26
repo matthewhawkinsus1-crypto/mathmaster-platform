@@ -43,7 +43,7 @@ const GradebookGrid = lazy(() => import('../../components/teacher/next/Gradebook
 const PointsAndPasses = lazy(() => import('../../components/teacher/next/PointsAndPasses.jsx'));
 const FamiliesContact = lazy(() => import('../../components/teacher/next/FamiliesContact.jsx'));
 const FamiliesFailureNotices = lazy(() => import('../../components/teacher/next/FamiliesFailureNotices.jsx'));
-const ClassSettingsList = lazy(() => import('../../components/teacher/next/ClassSettingsList.jsx'));
+const ClassSettingsList = lazy(() => (globalThis.__TEACHING_SETTINGS__ ? import('../../components/teacher/next/ClassSettingsWithStartingValues.jsx') : import('../../components/teacher/next/ClassSettingsList.jsx')));
 const AssignmentFilters = lazy(() => import('../../components/teacher/next/AssignmentFilters.jsx'));
 const ClassAttendance = lazy(() => import('../../components/teacher/next/ClassAttendance.jsx'));
 // The Late Pass panels Points & passes draws; each arrives in its own place. The workspace hands over the others.
@@ -212,6 +212,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
       {/* Setup → Class settings: every per-class setting in one list. A view of the Schedule's tab. */}
       {screen === 'classSettings' && (
         <ClassSettingsList
+          {...(globalThis.__TEACHING_SETTINGS__ ? { classes, assignments: w.assignments } : {})}
           classRecord={classes.find((entry) => entry.classId === activeClass.classId) || null}
           // As the navigation opens a screen: a one-class screen (Weekly Path, Pacing) with no class chosen opens on a real class.
           onOpenTab={(tab, tabView = null) => {

@@ -2778,6 +2778,13 @@ service cloud.firestore {
     // "Message a family": the name a teacher signs with and their tutoring
     // times (lib/familyOutreach.js). Only the backend reads or writes them.
     match /familyOutreachSettings/{teacherEmail} { allow read, write: if false; }
+    // How a teacher's new lessons start, for one class and for all of their
+    // classes, each with its record of changes (shared/teachingSettingsStore.mjs).
+    // Only the callable teachingSettings reads or writes them.
+    match /classTeachingSettings/{classId} { allow read, write: if false; }
+    match /classTeachingSettings/{classId}/changes/{changeId} { allow read, write: if false; }
+    match /teacherTeachingSettings/{teacherEmail} { allow read, write: if false; }
+    match /teacherTeachingSettings/{teacherEmail}/changes/{changeId} { allow read, write: if false; }
     // Emails to families through the teacher's TEAMS (Parent Contact →
     // Failure notices), queued for the MathMaster TEAMS Sync extension, and
     // the teacher's saved default text (lib/teamsNoticeOutbox.js).

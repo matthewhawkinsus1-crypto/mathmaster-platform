@@ -16,6 +16,7 @@ import { extensionReasonsByAssignment } from '../../../functions/shared/extensio
 import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '../../../functions/shared/collapsedQuestionRepair.mjs';
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
+import { teachingSettings } from './fakeTeachingSettings.js';
 import {
   DisciplineInputError,
   disciplineDateKey,
@@ -1721,6 +1722,8 @@ const handlers = {
     });
     return { success: true, applied: true, ignored: false, reportGeneration: generation, summarySchemaVersion };
   },
+  // How new lessons start (behind TEACHING_SETTINGS): the server's own code (fakeTeachingSettings.js).
+  teachingSettings,
   // A device's crash counts (reportClientCrashes, functions/lib/platformHealth.js
   // `report`). The server reads its mode from platformFlags/crashReporting,
   // which the harness's school does not have, so reporting is off, and a probe,

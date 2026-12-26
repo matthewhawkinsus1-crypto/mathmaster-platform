@@ -107,6 +107,9 @@ import { lessonClassesAfterPick } from '../../platform/teacher/lessonClassSave.j
 import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
 import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
 
+const ReviewStartingValues = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/ReviewStartingValues.jsx')) : null;
+const WarmupCloseMinutes = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/WarmupCloseMinutes.jsx')) : null;
+
 // The full student preview of a Test Cycle mounts the secure question player
 // and every Rich Tool, so it loads only when a teacher opens it.
 const TestCyclePreview = lazy(() => import('./TestCyclePreview.jsx'));
@@ -1986,7 +1989,7 @@ export const LessonPreflightModal = ({
                 <label style={labelStyle}>Open before class (minutes)<input type="number" min="0" max="30" value={draft.warmupMinutesBeforeStart ?? 7} onChange={(event) => setField('warmupMinutesBeforeStart', event.target.value)} style={inputStyle} /></label>
               </div>
             )}
-            {draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
+            {globalThis.__TEACHING_SETTINGS__ ? <Suspense fallback={null}><WarmupCloseMinutes draft={draft} setDraft={setDraft} labelStyle={labelStyle} inputStyle={inputStyle} /></Suspense> : draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
             {draft.warmupEnabled !== false && draft.assignedClassPeriods.length > 0 && (
               <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
                 <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different Warm-Up date for a specific class (optional)</summary>
@@ -2751,6 +2754,9 @@ export const LessonPreflightModal = ({
   );
 
   const RENDERERS = { details: renderDetails, classes: renderClasses, delivery: renderDelivery, check: renderCheck };
+  if (globalThis.__TEACHING_SETTINGS__ && !isUpdateMode) {
+    RENDERERS.classes = () => <>{renderClasses()}<Suspense fallback={null}><ReviewStartingValues classes={activeClassChoices} draft={draft} setDraft={setDraft} roles={activityRoles} hasTest={activityRoles.includes('test') || isTestCycleAssignment(effectiveAssignmentV5)} /></Suspense></>;
+  }
 
   return (
     <div className="preflight-modal-backdrop" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.64)', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: isNarrow ? 0 : 12 }}>

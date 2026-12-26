@@ -32,6 +32,9 @@ import {
 // address no call reaches) and the key launch links are sealed with (a made-up test key).
 process.env.FUNCTIONS_BASE_URL ||= 'http://127.0.0.1:5999/demo-callable-isolation/us-central1';
 process.env.LINK_ENCRYPTION_KEY ||= 'ab'.repeat(32);
+// A teacher's starting values are switched off as shipped, and off, the callable refuses before it looks at the
+// class. Here it is on: whose class it is, is what this measures.
+globalThis.__TEACHING_SETTINGS__ = true;
 const host = await import('../callableBoundaries/callableHost.mjs');
 installTouchCounter(host.repo);
 const { Timestamp } = (await import('node:module')).createRequire(`${host.repo}/functions/package.json`)('firebase-admin/firestore');
