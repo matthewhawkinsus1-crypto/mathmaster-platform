@@ -12,7 +12,7 @@ The fourth set (`claude/lane-polish-fixes-assignments-library` at `cb83a9a5b6`, 
 | `CASE-REVIEW-READS-CLEAR` | the same folder | `1f59dbc74b7f1d4aa520b40e89a52db3f41ae6068383aa7040ebc7df23942a1a` | `3f01a644a471` |
 | `MASTERY-BAND-NEEDS-WORK` | the same folder | `4fc23c8c3ffe2ebf5f93269f58d14791d26886abb25b58c3ebf501db3b661f3e` | `485fa35caa54` |
 
-The files of the same names one folder up are for bare `main`: land one or the other, never both. All eight on the end tree: `029d6fd604d5`, ledger in one step exit 0, `switchLedger.test.mjs` 14 of 14, lint exit 0. The near platform tests there are running.
+The files of the same names one folder up are for bare `main`: land one or the other, never both. All eight on the end tree: `029d6fd604d5`, ledger in one step exit 0, `switchLedger.test.mjs` 14 of 14, lint exit 0. The near platform tests there (144 files): 1344 pass, 0 fail.
 
 ## 26 December 2026, 14:09 UTC: all eight on `main` `f92c3c2183ee`, nothing cut again
 
