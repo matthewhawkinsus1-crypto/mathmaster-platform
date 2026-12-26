@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-26, 16:11 UTC: audit three CONFIRMS this lane's three pieces on the fourth set
+
+In full: "On a03ea60b50c3: HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS 87c8c07a5df2 (09287fe52f74), HELD-LIBRARY-OPENS-ITS-LESSON c4ead43708ed (279cf1999cee), AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED 14d4b1a5e563 (ac0db5f5df12), and the three in one 4fdc0c811981 (2d45fa177111): CONFIRMED. The insides of the two boxes are main's; only the wrapper and the sentence change. 1,327 near tests pass and first load is 0, so those two are done on this tree; the browser jobs are still yours. The review still waits for the owner."
+
+- **Still owed on them:** the browser jobs, after the fourth set's; the owner's answer for the review page.
+- **The student screens lane (15:44 UTC)** ran both halves of `pass3-student-journeys` (8 and 11 commands) and of `polish-screens` (28 and 31) on `3f66a1305426`, the fourth set plus its own 11 to 20b: all four pass. The same four had passed here on the fourth set alone.
+- **Three more of the fourth set's browser jobs pass on `a03ea60b50c3`:** `pass3-live-challenge-shell` (556 s), `teacher-case-review` (591 s), `question-editor` (228 s). 10 finished, 10 pass; the rest are running.
+
 ## 2026-12-26, 15:43 UTC: this lane's three pieces, cut on the fourth set on main
 
 Each alone on the fourth set's end tree `a03ea60b50c3`, ledger 0:
