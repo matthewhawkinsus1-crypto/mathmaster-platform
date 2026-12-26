@@ -2,6 +2,61 @@
 
 Newest first.
 
+## 2026-12-26, 15:03 UTC: the fourth set's emulator suites on main: 43 of 43 pass
+
+**Tree `25d7b23ae8eb345ff7c2b68bdc46b3617f16ccd7`** on main `f92c3c2183ee`: 43 asked, 43 ran, 43 pass, 2,108 tests, 0 fail, 0 skipped. They count for the set's newer end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1` too: rebuilt here, it differs only in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+
+| Suite | Passed |
+| --- | --- |
+| `test:rules` | 495 of 495 |
+| `test:challenge-finish` | 864 of 864 |
+| `test:live-challenge-launch:emulator` | 11 of 11 |
+| `test:line-graph-launch:emulator` | 4 of 4 |
+| `test:test-cycle-certification` | 41 of 41 |
+| `test:secure-exam-navigation` | 26 of 26 |
+| `test:secure-exam-auto-finalize` | 11 of 11 |
+| `test:district-messaging-switches:emulator` | 17 of 17 |
+| `test:path-release:emulator` | 4 of 4 |
+| `test:path-choice-report:emulator` | 5 of 5 |
+| `test:classroom-regrade-report:emulator` | 7 of 7 |
+| `test:identity-repair:emulator` | 4 of 4 |
+| `test:canonical-persistence` | 35 of 35 |
+| `test:warmup-reopen:emulator` | 1 of 1 |
+| `test:grade-authority` | 14 of 14 |
+| `test:lesson-import:emulator` | 6 of 6 |
+| `test:storage-rules:emulator` | 8 of 8 |
+| `test:district-records:emulator` | 6 of 6 |
+| `test:student-deletion:emulator` | 78 of 78 |
+| `test:student-purge:emulator` | 49 of 49 |
+| `test:roster-link-deleted-student:emulator` | 20 of 20 |
+| `test:my-path-journey:emulator` | 53 of 53 |
+| `test:district-jobs:emulator` | 15 of 15 |
+| `test:demo-people-writer:emulator` | 21 of 21 |
+| `test:classroom-push-drain:emulator` | 6 of 6 |
+| `test:record-district:emulator` | 13 of 13 |
+| `test:district-guard:emulator` | 11 of 11 |
+| `test:district-backfill:emulator` | 11 of 11 |
+| `test:district-settings-copy:emulator` | 9 of 9 |
+| `test:district-readiness:emulator` | 9 of 9 |
+| `test:blank-attempts-count:emulator` | 2 of 2 |
+| `test:unverified-teacher-sign-ins:emulator` | 4 of 4 |
+| `test:outside-ids:emulator` | 11 of 11 |
+| `test:teacher-tokens:emulator` | 4 of 4 |
+| `test:schools:emulator` | 6 of 6 |
+| `test:district-settings-read:emulator` | 8 of 8 |
+| `test:district-backfill-undo:emulator` | 3 of 3 |
+| `test:district-end-mark:emulator` | 7 of 7 |
+| `test:district-export-purge:emulator` | 6 of 6 |
+| `test:account-merge:emulator` | 16 of 16 |
+| `test:two-district-rehearsal:emulator` | 28 of 28 |
+| `test:callable-boundaries:emulator` | 154 of 154 |
+| `test:callable-isolation:emulator` | 5 of 5 |
+
+- **Audit three, 14:12 UTC, in full:** "0009-NOT-ENOUGH-WORK-YET-WORDS 261b1811a9d3: CONFIRMED. By my own run, 1,200 lines differ for the 600 students, all of them the two labels; with the old words put back, the same bytes."
+- **Row 23's `0014` (N96):** no new cut. The assignments lane, 14:08 UTC: git joins it with no clash, read line by line; the file to use on main is its `fourth-set-on-main/0063`.
+- **`STUDENTS-INTRO-WORDS` (`b7f5799a1336`)** over `a03ea60b50c3`: `5f707efdc0c1cb24744276430ccd4e5f36c49cfb`, ledger 0. `polish-screens`, `polish-screens-2` and `teacher-new-view` are starting there.
+- **Not run by this lane on main:** builds, first load, the two browser emulator suites, the other browser jobs (the assignments lane has them).
+
 ## 2026-12-26, 14:09 UTC: on main `f92c3c2183ee`; emulator suites run again on the fourth set's new end tree
 
 **The lanes lead, 14:05 and 14:10 UTC:** every lane stopped on the weekly usage limit; new base is main `f92c3c2183ee`, tree `ad62c9cc72ec`; one run of each job; no new claim until listed work is re-based and reported. The fourth set is rejoined on main, end tree `25d7b23ae8eb345ff7c2b68bdc46b3617f16ccd7` (82 files, `fourth-set-on-main/`, `claude/lane-polish-fixes-assignments-library` at `cb83a9a5b6`): this lane runs its emulator suites once more.
