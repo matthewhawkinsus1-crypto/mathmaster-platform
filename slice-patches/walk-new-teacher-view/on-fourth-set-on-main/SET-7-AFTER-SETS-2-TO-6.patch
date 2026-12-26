@@ -1,0 +1,129 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-extra-time-keeps-its-place.md b/docs/plans/switch-ledger/notes/walk-extra-time-keeps-its-place.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c68f3d1a56aec13d72f6365ea7bb9637a91ad354
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-extra-time-keeps-its-place.md
+@@ -0,0 +1,9 @@
++# Give extra time: the form is in sight, and the keyboard keeps its place (polish walk row N18, what is left of it)
++
++Box **a**, for the owner's yes: the page can move a little, in both views. No words change and no button goes.
++
++- Pressing "Give extra time" on a student's details takes that button away. The keyboard's place went with it, to the top of the page, and again after Cancel or after the time was given. It goes to the form now, and then back to the button.
++- On a laptop the form's own button was below the screen. The form is brought on to the screen when it opens.
++- The two faults the row names (a heading under the top bar, two buttons with the same words side by side) were looked for on 26 December and are not there any more: one button at a time says "Give extra time".
++
++What is sent and what the server checks do not change. Held by the `extraTimeKeepsPlace` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentExtraTimeControl.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentExtraTimeControl.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..697c745d8564cd128dd07e96465f7c7da5766d29
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentExtraTimeControl.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"1072c0ccaeed1d2a","at":"+36,2","box":"a","what":"For the owner's yes: Give extra time opens its form on the screen, and the keyboard keeps its place; words unchanged (notes/walk-extra-time-keeps-its-place.md)"},
++{"key":"1eb53f7bdb641774","at":"+115","box":"a","what":"For the owner's yes: Give extra time opens its form on the screen, and the keyboard keeps its place; words unchanged (notes/walk-extra-time-keeps-its-place.md)"},
++{"key":"212e5243614eab16","at":"+71","box":"a","what":"For the owner's yes: Give extra time opens its form on the screen, and the keyboard keeps its place; words unchanged (notes/walk-extra-time-keeps-its-place.md)"},
++{"key":"5edb8f9baced482e","at":"+90","box":"a","what":"For the owner's yes: Give extra time opens its form on the screen, and the keyboard keeps its place; words unchanged (notes/walk-extra-time-keeps-its-place.md)"},
++{"key":"66ad08e996f6d9c4","at":"+13","box":"a","what":"For the owner's yes: Give extra time opens its form on the screen, and the keyboard keeps its place; words unchanged (notes/walk-extra-time-keeps-its-place.md)"},
++{"key":"ad5ea7a2bb22ea65","at":"+94","box":"a","what":"For the owner's yes: Give extra time opens its form on the screen, and the keyboard keeps its place; words unchanged (notes/walk-extra-time-keeps-its-place.md)"},
++{"key":"efb926bb084086a6","at":"+26,4","box":"a","what":"For the owner's yes: Give extra time opens its form on the screen, and the keyboard keeps its place; words unchanged (notes/walk-extra-time-keeps-its-place.md)"}
++]
+diff --git a/src/components/teacher/StudentExtraTimeControl.jsx b/src/components/teacher/StudentExtraTimeControl.jsx
+index 503ac7c0464e4c086248dee70c141cce5216149d..f7f7382667fbe40497833501d186fde3cdf21f60 100644
+--- a/src/components/teacher/StudentExtraTimeControl.jsx
++++ b/src/components/teacher/StudentExtraTimeControl.jsx
+@@ -10,7 +10,7 @@
+  * deadline, and records who gave it. The date shown updates by itself when
+  * the record changes (teacherClassControls.js listens to it).
+  */
+-import { useRef, useState } from 'react';
++import { useCallback, useRef, useState } from 'react';
+ import { httpsCallable } from 'firebase/functions';
+ import { functions } from '../../firebase.js';
+ import {
+@@ -23,12 +23,18 @@ import {
+   studentFinalCutoffMs,
+ } from '../../platform/teacher/teacherExtraTimeModel.js';
+ 
++// The button that was pressed goes away with each press, and the keyboard's place with it: it goes to what came instead.
++// The form itself, not its date box, so that no phone opens its date wheel unasked. Its last button is brought in sight.
++const intoForm = (node) => { if (node) { node.focus({ preventScroll: true }); node.scrollIntoView?.({ block: 'nearest' }); } };
++
+ export default function StudentExtraTimeControl({ assignment, student, classId = null, studentName = 'This student', now = Date.now }) {
+   const [open, setOpen] = useState(false);
+   const [value, setValue] = useState('');
+   const [busy, setBusy] = useState(false);
+   const [feedback, setFeedback] = useState(null);
+   const inFlight = useRef(false);
++  const justClosed = useRef(false);
++  const backToButton = useCallback((node) => { if (node && justClosed.current) { justClosed.current = false; node.focus(); } }, []);
+   if (!assignment?.id || !student?.id) return null;
+ 
+   const nowMs = now();
+@@ -62,6 +68,7 @@ export default function StudentExtraTimeControl({ assignment, student, classId =
+         assignmentId: assignment.id, classId: classId || student.classId || null, studentId: student.id, lateDueAtMs: proposedMs,
+       }));
+       setFeedback({ tone: 'ok', text: `Done. ${studentName} can work on this assignment for full credit until ${extraTimeWhen(proposedMs)}.` });
++      justClosed.current = true;
+       setOpen(false);
+     } catch (error) {
+       setFeedback({ tone: 'bad', text: error?.message || 'The extra time could not be saved. Nothing was changed; try again.' });
+@@ -80,11 +87,11 @@ export default function StudentExtraTimeControl({ assignment, student, classId =
+             : 'This assignment has no deadline.'}
+         </span>
+         {!open && (
+-          <button type="button" className="tw-btn tw-btn--sm" data-extra-time-start onClick={start}>Give extra time</button>
++          <button type="button" className="tw-btn tw-btn--sm" data-extra-time-start onClick={start} ref={backToButton}>Give extra time</button>
+         )}
+       </div>
+       {open && (
+-        <form onSubmit={save} data-extra-time-form style={{ display: 'grid', gap: 6, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)' }}>
++        <form onSubmit={save} data-extra-time-form ref={intoForm} tabIndex={-1} aria-label={`Extra time for ${studentName}`} style={{ scrollMargin: 12, display: 'grid', gap: 6, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)' }}>
+           <label style={{ display: 'grid', gap: 3 }}>
+             <span style={{ fontWeight: 800 }}>{studentName} may work on it until</span>
+             <input
+@@ -105,7 +112,7 @@ export default function StudentExtraTimeControl({ assignment, student, classId =
+             <button type="submit" className="tw-btn tw-btn--sm tw-btn--primary" disabled={busy || Boolean(problem) || !value}>
+               {busy ? 'Saving…' : 'Give extra time'}
+             </button>
+-            <button type="button" className="tw-btn tw-btn--sm" onClick={() => { setOpen(false); setFeedback(null); }} disabled={busy}>Cancel</button>
++            <button type="button" className="tw-btn tw-btn--sm" onClick={() => { justClosed.current = true; setOpen(false); setFeedback(null); }} disabled={busy}>Cancel</button>
+           </div>
+         </form>
+       )}
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 4e2572f5c460ff22b2084c41797af373d2b11c0f..873e9a2da4115b2af5a075ba18b1892caf855ced 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -280,6 +280,31 @@ const JOURNEYS = [
+     }
+     await done('tool-seen');
+   }],
++  ['extraTimeKeepsPlace', 'Gradebook, Give extra time: the form is on the screen, and the keyboard keeps its place', async (page, done) => {
++    await place(page, 'grading');
++    await tab(page, 'Gradebook');
++    await page.locator('.tn-class__select').selectOption({ label: 'Algebra II — Period 3' });
++    await page.getByRole('button', { name: /^Details for Dunn, Harper/ }).click();
++    const start = page.locator('[data-extra-time-start]');
++    await start.waitFor({ timeout: WAIT });
++    const form = page.locator('[data-extra-time-form]');
++    const at = () => page.evaluate(() => { const on = document.activeElement; return on.closest('[data-extra-time-form]') ? 'form' : on.matches('[data-extra-time-start]') ? 'button' : on.tagName; });
++    // Pressed at the foot of the screen, where the form has the least room.
++    await start.evaluate((node) => { node.scrollIntoView({ block: 'end' }); });
++    await start.click();
++    await form.waitFor({ timeout: WAIT });
++    if (await at() !== 'form') throw new Error(`the form opened and the keyboard is on ${await at()}`);
++    const give = await form.getByRole('button', { name: 'Give extra time' }).boundingBox();
++    const foot = page.viewportSize().height - (page.viewportSize().width < 600 ? 60 : 0);
++    if (give.y < 0 || give.y + give.height > foot) throw new Error(`the form's own button is at ${Math.round(give.y)} of ${foot}`);
++    await done('extra-time-form');
++    await form.getByRole('button', { name: 'Cancel' }).click();
++    if (await at() !== 'button') throw new Error(`cancelled, and the keyboard is on ${await at()}`);
++    await start.click();
++    await form.getByRole('button', { name: 'Give extra time' }).click();
++    await page.getByText(/^Done\. .* for full credit until/).waitFor({ timeout: WAIT });
++    if (await at() !== 'button') throw new Error(`given, and the keyboard is on ${await at()}`);
++  }],
+   ['pacingHolds', 'Pacing: a skill that is pressed stays where it is, and comes first when the page is opened again', async (page, done) => {
+     await place(page, 'plan');
+     await tab(page, 'Pacing');

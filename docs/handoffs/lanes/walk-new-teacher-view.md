@@ -2,6 +2,15 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-26 14:21 UTC: set 7, "Give extra time" keeps the keyboard's place (row N18)
+
+- **Row N18 as written is gone on this base.** I looked at 1366 and 390 wide: the app does not slide the heading under the top bar, and one button at a time says "Give extra time". It is in the Gradebook, on a student's details, not on Home.
+- **What was left:** each press takes its own button away and the keyboard's place with it, to the top of the page. On a laptop the form's own button opened below the screen. Both are cured.
+- `slice-patches/walk-new-teacher-view/on-fourth-set-on-main/SET-7-AFTER-SETS-2-TO-6.patch`, one patch (17), sha256 `0ecc17f3213e29d0182b2ad9ae7c6233b0e806bb83b8aa8b61d12e1c09486675`, tree `2079bf627649`, OWNER-GATED (W16). File: `src/components/teacher/StudentExtraTimeControl.jsx`.
+- **Ran:** `extraTimeKeepsPlace`, light and dark, 1366 and 390, passes; without the patch it fails at both sizes. 562 near tests, 0 fail. Ledger over sets 2 to 7 in one step: exit 0. No existing check is edited.
+- **With another lane:** `REFUSED-SAVES-SAID-PLAINLY` (empty, loading and error states) changes the import lines and one other line of the same file. Not tried together.
+- **Not run:** CI's jobs, `privateControlsJourneys.mjs`, which presses this control too. **Audit:** not read yet.
+
 ## 2026-12-26 14:10 UTC: sets 2 to 6 are on the fourth set, rejoined on main; set 1 is in that set
 
 **This corrects the first entry of today.** What was merged as #1016 is another set. The lanes' fourth set is still to land: `claude/lane-polish-fixes-assignments-library` at `cb83a9a5b67b`, `slice-patches/fourth-set-on-main/`, 82 commits on `main` `f92c3c2183ee`, end tree `25d7b23ae8eb`. **Set 1 is its commit 0031, so set 1 is not to be landed by itself.** I took the folder `on-main-f92c3c218/` away again: nothing in it is to be used.
@@ -383,6 +392,7 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | W13 | May the plain grey browser buttons in Review / Edit Setup and six more places, and two boxes in Failure notices, have the app's own look? No words change. Both views. [Before and after](walk-new-teacher-view/set5-30-review-before-after.jpg) | Yes |
 | W14 | In Failure notices, may the answer to "Save as my default" and "Send through TEAMS" stand under those buttons? Today it is above the list of students, out of sight, and it holds the next step: open the extension and press Send queued emails. No words change. Both views. [Before and after](walk-new-teacher-view/set6-33-notice-answer-before-after.jpg) | Yes |
 | W15 | On Pacing, may a skill stay where it is when you press Open now, Recommend, Make priority or Hide? Today it jumps to the top of the list at once and the page can jump with it. It would come first only when the page is opened again. Both views. [Pressed, today, and after](walk-new-teacher-view/set6-34-pacing-pressed-before-after.jpg) | Yes |
+| W16 | In the Gradebook, when "Give extra time" is pressed on a student's details, may the page move just enough that the whole form can be seen? No words change. Both views. [Picture](walk-new-teacher-view/set7-35-extra-time-form.jpg) | Yes |
 
 ## How it was walked
 
@@ -429,5 +439,6 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | 32. Path Simulator, Rename, then New or Delete (read in the code) | The open "New name" form stays and would name another simulation. My own patch 7's fault. Fixed in set 5 | no | teacher | src/components/teacher/PathSimulator.jsx:661 | none needed |
 | 33. Families, Failure notices, "Save as my default" (1366, 390); "Send through TEAMS" (harness) | The answer is above the list of students, out of sight of the button, and it says what to do next. [Before and after](walk-new-teacher-view/set6-33-notice-answer-before-after.jpg). Fixed in set 6 | yes | teacher | src/components/teacher/TeamsFailureNotices.jsx:218 | made-up class |
 | 34. Plan, Pacing, press Recommend beside a skill (1366, 390) | The skill jumps to the top of the list and the list with it; for the last skill, on a phone, the page falls to its top. [Pressed, today, and after](walk-new-teacher-view/set6-34-pacing-pressed-before-after.jpg). Fixed in set 6 | yes | teacher, visitor | src/components/teacher/PacingControls.jsx:191 | Algebra I, Period 1 |
+| 35. Gradebook, a student's Details, Give extra time (1366, 390) | The form's own button opens below the screen on a laptop, and by keyboard the place is lost at every press. [After](walk-new-teacher-view/set7-35-extra-time-form.jpg). Fixed in set 7 | no | teacher | src/components/teacher/StudentExtraTimeControl.jsx | Harper Dunn |
 
 **Left to others:** page titles, picture characters, the repeated Failure notices button (teacher-view-standard lane, Q503); Mastery's six buttons (first-hour lane); the attendance messages (rows 469, 521); "Compact roster first" and "canonical student ID" (polish-fixes-teacher-data).
