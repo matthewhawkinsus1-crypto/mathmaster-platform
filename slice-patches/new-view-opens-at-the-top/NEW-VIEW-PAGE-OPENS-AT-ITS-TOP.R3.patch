@@ -1,0 +1,392 @@
+From acbd36fe6ab507cc5c8e25735b1dd2d7236112b7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 15:59:03 +0000
+Subject: [PATCH] Back returns a student to their place, and a Recovery opens
+ at its top
+
+In the new student view a page opened by a press was scrolled to its top
+before App had written its history entry, so the browser forgot where the page
+left behind had been: Back from an assignment put the list at its top. A
+Recovery opened over its result page kept that page's scroll, up to 523 pixels
+down. My Path and Tests load on demand, and Back from
+them put the list at its top as well. The scroll now waits for the history
+entry, a Recovery counts as a page, and the frame keeps the place a student
+left, as it was at the press. The new view's switch is off.
+
+Polish walk row N38.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../notes/new-view-opens-at-the-top.md        |  13 +++
+ .../student/next/StudentFrameChrome.js.json   |   4 +
+ .../nextView/studentFrameLevel.js.json        |   4 +
+ src/app/student/next/StudentFrameChrome.js    |  85 ++++++++++++--
+ .../student/nextView/studentFrameLevel.js     |   8 ++
+ tests/browser/newStudentViewScreens.mjs       | 110 +++++++++++++++++-
+ .../newStudentViewFrameModels.test.mjs        |  17 +++
+ 7 files changed, 229 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/new-view-opens-at-the-top.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLevel.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/new-view-opens-at-the-top.md b/docs/plans/switch-ledger/notes/new-view-opens-at-the-top.md
+new file mode 100644
+index 0000000000..a3ae713291
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-opens-at-the-top.md
+@@ -0,0 +1,13 @@
++# A page of the new student view opens at its top (lane: worksheets; polish walk row N38)
++
++Box **b**: files fetched only by the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today.
++
++**What was wrong:** all the student's pages are one page to the browser, so it kept the last one's scroll. The frame then scrolled a new page to its top before App had written its history entry, so the browser kept 0 for the page left behind: press Back from an assignment and the list was at its top, on a phone, a tablet and a laptop. A Recovery, opened over its result page, was not reached at all: it opened up to 523 pixels down, its title out of sight.
++
++**What changes there:** a page opened by a press starts at its top. Back and Forward still return to where the student was. A question is brought into view by the question screen, as before.
++
++**How:** this takes the place of the frame's own scroll (`StudentFrameChrome.js`). App writes one history entry for each page opened by a press, and the frame scrolls after that. No file of App's changes.
++
++**Back from My Path and from Tests** put the list at its top too. Those two load on demand, their "Loading…" is short, and by the time the entry was written the browser had 0 to keep. The frame now keeps the place itself, as it was at the press, and puts it back once the page has room for it. A student who scrolls or presses meanwhile has the page. Where nothing was kept, the browser's own number stands. Each visit has its own place, by the browser's key for a history entry; a browser with no such key goes by the page's name.
++
++Held by `tests/browser/newStudentViewScreens.mjs` and `tests/platform/newStudentViewFrameModels.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index bbd8880e3c..2ff39b35cb 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -1,15 +1,19 @@
+ [
+ {"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"384229718755c876","at":"+121,74","box":"b","what":"In the new student view's later files, switch off: a page opens at its top, and the frame keeps where the page before was left, so Back returns there; a Recovery counts as a page (notes/new-view-opens-at-the-top.md)"},
+ {"key":"3dd7d4252a31f342","at":"+65,4","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f1292e10ee2b445","at":"+54,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f5be7be17d14024","at":"+32,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"50187acf5943cf4e","at":"+233","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"515549529c2f89e3","at":"+213,0","box":"b","what":"In the new student view's later files, switch off: a page opens at its top, and the frame keeps where the page before was left, so Back returns there; a Recovery counts as a page (notes/new-view-opens-at-the-top.md)"},
+ {"key":"5a8e4e5b701b72ad","at":"+44,9","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"74825806508e006e","at":"+228,0","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"7d59f9670653a940","at":"+60,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"8935e27a7447790e","at":"+161,58","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"9fa3a87018736388","at":"+197","box":"b","what":"In the new student view's later files, switch off: a page opens at its top, and the frame keeps where the page before was left, so Back returns there; a Recovery counts as a page (notes/new-view-opens-at-the-top.md)"},
++{"key":"a53205bcaffc7510","at":"+57","box":"b","what":"In the new student view's later files, switch off: a page opens at its top, and the frame keeps where the page before was left, so Back returns there; a Recovery counts as a page (notes/new-view-opens-at-the-top.md)"},
+ {"key":"a6d90ac656d7c714","at":"+91,2","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
+ {"key":"a907267bd2979257","at":"+93,17","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"aa4f0936eebe9b2a","at":"+229,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLevel.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLevel.js.json
+new file mode 100644
+index 0000000000..6dfa9cdeeb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLevel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"07d7d12fee3e5a9e","at":"+21","box":"b","what":"In the new student view's later files, switch off: a page opens at its top, and the frame keeps where the page before was left, so Back returns there; a Recovery counts as a page (notes/new-view-opens-at-the-top.md)"},
++{"key":"1851294b0e8e1213","at":"+51,7","box":"b","what":"In the new student view's later files, switch off: a page opens at its top, and the frame keeps where the page before was left, so Back returns there; a Recovery counts as a page (notes/new-view-opens-at-the-top.md)"}
++]
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index c4ed6acaaf..7feba73895 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -54,7 +54,7 @@ import { LEVEL } from '../../../platform/student/navigationModel.js';
+ import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+ import { openExitTicket, studentLiveSection } from '../../../platform/student/nextView/studentLiveSection.js';
+ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+-import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
++import { studentFrameLevelFor, studentPageOf } from '../../../platform/student/nextView/studentFrameLevel.js';
+ import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
+ import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
+ import { useQuestionFrame } from './questionFrameStore.js';
+@@ -118,8 +118,83 @@ export const studentRewardsNote = (classPoints, points, nowMs) => {
+   return [points === null ? '' : count(points, 'Class Point', 'Class Points'), passes ? count(passes, 'Practice Pass', 'Practice Passes') : ''].filter(Boolean).join(' · ');
+ };
+ 
++/**
++ * A page opened by a press starts at its top, and Back returns to where the student was. All the student's pages are
++ * one page to the browser, so it kept the last one's scroll: a list left half-way down opened Grades half-way down. App
++ * writes one history entry for each page opened by a press (useStudentBrowserHistory.js), and this scrolls after it is
++ * written. Back and Forward write none.
++ *
++ * Where the page left behind stood is kept here, as it was when the student pressed. The browser keeps it too, but only
++ * once the entry is written, and by then the page is gone: My Path and Tests load on demand, their "Loading…" is short,
++ * and what the browser kept was 0. Without a place kept here the browser's own is left alone.
++ */
++const HOLD_MS = 400;
++const GIVE_UP_MS = 2000;
++// One visit to a page, not the page: Assignments opened twice has two places. A browser with no key for its entries has the page's name.
++const visitOf = (page) => window.navigation?.currentEntry?.key ?? page;
++function usePageScroll() {
++  const last = useRef(undefined);
++  const visit = useRef(null);
++  const pressedAt = useRef(null);
++  const places = useRef(new Map());
++  useEffect(() => {
++    let returning = null;
++    // The page may still be drawing, and the browser puts its own number in: held a moment, once there is room for it.
++    const hold = () => {
++      if (!returning) return;
++      const { y, since } = returning;
++      const now = performance.now();
++      if (document.documentElement.scrollHeight - window.innerHeight >= y - 1) {
++        returning.held ??= now;
++        if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
++      }
++      if (now - (returning.held ?? now) > HOLD_MS || now - since > GIVE_UP_MS) returning = null;
++      else window.requestAnimationFrame(hold);
++    };
++    const moved = (event) => {
++      const page = studentPageOf(event.state);
++      const here = visitOf(page);
++      last.current = page;
++      visit.current = here;
++      returning = places.current.has(here) ? { y: places.current.get(here), since: performance.now(), held: null } : null;
++      // Used once: scrolled since, the browser's own is the newer.
++      places.current.delete(here);
++      hold();
++    };
++    // A student who scrolls or presses meanwhile has the page; and an earlier press says nothing of a page that opens by itself.
++    const letGo = () => { returning = null; pressedAt.current = null; };
++    const pressed = () => { pressedAt.current = window.scrollY; };
++    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
++    window.addEventListener('popstate', moved);
++    window.addEventListener('click', pressed, true);
++    inputs.forEach((name) => window.addEventListener(name, letGo, { capture: true, passive: true }));
++    return () => {
++      returning = null;
++      window.removeEventListener('popstate', moved);
++      window.removeEventListener('click', pressed, true);
++      inputs.forEach((name) => window.removeEventListener(name, letGo, { capture: true }));
++    };
++  }, []);
++  // After every draw, once App's own effects have run.
++  useEffect(() => {
++    const frame = window.requestAnimationFrame(() => {
++      const page = studentPageOf(window.history.state);
++      const [before, left] = [last.current, visit.current];
++      last.current = page;
++      visit.current = visitOf(page);
++      if (before === undefined || page === before) return;
++      if (before !== null && pressedAt.current !== null) places.current.set(left, pressedAt.current);
++      pressedAt.current = null;
++      places.current.delete(visit.current);
++      if (page !== null) window.scrollTo(0, 0);
++    });
++    return () => window.cancelAnimationFrame(frame);
++  });
++}
++
+ export default function StudentFrameChrome({ frame = null }) {
+   const layout = useStudentFrameLayout();
++  usePageScroll();
+   useEffect(() => {
+     const root = typeof document !== 'undefined' ? document.documentElement : null;
+     if (!root) return undefined;
+@@ -136,14 +211,6 @@ export default function StudentFrameChrome({ frame = null }) {
+   // An open question's own way out, while its frame is drawn (slice 5, StudentQuestionFrame.jsx).
+   const question = useQuestionFrame();
+   const view = studentFrameView(frame, layout);
+-  // A page opens at its top: they share one page, so one opened from a scrolled page would start part-way down. The
+-  // shell puts focus on its heading (screenChange.js), and a question comes into view its own way (useQuestionReveal.js).
+-  const page = view && view.where.level !== LEVEL.ASSIGNMENT ? `${view.where.level} ${frame.routes.assignmentResultRoute?.assignmentId || ''}` : null;
+-  const lastPage = useRef(null);
+-  useLayoutEffect(() => {
+-    if (page && lastPage.current && page !== lastPage.current) window.scrollTo(0, 0);
+-    lastPage.current = page;
+-  }, [page]);
+   const drawsBar = Boolean(view && view.phone);
+   // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
+   // fit), so the page's bottom padding follows the bar's real height, measured here, never a fixed number.
+diff --git a/src/platform/student/nextView/studentFrameLevel.js b/src/platform/student/nextView/studentFrameLevel.js
+index e1fe92f2aa..abc414cfb2 100644
+--- a/src/platform/student/nextView/studentFrameLevel.js
++++ b/src/platform/student/nextView/studentFrameLevel.js
+@@ -18,6 +18,7 @@
+  * takes those over in slices 5 and 6, which hide the screen's own control in
+  * the frame (the design check, section 8).
+  */
++import { readStudentRouteState } from '../browserHistory.js';
+ import { LEVEL, normalizeOrigin } from '../navigationModel.js';
+ 
+ const DASHBOARD_LEVEL = Object.freeze({
+@@ -47,3 +48,10 @@ export const studentFrameLevelFor = ({ activeView = 'dashboard', dashboardMode =
+   }
+   return Object.freeze({ level, origin, ownsItsExit: OWNS_ITS_EXIT.has(level) });
+ };
++
++/** Which page a history entry is, for StudentFrameChrome.js's scroll. Null for a question: the question screen brings it into view (useQuestionReveal.js). */
++export const studentPageOf = (state) => {
++  const route = readStudentRouteState(state);
++  if (!route || route.surface === 'assignment') return null;
++  return [route.surface, route.dashboardMode, route.assignmentId, route.recoverySection].map((part) => part ?? '').join(' ');
++};
+diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
+index d44e36ab1e..c0fd51b3ef 100644
+--- a/tests/browser/newStudentViewScreens.mjs
++++ b/tests/browser/newStudentViewScreens.mjs
+@@ -19,6 +19,9 @@
+  * no answers service, so that it asks about the pass before any solution is
+  * held by tests/platform/studentNextScreens.test.mjs.
+  *
++ * And a page opened by a press starts at its top, a result page and a Recovery
++ * too, and Back returns to where the list was.
++ *
+  *   node tests/browser/newStudentViewScreens.mjs [--shots=<dir>]
+  *
+  * It starts its own harness on port 5290 and stops it at the end. With
+@@ -63,7 +66,7 @@ const check = (name, ok, detail = '') => {
+   if (!ok) failures.push(`${name}${detail ? `: ${detail}` : ''}`);
+ };
+ 
+-const open = async ({ width, height, student = '910002', query = '', dark = false, scale = 1 }) => {
++const open = async ({ width, height, student = '910002', query = '', dark = false, scale = 1, row: first = '[data-next-row="a-today"]' }) => {
+   const phone = width < 600;
+   const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
+   await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
+@@ -74,7 +77,7 @@ const open = async ({ width, height, student = '910002', query = '', dark = fals
+   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${student}&studentView=new${query}`, { waitUntil: 'load', timeout: 180000 });
+   await page.waitForSelector('html[data-student-view="new"] [data-place="assignments"]', { timeout: 90000 });
+   await page.evaluate(() => document.fonts.ready);
+-  await page.waitForSelector('[data-student-next="home"] [data-next-row="a-today"]', { timeout: 60000 });
++  await page.waitForSelector(`[data-student-next="home"] ${first}`, { timeout: 60000 });
+   return { context, page, phone, errors };
+ };
+ const openList = async (page) => {
+@@ -187,6 +190,105 @@ const keyboard = async () => {
+   await context.close();
+ };
+ 
++// A page opened by a press starts at its top: the browser keeps the last page's scroll, as all of them are one page to it.
++// Back is the browser's own, and returns to where the student was.
++const opensAtItsTop = async (width, height) => {
++  const journey = await open({ width, height, student: '910005' });
++  const { page, context } = journey;
++  const where = () => page.evaluate(() => Math.round(window.scrollY));
++  const name = `${width}x${height}`;
++  const down = async () => {
++    await page.waitForFunction(() => document.documentElement.scrollHeight > window.innerHeight + 150, null, { timeout: 15000 }).catch(() => {});
++    await page.evaluate(() => window.scrollTo(0, 240));
++    await wait(200);
++    return where();
++  };
++  const arrive = async (selector) => { await page.waitForSelector(selector, { timeout: 30000 }); await wait(900); return where(); };
++  const place = (id) => page.locator(`[data-place="${id}"]`).click();
++  await openList(page);
++  let left = await down();
++  check(`top: Assignments was scrolled down, ${name}`, left > 40, `${left}px`);
++  await place('grades');
++  let now = await arrive('[data-place="grades"][aria-current="page"]');
++  check(`top: Grades opens at its top, ${name}`, now === 0, `${now}px down`);
++  left = await down();
++  await place('home');
++  now = await arrive('[data-place="home"][aria-current="page"]');
++  check(`top: Home opens at its top, ${name} (left at ${left})`, now === 0, `${now}px down`);
++  await place('assignments');
++  await arrive('[data-student-next="assignments"]');
++  left = await down();
++  // Pressed where it stands: a click that first scrolled to its row would hide the fault.
++  await page.evaluate(() => { const rows = [...document.querySelectorAll('[data-next-row]:not([data-next-row="weekly-math-path"])')]; const seen = rows.find((row) => { const box = row.getBoundingClientRect(); return box.top > 90 && box.bottom < window.innerHeight - 90; }) || rows[0]; (seen.querySelector('.svn-button--open') || seen).click(); });
++  now = await arrive('[data-student-next="assignment"]');
++  check(`top: an assignment opens at its top, ${name} (left at ${left})`, now === 0, `${now}px down`);
++  await page.goBack();
++  now = await arrive('[data-student-next="assignments"]');
++  check(`top: Back returns to where the list was, ${name}`, Math.abs(now - left) <= 2, `${now}px, left at ${left}px`);
++  // My Path and Tests load on demand: their short loading screen took the list's place before it was kept.
++  for (const id of ['mathPath', 'secureExams', 'grades']) {
++    left = await down();
++    if (!await page.locator(`[data-place="${id}"]`).first().isVisible().catch(() => false)) await page.getByRole('button', { name: 'More' }).last().click();
++    await page.locator(`[data-place="${id}"]`).last().click();
++    await page.waitForSelector('[data-student-next="assignments"]', { state: 'detached', timeout: 30000 });
++    await page.waitForFunction(() => window.scrollY === 0 && [...document.querySelectorAll('h1')].some((heading) => heading.getClientRects().length), null, { timeout: 30000 }).catch(() => {});
++    await wait(900);
++    await page.goBack();
++    now = await arrive('[data-student-next="assignments"]');
++    check(`top: Back from ${id} returns to where the list was, ${name}`, left > 40 && Math.abs(now - left) <= 2, `${now}px, left at ${left}px`);
++  }
++  // Two visits to one page have a place each: Forward to the second is where the second was left.
++  left = await down();
++  await place('grades');
++  await arrive('[data-place="grades"][aria-current="page"]');
++  await place('assignments');
++  await arrive('[data-student-next="assignments"]');
++  await page.evaluate(() => window.scrollTo(0, 30));
++  await wait(300);
++  await page.goBack();
++  await arrive('[data-place="grades"][aria-current="page"]');
++  await page.goForward();
++  now = await arrive('[data-student-next="assignments"]');
++  check(`top: Forward to a second visit is where it was left, ${name}`, Math.abs(now - 30) <= 2, `${now}px, the first was left at ${left}px`);
++  await page.goBack();
++  await arrive('[data-place="grades"][aria-current="page"]');
++  await page.goBack();
++  now = await arrive('[data-student-next="assignments"]');
++  check(`top: and Back twice is where the first was left, ${name}`, Math.abs(now - left) <= 2, `${now}px, left at ${left}px`);
++  await context.close();
++};
++
++// The same for a result page opened from Grades, and for a Recovery opened over it: both opened past their titles.
++// `lesson` and `from`: which row of Grades, and its button. `opens` is the Recovery's own button on its result page.
++const PRACTICE = { lesson: 'Linear Relationships — DOL Recovery Check', from: 'Open Recovery', opens: 'Practice for Exit ticket Recovery', kind: 'practice' };
++const TIMED = { lesson: 'Zeros and Intercepts — DOL Recovery Check', from: 'See results', opens: 'Continue Exit ticket Recovery', kind: 'assessment' };
++const recoveryOpensAtItsTop = async (width, height, { lesson, from, opens, kind }) => {
++  const { page, context } = await open({ width, height, student: '910975', query: '&recovery=p0&innerScreens=1', row: '' });
++  const name = `${kind}, ${width}x${height}`;
++  const down = async (by) => { await page.evaluate((y) => window.scrollTo(0, y), by); await wait(200); return page.evaluate(() => Math.round(window.scrollY)); };
++  // Pressed where it stands, as above.
++  const press = (words, inside = '') => page.evaluate(([text, title]) => [...document.querySelectorAll('button')].filter((button) => button.textContent.trim() === text && button.getClientRects().length && (!title || button.closest('article, li, tr')?.textContent.includes(title))).at(-1).click(), [words, inside]);
++  const now = async () => { await wait(900); return page.evaluate(() => Math.round(window.scrollY)); };
++  await page.locator('[data-place="grades"]').click();
++  await page.getByRole('button', { name: from }).first().waitFor({ timeout: 60000 });
++  let left = await down(900);
++  await press(from, lesson);
++  await page.waitForSelector('[data-student-next="assignment"]');
++  let at = await now();
++  check(`top: a result page opened from Grades starts at its top, ${name} (left at ${left})`, left > 40 && at === 0, `${at}px down`);
++  if (width < 600) await page.evaluate(() => [...document.querySelectorAll('button')].find((button) => /^Second chances/.test(button.textContent.trim()) && button.getAttribute('aria-expanded') === 'false')?.click());
++  await page.getByRole('button', { name: opens }).waitFor({ timeout: 30000 });
++  left = await down(9999);
++  await press(opens);
++  await page.waitForSelector(`[data-recovery-runner="${kind}"]`, { timeout: 60000 });
++  at = await now();
++  check(`top: a Recovery opens at its top, ${name} (left at ${left})`, left > 40 && at === 0, `${at}px down`);
++  await page.goBack();
++  await page.waitForSelector('[data-recovery-runner]', { state: 'detached', timeout: 30000 });
++  check(`top: Back from the Recovery is its result page, ${name}`, await page.locator('[data-student-next="assignment"]').count() === 1);
++  await context.close();
++};
++
+ const latePass = async () => {
+   const view = await open({ width: 1366, height: 768, query: '&teamsGrades=latePass' });
+   const { page, context } = view;
+@@ -265,7 +367,9 @@ const estimate = async () => {
+ };
+ 
+ // Three at a time: each page runs the whole app.
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass],
++  ['top, a phone', () => opensAtItsTop(390, 844)], ['top, a tablet', () => opensAtItsTop(820, 1180)], ['top, a laptop', () => opensAtItsTop(1366, 768)],
++  ...[PRACTICE, TIMED].flatMap((recovery) => [[390, 844], [1366, 640]].map(([width, height]) => [`top, a Recovery, ${recovery.kind} ${width}`, () => recoveryOpensAtItsTop(width, height, recovery)]))];
+ const worker = async () => {
+   for (let job = jobs.shift(); job; job = jobs.shift()) {
+     const [name, run] = job;
+diff --git a/tests/platform/newStudentViewFrameModels.test.mjs b/tests/platform/newStudentViewFrameModels.test.mjs
+index 7c8fd5b26a..e1e0bdcc6d 100644
+--- a/tests/platform/newStudentViewFrameModels.test.mjs
++++ b/tests/platform/newStudentViewFrameModels.test.mjs
+@@ -200,3 +200,20 @@ test('the frame\'s own files import nothing from appUrl.js: the shell hands stud
+     'src/platform/student/nextView/studentFrameSupport.js', 'src/platform/student/nextView/studentFrameLevel.js'];
+   for (const file of own) assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /routes\/appUrl/, file);
+ });
++
++test('a page is told from another by its history entry: a place, a result page, a Recovery over it; a question is not one', async () => {
++  // A page opened by a press starts at its top, and Back does not. Measured in a browser: newStudentViewScreens.mjs.
++  const { studentPageOf } = await import('../../src/platform/student/nextView/studentFrameLevel.js');
++  const { STUDENT_ROUTE_STATE_KEY, normalizeStudentRoute } = await import('../../src/platform/student/browserHistory.js');
++  const of = (route) => studentPageOf({ [STUDENT_ROUTE_STATE_KEY]: normalizeStudentRoute(route) });
++  const pages = [
++    { surface: 'dashboard', dashboardMode: 'assignments' }, { surface: 'dashboard', dashboardMode: 'grades' },
++    { surface: 'assignmentResult', assignmentId: 'a', origin: 'grades' }, { surface: 'assignmentResult', assignmentId: 'b', origin: 'grades' },
++    { surface: 'assignmentResult', assignmentId: 'a', origin: 'grades', recoverySection: 'dol' },
++  ].map(of);
++  assert.ok(pages.every(Boolean));
++  assert.equal(new Set(pages).size, pages.length);
++  // The question screen brings its question into view itself; an entry of another part of the app is no page of ours.
++  for (const state of [null, {}, { other: 1 }]) assert.equal(studentPageOf(state), null);
++  assert.equal(of({ surface: 'assignment', assignmentId: 'a', questionIndex: 2 }), null);
++});

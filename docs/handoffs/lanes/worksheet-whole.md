@@ -2,15 +2,16 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
-## 2026-12-26, 16:00 UTC: Back from My Path and Tests; the fourth set's newer end tree
+## 2026-12-26, 16:05 UTC: Back from My Path and Tests; the fourth set's newer end tree
 
-**`new-view-opens-at-the-top/NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.R2.patch`,** `507f804170fcc6980b4ec161af2944ec5a36d5cb838bf998a3ee9adb8028fd0e`, tree `c7e461c31d8c` on main `f92c3c2183ee`, `57bc2e0e4406` on the fourth set `a03ea60b50c3`. Ledger 0. **It takes the place of `0be8d24bd73f`,** which had the student polish audit's TAKE; one patch, as the ledger cannot be 0 for both routes of a second one on top. Behind `NEW_STUDENT_VIEW`, which is off.
+**`new-view-opens-at-the-top/NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.R3.patch`,** `6c803a93f735b50e55b11ab3a34512265ad7091738fabc9befa3bbee3368d9af`, tree `2a9a52325e65` on main `f92c3c2183ee`, `a40d59ce3780` on the fourth set `a03ea60b50c3`. Ledger 0. **It takes the place of `0be8d24bd73f` and of R2 `507f804170fc`,** which both had the student polish audit's TAKE. Behind `NEW_STUDENT_VIEW`, which is off.
 
 - **The fault the audit found:** Back from My Path put the list at its top. Seen, and Back from Tests too: 0 px, left at 224 on a phone and at 57 on a tablet and a laptop. Both pages load on demand. Their loading screen is short, so when the history entry was written the browser had 0 to keep.
-- **What is new since `0be8d24b`:** the frame keeps the place itself, as it was at the press, and puts it back when the page has room. A student who scrolls or presses meanwhile has the page. The note says the fault on main is on phones too.
-- The check's part for this: 36 of 36 at three sizes; with `0be8d24b` in its place, 30 pass and the 6 new lines are red. The job and the platform tests are running.
+- **R2:** the frame keeps the place itself, as it was at the press, and puts it back when the page has room. A student who scrolls or presses meanwhile has the page. The note says the fault on main is on phones too.
+- **R3, a small case the audit found in R2:** Forward to a second visit of a page opened at the first visit's place. Each visit has its own now.
+- The check's part for this: 42 of 42 at three sizes, and 42 of 42 in a browser with no key for its entries. Each new line was seen red on the version before it. The job and the platform tests on R3 are running.
 
-4D, then 22.R8, on `a03ea60b50c3`: `5a9f2a846d88`, `99eb1d05cc82`, ledger 0. The other ready patches with them and R2: `29044ec5bcd1`.
+**4D, then 22.R8, on `a03ea60b50c3`:** `5a9f2a846d88`, `99eb1d05cc82`, ledger 0. Browser jobs on the second tree, those that draw a sheet or open the check before assigning: asked 4, ran 4, passed 4 (`app-urls` 1,385 s, `question-editor` 296, `every-question-renders` 313, `teacher-new-view` 749). The planner names 67, as it goes by `src/**`; `pass3-student-screens` passed on `c19e15946859` with both in; the other 62 were not run.
 
 ## 2026-12-26, 14:50 UTC: on main `f92c3c2183ee`, and on the fourth set `25d7b23ae8eb`
 
