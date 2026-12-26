@@ -1,6 +1,6 @@
 # R2, the district label on every sign-in: the prompt for the owner's terminal
 
-**This page is not a yes.** It labels the few records made since the last labels, releases R2, tries it with a made-up class, and reads the log the next morning. Each writing step asks for its own typed yes. Not run by anybody yet.
+**This page is not a yes.** It labels the records made since the last labels, brings the district's copy of the settings up to date, releases R2, tries it with a made-up class, and reads the log the next morning. Each writing step asks for its own typed yes. Not run by anybody yet.
 
 **It is not ready to paste.** The integrator fills in every `<…>` below once R2 is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
@@ -27,19 +27,19 @@ It comes on a later day than the last release and its labels (`NEXT-RELEASE-PROM
 
 ## What was tried, and what was not
 
-Tried on R2's branch as it stood on 26 December (R2 on top of the live build, nothing else): the two switches read `true`; the functions' definitions are the same; the label commands and the readiness report ran on the test emulators with made-up documents, and the lines quoted below are what they printed. `night.sh` ran against a stand-in for `gcloud`, with a good night and a bad one. The words to look for in the log were read out of the code of all 17 jobs.
+Tried on R2's branch as it stood on 26 December (R2 on top of the live build, nothing else): the two switches read `true`; the functions' definitions are the same; the label commands, the settings copy with and without `--overwrite`, and the readiness report ran on the test emulators with made-up documents, and the lines quoted below are what they printed. `night.sh` ran against a stand-in for `gcloud`, with a good night and a bad one. The words to look for in the log were read out of the code of all 17 jobs.
 
 Not tried: anything against the real project. So these are not known: the exact look of Google's own columns, and whether its log keeps a line for every run (step 3 of part three says what to do if not).
 
 ---
 
-You are helping me, the owner of MathMaster, in my own terminal, on the LIVE project. Part one counts, labels and releases. Part two is a made-up class. Part three is the next morning.
+You are helping me, the owner of MathMaster, in my own terminal, on the LIVE project. Part one counts, labels, copies settings and releases. Part two is a made-up class. Part three is the next morning.
 
 ## Rules
 
 - One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
 - Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
-- Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`. The only exceptions are the finishing commands of part one, step 6.
+- Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`. The only exceptions are the finishing commands of part one, step 7.
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when the tool or its report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
@@ -48,7 +48,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 - Never print a student's or a teacher's name, an account's address or the project's id in a public place.
 - My computer stays on, awake and online.
 
-# Part one: count, label, release
+# Part one: count, label, copy, release
 
 ## 1. Look (reads only)
 
@@ -112,7 +112,7 @@ Expect: Hosting and Functions both `7205e19b49f0`. Path admin may be older. 17 j
 
 ## 2. Count again (reads only)
 
-Since the last labels, every lesson made in a teacher's browser has none. With R2 a record without a label can be refused, so nothing may be left over.
+Since the last labels, what a teacher's browser made (lessons, drafts, contact logs and the like) has none. With R2 a record without a label can be refused, so nothing may be left over.
 
 ```
 . ~/mathmaster-r2/names.sh && node scripts/backfill-district.mjs | tail -1
@@ -131,7 +131,7 @@ Make the list of what gets a label tonight. Ten are left out: nine wait for R3, 
 . ~/mathmaster-r2/names.sh && cd "$NOTES" && { grep -vxE 'assignments|grades' all.txt ; grep -xE 'assignments|grades' all.txt ; } > labels.txt ; cat labels.txt
 ```
 
-**Empty: nothing to label.** Go to step 4. Lessons (`assignments`) are expected here. For any other collection, tell me: the server should have labelled it by itself, and the integrator wants to know which one before R2 goes out. STOP for that.
+**Empty: nothing to label.** Go to step 4. These eight are expected, because browsers write them: `assignments`, `assignmentAuthoringDrafts`, `modelingLabDefinitions`, `assignmentReviewScreenshots`, `parentContactLogs`, `studentSupportEvents`, `pathHistory`, `liveSpotlightRequests`. **STOP on any other:** the server should have labelled it by itself, and the integrator wants to know which one before R2 goes out.
 
 ## 3. Label them (this writes, on its own yes)
 
@@ -164,7 +164,7 @@ tmux send-keys -t labels '. ~/mathmaster-r2/names.sh && cd "$NOTES" && bash labe
 
 It is finished when `labels.log` ends `ALL LABELLED: … collections`, the number of my yes. If it says `STOP at …` or was cut off: STOP, and show me the last 20 lines. What was labelled stays as it is. Do not start it again by yourself.
 
-Then count once more. **From here until the release is over, nobody makes or changes a lesson:**
+Then count once more. **From here until the release is over, nobody saves anything in the app:**
 
 ```
 . ~/mathmaster-r2/names.sh && node scripts/backfill-district.mjs --count-all --project "$LIVE" --district "$DISTRICT" --out "$NOTES/labels-after.json" > "$NOTES/labels-after.txt" ; grep -E ' records, [1-9][0-9]* without' "$NOTES/labels-after.txt"
@@ -172,7 +172,45 @@ Then count once more. **From here until the release is over, nobody makes or cha
 
 Expect only collections of the ten. STOP on any other.
 
-## 4. Is the platform ready for R2? (reads only)
+## 4. The settings, copied again (its own yes)
+
+The district has its own copy of ten settings documents. Nothing reads those copies yet. Teachers' browsers save only to the shared documents, so a copy goes out of date whenever somebody saves the bell schedule, course levels, folders, grading periods, pacing, weekly goals or skill overrides. **The shared document is the right one, always.** This step puts it over the district's copy, never the other way round.
+
+The dry run (reads only):
+
+```
+. ~/mathmaster-r2/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/copy-plan.txt"
+. ~/mathmaster-r2/names.sh && grep -cE '^  (to copy|already equal|differs|no source) .* -> districts/tx-desoto/(settings|status)/' "$NOTES/copy-plan.txt"
+. ~/mathmaster-r2/names.sh && grep -E 'DIFFERS:|^  to copy ' "$NOTES/copy-plan.txt"
+```
+
+- The second prints **`10`**: all ten copies go to the district's own place, and to nowhere else. STOP on another number.
+- The third shows each document that would be written: `DIFFERS:` with its name and the names of the fields, never what is in them; and `to copy` for a setting saved for the first time.
+- Only these seven may be there: `classSchedule`, `courseProfiles`, `assignmentFolders`, `gradingPeriods`, `classPacing`, `weeklyPathGoals`, `skillOverrides`. **STOP if a line names `districts/tx-desoto/status/`:** the server writes those three, to both places at once, so they must be equal.
+
+**Nothing in the third: all is equal.** Go to step 5.
+
+Otherwise STOP here and read me each name, with its fields. I say whether somebody changed that setting since the last copy. If I do not know of a change, wait for the integrator. Then wait until I type exactly:
+
+`yes, put the shared settings over the district's copy: <the names, with commas>`
+
+COPY_PLAN is the code after `Plan fingerprint:` in `copy-plan.txt`. It holds the yes to exactly what I saw: if any of the documents changes in between, the tool refuses and writes nothing.
+
+```
+. ~/mathmaster-r2/names.sh && node scripts/copy-district-settings.mjs --execute --overwrite --project "$LIVE" --confirm-project "$LIVE" --district "$DISTRICT" --plan COPY_PLAN --operator "MY FULL NAME" --out "$NOTES/settings-copy" ; echo "exit $?"
+. ~/mathmaster-r2/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tail -4
+```
+
+Expect `COPIED.`, where `overwritten` or `copied` stands beside the names of my yes and `left: …` beside all others; exit 0; then `0 to copy`, `0 differ`.
+
+- `REFUSED`: nothing was written. STOP. If it says the documents are not as the dry run read them, somebody saved a setting: this step starts again from its dry run, with a new yes.
+- When a copy differs, the tool's own words call the district's copy the newer one. That will be true later. Today it is not: nothing but this tool and the server's double saving writes there.
+- `WRITTEN`, `NOT KNOWN` or `Stopped`: STOP. Run nothing but the dry run.
+- There is no undo, and none is needed: nothing reads the copies, and the shared documents are only read here.
+
+**The copies go out of date again with the next save.** They are compared once more, by this same step, right before `readDistrictSettings` ever goes on. Not before then, unless a prompt says so.
+
+## 5. Is the platform ready for R2? (reads only)
 
 ```
 . ~/mathmaster-r2/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-before.txt" ; echo "exit $?"
@@ -193,7 +231,7 @@ Expect only collections of the ten. STOP on any other.
 
 Exit 1 is expected. Any other NOT READY: STOP. Show me every line that is not READY.
 
-## 5. The plan, and my yes (reads only)
+## 6. The plan, and my yes (reads only)
 
 Two old, untracked files make the compare print every function as changed. Move them aside ("No such file" is fine):
 
@@ -217,7 +255,7 @@ STOP here. Tell me: the commit; the pull requests; how many functions; the two s
 
 `yes, release R2 (Q14)`
 
-## 6. The release (this changes the live site)
+## 7. The release (this changes the live site)
 
 ```
 . ~/mathmaster-r2/names.sh && tmux new-session -d -s release2 -c "$CHECKOUT" && tmux pipe-pane -t release2 "cat >> $NOTES/release.log"
@@ -225,7 +263,7 @@ STOP here. Tell me: the commit; the pull requests; how many functions; the two s
 tmux send-keys -t release2 '. ~/mathmaster-r2/names.sh && node scripts/release-firebase.mjs --execute --only functions,hosting' Enter
 ```
 
-If the session needs it, set `GH_TOKEN` inside it first, as in step 5. It prints the plan again and asks for the project's id. Read the plan. If it is the one I said yes to, type the id. Then touch nothing.
+If the session needs it, set `GH_TOKEN` inside it first, as in step 6. It prints the plan again and asks for the project's id. Read the plan. If it is the one I said yes to, type the id. Then touch nothing.
 
 Expect `Release complete: functions, hosting.`, `Functions verified`, `Browser access verified`, and one of these two: `Live site started cleanly.`, or `Live-site check skipped: … Playwright is not installed here.` (then the private window in part two is that check). **STOP on `Live site did NOT start cleanly`.** Then write down the end:
 
@@ -241,7 +279,7 @@ Expect `Release complete: functions, hosting.`, `Functions verified`, `Browser a
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` or `path-admin` → STOP. Show me the last 40 lines and the report's name.
 - `Provenance` refused because `main` moved → STOP. Nobody deploys around it: the integrator decides.
 
-## 7. Is it right? (reads only)
+## 8. Is it right? (reads only)
 
 ```
 . ~/mathmaster-r2/names.sh && node scripts/release-firebase.mjs --whats-live
@@ -273,7 +311,7 @@ Then I look in the Firebase console. `district` = `tx-desoto` must be on: `class
 . ~/mathmaster-r2/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-after.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-after.txt"
 ```
 
-Expect as in step 4. Lines 12 and 19 are still READY. In line 6 the number before `carry the district's label` is now at least 1 for staff and at least 2 for students, and both still say `0 carry another district's`.
+Expect as in part one, step 5. Line 4 may read NOT READY for a setting I saved during the made-up class: tell me which, and go on. Lines 12 and 19 are still READY. In line 6 the number before `carry the district's label` is now at least 1 for staff and at least 2 for students, and both still say `0 carry another district's`.
 
 Write `night.sh` in the notes folder. It only reads the log, and hides addresses and long numbers in what it shows:
 
@@ -399,6 +437,7 @@ Report, then STOP:
 Commit, tree, pull requests:              Switches as printed; K2 present:
 Labelled again: collections, records:     Still without a district, by collection:
 Readiness before, lines not READY:        Line 6 before / after:
+Settings copied again: which, or all equal:
 My yeses, word for word, and their times:
 Release: start, end UTC, last line:       Finish or resume needed (which, how often):
 --whats-live rows:                        verify:deployed-build exit:        Jobs the same:
@@ -410,4 +449,4 @@ By hand 1 / 2 / 3:                        Report files' names:
 Every STOP or surprise, word for word:
 ```
 
-Leave out names, project ids and addresses. What to do with `R2 check` afterwards is the integrator's word. Next is R3, on another day and another yes.
+Leave out names, project ids and addresses. What to do with `R2 check` afterwards is the integrator's word. Owed later: the settings compared once more, right before `readDistrictSettings` goes on. Next is R3, on another day and another yes.
