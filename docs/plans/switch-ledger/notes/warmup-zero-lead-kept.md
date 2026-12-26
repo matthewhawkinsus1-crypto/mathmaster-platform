@@ -8,6 +8,6 @@ Box **d**, a fix. No switch: it takes effect when it is deployed.
 
 **Every other place that reads the stored number already keeps 0:** the review's own box, Duplicate, the student's timer (`src/assignmentLifecycle.js`), Close and Reopen in class, and the server's deadlines (both `functions/shared/sectionDeadline.mjs`). A new lesson stores a 0 as 0. Question repair does not touch it.
 
-**Left as they are, for a decision:** a NEW lesson saved with the box empty stores 0, not 7. And assigning a Library lesson to a class opens a fresh review at 7, whatever the Library lesson holds; the teacher sees that box before they create it.
+**Left as they are, for a decision:** a NEW lesson saved with the box empty stores 0, not 7. And giving a lesson to a class through a fresh review (a Library lesson, or a class that needs its own copy) opens that review at 7, whatever the lesson holds; the teacher sees that box before they create it.
 
 Held by `tests/platform/warmupZeroLeadKept.test.mjs`, which runs the review's own Save.
