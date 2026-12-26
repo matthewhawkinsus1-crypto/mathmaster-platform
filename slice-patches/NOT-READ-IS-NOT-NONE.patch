@@ -225,17 +225,17 @@ index 000000000..c5ec88f94
 +{"key":"cd066638430c77c8","at":"+108,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
-index a70de4cb8..4fc68e664 100644
+index a70de4cb8..7c7a9faee 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
-@@ -1,7 +1,11 @@
+@@ -1,7 +1,12 @@
  [
  {"key":"0a61ce4edb4d27c6","at":"+54,2","box":"a","what":"The approved proctor monitor buttons, joined with #954's rules for which button shows"},
--{"key":"1bfc0c0b28b196a0","at":"+55","box":"a","what":"The live test monitor says what a teacher can do there, for the owner's yes (notes/proctor-monitor-words.md)"},
 +{"key":"10f4774ad2efe74b","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"1bfc0c0b28b196a0","at":"+55","box":"a","what":"The live test monitor says what a teacher can do there, for the owner's yes (notes/proctor-monitor-words.md)"},
 +{"key":"288acf9915ed1b94","at":"+7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"2a7bbe057c86b58d","at":"+54","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
-+{"key":"3459eab73ecde4ed","at":"+58","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"425abc5c13714388","at":"+58","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 +{"key":"4d68f3c2a993e5fb","at":"+42,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 +{"key":"4fca6d7c684d5577","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"637a1634c869e35e","at":"+50,3","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},

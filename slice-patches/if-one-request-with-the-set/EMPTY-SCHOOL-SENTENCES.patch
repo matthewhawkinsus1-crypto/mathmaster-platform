@@ -1,0 +1,399 @@
+diff --git a/docs/plans/switch-ledger/notes/empty-school-sentences.md b/docs/plans/switch-ledger/notes/empty-school-sentences.md
+new file mode 100644
+index 000000000..bb325f8cf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/empty-school-sentences.md
+@@ -0,0 +1,5 @@
++# An empty list is not a filter that matched nothing
++
++Lane empty-loading-error-states, fifth patch. Box (a), the owner's yes: with no assignments the Library and the Gradebook's chooser say "No assignments yet", and an assignment opened for a class with no students says "This class has no students yet."
++
++Signed in with no connection and nothing kept on the device, the assignments were not read either: the top bar, Library, Assignments and the Gradebook say so, with Try again (audit one's finding).
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index fd7afd7ae..fcebcfc55 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -41,6 +41,7 @@
+ {"key":"ab20b91a7260b658","at":"+2301","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"b6601a9f4bf039fd","at":"+1326","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"bafc5edef04fcf31","at":"+1848,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+index 13e4d4911..0d4657ff1 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -1,10 +1,12 @@
+ [
++{"key":"020e270c0bda5d08","at":"+380,3","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"0c9d546257d4f5a5","at":"+434","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"2d5b02ccd7e6c539","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"47d5df81e7109649","at":"+164","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+-{"key":"8405ea9ad6454dd8","at":"+22,3","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
++{"key":"79c772351931425d","at":"+21,4","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"89154a2fd686198c","at":"+437","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+ {"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+@@ -12,6 +14,5 @@
+ {"key":"cc1d7cd4c599a8d8","at":"+418","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"cd397275125d6c01","at":"+157,4","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"d2aec5cf048a5b8f","at":"+78,11","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+-{"key":"d491e603cbf4c0d0","at":"+366,2","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
+new file mode 100644
+index 000000000..41fd7cfbf
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"6ed22826b4788c55","at":"+15","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
++{"key":"9ef60da0ece49a78","at":"+70,3","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index fea594d45..3af64f033 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -1,10 +1,12 @@
+ [
+ {"key":"02a90ae2f492204a","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
++{"key":"03b63daef56507f9","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"0d67fd8462fcff4b","at":"+19","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"1145f569c042b182","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"12b2eb47de9b9df4","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson, or to the list's heading when the lesson has left the list, when they close (WCAG 2.4.3)"},
+ {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"234ae27c52208a75","at":"+201","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"2c7843a5c6d73a00","at":"+255","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+@@ -15,6 +17,7 @@
+ {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"940850bfe8c3c7c4","at":"+109","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"95c9b416ebd0bdb1","at":"+245","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"96988943d738c416","at":"+204","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"a1e3f2a43b01f47d","at":"+337","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+ {"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"adce177431347832","at":"+128","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentsUnread.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentsUnread.jsx.json
+new file mode 100644
+index 000000000..0d8288469
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentsUnread.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d41c30a5d74f8477","at":"+1,21 (added)","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+index a07b196fa..9c5ef734f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+@@ -6,8 +6,12 @@
+ {"key":"4880ebf79165813b","at":"+77,4","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"4eb40c5b1535392c","at":"+83,7","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"5ccf37628c387eab","at":"+87,8","box":"a","what":"NEEDS THE OWNER'S YES. F17: the sentence a filter says (WCAG 4.1.3)"},
++{"key":"5cddb054adc34fb6","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
++{"key":"7b9994f0a2148d6b","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"9f3ff797f569c2db","at":"+141","box":"a","what":"NEEDS THE OWNER'S YES. F17: Clear says it too"},
+ {"key":"b43ae05f98f63c41","at":"+68,3","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"bc1334a3e2d7527f","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F17: the hidden status region"},
++{"key":"ca20c85cd5c716cf","at":"+6","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
++{"key":"cfd6b39bd86a9379","at":"+102","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"e4540ba71f478da5","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. F17: each filter button says it"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+index e2b206031..f59624c9e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -1,12 +1,12 @@
+ [
+ {"key":"0954c783780192db","at":"+32","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
+ {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+-{"key":"191c0acf570afb42","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
+ {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+ {"key":"4cca9be7e5ba3fdc","at":"+66,13","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
+ {"key":"63271ec4a9a766b0","at":"+99","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
+ {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+ {"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+-{"key":"e7e26ba725518922","at":"+135","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
++{"key":"bd5a3c1781af2e4c","at":"+136,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
++{"key":"e145213f49565924","at":"+18,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
+index 9608b86a5..5f6a337a6 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"187ac9946afca889","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
++{"key":"a1f702bbbe62e9b3","at":"+1,27 (added)","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
+ ]
+diff --git a/src/App.jsx b/src/App.jsx
+index 44d670b60..6c7029cfe 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1845,6 +1845,8 @@ function App() {
+     // Asks by district with the role-wide lists' switch on (the same query as
+     // the held sign-in listener below and the live list, useAssignmentListeners.js).
+     const querySnapshot = await getDocs((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
++    // None, from a device with no connection and nothing kept, is not "no assignments".
++    if (querySnapshot.empty && querySnapshot.metadata?.fromCache) readFailed('assignments', fetchAssignments); else readSettled('assignments');
+     const fetchedAssignments = [];
+     querySnapshot.forEach((assignmentDoc) => {
+       fetchedAssignments.push({ id: assignmentDoc.id, ...assignmentDoc.data() });
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 150f85ed6..a2f9e1549 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -18,6 +18,7 @@ import {
+   groupCurrentLibraryReleases,
+   normalizeContentLineage,
+ } from './platform/assignments/assignmentContentVersion.js';
++import { useAssignmentsUnread } from './components/teacher/AssignmentsUnread.jsx';
+ 
+ // Where a lesson stands, in the words of the filters above the list.
+ const LIFECYCLE_WORDS = { onTime: 'active', late: 'late window', scheduled: 'scheduled', closed: 'closed' };
+@@ -160,6 +161,7 @@ export default function AssignmentLibrary({
+   nv = null,
+   extraAction = null,
+ }) {
++  const assignmentsUnread = useAssignmentsUnread();
+   const [selectedFolder, setSelectedFolder] = useState(nv?.libraryNavigation?.folder || '');
+   const [smartView, setSmartView] = useState(nv?.libraryNavigation?.smartView || '');
+   const keepFilter = nv?.setLibraryNavigation;
+@@ -377,7 +379,7 @@ export default function AssignmentLibrary({
+         <div style={{ flex: '1 1 320px', minWidth: '260px' }}>
+           {/* The new length, said when a filter, a folder or the search changes the list. */}
+           <span className="mm-sr-only" role="status">{filteredAssignments.length === 1 ? '1 lesson' : `${filteredAssignments.length} lessons`}</span>
+-          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>No assignments match this filter.</p>}
++          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>{assignments.length ? 'No assignments match this filter.' : assignmentsUnread ? 'Your assignments could not be read.' : 'No assignments yet. Create one under Assignments and it shows here.'}</p>}
+           {filteredAssignments.map((assignment) => {
+             const lifecycle = getAssignmentLifecycle(assignment, nowValue);
+             const lineage = normalizeContentLineage(assignment);
+diff --git a/src/app/shell/useAssignmentListeners.js b/src/app/shell/useAssignmentListeners.js
+index d67898d60..4e7cafb6c 100644
+--- a/src/app/shell/useAssignmentListeners.js
++++ b/src/app/shell/useAssignmentListeners.js
+@@ -12,6 +12,7 @@
+ import { useEffect } from 'react';
+ import { collection, onSnapshot, query } from 'firebase/firestore';
+ import { db } from '../../firebase';
++import { readSettled } from '../../platform/teacher/failedReads.js';
+ import {
+   fetchAssignmentsById, individuallyAssignedTestCycleIds, markIndividuallyAssigned, mergeStudentAssignments,
+   priorWorkAssignmentIds, priorWorkFromClassLeft, subscribeStudentClassAssignments, workedAssignmentKey,
+@@ -66,6 +67,9 @@ export function useAssignmentListeners({
+       // The same query as fetchAssignments and the held sign-in listener (App.jsx).
+       (globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')),
+       (snapshot) => {
++        // As in fetchAssignments: an empty cache is not an answer.
++        if (snapshot.empty && snapshot.metadata?.fromCache) return;
++        readSettled('assignments');
+         const liveAssignments = snapshot.docs.map((assignmentDoc) => ({
+           id: assignmentDoc.id,
+           ...assignmentDoc.data(),
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index ebaaa6bfa..1f4b67777 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -29,6 +29,7 @@ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import NewViewPart from './newViewPart.jsx';
+ import AssignmentCardMenu from '../../AssignmentCardMenu';
+ import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
++import { failedRead } from '../../platform/teacher/failedReads.js';
+ import { EmptyState, SearchField } from '../../ui/primitives';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
+ import { datesFormFocus } from './datesFormFocus.js';
+@@ -197,10 +198,10 @@ export function renderAssignmentsTab(scope) {
+               {shownAssignments.length === 0 && (
+                 <EmptyState
+                   icon={assignmentSearch ? '🔍' : '📄'}
+-                  title={assignmentSearch ? `No assignments match “${assignmentSearch}”` : 'No assignments here yet'}
++                  title={assignmentSearch ? `No assignments match “${assignmentSearch}”` : failedRead('assignments') ? 'Your assignments could not be read' : 'No assignments here yet'}
+                   message={assignmentSearch
+                     ? 'Try a shorter search, or clear the search to see everything in this view.'
+-                    : 'Publish one with the form above, or pick a different folder or Smart View in the Library.'}
++                    : failedRead('assignments') ? 'They show here once they are read.' : 'Publish one with the form above, or pick a different folder or Smart View in the Library.'}
+                   action={assignmentSearch
+                     ? <button type="button" className="mm-btn mm-btn--secondary" onClick={() => setAssignmentSearch('')}>Clear search</button>
+                     : null}
+diff --git a/src/components/teacher/AssignmentsUnread.jsx b/src/components/teacher/AssignmentsUnread.jsx
+new file mode 100644
+index 000000000..330e8e7ab
+--- /dev/null
++++ b/src/components/teacher/AssignmentsUnread.jsx
+@@ -0,0 +1,21 @@
++/*
++ * THE ASSIGNMENTS WERE NOT READ (platform/teacher/failedReads.js 'assignments'):
++ * a list of them is empty then, and "No assignments yet" would not be true.
++ */
++import { useSyncExternalStore } from 'react';
++import { failedRead, subscribeFailedReads } from '../../platform/teacher/failedReads.js';
++
++/** How to read the assignments again; null when they were read. */
++export const useAssignmentsUnread = () => useSyncExternalStore(subscribeFailedReads, () => failedRead('assignments'), () => null);
++
++/** For the top of every screen: each of them counts or lists assignments. */
++export default function AssignmentsUnread({ className }) {
++  const again = useAssignmentsUnread();
++  if (!again) return null;
++  return (
++    <p role="alert" className={className} style={{ margin: 0 }}>
++      Your assignments could not be read, so none are shown.{' '}
++      <button type="button" className="tw-btn tw-btn--sm" onClick={() => again()}>Try again</button>
++    </p>
++  );
++}
+diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
+index 3fdaa2dd0..4886b13e0 100644
+--- a/src/components/teacher/GradebookAssignmentBar.jsx
++++ b/src/components/teacher/GradebookAssignmentBar.jsx
+@@ -3,6 +3,7 @@ import { formatDateTime } from '../../assignmentLifecycle.js';
+ import { groupAssignmentsByGradingPeriod } from '../../platform/student/gradingPeriods.js';
+ import { orderClassesForGradebook, suggestGradebookAssignmentId } from '../../platform/teacher/gradebookScope.js';
+ import { PASSING_DISPLAY_THRESHOLD } from '../../platform/teacher/assignmentProgress.js';
++import { useAssignmentsUnread } from './AssignmentsUnread.jsx';
+ import './teacherWorkspace.css';
+ 
+ /*
+@@ -98,6 +99,7 @@ export default function GradebookAssignmentBar({
+   ] : [];
+ 
+   // Said when a filter is pressed, not when a score arrives: the table changes far from the button.
++  const assignmentsUnread = useAssignmentsUnread();
+   const [said, setSaid] = useState('');
+   const filterBy = (key) => {
+     const { value, label } = stats.find((stat) => stat.key === key);
+@@ -118,7 +120,7 @@ export default function GradebookAssignmentBar({
+             disabled={disabled}
+             onChange={(event) => onSelectAssignment?.(event.target.value || null)}
+           >
+-            <option value="">Choose an assignment…</option>
++            <option value="">{assignments.length ? 'Choose an assignment…' : assignmentsUnread ? 'Assignments not read' : 'No assignments yet'}</option>
+             {groups.map((group) => (
+               <optgroup key={group.period.id} label={`${group.period.isCurrent ? 'Current · ' : ''}${group.period.label}${group.period.archived ? ' (closed)' : ''}`}>
+                 {group.assignments.map((assignment) => (
+@@ -149,7 +151,7 @@ export default function GradebookAssignmentBar({
+             ))}
+           </div>
+           <div className="tw-small tw-muted">
+-            {progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
++            {progress.total === 0 ? 'This class has no students yet.' : progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
+             {' '}Below {PASSING_DISPLAY_THRESHOLD}% counts finished work under {PASSING_DISPLAY_THRESHOLD}%, or under {PASSING_DISPLAY_THRESHOLD}% on the questions answered so far.
+             {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => filterBy('all')}>show everyone</button></>}
+           </div>
+diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
+index 4242efe6e..6e7f1211d 100644
+--- a/src/components/teacher/next/TeacherTopBar.jsx
++++ b/src/components/teacher/next/TeacherTopBar.jsx
+@@ -15,6 +15,7 @@
+ import { useEffect, useRef } from 'react';
+ import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
+ import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import AssignmentsUnread from '../AssignmentsUnread.jsx';
+ import NoConnectionLine from './NoConnectionLine.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+@@ -133,6 +134,7 @@ export default function TeacherTopBar({
+         </details>
+       </div>
+       <NoConnectionLine activeTab={activeTab} />
++      <AssignmentsUnread className="tn-offline" />
+     </header>
+   );
+ }
+diff --git a/src/platform/teacher/failedReads.js b/src/platform/teacher/failedReads.js
+index 2b8cc3af5..75f7d3340 100644
+--- a/src/platform/teacher/failedReads.js
++++ b/src/platform/teacher/failedReads.js
+@@ -7,6 +7,7 @@
+  * that works. 'studentRecords': every student's grades. 'retests': the Retest
+  * and Recovery follow-ups. 'presence': who is working now, refused for every
+  * student; 'presence:waiting' until each student's has answered once.
++ * 'assignments': the assignments, on a device with no connection and none kept.
+  * 'setting:…': a shared setting read at sign-in (App.jsx). One that was not read
+  * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
+  */
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index be1a31c8f..248dcfc51 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -605,6 +605,28 @@ const JOURNEYS = [
+     await room.getByRole('button', { name: 'Try again' }).click();
+     await counts.waitFor({ timeout: WAIT });
+   }, BASE.replace('&p3Over=1', '&holdReads=presence')],
++  ['assignmentsUnread', 'Signed in with no connection and nothing kept: the assignments are "not read", never "none yet"', async (page, done) => {
++    await page.goto(page.url().replace(/\?.*/, '?p3Over=1&cacheReads=assignments'), { waitUntil: 'load' });
++    const said = page.getByText('Your assignments could not be read, so none are shown.');
++    await said.waitFor({ timeout: 60_000 });
++    const never = async (where) => {
++      const wrong = /No assignments (yet|here yet|match)/.exec(await page.locator('main').innerText());
++      if (wrong) throw new Error(`${where} says "${wrong[0]}" of assignments nobody read`);
++      if (!await said.isVisible()) throw new Error(`${where} does not say they were not read`);
++    };
++    await place(page, 'plan');
++    await tab(page, 'Library');
++    await page.getByText('Your assignments could not be read.', { exact: true }).waitFor({ timeout: WAIT });
++    await never('Library');
++    await done('assignments-unread-library');
++    await tab(page, 'Assignments');
++    await page.getByText('Your assignments could not be read', { exact: true }).waitFor({ timeout: WAIT });
++    await never('Assignments');
++    await page.evaluate(() => window.__mmHarnessStore.faults.set({}));
++    await page.getByRole('alert').filter({ hasText: 'Your assignments' }).getByRole('button', { name: 'Try again' }).click();
++    await said.waitFor({ state: 'detached', timeout: WAIT });
++    await page.locator('[data-assignment-card]').first().waitFor({ timeout: WAIT });
++  }],
+   ['reviewUnread', 'To review and Home say what could not be read, and Try again asks for all of it', async (page, done) => {
+     await place(page, 'students');
+     await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
+diff --git a/tests/platform/emptySchoolSentences.test.mjs b/tests/platform/emptySchoolSentences.test.mjs
+new file mode 100644
+index 000000000..90dad7389
+--- /dev/null
++++ b/tests/platform/emptySchoolSentences.test.mjs
+@@ -0,0 +1,37 @@
++// WHAT AN EMPTY SCHOOL IS TOLD: a list with nothing in it is not a filter that matched nothing.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++
++let loader;
++let Library;
++let Bar;
++test.before(async () => {
++  loader = await startAppModuleLoader();
++  Library = (await loader.ssrLoadModule('/src/AssignmentLibraryBase.jsx')).default;
++  Bar = (await loader.ssrLoadModule('/src/components/teacher/GradebookAssignmentBar.jsx')).default;
++});
++test.after(() => loader.close());
++
++const lesson = { id: 'a1', title: 'Lines', dueAt: '2026-12-17T23:59:00', classPeriods: ['Period 3'], questions: [] };
++const drawn = (Screen, props) => renderToStaticMarkup(React.createElement(Screen, props));
++
++test('Library: with no assignments it says there are none; the filter is named only when one hides some', () => {
++  const empty = drawn(Library, { assignments: [] });
++  assert.match(empty, /No assignments yet\. Create one under Assignments and it shows here\./);
++  assert.doesNotMatch(empty, /match this filter/);
++  assert.doesNotMatch(drawn(Library, { assignments: [lesson] }), /No assignments yet/);
++});
++
++test('Gradebook: no assignment to choose, and a class with no students, are said', () => {
++  const progress = { total: 0, complete: [], inProgress: [], notStarted: [], belowThreshold: [], average: null, averageOf: 0 };
++  const none = drawn(Bar, { assignments: [] });
++  assert.match(none, /No assignments yet/);
++  assert.doesNotMatch(none, /Choose an assignment/);
++  const empty = drawn(Bar, { assignments: [lesson], selectedAssignmentId: 'a1', progress });
++  assert.match(empty, /This class has no students yet\./);
++  assert.doesNotMatch(empty, /Nobody has finished yet/);
++  assert.match(drawn(Bar, { assignments: [lesson], selectedAssignmentId: 'a1', progress: { ...progress, total: 2 } }), /Nobody has finished yet/);
++});

@@ -2,6 +2,25 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
+## 26 December 2026, 17:06 UTC: TAKE THESE. The ledger is clean measured from the fourth set; audit one took the six before this
+
+The fourth set lands first, as its own pull request. These follow it: base `a03ea60b50c3`, then 437 and 417 as in the entry below, in this order. **The switch ledger exits 0 at each step measured from `a03ea60b50c3`.**
+
+| Patch | Against the cut audit one took | sha256 | Tree after |
+| --- | --- | --- | --- |
+| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` | unchanged | `4cebbb979b4f2ab57f4f02a637fc39335e3dcbffc5041590a677143423112211` | `80463124a6a6d9b8db6f9cb01962cc07eed4e70d` |
+| `slice-patches/if-437-lands/WEEKLY-GOAL-JOURNEY.patch` | unchanged | `3c5eb8064dee59d0b1849b376533aa1ddfb2ae6d190f83e8ba911354d8cc66a8` | `06be18636ce3c7b59f5a3f2c4a37974daef4e29e` |
+| `slice-patches/NOT-READ-IS-NOT-NONE.patch` | records only | `1fa658fe81c033b0685d4b12f986eee01b5fc855c7e1b5ba2bb8aae7e2392ef7` | `f16c6bc462c63c320bae9fe89980640d6c98c5ec` |
+| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` | one line of code and its test | `4e950d8e4f29519e0d6381e2135912b7a6fe42f0d9769c08dcddb35025ae2000` | `45daac573867fc1f02caa9034c7ec64742530764` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` | records only | `9a2f60494c0402fd5112d87df857f6e46722b04e1f438245414a15d449a60b14` | `9d9f089241b432a6762c4c4dc30d2d38900adba2` |
+| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` | records only | `c53cd9eb2932415d97ed8ac94ee247a6f1617a9aef04dcc28097ee5e4f2b0f7a` | `6692eb952d5206f1848f7bd88adf45615d197ea6` |
+
+**The one line of code** (`studentGradeCenterModel.js`): `inNoClass` is now `!classId`; it also asked for the period "Unassigned". Work is given by class only, so a student with a period on record but no class now reads the same sentence on Grades as on Home. No new words. The test in `emptyLoadingErrorStatesStudent.test.mjs` fails without it.
+
+**What ran:** the 58 test files that name that model, the Grades page, the ledger or these states: 766 of 766, none skipped. The full near tests and browser jobs were not run again: they are the ones in the entry below, on the same code but for that line.
+
+The cuts of the entry below are kept in `slice-patches/if-one-request-with-the-set/`, for use only if they go in one pull request with the fourth set. They do not have the line above.
+
 ## 26 December 2026, 15:40 UTC: everything cut to follow the fourth set; it waits for the owner's E1 to E6
 
 The lanes lead settled the order: the fourth set lands first. Base: its end tree `a03ea60b50c3`, then the goal lane's 437 (`e3b380449bdf`, tree `5f180e1ebf40`) and 417 (`fe3984b095ae`, tree `7af51d92b38c`), both unchanged. Nothing of this lane is on `main` yet. They apply in this order.
@@ -10,10 +29,10 @@ The lanes lead settled the order: the fourth set lands first. Base: its end tree
 | --- | --- | --- |
 | `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner. **Alone, first**; unchanged since the cut on `main`) | `4cebbb979b4f2ab57f4f02a637fc39335e3dcbffc5041590a677143423112211` | `80463124a6a6d9b8db6f9cb01962cc07eed4e70d` |
 | `slice-patches/if-437-lands/WEEKLY-GOAL-JOURNEY.patch` (tests only: the journey for the goal lane's 437) | `3c5eb8064dee59d0b1849b376533aa1ddfb2ae6d190f83e8ba911354d8cc66a8` | `06be18636ce3c7b59f5a3f2c4a37974daef4e29e` |
-| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `254c5a3319b10cff758337d1a6ca47e040edf89e68762813668335b17266b943` | `c9fe3decc961fd5b943ff4be91f1253cc02bbab5` |
-| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `303466b0734012fcf5920d051841b8dc4cd6d5bcdcffb94c7b4a65f3d4477891` | `db8d438280ad7a595a725e85fcb9bc8ab9c5363c` |
-| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, no connection) | `1ce7b080e60f97d0506dd1fbe7d8386bf85263f9d534934a16e03d98e22d32b8` | `095ba2143560a7f7ded58dc7d53e0447cc0434c4` |
-| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook, assignments not read) | `17d76aa318e978c8ea600ee68259e2db2153259f94a7597d1b31384584980b52` | `d904719d4babe02d4417d5e38b864016b4390487` |
+| `slice-patches/if-one-request-with-the-set/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `254c5a3319b10cff758337d1a6ca47e040edf89e68762813668335b17266b943` | `c9fe3decc961fd5b943ff4be91f1253cc02bbab5` |
+| `slice-patches/if-one-request-with-the-set/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `303466b0734012fcf5920d051841b8dc4cd6d5bcdcffb94c7b4a65f3d4477891` | `db8d438280ad7a595a725e85fcb9bc8ab9c5363c` |
+| `slice-patches/if-one-request-with-the-set/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, no connection) | `1ce7b080e60f97d0506dd1fbe7d8386bf85263f9d534934a16e03d98e22d32b8` | `095ba2143560a7f7ded58dc7d53e0447cc0434c4` |
+| `slice-patches/if-one-request-with-the-set/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook, assignments not read) | `17d76aa318e978c8ea600ee68259e2db2153259f94a7597d1b31384584980b52` | `d904719d4babe02d4417d5e38b864016b4390487` |
 
 **What moved in this cut.** Line for line, the code and tests these six add and take away are the same as in the cut on `main`, but for one line. Three places were joined:
 
@@ -25,10 +44,7 @@ The lanes lead settled the order: the fourth set lands first. Base: its end tree
 
 **What ran on the end tree:** ledger exit 0 at each step, lint 0. Near tests of 1,329 files: 12,600 of 12,600, none skipped. The set's eight browser jobs once, 88 commands, all exit 0, no alarm (`polish-screens`, `polish-screens-2`, `teacher-new-view`, `teacher-case-review`, `district-id`, `teams-family-emails`, `live-challenge-option-b`, `pass3-secure-screens`). The student driver `newStudentViewScreens.mjs`, which no job runs, whole: exit 0.
 
-**Audit one, 17:01 UTC: take, on the owner's yes, each and as a whole.** Two things are left for one last cut, made once the fourth set is on `main`:
-
-1. The ledger is clean measured from today's `main`. Measured from the fourth set, four hunks need their records again (`AssignmentLibraryBase.jsx` twice, `ProctorLiveMonitor.jsx`, `GradeTransferCenter.jsx`).
-2. A student with a period on record but no class: Home says "You are not in a class yet", Grades says nothing has been assigned to "your class yet". Work is given by class only, so Grades will say Home's sentence (`inNoClass` in `studentGradeCenterModel.js`, with a test). No new words.
+**Audit one, 17:01 UTC: take, on the owner's yes, each and as a whole.** Its two notes are answered in the entry above.
 
 ### Before: the cut on `main` `f92c3c218`, 14:35 UTC
 

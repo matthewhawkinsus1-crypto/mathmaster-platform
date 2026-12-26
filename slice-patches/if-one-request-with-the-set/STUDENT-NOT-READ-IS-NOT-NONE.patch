@@ -1,0 +1,656 @@
+diff --git a/docs/plans/switch-ledger/notes/student-not-read-is-not-none.md b/docs/plans/switch-ledger/notes/student-not-read-is-not-none.md
+new file mode 100644
+index 000000000..50b539c33
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-not-read-is-not-none.md
+@@ -0,0 +1,13 @@
++# A student is not told "0" or "nothing" of what was not read (lane: empty, loading and error states)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** My Rewards said "0 available" and "100 more to go" while the passes were still being read, or when they could not be. Tests & Exams said "Nothing here yet" under its own error line, which could be a programmer's sentence. A student in no class was told that nothing had been given "to your class", that Class Points were "temporarily unavailable" (for good), and that the period was "Unassigned". Signing in with the Wi-Fi down said "Loading your MathMaster workspace…" for good; an account that could not load offered only "Return to sign in", which signs out a student who then cannot sign in.
++
++**What changes:** each says it is reading, could not be read, or that the student is in no class yet. After twelve seconds the sign-in screen says it is still loading, with a Reload button. The account error offers "Try again" first.
++
++**What does not:** the numbers once read, what is stored, the way out to sign in, My Math Path.
++
++Held by `tests/platform/emptyLoadingErrorStatesStudent.test.mjs` and the `unread` check of `newStudentViewScreens.mjs`.
++
++**The new student Home and Grades (on `main` since this was first cut):** a student in no class reads the same sentence there, "You are not in a class yet, so there is no work to show. Ask your teacher to add you to their class.", and no class is named "Unassigned".
+diff --git a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
+index e2af64165..4639e9097 100644
+--- a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
++++ b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
+@@ -1,4 +1,8 @@
+ [
++{"key":"143e312babec3ea3","at":"+63","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
+ {"key":"2f126a26c3246ddb","at":"+26,2","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"},
+-{"key":"561ecf9fe7abc302","at":"+29","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"}
++{"key":"561ecf9fe7abc302","at":"+29","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"},
++{"key":"8feaf47a486eac0c","at":"+54,5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"d8130b5644124a89","at":"+11","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"feb2d3e33d26b3d7","at":"+19,25","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/useStudentClassPoints.js.json b/docs/plans/switch-ledger/src/app/student/useStudentClassPoints.js.json
+new file mode 100644
+index 000000000..97e14267b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/useStudentClassPoints.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"33b4a16b4917145f","at":"+48","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"4d3043fd9aff5161","at":"+31,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json
+index 1b968a35b..308f2236d 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/StudentSecureExamDashboard.jsx.json
+@@ -1,7 +1,12 @@
+ [
+ {"key":"11dd549169603625","at":"+246","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"1462b5e39050499c","at":"+203","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
++{"key":"27474a6031168c66","at":"+80,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"579e401b1f21953b","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"ac9979c6020a56ee","at":"+107","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
+ {"key":"bb0ff9bd8164133a","at":"+8","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
++{"key":"d111230b507140d9","at":"+154,7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
+ {"key":"d36aac186f30fa84","at":"+244","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
++{"key":"e0d8a8ab75641679","at":"+91","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
+ {"key":"e1e69a27322bc0d4","at":"+215","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/ClassPointsWallet.jsx.json b/docs/plans/switch-ledger/src/components/student/ClassPointsWallet.jsx.json
+new file mode 100644
+index 000000000..5caf9a8ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/ClassPointsWallet.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"231512621c3da7c5","at":"+29","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"441a29c0a6b53b59","at":"+18,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+index c9b6f277f..95e1e7102 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+@@ -4,10 +4,12 @@
+ {"key":"32622dd9fcc68c62","at":"+460,4","box":"b","what":"one folded statement before today's return: with NEW_STUDENT_VIEW off it is dropped"},
+ {"key":"3561210073c516e5","at":"+389","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
++{"key":"5154d0a31b0fcda7","at":"+629,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
+ {"key":"593f6630480654c6","at":"+193,3","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"69e71a6890efb797","at":"+179,7","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"6ab2b9084701c069","at":"+337,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"78011f3b1714e32a","at":"+549,6","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"99839744bcf67668","at":"+410","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+-{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
++{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"b933191082391003","at":"+632,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+index 9bb02267e..8df588850 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"13331a30acdc1b71","at":"+340,4","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"188219da875ebf3b","at":"+323","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"261545e820ebcb04","at":"+699,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
+ {"key":"275082f2d4e9ea61","at":"+100,4","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"4fdeba7dbc24ae26","at":"+609,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
+index cb7698898..af9aefab0 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"5524d950ca708f4e","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
+ {"key":"ceeb749c1a424ebe","at":"+129","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+index 36654af58..1b090b12d 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"542c3ed744def011","at":"+1,294 (added)","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"09487fefdd1db015","at":"+133,5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"542c3ed744def011","at":"+1,294 (added)","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"b2b9a1ab86158639","at":"+63,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+index 43f710822..c5778f9be 100644
+--- a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+@@ -1,3 +1,14 @@
+ [
+-{"key":"7ed23efeaa557d63","at":"+266,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
++{"key":"0096075c7d0b08bf","at":"+44,8","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"1014fee16b1c61e6","at":"+285","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"153207f067835141","at":"+272,4","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"3ab599896baf52a0","at":"+54","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"46546b71c3569c1f","at":"+67,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"561bd7de590e402c","at":"+310","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"6b5b8b5e6a1f28a3","at":"+10","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"7508be2d0b0e8546","at":"+81","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"7ed23efeaa557d63","at":"+266,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
++{"key":"8cd5de48595e7ebc","at":"+303,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"b784cf5b88585cf9","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"cd52137b89fd7f09","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+index 0ded6a908..4abc3ef49 100644
+--- a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+@@ -5,5 +5,7 @@
+ {"key":"a63e303df33f6efa","at":"+760","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+ {"key":"b4c80535af8aee40","at":"+721","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+ {"key":"b77992b073a97993","at":"+712","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+-{"key":"bef003a6936a18aa","at":"+725,2","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"}
++{"key":"bef003a6936a18aa","at":"+725,2","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"c26c6b6159bb6f21","at":"+820,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"cf69360e58464bbb","at":"+824,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
+ ]
+diff --git a/src/app/shell/SessionGate.jsx b/src/app/shell/SessionGate.jsx
+index 0004038ff..b6dd59305 100644
+--- a/src/app/shell/SessionGate.jsx
++++ b/src/app/shell/SessionGate.jsx
+@@ -8,6 +8,7 @@
+  * shows. While this is up, the address the page opened at waits
+  * (app/routes/urlArrival.js) and opens once the account has loaded.
+  */
++import { useEffect, useState } from 'react';
+ import LoginScreen from '../../LoginScreen.jsx';
+ import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ 
+@@ -15,7 +16,31 @@ import { studentErrorSentence } from '../../platform/student/studentErrorWords.j
+ // "Missing or insufficient permissions." here (pass 3, wave 7). A sentence
+ // MathMaster wrote for the person ("Ask your teacher to add you to the
+ // roster.") is kept; App logs the technical text for support.
+-const ACCOUNT_LOAD_FALLBACK = 'Something went wrong while loading your account. Return to sign in and try again.';
++const ACCOUNT_LOAD_FALLBACK = 'Something went wrong while loading your account. Try again, or return to sign in.';
++
++// An account that is still loading after this long is said to be slow, with what to do: the reads behind it have no
++// time limit, so with the Wi-Fi down the one line stayed for good.
++const SLOW_MS = 12_000;
++const wide = { minHeight: 44, marginTop: 16, padding: '10px 16px', borderRadius: '7px', fontWeight: 900 };
++const reload = () => window.location.reload();
++
++function StillLoading({ children }) {
++  const [slow, setSlow] = useState(false);
++  useEffect(() => {
++    const timer = setTimeout(() => setSlow(true), SLOW_MS);
++    return () => clearTimeout(timer);
++  }, []);
++  return (
++    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--mm-primary-text)', background: 'var(--mm-surface-sunken)' }}>
++      {slow ? (
++        <div role="status" style={{ padding: 24, textAlign: 'center' }}>
++          <p style={{ margin: 0 }}>MathMaster is still loading. Check the Wi-Fi. If this stays, reload the page.</p>
++          <button type="button" onClick={reload} style={{ ...wide, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)' }}>Reload</button>
++        </div>
++      ) : children}
++    </div>
++  );
++}
+ 
+ export default function SessionGate({ authStatus, hydrationError, hydrating, launchAssignment, onSignOut }) {
+   if (authStatus === 'signedOut' || authStatus === 'linking') return <LoginScreen launchAssignment={launchAssignment} />;
+@@ -26,10 +51,14 @@ export default function SessionGate({ authStatus, hydrationError, hydrating, lau
+           {/* Its own size and line height: the page's are a banner's, one line high (index.css). */}
+           <h1 style={{ margin: '0 0 12px', fontSize: 'calc(24 * var(--mm-px))', lineHeight: 1.25, letterSpacing: 'normal', color: 'var(--mm-error-text)' }}>MathMaster could not load your account</h1>
+           <p style={{ color: 'var(--mm-text-muted)' }}>{studentErrorSentence(hydrationError, ACCOUNT_LOAD_FALLBACK)}</p>
+-          <button type="button" onClick={onSignOut} style={{ minHeight: 44, marginTop: 16, padding: '10px 16px', border: 0, borderRadius: '7px', background: '#174ea6', color: '#fff', fontWeight: 900 }}>Return to sign in</button>
++          {/* Signing out needs the connection that may be what is missing, so asking again comes first. */}
++          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 12px' }}>
++            <button type="button" onClick={reload} style={{ ...wide, border: 0, background: '#174ea6', color: '#fff' }}>Try again</button>
++            <button type="button" onClick={onSignOut} style={{ ...wide, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)' }}>Return to sign in</button>
++          </div>
+         </section>
+       </main>
+     );
+   }
+-  return <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', color: 'var(--mm-primary-text)', background: 'var(--mm-surface-sunken)' }}>{hydrating ? 'Loading your MathMaster workspace…' : 'Finishing sign in…'}</div>;
++  return <StillLoading key={hydrating ? 'loading' : 'finishing'}>{hydrating ? 'Loading your MathMaster workspace…' : 'Finishing sign in…'}</StillLoading>;
+ }
+diff --git a/src/app/student/useStudentClassPoints.js b/src/app/student/useStudentClassPoints.js
+index ca731871e..437442ea0 100644
+--- a/src/app/student/useStudentClassPoints.js
++++ b/src/app/student/useStudentClassPoints.js
+@@ -28,6 +28,8 @@ export function useStudentClassPoints({ user }) {
+     grants: null,
+     inventoryUnavailable: false,
+     unavailable: true,
++    // The wallet could not be read, as against not read yet.
++    failed: false,
+   });
+   const [studentClassPoints, setStudentClassPoints] = useState(emptyStudentClassPoints());
+ 
+@@ -43,7 +45,7 @@ export function useStudentClassPoints({ user }) {
+     const unavailable = (error) => {
+       walletFailed = true;
+       console.warn('Class Points are temporarily unavailable:', error);
+-      setStudentClassPoints((current) => ({ ...current, unavailable: true }));
++      setStudentClassPoints((current) => ({ ...current, unavailable: true, failed: true }));
+     };
+     const unsubscribeWallet = subscribeToStudentClassPoints({
+       db,
+diff --git a/src/components/assessment/StudentSecureExamDashboard.jsx b/src/components/assessment/StudentSecureExamDashboard.jsx
+index 4700d0588..608b99594 100644
+--- a/src/components/assessment/StudentSecureExamDashboard.jsx
++++ b/src/components/assessment/StudentSecureExamDashboard.jsx
+@@ -6,6 +6,7 @@ import { getStudentTestCycle } from '../../services/testCycleService.js';
+ import { assignedTestCycleRow, sessionBringText, testCycleRowsKey, testCyclesWithoutSession } from '../../platform/student/assignedTestCyclesModel.js';
+ import { formatDateTime } from '../../assignmentLifecycle.js';
+ import { pausedTestLine, pauseKind, resultsTimingText, sessionWasReplaced, studentSessionStatus, timeAllowance, timeAllowanceText } from '../../platform/assessment/secureExamNavigationModel.js';
++import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ import { readOpenSecureExam, withOpenTestFirst, writeOpenSecureExam } from '../../platform/student/openSecureExamMemory.js';
+ 
+ const terminalStatuses = new Set(['submitted', 'force_submitted', 'time_expired']);
+@@ -76,6 +77,8 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
+   // before the Test Cycles arrive, then looks again when they do, and an older
+   // look that answers last would put back its empty list.
+   const loadGeneration = useRef(0);
++  // Whether the list was ever read: "Nothing here yet" is said only of one that was.
++  const [listRead, setListRead] = useState(false);
+   const load = async () => {
+     const generation = ++loadGeneration.current;
+     const current = () => generation === loadGeneration.current;
+@@ -85,6 +88,7 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
+       if (!current()) return;
+       const listed = result.sessions || [];
+       setSessions(listed);
++      setListRead(true);
+       setError('');
+       const waiting = testCyclesWithoutSession({ assignments: (testCycles || []).map((entry) => entry.assignment), sessions: listed });
+       // One that cannot be described (not assigned after all, deleted) is left
+@@ -100,7 +104,7 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
+           card: looks[index].value, assignment, dueAt: own.dueAt || null, lateDueAt: own.lateDueAt || null,
+         });
+       }).filter(Boolean));
+-    } catch (loadError) { if (current()) setError(loadError.message || 'Could not load your tests.'); }
++    } catch (loadError) { if (current()) setError(studentErrorSentence(loadError)); console.warn('The tests could not be read:', loadError); }
+     finally { if (current()) setLoading(false); }
+   };
+   // Again when the student's Test Cycles arrive or change (a URL arrival can
+@@ -147,8 +151,13 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
+           <div style={{ textAlign: 'left', minWidth: 0 }}><h1 style={{ margin: '0 0 4px', fontSize: 'clamp(calc(26 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(34 * var(--mm-px)))', lineHeight: 1.2, color: 'var(--mm-text-strong)' }}>Tests &amp; Exams</h1><p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>Your secure course tests and your college &amp; career practice tests</p></div>
+           {/* No "← Home" here (NAV-20): the shared nav above this screen has Home. */}
+         </header>
+-        {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+-        {loading ? <p>Loading…</p> : (
++        {error && (
++          <p role="alert" style={{ color: 'var(--mm-error-text)' }}>
++            {listRead ? 'This list may be out of date.' : 'Your tests could not be read.'} {error}{' '}
++            <button type="button" disabled={loading} onClick={load} style={{ minHeight: 44, padding: '9px 15px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900, cursor: 'pointer' }}>Try again</button>
++          </p>
++        )}
++        {loading ? <p role="status">Loading…</p> : listRead && (
+           <div style={{ display: 'grid', gap: 26 }}>
+             {[
+               { id: 'courseTests', title: 'My Course Tests', hint: 'Secure Tests and Retests your teacher assigned. These count toward your grade.', rows: sessions.filter(isCourseTest), assigned: assignedTests },
+diff --git a/src/components/student/ClassPointsWallet.jsx b/src/components/student/ClassPointsWallet.jsx
+index 3e255cf3b..f0c2522f4 100644
+--- a/src/components/student/ClassPointsWallet.jsx
++++ b/src/components/student/ClassPointsWallet.jsx
+@@ -15,6 +15,8 @@ export default function ClassPointsWallet({
+   account = null,
+   transactions = [],
+   unavailable = false,
++  // Why there is no balance to show, when the caller knows: null (it could not be read), 'loading' or 'noClass'.
++  waiting = null,
+ }) {
+   const totals = account || emptyClassPointAccount();
+   return (
+@@ -24,7 +26,7 @@ export default function ClassPointsWallet({
+         <div style={{ minWidth: 0 }}>
+           <h2 id="class-points-heading">Class Points</h2>
+           {unavailable ? (
+-            <p className="rw-text">Temporarily unavailable. Your assignments still work — check back soon.</p>
++            <p className="rw-text">{waiting === 'loading' ? 'Reading your points…' : waiting === 'noClass' ? 'Class Points belong to a class. You are not in a class yet.' : 'Temporarily unavailable. Your assignments still work — check back soon.'}</p>
+           ) : (
+             <>
+               <div className="rw-count rw-count--points">{totals.balance}<small>points</small></div>
+diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
+index e6293ad7d..d3fc938df 100644
+--- a/src/components/student/StudentDashboardView.jsx
++++ b/src/components/student/StudentDashboardView.jsx
+@@ -626,9 +626,12 @@ export default function StudentDashboardView({
+ 
+         {visibleAssignments.length === 0 ? (
+           <EmptyState
+-            icon="🎉"
++            // `classId: null` is a student the roster has in no class; left out, the caller did not say.
++            icon={student?.classId === null || student?.classId === '' ? '👋' : '🎉'}
+             title="Nothing assigned yet"
+-            message="No assignments have been given to your class yet. Anything your teacher publishes will show up here automatically."
++            message={student?.classId === null || student?.classId === ''
++              ? 'You are not in a class yet, so there is no work to show. Ask your teacher to add you to their class.'
++              : 'No assignments have been given to your class yet. Anything your teacher publishes will show up here automatically.'}
+           />
+         ) : (
+           <>
+diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
+index 22b05f44a..45522f769 100644
+--- a/src/components/student/StudentGradeCenter.jsx
++++ b/src/components/student/StudentGradeCenter.jsx
+@@ -696,7 +696,9 @@ export default function StudentGradeCenter({
+           <EmptyState
+             icon="📊"
+             title="No grades yet"
+-            message="Nothing has been assigned to your class yet. Anything your teacher publishes shows up here with its grade as soon as you start it."
++            message={gradeCenter?.inNoClass
++              ? 'You are not in a class yet, so there is no work to show. Ask your teacher to add you to their class.'
++              : 'Nothing has been assigned to your class yet. Anything your teacher publishes shows up here with its grade as soon as you start it.'}
+           />
+         )}
+ 
+diff --git a/src/components/student/StudentIdentityBar.jsx b/src/components/student/StudentIdentityBar.jsx
+index ad8f6bb49..292d4c7cc 100644
+--- a/src/components/student/StudentIdentityBar.jsx
++++ b/src/components/student/StudentIdentityBar.jsx
+@@ -15,7 +15,7 @@ export const STUDENT_IDENTITY_BAR_HEIGHT = '--mm-student-identity-bar-height';
+ 
+ const periodLabel = (value) => {
+   const period = String(value || '').trim();
+-  if (!period) return '';
++  if (!period || /^unassigned$/i.test(period)) return '';
+   return /^period\b/i.test(period) ? period : `Period ${period}`;
+ };
+ 
+diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
+index 3d7754701..62835d419 100644
+--- a/src/components/student/next/StudentNextHome.jsx
++++ b/src/components/student/next/StudentNextHome.jsx
+@@ -60,6 +60,8 @@ export default function StudentNextHome({
+   const week = nextHomeRows(toDo, { nowValue, most: phone ? HOME_ROWS.phone : HOME_ROWS.wide });
+   const grade = nextHomeGrade({ gradeCenter: next?.gradeCenter || null, teams: teams.grades, classId: next?.student?.classId || null });
+   const ways = nextHomeWays({ ways: next?.ways || [], windows: latePass.windows, hideCountdowns, nowValue });
++  // `classId: null` is a student the roster has in no class; left out, the caller did not say (StudentDashboardView.jsx).
++  const noClass = student?.classId === null || student?.classId === '';
+   const path = nextHomePath(next?.weeklyPath || null, { hideCountdowns });
+   const updates = whatChangedPanel ? whatChangedUpdatesLabel(whatChangedUnseenCount) : null;
+ 
+@@ -128,7 +130,11 @@ export default function StudentNextHome({
+     </span>
+   );
+   const meter = path && <span className="svn-meter" aria-hidden="true"><span className="svn-meter__fill" style={{ width: `${Math.round((path.done / path.of) * 100)}%` }} /></span>;
+-  const empty = <p className="svn-empty">{toDo.length ? 'Nothing is due this week.' : 'Nothing to do right now.'}</p>;
++  const empty = (
++    <p className="svn-empty">
++      {toDo.length ? 'Nothing is due this week.' : noClass ? 'You are not in a class yet, so there is no work to show. Ask your teacher to add you to their class.' : 'Nothing to do right now.'}
++    </p>
++  );
+   // A goal, when goals are on: the one place kept for it. Draws nothing until App hands it a card.
+   const goal = next?.goalCard || null;
+ 
+diff --git a/src/components/student/rewards/StudentRewardsCenter.jsx b/src/components/student/rewards/StudentRewardsCenter.jsx
+index 70f855d09..87a538d41 100644
+--- a/src/components/student/rewards/StudentRewardsCenter.jsx
++++ b/src/components/student/rewards/StudentRewardsCenter.jsx
+@@ -7,6 +7,7 @@ import RewardHistory from './RewardHistory.jsx';
+ import ClassRewardsShelf from './ClassRewardsShelf.jsx';
+ import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform/studentName.js';
+ import { SR_ONLY_STYLE } from '../../../ui/srOnly.js';
++import { studentPeriodLabel } from '../../../platform/student/studentWords.js';
+ import {
+   LATE_PASS,
+   PRACTICE_PASS,
+@@ -40,10 +41,17 @@ const UseLatePassDialog = lazy(() => import('./UseLatePassDialog.jsx'));
+  * the live listener, so a pass used in another tab disappears here too.
+  */
+ 
+-function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
++// `waiting`: why the number of passes is not known ('loading', 'failed', 'noClass'); null when it is.
++const PASSES_WAITING = Object.freeze({
++  loading: 'Reading your passes…',
++  failed: 'Your passes could not be read right now. Nothing is lost.',
++  noClass: 'Passes belong to a class. You are not in a class yet.',
++});
++
++function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs, waiting = null, pointsKnown = true }) {
+   const passes = wallet.practicePasses;
+   const points = wallet.classPoints;
+-  const canUse = !unavailable && (passes.count > 0 || points.canBuyPass);
++  const canUse = !unavailable && !waiting && (passes.count > 0 || points.canBuyPass);
+   const isNew = passes.grants.some((grant) => newGrantIds.has(grant.grantId));
+   return (
+     <section aria-labelledby="practice-pass-heading" className={`rw-card rw-card--pass${isNew ? ' rw-celebrate' : ''}`}>
+@@ -56,11 +64,12 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
+           <div className="rw-count">
+             {/* "3available" run together as text; the words are a hidden
+                 span's, since a label on a bare div is not read (AX18). */}
+-            <span aria-hidden="true">{passes.count}<small>available</small></span>
+-            <span style={SR_ONLY_STYLE}>{`${passes.count} available`}</span>
++            <span aria-hidden="true">{waiting ? '—' : passes.count}<small>available</small></span>
++            <span style={SR_ONLY_STYLE}>{waiting ? 'Number not known' : `${passes.count} available`}</span>
+           </div>
+         </div>
+       </div>
++      {waiting && <p className="rw-muted" role="status" style={{ marginTop: 8 }}>{PASSES_WAITING[waiting]}</p>}
+       <p className="rw-text">{PRACTICE_PASS.studentDescription}</p>
+       {passes.count > 0 && passes.nextExpiry && (
+         <p className={passes.expiringSoonCount ? 'rw-chip rw-chip--warn' : 'rw-muted'} style={{ marginTop: 8 }}>
+@@ -69,11 +78,11 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
+             : `Next one expires ${describeExpiry(passes.nextExpiry, nowMs)}`}
+         </p>
+       )}
+-      {passes.count === 0 && (
++      {!waiting && passes.count === 0 && (
+         <p className="rw-muted" style={{ marginTop: 8 }}>
+           {points.canBuyPass
+             ? 'You have no passes, but you can trade 100 Class Points for one.'
+-            : `Earn one in a Live Challenge or from your teacher — or save up 100 Class Points (${points.pointsNeeded} more to go).`}
++            : `Earn one in a Live Challenge or from your teacher — or save up 100 Class Points${pointsKnown ? ` (${points.pointsNeeded} more to go)` : ''}.`}
+         </p>
+       )}
+       <div className="rw-actions">
+@@ -260,6 +269,10 @@ export default function StudentRewardsCenter({
+   });
+   const shelfData = classRewards === undefined ? ownClassRewards : (classRewards || {});
+   const pointsKnown = Boolean(classPoints) && !classPoints.unavailable;
++  // `grants` is null until the first answer: "0 available" is said only once there is one (useStudentClassPoints.js).
++  const noClass = student?.role === 'student' && !student.classId;
++  const passesWaiting = noClass ? 'noClass' : inventoryUnavailable ? 'failed' : classPoints?.grants === null ? 'loading' : null;
++  const pointsWaiting = noClass ? 'noClass' : classPoints?.failed === false ? 'loading' : null;
+ 
+   return (
+     <div
+@@ -269,7 +282,7 @@ export default function StudentRewardsCenter({
+         <header className="rw-header">
+           <div style={{ textAlign: 'left' }}>
+             <h1>My Rewards</h1>
+-            <p>{formatStudentName(student, { lastFirst: false, neutralLabel: STUDENT_SELF_NEUTRAL_LABEL })}{student.classPeriod ? ` · ${student.classPeriod}` : ''}</p>
++            <p>{formatStudentName(student, { lastFirst: false, neutralLabel: STUDENT_SELF_NEUTRAL_LABEL })}{studentPeriodLabel(student.classPeriod) ? ` · ${studentPeriodLabel(student.classPeriod)}` : ''}</p>
+           </div>
+           <StudentGlobalNav current={STUDENT_DESTINATION.REWARDS} onNavigate={onNavigate} onLogout={onLogout} dense />
+         </header>
+@@ -287,11 +300,14 @@ export default function StudentRewardsCenter({
+             onOpen={() => setDialogOpen(true)}
+             unavailable={inventoryUnavailable}
+             nowMs={nowMs}
++            waiting={passesWaiting}
++            pointsKnown={pointsKnown}
+           />
+           <ClassPointsWallet
+             account={classPoints?.account}
+             transactions={classPoints?.transactions || []}
+             unavailable={Boolean(classPoints?.unavailable)}
++            waiting={pointsWaiting}
+           />
+         </div>
+ 
+diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
+index 6f1485b54..88fcebcb6 100644
+--- a/src/platform/student/studentGradeCenterModel.js
++++ b/src/platform/student/studentGradeCenterModel.js
+@@ -817,8 +817,12 @@ export const buildStudentGradeCenter = ({
+     groups.flatMap((group) => group.entries).map((entry) => [entry.assignmentId, entry]),
+   );
+ 
++  // The roster's word for a student in no class: never a class's name, and there is then no class to be given work.
++  const named = (label) => (/^unassigned$/i.test(clean(label)) ? '' : clean(label));
++
+   return {
+-    courseLabel: clean(courseLabel) || clean(classPeriod),
++    courseLabel: named(courseLabel) || named(classPeriod),
++    inNoClass: !classId && /^unassigned$/i.test(clean(classPeriod)),
+     settings,
+     periodGroups: groups,
+     currentPeriod: currentGroup?.period || null,
+diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
+index bd9867486..d10a6e4f8 100644
+--- a/tests/browser/newStudentViewScreens.mjs
++++ b/tests/browser/newStudentViewScreens.mjs
+@@ -17,7 +17,8 @@
+  * it was left on), and Late Pass: the list's button opens today's confirm
+  * step, and a closed section's "Review" opens Review My Work. The harness has
+  * no answers service, so that it asks about the pass before any solution is
+- * held by tests/platform/studentNextScreens.test.mjs.
++ * held by tests/platform/studentNextScreens.test.mjs. And the states with nothing
++ * to show: My Rewards when it could not be read, and a student in no class.
+  *
+  *   node tests/browser/newStudentViewScreens.mjs [--shots=<dir>]
+  *
+@@ -269,8 +270,47 @@ const estimate = async () => {
+   await context.close();
+ };
+ 
++// What could not be read, and a student in no class: said as that, never as "0" or "nothing" (readFaults.js).
++const unread = async () => {
++  const { page, context } = await open({ width: 800, height: 1100, query: '&refuseReads=rewardGrants,classPointTransactions' });
++  const words = () => page.locator('main, .rw-page').first().innerText();
++  const inspect = async (screen) => {
++    await page.waitForTimeout(250);
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${screen}.png`) });
++    const { counts } = await auditAccessibility(page, { name: screen, viewport: 'tablet' });
++    check(`${screen}: axe finds nothing`, Object.keys(counts).length === 0, JSON.stringify(counts));
++  };
++  const go = (place) => page.locator(`[data-place="${place}"]`).first().click();
++  await go('rewards');
++  await page.getByText('Your passes could not be read right now.').waitFor({ timeout: 15000 });
++  check('Rewards not read: no number of passes or points is given', !/\b0 available|100 more to go|Earned 0/.test(await words()), await words());
++  await inspect('rewards-unread');
++  // The same student, taken out of every class and with no work.
++  await page.evaluate(() => {
++    const store = window.__mmHarnessStore;
++    store.paths('assignments/').forEach(store.remove);
++    const { firstName, lastName } = store.get('grades/910002');
++    store.set('grades/910002', { firstName, lastName, classId: null, classPeriod: null });
++  });
++  await page.waitForTimeout(500);
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?as=student&studentId=910002&studentView=new`, { waitUntil: 'load' });
++  await page.getByText('You are not in a class yet, so there is no work to show.').waitFor({ timeout: 60000 });
++  check('In no class: no period is named', !/Unassigned/i.test(await page.locator('body').innerText()));
++  await inspect('home-no-class');
++  for (const place of ['grades', 'assignments']) {
++    await go(place);
++    await page.waitForTimeout(1200);
++    check(`In no class, ${place}: no class is named "Unassigned"`, !/Unassigned/i.test(await page.locator('body').innerText()));
++    if (place === 'grades') await page.getByText('You are not in a class yet, so there is no work to show.').waitFor({ timeout: 15000 });
++    await inspect(`${place}-no-class`);
++  }
++  await go('rewards');
++  await page.getByText('Passes belong to a class. You are not in a class yet.').waitFor({ timeout: 15000 });
++  await context.close();
++};
++
+ // Three at a time: each page runs the whole app.
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass], ['unread', unread]];
+ const worker = async () => {
+   for (let job = jobs.shift(); job; job = jobs.shift()) {
+     const [name, run] = job;
+diff --git a/tests/platform/emptyLoadingErrorStatesStudent.test.mjs b/tests/platform/emptyLoadingErrorStatesStudent.test.mjs
+new file mode 100644
+index 000000000..c2a519d79
+--- /dev/null
++++ b/tests/platform/emptyLoadingErrorStatesStudent.test.mjs
+@@ -0,0 +1,87 @@
++// WHAT A STUDENT'S SCREEN SAYS WHEN SOMETHING IS EMPTY, SLOW, OR COULD NOT BE READ.
++//
++// A read that failed, or has not answered, is not an empty answer: "0 available" and
++// "Nothing here yet" are said only of what was read. The same on the real app:
++// newStudentViewScreens.mjs ('unread').
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const button = (node, label) => findElement(node, (entry) => entry.type === 'button' && text(entry).trim() === label);
++const named = (node, name) => findElement(node, (entry) => typeof entry.type === 'function' && entry.type.name === name);
++const settle = async () => { for (let i = 0; i < 20; i += 1) await new Promise((resolve) => { setImmediate(resolve); }); };
++
++let loader;
++let mount;
++const load = (file) => loader.ssrLoadModule(file);
++test.before(async () => {
++  // The services as the deployed app has them, not the in-memory sandbox: with the Firebase SDK inert, each read fails.
++  process.env.VITE_MATHMASTER_EXECUTION_MODE = 'firebaseProduction';
++  loader = await startAppModuleLoader({ components: true });
++  ({ mount } = await load(RERENDERING_SHIM));
++  globalThis.window ||= globalThis;
++});
++test.after(() => loader.close());
++// The clock of the "still loading" line, run by hand.
++const withTimers = (t) => { t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] }); return (ms) => t.mock.timers.tick(ms); };
++
++test('My Rewards: a number of passes or points is said only once it was read, and a student in no class is told so', async () => {
++  const Rewards = (await load('/src/components/student/rewards/StudentRewardsCenter.jsx')).default;
++  const wallet = { practicePasses: { count: 0, grants: [] }, latePasses: { count: 0 }, classPoints: { canBuyPass: false, pointsNeeded: 100 }, badges: [], excusedAssignments: [] };
++  const student = { id: 's1', role: 'student', classId: 'c1', firstName: 'Avery' };
++  const cards = (props) => {
++    const { output } = mount(Rewards, { student, wallet, classRewards: {}, ...props });
++    return ['PracticePassCard', 'ClassPointsWallet'].map((name) => { const card = named(output, name); return text(mount(card.type, card.props).output); });
++  };
++  const points = { account: null, transactions: [], grants: null, unavailable: true, failed: false };
++  const [pass, purse] = cards({ classPoints: points });
++  assert.match(pass, /—available.*Reading your passes…/);
++  assert.doesNotMatch(pass, /0 available|100 more to go/);
++  assert.equal(/Reading your points…/.test(purse) && !/Temporarily unavailable/.test(purse), true);
++  const [passFailed, purseFailed] = cards({ classPoints: { ...points, failed: true }, inventoryUnavailable: true });
++  assert.match(passFailed, /Your passes could not be read right now/);
++  assert.match(purseFailed, /Temporarily unavailable/);
++  const [passNone, purseNone] = cards({ classPoints: points, student: { ...student, classId: null, classPeriod: 'Unassigned' } });
++  assert.match(passNone, /You are not in a class yet/);
++  assert.match(purseNone, /You are not in a class yet/);
++  const [passRead, purseRead] = cards({ classPoints: { ...points, grants: [], unavailable: false } });
++  assert.match(passRead, /0 available.*100 more to go/);
++  assert.match(purseRead, /You haven't earned Class Points in this class yet/);
++});
++
++test('a student\'s Tests that could not be read are not "Nothing here yet"', async (t) => {
++  t.mock.method(console, 'warn', () => {});
++  const Dashboard = Object.values(await load('/src/components/assessment/StudentSecureExamDashboard.jsx')).find((entry) => typeof entry === 'function');
++  globalThis.sessionStorage ||= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
++  const view = mount(Dashboard, { studentId: 's1', studentProfile: {} });
++  await settle();
++  assert.match(text(view.output), /Your tests could not be read\./);
++  assert.doesNotMatch(text(view.output), /Nothing here yet/);
++  assert.ok(button(view.output, 'Try again'));
++});
++
++test('an account still loading after twelve seconds says so, and one that failed is asked for again before signing out', async (t) => {
++  const Gate = (await load('/src/app/shell/SessionGate.jsx')).default;
++  const tick = withTimers(t);
++  const waiting = mount(Gate, { authStatus: 'ready', hydrating: true }).output;
++  const view = mount(waiting.type, waiting.props);
++  assert.equal(text(view.output), 'Loading your MathMaster workspace…');
++  tick(12_000);
++  assert.match(text(view.output), /still loading\. Check the Wi-Fi/);
++  assert.ok(button(view.output, 'Reload'));
++  const failed = mount(Gate, { authStatus: 'ready', hydrationError: Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied', name: 'FirebaseError' }) }).output;
++  assert.doesNotMatch(text(failed), /insufficient permissions/);
++  assert.ok(button(failed, 'Try again') && button(failed, 'Return to sign in'));
++});
++
++test('a student in no class: Grades names no class, and says why there is no work', async () => {
++  const { buildStudentGradeCenter } = await load('/src/platform/student/studentGradeCenterModel.js');
++  // As App.jsx asks for it: the server's word for no class is the period "Unassigned".
++  const none = buildStudentGradeCenter({ classId: null, classPeriod: 'Unassigned', courseLabel: 'Unassigned', studentId: 's1' });
++  assert.deepEqual([none.courseLabel, none.inNoClass], ['', true]);
++  const some = buildStudentGradeCenter({ classId: 'c1', classPeriod: 'Period 3', courseLabel: 'Algebra II', studentId: 's1' });
++  assert.deepEqual([some.courseLabel, some.inNoClass], ['Algebra II', false]);
++  assert.equal(buildStudentGradeCenter({ classId: 'c1', classPeriod: 'Period 3' }).courseLabel, 'Period 3');
++});
