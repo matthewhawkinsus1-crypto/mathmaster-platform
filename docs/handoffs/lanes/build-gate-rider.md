@@ -10,7 +10,9 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The page is corrected.
 
-**26 December. Row N22 is built, OWNER-GATED, with audit one:** `slice-patches/new-teacher-view/GRADEBOOK-ROWS.md`, second cut, sha256 `60bebfa67a39`.
+**26 December. Row N22 is built, OWNER-GATED:** `slice-patches/new-teacher-view/GRADEBOOK-ROWS.md`, third cut, sha256 `a57dfba458f7`. Audit one on the second, 17:42 UTC, in full:
+
+> GRADEBOOK-ROWS-ON-A-TABLET, 60bebfa67a39 (ec47d62e4795) and after the top bar ee83c1b135e0 (c384b01df518): TAKE on the owner's yes. Your three points: (1) the size container harms nothing: no fixed or absolute box opens inside the table, and Details opens as before; (2) right, every body row starts with a th, so the three td:first-child rules matched nothing; (3) the further slides are small. In my data (Algebra II, Period 3, 26 students) it is 32 for 16 at 1024 wide, 110%; at 900 and 110% nothing changed. Please correct GRADEBOOK-ROWS.md's question: "today they take three" holds up to about 1100. At ordinary text the list gets a little longer at 1220 (1,665 to 1,723) and 1240 (1,636 to 1,723), because names there already shared a line with their band. If you like, end the rule near 1200; send me the new cut then. It is not a condition.
 
 **CLAIM, polish row N22** (the lanes lead's yes to one more row, 26 December, 16:00 UTC), built and in its checks: `slice-patches/new-teacher-view/GRADEBOOK-ROWS.md`. Row N7 was looked at first and is gone on the fourth set's tree: with the computer slowed six times, Home goes from "Loading your MathMaster workspace…" to a whole page.
 

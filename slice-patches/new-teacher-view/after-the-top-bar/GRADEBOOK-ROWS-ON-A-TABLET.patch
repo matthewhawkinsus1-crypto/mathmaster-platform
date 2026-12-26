@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 17:01:41 +0000
+Date: Sat, 26 Dec 2026 17:42:46 +0000
 Subject: [PATCH] The new teacher view's gradebook rows are two lines on a
  tablet and a small laptop, not three
 
@@ -15,28 +15,36 @@ Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
 
 diff --git a/docs/plans/switch-ledger/notes/gradebook-rows-on-a-tablet.md b/docs/plans/switch-ledger/notes/gradebook-rows-on-a-tablet.md
 new file mode 100644
-index 0000000000..a28e4c1e49
+index 0000000000..c359a458f9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/gradebook-rows-on-a-tablet.md
 @@ -0,0 +1,13 @@
 +# New teacher view: gradebook rows on a tablet and a small laptop (polish row N22)
 +
-+Box **a**, a visible change with no switch, in the new teacher view only, between 761 and 1240 wide. It waits for the owner's own yes to merge. No word changes.
++Box **a**, a visible change with no switch, in the new teacher view only, between 761 and 1200 wide. It waits for the owner's own yes to merge. No word changes.
 +
 +**What was wrong:** each row of the gradebook was 83 pixels high at 1180, 1024 and 820 wide, and 54 at 1366. The name, its band and the ID stood on three lines. The view's stylesheet tidied that cell as a `td`; it became a `th`, the heading of its row for a screen reader, and the rules matched nothing.
 +
 +**What changes:** the name, then its band and the ID on one line: rows of about 59 pixels, where the table has the room for it in its own text's size. On a tablet the columns stand 8 pixels nearer each other, so the table slides sideways no further than before.
 +
-+**What does not:** the laptop at 1241 and wider, the phone at 760 and less, every word, score and button. The three rules that matched nothing are taken out.
++**What does not:** the laptop at 1201 and wider, where most names already share a line with their band, the phone at 760 and less, every word, score and button. The three rules that matched nothing are taken out.
 +
 +**Limits:** at 900, 820 and 768 wide the table still slides, as before; a long name takes two lines. With text a tenth larger the rows stay as they are today at 820 and 768, and with text a quarter larger or more at nearly every width. At 1024 wide with text a quarter larger the rows are 63 pixels and the table slides 40, not 22.
 +
 +Held by `gradeRows` in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs` (CI job `teacher-new-view`).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index b0d239b5c7..a126203121 100644
+index b0d239b5c7..e867611050 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-@@ -12,9 +12,11 @@
+@@ -5,6 +5,7 @@
+ {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"290b44b71df2c967","at":"+112","box":"a","what":"NEEDS THE OWNER'S YES: the new teacher view's top bar takes a second line for its tabs when the bar itself has no room for one, beside open help or with larger text (notes/top-bar-follows-its-own-width.md)"},
++{"key":"424c29827c19730b","at":"+437,25","box":"a","what":"NEEDS THE OWNER'S YES: between a phone and a laptop a gradebook row of the new teacher view is two lines high, not three (notes/gradebook-rows-on-a-tablet.md)"},
+ {"key":"6e1f960bae8b15cd","at":"+57","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+@@ -12,6 +13,7 @@
  {"key":"9374f0058bdc9021","at":"+438,5","box":"a","what":"New teacher view: on Tests and TEKS & Mastery, a button that wears the teacher screens' shared classes keeps their look, so the chosen Mastery tab is marked and Submit is drawn in the danger colour, as in the classic view"},
  {"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
  {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
@@ -44,12 +52,8 @@ index b0d239b5c7..a126203121 100644
  {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
  {"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
  {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
-+{"key":"e92574c9a6f11c8d","at":"+437,25","box":"a","what":"NEEDS THE OWNER'S YES: between a phone and a laptop a gradebook row of the new teacher view is two lines high, not three (notes/gradebook-rows-on-a-tablet.md)"},
- {"key":"f23100766c8b0a53","at":"+427,2","box":"a","what":"For the owner's yes. New teacher view only: every screen reads from the left (notes/walk-reads-from-the-left.md)"},
- {"key":"f28880b72cb57ac6","at":"+88,2","box":"a","what":"NEEDS THE OWNER'S YES: the new teacher view's top bar takes a second line for its tabs when the bar itself has no room for one, beside open help or with larger text (notes/top-bar-follows-its-own-width.md)"},
- {"key":"faf71e37397f10bd","at":"+121,11","box":"a","what":"NEEDS THE OWNER'S YES: the new teacher view's top bar takes a second line for its tabs when the bar itself has no room for one, beside open help or with larger text (notes/top-bar-follows-its-own-width.md)"}
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index 0f47445d45..4b84801aaa 100644
+index 0f47445d45..d003238525 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
 @@ -445,11 +445,33 @@ html[data-teacher-view='new'] .mm-dashboard-content { text-align: left; }
@@ -65,7 +69,7 @@ index 0f47445d45..4b84801aaa 100644
 +   (polish row N22). The name, then its band and the ID on one line, where the table has the room for it in its own text's
 +   size: with larger text it would only slide further. The cell is a th, the heading of its row. */
 +html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] { container: tn-scores / inline-size; }
-+@media (min-width: 1025px) and (max-width: 1240px) {
++@media (min-width: 1025px) and (max-width: 1200px) {
 +  @container tn-scores (min-width: 50rem) {
 +    html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th { min-width: calc(206 * var(--mm-px)); box-sizing: border-box; }
 +    html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th > span, html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th > div { display: inline !important; }
