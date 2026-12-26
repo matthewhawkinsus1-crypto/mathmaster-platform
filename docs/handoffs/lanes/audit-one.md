@@ -2,6 +2,21 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 17:12 UTC: the empty-states patches, third to sixth cut again: TAKE on the owner's yes
+
+claude/lane-empty-loading-error-states at 4441a24573, on the same base as the entry below, with the guard and the journey unchanged. Rebuilt by me; end tree 6692eb952d52.
+
+| Patch | sha256 | Tree after | What moved |
+| --- | --- | --- | --- |
+| NOT-READ-IS-NOT-NONE | 1fa658fe81c033b0685d4b12f986eee01b5fc855c7e1b5ba2bb8aae7e2392ef7 | f16c6bc462c6 | records |
+| STUDENT-NOT-READ-IS-NOT-NONE | 4e950d8e4f29519e0d6381e2135912b7a6fe42f0d9769c08dcddb35025ae2000 | 45daac573867 | one line of code and one assertion, read |
+| REFUSED-SAVES-SAID-PLAINLY | 9a2f60494c0402fd5112d87df857f6e46722b04e1f438245414a15d449a60b14 | 9d9f089241b4 | records |
+| EMPTY-SCHOOL-SENTENCES | c53cd9eb2932415d97ed8ac94ee247a6f1617a9aef04dcc28097ee5e4f2b0f7a | 6692eb952d52 | records |
+
+- Home and Grades now say the same to every student with no class record.
+- **These are for after the fourth set has merged:** ledger 0 at the end from a03ea60b50c3, red from main f92c3c2183ee. The cuts of the entry below are for one pull request with the set, and lack the new line.
+- 673 of 673 tests of the grade screen, the lane's student test and the ledger; 17 of 17 plain checks. The full near run was not repeated.
+
 ## 2026-12-26 17:01 UTC: the empty-states patches, cut for after the fourth set: TAKE on the owner's yes, each and as a whole
 
 claude/lane-empty-loading-error-states at 5cfff318f9, on the fourth set's end tree a03ea60b50c3 with the goal lane's two patches on it (7af51d92b38c). Rebuilt by me in this order; end tree d904719d4bab.
