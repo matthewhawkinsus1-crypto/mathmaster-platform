@@ -2705,9 +2705,21 @@ service cloud.firestore {
       ];
     }
 
+    // These documents are one copy for the whole deployment: the real
+    // district's bell schedule, marking periods and folders. Nobody of the
+    // demo district (its record says `demo: true`) changes them; until each
+    // district has its own, the demo reads them as they are. Asked only with
+    // the switch on, and only for a write here, so no other request reads
+    // the district's record for it.
+    function notTheDemoDistrict() {
+      let record = /databases/$(database)/documents/districts/$(callerDistrict());
+      return !districtEnforced() || callerDistrict() == '' || !exists(record)
+        || get(record).data.get('demo', false) != true;
+    }
+
     match /settings/{docId} {
       allow read: if signedIn();
-      allow create, update, delete: if (adminHere() || (teacher() && teacherManagedSettingsDoc(docId))) && noDistrictKey();
+      allow create, update, delete: if (adminHere() || (teacher() && teacherManagedSettingsDoc(docId))) && noDistrictKey() && notTheDemoDistrict();
     }
 
     /*
