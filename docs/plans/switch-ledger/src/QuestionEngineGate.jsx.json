@@ -1,0 +1,5 @@
+[
+{"key":"24bc7cb48f8e4e23","at":"+32,3","box":"b","what":"Classwork notes: + *"},
+{"key":"78704b91b82cd38d","at":"+37,9","box":"b","what":"Classwork notes: +  if (globalThis.__CLASSWORK_NOTES__ && props.classworkNotes?.opening && props.executionScope !== 'postDuePractice') {"},
+{"key":"fc2aa22aa0365ccf","at":"+12,4","box":"b","what":"Classwork notes: +const LazyClassworkNotesOpening = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotesOpening.jsx')"}
+]

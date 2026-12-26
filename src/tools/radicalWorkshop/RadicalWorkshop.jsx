@@ -6,7 +6,7 @@ import useToolSubmission from '../shared/useToolSubmission';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
-import { SubmitText } from '../shared/ToolRuntimeContext';
+import { SubmitText, SubmitButton } from '../shared/ToolRuntimeContext';
 import { spokenMathValue } from '../shared/spokenMathValue.js';
 import MathText from '../../components/common/MathText.jsx';
 import radicalWorkshopGrader, {
@@ -167,9 +167,9 @@ function CheckRow({ label, onCheck, enabled, feedback, fixList, blocker }) {
   return (
     <div style={{ marginTop: 16 }}>
       <div style={rowStyle}>
-        <button data-primary-answer-action="true" data-mm-enter-action="submit" type="button" onClick={onCheck} disabled={!enabled} style={primaryStyle(enabled)}>
+        <SubmitButton data-primary-answer-action="true" data-mm-enter-action="submit" type="button" onClick={onCheck} disabled={!enabled} style={primaryStyle(enabled)}>
           <SubmitText>{label}</SubmitText>
-        </button>
+        </SubmitButton>
         {feedback ? <ResultPill ok={feedback.isCorrect} stageCheck>{verdict}</ResultPill> : null}
       </div>
       {blocker ? <p role="status" data-radical-format-message="" style={{ margin: '10px 0 0', color: 'var(--mm-text)', lineHeight: 1.5 }}>{blocker}</p> : null}

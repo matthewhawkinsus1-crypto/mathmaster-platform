@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react';
 import { EXIT_TICKET_SPELLED_OUT, exitTicketInSentence } from '../../platform/student/studentWords.js';
 import { summarizeStudentRecovery } from '../../platform/assessment/studentRecoverySummary.js';
 import { normalizeQuestionRecord } from '../../attemptPolicy';
+import { getStudentSupportPresentation } from '../../studentSupport';
 import {
   assignmentIsForStudent, formatDateTime, formatRemainingTime, getDOLState, getWarmupState, localDateKey,
   questionIsIncluded,
@@ -20,7 +21,7 @@ import { calculateDOLSectionScore } from './assignmentRuntimeHelpers.js';
 
 export function useTimedSectionReminders({
   toastSuccess, toastWarning, user, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
-  currentQuestionIndex, now, classSchedule, dolGradesByAssignment, setDolGradesByAssignment, gradeDisplayTracker,
+  currentQuestionIndex, now, classSchedule, dolGradesByAssignment, setDolGradesByAssignment, gradeDisplayTracker, dismissToast,
 }) {
   const dolRecoveryAnnouncedRef = useRef({});
   const lastDOLStatusRef = useRef({});
@@ -32,6 +33,16 @@ export function useTimedSectionReminders({
   // visible on every student surface and repeated while unfinished work is
   // still inside the live Warm-Up window.
   const warmupOpenAnnouncedRef = useRef({});
+  // The notice on the screen for each of those keys. It is raised on another
+  // screen and stays ten seconds, so a student who pressed Start at once had it
+  // over the work it told them to open: it closes as they arrive.
+  const openNoticeRef = useRef({});
+  const closeNotice = (key) => {
+    if (openNoticeRef.current[key]) dismissToast(openNoticeRef.current[key]);
+    delete openNoticeRef.current[key];
+  };
+  // A support plan that hides countdowns hides this one too.
+  const showsTimeLeft = !getStudentSupportPresentation(user?.profile).hideCountdowns;
 
   // DOL reminders are global to the student experience, not just the open
   // assignment. The persistent purple DOL card/banner is the primary notice;
@@ -57,20 +68,23 @@ export function useTimedSectionReminders({
         activeView,
         activeAssignmentId,
         currentQuestionIndex,
-      })) return;
+      })) {
+        closeNotice(key);
+        return;
+      }
       const lastReminderAt = Number(dolOpenAnnouncedRef.current[key] || 0);
       if (lastReminderAt && now - lastReminderAt < 120000) return;
       const firstReminder = lastReminderAt === 0;
       dolOpenAnnouncedRef.current[key] = now;
-      toastWarning(
+      openNoticeRef.current[key] = toastWarning(
         firstReminder ? `${EXIT_TICKET_SPELLED_OUT} is open — start now` : `${EXIT_TICKET_SPELLED_OUT} reminder — start now`,
-        `${assignment.title}: open the ${exitTicketInSentence} now. The timer is running and ${formatRemainingTime(dolState.millisecondsRemaining)} remains.`,
+        `${assignment.title}: open the ${exitTicketInSentence} now.${showsTimeLeft ? ` The timer is running and ${formatRemainingTime(dolState.millisecondsRemaining)} remains.` : ''}`,
       );
     });
     Object.keys(dolOpenAnnouncedRef.current).forEach((key) => {
       if (!activeKeys.has(key) && now - Number(dolOpenAnnouncedRef.current[key] || 0) > 15 * 60000) delete dolOpenAnnouncedRef.current[key];
     });
-  }, [now, user, assignments, classSchedule, tracker, toastWarning, activeView, activeAssignmentId, currentQuestionIndex]);
+  }, [now, user, assignments, classSchedule, tracker, toastWarning, activeView, activeAssignmentId, currentQuestionIndex, dismissToast, showsTimeLeft]);
 
   // A REOPENED DOL OR AN EXTRA ATTEMPT MUST REACH THE STUDENT WHO ALREADY TRIED.
   // The reminder above stops once a student has attempted the DOL, which is
@@ -137,15 +151,18 @@ export function useTimedSectionReminders({
       // Inside this assignment the Warm-Up's time is already on screen (the
       // banner, the section pill, the phone's status chip): a toast over the
       // Submit bar only repeated it (pass 3, RUN-14).
-      if (activeView === 'assignment' && activeAssignmentId === assignment.id) return;
+      if (activeView === 'assignment' && activeAssignmentId === assignment.id) {
+        closeNotice(key);
+        return;
+      }
       const lastReminderAt = Number(warmupOpenAnnouncedRef.current[key] || 0);
       if (lastReminderAt && now - lastReminderAt < 120000) return;
 
       const firstReminder = lastReminderAt === 0;
       warmupOpenAnnouncedRef.current[key] = now;
-      toastWarning(
+      openNoticeRef.current[key] = toastWarning(
         firstReminder ? 'Warm-Up is active — start now' : 'Warm-Up reminder — timer is running',
-        `${assignment.title}: the Warm-Up is open now and ${formatRemainingTime(warmupState.millisecondsRemaining)} remains.`,
+        `${assignment.title}: the Warm-Up is open now${showsTimeLeft ? ` and ${formatRemainingTime(warmupState.millisecondsRemaining)} remains` : ''}.`,
       );
     });
 
@@ -155,7 +172,7 @@ export function useTimedSectionReminders({
         && now - Number(warmupOpenAnnouncedRef.current[key] || 0) > 15 * 60000
       ) delete warmupOpenAnnouncedRef.current[key];
     });
-  }, [now, user, assignments, classSchedule, tracker, toastWarning, activeView, activeAssignmentId]);
+  }, [now, user, assignments, classSchedule, tracker, toastWarning, activeView, activeAssignmentId, dismissToast, showsTimeLeft]);
 
   useEffect(() => {
     if (user?.role !== 'student' || !user.classPeriod) return;

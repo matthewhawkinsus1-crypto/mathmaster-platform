@@ -62,6 +62,11 @@
  *                                  (the goal-setting design, 4.1); READY with them on and the policy ACTIVE; NOTED
  *                                  with them off, saying the policy's state. The emulator has no such policies:
  *                                  there the state is not known, and so not ACTIVE
+ *  15. student goals: stamping     whether the district's record turns student goals on (features.studentGoals)
+ *                                  while stamping is off (DISTRICT_TENANCY.stampNewWrites, this checkout's, or
+ *                                  --expect stampNewWrites=…): a goal must carry its district from its first
+ *                                  write, so its functions refuse to write anything until stamping is on. NOT
+ *                                  READY with goals on and stamping off; READY with both on; NOTED with goals off
  *  19. roster rows not naming      the student records (grades) in a class (classId) whose class's teacher of
  *      their class's teacher       record (teacherOfRecord) is not the teacher the record names
  *                                  (assignedTeacherEmail), asked of functions/shared/rosterMembership.mjs
@@ -90,8 +95,8 @@
  *  21. claimRequired only with     NOT READY when claimRequired will be on and requestDistrictFromAccount off.
  *      requestDistrictFromAccount
  *  22. assignments in no class     counted; NOT READY once knownDistrictsFromRecords will be on.
- *  23. the root administrator's    the root administrator's own staff record (teacherDirectory, read by the
- *      staff record exists and     address in functions/shared/rolePolicy.mjs, never printed): none, one with no
+ *  23. the root administrator's    the root administrator's own staff record (teacherDirectory, found by the
+ *      staff record exists and     fingerprint functions/shared/rolePolicy.mjs asks, never printed): none, one with no
  *      carries this district       district, one naming another, or this district's. With claimRequired on, the
  *                                  administrator's sign-in is refused unless that record carries this district
  *                                  (resolveSignedInRole asks the record, not the token; KG13). READY with this
@@ -130,7 +135,7 @@ import { districtRecordProblems, unstoredDistrictFeatures } from '../../function
 import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { assignmentClassIds } from '../../functions/shared/assignmentAnchors.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { isRootAdminEmail } from '../../functions/shared/rolePolicy.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
 import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
@@ -240,6 +245,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
       // Line 14: whether the record turns a student's own words on a goal on (a record that does not store the
       // setting reads it as off).
       goalOwnWords: found.settings?.values?.studentGoalOwnWords === true,
+      // Line 15: whether the record turns student goals on.
+      goalsOn: found.record?.features?.studentGoals === true,
     };
   };
   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
@@ -271,8 +278,10 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const assignmentsInNoClass = assignmentsInNoClassCount(assignmentShapes.docs.map((doc) => doc.data()));
   // Line 24's reads: every account labelled a teacher, and its staff record as the server finds it.
   const staffRecords = await countStaffRecords({ auth: accountsWithRole(auth, 'teacher'), db, district });
-  // Line 23's read: the root administrator's own staff record, its district only (the address is never printed).
-  const rootAdministratorRecord = rootAdministratorRecordFacts(await db.collection('teacherDirectory').doc(ROOT_ADMIN_EMAIL).get());
+  // Line 23's read: the root administrator's own staff record, its district only. The code holds a fingerprint of the
+  // address, not the address, so the record is found among the staff records by its id (the address is never printed).
+  const staffShapes = await db.collection('teacherDirectory').select(DISTRICT_FIELD).get();
+  const rootAdministratorRecord = rootAdministratorRecordFacts(staffShapes.docs.find((doc) => isRootAdminEmail(doc.id)) ?? { exists: false });
   // Line 12 counts student records only: the connection check's own document (grades/test_connection) is in no class
   // and is no student, so it is left out (functions/shared/connectionProbe.js).
   const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id) && classIdsOfStudent(doc.data()).length === 0).length };
@@ -300,6 +309,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     assignmentsInNoClass,
     rootAdministratorRecord,
     staffRecords,
+    goalsOn: record.goalsOn === true,
   };
 };
 
@@ -630,6 +640,17 @@ export const readinessLines = (facts) => {
     lines.push(line(14, 'typed goal words: deletion', READINESS.READY, `a student's own words on a goal are on, and ${ttlSays}: they are deleted when the goal ends even if it is never read again`));
   } else {
     lines.push(line(14, 'typed goal words: deletion', READINESS.NOT_READY, `a student's own words on a goal are on, but ${ttlSays}: words on a goal nobody reads again would never be deleted. Turn the words off, or deploy the indexes (firestore.indexes.json) and wait for ACTIVE`));
+  }
+
+  // 15. Student goals only once stamping is on: a goal must carry its district from its first write, so while stamping
+  // is off its functions refuse to write anything, and the district would have the switch on and nothing working.
+  const stamping = expect.stampNewWrites ?? facts.switches?.tenancy?.stampNewWrites === true;
+  if (!facts.goalsOn) {
+    lines.push(line(15, 'student goals: stamping', READINESS.NOTED, 'student goals are off for this district'));
+  } else if (stamping === true) {
+    lines.push(line(15, 'student goals: stamping', READINESS.READY, 'student goals are on and stamping is on: each goal carries its district from its first write'));
+  } else {
+    lines.push(line(15, 'student goals: stamping', READINESS.NOT_READY, 'student goals are on for this district but stamping is off: a goal must carry its district from its first write, so the goal functions refuse to write until stampNewWrites is on. Turn goals off, or turn stamping on first'));
   }
 
   // 19. Roster rows not naming their class's teacher. With issueDistrictClaim or requestDistrictFromAccount on, a

@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9A:v2-growth-graph-domain-range",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "taskType": "interpretation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Graph $y={{a}}({{base}})^x{{k|signed}}$ by plotting the requested points. Then use the graph and horizontal asymptote to state the domain and range.",
+      "prompt": "Graph $y={{a}}({{base}})^x{{k|term}}$ by plotting the requested points. Then use the graph and horizontal asymptote to state the domain and range.",
       "functionSpec": {
         "type": "exponential",
         "a": "{{a}}",
@@ -47,7 +47,7 @@
         },
         {
           "id": "p1",
-          "label": "Plot x = 1",
+          "label": "Plot the point at x = 1",
           "x": 1,
           "expected": [
             1,
@@ -132,7 +132,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9A:v2-decay-graph-domain-range",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -142,7 +142,7 @@
       "taskType": "representationTranslation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Graph the exponential decay function $y={{a}}({{base}})^x{{k|signed}}$. Plot the requested points, identify the asymptote, and state the domain and range.",
+      "prompt": "Graph the exponential decay function $y={{a}}({{base}})^x{{k|term}}$. Plot the requested points, identify the asymptote, and state the domain and range.",
       "functionSpec": {
         "type": "exponential",
         "a": "{{a}}",
@@ -168,7 +168,7 @@
         },
         {
           "id": "p1",
-          "label": "Plot x = 1",
+          "label": "Plot the point at x = 1",
           "x": 1,
           "expected": [
             1,
@@ -257,7 +257,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9A:v2-context-restricted-domain",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -361,7 +361,7 @@
               "choices": [
                 {
                   "id": "context",
-                  "label": "Use 0 ≤ t ≤ years because the situation restricts the model to the observed time window."
+                  "label": "Use $0\\le t\\le {{years}}$ because the study covers only that time."
                 },
                 {
                   "id": "algebraic",
@@ -420,7 +420,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9A:v2-reflected-range-graph",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -430,7 +430,7 @@
       "taskType": "interpretation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "Graph $y=-{{a}}({{base}})^x{{k|signed}}$ using the requested points. Then state its domain and range.",
+      "prompt": "Graph $y=-{{a}}({{base}})^x{{k|term}}$ using the requested points. Then state its domain and range.",
       "functionSpec": {
         "type": "exponential",
         "a": "{{negA}}",
@@ -440,8 +440,8 @@
       "graph": {
         "xMin": -4,
         "xMax": 5,
-        "yMin": -30,
-        "yMax": 12,
+        "yMin": "{{yLow}}",
+        "yMax": "{{yHigh}}",
         "snapStep": 0.25
       },
       "pointTasks": [
@@ -456,7 +456,7 @@
         },
         {
           "id": "p1",
-          "label": "Plot x = 1",
+          "label": "Plot the point at x = 1",
           "x": 1,
           "expected": [
             1,
@@ -530,7 +530,9 @@
         "derived": {
           "negA": "-a",
           "y0": "-a+k",
-          "y1": "-a*base+k"
+          "y1": "-a*base+k",
+          "yLow": "-a*base+k-2",
+          "yHigh": "k+4"
         }
       },
       "variants": [
@@ -545,7 +547,7 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "graph",
-          "prompt": "Graph the reflected, vertically shifted decay function $y=-{{a}}({{base}})^x{{k|signed}}$ using THREE requested points, including a negative input. Then identify the horizontal asymptote and determine the complete domain and range.",
+          "prompt": "Graph the reflected, vertically shifted decay function $y=-{{a}}({{base}})^x{{k|term}}$ using THREE requested points, including a negative input. Then identify the horizontal asymptote and determine the complete domain and range.",
           "functionSpec": {
             "type": "exponential",
             "a": "{{negA}}",
@@ -562,7 +564,7 @@
           "pointTasks": [
             {
               "id": "pneg",
-              "label": "Plot x = -1",
+              "label": "Plot the point at x = -1",
               "x": -1,
               "expected": [
                 -1,
@@ -571,7 +573,7 @@
             },
             {
               "id": "p0",
-              "label": "Plot x = 0",
+              "label": "Plot the point at x = 0",
               "x": 0,
               "expected": [
                 0,
@@ -580,7 +582,7 @@
             },
             {
               "id": "p1",
-              "label": "Plot x = 1",
+              "label": "Plot the point at x = 1",
               "x": 1,
               "expected": [
                 1,
@@ -673,7 +675,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9A:v2-error-decay-domain",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -683,7 +685,7 @@
       "taskType": "errorAnalysis",
       "representation": "verbal",
       "type": "functionInvestigation",
-      "prompt": "A student claims, “Because $y={{a}}({{base}})^x{{k|signed}}$ is decay, its domain is $x\\ge0$.” Use the graph to correct the claim and report the true domain and range.",
+      "prompt": "A student claims, “Because $y={{a}}({{base}})^x{{k|term}}$ is decay, its domain is $x\\ge0$.” Use the graph to correct the claim and report the true domain and range.",
       "functionSpec": {
         "type": "exponential",
         "a": "{{a}}",
@@ -700,7 +702,7 @@
       "pointTasks": [
         {
           "id": "pneg",
-          "label": "Plot x = -1 to test a negative input",
+          "label": "Plot the point at x = -1 to test a negative input",
           "x": -1,
           "expected": [
             -1,
@@ -709,7 +711,7 @@
         },
         {
           "id": "p0",
-          "label": "Plot x = 0",
+          "label": "Plot the point at x = 0",
           "x": 0,
           "expected": [
             0,

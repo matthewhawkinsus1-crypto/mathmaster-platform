@@ -197,6 +197,7 @@ export default function FunctionInvestigation2({ questionData = {}, onAction }) 
     }
     if (mode === 'features' && Array.isArray(parts)) {
       if (!partIsCorrect('anchor-x') || !partIsCorrect('anchor-y')) return `Check the coordinates of the ${features.anchor.label}. Count gridlines across for x first, then up or down for y.`;
+      if (parts.some((part) => part?.isCorrect !== true && part?.isComplete === false)) return 'The point is right. An asymptote box is still empty.';
       return 'The point is right, but an asymptote value is off. An asymptote is a line the graph approaches but never touches.';
     }
     if (mode === 'compare') return `Follow the dashed line at x = ${compareX} and compare how high each curve sits there.`;

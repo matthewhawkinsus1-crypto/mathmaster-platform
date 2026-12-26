@@ -2,7 +2,7 @@
 const { createHash } = require("node:crypto");
 const { districtStampFor } = require("./districtStamp");
 const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection } = require("./assignmentRuntime");
-const { ROOT_ADMIN_EMAIL } = require("./auth");
+const { isRootAdminEmail } = require("./auth");
 const { gradeEntryStorage, hydrateGradeData } = require("./gradeDetailStore");
 const { trackerWithoutTimeOnTask } = require("./classroomTrackerChange");
 const EVENTS = "accommodationAdjustments";
@@ -130,7 +130,7 @@ function createRetroactiveAccommodationService({ db, FieldPath, FieldValue, Http
         const gradeData = await hydrateGradeData({ transaction: tx, gradeRef, gradeData: gradeSnap.data(), assignmentIds: [assignmentId] });
         const assignment = { ...assignmentSnap.data(), id: assignmentId };
         const classSnap = gradeData.classId ? await tx.get(db.collection("classes").doc(gradeData.classId)) : null;
-        if (email !== ROOT_ADMIN_EMAIL && (!classSnap?.exists || String(classSnap.data().teacherOfRecord || "").trim().toLowerCase() !== email)) fail("permission-denied", "Only the student's teacher of record may review corrections.");
+        if (!isRootAdminEmail(email) && (!classSnap?.exists || String(classSnap.data().teacherOfRecord || "").trim().toLowerCase() !== email)) fail("permission-denied", "Only the student's teacher of record may review corrections.");
         const audience = assignment.assignedClassIds || assignment.classIds || [assignment.classId];
         if (assignment.classId || assignment.classIds?.length || assignment.assignedClassIds?.length) {
           if (!audience.includes(gradeData.classId)) fail("permission-denied", "Assignment is outside this student's class.");

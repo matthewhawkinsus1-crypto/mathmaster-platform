@@ -1,12 +1,10 @@
 /*
  * MODELING / APPLICATION CAN BE DECLARED, NOT ONLY WORDED.
  *
- * Algebra II Honors — Dividing Polynomials was blocked for an Honors class
- * although its Practice has a box-volume problem, a physics problem and two
- * more real-world problems: the Honors check found modeling / application
- * only by searching the wording for "model", "real-world", "scenario" or
- * "application", and the textbook's headings ("APPLY MATH", "PHYSICS") use
- * none of them. An author can now declare the work with the V5 `taskType`
+ * An Algebra II Honors lesson was blocked for an Honors class although its
+ * Practice has several real-world problems: the Honors check found modeling /
+ * application only by searching the wording for "model", "real-world",
+ * "scenario" or "application", and those problems use none of them. An author can now declare the work with the V5 `taskType`
  * the bank audit already reads (courseRigor.js, declaresModelingTask).
  *
  * The label only adds credit. A question's `taskType` names its main task,
@@ -28,7 +26,7 @@ import { collectReviewBlockers } from '../../src/components/teacher/preflightSte
 const require = createRequire(import.meta.url);
 const bank = require('../../functions/lib/ccmrAssignmentBank.js');
 const here = path.dirname(fileURLToPath(import.meta.url));
-const LESSON = path.resolve(here, '../../teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json');
+const LESSON = path.resolve(here, '../../tests/fixtures/lessons/Polynomial_Division.json');
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 const modeling = (question) => inspectHonorsRigor([question], { ccmrTargetRequired: false }).checks.modelingApplication;
@@ -37,7 +35,7 @@ const BOX = {
   activityRole: 'practice',
   standard: 'A2.7C',
   dok: 3,
-  prompt: 'APPLY MATH (Exercise 32). A box is designed so its volume is $6x^3 + 31x^2 + 53x + 30$ and its height is always $x + 2$. Find the width and the length.',
+  prompt: 'A crate holds $x^3 + 6x^2 + 11x + 6$ cubic feet and is $x + 1$ feet long. Find the area of one end.',
 };
 
 test('a question declared modeling or application work counts for modeling / application, whatever its wording', () => {
@@ -75,14 +73,14 @@ test('the Honors check reads taskType exactly as the bank audit does, so the two
 
 /* ---------------------------- the lesson that was blocked, end to end */
 
-const lessonWithBox = (edit) => {
+const lessonWithLocker = (edit) => {
   const raw = JSON.parse(fs.readFileSync(LESSON, 'utf8'));
-  const box = raw.sections.flatMap((section) => section.questions).find((question) => question.questionId === 'dp-pr-8');
-  assert.ok(box, 'Exercise 32 is in the lesson');
-  // Back to the textbook's heading, as the lesson was first written.
-  box.prompt = box.prompt.replace(/^MODELING \(Exercise 32\)\./, 'APPLY MATH (Exercise 32).');
-  assert.match(box.prompt, /^APPLY MATH \(Exercise 32\)\./);
-  edit(box);
+  const locker = raw.sections.flatMap((section) => section.questions).find((question) => question.questionId === 'polydiv-pr-13');
+  assert.ok(locker, 'the locker problem is in the lesson');
+  // Without its declaration, as a lesson is first written.
+  assert.equal(locker.taskType, 'modeling');
+  delete locker.taskType;
+  edit(locker);
   return JSON.stringify(raw);
 };
 
@@ -102,16 +100,16 @@ const honorsReview = (text) => {
   return { model, candidate, blockers };
 };
 
-test('Dividing Polynomials under the textbook heading is blocked one area short, and says so', () => {
-  const { blockers } = honorsReview(lessonWithBox(() => {}));
+test('a division lesson whose locker problem declares no task type is blocked one area short, and says so', () => {
+  const { blockers } = honorsReview(lessonWithLocker(() => {}));
   assert.equal(blockers.length, 1, blockers.map((entry) => entry.message).join('\n'));
   assert.match(blockers[0].message, /has 2 \(higher-order reasoning, explanation \/ justification\)\. Add one of: multiple representations or modeling \/ application\.$/);
 });
 
-test('Dividing Polynomials keeps the textbook heading and is ready for an Honors class once Exercise 32 declares taskType "modeling"', () => {
-  const { model, candidate, blockers } = honorsReview(lessonWithBox((box) => { box.taskType = 'modeling'; }));
+test('the same lesson, no word changed, is ready for an Honors class once the locker problem declares taskType "modeling"', () => {
+  const { model, candidate, blockers } = honorsReview(lessonWithLocker((locker) => { locker.taskType = 'modeling'; }));
   // The label travels through import to the question the check reads.
-  assert.equal(model.questions.find((question) => question.questionId === 'dp-pr-8').taskType, 'modeling');
+  assert.equal(model.questions.find((question) => question.questionId === 'polydiv-pr-13').taskType, 'modeling');
   assert.deepEqual(model.warnings || [], []);
   assert.equal(candidate.status, HONORS_CCMR_STATUS.READY, candidate.errors.join('\n'));
   assert.equal(candidate.honorsReport.checks.modelingApplication, true);

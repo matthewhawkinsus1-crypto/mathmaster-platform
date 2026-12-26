@@ -21,6 +21,8 @@
 //     reader hears "question 2 of 5" (the live regions are not made inert);
 //   - an answer typed but not checked (Submit not pressed) is "Not checked
 //     yet" in the Items strip, apart from a blank question's ▲;
+//   - the question menu opens over the question, not behind its task card, and
+//     all three of its lines can be pressed;
 //   - Mark for Review puts a flag by the number and in the Items strip, where
 //     an unanswered question has its ▲;
 //   - a wrong answer is told it is wrong at once, with tries left and a Hint
@@ -124,6 +126,12 @@ const readPill = async (page, number) => {
   if (!wasOpen) await button.click();
   return value;
 };
+// The question menu, opened: which of its three lines something else lies over
+// (the task card, pinned under the header, took the clicks on a laptop).
+const coveredInMenu = (page) => page.locator(`${SHELL} [data-staar-menu]`).evaluateAll((lines) => lines.filter((line) => {
+  const box = line.getBoundingClientRect();
+  return [[0.05, 0.2], [0.5, 0.5], [0.95, 0.8]].some(([x, y]) => !line.contains(document.elementFromPoint(box.left + box.width * x, box.top + box.height * y)));
+}).map((line) => line.dataset.staarMenu));
 const submitAnswer = async (page) => {
   await page.locator(`${SHELL} button:has-text("Submit")`).last().click();
 };
@@ -207,7 +215,16 @@ for (const device of DEVICES) {
     await page.waitForTimeout(600);
 
     // Mark for Review: a flag by the number and in the Items strip.
-    await page.locator(`${SHELL} .staar-qmenu-button`).click();
+    const menuButton = page.locator(`${SHELL} .staar-qmenu-button`);
+    for (const [where, top] of [['at the top of the question', 0], ['with the question scrolled', 260]]) {
+      await page.locator(`${SHELL} .staar-scroll`).evaluate((node, to) => { node.scrollTop = to; }, top);
+      await menuButton.click();
+      const covered = await coveredInMenu(page);
+      check(!covered.length, `${at}: nothing lies over the question menu, ${where}`, covered.join(', '));
+      await menuButton.click();
+    }
+    await page.locator(`${SHELL} .staar-scroll`).evaluate((node) => { node.scrollTop = 0; });
+    await menuButton.click();
     if (!phone && theme === 'light') await shot(page, `03-question-menu-${tag}`);
     await page.locator('[data-staar-menu="mark"]').click();
     check(await page.locator(`${SHELL} .staar-qflag`).isVisible(), `${at}: marked for review shows a flag`);

@@ -25,7 +25,7 @@
  *
  * Light: declarations only. The grader is ../../questionGraders/literalWorkspace.mjs.
  */
-import { serverGradingSupport as ordinaryServerGradingSupport } from '../../../ordinaryResponseGrading.mjs';
+import { serverGradingSupport as ordinaryServerGradingSupport } from '../../../ordinaryResponse.mjs';
 import { declareQuestionGrader } from '../../surfaceDeclarations.mjs';
 import { literalWorkspaceLooksBuildable } from '../../stepAlgebraRouting.mjs';
 

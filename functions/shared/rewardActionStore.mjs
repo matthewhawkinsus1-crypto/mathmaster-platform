@@ -447,7 +447,7 @@ export async function redeemPracticePass(db, {
       };
     }
 
-    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null });
+    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null, studentRecord: gradeData });
     const transactionRef = db.collection(COLLECTIONS.TRANSACTIONS).doc();
     const ledgerTransaction = buildPracticePassLedgerTransaction({
       studentId: student,
@@ -556,7 +556,7 @@ export async function undoPracticePassRedemption(db, {
         ? new Date(Number.isFinite(originalExpiry) ? Math.max(originalExpiry, floor) : floor).toISOString()
         : null;
       if (!restoredSnap.exists) {
-        const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: original });
+        const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: original, studentRecord });
         transaction.set(db.collection(COLLECTIONS.GRANTS).doc(restoredId), stamp(db.collection(COLLECTIONS.GRANTS).doc(restoredId), {
           ...buildRewardGrant({
             grantId: restoredId,
@@ -584,7 +584,7 @@ export async function undoPracticePassRedemption(db, {
       const [refundSnap, accountSnap] = await Promise.all([transaction.get(refundRef), transaction.get(accountRef)]);
       if (!refundSnap.exists) {
         const account = accountSnap.exists ? accountSnap.data() : emptyAccount({ studentId, classId });
-        const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null });
+        const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: accountSnap.exists ? account : null, studentRecord });
         const refundTransaction = buildPracticePassRefundTransaction({
           redemption: { ...redemption, redemptionId: id },
           reason: cleanReason,
@@ -670,7 +670,7 @@ export async function awardRewardGrant(db, {
       return { outcome: 'alreadyApplied', replay: true, grantId, grant: prior };
     }
 
-    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: null });
+    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: null, studentRecord });
     const at = new Date(nowMs).toISOString();
     const grant = {
       ...buildRewardGrant({

@@ -145,8 +145,8 @@ test('AS SHIPPED (release R2): one district\'s trigger and job are asked as befo
 test('ON: a label wins and nothing is read; no label, the account\'s own record decides, read once and kept', async () => {
   const records = {
     [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT },
-    'teacherDirectory/no-district@desotoisd.org': { active: true },
-    'teacherDirectory/elsewhere@desotoisd.org': { [DISTRICT_FIELD]: UNKNOWN },
+    'teacherDirectory/no-district@example.com': { active: true },
+    'teacherDirectory/elsewhere@example.com': { [DISTRICT_FIELD]: UNKNOWN },
     // A student's roster row decides as its class says (studentRecordFromClass, the lead's ruling on R2): the class
     // is stamped, as the backfill leaves every class. Each row names its class's teacher, as the server writes it
     // (a class taught by another than the row names gives no district: studentDistrictFromClass.test.mjs).
@@ -166,8 +166,8 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record 
     assert.deepEqual((await insideCallable(CALLERS.teacher)).asked, { district: CURRENT });
     assert.deepEqual(reader.reads, [`teacherDirectory/${TEACHER}`], 'read once, then kept');
     const plain = (email) => ({ uid: email, token: { role: 'teacher', email } });
-    assert.deepEqual((await insideCallable(plain('no-district@desotoisd.org'))).asked, { district: CURRENT }, 'a record with no district: the current district');
-    assert.deepEqual((await insideCallable(plain('elsewhere@desotoisd.org'))).asked, { refused: 'permission-denied: This account is not assigned to a district.' }, 'a record naming a district the platform does not have: refused when asked');
+    assert.deepEqual((await insideCallable(plain('no-district@example.com'))).asked, { district: CURRENT }, 'a record with no district: the current district');
+    assert.deepEqual((await insideCallable(plain('elsewhere@example.com'))).asked, { refused: 'permission-denied: This account is not assigned to a district.' }, 'a record naming a district the platform does not have: refused when asked');
     assert.deepEqual((await insideCallable(studentAccount('1001'))).asked, { district: CURRENT });
     assert.ok(reader.reads.includes('grades/1001'), 'a student: their roster record');
     assert.deepEqual(classes.reads, ['classes/class-1001'], 'and its class');
@@ -207,7 +207,7 @@ test('outside any wrapped request (a function not yet wrapped, a script): caller
 });
 
 test('where a caller\'s own record is: a teacher by email, a student by the id in the sign-in; nothing for anyone else', () => {
-  assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: ' Teacher@DeSotoISD.org ' } }), 'teacherDirectory/teacher@desotoisd.org');
+  assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: ' Teacher@example.com ' } }), 'teacherDirectory/teacher@example.com');
   assert.equal(accountRecordPathFor({ token: { role: 'student', studentId: '1001' } }), 'grades/1001');
   assert.equal(accountRecordPathFor({ token: { role: 'student', studentId: 'a/b' } }), null);
   assert.equal(accountRecordPathFor({ token: { role: 'parent', email: 'x@y.z' } }), null);

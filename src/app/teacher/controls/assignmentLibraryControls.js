@@ -11,15 +11,17 @@ import { manageAssignmentLifecycle } from '../../../services/assessmentLifecycle
 import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';
 import { defaultAssignmentDateInputs } from '../../../platform/assignments/assignmentDateDefaults.js';
 import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
+import { refusedInWords } from '../refusedInWords.js';
+import { sayIfNotSent } from '../sayIfNotSent.js';
 
 export function createAssignmentLibraryControls(
-  confirmAction, toastError, toastSuccess, classes, assignments, setEditingAssignmentId, setEditingAssignmentDates,
+  confirmAction, toastError, toastInfo, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
   assignmentFolderPaths, setAssignmentFolderPaths, gradingPeriodSettings, setGradingPeriodSettings,
   setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
 ) {
   const saveAssignmentFolderPaths = async (paths) => {
     const normalized = normalizeFolderPaths(paths);
-    await writeSharedSetting(db, 'assignmentFolders', { paths: normalized });
+    await sayIfNotSent(toastInfo, writeSharedSetting(db, 'assignmentFolders', { paths: normalized }));
     setAssignmentFolderPaths(normalized);
     return normalized;
   };
@@ -36,7 +38,7 @@ export function createAssignmentLibraryControls(
       affected.slice(startIndex, startIndex + chunkSize).forEach((assignment) => {
         batch.update(doc(db, 'assignments', assignment.id), { folder: updateAssignmentFolder(assignment) });
       });
-      await batch.commit();
+      await sayIfNotSent(toastInfo, batch.commit());
     }
     await fetchAssignments();
   };
@@ -56,7 +58,7 @@ export function createAssignmentLibraryControls(
   };
 
   const handleMoveAssignmentToFolder = async (assignmentId, folderPath) => {
-    await updateDoc(doc(db, 'assignments', assignmentId), { folder: folderPath ? normalizeFolderPath(folderPath) : null });
+    await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignmentId), { folder: folderPath ? normalizeFolderPath(folderPath) : null }));
     await fetchAssignments();
   };
 
@@ -84,7 +86,7 @@ export function createAssignmentLibraryControls(
       await fetchAssignments();
       toastSuccess(archiving ? 'Archived' : 'Unarchived', `“${assignment.title}”`);
     } catch (error) {
-      toastError(`Could not ${archiving ? 'archive' : 'unarchive'} the assignment`, error.message);
+      toastError(`Could not ${archiving ? 'archive' : 'unarchive'} the assignment`, refusedInWords(error));
     }
   };
 
@@ -103,7 +105,7 @@ export function createAssignmentLibraryControls(
       await fetchAssignments();
       toastSuccess(pausing ? 'Paused for students' : 'Visible to students again', `“${assignment.title}”`);
     } catch (error) {
-      toastError(`Could not ${pausing ? 'pause' : 'resume'} the assignment`, error.message);
+      toastError(`Could not ${pausing ? 'pause' : 'resume'} the assignment`, refusedInWords(error));
     }
   };
 
@@ -133,7 +135,7 @@ export function createAssignmentLibraryControls(
         ids.slice(start, start + 400).forEach((assignmentId) => {
           batch.update(doc(db, 'assignments', assignmentId), patch);
         });
-        await batch.commit();
+        await sayIfNotSent(toastInfo, batch.commit());
       }
       await fetchAssignments();
       clearAssignmentSelection();
@@ -141,7 +143,7 @@ export function createAssignmentLibraryControls(
       return true;
     } catch (error) {
       console.error(error);
-      toastError('Bulk update failed', error.message);
+      toastError('Bulk update failed', refusedInWords(error));
       return false;
     } finally {
       setBulkBusy(false);
@@ -169,7 +171,7 @@ export function createAssignmentLibraryControls(
         // eslint-disable-next-line no-await-in-loop
         await manageAssignmentLifecycle({ assignmentId, action: shouldArchive ? 'archive' : 'unarchive' });
       } catch (error) {
-        failures.push(`${assignments.find((item) => item.id === assignmentId)?.title || assignmentId}: ${error.message}`);
+        failures.push(`${assignments.find((item) => item.id === assignmentId)?.title || assignmentId}: ${refusedInWords(error)}`);
       }
     }
     await fetchAssignments();
@@ -204,17 +206,17 @@ export function createAssignmentLibraryControls(
     const normalized = normalizeGradingPeriodSettings(next);
     setGradingPeriodBusy(true);
     try {
-      await writeSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC, {
+      await sayIfNotSent(toastInfo, writeSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC, {
         periods: normalized.periods,
         currentPeriodId: normalized.currentPeriodId,
         updatedAt: new Date().toISOString(),
-      });
+      }));
       setGradingPeriodSettings(normalized);
       if (successMessage) toastSuccess(successMessage);
       return normalized;
     } catch (error) {
       console.error(error);
-      toastError('Could not save marking periods', error.message);
+      toastError('Could not save marking periods', refusedInWords(error));
       return gradingPeriodSettings;
     } finally {
       setGradingPeriodBusy(false);
@@ -265,12 +267,12 @@ export function createAssignmentLibraryControls(
   // dates, the per-class closures — is untouched.
   const handleLinkWarmupChallenge = async (assignmentId, options = {}) => {
     if (!assignmentId) return;
-    await updateDoc(doc(db, 'assignments', assignmentId), {
+    await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignmentId), {
       'warmup.liveChallenge.enabled': true,
       'warmup.liveChallenge.roundCount': Math.max(3, Math.min(20, Number(options.roundCount) || 5)),
       'warmup.liveChallenge.roundSeconds': Math.max(15, Math.min(120, Number(options.roundSeconds) || 30)),
       'warmup.liveChallenge.standardCode': String(options.standardCode || 'mixed'),
-    });
+    }));
   };
 
   const beginEditAssignmentDates = (assignment) => {
@@ -283,7 +285,7 @@ export function createAssignmentLibraryControls(
     const existingIds = Array.isArray(assignment.assignedClassIds)
       ? assignment.assignedClassIds.filter(Boolean)
       : [];
-    const existingPeriods = [...new Set(classes
+    const existingPeriods = [...new Set(allClasses
       .filter((entry) => existingIds.includes(entry.classId) && entry?.status !== 'archived')
       .map((entry) => entry.period)
       .filter(Boolean))];

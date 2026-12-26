@@ -53,6 +53,7 @@ const contentKey = (question) => JSON.stringify({
 const COMMON = {
   courseId: 'algebra1',
 // familyVersion 4: raised with the widening so the recap can tell old draws from new (review of #464, m1).
+  // Version 5 and a tolerance of 0.2001 on four of them (0.2 away is right, whatever the decimals round to): the content fixes' marking patch. All five rose again with their own hints.
   familyVersion: 4,
   alignmentKeys: ['texas:A.3G'],
   assessedConstruct: 'A.3G',
@@ -65,25 +66,25 @@ const COMMON = {
 const PINNED = {
   'mm_A_3G_v2_error-read-intersection': {
     familyId: 'mathmaster:A.3G:v2-error-read-intersection', taskType: 'errorAnalysis', representation: 'verbal',
-    difficultyBand: 4, dok: 3, numericTolerance: 0.12, variants: null, context: false,
+    difficultyBand: 4, dok: 3, familyVersion: 6, numericTolerance: 0.2001, variants: null, context: false,
   },
   'mm_A_3G_v2_graph-then-verify': {
     familyId: 'mathmaster:A.3G:v2-graph-then-verify', taskType: 'transfer', representation: 'multipleRepresentation',
-    difficultyBand: 4, dok: 3, numericTolerance: 0.15,
+    difficultyBand: 4, dok: 3, familyVersion: 5, numericTolerance: 0.15,
     variants: [['core-d3b4', 3, 4], ['adaptive-d3b3-graph-estimate-equation-cross-check', 3, 3]], context: false,
   },
   'mm_A_3G_v2_pricing-estimate': {
     familyId: 'mathmaster:A.3G:v2-pricing-estimate', taskType: 'application', representation: 'context',
-    difficultyBand: 2, dok: 2, numericTolerance: 0.12, variants: null, context: true,
+    difficultyBand: 2, dok: 2, familyVersion: 6, numericTolerance: 0.2001, variants: null, context: true,
   },
   'mm_A_3G_v2_savings-estimate': {
     familyId: 'mathmaster:A.3G:v2-savings-estimate', taskType: 'application', representation: 'context',
-    difficultyBand: 3, dok: 2, numericTolerance: 0.12,
+    difficultyBand: 3, dok: 2, familyVersion: 7, numericTolerance: 0.2001,
     variants: [['core-d2b3', 2, 3], ['adaptive-d2b4-fractional-graphical-intersection', 2, 4]], context: true,
   },
   'mm_A_3G_v2_transport-estimate': {
     familyId: 'mathmaster:A.3G:v2-transport-estimate', taskType: 'application', representation: 'context',
-    difficultyBand: 3, dok: 2, numericTolerance: 0.12, variants: null, context: true,
+    difficultyBand: 3, dok: 2, familyVersion: 6, numericTolerance: 0.2001, variants: null, context: true,
   },
 };
 const IDS = Object.keys(PINNED);

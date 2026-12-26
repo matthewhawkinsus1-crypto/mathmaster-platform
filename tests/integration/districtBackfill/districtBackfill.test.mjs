@@ -167,7 +167,7 @@ const backend = {
 Module._load = loadModule;
 const TRIGGERS = Object.freeze({
   grades: ['syncGradeToClassroom', 'syncSectionGradeToClassroom'],
-  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'],
+  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'],
 });
 // R2's two switches off: the backfill runs before release R2 (its runbook's order). With requestDistrictFromAccount
 // on, a trigger runs only for a record whose class gives a district the server knows; the as-shipped check
@@ -336,6 +336,7 @@ test('control: on these same records, the change each trigger exists for does re
     absorbSharedStudentControls: [a, { ...a, studentOverrides: { [GRADE_IDS[0]]: { lateDueAt: '2026-12-20' } } }, assignment.ref.path],
     queueReleasedAssessmentGrades: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
     expediteCheckpointsOnSectionClose: [a, { ...a, warmup: { closedByClassId: { [`${DISTRICT}-class-1`]: { closedAt: '2026-12-09T14:00:00.000Z' } } } }, assignment.ref.path],
+    countReleasedResults: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
   };
   for (const [name, [beforeData, afterData, documentPath]] of Object.entries(changed)) {
     // eslint-disable-next-line no-await-in-loop

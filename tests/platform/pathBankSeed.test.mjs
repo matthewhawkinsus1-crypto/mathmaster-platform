@@ -188,8 +188,11 @@ test('the correct option is not always in the same place', async () => {
     const instantiated = await mathPath.instantiateQuestion(entry, `choice-position|${entry.id}`);
     const question = instantiated.question;
     assert.ok(question, `${entry.id} could not be instantiated for choice-position audit`);
-    const expected = String(question.responseFields?.[0]?.expected ?? '');
-    const position = (question.choices || []).findIndex((choice) => String(choice?.id) === expected);
+    const field = question.responseFields?.[0];
+    const expected = String(field?.expected ?? '');
+    // A version may give each box its own options; those are the ones it shows.
+    const options = field?.choices?.length ? field.choices : question.choices || [];
+    const position = options.findIndex((choice) => String(choice?.id) === expected);
     assert.ok(position >= 0, `${entry.id}'s expected answer is not one of its generated options`);
     counts.set(position, (counts.get(position) || 0) + 1);
     total += 1;

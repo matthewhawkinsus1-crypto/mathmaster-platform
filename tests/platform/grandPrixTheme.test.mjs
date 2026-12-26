@@ -170,7 +170,7 @@ test('a +1 rises off a finished item inside the flash the game already shows: it
   // A rush item's +N is its points (the taps its answer takes), from the
   // completing feedback of that very item.
   assert.match(executableSource(rushRound), /\{transition\?\.kind === RUSH_FEEDBACK\.COMPLETE && <span key=\{`plus-\$\{transition\.questionIndex\}`\} className="mm-gp-plus" aria-hidden="true">\+\{feedback\?\.kind === RUSH_FEEDBACK\.COMPLETE && feedback\.questionIndex === transition\.questionIndex \? \(feedback\.points \?\? 1\) : 1\}<\/span>\}/);
-  assert.match(executableSource(lineRound), /\{transition\?\.kind === LINE_FEEDBACK\.CORRECT && <span key=\{`plus-\$\{transition\.questionIndex\}`\} className="mm-gp-plus" aria-hidden="true">\+1<\/span>\}/);
+  assert.match(executableSource(lineRound), /\{transition\?\.kind === LINE_FEEDBACK\.CORRECT && <span key=\{`plus-\$\{transition\.questionIndex\}`\} className="mm-gp-plus" aria-hidden="true">\{globalThis\.__LIVE_CHALLENGE_FAIR_GUESSING__ && config\.guessRule && !session\.missesOnItem \? '\+2' : '\+1'\}<\/span>\}/);
   // The counts pop by remounting on their own value: no state, no timer.
   assert.match(rushRound, /<span key=\{completed\} className=\{completed > 0 \? 'mm-gp-bump' : undefined\} aria-hidden="true">✓ \{completed\}<\/span>/);
   assert.match(rushRound, /<span key=\{points\} className=\{points > 0 \? 'mm-gp-bump' : undefined\} aria-hidden="true">★ \{points\}<\/span>/);

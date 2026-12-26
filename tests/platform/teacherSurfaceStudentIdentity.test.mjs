@@ -129,8 +129,9 @@ test('a legacy snapshot that stored the id as the name reads as unavailable; a c
 test('weekly Path gradebook rows name every student, including googleName-only ones', () => {
   const rows = weeklyPathGradebookRows({ students: ROSTER, now: AFTER_DUE });
   const nameOf = (id) => rows.find((row) => row.studentId === id).studentName;
-  assert.equal(nameOf('900101'), 'Rowan Exampleton');
-  assert.equal(nameOf('900102'), 'Quinn Samplewood');
+  // Last name first, as the assignment table above the panel writes them.
+  assert.equal(nameOf('900101'), 'Exampleton, Rowan');
+  assert.equal(nameOf('900102'), 'Samplewood, Quinn');
   assert.equal(nameOf('900103'), STUDENT_NAME_UNAVAILABLE);
   assert.equal(nameOf('900104'), STUDENT_NAME_UNAVAILABLE);
   rows.forEach((row) => assertNotAnId(row.studentName, 'weekly Path row'));

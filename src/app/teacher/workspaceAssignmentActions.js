@@ -20,10 +20,13 @@
 import { addDoc, collection, deleteField, doc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
 import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform/grades/responseDetailStore.js';
 import { db } from '../../firebase';
+import { inLessonClassOrder, lessonSaveRefusal } from '../../platform/teacher/lessonClassSave.js';
 import { classDolFieldPatch } from '../../platform/assessment/dolAttemptGrantClient.js';
+import { exitTicketTimingSaved } from '../../platform/assessment/exitTicketTimingSetting.js';
 import { updateAssignmentClassroomPublications } from '../../classroomApi';
 import { districtScreenOn } from '../../platform/district/districtProfile.js';
-import { emptyQuestionRecord } from '../../attemptPolicy';
+import { freshAttemptsSentence } from '../../platform/assignments/repairedLessonStudents.js';
+import { teacherAdmin } from '../../auth/authService.js';
 import { hydrateAssignmentCcmr } from '../../services/assignmentCcmrService.js';
 import { auditAlignmentSpecificity, validateAlignments } from '../../platform/contract/alignments';
 import { assignmentIsForStudent, localDateKey, resolveDOLQuestionIndex, questionIsIncluded } from '../../assignmentLifecycle';
@@ -31,14 +34,18 @@ import { resolveQuestionActivityRole } from '../../platform/policies/activityPol
 import { normalizeFolderPath } from '../../assignmentFolders';
 import { buildDestinationGroups, destinationAssignmentKey, findAssignmentKeyConflict, isLibraryAssignment, resolveAssignmentDates, resolveCreationMode } from '../../assignmentDestinations';
 import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../platform/contract/assignmentSchemaV5.js';
+import { projectCurrentAssignmentContent } from '../../platform/assignments/currentContentProjection.js';
 import { canonicalV5PersistencePatch, getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getStoredAssignmentVariantMode, storedAssignmentToV5, testCycleContractFields, lessonSupportsFields } from '../../platform/contract/storedAssignmentV5.js';
 import { presentationPersistenceField } from '../../platform/staar/staarPresentation.js';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
+import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';
 import { normalizeLessonPublishingIntentV5 } from '../../platform/authoring/lessonPublishingIntent.js';
 import { createQuestionId, normalizeAssignmentQuestions } from '../student/assignmentRuntimeHelpers.js';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { attachTestCycleContract, preflightTestCycleCandidate, updateTestCyclePolicy } from '../../services/testCycleService.js';
+import { askEveryStudentForWork } from '../../services/assessmentLifecycleService.js';
 import { TEST_CYCLE_CONTRACT_EDIT, planTestCycleContractEdit } from '../../platform/assessment/testCycleContractEdit.js';
+import { heldSetupChanges, lessonHasStudentWork, setupCheckFailedMessage, setupHeldMessage } from '../../platform/preflight/setupEditGuard.js';
 import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods.js';
 import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
 import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
@@ -48,8 +55,15 @@ import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewa
 // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
 const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
 
+// Does the lesson, as students get it, hold an exit ticket question? What the timer itself looks for first
+// (assignmentLifecycle.js resolveDOLQuestionIndices).
+const hasExitTicket = (assignment) => projectCurrentAssignmentContent(assignment).entries.some((entry) => (
+  entry.logicalRole === 'dol' || entry.question?.isDOL === true
+));
+
 export function createAssignmentActions(scope) {
   const {
+    answerNotices,
     allStudents,
     assignmentFolderPaths,
     assignmentPreflight,
@@ -219,7 +233,7 @@ export function createAssignmentActions(scope) {
 
       // Publication validity and previewability are different boundaries.
       // A parseable V5 with question-level blockers still opens Preflight.
-      const preflightModel = buildAssignmentV5PreflightModel(result.parsed.assignmentV5);
+      const preflightModel = buildAssignmentV5PreflightModel(result.parsed.assignmentV5, { modelNamesRequired: true });
       const salvageResult = {
         ...result,
         ok: false,
@@ -247,7 +261,7 @@ export function createAssignmentActions(scope) {
       }
       return { ...salvageResult, previewOpened: true, ccmrAudit };
     }
-    const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true });
+    const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true, keptNowhere: !incompleteDraftId });
     if (opened !== true) {
       return { ok: false, errors: [opened?.error || 'Could not build Assignment Review from this assignment.'], warnings, sourceSchemaVersion: result.sourceSchemaVersion, compilerDefect: false };
     }
@@ -260,6 +274,9 @@ export function createAssignmentActions(scope) {
     // created nothing and leaves the review open to try again; a failure after
     // it must never read as "not created", or a second press duplicates it.
     let committed = false;
+    // What Google Classroom said, told after "Published": the lesson is live either way.
+    const classroomNotices = [];
+    answerNotices();
     try {
       const {
         assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate, ensurePreflightAnswerForms,
@@ -281,7 +298,7 @@ export function createAssignmentActions(scope) {
       // persistence-safe object. This is a final race/defense check, not a
       // separate validation system.
       await ensurePreflightAnswerForms(reviewedCandidate);
-      const finalPreflight = buildAssignmentV5PreflightModel(reviewedCandidate);
+      const finalPreflight = buildAssignmentV5PreflightModel(reviewedCandidate, { modelNamesRequired: assignmentPreflight?.authoredNow === true });
       if (!finalPreflight.isValid) {
         throw new Error(`This assignment is no longer ready to create:\n${finalPreflight.errors.join('\n')}`);
       }
@@ -324,7 +341,8 @@ export function createAssignmentActions(scope) {
       const assignmentType = getStoredAssignmentTypeProjection(reviewedV5);
 
       const warmupEnabled = hasWarmupSection && teacherReview.warmupEnabled !== false;
-      const requestedWarmupLeadMinutes = Number(teacherReview.warmupMinutesBeforeStart);
+      // An empty box is not a 0: it is the usual 7, as it is when a lesson is edited.
+      const requestedWarmupLeadMinutes = String(teacherReview.warmupMinutesBeforeStart ?? '').trim() ? Number(teacherReview.warmupMinutesBeforeStart) : NaN;
       const warmupMinutesBeforeStart = Math.max(
         0,
         Number.isFinite(requestedWarmupLeadMinutes) ? requestedWarmupLeadMinutes : 7,
@@ -399,6 +417,7 @@ export function createAssignmentActions(scope) {
           classwork: teacherReview.guidedNotesBySection?.classwork || 'automatic',
           practice: teacherReview.guidedNotesBySection?.practice || 'off',
         },
+        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classworkNotes) } : {}),
         releaseAt,
         prerequisiteAssignmentId: null,
         completionRule,
@@ -406,6 +425,7 @@ export function createAssignmentActions(scope) {
           enabled: warmupEnabled,
           minutesBeforeStart: warmupMinutesBeforeStart,
           closeMinutesAfterStart: 10,
+          ...(globalThis.__TEACHING_SETTINGS__ ? { closeMinutesAfterStart: Math.max(1, Math.round(Number(teacherReview.warmupCloseMinutesAfterStart)) || 10) } : {}),
           instructionDate: warmupInstructionDate,
           instructionDatesByClassPeriod: warmupInstructionDatesByClassPeriod,
           closedByClassId: {},
@@ -638,27 +658,28 @@ export function createAssignmentActions(scope) {
             // eslint-disable-next-line no-await-in-loop
             const classroomResult = await autoPublishAssignmentPackageToClassroom(createdAssignment);
             if (classroomResult.status === 'needs-mapping') {
-              toastWarning(
-                'MathMaster assignment published; Classroom needs a mapping',
-                `${createdAssignment.title} was assigned in MathMaster, but no saved Google Classroom mapping matches ${createdAssignment.assignedClassPeriods.join(', ')}. Map that class once in Google Classroom Manager and publish/retry there.`,
-              );
+              // The lesson is assigned: nothing failed, so this is a notice and not a warning.
+              classroomNotices.push(() => toastInfo(
+                'Assigned in MathMaster',
+                `“${createdAssignment.title}” was not posted in Google Classroom, because no Google Classroom class is linked to ${createdAssignment.assignedClassPeriods.join(', ')}. To post it there too, link the class in Google Classroom Manager.`,
+              ));
             } else if (classroomResult.status === 'failed' || classroomResult.status === 'partial') {
-              toastWarning(
+              classroomNotices.push(() => toastWarning(
                 'MathMaster assignment published; Classroom needs attention',
                 `${createdAssignment.title} is live in MathMaster. Google Classroom published ${classroomResult.published || 0} destination(s) and failed ${classroomResult.failed || 0}. Open Google Classroom Manager for details/retry.`,
-              );
+              ));
             } else if (classroomResult.status === 'published') {
-              toastSuccess(
+              classroomNotices.push(() => toastSuccess(
                 'Google Classroom published',
                 `${createdAssignment.title} was posted automatically to ${classroomResult.published} mapped Classroom destination${classroomResult.published === 1 ? '' : 's'}.`,
-              );
+              ));
             }
           } catch (classroomError) {
             console.error('Automatic Google Classroom publication failed:', classroomError);
-            toastWarning(
+            classroomNotices.push(() => toastWarning(
               'MathMaster assignment published; Classroom did not post',
               `${createdAssignment.title} is live in MathMaster, but Google Classroom returned: ${classroomError.message}`,
-            );
+            ));
           }
         }
       }
@@ -690,12 +711,14 @@ export function createAssignmentActions(scope) {
 
       const repairMessage = '';
       const sourceMessage = 'Created with MathMaster Assignment Creator after teacher review.';
+      // Published first, then what Google Classroom said about it.
       toastSuccess(
         creationMode === 'library' ? `Saved “${title}” to the library` : `Published “${title}”`,
         creationMode === 'library'
           ? `${sourceMessage} Not assigned to any class yet, so it has no due date. Assign it when you are ready.${folder ? `\nFolder: ${folder}` : ''}${repairMessage}`
           : `${sourceMessage} Assigned to ${assignedClassPeriods.length} class period(s)${folder ? `\nFolder: ${folder}` : ''}.${repairMessage}`,
       );
+      classroomNotices.forEach((tell) => tell());
 
     } catch (error) {
       if (committed) {
@@ -704,6 +727,7 @@ export function createAssignmentActions(scope) {
         console.error('Created the assignment, but a step after saving it failed:', error);
         setAssignmentPreflight(null);
         toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${error.message} Refresh the page to see it.`);
+        classroomNotices.forEach((tell) => tell());
       } else {
         toastError('Could not create assignment', `${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
       }
@@ -722,7 +746,7 @@ export function createAssignmentActions(scope) {
       throw new Error(`This setup cannot be saved until MathMaster’s assignment checks are clean:\n${model.errors.join('\n')}`);
     }
 
-    const assignedClassIds = [...new Set((draft.assignedClassIds || []).filter(Boolean))];
+    const assignedClassIds = inLessonClassOrder(existing.assignedClassIds, (draft.assignedClassIds || []).filter(Boolean));
     const selectedClassRecords = assignedClassIds.length
       ? classes.filter((entry) => assignedClassIds.includes(entry.classId) && entry?.status !== 'archived')
       : [];
@@ -747,36 +771,24 @@ export function createAssignmentActions(scope) {
     }
 
     const originalV5 = storedAssignmentToV5(existing);
-    const hasStudentData = allStudents.some(
-      (student) => student.gradesByAssignment?.[existing.id] !== undefined,
-    );
-    if (hasStudentData) {
-      const originalQuestionState = flattenV5Sections(originalV5);
-      const reviewedQuestionState = flattenV5Sections(model.assignmentV5);
-      const questionContentChanged = JSON.stringify(originalQuestionState) !== JSON.stringify(reviewedQuestionState);
-      const historicalFields = [
-        'variantPolicy',
-        'differentiationPolicy',
-        'supportPolicy',
-        'toolPolicy',
-        'deliveryPolicy',
-        'gradingPolicy',
-        'evidencePolicy',
-      ];
-      const changed = historicalFields.filter((field) => (
-        JSON.stringify(originalV5[field] || null) !== JSON.stringify(model.assignmentV5[field] || null)
-      ));
-      const audienceChanged = JSON.stringify([...(existing.assignedClassIds || [])].sort())
-        !== JSON.stringify([...assignedClassIds].sort());
-      if (changed.length || audienceChanged || questionContentChanged) {
-        throw new Error(
-          `Student records already exist. To preserve historical evidence, this setup editor cannot change ${[
-            ...changed,
-            ...(audienceChanged ? ['class audience'] : []),
-            ...(questionContentChanged ? ['question content'] : []),
-          ].join(', ')}. Duplicate the assignment for a new delivery policy or question rewrite instead.`,
-        );
+    // Judged first, so a new title or due date never waits on the check, and
+    // asked of the server: this screen's roster holds no grades.
+    const heldChanges = heldSetupChanges({
+      originalV5,
+      reviewedV5: model.assignmentV5,
+      originalClassIds: existing.assignedClassIds || [],
+      reviewedClassIds: assignedClassIds,
+      buildModel: buildAssignmentV5PreflightModel,
+    });
+    if (heldChanges.length) {
+      let hasStudentData;
+      try {
+        hasStudentData = await lessonHasStudentWork({ assignmentId: existing.id, loaded: allStudents, ask: askEveryStudentForWork });
+      } catch (checkError) {
+        console.error('Could not check for student work before saving an assignment setup:', checkError);
+        throw new Error(setupCheckFailedMessage(checkError));
       }
+      if (hasStudentData) throw new Error(setupHeldMessage(heldChanges));
     }
 
     const mode = resolveCreationMode({ assignedClassIds });
@@ -828,6 +840,9 @@ export function createAssignmentActions(scope) {
       draft.latePassChoice,
     );
 
+    // 0 is a choice: the Warm-Up opens as class starts. An empty box, or one that is not a number, is the usual 7.
+    const warmupLeadMinutes = String(draft.warmupMinutesBeforeStart ?? '').trim() ? Number(draft.warmupMinutesBeforeStart) : NaN;
+
     const patch = {
       ...persistence,
       title: model.assignmentV5.assignment.title,
@@ -853,17 +868,19 @@ export function createAssignmentActions(scope) {
         classwork: draft.guidedNotesBySection?.classwork || 'automatic',
         practice: draft.guidedNotesBySection?.practice || 'off',
       },
+      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),
       ...(nextRewardPolicy !== undefined ? { rewardPolicy: nextRewardPolicy } : {}),
       warmup: {
         ...(existing.warmup || {}),
         enabled: hasWarmup && draft.warmupEnabled !== false,
-        minutesBeforeStart: Math.max(0, Number(draft.warmupMinutesBeforeStart) || 7),
+        minutesBeforeStart: Math.max(0, Number.isFinite(warmupLeadMinutes) ? warmupLeadMinutes : 7),
+        ...(globalThis.__TEACHING_SETTINGS__ && draft.warmupCloseMinutesAfterStart != null ? { closeMinutesAfterStart: Math.max(1, Math.round(Number(draft.warmupCloseMinutesAfterStart)) || 10) } : {}),
         instructionDate: draft.warmupInstructionDate || existing.warmup?.instructionDate || null,
         instructionDatesByClassPeriod: draft.warmupInstructionDatesByClassPeriod || existing.warmup?.instructionDatesByClassPeriod || {},
       },
       dol: {
         ...(existing.dol || {}),
-        enabled: hasDOL && draft.dolEnabled === true,
+        ...exitTicketTimingSaved(existing.dol, { hasExitTicket: hasDOL, ticked: draft.dolEnabled }),
         minutesBeforeEnd: Math.max(1, Number(draft.dolMinutesBeforeEnd) || 10),
         closeMinutesBeforeEnd: Math.max(0, Number(draft.dolCloseMinutesBeforeEnd ?? existing.dol?.closeMinutesBeforeEnd ?? 5)),
         instructionDate: draft.dolInstructionDate || existing.dol?.instructionDate || null,
@@ -885,18 +902,27 @@ export function createAssignmentActions(scope) {
     // `dol` as the fields this edit changed, not the whole map from this tab's
     // copy (which would carry students' grants with it).
     const { dol: editedDol, ...patchWithoutDol } = patch;
-    await updateDoc(doc(db, 'assignments', existing.id), {
-      ...patchWithoutDol,
-      ...classDolFieldPatch(existing.dol, editedDol, { deleteValue: deleteField() }),
-    });
+    try {
+      await updateDoc(doc(db, 'assignments', existing.id), {
+        ...patchWithoutDol,
+        ...classDolFieldPatch(existing.dol, editedDol, { deleteValue: deleteField() }),
+      });
+    } catch (error) {
+      toastError('Assignment setup not saved', lessonSaveRefusal(error, { storedClassIds: existing.assignedClassIds, savedClassIds: assignedClassIds }));
+      return;
+    }
     // Then the contract, through the server, which checks the teacher of record
     // and refuses a change that would contradict released results or open
     // secure sessions. Its refusal is reported, not swallowed: the rest of the
     // setup is saved, and the teacher is told exactly what was not.
-    if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.ATTACH) {
-      await attachTestCycleContract({ assignmentId: existing.id, ...contractEdit.contract });
-    } else if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.POLICY) {
-      await updateTestCyclePolicy({ assignmentId: existing.id, policy: contractEdit.policyChanges });
+    try {
+      if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.ATTACH) {
+        await attachTestCycleContract({ assignmentId: existing.id, ...contractEdit.contract });
+      } else if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.POLICY) {
+        await updateTestCyclePolicy({ assignmentId: existing.id, policy: contractEdit.policyChanges });
+      }
+    } catch (contractError) {
+      throw Object.assign(new Error(contractError.message), { setupSaved: true });
     }
 
     if (DISTRICT_HAS_LMS && !isLibraryAssignment(existing) && shouldAutoPublishClassroomPackage({ ...existing, ...patch })) {
@@ -912,12 +938,31 @@ export function createAssignmentActions(scope) {
     }
 
     setAssignmentPreflight(null);
-    await fetchAssignments();
+    try {
+      await fetchAssignments();
+    } catch (refreshError) {
+      console.error('Saved an assignment setup, but the list did not refresh:', refreshError);
+      toastWarning('Saved, but the list did not refresh', 'Refresh the page to see the change.');
+      return;
+    }
     toastSuccess('Assignment setup updated', `“${patch.title}” passed MathMaster’s assignment checks and the reviewed settings were saved.`);
+  };
+
+  // Review / Edit Setup opens at once with its question repairs locked, and this
+  // unlocks them when the server says no student has work in the lesson.
+  const settleQuestionLock = async (assignmentId) => {
+    let questionLock = 'unknown';
+    try {
+      questionLock = await lessonHasStudentWork({ assignmentId, loaded: allStudents, ask: askEveryStudentForWork }) ? 'work' : 'open';
+    } catch (error) {
+      console.error('Could not check for student work in the lesson under review:', error);
+    }
+    setAssignmentPreflight((current) => (current?.existingAssignmentId === assignmentId ? { ...current, questionLock, allowQuestionRepair: questionLock === 'open' } : current));
   };
 
   const confirmAssignmentPreflight = async ({ draft, assignmentV5, honorsCandidate = null }) => {
     setAssignmentPreflightBusy(true);
+    setAssignmentPreflight((current) => (current?.saveProblem ? { ...current, saveProblem: null } : current));
     try {
       // References to server-only secure manifests cannot be certified by the
       // browser's pure V5 validator. Only Test Cycle candidates pay for this
@@ -937,6 +982,12 @@ export function createAssignmentActions(scope) {
       } else {
         await handleCreateAssignment(draft, assignmentV5, { honorsCandidate });
       }
+    } catch (error) {
+      // The review stays open with every choice kept, and says why it is still
+      // open: its button does not wait for this, so nothing else would.
+      console.error('Assignment Review could not save:', error);
+      const saveProblem = { title: error.setupSaved ? 'The setup was saved, but its test settings were not' : 'Nothing was saved', message: error.message };
+      setAssignmentPreflight((current) => (current ? { ...current, saveProblem } : current));
     } finally {
       setAssignmentPreflightBusy(false);
     }
@@ -945,7 +996,7 @@ export function createAssignmentActions(scope) {
   const saveQuestionEditor = async ({ title, questions, liveRepairs = [], appendedSections = [] }) => {
     if (!questionEditorAssignment?.id) return;
     const {
-      GRAPH_VIEWPORT_REPAIR_KIND, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms, questionFingerprint,
+      GRAPH_VIEWPORT_REPAIR_KIND, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms, questionFingerprint, questionsThatMustNameTheirModel,
       repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections, withAppendedQuestionSections,
     } = await authoringKit();
     const normalizedQuestions = normalizeAssignmentQuestions(questions);
@@ -960,10 +1011,15 @@ export function createAssignmentActions(scope) {
       titleOverride: title,
       questions: normalizedQuestions,
     });
+    const live = !isLibraryAssignment(questionEditorAssignment)
+      || allStudents.some((student) => student.gradesByAssignment?.[questionEditorAssignment.id] !== undefined);
+    const modelNamesRequired = questionsThatMustNameTheirModel(
+      normalizeAssignmentQuestions(getStoredAssignmentQuestions(questionEditorAssignment)), normalizedQuestions, { live },
+    );
     // A box that asks for a form has its keys read against that form before
     // anything is saved; the rule loads here when the editor ran without it.
     await ensurePreflightAnswerForms(candidateV5);
-    const model = buildAssignmentV5PreflightModel(candidateV5);
+    const model = buildAssignmentV5PreflightModel(candidateV5, { modelNamesRequired });
     if (!model.isValid) {
       throw new Error(`These question edits cannot be saved until MathMaster’s assignment checks are clean:\n${model.errors.join('\n')}`);
     }
@@ -984,9 +1040,16 @@ export function createAssignmentActions(scope) {
       questions: persistedQuestions,
     });
     const correctedAt = new Date().toISOString();
+    // THE LAST EXIT TICKET QUESTION WAS JUST TAKEN OUT, AND ITS TIMING IS STILL ON. The timer would pick some other
+    // question, lock it until the end of class, and time it as the exit ticket. So the timing goes off with it. Only
+    // when this edit took it out: an older lesson with no exit ticket section may time one question on purpose.
+    const exitTicketTimingEnds = questionEditorAssignment.dol?.enabled === true
+      && hasExitTicket(questionEditorAssignment)
+      && !hasExitTicket({ ...questionEditorAssignment, ...persistence });
     const assignmentPatch = {
       ...persistence,
-      'dol.questionIndex': dolIndex >= 0 ? dolIndex : null,
+      'dol.questionIndex': dolIndex >= 0 && !exitTicketTimingEnds ? dolIndex : null,
+      ...(exitTicketTimingEnds ? { 'dol.enabled': false } : {}),
       updatedAt: correctedAt,
     };
 
@@ -1195,6 +1258,12 @@ export function createAssignmentActions(scope) {
     } else {
       await updateDoc(doc(db, 'assignments', questionEditorAssignment.id), assignmentPatch);
     }
+    if (exitTicketTimingEnds) {
+      toastInfo(
+        'Exit ticket timing is off',
+        'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.',
+      );
+    }
 
     setQuestionEditorAssignment(null);
     await fetchAssignments();
@@ -1232,6 +1301,7 @@ export function createAssignmentActions(scope) {
         unpublishedAt: _unpublishedAt,
         unpublishedBy: _unpublishedBy,
         lifecycleHistory: _lifecycleHistory,
+        questionRepairs: _questionRepairs,
         assessmentPolicyHistory: _assessmentPolicyHistory,
         contentLineage: _contentLineage,
         contentUpgrade: _contentUpgrade,
@@ -1278,7 +1348,9 @@ export function createAssignmentActions(scope) {
     }
   };
 
-  const openStoredAssignmentForPreflight = async (assignment, draftOverrides = {}) => {
+  const openStoredAssignmentForPreflight = async (assignment, given = {}) => {
+    // The lesson's own Warm-Up number goes with it, a 0 too.
+    const draftOverrides = { warmupMinutesBeforeStart: assignment.warmup?.minutesBeforeStart ?? 7, ...given };
     const { prepareStoredAssignmentForReuse } = await authoringKit();
     // A stored assignment is ALREADY canonical V5. Sending it back through the
     // authoring compiler used to reinterpret internal renderer contracts as new
@@ -1293,7 +1365,7 @@ export function createAssignmentActions(scope) {
         questions: prepared.questions,
         authoringWarnings: prepared.warnings,
       },
-      `Library · ${assignment.title}`,
+      'Library',
       draftOverrides,
       { sourceContentLineage: assignment.contentLineage || null, sourceAssignmentId: assignment.id || null },
     );
@@ -1320,54 +1392,20 @@ export function createAssignmentActions(scope) {
     if (!proceed) return;
 
     try {
-      const repair = buildSafeLibraryContentRepair(assignment, inspection.source);
-      const currentQuestions = getStoredAssignmentQuestions(assignment);
-      const repairedIndices = repair.repairedQuestionIds
-        .map((questionId) => currentQuestions.findIndex((question) => question?.questionId === questionId))
-        .filter((index) => index >= 0);
-      const studentsWithThisAssignment = allStudents.filter((student) => (
-        student?.id && student.gradesByAssignment?.[assignment.id]
-      ));
-
-      // The assignment itself and the repaired-question attempt reset are one
-      // Firestore batch. Students keep every other answer/score. Only work on a
-      // question that MathMaster rendered incorrectly is cleared, because
-      // carrying an "expired" attempt record into the restored workflow would
-      // leave the repaired question impossible to answer.
-      if (studentsWithThisAssignment.length > 450) {
-        throw new Error('This assignment has too many active student grade records for one safe atomic repair. Contact the platform administrator before repairing it.');
-      }
-      const repairedAt = new Date().toISOString();
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'assignments', assignment.id), {
-        sections: repair.sections,
-        contentRepair: {
-          kind: 'libraryCanonicalWorkflowRestore',
-          sourceAssignmentId: inspection.source.id,
-          repairedQuestionIds: repair.repairedQuestionIds,
-          repairedQuestionIndices: repairedIndices,
-          repairedAt,
-          studentQuestionAttemptsReset: true,
-        },
+      // The browser's own check that the repaired lesson is sound, before the server is asked. Its result
+      // is not sent: the server finds the collapsed questions for itself and does the whole repair in one
+      // step (repairCollapsedQuestions), the question and every student's record on it together.
+      buildSafeLibraryContentRepair(assignment, inspection.source);
+      const result = await teacherAdmin.repairCollapsedQuestions({
+        assignmentId: assignment.id,
+        sourceAssignmentId: inspection.source.id,
       });
-      studentsWithThisAssignment.forEach((student) => {
-        const gradePatch = {};
-        repairedIndices.forEach((questionIndex) => {
-          gradePatch[`gradesByAssignment.${assignment.id}.${questionIndex}`] = emptyQuestionRecord();
-        });
-        // Classwork completion is a derived summary. The student's other
-        // question records remain untouched, and the summary will be earned
-        // again from the repaired content rather than retaining a score based
-        // on the broken renderer.
-        gradePatch[`classworkGradesByAssignment.${assignment.id}`] = deleteField();
-        batch.update(doc(db, 'grades', student.id), gradePatch);
-      });
-      await batch.commit();
+      const repaired = Array.isArray(result?.repairedQuestionIds) ? result.repairedQuestionIds.length : 0;
 
       await fetchAssignments();
       toastSuccess(
         'Assignment repaired without restarting students',
-        `Restored ${repair.repairedQuestionIds.length} corrupted question${repair.repairedQuestionIds.length === 1 ? '' : 's'} in place. Students keep all other work and receive fresh attempts only on the repaired question${repair.repairedQuestionIds.length === 1 ? '' : 's'}.`,
+        `Restored ${repaired} corrupted question${repaired === 1 ? '' : 's'} in place. ${freshAttemptsSentence(Number(result?.affectedStudentCount) || 0, repaired)}`,
       );
     } catch (error) {
       console.error(error);
@@ -1393,13 +1431,22 @@ export function createAssignmentActions(scope) {
       return;
     }
 
-    const editedClassIds = Array.isArray(editingAssignmentDates.assignedClassIds)
-      ? editingAssignmentDates.assignedClassIds
-      : [];
+    const editedClassIds = inLessonClassOrder(assignment.assignedClassIds, editingAssignmentDates.assignedClassIds);
     const editedClassRecords = editedClassIds.length
       ? classes.filter((entry) => editedClassIds.includes(entry.classId) && entry?.status !== 'archived')
       : [];
     const editedPeriods = [...new Set(editedClassRecords.map((entry) => entry.period).filter(Boolean))];
+
+    // With no class ticked there is nobody to give it to: say so, and leave the boxes open. It used to put the
+    // dates on the Library copy and close, so the teacher believed the class had the lesson.
+    if (isLibraryAssignment(assignment) && !editedClassRecords.length) {
+      const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
+      toastError(
+        hasClass ? 'Choose a class' : 'You have no classes yet',
+        hasClass ? 'Tick at least one class, then press Save Dates again. Nothing is saved yet.' : 'Add a class first, then assign this lesson. Nothing is saved yet.',
+      );
+      return;
+    }
 
     // A library item is a reusable source, not a half-published assignment.
     // Selecting classes launches the same Preflight/new-destination path used by
@@ -1419,10 +1466,10 @@ export function createAssignmentActions(scope) {
           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
         });
         setEditingAssignmentId(null);
-        toastInfo(
+        answerNotices(toastInfo(
           'Review before assigning',
           'The library template is staying unchanged. Preflight will create the correct destination version(s) for the classes you selected.',
-        );
+        ));
       } catch (error) {
         toastError('Could not open assignment Preflight', error.message);
       }
@@ -1456,10 +1503,10 @@ export function createAssignmentActions(scope) {
           dolInstructionDate: editingAssignmentDates.dolInstructionDate || '',
         });
         setEditingAssignmentId(null);
-        toastInfo(
+        answerNotices(toastInfo(
           'Review the added class delivery',
           'The current class assignment and its dates stay unchanged. MathMaster reused the assignment for only the new class(es), so their due date and Standard/Honors depth can be managed independently.',
-        );
+        ));
       } catch (error) {
         toastError('Could not prepare the added class', error.message);
       }
@@ -1503,10 +1550,15 @@ export function createAssignmentActions(scope) {
     // `dol` as the fields this edit changed (enabled, its day), never the
     // whole map from this tab's copy, which would carry students' grants.
     const { dol: editedDol, ...patchWithoutDol } = patch;
-    await updateDoc(doc(db, 'assignments', assignmentId), {
-      ...patchWithoutDol,
-      ...(editedDol ? classDolFieldPatch(assignment?.dol, editedDol, { deleteValue: deleteField() }) : {}),
-    });
+    try {
+      await updateDoc(doc(db, 'assignments', assignmentId), {
+        ...patchWithoutDol,
+        ...(editedDol ? classDolFieldPatch(assignment?.dol, editedDol, { deleteValue: deleteField() }) : {}),
+      });
+    } catch (error) {
+      toastError('Dates and classes not saved', lessonSaveRefusal(error, { storedClassIds: assignment.assignedClassIds, savedClassIds: editedClassIds }));
+      return;
+    }
 
     const nextAssignment = {
       ...assignment,
@@ -1537,5 +1589,6 @@ export function createAssignmentActions(scope) {
     handleDuplicateAssignment,
     handleRepairAssignmentFromLibrary,
     handleSaveAssignmentDates,
+    settleQuestionLock,
   };
 }

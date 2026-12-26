@@ -1,3 +1,5 @@
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import { useMemo } from 'react';
 import { describeSkill } from '../../platform/path/skillGraph';
 import { ASSESSMENT_FRAMEWORKS, FRAMEWORK_LABELS, READINESS, getAssessmentPathOptions } from '../../platform/ccmr/assessmentPathways';

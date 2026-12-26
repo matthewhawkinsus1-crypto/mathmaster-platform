@@ -42,7 +42,7 @@ import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions
 import { DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
-import { ROOT_ADMIN_EMAIL } from '../../../functions/shared/rolePolicy.mjs';
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtReadiness.mjs';
 import { districtRecordWrites, writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
@@ -77,7 +77,9 @@ const SECRETS_OF_PEOPLE = [PEOPLE.teacher.uid, PEOPLE.teacher.email, PEOPLE.teac
   PEOPLE.student.uid, PEOPLE.student.studentId, PEOPLE.student.name];
 const LINE_19 = 'roster rows not naming their class\'s teacher';
 
-const run = (args) => spawnSync(process.execPath, ['scripts/district-readiness.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+// The report runs as its own process, so the made-up administrator is stood in there too (line 23 finds that record).
+const STAND_IN_ADMINISTRATOR = path.join(repoRoot, 'tests/support/standInAdministrator.mjs');
+const run = (args) => spawnSync(process.execPath, ['--import', STAND_IN_ADMINISTRATOR, 'scripts/district-readiness.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
 const json = (args) => {
   const result = run([...args, '--json']);
   return { ...result, report: JSON.parse(result.stdout) };
@@ -357,6 +359,11 @@ test('14. a district record that turns a student\'s own words on a goal on is NO
     const line = readinessLines(facts).find((entry) => entry.number === 14);
     assert.equal(line.status, 'not ready');
     assert.match(line.why, /own words on a goal are on, but the time-to-live policy on studentGoalWords\.expireAt is not known \(the Firestore emulator has no time-to-live policies\)/);
+    // Line 15 from the same record: goals on, and this checkout's stamping on (as shipped since R1), so ready; with stamping off, not ready.
+    const goalsLine = readinessLines(facts).find((entry) => entry.number === 15);
+    assert.deepEqual([goalsLine.topic, goalsLine.status], ['student goals: stamping', 'ready']);
+    const stampingOff = { ...facts, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, stampNewWrites: false } } };
+    assert.equal(readinessLines(stampingOff).find((entry) => entry.number === 15).status, 'not ready');
     // The same record with the words off: noted, not judged.
     await db.doc(settingsPath).set(settings.data());
     const off = readinessLines(await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT })).find((entry) => entry.number === 14);

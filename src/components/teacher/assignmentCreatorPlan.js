@@ -122,7 +122,7 @@ export const buildAssignmentCreatorRequest = (input = {}, { generatedAt = new Da
   const rigor = CREATOR_RIGOR_PRESETS[plan.rigorPreset] || CREATOR_RIGOR_PRESETS.balanced;
 
   if (!clean(plan.topic)) {
-    throw new Error('Describe the lesson/topic before copying the AI build request.');
+    throw new Error('Fill in “What are students learning or practicing?” first.');
   }
   if (!enabledSections.length) {
     throw new Error('Turn on at least one assignment section.');

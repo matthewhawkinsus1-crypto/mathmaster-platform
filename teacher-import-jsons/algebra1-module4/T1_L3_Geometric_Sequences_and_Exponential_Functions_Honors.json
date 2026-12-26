@@ -1122,7 +1122,7 @@
               "label": "Length after 7 cuts (feet, nearest thousandth)",
               "answer": "0.078125",
               "inputProfile": "number",
-              "numericTolerance": 0.001
+              "numericTolerance": 0.0005
             },
             {
               "id": "kind",
@@ -1506,7 +1506,7 @@
             },
             {
               "id": "intercept",
-              "label": "y-intercept",
+              "label": "y-intercept (write only the number)",
               "answer": "{{a}}",
               "inputProfile": "number"
             }
@@ -1682,11 +1682,11 @@
         },
         {
           "questionId": "m4t1l3h-pr-5",
-          "standard": "A.9D",
+          "standard": "A.9C",
           "alignments": [
             {
               "framework": "teks",
-              "code": "A.9D",
+              "code": "A.9C",
               "role": "primary"
             },
             {
@@ -2165,7 +2165,7 @@
         {
           "questionId": "m4t1l3h-prh-4",
           "familyId": "mathmaster:sat:A.9B:ccmr-challenge-recover-factor-two-periods",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.9B",
           "prompt": "An exponential function satisfies $f(0)={{A}}$ and $f(2)={{value}}$. If $f(x)={{A}}b^x$ and $b>0$, what is the value of $b$?",
           "studentActions": [
@@ -2255,7 +2255,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_9B_recover-factor-two-periods_v21",
             "familyId": "mathmaster:sat:A.9B:ccmr-challenge-recover-factor-two-periods",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. In f(x) = a · bˣ, f(2) is f(0) times…",
@@ -2272,7 +2272,7 @@
         {
           "questionId": "m4t1l3h-prh-5",
           "familyId": "mathmaster:sat:A.9B:ccmr-challenge-recover-initial-from-output",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.9B",
           "prompt": "For an exponential function $f(x)=a({{b}})^x$, $f({{n}})={{value}}$. What is the value of $a$?",
           "studentActions": [
@@ -2367,7 +2367,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_9B_recover-initial-from-output_v21",
             "familyId": "mathmaster:sat:A.9B:ccmr-challenge-recover-initial-from-output",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. To undo multiplying by bⁿ, you…",

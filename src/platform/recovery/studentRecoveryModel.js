@@ -191,6 +191,29 @@ export const originalClosedLabel = (opportunity = null, sectionName = '') => {
 export const KEPT_ORIGINAL_NOTE = 'Your teacher reviewed your Recovery and kept your original score.';
 export const REPLACEMENT_ISSUED_NOTE = 'Your teacher added a new question to your Recovery. Your other answers are saved — just answer the new question and submit again.';
 
+/*
+ * WHEN A RECOVERY'S TIME ENDS (the owner, Q196: "the screen shows the closing
+ * time"). Its saved answers are turned in then only when the server will do it:
+ * a Recovery started since that shipped carries `savedAnswersTurnIn`
+ * (functions/shared/sectionRecoveryTurnIn.mjs). One started before is told to
+ * submit, never promised a turn-in that will not happen.
+ */
+export const recoveryClosingNotice = ({ endsAtLabel = null, turnsInAtClose = false } = {}) => {
+  if (!endsAtLabel) return '';
+  return turnsInAtClose
+    ? `Closes ${endsAtLabel}. When time ends, your saved answers are turned in. A question you leave blank earns no credit.`
+    : `Closes ${endsAtLabel}. Submit before then. Saved answers are not turned in for you.`;
+};
+export const RECOVERY_TURNING_IN_NOTICE = 'Time is up. Your saved answers are being turned in. Your result will show here in a few minutes.';
+export const RECOVERY_NOTHING_SAVED_NOTICE = 'Time is up. No answer was saved to your account in time, so your original score stands.';
+export const RECOVERY_NO_RESULT_YET_NOTICE = 'Time is up. No result has reached this page yet. Your original score stands for now.';
+/** What the page says once time is up. `settled`: the server has had its minutes. */
+export const recoveryTimeUpNotice = ({ anySaved = false, settled = false } = {}) => {
+  if (!anySaved) return RECOVERY_NOTHING_SAVED_NOTICE;
+  return settled ? RECOVERY_NO_RESULT_YET_NOTICE : RECOVERY_TURNING_IN_NOTICE;
+};
+export const RECOVERY_TURNED_IN_NOTE = 'Time ended, so your saved answers were turned in.';
+
 export const formatRecoveryEndsAt = (endsAtMs) => {
   const value = Number(endsAtMs);
   if (!Number.isFinite(value) || endsAtMs === null) return null;
@@ -319,8 +342,10 @@ export const buildStudentRecoverySummary = ({
     const note = keptOriginal
       ? KEPT_ORIGINAL_NOTE
       : completedState
-        ? excludedRecoveryNote(excludedCount)
+        ? [record.turnedInAtClose ? RECOVERY_TURNED_IN_NOTE : null, excludedRecoveryNote(excludedCount)].filter(Boolean).join(' ') || null
         : repaired ? REPLACEMENT_ISSUED_NOTE : null;
+    // Why a 100% Recovery records 90%.
+    const limit = completedState?.capApplied ? `A Recovery counts up to ${completedState.cap}%.` : '';
     return {
       section,
       label: SECTION_RECOVERY_LABEL[section],
@@ -334,7 +359,8 @@ export const buildStudentRecoverySummary = ({
           countingText: practice.countingText,
           countingNumbers: practice.countingNumbers,
         })
-        : copy.message,
+        : limit ? `${copy.message} ${limit}` : copy.message,
+      limit,
       // Which practice counts, and how much of the meter each kind filled.
       assignmentPractice: practice,
       masterySources: mastery.sources || null,
@@ -348,6 +374,8 @@ export const buildStudentRecoverySummary = ({
       // The Recovery end date: the assignment's final submission date.
       endsAtMs: eligibility.endsAtMs ?? null,
       endsAtLabel: OPEN_STATES.has(eligibility.state) ? formatRecoveryEndsAt(eligibility.endsAtMs) : null,
+      // Whether the server turns the saved answers in when that time comes.
+      turnsInAtClose: record?.savedAnswersTurnIn === true,
       canPractice: [RECOVERY_STATE.LOCKED, RECOVERY_STATE.UNLOCKED].includes(eligibility.state),
       canStart: eligibility.state === RECOVERY_STATE.UNLOCKED,
       canContinue: eligibility.state === RECOVERY_STATE.IN_PROGRESS,

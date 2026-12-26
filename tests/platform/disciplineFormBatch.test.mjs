@@ -94,7 +94,7 @@ const incident = (id, overrides = {}) => {
   const occurredAtMs = overrides.occurredAtMs ?? at('08:05');
   return {
     classId: 'alg1-p1', classPeriod: 'Period 1', studentId: 'u-ada', type: 'tardy', detail: '',
-    occurredAtMs, dateKey: '2026-11-30', teacherOfRecord: 'teacher@desotoisd.org',
+    occurredAtMs, dateKey: '2026-11-30', teacherOfRecord: 'teacher@example.com',
     form: { state: 'pending', attempts: 0 }, ...overrides,
   };
 };
@@ -105,7 +105,7 @@ const world = (incidents) => fakeDb({
     'u-ben': { classId: 'alg1-p1', displayName: 'Ortiz, Ben', sisStudentId: '1500102' },
     'u-dee': { classId: 'alg1-p1', firstName: 'Dee', lastName: 'Park' },
   },
-  classes: { 'alg1-p1': { period: 'Period 1', teacherOfRecord: 'teacher@desotoisd.org' } },
+  classes: { 'alg1-p1': { period: 'Period 1', teacherOfRecord: 'teacher@example.com' } },
   settings: {
     classSchedule: {
       version: 2,
@@ -206,6 +206,22 @@ test('a form that answers 503 is tried again on later runs, then reported', asyn
   assert.equal(stateOf(offline, 't1').state, 'pending');
 });
 
+test('a teacher\'s Send now leaves out a student they no longer teach, whose tap waits for the scheduled run', async () => {
+  const db = world({ t1: incident('t1'), t2: incident('t2', { studentId: 'u-ben' }) });
+  db.store.get('grades/u-ben').classId = 'geo-p2';
+  db.store.set('classes/geo-p2', { period: 'Period 2', teacherOfRecord: 'another.teacher@example.test' });
+  const forms = fakeForms();
+  const teacher = incident('t1').teacherOfRecord;
+  const scope = { teacherEmail: teacher, taughtBy: teacher };
+  const summary = await run(db, forms, at('08:20'), { force: true, scope });
+  assert.deepEqual(forms.posts.map((post) => /entry\.53561676=(\d+)/.exec(post.body)[1]), ['1500101']);
+  assert.doesNotMatch(JSON.stringify(summary), /u-ben|Ortiz|1500102/, 'nor does the answer name them');
+  assert.equal(stateOf(db, 't2').state, 'pending');
+  // The administrator's send, and the scheduled one, are for the class as it was.
+  await run(db, forms, at('09:41'));
+  assert.equal(stateOf(db, 't2').state, 'submitted');
+});
+
 test('a refusal, or a redirect to a sign-in, is reported and not retried', async () => {
   const refused = world({ t1: incident('t1') });
   await run(refused, fakeForms({ reply: () => ({ status: 400 }) }), at('09:41'));
@@ -260,10 +276,10 @@ test('Send now for one class and one day leaves the rest alone', async () => {
     t1: incident('t1'),
     t2: incident('t2', { classId: 'alg1-p5', classPeriod: 'Period 5' }),
     t3: incident('t3', { dateKey: '2026-11-19', occurredAtMs: at('08:05', '2026-11-19') }),
-    t4: incident('t4', { teacherOfRecord: 'other@desotoisd.org' }),
+    t4: incident('t4', { teacherOfRecord: 'other@example.com' }),
   });
   const forms = fakeForms();
-  await run(db, forms, at('08:20'), { force: true, scope: { teacherEmail: 'teacher@desotoisd.org', classIds: ['alg1-p1'], dateKey: '2026-11-30' } });
+  await run(db, forms, at('08:20'), { force: true, scope: { teacherEmail: 'teacher@example.com', classIds: ['alg1-p1'], dateKey: '2026-11-30' } });
   assert.deepEqual(['t1', 't2', 't3', 't4'].map((id) => stateOf(db, id).state), ['submitted', 'pending', 'pending', 'pending']);
 });
 

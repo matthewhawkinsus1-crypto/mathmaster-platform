@@ -63,7 +63,7 @@ test('the results render inside the work area, after the tool, and nowhere else'
   const uses = engine.match(/\{attemptResults\}/g) || [];
   assert.equal(uses.length, 1, 'rendered once');
   // Inside the Work View figure, right after the work area itself, so the
-  // Correct watermark and the back-up step still cover only the tool.
+  // back-up step still covers only the tool.
   assert.match(engine, /\n {6}<\/div>\n {6}\{attemptResults\}\n {6}<\/EnlargeableFigure>/);
   const figure = region(engine, '<EnlargeableFigure', '</EnlargeableFigure>', 'the work view figure');
   assert.ok(figure.indexOf('className="mathmaster-question-tool-workspace"') < figure.indexOf('{attemptResults}'));
@@ -82,8 +82,9 @@ test('a closed question reads in order: verdict, what was written, the solution,
     'the verdict, then what the student wrote, then the worked solution');
   const cardEnd = results.indexOf(card) + card.length;
   const section = results.indexOf('className={`mathmaster-section-completion-card');
-  const next = results.indexOf('className="mathmaster-success-next-question"');
-  assert.ok(cardEnd < section && section < next, 'only then the milestone and the way on');
+  const back = results.indexOf('className="mathmaster-go-back-question"');
+  assert.ok(cardEnd < section && section < back, 'only then the milestone and the way back');
+  assert.doesNotMatch(results, /onNextQuestion/, 'Next is the action bar\'s alone (polish walk, row 415)');
   // The miss box steps aside for a closed question; the closed card says it once.
   assert.match(results, /\{feedback && !feedback\.blocked && showOutcomeFeedback && !outcomeInTool && !isExpired && \(/);
   // Each result a submit can produce is what the reveal brings into view.

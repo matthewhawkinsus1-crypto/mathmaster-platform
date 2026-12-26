@@ -1,0 +1,646 @@
+{
+  "courseId": "grade7",
+  "documents": [
+    {
+      "id": "mm_gen_7_7_2_integer-region",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.2"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.2:gen-integer-region",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.2",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Which region of the diagram does ${{n}}$ belong in?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "setDiagram",
+          "axisLabel": "Sets of numbers",
+          "rings": [
+            {
+              "label": "Whole numbers",
+              "region": "Q"
+            },
+            {
+              "label": "Integers",
+              "region": "R"
+            },
+            {
+              "label": "Rational numbers",
+              "region": "P"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "regionP",
+          "label": "Region P"
+        },
+        {
+          "id": "regionQ",
+          "label": "Region Q"
+        },
+        {
+          "id": "regionR",
+          "label": "Region R"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Region",
+          "inputProfile": "choice",
+          "expected": "regionR"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A negative integer is not a whole number.",
+        "reasoning": [
+          "${{n}}$ is an integer, but whole numbers are never below $0$.",
+          "That is region R."
+        ],
+        "answerSummary": "Region R"
+      },
+      "attemptFeedback": [
+        "Whole numbers start at $0$ and go up."
+      ],
+      "supportHints": [
+        "Start inside the smallest box. If the number does not fit there, move out one box."
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": -80,
+            "max": -1
+          }
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Integers",
+                  "region": "R"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "P"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionR"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A negative integer is not a whole number.",
+            "reasoning": [
+              "${{n}}$ is an integer, but whole numbers are never below $0$.",
+              "That is region R."
+            ],
+            "answerSummary": "Region R"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "R"
+                },
+                {
+                  "label": "Integers",
+                  "region": "P"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "Q"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A negative integer is not a whole number.",
+            "reasoning": [
+              "${{n}}$ is an integer, but whole numbers are never below $0$.",
+              "That is region P."
+            ],
+            "answerSummary": "Region P"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "P"
+                },
+                {
+                  "label": "Integers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionQ"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A negative integer is not a whole number.",
+            "reasoning": [
+              "${{n}}$ is an integer, but whole numbers are never below $0$.",
+              "That is region Q."
+            ],
+            "answerSummary": "Region Q"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_7_7_2_fraction-region",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.2"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.2:gen-fraction-region",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.2",
+      "taskType": "conceptual",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Which region of the diagram does $\\frac{ {{a}} }{ {{b}} }$ belong in?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "setDiagram",
+          "axisLabel": "Sets of numbers",
+          "rings": [
+            {
+              "label": "Whole numbers",
+              "region": "Q"
+            },
+            {
+              "label": "Integers",
+              "region": "R"
+            },
+            {
+              "label": "Rational numbers",
+              "region": "P"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "regionP",
+          "label": "Region P"
+        },
+        {
+          "id": "regionQ",
+          "label": "Region Q"
+        },
+        {
+          "id": "regionR",
+          "label": "Region R"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Region",
+          "inputProfile": "choice",
+          "expected": "regionP"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A fraction between $0$ and $1$ is not an integer.",
+        "reasoning": [
+          "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
+          "That is region P."
+        ],
+        "answerSummary": "Region P"
+      },
+      "attemptFeedback": [
+        "It is between $0$ and $1$. Is there an integer there?"
+      ],
+      "supportHints": [
+        "Start inside the smallest box. If the number does not fit there, move out one box."
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 1,
+            "max": 8
+          },
+          "b": {
+            "type": "int",
+            "min": 9,
+            "max": 18
+          }
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Integers",
+                  "region": "R"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "P"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A fraction between $0$ and $1$ is not an integer.",
+            "reasoning": [
+              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
+              "That is region P."
+            ],
+            "answerSummary": "Region P"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "R"
+                },
+                {
+                  "label": "Integers",
+                  "region": "P"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "Q"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionQ"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A fraction between $0$ and $1$ is not an integer.",
+            "reasoning": [
+              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
+              "That is region Q."
+            ],
+            "answerSummary": "Region Q"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "P"
+                },
+                {
+                  "label": "Integers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionR"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A fraction between $0$ and $1$ is not an integer.",
+            "reasoning": [
+              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
+              "That is region R."
+            ],
+            "answerSummary": "Region R"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_7_7_2_terminating-decimal",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.2"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.2:gen-terminating-decimal",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.2",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Which region of the diagram does $-{{w}}.{{t}}$ belong in?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "setDiagram",
+          "axisLabel": "Sets of numbers",
+          "rings": [
+            {
+              "label": "Whole numbers",
+              "region": "Q"
+            },
+            {
+              "label": "Integers",
+              "region": "R"
+            },
+            {
+              "label": "Rational numbers",
+              "region": "P"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "regionP",
+          "label": "Region P"
+        },
+        {
+          "id": "regionQ",
+          "label": "Region Q"
+        },
+        {
+          "id": "regionR",
+          "label": "Region R"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Region",
+          "inputProfile": "choice",
+          "expected": "regionP"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A decimal that stops is rational.",
+        "reasoning": [
+          "$-{{w}}.{{t}}$ is between two integers, so it is not an integer.",
+          "It is ${{x}}$ tenths below $0$, so it can be written as a fraction.",
+          "That is region P."
+        ],
+        "answerSummary": "Region P"
+      },
+      "attemptFeedback": [
+        "It has a part after the decimal point. Is it an integer?"
+      ],
+      "supportHints": [
+        "Start inside the smallest box. If the number does not fit there, move out one box."
+      ],
+      "generator": {
+        "parameters": {
+          "w": {
+            "type": "int",
+            "min": 1,
+            "max": 30
+          },
+          "t": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          }
+        },
+        "derived": {
+          "x": "10*w+t"
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Integers",
+                  "region": "R"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "P"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A decimal that stops is rational.",
+            "reasoning": [
+              "$-{{w}}.{{t}}$ is between two integers, so it is not an integer.",
+              "It is ${{x}}$ tenths below $0$, so it can be written as a fraction.",
+              "That is region P."
+            ],
+            "answerSummary": "Region P"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "R"
+                },
+                {
+                  "label": "Integers",
+                  "region": "P"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "Q"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionQ"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A decimal that stops is rational.",
+            "reasoning": [
+              "$-{{w}}.{{t}}$ is between two integers, so it is not an integer.",
+              "It is ${{x}}$ tenths below $0$, so it can be written as a fraction.",
+              "That is region Q."
+            ],
+            "answerSummary": "Region Q"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "P"
+                },
+                {
+                  "label": "Integers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionR"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A decimal that stops is rational.",
+            "reasoning": [
+              "$-{{w}}.{{t}}$ is between two integers, so it is not an integer.",
+              "It is ${{x}}$ tenths below $0$, so it can be written as a fraction.",
+              "That is region R."
+            ],
+            "answerSummary": "Region R"
+          }
+        }
+      ]
+    }
+  ]
+}

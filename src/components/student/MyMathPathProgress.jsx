@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   describeGrowthForStudent,
+  describeGrowthForTeacher,
   describeWeeklyHistoryForStudent,
 } from '../../platform/mastery/progressPresentation.js';
 
@@ -71,13 +72,13 @@ function useLoaded(load) {
   return [state, () => setAttempt((value) => value + 1)];
 }
 
-function LoadState({ status, unavailable, onRetry, what }) {
+function LoadState({ status, unavailable, onRetry, what, teacherView = false }) {
   if (status === 'loading') return <p style={MUTED}>Loading {what}…</p>;
   if (status === 'unavailable') return <p style={MUTED}>{unavailable}</p>;
   if (status === 'error') {
     return (
       <div role="alert" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '10px 12px', borderRadius: 10, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>
-        <span>Your {what} could not be loaded right now.</span>
+        <span>{teacherView ? <>The student&apos;s</> : 'Your'} {what} could not be loaded right now.</span>
         <button type="button" onClick={onRetry} style={BUTTON}>Try again</button>
       </div>
     );
@@ -99,15 +100,18 @@ function GrowthTile({ tile, baselineLabel }) {
   );
 }
 
-function GrowthCard({ state, now, onRetry, unavailable }) {
+export function GrowthCard({ state, now, onRetry, unavailable, teacherView = false }) {
   const growth = useMemo(
-    () => (state.status === 'ready' ? describeGrowthForStudent({ history: state.data, now }) : null),
-    [state, now],
+    () => {
+      if (state.status !== 'ready') return null;
+      return teacherView ? describeGrowthForTeacher({ history: state.data, now }) : describeGrowthForStudent({ history: state.data, now });
+    },
+    [state, now, teacherView],
   );
   return (
     <article style={CARD} aria-labelledby="mm-progress-growth">
       <h2 id="mm-progress-growth" style={H2}>{growth?.title || 'This week vs 4 weeks ago'}</h2>
-      <LoadState status={state.status} unavailable={unavailable} onRetry={onRetry} what="progress" />
+      <LoadState status={state.status} unavailable={unavailable} onRetry={onRetry} what="progress" teacherView={teacherView} />
       {growth?.state === 'empty' && <p style={MUTED}>{growth.message}</p>}
       {growth?.tiles && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}>
@@ -217,6 +221,8 @@ export default function MyMathPathProgress({
   masteryUnavailableMessage = 'Growth over time is not available here.',
   weeklyUnavailableMessage = 'Past weekly goals are not available here.',
   onOpenPath = null,
+  // A teacher is looking. (They are shown no past weeks: `weeklyUnavailableMessage` says where those are.)
+  teacherView = false,
 }) {
   const [openedAt] = useState(() => (Number.isFinite(Number(now)) && now !== null ? Number(now) : Date.now()));
   const [masteryState, retryMastery] = useLoaded(loadMasteryHistory);
@@ -226,10 +232,10 @@ export default function MyMathPathProgress({
     <section style={{ boxSizing: 'border-box', maxWidth: 980, margin: '0 auto', padding: '24px 16px 42px', textAlign: 'left' }}>
       <header style={{ marginBottom: 16 }}>
         <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(26 * var(--mm-px))' }}>My Progress</h1>
-        <p style={{ ...MUTED, marginTop: 5, fontSize: 'calc(14 * var(--mm-px))' }}>How your skills have grown, and the weeks you&apos;ve hit.</p>
+        <p style={{ ...MUTED, marginTop: 5, fontSize: 'calc(14 * var(--mm-px))' }}>{teacherView ? <>How the student&apos;s skills have grown, and the weeks they met their goal.</> : <>How your skills have grown, and the weeks you&apos;ve hit.</>}</p>
       </header>
       <div style={{ display: 'grid', gap: 16 }}>
-        <GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} />
+        <GrowthCard state={masteryState} now={openedAt} onRetry={retryMastery} unavailable={masteryUnavailableMessage} teacherView={teacherView} />
         <WeeklyCard state={weeklyState} onRetry={retryWeekly} unavailable={weeklyUnavailableMessage} onOpenPath={onOpenPath} />
       </div>
     </section>

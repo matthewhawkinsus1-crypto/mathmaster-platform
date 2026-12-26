@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3B:v2-unit-rate",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "“Per minute” means for one minute. Share the parts equally among the minutes."
       ],
       "generator": {
         "parameters": {
@@ -259,7 +259,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3B:v2-distance-rate",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -273,7 +273,7 @@
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
           "Speed is distance divided by time.",
-          "The generated distance is a whole-number multiple of the hours."
+          "${{distance}}\\div {{hours}}={{speed}}$."
         ],
         "answerSummary": "The speed is ${{speed}}$ miles per hour."
       },
@@ -281,7 +281,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "Speed is the distance covered in one hour. Which number should you divide by?"
       ],
       "generator": {
         "parameters": {
@@ -503,7 +503,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3B:v2-recover-change",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -512,7 +512,7 @@
       "assessedConstruct": "A.3B",
       "taskType": "reverseReasoning",
       "representation": "context",
-      "prompt": "A quantity changes at {{rate}} units per hour for {{hours}} hours. What is the total change?",
+      "prompt": "A quantity changes at {{rate}} unit{{rate|plural}} per hour for {{hours}} hours. What is the total change?",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -525,7 +525,7 @@
         "Use the given information to identify the relationship before computing."
       ],
       "supportHints": [
-        "Name what each number represents, then choose the operation or relationship that connects them."
+        "The same change happens every hour. How many times does it happen?"
       ],
       "generator": {
         "parameters": {
@@ -612,7 +612,7 @@
             "headline": "A constant rate must agree across every interval after accounting for the x-step.",
             "reasoning": [
               "The first interval gives rate {{rate}}.",
-              "The reported third value gives {{wrongRate2}}, so the rates disagree.",
+              "With the reported third value, the second change is ${{wrongY2}}-({{y1}})={{up}}$ over {{step2}} units of x. That rate is $\\frac{{{up}}}{{{step2}}}$, not {{rate}}.",
               "Using the constant rate {{rate}} requires the third output {{y2}}, which restores the same rate on both intervals."
             ],
             "answerSummary": "Repair the third output to {{y2}} so the rate is consistently {{rate}}."
@@ -665,7 +665,8 @@
               "y1": "y0+rate*step1",
               "y2": "y1+rate*step2",
               "wrongY2": "y2+offset",
-              "wrongRate2": "(wrongY2-y1)/step2"
+              "wrongRate2": "(wrongY2-y1)/step2",
+              "up": "wrongY2-y1"
             }
           }
         }

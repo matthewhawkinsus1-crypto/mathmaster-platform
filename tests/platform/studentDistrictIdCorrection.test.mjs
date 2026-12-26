@@ -18,6 +18,7 @@
 //
 // Every name, number and email here is invented.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -32,7 +33,6 @@ import {
   teacherRequest,
 } from './helpers/serverCallableHarness.mjs';
 import * as districtIds from '../../functions/shared/studentDistrictId.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { normalizeTeacherRosterSummary } from '../../src/platform/teacher/teacherRosterSummary.js';

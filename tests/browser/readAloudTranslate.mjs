@@ -106,6 +106,24 @@ const open = async (device, query) => {
   return { page, context };
 };
 const lastSpoken = (page) => page.evaluate(() => window.__mmSpoken[window.__mmSpoken.length - 1] || null);
+
+/* ------------------------- a fraction in the task, and the tools under it */
+// On a phone the Language tools sit right under the task. With no space of
+// their own the button was drawn hard against the bottom of a fraction, and
+// "6/8" read as if its 8 were covered. Folded for every student; open as a row
+// for one whose plan gives them a language tool.
+for (const device of [DEVICES[1], { name: 'phone on its side', viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]) {
+  for (const [who, support] of [['every student', ''], ['a plan with Read aloud', '&support=read']]) {
+    const { page, context } = await open(device, `q=fractionTask&role=practice${support}`);
+    const gap = await page.evaluate(() => {
+      const math = document.querySelector('.prompt-body math-span')?.getBoundingClientRect();
+      const tools = document.querySelector('.question-prompt-panel .mathmaster-question-support-tray')?.getBoundingClientRect();
+      return math?.height && tools ? tools.top - math.bottom : null;
+    });
+    check(gap !== null && gap >= 4, `${device.name}, ${who}: the Language tools keep clear of a fraction in the task`, gap === null ? 'no fraction or no tools' : `${gap.toFixed(1)}px`);
+    await context.close();
+  }
+}
 // The accessible description Chromium computes for an element: what a screen reader reads.
 const axDescription = async (page, selector) => {
   const cdp = await page.context().newCDPSession(page);

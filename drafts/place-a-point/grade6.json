@@ -1,0 +1,428 @@
+{
+  "documents": [
+    {
+      "id": "mm_gen_6_6_2B_place-opposite",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2B"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2B:gen-place-opposite",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2B",
+      "taskType": "representationTranslation",
+      "representation": "numberLine",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "type": "intervalNumberLine",
+      "mode": "placePoint",
+      "prompt": "Place point A at the opposite of ${{n}}$.",
+      "min": -10,
+      "max": 10,
+      "labelStep": 5,
+      "snapStep": 1,
+      "points": [
+        {
+          "label": "A",
+          "value": "{{opp}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A number and its opposite are the same distance from $0$.",
+        "reasoning": [
+          "${{n}}$ is ${{size}}$ from $0$.",
+          "Go ${{size}}$ from $0$ the other way, to ${{opp}}$."
+        ],
+        "answerSummary": "Point A is at ${{opp}}$."
+      },
+      "attemptFeedback": [
+        "The opposite is on the other side of $0$, just as far away."
+      ],
+      "supportHints": [
+        "How far is ${{n}}$ from $0$? Go that far the other way."
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": -9,
+            "max": 9,
+            "exclude": [
+              0,
+              5,
+              -5
+            ]
+          }
+        },
+        "derived": {
+          "opp": "-n",
+          "size": "abs(n)"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_2C_location-between",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2C:gen-location-between",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2C",
+      "taskType": "representationTranslation",
+      "representation": "numberLine",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "type": "intervalNumberLine",
+      "mode": "placePoint",
+      "prompt": "Place point A at ${{x}}$.",
+      "min": "{{lo}}",
+      "max": "{{hi}}",
+      "labelStep": 1,
+      "snapStep": 0.1,
+      "points": [
+        {
+          "label": "A",
+          "value": "{{x}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Each small space is one tenth.",
+        "reasoning": [
+          "${{x}}$ is between ${{left}}$ and ${{right}}$.",
+          "Count tenths from ${{near}}$ toward ${{far}}$. Stop after ${{t}}$."
+        ],
+        "answerSummary": "Point A is ${{t}}$ tenths from ${{near}}$, on the side of ${{far}}$."
+      },
+      "attemptFeedback": [
+        "Find the two whole numbers it is between. Then count tenths."
+      ],
+      "supportHints": [
+        "Which two whole numbers is it between? Each small space is $0.1$."
+      ],
+      "generator": {
+        "parameters": {
+          "w": {
+            "type": "int",
+            "min": 1,
+            "max": 8
+          },
+          "t": {
+            "type": "int",
+            "min": 1,
+            "max": 9,
+            "exclude": [
+              5
+            ]
+          },
+          "s": {
+            "type": "choice",
+            "values": [
+              -1,
+              -1,
+              1
+            ]
+          }
+        },
+        "derived": {
+          "x": "s*(10*w+t)/10",
+          "near": "s*w",
+          "far": "s*(w+1)",
+          "left": "min(near,far)",
+          "right": "max(near,far)",
+          "lo": "left-1",
+          "hi": "right+1"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_2C_ordered-three",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2C:gen-ordered-three",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2C",
+      "taskType": "representationTranslation",
+      "representation": "numberLine",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "type": "intervalNumberLine",
+      "mode": "placePoint",
+      "prompt": "Place point A at ${{a}}$, point B at ${{b}}$, and point C at ${{c}}$.",
+      "min": -10,
+      "max": 10,
+      "labelStep": 5,
+      "snapStep": 1,
+      "points": [
+        {
+          "label": "A",
+          "value": "{{a}}"
+        },
+        {
+          "label": "B",
+          "value": "{{b}}"
+        },
+        {
+          "label": "C",
+          "value": "{{c}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Numbers get greater as you go right.",
+        "reasoning": [
+          "Count from the nearest printed number.",
+          "Check: ${{lo}}<{{mid}}<{{hi}}$, from left to right."
+        ],
+        "answerSummary": "From left to right: ${{lo}}$, ${{mid}}$, ${{hi}}$."
+      },
+      "attemptFeedback": [
+        "Start at a printed number. Go left for less and right for more."
+      ],
+      "supportHints": [
+        "Is each number to the left or to the right of $0$? Start there."
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": -9,
+            "max": 9,
+            "exclude": [
+              0,
+              5,
+              -5
+            ]
+          },
+          "b": {
+            "type": "int",
+            "min": -9,
+            "max": 9,
+            "exclude": [
+              0,
+              5,
+              -5
+            ]
+          },
+          "c": {
+            "type": "int",
+            "min": -9,
+            "max": 9,
+            "exclude": [
+              0,
+              5,
+              -5
+            ]
+          }
+        },
+        "derived": {
+          "lo": "min(a,min(b,c))",
+          "hi": "max(a,max(b,c))",
+          "mid": "a+b+c-lo-hi"
+        },
+        "constraints": [
+          "a != b",
+          "b != c",
+          "a != c",
+          "lo < 0",
+          "hi > 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_2C_place-fractions",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2C:gen-place-fractions",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2C",
+      "taskType": "representationTranslation",
+      "representation": "numberLine",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "type": "intervalNumberLine",
+      "mode": "placePoint",
+      "prompt": "Place point A at $-\\frac{{{a}}}{{{d}}}$ and point B at $\\frac{{{b}}}{{{d}}}$.",
+      "min": -3,
+      "max": 3,
+      "labelStep": 1,
+      "snapStep": "{{unit}}",
+      "points": [
+        {
+          "label": "A",
+          "value": "{{av}}"
+        },
+        {
+          "label": "B",
+          "value": "{{bv}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The bottom number tells how many equal parts are in one whole.",
+        "reasoning": [
+          "Each whole is cut into ${{d}}$ equal parts.",
+          "Count ${{a}}$ parts left of $0$ for A. Count ${{b}}$ parts right of $0$ for B."
+        ],
+        "answerSummary": "A is ${{a}}$ parts left of $0$. B is ${{b}}$ parts right of $0$."
+      },
+      "attemptFeedback": [
+        "Count equal parts from $0$. A negative number is to the left."
+      ],
+      "supportHints": [
+        "How many equal parts are in one whole? Count parts from $0$."
+      ],
+      "generator": {
+        "parameters": {
+          "d": {
+            "type": "choice",
+            "values": [
+              3,
+              4,
+              5
+            ]
+          },
+          "a": {
+            "type": "int",
+            "min": 1,
+            "max": 14
+          },
+          "b": {
+            "type": "int",
+            "min": 1,
+            "max": 14
+          }
+        },
+        "derived": {
+          "unit": "1/d",
+          "av": "-a/d",
+          "bv": "b/d"
+        },
+        "constraints": [
+          "a < 3*d",
+          "b < 3*d",
+          "a != b",
+          "gcd(a,d) == 1",
+          "gcd(b,d) == 1"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_2C_place-two-forms",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2C:gen-place-two-forms",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2C",
+      "taskType": "representationTranslation",
+      "representation": "numberLine",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "type": "intervalNumberLine",
+      "mode": "placePoint",
+      "prompt": "Place point A at $-{{w}}\\frac{{{n}}}{4}$ and point B at ${{dec}}$.",
+      "min": -4,
+      "max": 4,
+      "labelStep": 1,
+      "snapStep": 0.25,
+      "points": [
+        {
+          "label": "A",
+          "value": "{{av}}"
+        },
+        {
+          "label": "B",
+          "value": "{{dec}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A fraction and a decimal can go on the same line.",
+        "reasoning": [
+          "Each small space is $\\frac{1}{4}$, or $0.25$.",
+          "A is ${{n}}$ spaces to the left of $-{{w}}$.",
+          "B is ${{m}}$ spaces to the right of ${{v}}$."
+        ],
+        "answerSummary": "A is just left of $-{{w}}$. B is just right of ${{v}}$."
+      },
+      "attemptFeedback": [
+        "For A, go left past $-{{w}}$. For B, change the decimal to fourths."
+      ],
+      "supportHints": [
+        "Each small space is one fourth. How many fourths are in the decimal part?"
+      ],
+      "generator": {
+        "parameters": {
+          "w": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "n": {
+            "type": "choice",
+            "values": [
+              1,
+              3
+            ]
+          },
+          "v": {
+            "type": "int",
+            "min": 0,
+            "max": 3
+          },
+          "m": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "av": "-w-n/4",
+          "dec": "v+m/4"
+        }
+      }
+    }
+  ]
+}

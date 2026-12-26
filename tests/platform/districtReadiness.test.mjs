@@ -23,6 +23,8 @@
 //  14. typed goal words: deletion: NOTED with the words off (saying the policy's state), READY with them on and
 //      the time-to-live policy ACTIVE, NOT READY with them on and the policy anything else or not known;
 //      the reader says "not known" in the emulator and when its read fails, and asks the database's field settings;
+//  15. student goals: stamping: NOTED with goals off; READY with goals on and stamping on (this checkout's, or
+//      --expect stampNewWrites=true); NOT READY with goals on and stamping off;
 //  19. roster rows not naming their class's teacher: counted with the server's own comparison (rosterMembership
 //      teachersOfStudent / teachersOfClass), this district's classes only (and those with no district yet), by
 //      reason; READY at none, NOT READY once issueDistrictClaim or requestDistrictFromAccount is on or expected,
@@ -78,6 +80,8 @@ test('a district with everything in place: every line ready or noted, and the re
     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
     // Line 14 (the goal-setting build): typed goal words are off for every district as shipped, so it is noted.
     [14, 'typed goal words: deletion', 'noted'],
+    // Line 15 (the goal-setting build, S1): student goals are off for every district, so it is noted.
+    [15, 'student goals: stamping', 'noted'],
     [19, 'roster rows not naming their class\'s teacher', 'ready'],
     // Line 20 (audit four's F1): one active district, the flag absent: READY.
     [20, 'one active district until the rules enforce', 'ready'],
@@ -722,6 +726,18 @@ test('14. the reader: not known in the emulator or when the read fails, else the
   const failed = await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => { throw new Error('PERMISSION_DENIED'); }) });
   assert.equal(failed.state, null);
   assert.match(failed.reason, /could not be read: PERMISSION_DENIED/);
+});
+
+test('15. student goals only once stamping is on: goals on with stamping off is NOT READY; an --expect decides as the checkout would', () => {
+  const line15 = (facts) => topic(readinessLines({ ...READY_FACTS(), ...facts }), 'student goals: stamping');
+  assert.equal(line15({}).status, 'noted', 'goals off (facts gathered before line 15 read as off)');
+  const off = line15({ goalsOn: true });
+  assert.deepEqual([off.number, off.status], [15, 'not ready']);
+  assert.match(off.why, /refuse to write until stampNewWrites is on/);
+  assert.equal(line15({ goalsOn: true, switches: { ...READY_FACTS().switches, tenancy: { ...READY_FACTS().switches.tenancy, stampNewWrites: true } } }).status, 'ready');
+  assert.equal(line15({ goalsOn: true, expect: { stampNewWrites: true } }).status, 'ready', 'the runbook says stamping goes on in the same step');
+  assert.equal(line15({ goalsOn: true, expect: { stampNewWrites: false }, switches: { ...READY_FACTS().switches, tenancy: { ...READY_FACTS().switches.tenancy, stampNewWrites: true } } }).status, 'not ready');
+  assert.equal(readinessReport({ ...READY_FACTS(), goalsOn: true }).ready, false);
 });
 
 test('3. authThrottle records without a district are expected: said apart on a READY line, which never makes line 3 NOT READY, and the rules-flag tool accepts it; every other collection stays strict', () => {

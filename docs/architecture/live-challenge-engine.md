@@ -204,7 +204,7 @@ Round structures:
   completion time. Standard and Solver Race.
 - **questionSet** — several questions per round against the round clock; a
   player may not finish them all. Ranked by completed work (targets found count
-  fractionally), then accuracy, then the time of the last correct completion.
+  fractionally), then accuracy. Equal on both is a tie: time never breaks one.
   Built for multi-target modes such as Graph Feature Rush.
 
 `getChallengeMode(id)` resolves an unknown or missing id to Standard, so rooms

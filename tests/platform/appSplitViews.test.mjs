@@ -95,7 +95,7 @@ test('nothing reads a student view during render above where App builds it, and 
   assert.ok(at('createStudentNavigation') < at('createStudentShellViews'), 'the shell is built below the navigation it calls');
   assert.ok(at('createStudentShellViews') < at('createAssignmentWorkspaceView'), 'the workspace is built below the shell pieces it draws');
   assert.ok(at('createAssignmentWorkspaceView') < app.indexOf('\n  useUrlArrival({'), 'and above the URL arrival and every screen App returns');
-  for (const handed of ['renderIdleOverlay', 'renderStudentWarmupBanner', 'studentActiveWarmup']) {
+  for (const handed of ['renderIdleOverlay', 'studentActiveWarmup']) {
     assert.ok(appFactorySeam('createAssignmentWorkspaceView').parameters.includes(handed), `the workspace is handed ${handed}`);
   }
   for (const name of Object.keys(STUDENT_VIEWS)) {

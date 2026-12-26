@@ -34,6 +34,7 @@
 //
 // Made-up people on reserved domains. Nothing here can reach a real project.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -61,7 +62,6 @@ import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const { districtRecordsFor, clearDistrictRecordCache } = requireFunctions('./lib/districtRecords.js');
 const { INACTIVE_DISTRICT_REFUSAL } = requireFunctions('./lib/districtRequest.js');
-const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
 const authLib = requireFunctions('./lib/auth.js');
 
 const PROJECT = process.env.GCLOUD_PROJECT;
@@ -121,7 +121,8 @@ const newOut = (name) => path.join(work, `${name}-${outCount += 1}`);
 
 /** A tool run as an operator types it. `env` adds the emulator-only switch variables. */
 const tool = (script, args, env = {}) => spawnSync(process.execPath, [script, ...args], {
-  cwd: repo, encoding: 'utf8', env: { ...process.env, ...env },
+  // The tools know the same made-up administrator as this rehearsal.
+  cwd: repo, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `--import ${path.join(repo, 'tests/support/standInAdministrator.mjs')}`, ...env },
 });
 const backfill = (collection, { stamping = true, district = A } = {}) => {
   const out = newOut(`backfill-${collection}`);
@@ -910,13 +911,20 @@ test('5a. undo B: delete its two records; A\'s tools no longer refuse, but the b
 
 // B's end, with the real tools, shared by 5a2 to 5a4.
 const endedAt = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
-const markEnded = () => {
-  const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
+const markEnded = async () => {
+  // A real district is marked with today's UTC date only (Q138): the earlier day is refused.
+  const earlier = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
+  assert.equal(earlier.status, 1, earlier.stdout);
+  assert.match(earlier.stderr, /is earlier than today/);
+  const today = new Date().toISOString().slice(0, 10);
+  const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', today]);
   assert.equal(dryMark.status, 0, dryMark.stderr);
   const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dryMark.stdout)[1];
-  const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt,
+  const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', today,
     '--execute', '--confirm-project', PROJECT, '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('end-mark-b'), '--i-understand-this-writes']);
   assert.equal(mark.status, 0, `${mark.stdout}\n${mark.stderr}`);
+  // THE FIXTURE: 60 days pass (a rehearsal cannot wait them), written straight to the record, not through a tool.
+  await db.doc(`districts/${B}`).update({ endedAt });
 };
 const exportB = () => {
   const dir = newOut('export-b');
@@ -941,7 +949,7 @@ test('5a2. B\'s record again, to end it: refused while A is not complete (gap 8)
   assert.equal(complete.status, 0, `${JSON.stringify(backfilled)}\n${complete.stdout}`);
   assert.equal(complete.report.withoutDistrict, 0);
   assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: complete.report })).outcome, 'written');
-  markEnded();
+  await markEnded();
   assert.deepEqual([(await data(`districts/${B}`)).status, (await data(`districts/${B}`)).endedAt], ['ended', endedAt]);
   saw('5a2 B again, to end it', { refused: left.length ? 'no completeness report, then a report with records left (gap 8)' : 'no completeness report (gap 8); A was already complete since 3a', leftInA: left, backfilled, written: 'with A counted complete', markedEndedWith: 'scripts/mark-district-ended.mjs' });
 });

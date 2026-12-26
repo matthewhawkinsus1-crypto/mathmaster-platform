@@ -50,6 +50,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pressUnlessGone } from './support/pressUnlessGone.mjs';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 
 const require = createRequire(import.meta.url);
@@ -164,7 +165,7 @@ if (!await waitForHttp(`${ORIGIN}/`)) { console.error('Vite did not start.'); ki
 /* -------------------------------- fixture -------------------------------- */
 
 const PREFIX = 'qa_';
-const TEACHER = 'qa.teacher@desotoisd.org';
+const TEACHER = 'qa.teacher@example.com';
 const CLASS_ID = 'qa-class-period-2';
 const ASSIGNMENT_ID = 'qa-unit-3-test-cycle';
 const STUDENTS = { failer: 'QA_FAILER', passer: 'QA_PASSER', skipper: 'QA_SKIPPER' };
@@ -570,9 +571,10 @@ try {
     // eslint-disable-next-line no-await-in-loop
     await wait(600);
     // eslint-disable-next-line no-await-in-loop
-    const next = student.getByRole('button', { name: 'Try a fresh question' });
+    // The page moves on by itself when the answer finished the skill or the corrections: the button may go between
+    // being seen and being pressed. Gone is fine; there and unpressable is a failure.
     // eslint-disable-next-line no-await-in-loop
-    if (await next.isVisible().catch(() => false)) await next.click();
+    await pressUnlessGone(student.getByRole('button', { name: 'Try a fresh question' }));
     // eslint-disable-next-line no-await-in-loop
     await wait(400);
   }

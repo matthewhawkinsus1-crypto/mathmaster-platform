@@ -67,7 +67,7 @@ export const CalculatorPanel = ({
   const announceResult = useCallback((outcome) => {
     setResultAnnouncement((current) => ({ text: calculatorResultAnnouncement(outcome), count: current.count + 1 }));
   }, []);
-  const [panelPosition, setPanelPosition] = useState(null);
+  const [panelPosition, setPanelPosition] = useState(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterCalculatorPlace?.position ?? null : null);
   const mathFieldRef = useRef(null);
   const panelRef = useRef(null);
   const dragRef = useRef(null);
@@ -261,6 +261,8 @@ export const CalculatorPanel = ({
   // it stayed open.
   useEffect(() => {
     if (!isOpen || !panelPosition) return undefined;
+    // The new student view's question frame keeps where the student left it (next/questionCalculatorPlace.js).
+    if (globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterCalculatorPlace) globalThis.mathmasterCalculatorPlace.position = panelPosition;
     const frame = window.requestAnimationFrame(() => {
       const panel = panelRef.current;
       if (!panel) return;
@@ -318,6 +320,20 @@ export const CalculatorPanel = ({
     event.stopPropagation();
     closePanel();
   };
+  // Focus goes in a frame after opening, later on a slow device: until then
+  // Escape lands on the button that opened the panel, and closes it as well.
+  useEffect(() => {
+    const opener = openerRef.current;
+    if (!isOpen || !opener?.matches?.('button')) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closePanel();
+    };
+    opener.addEventListener('keydown', closeOnEscape);
+    return () => opener.removeEventListener('keydown', closeOnEscape);
+  }, [isOpen, closePanel]);
 
   const panelDimensions = () => {
     const rect = panelRef.current?.getBoundingClientRect();

@@ -39,7 +39,7 @@ import { GRADING_PERIOD_SETTINGS_DOC, normalizeGradingPeriodSettings } from '../
 import { isTestCycleAssignment } from '../../../platform/assessment/testCycle.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 import { formatStudentName } from '../../../platform/studentName.js';
-import { orderClassesForChooser } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import ChooseClass from './ChooseClass.jsx';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 import { readSharedSetting } from '../../../platform/district/districtSettings.js';
@@ -183,18 +183,10 @@ export default function PointsAndPasses({
   ) : {}), [classRecord, students, classes]);
 
   if (!classRecord) {
-    const ordered = orderClassesForChooser(classes);
     return (
       <div className="tn-home">
         <h2 className="tn-home__title">Points &amp; passes</h2>
-        <p className="tw-muted" style={{ margin: 0 }}>Rewards and passes are set for one class. Choose a class.</p>
-        <div className="tw-row">
-          {[...ordered.classes, ...ordered.testClasses].map((entry) => (
-            <button key={entry.classId} type="button" className="tw-chip" onClick={() => onSelectClass({ classId: entry.classId, classPeriod: entry.period || null })}>
-              {entry.name || entry.period}
-            </button>
-          ))}
-        </div>
+        <ChooseClass classes={classes} onSelectClass={onSelectClass}>Rewards and passes are set for one class. Choose a class.</ChooseClass>
       </div>
     );
   }

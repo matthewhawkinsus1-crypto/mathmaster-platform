@@ -23,7 +23,7 @@
  *          features: (question, work) => gradedResult({ parts: [...] }),
  *        });
  *
- * `bindToolGrader` refuses a grader that is missing a SHARED mode or grades a
+ * `bindToolGrader` (toolGraderBinding.mjs) refuses a grader that is missing a SHARED mode or grades a
  * mode the manifest does not declare, so the declaration and the code cannot
  * drift apart.
  *
@@ -34,7 +34,6 @@
  * property of the code rather than a hope.
  */
 import { GRADING_AUTHORITY } from './gradingAuthority.mjs';
-import { gradedResult, ungradedResult } from './gradingResult.mjs';
 
 const text = (value) => String(value ?? '');
 
@@ -113,68 +112,4 @@ export const toolModeSupport = (declaration, question = {}) => {
     }
   }
   return { supported: true, reason: null, mode, authority: entry.authority };
-};
-
-/**
- * Bind per-mode grade functions to a tool declaration.
- */
-export const bindToolGrader = (declaration, toolId, modeGraders = {}) => {
-  if (!declaration || declaration.kind !== 'tool') throw new Error(`bindToolGrader(${toolId}): not a tool declaration.`);
-  /*
-   * DRIFT FAILS CLOSED FOR THIS ONE TOOL — IT DOES NOT THROW.
-   *
-   * A declaration that promises a shared grader the code does not supply (or
-   * the reverse) must never ship: tests/platform/serverGradingCoverageGate
-   * fails on any `problems` here. But if one ever did, throwing at import
-   * would take down the whole registry — every ordinary question's server
-   * grading with it. Instead the drifted tool refuses to grade
-   * ('grader-declaration-drift') and its submissions keep the bounded legacy
-   * path, while every other surface is unaffected.
-   */
-  const problems = [];
-  Object.entries(declaration.modes).forEach(([mode, entry]) => {
-    const hasGrader = typeof modeGraders[mode] === 'function';
-    if (entry.authority === GRADING_AUTHORITY.SHARED_SERVER && !hasGrader) {
-      problems.push(`Tool grader ${toolId}: mode "${mode}" is declared shared-server but has no grade function.`);
-    }
-    if (entry.authority !== GRADING_AUTHORITY.SHARED_SERVER && hasGrader) {
-      problems.push(`Tool grader ${toolId}: mode "${mode}" is ${entry.authority} but supplies a grade function.`);
-    }
-  });
-  Object.keys(modeGraders).forEach((mode) => {
-    if (!declaration.modes[mode]) problems.push(`Tool grader ${toolId}: grades undeclared mode "${mode}".`);
-  });
-
-  const grade = (question = {}, work = null) => {
-    if (problems.length) return ungradedResult('grader-declaration-drift', { detail: problems.join(' ') });
-    const check = toolModeSupport(declaration, question);
-    if (!check.supported) return ungradedResult(check.reason, { mode: check.mode });
-    if (work === null || work === undefined || typeof work !== 'object' || Array.isArray(work)) {
-      return ungradedResult('empty-response', { mode: check.mode });
-    }
-    let result;
-    try {
-      result = modeGraders[check.mode](question, work);
-    } catch (error) {
-      // A malformed or tampered response must never crash ingestion. It is
-      // simply not gradable, and the reason says which tool refused it.
-      return ungradedResult('malformed-response', { mode: check.mode, detail: text(error?.message).slice(0, 200) });
-    }
-    if (!result || typeof result !== 'object') return ungradedResult('grader-returned-nothing', { mode: check.mode });
-    if (result.graded === false) return { ...ungradedResult(result.reason || 'ungraded'), ...result, mode: check.mode };
-    const normalized = result.graded === true && Array.isArray(result.parts) ? result : gradedResult(result);
-    return { ...normalized, graded: true, reason: null, mode: check.mode };
-  };
-
-  return Object.freeze({
-    toolId,
-    contractVersion: declaration.contractVersion,
-    declaration,
-    modeGraders: Object.freeze({ ...modeGraders }),
-    problems: Object.freeze(problems),
-    support: (question) => (problems.length
-      ? { supported: false, reason: 'grader-declaration-drift', mode: null }
-      : toolModeSupport(declaration, question)),
-    grade,
-  });
 };

@@ -168,8 +168,8 @@ test('the plane gives a finger the reach and the window snap, and a mouse and a 
   const convert = region(plane, 'const graphPointFromEvent = (event) => {', 'const MIN_SPAN_STEPS', 'the press-to-point conversion');
   assert.match(convert, /const finger = event\.pointerType === 'touch';/);
   assert.match(convert, /reach: finger \? FINGER_REACH_PX \/ viewBoxRenderScale\(\{ rect, viewBoxWidth: width, viewBoxHeight: height \}\) : 0,/);
-  assert.match(convert, /const x = finger \? snapInsideWindow\(point\.x, snapStep, xMin, xMax\) : snapValue\(point\.x, snapStep\);/);
-  assert.match(convert, /const y = finger \? snapInsideWindow\(point\.y, snapStep, yMin, yMax\) : snapValue\(point\.y, snapStep\);/);
+  assert.match(convert, /const x = finger \? snapInsideWindow\(point\.x, xSnap, xMin, xMax\) : snapValue\(point\.x, xSnap\);/);
+  assert.match(convert, /const y = finger \? snapInsideWindow\(point\.y, ySnap, yMin, yMax\) : snapValue\(point\.y, ySnap\);/);
   // Still clamped to the authored domain after the snap (planePanZoomContract).
   assert.match(convert, /return \[clamp\(x, domainXMin, domainXMax\), clamp\(y, domainYMin, domainYMax\)\];/);
   // The keyboard's crosshair is not a press: no finger's reach. (Where it may
@@ -283,7 +283,7 @@ test('zoomed out, the keyboard crosshair stays on the authored graph, as a press
 test('the plane\'s keys go through that rule: the arrows, the first key and Enter', () => {
   assert.match(plane, /const keyboardSpot = \(point\) => keyboardGridPoint\(point, minorStep, \{ xMin, xMax, yMin, yMax \}, domain\);/, 'the window drawn, and the authored graph');
   const move = region(plane, 'const moveKeyboardCursor = (dx, dy) => {', 'const handleKeyDown', 'the arrow keys');
-  assert.match(move, /const base = keyboardSpot\(current \|\| \[0, 0\]\);\s*return keyboardSpot\(\[base\[0\] \+ dx \* minorStep, base\[1\] \+ dy \* minorStep\]\);/, 'a grid step a key, from a grid point to a grid point');
+  assert.match(move, /const base = keyboardSpot\(current \|\| \[0, 0\]\);\s*return keyboardSpot\(\[base\[0\] \+ dx \* xMinorStep, base\[1\] \+ dy \* yMinorStep\]\);/, 'a grid step a key, from a grid point to a grid point');
   assert.doesNotMatch(move, /clamp\(tidy\(base/, 'no longer clamped to the window\'s edge');
   const enter = region(region(plane, 'const handleKeyDown = (event) => {', '\n  };', 'the plane\'s keys'), "case 'Enter':", "case 'Escape':", 'Enter');
   assert.match(enter, /const target = keyboardSpot\(keyboardCursor \|\| \[0, 0\]\);\s*setKeyboardCursor\(target\);/, 'Enter plots where the crosshair stands, on the grid');

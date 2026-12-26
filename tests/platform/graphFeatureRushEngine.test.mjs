@@ -154,7 +154,7 @@ test('a rush round reads each player\'s own question specs from their receipts',
   assert.equal(roundQuestionSpecsFor(standard, { receipts, roundIndex: 0 }), standard.questionSpecs);
 });
 
-test('a round ranks work done (less 1/20 per miss), then accuracy, then the earlier finish — never chance', () => {
+test('a round ranks work done (less 1/20 per miss), then accuracy — never the clock, never chance', () => {
   const round = closeRound([
     rushPlayer('nine', receiptsFor({ completed: 9, misses: 1 })),
     rushPlayer('nine-clean', receiptsFor({ completed: 9, misses: 0 })),
@@ -165,13 +165,14 @@ test('a round ranks work done (less 1/20 per miss), then accuracy, then the earl
     rushPlayer('absent', {}),
   ], 0);
   assert.deepEqual(round.standings.map((row) => [row.studentId, row.rank]), [
-    ['nine-clean-early', 1], ['nine-clean', 2], ['nine', 3], ['eight', 4], ['sprayer', 5], ['nothing-right', 6], ['absent', 7],
+    ['nine-clean', 1], ['nine-clean-early', 1], ['nine', 3], ['eight', 4], ['sprayer', 5], ['nothing-right', 6], ['absent', 7],
   ]);
   assert.equal(round.fieldSize, 6, 'the field is the players who raced');
-  // Six raced: 12, then 3 + round(8 × (6 − rank) / 5) = 9, 8, 6 — and the
+  // The two clean nines did the same work: the earlier finish wins nothing.
+  // Six raced: 12 for both, then 3 + round(8 × (6 − rank) / 5) = 8, 6 — and the
   // sprayer's one lucky graph is cancelled by 25 misses (1 − 25/20 < 0): no
   // credit, so no points, like the player who found nothing.
-  assert.deepEqual(round.standings.map((row) => row.matchPointsAwarded), [12, 9, 8, 6, 0, 0, 0], 'scaled to six racers; no credit, no points');
+  assert.deepEqual(round.standings.map((row) => row.matchPointsAwarded), [12, 12, 8, 6, 0, 0, 0], 'scaled to six racers; no credit, no points');
   assert.equal(round.standings.find((row) => row.studentId === 'nine').metrics.workScore, 8.95, 'one miss costs a twentieth of a graph');
   assert.equal(round.standings.find((row) => row.studentId === 'sprayer').metrics.workScore, 0);
   const summary = publicRoundSummary(round);

@@ -26,6 +26,23 @@ const SECTION_LABEL = {
 // share of the assignment's points, read through gradeWeightTotals() and only
 // present when the shares add up to the assignment's own grade. Absent, the
 // breakdown shows the section grades alone, exactly as before.
+// Printed as whole percents that add up to 100: rounded one by one, 6.7, 6.7, 80
+// and 6.7 read 7, 7, 80 and 7. Each is rounded down, and the points left go to
+// the shares that lost the most (the earlier section on a tie).
+export const sharesOfOneHundred = (shares) => {
+  const parts = Object.entries(shares || {}).map(([key, share]) => ({ key, share, weight: Number(share?.possibleWeight) || 0 }));
+  const whole = parts.reduce((sum, { weight }) => sum + weight, 0);
+  if (!(whole > 0)) return shares;
+  parts.forEach((part) => {
+    const exact = (part.weight / whole) * 100;
+    part.percent = Math.floor(exact + 1e-9);
+    part.lost = exact - part.percent;
+  });
+  const left = 100 - parts.reduce((sum, { percent }) => sum + percent, 0);
+  [...parts].sort((a, b) => (Math.abs(a.lost - b.lost) < 1e-9 ? 0 : b.lost - a.lost)).slice(0, left).forEach((part) => { part.percent += 1; });
+  return Object.fromEntries(parts.map(({ key, share, percent }) => [key, { ...share, sharePercent: percent }]));
+};
+
 // `spellExitTicket`: this breakdown is the screen's first mention of the exit
 // ticket (a result page has one breakdown; Grades has one per row).
 export default function GradeSectionBreakdown({ sections = {}, shares = null, hidden = false, compact = false, spellExitTicket = true }) {
@@ -34,6 +51,7 @@ export default function GradeSectionBreakdown({ sections = {}, shares = null, hi
     .filter(({ split }) => Number(split?.total) > 0);
 
   if (!present.length) return null;
+  shares = sharesOfOneHundred(shares);
 
   return (
     <ul

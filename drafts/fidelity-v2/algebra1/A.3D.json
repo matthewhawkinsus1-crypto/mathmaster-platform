@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-solid-above",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.3D",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "Graph the solution set of $y\\ge {{m}}x{{b|signed}}$ by constructing its boundary and shading the correct half-plane.",
+      "prompt": "Graph the solution set of $y\\ge {{m|coef}}x{{b|term}}$ by constructing its boundary and shading the correct half-plane.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -41,20 +41,20 @@
         "yMax": 10
       },
       "solutionReview": {
-        "headline": "Graph the boundary $y={{m}}x{{b|signed}}$ as a solid line, then shade above it.",
+        "headline": "Graph the boundary $y={{m|coef}}x{{b|term}}$ as a solid line, then shade above it.",
         "reasoning": [
-          "Boundary: graph $y={{m}}x{{b|signed}}$. Start at the y-intercept $(0,{{b}})$ and use the slope ${{m}}$: one step right reaches $(1,{{p}})$. Draw the line through these two points.",
+          "Boundary: graph $y={{m|coef}}x{{b|term}}$. Start at the y-intercept $(0,{{b}})$ and use the slope ${{m}}$: one step right reaches $(1,{{p}})$. Draw the line through these two points.",
           "Line style: $\\ge$ includes equality, so the points on the boundary are solutions and the line is solid.",
-          "Shading: $y\\ge {{m}}x{{b|signed}}$ keeps the points whose y-value is at or above the line, so shade above. Check $(0,{{t}})$: ${{t}}\\ge {{b}}$ is true, and that point lies above the line."
+          "Shading: $y\\ge {{m|coef}}x{{b|term}}$ keeps the points whose y-value is at or above the line, so shade above. Check $(0,{{t}})$: ${{t}}\\ge {{b}}$ is true, and that point lies above the line."
         ],
         "commonError": "Choosing the side from the slope instead of the symbol. Solved for $y$, $\\ge$ always means above the boundary, whether the slope ${{m}}$ is positive or negative.",
-        "answerSummary": "Solid line through $(0,{{b}})$ and $(1,{{p}})$, which is $y={{m}}x{{b|signed}}$, with the half-plane above it shaded."
+        "answerSummary": "Solid line through $(0,{{b}})$ and $(1,{{p}})$, which is $y={{m|coef}}x{{b|term}}$, with the half-plane above it shaded."
       },
       "attemptFeedback": [
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Plot the y-intercept, then use the slope. Does this symbol include points on the line?"
       ],
       "generator": {
         "parameters": {
@@ -86,7 +86,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-dashed-below",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -95,7 +95,7 @@
       "assessedConstruct": "A.3D",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "Graph the solution set of $y<{{m}}x{{b|signed}}$. Construct the boundary yourself and shade the solution region.",
+      "prompt": "Graph the solution set of $y<{{m|coef}}x{{b|term}}$. Construct the boundary yourself and shade the solution region.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -116,20 +116,20 @@
         "yMax": 10
       },
       "solutionReview": {
-        "headline": "Graph the boundary $y={{m}}x{{b|signed}}$ as a dashed line, then shade below it.",
+        "headline": "Graph the boundary $y={{m|coef}}x{{b|term}}$ as a dashed line, then shade below it.",
         "reasoning": [
-          "Boundary: graph $y={{m}}x{{b|signed}}$. Start at the y-intercept $(0,{{b}})$ and use the slope ${{m}}$: one step right reaches $(1,{{p}})$. Draw the line through these two points.",
+          "Boundary: graph $y={{m|coef}}x{{b|term}}$. Start at the y-intercept $(0,{{b}})$ and use the slope ${{m}}$: one step right reaches $(1,{{p}})$. Draw the line through these two points.",
           "Line style: $<$ is strict, so the points on the boundary are not solutions and the line is dashed.",
-          "Shading: $y<{{m}}x{{b|signed}}$ keeps the points whose y-value is below the line, so shade below. Check $(0,{{t}})$: ${{t}}<{{b}}$ is true, and that point lies below the line."
+          "Shading: $y<{{m|coef}}x{{b|term}}$ keeps the points whose y-value is below the line, so shade below. Check $(0,{{t}})$: ${{t}}<{{b}}$ is true, and that point lies below the line."
         ],
         "commonError": "Choosing the side from the slope instead of the symbol. Solved for $y$, $<$ always means below the boundary, whether the slope ${{m}}$ is positive or negative.",
-        "answerSummary": "Dashed line through $(0,{{b}})$ and $(1,{{p}})$, which is $y={{m}}x{{b|signed}}$, with the half-plane below it shaded."
+        "answerSummary": "Dashed line through $(0,{{b}})$ and $(1,{{p}})$, which is $y={{m|coef}}x{{b|term}}$, with the half-plane below it shaded."
       },
       "attemptFeedback": [
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Draw the boundary first. Then test a point beside it: does it make the inequality true?"
       ],
       "generator": {
         "parameters": {
@@ -161,7 +161,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-solid-below",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -170,7 +170,7 @@
       "assessedConstruct": "A.3D",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "Construct the complete graph of $y\\le {{m}}x{{b|signed}}$, including boundary style and shading.",
+      "prompt": "Construct the complete graph of $y\\le {{m|coef}}x{{b|term}}$, including boundary style and shading.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -191,20 +191,20 @@
         "yMax": 10
       },
       "solutionReview": {
-        "headline": "Graph the boundary $y={{m}}x{{b|signed}}$ as a solid line, then shade below it.",
+        "headline": "Graph the boundary $y={{m|coef}}x{{b|term}}$ as a solid line, then shade below it.",
         "reasoning": [
-          "Boundary: graph $y={{m}}x{{b|signed}}$. Start at the y-intercept $(0,{{b}})$ and use the slope ${{m}}$: one step right reaches $(1,{{p}})$. Draw the line through these two points.",
+          "Boundary: graph $y={{m|coef}}x{{b|term}}$. Start at the y-intercept $(0,{{b}})$ and use the slope ${{m}}$: one step right reaches $(1,{{p}})$. Draw the line through these two points.",
           "Line style: $\\le$ includes equality, so the points on the boundary are solutions and the line is solid.",
-          "Shading: $y\\le {{m}}x{{b|signed}}$ keeps the points whose y-value is at or below the line, so shade below. Check $(0,{{t}})$: ${{t}}\\le {{b}}$ is true, and that point lies below the line."
+          "Shading: $y\\le {{m|coef}}x{{b|term}}$ keeps the points whose y-value is at or below the line, so shade below. Check $(0,{{t}})$: ${{t}}\\le {{b}}$ is true, and that point lies below the line."
         ],
         "commonError": "Choosing the side from the slope instead of the symbol. Solved for $y$, $\\le$ always means below the boundary, whether the slope ${{m}}$ is positive or negative.",
-        "answerSummary": "Solid line through $(0,{{b}})$ and $(1,{{p}})$, which is $y={{m}}x{{b|signed}}$, with the half-plane below it shaded."
+        "answerSummary": "Solid line through $(0,{{b}})$ and $(1,{{p}})$, which is $y={{m|coef}}x{{b|term}}$, with the half-plane below it shaded."
       },
       "attemptFeedback": [
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Is a point on the line a solution? Answer that first, then test a point on one side."
       ],
       "generator": {
         "parameters": {
@@ -237,7 +237,7 @@
           "coverageKey": "adaptive-d2b4-fractional-boundary-construction",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "Construct the complete graph of $y\\le {{m}}x{{b|signed}}$. The boundary has a non-integer slope, so use the exact rise/run implied by {{rise}}/{{run}}, draw the correct boundary style, and shade the correct half-plane.",
+          "prompt": "Construct the complete graph of $y\\le \\frac{{{rise}}}{{{run}}}x{{b|term}}$. The slope is a fraction, so use its exact rise and run, draw the correct boundary style, and shade the correct half-plane.",
           "inequalities": [
             {
               "m": "{{m}}",
@@ -248,7 +248,7 @@
           "solutionReview": {
             "headline": "Build the boundary from a rise of {{rise}} over a run of {{run}}, draw it solid, and shade below.",
             "reasoning": [
-              "Boundary: $y=\\frac{{{rise}}}{{{run}}}x{{b|signed}}$. Start at the y-intercept $(0,{{b}})$, then a rise of {{rise}} over a run of {{run}} reaches $({{run}},{{q}})$. Draw the line through both points.",
+              "Boundary: $y=\\frac{{{rise}}}{{{run}}}x{{b|term}}$. Start at the y-intercept $(0,{{b}})$, then a rise of {{rise}} over a run of {{run}} reaches $({{run}},{{q}})$. Draw the line through both points.",
               "Line style: $\\le$ includes equality, so the points on the boundary are solutions and the line is solid.",
               "Shading: $y\\le$ the boundary keeps the points at or below the line, so shade below. Check $(0,{{t}})$: ${{t}}\\le {{b}}$ is true, and that point lies below the line."
             ],
@@ -309,7 +309,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-dashed-above",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -318,7 +318,7 @@
       "assessedConstruct": "A.3D",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "Construct the complete solution graph for $y>{{m}}x{{b|signed}}$.",
+      "prompt": "Construct the complete solution graph for $y>{{m|coef}}x{{b|term}}$.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -339,20 +339,20 @@
         "yMax": 10
       },
       "solutionReview": {
-        "headline": "Graph the boundary $y={{m}}x{{b|signed}}$ as a dashed line, then shade above it.",
+        "headline": "Graph the boundary $y={{m|coef}}x{{b|term}}$ as a dashed line, then shade above it.",
         "reasoning": [
-          "Boundary: graph $y={{m}}x{{b|signed}}$. Start at the y-intercept $(0,{{b}})$ and use the slope ${{m}}$: one step right reaches $(1,{{p}})$. Draw the line through these two points.",
+          "Boundary: graph $y={{m|coef}}x{{b|term}}$. Start at the y-intercept $(0,{{b}})$ and use the slope ${{m}}$: one step right reaches $(1,{{p}})$. Draw the line through these two points.",
           "Line style: $>$ is strict, so the points on the boundary are not solutions and the line is dashed.",
-          "Shading: $y>{{m}}x{{b|signed}}$ keeps the points whose y-value is above the line, so shade above. Check $(0,{{t}})$: ${{t}}>{{b}}$ is true, and that point lies above the line."
+          "Shading: $y>{{m|coef}}x{{b|term}}$ keeps the points whose y-value is above the line, so shade above. Check $(0,{{t}})$: ${{t}}>{{b}}$ is true, and that point lies above the line."
         ],
         "commonError": "Choosing the side from the slope instead of the symbol. Solved for $y$, $>$ always means above the boundary, whether the slope ${{m}}$ is positive or negative.",
-        "answerSummary": "Dashed line through $(0,{{b}})$ and $(1,{{p}})$, which is $y={{m}}x{{b|signed}}$, with the half-plane above it shaded."
+        "answerSummary": "Dashed line through $(0,{{b}})$ and $(1,{{p}})$, which is $y={{m|coef}}x{{b|term}}$, with the half-plane above it shaded."
       },
       "attemptFeedback": [
         "Check the boundary points first, then line style, then which side is shaded."
       ],
       "supportHints": [
-        "For $y>mx+b$ or $y\\ge mx+b$, shade above; for $y<mx+b$ or $y\\le mx+b$, shade below."
+        "Can y equal the line's value here? That decides the boundary style before you shade."
       ],
       "generator": {
         "parameters": {
@@ -384,7 +384,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3D:v2-graph-context-constraint",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -393,7 +393,7 @@
       "assessedConstruct": "A.3D",
       "taskType": "application",
       "representation": "context",
-      "prompt": "A feasible plan is represented by $y\\le {{m}}x{{b|signed}}$. Construct the TWO-VARIABLE solution graph that shows every feasible ordered pair.",
+      "prompt": "A feasible plan is represented by $y\\le {{m|coef}}x{{b|term}}$. Construct the TWO-VARIABLE solution graph that shows every feasible ordered pair.",
       "type": "systemsWorkspace",
       "mode": "inequalities",
       "interaction": "construct",
@@ -419,7 +419,7 @@
       "solutionReview": {
         "headline": "Every point in a half-plane can be a solution.",
         "reasoning": [
-          "Use the equation $y={{m}}x{{b|signed}}$ for the boundary.",
+          "Use the equation $y={{m|coef}}x{{b|term}}$ for the boundary.",
           "Because the inequality is inclusive and uses $\\le$, draw a solid boundary and shade below it."
         ]
       },
@@ -456,7 +456,7 @@
           "coverageKey": "adaptive-d3b3-feasibility-test-plus-construction",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A feasible plan must satisfy $y\\le {{m}}x{{b|signed}}$. The proposed point $({{tx}},{{ty}})$ is being considered. Decide whether that point satisfies the constraint, then construct the complete two-variable solution graph showing every feasible ordered pair.",
+          "prompt": "A feasible plan must satisfy $y\\le {{m|coef}}x{{b|term}}$. The proposed point $({{tx}},{{ty}})$ is being considered. Decide whether that point satisfies the constraint, then construct the complete two-variable solution graph showing every feasible ordered pair.",
           "ask": [
             "construction",
             "testPoint"
@@ -473,7 +473,7 @@
             "headline": "A test point and a graph are two views of the same inequality.",
             "reasoning": [
               "At x={{tx}}, the boundary value is {{boundaryY}}.",
-              "The proposed y-value {{ty}} is {{offset}} units above that boundary, so it does not satisfy y≤mx+b.",
+              "The proposed y-value {{ty}} is {{offset}} unit{{offset|plural}} above that boundary, so it does not satisfy y≤mx+b.",
               "The full graph uses a solid boundary and shades below."
             ],
             "answerSummary": "The proposed point is not feasible; construct the solid boundary and shade below."
@@ -482,7 +482,7 @@
             "Evaluate the proposed point first, then make sure the graph represents every point satisfying the same condition."
           ],
           "supportHints": [
-            "Compare ty with m·tx+b; for ≤, values above the line are not solutions."
+            "Put x={{tx}} into the right side. Is {{ty}} at most the value you get?"
           ],
           "generator": {
             "parameters": {

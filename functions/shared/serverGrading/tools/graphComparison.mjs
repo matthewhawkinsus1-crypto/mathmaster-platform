@@ -22,7 +22,7 @@
  * Pre-Flight / authoring, which must require concepts (or `type: 'choice'`).
  */
 import declaration from '../declarations/graphComparison.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { matchesAcceptedText, matchesConceptGroups } from '../../toolMath/scenario/scenarioResponseUtils.mjs';
 import { readFieldResponses } from '../../toolMath/scenario/scenarioWork.mjs';

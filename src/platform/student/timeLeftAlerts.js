@@ -37,9 +37,8 @@ export const takeDueTimeAlert = ({ key, remainingMs, previousRemainingMs = null 
   announcedByWindow.set(key, said);
   // The most urgent mark already passed.
   const passed = TIME_ALERT_THRESHOLDS.filter((threshold) => remaining <= threshold.ms);
-  if (!passed.length) return null;
   const due = passed[passed.length - 1];
-  if (said.has(due.ms)) return null;
+  if (!due || said.has(due.ms)) return null;
   passed.forEach((threshold) => said.add(threshold.ms));
   const previous = Number(previousRemainingMs);
   const crossedWhileWatching = Number.isFinite(previous) && previous > due.ms;
@@ -68,5 +67,5 @@ export const formatTimeLeft = (remainingMs) => {
  */
 export const UNFINISHED_WORK_LINE = Object.freeze({
   section: 'When time ends, only completed answers are turned in. An answer you have not finished is not.',
-  test: 'When time ends, your test is turned in with the answers you have entered.',
+  test: 'When time ends, your test is turned in with the answers it has saved.',
 });

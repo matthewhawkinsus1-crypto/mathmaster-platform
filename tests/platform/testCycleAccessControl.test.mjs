@@ -93,42 +93,23 @@ test('the Tests & Exams list hands a course test to its assignment card', () => 
   assert.match(app, /onOpenCourseTest=\{\(assignmentId\) => startAssignment\(assignmentId, 0, \{ origin: NAV_LEVEL\.SECURE_EXAMS \}\)\}/);
 });
 
-test('releasing a course test requires the teacher of record for that class; a practice test, its creator or a teacher of the student', () => {
-  const guard = topLevelDeclaration(functionsIndex, 'function secureExamProctorScope');
-  assert.match(guard, /if \(secureExam\.isCourseTestSession\(session\)\) \{/);
-  assert.match(guard, /if \(!classId \|\| !ownedClassIds\.has\(classId\)\) \{/);
-  assert.match(guard, /if \(!teachesStudent && String\(session\.createdBy \|\| ""\) !== String\(teacherUid\)\) \{/);
-  assert.equal((guard.match(/permission-denied/g) || []).length, 2);
-
+test('proctoring any test, a release included, is asked of who teaches the student now, before anything runs', () => {
+  // What it allows and refuses is run on the emulator: tests/integration/studentMovedTest.test.mjs.
   const proctor = topLevelDeclaration(functionsIndex, 'exports.proctorExamAction');
-  // Checked before the transaction, so an unauthorized release never runs.
   const beforeTransaction = proctor.slice(0, proctor.indexOf('db.runTransaction'));
-  assert.match(beforeTransaction, /const scope = await secureExamProctorScope\(db, request, proctorSession, teacherUid\);/);
-  // A teacher who does not teach the student gets no extended-time data back.
-  assert.match(proctor, /return \{ success: true, session: scope\.teachesStudent \? row : withoutExtendedTime\(row\) \};/);
+  assert.match(beforeTransaction, /await assertTeacherMayProctor\(db, request, proctorSession\);/);
 });
 
 test('the root administrator is not filtered, and every other teacher is', () => {
   const owned = region(
     functionsIndex,
     'async function teacherOwnedClassIds(',
-    'async function secureExamProctorScope(',
+    'async function assertTeacherMayProctor(',
     'owned classes',
   );
   assert.match(owned, /if \(authLib\.isRootAdminEmail\(email\)\) return null;/);
   assert.match(owned, /where\("teacherOfRecord", "==", email\)/);
   assert.match(owned, /A verified teacher email is required/);
-});
-
-test('the proctor monitor does not show another class their course tests', () => {
-  const list = region(
-    functionsIndex,
-    'exports.listProctorExamSessions = onCall(',
-    'function releasedExamEvidence(',
-    'listProctorExamSessions',
-  );
-  assert.match(list, /!secureExam\.isCourseTestSession\(session\)/);
-  assert.match(list, /ownedClassIds\.has\(String\(session\.classId \|\| ""\)\)/);
 });
 
 test('a superseded session cannot be released over the replacement attempt', () => {

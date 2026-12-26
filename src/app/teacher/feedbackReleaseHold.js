@@ -105,14 +105,16 @@ const list = (value) => (Array.isArray(value) ? value : []);
  *                   read at release time; null when that read failed
  *   students        the teacher's roster (their own classes only)
  *   classes         the teacher's classes
+ *   allClasses      every class, only to name the ones this teacher does not teach
  */
-export const releaseHoldReport = ({ assignment, privateRecords = null, students = [], classes = [], nowValue = Date.now() }) => {
+export const releaseHoldReport = ({ assignment, privateRecords = null, students = [], classes = [], allClasses = classes, nowValue = Date.now() }) => {
   const withControls = privateRecords ? teacherAssignmentView(assignment, privateRecords) : assignment;
   const assignedClassIds = [...new Set(list(assignment?.assignedClassIds).map((id) => String(id || '').trim()).filter(Boolean))];
   const myClassIds = new Set(list(classes).map((entry) => entry.classId).filter(Boolean));
   const unchecked = [];
   assignedClassIds.filter((classId) => !myClassIds.has(classId)).forEach((classId) => {
-    unchecked.push({ classId, label: classId, reason: 'not one of your classes, so its students could not be checked' });
+    const record = list(allClasses).find((entry) => entry.classId === classId);
+    unchecked.push({ classId, label: record?.name || record?.period || 'Another class', reason: 'not one of your classes, so its students could not be checked' });
   });
   if (!privateRecords) {
     assignedClassIds.filter((classId) => myClassIds.has(classId)).forEach((classId) => {

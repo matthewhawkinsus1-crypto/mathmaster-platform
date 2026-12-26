@@ -3,6 +3,9 @@ import {
   describeAdaptation, resolveAdaptedTarget, resolveAdaptivePolicy,
 } from './assignmentAdaptation.js';
 import { getSectionVariantMode } from '../../assignmentLifecycle.js';
+import { canGenerateDistinctVariants } from '../../../functions/shared/questionVariability.mjs';
+import { generateQuestion } from '../../problemGenerator.js';
+import { isMathSegment, splitMathSegments } from '../../components/common/mathSegments.js';
 
 /*
  * "THE PREVIEW MUST USE THE REAL ADAPTATION ENGINE. DO NOT HARD-CODE A
@@ -89,6 +92,59 @@ export const previewProfiles = ({ courseId = 'algebra1' } = {}) => PREVIEW_STUDE
 }));
 
 /**
+ * The preview in a sentence. Difficulty and version are two choices ("Different
+ * versions, same difficulty"), so "identical" is said only when neither changes.
+ */
+const previewHeadline = ({ questions, varying, versioned }) => {
+  if (questions === 0) return 'No questions to preview yet.';
+  const some = (count) => (count === questions ? (count === 1 ? 'This question' : `All ${count} questions`) : `${count} of ${questions} questions`);
+  if (varying > 0) {
+    const rest = versioned > 0
+      ? ` ${versioned} more ${versioned === 1 ? 'stays' : 'stay'} at one difficulty, with a different version for each student.`
+      : '';
+    return `${some(varying)} would change difficulty or depth between these three students. The assigned standard is preserved on all of them.${rest}`;
+  }
+  if (versioned > 0) {
+    const rest = versioned < questions ? ' Every student would receive the same version of the rest.' : '';
+    return `${some(versioned)} would come in different versions, at the same difficulty for every student.${rest} Nothing in this assignment adapts to the student.`;
+  }
+  return 'Every student would receive identical questions. Nothing in this assignment adapts.';
+};
+
+const PROMPT_LENGTH = 160;
+
+// The opening of a prompt, cut between words and never inside its mathematics.
+const promptOpening = (text) => {
+  if (text.length <= PROMPT_LENGTH) return text;
+  let opening = '';
+  for (const segment of splitMathSegments(text)) {
+    const room = PROMPT_LENGTH - opening.length;
+    if (segment.length > room) {
+      if (!isMathSegment(segment)) opening += segment.slice(0, room).replace(/\S*$/, '');
+      break;
+    }
+    opening += segment;
+  }
+  return `${opening.trimEnd()}…`;
+};
+
+/**
+ * The question a teacher reads in the preview. One written with blanks
+ * ("Solve {{equation}}.") is read as a student would get it, its blanks filled
+ * by the generator that fills them for the class, and is marked an example.
+ */
+const previewPrompt = (question, index) => {
+  const written = String(question?.prompt || question?.title || '');
+  if (!/\{\{[^{}]*\}\}/.test(written)) return { prompt: promptOpening(written), example: false };
+  const built = canGenerateDistinctVariants(question) ? generateQuestion(question, `preview|preview|${index}`) : null;
+  const filled = built?.type !== 'platformQuestionError' && String(built?.prompt || '');
+  // A question that cannot be made is Pre-Flight's to report; here its blanks
+  // are blanks, never the names the author gave them.
+  if (!filled || /\{\{/.test(filled)) return { prompt: promptOpening(written.replace(/\{\{[^{}]*\}\}/g, '____')), example: false };
+  return { prompt: promptOpening(filled), example: true };
+};
+
+/**
  * What each simulated student would actually receive, question by question.
  *
  * One `resolveAdaptedTarget` call per question per student — the same call the
@@ -132,7 +188,7 @@ export const buildAdaptivePreview = ({
       return {
         index,
         questionId: String(question?.questionId || question?.id || `question-${index + 1}`),
-        prompt: String(question?.prompt || question?.title || '').slice(0, 160),
+        ...previewPrompt(question, index),
         activityRole,
         variationMode,
         assignedDok: policy.assignedDok,
@@ -144,11 +200,16 @@ export const buildAdaptivePreview = ({
         // the policy is disabled on it, or because all three land in the same
         // place. The teacher needs to know which.
         varies: bands.size > 1 || doks.size > 1,
+        // Whether each student gets their own version of it (new numbers, or
+        // another of its written variants) at whatever difficulty they are
+        // given. The rule is the one the runtime generates by.
+        ownVersion: variationMode !== 'shared' && canGenerateDistinctVariants(question),
         deliveries,
       };
     });
 
   const varying = rows.filter((row) => row.varies).length;
+  const versioned = rows.filter((row) => row.ownVersion && !row.varies).length;
 
   return {
     students,
@@ -156,13 +217,10 @@ export const buildAdaptivePreview = ({
     summary: {
       questions: rows.length,
       varying,
+      versioned,
       // Stated plainly rather than left for the teacher to infer from a table of
       // identical numbers.
-      headline: rows.length === 0
-        ? 'No questions to preview yet.'
-        : varying === 0
-          ? 'Every student would receive identical questions. Nothing in this assignment adapts.'
-          : `${varying} of ${rows.length} question${rows.length === 1 ? '' : 's'} would differ between these three students. The assigned standard is preserved on all of them.`,
+      headline: previewHeadline({ questions: rows.length, varying, versioned }),
     },
   };
 };

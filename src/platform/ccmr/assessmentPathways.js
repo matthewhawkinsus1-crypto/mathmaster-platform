@@ -17,6 +17,8 @@
 // no ACT prerequisites, and no separate CCMR skill ids — one mathematics, four
 // contexts.
 
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import { STATUS } from '../path/recommendationEngine.js';
 import { describeSkill, teksCodeFromSkillId } from '../path/skillGraph.js';
 import { ASSESSMENT_FRAMEWORKS, FRAMEWORK_LABELS, listFrameworkAlignments, resolveAlignment } from './assessmentCrosswalk.js';

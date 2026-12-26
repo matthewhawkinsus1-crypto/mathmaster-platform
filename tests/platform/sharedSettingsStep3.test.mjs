@@ -162,6 +162,7 @@ const PINNED = [
   'functions/accountsFunctions.js get courseProfiles',
   'functions/authoringFunctions.js get serverGrading',
   'functions/authoringFunctions.js get serverGrading',
+  'functions/authoringFunctions.js get serverGrading',
   'functions/disciplineFunctions.js get disciplineForm',
   'functions/functionsCommon.js get classSchedule',
   'functions/gradingFunctions.js get classSchedule',
@@ -170,6 +171,7 @@ const PINNED = [
   'functions/gradingFunctions.js get classSchedule',
   'functions/gradingFunctions.js get classSchedule',
   'functions/gradingFunctions.js get classSchedule',
+  'functions/gradingFunctions.js get serverGrading',
   'functions/gradingFunctions.js get serverGrading',
   'functions/gradingFunctions.js get serverGrading',
   'functions/gradingFunctions.js get serverGrading',
@@ -247,7 +249,7 @@ const withSwitches = async (switches, run) => {
 test('the server\'s references are the pinned ones, each a name the accessor knows', () => {
   const found = serverReferences().map(label);
   assert.deepEqual(found, [...PINNED].sort((a, b) => a.localeCompare(b)), 'a reference was added, moved or removed: add it here, and it is run below');
-  assert.equal(found.length, 37);
+  assert.equal(found.length, 39);
   for (const line of found) assert.doesNotThrow(() => sharedSettingsPath(line.split(' ')[2]), line);
 });
 
@@ -571,14 +573,14 @@ const SETTINGS_READING_FUNCTIONS = Object.freeze([
   'finalizeStudentResponseCheckpoints', 'publishTeamsSyncTargetsOnSchedule', 'submitDisciplineFormsOnSchedule', 'syncGradeToClassroom',
   // functions/gradingFunctions.js.
   'ingestStudentSubmissions', 'advanceSectionRecovery', 'resolveHeldSectionRecovery', 'loadMyReviewWork', 'resolveStudentPersistenceHold',
-  'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery', 'getMyTeamsGrades',
+  'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery', 'reviewLateAnswers', 'getMyTeamsGrades',
   'getClassTeamsOutlook', 'getStudentTeamsGrades', 'familyOutreach',
   // functions/testCycleFunctions.js (through readBellSchedule).
   'startSecureExamSession', 'issueSecureExamQuestion', 'saveSecureExamDraft', 'submitSecureExamResponse', 'finalizeSecureExam',
   'getStudentTestCycle', 'issueTestCycleCorrectionQuestion', 'teacherTestCycleAction', 'listTeacherTestCycleRecords',
   'updateTestCycleAvailability', 'runTestCycleBulkAction',
   // Already under the wrapper when traced.
-  'commitAssignmentContentUpgrade', 'commitTeacherQuestionRepair', 'migrateClassesFromPeriods', 'listDisciplineIncidents',
+  'commitAssignmentContentUpgrade', 'commitTeacherQuestionRepair', 'repairCollapsedQuestions', 'migrateClassesFromPeriods', 'listDisciplineIncidents',
   'submitDisciplineFormsNow', 'queueFamilyMessages', 'resolveFamilyMessage', 'familyMessageOutbox', 'setFamilyMessagingMode',
   'startMyMathPathSession', 'issueNextQuestion', 'resolveWeeklyPathGoalSnapshot', 'redeemPracticePass', 'checkPracticePassUse',
   'checkLatePassUse', 'useLatePass', 'getLatePassClassSummary', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice',

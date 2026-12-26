@@ -1,0 +1,3 @@
+[
+{"key":"dc7e79d1d31a3c88","at":"+1,73 (added)","box":"d","what":"a number in an answer with a power is the same number however it is written, so (.5)^t, (50/100)^t and (1/2)^t are right for the key (0.5)^t (GRADER-POWER-BASE-IS-ONE-NUMBER): a right answer the grader marked wrong"}
+]

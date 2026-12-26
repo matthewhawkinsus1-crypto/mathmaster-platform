@@ -510,7 +510,7 @@
             },
             {
               "id": "numerator",
-              "label": "and the numerator is",
+              "label": "and the numerator, multiplied out, is",
               "answer": "8+2√15",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -716,7 +716,7 @@
               "(2 + √3)² = 4 + 4√3 + 3 = 7 + 4√3.",
               "−4(2 + √3) = −8 − 4√3.",
               "f(2 + √3) = 7 + 4√3 − 8 − 4√3 + 1 = 0.",
-              "Irrational zeros of a polynomial with integer coefficients come in conjugate pairs, so 2 − √3 is the other zero: the zeros add to 4 and multiply to 4 − 3 = 1.",
+              "The coefficients are integers and 2 + √3 is a zero, so its conjugate 2 − √3 is the other zero: the zeros add to 4 and multiply to 4 − 3 = 1.",
               "Since √3 ≈ 1.73, 2 + √3 ≈ 3.73 and 2 − √3 ≈ 0.27: the two x-intercepts on the graph."
             ],
             "answerSummary": "7 + 4√3; −8 − 4√3; 0; 2 − √3; the intercept near 3.7",
@@ -1286,7 +1286,7 @@
             },
             {
               "id": "simplified",
-              "label": "Simplified",
+              "label": "Simplified, with no parentheses left",
               "answer": "{{ta}}-{{t|coef}}√{{b}}",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -1700,7 +1700,7 @@
         {
           "questionId": "rxh-p-8",
           "familyId": "mathmaster:sat:A2.7G:radical-product-variable",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A2.7G",
           "prompt": "For $x\\ge0$, what is the value of $\\sqrt{{{a2}}x}\\cdot\\sqrt{x}$ when $x={{xval}}$?",
           "studentActions": [
@@ -1783,10 +1783,10 @@
             "commonError": "Writing √x · √x as x²: √x · √x = x."
           },
           "attemptFeedback": [
-            "Use the algebraic structure of the expression and preserve equivalence."
+            "Multiply under one radical first. What is √x · √x?"
           ],
           "supportHints": [
-            "Combine like terms, distribute, factor, or simplify the radical structure as appropriate."
+            "Put both under one radical. Then take out the perfect squares."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -1795,7 +1795,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7G_3_radical-product-variable_v21",
             "familyId": "mathmaster:sat:A2.7G:radical-product-variable",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "questionFamily": {
             "scope": "assignment"
@@ -1833,7 +1833,7 @@
           "responses": [
             {
               "id": "sq",
-              "label": "(3 − √5)² =",
+              "label": "(3 − √5)², multiplied out =",
               "answer": "14-6√5",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"
@@ -2011,7 +2011,7 @@
         {
           "questionId": "rxh-p-12",
           "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-radical-quotient-variable",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A2.7G",
           "prompt": "For $x>0$, what is the value of $\\dfrac{\\sqrt{{{a2}}x^5}}{\\sqrt{x}}$ when $x={{xval}}$?",
           "studentActions": [
@@ -2121,7 +2121,7 @@
             "Use the algebraic structure of the expression and preserve equivalence."
           ],
           "supportHints": [
-            "Combine like terms, distribute, factor, or simplify the radical structure as appropriate."
+            "Put both parts under one root and divide. Simplify before you put in x."
           ],
           "ccmrSource": {
             "source": "auditedBank",
@@ -2130,7 +2130,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A2_7G_challenge_2_radical-quotient-variable_v21",
             "familyId": "mathmaster:sat:A2.7G:ccmr-challenge-radical-quotient-variable",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "questionFamily": {
             "scope": "assignment"
@@ -2376,7 +2376,7 @@
           "responses": [
             {
               "id": "simplified",
-              "label": "Simplified",
+              "label": "Simplified, with no parentheses left",
               "answer": "{{t|coef}}√{{b}}+{{ta}}",
               "inputProfile": "expression",
               "gradingMode": "simplestRadicalForm"

@@ -295,14 +295,16 @@ test('F7: while a text is on its way the screen asks only for those messages, an
   db.store.set(`familyMessages/${'f'.repeat(32)}_1`, { ...db.store.get(`familyMessages/${adaId}`), teacherOfRecord: 'someone.else@example.org' });
   const reads = [];
   const getAll = db.getAll;
-  db.getAll = async (...refs) => { reads.push(...refs.map((entry) => entry.path)); return getAll(...refs); };
+  db.getAll = async (...refs) => { reads.push(...refs.map((entry) => entry.path).filter(Boolean)); return getAll(...refs); };
   const listed = [];
   const collection = db.collection;
   db.collection = (name) => ({ ...collection(name), where: (...args) => { listed.push(name); return collection(name).where(...args); } });
   const answer = await lib.outreachMessageStates({ db, teacherEmail: TEACHER, messageIds: [adaId, `${'f'.repeat(32)}_1`, 'not-an-id', adaId], nowMs: at('09:02') });
   assert.equal(answer.textMode, 'test');
   assert.deepEqual(answer.messages.map((entry) => [entry.id, entry.state]), [[adaId, 'queued']]);
-  assert.deepEqual(reads, [`familyMessages/${adaId}`, `familyMessages/${'f'.repeat(32)}_1`], 'one read per message asked for');
+  assert.deepEqual(reads, [
+    `familyMessages/${adaId}`, `familyMessages/${'f'.repeat(32)}_1`, 'grades/u-ada', 'classes/alg1-p1',
+  ], 'one read per message asked for, and who teaches that student now');
   assert.deepEqual(listed, [], 'the teacher\'s whole list is not read');
   assert.ok(benId && !JSON.stringify(answer).includes(benId));
   assert.deepEqual((await lib.outreachMessageStates({ db, teacherEmail: TEACHER, messageIds: [], nowMs: at('09:02') })).messages, []);

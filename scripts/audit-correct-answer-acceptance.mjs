@@ -255,8 +255,9 @@ const visit = (node, callback, trail = []) => {
 };
 
 let assignmentFields = 0;
-const teacherRoot = path.resolve('teacher-import-jsons');
-for (const file of walkJsonFiles(teacherRoot)) {
+// The lessons, and our own test lessons.
+const teacherRoots = ['teacher-import-jsons', 'tests/fixtures/lessons'].map((folder) => path.resolve(folder));
+for (const file of teacherRoots.flatMap((root) => walkJsonFiles(root))) {
   let parsed;
   try {
     parsed = JSON.parse(readFileSync(file, 'utf8'));

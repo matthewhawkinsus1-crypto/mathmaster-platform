@@ -111,7 +111,8 @@ test('course reconstruction fails closed rather than guessing the wrong course',
       }],
     }],
   });
-  assert.throws(() => storedAssignmentToV5(old), /does not contain enough course\/TEKS information/);
+  // The refusal in a teacher's words (it was "does not contain enough course/TEKS information…"); the sentence is held in repairCenterLegacyAssignment.test.mjs.
+  assert.throws(() => storedAssignmentToV5(old), /has no course saved with it/);
 });
 
 test('portable reconstruction can reset assignmentKey without changing content', () => {

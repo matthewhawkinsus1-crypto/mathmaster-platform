@@ -9,14 +9,14 @@
 
 ## In one paragraph
 
-The deletion has been attacked hard, and it holds. One student was seeded into all 104 places that can hold a student's data. After a deletion, nothing names them except the records the owner chose to keep (decision 60) and one lookup that nothing writes yet. A deletion stopped at any of its 15 stages finishes when it is run again. A dry run says what a real run will do, in the same counts. The purge tool had four faults and then three more. All are fixed except the last one, which is fixed on the rule's side and waits for the tool to use it. **Before a real purge, three things still have to land:**
+The deletion has been attacked hard, and it holds. One student was seeded into all 104 places that can hold a student's data. After a deletion, nothing names them except the records the owner chose to keep (decision 60) and one lookup that nothing writes yet. (The rehearsal of 2026-12-23 found that this was not so for earlier Live Challenge games, some sync records and the audit entries that list several students. The deletion now clears those too, and audit entries are kept without the student.) A deletion stopped at any of its 15 stages finishes when it is run again. A dry run says what a real run will do, in the same counts. The purge tool had four faults and then three more. All are fixed except the last one, which is fixed on the rule's side and waits for the tool to use it. **Before a real purge, three things still have to land:**
 - the tool passes the plan's row creation times (P1c);
 - the `--verify` step;
 - the deletion learns the outside-ids lookup, before anything writes one.
 
 ## What was attacked, and what held
 
-- **Leftovers.** One made-up student who used every feature: 104 seeded records, plus two sign-in accounts. After the deletion, the whole database, every sign-in account and every log line from the run were searched for that student. Their own work is deleted. Shared class records keep their totals under "A deleted student". Parent contact logs, family messages, conduct records and audit entries are kept, counted in the receipt, and deleted when the district asks (decision 60). A new collection cannot be added without the suite seeding it or saying why it holds nothing about a student.
+- **Leftovers.** One made-up student who used every feature: 104 seeded records, plus two sign-in accounts. After the deletion, the whole database, every sign-in account and every log line from the run were searched for that student. Their own work is deleted. Shared class records keep their totals under "A deleted student". Parent contact logs, family messages, and conduct records are kept, counted in the receipt, and deleted when the district asks (decision 60); audit entries are kept without the student. A new collection cannot be added without the suite seeding it or saying why it holds nothing about a student.
 - **Classmates.** Every classmate's entry in a shared record is unchanged, field for field.
 - **Stopped part-way.** The suite stops a run just before each of the 15 stages, runs it again, and checks the result in full. One receipt per student, one audit entry.
 - **The receipt.** It is random, so a student id cannot be turned back into the receipt.

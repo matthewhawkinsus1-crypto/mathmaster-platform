@@ -52,12 +52,14 @@ test('a record counts only when a step without step work wrote it last — the r
       2: { gradedBy: 'client', serverGradingReason: 'legacy-unstructured-response' },
       3: { gradedBy: 'server', serverGradingReason: 'step-work-required' },
       4: 'attempted',
+      5: { gradedBy: 'server', serverGradingReason: 'step-not-continuous' },
     },
     B2: { 0: { gradedBy: 'client', serverGradingReason: LEGACY_STEP_REASON } },
   });
-  assert.equal(read, 5, 'every record is read, a legacy string record is not one');
+  assert.equal(read, 6, 'every record is read, a legacy string record is not one');
   assert.deepEqual(found, [
     { assignmentId: 'A1', ingestedAtMs: Date.parse('2026-10-20T15:00:00.000Z') },
+    { assignmentId: 'A1', ingestedAtMs: null },
     { assignmentId: 'B2', ingestedAtMs: null },
   ]);
 });
@@ -139,17 +141,16 @@ test('the store really refuses writes (so the report test below would have caugh
   assert.equal(attempts.length, 2);
 });
 
-test('the report: what waits on devices, what still arrives, the switch as it stands; never a write, never a name', async () => {
+test('the report: what waits on devices, what still arrives; never a write, never a name', async () => {
   const { db, attempts, reads, masks } = seeded();
   const report = await runLegacyStepQueueReport({ db, pageSize: 1, now: () => NOW });
   assert.deepEqual(attempts, []);
   assert.deepEqual(masks.map(([collection]) => collection).sort(), ['grades', 'studentDevicePersistenceReports']);
   assert.ok(masks.every(([collection, fields]) => JSON.stringify(fields) === JSON.stringify(collection === 'grades' ? FIELDS.grades : FIELDS.deviceReports)), 'every collection read is field-masked');
-  assert.deepEqual([...new Set(reads)].sort(), ['grades', 'settings/serverGrading', 'studentDevicePersistenceReports']);
+  assert.deepEqual([...new Set(reads)].sort(), ['grades', 'studentDevicePersistenceReports']);
   assert.doesNotMatch(JSON.stringify(report), /secret|Secret|dev-a|dev-b|S1|S2|S3/, 'no student id, device id, name or answer');
 
   assert.equal(report.readOnly, true);
-  assert.equal(report.requireStepWork, false);
   assert.equal(report.stepWorkSince, STEP_WORK_SINCE);
   assert.deepEqual(report.queued, {
     devicesRead: 3,
@@ -167,21 +168,20 @@ test('the report: what waits on devices, what still arrives, the switch as it st
   assert.equal(report.arriving.legacyStepRecordsInLast14Days, 1);
   assert.equal(report.arriving.latestLegacyStepArrivedAt, new Date(NOW - 3 * DAY).toISOString());
   assert.deepEqual(report.arriving.byAssignment, { 'asg-1': 1, 'asg-2': 1 });
-  assert.equal(report.readyToRequireStepWork, false, 'old work still waits, and an old step arrived three days ago');
+  assert.equal(report.noneSeen, false, 'old work still waits, and an old step arrived three days ago');
 });
 
-test('ready once no device holds old steps and none arrived in the last 14 days', async () => {
+test('none seen once no device holds old steps and none arrived in the last 14 days', async () => {
   const { db, attempts } = seeded({ ready: true });
   const report = await runLegacyStepQueueReport({ db, now: () => NOW });
   assert.deepEqual(attempts, []);
   assert.equal(report.queued.devicesHoldingWorkFromBeforeStepWork, 0);
   assert.equal(report.arriving.legacyStepRecordsInLast14Days, 0);
-  assert.equal(report.readyToRequireStepWork, true);
-  assert.equal(report.requireStepWork, false, 'and the report leaves the switch exactly as it was');
+  assert.equal(report.noneSeen, true);
   // No old work waiting, but an old step arrived three days ago: not yet.
   const arriving = await runLegacyStepQueueReport({ db: seeded({ ready: true, recentArrival: true }).db, now: () => NOW });
   assert.equal(arriving.queued.devicesHoldingWorkFromBeforeStepWork, 0);
-  assert.equal(arriving.readyToRequireStepWork, false);
+  assert.equal(arriving.noneSeen, false);
 });
 
 test('the script has no write mode, no Firestore write call, and writes only under release-reports/ (gitignored)', () => {

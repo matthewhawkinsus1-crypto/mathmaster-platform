@@ -28,6 +28,7 @@
  *   extendedTime  getDOLState().extendedTime — the student's own extra time
  *                 (decision D7) keeps their exit ticket open past the class's
  *   endsAt        getDOLState().endsAt — the student's own close
+ *   answered      false when the question's record holds no attempt
  *
  * Output: { state, lockMessage, openNotice, closeReceipt, extraTimeNotice } —
  * every string is '' when that line should not render. lockMessage is what
@@ -81,9 +82,16 @@ const LOCK_TEXT = {
   timer: 'Time is up for this exit ticket. Your saved response is available for review, but no new submission is allowed.',
 };
 
+// Nothing was turned in (yet: the server may still be turning in the latest
+// completed answer), so nothing is said to be saved, and nothing to be missing.
+const LOCK_TEXT_UNANSWERED = {
+  teacher: 'Your teacher closed this exit ticket. No answer can be turned in now.',
+  timer: 'Time is up for this exit ticket. No answer can be turned in now.',
+};
+
 const PENDING_RECEIPT = 'Checking whether your latest completed response was recorded.';
 
-export const describeDolClose = ({ status, teacherClosed = false, outcome = null, extendedTime = false, endsAt = null } = {}) => {
+export const describeDolClose = ({ status, teacherClosed = false, outcome = null, extendedTime = false, endsAt = null, answered = true } = {}) => {
   if (status === 'active') {
     const extraTimeNotice = dolExtraTimeNotice({ extendedTime, endsAt });
     return {
@@ -102,7 +110,7 @@ export const describeDolClose = ({ status, teacherClosed = false, outcome = null
   const receipt = RECEIPT_TEXT[closedBy][String(outcome || '')] || PENDING_RECEIPT;
   return {
     state: closedBy === 'teacher' ? 'closed-by-teacher' : 'closed-by-timer',
-    lockMessage: LOCK_TEXT[closedBy],
+    lockMessage: (answered ? LOCK_TEXT : LOCK_TEXT_UNANSWERED)[closedBy],
     openNotice: '',
     closeReceipt: receipt,
     extraTimeNotice: '',

@@ -232,7 +232,9 @@ test('a saved edit writes the choice only when it changed, and student records d
   assert.match(update, /await updateDoc\(doc\(db, 'assignments', existing\.id\), \{\s*\.\.\.patchWithoutDol,/);
   // A rule read when a pass is USED changes no past evidence, so it is not one of
   // the fields a saved assignment with student records refuses to change.
-  const historical = region(update, 'const historicalFields = [', '];', 'the historical fields');
+  const guard = readFileSync(new URL('../../src/platform/preflight/setupEditGuard.js', import.meta.url), 'utf8');
+  const historical = region(guard, 'const HELD_RULES = Object.freeze({', '});', 'the held rules');
+  assert.match(historical, /gradingPolicy/);
   assert.doesNotMatch(historical, /rewardPolicy/);
 });
 

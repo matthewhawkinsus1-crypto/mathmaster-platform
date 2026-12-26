@@ -23,6 +23,7 @@
 
 import { compareMathAnswer, looksLikeFiniteSetNotation, normalizeMathAnswer, parseOrderedPair } from '../../answerUtils.mjs';
 import { sameIntervalNotation } from '../../answerEquivalence.mjs';
+import { capitalsApart, matchesWithCapitals } from '../../capitalLetters.mjs';
 import { isAlgebraicallyEquivalent } from './equivalence.mjs';
 import { activeStageIds, hasStageResponse } from './questionWorkflow.mjs';
 import { matchItems, readFigureMatch } from './figureMatch.mjs';
@@ -214,8 +215,11 @@ const matchesWithShownVariable = (stage, response, expected, names) => {
   return matchesAnswer(stage, renameVariable(response, studentLetter, keyLetter), expected);
 };
 
-const matchesAnswer = (stage, response, expected) => {
-  if (Array.isArray(expected)) return expected.some((option) => matchesAnswer(stage, response, option));
+const matchesAnswer = (stage, response, expected) => (Array.isArray(expected)
+  ? expected.some((option) => matchesAnswer(stage, response, option))
+  : matchesWithCapitals(response, expected, (typed, key) => matchesOneAnswer(stage, typed, key)));
+
+const matchesOneAnswer = (stage, response, expected) => {
   if (stage?.notation === 'interval' || stage?.inputProfile === 'interval' || stage?.toolProfile === 'interval' || stage?.answerFormat === 'interval' || stage?.kind === 'intervalInput') {
     return sameIntervalNotation(response, expected);
   }
@@ -286,8 +290,10 @@ export const parseSetAnswer = (value) => String(value ?? '')
   .filter((entry) => entry !== '');
 
 const gradeSet = (response, expected) => {
-  const student = parseSetAnswer(response).map((entry) => normalizeMathAnswer(entry));
-  const key = expected.map((entry) => normalizeMathAnswer(entry));
+  // The listed set is one key: in {A, a} the two letters are two members.
+  const apart = capitalsApart(String(response ?? ''), expected.join(','));
+  const student = parseSetAnswer(apart ? apart.typed : response).map((entry) => normalizeMathAnswer(entry));
+  const key = (apart ? apart.key.split(',') : expected).map((entry) => normalizeMathAnswer(entry));
   const studentSet = new Set(student);
   const keySet = new Set(key);
   const isCorrect = studentSet.size === keySet.size && [...keySet].every((entry) => studentSet.has(entry));

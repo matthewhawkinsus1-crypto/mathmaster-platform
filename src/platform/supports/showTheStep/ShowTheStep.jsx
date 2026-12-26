@@ -269,10 +269,20 @@ export default function ShowTheStep({
   const offerSkip = !verdictsWithheld && !optional && !open && refusals >= 2;
   const onStatusRef = useRef(onStatus);
   onStatusRef.current = onStatus;
+  const rootRef = useRef(null);
+  const opening = useRef(true);
   useEffect(() => {
+    // `takesCursor`: may the answer box this step opens take the cursor? Yes
+    // as the part opens, and after Check my step. Never while the student is
+    // still in the step: where verdicts are withheld it counts as done at the
+    // first digit of a run of 125, and "25" went into the answer.
+    const active = document.activeElement;
+    const typing = kind !== CHECKPOINT_KIND.STEP_MOVES && rootRef.current?.contains(active) && !active.closest('button');
+    const takesCursor = opening.current || !(verdictsWithheld || typing);
+    opening.current = false;
     // A step whose tool cannot read it never holds the answer box shut.
-    onStatusRef.current?.({ open, done: !source.ok || check.done });
-  }, [open, check.done, source.ok]);
+    onStatusRef.current?.({ open, done: !source.ok || check.done, takesCursor });
+  }, [open, check.done, source.ok, kind, verdictsWithheld]);
 
   // Stable for the tools below (Step Algebra reports its steps from an effect
   // keyed on this), and silent when the line has not changed.
@@ -297,7 +307,7 @@ export default function ShowTheStep({
   const shared = { source, work, onWork, disabled };
   const verdict = !verdictsWithheld && check.done && (asksForCheck ? isChecked : true) && !(skipped && !check.ok);
   return (
-    <div role="group" aria-label={headingText} data-show-the-step={kind} data-step-open={open ? 'true' : 'false'} style={BOX}>
+    <div ref={rootRef} role="group" aria-label={headingText} data-show-the-step={kind} data-step-open={open ? 'true' : 'false'} style={BOX}>
       <h4 style={HEADING}>First, show the step</h4>
       <p style={TEXT} data-step-instruction="">{stepInstruction(source)}</p>
       {kind !== CHECKPOINT_KIND.STEP_MOVES && kind !== CHECKPOINT_KIND.PICK_POINTS ? (

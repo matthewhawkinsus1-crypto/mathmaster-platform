@@ -868,8 +868,22 @@ const rawKeyTexts = (question = {}) => {
   return values;
 };
 
+/**
+ * 4.9 is also 49/10. The leak check (hintRevealsAnswer) looks for that spelling
+ * as plain text, so it also finds it inside 2349/107. The guard knows it too, so
+ * the search moves on to a sibling the check does not question.
+ */
+const fractionForms = ({ value }) => {
+  if (!Number.isFinite(value)) return [];
+  for (let d = 2; d <= 100; d += 1) {
+    const n = Math.round(value * d);
+    if (Math.abs(n / d - value) < 1e-9) return Number.isInteger(n / d) ? [] : withUnicodeMinus(`${n}/${d}`);
+  }
+  return [];
+};
+
 const guardFor = (question, model) => ({
-  strings: unique([...expectedFor(model), ...model.banned, ...rawKeyTexts(question)]),
+  strings: unique([...expectedFor(model), ...model.answers.flatMap(fractionForms), ...model.banned, ...rawKeyTexts(question)]),
   numbers: model.answers.filter((entry) => Number.isFinite(entry.value)),
 });
 

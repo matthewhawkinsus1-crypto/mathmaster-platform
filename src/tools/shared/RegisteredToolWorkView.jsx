@@ -62,7 +62,7 @@ export default function RegisteredToolWorkView({ toolId, questionData = {}, chil
     // From the question's work area when there is one: its <fieldset disabled>
     // and `inert` close the tool's button without touching the button itself.
     const watched = root.closest?.('[data-work-view-area]') || root;
-    observer.observe(watched, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'style', 'class', 'inert'] });
+    observer.observe(watched, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'style', 'class', 'inert'] });
     return () => observer.disconnect();
   }, []);
   // A closed question reviewed in Work View offers no Check at all (TOOL-13

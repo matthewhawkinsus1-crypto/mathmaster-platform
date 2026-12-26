@@ -24,6 +24,7 @@
 // So every line of the box can be read, however long it is.
 //
 // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/toolOutcomeReach.
+import { enterOneRegressionRow } from './support/regressionOneRow.mjs';
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -60,6 +61,7 @@ const run = Date.now();
 
 // Two wrong tries with different answers, the way toolAttemptOutcome makes them.
 const attemptWrong = async (page, value) => {
+  if (await page.locator('.regression-add, .regression-table').count()) await enterOneRegressionRow(page, ['1', value]);
   await page.evaluate((entry) => {
     const shell = document.querySelector('.mathmaster-tool-shell');
     const setValue = (element, next) => {
@@ -69,6 +71,12 @@ const attemptWrong = async (page, value) => {
       element.dispatchEvent(new Event('change', { bubbles: true }));
     };
     shell.querySelectorAll('input:not([type=hidden]):not([type=radio]):not([type=checkbox])').forEach((element) => setValue(element, entry));
+    // A tool answered by choices alone (the function investigation): with none
+    // made Submit is closed, so the last choice each list offers.
+    shell.querySelectorAll('select').forEach((element) => {
+      const options = [...element.options].filter((option) => option.value);
+      if (options.length) setValue(element, options.at(-1).value);
+    });
   }, value);
   await page.waitForTimeout(150);
   const button = page.locator('.mathmaster-tool-shell button[data-mm-enter-action="submit"], .mathmaster-tool-shell button[data-primary-answer-action="true"]').first();

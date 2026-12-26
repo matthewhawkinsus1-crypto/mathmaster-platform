@@ -72,6 +72,7 @@ export default function StudentProfileDrawer({
   plan = null,
   classRecord = null,
   courseContext = null,
+  isRootAdmin = false,
   supportEvents = [],
   sessionSummaries = [],
   onClose = null,
@@ -187,7 +188,7 @@ export default function StudentProfileDrawer({
 
           {courseContext?.source === 'periodFallback' && (
             <p style={{ margin: '12px 0 0', padding: '8px 10px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
-              This student has no class record, so their course was inferred from their class period. Give them a class in Administration and this becomes authoritative.
+              This student has no class record, so their course was inferred from their class period. {isRootAdmin ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and this becomes authoritative.
             </p>
           )}
         </header>

@@ -13,8 +13,10 @@
  * functions/shared/integrityReviewHolds.mjs): the TEAMS sync holds a raise
  * for exactly these. Pure: reads the support events the workspace holds.
  */
-import { closeIntegrityReviewEvent, openIntegrityReviewList } from '../openIntegrityReviewList.js';
+import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
+import { closeIntegrityReviewEvent, integrityReviewRows } from '../studentSupportSignals.js';
 import { TEACHER_ACTION_KIND, buildTeacherActionItems } from '../teacherActionCenter.js';
+import { recoveryHoldFor } from '../../grading/canonicalGradeProjection.js';
 import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -44,7 +46,7 @@ export const integrityQueue = ({ supportEvents = [], students = [], classes = []
   const studentById = new Map(list(students).filter((student) => student?.id).map((student) => [student.id, student]));
   const classOf = classByStudentId({ students, classes });
   const classById = new Map(list(classes).filter((entry) => entry?.classId).map((entry) => [entry.classId, entry]));
-  return openIntegrityReviewList(supportEvents)
+  return integrityReviewRows(supportEvents, openIntegrityReviews(supportEvents))
     .map((review) => {
       const student = studentById.get(review.studentId) || null;
       const classRecord = classOf.get(review.studentId) || (text(student?.classId) ? classById.get(text(student.classId)) || null : null);
@@ -65,6 +67,40 @@ export const integrityQueue = ({ supportEvents = [], students = [], classes = []
       };
     })
     .filter((row) => !classId || row.classId === classId);
+};
+
+const HELD_WORK = Object.freeze({ warmup: 'Warm-Up', dol: 'DOL' });
+
+/**
+ * Every Recovery held for the teacher: submitted, and MathMaster could not
+ * grade it well enough to score. The rule is the grade export's own
+ * (recoveryHoldFor), so a row here is a grade TEAMS is waiting for. One the
+ * teacher answered with a replacement question waits for the student, and is
+ * not listed. Needs the students' full records.
+ */
+export const heldRecoveries = ({ students = [], assignments = [], classes = [], classId = null } = {}) => {
+  const classOf = classByStudentId({ students, classes });
+  const assignmentById = new Map(list(assignments).map((assignment) => [assignment.id, assignment]));
+  return list(students).flatMap((student) => {
+    const classRecord = classOf.get(student?.id) || null;
+    const studentClassId = classRecord?.classId || text(student?.classId) || null;
+    if (classId && studentClassId !== classId) return [];
+    return Object.keys(student?.sectionRecoveryByAssignment || {}).flatMap((assignmentId) => {
+      const assignment = assignmentById.get(assignmentId);
+      const records = student.sectionRecoveryByAssignment[assignmentId];
+      const sections = (assignment ? recoveryHoldFor({ student, assignment })?.sections || [] : [])
+        .filter((section) => records[section]?.hold?.resolution?.action !== 'issueReplacement');
+      return sections.length ? [{
+        key: `${student.id}|${assignmentId}`,
+        studentId: student.id,
+        assignmentId,
+        assignmentTitle: assignment.title || 'Assignment',
+        classId: studentClassId,
+        className: classRecord?.name || '',
+        work: sections.map((section) => HELD_WORK[section]).join(' and '),
+      }] : [];
+    });
+  });
 };
 
 /*
@@ -131,6 +167,17 @@ export const actionQueue = ({ items = [], classId = null } = {}) => {
     bookkeeping: bookkeeping.length,
     total: open.length,
   };
+};
+
+/**
+ * The Action Center's completed rows (its Status: Completed), newest first;
+ * the grade-export chores as a count, as the open ones are.
+ */
+export const completedActions = ({ items = [], classId = null } = {}) => {
+  const done = list(items).filter((item) => item && item.status === 'completed' && (!classId || item.classId === classId));
+  const when = (item) => Date.parse(text(item.dueAt || item.createdAt)) || 0;
+  const rows = done.filter((item) => item.kind !== TEACHER_ACTION_KIND.GRADE_UPLOAD).sort((a, b) => when(b) - when(a));
+  return { rows, bookkeeping: done.length - rows.length };
 };
 
 /**

@@ -17,7 +17,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { buildAdaptivePreview, previewProfiles, PREVIEW_STUDENTS } from '../../src/platform/assignments/adaptivePreview.js';
+import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
 import { resolveAdaptedTarget } from '../../src/platform/assignments/assignmentAdaptation.js';
+import { generateQuestion } from '../../src/problemGenerator.js';
 import { INSTRUCTIONAL_BAND } from '../../src/platform/profile/studentLearningProfile.js';
 
 const question = (overrides = {}) => ({
@@ -135,6 +137,44 @@ test('a question is marked as not varying even inside an adaptive section when i
   assert.equal(preview.rows[0].varies, false);
 });
 
+// --- different versions, same difficulty ----------------------------------------
+
+const inMode = (mode) => ({ id: 'asn-3', schemaVersion: 5, variantPolicy: { mode, sectionModes: { practice: mode } } });
+const fixedQuestion = question({ id: 'fixed', type: 'multipleChoice', prompt: 'Which is a function?', options: ['A', 'B'], answer: 'A' });
+
+test('"Different versions, same difficulty" is previewed as different versions, not as identical questions', () => {
+  // What the student's screen does with these questions: a version per student
+  // for the first, one for everyone for the second.
+  const versions = (item) => new Set(['s1', 's2', 's3', 's4', 's5'].map((student) => JSON.stringify(generateQuestion(item, `asn-3|${student}|0|variant:0`)))).size;
+  assert.ok(versions(question()) > 1);
+  assert.equal(versions(fixedQuestion), 1);
+
+  const all = buildAdaptivePreview({ assignment: inMode('personalized'), questions: [question(), question({ id: 'q2' })] });
+  assert.equal(all.summary.varying, 0);
+  all.rows.forEach((row) => assert.equal(row.ownVersion, true));
+  assert.equal(all.summary.headline, 'All 2 questions would come in different versions, at the same difficulty for every student. Nothing in this assignment adapts to the student.');
+
+  const some = buildAdaptivePreview({ assignment: inMode('personalized'), questions: [question(), fixedQuestion] });
+  assert.deepEqual(some.rows.map((row) => row.ownVersion), [true, false]);
+  assert.match(some.summary.headline, /^1 of 2 questions would come in different versions.*the same version of the rest/);
+
+  // Chosen, but nothing here can vary: identical is the truth.
+  const none = buildAdaptivePreview({ assignment: inMode('personalized'), questions: [fixedQuestion] });
+  assert.match(none.summary.headline, /^Every student would receive identical questions/);
+  // And "Same questions for all students" stays identical, whatever could vary.
+  const shared = buildAdaptivePreview({ assignment: inMode('shared'), questions: [question()] });
+  assert.equal(shared.rows[0].ownVersion, false);
+  assert.match(shared.summary.headline, /^Every student would receive identical questions/);
+});
+
+test('beside questions that adapt, the ones that only change version are counted too', () => {
+  const preview = buildAdaptivePreview({
+    assignment: { id: 'asn-4', schemaVersion: 5, variantPolicy: { mode: 'adaptive', sectionModes: { practice: 'adaptive', dol: 'personalized' } } },
+    questions: [question(), question({ id: 'dol1', activityRole: 'dol' })],
+  });
+  assert.equal(preview.summary.headline, '1 of 2 questions would change difficulty or depth between these three students. The assigned standard is preserved on all of them. 1 more stays at one difficulty, with a different version for each student.');
+});
+
 // --- what the teacher is told ---------------------------------------------------
 
 test('adaptive practice does vary between the three students', () => {
@@ -179,4 +219,54 @@ test('an empty assignment previews as empty rather than as adapting nothing', ()
 test('the preview roster is frozen so a caller cannot quietly reshape it', () => {
   assert.ok(Object.isFrozen(PREVIEW_STUDENTS));
   PREVIEW_STUDENTS.forEach((student) => assert.ok(Object.isFrozen(student)));
+});
+
+// --- the question a teacher reads ------------------------------------------------
+
+const solvingLinearEquations = () => {
+  const lesson = JSON.parse(readFileSync('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json', 'utf8'));
+  return buildAssignmentV5PreflightModel(lesson, {});
+};
+
+test('a question written with blanks is previewed as a student would get it, and marked an example', () => {
+  const { questions } = solvingLinearEquations();
+  const { rows } = buildAdaptivePreview({ assignment: null, questions });
+  const blanks = rows.filter((row) => /\{\{/.test(questions[row.index].prompt));
+  assert.equal(blanks.length, 11);
+  blanks.forEach((row) => {
+    assert.equal(row.example, true, row.prompt);
+    assert.match(row.prompt, /=/, 'an equation stands where the blank was');
+    // The teacher's own words around the blanks are kept.
+    questions[row.index].prompt.split(/\{\{[^{}]*\}\}/).forEach((words) => assert.ok(row.prompt.includes(words.slice(0, 20)), words));
+  });
+  rows.forEach((row) => assert.doesNotMatch(row.prompt, /[{]{2}|[}]{2}[^}]*$/, 'no blank is shown by its name'));
+  rows.filter((row) => !blanks.includes(row)).forEach((row) => assert.equal(row.example, false));
+});
+
+test('a blank that cannot be filled is a blank, never its name', () => {
+  const { rows } = buildAdaptivePreview({
+    questions: [question({ prompt: 'Solve {{equation}}.', type: 'stepAlgebra' }), question({ prompt: 'Solve {{equation}}.', type: 'stepAlgebra', questionFamily: { id: 'no.such.family' } })],
+  });
+  rows.forEach((row) => assert.deepEqual([row.prompt, row.example], ['Solve ____.', false]));
+});
+
+test('a long prompt is cut between words, and never inside its mathematics', () => {
+  const words = `${'Read this first. '.repeat(9)}Then solve`;
+  const [prose, math] = buildAdaptivePreview({
+    questions: [question({ prompt: `${words} the equation for x.` }), question({ prompt: `${'Read this now. '.repeat(10)}$3x + 12 = 45 - 8x$ for x.` })],
+  }).rows;
+  assert.ok(prose.prompt.length <= 161 && prose.prompt.endsWith('…'));
+  assert.ok(`${words} the equation for x.`.startsWith(`${prose.prompt.slice(0, -1)} `), 'whole words');
+  assert.doesNotMatch(math.prompt, /\$/, 'no half of an equation');
+});
+
+test('the preview and the Pre-Flight note count the same questions as different for each student', () => {
+  const { questions, questionGeneration } = solvingLinearEquations();
+  const lesson = JSON.parse(readFileSync('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json', 'utf8'));
+  assert.equal(lesson.variantPolicy.sectionModes.warmup, 'shared');
+  const { summary } = buildAdaptivePreview({ assignment: lesson, questions });
+  const note = questionGeneration.notes[0];
+  assert.match(note, /^8 questions generate a different version for each student from a Question Family\. 3 more could, but are in a section set to the same questions for all students, so everyone sees one version\.$/);
+  assert.equal(summary.versioned, 8);
+  assert.match(summary.headline, /^8 of \d+ questions would come in different versions/);
 });

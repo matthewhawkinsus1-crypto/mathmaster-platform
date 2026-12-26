@@ -28,11 +28,12 @@ import { figureEquationLines } from '../../src/platform/workflow/figureMatch.js'
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { closeEngine, loadEngine, renderEngine } from './helpers/actionBarRender.mjs';
 
-const lessonQuestions = (file) => {
-  const parsed = parseAssignmentBlueprintText(readFileSync(new URL(`../../teacher-import-jsons/${file}`, import.meta.url), 'utf8'));
+const questionsOf = (text) => {
+  const parsed = parseAssignmentBlueprintText(text);
   const model = buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parsed.assignmentV5, {}), {});
   return validateAssignmentQuestions(flattenV5Sections(model.assignmentV5), {});
 };
+const lessonQuestions = (file) => questionsOf(readFileSync(new URL(`../../teacher-import-jsons/${file}`, import.meta.url), 'utf8'));
 const stored = (file, questionId) => {
   const question = lessonQuestions(file).find((entry) => entry.questionId === questionId);
   assert.ok(question, `${file} ${questionId}`);
@@ -57,12 +58,18 @@ const WALKED = [
   [`${M3}/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json`, 'm3l3h-cw-17'],
   [`${M3}/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json`, 'm3l3h-pr-9'],
 ];
+// Our own two polynomial sorts, given a worked solution that names each card by its number.
+const namedByNumber = (questionId) => {
+  const raw = JSON.parse(readFileSync(new URL('../fixtures/lessons/Polynomial_Operations.json', import.meta.url), 'utf8'));
+  const sort = raw.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === questionId);
+  const labels = new Map(sort.categories.map((category) => [category.id, category.label]));
+  sort.solutionReview.reasoning = sort.figures.map((figure, index) => `Card ${index + 1} (${figure.text}) goes in “${labels.get(figure.category)}”.`);
+  return questionsOf(JSON.stringify(raw)).find((entry) => entry.questionId === questionId);
+};
 // Sorts whose worked solution names each card by its number ("Card 1 (5) …").
 const NAMED_BY_NUMBER = [
   ['algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions.json', 'l2-pr-8'],
   ['algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json', 'l3m-cw-4'],
-  ['algebra2-honors-module2/L1_Operations_on_Polynomials.json', 'opp-cw-1'],
-  ['algebra2-honors-module2/L1_Operations_on_Polynomials.json', 'opp-pr-15'],
 ];
 
 before(async () => { await loadEngine(); });
@@ -87,8 +94,9 @@ test('the walkthrough\'s sorts are no longer shown in their authored order, and 
 });
 
 test('a sort whose wording names its cards by number keeps the order that wording was written for', () => {
-  for (const [file, questionId] of NAMED_BY_NUMBER) {
-    const question = stored(file, questionId);
+  const named = [...NAMED_BY_NUMBER.map(([file, questionId]) => stored(file, questionId)), namedByNumber('polyops-cw-1'), namedByNumber('polyops-pr-3')];
+  for (const question of named) {
+    const { questionId } = question;
     assert.equal(sortOrderNamedByNumber(question), true, questionId);
     assert.deepEqual(ids(prepared(question)), ids(question), `${questionId} keeps its order`);
   }

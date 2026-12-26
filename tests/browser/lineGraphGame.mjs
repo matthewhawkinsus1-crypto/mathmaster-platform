@@ -42,6 +42,7 @@
 // to name, they hold the countdown to the round's own kind, whatever comes
 // first.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -131,7 +132,6 @@ await import(path.join(repo, 'tests/integration/support/emulatorTransactions.mjs
 const functionsIndex = require(path.join(repo, 'functions/platformEntry.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const db = admin.firestore();
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const { generateLineQuestion } = await import(path.join(repo, 'functions/shared/lineGraphGenerator.mjs'));
 const { latticePointsInView, slopeOf, yInterceptOf } = await import(path.join(repo, 'functions/shared/lineGraphMath.mjs'));
 const { lineGraphFormatOfMode, lineLockoutMs } = await import(path.join(repo, 'functions/shared/lineGraphRules.mjs'));

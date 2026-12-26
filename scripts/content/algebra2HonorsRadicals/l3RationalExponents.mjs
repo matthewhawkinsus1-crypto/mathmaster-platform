@@ -314,7 +314,7 @@ const classwork = [
   },
   {
     questionId: 'a2r3-cw-6',
-    ...teks('A2.7G', 'A2.6B'),
+    ...teks('A2.7G', 'A.11B'),
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
@@ -322,10 +322,10 @@ const classwork = [
     calculatorPolicy: 'scientific',
     directionSteps: ['Find the power with a positive exponent.', 'Divide.', 'Subtract from 512.', 'Find the maximum for the second lifter.'],
     responses: [
-      number('power', '$168^{8/5}$ ≈ (nearest whole number)', '3635', { numericTolerance: 1 }),
-      number('quotient', '$146{,}230 \\div 168^{8/5}$ ≈ (nearest tenth)', '40.2', { numericTolerance: 0.1 }),
-      number('mass', 'M ≈ (kilograms, nearest whole number)', '472', { numericTolerance: 1 }),
-      number('cyp', 'For B = 80 kilograms, M ≈ (kilograms, nearest whole number)', '380', { numericTolerance: 1 }),
+      number('power', '$168^{8/5}$ ≈ (nearest whole number)', '3635', { numericTolerance: 0.5 }),
+      number('quotient', '$146{,}230 \\div 168^{8/5}$ ≈ (nearest tenth)', '40.2', { numericTolerance: 0.05 }),
+      number('mass', 'M ≈ (kilograms, nearest whole number)', '472', { numericTolerance: 0.5 }),
+      number('cyp', 'For B = 80 kilograms, M ≈ (kilograms, nearest whole number)', '380', { numericTolerance: 0.5 }),
     ],
     hints: [
       'What does the negative exponent in B^(−8/5) tell you to do with 146,230?',
@@ -347,7 +347,7 @@ const classwork = [
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
-    prompt: tex`Simplify expressions with rational exponents. Simplify $y^{1/7}\cdot y^{4/7}$ and $x^{-2/3}$; a simplified answer has no negative exponents and no fractional exponent in a denominator. Then simplify $x^{1/5}\cdot x^{2/5}$ and $y^{-3/4}$.`,
+    prompt: tex`Simplify expressions with rational exponents. Simplify $y^{1/7}\cdot y^{4/7}$ and $x^{-2/3}$; a simplified answer has no negative exponents and no fractional exponent in a denominator. Then simplify $x^{1/5}\cdot x^{2/5}$ and $y^{-3/4}$. Use fraction exponents, not roots.`,
     directionSteps: ['Add the exponents of the first product.', 'Rewrite the second power with a positive exponent.', 'Clear the fractional exponent from the denominator.', 'Simplify the last two the same way.'],
     responses: [
       simplest('product', 'y^(1/7) · y^(4/7) =', 'y^(5/7)'),
@@ -384,8 +384,8 @@ const classwork = [
     // The last hint ends at (2x²)^(2/6) and these boxes take a radical only:
     // the labels name the form, as the power-of-2 box names its own.
     responses: [
-      simplest('power16', '⁶√16 as a power of 2', '2^(2/3)'),
-      simplest('quotient', '⁶√16 / ∛2 =', '∛2'),
+      simplest('power16', '⁶√16 as a power of 2, with the exponent in lowest terms', '2^(2/3)'),
+      simplest('quotient', '⁶√16 / ∛2, as a radical', '∛2'),
       simplest('index', '⁶√(4x⁴) as a radical with a smaller index', '∛(2x^2)'),
       simplest('cyp1', '⁴√4 / √2 =', '1'),
       simplest('cyp2', '⁶√(16x²) as a radical with a smaller index', '∛(4x)'),
@@ -413,7 +413,7 @@ const classwork = [
     // "Multiply out the numerator": the box takes (y + 2y^(1/2) + 1)/(y − 1) and
     // refuses (y^(1/2) + 1)²/(y − 1), which breaks none of the four rules CW 10
     // states, with "not in simplest form" (the last hint squares it out too).
-    prompt: tex`A conjugate with exponents. Simplify $\dfrac{y^{1/2} + 1}{y^{1/2} - 1}$ by multiplying by the conjugate of the denominator, and multiply out the numerator. Then simplify $\dfrac{x^{1/2} - 1}{x^{1/2} + 1}$ the same way.`,
+    prompt: tex`A conjugate with exponents. Use fraction exponents, not roots. Simplify $\dfrac{y^{1/2} + 1}{y^{1/2} - 1}$ by multiplying by the conjugate of the denominator, and multiply out the numerator. Then simplify $\dfrac{x^{1/2} - 1}{x^{1/2} + 1}$ the same way.`,
     directionSteps: ['Name the conjugate of the denominator.', 'Multiply the denominator by its conjugate.', 'Simplify the first quotient, with its numerator multiplied out.', 'Simplify the second quotient the same way.'],
     responses: [
       choice('conjugate', 'The conjugate of $y^{1/2} - 1$ is', ['y^(1/2) + 1', '1 − y^(1/2)', 'y − 1', 'y^(−1/2)'], 'y^(1/2) + 1'),
@@ -543,7 +543,7 @@ const practice = [
     directionSteps: ['Write the radical in exponential form.', 'Write the power in radical form.'],
     // "Radical form" alone allowed (⁵√y)³, which the box refused (RADICAL_FORM).
     responses: [
-      simplest('exponential', 'Exponential form', 'x^({{m}}/{{n}})'),
+      simplest('exponential', 'Exponential form, with a fraction exponent', 'x^({{m}}/{{n}})'),
       simplest('radical', `Radical form, ${RADICAL_FORM}`, 'root({{b}})(y^{{a}})'),
     ],
     hints: [
@@ -600,7 +600,7 @@ const practice = [
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
-    prompt: tex`Simplify $ {{k}}x^{-{{a}}/{{n}}} $ so it has no negative exponent and no fractional exponent in a denominator.`,
+    prompt: tex`Simplify $ {{k}}x^{-{{a}}/{{n}}} $ so it has no negative exponent and no fractional exponent in a denominator. Use fraction exponents, not roots.`,
     directionSteps: ['Rewrite with a positive exponent.', 'Clear the fractional exponent from the denominator.'],
     responses: [simplest('simplified', 'Simplified', '({{k}}x^({{b}}/{{n}}))/x')],
     hints: [
@@ -623,7 +623,7 @@ const practice = [
   },
   {
     questionId: 'a2r3-p-6',
-    ...teks('A2.7G', 'A2.6B'),
+    ...teks('A2.7G', 'A.11B'),
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
@@ -631,8 +631,8 @@ const practice = [
     calculatorPolicy: 'scientific',
     directionSteps: ['Find the power with a positive exponent.', 'Divide.', 'Subtract from 512.'],
     responses: [
-      number('power', '${{B}}^{8/5}$ ≈ (nearest whole number)', '{{P}}', { numericTolerance: 1 }),
-      number('mass', 'M ≈ (kilograms, nearest whole number)', '{{M}}', { numericTolerance: 1 }),
+      number('power', '${{B}}^{8/5}$ ≈ (nearest whole number)', '{{P}}', { numericTolerance: 0.5 }),
+      number('mass', 'M ≈ (kilograms, nearest whole number)', '{{M}}', { numericTolerance: 0.5 }),
     ],
     hints: ['What does the negative exponent in B^(−8/5) tell you to do?', '146,230 · B^(−8/5) = 146,230 ÷ B^(8/5). Put 8/5 in parentheses on the calculator.'],
     scaffold: backUp('B^(−8/5) equals…', ['1/B^(8/5)', '−B^(8/5)'], '1/B^(8/5)'),
@@ -658,7 +658,7 @@ const practice = [
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
-    prompt: tex`Simplify $\sqrt[{{n}}]{ {{c2}}x^{ {{e}} } }$. Assume $x$ is positive. Reduce the index.`,
+    prompt: tex`Simplify $\sqrt[{{n}}]{ {{c2}}x^{ {{e}} } }$. Assume $x$ is positive. Reduce the index. Write the answer as a radical.`,
     directionSteps: ['Write the radical with a rational exponent.', 'Reduce the exponent.', 'Write the answer as a radical with the smaller index.'],
     responses: [simplest('simplified', 'Simplified', 'root({{h}})({{c}}x{{k|pow}})')],
     hints: ['Is {{c2}}x^{{e}} a perfect square? Of what?', '{{c2}}x^{{e}} = ({{c}}x{{k|pow}})², so the exponent 2/{{n}} reduces: halve the index.'],
@@ -688,7 +688,7 @@ const practice = [
     // The back-up step's ∛(7²) shows where the power goes; this box takes the
     // power worked out (⁴√8), and refused ⁴√(2³) as "not in simplest form".
     responses: [
-      number('value', '${{b}}^{ {{m}}/{{n}} }$ ≈ (nearest hundredth)', '{{v}}', { numericTolerance: 0.01 }),
+      number('value', '${{b}}^{ {{m}}/{{n}} }$ ≈ (nearest hundredth)', '{{v}}', { numericTolerance: 0.005 }),
       simplest('radical', tex`\${{b}}^{ {{m}}/{{n}} }$ in radical form, ${RADICAL_FORM_WORKED_OUT}`, 'root({{n}})({{bm}})'),
     ],
     hints: [
@@ -712,7 +712,7 @@ const practice = [
   },
   {
     questionId: 'a2r3-p-7',
-    ...teks('A2.7G', 'A2.6B'),
+    ...teks('A2.7G', 'A.11B'),
     studentActions: ['multipleResponses'],
     dok: 3,
     difficultyBand: 4,
@@ -823,7 +823,7 @@ const practice = [
     directionSteps: ['Write the radicand as a power of a monomial.', 'Write the root with a rational exponent and reduce it.', 'Write the answer in simplest radical form.'],
     responses: [
       expression('base', '16x⁴y¹² = ( ? )⁴', '2xy^3'),
-      expression('reduced', '⁸√(16x⁴y¹²) as a square root', '√(2xy^3)'),
+      expression('reduced', '⁸√(16x⁴y¹²) as a square root', '√(2xy^3)', { acceptedAnswers: ['√(2y^3x)', '√(xy^3*2)', '√(x*2y^3)', '√(y^3*2x)', '√(y^3*x*2)', '√(2(xy^3))', 'y√(2xy)'] }),
       simplest('simplified', 'Simplest radical form', 'y√(2xy)'),
     ],
     hints: [
@@ -936,7 +936,7 @@ const dol = [
     studentActions: ['multipleResponses'],
     dok: 2,
     difficultyBand: 3,
-    prompt: tex`Simplify $ {{k}}x^{-{{a}}/{{n}}} $ so it has no negative exponent and no fractional exponent in a denominator.`,
+    prompt: tex`Simplify $ {{k}}x^{-{{a}}/{{n}}} $ so it has no negative exponent and no fractional exponent in a denominator. Use fraction exponents, not roots.`,
     directionSteps: ['Rewrite with a positive exponent.', 'Clear the fractional exponent from the denominator.'],
     responses: [
       simplest('positive', 'With a positive exponent: {{k}} / ?', 'x^({{a}}/{{n}})'),

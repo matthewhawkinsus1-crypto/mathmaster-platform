@@ -13,6 +13,7 @@
 //     otherwise exactly as before;
 //   - nothing is written.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -79,7 +80,6 @@ Module._load = function load(request, ...rest) {
 };
 const backend = functionsRequire('./platformEntry.js');
 Module._load = loadModule;
-const { ROOT_ADMIN_EMAIL } = functionsRequire('./lib/auth.js');
 // As shipped (R2, requestDistrictFromAccount), the request wrapper reads a caller's own record (a teacher's staff
 // record, a student's roster row) when the sign-in carries no district label, through firebase-admin, which it loads
 // only then, after the stand-in above is gone. Here it reads this test's store through this reader instead (as

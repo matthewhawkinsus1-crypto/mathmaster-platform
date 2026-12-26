@@ -11,6 +11,7 @@
 // (tests/platform/helpers/wrappedFunctionsHarness.mjs fakeAdminAuth), and
 // every call is compared side by side in every case of this file.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -27,7 +28,6 @@ before(() => { restoreR2Switches = standInR2SwitchesOff(); });
 after(() => { restoreR2Switches(); });
 
 const require = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
 // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
 const { STUDENT_CLASS_HAS_NO_DISTRICT } = require('../../functions/lib/districtRequest.js');
 
@@ -154,7 +154,8 @@ test('accountsFunctions: the other twenty-eight callables, wrapped, behave exact
     listClassJoinCodes: { codes: 'U P P A A A A A A P P' },
     listSignInAccess: { access: 'U P P A A A A A A P P' },
     createStudentAccount: { 'a new student': 'U P P P P P P A P P P', 'no student': 'U P P P P P P I I P P' },
-    assignStudentToTeacher: { 'the student': 'U P P P P P P A P P P', 'no student': 'U P P P P P P I I P P' },
+    // Refused for a student in a class: the class sets the teacher.
+    assignStudentToTeacher: { 'the student': 'U P P P P P P F F P P', 'no student': 'U P P P P P P I I P P' },
     listClasses: { all: 'U P P A A A A A A P P', 'one class': 'U P P A A A A A A P P' },
     saveClass: { 'the class renamed': 'U P P P P P P A P P P', 'no class': 'U P P P P P P I I P P' },
     setClassStatus: { archive: 'U P P P P P P A P P P', 'an unknown action': 'U P P P P P P A P P P' },
@@ -302,7 +303,10 @@ test('setAssignmentReadScope: the read-scope flag never changes without its audi
 test('accountsFunctions: which functions reached a write in this proof, and why the others do not write', () => {
   // Reads by design: their success path is an answer, which their tables show.
   // (saveClass, which threw before the spine's fix 0097d4808, now writes.)
+  // assignStudentToTeacher refuses this student, who is in a class; it writes
+  // for one who is not in tests/integration/accessMoves.test.mjs.
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [
+    'assignStudentToTeacher',
     'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
   ]);
 });

@@ -52,6 +52,7 @@ import {
   questionSetRoundOutcome,
   questionSpecsFromReceipts,
 } from './liveChallengeResponses.mjs';
+import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_PACE_SHOWN } from './liveChallengeSwitches.mjs';
 import { RANK_DIRECTION, normalizeRankingSpec } from './liveChallengeRanking.mjs';
 import { PLACEMENT_CURVE, SCORING_STRATEGY_ID, getScoringStrategy, isRegisteredScoringStrategy } from './liveChallengeScoring.mjs';
 import { canonicalSolverRaceDifficulty, canonicalSolverRaceFocus } from './solverRace.mjs';
@@ -135,7 +136,8 @@ const MISS_PENALTY_UNITS = SCORE_UNIT / 20;
 /** Completed work minus the miss penalty, never below zero. Exact. */
 export const questionSetWorkScore = (summary = {}) => {
   const units = Number.isInteger(summary.scoreUnits) ? summary.scoreUnits : Math.round((Number(summary.scoreTotal) || 0) * SCORE_UNIT);
-  const misses = Math.max(0, Math.floor(Number(summary.incorrectAttempts) || 0));
+  // Nothing is taken off where the round's attempts say so (LC-4).
+  const misses = globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && summary.missesFree ? 0 : Math.max(0, Math.floor(Number(summary.incorrectAttempts) || 0));
   return Math.max(0, units - misses * MISS_PENALTY_UNITS) / SCORE_UNIT;
 };
 
@@ -167,7 +169,8 @@ const ROUND_STRUCTURES = Object.freeze({
       performance: questionSetWorkScore(summary),
       workScore: questionSetWorkScore(summary),
       // Completed work (targets found count fractionally), then how cleanly it
-      // was done, then how early the last correct completion came.
+      // was done. Equal on both is a tie: time is kept for the record and never
+      // decides a place (docs/plans/2026-12-22-live-challenge-game-design.md, LC-6).
       scoreTotal: Number(summary.scoreTotal) || 0,
       accuracy: finiteOrNull(summary.accuracy),
       lastCorrectCompletionElapsedMs: summary.questionsCorrect > 0 || summary.scoreTotal > 0
@@ -182,7 +185,6 @@ const ROUND_STRUCTURES = Object.freeze({
       metrics: [
         { key: 'workScore', direction: RANK_DIRECTION.HIGHER_IS_BETTER },
         { key: 'accuracy', direction: RANK_DIRECTION.HIGHER_IS_BETTER },
-        { key: 'lastCorrectCompletionElapsedMs', direction: RANK_DIRECTION.LOWER_IS_BETTER },
       ],
     }),
   }),
@@ -226,10 +228,15 @@ const DEFAULT_ROUND_LIMITS = Object.freeze({
  * the console and for the class memory that fills it in again
  * (liveChallengeClassMemory.mjs), so a remembered game always shows as a
  * choice the console has.
+ *
+ * While a round's clock comes from its question (LIVE_CHALLENGE_CAREFUL_CLOCK),
+ * 45 is the usual clock and nothing shorter changes it (liveChallengeRoundTiming.mjs
+ * clockTimesCarefulFor), so the two choices that would do nothing are not offered.
  */
 export const CLASSIC_SETUP_CHOICES = Object.freeze({
   roundCounts: Object.freeze([5, 8, 10, 12, 15, 20]),
-  roundSeconds: Object.freeze([20, 30, 45, 60, 90]),
+  // With a pace, the settings that stand for Quick, Regular and More time (liveChallengePace.mjs).
+  roundSeconds: (globalThis.__LIVE_CHALLENGE_PACE__ ?? LIVE_CHALLENGE_PACE_SHOWN) ? Object.freeze([30, 45, 90]) : (globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ?? LIVE_CHALLENGE_CAREFUL_CLOCK) ? Object.freeze([45, 60, 90]) : Object.freeze([20, 30, 45, 60, 90]),
 });
 
 const normalizeRoundLimits = (id, raw) => {
@@ -468,7 +475,7 @@ export const systemsRushMode = defineChallengeMode({
  *
  * Every item is one target (its line), so the question-set machinery the
  * rush proved — per-player issue, allTargets receipts, ranking by work, then
- * accuracy, then time — applies unchanged. Offered to teachers since whole
+ * accuracy — applies unchanged. Offered to teachers since whole
  * classes were certified playing it (tests/integration/lineGraphLaunch); a
  * mode set back to `teacherSelectable: false` would launch for the platform
  * administrator only again, as a preview (createLiveChallenge), and the
@@ -524,7 +531,7 @@ export const lineGraphSprintMode = lineGraphMode({
   format: LINE_GRAPH_FORMAT.SPRINT,
   label: 'Graph the Line: Sprint',
   projectorLabel: 'Graph the Line Sprint',
-  description: 'A set of graphs in a row: most right, then fewest misses, then fastest finish.',
+  description: 'A set of graphs in a row: most right, then fewest misses.',
   questionsPerRound: LINE_SPRINT_MAX_POOL,
 });
 

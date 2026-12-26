@@ -6,6 +6,7 @@ import {
   applyBalancedOperation,
   equationToLatex,
   expressionsEquivalent,
+  finalFormIssue,
   isSolvedEquation,
   parseEquationInput,
 } from '../../functions/shared/algebra/algebraAstEngine.mjs';
@@ -639,11 +640,20 @@ test('equation: the budget admits every state the balance produces — successiv
   const LENS = { type: 'stepAlgebra', prompt: 'Solve for u.', equation: '1/f = 1/u + 1/v', solveFor: 'u' };
   assert.equal(parity(LENS, equationWork({ left: 'u', right: '1 / (1 / f - 1 / v)' }), 'lens').isCorrect, true);
   assert.equal(parity(LENS, equationWork({ left: 'u', right: '1 / (1 / f + 1 / v)' }), 'lens wrong').isCorrect, false);
-  // A side still carrying ten unsimplified terms (the floor) is read: x is
-  // isolated once it simplifies to x. (The engine-driven batteries in review
-  // never produced a side longer than 7 links.)
+  // A side still carrying ten unsimplified terms (the floor) is read. (The
+  // engine-driven batteries in review never produced a side longer than 7
+  // links.) Beside x alone, it is finished and right, and a wrong one is wrong.
+  assert.equal(parity(LINEAR, equationWork({ left: 'x', right: '(15 + 6 + 2 - 8 + 4 - 4 + 1 - 1 + 5 - 5) / 3' }), 'padded').isCorrect, true);
+  const wrongPadded = parity(LINEAR, equationWork({ left: 'x', right: '(18 + 6 + 2 - 8 + 4 - 4 + 1 - 1 + 5 - 5) / 3' }), 'padded wrong');
+  assert.deepEqual([wrongPadded.isComplete, wrongPadded.isCorrect], [true, false]);
+  // On x's own side it is read too, as x and nothing else, and named as what is
+  // left: x is not alone, so it is not finished (LETTER-ALONE-FINISHES; it was
+  // marked right before).
   const padded = { left: '(3 x + 6 + 2 - 8 + 4 - 4 + 1 - 1 + 5 - 5) / 3', right: '5' };
-  assert.equal(parity(LINEAR, equationWork(padded), 'padded').isCorrect, true);
+  assert.equal(isSafeStudentExpression(padded.left), true);
+  assert.equal(finalFormIssue({ ...padded, variable: 'x', objective: { kind: 'isolate', variable: 'x' } })?.kind, 'notAlone');
+  const own = parity(LINEAR, equationWork(padded), 'padded on its own side');
+  assert.deepEqual([own.isComplete, own.isCorrect], [false, false]);
 });
 
 // ===========================================================================
@@ -987,7 +997,7 @@ test('legacy responses: an old key the server cannot read back exactly keeps the
   // The equation half of an old key is DISPLAY LaTeX (equationToLatex), which
   // drops what separates two factors. Each key below is what the old workspace
   // wrote for an isolated (so complete, so submittable) engine state of a
-  // CORRECT solve. Read back, r * t is the name `rt` and t * 7 the name `t7`,
+  // CORRECT solve, as finished work was judged then. Read back, r * t is the name `rt` and t * 7 the name `t7`,
   // and the solve was re-marked WRONG; `b1` and `Area2` cannot be told from
   // b * 1 and Area * 2.
   const RATE = { type: 'stepAlgebra', prompt: 'Solve for t.', equation: 'd = r*t', solveFor: 't' };
@@ -1007,11 +1017,16 @@ test('legacy responses: an old key the server cannot read back exactly keeps the
   ];
   assert.deepEqual(lossy.map(([, value]) => value.match(/rt|t7|b1|Area2/)?.[0]), ['rt', 't7', 'b1', 'Area2']);
   for (const [question, value] of lossy) {
-    // Each is a complete, correct state on the structured path.
+    // Each was a complete, correct state when it was saved. New work on the structured path: the last two still are. The
+    // first two keep the letter's side as written, (r t)/r and (0.7t)/0.7, so the letter is not alone and they are not
+    // finished (LETTER-ALONE-FINISHES). Whatever new work gets, the OLD key below is never re-marked.
     const state = question === NAMED ? parseEquationInput(NAMED) : question === SUBSCRIPT
       ? solveOnBalance(SUBSCRIPT, [['subtract', 'b1'], ['divide', 'm']])
       : solveOnBalanceUnsimplified(question, question === RATE ? [['divide', 'r']] : [['subtract', '1.3'], ['divide', '0.7']]);
-    assert.equal(parity(question, equationWork(state), value).isCorrect, true, value);
+    const now = parity(question, equationWork(state), value);
+    const alone = question === SUBSCRIPT || question === NAMED;
+    assert.deepEqual([now.isComplete, now.isCorrect], [alone, alone], value);
+    if (!alone) assert.equal(parity(question, equationWork({ ...state, [state.right.includes('t') ? 'right' : 'left']: 't' }), `${value}, simplified`).isCorrect, true, value);
     assert.equal(stepAlgebraQuestionGrader.accepts(opaque(question, value)), false, value);
     const result = legacy(question, value);
     assert.equal(result.graded, false, value);

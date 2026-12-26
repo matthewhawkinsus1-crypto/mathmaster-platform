@@ -100,9 +100,13 @@ export const groupRecoveryOpportunitiesByAssignment = (opportunities = []) => li
  *
  * One toast for everything new at once, never one per section: two Recoveries
  * opening at the end of the same class period is one piece of news.
+ *
+ * Not over Home (`onHome`), whose own card for each Recovery is right there,
+ * marked NEW: the pop-up said "They are listed on Home" on Home, and half
+ * covered it on a phone. A question a teacher replaced is still said there.
  */
-export const recoveryNotice = (opportunities = []) => {
-  const fresh = list(opportunities).filter((opportunity) => opportunity?.notify);
+export const recoveryNotice = (opportunities = [], { onHome = false } = {}) => {
+  const fresh = list(opportunities).filter((opportunity) => opportunity?.notify && (!onHome || opportunity.replacementIssued));
   if (!fresh.length) return null;
   if (fresh.length === 1) {
     const [only] = fresh;

@@ -16,9 +16,18 @@
  * questionPreflightFindings.js), copied in and out by the browser.
  * useQuestionPreflightFindings.js starts the worker, keeps only the newest
  * request, and ends it when the editor closes.
+ *
+ * It also works out the answers a teacher's printed key shows
+ * (assignmentAnswerKeyLines.js), which need the same reviews and graders: 3 KB
+ * more here against 703 KB for a worker of their own. answerKeyRequest.js
+ * starts one for that, asks once and ends it.
  */
+import { answerKeyLines } from '../resources/assignmentAnswerKeyLines.js';
 import { answerEditorPreflightRequest } from './questionPreflightFindings.js';
 
 self.addEventListener('message', (event) => {
-  self.postMessage(answerEditorPreflightRequest(event.data));
+  const { answerKeyFor } = event.data ?? {};
+  self.postMessage(answerKeyFor
+    ? { lines: answerKeyFor.map((question) => answerKeyLines(question)) }
+    : answerEditorPreflightRequest(event.data));
 });

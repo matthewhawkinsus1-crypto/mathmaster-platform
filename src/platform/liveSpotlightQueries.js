@@ -16,6 +16,17 @@ const normalizeStudentIds = (studentIds = []) => [...new Set(
     .filter(Boolean),
 )];
 
+/**
+ * The students of a class a Spotlight query may name: those whose OWN roster
+ * row holds this class id. The rule reads each one's `classId`, and one student
+ * who fails it refuses the whole group of eight. The class's roster on screen
+ * also holds students placed by period alone (studentsInClass), whom Spotlight
+ * cannot reach: asking a student to present needs the same class id.
+ */
+export const spotlightWatchableStudents = (students = [], classId = '') => (
+  classId ? students.filter((student) => student?.classId === classId) : []
+);
+
 export const activeTeacherSpotlightQuery = (db, {
   teacherEmail,
   classId,

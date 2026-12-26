@@ -43,7 +43,7 @@ import {
   tableAuditRows,
 } from './representationMath';
 import { DEFAULT_LINEAR_GRAPH_BOUNDS, LINEAR_KIND_LABELS, spokenLinearCard } from './linearCardLabels.js';
-import { SubmitText } from '../shared/ToolRuntimeContext';
+import { SubmitButton, SubmitText } from '../shared/ToolRuntimeContext';
 import { linearMismatchFeedbackText } from './linearMismatchFeedback.js';
 
 const inputStyle = { display: 'block', width: '100%', padding: 10, marginTop: 5, border: '1px solid var(--mm-tint-border)', borderRadius: 8 };
@@ -505,7 +505,7 @@ export default function RepresentationMatch({ questionData = {}, onAction }) {
             onSelect={setMismatchKind}
             renderItem={(card) => <><strong style={{ textTransform: 'capitalize' }}>{card.kind}</strong><div style={{ marginTop: 5, color: 'var(--mm-text-muted)' }}>{card.kind === 'equation' ? <MathDisplay value={card.value} format="ascii-math" inline /> : card.value}</div></>}
           />
-          <button type="button" data-work-view-check="true" onClick={check} disabled={!mismatchKind} style={{ ...buttonStyle, marginTop: 12, opacity: mismatchKind ? 1 : .55 }}><SubmitText>Check mismatch</SubmitText></button>
+          <SubmitButton type="button" data-work-view-check="true" onClick={check} disabled={!mismatchKind} style={{ ...buttonStyle, marginTop: 12, opacity: mismatchKind ? 1 : .55 }}><SubmitText>Check mismatch</SubmitText></SubmitButton>
         </> : null}
 
         {mode === 'tableAudit' ? <>
@@ -522,13 +522,13 @@ export default function RepresentationMatch({ questionData = {}, onAction }) {
             gap={8}
             renderItem={(row, index) => <>Row {index + 1}: ({row[0]}, {row[1]})</>}
           />
-          <button type="button" data-work-view-check="true" onClick={check} disabled={badRow == null} style={{ ...buttonStyle, marginTop: 12, opacity: badRow == null ? .55 : 1 }}><SubmitText>Check row</SubmitText></button>
+          <SubmitButton type="button" data-work-view-check="true" onClick={check} disabled={badRow == null} style={{ ...buttonStyle, marginTop: 12, opacity: badRow == null ? .55 : 1 }}><SubmitText>Check row</SubmitText></SubmitButton>
         </> : null}
 
         {mode === 'graphMatch' ? <>
           <p><strong>Target equation:</strong> {targetSet?.equation ? <MathDisplay value={targetSet.equation} format="ascii-math" inline /> : 'Match the target relationship.'}</p>
           <GraphChoices sets={sets} value={graphId} onSelect={setGraphId} bounds={graphMatchBounds} />
-          <button type="button" data-work-view-check="true" onClick={check} disabled={!graphId} style={{ ...buttonStyle, marginTop: 12, opacity: graphId ? 1 : .55 }}><SubmitText>Check graph</SubmitText></button>
+          <SubmitButton type="button" data-work-view-check="true" onClick={check} disabled={!graphId} style={{ ...buttonStyle, marginTop: 12, opacity: graphId ? 1 : .55 }}><SubmitText>Check graph</SubmitText></SubmitButton>
         </> : null}
 
         {mode === 'linearConnections' && linearTask === 'group' ? <div className="mathmaster-line-sort" style={{ textAlign: 'left' }}>
@@ -607,7 +607,7 @@ export default function RepresentationMatch({ questionData = {}, onAction }) {
               </select>
             </label>
           ) : null}
-          <button type="button" data-work-view-check="true" onClick={check} disabled={!mismatchSelection} style={{ ...buttonStyle, marginTop: 12, opacity: mismatchSelection ? 1 : .55 }}><SubmitText>Check answer</SubmitText></button>
+          <SubmitButton type="button" data-work-view-check="true" onClick={check} disabled={!mismatchSelection} style={{ ...buttonStyle, marginTop: 12, opacity: mismatchSelection ? 1 : .55 }}><SubmitText>Check answer</SubmitText></SubmitButton>
         </> : null}
 
         {feedback ? (() => {

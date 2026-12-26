@@ -271,7 +271,8 @@ const analysisAnswerFormatFor = (part) => {
  * example, the only informative part, was clipped away.
  *
  * The sentence and the example now live above the field, where they wrap, and
- * the placeholder keeps only the short form. The wording itself comes from
+ * the field is left empty: an example inside it looked like an answer already
+ * typed. The wording itself comes from
  * answerFormatHints, the same source the multi-answer fields use, so the two
  * surfaces cannot drift into describing the same format differently.
  */
@@ -1686,9 +1687,8 @@ export default function InteractiveGraphWorkspace({
                       </button>}
                     </div>
                     {/* Named by its part, as the point cards are. Without a name of
-                        its own the field was called by its placeholder — the
-                        format example "[2, ∞)" — or, with none, "Math answer". */}
-                    <MathInput value={analysis.answers[part.id] || ''} onChange={(value) => analysisHistory.setValue((current) => ({ ...current, answers: { ...current.answers, [part.id]: value } }))} toolProfile={analysisKeypadProfile(part)} answerFormat={analysisAnswerFormatFor(part)} showToolsInitially compact={analysisKeypadProfile(part) === 'interval'} fieldOwnRow={analysisKeypadProfile(part) === 'interval'} ariaLabel={toPlainMath(part.label)} placeholder={answerShape.example} inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
+                        its own the field was called "Math answer". */}
+                    <MathInput value={analysis.answers[part.id] || ''} onChange={(value) => analysisHistory.setValue((current) => ({ ...current, answers: { ...current.answers, [part.id]: value } }))} toolProfile={analysisKeypadProfile(part)} answerFormat={analysisAnswerFormatFor(part)} showToolsInitially compact={analysisKeypadProfile(part) === 'interval'} fieldOwnRow={analysisKeypadProfile(part) === 'interval'} ariaLabel={toPlainMath(part.label)} inputStatus={grade ? (grade.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
                   </div>}
                 </div>;
               })}

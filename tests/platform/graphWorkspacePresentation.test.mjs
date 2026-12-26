@@ -21,7 +21,8 @@ test('the example is no longer the part that gets cut off', () => {
   // survived and the example, the only informative part, was clipped.
   const source = codeOf('src/InteractiveGraphWorkspace.jsx');
   assert.doesNotMatch(source, /for example x ≥ 2|for example \[2, ∞\)|analysisPlaceholderFor/);
-  assert.match(source, /placeholder=\{answerShape\.example\}/);
+  // Nor is it in the field at all: there it looked like an answer already typed.
+  assert.doesNotMatch(source, /placeholder=\{answerShape/);
   // The words move above the field, where they can wrap.
   assert.match(source, /answerShape\.hint &&/);
   assert.match(source, /For example <strong/);

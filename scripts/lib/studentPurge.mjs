@@ -48,6 +48,11 @@ import path from 'node:path';
 import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+import { NAMES_TO_REVIEW_FILE, SEARCH_VALUES_FILE, capitalPairs, combinedElsewhere, formerNumbersLine, idsThatAreNumbers, isCombinedAway, nameReviewOf, numbersAlsoElsewhere, planSearchValues, untiedRowsLine, valuesToSearch } from './studentPurgeSearch.mjs';
+import studentWho from '../../functions/lib/studentWho.js';
+import { LEFTOVER_ACCOUNTS_FILE, findLeftoverAccounts, leftoverAccountsLine } from './studentPurgeLeftovers.mjs';
+
+const { rosterRow, whoStays } = studentWho;
 
 export const STUDENT_PURGE_PLAN_FILE = 'student-purge-plan.json';
 export const STUDENT_PURGE_DRY_RUN_FILE = 'student-purge-dry-run.json';
@@ -283,6 +288,38 @@ const addCounts = (into, counts) => {
   }
   return into;
 };
+/**
+ * The finished matches' rewards jobs, and how many name nobody: counts only, read whole. A finished match that gave
+ * nothing leaves a job with no award and no list. It holds no student's data and stays, which is why some jobs are
+ * left after every student is deleted. A job that names a planned student in its awards or its list is the deletion's.
+ */
+export const achievementJobCounts = async (db) => {
+  const counts = { total: 0, namesNobody: 0 };
+  const jobs = await db.collection('liveChallengeAchievementJobs').select('studentIds', 'awards').get();
+  for (const job of jobs.docs) {
+    const { studentIds, awards } = job.data() ?? {};
+    counts.total += 1;
+    if (![...(Array.isArray(studentIds) ? studentIds : []), ...(Array.isArray(awards) ? awards : []).map((award) => award?.studentId)].some(Boolean)) counts.namesNobody += 1;
+  }
+  return counts;
+};
+export const achievementJobsLine = ({ total, namesNobody }) => `Live Challenge rewards jobs: ${total}, of which ${namesNobody} name(s) nobody (no student list and no award: the deletion does not touch them, and they stay).`;
+/**
+ * What the run says of the shared records it deleted (the batch's sharedDeleted): for each kind, how many, and how many
+ * held a place of somebody outside the plan. A rewards job is deleted only when no award is left in it, so its number
+ * must be 0. A copy of TEAMS's page is a cache of the whole class, which the next read writes again.
+ */
+export const sharedRecordsSummary = (records) => {
+  const summary = {};
+  for (const { collection, holdersOutsideThePlan } of records) {
+    summary[collection] ??= { deleted: 0, withSomebodyOutsideThePlan: 0, notKnown: 0 };
+    summary[collection].deleted += 1;
+    if (holdersOutsideThePlan === null) summary[collection].notKnown += 1;
+    else if (holdersOutsideThePlan > 0) summary[collection].withSomebodyOutsideThePlan += 1;
+  }
+  return summary;
+};
+const REWARD_JOBS = 'liveChallengeAchievementJobs';
 /** How many top-level documents each top-level collection holds now (count queries: one read per 1000 counted). */
 export const topLevelCounts = async (db) => {
   const counts = {};
@@ -421,7 +458,7 @@ export const runStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
   outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
   keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null, dryRunSha256Typed = null,
-  programIds = programDistrictIds(),
+  programIds = programDistrictIds(), rowsTiedToNobody = null,
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
@@ -510,9 +547,49 @@ export const runStudentPurge = async ({
       // eslint-disable-next-line no-await-in-loop
       if (!deletedFrom.has(collection) && !rewrittenOnly.has(collection)) fingerprintsAtPlan[collection] = await collectionFingerprint(db, collection);
     }
-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, signInAccounts, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
+    // The accounts the rule will not reach, by uid, in a private file of their own (not the journal: a finished purge
+    // removes that). Its sha256 goes in the dry-run file, which the run records.
+    let leftovers;
+    try {
+      leftovers = await findLeftoverAccounts({ db, auth, district, plannedIds: current.students.map((row) => row.studentId) });
+    } catch (error) {
+      unwritePlan();
+      throw error;
+    }
+    // Which rewards jobs the deletion will leave, and why, before anyone wonders at them after it. What --verify will look
+    // for besides the ids, in a private file of its own; and the accounts kept that were combined into a planned student.
+    let achievementJobs;
+    let searchText;
+    let combinedAccounts;
+    let sharedNumbers;
+    let formerNumbers;
+    let idsAsNumbers;
+    let pairsInCapitals;
+    let untiedRows;
+    try {
+      achievementJobs = await achievementJobCounts(db);
+      untiedRows = typeof rowsTiedToNobody === 'function' ? await rowsTiedToNobody({ db }) : null;
+      const plannedIds = current.students.map((row) => row.studentId);
+      const searchValues = await planSearchValues({ db, plannedIds });
+      formerNumbers = formerNumbersLine(searchValues);
+      searchText = `${JSON.stringify({ planSha256: sha, ...searchValues }, null, 2)}\n`;
+      const rosterRows = (await db.collection(ROSTER_COLLECTION).get()).docs.map((doc) => ({ id: doc.id, data: doc.data() }));
+      combinedAccounts = combinedElsewhere(rosterRows, plannedIds);
+      sharedNumbers = numbersAlsoElsewhere(rosterRows, plannedIds);
+      idsAsNumbers = Object.keys(idsThatAreNumbers(rosterRows, plannedIds)).length;
+      pairsInCapitals = capitalPairs(rosterRows, plannedIds);
+    } catch (error) {
+      unwritePlan();
+      throw error;
+    }
+    const leftoverText = `${JSON.stringify({ planSha256: sha, ...leftovers }, null, 2)}\n`;
+    writeNew(path.join(outDir, LEFTOVER_ACCOUNTS_FILE), leftoverText);
+    writeNew(path.join(outDir, SEARCH_VALUES_FILE), searchText);
+    const searchValuesSha256 = createHash('sha256').update(searchText).digest('hex');
+    const leftoverAccountsSha256 = createHash('sha256').update(leftoverText).digest('hex');
+    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, leftoverAccountsSha256, searchValuesSha256, combinedAccounts, sharedNumbers, untiedRows, totals, signInAccounts, byCollection: dryRun?.byCollection ?? null, byStudent, achievementJobs, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
     // The dry-run file's own sha256, printed beside the plan's: an anchor outside the folder (the lead's follow-up 2).
-    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, signInAccounts, checkoutVouchedBy: planned.checkoutVouchedBy };
+    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, byCollection: dryRun.byCollection, achievementJobs, combinedAccounts, sharedNumbers, formerNumbers, idsAsNumbers, pairsInCapitals, untiedRows, signInAccounts, leftovers, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
   // ---- THE EXECUTION: everything checked before the first deletion. ----
@@ -682,7 +759,7 @@ export const runStudentPurge = async ({
   // Who failed in this run, so a later run that finishes them knows their accounts may have gone uncounted (private journal).
   journal.failedOnce = { ...(journal.failedOnce ?? {}) };
   for (const result of results.filter((entry) => entry?.status === 'failed')) journal.failedOnce[result.studentId] = true;
-  if (!nothingLeft) Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null });
+  if (!nothingLeft) Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null, sharedDeleted: Array.isArray(answer?.sharedDeleted) ? answer.sharedDeleted : null });
   replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
   // A student the rule refused as out of the plan's scope (its second line, P1b) is not finished: counted as failed,
   // by its reason. This tool's own check refuses such a run first, so it means the roster changed during the run.
@@ -746,10 +823,21 @@ export const runStudentPurge = async ({
   // Every student finished, but what the batch says it deleted is not the plan's dry run: not "done" (the lead's I2).
   const mismatched = Object.entries(actualEqualsPlanned ?? {}).filter(([, equal]) => !equal).map(([what]) => what);
   if (mismatched.length) outcome = 'done-with-mismatch';
+  // Two plans made ahead of either run each saw a record their students share as it was then: the plan run last deletes
+  // what its dry run said would be rewritten. Nothing wrong is deleted; the count is short. Said, when it may be why.
+  const otherPlansSince = mismatched.length ? otherPlansRunSince({ outDir, plan, project, district, plannedAt: dry?.plannedAt }).length : 0;
+  // Each shared record the runs deleted, with how many in it were outside the plan: numbers, never a name. Not
+  // complete when a run did not say (cut off, or an older rule): the list is then only of the runs that did.
+  const sharedRecordsDeleted = reached.flatMap((run) => run.sharedDeleted ?? []);
+  const sharedRecordsDeletedComplete = reached.every((run) => run.sharedDeleted);
+  const sharedRecords = sharedRecordsSummary(sharedRecordsDeleted);
+  const awardsOfOthers = sharedRecords[REWARD_JOBS]?.withSomebodyOutsideThePlan ?? 0;
   const notes = [
     ...(interrupted ? ['a run was cut off: the counts below are at least what was deleted'] : []),
     ...(resumed ? ['shared records may be counted once per run'] : []),
     ...(mismatched.length ? [`what the run deleted is not what the plan's dry run said, in: ${mismatched.join(', ')}`] : []),
+    ...(otherPlansSince ? [`${otherPlansSince} other plan(s) of this purge ran after this plan was made: a record shared by students of two plans is rewritten by the first and deleted by the last, which a plan made before the first run cannot say. Make each plan after the run before it`] : []),
+    ...(awardsOfOthers ? [`${awardsOfOthers} rewards job(s) deleted had held an award of a student outside the plan: ask before anything else is run`] : []),
     ...(reached.some((run) => run.finishedAt && !byCollectionShaped(run.byCollection)) ? ['a run\'s answer gave no byCollection: actual leaves out what that run deleted'] : []),
     ...(unplannedFinished ? [`${unplannedFinished} finished student(s) have no planned entry in the plan's dry-run file: asPlanned is not given`] : []),
   ];
@@ -761,6 +849,11 @@ export const runStudentPurge = async ({
     // What the batch says it actually deleted and rewrote, by collection, added up over every run (see notes).
     actual,
     actualEqualsPlanned,
+    // Each shared record deleted (a rewards job, a copy of TEAMS's page): how many held a place in it, and how many of
+    // them were outside the plan. For a rewards job that is 0: it goes only when no award is left. A copy of TEAMS's
+    // page lists the class, and the next read of TEAMS writes it again (null: it could not be read).
+    sharedRecordsDeleted,
+    sharedRecordsDeletedComplete,
     // What the rule counted, in its own labels, added up over every run.
     totals,
     // The plan's dry run, in its names (by collection), for the students finished: equal to the dry run's totals once
@@ -780,10 +873,10 @@ export const runStudentPurge = async ({
   // Every student finished (as planned or not): nothing is left to resume, and the journal goes.
   if (finishedAll) fs.rmSync(journalFile, { force: true });
   const notFound = Object.values(journal.finished).filter((entry) => entry.notFound).length;
-  return { outcome, finishedAll, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned, signInAccounts };
+  return { outcome, finishedAll, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned, sharedRecords, awardsOfOthers, signInAccounts };
 };
 
-export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
+export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL', REVIEW: 'REVIEW' });
 /** --verify's information line on the sign-in accounts: the receipt's total beside the plan's dry run's. */
 export const verifySignInAccountsInfo = (receipt, planned) => {
   const deleted = accountCount(receipt?.signInAccountsDeleted);
@@ -803,20 +896,62 @@ export const checkedAgainstLine = (dryRunSha256, typed) => {
 };
 
 /**
+ * The finished Live Challenge match results and rooms that hold recognition lists, which the deletion keeps, and how
+ * many of each still name a player who is in no standing of the match (so has been deleted). Counts only.
+ */
+export const keptFinishedMatches = async (db) => {
+  const kept = { results: 0, resultsNaming: 0, rooms: 0, roomsNaming: 0 };
+  const results = await db.collection('liveChallengeMatchResults').get();
+  for (const result of results.docs) {
+    const data = result.data() ?? {};
+    const standing = new Set((Array.isArray(data.standings) ? data.standings : []).map((row) => String(row?.playerKey ?? '')));
+    const keysOf = (held) => (Array.isArray(held?.recognitions) ? held.recognitions : [])
+      .flatMap((entry) => (Array.isArray(entry?.playerKeys) ? entry.playerKeys.map(String) : []));
+    const names = (held) => keysOf(held).some((key) => !standing.has(key) && !key.startsWith('deleted-student:'));
+    // eslint-disable-next-line no-await-in-loop
+    const room = (await db.collection('liveChallengeRooms').doc(result.id).get()).data();
+    if (keysOf(data).length) kept.results += 1;
+    if (names(data)) kept.resultsNaming += 1;
+    if (keysOf(room).length) kept.rooms += 1;
+    if (names(room)) kept.roomsNaming += 1;
+  }
+  return kept;
+};
+export const keptMatchesLine = ({ results, resultsNaming, rooms, roomsNaming }) => `kept, not deleted: finished Live Challenge records with recognition lists: ${results} match result(s) and ${rooms} room(s). `
+  + (resultsNaming + roomsNaming
+    ? `${resultsNaming} result(s) and ${roomsNaming} room(s) STILL HOLD THE NAME of a player who has been deleted (as that match showed it). No line here fails on this.`
+    : 'None names a deleted player.');
+
+/** The plan's own search values, when its file is there and is the one the plan wrote; else null (an older tool's plan). */
+const recordedSearchValues = (outDir, dry) => {
+  try {
+    const text = fs.readFileSync(path.join(outDir, SEARCH_VALUES_FILE), 'utf8');
+    return createHash('sha256').update(text).digest('hex') === dry?.searchValuesSha256 ? JSON.parse(text).students : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
  * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
- * from the database, not from arithmetic. Four lines, each PASS or FAIL, with why (counts, never a student):
+ * from the database, not from arithmetic. Five lines, each PASS or FAIL, with why (counts, never a student):
  *   1. every planned student is finished in the journal, or has no roster row;
  *   2. a fresh look at the plan's scope finds no student, and the rule's dry run over the planned ids would delete and
  *      rewrite nothing;
- *   3. no document names a planned id (the deletion's own search, functions/lib/studentTraces.js findStudentTraces;
- *      the kept records searched too when the plan deletes them);
+ *   3. no document names a planned student: their id, name, address, district number or player key (the deletion's own
+ *      search, functions/lib/studentTraces.js findStudentTraces; what to look for, studentPurgeSearch.mjs; the kept records searched too when the plan deletes them);
  *   4. the teachers' content: no top-level collection the plan's dry run deletes nothing from has fewer documents than
- *      when the plan was made.
+ *      when the plan was made;
+ *   5. no sign-in account the rule does not reach is left, unless the operator acknowledged the exact count.
+ * And a sixth only when there is something in it: documents that hold a planned student's whole name and nothing else
+ * of theirs. REVIEW, not PASS, until the operator has looked at the list it writes and types their exact number. That
+ * list and the choice in the receipt are the only things a check writes, both in the plan's own private folder.
  * `findStudentTraces` is handed in, as the rule is. Gives { lines: [{ number, check, status, why }], pass }.
  */
 export const verifyStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, findStudentTraces, runInDistrict, actor, project, district, assumeCurrent = false,
   classId = null, studentIds = null, outDir, plan, dryRunSha256Typed = null, programIds = programDistrictIds(),
+  acknowledgedLeftovers = null, reviewedNameMatches = null, rowsTiedToNobody = null, clock = () => new Date(),
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was read.']);
   if (typeof findStudentTraces !== 'function') throw new StudentPurgeRefused(['The deletion\'s search (findStudentTraces, functions/lib/studentTraces.js) is not in this checkout. Nothing was read.']);
@@ -899,16 +1034,49 @@ export const verifyStudentPurge = async ({
   ].join('; '));
 
   // 3. Nothing names a planned student.
+  let nameInfo = null;
+  let namePlaces = null;
+  let textPlaces = [];
+  let numberPlaces = [];
+  let formerNumbers = false;
   try {
-    const found = await findStudentTraces({ db, traces: plannedIds, includeKept: Boolean(reviewed.deleteKeptRecords) });
+    const values = recordedSearchValues(outDir, dry);
+    const [roster, teachers] = await Promise.all([db.collection(ROSTER_COLLECTION).get(), db.collection('teacherDirectory').get()]);
+    const planned = new Set(plannedIds);
+    const others = roster.docs.filter((doc) => !planned.has(doc.id));
+    const combined = others.filter((doc) => isCombinedAway(doc.data(), planned));
+    const search = valuesToSearch({
+      // A plan an older tool made holds only each student's name.
+      students: values ?? reviewed.students.map((row) => ({ studentId: row.studentId, names: [row.name] })),
+      stillHere: [...others.filter((doc) => !combined.includes(doc)), ...teachers.docs].map((doc) => doc.data() ?? {}),
+      roster: whoStays(roster.docs.map((doc) => rosterRow(doc.id, doc.data() ?? {})), plannedIds),
+      teacherEmails: teachers.docs.map((doc) => doc.id),
+    });
+    formerNumbers = search.formerNumbers;
+    nameInfo = `${search.info}${values ? '' : ` The plan's ${SEARCH_VALUES_FILE} is missing, changed or was never written (an older tool), so their addresses, district numbers and player keys are not searched.`}`;
+    if (combined.length) nameInfo += ` ${combined.length} older account(s) combined into a deleted student stay, as the plan says; their own records hold that person's details and are not counted.`;
+    const found = await findStudentTraces({
+      db, ids: plannedIds, traces: [...plannedIds, ...search.theirsAlone], names: search.names, numbers: search.numbers, numbersOfOthers: idsThatAreNumbers(roster.docs.map((doc) => ({ id: doc.id, data: doc.data() })), plannedIds), includeKept: Boolean(reviewed.deleteKeptRecords),
+      combined: { accounts: combined.map((doc) => doc.id), details: search.theirsAlone },
+    });
     if (!found || typeof found.byCollection !== 'object' || found.byCollection === null) throw new Error('the search gave no counts (byCollection)');
     const named = Object.entries(found.byCollection).filter(([, count]) => count);
     const total = named.reduce((sum, [, count]) => sum + count, 0);
+    textPlaces = found.textPlaces ?? [];
+    numberPlaces = found.numberPlaces ?? [];
+    namePlaces = [...new Set([...(found.namePlaces ?? []), ...textPlaces, ...numberPlaces])];
     say(3, 'no record names a planned student', total === 0, total === 0
       ? `${found?.read ?? 'every'} document(s) read; none names a planned student${reviewed.deleteKeptRecords ? '' : ' (the kept records are kept, as the plan says, and not searched)'}`
       : `${total} document(s) still name a planned student: ${named.map(([collection, count]) => `${collection} (${count})`).join(', ')}`);
   } catch (error) {
     say(3, 'no record names a planned student', false, `the search could not be run: ${String(error?.message ?? error).slice(0, 200)}`);
+  }
+  // Information under line 3: the finished Live Challenge records, which the deletion keeps. The search above is for
+  // ids; a name shown in a match carries none.
+  try {
+    lines.at(-1).info = [...(nameInfo ? [nameInfo] : []), untiedRowsLine(typeof rowsTiedToNobody === 'function' ? await rowsTiedToNobody({ db }) : null, dry?.untiedRows ?? null), keptMatchesLine(await keptFinishedMatches(db))];
+  } catch (error) {
+    lines.at(-1).info = [`finished Live Challenge records are kept; they could not be read: ${String(error?.message ?? error).slice(0, 200)}`];
   }
 
   // 4. The teachers' content: no collection the plan deletes nothing from has lost a document (a FAIL); then, as
@@ -931,6 +1099,10 @@ export const verifyStudentPurge = async ({
     const othersDelete = (collection) => others.reduce((sum, other) => sum + Number(other.deleted?.[collection] ?? 0), 0);
     const deletesHere = (collection) => ownDeletes(collection) + othersDelete(collection);
     const shrank = Object.entries(atPlan).filter(([collection, count]) => (nowCounts[collection] ?? 0) < count - deletesHere(collection));
+    // Losses the plan did not foresee, but the run's own receipt owns to, are said as that; the line still fails.
+    const runDeleted = (collection) => Number(receipt.actual?.deleted?.[collection] ?? 0);
+    const runSaidMore = shrank.filter(([collection]) => runDeleted(collection) > ownDeletes(collection));
+    const unexplained = shrank.filter(([collection, count]) => (nowCounts[collection] ?? 0) < count - Math.max(ownDeletes(collection), runDeleted(collection)) - othersDelete(collection));
     const compared = Object.keys(atPlan).length;
     const allowance = (collection) => [
       ownDeletes(collection) ? `the plan deletes ${ownDeletes(collection)}` : '',
@@ -939,8 +1111,9 @@ export const verifyStudentPurge = async ({
     say(4, 'teachers\' content kept', shrank.length === 0, shrank.length === 0
       ? `no collection has fewer documents than at the plan, less what the plan deletes there${others.length ? ' and what the other plans counted delete' : ''} (${compared} collection(s) compared)`
       : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then${allowance(collection) ? `, ${allowance(collection)}` : ''}, ${nowCounts[collection] ?? 0} now)`).join(', ')}. `
+        + (runSaidMore.length ? `The run's own receipt says it deleted more than the plan said in: ${runSaidMore.map(([collection]) => `${collection} (${receipt.actual.deleted[collection]}, planned ${ownDeletes(collection)})`).join(', ')}: the plan's count was short there, not a receipt missing. ` : '')
         + `The receipts of other plans counted: ${others.length ? others.map((other) => `${other.planSha256.slice(0, 12)} (${other.status})`).join(', ') : 'none'}. `
-        + 'If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause: keep every plan\'s --out under one folder, never moved or edited (the runbook, 4b2).');
+        + (unexplained.length ? 'If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause: keep every plan\'s --out under one folder, never moved or edited (the runbook, 4b2).' : ''));
     const info = [];
     info.push(others.length
       ? `the receipts of other plans counted (run since this plan was made, in the same output folder): ${others.map((other) => `${other.planSha256.slice(0, 12)} (${other.status}: ${other.counted === 'planned' ? 'its planned deletions' : 'only what it actually deleted'})`).join(', ')}`
@@ -963,5 +1136,64 @@ export const verifyStudentPurge = async ({
     }
     lines.at(-1).info = info;
   }
-  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS), dryRunSha256: dryRunFileSha256(outDir) };
+  // The rewards jobs left: how many name nobody, so what remains after a whole district's purge is not a mystery.
+  try {
+    lines.at(-1).info = [...(lines.at(-1).info ?? []), achievementJobsLine(await achievementJobCounts(db))];
+  } catch (error) {
+    lines.at(-1).info = [...(lines.at(-1).info ?? []), `the Live Challenge rewards jobs could not be read: ${String(error?.message ?? error).slice(0, 200)}`];
+  }
+  // 5. Sign-in accounts the deletion does not reach (read only: studentPurgeLeftovers.mjs). Those tied to a planned
+  // student fail; for a whole-district plan, so do those with no owner on record. Only --acknowledge-leftover-accounts
+  // with the exact count passes over them. A narrower plan reports the unowned ones as information.
+  const wholeDistrict = reviewed.scope.classId === null && !reviewed.scope.studentIdsFromFile;
+  let recorded = null;
+  try {
+    const text = fs.readFileSync(path.join(outDir, LEFTOVER_ACCOUNTS_FILE), 'utf8');
+    if (createHash('sha256').update(text).digest('hex') === dry?.leftoverAccountsSha256) recorded = JSON.parse(text);
+  } catch {
+    recorded = null;
+  }
+  let leftovers = null;
+  try {
+    leftovers = await findLeftoverAccounts({ db, auth, district, plannedIds, recorded: recorded?.tied ?? [] });
+  } catch (error) {
+    say(5, 'no sign-in account left behind', false, `the accounts could not be read: ${String(error?.message ?? error).slice(0, 200)}`);
+  }
+  let acknowledged = 0;
+  if (leftovers) {
+    const blocking = leftovers.tied.length + (wholeDistrict ? leftovers.unowned.length : 0);
+    const counts = `${leftovers.tied.length} tied to a planned student, ${leftovers.unowned.length} with no owner on record${wholeDistrict ? '' : ' (information: this plan is not the whole district)'}`;
+    // The uids are in the plan's private file; this check writes nothing, so one that appeared since is only counted.
+    const listed = new Set([...(recorded?.tied ?? []), ...(recorded?.unowned ?? [])].map((entry) => entry.uid));
+    const unlisted = [...leftovers.tied, ...leftovers.unowned].filter((entry) => !listed.has(entry.uid)).length;
+    if (!recorded) {
+      say(5, 'no sign-in account left behind', false, `${counts}; the plan's ${LEFTOVER_ACCOUNTS_FILE} is missing, changed or was never written (an older tool), so accounts its rows tied to a student cannot be told`);
+    } else if (blocking && acknowledgedLeftovers === blocking) {
+      acknowledged = blocking;
+      say(5, 'no sign-in account left behind', true, `${counts}: ${blocking} LEFT AND ACKNOWLEDGED by the operator, not deleted`);
+    } else {
+      say(5, 'no sign-in account left behind', blocking === 0 && acknowledgedLeftovers === null, blocking === 0
+        ? `${counts}${acknowledgedLeftovers === null ? '' : `; --acknowledge-leftover-accounts ${acknowledgedLeftovers} names a count that is not there`}`
+        : `${counts}: ${blocking} remain.${acknowledgedLeftovers === null ? '' : ` --acknowledge-leftover-accounts ${acknowledgedLeftovers} is not that count.`} Their uids are in ${LEFTOVER_ACCOUNTS_FILE}${unlisted ? ` (${unlisted} of those counted appeared since the plan and are not in it)` : ''}. Deal with them, or pass --acknowledge-leftover-accounts ${blocking}`);
+    }
+    lines.at(-1).info = [leftoverAccountsLine(leftovers)];
+  }
+  // 6. Only when there is something to look at: documents that hold a planned student's name and nothing else of theirs, and
+  // entries of the administrators' log about somebody else that hold an id in what somebody wrote.
+  if (namePlaces?.length || reviewedNameMatches !== null) {
+    const file = path.join(outDir, NAMES_TO_REVIEW_FILE);
+    let listed = null;
+    try { listed = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* no list yet, or not one this wrote */ }
+    const places = [...(namePlaces ?? [])].sort();
+    const review = namePlaces === null
+      ? { status: VERIFY.FAIL, accepted: false, why: 'the search could not be run (line 3)' }
+      : nameReviewOf({ formerNumbers, places, inText: textPlaces.length, asNumber: numberPlaces.length, reviewed: reviewedNameMatches, listed: listed?.planSha256 === plan ? listed.places : null, canRecord: receipt?.planSha256 === plan && receipt.status !== 'pending', file: NAMES_TO_REVIEW_FILE });
+    const text = `${JSON.stringify({ planSha256: plan, places, ...(textPlaces.length ? { idInAText: textPlaces } : {}), ...(numberPlaces.length ? { idThatIsAnothersNumber: numberPlaces } : {}) }, null, 2)}\n`;
+    if (places.length && !review.accepted) replace(file, text);
+    if (review.accepted) {
+      replace(receiptFile, `${JSON.stringify({ ...receipt, nameReview: { reviewedNameMatches: places.length, listSha256: createHash('sha256').update(text).digest('hex'), acceptedAt: clock().toISOString(), note: 'The operator looked at each of these documents and kept them.' } }, null, 2)}\n`);
+    }
+    lines.push({ number: 6, check: 'documents with only a planned student\'s name', status: review.status, why: review.why });
+  }
+  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS), acknowledged, dryRunSha256: dryRunFileSha256(outDir) };
 };

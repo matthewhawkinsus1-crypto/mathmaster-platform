@@ -125,7 +125,7 @@ test('A.3A measures slope from a real graph, real table, and multiple equation f
   assert.ok(table?.stimulus?.table?.rows?.length >= 3);
   const prompts = entry.documents.map((doc) => String(doc.prompt).toLowerCase()).join(' ');
   assert.ok(entry.documents.some((doc) => doc.id.includes('standard-form-slope')
-    && /\{\{A\}\}x\+\{\{B\}\}y=\{\{C\}\}/.test(String(doc.prompt))),
+    && /\{\{A\|coef\}\}x\+\{\{B\|coef\}\}y=\{\{C\}\}/.test(String(doc.prompt))),
     'A.3A needs slope extraction from a standard-form equation');
   assert.match(prompts, /point-slope/);
   assert.ok(entry.documents.some((doc) => doc.taskType === 'errorAnalysis' && /run by the rise/i.test(doc.prompt)));
@@ -152,9 +152,11 @@ test('A.3G makes graphical estimation the primary act in real-world system famil
     assert.equal(doc.type, 'systemsWorkspace');
     assert.equal(doc.mode, 'linear');
     assert.match(String(doc.prompt), /graph|estimate|workspace/i);
-    assert.ok(Number(doc.numericTolerance) >= 0.1 && Number(doc.numericTolerance) <= 0.2);
     assert.ok(doc.generator?.parameters?.xstar?.values?.some((value) => !Number.isInteger(value)));
   }
+  // "Within 0.2" takes an estimate exactly 0.2 away, which on a computer can be
+  // a hair more than 0.2 (contentFixesPathMarking.test.mjs types both edges).
+  assert.deepEqual(entry.documents.map((doc) => doc.numericTolerance), [0.2001, 0.2001, 0.2001, 0.2001, 0.15]);
   assert.ok(entry.documents.some((doc) => doc.taskType === 'errorAnalysis'));
   assert.ok(entry.documents.some((doc) => doc.dok === 3));
 });

@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-solve-linear-literal",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -33,7 +33,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "Treat P and w like numbers. First move the term that has no l."
       ],
       "generator": {
         "parameters": {
@@ -64,7 +64,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-solve-product-literal",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -86,7 +86,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "Everything next to t is multiplying it. Divide both sides by all of it at once."
       ],
       "generator": {
         "parameters": {
@@ -117,7 +117,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-temperature-style",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -139,7 +139,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "What was done to F last? Undo that first, on both sides."
       ],
       "generator": {
         "parameters": {
@@ -244,7 +244,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-solve-area-height",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -266,7 +266,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "Name everything that multiplies h. The student undid only part of it."
       ],
       "generator": {
         "parameters": {
@@ -308,7 +308,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12E:v2-factor-target-variable",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -330,7 +330,7 @@
         "Isolate the requested variable symbolically while treating every other letter as a known quantity."
       ],
       "supportHints": [
-        "If the target variable appears in more than one term, factor it first; divide by the entire coefficient or factor multiplying it."
+        "Both terms count X's, so combine them first. How many X's are there in all?"
       ],
       "generator": {
         "parameters": {
@@ -411,7 +411,7 @@
               "choices": [
                 {
                   "id": "factor-first",
-                  "label": "Subtract the constant term, combine/factor the X-terms as (a+b)X, then divide once by a+b."
+                  "label": "Subtract the constant term, combine the X-terms, then divide once by the combined coefficient."
                 },
                 {
                   "id": "divide-separately",
@@ -456,7 +456,7 @@
             "Treat the two X-terms as like terms after moving the constant."
           ],
           "supportHints": [
-            "Factor X from aX+bX before dividing."
+            "{{a}}X and {{b}}X are like terms. Combine them before you divide."
           ],
           "generator": {
             "parameters": {

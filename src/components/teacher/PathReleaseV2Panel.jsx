@@ -100,9 +100,9 @@ export default function PathReleaseV2Panel() {
         <div>
           <h3 style={{ margin: 0 }}>Course Path release</h3>
           <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
-            Grade 6, Grade 7, Grade 8, Algebra I and Algebra II built-in content is published as one certified
-            release. It was compiled, Firestore-certified and proved issuable by the production issuer before it
-            was deployed, so publishing compares it with production and writes only what actually changed.
+            The built-in questions for Grade 6, Grade 7, Grade 8, Algebra I and Algebra II are published together.
+            They were tested before this update went out. Publishing compares them with what students have now and
+            changes only what is different.
           </p>
         </div>
         <button type="button" style={quiet} onClick={load} disabled={loading || busy}>
@@ -114,6 +114,9 @@ export default function PathReleaseV2Panel() {
         {loading ? 'Checking the deployed release…' : (status?.label || 'Unknown release state')}
       </p>
 
+      {/* The release names and codes: what support asks for, folded away from everyone else. */}
+      <details style={{ margin: '10px 0 0' }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' }}>Release details, for support</summary>
       <dl style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '4px 14px', margin: '10px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>
         <dt style={{ color: 'var(--mm-text-muted)' }}>Deployed (certified)</dt>
         <dd style={{ margin: 0 }}>
@@ -133,6 +136,7 @@ export default function PathReleaseV2Panel() {
           {' · '}built {DEPLOYED_COURSE_PATH_RELEASE.builtAt || 'unknown'}
         </dd>
       </dl>
+      </details>
 
       {status?.status === 'deployment-mismatch' && status.mismatch ? (
         <div role="alert" style={{ marginTop: 14, padding: '12px 14px', borderRadius: 9, background: 'var(--mm-surface)', border: '1px solid var(--mm-error-border-soft)' }}>

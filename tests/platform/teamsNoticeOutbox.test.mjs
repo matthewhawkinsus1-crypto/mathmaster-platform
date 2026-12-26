@@ -171,6 +171,21 @@ test('claim → start → sent: one record per student TEAMS sent to, in the sam
   assert.notEqual(again.job.jobId, handout.jobId);
 });
 
+test('one student changed class after it was queued: that contact is their teacher now\'s to read, the others are unchanged', async () => {
+  const db = world();
+  await queue(db);
+  const ext = extension(db);
+  const { job } = await ext.claim(at('09:05'));
+  await ext.start(job, at('09:06'));
+  db.store.set('classes/moved-to', { teacherOfRecord: 'next.teacher@example.test' });
+  db.store.set('grades/u-cal', { ...db.store.get('grades/u-cal'), classId: 'moved-to' });
+  await ext.report(job, 'sent', at('09:07'), sentReport(job));
+  assert.deepEqual(
+    Object.fromEntries(contactsIn(db).map((contact) => [contact.studentId, contact.authorizedTeacherEmails])),
+    { 'u-ada': [TEACHER], 'u-cal': ['next.teacher@example.test'] },
+  );
+});
+
 test('a replayed sent report is refused and writes nothing twice', async () => {
   const db = world();
   await queue(db);
@@ -272,10 +287,10 @@ test('a job waiting more than 3 days is cancelled, not sent late', async () => {
 test('only the teacher who queued it: another teacher\'s extension is given nothing and cannot report', async () => {
   const db = world();
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
-  const other = await outbox.claimNextTeamsNotice({ db, teacherEmail: 'other@desotoisd.org', runnerId: 'ext-other', nowMs: at('09:05') });
+  const other = await outbox.claimNextTeamsNotice({ db, teacherEmail: 'other@example.com', runnerId: 'ext-other', nowMs: at('09:05') });
   assert.equal(other.job, null);
   const { job } = await extension(db).claim(at('09:05'));
-  await assert.rejects(outbox.reportTeamsNotice({ db, teacherEmail: 'other@desotoisd.org', jobId: job.jobId, attemptId: job.attemptId, outcome: 'failed', reason: 'x', nowMs: at('09:06'), serverTimestamp }), /Only the teacher who queued/);
+  await assert.rejects(outbox.reportTeamsNotice({ db, teacherEmail: 'other@example.com', jobId: job.jobId, attemptId: job.attemptId, outcome: 'failed', reason: 'x', nowMs: at('09:06'), serverTimestamp }), /Only the teacher who queued/);
 });
 
 test('teacher: It was sent writes a record for every approved student; Send again re-queues; cancel only before Send', async () => {

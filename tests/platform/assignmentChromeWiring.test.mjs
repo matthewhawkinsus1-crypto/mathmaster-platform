@@ -123,6 +123,11 @@ test('RUN-10: a secure test warns at 2:00 and 0:30, never while its clock is sto
   // Once per deadline: the test's own, or a module's own time (TS03), each its
   // own window, and only the test's end says what is turned in.
   assert.match(effect, /takeDueTimeAlert\(\{ key: `\$\{scopeModule \? `module\$\{scopeModule\}` : 'test'\}\|\$\{initialDeadline\}`/);
+  // Added time is a new deadline (tests/browser/secureTimeWarningAddedTime.mjs): the old warning goes, and the time
+  // left is the new deadline's own, not the seconds still held from the old one, which used its warnings up.
+  assert.match(effect, /const remainingMs = initialDeadline - Date\.now\(\);/);
+  assert.match(effect, /if \(due\) setTimeAlert\(\{ \.\.\.due, deadline: initialDeadline \}\);/);
+  assert.match(code, /const timeAlertText = timeAlert\?\.deadline === initialDeadline\n/);
   assert.match(code, /\(scopeModule \? `\$\{timeAlert\.words\} of module \$\{scopeModule\}'s time\.` : `\$\{timeAlert\.words\} on this test\. \$\{UNFINISHED_WORK_LINE\.test\}`\)/);
   assert.match(code, /<span role="alert" style=\{SR_ONLY_STYLE\}>\{timeAlertText\}<\/span>/);
 });
@@ -135,13 +140,21 @@ test('RUN-14: inside its lesson the Warm-Up is not a toast, and not a banner on 
     assert.match(remindersCall, new RegExp(`[{,\\s]${input},`), input);
   }
   const reminder = region(appHookSource('useTimedSectionReminders'), 'const key = `${assignment.id}:${user.classId || user.classPeriod}:${warmupState.instructionDateKey || localDateKey(now)}`;', 'toastWarning(', 'the Warm-Up reminder');
-  assert.match(reminder, /if \(activeView === 'assignment' && activeAssignmentId === assignment\.id\) return;/);
-  // The banner is renderStudentWarmupBanner's, which createStudentShellViews builds and the workspace view draws.
-  assert.match(region(appFactorySource('createStudentShellViews'), 'const renderStudentWarmupBanner = () => {', 'const renderIdleOverlay = () => {', 'the Warm-Up banner'), /className="mathmaster-warmup-banner"/);
-  assert.ok(appFactorySeam('createAssignmentWorkspaceView').parameters.includes('renderStudentWarmupBanner'), 'App hands the banner to the workspace view');
-  assert.match(workspaceCode, /\{!preview && renderStudentWarmupBanner\(/, 'which draws it in the open assignment');
+  // It is not raised there, and one raised on the way in (on Home) closes.
+  assert.match(reminder, /if \(activeView === 'assignment' && activeAssignmentId === assignment\.id\) \{\s*closeNotice\(key\);\s*return;\s*\}/);
+  // The banner is renderStudentWarmupBanner's, which createStudentShellViews
+  // builds. In the open assignment the shell pins it under the identity bar, so
+  // the navigator sits below it; the Warm-Up itself does not show it.
+  const shellViews = appFactorySource('createStudentShellViews');
+  const banner = region(shellViews, 'const renderStudentWarmupBanner = () => {', 'const renderStudentPinnedNotice = () => {', 'the Warm-Up banner');
+  assert.match(banner, /if \(alreadyInThisWarmup\) return null;/);
+  assert.match(banner, /mathmaster-warmup-banner\$\{inAssignment \? ' is-in-assignment' : ''\}/);
+  assert.match(banner, /position: inAssignment \? 'static' : 'sticky',/);
+  assert.match(region(shellViews, 'const renderStudentPinnedNotice = () => {', 'const renderIdleOverlay = () => {', 'the pinned notice'), /activeView === 'assignment' \? renderStudentWarmupBanner\(\) : null;/);
+  assert.match(shellViews, /notice=\{preview \? null : renderStudentPinnedNotice\(\)\}/, 'the shell draws it in the open assignment');
+  assert.doesNotMatch(workspaceCode, /renderStudentWarmupBanner/, 'and the workspace does not draw a second one');
   const phone = region(css, '@media (max-width: 768px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {', '\n}\n', 'the phone rules');
-  assert.match(phone, /\.mathmaster-assignment-screen \.mathmaster-warmup-banner \{\s*display: none !important;/);
+  assert.match(phone, /\.mathmaster-warmup-banner\.is-in-assignment \{\s*display: none !important;/);
   assert.match(phone, /\.mathmaster-assignment-screen \.mathmaster-assignment-status-chip \{\s*display: block;/);
 });
 

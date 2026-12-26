@@ -4,13 +4,14 @@
  *
  * 1. OFF IS BYTE FOR BYTE TODAY'S. The same session (a wrong answer, then
  *    right ones) is worked twice from an empty project: once with this code
- *    as shipped, and once with the answer history writer replaced by a
+ *    with nothing captured, and once with the answer history writer replaced by a
  *    function that does nothing, which is exactly the code before the capture
  *    (its only change to submitPathResponse is to call the writer after its
  *    own transaction). Every document in the project and every answer the
  *    callables gave must be identical, apart from clock values and the ids the
- *    server makes up. The capture's switch is ON in the database throughout:
- *    with district stamping off (as shipped before R1), nothing is captured anyway.
+ *    server makes up. Held for each of the two switches the capture needs:
+ *    district stamping off with the capture's switch on in the database, and
+ *    as shipped since R1, stamping on with the capture's switch off.
  * 2. Stamping on and the switch on: each attempt is kept, the first one first,
  *    with its district; a resent submission adds nothing.
  */
@@ -26,10 +27,10 @@ const store = require('./lib/studentAnswerHistoryStore.js');
 
 const STUDENT = { id: 'ah-path-student' };
 const FLAG = 'platformFlags/studentDataCapture';
-const world = async () => {
+const world = async (captureOn = true) => {
   await h.emptyProject();
   h.forgetApplied();
-  await h.writeAll([...h.classWorld([STUDENT]), [FLAG, { assignmentAnswerHistory: true, pathAnswerHistory: true }]]);
+  await h.writeAll([...h.classWorld([STUDENT]), [FLAG, { assignmentAnswerHistory: captureOn, pathAnswerHistory: captureOn }]]);
 };
 const WORK = [false, true, true, true, true, true];
 
@@ -128,8 +129,8 @@ const madeUpIds = (before, now) => {
   return new Set(now.flatMap(([docPath]) => docPath.split('/')).filter((segment) => AUTO_ID.test(segment) && !seeded.has(segment)));
 };
 
-const run = async () => {
-  await world();
+const run = async (captureOn = true) => {
+  await world(captureOn);
   const seeded = await everything();
   const worked = await workSession(WORK, 'ah-sub');
   const all = await everything();
@@ -143,23 +144,15 @@ const run = async () => {
 const REAL = store.recordPathAttempt;
 after(() => { store.recordPathAttempt = REAL; });
 
-// Stamping has shipped on since release R1, so "stamping off" is named here, as tests/platform/studentAnswerHistory.test.mjs does.
-test('stamping off (as shipped before R1), the switch on in the database: every document and every answer is exactly what the code before the capture gives', async () => {
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: false });
-  let shipped;
+const sameAsBeforeTheCapture = async (captureOn) => {
+  store.resetCaptureSwitchCache();
+  const shipped = await run(captureOn);
+  store.recordPathAttempt = async () => 'stubbed';
   let before;
   try {
-    store.resetCaptureSwitchCache();
-    shipped = await run();
-    store.recordPathAttempt = async () => 'stubbed';
-    try {
-      before = await run();
-    } finally {
-      store.recordPathAttempt = REAL;
-    }
+    before = await run(captureOn);
   } finally {
-    restore();
-    store.resetCaptureSwitchCache();
+    store.recordPathAttempt = REAL;
   }
   assert.ok(shipped.worked.results.length >= 2, 'the session was worked');
   assert.equal(shipped.worked.results[0].submitted.grading?.isCorrect, false, 'the first answer was wrong');
@@ -167,6 +160,21 @@ test('stamping off (as shipped before R1), the switch on in the database: every 
   assert.deepEqual(shipped.docs.map(([docPath]) => docPath), before.docs.map(([docPath]) => docPath), 'the same documents');
   assert.deepEqual(shipped.docs, before.docs, 'every document is the same');
   assert.equal(shipped.docs.filter(([docPath]) => docPath.startsWith('studentAnswerHistory/')).length, 0, 'no history is written');
+};
+
+test('stamping off, the switch on in the database: every document and every answer is exactly what the code before the capture gives', async () => {
+  const restore = standInDistrictTenancyForTest({ stampNewWrites: false });
+  try {
+    await sameAsBeforeTheCapture(true);
+  } finally {
+    restore();
+    store.resetCaptureSwitchCache();
+  }
+});
+
+test('as shipped (R1, stamping on), the switch off in the database: the same, and nothing is kept', async () => {
+  await sameAsBeforeTheCapture(false);
+  store.resetCaptureSwitchCache();
 });
 
 test('stamping and the switch on: each attempt is kept, the wrong one first, with its district; a resent submission adds nothing', async () => {

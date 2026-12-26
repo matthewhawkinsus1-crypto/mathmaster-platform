@@ -74,7 +74,7 @@
  */
 import declaration, { resolveGraphWorkspaceMode } from '../declarations/graphWorkspace.mjs';
 import { gradedResult } from '../gradingResult.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import {
   constructionSketchFollowsFunction,
   constructionSketchMatches,

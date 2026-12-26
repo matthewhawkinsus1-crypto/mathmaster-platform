@@ -235,7 +235,7 @@ const UNIT_5 = unit({
     }),
     item({
       id: 'tg-u5-q3',
-      alignment: teks('A.2F', 'A.3C'),
+      alignment: teks('A.2E', 'A.3C'),
       actions: ['constructLine'],
       dok: 2,
       band: 2,

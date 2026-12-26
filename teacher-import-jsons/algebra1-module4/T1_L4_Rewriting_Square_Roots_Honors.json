@@ -266,7 +266,8 @@
               "id": "square",
               "label": "{{t}}² =",
               "answer": "{{t2}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "gradingMode": "simplestRadicalForm"
             }
           ],
           "hints": [
@@ -388,7 +389,7 @@
               "match": [
                 "4"
               ],
-              "message": "4 divides it, but a larger perfect square does too."
+              "message": "Divide out the largest perfect square, not just any one."
             }
           ],
           "scaffold": {
@@ -479,12 +480,12 @@
             "Take the square root of each of those perfect squares."
           ],
           "scaffold": {
-            "prompt": "Let’s back up. √50 is between…",
+            "prompt": "Let’s back up. √200 is between…",
             "options": [
-              "7 and 8",
-              "25 and 26"
+              "14 and 15",
+              "100 and 101"
             ],
-            "correct": "7 and 8"
+            "correct": "14 and 15"
           },
           "solutionReview": {
             "headline": "Trap it between perfect squares.",
@@ -1730,7 +1731,7 @@
           ],
           "dok": 3,
           "difficultyBand": 4,
-          "prompt": "Honors. Find the smallest whole number $n$ that makes $\\sqrt{ {{c}}n }$ a whole number. Then find that whole number.",
+          "prompt": "Honors. Find the smallest positive whole number $n$ that makes $\\sqrt{ {{c}}n }$ a whole number. Then find that whole number.",
           "directionSteps": [
             "Factor the number under the root.",
             "Decide what n must supply to make a perfect square.",
@@ -2013,7 +2014,7 @@
         {
           "questionId": "m4t1l4h-prh-4",
           "familyId": "mathmaster:sat:A.11A:ccmr-challenge-radical-product-shared-core",
-          "familyVersion": 1,
+          "familyVersion": 3,
           "standard": "A.11A",
           "prompt": "What is the value of $\\sqrt{{{rad1}}}\\cdot\\sqrt{{{rad2}}}$?",
           "studentActions": [
@@ -2116,7 +2117,7 @@
           "solutionReview": {
             "headline": "Combine under one radical, then take the root.",
             "reasoning": [
-              "√({{rad1}})·√({{rad2}})=√({{a}}^2{{b}}^2·{{m}}^2).",
+              "√({{rad1}})·√({{rad2}})=√({{a}}^2·{{b}}^2·{{m}}^2).",
               "That is {{a}}·{{b}}·{{m}}={{answer}}."
             ],
             "answerSummary": "{{answer}}",
@@ -2135,7 +2136,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_11A_challenge_2_radical-product-shared-core_v21",
             "familyId": "mathmaster:sat:A.11A:ccmr-challenge-radical-product-shared-core",
-            "familyVersion": 1
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. √5 · √5 equals…",
@@ -2152,7 +2153,7 @@
         {
           "questionId": "m4t1l4h-prh-5",
           "familyId": "mathmaster:sat:A.11A:ccmr-challenge-radical-coefficient-parameter",
-          "familyVersion": 1,
+          "familyVersion": 3,
           "standard": "A.11A",
           "prompt": "$\\sqrt{{{rad1}}}+\\sqrt{{{rad2}}}=k\\sqrt{{{m}}}$. What is the value of $k$?",
           "studentActions": [
@@ -2197,7 +2198,8 @@
             "constraints": [
               "a!=b",
               "a*b!=2*a",
-              "a-b!=2*a"
+              "a-b!=2*a",
+              "m!=8"
             ]
           },
           "answerFields": [
@@ -2273,7 +2275,7 @@
             "domainId": "advancedMath",
             "documentId": "mm_sat_A_11A_challenge_3_radical-coefficient-parameter_v21",
             "familyId": "mathmaster:sat:A.11A:ccmr-challenge-radical-coefficient-parameter",
-            "familyVersion": 1
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. 2√3 + 5√3 equals…",

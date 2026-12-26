@@ -115,8 +115,8 @@ test('findings 1 and 7: Home counts the family follow-ups Families → Contact l
 
 test('findings 2 and 3: the Grading card opens To review, with something waiting or with nothing, and the tab is named "To review"', () => {
   const card = (needsYou) => buildHomeJobs({ day, needsYou, questions: NONE_ASKED }).find((job) => job.id === 'grading');
-  assert.deepEqual(card([]).target, { tab: 'actionCenter' });
-  assert.deepEqual(card([{ kind: NEEDS_YOU_KIND.INTEGRITY }]).target, { tab: 'actionCenter' });
+  assert.deepEqual(card([]).target, { tab: 'actionCenter', allClasses: true });
+  assert.deepEqual(card([{ kind: NEEDS_YOU_KIND.INTEGRITY }]).target, { tab: 'actionCenter', allClasses: true });
   assert.equal(tabLabel('actionCenter'), 'To review');
   assert.equal(placeForTab('actionCenter').id, 'grading', 'the card is Grading\'s, and so is the screen it opens');
   assert.equal(TEACHER_PLACES.flatMap((place) => place.tabs).some((entry) => entry.label === 'To do'), false);
@@ -163,6 +163,33 @@ test('finding 9: an answer from the device\'s cache is not an answer: nothing is
   const failed = homeFrom(waitingSources({ read: { status: 'failed' } }));
   assert.equal(failed.card('grading').line, 'Reviews could not be read');
   assert.equal(failed.card('families').line, 'Follow-ups could not be read');
+});
+
+test('Home counts the questions live with the panel\'s own query, and says of them what the panel would', async () => {
+  const { WAITING, questionsReport } = await import('../../src/platform/teacher/nextView/waitingModel.js');
+  const { watchWaitingQuestions, readWaitingQuestionCount } = await import('../../src/platform/teacher/nextView/waitingReads.js');
+  const { WAITING: PANELS } = await import('../../src/platform/supports/waitingQuestions.js');
+  assert.deepEqual(WAITING, PANELS);
+  for (const count of [0, 1, 99, 100]) assert.deepEqual(questionsReport({ count, shown: 100 }), waitingQuestionsReport({ arrived: true, count }));
+  assert.deepEqual(questionsReport(), waitingQuestionsReport({ unavailable: true }));
+
+  const questions = [{ id: 'q1', teacherEmail: 'other@school.test', status: 'open' }];
+  const fs = queryFirestore({ askTeacherQuestions: questions });
+  const said = [];
+  const stop = watchWaitingQuestions({ db: {}, teacherEmail: TEACHER, onReport: (report) => said.push(report), fs });
+  await new Promise(setImmediate);
+  assert.deepEqual(said, [{ status: 'ready', count: 0, more: false }], 'another teacher\'s question is not counted');
+  questions.push({ id: 'q2', teacherEmail: TEACHER, status: 'open' });
+  await fs.changed();
+  assert.equal(said.at(-1).count, 1, 'one that arrives while Home is open');
+  await readWaitingQuestionCount({ db: {}, teacherEmail: TEACHER, fs });
+  assert.deepEqual(fs.queries[0], fs.queries.at(-1), 'one query, so Firestore reads it once for all who listen');
+  fs.state.offline = true;
+  await fs.changed();
+  assert.equal(said.at(-1).status, 'failed', 'never "none"');
+  stop();
+  assert.equal(fs.listening(), 0);
+  assert.equal(typeof watchWaitingQuestions({ db: {}, teacherEmail: '', onReport: () => assert.fail('no teacher: nothing to count'), fs }), 'function');
 });
 
 test('finding 11: a read that is only slow says "still loading"; "could not be read" is said only of a read that failed', async () => {

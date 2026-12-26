@@ -124,7 +124,7 @@ const { zonedDateKey } = await import(path.join(repo, 'functions/shared/instruct
 const { shiftDateKey } = await import(path.join(repo, 'src/platform/attendance/classMeetings.js'));
 const { SCHOOL_TIME_ZONE } = await import(path.join(repo, 'functions/shared/sectionDeadline.mjs'));
 
-const TEACHER = 'qa.teacher@desotoisd.org';
+const TEACHER = 'qa.teacher@example.com';
 const authFor = (identity = {}) => (identity.as === 'teacher'
   ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
   : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId } });

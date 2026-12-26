@@ -1,0 +1,166 @@
+/*
+ * PLANE SPACE. The picture's colours are custom properties, so the canvas
+ * (which cannot read a theme by itself) reads them from here and redraws when
+ * the theme changes. Each plane has a letter and its own edge pattern as well
+ * as a colour: colour is never the only way to tell two planes apart.
+ */
+.mm-plane-space {
+  --ps-plane-a: #0072b2;
+  --ps-plane-b: #b85c00;
+  --ps-plane-c: #a52a80;
+  --ps-on-plane: #ffffff;
+  --ps-fill-alpha: 0.3;
+  --ps-box: var(--mm-graph-grid);
+  --ps-axis: var(--mm-graph-axis);
+  --ps-ink: var(--mm-text-strong);
+  --ps-meet: var(--mm-text-strong);
+  --ps-hinge: var(--mm-focus);
+  --ps-dot: var(--mm-surface);
+  --ps-star: #f0c000;
+  display: grid;
+  /*
+   * The picture is as tall as the window allows once the app's own bars are counted: its
+   * navigator and the task above (about 200px), the bar of support buttons below (about
+   * 100px), and the row of view buttons under the picture. At 1366 by 768 that is 380px,
+   * and the whole tool, Submit included, is on screen at once. A taller window gets a
+   * larger picture.
+   */
+  --ps-picture: clamp(280px, calc(100dvh - 388px), 560px);
+  grid-template-columns: minmax(280px, var(--ps-picture)) minmax(300px, 1fr);
+  gap: 14px;
+  align-items: start;
+  text-align: left;
+}
+:root[data-theme='dark'] .mm-plane-space {
+  --ps-plane-a: #56b4e9;
+  --ps-plane-b: #e69f00;
+  --ps-plane-c: #f0a3dc;
+  --ps-on-plane: #111318;
+  --ps-fill-alpha: 0.34;
+}
+.mathmaster-support-high-contrast .mm-plane-space {
+  --ps-fill-alpha: 0.16;
+  --ps-box: var(--mm-text);
+  --ps-axis: var(--mm-text-strong);
+}
+@media (forced-colors: active) {
+  .mm-plane-space {
+    --ps-plane-a: CanvasText;
+    --ps-plane-b: CanvasText;
+    --ps-plane-c: CanvasText;
+    --ps-on-plane: Canvas;
+    --ps-fill-alpha: 0;
+    --ps-box: GrayText;
+    --ps-axis: CanvasText;
+    --ps-ink: CanvasText;
+    --ps-meet: CanvasText;
+    --ps-hinge: Highlight;
+    --ps-dot: Canvas;
+    --ps-star: Highlight;
+  }
+}
+@media (max-width: 760px) {
+  .mm-plane-space { grid-template-columns: 1fr; }
+}
+
+.mm-plane-space .ps-picture { min-width: 0; }
+.mm-plane-space .ps-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background: var(--mm-graph-bg);
+  overflow: hidden;
+}
+.mm-plane-space canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.mm-plane-space canvas:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -3px; }
+.mm-plane-space .ps-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mm-plane-space .ps-view { margin-top: 6px; }
+.mm-plane-space .ps-label {
+  font-size: calc(12 * var(--mm-px));
+  font-weight: 800;
+  color: var(--mm-text-muted);
+  margin: 0 4px 0 0;
+}
+.mm-plane-space button {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--mm-border);
+  border-radius: 8px;
+  background: var(--mm-surface-control);
+  color: var(--mm-text-strong);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mm-plane-space button:disabled, .mm-plane-space button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.mm-plane-space button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+.mm-plane-space .ps-planes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
+.mm-plane-space .ps-plane {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  padding: 4px 8px;
+  text-align: left;
+  line-height: 1.25;
+  border-left-width: 6px;
+  border-left-style: solid;
+}
+.mm-plane-space .ps-plane[data-plane='0'] { border-left-color: var(--ps-plane-a); }
+.mm-plane-space .ps-plane[data-plane='1'] { border-left-color: var(--ps-plane-b); border-left-style: dashed; }
+.mm-plane-space .ps-plane[data-plane='2'] { border-left-color: var(--ps-plane-c); border-left-style: dotted; }
+.mm-plane-space .ps-plane[aria-pressed='true'] {
+  background: var(--mm-primary-subtle);
+  border-color: var(--mm-primary);
+  box-shadow: inset 0 0 0 1px var(--mm-primary);
+}
+.mm-plane-space .ps-plane .ps-letter { font-weight: 900; font-size: calc(12 * var(--mm-px)); color: var(--mm-text-muted); }
+.mm-plane-space .ps-plane .ps-equation { font-variant-numeric: tabular-nums; font-size: calc(15 * var(--mm-px)); overflow-wrap: anywhere; }
+.mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 8px; padding: 4px 10px 8px; min-width: 0; }
+.mm-plane-space legend { font-weight: 800; font-size: calc(13 * var(--mm-px)); padding: 0 4px; color: var(--mm-text-strong); }
+.mm-plane-space .ps-steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.mm-plane-space .ps-stepper { display: flex; align-items: center; gap: 4px; }
+.mm-plane-space .ps-stepper .ps-name { flex: 1 1 auto; font-size: calc(13 * var(--mm-px)); color: var(--mm-text); }
+.mm-plane-space .ps-stepper output { min-width: 2.2em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--mm-text-strong); }
+.mm-plane-space .ps-meeting {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--mm-surface-sunken);
+  color: var(--mm-text);
+  font-size: calc(14 * var(--mm-px));
+  line-height: 1.4;
+}
+.mm-plane-space .ps-meeting strong { color: var(--mm-text-strong); margin-right: 6px; }
+/* (margins set below) */
+.mm-plane-space .ps-note { font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); min-height: 1.4em; }
+.mm-plane-space .ps-submit {
+  background: var(--mm-primary);
+  color: var(--mm-on-primary);
+  border-color: var(--mm-primary);
+  font-weight: 800;
+  padding: 8px 16px;
+}
+.mm-plane-space .ps-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.mm-plane-space .ps-do { font-weight: 800; border-color: var(--mm-primary); color: var(--mm-primary-text); }
+.mm-plane-space button[aria-pressed='true'] { background: var(--mm-primary-subtle); border-color: var(--mm-primary); box-shadow: inset 0 0 0 1px var(--mm-primary); }
+.mm-plane-space [data-plane-space-dial-value] { min-width: 2.2em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--mm-text-strong); }
+.mm-plane-space .ps-log { margin: 0 0 8px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); max-height: 3.1em; overflow: auto; }
+.mm-plane-space .ps-log:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+.mm-plane-space .ps-note { margin: 4px 0; }
+.mm-plane-space .ps-teacher { margin: 8px 0 0; padding: 8px 10px; border: 1px dashed var(--mm-border); border-radius: 10px; font-size: calc(13 * var(--mm-px)); line-height: 1.45; color: var(--mm-text); background: var(--mm-surface-sunken); }

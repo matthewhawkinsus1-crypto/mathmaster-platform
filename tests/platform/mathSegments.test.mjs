@@ -142,14 +142,14 @@ test('a power whose exponent is a fraction is typeset whole, with its base', () 
   assert.equal(pieces('Then 2^(x-1) doubles.'), 'Then 2^(x-1) doubles.');
 });
 
-// Dividing Polynomials: 2/(y + 1/2) stacks as \frac{2}{y + \frac{1}{2}}, and
-// a pattern that stopped at the first inner brace showed "\frac{2}{y + " as text.
+// 3/(w + 1/2) stacks as \frac{3}{w + \frac{1}{2}}, and
+// a pattern that stopped at the first inner brace showed "\frac{3}{w + " as text.
 test('a fraction inside a fraction is typeset whole, never shown as code', () => {
-  assert.equal(pieces('2/(y + 1/2) = 4/(2y + 1).'), '[\\frac{2}{y + \\frac{1}{2}}] = [\\frac{4}{2y + 1}].');
+  assert.equal(pieces('3/(w + 1/2) = 6/(2w + 1).'), '[\\frac{3}{w + \\frac{1}{2}}] = [\\frac{6}{2w + 1}].');
   assert.equal(pieces('x^(−2/3) = 1/x^(2/3).'), '[x^(−\\frac{2}{3})] = [\\frac{1}{x^(\\frac{2}{3})}].');
   // stackDivisions reads B^(E)/N as B^((E)/N) (GR04): drawn whole, base and all.
   assert.equal(pieces('Not 2^(x-1)/3.'), 'Not [2^\\frac{x-1}{3}].');
-  for (const text of ['2/(y + 1/2) = 4/(2y + 1).', 'Not 2^(x-1)/3.', 'x^(−2/3) = 1/x^(2/3). Multiply by (x^(1/3))/(x^(1/3)).']) {
+  for (const text of ['3/(w + 1/2) = 6/(2w + 1).', 'Not 2^(x-1)/3.', 'x^(−2/3) = 1/x^(2/3). Multiply by (x^(1/3))/(x^(1/3)).']) {
     assert.ok(splitProseFractionRuns(text).every(({ text: piece, isFraction }) => isFraction || !/\\[A-Za-z]/.test(piece)), text);
   }
 });
@@ -157,7 +157,7 @@ test('a fraction inside a fraction is typeset whole, never shown as code', () =>
 test('the pieces always put the sentence back together', () => {
   for (const text of [
     'y^(1/7) · y^(4/7) = y^(5/7).', '√(∛x) = (x^(1/3))^(1/2) = x^(1/6) = ⁶√x.', 'x^(1/2)^(1/3) and 1/(3x^3)^(3/3).',
-    'Simplify 2/6.', 'Graph y = (2/3)x + 7.', '6(3/2) + −1(1/6)', '2/(y + 1/2) is 4/(2y + 1), not 2/(2y + 1).',
+    'Simplify 2/6.', 'Graph y = (2/3)x + 7.', '6(3/2) + −1(1/6)', '3/(w + 1/2) is 6/(2w + 1), not 3/(2w + 1).',
   ]) {
     // The stacked sentence, split and not changed: only a sentence's full stop
     // moves, out of a denominator.

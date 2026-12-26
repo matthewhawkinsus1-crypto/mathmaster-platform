@@ -48,7 +48,7 @@ const require = createRequire(import.meta.url);
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 
 const P = 'rad-';
-const TEACHER = 'rad.teacher@desotoisd.org';
+const TEACHER = 'rad.teacher@example.com';
 const CLASS = `${P}class`;
 const DAY = 86_400_000;
 const NOW = Date.now();
