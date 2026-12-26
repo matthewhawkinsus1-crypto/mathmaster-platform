@@ -47,6 +47,12 @@ const APP = 'src/App.jsx';
 const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (<StudentFrameSlot frame={{ '
   + 'routes: renderStudentIdentityShell.routes, pathFor: studentPathFor, activeView, secureExam: secureExamActive, '
   + 'support: getStudentSupportPresentation(user?.profile), saveStatus: studentSaveStatusNow(), lateOrMissing: studentLateOrMissingNow(), '
+  // Slice 1c: the skip link (the frame's comes first in the page), the account, what the live chip reads, and three functions the first load already has.
+  + 'skipLink: <SkipToContent />, observeThenPublish, account: { studentId: user?.id, student: { ...studentRecord, ...user }, period: user?.classPeriod, course: user?.profile?.course, '
+  + 'classPoints: studentClassPoints, onLogout: handleLogout, logoutRisk: studentShellLogoutRisk, }, '
+  + 'live: { warmup: studentActiveWarmup(), assignments, schedule: classSchedule, tracker, now, requiredFor: studentRequiredFor, recordView: questionRecordView, isExcused: assignmentIsExcusedForStudent, '
+  + 'classContext: { classId: user?.classId || null, classPeriod: user?.classPeriod }, activeAssignmentId, currentQuestionIndex, '
+  + "open: (assignmentId, questionIndex) => { setStudentDashboardMode('assignments'); startAssignment(assignmentId, questionIndex); }, }, "
   + '}} > {today} </StudentFrameSlot>) : today;';
 const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
   + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };';
