@@ -4,12 +4,12 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 ## 2026-12-26, 15:55 UTC: NO-COUNTDOWN-IS-KEPT cut again, nothing added to the first load
 
-The lanes lead's ruling. `slice-patches/on-main-f92c/NO-COUNTDOWN-IS-KEPT.patch`, sha256 `2f2c7038df156645e51c49d7fdd0f478f458a851787157105c63f31de8261210`, tree alone on main `f92c3c2183ee` `1e90eee55e8d`, after the fourth set (`a03ea60b50c3`) `9cb236cf02bc`; ledger 0. `09fc4f09b260` is void. Not audited yet; owner-gated, N59.
+The lanes lead's ruling. `slice-patches/on-main-f92c/NO-COUNTDOWN-IS-KEPT.patch`, sha256 `2f2c7038df156645e51c49d7fdd0f478f458a851787157105c63f31de8261210`, tree alone on main `f92c3c2183ee` `1e90eee55e8d`, after the fourth set (`a03ea60b50c3`) `9cb236cf02bc`; ledger 0. `09fc4f09b260` is void. The audit: TAKE once the owner says yes (N59).
 
 - **First load by content on this main: sign-in 0, student Home 2 bytes less, teacher Home 2 bytes less**, measured in two checkouts. The cut before it was 13 more.
 - **What moved:** `DOLCountdown.jsx` alone. It loses a line that read a Date the way its last lines read it anyway, and an empty default style. Nine kinds of value give the same answer before and after. The strip, its words and the test are the same.
 - All four together: main `07a64aa760ff`, after the fourth set `64aa4113325d`, ledger 0 on both.
-- The near platform tests are running on `1e90eee55e8d`; no result yet.
+- The near platform tests on `1e90eee55e8d`: 3,452 tests, 3,452 pass, 0 fail, 0 skipped. No browser job was run on this cut.
 
 ## 2026-12-26, 15:42 UTC: DONE ON MAIN `f92c3c2183ee`. Two READY, two wait only for the owner
 
