@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 15:52 UTC: a page opens at its top, R2 `507f804170fc`: TAKE
+
+In place of `0be8d24bd73f`. Trees `c7e461c31d8c` on main and `57bc2e0e4406` on `a03ea60b50c3`, ledger 0. New student view, switch off. The frame now keeps the place itself, so Back from My Path and from Tests returns to it. **Driven** at four sizes, a list of 47: Back from Grades, an assignment, My Path and Tests to the pixel, also when pressed at once; a scroll by the student meanwhile wins; the keyboard works. **One small case is wrong, no blocker:** the place is kept per page, not per visit. A student who leaves the list, opens it again by a press, scrolls, goes Back and then FORWARD gets the first visit's place (1300 for 500). The first cut had this one right. **Not run by me:** the whole job and suite; the lane's are running.
+
 ### 26 Dec 15:38 UTC: no countdown, cut again; and the own tests on the new base
 
 **No countdown `09fc4f09b260`** (test file only), tree `f034e6387680` on main: **TAKE once the owner says yes.** `bbc020ed2e0a` is void on main: its own test is red there, and I had confirmed it there without running it. The new test follows the new view's two clocks to the student's plan.
