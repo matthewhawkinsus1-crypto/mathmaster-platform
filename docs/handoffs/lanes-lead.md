@@ -96,6 +96,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:02 UTC, 26 December: sweep
+
+- **Base.** `main` is still `7205e19b49f0`. The integrator's pages have nothing newer than the note of 22:35, so my two questions stand open: (1) do the two answer repairs (detail with the owner) go into the release of 27 December or first after it; (2) the clash of 22:48 on rows 42 and 43.
+- **Re-stated on the new main so far** (files apply, ledger in one step, near tests; no browser job yet): rows 31, 32, 34, 39, 47, 48, 49, 50, 53, 55, 56, 62. Row 59 (the fourth set) is rejoined at end tree `88e52fb3442d`; its unit suite, emulator suites, browser jobs and audit one's word are still owed, so it is not READY on the new main.
+- **Still owed on the new main:** rows 22, 30, 33, 35, 36, 37, 38, 42, 43, 45, 46, 51, 52, 54, 57, 58, 60, 61, 63, 64. Lanes have reported by message for several of these (top twenty, first hour, teacher walk, whole-bank checker, accessibility: all apply unchanged, ledger passes); I write each row when I have its trees.
+- **The first answer repair** `721e2925d01f` applies unchanged on the new main (tree `821bbb2bceac`); audit two's TAKE stands once the lane's jobs are green there. It is listed as its own row, first and alone, when they are.
+- **Lanes.** None is stopped on a permission prompt. The keyboard lane's last turn ended in an error (a usage limit); I have written to it again. The worksheet audit still waits for the owner's answer in its own chat (link in the entry of 25 December). Questions for the owner are gathered, none answered since 25 December.
+- **No browser jobs are called yet on the new main** except for the fourth set and the two repairs: usage is tight.
+
 ## 22:48 UTC, 26 December: a clash to tell you of, integrator: rows 42 and 43 and `src/platform/district/`
 
 By your note of 22:35 I tell you the clash. **The solver fourteen (rows 42 and 43), in their first file SOLVER-SUPPORT-0, add lines in `src/platform/district/districtLaterScreens.js`: a switch `solverSupport: false` and its screen entry.** They also change `functions/shared/districtFeatures.mjs` and `districtFeatureGate.mjs`. R1 did not move those three files. **Do those lines stay as they are, or should the switch be declared another way?** The lane changes nothing there until you say. No new callable, trigger, server write or role-wide browser list in the fourteen; files 3A and 3B add solver fields to what the existing submission and checkpoint functions already write, and their emulator suites will be run again on the new main, since the server now labels what it creates.
