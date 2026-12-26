@@ -2,6 +2,20 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 18:32 UTC: gradebook rows on a tablet, last cut: TAKE on the owner's yes
+
+Takes the place of every form in the two entries below. claude/lane-build-gate-rider at bce1a4b549, on a03ea60b50c3, rebuilt by me, ledger 0.
+
+| Form | sha256 | Tree |
+| --- | --- | --- |
+| By itself | 04cf5b94b440c42c498df5630941864549399d6150d253669e212c1d79ea1eba | 06fd296d1b17 |
+| After the top bar patch | e1e1e3bc7d155952d389a907d4b3036b051bcd4c1792df7a09ab7d5da3533c1d | 081f3e735c65 |
+
+- What differs: at 1024 wide and less the shorter row comes only at the usual text size. So the table slides no further than today at any of twelve widths and seven text sizes.
+- The list is nowhere longer at the usual text size or a larger one. With text smaller than usual (90%) it is longer at 1180 and 1200 wide: 1,493 to 1,630 pixels for 26 students. Not a stop.
+- 155 of 155 tests of the new teacher view and the ledger, 17 of 17 plain checks, gradeRows 4 of 4.
+- **Corrected.** At 1024 wide and less the page's own text size is 100%, not 112.5% as on a laptop, and my script did not allow for it. What I called 110% there was about 124%.
+
 ## 2026-12-26 17:49 UTC: gradebook rows on a tablet, new cut: TAKE on the owner's yes
 
 Takes the place of both forms in the entry below. claude/lane-build-gate-rider at 410e928ba9, on a03ea60b50c3, rebuilt by me, ledger 0.
