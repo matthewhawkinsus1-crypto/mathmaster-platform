@@ -2,7 +2,7 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
-## After the fourth set, on main `f92c3c2183ee`: 26 December, 16:50 UTC
+## After the fourth set, on main `f92c3c2183ee`: 26 December, 16:20 UTC
 
 Base: the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`, rebuilt here. **Five patches; the sixth is withdrawn.** Ledger 0 at each step, near tests 3,378 of 3,378 (339 files, every platform test that names `tests/browser` among them). None of the five is on main yet.
 
@@ -16,7 +16,7 @@ Base: the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`, rebu
 
 - **They land as a pull request after the fourth set, not inside it:** the Bell Schedule rewrites a line that set recorded, so in one step from bare main the ledger fails.
 - **Withdrawn: `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION-2`, `dc63cf64e4c1`. Do not land it.** Main now has the new student view's own question screen, which lays that row out itself. The worksheet lane measured main alone: 58 of 72 places right, 6 with no such row and 7 with the words kept for a screen reader, all by design, and one small overlap left (769 by 1024, larger text and browser text at 200%: "Question" touches Overview). It withdrew its patch on top of mine too.
-- **`BELL-SCHEDULE-PHONE-AFTER-SET-4`, `95e6a8969b88`, must not land: it turns the `teacher-new-view` job red.** The teacher walk's set 1 brought a check that each bell-time heading stands over its boxes, at 1366 and at 390. On a phone this patch draws cards and no heading row, so that check has nothing to measure. The new cut keeps it as it was from 768 up and, below that, checks the cards: no heading row drawn, "Meets", "Start" and "End" each in its own box, each at the left, each whole on the screen. Five breaks made on purpose each turn it red (words centred, heading row drawn, words gone, table wide again, and a heading at the left on a laptop). No product line differs from the first cut.
+- **`BELL-SCHEDULE-PHONE-AFTER-SET-4`, `95e6a8969b88`, must not land: it turns the `teacher-new-view` job red.** The teacher walk's set 1 brought a check that each bell-time heading stands over its boxes, at 1366 and at 390. On a phone this patch draws cards and no heading row, so that check has nothing to measure. The new cut keeps it as it was from 768 up and, below that, checks the cards: no heading row drawn, "Meets", "Start" and "End" each in its own box, each at the left, each whole on the screen. Seven breaks made on purpose each turn it red (one word gone, one word wrong, words centred, heading row drawn, all words gone, table wide again, and a heading at the left on a laptop). No product line differs from the first cut.
 
 | Run once, sealed rig `308fa23a5` with the audited cure, proved | Tree | Result |
 | --- | --- | --- |
