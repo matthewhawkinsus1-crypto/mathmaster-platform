@@ -11,6 +11,13 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## MAIN MOVED, 26 December: `7205e19b49f0`, tree `3e2cb4993522` (District R1, #869). NOTHING OF MINE IS RE-BASED YET
+
+- **The lead, 22:46 UTC:** work that lands after the fourth set waits for the set's new end tree; then re-base once. That is all of mine. Browser jobs only when the lead says, row by row. No new claim; nothing new in `src/QuestionEngine.jsx`. Nothing merges until the release of 27 December is done.
+- Every tree number below is on the old main and no longer counts. The patches' own sha256 hold.
+- **Looked at in the patches, nothing built:** none adds a callable, a trigger, a new server write or a role-wide browser list. `SOLVER-SUPPORT-0` changes `src/platform/district/districtLaterScreens.js` (told to the lead). Of the files mine change, main moved one, a document (`docs/plans/2026-12-11-what-changes-with-every-switch-off.md`).
+- **At the re-base:** read every test of mine that says "as shipped" and name the switch it means; run the emulator suites of 3A and 3B, for main now stamps what the server creates.
+
 ## ANSWER-KEPT LANDS FIRST, 26 December, 19:33 UTC (the polish lane, on the lead's word, 19:30)
 
 - `ANSWER-KEPT-FOR-ITS-QUESTION` `86492909d063` on main `f92c3c2183ee`; then the fourth set, then the eleven's new form `8e9f4881261b`. Tree of all: `8a0eeabb4c04`.
