@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-26, 16:20 UTC: rows 545 and 598 cut again for one more test; the code is as audit three took it
+
+| Form | sha256 | Tree |
+| --- | --- | --- |
+| `REVIEW-READY-LINE-HELD.AFTER-REVIEW-SAYS.patch`, over the fourth set and `87c8c07a5df2` | `354f8157906ed2ebfb9e6749dda37f3e88c1acbd30625eae498607e6b35e9d35` | `602d4a21c7a8ee873b4e1af8317bcdb171d2128b` |
+| `REVIEW-READY-LINE-HELD.patch`, over the fourth set alone | `c8796fd0b77814ace3cff1eac934971979079f586ecb81ecbb6ac7378579ad7a` | `5cae7d8a893efd4fa6767259d9a226cdd9972888` |
+
+**Do not use** `257960ed81e4` and `ba1e4d2bd139`.
+
+**Audit three, 16:18 UTC, in full:** "REVIEW-READY-LINE-HELD, A 257960ed81e4 (99883dee5343) and B ba1e4d2bd139 (468b433bca01): TAKE WITH CHANGES, to your test only. The code is right, and so are your three points. But the same line also says "3 things still to fix" and "Still checking the answer keys…", and when I made the code hide those two, every test stayed green. Please add the test on my page (top entry, commit named there on claude/lane-audit-three): I tried it on B, 4 of 4, and both breaks go red. setupGuardJourneys passes whole on B, 862 near tests pass. Since only the test changes, your browser jobs and first load on B still count. Send me the new sha256 and trees and I will compare lines only."
+
+- **Done as asked:** 4 of 4 on both forms, ledger 0; each of the two breaks turns the new test red. The only file that differs from the audited cut is `tests/platform/reviewReadyLineHeld.test.mjs`.
+- **In so far, on `468b433bca01`:** near tests 876 of 876; `honors-ccmr` and `polish-screens` pass. `pass3-student-journeys-2` and first load are running.
+
 ## 2026-12-26, 15:46 UTC: rows 545 and 598, two forms; `4274b6dd2cb8` is dead
 
 | Form | Under it | sha256 | Tree |

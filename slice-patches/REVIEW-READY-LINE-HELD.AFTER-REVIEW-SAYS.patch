@@ -1,4 +1,4 @@
-From c3805d56e216729564926b7fc9836cdb262c65fe Mon Sep 17 00:00:00 2001
+From 0d2f2cc152bf1e66096b979aca53926f863c27bc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 15:42:47 +0000
 Subject: [PATCH 1/2] The review's foot does not say "Ready" when a save was
@@ -6,11 +6,11 @@ Subject: [PATCH 1/2] The review's foot does not say "Ready" when a save was
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../notes/review-ready-line-held.md           | 14 +++++
+ .../notes/review-ready-line-held.md           | 14 ++++
  .../teacher/LessonPreflightModal.jsx          |  5 +-
  .../teacherWorkflow/setupGuardJourneys.mjs    |  5 ++
- tests/platform/reviewReadyLineHeld.test.mjs   | 56 +++++++++++++++++++
- 4 files changed, 79 insertions(+), 1 deletion(-)
+ tests/platform/reviewReadyLineHeld.test.mjs   | 68 +++++++++++++++++++
+ 4 files changed, 91 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/review-ready-line-held.md
  create mode 100644 tests/platform/reviewReadyLineHeld.test.mjs
 
@@ -82,14 +82,14 @@ index 8b246522fd..eb93f8a8c8 100644
    const second = await get(lesson);
 diff --git a/tests/platform/reviewReadyLineHeld.test.mjs b/tests/platform/reviewReadyLineHeld.test.mjs
 new file mode 100644
-index 0000000000..baa37a55ff
+index 0000000000..87bdd09670
 --- /dev/null
 +++ b/tests/platform/reviewReadyLineHeld.test.mjs
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,68 @@
 +// THE FOOT OF THE REVIEW NEVER SAYS "READY" WHILE IT IS NOT (polish walk rows 545 and 598).
 +//
 +// The review is drawn as TeacherWorkspace draws it. "Ready to save" is not shown under a save that was refused, nor
-+// "Ready to create" while the server's own check of a Test holds Create back. A review that is ready still says so.
++// "Ready to create" while the server's own check of a Test holds Create back. A review that is ready still says so, and what is still to fix, or being checked, always shows.
 +import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -111,11 +111,12 @@ index 0000000000..baa37a55ff
 +});
 +after(async () => { await vite?.close(); });
 +
-+const foot = (text, props = {}) => {
++const foot = (text, props = {}, draft = {}, change = () => {}) => {
 +  const state = openedByIntake(open, text);
-+  const html = renderToStaticMarkup(React.createElement(Review, { assignmentV5: state.assignmentV5, initialDraft: state.initialDraft, sourceQuestions: state.questions, authoringWarnings: state.authoringWarnings, classes: [], onClose() {}, onConfirmPublish() {}, ...props }));
++  change(state);
++  const html = renderToStaticMarkup(React.createElement(Review, { assignmentV5: state.assignmentV5, initialDraft: { ...state.initialDraft, ...draft }, sourceQuestions: state.questions, authoringWarnings: state.authoringWarnings, classes: [], onClose() {}, onConfirmPublish() {}, ...props }));
 +  const footer = html.slice(html.lastIndexOf('<footer'));
-+  const line = footer.match(/<span style="([^"]*)">(Ready to [^<]*|[^<]*still to fix[^<]*)/);
++  const line = footer.match(/<span(?: role="[a-z]+")? style="([^"]*)">(Ready to [^<]*|[^<]*still to fix[^<]*|Still checking[^<]*)/);
 +  const button = footer.match(/<button type="button"( disabled="")?[^>]*>(?:Save Setup|Save to Library|Assign[^<]*|Create[^<]*)<\/button>/);
 +  return { line: line?.[2] || null, hidden: /visibility:hidden|display:none/.test(line?.[1] || ''), off: Boolean(button?.[1]), refusal: html.includes(REFUSED.message) };
 +};
@@ -142,11 +143,22 @@ index 0000000000..baa37a55ff
 +  assert.match(create.line, READY);
 +  assert.equal(create.hidden, true);
 +});
++
++test('what is still to fix is always shown, and so is the wait for the answer keys', () => {
++  for (const saveProblem of [null, REFUSED]) {
++    const create = foot(LESSON, { saveProblem }, { title: '' });
++    assert.match(create.line, /still to fix/);
++    assert.deepEqual([create.hidden, create.off], [false, true]);
++  }
++  const waiting = foot(LESSON, {}, {}, (state) => { state.assignmentV5.sections[0].questions[0].answerForm = 'fraction'; });
++  assert.match(waiting.line, /Still checking the answer keys/);
++  assert.equal(waiting.hidden, false);
++});
 -- 
 2.43.0
 
 
-From ac15a967816a6447ff04e5baf9fdaad81e1f8314 Mon Sep 17 00:00:00 2001
+From 9211afb37a908a1a291e53cd9e1e08df0b5bc88d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 15:43:08 +0000
 Subject: [PATCH 2/2] Ledger: the review's foot does not say "Ready" when it is
