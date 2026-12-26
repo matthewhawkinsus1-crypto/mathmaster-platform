@@ -96,7 +96,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 14:48 UTC, 26 December: audit two's words on main; the fourth set's unit suite is through
+## 14:46 UTC, 26 December: audit two's words on main; the fourth set's unit suite is through
 
 - **Fourth set on main:** platform suite 24,924 tests, 24,921 pass, 2 skipped, 1 red; the red is `testsAffected.test.mjs` "over past pull requests" and it is **red the same way on bare main in that clone** (a shortened history; not the set). Tools 2,201 of 2,201. First load against main by content: sign-in 0, student Home 5 bytes smaller, teacher Home 1,884 smaller. So the owner's N51 (3 bytes a page from set B alone) falls away; X6 stays. Browser jobs are running on `a03ea60b50c3`. Not listed.
 - **Row 48, the contacts set:** audit two CONFIRMED the reworded cut (in the row); the cut to take after the fourth set is `3c9606b080e6…`.
