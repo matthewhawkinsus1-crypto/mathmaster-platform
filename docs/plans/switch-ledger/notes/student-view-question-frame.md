@@ -27,3 +27,9 @@ Every hunk is **(b)**: behind `NEW_STUDENT_VIEW`, which is false.
 - No server function, no Firestore read or write, and no answer, check, hint
   or grade passes through the frame. The tools are the question's own buttons,
   so the calculator rules decide as they do today.
+
+## The phone's Tools sheet closes before the tool opens (fix, 24 December 2026)
+
+A tool's press in the sheet now closes the sheet first and then reaches the tool, so focus is on Tools when the tool opens. #969 has the
+graphing calculator note where focus is as it is drawn, which was the sheet's own button, hidden a moment later: Escape then left focus nowhere.
+Only `StudentQuestionFrame.jsx` changes, in the new student view on an upright phone. Found by the places lane.

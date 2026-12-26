@@ -16,7 +16,7 @@
  * the navigator's fold.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
 import { DUE_WORDS } from '../../../platform/student/studentWords.js';
 import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
@@ -97,8 +97,9 @@ export function QuestionDock({ children }) {
   const toolsRef = useRef(null);
   const titleId = useId();
   const close = useCallback(() => setOpen(false), []);
-  // Focus goes in on opening, stays in, and comes back to Tools on closing. A tool that opens a dialog of its own
-  // closes this first, in the same draw, so that dialog hands focus back to Tools too.
+  // Focus goes in on opening, stays in, and comes back to Tools on closing. A tool's press closes this first, before the
+  // tool hears it, so focus is on Tools when the tool opens: what it opens hands focus back there. The calculator notes
+  // where focus is as it is drawn (GraphingCalculatorPanel.jsx), too early for a sheet that closes in the same draw.
   useModalDialog(sheetRef, { onClose: close, active: open });
   useEffect(() => {
     if (!open) return undefined;
@@ -137,7 +138,7 @@ export function QuestionDock({ children }) {
       <div ref={sheetRef} className="sv-q-sheet" role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-labelledby={titleId} data-question-tools-sheet="" hidden={!open}>
         <h2 id={titleId} className="sv-q-sheet__title">Tools</h2>
         {/* The handler only watches for a tool's own press; every control in here is a button of its own. */}
-        <div className="sv-q-sheet__tools" onClick={(event) => { if (toolPressClosesSheet(event.target)) close(); }}>
+        <div className="sv-q-sheet__tools" onClickCapture={(event) => { if (toolPressClosesSheet(event.target)) flushSync(close); }}>
           {children}
         </div>
         <div className="sv-q-sheet__foot">

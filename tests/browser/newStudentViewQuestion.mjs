@@ -323,6 +323,24 @@ const tools = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, opt
   check(errors.length === 0, `${at}, no page error`, errors.join('; '));
   await close();
 }])).concat([
+  // Escape in the first moment, before focus has gone into the calculator: it is on the button that opened it, and that
+  // has to be Tools. The sheet's own button is hidden by then, and hears no key. The second opening, so nothing loads.
+  ['tools: Escape at once', async () => {
+    const { page, errors, close } = await openQuestion('classwork/1', { device: PHONE });
+    const at = 'tools: Calculator on a phone, opened again and Escape at once';
+    for (const once of [false, true]) {
+      await press(page, '[data-question-tools]');
+      if (!await tabTo(page, /[Cc]alculator/)) throw new Error('Tab never reached the calculator');
+      await page.keyboard.press('Enter');
+      if (!once) { await page.locator('[data-graphing-calculator]').waitFor(); await page.waitForTimeout(1200); }
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(800);
+    }
+    check(!await opened(page, '[data-graphing-calculator]'), `${at}: it is closed`);
+    check(await page.evaluate(() => document.activeElement?.matches('[data-question-tools]')), `${at}: focus is on Tools`, await active(page));
+    check(errors.length === 0, `${at}: no page error`, errors.join('; '));
+    await close();
+  }],
   ['tools: no calculator', async () => {
     await Promise.all([['laptop', LAPTOP], ['phone', PHONE]].map(async ([device, options]) => {
       const { page, close } = await openQuestion('classwork/2', { device: options });
