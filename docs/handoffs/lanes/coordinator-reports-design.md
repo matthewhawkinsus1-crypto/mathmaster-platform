@@ -2,6 +2,30 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 26 December 2026, 00:05 UTC: row 37 runs on its new base; row N98 is built; 696 and 708 dropped
+
+**Row 37, `EV-1` with `EV-1-VITE`, switch on,** tree `5cbf9cf3876b` on `1d0c8fcc1c88`, rig `308fa23a5` with the made-up administrator, 23:54: 3 browser jobs asked, 3 ran, 3 pass: `polish-screens`, `teacher`, `teacher-new-view`.
+
+**The lanes lead, 23:28 to 23:43** (shortened): 742 and 743 are the owner's N69 and N70, and wait for audit one. HOLD 696: it is built as `GRADEBOOK-SAYS-WHAT-IT-FOUND` (Grab the Graph lane, Q501). Not 708 either: `NO-STUDENTS-YET` (polish fixes lane, Q294) and the Gate Rider lane hold its halves. "Before your next claim, search the lanes' pushed slice-patches for the row's file and its sentence". "N98 is yours [...] on 1d0c8fcc1c88 three of the four places are already cured; what is left is the search box on Plan, Assignments". New head of #1015: `07714767a9ef`, two test files only; new browser jobs start there. Claims come from the free table of `answer-checker-survey-walk-rows.md`.
+
+I claimed 696 and 708 without searching the other lanes' patches first. Nothing of mine was pushed for either.
+
+### Row N98: `SEARCH-BOX-WITH-LARGE-TEXT`, for the owner's yes
+
+- sha256 `677a233ca80b3a721c9ee6ff76024e907a25583b94431a39467b20a44d945665`, base `07714767a9ef`, tree `fbe58b89c86e`. One value on one line of `src/app/teacher/assignmentsTabView.jsx`. No switch, and the classic view has the same box, so it is gated.
+- **Before,** new view, Plan, Assignments, 390 by 844, text at 200%: the box ended at 445. **After:** it ends inside the screen. [Before and after](../../../slice-patches/pictures/search-box-large-text.jpg).
+- **Not in `teacherNext.css`,** where the lead expected it: that file loads with the new view's frame. `4-new-view-names-and-buttons` is already in the base, so there is no order to keep.
+- **Its check,** journey `largeText` in `newTeacherViewParityJourneys.mjs`, looks at all four places the row names. It passes at both sizes, light and dark; at 390 it is red without the change. **I have moved it to another place in its file since,** so that it and row 742's apply in either order; the browser jobs below run it there.
+- **Ran:** 83 platform tests that read these files, 83 pass; lint 0; ledger 0.
+- **Walked,** with the fix in, all 32 tabs of the new view, text at 200% on a phone and plain at 1366 by 768: no box, list, button or heading in the page is past the right edge except inside something that slides.
+
+**Running now:** first load, then the four browser jobs, for rows 742, 743 and N98 together on `07714767a9ef`, tree `a394e69b87ad`.
+
+### For the walk page
+
+- **N70 can be closed:** Class grid with no class chosen says "The grid shows one class. Choose a class." and lists the classes to press (new view, 1366 by 768, on the third set).
+- N6, N7, N9, N17, N18, N23 and N73 were not settled by this walk.
+
 ## 25 December 2026, 22:54 UTC: rows 742 and 743 are built; the base moved to `1d0c8fcc1c88`
 
 **The lanes lead, 22:25:**

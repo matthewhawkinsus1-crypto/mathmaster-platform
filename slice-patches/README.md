@@ -19,6 +19,9 @@ Apply with `git apply --index`, in the order given. Every row: switch ledger fro
 | `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae` | `4e9ccf080fb2` | OWNER-GATED (N32). The same. Both second-school patches: `9af6297c16b4` |
 | `DEMO-STUDENTS-ON-A-PHONE` (row 742), alone | `09ae18d5d17259117e21859d43667f6b63738cb9c79e1b58e559fafa14bf53e8` | `c6ec60f39046` | New. OWNER-GATED: seen today, no switch. Audit to come |
 | `SUPPORTS-HISTORY-WORDS` (row 743), alone | `30ff7866a0dcf14dbe87a118d967370c04b4a3a81ea5c731c3fe0f0ebe8fc5a0` | `27a463182960` | New. OWNER-GATED: words. Audit to come. With row 742: `97d3ea990546` |
+| `SEARCH-BOX-WITH-LARGE-TEXT` (row N98), alone, cut on `07714767a9ef` | `677a233ca80b3a721c9ee6ff76024e907a25583b94431a39467b20a44d945665` | `fbe58b89c86e` (on `07714767a9ef`) | New. OWNER-GATED: seen today, no switch. Audit to come |
+
+**On `07714767a9ef`, the third set's newest head, every patch applies with the same bytes.** Trees: row 508 `f7829b46b892`; `DOK` `c24fbb129208`; `EV-1` `28d500a63159`; `EV-1-VITE` `617fb5179d1a`; `EV-1C` `c62ac573b6cc`; `CR-1` `cc78f6d6b802`; `CR-1-VITE` `cc66d473ed4d`; `SECOND-SCHOOL` `6cdb929fe219`; `READINESS` `7a72f25f6059`; those two `d2f00e1c67e6`; row 742 `50f9ae43acf9`; row 743 `8026d17a4ac4`; those two `b1649443f046`; with N98 `a394e69b87ad`.
 
 **Where two meet:** `DEMO-STUDENTS-ON-A-PHONE` and either `SECOND-SCHOOL-TRUE-WORDS` or `CR-1` add records to one ledger file, `DemoExperience.jsx.json`. The second to land keeps both sides' records. Their code lines do not meet.
 
