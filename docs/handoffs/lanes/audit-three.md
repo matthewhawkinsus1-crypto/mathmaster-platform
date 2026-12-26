@@ -2,6 +2,60 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 17:48 UTC: the phone calculator: TAKE WITH CHANGES, then the owner's yes. The box below Open Work View: TAKE
+
+**Covers:** on the fourth set's end tree `a03ea60b50c3`. Every tree is the lane's; ledger 0.
+
+| Patch | sha256 | On | Tree | Word |
+|---|---|---|---|---|
+| `PHONE-CALCULATOR-LEAVES-THE-BOX-IN-SIGHT`, row 483, `claude/lane-solver-anywhere-design` | `28c013bbc7fd3ea9735d01d4d057b0a01f2238d49ce5f04caac99a160d9eb1eb` | the heights file `6793c52d6efd` | `bb36628b07a1`; with `60a43348fc3f` too, `feb891da3615` | **TAKE WITH CHANGES,** then the owner's yes |
+| `BOX-BELOW-OPEN-WORK-VIEW`, `claude/lane-review-student-chromebook-day` | `86ffcfcf2e431c0c540c57e5a1a79d0cc44aab4db662af558c5fbaba718e5821` | row 30, `3f66a1305426`, built by me from its eleven files | `056678f60a8b` | **TAKE** |
+
+Both are the new student view only. With its switch off the built site is file by file the one without them (826 files), for each.
+
+### The phone calculator
+
+I drove it by touch in the new view at 360 by 740, 360 by 640, 320 by 568 and 390 by 844, scientific and basic, with larger text too.
+
+**The fault.** When a sum has an exact fraction, or no answer, the calculator shows one line more and grows up by 27 to 51 pixels, over the answer box it has just made room for. At 390 by 844, 1 ÷ 8 covers the lower part of the box. The lane's check does 7 × 8, which has no such line.
+
+**The change.** In `src/app/student/next/questionCalculatorPlace.js`, beside the `MutationObserver` in `phone = (element) => {`:
+
+```js
+    // An exact fraction, or why there is no answer, is a line more: the calculator grows up over the box.
+    const taller = new ResizeObserver(soon);
+    taller.observe(element);
+    return () => { panel = null; parts.disconnect(); taller.disconnect(); cancelAnimationFrame(frame); };
+```
+
+The unit test needs a stand-in for `ResizeObserver`, a case where the panel's top goes from 376 to 349 and the box is brought up again, and "closed: nothing is watched" for both. The browser check should do a sum with a fraction at 390 by 844. **What I tried:** the box is whole again at 390 by 844 after 1 ÷ 8; at 360 by 740 it was never covered; 17 of 17 of the unit file, and the tools part of `newStudentViewQuestion.mjs` whole, 94 of 94.
+
+**Key size, as asked.**
+
+| Screen | Scientific key | Basic key |
+|---|---|---|
+| 390 wide | 47 by 42 | 56 by 42 with larger text |
+| 360 wide | 43 by 42 | 51 by 42 with larger text |
+| 320 wide | **37 by 42** | 44 by 42 |
+
+4 pixels apart. All pass the 24 by 24 the accessibility standard asks for, and no label is cut, at the usual size or with larger text. At 360 and wider they are close to the 44 often advised. At 320, a very small phone, the scientific keys are narrow; the lane's check does not go there.
+
+**A dragged calculator, as asked.** It is almost as wide as the screen, so it goes up and down only. Dragged up, it covers the box, and nothing scrolls, as the lane says. It stays where it was put when it is closed and opened again. **A tap on its heading, with no drag, also counts as moved:** from then on the box is no longer brought into sight. Today's calculator is held in place by the same tap, but there it costs nothing. Not a condition; worth a row.
+
+**Limits the owner should see in the pictures.** On 360 by 640 and smaller there is no room for the box and the extra line both, with the change too: the box is partly covered after a fraction. On 320 by 568 the box is partly covered from the start. And at 360 by 740 the box is brought to the very top of the work, so **its name, "Slope", is out of sight above it,** and a row of its number keys shows below it instead. Name and box together would just fit there. Which of the two is better is a choice, not a fault; I would show the name.
+
+**For the owner, new student view only:** "On a phone, may the calculator be shorter, with its keys side by side and narrower, so the answer box stays in sight above it?"
+
+429 of 429 near tests on the tree with both files under it. Not run by me: a real phone, and the three browser jobs, which the lane ran before its last line and should run once on the new cut.
+
+### The box below Open Work View
+
+**The fault is real:** at 1366 by 768 and by 600, on each literal equation of the made-up lesson (Warm-Up 1, Classwork 3, Practice 3 and the exit ticket), the button lay over the answer box and its "Show math tools" key. With the rule nothing is under it.
+
+**What else the rule reaches,** measured on the same page with the rule and without: the headings of the equation, literal, system, ordered pair, fraction and table questions. Each one that I met, "Your answer", "Systems of Equations" and "Ordered Pair", is 24 pixels taller, so its box starts 24 lower. Nothing else moves and nothing is newly covered. Where the button is on a row of its own the rule asks for 0.
+
+The frame part of `newStudentViewQuestion.mjs` passes whole, 154 of 154, with the new check. The unit test goes red when I break the rule. The rest of its CI jobs are the lane's; they were running.
+
 ## 26 December 2026, 16:45 UTC: a failed check of a Test, second cut: TAKE once the owner says yes
 
 **Covers:** `TEST-CHECK-FAILURE-SAID`, row 599, sha256 `a2be3b32436bc62ec92e65b942ab7e61811ecdeb02c81ffe17f366a4e9d52fcd` (replaces `f7828c56ec7f`), on `602d4a21c7a8`. My tree is the lane's, `9c0041650098`. Ledger 0 there.
