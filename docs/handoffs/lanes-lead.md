@@ -96,6 +96,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:09 UTC, 26 December: the fourth set on main has audit one's TAKE; it waits only for its remaining browser jobs
+
+`claude/lane-polish-fixes-assignments-library` at `2ded8493f9`, `slice-patches/fourth-set-on-main/`, 82 commits on main `f92c3c2183ee`, end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`. Not yet a READY row: listed the moment the browser jobs are in.
+
+- **Audit one: TAKE AS A WHOLE (15:08).** Tree rebuilt by it, ledger 0 in one step. Each file compared with its source by script: no line of code, test or note differs from the forms taken but in three commits, each read (50, 59, and 42's one browser line); 25, 63 and 69 differ in records and positions only. The ten files that main and the set both change (`workspaceAssignmentActions.js` among them): the changes stand apart, no clash of meaning found. Every changed line under the platform and integration tests read: none is loosened.
+- **Unit suite, run again by audit one in a clone with its full history:** platform 24,924, of which 24,922 pass and 2 are skipped, none red; tools 2,201 of 2,201. So the one red in the finisher's run was its shortened clone, not the set.
+- **Emulator suites (teacher data lane, ended 15:03):** 43 asked, 43 ran, 43 pass, 2,108 tests, none red or skipped; CI's 39 are all among them. Run on `25d7b23ae8eb`, which differs from the end tree by one browser check only.
+- **First load against main, by content:** sign-in 0, student Home 5 bytes smaller, teacher Home 1,884 smaller.
+- **Browser jobs on `a03ea60b50c3`:** pass3-student-journeys, first half (it holds the check that was red): PASS. Owed: its second half, both halves of polish-screens, and the others.
+
 ## 15:01 UTC, 26 December: sweep
 
 Main is still `f92c3c2183ee`; the integrator's pages have not moved since `564acc2db`. No lane is stopped on a question or a permission prompt; the worksheet audit's one question for the owner still stands in its chat. Listed since the restart: rows 31, 32 and 49 ready on main; row 48 cut again (in the row); row 22 NOT on main (new cut asked); row 45 has a new cut. The fourth set (`a03ea60b50c3`) is not listed: audit one's word on the whole, the emulator suites and the browser jobs are owed.
