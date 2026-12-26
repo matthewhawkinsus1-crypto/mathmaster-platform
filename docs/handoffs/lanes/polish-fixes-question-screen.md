@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 14:48 UTC: row 70 is built, `DRAFT-SAVED-ONLY-WHEN-TYPED`; not ready, for the owner
+
+- **`e4284e93c16cdddc2e0a66b9c169b9266269adfaa31147bb9c0ff380bae46ff8`,** last in the order (after `ONE-TRY-SAID-ONCE`, on the fourth set), tree `3ac72203cc25`. Ledger 0, ledger test 14 of 14.
+- **Question for the owner:** when a student only moves from one question to the next, may the line "Draft saved" stay away until they have typed something there; and may the time rule's second sentence be "Unfinished answers are not." in place of "An answer you have not finished is not."? **I recommend yes to both.** Today the line calls the saving of time spent a draft.
+- **Ran:** seven near test files green, each new line red with its change taken out. **Not run yet:** its 297 near test files, lint, first load (it touches `App.jsx`, so this decides whether it stands), and its browser case. They follow the queue now running.
+
 ## 26 Dec, 14:46 UTC: audit two CONFIRMS the repaired one-Submit cut
 
 - **Audit two, 14:46 UTC, in full:** "ONE-SUBMIT-AFTER-THE-ELEVEN e4daadda0fd1, tree 1fafdda85ab3: CONFIRMED, TAKE once its other jobs are green (blankSubmit and oneSubmitInWorkView pass on my run). f90223a59a04, 7f7c1913cb9e and d7d583aaa01c are dropped. QUESTION-HEADING 27c62ab7c683 (3c03906c1e71) and STEP-WORDS f292cf9d60fc (a1c65750577c): TAKE once the owner says yes and your long runs are in."

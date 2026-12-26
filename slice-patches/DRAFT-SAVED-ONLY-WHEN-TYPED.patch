@@ -1,0 +1,313 @@
+From 5144ade5c8a9e646251323ae4d12419fff5c7795 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 14:48:11 +0000
+Subject: [PATCH 1/2] "Draft saved" only under a question a student typed in
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/draft-saved-only-when-typed.md      | 24 +++++++++++++++++++
+ src/App.jsx                                   |  4 +++-
+ src/platform/assessment/dolCloseCopy.js       |  2 +-
+ src/platform/student/saveStatusModel.js       |  8 ++++++-
+ src/platform/student/timeLeftAlerts.js        |  2 +-
+ .../teacherWorkflow/phoneSaveLineJourneys.mjs | 10 ++++++--
+ tests/platform/appRenderWork.test.mjs         |  2 +-
+ tests/platform/dolCloseCopy.test.mjs          |  5 ++--
+ .../platform/draftSaveFailureNotice.test.mjs  |  3 ++-
+ tests/platform/submitAndFinish.test.mjs       | 16 +++++++++++++
+ tests/platform/timeLeftAlerts.test.mjs        |  3 ++-
+ 11 files changed, 68 insertions(+), 11 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
+
+diff --git a/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md b/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
+new file mode 100644
+index 0000000000..d23dce6120
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
+@@ -0,0 +1,24 @@
++# "Draft saved" only under a question a student typed in (lane: polish fixes, question screen; polish walk row 70)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++| Where | Today | With this |
++| --- | --- | --- |
++| Under a question, after Next or Previous, nothing typed | "Draft saved on this device. You may keep working.", then "Draft saved." | no line |
++| Under a question whose typed answer was saved | the same two lines | the same two lines |
++| An open Warm-Up or exit ticket, and the timer | "... An answer you have not finished is not." | "... Unfinished answers are not." |
++
++**Why it said so:** moving between questions saves only the time spent, and the line called every save a draft.
++
++**What does not change:** what is saved and when; "Answer saved" and "Answer recorded"; "Not saved", offline, needs review and refused; Home and Log Out. Offline, moving on without typing still says "Draft saved on this device. It will sync when you are back online.": that line asks something of the student, so it is left.
++
++**Checks edited, because the lines are the change.**
++
++| Check | Old | New |
++| --- | --- | --- |
++| `phoneSaveLineJourneys.mjs`, case Q | waits for "Draft saved on this device" after Next and Previous | waits for the save itself, and no line may say "draft" |
++| `draftSaveFailureNotice.test.mjs` | a draft line is hidden while a draft cannot be saved | the same, or where nothing typed was saved |
++| `appRenderWork.test.mjs` | two places set the line's subject | three: a typed draft stored. A handler, not an effect, in the update that already draws |
++| `dolCloseCopy.test.mjs`, `timeLeftAlerts.test.mjs` | "An answer you have not finished is not." | "Unfinished answers are not." |
++
++Held by `submitAndFinish.test.mjs`.
+diff --git a/src/App.jsx b/src/App.jsx
+index 6953d3786f..082ad5da1e 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -2146,7 +2146,7 @@ function App() {
+     ? describeDraftSaveProblems(draftSaveProblemsFor({ studentId: user?.id, assignmentId: activeAssignmentId }))
+     : null;
+   const studentSaveLineShown = studentPersistenceStatus !== 'idle'
+-    && !(studentDraftSaveProblem && saveLineIsAboutDrafts({ persistenceStatus: studentPersistenceStatus, subject: studentSaveSubject, pendingGradeCount: studentPendingGradeCount }));
++    && !((studentDraftSaveProblem || studentSaveSubject.draftOn !== currentQuestionIndex) && saveLineIsAboutDrafts({ persistenceStatus: studentPersistenceStatus, subject: studentSaveSubject, pendingGradeCount: studentPendingGradeCount }));
+   // A routine line is not drawn on a phone (saveStatusModel.saveLineIsRoutine).
+   const studentSaveLineRoutine = saveLineIsRoutine({ persistenceStatus: studentPersistenceStatus });
+   // What the save line says aloud: only when the student must act.
+@@ -3697,6 +3697,8 @@ function App() {
+       if (!queued) return;
+       checkpointFingerprintRef.current.set(documentId, fingerprint);
+       setStudentOutboxDepth((depth) => depth + 1);
++      // Only now is there a draft of THIS question for the line to speak of.
++      setStudentSaveSubject((current) => ({ ...renderFold.from('saveSubject', current), draftOn: currentQuestionIndex }));
+       setStudentPersistenceStatus('queued');
+       setStudentUnstoredAssignmentIds((ids) => withoutUnstoredWork(ids, activeAssignmentId));
+       // Reconciliation happens in the background. The student keeps working.
+diff --git a/src/platform/assessment/dolCloseCopy.js b/src/platform/assessment/dolCloseCopy.js
+index a4a39b7592..334a8a4004 100644
+--- a/src/platform/assessment/dolCloseCopy.js
++++ b/src/platform/assessment/dolCloseCopy.js
+@@ -45,7 +45,7 @@ import { EXTRA_TIME_WORDS } from './extraTimeWords.js';
+ // Warm-Up too), in the timer's own words (timeLeftAlerts.js
+ // UNFINISHED_WORK_LINE), so the line under the question and the timer never
+ // state the rule two ways (RT10).
+-export const DOL_OPEN_NOTICE = 'When time ends, your latest completed answers are turned in. An answer you have not finished is not.';
++export const DOL_OPEN_NOTICE = 'When time ends, your latest completed answers are turned in. Unfinished answers are not.';
+ 
+ // "extra time", shared with the timer pill and Home (extraTimeWords.js).
+ export { EXTRA_TIME_WORDS };
+diff --git a/src/platform/student/saveStatusModel.js b/src/platform/student/saveStatusModel.js
+index 0049863e91..97de5e92a6 100644
+--- a/src/platform/student/saveStatusModel.js
++++ b/src/platform/student/saveStatusModel.js
+@@ -279,7 +279,7 @@ export const nextSaveSubject = (state = initialSaveSubject(), event = {}) => {
+   if (count(event.pendingGradeCount) > 0 && !current.pendingAnswer) return { ...current, pendingAnswer: true };
+   if (status === current.status) return current;
+   if (status === 'durable' || status === 'submitted') {
+-    return { pendingAnswer: false, lastRecorded: current.pendingAnswer ? SAVE_SUBJECT.ANSWER : SAVE_SUBJECT.DRAFT, status };
++    return { ...current, pendingAnswer: false, lastRecorded: current.pendingAnswer ? SAVE_SUBJECT.ANSWER : SAVE_SUBJECT.DRAFT, status };
+   }
+   if (status === 'volatile' || status === 'rejected' || status === 'held' || status === 'blank') return { ...current, pendingAnswer: false, status };
+   return { ...current, status };
+@@ -358,6 +358,12 @@ export const saveLineIsRoutine = ({ persistenceStatus = 'idle' } = {}) => ROUTIN
+  * sent stays (that answer is in the queue or recorded), and so do offline,
+  * needs-review, refused and not-stored, which ask something of the student.
+  */
++/*
++ * Nor before anything is entered (polish walk, row 70). Moving between
++ * questions queues only the time spent, and the line then said "Draft saved"
++ * under a question nobody had typed in. App.jsx marks the question whose typed
++ * answer was queued (`subject.draftOn`) and shows a line about drafts only there.
++ */
+ export const saveLineIsAboutDrafts = ({
+   persistenceStatus = 'idle',
+   subject = initialSaveSubject(),
+diff --git a/src/platform/student/timeLeftAlerts.js b/src/platform/student/timeLeftAlerts.js
+index fabf0e015b..b5b396e625 100644
+--- a/src/platform/student/timeLeftAlerts.js
++++ b/src/platform/student/timeLeftAlerts.js
+@@ -66,6 +66,6 @@ export const formatTimeLeft = (remainingMs) => {
+  * notice); a secure test turns in what was saved.
+  */
+ export const UNFINISHED_WORK_LINE = Object.freeze({
+-  section: 'When time ends, only completed answers are turned in. An answer you have not finished is not.',
++  section: 'When time ends, only completed answers are turned in. Unfinished answers are not.',
+   test: 'When time ends, your test is turned in with the answers it has saved.',
+ });
+diff --git a/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs b/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
+index 6383e76cb2..4c12e07988 100644
+--- a/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
++++ b/tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
+@@ -55,7 +55,8 @@
+ //   Q  and so it does while the device queue holds other work: the question's
+ //      progress, queued by Next and Previous, which this harness's server
+ //      never takes. The reconcile says the queued work is there before it
+-//      drains, and said "Draft saved on this device" over the refused line;
++//      drains, and said "Draft saved on this device" over the refused line.
++//      Next and Previous themselves say nothing of a draft: nothing was typed;
+ //   M  and the student moves on from that refused save: Home says an answer is
+ //      only on this screen; another assignment's untouched question has no
+ //      save line (the refusal is not about it); a save stored there leaves
+@@ -377,10 +378,15 @@ const refusedWithWorkQueued = async (setting) => {
+     await openAssignment(page, setting);
+     for (const button of ['Next question', 'Previous question']) {
+       const from = await saveLineHistoryLength(page);
++      const already = await queuedActions(page);
+       await page.locator(`button[aria-label="${button}"]`).filter({ visible: true }).first().click();
+-      await page.waitForFunction(([start, line]) => window.__saveLineHistory.slice(start).some((state) => state.text === line), [from, QUEUED_DRAFT_LINE], { timeout: 30000 });
++      // The time spent is in the device queue. Nothing was typed, so no line calls that a draft (polish walk, row 70; this
++      // waited for "Draft saved on this device" to know it was queued).
++      for (let tick = 0; tick < 100 && await queuedActions(page) <= already; tick += 1) await page.waitForTimeout(100);
+       await page.locator('.mathmaster-question-stage math-field').first().waitFor({ timeout: 60000 });
+       await settle(page, setting);
++      const [queuedNow, lines] = [await queuedActions(page), (await saveLineSince(page, from)) || []];
++      check(queuedNow > already && !lines.some((line) => /draft/i.test(line || '')), `Q  ${button} with nothing typed queues the time spent and says nothing of a draft (${setting.id})`, `${queuedNow} queued; said ${JSON.stringify(lines)}`);
+     }
+     const refused = await failASave(page, '8');
+     check(refused === NEEDS_STUDENT_LINE, `Q  the device refused a save while the question's progress is queued (${setting.id})`, `"${refused}"`);
+diff --git a/tests/platform/appRenderWork.test.mjs b/tests/platform/appRenderWork.test.mjs
+index 97fc6b7f9c..737781a4cd 100644
+--- a/tests/platform/appRenderWork.test.mjs
++++ b/tests/platform/appRenderWork.test.mjs
+@@ -236,7 +236,7 @@ test('App folds the save line\'s subject in render, and no effect commits it', (
+   const subject = region(code, 'const [studentSaveSubjectState, setStudentSaveSubject] = useState(initialSaveSubject);', 'const studentSaveLine = ', 'the subject');
+   assert.match(subject, /const studentSaveSubject = renderFold\('saveSubject', studentSaveSubjectState, \(subject\) => nextSaveSubject\(subject, \{ type: 'status', status: studentPersistenceStatus, pendingGradeCount: studentPendingGradeCount \}\)\);/);
+   // The state is set only by a handler's answer and the resets, never from what a render worked out.
+-  assert.equal((code.match(/setStudentSaveSubject\(/g) || []).length, 2, 'the answer sent, and the reset');
++  assert.equal((code.match(/setStudentSaveSubject\(/g) || []).length, 3, 'the answer sent, a typed draft stored (polish walk, row 70), and the reset');
+   assert.match(code, /const markAnswerSent = \(\) => setStudentSaveSubject\(\(current\) => nextSaveSubject\(renderFold\.from\('saveSubject', current\), \{ type: 'answer-sent' \}\)\);/);
+   assert.match(code, /useEffect\(\(\) => \{\s*setStudentSaveSubject\(initialSaveSubject\(\)\);\s*\}, \[activeAssignmentId, user\?\.id\]\);/);
+   assert.doesNotMatch(code, /studentSaveSubject !== studentSaveSubjectState/);
+diff --git a/tests/platform/dolCloseCopy.test.mjs b/tests/platform/dolCloseCopy.test.mjs
+index 41083b802b..3dd36ebdcd 100644
+--- a/tests/platform/dolCloseCopy.test.mjs
++++ b/tests/platform/dolCloseCopy.test.mjs
+@@ -93,7 +93,8 @@ test('a DOL that is not open yet shows no DOL lines at all', () => {
+ // RT10: the line under the question and the timer state one rule, in the same words.
+ test('the open notice says what the timer says about unfinished answers', async () => {
+   const { UNFINISHED_WORK_LINE } = await import('../../src/platform/student/timeLeftAlerts.js');
+-  assert.match(UNFINISHED_WORK_LINE.section, /^When time ends, only completed answers are turned in\. An answer you have not finished is not\.$/);
+-  assert.ok(DOL_OPEN_NOTICE.endsWith(' An answer you have not finished is not.'));
++  assert.match(UNFINISHED_WORK_LINE.section, /^When time ends, only completed answers are turned in\. Unfinished answers are not\.$/);
++  // The words are the change (polish walk, row 70): the same rule, read once.
++  assert.ok(DOL_OPEN_NOTICE.endsWith(' Unfinished answers are not.'));
+   assert.ok(DOL_OPEN_NOTICE.startsWith('When time ends, '));
+ });
+diff --git a/tests/platform/draftSaveFailureNotice.test.mjs b/tests/platform/draftSaveFailureNotice.test.mjs
+index 471672ab1c..d00a7c0b2f 100644
+--- a/tests/platform/draftSaveFailureNotice.test.mjs
++++ b/tests/platform/draftSaveFailureNotice.test.mjs
+@@ -263,7 +263,8 @@ test('App: the save line gives way to the notice, and Home is told', () => {
+   assert.match(app, /import \{[^}]*\bsaveLineIsAboutDrafts\b[^}]*\} from '\.\/platform\/student\/saveStatusModel\.js';/);
+   assert.match(app, /import \{[^}]*\bdraftSaveProblemsForStudent\b[^}]*\} from '\.\/platform\/persistence\/draftSaveHealth\.js';/);
+   const shown = region(app, 'const studentSaveLineShown = ', ';\n');
+-  assert.match(shown, /^const studentSaveLineShown = studentPersistenceStatus !== 'idle'\s*&& !\(studentDraftSaveProblem && saveLineIsAboutDrafts\(\{ persistenceStatus: studentPersistenceStatus, subject: studentSaveSubject, pendingGradeCount: studentPendingGradeCount \}\)\)$/);
++  // And only under the question whose typed answer was saved (polish walk, row 70; submitAndFinish.test.mjs).
++  assert.match(shown, /^const studentSaveLineShown = studentPersistenceStatus !== 'idle'\s*&& !\(\(studentDraftSaveProblem \|\| studentSaveSubject\.draftOn !== currentQuestionIndex\) && saveLineIsAboutDrafts\(\{ persistenceStatus: studentPersistenceStatus, subject: studentSaveSubject, pendingGradeCount: studentPendingGradeCount \}\)\)$/);
+   // The line is drawn by createAssignmentWorkspaceView since the App split
+   // (slice 7), from the answer App worked out above and hands it.
+   assert.ok(appFactorySeam('createAssignmentWorkspaceView').passed.includes('studentSaveLineShown'), 'App hands the workspace view whether the save line shows');
+diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
+index 7866436a33..70e52acfee 100644
+--- a/tests/platform/submitAndFinish.test.mjs
++++ b/tests/platform/submitAndFinish.test.mjs
+@@ -270,6 +270,22 @@ test('the save line: moving between questions saves a draft, and only a sent ans
+   assert.equal(line(initialSaveSubject(), 'rejected'), null);
+ });
+ 
++test('a draft line stands only under the question whose typed answer was saved (polish walk, row 70)', () => {
++  const app = code('src/App.jsx');
++  // Moving on queues the time spent and marks nothing.
++  assert.equal(run(['capturing', 'queued', 'durable']).draftOn, undefined);
++  assert.doesNotMatch(code('src/app/student/questionNavigation.js'), /draftOn/);
++  // A typed answer's checkpoint marks its question, once the device has it and not before.
++  const saved = region(app, 'const queued = await enqueueResponseCheckpoint(checkpoint);', '} catch');
++  assert.match(saved, /if \(!queued\) return;[\s\S]*setStudentSaveSubject\(\(current\) => \(\{ \.\.\.renderFold\.from\('saveSubject', current\), draftOn: currentQuestionIndex \}\)\);\s*setStudentPersistenceStatus\('queued'\);/);
++  assert.equal((app.match(/draftOn:/g) || []).length, 1);
++  // The mark is kept while that save is sent, so "Draft saved." is said too, and after an answer is sent.
++  const marked = { ...initialSaveSubject(), draftOn: 2 };
++  assert.equal(run(['queued', 'syncing', 'durable'], marked).draftOn, 2);
++  assert.equal(run([{ type: 'answer-sent' }, 'queued', 'durable'], marked).draftOn, 2);
++  assert.match(region(app, 'const studentSaveLineShown = ', ';\n', 'when the line shows'), /studentSaveSubject\.draftOn !== currentQuestionIndex\) && saveLineIsAboutDrafts\(/);
++});
++
+ test('App wires the save line: the model it imports, an answer marked as sent on submit, the line from the model', () => {
+   const app = code('src/App.jsx');
+   assert.match(app, /import \{ describeRuntimeSaveLine, describeSaveStatus, initialSaveSubject, nextSaveSubject(?:, [A-Za-z]+)* \} from '\.\/platform\/student\/saveStatusModel\.js';/);
+diff --git a/tests/platform/timeLeftAlerts.test.mjs b/tests/platform/timeLeftAlerts.test.mjs
+index 40840f07cb..8294461816 100644
+--- a/tests/platform/timeLeftAlerts.test.mjs
++++ b/tests/platform/timeLeftAlerts.test.mjs
+@@ -65,7 +65,8 @@ test('the pill shows seconds in the last minute and never "0 min" while time is
+ test('the line about unfinished work matches what each close does', () => {
+   // A DOL and a Warm-Up turn in completed answers only (dolCloseCopy).
+   assert.match(UNFINISHED_WORK_LINE.section, /only completed answers/);
+-  assert.match(UNFINISHED_WORK_LINE.section, /not finished is not/);
++  // The words are the change (polish walk, row 70): the same rule, read once.
++  assert.match(UNFINISHED_WORK_LINE.section, / Unfinished answers are not\.$/);
+   // A secure test turns in what was saved, and an answer entered but not yet
+   // saved is not turned in: the owner's Q215, 22 December 2026.
+   assert.equal(UNFINISHED_WORK_LINE.test, 'When time ends, your test is turned in with the answers it has saved.');
+-- 
+2.43.0
+
+
+From 99b8fb3aac8338bf78ce7c627631e62dfe6a486c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 14:48:17 +0000
+Subject: [PATCH 2/2] Ledger: "Draft saved" only where typed, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/App.jsx.json                     | 4 +++-
+ .../src/platform/assessment/dolCloseCopy.js.json              | 1 +
+ .../src/platform/student/saveStatusModel.js.json              | 2 ++
+ .../switch-ledger/src/platform/student/timeLeftAlerts.js.json | 1 +
+ 4 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 61c9a1dcef..28a6af9fab 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -13,6 +13,7 @@
+ {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"3d6167eafd6c073a","at":"+3700,2","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"},
+ {"key":"49e0164a9e7abef7","at":"+153","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+@@ -42,5 +43,6 @@
+ {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+-{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
++{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"fab4116490fbd20b","at":"+2149","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json b/docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json
+index 84e29bd1bb..506ffc9c68 100644
+--- a/docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json
++++ b/docs/plans/switch-ledger/src/platform/assessment/dolCloseCopy.js.json
+@@ -2,5 +2,6 @@
+ {"key":"033f680ec8db0906","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"06d3b95ea659e52f","at":"+85,7","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"20b770dbe0c59c58","at":"+31","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"3fdb16eb40d1850f","at":"+48","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"},
+ {"key":"af41301df3fdd850","at":"+94","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+index 1a24f35754..6dc821aa7c 100644
+--- a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"2068df30377b501d","at":"+318,2","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
++{"key":"24e5b0be5565f1e6","at":"+361,6","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"},
+ {"key":"28e32b116b8cb891","at":"+166,2","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
++{"key":"2b45ab4bfaeea46c","at":"+282","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"},
+ {"key":"37478eba8565e71d","at":"+310,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"3c03355877c9cdcc","at":"+171,3","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"44bf8ce7e2027a2a","at":"+314,3","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+diff --git a/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json b/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
+index 0a81750d40..2fb8a1a8e9 100644
+--- a/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"2ab9fb76c47e9ab0","at":"+71","box":"a","what":"A visible change, words only, with the owner's yes (Q215): a secure Test's time warning says the answers it has saved are turned in, not the answers entered (test-time-warning-words)"},
+ {"key":"aebcd1140c760cfc","at":"+39,0","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"},
++{"key":"c0f165d2a1670515","at":"+69","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"},
+ {"key":"ce033fb5e5e3b1f2","at":"+41","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"}
+ ]
+-- 
+2.43.0
+
