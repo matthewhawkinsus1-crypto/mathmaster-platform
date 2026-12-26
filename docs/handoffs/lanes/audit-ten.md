@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| TESTS-REACH-OUT `6cfef640d6f7…` (student view frame lane), tests only, on main `e079f93ece87` | **TAKE**. Two test files no longer ask the live project, and prove as much as before |
 | EXACT-ENDS `9f9ef8081877…` (built-in AI lane), on #1013 `6a770f227557` | **TAKE**. Inside #1013 nothing is owed; as its own pull request after #1013, its ledger records are written again |
 | Grades 6 to 8 on the place 7 series (`grades-6-8-series/` at `dd6ef7524`), patches 2 to 8 | **TAKE**, joins right, end tree `b6e4326dda71`. As a pull request after the nine: ready on my side. In one pull request with the nine: one ledger record owed. Patch 1 (row 641) is not my reading |
 | Grades 6 to 8, recut on main `6542e0864`: GRADES-6-8-1, 2, 3, 5, 6, 7, 8 | **TAKE**, all seven (keys, bank and server). If it lands beside the place 7 series, the second to land owes the join below |
@@ -1310,6 +1311,17 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## TESTS-REACH-OUT (sha256 `6cfef640d6f7…`, 26 December): TAKE
+
+Tests only. Trees match on both bases: `0039479faa90` on main `e079f93ece87`, `f5342b67daac` on the third set `07714767a`. Every run of mine had the connection guard of #977 loaded, so nothing left this machine.
+
+- **The fault is real:** with the guard, 31 of 33 and 13 of 15 before; 33 of 33 and 15 of 15 after, with no attempt to reach out.
+- **Do the two files prove less? No.**
+  - I kept what every mounted screen held at its end, words, roles and labels, before and after: 64 screens, 0 differ.
+  - Seven faults planted in the app on both sides, with a copy of the guard that refuses but does not fail the test: the same tests go red each time (14, 4, 1, 2, 2, 5 and 2).
+  - The one thing no longer run here is the real query for waiting answers. No assertion in these files read it, and `tests/rules/securityRules.test.mjs` runs it.
+- **Ran:** 165 of 165 in the 17 test files that name the helper or its loader; ledger 0; lint 0; no test name removed, no assertion changed. **Not run by me:** the full suite.
 
 ## EXACT-ENDS (sha256 `9f9ef8081877…`, 25 December): TAKE
 
