@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 19:10 UTC: rows 66 and 99 looked at on `a03ea60b50c3`: both are still real; nothing built
+
+- **The lanes lead, 19:01 UTC, in full:** "Recorded; rows 70 and 71 go to the owner when audit two has read them. No to those three as they stand: 122 is built by the heights lane (SUBMIT-PUTS-THE-KEYPAD-AWAY 60a43348fc3f, audited, waits for the owner); 66 was found gone on the scientific calculator on a03ea60b50c3 by the solver lane's look at 16:20 (only the small handle left; the four-function one not seen); 99 was not found there. If you want one, look on screen at 66 on the four-function calculator and at 99, on a03ea60b50c3, both views, and tell me in two lines what is still real; build nothing until I answer. Otherwise stay idle: six of yours already wait for the owner."
+- **How it was seen:** a made-up student, one Classwork question on the balance, `4x + 7 = 31`, with the question's own calculator set to basic; at 1366 by 768, height 633, in today's view and in the new view; and today's view at 390 by 844. The new view on a phone was not seen. No outside address reached. Pictures: [new view](polish-fixes-question-screen/rows-66-99-new-view.jpg), [today's view](polish-fixes-question-screen/rows-66-99-todays-view.jpg).
+- **Row 66, the four-function calculator, real in both views:** the blue "=" is alone on a sixth row at the left, and the handle is a tiny arrow. It hangs over the page's edge only in today's view; the new view puts it in a column of its own.
+- **Row 99, real in both views:** the balance shows "4x +7" and "−3x −7", with a gap before the sign and none after; the task above reads "4x + 7". A task typed as plain text shows short hyphens, "-3x - 7 = -16", over a balance with true minus signs (that part seen in today's view only).
+
 ## 26 Dec, 18:58 UTC: rows 70 and 71 are tested through and go to audit two; both wait for the owner
 
 - **On tree `a353fec45daf` (main, the fourth set, my six):** the whole platform and tools suites, 2,917 files, 27,135 tests, 0 red, 2 skipped as on main; lint exit 0; first load 0 bytes for sign-in, student home and teacher home; `phoneSaveLineJourneys` 95 of 95; `afterLastMiss` 332 of 332; no outside address reached.
