@@ -2,6 +2,44 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 16:18 UTC: the review's foot does not say "Ready" when it is not: TAKE WITH CHANGES (its test only)
+
+**Covers:** `claude/lane-polish-fixes-teacher-data`, rows 545 and 598, on the fourth set's end tree `a03ea60b50c3`, rebuilt by me. My trees are the lane's; ledger 0 for each. The two forms have the same product and test lines.
+
+| Form | sha256 | Tree |
+|---|---|---|
+| A, on the set: `REVIEW-READY-LINE-HELD` | `257960ed81e4f0f55534565b7217e0e33b9ffe42a459d5c558fff71edeeeab8a` | `99883dee5343` |
+| B, after `HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS` `87c8c07a5df2`: `REVIEW-READY-LINE-HELD.AFTER-REVIEW-SAYS` | `ba1e4d2bd1398d1bd9a151c6f44cfda6be184283626ef4f51210216586ab483d` | `468b433bca01` |
+
+**The code is right as it is.** The lane's three questions:
+
+1. **Can the line be hidden when the review is ready?** Only while the red box of a refused save is still up. Otherwise it is hidden only when the button is off for a reason that is neither a thing to fix, nor the answer keys, nor a save in progress; that is the server's check of a Test.
+2. **Hidden with its place kept on a wide screen, taken out on a phone:** right, and neither is read by a screen reader.
+3. **While "Saving…" shows, the line is as today:** yes.
+
+**The change, in `tests/platform/reviewReadyLineHeld.test.mjs`.** The same line of the foot also says "3 things still to fix" and "Still checking the answer keys…". I made the code hide those two as well, and every test stayed green. Please hold them. What I tried on form B: 4 of 4 pass, and both of those breaks go red.
+
+- `const foot = (text, props = {}, draft = {}, change = () => {}) => {`, with `change(state);` after `state` is made, and `initialDraft: { ...state.initialDraft, ...draft }`.
+- The line is found by `/<span(?: role="[a-z]+")? style="([^"]*)">(Ready to [^<]*|[^<]*still to fix[^<]*|Still checking[^<]*)/`.
+- One more test:
+
+```js
+test('what is still to fix is always shown, and so is the wait for the answer keys', () => {
+  for (const saveProblem of [null, REFUSED]) {
+    const create = foot(LESSON, { saveProblem }, { title: '' });
+    assert.match(create.line, /still to fix/);
+    assert.deepEqual([create.hidden, create.off], [false, true]);
+  }
+  const waiting = foot(LESSON, {}, {}, (state) => { state.assignmentV5.sections[0].questions[0].answerForm = 'fraction'; });
+  assert.match(waiting.line, /Still checking the answer keys/);
+  assert.equal(waiting.hidden, false);
+});
+```
+
+**Also run by me, on form B:** `setupGuardJourneys.mjs`, whole, on a laptop and a phone, with the new step for a refused save: passes. 862 of 862 near tests. Three breaks of the new rule each go red: the refusal ignored, the held Test ignored, the line always hidden.
+
+**Not run by me:** a held Test on a screen (drawn by the unit test only), first load, and the lane's three browser jobs, which are the lane's to report.
+
 ## 26 December 2026, 16:10 UTC: EV-1 again, the Library's three, and wider tests for what I confirmed today
 
 **Covers:** all on the fourth set's newest end tree, `a03ea60b50c3` (82 commits on main `f92c3c2183ee`, rebuilt by me; it differs from `25d7b23ae8eb` by one browser check). Every tree is the lane's. Ledger 0 for each.
