@@ -2,6 +2,24 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 26 December 2026, 15:30 UTC: no free row on a coordinator, administration or report screen
+
+**The lanes lead, 15:29:**
+
+> Row 630 recorded; N86 is with the owner. Next: take the next FREE row on the survey lane's table (claude/lane-answer-checker-survey) that sits on a coordinator, administration or report screen and that no open pull request, the polish walk page, the fourth set or another lane's CLAIM already covers, and that is not on a screen the new views replace. One row at a time: see it on a03ea60b50c3 first, write CLAIM, tell me the row in one line, build, one run of each job. Prefer a fault (wrong number, lost work, something hidden) over wording, since wording waits for the owner. If no such row is free, say so and stay idle.
+
+Read in the code on `a03ea60b50c3` and in the lanes' pushed pages; nothing was opened on a screen for this.
+
+| Row | What I found |
+|---|---|
+| 278, Release feedback says everyone has finished | **Can be closed.** Cured on `main` by `TEACHER-SEES-OWN-CLASSES` (22 December): a class the teacher does not teach is listed under "Not checked", by name, and "Every assigned student has finished" is said only when every class was checked |
+| 579, Students counts work only started | **Not free yet.** Its cure rests on `TEKS-COUNTS-SUBMITTED-WORK` (evidence lane, waits for the owner). `EV-1`'s `lessonEvidenceProfiles.js` has the one line ready where the two join. This lane makes that join once both are in |
+| 284, the deletion certificate | Not a screen, but a district tool. The restore and deletion review lane has a patch on that certificate |
+| 632, case review's late answers stop at 500 | In `functions/gradingFunctions.js`, a file of grading code; five other patches are in it |
+| 631, alerts Home can never show | They need every student's full record, which Home leaves out so that it opens fast. A design question, not a small fix |
+| 98, case review's 14 tabs and labels | Wording and layout, for the owner |
+| 330, 486 | Held by the polish top twenty and Recovery lanes |
+
 ## 26 December 2026, 15:05 UTC: row 630 is built, for the owner's yes
 
 **The lanes lead, 15:02:**
