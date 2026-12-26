@@ -2,6 +2,26 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 26 December 2026, 14:09 UTC: all eight on `main` `f92c3c2183ee`, nothing cut again
+
+Base `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. None of the eight is on `main` yet. All eight files apply there unchanged, in this order, ledger records too.
+
+| Order | Patch | sha256 begins | Tree after it, on the ones above | State |
+| --- | --- | --- | --- | --- |
+| 1 | `READINESS-BASELINE-SAID-ONCE` | `18c1416ed6c2` | `742dbc2ea868` | listed (row 32); its browser jobs on this base are running |
+| 2 | `TEACHER-ACCOUNTS-FIRST` | `10546a471db6` | `4670e5378762` | the same |
+| 3 | `ADMINISTRATION-READS-LEFT` | `78b82f9ca593` | `f204ee67a667` | audited; waits for the owner's C4 |
+| 4 | `ADMINISTRATION-SAYS-WHAT-HAPPENED` | `11afe234df54` | `fd587931a158` | audited; waits for C10. Needs 2 and 3 under it |
+| 5 | `REPORT-EMPTY-WORDS` | `6775a5d517e4` | `c0ab58e4be3a` | audited; waits for C1 |
+| 6 | `STUDENT-RECORDS-IN-WORDS` | `c79f56c70964` | `1b2938fcffb4` | audited; waits for C2, C3 |
+| 7 | `CASE-REVIEW-READS-CLEAR` | `23b35026aa0e` | `29a67d00e127` | audited; waits for C5 to C8 |
+| 8 | `MASTERY-BAND-NEEDS-WORK` | `5c8359549069` | `f8589338fc57` | audited; waits for C9 |
+
+- **On the first two (tree `4670e5378762`) and on all eight (`f8589338fc57`), each:** ledger in one step exit 0; `switchLedger.test.mjs` 14 of 14; lint exit 0; theme colors pass.
+- **On all eight:** 1,281 platform tests in the 131 files that name a changed screen or file pass, 0 fail.
+- **Browser jobs, on the first two only, once each:** both halves of `polish-screens`, `teacher-new-view`, `district-id` and the teacher accessibility jobs: started. The six that wait for the owner are not run again until he answers, by the lanes lead's rule.
+- **Not run:** the full platform suite, `tests/tools`.
+
 ## 25 December 2026, 22:20 UTC: the eighth patch's browser jobs pass
 
 `ADMINISTRATION-SAYS-WHAT-HAPPENED` `11afe234df54`, on the joined tree `fb86c61acadd`: 8 jobs asked, 8 ran, 8 passed, `polish-screens` among them; 101 commands, none failed. **Still not READY:** audit one's reading of this cut, and the owner's C10.
