@@ -2,7 +2,24 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
-## 26 December 2026, 14:20 UTC: everything re-based on main `f92c3c2183ee`
+## 26 December 2026, 14:20 UTC: everything re-based again, on the fourth set's end tree
+
+**The lanes lead, 14:11, to every lane:**
+
+> THE FOURTH SET IS REJOINED ON MAIN: claude/lane-polish-fixes-assignments-library at cb83a9a5b6, slice-patches/fourth-set-on-main/, 82 commits on main f92c3c2183ee, END TREE 25d7b23ae8eb345ff7c2b68bdc46b3617f16ccd7 (not READY: its runs have started). It lands before everything else of ours. If your work was cut to land AFTER the fourth set ([...] and anything else that touches a file the set changes), re-base it on that END TREE, not on bare main, and give its tree there. Everything else re-bases on main as I wrote at 14:05. No reply needed beyond your one report.
+
+I applied the 82 files and got that end tree exactly.
+
+- **Row 508 and `DOK` are in the set** (its files 0040, 0041 and 0050), so they are dropped from here.
+- **`EV-1` is cut again by hand.** The set's new words, "Not enough work yet", stand beside its lines in three screens. With the switch off a teacher reads the set's words; with it on, `EV-1`'s, as before. Four of its own checks expected main's old words "Establishing Baseline"; they now expect the set's, with the reason beside each.
+- **`READINESS-FITS-A-MIDDLE-SCHOOL` is cut again by hand:** the set changed the words inside the same three cards.
+- **`SECOND-SCHOOL-TRUE-WORDS`, `EV-1-VITE` and `EV-1C` are cut again** with the same lines.
+- **`CR-1`, `CR-1-VITE` and rows 742, 743 and N98 apply** with the bytes they have on main.
+- Ledger 0 and their own platform tests pass on every one. Trees and sha256: `slice-patches/README.md`.
+
+**Running once, there:** builds with the switch off and on, first load, near tests, lint, `EV-1`'s own browser check, then `polish-screens`, `polish-screens-2`, `teacher` and `teacher-new-view` with its switch on. For the two second-school patches: first load, near tests and lint; no browser job until the owner answers.
+
+## 26 December 2026, 14:12 UTC: everything re-based on main `f92c3c2183ee`
 
 The lane stopped at 00:35 on the account's weekly usage limit.
 
@@ -12,7 +29,7 @@ The lane stopped at 00:35 on the account's weekly usage limit.
 
 1. **None of mine is on main yet.**
 2. **Everything is on main's newest commit.** `EV-1`, `CR-1` and `SEARCH-BOX-WITH-LARGE-TEXT` are cut again; I compared each with its old file: every added and removed line is the same, and only the lines beside them moved. The rest applies with the same bytes. Trees and sha256: `slice-patches/README.md`.
-3. **Running once,** tree `5ac7eabaa9ff` (row 508, `DOK`, `EV-1` and `EV-1-VITE`, switch off, as it would land): builds, first load, near tests, lint, then `polish-screens`, `polish-screens-2`, `teacher`, `teacher-new-view`. For `CR-1`: near tests, and that its off build is main's byte for byte.
+3. **Stopped by me at 14:13,** when the fourth set's place in line arrived (next entry above). What had finished: with their switches off, `EV-1` and `CR-1` each build a site byte for byte the one without them; first load 0. The near tests and the browser jobs did not finish and are not counted.
 4. **Row 630 is paused.** I claimed it at 00:05 (Readiness: "Intensive support" always reads 0, because the number behind it is never worked out). Nothing is written. The coordinator walk's `READINESS-BASELINE-SAID-ONCE` changes the same card, so mine would go after it.
 
 ## 26 December 2026, 00:01 UTC: row 37 runs on its new base; row N98 is built; 696 and 708 dropped

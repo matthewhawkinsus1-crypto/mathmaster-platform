@@ -19,7 +19,7 @@ index 000000000..2772174b4
 +  assert.match(config, /^\s*'globalThis\.__LESSON_WORK_ON_TEACHER_SCREENS__': JSON\.stringify\(LESSON_WORK_ON_TEACHER_SCREENS\),$/m);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 02e63cab3..27c0d36f5 100644
+index a675197cc..e7934a9be 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -6,6 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
@@ -30,10 +30,10 @@ index 02e63cab3..27c0d36f5 100644
  import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
  import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
  import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
-@@ -72,6 +73,8 @@ export default defineConfig(() => {
-       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
-       // Points placed on a number line (functions/shared/placePointSwitch.mjs).
+@@ -76,6 +77,8 @@ export default defineConfig(() => {
        'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),
+       // Gate Rider (functions/shared/gateRiderSwitch.mjs), OFF as shipped: the tool is in no file of the build.
+       'globalThis.__GATE_RIDER__': JSON.stringify(GATE_RIDER),
 +      // Teachers' screens count today's lessons (src/platform/mastery/lessonWorkSwitch.js), OFF as shipped.
 +      'globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__': JSON.stringify(LESSON_WORK_ON_TEACHER_SCREENS),
        // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF

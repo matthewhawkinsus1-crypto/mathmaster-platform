@@ -1,5 +1,5 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index b236e4369..ea9263065 100644
+index 5f694f899..e1d1c6e65 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -45,44 +45,44 @@ index 000000000..431d7a429
 +
 +Held by `lessonEvidenceProfiles.test.mjs`, `lessonWorkScreens.test.mjs` and `lessonWorkLeavesPathAlone.test.mjs`. In a browser, `tests/browser/lessonWorkProfile.mjs` holds the learning profile in both teacher views, at 390 and 360 wide, at 200% text and on a Chromebook, with the switch on in a server of its own. Its cards and its table fit a phone by row 508 (`learning-profile-fits-a-phone.md`), which this goes on top of. No CI job runs it yet: that is a line in `.github/`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 0cedb2ca3..b8341443b 100644
+index 7fc70f287..34991f735 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -5,6 +5,7 @@
- {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+@@ -6,6 +6,7 @@
+ {"key":"2ec9976399f8d41e","at":"+404,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
  {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
  {"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
 +{"key":"44b92694aea58890","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
  {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-@@ -21,6 +22,7 @@
+@@ -20,11 +21,13 @@
+ {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
+ {"key":"7ac06c12d3a5563b","at":"+22","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
++{"key":"90b75338c9855051","at":"+35,5","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"99296abf43def6c8","at":"+417","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
  {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
-+{"key":"b136a8afd38004c2","at":"+529,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"b136a8afd38004c2","at":"+535,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"bbd6a2607637696f","at":"+554,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
  {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
  {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
- {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-@@ -28,6 +30,7 @@
- {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
- {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
- {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-+{"key":"ea43828b8d6159db","at":"+31,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
- {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
- {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
- {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
 diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
-index dbdb24bc4..98d40ba70 100644
+index 6073d3128..fa9a4ac09 100644
 --- a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
-@@ -1,4 +1,6 @@
+@@ -1,6 +1,8 @@
  [
-+{"key":"4ce78bf83440daa0","at":"+14","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"4c772d136eae53d5","at":"+6,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"570d1735bde498b2","at":"+11","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"},
  {"key":"69904a8c0547ecbf","at":"+8,2","box":"a","what":"Two changes on one line, each approved by itself; the reasons are in the two notes"},
--{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"}
-+{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
-+{"key":"bab11c28b10eed88","at":"+5,5","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
+ {"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
+-{"key":"7d1332b755b37aec","at":"+5,2","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"}
++{"key":"7d1332b755b37aec","at":"+5,2","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"},
++{"key":"c709438af82ce37f","at":"+15","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
 index 5f5e3f355..b84f627aa 100644
@@ -96,16 +96,24 @@ index 5f5e3f355..b84f627aa 100644
 +{"key":"ee9e6c322b03e972","at":"+70,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-index ba9afb634..8d2afd1ad 100644
+index 5868dcf27..c2c879bf8 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 @@ -1,5 +1,6 @@
  [
  {"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
-+{"key":"279c3a5cdb3f1ee0","at":"+175,14","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"2acf789448267ee4","at":"+180,10","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"2dc3ef93e660cc9b","at":"+89","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
  {"key":"2f4627afb0f2e3a7","at":"+52,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
  {"key":"3299234584edfc47","at":"+47","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
- {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+@@ -14,6 +15,7 @@
+ {"key":"8e557d31e514ec70","at":"+65,2","box":"d","what":"a fix, no switch: DOK and its number stay on one line (notes/dok-number-on-one-line.md)"},
+ {"key":"a4df144cd1c2a28c","at":"+193","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"b930a9cc76de4187","at":"+210,4","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"bbcb01d7bf9f15c2","at":"+178","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"bf82da1b2115bc5c","at":"+159,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"eadb228f191c0daf","at":"+171","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"}
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 index d2532a205..7f02a007c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
@@ -160,7 +168,7 @@ index 000000000..40c5fb6b3
 +{"key":"9ad4e770a03dbef4","at":"+1,21 (added)","box":"b","what":"for the owner, off: why a student has no level yet, in place of \"19 of 12\" (notes/lesson-work-on-teacher-screens.md)"}
 +]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index af7b1ca61..52a089486 100644
+index d5cc8ae7a..359e7924d 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -1,4 +1,4 @@
@@ -169,10 +177,11 @@ index af7b1ca61..52a089486 100644
  import {
    ALGEBRA_I_REPORTING_CATEGORIES,
    TEXAS_MATH_ACTIVE_COURSES,
-@@ -28,6 +28,10 @@ import { teksCourseForClasses, teksPathwayStart } from './platform/mastery/teksS
- import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
- import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+@@ -32,6 +32,11 @@ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
  
+ // A stored code by its own label (functions/shared/questionMetadata.mjs), never the code itself.
+ const labelOf = (list, key) => list.find((entry) => entry.key === key)?.label || questionKindWords(key);
++
 +// Today's lessons, counted for the levels a teacher reads (lessonWorkSwitch.js). Fetched with this screen and only
 +// with the switch on; if it cannot be fetched, the levels are the ones shown without it.
 +const lessonWork = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? import('./platform/mastery/lessonEvidenceProfiles.js').then((module) => module.lessonEvidenceProfiles, () => null) : null;
@@ -180,7 +189,7 @@ index af7b1ca61..52a089486 100644
  const pct = (value) => `${Math.round(Number(value) || 0)}%`;
  const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
  const csv = (rows) => rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
-@@ -522,7 +526,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -527,7 +532,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
        {view === 'demand' && (
          <CognitiveDemandView
            students={students}
@@ -191,24 +200,24 @@ index af7b1ca61..52a089486 100644
          />
        )}
 diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
-index 74a77f8ff..cc108dd55 100644
+index f332c0794..e3071778b 100644
 --- a/src/components/analytics/DistrictAnalyticsView.jsx
 +++ b/src/components/analytics/DistrictAnalyticsView.jsx
-@@ -2,11 +2,16 @@ import React from 'react';
- 
+@@ -3,12 +3,16 @@ import React from 'react';
  const Card = ({ label, value, note }) => <article style={{ border: '1px solid var(--mm-border)', borderRadius: 12, padding: 17, background: 'var(--mm-surface)' }}><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, textTransform: 'uppercase' }}>{label}</div><div style={{ fontSize: 'calc(30 * var(--mm-px))', fontWeight: 900, margin: '5px 0', color: 'var(--mm-primary-text)' }}>{value}</div>{note && <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{note}</div>}</article>;
  
+ const counted = (n) => `${n} ${n === 1 ? 'student has' : 'students have'} enough work to count`;
 +// THE THREE EXAM CARDS STAY BLANK (the owner's EV2). Their figure is worked out from lesson work: one finished Algebra
 +// lesson covers enough of the ACT's main domain to read "100% on track" for a whole class. How many exam-style answers
 +// should fill a card is the owner's to say; until then no class gets a figure.
 +const EXAM_CARD_HELD = 'Lesson work does not count toward this.';
-+
+ 
  export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness', algebraOne = true }) => {
    if (!analytics) return null;
    const readiness = analytics.collegeReadiness;
    // The table is Algebra I's strands only: drawn where someone shown is in Algebra I or has done its work.
--  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
-+  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
+-  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={counted(readiness.digitalSAT.sampleSize)} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={counted(readiness.act.sampleSize)} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`${counted(readiness.tsia2.sampleSize)}. A Diagnostic Level 6 is another official way to qualify.`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
++  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : counted(readiness.digitalSAT.sampleSize)} /><Card label="ACT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : counted(readiness.act.sampleSize)} /><Card label="TSIA2 CRC on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `${counted(readiness.tsia2.sampleSize)}. A Diagnostic Level 6 is another official way to qualify.`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
  };
  
  export default DistrictAnalyticsView;
@@ -239,34 +248,29 @@ index c2a7b910a..1cd446216 100644
        </span>
      );
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index 0e34d82ce..9b3c62035 100644
+index ea8774496..9b17da37a 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
-@@ -172,15 +172,20 @@ export default function StudentLearningProfileView({
+@@ -175,13 +175,18 @@ export default function StudentLearningProfileView({
  
        {!established && (
          <div style={{ ...CARD, background: 'var(--mm-surface-sunken)' }}>
--          <div style={LABEL}>Still establishing a baseline</div>
--          <p style={{ ...MUTED, marginTop: 6 }}>
--            {profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,
--            across {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards
--            and {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
--            Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you
--            what level this student is on — a label formed from four questions is worse than no label,
--            because it is the one you will remember.
--          </p>
 +          {/* With lessons counted, "19 of 12" is common: what is there, then what is missing (EV1). */}
-+          <div style={LABEL}>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? 'Not enough work yet to show a level' : 'Still establishing a baseline'}</div>
+           <div style={LABEL}>Not enough work yet to show a level</div>
+-          <p style={{ ...MUTED, marginTop: 6 }}>
+-            So far: {profile.baseline.events} of {profile.baseline.requirement.events} pieces of work,
+-            on {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards,
+-            from {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
+-            A level shows here once there is enough. Practice is still suggested until then.
+-          </p>
 +          {globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (
 +            <p style={{ ...MUTED, marginTop: 6 }}>{profile.whatALevelNeeds || 'Not enough is counted yet.'} Practice is still suggested until then.</p>
 +          ) : (
 +            <p style={{ ...MUTED, marginTop: 6 }}>
-+              {profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,
-+              across {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards
-+              and {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
-+              Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you
-+              what level this student is on — a label formed from four questions is worse than no label,
-+              because it is the one you will remember.
++              So far: {profile.baseline.events} of {profile.baseline.requirement.events} pieces of work,
++              on {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards,
++              from {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
++              A level shows here once there is enough. Practice is still suggested until then.
 +            </p>
 +          )}
          </div>
@@ -767,10 +771,10 @@ index 000000000..2369a5fc4
 +});
 diff --git a/tests/platform/lessonWorkLeavesPathAlone.test.mjs b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
 new file mode 100644
-index 000000000..6e2d6580b
+index 000000000..7fe055054
 --- /dev/null
 +++ b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,157 @@
 +// MY MATH PATH AND THE SKILL WHEEL DO NOT CHANGE (the owner's EV3, 23 December 2026).
 +//
 +// A teacher's levels may count today's lessons; what a student gets may not be built from that count. The server's record
@@ -910,8 +914,9 @@ index 000000000..6e2d6580b
 +    return text(findElement(screen.output, (element) => element.type === 'section' && text(element).startsWith(heading)));
 +  };
 +  const off = await wordsOn(false);
-+  assert.deepEqual(off, ['—', 'Establishing baseline', 'Current adaptive posture: Establishing baseline']);
-+  assert.deepEqual(await wordsOn(true), ['Establishing baseline', ...off.slice(1)]);
++  // "Not enough work yet" since 26 December 2026: main's words changed (NOT-ENOUGH-WORK-YET-WORDS, the fourth set). It was "Establishing baseline".
++  assert.deepEqual(off, ['—', 'Not enough work yet', 'Current adaptive posture: Not enough work yet']);
++  assert.deepEqual(await wordsOn(true), ['Not enough work yet', ...off.slice(1)]);
 +  assert.equal(await tabOf(true, 'path', 'My Math Path'), await tabOf(false, 'path', 'My Math Path'), 'no note there rests on the counted lessons');
 +  const progress = [await tabOf(false, 'progress', 'Domain readiness'), await tabOf(true, 'progress', 'Domain readiness')];
 +  assert.match(progress[0], /Nothing to show here yet\./);
@@ -929,10 +934,10 @@ index 000000000..6e2d6580b
 +});
 diff --git a/tests/platform/lessonWorkScreens.test.mjs b/tests/platform/lessonWorkScreens.test.mjs
 new file mode 100644
-index 000000000..e89e60710
+index 000000000..58a876b70
 --- /dev/null
 +++ b/tests/platform/lessonWorkScreens.test.mjs
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,151 @@
 +// THE TEACHER SCREENS WITH THE SWITCH ON: LESSONS COUNTED, EXAM CARDS BLANK, OUR OWN LEVEL WORDS
 +// (the owner's EV1, EV2 and EV4, 23 December 2026). As shipped the switch is off and each screen is as it was.
 +//
@@ -1001,8 +1006,9 @@ index 000000000..e89e60710
 +test('Students: a finished lesson shows a level with the switch on, and none with it off', async () => {
 +  const labels = (on) => withSwitch(on, async ({ mount, Roster }) => everyBadge((await drawn(() => mount(Roster, rosterProps))).output)
 +    .map((profile) => profile?.instructionalBandLabel));
-+  assert.deepEqual(await labels(false), ['Establishing Baseline', 'Establishing Baseline', 'Establishing Baseline']);
-+  assert.deepEqual((await labels(true)).sort(), ['Below Level', 'Establishing Baseline', 'On Level']);
++  // "Not enough work yet" since 26 December 2026: the badge's words on main changed (NOT-ENOUGH-WORK-YET-WORDS, the fourth set). It was "Establishing Baseline".
++  assert.deepEqual(await labels(false), ['Not enough work yet', 'Not enough work yet', 'Not enough work yet']);
++  assert.deepEqual((await labels(true)).sort(), ['Below Level', 'Not enough work yet', 'On Level']);
 +});
 +
 +const { whatALevelNeeds } = await import('../../src/platform/mastery/whatALevelNeeds.js');
@@ -1021,7 +1027,7 @@ index 000000000..e89e60710
 +
 +test('no level yet: what is counted and what is missing, never "19 of 12", on the profile and on the badge\'s hover text', async () => {
 +  for (const [counts, sentence] of NO_LEVEL_YET) {
-+    const profile = { instructionalBandLabel: 'Establishing Baseline', baseline: baselineOf(...counts), whatALevelNeeds: whatALevelNeeds(baselineOf(...counts)) };
++    const profile = { instructionalBandLabel: 'Not enough work yet', baseline: baselineOf(...counts), whatALevelNeeds: whatALevelNeeds(baselineOf(...counts)) };
 +    const [page, hover] = await withSwitch(true, ({ Badge, Profile }) => [words(renderToStaticMarkup(React.createElement(Profile, { profile }))), renderToStaticMarkup(React.createElement(Badge, { profile })).match(/title="([^"]+)"/)[1]]);
 +    assert.ok(page.includes(`Not enough work yet to show a level ${sentence} Practice is still suggested until then.`), `${counts}: ${page.slice(0, 400)}`);
 +    assert.equal(hover, `${sentence} MathMaster does not classify a student before it has enough to be right.`);
@@ -1039,9 +1045,10 @@ index 000000000..e89e60710
 +});
 +
 +test('no level yet, switched off: the words are main\'s, on the profile and on the badge\'s hover text', async () => {
-+  const profile = { instructionalBandLabel: 'Establishing Baseline', baseline: baselineOf(19, 2, 4) };
++  const profile = { instructionalBandLabel: 'Not enough work yet', baseline: baselineOf(19, 2, 4) };
 +  const [page, hover] = await withSwitch(false, ({ Badge, Profile }) => [renderToStaticMarkup(React.createElement(Profile, { profile })), renderToStaticMarkup(React.createElement(Badge, { profile }))]);
-+  assert.match(words(page), /Still establishing a baseline 19 of 12 usable pieces of evidence, across 2 of 3 standards and 4 of 2 kinds of work\. Until that is met, MathMaster will keep recommending/);
++  // The profile's own words on main since the same patch; they were "Still establishing a baseline 19 of 12 usable pieces of evidence".
++  assert.match(words(page), /Not enough work yet to show a level So far: 19 of 12 pieces of work, on 2 of 3 standards, from 4 of 2 kinds of work\. A level shows here once there is enough\./);
 +  assert.match(hover, /title="19 of 12 pieces of evidence so far\. MathMaster does not classify a student before it has enough to be right\."/);
 +});
 +
@@ -1080,5 +1087,5 @@ index 000000000..e89e60710
 +  assert.equal(await badge(false, '9001'), 'On Level Masters', 'off: as it was');
 +  assert.equal(await badge(true, '9001'), 'On Level');
 +  assert.equal(await badge(true, '9002'), 'Below Level');
-+  assert.equal(await badge(true, '9003'), 'Establishing Baseline');
++  assert.equal(await badge(true, '9003'), 'Not enough work yet');
 +});

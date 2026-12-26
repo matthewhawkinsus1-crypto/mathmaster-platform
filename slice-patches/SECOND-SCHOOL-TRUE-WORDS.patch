@@ -23,14 +23,14 @@ index 000000000..bb491bc1e
 +
 +Held by `tests/platform/secondSchoolTrueWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 0cedb2ca3..fa4cffac6 100644
+index 7fc70f287..f11e88994 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -22,6 +22,7 @@
- {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+@@ -27,6 +27,7 @@
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"bbd6a2607637696f","at":"+554,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
  {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
-+{"key":"c2d64bed90afd64f","at":"+481","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"c2d64bed90afd64f","at":"+486","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
  {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
@@ -47,23 +47,33 @@ index 2e69c5443..8c666b0d1 100644
  {"key":"fe8e6d66f79b4d75","at":"+263","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-index 59f58f378..86e9edd78 100644
+index 5868dcf27..cac66fca7 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-@@ -1,8 +1,13 @@
- [
- {"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
-+{"key":"39ebe0bea9f281af","at":"+109","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+@@ -3,10 +3,13 @@
+ {"key":"2dc3ef93e660cc9b","at":"+89","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"2f4627afb0f2e3a7","at":"+52,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"3299234584edfc47","at":"+47","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"39ebe0bea9f281af","at":"+115","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"3c57d9aa8671bf69","at":"+173,4","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
  {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
-+{"key":"4257b59526c00895","at":"+125","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"4257b59526c00895","at":"+131","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
  {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
-+{"key":"4cb6f1003dcf976f","at":"+92,2","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"4ae4e6a3f8c638e2","at":"+81,3","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
++{"key":"4cb6f1003dcf976f","at":"+95,2","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
  {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
  {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
--{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
-+{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
-+{"key":"beb91225b9d98a62","at":"+234","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
-+{"key":"f9f9e016a0e01be3","at":"+122","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"}
+ {"key":"700f1de0961b3475","at":"+25,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+@@ -14,7 +17,9 @@
+ {"key":"8e557d31e514ec70","at":"+65,2","box":"d","what":"a fix, no switch: DOK and its number stay on one line (notes/dok-number-on-one-line.md)"},
+ {"key":"a4df144cd1c2a28c","at":"+193","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"b930a9cc76de4187","at":"+210,4","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"beb91225b9d98a62","at":"+242","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"bf82da1b2115bc5c","at":"+159,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"eadb228f191c0daf","at":"+171","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+-{"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"}
++{"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
++{"key":"f9f9e016a0e01be3","at":"+128","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json b/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
 index 2b051683b..0ac81c653 100644
@@ -100,10 +110,10 @@ index 000000000..7989692be
 +{"key":"27cb58471e9dbe4c","at":"+141,9","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"}
 +]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index af7b1ca61..3c61698be 100644
+index d5cc8ae7a..8643b51e2 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -478,7 +478,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -483,7 +483,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
              {selectedStudent ? (
                <>
                  <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>
@@ -126,10 +136,10 @@ index 0efb4cf96..c8ece3881 100644
    const activeAssignments = demoState.assignments.filter((assignment) => !getAssignmentLifecycle(assignment, Date.now()).isClosed);
    const seededResults = demoState.students.reduce((count, entry) => count + Object.values(entry.assignments || {}).filter((state) => state.score != null).length, 0);
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index 3a0eaad1d..e168bfca9 100644
+index ea8774496..f718d35e5 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
-@@ -89,7 +89,8 @@ const WHY_THIS_SKILL = Object.freeze({
+@@ -92,7 +92,8 @@ const WHY_THIS_SKILL = Object.freeze({
  });
  // The transfer reasons are weeklyTransferFramework.js TRANSFER_FRAMEWORK_REASON's, written out: importing it
  // here split that file into a chunk of its own in every first load.
@@ -139,16 +149,16 @@ index 3a0eaad1d..e168bfca9 100644
    if (session.purpose !== 'transfer') return WHY_THIS_SKILL[session.purpose] || session.studentExplanation;
    if (session.transferFrameworkReason === 'testSoon') return 'A test is coming up, so this practice uses its format.';
    if (['studentGoal', 'goalWithGap'].includes(session.transferFrameworkReason)) return 'The student is preparing for a test, so this practice uses its format.';
-@@ -105,7 +106,7 @@ const WHY_THIS_LEVEL = Object.freeze({
-   core_expectation_at_stable_band: 'the level the student is steady at now',
- });
+@@ -111,7 +112,7 @@ const WHY_THIS_LEVEL = Object.freeze({
+ /** A skill as My Math Path names it, after its code: "A.5A · Solving linear equations". The plan carries both. */
+ const skillName = ({ teksCode, studentLabel }) => [...new Set([teksCode, studentLabel])].filter(Boolean).join(' · ');
  
 -function SessionRow({ session }) {
 +function SessionRow({ session, inCourseOrder, noSteadyLevel }) {
    return (
      <li style={{ padding: '11px 0', borderTop: '1px solid var(--mm-border-soft)', listStyle: 'none' }}>
        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
-@@ -118,10 +119,10 @@ function SessionRow({ session }) {
+@@ -124,10 +125,10 @@ function SessionRow({ session }) {
          </div>
        </div>
        {/* Why MathMaster chose it — the sentence the teacher will be asked about. */}
@@ -161,7 +171,7 @@ index 3a0eaad1d..e168bfca9 100644
          </div>
        )}
      </li>
-@@ -230,7 +231,7 @@ export default function StudentLearningProfileView({
+@@ -238,7 +239,7 @@ export default function StudentLearningProfileView({
              What MathMaster would choose now. The sessions this student was given this week can be different.
            </p>
            <ul style={{ margin: 0, padding: 0 }}>
