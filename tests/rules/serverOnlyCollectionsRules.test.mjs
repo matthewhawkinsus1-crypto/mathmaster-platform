@@ -146,6 +146,19 @@ test('the TEAMS gradebook mirror, a subcollection of grades, is server-only for 
   }
 });
 
+test('the record of changes to how new lessons start is server-only for everyone', async () => {
+  for (const changes of ['classTeachingSettings/seed/changes', 'teacherTeachingSettings/seed/changes']) {
+    const path = `${changes}/000001`;
+    await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), path), { byEmail: TEACHER_A, revision: 1 }); });
+    for (const [who, db] of everyone()) {
+      await refused(`${who} reading a change`, getDoc(doc(db, path)));
+      await refused(`${who} listing the changes`, getDocs(collection(db, changes)));
+      await refused(`${who} writing a change`, setDoc(doc(db, path), { byEmail: 'forged' }));
+      await refused(`${who} deleting a change`, deleteDoc(doc(db, path)));
+    }
+  }
+});
+
 test('the saved parts of a combined-account snapshot are server-only for everyone', async () => {
   // combineStudentAccounts splits a large snapshot into parts under its merge
   // record. They hold two accounts' grade records: no browser reads them.

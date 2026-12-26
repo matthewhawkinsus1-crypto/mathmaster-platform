@@ -423,7 +423,8 @@ export function createAssignmentActions(scope) {
         warmup: {
           enabled: warmupEnabled,
           minutesBeforeStart: warmupMinutesBeforeStart,
-          closeMinutesAfterStart: globalThis.__TEACHING_SETTINGS__ ? Math.max(1, Math.round(Number(teacherReview.warmupCloseMinutesAfterStart)) || 10) : 10,
+          closeMinutesAfterStart: 10,
+          ...(globalThis.__TEACHING_SETTINGS__ ? { closeMinutesAfterStart: Math.max(1, Math.round(Number(teacherReview.warmupCloseMinutesAfterStart)) || 10) } : {}),
           instructionDate: warmupInstructionDate,
           instructionDatesByClassPeriod: warmupInstructionDatesByClassPeriod,
           closedByClassId: {},

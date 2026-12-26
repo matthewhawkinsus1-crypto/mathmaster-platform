@@ -56,7 +56,7 @@ test('every default is the value the code uses today', () => {
   const exitTicket = resolveDolWindow({ assignment: {}, window });
   assert.deepEqual([exitTicket.durationMinutes, exitTicket.closeMinutesBeforeEnd], [TODAY.exitTicketMinutes, TODAY.exitTicketClosesBefore]);
   // ... and as a new lesson is saved with the switch off.
-  assert.match(read('src/app/teacher/workspaceAssignmentActions.js'), new RegExp(`closeMinutesAfterStart: globalThis\\.__TEACHING_SETTINGS__ \\? .+ : ${TODAY.warmupClosesAfter},\\n`));
+  assert.match(read('src/app/teacher/workspaceAssignmentActions.js'), new RegExp(`closeMinutesAfterStart: ${TODAY.warmupClosesAfter},\\n`));
 });
 
 test("nothing chosen is the very same object the code uses today", () => {
