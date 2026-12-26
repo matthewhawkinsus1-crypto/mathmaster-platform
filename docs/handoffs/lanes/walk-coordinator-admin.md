@@ -20,7 +20,7 @@ Base `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. None of th
 
 | Order | Patch | sha256 begins | Tree after it, on the ones above | State |
 | --- | --- | --- | --- | --- |
-| 1 | `READINESS-BASELINE-SAID-ONCE` | `18c1416ed6c2` | `742dbc2ea868` | listed (row 32); its browser jobs on this base are running |
+| 1 | `READINESS-BASELINE-SAID-ONCE` | `18c1416ed6c2` | `742dbc2ea868` | **READY** (row 32) |
 | 2 | `TEACHER-ACCOUNTS-FIRST` | `10546a471db6` | `4670e5378762` | the same |
 | 3 | `ADMINISTRATION-READS-LEFT` | `78b82f9ca593` | `f204ee67a667` | audited; waits for the owner's C4 |
 | 4 | `ADMINISTRATION-SAYS-WHAT-HAPPENED` | `11afe234df54` | `fd587931a158` | audited; waits for C10. Needs 2 and 3 under it |
@@ -31,7 +31,7 @@ Base `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. None of th
 
 - **On the first two (tree `4670e5378762`) and on all eight (`f8589338fc57`), each:** ledger in one step exit 0; `switchLedger.test.mjs` 14 of 14; lint exit 0; theme colors pass.
 - **On all eight:** 1,281 platform tests in the 131 files that name a changed screen or file pass, 0 fail.
-- **Browser jobs, on the first two only, once each:** both halves of `polish-screens`, `teacher-new-view`, `district-id` and the teacher accessibility jobs: started. The six that wait for the owner are not run again until he answers, by the lanes lead's rule.
+- **Browser jobs, on the first two only, once each:** both halves of `polish-screens`, `teacher-new-view`, `district-id` and five teacher accessibility jobs: 9 asked, 9 ran, 9 passed; 96 commands, 0 failed. The six that wait for the owner are not run again until he answers, by the lanes lead's rule.
 - **Not run:** the full platform suite, `tests/tools`.
 
 ## 25 December 2026, 22:20 UTC: the eighth patch's browser jobs pass
