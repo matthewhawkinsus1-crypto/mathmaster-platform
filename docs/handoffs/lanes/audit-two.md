@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `f92c3c2183ee`:** secure Test squeeze lane, row 257, QUESTION-NOT-DRAWN-OFFERS-NOTHING `c6961f111469…`, tree `0845a86d6b03`; alone on the fourth set `a03ea60b50c3` `88d641534e82` | **TAKE WITH CHANGES**, one, a line of test; then once the owner says yes. The app code is right |
 | **On the fourth set `a03ea60b50c3` and the eleven:** solver lane, START-OVER-AFTER-THE-ELEVEN `c4666131b80c…`, tree `f17d706a465c`; SOLVER-SUPPORT-5C `8c2226350bcb…`, the fourteen's last tree `bb50897da179`, in one step `6977232ef452` | **CONFIRMED**, both: records only. Start over still waits for the owner's word. It and STEP-WORDS share a ledger file: the second to land needs its records cut |
 | **On the fourth set `a03ea60b50c3`, with its files 1 to 4:** goal lane, row 26, WEEKLY-PATH-PRACTICE-EXISTS `8b17625d3b03…`, tree `de19b4aa56c3`; alone after they have merged `fe58b7a1da11…`, tree `dbb8fe5b2b16` | **TAKE**, once the owner says yes (N71). All three faults are mended. Replaces `d64762d85f8c` |
 | **On that tree:** heights lane, row 245, TEST-NOTICE-HIDES-NOTHING `ae34bf490498…`, tree `a3a9ce85e2b9` | **TAKE**, once the owner says yes and the lane's jobs are green |
@@ -339,6 +340,43 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## QUESTION-NOT-DRAWN-OFFERS-NOTHING (row 257), 26 December, 19:00 UTC: TAKE WITH CHANGES, one line of test
+
+**Covers:** `claude/lane-secure-test-squeeze`, sha256 `c6961f1114690c0d1fb8d36056fb39602a98cdbe9f71e419dd087b9fc53cfff4`, on main `f92c3c2183ee`: tree `0845a86d6b030ca40afe0dfe8612c1c007c88bca`, the lane's. Alone on the fourth set `a03ea60b50c3`: `88d641534e82`. Ledger 0 on both. I did not rebuild the lane's `fc8b9c7164c6`, which has two more files under it.
+
+**What it does.** When a question could not be displayed, there is no Submit, no hint, no similar one and no word of tries. "Ask my teacher" and "Start this question fresh" stay. Where only the tool's code did not arrive, the hints stay. A question that is drawn is not touched.
+
+- **The fault is real.** On main, with an answer typed and the question then failing, I saw Submit pressed and one answer sent, on a Chromebook and on a phone. With the patch nothing is sent, and started fresh both come back. `moduleRecoveryLock.mjs` passes; on main's app code its eight new lines are red. `hintsThatFit.mjs` passes.
+- **No grading line and no server file changes:** two app files, `QuestionEngine.jsx` and `QuestionModuleBoundary.jsx`.
+- **The secure Test:** its container is not touched. One thing changes there: a question of a type nothing draws loses a "Save answer" that was off already. The journeys for a broken item, a tool that throws and a tool that is gone, and the course test: 187, all pass.
+- The 2,907 platform tests in files that name the engine, 0 fail. First load 0, 0, 0; no file's content changed.
+
+**The changed sample, `CHOICE_QUESTION`.** The lane is right that `multipleChoice` is a type the engine does not draw, so `submitAndFinish.test.mjs` was reading Submit under the panel. With main's helper that test is red at that one place and nowhere else. No expectation in it changed. I broke the code six ways and ran it with the old sample on main and the new one here:
+
+| Broken | Old sample | New sample |
+| --- | --- | --- |
+| A choice question no longer held to one try | red | red |
+| The one-try notice gone | red | red |
+| The words "your only try" wrong | red | red |
+| A choice question in answer boxes, the kind students get, not counted as one | green | **red** |
+| The name `multipleChoice` not counted as one try | red | **green** |
+| The same rule for My Math Path's own kind of question | green | green |
+
+So it holds more than it did for questions students see, and loses one thing: that the name `multipleChoice` counts as one try. No other test I ran catches that. No student is shown such a question today, so no harm follows; but it was held, and one line keeps it.
+
+**The one change.** The old sample is already in the new test file, as `FOREIGN_CHOICE`, and there it expects no Submit, no hint and no try: that is the test to add, and it is there. Add to `tests/platform/questionNotDrawnOffersNothing.test.mjs`:
+
+- `import { resolveQuestionMaximumAttempts } from '../../src/attemptPolicy.js';` and `import { getEffectiveActivityPolicy } from '../../src/platform/policies/activityPolicies.js';`
+- a test: `const policy = getEffectiveActivityPolicy('warmup'); assert.equal(resolveQuestionMaximumAttempts({ question: FOREIGN_CHOICE, maximumAttempts: policy.attempts, activityPolicy: policy }), 1);`
+
+Tried: green, and red when the name is taken out of `functions/shared/attemptPolicy.mjs`.
+
+**Landing.** After the question screen's eleven it does not go on: one ledger file, `QuestionEngine.jsx.json`. Its app lines do. Whichever lands second needs its records cut.
+
+**For the owner:** "When a question could not be displayed, may Submit and Hint go away until it is shown again, so that no try is used on it?" Both student views, no switch.
+
+Not run: the whole platform suite on this patch.
 
 ## The solver lane after the question screen's eleven, 26 December, 18:15 UTC: CONFIRMED, both
 
