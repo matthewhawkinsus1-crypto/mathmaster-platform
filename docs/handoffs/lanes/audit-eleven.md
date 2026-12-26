@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| SV-4-6-LATE-ANSWERS-ON-HOME: the new Home's "Waiting for your teacher" card (screens lane at `385e4e7bd`) | `cb7d47c050a2…` | landing file 92 of the places cut `20ead4e02`, tree `f3b77b7868c7` | `9fa3b527559b` (matches) | **TAKE once the owner says yes to the bytes.** Switched-off build identical to the base (825 files). Switch on, by my measure: student first load +41 bytes gzip with file names normalised (the lane: +39), sign-in 0, teacher 0; within budget. Four faults planted, each red. Screens check here 114 pass, 0 red. Ledger 0, lint 0. No test name removed (hundred-and-twenty-seventh round) |
 | SV-2h: the new Grades says when late answers wait for the teacher (frame lane at `abeafd8335c0`) | `c96c8f1c17de…` | landing file 92 of the places cut `20ead4e02`, tree `f3b77b7868c7` (files 51 to 92 applied here; checksums and trees as the README) | `50727c59072e` (matches) | **TAKE.** Two program files of the new view, no new words, no CSS. The chip comes first only where nothing is recorded; the sentence shows in the open grade. Three faults planted, each red. Switched-off build identical to the tree before and to #1015's head (825 files). Ledger 0, lint 0. No test name removed (hundred-and-twenty-sixth round) |
 | #1015, two tests-only commits: `1d0c8fcc1c88..07714767a9ef` (asked by the integrator) | n/a | `1d0c8fcc1c88` | `8ef84cfa0259` (read here) | **TAKE; neither check is looser.** Two browser-test files, no program line. The Live Challenge check's pattern now asks for more words, not fewer. The accessibility sweep's `asks` marking is used once, on the lesson review; for it the sweep adds three checks and still demands that the dialog closes; every other dialog runs as before. Run here for the lesson review: 62 checks pass; with Escape made to close at once, two `escape-asks` findings (hundred-and-twenty-fifth round) |
 | New student view, groups 2 to 4 (files 21 to 47), cut again on the third set's head (places lane at `20ead4e02`) | every sha256 as the lane's README | `1d0c8fcc1c88` (#1015's head) | `5a133237ba62` after 47, and each tree as the README | **TAKE** (46 and 47 audit eight's). One program change since the cut I took: on the new Home a press anywhere on a laptop row opens that row's page, and a button in the row keeps its own press. The new test is red with the row press removed and red with the button check removed. The row check passes in a browser for Home and Assignments. Switched-off build identical to the base (825 files). Ledger 0, lint 0 (hundred-and-twenty-fourth round) |
@@ -7818,6 +7819,43 @@ files, 0 differing; so is #1015's head against the tree after SV-2h.
 **Not checked:** the browser check `newStudentViewGrades` (the lane: 139 of 139); the switched-on build's
 bytes (the lane: +4 on Home); files 51 to 92 themselves on this base beyond their checksums and trees, which
 the places lane has not asked me to read; a full suite.
+
+## Hundred-and-twenty-seventh round, 26 December: late answers on the new Home
+
+Screens lane at `385e4e7bd`, `slice-patches/late-answers-on-new-home/`, `cb7d47c050a2…`. Applied on landing
+file 92 (tree `f3b77b7868c7`, built here in round 126): tree `9fa3b527559b`, as stated. Ledger 0. Lint 0.
+
+**The change.** One new file of the new view, `StudentNextHomeWaiting.jsx`, loaded with Home's later
+parts; three lines in `StudentNextHome.jsx`. It uses the hook and the words today's screens use. Nothing
+under `functions/`, no rules, no stored data, no CSS.
+
+**The three things the lane asked.**
+
+- *(a) It listens only when some entry is frozen, then shows a row for any entry with waiting answers.*
+  Today's Home does the same: it listens only for a student with closed work. An answer can only wait
+  after its assignment closed, and the sentence is the one the assignment's own page shows. I take it.
+  With the listener made to run for every student: 1 red.
+- *(b) A recorded grade still gets a row, with no number.* The row says only the sentence, which is true
+  whether or not a grade is recorded, and opens the page that shows the grade. I take it.
+- *(c) Bytes with the switch on.* Both trees built here with the switch on: student first load 654,558 to
+  654,599 gzip with file names normalised, **+41** (the lane says +39; our gzip settings may differ).
+  Sign-in +0, teacher +0. Within budget. This is the owner's to say yes to, by number.
+
+**Switched-off build,** built here: identical to the base by content, 825 files.
+
+**Faults planted** (the two changed platform test files, 27 of 27 clean): listens for every student, 1
+red; a row opens nothing, 1 red; no sentence, 2 red; an empty card drawn, 2 red.
+
+**Browser,** run here: the Screens check, 114 pass, 0 red. I read the lane's laptop picture; I did not
+drive the card by keyboard myself.
+
+**TAKE once the owner says yes to the bytes.**
+
+**For the polish lane:** in the card the rows' text starts a few pixels left of the heading above it, and
+the row titles are set larger than the titles in the table just above.
+
+**Not checked:** the card by keyboard and at 390 wide by my own hand; the lane's 3,192 related tests;
+polish-screens; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
