@@ -23,7 +23,7 @@ The lanes lead settled the order: the fourth set lands first. Base: its end tree
 
 `workspaceAssignmentActions.js` needed no join by hand: the fourth set adds the notice about exit ticket timing (`exitTicketReturnsUntimed`, two places in the save of a lesson's questions); `REFUSED-SAVES-SAID-PLAINLY` changes one import and the words of six error messages elsewhere in the file (create twice, duplicate, repair, Preflight, added class). No line is in both.
 
-**What ran on the end tree:** ledger exit 0 at each step, lint 0. Near tests of 1,329 files and the set's browser jobs, once each: RUNNING.
+**What ran on the end tree:** ledger exit 0 at each step, lint 0. Near tests of 1,329 files: 12,600 of 12,600, none skipped. The set's eight browser jobs once, 88 commands, all exit 0, no alarm (`polish-screens`, `polish-screens-2`, `teacher-new-view`, `teacher-case-review`, `district-id`, `teams-family-emails`, `live-challenge-option-b`, `pass3-secure-screens`). The student driver `newStudentViewScreens.mjs`, which no job runs, whole: exit 0.
 
 ### Before: the cut on `main` `f92c3c218`, 14:35 UTC
 
