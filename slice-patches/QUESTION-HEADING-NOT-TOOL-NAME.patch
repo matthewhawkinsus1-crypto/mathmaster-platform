@@ -1,12 +1,12 @@
-From f4804f0ea5c4d82042cbbc2de43ad771ea083670 Mon Sep 17 00:00:00 2001
+From 54094352d59943b335bc58021206e310ae8e4f80 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 14:10:29 +0000
+Date: Sat, 26 Dec 2026 17:49:13 +0000
 Subject: [PATCH 1/2] A question is headed "Your work" or "Your answer", not
  with our tool's name
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/question-heading-not-tool-name.md   | 24 ++++++++
+ .../notes/question-heading-not-tool-name.md   | 23 ++++++++
  src/FractionGrader.jsx                        |  2 +-
  src/GraphLine.jsx                             |  2 +-
  src/GraphScenarioMatch.jsx                    |  2 +-
@@ -19,19 +19,19 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  src/tools/shared/ToolShell.jsx                | 29 +++++++++-
  tests/browser/algebraicSystems3x3.mjs         | 13 ++---
  tests/browser/radicalWorkshop.mjs             |  3 +-
- .../assignmentChromeJourneys.mjs              | 39 ++++++++++++-
+ .../assignmentChromeJourneys.mjs              | 37 ++++++++++++
  .../graphScenarioVisualMatchBoard.test.mjs    |  3 +-
  .../questionHeadingNotToolName.test.mjs       | 58 +++++++++++++++++++
- 16 files changed, 166 insertions(+), 21 deletions(-)
+ 16 files changed, 164 insertions(+), 20 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
  create mode 100644 tests/platform/questionHeadingNotToolName.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
 new file mode 100644
-index 0000000000..b8e3ab52c2
+index 0000000000..5fd18aa9c4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,23 @@
 +# A question is headed "Your work" or "Your answer", not with our tool's name (lane: polish fixes, question screen; polish walk rows 65, 68 and 123)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -46,12 +46,11 @@ index 0000000000..b8e3ab52c2
 +
 +**Left of row 65:** the tag "GUIDED NOTES · CLASSWORK" on a STAAR review.
 +
-+**Four checks edited, because the words are the change.** "Main's copy" is the base's own check run against this patch.
++**Three checks edited, because the words are the change.** "Main's copy" is the base's own check run against this patch.
 +
 +| Check | Old | New | Main's copy |
 +| --- | --- | --- | --- |
 +| `graphScenarioVisualMatchBoard.test.mjs` | "Visual Match Board" | "Your work" | red at that line only (audit two) |
-+| `noEmptyFormula` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs` | finds the answer box by the heading "Literal Equations" | by "Your answer" | not run |
 +| `tests/browser/radicalWorkshop.mjs:98` | waits for the words "Radical Workshop" | waits for the tool's heading, "Your work" | red there; the base alone is green (audit two) |
 +| `tests/browser/algebraicSystems3x3.mjs:387` | counts the tag "Algebraic Systems (3×3 Substitution / Elimination)" | counts the heading "3×3 substitution steps", which only that workspace draws | red there; the base alone is green (audit two) |
 +
@@ -252,19 +251,10 @@ index 4d58bd0170..0065ecc86a 100644
    };
    const tool = () => page.locator('.mathmaster-tool-shell, [data-question-id]').first();
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 6e81d3365c..b6a7881f15 100644
+index efb4a9f495..41e99e00b7 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -440,7 +440,7 @@ if (wanted('noEmptyFormula')) {
-       await setHeight(page, height);
-       // Every box between the heading and the answer that has a background of its own: its words, if any.
-       const boxes = await page.evaluate(() => {
--        const heading = [...document.querySelectorAll('.mathmaster-question-stage h2')].find((element) => element.textContent === 'Literal Equations');
-+        const heading = [...document.querySelectorAll('.mathmaster-question-stage h2')].find((element) => element.textContent === 'Your answer');
-         return [...heading.parentElement.children]
-           .filter((element) => element !== heading && !element.querySelector('math-field') && element.getBoundingClientRect().height > 8 && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')
-           .map((element) => element.textContent.trim());
-@@ -1032,6 +1032,43 @@ if (wanted('statusChip')) {
+@@ -1033,6 +1033,43 @@ if (wanted('statusChip')) {
    await desktop.context.close();
  }
  
@@ -390,9 +380,9 @@ index 0000000000..56d7e11842
 2.43.0
 
 
-From 1d10e89e2422f3a3dcc631c7642d962feb01af42 Mon Sep 17 00:00:00 2001
+From c40f5b73d78ac2f076b6cf4bd46138daf77b74eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 14:10:35 +0000
+Date: Sat, 26 Dec 2026 17:48:51 +0000
 Subject: [PATCH 2/2] Ledger: a question is headed "Your work" or "Your
  answer", box a
 

@@ -1,5 +1,22 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 17:49 UTC: audit two's verdict; the headings patch is cut again on the fourth set's newest end tree
+
+- **Audit two, 17:47 UTC, in full:** "ONE-SUBMIT 42aa7ad02e59 CONFIRMED, TAKE once its jobs are green. Your trees were made on the set's earlier end tree 25d7b23ae8eb; on the newest, a03ea60b50c3, mine after the eleven is d8b94114f5a0. QUESTION-HEADING 95bb6f5aa83d does NOT apply there: assignmentChromeJourneys.mjs:440, the set now has that line and a comment of its own. Take that hunk out and send the new sha256; with it out, STEP-WORDS f292cf9d60fc follows, ledger 0, tree 2c940be69e25. The whole platform and tools suites ran on that with all else I have passed: 0 fail. Start over 0affa8e6c125 (solver lane) clashes with your eleven in StepByStepAlgebraCore.jsx near line 108; the lead knows."
+- **Done:** that check line and its row in the note are out of the headings patch: `021fbf306acb09512e6526bd17ae6c40508e2e8fcb1c235d8b4e8332186bc2e0`. No product line moved. The other five are the same bytes.
+- **In landing order, on the fourth set's end tree `a03ea60b50c3`, ledger 0:**
+
+  | Patch | sha256 | Tree after it |
+  | --- | --- | --- |
+  | `QUESTION-SCREEN-SET-OF-ELEVEN` | `ffce9dddcbb5` | `23bc202a86d2` |
+  | `ONE-SUBMIT-AFTER-THE-ELEVEN` | `42aa7ad02e59` | `d8b94114f5a0` |
+  | `QUESTION-HEADING-NOT-TOOL-NAME` | `021fbf306acb` | `8c008831b326` |
+  | `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc` | `a466bf83efbf` |
+  | `ONE-TRY-SAID-ONCE` | `5546618c1bdc` | `e8865a94a2b0` |
+  | `DRAFT-SAVED-ONLY-WHEN-TYPED` | `646d7d8bcc13` | `07316faa8b18` |
+
+- **The runs carry over:** the tree now being tested, `a353fec45daf`, differs from the last tree here by one comment in a browser check and that note's rows. First load on it: 0 bytes for sign-in, student home and teacher home. Lint exit 0.
+
 ## 26 Dec, 17:47 UTC: everything listed is green on the new main; rows 70 and 71 cut again
 
 - **On main `f92c3c2183ee` and the eleven, tree `6d658f7a7ac9`, the eleven's seven browser jobs, once each: all clean** (`polish-screens`, `-2`, `pass3-student-journeys`, `-2`, `student`, `teacher-drafts`, `student-runtime-3`). First load 0 bytes, no file changed.
