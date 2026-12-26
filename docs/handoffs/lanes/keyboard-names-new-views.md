@@ -18,7 +18,7 @@ They stand directly on the fourth set: main `7205e19b49f0f362d16bf3020dc7cd93d21
 - **Ran on the end tree `71a6644760a9`:** ledger 0 in one step from main `7205e19b`; order test 14 of 14; 1,734 of 1,734 in the 169 platform test files that name a changed file; lint 0.
 - **Not run on it:** every browser job (they wait for the lanes lead's word, row by row), first load, tests/tools.
 - **No callable, trigger, server write or role-wide browser list is added.**
-- **The last cut's seven browser jobs all passed** (tree `44889154eb4e`, finished 26 December 01:26 UTC, no alarm): `pass3-student-screens` 550 s, `pass3-student-screens-2` 2,984 s, `polish-ratchet` 1,439 s, `pass3-secure-screens` 1,205 s, `polish-screens` 1,758 s, `app-urls` 1,558 s, `teacher-new-view` 825 s. That base is gone, so they are evidence for the code of 2 to 5, not for this tree. `pass3-student-screens-2` was over CI's 35 minutes there with the withdrawn lanes' steps in it; this lane's own steps add about a minute.
+- **The last cut's seven browser jobs all passed** (tree `44889154eb4e`, finished 26 December 01:26 UTC, no alarm): `pass3-student-screens` 550 s, `pass3-student-screens-2` 2,984 s, `browser-accessibility-ratchet` 1,439 s, `pass3-secure-screens` 1,205 s, `polish-screens` 1,758 s, `app-urls` 1,558 s, `teacher-new-view` 825 s. That base is gone, so they are evidence for the code of 2 to 5, not for this tree. `pass3-student-screens-2` was over CI's 35 minutes there with the withdrawn lanes' steps in it; this lane's own steps add about a minute.
 
 ## 25 December 2026, 23:56 UTC: all five cut to land AFTER the fourth set, two other lanes' patches and THEIR records join, at the lanes lead's word (23:57)
 
