@@ -4,14 +4,13 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-Base: #1015's head `07714767a9ef`. Folder `slice-patches/polish-top-twenty/on-third-set/`, in this order. No server function, rule or index in either.
+Base: main `f92c3c2183ee`. Folder `slice-patches/polish-top-twenty/on-main-26-dec/`; the table there has every hash, tree, yes and verdict.
 
-| Patch | sha256 | Tree | Owner's yes | Audit | CI's jobs |
-| --- | --- | --- | --- | --- | --- |
-| **READY:** `1-contacts-and-follow-ups.patch` | `acd0b7073d8a1a189f4cf7e5ce5eb9294c7aae967c05904528c2654ff05703c9` | `7f0996f14d38` | to build: 25 December, 16:00 UTC, group 3 (O62, O63, O65, O76, O82); to merge: to be asked | two: CONFIRMED, TAKE | green |
-| Waits for its audit's word: `2-rows-34-35-36-projector-and-medal.patch` | `c384ed976a263ea7fcba03dd57dab86b821b681e1f5165ff7086c207c60f51e0` | `b3028163ced8` | 23 December, group 8 | three: asked | green |
+Patches 1 and 2 apply; CI's jobs are running once on their end tree `92ebfc865acb`. Until those and the audits' words are in, neither is READY on this base. Patch 3 (row 330) is OWNER-GATED.
 
-What ran, on which tree: `on-third-set/README.md`.
+## 2026-12-26, 14:12 UTC: on main `f92c3c2183ee`
+
+Nothing of these is on main yet. Patch 1 is cut again for its words only: it now says what is enforced and no more. Superseded cuts, their checks and pictures are taken off this branch. A job that was running when the lane stopped is not counted.
 
 ## 2026-12-25, 23:57 UTC: the contacts set is READY
 
@@ -82,14 +81,6 @@ sha256 `cbd7033ae5603ec012919f2c3f880738fc2fdecfb6b177a6af8c574e024f9d13`, tree 
 
 **Next, after the suite:** a connection that comes back, on the emulator with the repository's own rules (`really-offline/returns.mjs`); and a contact refused after the teacher has left the screen (`failureElsewhere.mjs`), on main first. Both scripts are written and not yet run.
 
-## 2026-12-24, 13:48 UTC: the suite is clean on the four; one family's notes can go into the next family's record
-
-**Full platform suite,** main `45f9341d7e24`, the four that need no owner's yes, tree `2f867dc248d5`: **23,019 tests, 23,017 pass, 0 fail, 2 skipped;** `tests/tools` 2,051 of 2,051; every other step exit 0. Not run on `8397800f19fe`.
-
-**Reproduced on main `8397800f19fe`, both views, a wrong record:** with a slow connection, a family saved while the one before is still unanswered is stored with the first family's notes and follow-up date. What is stored, the owner's question and the pictures are in the first-hour README.
-
-**HELD, waits for the owner's yes, with audit two:** `contact-form-empties-at-the-press`, sha256 `f76277a103dc824a6febb9f84832301e438179faba7fa507f7d45d60df044b36`, on top of `contact-form-keeps-the-next-words`, tree `d8be9cafb9c2`. Main 4 wrong, the patch 0. Bytes 0, 0, 0. Nothing stored is repaired.
-
 ## 2026-12-24, 13:18 UTC: main is now `8397800f19fe` (#988): every patch unchanged
 
 Tree `e27e20318380`; its own CI had not finished. Each patch: `git apply`, ledger, `switchLedger.test.mjs`, own tests: all green with the same sha256. #988 changes no app file of these patches. No browser and no build on this main yet.
@@ -97,14 +88,6 @@ Tree `e27e20318380`; its own CI had not finished. Each patch: `git apply`, ledge
 Trees: `mark-contacted-once` `6f6c132cb1a1`; on it `support-cards-one-press` `54b304602141` and row 6 `ba229e5a350b`; `save-contact-once` `821d7b176ef6`; on it `contact-form-keeps-the-next-words` `43ac968edf55`; row 10 `2dece85c9fb0`; the contact patch `e7e2f44ff06e`; rows 34 to 36 together `debf9d926855`; row 159 `cef4da0deb17`; row 162 `dba7c0640507`; row 374 `07aa14571785`. The two older copies, rows 153 and 152/160, are left as they are.
 
 **Audit two:** `contact-form-keeps-the-next-words`, second cut `46450bfe11c0`: CONFIRMED.
-
-## 2026-12-24, 12:28 UTC: the contact form keeps the next family's words; the set that needs no owner's yes
-
-Main `45f9341d7e24` (its own CI green), rig `ea9fbd901`. **New, a fault on main mended:** `contact-form-keeps-the-next-words`, sha256 `46450bfe11c04bb237daaa42d39f5ca17ead74197bc798737f39fb4b45cb2669`, on top of `save-contact-once`, tree `ad5f0b3ba27c`. Browser check `slowContact.mjs`, both views: main 2 wrong, the patch 0. Bytes 0, 0, 0. With audit two. **Take not the first cut, `cfaaa97a9e39`:** the first family's notes could go into the second family's record.
-
-**Four patches wait for nothing of the owner's:** `mark-contacted-once`, then `support-cards-one-press`; `save-contact-once`, then `contact-form-keeps-the-next-words`. Neither pair can share a pull request. All four together: every double-click check and the slow connection 0 wrong, both views; first load 0, 0, -1.
-
-**The full platform suite on those four,** tree `2f867dc248d5`, is running since 12:28 UTC. A first start on the earlier cut was stopped within minutes.
 
 ## 2026-12-24, 12:07 UTC: the first-hour six: full suite clean, and checked on main `45f9341d7e24`
 
@@ -122,8 +105,6 @@ Main `45f9341d7e24` (its own CI green), rig `ea9fbd901`. **New, a fault on main 
 | contact, `d0a0b423989b` | three: TAKE | the owner's yes |
 
 **Rows 159 and 374,** new cuts `6d8cbf8fd7ad` and `24e3a52fd64f`: audit three CONFIRMED both on `45f9341d7e24`.
-
-**Main's own, no patch:** in Parent Contacts, words typed for the next family are wiped when the answer to an earlier contact comes. Seen on main with a slow connection.
 
 ## 2026-12-24, 11:23 UTC: main is now `45f9341d7e24` (#954): two patches cut again, for the ledger record only
 

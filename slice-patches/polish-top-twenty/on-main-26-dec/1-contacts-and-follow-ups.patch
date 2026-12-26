@@ -1,14 +1,14 @@
-From 721fc6147beaa942a67f496a87c59251b5b7f1de Mon Sep 17 00:00:00 2001
+From a088e36d441578ab035c3c666f040aa7f5b6ec67 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 20:52:35 +0000
-Subject: [PATCH] Parent contacts and follow-ups: nothing lost, nothing in the
- wrong record
+Date: Sat, 26 Dec 2026 14:08:09 +0000
+Subject: [PATCH] Parent contacts and follow-ups: each saved once, with its own
+ words, and kept
 
-One set. No word changed: a double click acts once, and the contact form keeps
-the next family's words. The owner said yes to build on 25 December, group 3:
-the form empties at the press (O76); a refused contact is told and kept (O82);
-a contact closes the follow-up it was written for (O65); a follow-up pressed by
-mistake can be taken back (O63); the Gradebook keeps its lesson (O62).
+One set. A double click acts once, and the contact form keeps what is being
+written. The owner said yes to build on 25 December, group 3: the form empties
+at the press (O76); a refused contact is told and kept (O82); a contact closes
+the follow-up it was written for (O65); a follow-up pressed by mistake can be
+taken back (O63); the Gradebook keeps its lesson (O62).
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
@@ -38,21 +38,21 @@ Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
  src/app/teacher/teacherPanelPrefetch.js       |   4 +-
  src/app/teacher/teacherPanels.js              |   2 +
  .../teacher/GradebookKeepsLesson.jsx          |  12 ++
- .../teacher/ParentContactCenter.jsx           |  94 +++++++++-
+ .../teacher/ParentContactCenter.jsx           |  93 +++++++++-
  src/components/teacher/ParentFollowUpRows.jsx |  44 +++++
  .../teacher/StudentSupportDashboard.jsx       |  73 +++-----
  src/platform/teacher/gradebookLastLesson.js   |  18 ++
  src/platform/teacher/parentContactCenter.js   |  15 ++
  tests/platform/contactClosesFollowUp.test.mjs | 163 +++++++++++++++++
- .../contactFormEmptiesAtThePress.test.mjs     | 125 +++++++++++++
- .../contactFormKeepsNextWords.test.mjs        |  59 ++++++
+ .../contactFormEmptiesAtThePress.test.mjs     | 123 +++++++++++++
+ .../contactFormKeepsNextWords.test.mjs        |  58 ++++++
  .../platform/contactRefusedElsewhere.test.mjs | 173 ++++++++++++++++++
  .../platform/gradebookKeepsItsLesson.test.mjs |  46 +++++
  tests/platform/markContactedOnce.test.mjs     |  35 ++++
  tests/platform/parentFollowUpUndo.test.mjs    |  93 ++++++++++
  tests/platform/saveContactOnce.test.mjs       |  61 ++++++
  .../platform/supportCardsDoubleClick.test.mjs |  75 ++++++++
- 40 files changed, 1252 insertions(+), 67 deletions(-)
+ 40 files changed, 1248 insertions(+), 67 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
@@ -110,7 +110,7 @@ index 000000000..3c0ae447e
 +**So that a teacher's first load does not grow,** two other lines of `TeacherWorkspace.jsx` say the same thing shorter: opening Grade Export from an Action Center row, and a student's Gradebook from their drawer. Neither behaves differently: what each left out is done again by the function it calls, or by the line below.
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
 new file mode 100644
-index 000000000..985011006
+index 000000000..6d09e6e60
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
 @@ -0,0 +1,15 @@
@@ -120,7 +120,7 @@ index 000000000..985011006
 +
 +**Where:** Parent Contacts, the form "Record contact", in both teacher views.
 +
-+**What was wrong:** the form emptied when the server had answered. On a slow connection a teacher who had saved one family, chosen the next, written only the outcome and pressed Save put the first family's notes and follow-up date into the second family's record.
++**What is enforced now:** a contact is saved with its own words only.
 +
 +| Today | Proposed |
 +| --- | --- |
@@ -131,19 +131,19 @@ index 000000000..985011006
 +**What does not change:** what is saved, who may save it, and every other word. The second press of a double click is not taken, so the browser does not ask for an outcome in the form just emptied. **Nothing stored is repaired.**
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
 new file mode 100644
-index 000000000..8b5743483
+index 000000000..ae64bf864
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
 @@ -0,0 +1,9 @@
-+# The contact form keeps what is being written for the next family (lane: polish top twenty)
++# The contact form keeps what is being written (lane: polish top twenty)
 +
 +Box **d**, a fault on main mended. No word, look or control changes. It goes on top of `save-contact-once.patch`.
 +
 +**Where:** Parent Contacts, the form "Record contact", in both teacher views.
 +
-+**What was wrong:** the form emptied itself when a save was answered, whatever it held by then. On a slow connection a teacher had begun writing about the next family, and the words went, with nothing said.
++**What is enforced now:** an answer to an earlier save never empties a box that holds something newer.
 +
-+**Now:** each of the three boxes (notes, outcome, follow-up date) empties only if it still holds what was saved. What is being written stays, and nothing of the first family's is left to go into the next record. A normal save empties all three as before.
++Each of the three boxes (notes, outcome, follow-up date) empties only if it still holds what was saved. A normal save empties all three as before.
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-refused-elsewhere.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-refused-elsewhere.md
 new file mode 100644
 index 000000000..8755f8722
@@ -281,10 +281,10 @@ index 000000000..d3e6c385b
 +
 +**In the code:** the card's rows load on demand, so teacher Home's first load does not grow. That brings one new sentence, seen only if the device goes offline before they have come: "This device is offline. The list shows when it is back online."
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index c407f01cc..6088ac873 100644
+index 7d6a112f3..3ebeba54e 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -31,12 +31,14 @@
+@@ -33,12 +33,14 @@
  {"key":"5a6b1ebc24cba36d","at":"+605","box":"d","what":"Administration's Log Out goes through the same sign-out"},
  {"key":"5eb5a17ce8cc5f92","at":"+1061","box":"d","what":"the new view's Log Out goes through the same sign-out"},
  {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
@@ -299,7 +299,7 @@ index c407f01cc..6088ac873 100644
  {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
  {"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
  {"key":"7d8d826f45881edf","at":"+1588","box":"a","what":"THE OWNER'S YES IS Q487. Both teacher views. F23: a class chosen in the gradebook while another screen opens is that screen's class (WCAG 2.4.3)"},
-@@ -53,10 +55,12 @@
+@@ -55,10 +57,12 @@
  {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
  {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
@@ -312,7 +312,7 @@ index c407f01cc..6088ac873 100644
  {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
-@@ -69,6 +73,7 @@
+@@ -71,6 +75,7 @@
  {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
  {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
@@ -320,7 +320,7 @@ index c407f01cc..6088ac873 100644
  {"key":"b0b6dfac4cb03dae","at":"+1149","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
-@@ -100,5 +105,6 @@
+@@ -102,5 +107,6 @@
  {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
  {"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"fa1b735a371c1356","at":"+44","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"},
@@ -392,30 +392,30 @@ index 000000000..41082951e
 +{"key":"ea1edfb038c12db7","at":"+1,12 (added)","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O62): the Gradebook keeps the lesson a teacher chose"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-index 37e9aa380..bce24da8d 100644
+index 37e9aa380..7cc9d1386 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 @@ -1,9 +1,22 @@
  [
-+{"key":"0386965a2e00f92e","at":"+29,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
++{"key":"0386965a2e00f92e","at":"+29,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed; a contact is saved with its own words only"},
 +{"key":"0f2cfb0d407e1b2c","at":"+90,13","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
-+{"key":"0f6b550d1ba991f0","at":"+38,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: no family's notes go into another's record, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"0f6b550d1ba991f0","at":"+38,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
-+{"key":"27d59d87328129fd","at":"+49,14","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: no family's notes go into another's record, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"27d59d87328129fd","at":"+49,14","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
 +{"key":"38b3d8937d638e6d","at":"+15,2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
-+{"key":"424ec1757576b3fd","at":"+262","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed, so one family's notes never go into the next family's record"},
-+{"key":"446e51efbcf93763","at":"+118,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: no family's notes go into another's record, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"424ec1757576b3fd","at":"+262","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed; a contact is saved with its own words only"},
++{"key":"446e51efbcf93763","at":"+118,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
-+{"key":"7696379b7d477f3c","at":"+123,23","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
 +{"key":"8110e0a5993701f4","at":"+162,5","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
++{"key":"85095533c44d8dc2","at":"+123,22","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
 +{"key":"9c6d192d0f0c8d80","at":"+9,2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
  {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
 +{"key":"b1ad6f21ed26423f","at":"+2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
  {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
  {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
-+{"key":"d8260c185d7b29b4","at":"+154,6","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: no family's notes go into another's record, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"d8260c185d7b29b4","at":"+154,6","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"e6df69f9bb762020","at":"+139","box":"a","what":"Q503, new teacher view only (classic is unchanged): Contact's buttons do not repeat the Failure notices tab; notes/new-view-names-and-buttons.md"},
-+{"key":"eb309b7d22d80a63","at":"+244,9","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: no family's notes go into another's record, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"eb309b7d22d80a63","at":"+244,9","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
@@ -467,10 +467,10 @@ index 000000000..6bb10459e
 +{"key":"885735637e197cb2","at":"+158,15","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"}
 +]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 4484deced..fb3cfbfca 100644
+index 2c9d8aa48..f2daec5a4 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -688,7 +688,7 @@ export default function TeacherWorkspace({
+@@ -689,7 +689,7 @@ export default function TeacherWorkspace({
      // A grade-export row opens Grade Export on exactly that class
      // and assignment rather than the full list of every export.
      if (item.sourceType === 'gradeTransfer') {
@@ -479,7 +479,7 @@ index 4484deced..fb3cfbfca 100644
        return;
      }
      // A Discipline Tracker row opens the tracker on its class.
-@@ -956,7 +956,7 @@ export default function TeacherWorkspace({
+@@ -957,7 +957,7 @@ export default function TeacherWorkspace({
            recordToOpenStore.ask(profileDrawerStudent);
          }}
          onOpenGradebook={(studentId) => {
@@ -488,7 +488,7 @@ index 4484deced..fb3cfbfca 100644
            setProfileDrawerStudentId(null);
            if (student) handOff.handleViewClassGradebook(student.classId || student.classPeriod || '', student);
          }}
-@@ -1451,15 +1451,15 @@ export default function TeacherWorkspace({
+@@ -1453,15 +1453,15 @@ export default function TeacherWorkspace({
                  if (contact.sourceEventId) {
                    await handleRecordStudentSupportEvent({
                      kind: SUPPORT_EVENT_KIND.RESOLVED, stage: SUPPORT_EVENT_STAGE.RESOLVED,
@@ -611,7 +611,7 @@ index 000000000..c5830278b
 +  return null;
 +}
 diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
-index 92cc7d32c..98c4395a1 100644
+index 92cc7d32c..89564e0a3 100644
 --- a/src/components/teacher/ParentContactCenter.jsx
 +++ b/src/components/teacher/ParentContactCenter.jsx
 @@ -1,16 +1,19 @@
@@ -698,7 +698,7 @@ index 92cc7d32c..98c4395a1 100644
    // This is the PR 263 attendance authority, not a second reminder engine.
    const returnCheckIns = useMemo(() => classes.flatMap((classRecord) => resolveReturnCheckIns({
      roster: students.filter((entry) => entry.classId === (classRecord.classId || classRecord.id)), supportEvents, assignments,
-@@ -78,8 +115,34 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -78,8 +115,33 @@ export default function ParentContactCenter({ students = [], classes = [], assig
    const owed = sourceAction?.completesContactId && String(sourceAction.studentId) === studentId && onCompleteFollowUp
      ? contacts.find((entry) => entry.id === sourceAction.completesContactId && !entry.followUpCompleted) || null : null;
    const record = async (payload, completes = null) => {
@@ -709,8 +709,7 @@ index 92cc7d32c..98c4395a1 100644
      setAsking(null);
 -    try { await onRecordContact(payload); setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' })); } catch (reason) { setError(reason.message); return; }
 +    const by = auth.currentUser?.uid;
-+    // Emptied at the press, not at the answer: on a slow connection this family's notes stayed, and went into the record of the
-+    // next. Only what is being saved: while the follow-up question was open, words may have been written for another. A save
++    // Emptied at the press: a contact is saved with its own words only. Of the form, only what is being saved is emptied. A save
 +    // that fails gives the words back, unless the form has gone on by then: they are kept beside it.
 +    setDraft((current) => ({ ...current, ...Object.fromEntries(WRITTEN.filter((field) => current[field] === payload[field]).map((field) => [field, ''])) }));
 +    try { await onRecordContact(payload); } catch (reason) {
@@ -734,7 +733,7 @@ index 92cc7d32c..98c4395a1 100644
      if (completes) {
        try { await onCompleteFollowUp(completes); } catch (reason) {
          setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
-@@ -88,9 +151,19 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -88,9 +150,19 @@ export default function ParentContactCenter({ students = [], classes = [], assig
      // One save, whatever the answer: the hand-off is over.
      sourceAction?.done?.();
    };
@@ -755,7 +754,7 @@ index 92cc7d32c..98c4395a1 100644
      const errors = validateContactDraft(payload);
      if (errors.length) return setError(errors.join(' '));
      setError('');
-@@ -168,6 +241,15 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -168,6 +240,15 @@ export default function ParentContactCenter({ students = [], classes = [], assig
          <label style={field}>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ ...box, minHeight: 55 }} /></label>
          <label style={field}>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={box} /></label>
          {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
@@ -771,7 +770,7 @@ index 92cc7d32c..98c4395a1 100644
          {owed && !asking && <p data-contact-hand-off style={{ margin: '10px 0 0' }}>For the follow-up due {owed.followUpDate}. <button type="button" style={button} onClick={() => sourceAction.done?.()}>Not for this follow-up</button></p>}
          {asking && <div role="group" aria-label="Complete the follow-up?" data-contact-completes style={{ marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-warning-bg)' }}>
            <strong>Does this contact complete the follow-up due {owed?.followUpDate || 'earlier'}?</strong>
-@@ -177,7 +259,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -177,7 +258,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
              <button type="button" style={button} onClick={() => setAsking(null)}>Back</button>
            </div>
          </div>}
@@ -1173,17 +1172,15 @@ index 000000000..920ce5160
 +});
 diff --git a/tests/platform/contactFormEmptiesAtThePress.test.mjs b/tests/platform/contactFormEmptiesAtThePress.test.mjs
 new file mode 100644
-index 000000000..1b02ee698
+index 000000000..26435ba82
 --- /dev/null
 +++ b/tests/platform/contactFormEmptiesAtThePress.test.mjs
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,123 @@
 +/*
-+ * ONE FAMILY'S NOTES NEVER GO INTO THE NEXT FAMILY'S RECORD.
++ * A PARENT CONTACT IS SAVED WITH ITS OWN WORDS ONLY.
 + *
-+ * The contact form emptied itself when the server had answered. On a slow
-+ * connection a teacher who had saved one family, chosen the next and written
-+ * only the outcome saved the first family's notes and date with it. It now
-+ * empties at the press, and a save that fails loses nothing. The form is drawn.
++ * The contact form empties at the press, and a save that fails loses nothing.
++ * The form itself is drawn.
 + */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -1220,7 +1217,7 @@ index 000000000..1b02ee698
 +const FIRST = { notes: 'Called at noon.', outcome: 'First family.', date: '2026-12-16' };
 +const firstSaved = async (t) => { const form = await draw(t); form.choose('s-1'); form.write(FIRST); return { ...form, saving: form.submit() }; };
 +
-+test('the next family, saved before the first is answered, takes nothing of the first', async (t) => {
++test('two contacts, one after the other: each is saved with its own words only', async (t) => {
 +  const { sent, choose, write, submit, holds } = await firstSaved(t);
 +  assert.deepEqual(holds(), ['s-1', '', '', ''], 'empty from the press on');
 +  choose('s-2'); write({ outcome: 'Second family.' }); submit();
@@ -1278,7 +1275,7 @@ index 000000000..1b02ee698
 +  return form;
 +};
 +
-+test('another family chosen while it asks: a save that fails puts nothing of the first in its form', async (t) => {
++test('another student chosen while it asks: a save that fails leaves the form as it is', async (t) => {
 +  const { sent, choose, stillOwed, holds, kept } = await asked(t);
 +  choose('s-2'); const saving = stillOwed();
 +  assert.equal(sent[0].contact.studentId, 's-1');
@@ -1290,7 +1287,7 @@ index 000000000..1b02ee698
 +test('words written for another family while it asks are not wiped', async (t) => {
 +  const { sent, choose, write, stillOwed, holds } = await asked(t);
 +  choose('s-2'); write({ notes: 'Left a message.', outcome: 'Second family.' }); const saving = stillOwed();
-+  assert.deepEqual(holds(), ['s-2', 'Left a message.', 'Second family.', ''], 'and the first family\'s date is gone');
++  assert.deepEqual(holds(), ['s-2', 'Left a message.', 'Second family.', ''], 'its own words only');
 +  assert.deepEqual([sent[0].contact.notes, sent[0].contact.outcome], ['Called at noon.', 'First family.']);
 +  sent[0].done({}); await saving;
 +});
@@ -1304,16 +1301,15 @@ index 000000000..1b02ee698
 +});
 diff --git a/tests/platform/contactFormKeepsNextWords.test.mjs b/tests/platform/contactFormKeepsNextWords.test.mjs
 new file mode 100644
-index 000000000..9fc382036
+index 000000000..70945ed2f
 --- /dev/null
 +++ b/tests/platform/contactFormKeepsNextWords.test.mjs
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,58 @@
 +/*
-+ * THE CONTACT FORM KEEPS WHAT IS BEING WRITTEN FOR THE NEXT FAMILY.
++ * THE CONTACT FORM KEEPS WHAT IS BEING WRITTEN.
 + *
-+ * The form emptied itself when a save was answered, whatever it held by then:
-+ * on a slow connection a teacher had begun the next family's contact, and the
-+ * words went without a word. The form itself is drawn.
++ * An answer to an earlier save empties only the boxes that still hold what was
++ * saved. The form itself is drawn.
 + */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -1354,7 +1350,7 @@ index 000000000..9fc382036
 +  ['notes', 'Left a message.', ['Left a message.', '', '']],
 +  ['followUpDate', '2026-12-18', ['', '', '2026-12-18']],
 +]) {
-+  test(`what is written for the next family before the answer comes is kept, and nothing of the first family's: ${field}`, async (t) => {
++  test(`what is written before the answer comes is kept, and nothing else: ${field}`, async (t) => {
 +    const { answers, saving, write, choose, holds } = await first(t);
 +    choose('s-2'); write(field, value);
 +    answers[0].done({}); await saving;
