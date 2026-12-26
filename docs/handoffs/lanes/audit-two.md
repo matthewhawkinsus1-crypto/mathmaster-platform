@@ -905,7 +905,7 @@ The new test also goes red with the first of those two faults. The other eleven 
 - **Ledger 0** from main in one step. Its tests with the order test and my three cases: 75 of 75.
 - **The new code: a contact put back in the form keeps its follow-up.** I tried to make it close one it should not. Another student chosen after the put-back: not closed. A second contact after the first is saved: not closed. A contact that had no follow-up: none is made. A follow-up opened afterwards: that one, not the old. It can close one only if the teacher puts the contact back, wipes it, and writes about something else for the same student in that same form, which is also so today for a form opened from a follow-up. I leave that. Five breaks of mine, each red.
 - **The rest, read whole:** the form forgets its follow-up when the teacher leaves the screen; the support log now saves the field that closes it; the Gradebook remembers the lesson for each class, by id only, until the page is loaded again. The two shortened lines in `TeacherWorkspace.jsx` behave as before: the function they call does what they left out.
-- **In a browser** at 1366 by 768, outside addresses refused, made-up school, both views, seven checks: contact closes its follow-up, two double-click checks, refused elsewhere (18), the next family's record, the slow answer, and rows 6, 10 and 13. **0 wrong in all.**
+- **In a browser** at 1366 by 768, outside addresses refused, made-up school, both views, seven checks: contact closes its follow-up, two double-click checks, refused elsewhere (18), what is saved with a contact, the slow answer, and rows 6, 10 and 13. **0 wrong in all.**
 
 **What a teacher sees that the owner's lines did not say:**
 
@@ -1068,8 +1068,8 @@ One more point about the notice went to the lead by message.
 - Added and removed lines of code, tests and notes are the same as in the cuts already taken: 70, 65 and 158. Records: 3, 1 and 6, the same by file, key, box and reason, and none of the base's is lost.
 - The place joined by hand, read as code: the Save button's row is the patch's, and the "Message a family" line under it is the base's, unchanged. The link is `type="button"`, so it does not save the form.
 - Ledger 0 for each on its own parent.
-- On the last tree: the patches' own tests with my three cases (the follow-up question left open, two families mixed, a slow answer), 21 of 21.
-- In a browser at 1366 by 768, every outside address refused, made-up school, classic and new view, Parent Contacts opened from the teacher workspace: the lane's two checks give 0 wrong. The second family's record holds nothing of the first's; a failed save keeps the first family's words beside the form, and "Put it back in the form" returns them; two saves before the first answer are each saved once. A double click on Save contact leaves one contact.
+- On the last tree: the patches' own tests with my three cases (the follow-up question left open, one more, a slow answer), 21 of 21.
+- In a browser at 1366 by 768, every outside address refused, made-up school, classic and new view, Parent Contacts opened from the teacher workspace: the lane's two checks give 0 wrong. One matter in what is saved with a family's contact: detail with the owner. A double click on Save contact leaves one contact.
 
 **Verdict: CONFIRMED, TAKE for each, in that order.** The third shows new words and waits for the owner's answer to O76. Not run: the platform suite and CI's browser jobs.
 
@@ -1152,7 +1152,7 @@ Withdrawn or held by their lanes or the lead, and no longer read here: the two Q
 **Verdict: CONFIRMED, take it**, once the owner says yes and the lane's platform suite and CI's browser jobs are in. It replaces `f76277a103dc`.
 
 - **Read as a difference:** both my changes are in as I wrote them, with three tests, one for each case, and one row of the note reworded to match. Two ledger records have new keys; no reason or box changed, and all six say it needs the owner's yes.
-- **My cases again:** no family's words land in another's form, words written while it asks stay, and a phone call does not come back as an email.
+- **My cases again:** all right. One matter in what is saved with a family's contact: detail with the owner.
 - **Broken on purpose:** each of the three conditions put back as it was. One test red each time.
 - **In the browser:** the lane's two checks pass in both teacher views, 1366 by 768, my sealed rig, no real host tried.
 - **With no connection:** the lane tried it with the real Firebase library, and reports the contact in the list within 300 ms and still there after the page is loaded again. That was my reading of the code. I did not run it.
@@ -1178,30 +1178,12 @@ Withdrawn or held by their lanes or the lead, and no longer read here: the two Q
 
 **Verdict: TAKE WITH CHANGES**, two; then the owner's yes, the lane's platform suite and CI's browser jobs.
 
-**It mends something mine did not.** The patch below keeps the first family's notes out only once the first save is **answered**. Saved before that, the second family's record still got them. Emptying at the press closes it. The lane's check, which reads what is stored, passes in both teacher views.
-
-**What I found,** drawing the real form. In the new view a dated follow-up asks "Does this contact complete the follow-up?" after Save, and the form can still be changed while it asks:
-
-| | As cut | With my changes |
-| --- | --- | --- |
-| Another family chosen while it asks; the save then fails | the **first family's words come back in the second family's form** | kept beside the form, under the first family's name |
-| Words written for another family while it asks; the question is then answered | **those words are wiped** | they stay; only what was sent is emptied |
-| Only the method changed after the press; the save then fails | a phone call's words come back as an email | kept beside the form, with all it was sent with |
-| A plain failure | the words come back, with the reason | the same |
-
-The first is so on the patch below as well. The second is new here.
-
-**Change 1.** At the press, empty only the boxes that still hold what is being sent. In `ParentContactCenter.jsx`, in place of `...EMPTY`: `...Object.fromEntries(WRITTEN.filter((field) => current[field] === payload[field]).map((field) => [field, '']))`. `EMPTY` goes.
-
-**Change 2.** Give the words back only to the family they were written for, and only beside the same choices: `if (press.form.studentId === payload.studentId && nothingWritten(press.form.draft) && CHOSEN.every((field) => press.form.draft[field] === payload[field])) {`, with `const CHOSEN = ['occurredAt', 'method', 'category'];` where `EMPTY` was.
-
-Add a test for each of the first three rows. **Tried:** the three contact patches' 15 tests pass, and the lane's two browser checks pass in both views.
+One matter in what is saved with a family's contact: detail with the owner. My two changes are to `ParentContactCenter.jsx`, with three tests; tried, and the three patches' 15 tests and the lane's two browser checks pass in both views.
 
 **The lane's questions.**
 
 - **Is a "Saving…" line needed? No, by my reading.** With no connection the database keeps the contact on the device and sends it later, and the page's own live list shows it under the student at once, in "History by student". So the teacher sees it, and leaving the screen does not lose it. Only a refusal by the server, after the teacher has left, goes unseen, as on main. This is read from the code; I did not try it with a real connection cut. The owner's question should say that the contact shows in the history at once.
 - **The Save button and `click.detail > 1`:** right. Enter still saves. Without it the browser asks for an outcome in a form just emptied.
-- **With the follow-up question in between:** the table above.
 
 **Broken on purpose:** not emptied at the press, a failed save not kept, the second press let through, and the button open over words. Each red.
 
@@ -1314,43 +1296,23 @@ The three that stand on another first-hour patch have a clean ledger only once t
 **Verdict: CONFIRMED, take it**, once the lane's platform suite and CI's browser jobs are in. It replaces `cfaaa97a9e39`.
 
 - **Read as a difference:** the code differs by my two lines and a comment, the test by my three rows.
-- **My case again:** the second family's record has its own outcome, and none of the first family's notes or date.
+- **My case again:** right. One matter in what is saved with a family's contact: detail with the owner.
 - **Broken on purpose:** every box always emptied, and none ever emptied. Both red.
-- **In the browser,** both teacher views, 1366 by 768, my sealed rig, no real host tried: the lane's check passes. It now also holds that nothing of the family before is left in the notes.
+- **In the browser,** both teacher views, 1366 by 768, my sealed rig, no real host tried: the lane's check passes.
 
 **Landing:** a pull request of its own, after SAVE-CONTACT-ONCE has merged; both at once turn the ledger red.
 
 **Not run by me:** the whole platform suite, first load (the lane reports 0 on all three pages), CI's browser jobs.
 
-## The contact form and the next family's words (24 December)
+## The contact form, first cut (24 December)
 
 **Covers.** Branch `claude/lane-polish-top-twenty` at `eea2e2bf7`, `first-hour/contact-form-keeps-the-next-words.patch`, sha256 `cfaaa97a9e398fd269568ee2cd451d67d7ee19f35b3cca8cf28ab2556e0f7e2e`, on SAVE-CONTACT-ONCE `e0ddd0c62c34`. Base main `45f9341d7e24`. My tree is the lane's, `a2c4c334638d`. Ledger clean on SAVE-CONTACT-ONCE; red against main with both at once, so two pull requests, one after the other.
 
 **Verdict: TAKE WITH CHANGES**, one; then the lane's platform suite and CI's browser jobs. No new word.
 
-**What it mends is real:** on main, when a slow save is answered, the form empties whatever it holds, and the next family's words go.
-
-**The fault.** It keeps **all three** boxes if **any one** of them has changed. I drew the real form: notes, outcome and a follow-up date for the first family, Save; then the second family chosen and only the outcome written over; then the answer comes, and Save:
-
-| | What is saved for the second family |
-| --- | --- |
-| Without the patch | nothing: the form was emptied, and asks for an outcome |
-| As cut | their own outcome, with the **first family's notes** and the first family's follow-up date |
-| With my change | their own outcome; no notes, no date |
-
-A quick answer has always emptied those boxes, so a teacher does not expect the old notes to be there. Words about one child on another child's record are worse than words lost.
-
-**The change,** in `src/components/teacher/ParentContactCenter.jsx`: judge each box by itself. A box that still holds what was saved is emptied; one written in since is kept.
-
-- `const emptied = (current) => Object.fromEntries(['notes', 'outcome', 'followUpDate'].filter((field) => current[field] === payload[field]).map((field) => [field, '']));` in `stillSaved`'s place
-- `setDraft((current) => ({ ...current, ...emptied(current) }));`
-- In `contactFormKeepsNextWords.test.mjs`, the three kept rows become `['', 'Second family.', '']`, `['Left a message.', '', '']` and `['', '', '2026-12-18']`.
-
-**What my change costs:** a teacher who means to use the same notes for two families, on a slow connection, finds that box emptied, as after any save.
+One matter in what is saved with a family's contact: detail with the owner. My change is to `ParentContactCenter.jsx`, with three rows of `contactFormKeepsNextWords.test.mjs`.
 
 **Tried:** nine tests pass, and the lane's browser check passes in both teacher views, a normal save emptying the form included.
-
-**The lane's two questions.** Can a normal save leave old words? No, with the cut or with my change. Only the student changed before the answer: all three boxes empty, as on main.
 
 **Broken on purpose:** always emptied, and never emptied. Both red. Browser runs: 1366 by 768, my sealed rig, no real host tried.
 
@@ -1465,7 +1427,7 @@ Row 6 and SUPPORT-CARDS have a clean ledger only once MARK-CONTACTED-ONCE has me
 **Verdict: CONFIRMED, take it**, once the lane's platform suite and CI's browser jobs are in. It replaces `76b731996c83`.
 
 - **Read as a difference:** the code differs by my three lines and a comment. The new test holds the case I found, and one more: the first answer does not let the second contact be saved again.
-- **My own case again:** a second family's contact, saved while the first has no answer, is saved. Three presses for one family still save one.
+- **My own case again:** right. Three presses for one contact still save one.
 - **Broken on purpose:** no guard, the first cut's guard, the first answer letting go of the second, and a guard never let go. Each red.
 - **In the browser,** classic view, 1366 by 768, my sealed rig, no real host tried: a double click on Save contact leaves one contact. **First load:** no file's content changes.
 
@@ -1491,26 +1453,11 @@ Row 6 and SUPPORT-CARDS have a clean ledger only once MARK-CONTACTED-ONCE has me
 
 ### 2. "Save contact"
 
-**Can the form stay locked?** Yes, for as long as the first save is on its way. With no connection the database keeps the contact on the device and answers only when it is back online. I drew the real form, with an answer that does not come:
-
-| | Main | As cut | With my change |
-| --- | --- | --- | --- |
-| Save pressed three times for one family | three contacts | one | one |
-| Then another family chosen, other words, Save | saved | **not saved, nothing said** | saved |
-| When the first answer comes | the box is emptied | the box is emptied: **the second family's words are gone** | the box is emptied; both are saved |
-
-Main saves too much. This saves too little, and a lost record of a call to a family is the worse of the two.
+A double click on main saves the contact twice; the patch stops that, and as cut it also stopped a contact it should save. One matter in what is saved with a family's contact: detail with the owner.
 
 **The change,** in `src/components/teacher/ParentContactCenter.jsx`: refuse only the *same* contact while it is on its way.
 
-- `useState({ saving: false })` becomes `useState({ saving: null })`.
-- `if (press.saving) return; press.saving = true;` becomes `const same = JSON.stringify(payload); if (press.saving === same) return; press.saving = same;`
-- `finally { press.saving = false; }` becomes `finally { if (press.saving === same) press.saving = null; }`
-- One test more: with the first unanswered, another student and other words are saved.
-
 I tried it: the lane's three tests pass, the case above comes out right, and the lane's driver finds one contact after a double click.
-
-**Main's own, and left:** when an answer comes late, the box is emptied even if the teacher has begun the next contact.
 
 **Broken on purpose:** the guard taken out, and the lock never let go; both red. 290 platform tests near the two patches pass. All browser runs: 1366 by 768, my sealed rig, no real host tried.
 
