@@ -295,6 +295,51 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### R2's release prompt (`slice-patches/R2-RELEASE-PROMPT.md`, the integrator's own ask)
+
+**CHANGES, seven places** (26 December). Page sha256 `cbf0911602f6` at `69e7376f773b`, read against the join branch at `6460e5ea7`.
+
+What holds:
+- Step 4 can write only the ten paths under districts/tx-desoto/. In the code the only writes are a create or a set on the copy's path; the shared document is only read. On the emulator: a differing copy overwritten, a missing one made, and every other document (shared ones, `policy`, `serverGrading`) unchanged, value and update time. The page's grep counted 10, and the fingerprint covers all twenty documents.
+- The 17 jobs are the 17 in the code, with the schedules as written. Every log phrase quoted in part three is in the code.
+- night.sh prints NO RUN for a missing job and STOPs when a log read fails.
+
+**1. Row 6 breaks the night's own proof.** The job turns an unsubmitted answer in at the FINAL cutoff, not at the due time. I ran the code's own close rule: due tonight with late work to 5 January closes on 5 January; with no late time, or late = due, tonight. "Late work included" would leave both answers waiting, the bold line missing, and by hand 1 and 2 answered no. An unfinished answer is not turned in either. Replace rows 6 and 9:
+| 6 | As the teacher I assign a small lesson to `R2 check` and post it to the TEST course. It is due **tonight at 11:59 PM, and the late cutoff is the same minute, not a later day**. (If part two will not be done by 11 PM: another evening) | Both students see it |
+| 9 | Student one, and student two on another question, **type a whole answer and do not submit it**, wait until it is saved, and close the window | Nothing more. The night turns these in after 11:59 PM |
+
+**2. Row 8 cannot pass as written.** A grade goes to Classroom only through a roster link (`classroomRosterLinks`). Signing in with Google and the class code does not make one; without it the sync writes `skipped-unlinked` and logs no word. Student one has no Google account, so theirs never goes. Row 3 also needs what the code refuses without: digits-only IDs, a teacher of record, and a class code somebody asked for. Replace row 3, and add 3b:
+| 3 | In Administration I make a class called `R2 check` with **me as its teacher**, and add two made-up students with made-up IDs, **digits only**. Then I make its class code | The class, both students, and a class code |
+| 3b | On the Google Classroom page (if it says so, `Connect Google Classroom` first) I map the TEST course to `R2 check`. Under `Link the Google roster, so grades can be sent` I press `Import Roster` and link my second account to student two's ID | It says the account is linked to that ID |
+Row 8, last cell: `Student two's grade is in MathMaster, and in Classroom`. By hand 2: `Did student two's grade in the TEST course change with the answer turned in overnight? (Student one has no Google account: theirs stays in MathMaster.)` And "all nine rows" becomes "all ten rows"; "rows 1 to 9" in the report too.
+
+**3. night.sh shows a job that stopped half-way exactly like a good one.** With a job that ran 120 times and then stopped at 03:00 UTC it prints `120 … 200`, and a healthy one prints `760 … 200`. The reader must do the sum for each job. In the script, on the night-requests line, `value(resource.labels.service_name,httpRequest.status)` becomes `value(resource.labels.service_name,httpRequest.status,timestamp)`, and the two RUNS lines become:
+```
+MIN="$(node -p "Math.floor((Date.parse('$END') - Date.parse('$START')) / 60000)")"
+least() { case "$1" in closeoverdue*|drainclassroom*|finalizestudent*) echo $((MIN * 9 / 10));; retrylive*) echo $((MIN * 9 / 150));; expireask*|purgeexpired*|pruneplatform*|reducestudent*|publishteams*|submitdiscipline*) echo 1;; publishweekly*) echo 0;; *) echo $((MIN * 9 / 50));; esac; }
+echo "== RUNS over $MIN minutes: how many, which job, the answer, the last one"
+for J in $JOBS; do awk -v j="$J" -v least="$(least "$J")" '$1 == j {a = ($2 ~ /^[0-9]+$/) ? $2 : "NO ANSWER"; t = $NF; n[a]++; if (t > last[a]) last[a] = t; if (a == "200") good++; all++} END {if (!all) printf "%6d  %s  NO RUN\n", 0, j; for (s in n) printf "%6d  %s  %s  %s\n", n[s], j, s, substr(last[s], 1, 16); if (all && good < least) printf "        %s  TOO FEW: at least %d expected\n", j, least}' night-requests.txt; done
+```
+Tried on a good night (no TOO FEW) and a bad one (the stopped job, one with no answer, one missing: all three named). Part three, RUNS, add: `**`TOO FEW` or `NO ANSWER`: STOP.** The last run (UTC) of a job that runs every 1, 5 or 15 minutes is within the last 20 minutes.` The evening run may say it; it is judged in the morning only.
+Say also what 200 does not prove: a job whose feature is switched off answers 200 and does nothing. The bold words cover that, as the page says.
+
+**4. Step 4 misses one case.** A shared document that is gone while its copy is still there is printed as `no source`, not `DIFFERS` (emulator: an old `skillOverrides` copy stayed, the tool ended `0 to copy, 0 differ`, and readiness line 4 said READY). Harmless until `readDistrictSettings`. Add after the third command:
+```
+. ~/mathmaster-r2/names.sh && grep -A2 -E '^  no source ' "$NOTES/copy-plan.txt" | grep -E '^ +copy +[0-9a-f]{64}'
+```
+`- The fourth prints nothing. A line means an old copy whose shared document is gone. This tool leaves it. Write it down for the integrator and go on: nothing reads it yet.`
+
+**5. The way back stands only after part two.** Replace its first two sentences with:
+`**The way back**, by where we are. Before step 7: nothing to undo; labels and copies are read by nothing that refuses. During step 7: finish as step 7 says; a mix of old and new functions works, because both know the label. After it, evening or morning: if people are refused or the site is broken, STOP and tell the integrator at once. On a new yes the integrator prepares a release with R2's two switches off and the older two on, through `main` and its checks. That takes hours, so do part one on an evening before a day without classes if there is one.`
+And at the end of part three's step 2: `A STOP here: the way back is at the end of part two.`
+
+**6. What of the made-up class stays behind.** Replace the last paragraph's first "What to do with…" sentence with:
+`` `R2 check` is removed on the integrator's word, in this order: the Classroom post; both students (`permanently delete`); the lesson, which is refused while a student has work on it; then the class, which is refused while it has students. These stay: its class code (refused once the class is gone), the course's mapping, and lines in the admin audit log. The TEST course is mine to delete in Google. ``
+
+**7. Small.** `hide` lets a short student number through in `Synced … for student 90001 to course …`: `s/student [^ ,]+,/student [id],/g` becomes `s/student [^ ,]+/student [id]/g`. And only the first 60 warnings are printed while the page asks for every line: add `If it counts more than 60, the rest is in night-errors.txt.`
+
+Not run: anything against the real project; the app itself with the made-up class (I read its code); no full suite. The join branch may still move; blanks were not judged. With these seven in, my verdict is TAKE; you can compare them yourself.
+
 ### The next release's prompt (`slice-patches/NEXT-RELEASE-PROMPT.md`, the integrator's own ask)
 
 **Second look, sha256 `d2c70741d5c5` at `f14fb8bc06`, the difference only; main `7205e19b49`, tree `3e2cb4993522`. CHANGES: two sentences, both in part two.** Every earlier point is in, and right. The release commit adds five test files to the tree I measured, nothing else.
