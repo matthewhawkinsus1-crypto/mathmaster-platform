@@ -1,0 +1,41 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index d2c7a1ba818e1956d2fab86ffda1005ee61605fd..cdee20cfaa0f0b775cd904b41db2d68898502201 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -8,6 +8,9 @@ name: Student Runtime Browser Gates
+ #                       (src/platform/math/typedFractionEntry.js, PQ-040;
+ #                       typedRootEntry.js, F-RADICAL-TYPING), and grades
+ #                       typed radicals on the radicals lessons' own keys
++#   numberBoxWords      types words and numbers into a number box, which keeps
++#                       them as typed (40 visitors), and into every other kind
++#                       of box, which sends what it always sent
+ #   renderStability     mounts QuestionEngine the ways its hosts do and counts
+ #                       React commits while nothing happens: a render loop
+ #                       ("Maximum update depth exceeded") is hundreds of them;
+@@ -222,6 +225,12 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/mathEntryContract.mjs
++      - name: Words typed in a number box
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5199"
++        run: node tests/browser/numberBoxWords.mjs
+       - name: Render stability
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6c1099193e249c3207f0041e315bd63e45c6fa67..0be0517b6824d927e9f066613388ea7c2e60a62f 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -332,6 +332,9 @@ export const CI_AREAS = {
+     'tests/browser/gateRider*',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
++    // numberBoxWords types a recorded list again and compares.
++    'tests/browser/numberBoxWords*',
++    'tests/fixtures/numberBoxTyping.json',
+     // mathEntryContract grades typed radicals on these lessons' own keys,
+     // compiled by the teacher import (which reads only src/).
+     'teacher-import-jsons/algebra2-honors-radicals/**',

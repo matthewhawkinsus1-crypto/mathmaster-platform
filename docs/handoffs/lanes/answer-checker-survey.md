@@ -101,6 +101,15 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-26 14:12 UTC. Everything waiting, on the new main `f92c3c2183ee`, and after the fourth set (`cb83a9a5b6`, end tree `25d7b23ae8eb`).** Ledger 0 in one step on every tree but the last row's second, not run. The tests and browser jobs are running; their results follow.
+
+  | Patch | On main | After the fourth set |
+  | --- | --- | --- |
+  | `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc` | `73a636bfbb10` | clashes in one ledger record. **New cut** `.after-fourth-set` `eadf7b724f84`, tree `11d124b37dcf`: code, tests and note the same; the three record reasons now name Q522 |
+  | `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` | `050598ecbb41` | same file, `2e007f4dc6ff` |
+  | `COMPARE-ROBOTS-UNIT.on-28507a816` `8100db9699ef` (OWNER-GATED, N57) | `7b34aeff5981` | same file, `525ff429b736` |
+  | `NUMBER-BOX-KEEPS-TYPED-WORDS-CI` `f3568bda05f1` (waits for the integrator) | `0bc4b90b7f15` | clashes in one list. **New cut** `.after-fourth-set` `97b8fb2d3812`, tree `ec028011fcf4`: the same lines |
+  | The regression patch, robots after it, and their join, in one | `3a2a5b68f435` | same files, `aa96673392be` |
 - **2026-12-25 23:51 UTC. The polish walk's open rows, corrected at the lead's word:** `answer-checker-survey-walk-rows.md`. N9 is built (`REFUSED-SAVES-SAID-PLAINLY` `649483290c32`, empty-states lane), 735 is built since (`b6df64592b0a`, student walk), 484 is cured on `main` by #901, 199 and 211 are built in part. 160 rows are free, 9 of them claimed since the survey; 118 say "check first" because another lane has an unmerged patch in the same file, each named at the foot of the page. Read only; nothing built.
 - **2026-12-25 23:43 UTC: rows built twice. A correction first: my table called two withdrawn cures of row 108 "built".** Asked by the lanes lead; read only.
   - **Row 108: neither lands.** `live-room-not-in-a-lesson` and `cut-3-WORDING-B` were both withdrawn on 24 December. `LEFT-THE-LESSON` (`21897d53da5c`, polish fixes, row 406, audit nine: TAKE) is on `main` through #995. Both dead patches fail to apply on `07714767a9ef`, and they clash: each rewrites the same two lines of `liveCoaching.js`.
