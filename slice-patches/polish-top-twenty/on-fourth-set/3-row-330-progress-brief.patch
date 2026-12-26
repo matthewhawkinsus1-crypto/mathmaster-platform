@@ -1,6 +1,6 @@
-From 9cbbdb73ea5a8f13ead082dcf8c746479a62addc Mon Sep 17 00:00:00 2001
+From 2d0a75f80e4e57f80ffe8ae538edf539ee3ddea5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 14:14:31 +0000
+Date: Sat, 26 Dec 2026 14:46:33 +0000
 Subject: [PATCH] The Student Progress Brief says it is the teacher's, not the
  family's
 
@@ -9,22 +9,22 @@ student it was made for. Row 330. Waits for the owner's yes.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
- ...p-twenty-progress-brief-is-the-teachers.md | 16 ++++++
+ ...p-twenty-progress-brief-is-the-teachers.md | 15 ++++++
  .../teacher/ParentContactCenter.jsx.json      |  6 ++-
  .../teacher/parentContactCenter.js.json       |  4 +-
  .../teacher/ParentContactCenter.jsx           |  9 ++--
  src/platform/teacher/parentContactCenter.js   |  4 +-
  .../progressBriefIsTheTeachers.test.mjs       | 53 +++++++++++++++++++
- 6 files changed, 85 insertions(+), 7 deletions(-)
+ 6 files changed, 84 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-progress-brief-is-the-teachers.md
  create mode 100644 tests/platform/progressBriefIsTheTeachers.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-progress-brief-is-the-teachers.md b/docs/plans/switch-ledger/notes/polish-top-twenty-progress-brief-is-the-teachers.md
 new file mode 100644
-index 000000000..b4e5b9f63
+index 000000000..e96311b32
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-progress-brief-is-the-teachers.md
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,15 @@
 +# The Student Progress Brief says whose it is (lane: polish top twenty, row 330)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** It goes on top of the contacts set.
@@ -38,7 +38,6 @@ index 000000000..b4e5b9f63
 +| Above the brief | "Clear factual context for the teacher to review or copy into a drafting tool." | "For you, not for the family: it can hold integrity actions and support history. Copy only what the family should read." |
 +| In the brief, the second line, so it is copied too | nothing | "For the teacher only, not for the family: it can hold integrity actions and support history." |
 +| In the brief, every time | "Neutral class context: not shown (fewer than 5 values or insufficient data)." | nothing; the line is there only when there is a context to give |
-+| Another student is chosen | The brief stays | The brief is shown only for the student it was made for |
 +
 +What the brief holds is not changed.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
