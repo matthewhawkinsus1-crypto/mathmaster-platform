@@ -1,7 +1,19 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-26 17:18 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-26 18:57 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## BOX-BELOW-OPEN-WORK-VIEW, 26 December 2026: ready after the fourth set and row 30
+
+`slice-patches/after-fourth-set/BOX-BELOW-OPEN-WORK-VIEW.patch`, sha256 `86ffcfcf2e431c0c540c57e5a1a79d0cc44aab4db662af558c5fbaba718e5821`. Base: the fourth set `a03ea60b50c3` plus row 30 (`3f66a1305426`). Tree after: `056678f60a8b`. Ledger 0 in one step from `main` `f92c3c2183ee`. **Audit three: TAKE.** The first of the walk's three new faults.
+
+- **What it does:** new student view (switch off), laptop: an answer box starts below "Open Work View", not under its corner. One style rule. Audit three measured what else it reaches: boxes under these headings, systems and ordered pairs among them, start 24 pixels lower; nothing else moves, and nothing is newly covered, at 768 and at 600 tall.
+- **CI's browser jobs, once, by the shared rig's own runner (`308fa23a5` with its cure, alarm proved first):** 4 of 4 jobs, 88 of 88 commands, no alarm: pass3-student-screens 7 (24 min), pass3-student-screens-2 22 (39 min here; CI stops it at 35), polish-screens 28 (14 min), polish-screens-2 31 (14 min).
+- **Near tests:** 372 of 372. The new checks go red without the rule: "nothing starts under Open Work View" in `newStudentViewQuestion.mjs`, and one in `studentQuestionFrame.test.mjs`.
+- **First load:** the built site is the same with and without it, every file.
+- Not run: the full suite, and CI's other jobs the planner names for a style file (forced colours, Work View certification and others).
+
+**About the walk's rig:** every non-local request was blocked and logged, inside a network with no way out, and the proof ran before each run; but its line went to `/dev/null`, so it was not seen at the time. From this patch on: the shared rig, with the proof read first.
 
 ## The walk of the five, 26 December 2026
 
