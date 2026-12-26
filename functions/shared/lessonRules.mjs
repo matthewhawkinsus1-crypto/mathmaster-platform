@@ -68,7 +68,7 @@ export const lessonKeepsTodaysRules = (assignment) => isTestCycleAssignment(assi
 /** The copy as it is stored for one class, or null. */
 export const storedLessonRules = (assignment, classId) => {
   const held = assignment?.[LESSON_RULES_FIELD]?.byClassId;
-  const copy = classId && isObject(held) && Object.hasOwn(held, classId) ? held[classId] : null;
+  const copy = classId && isObject(held) ? held[classId] : null;
   return isObject(copy) && copy.version === LESSON_RULES_VERSION && isObject(copy.rules) ? copy : null;
 };
 
