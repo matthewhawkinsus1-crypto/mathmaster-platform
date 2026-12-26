@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-26, 22:55 UTC: re-based on the fourth set over main `7205e19b49f0`; every file is unchanged
+
+The set's end tree is `88e52fb3442db37673e00ba451399255ea9bb9a7` (`fourth-set-on-main-7205e19b/`, `claude/lane-polish-fixes-assignments-library` at `a6d6a54bd4`; rebuilt here to the same tree). The lanes lead, 22:50 UTC: "RE-BASE ONCE, NOW [...] Run your own tests and the near tests only. NO browser job until I name the row. No new claim."
+
+| In this order | sha256 | Tree after it | Ledger from main in one step |
+| --- | --- | --- | --- |
+| `fourth-set/0012-STUDENTS-INTRO-WORDS.patch` (row 53) | `b7f5799a1336`, unchanged | `8aa90e8b5d69b9b53f4f76a850fb69811b9e2832` | 0 |
+| `REVIEW-READY-LINE-HELD.patch` (row 56, form A) | `c8796fd0b778`, unchanged | `46eaaa24977fb8406cf0d8313b52640c20fa0344` | 0 |
+| or: the assignments lane's `87c8c07a5df2`, then `REVIEW-READY-LINE-HELD.AFTER-REVIEW-SAYS.patch` (form B) | `354f8157906e`, unchanged | `b7538f71a5790b99fff25b9d68dac365f8d02a7f` | 0 |
+| `TEST-CHECK-FAILURE-SAID.patch`, after form B, owner-gated | `a2be3b32436b`, unchanged | `8920b16c6ba462a69fba3d51c73c390406f42cd5` | 1, because it rewrites a line of the set; 0 from the tree under it, and 0 once the set is on main |
+
+- **Own and near tests:** 943 of 943 (90 files) with form A; 955 of 955 (92 files) with form B and row 599. **Not run:** any browser job, first load, the whole platform suite.
+- **Running for the assignments lane:** the 43 emulator suites on `88e52fb3442d`.
+
 ## 2026-12-26, 22:46 UTC: main moved to `7205e19b49f0`; every tree on this page is on the old main; this lane waits
 
 **The lanes lead, 22:46 UTC, in full on what binds this lane:** "MAIN MOVED at 22:26: District R1 (#869) is merged. main is 7205e19b49f0f362d16bf3020dc7cd93d21679dd, tree 3e2cb4993522dea684bded04eda8e32eee6b2082. Every tree I hold for you is on the old main and no longer counts. [...] 2. If your work lands AFTER THE FOURTH SET: do nothing yet. The finisher is rejoining the set on the new main; I send its new end tree; then you re-base once. 3. Browser jobs are run again only when I say, row by row. 4. No new claim. Finish nothing new in src/QuestionEngine.jsx. [...] Nothing merges to main until the release of 27 December is done."
