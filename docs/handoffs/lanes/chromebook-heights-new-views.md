@@ -2,6 +2,22 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 26 December 2026, 15:27 UTC: walk row 122, the phone's number keypad over the result
+
+**Seen on main and on the fourth set, both in today's question screen:** on a phone, type in the regression calculator's table and press its Submit. The result opened at 620 to 692 with the keypad on it from 570 to 836, until Done ([before and after](chromebook-heights-new-views/shots/11-keypad-over-the-result-phone.jpg)). Any tool whose own Submit stands in the question does this.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SUBMIT-PUTS-THE-KEYPAD-AWAY.patch`, sha256 `60a43348fc3f453f1730626eeee35c2dac25e9e472dc2c2f4941fbb9a9f0d68e`, **OWNER-GATED** (question 4) |
+| Base | the fourth set, `a03ea60b50c3`; tree after `797a3e3e50ed85334471f16e1c17edbeea7046e2`. After this lane's three files, `d249aa10d316e977c9e30aa1844404746b928097`. Applies on bare main too |
+| What it does | Submit closes the keypad, as Done does. A Submit still closed for want of an answer leaves it. A touch on a box opens it again. Nothing graded, saved or sent changes |
+| First load, ledger, lint | 0 bytes on all three pages; ledger 0, box (a); lint clean |
+| Its check | `toolOutcomeReach.mjs`, a new part with real touches at 390 by 844 and 360 by 640: red on the code before it at both, green with it; the whole check 90 of 90. `numberKeypadDoneFromKeyboard.test.mjs`, one new test |
+
+**Running, once each, not finished:** near platform tests; CI's `pass3-student-screens-2` (which holds the check), `secured-tool-browser-contract`, `browser-keyboard-sweep/phone` and the student journeys. **Not opened:** the regression calculator inside the new student view's frame; the changed part is the same file there.
+
+This lane's three files on the fourth set: 3,606 of 3,606 tests in the files that read a changed file or scan the source tree.
+
 ## 26 December 2026, 15:11 UTC: the three files on the fourth set
 
 The fourth set, rejoined on main (`claude/lane-polish-fixes-assignments-library` at `bd30b7bb8`, `slice-patches/fourth-set-on-main/`), ends at tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`; the older `25d7b23ae8eb` is gone. It lands first, so **use these**, in this order:
@@ -271,7 +287,9 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 
 2. In a Live Challenge round on a short Chromebook screen, may the question and its choices sit closer together, so "Lock In Answer" is in sight without scrolling under a question of one line (two in most cases)? **Recommended: yes.**
 
-3. When a student goes back out of an answer box with the keyboard, may the page stay with the button they reached instead of sliding back to the box, in today's student view too? **Recommended: yes.**
+3. Withdrawn, 26 December: main cured it.
+
+4. On a phone, when a student presses Submit in a tool, may the number keypad close by itself, so the result is not hidden under it? **Recommended: yes.**
 
 ## Polish notes
 
@@ -287,6 +305,7 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 | **8.** A question with "Larger text", 633 and 600 tall: Tab past the answer box, then Shift+Tab to Open Work View ([picture, before and after](chromebook-heights-new-views/shots/09-open-work-view-after-the-box-600.jpg)) | The button the keyboard is on slides under the task card. **Fixed in LEFT-BOX-STAYS-PUT** | no | student | `src/platform/layout/pinchZoomReveal.js:83` | student 910005, `questions=real`, Classwork Q1 |
 | New student view with a Warm-Up open, Grades, a screen 1024 by 768 held sideways, larger text and the longest lesson title: Shift+Tab | The banner wraps to 141 px and covers about 27 px of the top of 9 stops. Found by audit two. Not fixed: no stop is hidden whole, and none is touched at 1366 | no | student | `src/components/student/next/studentNext.css`, the room of 88 | student 910005 |
 | **9.** The new student view's question, Calculator, 633 and 600 tall ([picture](chromebook-heights-new-views/shots/10-calculator-new-frame-600.jpg)) | 1, 2, 3, 0 and = are out of sight until the calculator is scrolled. **Fixed in NEW-VIEWS-SCHOOL-HEIGHTS** | yes | student | `src/components/student/next/studentQuestion.css:125` | student 910002, `questions=real`, Classwork Q1 |
+| **10.** A phone, a tool with number boxes and its own Submit (seen: the regression calculator's table) ([picture](chromebook-heights-new-views/shots/11-keypad-over-the-result-phone.jpg)), walk row 122 | After Submit the number keypad stays up and covers the result until Done. **Fixed in SUBMIT-PUTS-THE-KEYPAD-AWAY** | yes | student | `src/components/student/MobileViewportContainer.jsx` | the `toolAttemptOutcome` test page, `tool=regression` |
 | STAAR view, a question just opened, 768 to 633 tall | The "Language tools" row is half under the task card until the page is scrolled. Not fixed: the STAAR view is not one of the new views | no | student | not looked for | STAAR lesson, Practice Q4 |
 | New student view, all six supports, a question | The tool row wraps to three lines and takes the room. Not ours: gone with pull request #1005 applied (measured) | yes | student | | student 910005 |
 

@@ -1,0 +1,184 @@
+diff --git a/docs/plans/switch-ledger/notes/submit-puts-the-number-keypad-away.md b/docs/plans/switch-ledger/notes/submit-puts-the-number-keypad-away.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..388dbebb115dfb2cf35782ca0b52fbbddc4fe143
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/submit-puts-the-number-keypad-away.md
+@@ -0,0 +1,9 @@
++# Submit puts the phone's number keypad away
++
++Box (a), waiting for the owner's yes: both student views, on a phone.
++
++A tool's own Submit stands in the question. Pressing it left the number keypad up, and the result opened under it until the student pressed Done (polish walk, row 122). Now Submit closes the keypad, as Done does. A Submit still closed for want of an answer leaves it open. A touch on a box opens it again.
++
++- `src/components/student/MobileViewportContainer.jsx`, `src/platform/mobile/mobileFocusViewport.js`
++
++Held by `tests/browser/toolOutcomeReach.mjs` and `tests/platform/numberKeypadDoneFromKeyboard.test.mjs`, both red on the code before it. What is graded, saved or sent does not change.
+diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+index 95a8309fc03893a63f4244e87f76375757aec045..858e44e230aa423542fe6a567955f58a4fe05757 100644
+--- a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"60c9c4dd26fd646c","at":"+527","box":"a","what":"NEEDS THE OWNER'S YES. Both student views, on a phone: Submit in a tool puts the number keypad away, as Done does, so the result is not under it."},
++{"key":"7ee4c559b0b8a9a0","at":"+345,7","box":"a","what":"NEEDS THE OWNER'S YES. Both student views, on a phone: Submit in a tool puts the number keypad away, as Done does, so the result is not under it."},
++{"key":"82d2c90dbaf01f5d","at":"+11","box":"a","what":"NEEDS THE OWNER'S YES. Both student views, on a phone: Submit in a tool puts the number keypad away, as Done does, so the result is not under it."},
+ {"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json b/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..57001d708104eaff662bbfb88863755c3dbaa364
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1a8aa44df17d4af6","at":"+423,13","box":"a","what":"NEEDS THE OWNER'S YES. Both student views, on a phone: Submit in a tool puts the number keypad away, as Done does, so the result is not under it."}
++]
+diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
+index 0c8d76926b8331e5d8523ca3d92356f03cdcae53..e2130cda51399cdcc05c27ce2ffed3c63157cf25 100644
+--- a/src/components/student/MobileViewportContainer.jsx
++++ b/src/components/student/MobileViewportContainer.jsx
+@@ -8,6 +8,7 @@ import {
+   keypadRevealTarget,
+   keypadTargetOnFocus,
+   pressReopensKeypad,
++  pressSubmitsWork,
+   workBarControlAfterKeypad,
+   revealFocusedControlAfterResize,
+   scheduleHorizontalViewportStabilization,
+@@ -341,6 +342,13 @@ export const MobileViewportContainer = ({
+     if (isMobile && document.activeElement === keptClosed) setNumericTarget(keptClosed);
+   };
+ 
++  const handleClickCapture = (event) => {
++    if (!numericTarget || !pressSubmitsWork(event.target)) return;
++    // Enter in the box, and a finger on an iPhone, leave focus in it: a touch opens its keypad again.
++    if (document.activeElement === numericTarget) keptClosedRef.current = numericTarget;
++    setNumericTarget(null);
++  };
++
+   const handleKeyDownCapture = (event) => {
+     pointerPressRef.current = null;
+     if (event.key?.length === 1 || ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+@@ -516,6 +524,7 @@ export const MobileViewportContainer = ({
+       ref={rootRef}
+       onFocusCapture={handleFocusCapture}
+       onPointerDownCapture={handlePointerDownCapture}
++      onClickCapture={handleClickCapture}
+       onInputCapture={handleInputCapture}
+       onKeyDownCapture={handleKeyDownCapture}
+       onBlurCapture={handleBlurCapture}
+diff --git a/src/platform/mobile/mobileFocusViewport.js b/src/platform/mobile/mobileFocusViewport.js
+index efd1dd7985843d6b0bf17cb76090c7008acad0f1..edbb8b6261ce9ec0a09e05fb89e889010a31bbc5 100644
+--- a/src/platform/mobile/mobileFocusViewport.js
++++ b/src/platform/mobile/mobileFocusViewport.js
+@@ -420,4 +420,17 @@ export const pressReopensKeypad = (keptClosed, pressed) => Boolean(
+   keptClosed && pressed && (pressed === keptClosed || keptClosed.contains?.(pressed)),
+ );
+ 
++/*
++ * SUBMIT PUTS THE NUMBER KEYPAD AWAY.
++ *
++ * A tool's own Submit stands in the question, not in the work bar the keypad
++ * hides, and a button there leaves the keypad up. So the result opened under
++ * it, and a phone student could not see it until Done. A Submit that is closed
++ * for want of an answer leaves the keypad: there is an answer to type.
++ */
++export const pressSubmitsWork = (pressed) => {
++  const button = pressed?.closest?.('button[data-mm-enter-action="submit"], button[data-primary-answer-action="true"]');
++  return Boolean(button) && !button.disabled && button.getAttribute('aria-disabled') !== 'true';
++};
++
+ export const mobileViewportLockSelector = LOCKED_CONTAINER_SELECTOR;
+diff --git a/tests/browser/toolOutcomeReach.mjs b/tests/browser/toolOutcomeReach.mjs
+index 121f5ba5e9d1a031b1d8da9cd78f8c2ca6c1041f..9945f2dcecf2ef2090ef82b1ef3545e41a096410 100644
+--- a/tests/browser/toolOutcomeReach.mjs
++++ b/tests/browser/toolOutcomeReach.mjs
+@@ -23,6 +23,9 @@
+ //       under anything (the tries strip, the Work View header).
+ // So every line of the box can be read, however long it is.
+ //
++// And on both phones, with real touches, Submit puts the number keypad away: the
++// result opened under it (the regression calculator).
++//
+ // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/toolOutcomeReach.
+ import { enterOneRegressionRow } from './support/regressionOneRow.mjs';
+ import path from 'node:path';
+@@ -187,6 +190,41 @@ for (const [width, height] of SIZES) {
+   }
+ }
+ 
++// SUBMIT PUTS THE NUMBER KEYPAD AWAY (polish walk, row 122): with real touches the way a phone student makes them, the
++// result opened under the keypad and stayed there until Done. A Submit still closed leaves it, and so does typing.
++for (const [width, height] of SIZES) {
++  const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
++  const page = await context.newPage();
++  await page.goto(`${ORIGIN}/tests/browser/toolAttemptOutcome.html?role=practice&tool=regression&prior=0&run=${run}-${width}-keypad`, { waitUntil: 'networkidle' });
++  const keypad = page.locator('.mathmaster-mobile-numeric-keypad');
++  const submit = page.locator('.mathmaster-tool-shell button[data-mm-enter-action="submit"], .mathmaster-tool-shell button[data-primary-answer-action="true"]').first();
++  await page.locator('.regression-add').first().tap();
++  await page.getByRole('menuitem', { name: 'table' }).tap();
++  const cells = page.locator('.regression-table input');
++  await cells.nth(0).tap();
++  // Closed is aria-disabled, which a finger can press all the same.
++  await submit.scrollIntoViewIfNeeded();
++  await submit.tap({ force: true });
++  check(await keypad.isVisible(), `${width}×${height}: a Submit with no answer yet leaves the number keypad open`);
++  for (const [cell, key] of [[0, '7'], [1, '3']]) {
++    await cells.nth(cell).tap();
++    await keypad.getByRole('button', { name: key, exact: true }).tap();
++  }
++  await submit.tap();
++  await page.waitForTimeout(900);
++  const seen = await page.evaluate(() => {
++    const box = [...document.querySelectorAll('.mathmaster-tool-attempt-outcome[data-attempt-outcome="shown"]')].find((node) => node.checkVisibility());
++    const at = box?.getBoundingClientRect();
++    const top = at && document.elementFromPoint(at.left + 24, at.top + 6);
++    return { box: at && `${Math.round(at.top)} to ${Math.round(at.bottom)}`, clear: Boolean(top && (box.closest('[role="status"]') || box).contains(top)) };
++  });
++  check(!(await keypad.count()) && seen.clear, `${width}×${height}: Submit puts the number keypad away, and the result is in sight`, `keypad ${await keypad.count() ? 'open' : 'closed'}, result ${seen.box}`);
++  if (width === 390) await page.screenshot({ path: path.join(ARTIFACTS, `${width}-regression-keypad-away.png`) });
++  await cells.nth(0).tap();
++  check(await keypad.isVisible(), `${width}×${height}: the next touch on a box opens the keypad again`);
++  await context.close();
++}
++
+ await browser.close();
+ if (failures.length) {
+   console.error(`\n${failures.length} outcome-reach failure(s):\n- ${failures.join('\n- ')}`);
+diff --git a/tests/platform/numberKeypadDoneFromKeyboard.test.mjs b/tests/platform/numberKeypadDoneFromKeyboard.test.mjs
+index 85e1fc94f5dcd612788ebc4086acec61802478fd..f0b26577ab5e5153991990db345408f494da28a5 100644
+--- a/tests/platform/numberKeypadDoneFromKeyboard.test.mjs
++++ b/tests/platform/numberKeypadDoneFromKeyboard.test.mjs
+@@ -14,7 +14,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+-import { focusAfterKeypadDone, keypadTargetOnFocus, pressReopensKeypad } from '../../src/platform/mobile/mobileFocusViewport.js';
++import { focusAfterKeypadDone, keypadTargetOnFocus, pressReopensKeypad, pressSubmitsWork } from '../../src/platform/mobile/mobileFocusViewport.js';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ 
+ // Elements as the helpers read them: a bar's controls, a box on the page (or gone from it), and what is inside it.
+@@ -118,3 +118,23 @@ test('the keyboard sweep presses Done with Enter and with Space where its walk w
+   assert.match(probe, /focusLost: presses\.filter\(\(result\) => !result\.reached \|\| lost\(result\)\)\.length \+ \(lost\(sideways\) \? 1 : 0\),/, 'a press that never reached Done is not a pass');
+   assert.match(sweep, /focusLostAfterKeypadDone: entry\.keypadDone \? entry\.keypadDone\.focusLost : null,/, 'written where the gate reads it');
+ });
++
++test('Submit puts the keypad away; a Submit still closed, and any other button, leaves it', () => {
++  const pressed = (button) => ({ closest: () => button });
++  const button = ({ disabled = false, ariaDisabled = null } = {}) => ({ disabled, getAttribute: (name) => (name === 'aria-disabled' ? ariaDisabled : null) });
++  assert.equal(pressSubmitsWork(pressed(button())), true);
++  assert.equal(pressSubmitsWork(pressed(button({ disabled: true }))), false);
++  assert.equal(pressSubmitsWork(pressed(button({ ariaDisabled: 'true' }))), false);
++  assert.equal(pressSubmitsWork(pressed(null)), false);
++  assert.equal(pressSubmitsWork(null), false);
++  // What is looked for is a tool's own final action, by the names every tool gives it.
++  let asked = '';
++  pressSubmitsWork({ closest: (selector) => { asked = selector; return null; } });
++  assert.match(asked, /data-mm-enter-action="submit"/);
++  assert.match(asked, /data-primary-answer-action="true"/);
++  const container = executableSource(readFileSync('src/components/student/MobileViewportContainer.jsx', 'utf8'));
++  const handler = region(container, 'const handleClickCapture = (event) => {', '};', 'handleClickCapture');
++  assert.match(handler, /pressSubmitsWork\(event\.target\)/);
++  assert.match(handler, /if \(document\.activeElement === numericTarget\) keptClosedRef\.current = numericTarget;\s*setNumericTarget\(null\);/);
++  assert.match(container, /onClickCapture=\{handleClickCapture\}/);
++});
