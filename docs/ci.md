@@ -11,6 +11,13 @@ of runner time, so one full run fills every runner for about 40 minutes
 added that day: "The longest jobs are split" below). That
 is why a pull request does not run everything on every push.
 
+**Measured 2026-12-22:** the account ran **40** jobs at a time, not 20 (40 at
+once for about nine of that day's hours; never 41), and used 31,200 runner
+minutes by 20:00 UTC: 15,900 for main's 18 full runs (about 840 each) and
+15,300 for pull requests. The times on this page that are "of the 20-runner
+pool" were written for 20: with 40, halve them. The runner minutes are
+unchanged.
+
 ## What runs when
 
 | | What runs | Jobs | Runner minutes |
@@ -196,12 +203,29 @@ main matters more than pull requests.
 
 ## Clear the queue
 
-**It happens by itself when a pull request into main is closed or merged.**
-The **CI queue** workflow cancels that pull request's unfinished runs: only
-runs GitHub lists under that pull request's number whose branch is in this
-repository. Another open pull request's runs are never touched, even on the
-same commit. A pull request from a fork is not listed on its runs, so its runs
-are not cancelled this way; the "older than" sweep below catches them.
+**It happens by itself on every push to main** (a merge is one). On that push
+the **CI queue** workflow cancels the unfinished runs that closed pull requests
+left behind: the pull request the push merged, and any pull request closed
+without merging since the last push.
+
+Which runs are a closed pull request's: GitHub lists a pull request on its runs
+only while it is open, so they are the runs that list **no** pull request, on a
+branch of this repository whose pull requests into main are all closed, at a
+closed pull request's head commit (all read from GitHub). A branch with an open
+pull request is left alone, and so is a run that lists any pull request: another
+open pull request's runs are never touched, even on the same commit. A fork's
+runs are not cancelled this way; the "older than" sweep below catches them.
+
+**Not covered:** a pull request closed without merging keeps its unfinished runs
+until the next push to main, or until someone clears them by hand (below, with
+its number). On a working day that is minutes to an hour; overnight it is until
+its runs finish by themselves. Nothing can cancel them at the moment of closing:
+the only event GitHub sends then to a workflow that may cancel is
+`pull_request_target`, which GitHub blocks in a public repository unless a
+repository setting allows it (every run of **CI queue** from 2026-12-07 to
+2026-12-22, 135 of 135, failed to start for that reason), and the owner's
+ruling of 2026-12-22 is that no setting is changed. A nightly sweep could
+shorten "overnight"; there is none.
 
 **To clear it by hand:** Actions → **CI queue** → **Run workflow**.
 
@@ -223,6 +247,28 @@ can only select runs that a pull request started.
 
 A cancelled pull request shows a failed CI gate. It runs again on its next
 push, or with **Re-run all jobs**.
+
+## Is it stuck, or only full?
+
+Read CI **by job**, not by run. A run whose jobs wait in a lane is "pending" or
+"queued" as a whole even while other jobs of it run, so "no run is in progress"
+says nothing (2026-12-22: it was read as a 45-minute stall while jobs were
+starting five a minute).
+
+```
+GITHUB_REPOSITORY=owner/name node scripts/ci-queue-health.mjs
+```
+
+It reads the jobs of every unfinished run, changes nothing, and prints one of:
+
+| | What it saw | Whose it is |
+| --- | --- | --- |
+| **CI is moving** | A job started in the last 20 minutes (`--stall N` changes the limit). | Nobody's: full is not stuck. |
+| **STALLED (no runner)** | Nothing started, nothing runs, and jobs are `queued` for a runner. | GitHub's runner pool. |
+| **STALLED (lanes)** | Nothing started, nothing runs, nothing is queued, and jobs are `pending`: every lane is held by a run that is itself waiting. | Ours: `ci.yml`'s lanes. |
+| **STALLED (long jobs)** | Nothing started, but jobs still run. | The jobs holding the pool. |
+
+It exits 2 on a stall, so anything that runs it on a timer can report one.
 
 ## What the CI gate checks
 
@@ -247,7 +293,8 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
 | The Changed areas job | `scripts/ci-changed-areas.mjs` |
 | The CI gate | `scripts/lib/ciGate.mjs`, `scripts/ci-gate.mjs` |
 | Clearing the queue | `.github/workflows/ci-queue.yml`, `scripts/ci-cancel-pr-runs.mjs`, `scripts/lib/ciQueue.mjs` |
-| Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs` |
+| Stuck or full | `scripts/ci-queue-health.mjs`, `scripts/lib/ciQueueHealth.mjs` |
+| Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs`, `tests/platform/ciQueueHealth.test.mjs` |
 
 Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
 the two jobs this change added by splitting the two longest, plus the twelve

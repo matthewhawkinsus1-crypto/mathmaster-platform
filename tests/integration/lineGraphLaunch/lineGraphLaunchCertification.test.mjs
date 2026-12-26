@@ -50,6 +50,7 @@ import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { waitForStandingsHeard } from '../support/screensHeardStandings.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const require = createRequire(import.meta.url);
@@ -304,7 +305,7 @@ const assertFinished = async ({ label, entry, roomId, farm, totals }) => {
   // or read them from the server (challengeFinalRepair.js) missed a delivery,
   // which this certification reports rather than lets the repair hide.
   const repaired = [...finished.values()].filter((view) => view.stats?.finalRepair?.asked > 0 || view.stats?.finalRepair?.read > 0);
-  assert.deepEqual(repaired.map((view) => `${view.studentId} ${JSON.stringify(view.stats.finalRepair)}`), [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
+  assert.deepEqual(repaired.map((view) => `${view.studentId} ${JSON.stringify(view.stats.finalRepair)} heard ${JSON.stringify(view.stats.finalHeard || [])}`), [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
   const lineReport = await waitUntil(`${label}: the report`, async () => (await db.collection('liveChallengeReports').doc(roomId).get()).data()?.lineGraph || null, 15_000);
   assert.equal(lineReport.players.length, entry.students.length, `${label}: the report has every student`);
   assert.equal(lineReport.itemsCompleted, totals.completed, `${label}: the report's lines right are the receipts'`);
@@ -419,6 +420,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
       closeAfterLastAnswerMs: close.at - lastAnswerAt,
       roundMs: millis(closed.roundClosedAt || closed.updatedAt) - startsAtMs,
     };
+    await waitForStandingsHeard({ farm, roomId, label: 'sprint', room: () => roomOf(roomId) });
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     await assertFinished({ label: 'sprint', entry, roomId, farm, totals: sumStates([states]) });
     });
@@ -510,6 +512,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
       reveals.push({ round: roundIndex + 1, ...facts, mistake: { students: facts.mistake.students, label: facts.mistake.label }, closeAfterLastAnswerMs: close.at - lastAnswerAt });
     }
     report.classic = { students: CLASSIC_CLASS, rounds: reveals };
+    await waitForStandingsHeard({ farm, roomId, label: 'classic', room: () => roomOf(roomId) });
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     await assertFinished({ label: 'classic', entry, roomId, farm, totals: sumStates(statesByRound) });
     });
@@ -566,6 +569,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows, 
       firstBatchBytesMax: Math.max(...[...views.values()].map((view) => lineRecord(view, roomId, 0).firstBatchBytes)),
       lateBatchesDropped: [...views.values()].filter((view) => lineRecord(view, roomId, 0).finalRefusal).length,
     };
+    await waitForStandingsHeard({ farm, roomId, label: 'rush', room: () => roomOf(roomId) });
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     await assertFinished({ label: 'rush', entry, roomId, farm, totals: sumStates([states]) });
     });

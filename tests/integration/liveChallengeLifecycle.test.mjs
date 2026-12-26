@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pickChallengeCandidates, seedBankItems } from './support/challengeBankCandidates.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -22,21 +22,14 @@ const teacherRequest = (teacherEmail, data) => ({
   rawRequest: { headers: {} },
 });
 
-const candidates = [];
-for (const file of readdirSync(path.join(repo, 'functions/seeds/pathQuestionBank')).filter((name) => name.endsWith('.json'))) {
-  const parsed = JSON.parse(readFileSync(path.join(repo, 'functions/seeds/pathQuestionBank', file), 'utf8'));
-  for (const item of (Array.isArray(parsed) ? parsed : (parsed.documents || []))) {
-    if (String(item.courseId || 'algebra1') !== 'algebra1') continue;
-    const instantiated = await mathPath.instantiateQuestion(item, `lifecycle-probe|${item.id}`);
-    if (!instantiated?.question || !challenge.liveChallengeEligible(instantiated.question)) continue;
-    const plan = await mathPath.buildIssuePlan(instantiated.question);
-    if (plan.issuable) candidates.push(item);
-    if (candidates.length >= 3) break;
-  }
-  if (candidates.length >= 3) break;
-}
+// Questions the server's own lookup can find (support/challengeBankCandidates.mjs): a seed
+// question with no course is not one, whatever else shares this emulator's bank.
+const candidates = await pickChallengeCandidates({ items: seedBankItems(repo), mathPath, challenge, courseId: 'algebra1', count: 3 });
 assert.equal(candidates.length, 3, 'three challenge candidates are required');
 await Promise.all(candidates.map((item) => db.collection('pathQuestionBank').doc(item.id).set(item)));
+// Asked as the server asks: the three are in what a mixed Algebra I game is offered.
+const offered = new Set((await db.collection('pathQuestionBank').where('courseId', '==', 'algebra1').get()).docs.map((doc) => doc.id));
+assert.deepEqual(candidates.map((item) => item.id).filter((id) => !offered.has(id)), [], "every seeded candidate is found by the server's course lookup");
 
 const seedTeacher = async (suffix) => {
   const teacherEmail = `lifecycle-${suffix}@example.com`;

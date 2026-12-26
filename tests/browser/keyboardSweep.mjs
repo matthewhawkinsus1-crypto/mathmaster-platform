@@ -94,6 +94,7 @@ import path from 'node:path';
 import { gateLines, gateVerdict } from './support/keyboardSweepGate.mjs';
 import { collectTargetBoxes, smallTargetsOf } from './support/targetSize.mjs';
 import { itemsOfShard, parseShard } from './support/sceneShards.mjs';
+import { popupAwaitsFocus, waitForFocusToLeaveTrigger } from './support/popupFocusWait.mjs';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -738,7 +739,7 @@ const popupProbe = async (page, stops) => {
     const sincePress = () => Date.now() - pressedAt;
     await page.keyboard.press('Enter');
     await wait(page, 450);
-    const opened = await page.evaluate((id) => {
+    const readOpened = () => page.evaluate((id) => {
       const el = window.__kb.byId(id);
       const act = window.__kb.active();
       return {
@@ -746,8 +747,10 @@ const popupProbe = async (page, stops) => {
         expanded: el ? el.getAttribute('aria-expanded') : 'gone',
         activeInDialog: Boolean(act && act.closest && act.closest('[role="dialog"], [aria-modal="true"], dialog')),
         active: window.__kb.describe(act),
+        focusOnTrigger: Boolean(el && act && (act === el || el.contains(act))),
       };
     }, stop.id);
+    let opened = await readOpened();
     const newSurfaces = opened.surfaces.filter((s) => !before.surfaces.includes(s));
     const expandedNow = before.expanded === 'false' && opened.expanded === 'true';
     const didOpen = newSurfaces.length > 0 || expandedNow;
@@ -758,7 +761,18 @@ const popupProbe = async (page, stops) => {
       .filter((el) => !el.hasAttribute('data-kb-fixed') && getComputedStyle(el).position === 'fixed' && window.__kb.visible(el))
       .map((el) => `${el.tagName.toLowerCase()} ${(el.getAttribute('aria-label') || el.innerText || el.getAttribute('class') || '').replace(/\s+/g, ' ').trim().slice(0, 60)}`)) : [];
     const kind = newSurfaces.some((s) => /dialog/.test(s)) ? 'dialog' : newSurfaces.length ? 'popover' : floating.length ? 'floating-panel' : 'disclosure';
-    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, floating, focusMovedIntoDialog: opened.activeInDialog, seenOpenMs: sincePress() };
+    // When the opened panel was first seen, before any wait for focus below.
+    const seenOpenMs = sincePress();
+    // A panel takes focus a frame or more after it opens, and Escape is judged
+    // from where focus is: wait for focus to leave the trigger, up to a limit
+    // (support/popupFocusWait.mjs). What was opened is what the first look found.
+    let focusWait = null;
+    if (popupAwaitsFocus({ opened: didOpen, kind, focusOnTrigger: opened.focusOnTrigger })) {
+      const waited = await waitForFocusToLeaveTrigger({ read: readOpened, sleep: (ms) => wait(page, ms) });
+      opened = waited.reading;
+      focusWait = { waitedMs: waited.waitedMs, moved: waited.moved };
+    }
+    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, floating, focusMovedIntoDialog: opened.activeInDialog, seenOpenMs, ...(focusWait ? { focusWait } : {}) };
     if (!didOpen) { results.push(entry); continue; }
     let dialogTabbing = null;
     if (newSurfaces.some((s) => /dialog/.test(s))) {

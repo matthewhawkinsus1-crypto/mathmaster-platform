@@ -52,6 +52,7 @@ import { createRequire } from 'node:module';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { waitForStandingsHeard } from '../support/screensHeardStandings.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const require = createRequire(import.meta.url);
@@ -130,7 +131,7 @@ const repairOf = (view) => view.stats?.finalRepair || { asked: 0, read: 0, appli
 const assertNoFinalRepair = (views, label, { except = [] } = {}) => {
   const repaired = [...views.values()]
     .filter((view) => !except.includes(view.studentId) && (repairOf(view).asked > 0 || repairOf(view).read > 0))
-    .map((view) => `${view.studentId} ${JSON.stringify(repairOf(view))}`);
+    .map((view) => `${view.studentId} ${JSON.stringify(repairOf(view))} heard ${JSON.stringify(view.stats?.finalHeard || [])}`);
   assert.deepEqual(repaired, [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
 };
 
@@ -526,6 +527,7 @@ for (const size of SIZES) {
 
       await playRounds(entry, farm, roomId);
       const privateAtLastClose = await privatePlayers(roomId);
+      await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
       await teacherCall(entry, 'finishLiveChallenge', { roomId });
       const views = await waitUntil(`${label}: not every screen reached the finished game`, async () => {
         const all = await farm.views();
@@ -655,6 +657,7 @@ test('the host console stops publishing mid-game (asleep, offline, closed): ever
       },
     });
     const privateAtLastClose = await privatePlayers(roomId);
+    await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     const views = await waitUntil(`${label}: finished on every screen`, async () => {
       const all = await farm.views();
@@ -703,6 +706,8 @@ test('a screen that never hears the final standings shows them from one server r
     await teacherCall(entry, 'startLiveChallenge', { roomId });
     await playRounds(entry, farm, roomId);
     const privateAtLastClose = await privatePlayers(roomId);
+    await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
+    // Taken after the wait: the time a screen takes to show its final is counted from the finish, not from the wait before it.
     const finishSentAt = Date.now();
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     const views = await waitUntil(`${label}: finished on every screen`, async () => {
@@ -768,6 +773,7 @@ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own grap
       graphBatchBytesTotal: payloads.reduce((total, bytes) => total + bytes, 0),
       roundFetches: sum(views, (view) => view.stats.requests.getGraphFeatureRushRound),
     };
+    await waitForStandingsHeard({ farm, roomId, label: 'rush', room: () => roomOf(roomId) });
     await teacherCall(entry, 'finishLiveChallenge', { roomId });
     const finished = await waitUntil('rush finished on every screen, with its final standings', async () => {
       const all = await farm.views();
@@ -865,6 +871,8 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
       });
       // eslint-disable-next-line no-await-in-loop
       const privateAtLastClose = await privatePlayers(roomId);
+      // eslint-disable-next-line no-await-in-loop
+      await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
       // eslint-disable-next-line no-await-in-loop
       await teacherCall(entry, 'finishLiveChallenge', { roomId });
       // eslint-disable-next-line no-await-in-loop

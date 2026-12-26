@@ -564,6 +564,23 @@ test('no workflow here runs on pull_request_target', () => {
 
 // The full run (about 1,500 questions on two screens in two themes) is local;
 // CI runs the self-test and the stratified sample, inside its time limit.
+// A page reloaded under the driver fails one question and says only "Execution
+// context was destroyed" (#914). Whether the dev server sent the reload is in
+// the server's log, which the job wrote to a file and never showed.
+test('every-question-renders prints its dev server log when it fails, and only then', () => {
+  const steps = stepsOf(jobsOf(read('student-teacher-journeys.yml'))['every-question-renders']);
+  const start = steps.findIndex((entry) => /npx vite --host 127\.0\.0\.1 --port 5199 --strictPort >\/tmp\/student-harness\.log 2>&1 &/.test(entry));
+  const drive = steps.findIndex((entry) => /run: node tests\/browser\/everyQuestionRenders\.mjs\s*$/m.test(entry));
+  const show = steps.findIndex((entry) => /run: tail -n 400 \/tmp\/student-harness\.log\s*$/m.test(entry));
+  assert.ok(start >= 0 && drive > start, 'the server is started, writing its log to the file, before the driver');
+  assert.ok(show > drive, 'the log is shown after the driver has run');
+  assert.match(steps[show], /^\s*if: failure\(\)$/m, 'only when a step before it failed');
+  assert.doesNotMatch(steps[show], /continue-on-error|if: always\(\)|\|\| true/, 'and it cannot turn the job green or run on a pass');
+  // The driver's own step is as it was: nothing lets its failure through.
+  assert.doesNotMatch(steps[drive], /continue-on-error|\|\| true|if:/);
+  assert.equal(steps.filter((entry) => /student-harness\.log/.test(entry)).length, 2, 'the step that writes the log and the step that shows it');
+});
+
 test('every-question-renders runs the self-test and the sample, and is its own short job', () => {
   const job = jobsOf(read('student-teacher-journeys.yml'))['every-question-renders'];
   const minutes = Number(job.match(/timeout-minutes: (\d+)/)[1]);

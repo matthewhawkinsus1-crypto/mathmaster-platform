@@ -171,6 +171,17 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
   // from the server and handed one to the screen, and how many final
   // snapshots a `loseFinalStandings` profile kept from the screen.
   tally.finalRepair ||= { asked: 0, read: 0, applied: 0, lostFinals: 0 };
+  // What this screen heard about the finish, in order, each with its clock
+  // time in ms: the standings listener attaching, each standings snapshot's
+  // kind, the room turning finished, and each step of the repair. A
+  // certification prints it for a screen that needed the repair, so the
+  // failure says whether the final was ever delivered (screensHeardStandings.mjs).
+  tally.finalHeard ||= [];
+  const FINAL_HEARD_KEEP = 16;
+  const noteFinalHeard = (what) => {
+    tally.finalHeard.push(`${Date.now()} ${what}`);
+    if (tally.finalHeard.length > FINAL_HEARD_KEEP) tally.finalHeard.shift();
+  };
   const device = {
     studentId,
     profile,
@@ -779,7 +790,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     ...service,
     watchLiveChallengeStandings: (roomId, onValue, onError) => {
       listenerFresh.standings = false;
+      noteFinalHeard('standings listener attached');
       return service.watchLiveChallengeStandings(roomId, (snapshot) => {
+        noteFinalHeard(`standings ${snapshot?.kind || 'none'}`);
         if (profile.loseFinalStandings && snapshot?.kind === PROJECTION_KIND.FINAL) {
           tally.finalRepair.lostFinals += 1;
           return;
@@ -805,15 +818,18 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     finalRepair = createFinalStandingsRepair({
       ensure: (payload) => {
         tally.finalRepair.asked += 1;
+        noteFinalHeard('repair asked');
         return request('ensureLiveChallengeFinalStandings', payload);
       },
       readFinal: (forRoom) => {
         tally.finalRepair.read += 1;
+        noteFinalHeard('repair read');
         return readFinalStandingsFromServer(device.firebase.db, forRoom);
       },
       onFinal: (forRoom, snapshot) => {
         if (device.closed || forRoom !== device.roomId) return;
         tally.finalRepair.applied += 1;
+        noteFinalHeard('repair applied');
         device.projection = snapshot;
         deriveStandings();
         render();
@@ -826,6 +842,10 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
   const syncFinalRepair = () => {
     const missing = device.room?.status === 'finished' && listenerFresh.standings && listenerFresh.summary
       && (device.standingsView?.kind !== PROJECTION_KIND.FINAL || (device.selfRow?.joined === true && !device.ownFinal));
+    if (device.room?.status === 'finished' && device.finishHeardFor !== device.roomId) {
+      device.finishHeardFor = device.roomId;
+      noteFinalHeard(`room finished (final ${missing ? 'missing' : 'not missing'})`);
+    }
     finalRepair?.update({ roomId: device.roomId, missing });
   };
 
@@ -918,6 +938,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
         studentId,
         roomId: device.roomId,
         invite: device.invite ? { roomId: device.invite.roomId, playerKey: device.invite.playerKey } : null,
+        // The standings listener: null when none is attached, false until it has
+        // delivered since it was attached, then true (screensHeardStandings.mjs).
+        standingsHeard: standingsFor ? listenerFresh.standings : null,
         // Whether this screen follows its invite pointer now (followInvites).
         inviteListener: Boolean(device.stops.invite),
         inviteHeard: device.inviteHeard ? { ...device.inviteHeard } : null,
