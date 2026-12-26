@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On main `f92c3c2183ee`:** secure Test squeeze lane, row 257, QUESTION-NOT-DRAWN-OFFERS-NOTHING `c46362c33437…`, tree `d8f1a288faea` | **CONFIRMED: TAKE**, once the owner says yes. My line of test is in; nothing else differs from `c6961f111469` |
+| **On main `f92c3c2183ee`:** secure Test squeeze lane, row 257, QUESTION-NOT-DRAWN-OFFERS-NOTHING `c46362c33437…`, tree `d8f1a288faea`; after the eleven, `6b55c7d4082f…`, tree `e363b82c6cfc` | **CONFIRMED: TAKE**, one of the two, once the owner says yes. My line of test is in; nothing else differs from `c6961f111469` |
 | **On the fourth set `a03ea60b50c3` and the eleven:** solver lane, START-OVER-AFTER-THE-ELEVEN `c4666131b80c…`, tree `f17d706a465c`; SOLVER-SUPPORT-5C `8c2226350bcb…`, the fourteen's last tree `bb50897da179`, in one step `6977232ef452` | **CONFIRMED**, both: records only. Start over still waits for the owner's word. It and STEP-WORDS share a ledger file: the second to land needs its records cut |
 | **On the fourth set `a03ea60b50c3`, with its files 1 to 4:** goal lane, row 26, WEEKLY-PATH-PRACTICE-EXISTS `8b17625d3b03…`, tree `de19b4aa56c3`; alone after they have merged `fe58b7a1da11…`, tree `dbb8fe5b2b16` | **TAKE**, once the owner says yes (N71). All three faults are mended. Replaces `d64762d85f8c` |
 | **On that tree:** heights lane, row 245, TEST-NOTICE-HIDES-NOTHING `ae34bf490498…`, tree `a3a9ce85e2b9` | **TAKE**, once the owner says yes and the lane's jobs are green |
@@ -346,6 +346,8 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 **Covers:** `claude/lane-secure-test-squeeze`, sha256 `c6961f1114690c0d1fb8d36056fb39602a98cdbe9f71e419dd087b9fc53cfff4`, on main `f92c3c2183ee`: tree `0845a86d6b030ca40afe0dfe8612c1c007c88bca`, the lane's. Alone on the fourth set `a03ea60b50c3`: `88d641534e82`. Ledger 0 on both. I did not rebuild the lane's `fc8b9c7164c6`, which has two more files under it.
 
 **Cut again, 18:50 UTC: `c46362c33437a2d22e81dca87804c50290c69d0e41c111980ce28ec5b77ed93a`, tree `d8f1a288faea`, mine and the lane's, ledger 0. My change is in and nothing else differs: CONFIRMED, TAKE once the owner says yes.** What follows was read on the first cut.
+
+**The form after the eleven, 18:55 UTC:** `6b55c7d4082f87884211476072db3373e6e340ad269af07e9f7bb63390435512`, on `a03ea60b50c3` with the eleven: tree `e363b82c6cfce0c84d41eddc351a3a87b44b2bf1`, the lane's; ledger 0; 38 tests, 0 fail. Two ledger lines differ and nothing else: **CONFIRMED.** It goes on after one Submit, the headings and the step words too (`af47c01a26c9`), but not after the solver lane's fourteen: the same ledger file.
 
 **What it does.** When a question could not be displayed, there is no Submit, no hint, no similar one and no word of tries. "Ask my teacher" and "Start this question fresh" stay. Where only the tool's code did not arrive, the hints stay. A question that is drawn is not touched.
 
