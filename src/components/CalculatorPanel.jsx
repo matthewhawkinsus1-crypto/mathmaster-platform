@@ -67,7 +67,7 @@ export const CalculatorPanel = ({
   const announceResult = useCallback((outcome) => {
     setResultAnnouncement((current) => ({ text: calculatorResultAnnouncement(outcome), count: current.count + 1 }));
   }, []);
-  const [panelPosition, setPanelPosition] = useState(null);
+  const [panelPosition, setPanelPosition] = useState(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterCalculatorPlace?.position ?? null : null);
   const mathFieldRef = useRef(null);
   const panelRef = useRef(null);
   const dragRef = useRef(null);
@@ -261,6 +261,8 @@ export const CalculatorPanel = ({
   // it stayed open.
   useEffect(() => {
     if (!isOpen || !panelPosition) return undefined;
+    // The new student view's question frame keeps where the student left it (next/questionCalculatorPlace.js).
+    if (globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterCalculatorPlace) globalThis.mathmasterCalculatorPlace.position = panelPosition;
     const frame = window.requestAnimationFrame(() => {
       const panel = panelRef.current;
       if (!panel) return;

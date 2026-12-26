@@ -283,7 +283,8 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
 // overwritten and logged. Checkpoints, presence and spotlight frames have no
 // such stamp: the browser rewrites them whole, so it would not survive.
 //
-// While requestDistrictFromAccount or stampNewWrites is off (as shipped), it
+// While requestDistrictFromAccount or stampNewWrites is off (the first is, as
+// shipped), it
 // returns at once: nothing is read and nothing is written.
 //
 // NOT under the record-district wrapper, on purpose. It refuses a record that

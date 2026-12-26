@@ -1,12 +1,12 @@
-// THE QUERIES AND WRITES OF EVERY SCHEDULED JOB'S PASSES WITH scopeJobWalks OFF, AS SHIPPED (the audit of
-// 2026-12-12, item 7), held by tests/integration/districtJobs/districtJobs.test.mjs. Per pass (B's first):
+// THE QUERIES AND WRITES OF EVERY SCHEDULED JOB'S PASSES WITH scopeJobWalks OFF, WITH EVERY SWITCH OFF AS
+// BEFORE R1 but the district list (the test's SWITCHES_OFF; the audit of 2026-12-12, item 7), held by tests/integration/districtJobs/districtJobs.test.mjs. Per pass (B's first):
 // each query's shape (collection, filters with their values, district ids as A and B and the world's id
 // prefixes as {p}, times and numbers left out; order, limit, selection), each getAll (collection, size,
 // field mask), sorted; and every record the pass changed. A record of either district shares its {p} name,
 // so a write to both appears twice. A date the job works out from its own clock is written as its distance
 // from the run's day, the way the job counts it (clockDates.mjs: <utcDay-30>, <weekStart-7>), so the pins
-// hold on every day; any other date stays literal. A change to any of these with the switch off is a change
-// to what ships: re-pin it only on purpose, saying why.
+// hold on every day; any other date stays literal. A change to any of these with the switches off is a
+// change to the program's off path: re-pin it only on purpose, saying why.
 
 export const OFF_PATH = Object.freeze({
   finalizeStudentResponseCheckpoints: [

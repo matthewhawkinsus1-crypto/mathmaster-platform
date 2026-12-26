@@ -23,6 +23,7 @@
 {"key":"52f0ecba86ed9246","at":"+724","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
 {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
 {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
+{"key":"581a6104ec923618","at":"+1179,2","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
 {"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
 {"key":"60ea1257529a49be","at":"+2868","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
 {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
@@ -39,6 +40,7 @@
 {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
 {"key":"8922503200bee59f","at":"+1427","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
 {"key":"8f8832b8ebb15701","at":"+2783","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
+{"key":"90ddb0e691e2f908","at":"+1994","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)"},
 {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
 {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
 {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
@@ -63,7 +65,6 @@
 {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
 {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
-{"key":"f50396539a4b907b","at":"+1992","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
 {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
 {"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
 {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}

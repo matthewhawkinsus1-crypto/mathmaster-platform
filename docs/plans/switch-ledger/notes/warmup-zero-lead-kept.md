@@ -8,6 +8,19 @@ Box **d**, a fix. No switch: it takes effect when it is deployed.
 
 **Every other place that reads the stored number already keeps 0:** the review's own box, Duplicate, the student's timer (`src/assignmentLifecycle.js`), Close and Reopen in class, and the server's deadlines (both `functions/shared/sectionDeadline.mjs`). A new lesson stores a 0 as 0. Question repair does not touch it.
 
-**Left as they are, for a decision:** a NEW lesson saved with the box empty stores 0, not 7. And giving a lesson to a class through a fresh review (a Library lesson, or a class that needs its own copy) opens that review at 7, whatever the lesson holds; the teacher sees that box before they create it.
+## The follow-up: two more places, and the words for 0
+
+**It needs the owner's yes before it lands.** Box **d**, no switch.
+
+| | Before | After |
+|---|---|---|
+| A new lesson saved with "Open before class (minutes)" empty | The Warm-Up opens as class starts (0) | It opens 7 minutes before, as when a lesson is edited |
+| A lesson given to a class through Dates & Classes (a Library lesson, or one more class), when the lesson has its own number | The review opens at 7 | The review opens with the lesson's number |
+| The student's screen, waiting for a Warm-Up set to 0 | "The Warm-Up opens 0 minutes before your class begins." | "The Warm-Up opens as class starts." |
+| Assignment Review, with 0 in the box | "The Warm-Up opens 0 minutes before that class begins, only on its instructional date." | "The Warm-Up opens as class starts, only on its instructional date." |
+| The teacher's class controls | "opens 9:00 AM (0 min before class)" | "opens 9:00 AM (as class starts)" |
+| The notice when a teacher opens it too early | "It opens 0 minutes before Period 1 begins." | "It opens as Period 1 starts." |
+
+No stored lesson is changed. The teacher sees the number in the review before the lesson is created.
 
 Held by `tests/platform/warmupZeroLeadKept.test.mjs`, which runs the review's own Save.

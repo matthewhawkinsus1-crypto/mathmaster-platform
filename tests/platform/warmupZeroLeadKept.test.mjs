@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { getWarmupState } from '../../src/assignmentLifecycle.js';
+import { describeWarmupControl } from '../../src/platform/teacher/classLessonControls.js';
 import { canonicalV5PersistencePatch, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
 import { applyWarmupTeacherControl } from '../../functions/shared/sectionDeadline.mjs';
 import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
@@ -48,7 +49,7 @@ before(async () => {
 });
 after(() => app?.server.close());
 
-const actionsFor = ({ preflight, assignments = [] }) => {
+const actionsFor = ({ preflight, assignments = [], scope = {} }) => {
   const errors = [];
   const said = (...words) => errors.push(words.join(': '));
   return {
@@ -57,7 +58,7 @@ const actionsFor = ({ preflight, assignments = [] }) => {
       authoringKit: async () => app.kit, requireAuthoringKit: () => app.kit, fetchAssignments: async () => [],
       toastSuccess: () => {}, toastError: said, toastWarning: () => {}, toastInfo: () => {}, answerNotices: () => {}, assignmentFolderPaths: [],
       setAssignmentPreflight: () => {}, setAssignmentPreflightBusy: () => {}, assignmentPreflight: preflight,
-      user: { uid: 'teacher-uid', email: 'teacher@example.test' }, assignments, allStudents: [], classes: CLASSES,
+      user: { uid: 'teacher-uid', email: 'teacher@example.test' }, assignments, allStudents: [], classes: CLASSES, ...scope,
     }),
   };
 };
@@ -92,16 +93,22 @@ test('an empty box, or one that is not a number, is still the usual 7; a negativ
   assert.equal((await edited(12)).minutesBeforeStart, 12);
 });
 
-test('a new lesson stores 0, and so does its Duplicate', async () => {
-  const create = actionsFor({ preflight: { mode: 'create' } });
-  await create.actions.confirmAssignmentPreflight({
-    draft: { assignedClassIds: [], warmupEnabled: true, warmupMinutesBeforeStart: '0', warmupInstructionDate: DAY },
+/** A new lesson created, with `typed` in the box: what is stored as the Warm-Up. */
+const created = async (typed) => {
+  const { actions, errors } = actionsFor({ preflight: { mode: 'create' } });
+  const count = app.recording.batched.length;
+  await actions.confirmAssignmentPreflight({
+    draft: { assignedClassIds: [], warmupEnabled: true, warmupMinutesBeforeStart: typed, warmupInstructionDate: DAY },
     assignmentV5: compileTeacherImport(LESSON).model.assignmentV5,
   });
-  assert.deepEqual(create.errors, []);
-  const made = app.recording.batched.filter(({ data }) => data.sections);
+  assert.deepEqual(errors, []);
+  const made = app.recording.batched.slice(count).filter(({ data }) => data.sections);
   assert.equal(made.length, 1, 'one lesson');
-  assert.equal(made[0].data.warmup.minutesBeforeStart, 0);
+  return made[0].data.warmup;
+};
+
+test('a new lesson stores 0, and so does its Duplicate', async () => {
+  assert.equal((await created('0')).minutesBeforeStart, 0);
 
   const copy = actionsFor({ preflight: null });
   const count = app.recording.created.length;
@@ -121,4 +128,57 @@ test('a 0-minute Warm-Up opens as class starts, and closing or reopening it in c
     assignment: lesson, classId: 'c1', action: 'reopen', nowMs: new Date(`${DAY}T09:20:00`).getTime(), dateKey: DAY, windowEndMs: new Date(`${DAY}T09:50:00`).getTime(),
   });
   assert.equal(warmup.minutesBeforeStart, 0, 'Close and Reopen in class keep it');
+});
+
+test('a new lesson saved with the box empty has the usual 7, as an edited one does', async () => {
+  for (const typed of ['', ' ', null, undefined, 'soon']) assert.equal((await created(typed)).minutesBeforeStart, 7, `typed ${JSON.stringify(typed)}`);
+  assert.equal((await created('-3')).minutesBeforeStart, 0);
+  assert.equal((await created('12')).minutesBeforeStart, 12);
+});
+
+test("giving a lesson to a class opens the review with the lesson's own number", async () => {
+  /** Dates & Classes saved with class c1 ticked: what the review opens with. */
+  const opened = async (lesson) => {
+    const reviews = [];
+    const { actions, errors } = actionsFor({
+      preflight: null, assignments: [lesson],
+      scope: {
+        openAssignmentPreflight: (_inspected, _source, draft) => { reviews.push(draft); return true; }, setEditingAssignmentId: () => {},
+        editingAssignmentDates: { dueAt: `${DAY}T23:59`, lateDueAt: '', assignedClassIds: ['c1', ...(lesson.assignedClassIds || [])] },
+      },
+    });
+    await actions.handleSaveAssignmentDates(lesson.id);
+    assert.deepEqual(errors, []);
+    assert.equal(reviews.length, 1, 'one review');
+    return reviews[0].warmupMinutesBeforeStart;
+  };
+  const library = (minutes) => ({ ...stored(minutes), assignedClassIds: [], assignedClassPeriods: [] });
+  const otherClass = (minutes) => ({ ...stored(minutes), assignedClassIds: ['c2'], assignedClassPeriods: ['Period 2'] });
+  for (const kind of [library, otherClass]) {
+    assert.equal(await opened(kind(0)), 0);
+    assert.equal(await opened(kind(12)), 12);
+    assert.equal(await opened({ ...kind(0), warmup: undefined }), 7, 'a lesson that holds no number');
+  }
+});
+
+test('0 minutes reads "as class starts", to the student and to the teacher; any other number reads as it did', async () => {
+  // The teacher's class controls, as they run.
+  const lineFor = (minutesBeforeStart) => {
+    const nowValue = new Date(`${DAY}T09:02:00`);
+    const state = getWarmupState({
+      assignment: stored(minutesBeforeStart), classId: 'c1', classPeriod: 'Period 1', nowValue,
+      schedule: { version: 2, dayTypeOverrides: { [DAY]: 'A' }, daySchedules: { A: { periods: { 'Period 1': { enabled: true, start: '09:00', end: '09:50' } } }, B: { periods: {} } } },
+    });
+    return describeWarmupControl({ state, nowValue }).schedule;
+  };
+  assert.match(lineFor(0), /opens 9:00.{0,4} \(as class starts\), closes/);
+  assert.match(lineFor(7), /opens 8:53.{0,4} \(7 min before class\), closes/);
+  // The sentences inside screens: each says both, by the number.
+  const source = (file) => readFileSync(path.join(repo, file), 'utf8');
+  assert.ok(source('src/app/student/assignmentWorkspaceView.jsx').includes("`The Warm-Up opens ${warmupState.minutesBeforeStart ? `${warmupState.minutesBeforeStart} minutes before your class begins` : 'as class starts'}.`"));
+  assert.ok(source('src/app/teacher/controls/warmupSectionControls.js').includes("`It opens ${state.minutesBeforeStart ? `${state.minutesBeforeStart} minutes before ${classLabel} begins` : `as ${classLabel} starts`}.`"));
+  const review = source('src/components/teacher/LessonPreflightModal.jsx');
+  // The box holds text once typed in, and an empty one is saved as 7.
+  assert.ok(review.includes("const warmupLead = Number(String(draft.warmupMinutesBeforeStart ?? '').trim() || 7);"));
+  assert.ok(review.includes("The Warm-Up opens {warmupLead > 0 ? `${warmupLead} minutes before that class begins` : 'as class starts'}, only on"));
 });

@@ -341,7 +341,8 @@ export function createAssignmentActions(scope) {
       const assignmentType = getStoredAssignmentTypeProjection(reviewedV5);
 
       const warmupEnabled = hasWarmupSection && teacherReview.warmupEnabled !== false;
-      const requestedWarmupLeadMinutes = Number(teacherReview.warmupMinutesBeforeStart);
+      // An empty box is not a 0: it is the usual 7, as it is when a lesson is edited.
+      const requestedWarmupLeadMinutes = String(teacherReview.warmupMinutesBeforeStart ?? '').trim() ? Number(teacherReview.warmupMinutesBeforeStart) : NaN;
       const warmupMinutesBeforeStart = Math.max(
         0,
         Number.isFinite(requestedWarmupLeadMinutes) ? requestedWarmupLeadMinutes : 7,
@@ -1347,7 +1348,9 @@ export function createAssignmentActions(scope) {
     }
   };
 
-  const openStoredAssignmentForPreflight = async (assignment, draftOverrides = {}) => {
+  const openStoredAssignmentForPreflight = async (assignment, given = {}) => {
+    // The lesson's own Warm-Up number goes with it, a 0 too.
+    const draftOverrides = { warmupMinutesBeforeStart: assignment.warmup?.minutesBeforeStart ?? 7, ...given };
     const { prepareStoredAssignmentForReuse } = await authoringKit();
     // A stored assignment is ALREADY canonical V5. Sending it back through the
     // authoring compiler used to reinterpret internal renderer contracts as new

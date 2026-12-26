@@ -46,6 +46,8 @@ import { resolveStudentDeadlines, resolveStudentOverride, studentAssignmentOverr
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const HOUR = 3_600_000;
@@ -402,7 +404,15 @@ const storedPolicy = (db) => db.store.get(`${LATE_PASS_POLICIES_COLLECTION}/c1`)
 const TODAY_STORED_KEYS = ['classId', 'enabled', 'openAtOnce', 'perWeek', 'pricePoints', 'revision', 'schemaVersion', 'updatedAt', 'updatedByEmail'];
 const TODAY_ANSWER_KEYS = ['enabled', 'openAtOnce', 'perWeek', 'pricePoints', 'revision'];
 
-test('without perAssignment, the save stores and answers exactly what it did before the setting existed', async () => {
+// Stamping (R1, on as shipped) adds `district` to the stored policy, as to every record the server writes. The two
+// tests below are about perAssignment, so they compare with today's document under stamping off; what R1 stores is
+// held by the test after them.
+const withStampingOff = async (run) => {
+  const restore = standInDistrictTenancyForTest({ stampNewWrites: false });
+  try { return await run(); } finally { restore(); }
+};
+
+test('without perAssignment, the save stores and answers exactly what it did before the setting existed', () => withStampingOff(async () => {
   const db = memoryDb(world());
   const answer = await save(db);
   assert.deepEqual(Object.keys(answer).sort(), ['outcome', 'policy']);
@@ -411,9 +421,17 @@ test('without perAssignment, the save stores and answers exactly what it did bef
   assert.deepEqual(Object.keys(storedPolicy(db)).sort(), TODAY_STORED_KEYS);
   assert.deepEqual(Object.keys(storedPolicy(db)), ['schemaVersion', 'classId', 'enabled', 'openAtOnce', 'perWeek', 'pricePoints', 'revision', 'updatedAt', 'updatedByEmail'],
     'in the same order, so the stored document is byte for byte today\'s');
+}));
+
+test('as shipped (R1), without perAssignment, the stored policy is today\'s document plus its district, last', async () => {
+  const db = memoryDb(world());
+  const answer = await save(db);
+  assert.deepEqual(answer.policy, { enabled: true, pricePoints: null, perWeek: 4, openAtOnce: 1, revision: 1 });
+  assert.deepEqual(Object.keys(storedPolicy(db)), ['schemaVersion', 'classId', 'enabled', 'openAtOnce', 'perWeek', 'pricePoints', 'revision', 'updatedAt', 'updatedByEmail', DISTRICT_FIELD]);
+  assert.equal(storedPolicy(db)[DISTRICT_FIELD], resolveDistrictProfile().id);
 });
 
-test('with perAssignment 2: stored, answered, read by a use; left out next time, kept; 1 is stored as 1', async () => {
+test('with perAssignment 2: stored, answered, read by a use; left out next time, kept; 1 is stored as 1', () => withStampingOff(async () => {
   const db = memoryDb(world());
   const two = await save(db, { perAssignment: 2 });
   assert.deepEqual(Object.keys(two.policy).sort(), [...TODAY_ANSWER_KEYS, 'perAssignment'].sort());
@@ -431,7 +449,7 @@ test('with perAssignment 2: stored, answered, read by a use; left out next time,
   assert.deepEqual([one.policy.perAssignment, storedPolicy(db).perAssignment], [1, 1]);
   const refused = await use(db, 'a1', { check: true, nowMs: AFTER });
   assert.deepEqual([refused.allowed, refused.reason], [false, 'already-used']);
-});
+}));
 
 test('perAssignment: any value but 1 or 2 is refused and nothing is written; only the class\'s own teacher may set it', async () => {
   const db = memoryDb(world());

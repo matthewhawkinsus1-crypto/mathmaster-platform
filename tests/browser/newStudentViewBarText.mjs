@@ -126,7 +126,7 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
     // The large-text accommodation makes the page's root 20% larger, once (platform/layout/largerText.js).
     const root = `${Math.round(160 * scale * (who === 'large-text' ? 1.2 : 1)) / 10}px`;
     if (m.root !== root) problems.push(`the root font size is ${m.root}, not ${root}: the text size did not apply`);
-    if (m.places.length < 4) problems.push(`${m.places.length} places in the bar`);
+    if (m.places.length !== 5) problems.push(`${m.places.length} places in the bar, not its four and More`);
     for (const p of m.places) {
       if (!p.onScreen) problems.push(`"${p.label}" is off the screen`);
       if (!p.inBar) problems.push(`"${p.label}" is outside the bar`);

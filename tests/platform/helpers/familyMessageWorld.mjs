@@ -48,13 +48,17 @@ export const fakeDb = (seed) => {
   const write = (path, data) => { store.set(path, data); versions.set(path, versionOf(path) + 1); };
   const snapshot = (path) => {
     const data = store.get(path);
-    return { id: path.split('/')[1], exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)) };
+    return { id: path.split('/').at(-1), exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)) };
   };
+  const setAt = (path, data, options) => write(path, options?.merge ? { ...store.get(path), ...structuredClone(data) } : structuredClone(data));
   const ref = (path) => ({
     path,
-    id: path.split('/')[1],
+    id: path.split('/').at(-1),
     get: async () => snapshot(path),
-    set: async (data, options) => { write(path, options?.merge ? { ...store.get(path), ...structuredClone(data) } : structuredClone(data)); },
+    set: async (data, options) => { setAt(path, data, options); },
+    // A document's subcollections, as real Firestore has them (a district's own copy of a shared settings
+    // document lives at districts/{id}/status/{name}).
+    collection: (name) => collectionAt(`${path}/${name}`),
   });
   const OPS = { '==': (left, right) => left === right, '>=': (left, right) => left >= right, '<=': (left, right) => left <= right, in: (left, right) => right.includes(left) };
   const query = (name, filters = [], max = Infinity) => ({
@@ -64,7 +68,7 @@ export const fakeDb = (seed) => {
     // A field mask changes nothing the stand-in returns.
     select: () => query(name, filters, max),
     paths: () => [...store.keys()]
-      .filter((path) => path.startsWith(`${name}/`) && filters.every(({ field, op, value }) => OPS[op](store.get(path)?.[field], value)))
+      .filter((path) => path.startsWith(`${name}/`) && path.split('/').length === name.split('/').length + 1 && filters.every(({ field, op, value }) => OPS[op](store.get(path)?.[field], value)))
       .slice(0, max),
     run: () => query(name, filters, max).paths().map(snapshot),
     get: async () => ({ docs: query(name, filters, max).run() }),
@@ -115,12 +119,21 @@ export const fakeDb = (seed) => {
     }
     return { result };
   };
+  const collectionAt = (name) => ({ doc: (id) => ref(`${name}/${id}`), where: (...args) => query(name).where(...args) });
   const db = {
     store,
     commitOrder: 'firstReady',
     // How often a transaction had to be run again (for a test that wants to see it happen).
     conflicts: 0,
-    collection: (name) => ({ doc: (id) => ref(`${name}/${id}`), where: (...args) => query(name).where(...args) }),
+    collection: (name) => collectionAt(name),
+    // A batch, as real Firestore's: its writes are applied together at commit, one result each.
+    batch: () => {
+      const writes = [];
+      return {
+        set(entry, data, options) { writes.push([entry.path, structuredClone(data), options]); return this; },
+        commit: async () => { writes.forEach(([path, data, options]) => setAt(path, data, options)); return writes.map(() => ({})); },
+      };
+    },
     getAll: async (...refs) => refs.filter((entry) => entry?.path).map((entry) => snapshot(entry.path)),
     runTransaction: async (fn) => {
       for (let tries = 0; tries < TRANSACTION_ATTEMPTS; tries += 1) {

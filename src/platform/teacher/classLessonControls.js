@@ -196,7 +196,7 @@ export const describeWarmupControl = ({ state, nowValue = Date.now() }) => {
   } else headline = 'No Warm-Up day is set for this class';
 
   const schedule = relation === 'today' && state.opensAt
-    ? `Automatic schedule: opens ${clock(state.opensAt)} (${state.minutesBeforeStart} min before class), closes ${clock(state.defaultCloseAt)}`
+    ? `Automatic schedule: opens ${clock(state.opensAt)} (${state.minutesBeforeStart ? `${state.minutesBeforeStart} min before class` : 'as class starts'}), closes ${clock(state.defaultCloseAt)}`
     : state.instructionDateKey
       ? `Automatic schedule: the start of class on ${formatLessonDay(state.instructionDateKey)}`
       : 'Automatic schedule: none — open it when the class is ready';

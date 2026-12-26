@@ -489,17 +489,17 @@ export const backfillCollection = async ({
 
 /**
  * Whether stamping counts as on for this run (B3). The checkout's switch
- * decides. In the emulator only, a test may stand it in as on with
- * MATHMASTER_BACKFILL_EMULATOR_STAMPING=on: that is refused anywhere else
- * (no emulator, or a project that is not a demo- project).
+ * decides. In the emulator only, a test may stand it in as on or as off with
+ * MATHMASTER_BACKFILL_EMULATOR_STAMPING=on or =off: either is refused anywhere
+ * else (no emulator, or a project that is not a demo- project).
  */
 export const EMULATOR_STAMPING_VARIABLE = 'MATHMASTER_BACKFILL_EMULATOR_STAMPING';
 export const stampingForRun = ({ shipped, env = process.env, project = '' }) => {
   const asked = env[EMULATOR_STAMPING_VARIABLE];
   if (asked === undefined || asked === '') return { on: shipped === true, problem: null };
-  if (asked !== 'on') return { on: false, problem: `${EMULATOR_STAMPING_VARIABLE} may only be "on".` };
+  if (asked !== 'on' && asked !== 'off') return { on: false, problem: `${EMULATOR_STAMPING_VARIABLE} may only be "on" or "off".` };
   if (!env.FIRESTORE_EMULATOR_HOST || !String(project).startsWith('demo-')) {
-    return { on: false, problem: `${EMULATOR_STAMPING_VARIABLE} works only against the Firestore emulator with a demo- project. It is never a way to turn stamping on for a real project.` };
+    return { on: false, problem: `${EMULATOR_STAMPING_VARIABLE} works only against the Firestore emulator with a demo- project. It is never a way to turn stamping on or off for a real project.` };
   }
-  return { on: true, problem: null };
+  return { on: asked === 'on', problem: null };
 };

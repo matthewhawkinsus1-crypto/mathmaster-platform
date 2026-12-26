@@ -1176,6 +1176,8 @@ export const LessonPreflightModal = ({
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   })();
+  // As it is saved: an empty box is the usual 7.
+  const warmupLead = Number(String(draft.warmupMinutesBeforeStart ?? '').trim() || 7);
   const resolvedWarmupInstructionDate = draft.warmupInstructionDate
     || String(draft.releaseAt || '').slice(0, 10)
     || localToday;
@@ -1989,7 +1991,7 @@ export const LessonPreflightModal = ({
                 <label style={labelStyle}>Open before class (minutes)<input type="number" min="0" max="30" value={draft.warmupMinutesBeforeStart ?? 7} onChange={(event) => setField('warmupMinutesBeforeStart', event.target.value)} style={inputStyle} /></label>
               </div>
             )}
-            {globalThis.__TEACHING_SETTINGS__ ? <Suspense fallback={null}><WarmupCloseMinutes draft={draft} setDraft={setDraft} labelStyle={labelStyle} inputStyle={inputStyle} /></Suspense> : draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
+            {globalThis.__TEACHING_SETTINGS__ ? <Suspense fallback={null}><WarmupCloseMinutes draft={draft} setDraft={setDraft} labelStyle={labelStyle} inputStyle={inputStyle} /></Suspense> : draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {warmupLead > 0 ? `${warmupLead} minutes before that class begins` : 'as class starts'}, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
             {draft.warmupEnabled !== false && draft.assignedClassPeriods.length > 0 && (
               <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
                 <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different Warm-Up date for a specific class (optional)</summary>

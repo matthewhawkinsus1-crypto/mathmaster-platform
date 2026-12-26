@@ -29,6 +29,8 @@ export const orderBy = handle;
 export const limit = handle;
 // A listener that never reports: a screen that listens stays at its first answer.
 export const onSnapshot = () => () => {};
+// A read refuses in words, as a callable does: a screen shows what it shows when a read fails.
+export const getDoc = refuses('The read getDoc');
 export const serverTimestamp = handle;
 export const db = {};
 export const app = {};

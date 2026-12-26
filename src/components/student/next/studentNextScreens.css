@@ -120,6 +120,33 @@ html[data-student-layout='wide'] .svn-split { grid-template-columns: minmax(0, 1
 .svn-page .svn-big--words { font-size: calc(20 * var(--mm-px)); }
 .svn-tools { display: flex; flex-wrap: wrap; align-items: center; }
 
+/* ------------------------------------------------------------ Home (slice 4) */
+html[data-student-layout='wide'] .svn-split--home { grid-template-columns: minmax(0, 1fr) calc(340 * var(--mm-px)); }
+.svn-headrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.svn-headrow--card { align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--mm-border); }
+.svn-push { margin-left: auto; }
+.svn-card--live { border-color: var(--mm-warning-border); background: var(--mm-warning-bg); }
+.svn-card--live .svn-h2, .svn-card--live .svn-muted, .svn-card--live .svn-eyebrow { color: var(--mm-warning-text); }
+.svn-numbers { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+.svn-number { display: grid; }
+.svn-numbers .svn-big { font-weight: 800; font-variant-numeric: tabular-nums; }
+.svn-page .svn-big.svn-muted { color: var(--mm-text-muted); }
+.svn-warn { color: var(--mm-error-text); font-weight: 700; }
+.svn-way { box-sizing: border-box; width: 100%; min-height: 44px; padding: 7px 0; border: 0; background: transparent; color: var(--mm-text); font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.svn-way:hover .svn-title { text-decoration: underline; }
+.svn-way:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 8px; }
+.svn-way .svn-chip { flex: 0 0 auto; }
+.svn-way .svn-prow__main { gap: 1px; }
+.svn-meter { display: block; width: 100%; height: 8px; border-radius: 4px; background: var(--mm-surface-control-strong); overflow: hidden; }
+.svn-meter > .svn-meter__fill { display: block; height: 100%; background: var(--mm-primary); }
+.svn-glance { display: flex; align-items: center; }
+.svn-glance > .svn-prow { flex: 1 1 auto; width: auto; }
+.svn-glance > .svn-button { flex: 0 0 auto; margin-right: 12px; }
+.svn-dock.svn-live { display: flex; align-items: center; gap: 12px; border-top-color: var(--mm-warning-border); background: var(--mm-warning-bg); color: var(--mm-warning-text); }
+.svn-live .svn-muted { color: var(--mm-warning-text); }
+.svn-live .svn-live__title { font-size: calc(16 * var(--mm-px)); }
+@media (forced-colors: active) { .svn-meter { border: 1px solid CanvasText; } .svn-meter > .svn-meter__fill { background: Highlight; forced-color-adjust: none; } }
+
 /* ------------------------------------------------------------ Phone */
 html[data-student-layout='phone'] .svn-page { padding: 12px 12px 24px; display: grid; gap: 12px; }
 html[data-student-layout='phone'] .svn-page[data-docked] { padding-bottom: 84px; }
@@ -139,6 +166,10 @@ html[data-student-layout='phone'] .svn-tabs--four .svn-tab[aria-selected='true']
 html[data-student-layout='phone'] .svn-tabs--four .svn-tab__n { display: block; }
 .svn-dock { position: fixed; left: 0; right: 0; bottom: var(--sv-bar-height, calc(64px + env(safe-area-inset-bottom))); z-index: 20; box-sizing: border-box; padding: 8px 12px; border-top: 1px solid var(--mm-border-soft); background: var(--mm-surface); }
 .svn-dock .svn-button { width: 100%; min-height: 52px; }
+.svn-live .svn-button { flex: 0 0 auto; width: auto; min-width: 96px; }
+html[data-student-layout='phone'] .svn-page .svn-headrow { align-items: center; justify-content: space-between; margin: 0 4px 6px; }
+html[data-student-layout='phone'] .svn-page .svn-big { font-size: calc(30 * var(--mm-px)); }
+html[data-student-layout='phone'] .svn-page .svn-big--words { font-size: calc(18 * var(--mm-px)); }
 
 /* ------------------------------------------------------------ Accommodations: today's two classes, on the page itself */
 .svn-page.mathmaster-support-large-text { font-size: calc(17 * var(--mm-px)); }

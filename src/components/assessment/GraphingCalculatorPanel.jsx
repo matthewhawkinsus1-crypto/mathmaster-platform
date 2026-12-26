@@ -1016,13 +1016,17 @@ export default function GraphingCalculatorPanel({
   const sized = expanded
     ? { width: Math.max(0, viewportSize.width - 2 * GRAPHING_PANEL_SIZE.margin), height: Math.max(0, viewportSize.height - 2 * GRAPHING_PANEL_SIZE.margin) }
     : clampCalculatorSize({ ...(panelSize || GRAPHING_PANEL_SIZE), ...window_ });
-  const panelWidth = sized.width;
-  const panelHeight = sized.height;
+  // The new student view's question frame opens it beside the work, in a size that fits there, until the student moves
+  // or resizes it (next/questionCalculatorPlace.js). None on a phone, at full size, or with that view off.
+  const room = globalThis.__NEW_STUDENT_VIEW__ && floating && !narrow && !expanded ? globalThis.mathmasterCalculatorPlace?.dock() ?? null : null;
+  const docked = globalThis.__NEW_STUDENT_VIEW__ && room && !position;
+  const panelWidth = globalThis.__NEW_STUDENT_VIEW__ && room && !panelSize ? room.width : sized.width;
+  const panelHeight = globalThis.__NEW_STUDENT_VIEW__ && room && !panelSize ? room.height : sized.height;
   const panelDimensions = () => ({ panelWidth, panelHeight, ...window_ });
   // It opens at the lower-left on the STAAR screen, over the question, as the test's does; at the lower-right on an
   // ordinary assignment (`openCorner`). Full size always fills the window from its top-left.
   const firstCorner = CALCULATOR_CORNERS.includes(openCorner) ? openCorner : 'bottom-left';
-  const placed = position && !expanded
+  const placed = globalThis.__NEW_STUDENT_VIEW__ && docked ? { x: room.x, y: room.y } : position && !expanded
     ? clampCalculatorPosition({ ...position, ...panelDimensions() })
     : calculatorCornerPosition(expanded ? 'bottom-left' : firstCorner, { ...panelDimensions(), margin: expanded ? GRAPHING_PANEL_SIZE.margin : 16 });
   // A focused answer box (or anything else focused outside the panel) is never left behind it (WCAG 2.4.11): the
@@ -1249,7 +1253,7 @@ export default function GraphingCalculatorPanel({
           role="dialog"
           aria-labelledby={`${baseId}-title`}
           tabIndex={-1}
-          data-graphing-calculator={floating ? (narrow ? 'fullscreen' : 'floating') : (narrow ? 'sheet' : 'drawer')}
+          data-graphing-calculator={floating ? (narrow ? 'fullscreen' : globalThis.__NEW_STUDENT_VIEW__ && docked ? 'docked' : 'floating') : (narrow ? 'sheet' : 'drawer')}
           // A stop in the host's Tab round (the secure exam's), between the
           // two stops around it.
           data-exam-tool-panel={onTabOut ? TOOL : undefined}
