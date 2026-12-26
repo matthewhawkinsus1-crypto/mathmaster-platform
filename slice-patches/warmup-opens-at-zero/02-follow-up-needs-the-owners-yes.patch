@@ -1,0 +1,151 @@
+diff --git a/docs/plans/switch-ledger/notes/warmup-zero-lead-kept.md b/docs/plans/switch-ledger/notes/warmup-zero-lead-kept.md
+index 0a807b6a38b0a0d152cd774f6395cc6f6976e5db..dfc7229e353e2f81487e5cd9058fdb9b63ba1829 100644
+--- a/docs/plans/switch-ledger/notes/warmup-zero-lead-kept.md
++++ b/docs/plans/switch-ledger/notes/warmup-zero-lead-kept.md
+@@ -8,6 +8,15 @@ Box **d**, a fix. No switch: it takes effect when it is deployed.
+ 
+ **Every other place that reads the stored number already keeps 0:** the review's own box, Duplicate, the student's timer (`src/assignmentLifecycle.js`), Close and Reopen in class, and the server's deadlines (both `functions/shared/sectionDeadline.mjs`). A new lesson stores a 0 as 0. Question repair does not touch it.
+ 
+-**Left as they are, for a decision:** a NEW lesson saved with the box empty stores 0, not 7. And giving a lesson to a class through a fresh review (a Library lesson, or a class that needs its own copy) opens that review at 7, whatever the lesson holds; the teacher sees that box before they create it.
++## The follow-up: two more places
++
++**It needs the owner's yes before it lands.** Box **d**, no switch.
++
++| | Before | After |
++|---|---|---|
++| A new lesson saved with "Open before class (minutes)" empty | The Warm-Up opens as class starts (0) | It opens 7 minutes before, as when a lesson is edited |
++| A lesson given to a class through Dates & Classes (a Library lesson, or one more class), when the lesson has its own number | The review opens at 7 | The review opens with the lesson's number |
++
++No stored lesson is changed. The teacher sees the number in the review before the lesson is created.
+ 
+ Held by `tests/platform/warmupZeroLeadKept.test.mjs`, which runs the review's own Save.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 370c31c46f0f208faee8f4102cbd62f87004f890..9ce101f51a062b9160294e7a0c965249fff76885 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -23,6 +23,7 @@
+ {"key":"57c5b57a8c897732","at":"+665","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"5c57ab464363787e","at":"+263","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"5c5a2de0be8bb438","at":"+841,3","box":"d","what":"Fix: a Warm-Up set to open 0 minutes before class stays 0 when the lesson is edited (warmupZeroLeadKept.test.mjs)."},
++{"key":"5d0b6df40e929938","at":"+1365","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"68ee130bc6f46ccc","at":"+655","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"6fab137ccb394394","at":"+1361","box":"d","what":"The browser's own two writes removed: the server writes the lesson and the records in one transaction (notes/question-repair-on-the-server.md)"},
+@@ -32,6 +33,7 @@
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"89539258af9fab4a","at":"+344,2","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 6ef4a1be8abf25416b284575198df49bbb76525d..1756f7df192737c5831b25613ec66b2ab47f692e 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -341,7 +341,8 @@ export function createAssignmentActions(scope) {
+       const assignmentType = getStoredAssignmentTypeProjection(reviewedV5);
+ 
+       const warmupEnabled = hasWarmupSection && teacherReview.warmupEnabled !== false;
+-      const requestedWarmupLeadMinutes = Number(teacherReview.warmupMinutesBeforeStart);
++      // An empty box is not a 0: it is the usual 7, as it is when a lesson is edited.
++      const requestedWarmupLeadMinutes = String(teacherReview.warmupMinutesBeforeStart ?? '').trim() ? Number(teacherReview.warmupMinutesBeforeStart) : NaN;
+       const warmupMinutesBeforeStart = Math.max(
+         0,
+         Number.isFinite(requestedWarmupLeadMinutes) ? requestedWarmupLeadMinutes : 7,
+@@ -1361,7 +1362,7 @@ export function createAssignmentActions(scope) {
+         authoringWarnings: prepared.warnings,
+       },
+       'Library',
+-      draftOverrides,
++      { warmupMinutesBeforeStart: assignment.warmup?.minutesBeforeStart ?? 7, ...draftOverrides },
+       { sourceContentLineage: assignment.contentLineage || null, sourceAssignmentId: assignment.id || null },
+     );
+     if (opened !== true) throw new Error(opened?.error || 'Could not open Assignment Review for this saved assignment.');
+diff --git a/tests/platform/warmupZeroLeadKept.test.mjs b/tests/platform/warmupZeroLeadKept.test.mjs
+index fe8184baf2be6f8206dce3e0e120f8eef6672bd0..c8077c04846c95c017fef5bd527a2aeb2597db1c 100644
+--- a/tests/platform/warmupZeroLeadKept.test.mjs
++++ b/tests/platform/warmupZeroLeadKept.test.mjs
+@@ -48,7 +48,7 @@ before(async () => {
+ });
+ after(() => app?.server.close());
+ 
+-const actionsFor = ({ preflight, assignments = [] }) => {
++const actionsFor = ({ preflight, assignments = [], scope = {} }) => {
+   const errors = [];
+   const said = (...words) => errors.push(words.join(': '));
+   return {
+@@ -57,7 +57,7 @@ const actionsFor = ({ preflight, assignments = [] }) => {
+       authoringKit: async () => app.kit, requireAuthoringKit: () => app.kit, fetchAssignments: async () => [],
+       toastSuccess: () => {}, toastError: said, toastWarning: () => {}, toastInfo: () => {}, answerNotices: () => {}, assignmentFolderPaths: [],
+       setAssignmentPreflight: () => {}, setAssignmentPreflightBusy: () => {}, assignmentPreflight: preflight,
+-      user: { uid: 'teacher-uid', email: 'teacher@example.test' }, assignments, allStudents: [], classes: CLASSES,
++      user: { uid: 'teacher-uid', email: 'teacher@example.test' }, assignments, allStudents: [], classes: CLASSES, ...scope,
+     }),
+   };
+ };
+@@ -92,16 +92,22 @@ test('an empty box, or one that is not a number, is still the usual 7; a negativ
+   assert.equal((await edited(12)).minutesBeforeStart, 12);
+ });
+ 
+-test('a new lesson stores 0, and so does its Duplicate', async () => {
+-  const create = actionsFor({ preflight: { mode: 'create' } });
+-  await create.actions.confirmAssignmentPreflight({
+-    draft: { assignedClassIds: [], warmupEnabled: true, warmupMinutesBeforeStart: '0', warmupInstructionDate: DAY },
++/** A new lesson created, with `typed` in the box: what is stored as the Warm-Up. */
++const created = async (typed) => {
++  const { actions, errors } = actionsFor({ preflight: { mode: 'create' } });
++  const count = app.recording.batched.length;
++  await actions.confirmAssignmentPreflight({
++    draft: { assignedClassIds: [], warmupEnabled: true, warmupMinutesBeforeStart: typed, warmupInstructionDate: DAY },
+     assignmentV5: compileTeacherImport(LESSON).model.assignmentV5,
+   });
+-  assert.deepEqual(create.errors, []);
+-  const made = app.recording.batched.filter(({ data }) => data.sections);
++  assert.deepEqual(errors, []);
++  const made = app.recording.batched.slice(count).filter(({ data }) => data.sections);
+   assert.equal(made.length, 1, 'one lesson');
+-  assert.equal(made[0].data.warmup.minutesBeforeStart, 0);
++  return made[0].data.warmup;
++};
++
++test('a new lesson stores 0, and so does its Duplicate', async () => {
++  assert.equal((await created('0')).minutesBeforeStart, 0);
+ 
+   const copy = actionsFor({ preflight: null });
+   const count = app.recording.created.length;
+@@ -122,3 +128,34 @@ test('a 0-minute Warm-Up opens as class starts, and closing or reopening it in c
+   });
+   assert.equal(warmup.minutesBeforeStart, 0, 'Close and Reopen in class keep it');
+ });
++
++test('a new lesson saved with the box empty has the usual 7, as an edited one does', async () => {
++  for (const typed of ['', ' ', null, undefined, 'soon']) assert.equal((await created(typed)).minutesBeforeStart, 7, `typed ${JSON.stringify(typed)}`);
++  assert.equal((await created('-3')).minutesBeforeStart, 0);
++  assert.equal((await created('12')).minutesBeforeStart, 12);
++});
++
++test("giving a lesson to a class opens the review with the lesson's own number", async () => {
++  /** Dates & Classes saved with class c1 ticked: what the review opens with. */
++  const opened = async (lesson) => {
++    const reviews = [];
++    const { actions, errors } = actionsFor({
++      preflight: null, assignments: [lesson],
++      scope: {
++        openAssignmentPreflight: (_inspected, _source, draft) => { reviews.push(draft); return true; }, setEditingAssignmentId: () => {},
++        editingAssignmentDates: { dueAt: `${DAY}T23:59`, lateDueAt: '', assignedClassIds: ['c1', ...(lesson.assignedClassIds || [])] },
++      },
++    });
++    await actions.handleSaveAssignmentDates(lesson.id);
++    assert.deepEqual(errors, []);
++    assert.equal(reviews.length, 1, 'one review');
++    return reviews[0].warmupMinutesBeforeStart;
++  };
++  const library = (minutes) => ({ ...stored(minutes), assignedClassIds: [], assignedClassPeriods: [] });
++  const otherClass = (minutes) => ({ ...stored(minutes), assignedClassIds: ['c2'], assignedClassPeriods: ['Period 2'] });
++  for (const kind of [library, otherClass]) {
++    assert.equal(await opened(kind(0)), 0);
++    assert.equal(await opened(kind(12)), 12);
++    assert.equal(await opened({ ...kind(0), warmup: undefined }), 7, 'a lesson that holds no number');
++  }
++});

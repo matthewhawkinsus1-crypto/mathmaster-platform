@@ -1,18 +1,19 @@
 # Teacher settings, step 1: the patch
 
-The page: `docs/handoffs/lanes/teacher-settings-step-1.md`. Everything is behind `TEACHING_SETTINGS`, which is off. This is the second cut, after audit eight. It replaces `02bb0bd3cf09`.
+The page: `docs/handoffs/lanes/teacher-settings-step-1.md`. Everything is behind `TEACHING_SETTINGS`, which is off. This is the third cut. It replaces `02bb0bd3cf09` (before audit eight) and `0ebdd183a6a3` (the same as this one, before the Warm-Up fix).
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: `07714767a9efbe4c4228b389490c7c531bb4f1bf`) | | `8ef84cfa02596463030f37e264eafe6d16f699db` |
-| `01-teacher-settings-step-1.patch` | `0ebdd183a6a3cfc09f0abaf79ff4664f79e48a122a2afa788b426fad2811023a` | `1e21b48ae480e84c7500b8a2909259cbaedb80e0` |
+| (the base: `07714767a9ef` with `slice-patches/warmup-opens-at-zero/01`) | | `dacec77c59e276e9d264c17c3f5476febc696f69` |
+| `01-teacher-settings-step-1.patch` | `6456e4075f00e195eb66318a27f424aa05bd76d2c3e2403151a424baacc236b6` | `aed429148ccf0b28ece3769af0541d100e384d46` |
 
 The tree is `git write-tree` after `git apply --index`.
 
-## New in this cut
+## New since the cut that was audited
 
 1. **No setting reaches a lesson with a Test.** Assignment Review opens it with today's dates and minutes, so Corrections and the Retest end as they do today. The teacher can still change them there. The settings page says in one line that Tests keep their own dates. The test tries every setting at each end of what it allows.
 2. **No save leaves a class without sections.** A save or an undo is judged on the levels together, for each of the teacher's classes, and the refusal names the class. Choices stored that way all the same (a class that came from another teacher) give today's four sections, and stop no other change.
+3. **"Warm-Up opens before class" may be 0**, "as class starts". The Warm-Up patch keeps a 0.
 
 **The other settings, looked through for the same reach:** in Assignment Review, none reaches a lesson with a Test now. In Create and Assign, the Test section's three settings (on, questions, version) still fill the request the teacher copies out. They set no date and no window, so they are left.
 
@@ -23,7 +24,7 @@ The tree is `git write-tree` after `git apply --index`.
 | `npm run test:platform` | Still running when this was pushed; the result follows |
 | Emulator: callable isolation | Runs after the suite; the result follows |
 | Browser, switch on (`startingValuesJourneys.mjs`): laptop 1366 light, phone 390 dark, both teacher views | exit 0: 102 checks, 0 findings |
-| Switch ledger; lint | 0, every hunk box b; exit 0 |
+| Switch ledger; lint | 0; exit 0. Every hunk is box b, but the one beside the Warm-Up fix's line, which is that fix's d |
 | Build, switch off | All 825 files are byte for byte the base's |
 | Broken on purpose, the new parts | 8 of 8 caught |
 
@@ -31,7 +32,7 @@ From the first cut, not run again because no rule or record path changed: `npm r
 
 ## First load, gzip bytes
 
-The built files are the base's, so nothing grows: sign-in 137,460; Student Home 665,664; Teacher Home 784,119. With the switch **on** it was not measured.
+The built files are the base's, so nothing grows: sign-in 137,462; Student Home 665,669; Teacher Home 784,136. With the switch **on** it was not measured.
 
 **Not run:** `npm run build:firebase`, the other browser journeys, and the rest of `tests/integration`.
 

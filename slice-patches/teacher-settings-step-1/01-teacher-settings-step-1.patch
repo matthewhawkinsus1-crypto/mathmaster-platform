@@ -79,13 +79,13 @@ index 62ba280435b2db1a52f8ab5580f44695fb0e2f11..70e2218bbab95a45588d9ce2474912aa
  | `teamsSyncClasses` | One class's TEAMS gradebook sync state: linked TEAMS sections, sync settings and student matches. Record id: class id. | ID, grades | teacher emails and uid; district student numbers; Practice Pass and make-up grades raised per student; the grade rows of the last sync step | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/handoffs/lanes/teacher-settings-step-1.md b/docs/handoffs/lanes/teacher-settings-step-1.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..4f0a7de2c5fd4ad71670fab28a4b96b6bbbdced6
+index 0000000000000000000000000000000000000000..83077c95f0214c7f1de094203e192990cb34c73e
 --- /dev/null
 +++ b/docs/handoffs/lanes/teacher-settings-step-1.md
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,74 @@
 +# Lane: Teacher settings, step 1: starting values for a new lesson
 +
-+Branch `claude/lane-teacher-settings-step-1`. The patch is cut on `07714767a9ef`. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 1 of part 7. **It ships switched off. Turning it on is its own question.**
++Branch `claude/lane-teacher-settings-step-1`. The patch is cut on the Warm-Up 0 minutes patch (tree `dacec77c59e2`). The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 1 of part 7. **It ships switched off. Turning it on is its own question.**
 +
 +## What a teacher gets, once it is on
 +
@@ -154,11 +154,9 @@ index 0000000000000000000000000000000000000000..4f0a7de2c5fd4ad71670fab28a4b96b6
 +- One line: `TEACHING_SETTINGS` in `functions/shared/teachingSettingsSwitch.mjs`. The website and the functions both read it, so both are deployed. Functions first: until they are, the page says the choices could not load and new lessons have today's values.
 +- The rules for the new collections are the closed default written out: no browser reads or writes them.
 +
-+## Found on the way, not changed here
++## Found on the way
 +
-+Editing a lesson whose Warm-Up opens 0 minutes before class saves it as 7 (`Math.max(0, Number(draft.warmupMinutesBeforeStart) || 7)`, `src/app/teacher/workspaceAssignmentActions.js`). It is on the base too. So that a starting value cannot be changed by it, "Warm-Up opens before class" starts at 1.
-+
-+It is fixed in its own patch, `slice-patches/warmup-opens-at-zero/`. Once that lands, the setting may start at 0: change its `min` in `functions/shared/teachingSettings.mjs`.
++Editing a lesson whose Warm-Up opens 0 minutes before class saved it as 7. It is fixed in its own patch, `slice-patches/warmup-opens-at-zero/`, which lands first. This patch is cut on it, so "Warm-Up opens before class" starts at 0: as class starts.
 diff --git a/docs/plans/2026-12-10-rules-permissions-sorted.md b/docs/plans/2026-12-10-rules-permissions-sorted.md
 index a9c8a8b1f2df50b25e63270f808cbd0bdd4b5731..1da48d39f538aa47377ab769c884e01ee36ccf49 100644
 --- a/docs/plans/2026-12-10-rules-permissions-sorted.md
@@ -576,12 +574,12 @@ index 0000000000000000000000000000000000000000..d3f4bebef13dae79d26b5f551e861b5b
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7ae61a615d6d35987c9fad2a8bffa18c6b37b353
+index 0000000000000000000000000000000000000000..f4074c5d2a925003cd4392025271e00ba03d0036
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e4883e7dfe1581b3","at":"+1,194 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"7d9d3c815e7c4ba6","at":"+1,193 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsStore.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsStore.mjs.json
 new file mode 100644
@@ -693,10 +691,18 @@ index 81d7f8d66ab254fc7fc58f09102ae634663797e5..c9f8d93bb200819fc1b70914c5717162
  {"key":"e83cfef0132132ed","at":"+37","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"},
  {"key":"f8e39bc84f3f2fe3","at":"+68","box":"a","what":"NEEDS THE OWNER'S YES. New view only: draws Setup, Class settings"}
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 26cfeb152d4e123164281f6240ac23cb46ae86b2..de19f7d6d21fc4209b4a40d556c47f9ae737a696 100644
+index 370c31c46f0f208faee8f4102cbd62f87004f890..608c8520d3dc1430fe50c53169238c0b6d427eac 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -16,6 +16,7 @@
+@@ -2,6 +2,7 @@
+ {"key":"0ceb7a712518ac0b","at":"+645,4","box":"a","what":"owner's yes to Q322, 23 December: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"},
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
+ {"key":"139cd9d9885b7e23","at":"+1212,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
++{"key":"17afda8a21976864","at":"+875,2","box":"d","what":"Fix: a Warm-Up set to open 0 minutes before class stays 0 when the lesson is edited (warmupZeroLeadKept.test.mjs). Beside it, behind TEACHING_SETTINGS, which is off: its closing minutes (notes/teacher-settings-step-1.md)."},
+ {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"25e2dcf22886edbc","at":"+1432","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -16,6 +17,7 @@
  {"key":"3d5a0967a3bd96c5#2","at":"+653","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"3d5a0967a3bd96c5#3","at":"+658","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
@@ -704,14 +710,14 @@ index 26cfeb152d4e123164281f6240ac23cb46ae86b2..de19f7d6d21fc4209b4a40d556c47f9a
  {"key":"48ac196d0b600ab3","at":"+1002,2","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
  {"key":"48b8d9498db0bace","at":"+1426,11","box":"a","what":"owner's yes to Q322, 23 December: a Library lesson saved with no class ticked says to choose a class, and saves nothing (notes/assign-needs-a-class.md)"},
  {"key":"519834f391b7009c","at":"+659","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-@@ -45,6 +46,7 @@
- {"key":"c621c5a195d4e878","at":"+52,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
- {"key":"cf0dd13e871dcda8","at":"+768","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"d1daeed42409bd3d","at":"+1353,7","box":"d","what":"After its own check the screen asks the server once, with the lesson and its source only, and writes nothing itself (notes/question-repair-on-the-server.md)"},
-+{"key":"d4c14e33c41c51c6","at":"+872","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
- {"key":"d6cd135cf6f1ea3a","at":"+53","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
- {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
- {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+@@ -28,7 +30,6 @@
+ {"key":"6fab137ccb394394","at":"+1361","box":"d","what":"The browser's own two writes removed: the server writes the lesson and the records in one transaction (notes/question-repair-on-the-server.md)"},
+ {"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"71ed99f696e207c2","at":"+1296","box":"a","what":"The review's heading says the title once, for the owner's yes (notes/review-title-once.md)"},
+-{"key":"84222a0524899e99","at":"+874","box":"d","what":"Fix: a Warm-Up set to open 0 minutes before class stays 0 when the lesson is edited (warmupZeroLeadKept.test.mjs)."},
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 index 2a61743b68fc59e0fc1e8e3214732f503c73b050..828c674b5f6f91799ee331ae943ce51067c12152 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
@@ -781,12 +787,12 @@ index 0000000000000000000000000000000000000000..a6cf6b618cabd4e067d3d3a0ee856266
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/startingValues/WarmupCloseMinutes.jsx.json b/docs/plans/switch-ledger/src/components/teacher/startingValues/WarmupCloseMinutes.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..0b83562c5468597f3851651244f453a626966f44
+index 0000000000000000000000000000000000000000..92954366a21a93a32d32e31d732095b82a0d68cb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/startingValues/WarmupCloseMinutes.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"26b320577a121f70","at":"+1,20 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"82044158a8087799","at":"+1,20 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/startingValues/startingValues.css.json b/docs/plans/switch-ledger/src/components/teacher/startingValues/startingValues.css.json
 new file mode 100644
@@ -872,10 +878,10 @@ index 4c5941fc61fa1c3a72cb2b0c52f63d785ae3eeb8..44f18e87f00c2a78eedbed43f3503ec6
  );
 diff --git a/functions/shared/teachingSettings.mjs b/functions/shared/teachingSettings.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..42dc87951a8cba0b05da928ef13bd2603f9e18c2
+index 0000000000000000000000000000000000000000..07890c790e5213fd381ebb184c60adde8f3f7014
 --- /dev/null
 +++ b/functions/shared/teachingSettings.mjs
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,193 @@
 +/*
 + * TEACHER SETTINGS: THE LIST, AND HOW THE LEVELS COMBINE
 + * (docs/plans/teacher-settings-design.md, parts 1 to 3; step 1 of part 7).
@@ -956,8 +962,7 @@ index 0000000000000000000000000000000000000000..42dc87951a8cba0b05da928ef13bd260
 +    pick(`${role}Door`, 'S23', 'opening', `${label} starts`, `Whether ${label} is open when the lesson opens, or waits for you to open it in class.`, 'open', DOORS, false))),
 +  ...[['classwork', 'Classwork', 'automatic'], ['practice', 'Practice', 'off']].map(([role, label, today]) => (
 +    pick(`${role}Tips`, 'S24', 'opening', `Tips in ${label}`, `Whether students see tips beside ${label} questions.`, today, TIPS, false))),
-+  // From 1: Assignment Review saves a 0 here as 7 when a lesson is edited later.
-+  number('warmupOpensBefore', 'S25', 'minutes', 'Warm-Up opens before class', 'The Warm-Up opens this many minutes before class starts.', 7, { min: 1, max: 30, unit: 'minutes', touchesGrade: false }),
++  number('warmupOpensBefore', 'S25', 'minutes', 'Warm-Up opens before class', 'The Warm-Up opens this many minutes before class starts.', 7, { min: 0, max: 30, unit: 'minutes', touchesGrade: false, zero: 'as class starts' }),
 +  number('warmupClosesAfter', 'S26', 'minutes', 'Warm-Up closes after class starts', 'The Warm-Up closes this many minutes after class starts.', 10, { min: 1, max: 60, unit: 'minutes', touchesGrade: true }),
 +  number('exitTicketMinutes', 'S27', 'minutes', 'Time for the exit ticket', 'Students have this many minutes to work on the exit ticket.', 10, { min: 1, max: 20, unit: 'minutes', touchesGrade: true }),
 +  number('exitTicketClosesBefore', 'S28', 'minutes', 'Exit ticket closes before the bell', 'The exit ticket closes this many minutes before the bell.', 5, { min: 0, max: 15, unit: 'minutes', touchesGrade: true, zero: 'at the bell' }),
@@ -1508,7 +1513,7 @@ index 1a1c6e69fac8d8b302b97bfa61829deeb9ad9a2d..c36ec04011ea4295405219f9a8e9ad1b
            // As the navigation opens a screen: a one-class screen (Weekly Path, Pacing) with no class chosen opens on a real class.
            onOpenTab={(tab, tabView = null) => {
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 9aeb6064dacb63a5a0883838e4ef689660d16cee..d9aa1ebbd292ab97ffb3ec78c561f7d7a3c6314f 100644
+index 6ef4a1be8abf25416b284575198df49bbb76525d..01f587aaa4374bd0c95f08ef382395b00014e17e 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
 @@ -424,6 +424,7 @@ export function createAssignmentActions(scope) {
@@ -1519,10 +1524,10 @@ index 9aeb6064dacb63a5a0883838e4ef689660d16cee..d9aa1ebbd292ab97ffb3ec78c561f7d7
            instructionDate: warmupInstructionDate,
            instructionDatesByClassPeriod: warmupInstructionDatesByClassPeriod,
            closedByClassId: {},
-@@ -869,6 +870,7 @@ export function createAssignmentActions(scope) {
+@@ -872,6 +873,7 @@ export function createAssignmentActions(scope) {
          ...(existing.warmup || {}),
          enabled: hasWarmup && draft.warmupEnabled !== false,
-         minutesBeforeStart: Math.max(0, Number(draft.warmupMinutesBeforeStart) || 7),
+         minutesBeforeStart: Math.max(0, Number.isFinite(warmupLeadMinutes) ? warmupLeadMinutes : 7),
 +        ...(globalThis.__TEACHING_SETTINGS__ && draft.warmupCloseMinutesAfterStart != null ? { closeMinutesAfterStart: Math.max(1, Math.round(Number(draft.warmupCloseMinutesAfterStart)) || 10) } : {}),
          instructionDate: draft.warmupInstructionDate || existing.warmup?.instructionDate || null,
          instructionDatesByClassPeriod: draft.warmupInstructionDatesByClassPeriod || existing.warmup?.instructionDatesByClassPeriod || {},
@@ -2031,7 +2036,7 @@ index 0000000000000000000000000000000000000000..64f22d58c2cdb9a60567de7d1f144183
 +
 diff --git a/src/components/teacher/startingValues/WarmupCloseMinutes.jsx b/src/components/teacher/startingValues/WarmupCloseMinutes.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..0f83fad2b9385a8292a48597d8233f474b389c48
+index 0000000000000000000000000000000000000000..7c86f540a019f90ab990658603010a2978b1f907
 --- /dev/null
 +++ b/src/components/teacher/startingValues/WarmupCloseMinutes.jsx
 @@ -0,0 +1,20 @@
@@ -2050,7 +2055,7 @@ index 0000000000000000000000000000000000000000..0f83fad2b9385a8292a48597d8233f47
 +        <input type="number" min="1" max="60" value={minutes} onChange={(event) => { const { value } = event.target; setDraft((current) => ({ ...current, warmupCloseMinutesAfterStart: value })); }} style={inputStyle} />
 +      </label>
 +      <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
-+        The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins and closes {minutes || 10} minutes after it starts, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.
++        The Warm-Up opens {String(draft.warmupMinutesBeforeStart ?? 7).trim() === '0' ? 'as that class begins' : `${draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins`} and closes {minutes || 10} minutes after it starts, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.
 +      </p>
 +    </>
 +  );
@@ -2931,10 +2936,10 @@ index 3510387db67a322e5ec0fc94f855ab29db9105fc..c884cfd619ece843fb7c75594b1d0eec
    'functions/lib/assignmentKeyShadow.js': ['assignmentKeys'],
 diff --git a/tests/platform/startingValues.test.mjs b/tests/platform/startingValues.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6303f6aaa6cf08e245459ba9e5b526d3d35a9983
+index 0000000000000000000000000000000000000000..87ae751acc562c93c5594a8b66400d3ddf6f4566
 --- /dev/null
 +++ b/tests/platform/startingValues.test.mjs
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,115 @@
 +// FILLING A NEW LESSON WITH A TEACHER'S STARTING VALUES
 +// (src/platform/assignments/startingValues.js): only the boxes nobody touched.
 +import test from 'node:test';
@@ -2975,6 +2980,12 @@ index 0000000000000000000000000000000000000000..6303f6aaa6cf08e245459ba9e5b526d3
 +  assert.deepEqual(filledSettings(record, last, today, ALL), ['dueDays', 'lateDays', 'practiceDoor', 'warmupClosesAfter', 'exitTicketMinutes']);
 +  // A section the lesson does not have is not spoken of.
 +  assert.deepEqual(filledSettings(record, last, today, ['classwork']), ['dueDays', 'lateDays']);
++});
++
++test('a Warm-Up that opens as class starts fills 0, and says so', () => {
++  const { record, last } = fillReview(draft(), today, reviewFilling(resolveTeachingSettings({ class: { warmupOpensBefore: 0 } }), NOW));
++  assert.equal(record.warmupMinutesBeforeStart, 0);
++  assert.deepEqual(filledSettings(record, last, today, ALL), ['warmupOpensBefore']);
 +});
 +
 +test('no late work leaves the last late day blank', () => {
@@ -3068,10 +3079,10 @@ index b6b63f63c5074d3b9d23a59b33c2cffc8f029f9d..ddc067bedde7765a2f0c57aef2a29719
    "walkthroughSessions": "a teacher's walkthrough pace",
 diff --git a/tests/platform/teachingSettings.test.mjs b/tests/platform/teachingSettings.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..424710b7c9f777cf065a30d4320f790f5143d49d
+index 0000000000000000000000000000000000000000..444289297128c7d4b9671f3ba61e91a44ebc0969
 --- /dev/null
 +++ b/tests/platform/teachingSettings.test.mjs
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,158 @@
 +// A TEACHER'S STARTING VALUES FOR A NEW LESSON
 +// (docs/plans/teacher-settings-design.md, step 1): off as shipped, every
 +// default is today's, and the list holds nothing part 2 forbids.
@@ -3181,6 +3192,8 @@ index 0000000000000000000000000000000000000000..424710b7c9f777cf065a30d4320f790f
 +  assert.equal(teachingSetting('passingScore'), null);
 +  assert.equal(teachingSettingWords('dueDays', 1), '1 day');
 +  assert.equal(teachingSettingWords('lateDays', 0), 'no late work');
++  assert.ok(teachingSettingAllows('warmupOpensBefore', 0));
++  assert.equal(teachingSettingWords('warmupOpensBefore', 0), 'as class starts');
 +});
 +
 +test('the class wins over all classes, and today is last', () => {

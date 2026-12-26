@@ -13,8 +13,8 @@ A small fix on its own, with no switch. Saving Review / Edit Setup stored 7 for 
 |---|---|
 | A new lesson; Duplicate; the review's own box; the student's timer; Close and Reopen in class; the server's deadlines | Kept already |
 | Question repair | Does not touch it |
-| A new lesson saved with the box **empty** | Stores 0, not 7. Left as it is |
-| Giving a lesson to a class through a fresh review (a Library lesson, or a class that needs its own copy) | The review opens at 7, whatever the lesson holds. The teacher sees the box first. Left as it is |
+| A new lesson saved with the box **empty** | Stores 0, not 7. The follow-up changes it |
+| Giving a lesson to a class through a fresh review (a Library lesson, or a class that needs its own copy) | The review opens at 7, whatever the lesson holds. The teacher sees the box first. The follow-up changes it |
 
 ## Results on the end tree
 
@@ -29,4 +29,27 @@ No server code is touched, so no emulator group was run.
 
 ## Beside the teacher settings patch
 
-Both patches change neighbouring lines in `workspaceAssignmentActions.js` (the Warm-Up block of an edited lesson), so whichever lands second does not apply as it stands. The answer is to keep both lines, `minutesBeforeStart` from this patch and `closeMinutesAfterStart` from that one, then rerun the switch ledger.
+This one lands first. The teacher settings patch is cut on its tree.
+
+## The follow-up: patch 02, only with the owner's yes
+
+| Patch | sha256 | Tree |
+|---|---|---|
+| (the base: patch 01's tree) | | `dacec77c59e276e9d264c17c3f5476febc696f69` |
+| `02-follow-up-needs-the-owners-yes.patch` | `22df0d5f4577d289991ee734be6e5e3e705504a0543e762eaa5502eb643ecf27` | `21fde6570d2f591c2deaab7bf9251ed8e6e06583` |
+
+It also applies after the teacher settings patch (tree `5489a2707ca8a6a0d9228d35f0374ceffa094160`).
+
+| | Before | After |
+|---|---|---|
+| A new lesson saved with "Open before class (minutes)" empty | The Warm-Up opens as class starts (0) | It opens 7 minutes before, as when a lesson is edited |
+| A lesson given to a class through Dates & Classes (a Library lesson, or one more class), when the lesson has its own number | The review opens at 7 | The review opens with the lesson's number |
+
+No stored lesson is changed. With teacher settings switched **on**, a lesson whose own number is 7 can still be filled with the class's chosen minutes: the review cannot tell a 7 someone chose from the usual one. That is for whoever turns the settings on.
+
+| Check | Result |
+|---|---|
+| `warmupZeroLeadKept.test.mjs` | 6 pass; the 2 new ones fail without the change |
+| `npm run test:platform` | Not finished when this was pushed; the result follows |
+| Switch ledger; lint | 0, box d; exit 0 |
+| First load, gzip bytes, patch 01 to 02 | Sign-in 137,462 to 137,456; Student Home 665,669 to 665,670; Teacher Home 784,136 to 784,119 |
