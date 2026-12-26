@@ -1,7 +1,9 @@
-From 4c56fd42f9d2936c418b89b5c957afdff5c7cf1d Mon Sep 17 00:00:00 2001
+From 288a60dc4a1ac49694608eff91b3494d6eae4cdd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 17:42:32 +0000
+Date: Sat, 26 Dec 2026 14:09:48 +0000
 Subject: [PATCH] New student view: a section's name is not cut in two
+
+Cut again on f92c3c2183ee; its ledger records joined with main's.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
@@ -53,10 +55,10 @@ index 6b6b43c75..fbc5726a7 100644
                          <td className="svn-muted">{row.answeredText}</td>
                          <td className="svn-num"><NextGrade grade={row.grade} hidden={hidden} /></td>
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 46e0da5bd..3cd7fa822 100644
+index d44e36ab1..bd9867486 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
-@@ -90,12 +90,16 @@ const measure = (page, { least }) => page.evaluate((smallest) => {
+@@ -94,12 +94,16 @@ const measure = (page, { least }) => page.evaluate((smallest) => {
      .map((element) => `${element.getAttribute('aria-label') || element.textContent || element.id} ${box(element).height.toFixed(0)}px`);
    const dock = root.querySelector('.svn-dock');
    const bar = document.querySelector('[data-student-frame-places="bar"]');
@@ -72,15 +74,15 @@ index 46e0da5bd..3cd7fa822 100644
    { name: 'laptop-dark', width: 1366, height: 768, dark: true },
 +  { name: 'small laptop', width: 1024, height: 768 },
    { name: 'tablet', width: 800, height: 1100 },
-   { name: 'phone', width: 390, height: 844 },
+   { name: 'phone', width: 390, height: 844, student: '910004', query: '&teamsGrades=reopened', warmup: true },
    { name: 'phone-dark', width: 390, height: 844, dark: true },
-@@ -115,6 +119,7 @@ const look = async (size) => {
+@@ -119,6 +123,7 @@ const look = async (size) => {
      const problems = [
        Object.keys(counts).length ? `axe: ${JSON.stringify(counts)}` : '',
        m.sideways > 0 ? `scrolls sideways by ${m.sideways}px` : '',
 +      m.broken.length ? `on two lines: ${m.broken.join('; ')}` : '',
        m.small.length ? `too small: ${m.small.join('; ')}` : '',
-       phone && screen === 'assignment' && !(m.docked && m.dockGap < 1) ? `the docked button is ${m.dockGap}px from the bar` : '',
+       phone && (screen === 'assignment' || (screen === 'home' && size.warmup)) && !(m.docked && m.dockGap < 1) ? `the docked button is ${m.dockGap}px from the bar` : '',
      ].filter(Boolean);
 -- 
 2.43.0

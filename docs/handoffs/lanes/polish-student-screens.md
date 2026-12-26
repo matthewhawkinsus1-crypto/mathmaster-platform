@@ -935,6 +935,20 @@ Base by the lanes lead's note of 22:38 UTC: `claude/pr-third-set-25-december` (#
 
 **What was joined in 18, in full:** no line of `MyMathPathApp.jsx` and no line of `myMathPathLandmarks.mjs`; both are the same as before. 18 stands on 17: without 17 the code does not fit, which is what the audit saw when 17's record failed. Only rows of `MyMathPathApp.jsx.json` were joined with the third set's.
 
+### On main `f92c3c2183ee` (26 December): all approved patches apply, one cut again
+
+Base: main `f92c3c2183ee`, tree `ad62c9cc72ec`. **None of this lane's patches is on main yet. Folder `slice-patches/student-screens/on-main-f92c3c2183ee/`; it takes the place of `on-third-set/`.**
+
+- **Approved, 01 to 20 and 20b:** twenty files apply unchanged, same sha256 as in the table above. **10 is cut again:** `12a035401d5e58740a23361c83e6e85117d7e4a6414f8607134086fb52163449`; its added and removed lines are identical, only the lines around them moved. End tree `d6e911842471`. Ledger from main in one step 0; order test 14 of 14 after each.
+- **Waiting for the owner, 21 to 24:** unchanged, same sha256, tree after 24 `a8152fdb1f3f`.
+- **26-ROW-531-ONE-WAY-BACK** `16b8e6abf25d6325c1715ad3c9f6d219c30565d05881a64ff4ff28c2e7fb72c8`, tree `14ced1875e6b`. OWNER-GATED. One button goes back to a skipped question, in the bar; the card only says which question is next. `submitAndFinishJourneys.mjs` exit 0 with it; on the old lines exit 1, at the four checks that name it.
+- **27-ROW-209-SLOW-LINE-TIME-UP** `f1d56427b1070664552cd81d82df653578666bea3ece9948ee9e8aa00aebaafd`, tree `803341a32665`. OWNER-GATED. When time is up on a slow connection, "You can still answer, your time is taken when your answer arrives" goes away; "Your connection is slow right now." stays. `liveChallengeGame.mjs` exit 0 with it; on the old line exit 1, at that check only. Picture in `pictures/`. It shares no file with the student walk lane's 5 and 13 and applies on them unchanged.
+- **26b-RECORDS-JOIN** `51bc6dbf5f5b29173ea550c854e68abf0348c248c9e5744f5f8204f3998bb8ed`: ledger records only, needed only if 16 and 26 land in one step (ledger 1 without it, 0 with it). Not audited.
+- **25 waits:** the accessibility lane's held-Enter patch does not apply on this main yet (one ledger record).
+- The browser runs of 26 and 27 were on `5ef115b0ef92` (`07714767a9ef`, the fourth set, 11 to 20, these two), not on this main.
+- **The three jobs on `1cc39cffe1f9`** (the fourth set and 11 to 20b): 3 asked, 3 ran, 3 passed, 85 commands: `polish-screens` 59, `browser-accessibility-keyboard-and-names` 25, `submit-and-finish` 1. A first run of the first two was thrown away: another run of this lane changed the files under it. Both were run again alone.
+- **STILL RUNNING on `d6e911842471`, so not READY:** the browser jobs and the nearby platform tests. First load is still to be measured on this main.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
