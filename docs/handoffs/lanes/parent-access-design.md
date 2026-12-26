@@ -2,6 +2,15 @@
 
 Branch `claude/lane-parent-access-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 2026-12-26 UTC: a private supports page designed (section 9)
+
+- **Ruling received** through the lanes lead: the owner's yes to **Q563** (26 December; `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`). Supports, reduced work included, stay off the first parent login and off the printed family report. A private supports page inside the login is designed for later: off until a district turns it on, plain names only, a parent's own child only, never printed or emailed, and never telling a parent that the information does not exist. The integrator also asked what a parent reads when the class lesson has more questions than their child was given.
+- **Added:** section 9, with the words on screen, the family names, what is left out and why, who turns it on, the one new function, tests, and five questions (PA20 to PA24).
+- **Changed to match Q563:** the line every parent reads on a lesson no longer says "fewer questions"; due dates on the first login are the class's; the printed report carries no count of questions; PA4 is marked settled.
+- **For the integrator:** a teacher's screen can already show a "Family workload summary" to share, which gives the number of questions required (`src/components/student/WorkloadReceipt.jsx:12`). Q563 does not mention it. The design does not reuse it.
+- **Size:** 6 to 10 days, my judgment, not in the 55 to 87.
+- **Not run:** nothing. Read on `main` at `f92c3c2183ee`. Not read by the audit.
+
 ## 2026-12-23 UTC: three records added, days up to 55 to 87
 
 - **Verdict received** on `23a9d437b88e`: **CONFIRMED but for three things today's records cannot answer** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `a9cd22f26`). The audit read it and ran nothing. It did not check the law.
@@ -156,7 +165,7 @@ Texas Education Code §26.006(e) says a district using "any online learning port
 
 ## Questions for the owner
 
-In section 7 of the design, each with a recommendation. Open: PA1 to PA6, PA8 to PA12, and PA13 to PA19 for the login. PA7 became Q231. The wording half of PA5 is settled by Q232. PA17 is the approval of the login design; the count it waited for is done.
+In section 7 of the design, each with a recommendation. Open: PA1 to PA6, PA8 to PA12, PA13 to PA19 for the login, and PA20 to PA24 for the later supports page. PA4 is settled by Q563. **The integrator puts them to the owner, not this lane.** PA7 became Q231. The wording half of PA5 is settled by Q232. PA17 is the approval of the login design; the count it waited for is done.
 
 ## Needed from the integrator, only if PA9 is a yes
 

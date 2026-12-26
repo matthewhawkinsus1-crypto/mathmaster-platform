@@ -4,7 +4,7 @@
 **Read from:** `main` at `3c11bfcef`. Statements about "today" were checked in that code. Nothing was checked on the live system, so "today" means what the code does, not what is deployed or switched on.
 **The legal parts are research, not legal advice.** Section 5 lists what an attorney must check.
 **Changed later on 2026-12-22,** after the research on the Texas parent-login law (`docs/commercial/legal-research/17-parent-login-26-006.md` on `claude/lane-legal-research` at `94760c7a058a`). Sections 6 and 7 are rewritten. The short answer and a few lines in sections 2, 3 and 5 are corrected to match.
-**Added after your yes to Q236** (about 23:24 UTC): section 8, the design of the parent login. Its statements about today were read on `main` at `870b3d781`. Building it waits for your approval (**PA17**). Corrected the same night after an independent audit (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `e651d2daf`), and again on 2026-12-23 after the legal research lane read section 8. That second reading **changed my recommendation on PA14 and PA15**, and softened PA10. Later on 2026-12-23 the audit found three promises that today's records cannot keep. What each one needs is now in section 8, and the days went up.
+**Added after your yes to Q236** (about 23:24 UTC): section 8, the design of the parent login. Its statements about today were read on `main` at `870b3d781`. Building it waits for your approval (**PA17**). Corrected the same night after an independent audit (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `e651d2daf`), and again on 2026-12-23 after the legal research lane read section 8. That second reading **changed my recommendation on PA14 and PA15**, and softened PA10. Later on 2026-12-23 the audit found three promises that today's records cannot keep. What each one needs is now in section 8, and the days went up. **On 2026-12-26,** after your yes to Q563, **section 9** was added: a private supports page for later. The line every parent reads on a lesson changed with it.
 
 ## The short answer
 
@@ -93,7 +93,7 @@ The rules are updated for the new role first (L1).
 | **Test results** | **Yes, after release** | Yes, the score | Never before the student has it. |
 | **Lessons and practice the child is given** | **Yes**, to look at only, without answer keys | No, first login | This is what the Texas parent-login law is about. |
 | **Test questions and answers** | **No on screen** | No | Would expose a test still in use. Texas parents may review a test in person after it is given (§26.006), so the school needs a way to do that. |
-| **Supports and accommodations** | **District decides.** Off to start | **Never on the report** | See below. |
+| **Supports and accommodations** | **Not on the first login** (Q563). Later, on a private page a district can turn on: section 9 | **Never on the report** | See below. |
 | **Conduct, attendance, integrity actions** | **No on screen** | No | The school's own systems and processes carry these. A grade set by a teacher shows as "Grade set by your teacher," without the reason. |
 | **Messages sent to this family** | **District decides** | No | Each parent sees only messages sent to **them**. Today's records do not say which parent received one, so this cannot be done safely yet. |
 
@@ -110,7 +110,7 @@ You settled that a goal is the student's, and that the teacher uses it as eviden
 
 Extra time, read-aloud or a shorter assignment can reveal a disability. A printed page travels in a backpack and gets left on a table. MathMaster already avoids this with students: the names they see never say IEP or 504 (`functions/shared/supportCatalog.mjs:82`).
 
-Parents do have a right to this information, and families of these students usually know the plan. The right place is the school's own IEP or 504 process. So the report leaves supports out **and does not hint at them**: no "shortened," no "modified."
+Parents do have a right to this information, and families of these students usually know the plan. The right place is the school's own IEP or 504 process. So the report leaves supports out **and does not hint at them**: no "shortened," no "modified," and no count of questions.
 
 ## 4. What may they never see?
 
@@ -250,7 +250,7 @@ Still open. PA13 to PA19 are new and belong to the login design in section 8.
 | **PA1** | Should the printed family report still be the first thing built? *(changed)* | **Yes,** because it is quick and useful. We never call it an answer to the parent-login law. |
 | **PA2** | Should only the **district** decide who is a parent? | **Yes.** Never a teacher alone, and never a code alone. |
 | **PA3** | Should a parent never see more, or sooner, than their child can see on screen? | **Yes.** |
-| **PA4** | Should supports and accommodations stay off the report completely? | **Yes.** The IEP or 504 process is the right place. |
+| **PA4** | Should supports and accommodations stay off the report completely? | **Settled: yes** (Q563, 26 December), and off the first login too. |
 | **PA5** | Should a student's goal stay off for parents until a district turns it on? *(the wording half is settled by Q232)* | **Yes.** |
 | **PA6** | Should the report leave out an overall average and point to the gradebook? | **Yes.** Two averages would cause arguments. |
 | **PA8** | Must district separation be enforced before any parent signs in? *(changed: designing no longer waits, only signing in does)* | **Yes.** |
@@ -283,11 +283,11 @@ A web page of its own, made for a phone first. Example, with made-up names:
 > **This week:** Lesson 4.3, Two-step equations · due Fri, Jan 8 · **Open**
 > **Earlier:** Lesson 4.2 · Lesson 4.1 · Unit 3 practice
 > **My Math Path skills:** Solving equations · **See an example**
-> *You are looking at what the class was given. Some students get different numbers or fewer questions. For grades or your child's work, contact the school.*
+> *This is the class's lesson. Your child's own questions and dates may not match it exactly. For your child's own work, ask the school.*
 
 - Opening a lesson shows each question the way a printed worksheet does: the words, the picture or table, and any choices. There is no box to type in and no Submit.
 - **Everyone sees one fixed version** of each question, never the child's own version, which could show changed or shortened work. The parent then sees *like* material, not always the *same* material. We think that can be defended (medium confidence). **That is our reasoning, not something a court or agency has said.**
-- **Everyone sees that same line** about different numbers or fewer questions. It says nothing about any one child.
+- **Everyone sees that same line.** It says nothing about any one child, and does not mention fewer questions (section 9, PA23). The due dates shown are the class's.
 - **My Math Path lists every skill in the course,** not the ones this child is working on. That would show how the child is doing. The page says: *"These are examples, not your child's own questions. Ask the school to see those."* **This part does not meet the parent-login law** (PA15).
 - The child is named by **course, teacher and period**. The class's own name is never sent, because a teacher types it and it can hint at supports. A parent with two children sees two classes.
 
@@ -439,7 +439,7 @@ Nothing below has been touched. New names are suggestions.
 | `finishParentSignIn` | Anyone with a link, a Google sign-in or an office code | A parent session, or "that did not work" |
 | `listStudentsWithoutParentLogin` | District administrator only, **never a parent or a teacher** | Students in that district with no login, and the plain reason |
 | `previewParentLesson` | The class's own teacher | Exactly what `getParentLesson` would return, and which questions cannot be shown |
-| `listParentClasses` | Parent | Course, teacher and period, with lesson titles and due dates. **Not** the class's own name. |
+| `listParentClasses` | Parent | Course, teacher and period, with lesson titles and the **class's** due dates, never the child's own. **Not** the class's own name. |
 | `getParentLesson` | Parent | One lesson and its notes, in one fixed version, from the named fields |
 | `getParentPathSkills` | Parent | The course's skills, and one fixed example when a skill is opened. The example is written for this page and is never given to a student. |
 
@@ -582,6 +582,118 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 4. **What the district's list really looks like,** and how many parents have no email.
 5. **The attorney's question** in section 7.
 
+## 9. Later: a private supports page inside the login
+
+**Design only,** under your yes to Q563. It is built after the login works, and only with its own yes. Statements about today were read on `main` at `f92c3c2183ee`.
+
+**What Q563 settled:** supports, fewer questions included, stay off the first login and off the printed report. This page is designed for later: off until a district turns it on, plain names only, a parent's own child only, never printed or emailed, and it never tells a parent that the information does not exist.
+
+### What the parent sees
+
+A link in the families page, **the same for every parent in a district that turned it on.** So the link itself says nothing about any child. Example, with made-up names:
+
+> **How MathMaster is set up for Jordan**
+> - **Read aloud.** MathMaster can read questions out loud.
+> - **More time.** Some work has a later due date.
+> - **Fewer questions, same skills.** On some work, MathMaster gives your child fewer questions. The class lesson you can open here shows all of them. Questions left out are not counted as missing.
+>
+> *Some of these are used only on some kinds of work. This page does not show everything the school has or does for your child, including any change to what your child is expected to learn. To see or ask about the rest, contact the school.*
+
+- **The last paragraph is there for every parent,** whatever the list holds.
+- **When there is nothing to list,** the list is replaced by: *"MathMaster has nothing to show on this page right now. The school may have more. You can ask to see it."* The last paragraph stays. The words are the same if nothing is set, if what is set has no plain name yet, or if the district said no for this parent. So the page never says "none", and never gives a reason.
+- **When the page fails to load,** it says so: *"This page did not load. Try again, or contact the school."* A failure must never look like an empty list.
+- **It shows the child's first name.** The first login does not. Here it is needed: twins in one class would otherwise look the same, and a parent could read the wrong child's list. A parent with two children opens one child at a time.
+- **It never says** IEP, 504, special education, modification, accommodation or disability.
+
+### When the class lesson has more questions than the child was given
+
+| Where | What the parent reads |
+| --- | --- |
+| **On every lesson, for every parent,** from the first login on | *"This is the class's lesson. Your child's own questions and dates may not match it exactly. For your child's own work, ask the school."* |
+| **On the supports page,** only when it applies | The "Fewer questions, same skills" words above |
+
+- **The lesson page never changes for one child.** It never says "your child was given 12 of 20", even after a district turns the supports page on. A lesson is more likely to be open in front of other people.
+- **The line is true for many reasons,** so it points at no one: a Practice Pass, a question the teacher replaced, different numbers, or fewer questions.
+- **It replaces the older line** in section 8, which said "fewer questions" to everyone. Q563 asks for no hint of shorter work.
+- **Due dates on a lesson are the class's,** and say so. A child's own later date would show extra time.
+
+### The plain names
+
+Each support in the catalog (`functions/shared/supportCatalog.mjs`) gets a **family name**, or a written reason why it is not shown. The names students see today cover only some, so these are new. A person checks the Spanish (PA16).
+
+| In MathMaster today | A family reads |
+| --- | --- |
+| Text-to-speech | Read aloud |
+| Translated content; glossary | Translated words; Word help |
+| Directions broken into steps; one step at a time | Directions in short steps; One step at a time |
+| Sentence frames | Help starting a written answer |
+| Calculator, and its override | Calculator |
+| Reteach materials; study sheet; graph paper | Review materials; Study sheet; Graph paper |
+| Extra time, both kinds | More time |
+| Reduced number of items, when MathMaster does it | Fewer questions, same skills |
+| Extra attempts (My Math Path) | Extra tries in My Math Path |
+| Larger text; high contrast; decluttered; every part at once | Larger text; Stronger contrast; Simpler screen; All parts at once |
+| No countdown; no idle prompt | No countdown clock; No "are you still there?" message |
+| Graph read-out; keyboard access; typed response | Graphs read aloud; Graphs by keyboard; Typed answers |
+| Algebra Apply shortcut | A button that carries out a step the student chose |
+
+**Not shown, and why:**
+
+- **What only an adult does, and services** (such as reminders or small-group help). MathMaster cannot know they happened. This includes "reduced number of items" when the teacher does it by hand: MathMaster still gives the full set.
+- **Changes to what a child is expected to learn** (easier or below-grade work). A short friendly name would mislead a family about something this serious. The last paragraph names the subject to **every** parent and sends them to the school.
+- **Percentages, dates, who set it, where it came from, staff notes, resource links, and whether the child used it.**
+
+It lists what applies **today**. A support that is planned but not started is not listed. One past its end date is, because MathMaster keeps applying it until a teacher ends it (`functions/shared/supportProfileModel.mjs`).
+
+### Never printed, never emailed
+
+- There is no print, save, share or copy button, and no email from MathMaster ever mentions it.
+- If a parent uses the browser's own print, the paper says only: *"Open this page on screen."*
+- The words are not kept on the device, and the browser tab reads only "MathMaster for families".
+- They appear only after the parent presses the link, and close when the parent leaves the page or after ten minutes.
+- **We cannot stop a screenshot or a photograph,** and must not claim to.
+
+### Who turns it on, and for whom
+
+1. **The switch is `parentSupportsPage`,** off for every district. It works only where `parentLogin` is on.
+2. **The district asks in writing.** First, its own special education and 504 staff read the family names in both languages.
+3. **The district's parent list gains one more answer: supports page, yes or no.** Blank means **no**. Two parents of one child can have different answers.
+4. **Turning it off works at the next page.** After a restored backup it is off with everything else.
+5. **Teachers are not told** which parents have it. Beside each support they set, they can see the family name.
+
+### How it is built
+
+| Part | What |
+| --- | --- |
+| **One new function,** `getParentSupports` | The child must be tied to this parent, in the same district, with the login, the switch and the answer all "yes". It returns the first name, the family names and their one-line meanings. Nothing else: no id, percentage or date. |
+| **When it leaves something out** | The answer to the parent is the same as when there is nothing. No reason is sent, not even to the browser. A support with no family name is not sent. |
+| **The catalog** | One new field, the family name. **Shared code, so the integrator's go-ahead is needed.** Student and teacher first loads must not grow, so the names may need a file of their own. |
+| **Data map** | No new collection. The parent and child tie gains the yes or no. The family privacy page gains a line. |
+| **Rules** | None beyond section 8's. |
+| **Size** | **6 to 10 days, my judgment only.** The audit has not read it, and its figures have run higher than mine. It is not in the 55 to 87. |
+
+### Tests it must pass
+
+- **Every support in the catalog** has a family name or a written reason. A new one with neither turns the test red.
+- No family name or sentence, in English or Spanish, holds a word from the "never says" list, or "none", "no supports" or "does not have".
+- A child with nothing set, one with only unlisted supports, and one whose parent has a "no" get **exactly the same answer**.
+- Each parent, sibling, twin, other household and other district gets only what the list says.
+- With the switch off there is no link, no word and no answer. The first login and the printed report carry no support, no count of questions and no child's own due date marked as different.
+- The lesson page is the same, byte for byte, for a child with fewer questions and one without.
+- Printed from the browser, the paper holds no support and no name.
+
+### Questions for the owner, for the integrator to put
+
+| | Question | I recommend |
+| --- | --- | --- |
+| **PA20** | Should the district say yes or no to this page **for each parent**, with blank meaning no? | **Yes.** Two households can have different rights. |
+| **PA21** | Should it list only what **MathMaster itself does**, and leave out what adults do? | **Yes.** We should not tell a family something happened when we cannot know. |
+| **PA22** | Should changes to what a child is expected to **learn** stay off the list, with every parent told to ask the school? | **Yes.** That belongs in a meeting, not on a list. |
+| **PA23** | Should every lesson carry the one line, "Your child's own questions and dates may not match it exactly", in place of the line about fewer questions? | **Yes,** from the first login. |
+| **PA24** | Should it show names only, with no percentages, dates or record of use? | **Yes.** |
+
+**For an attorney:** is "the school may have more, you can ask to see it" enough when the district has said no for one parent?
+
 ## What was not checked
 
 - The live system: which switches are on, what is deployed, and whether TEAMS's parent view looks as the code comment says.
@@ -590,3 +702,4 @@ Each is a patch behind the switch, off, with its own review. **Two estimates, bo
 - For the other laws, court decisions, agency guidance and federal language-access rules. Only their text was read.
 - How the student's Grades page prints today.
 - For section 8: apart from the count, nothing was run or tried. The sign-in provider's link email was not tested, and its limits were not looked up. The count of functions is the audit's; I did not repeat it.
+- For section 9: the code was read, nothing was run. No family has tried the words, no one has checked them in Spanish, and an attorney has not read them.
