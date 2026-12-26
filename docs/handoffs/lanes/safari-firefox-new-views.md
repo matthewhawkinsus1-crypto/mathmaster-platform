@@ -2,6 +2,16 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-26, 15:27 UTC: NO-COUNTDOWN-IS-KEPT cut again, its test only
+
+`slice-patches/on-main-f92c/NO-COUNTDOWN-IS-KEPT.patch`, sha256 `09fc4f09b260a1315aec91d99051c9b3368d26d12a27d3fd9c0f2a06ee90cb90`, tree alone on main `f92c3c2183ee` `f034e6387680`, after the fourth set `c4fe7cda72f3`; ledger 0. `bbc020ed2e0a` is void: it applies, but its own test is red on this main. The app's code is the same, line for line. Owner-gated, N59.
+
+**Why:** main's new student view has two clocks that do keep the plan, but ask it in another file (the live chip in the frame, and the new Home's "left"). The test only looked nearby. It now follows both to the plan; eight planted faults each turn it red.
+
+All four together: main `1f327a8931fb`, after the fourth set `dc5d5b88f5ae`; ledger 0 on both; the five test files nearest them 25 of 25 on both.
+
+**So far on main:** `pass3-live-challenge-shell`, `student-runtime` and `polish-screens` pass on the first two together (`c7175f91ab20`). `polish-screens-2` and `student` are not finished. The whole platform suite is not finished on `b5ebfd75dacf`; the one red seen in it is the test above.
+
 ## 2026-12-26, 14:24 UTC: the four open patches on main `f92c3c2183ee`
 
 None of the four is on main yet. My earlier four (#1014) and the Live Challenge line (#1015) are.
