@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| The one-off for the 27 left-behind sign-in accounts, `ce27640cfb10…`, and its prompt `f614fb474b48…`, at `9f040fd9d269` | **CHANGES**. Do not run it as it is: the last look before each deletion misses a person who became a teacher or a student meanwhile |
 | District R1 joined to main `f92c3c2183ee`: commit `b7b9d8177`, tree `3e2cb4993522` | **TAKE**. Both changes owed at `781c75a3a977` are made; five tests mended since |
 | #1016, the joining only, head `331d9694e526`, tree `2a67e105fa8f`, on main `2b184350aae7` | **TAKE**. Each part is the audited change and nothing more |
 | TESTS-REACH-OUT `6cfef640d6f7…` (student view frame lane), tests only, on main `e079f93ece87` | **TAKE**. Two test files no longer ask the live project, and prove as much as before |
@@ -1315,6 +1316,23 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## The one-off for the 27 left-behind accounts (26 December): CHANGES
+
+Read whole, with the purge's own files at `2bd2bc82a449`. Run on the emulators only, with made-up people. The fixes are written out in [audit-ten-leftover-accounts.diff](audit-ten-leftover-accounts.diff); it applies to `ce27640cfb10…`.
+
+**What holds.** It can delete only an account on the purge's own list, held by three typed sha256s, by the count of 27 and by the receipt. It never deleted a 28th or one of the seven. It refused: a changed list, even with every sha made to fit; another project; one emulator variable alone, or none with a demo project; a teacher or a returned student whose address is written in capitals; an old fingerprint after a cut-off run. The dry run asks the purge's own rule for each account.
+
+**What does not:**
+
+1. **The last look is not the whole look.** Before each deletion it asks its own shorter rule, with the teacher list read at the start, and no student record. During a run I gave three of the accounts a teacher record, a roster row and a directory record: all three were deleted, and it said `DONE`. Fixed, it stopped after 2 with those three still there.
+2. **Three staff labels are not looked for:** `admin`, `rootAdmin`, `assignmentRepairer`. An account with only one of them passed the dry run. The purge's own rule does not know them either. Fixed: any label but the district's refuses.
+3. **Somebody signing in between the dry run and the deletion changes nothing:** the fingerprint was the same. Fixed: it covers each account's last use, which is looked at again before each deletion.
+4. **Smaller:** an error nobody caught prints the library's own words, which could name the project or an account; now its code only. A disabled account is not mentioned, and deleting one lets that person in again with a new account; now counted. `--out` could be inside a checkout; now refused, by the purge's own check. The window of the seven was not wiped after an error.
+
+**The prompt.** Its commands exist, its STOPs can be reached, and nothing in it has the helper do what is the owner's. Owed: the new commit and sha256; that a first line `Backend: the LIVE project …` is expected, and is not to be repeated since it names the project; the new count of disabled accounts, with "any number but 0: tell me, and wait"; that the check file ends in a date after `exit 0`; and `sha256sum`, as the live purge's prompt has it.
+
+**Ran:** its emulator suite, 5 of 5, and again on the fixed copy, 5 of 5; my own attacks on both. **Not seen:** the owner's `live.sh`, `check.sh` and folder. The purge's page wrote `live.sh` to stop anywhere but `~/mathmaster-live-purge`, and this prompt uses `~/mathmaster-live-purge-20261226`; if the two differ it stops, safely. **Not run:** anything against Google.
 
 ## District R1, five tests mended: `b7b9d8177` (26 December): TAKE
 
