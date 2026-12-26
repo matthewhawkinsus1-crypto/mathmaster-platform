@@ -1,6 +1,6 @@
-From 5144ade5c8a9e646251323ae4d12419fff5c7795 Mon Sep 17 00:00:00 2001
+From bf302c45a5fc5567c63be3b70865a5bdd1f747d3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 14:48:11 +0000
+Date: Sat, 26 Dec 2026 17:45:54 +0000
 Subject: [PATCH 1/2] "Draft saved" only under a question a student typed in
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -8,7 +8,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../notes/draft-saved-only-when-typed.md      | 24 +++++++++++++++++++
  src/App.jsx                                   |  4 +++-
  src/platform/assessment/dolCloseCopy.js       |  2 +-
- src/platform/student/saveStatusModel.js       |  8 ++++++-
+ src/platform/student/saveStatusModel.js       | 24 +++++++++----------
  src/platform/student/timeLeftAlerts.js        |  2 +-
  .../teacherWorkflow/phoneSaveLineJourneys.mjs | 10 ++++++--
  tests/platform/appRenderWork.test.mjs         |  2 +-
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../platform/draftSaveFailureNotice.test.mjs  |  3 ++-
  tests/platform/submitAndFinish.test.mjs       | 16 +++++++++++++
  tests/platform/timeLeftAlerts.test.mjs        |  3 ++-
- 11 files changed, 68 insertions(+), 11 deletions(-)
+ 11 files changed, 73 insertions(+), 22 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
 
 diff --git a/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md b/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
@@ -85,9 +85,18 @@ index a4a39b7592..334a8a4004 100644
  // "extra time", shared with the timer pill and Home (extraTimeWords.js).
  export { EXTRA_TIME_WORDS };
 diff --git a/src/platform/student/saveStatusModel.js b/src/platform/student/saveStatusModel.js
-index 0049863e91..97de5e92a6 100644
+index 0049863e91..b383dff75f 100644
 --- a/src/platform/student/saveStatusModel.js
 +++ b/src/platform/student/saveStatusModel.js
+@@ -269,7 +269,7 @@ export const initialSaveSubject = () => ({ pendingAnswer: false, lastRecorded: S
+  * what was pending. An answer that could not be stored, or was refused, is
+  * no longer pending: it may never be called recorded.
+  */
+-export const nextSaveSubject = (state = initialSaveSubject(), event = {}) => {
++export const nextSaveSubject = (state, event = {}) => {
+   const current = state && typeof state === 'object' ? state : initialSaveSubject();
+   if (event?.type === 'answer-sent') return current.pendingAnswer ? current : { ...current, pendingAnswer: true };
+   if (event?.type !== 'status') return current;
 @@ -279,7 +279,7 @@ export const nextSaveSubject = (state = initialSaveSubject(), event = {}) => {
    if (count(event.pendingGradeCount) > 0 && !current.pendingAnswer) return { ...current, pendingAnswer: true };
    if (status === current.status) return current;
@@ -97,19 +106,43 @@ index 0049863e91..97de5e92a6 100644
    }
    if (status === 'volatile' || status === 'rejected' || status === 'held' || status === 'blank') return { ...current, pendingAnswer: false, status };
    return { ...current, status };
-@@ -358,6 +358,12 @@ export const saveLineIsRoutine = ({ persistenceStatus = 'idle' } = {}) => ROUTIN
+@@ -293,7 +293,7 @@ export const BLANK_ANSWER_LINE = 'Nothing was entered, so no try was used. Enter
+ 
+ export const describeRuntimeSaveLine = ({
+   persistenceStatus = 'idle',
+-  subject = initialSaveSubject(),
++  subject,
+   outboxDepth = 0,
+   pendingGradeCount = 0,
+ } = {}) => {
+@@ -358,18 +358,18 @@ export const saveLineIsRoutine = ({ persistenceStatus = 'idle' } = {}) => ROUTIN
   * sent stays (that answer is in the queue or recorded), and so do offline,
   * needs-review, refused and not-stored, which ask something of the student.
   */
+-export const saveLineIsAboutDrafts = ({
+-  persistenceStatus = 'idle',
+-  subject = initialSaveSubject(),
+-  pendingGradeCount = 0,
+-} = {}) => {
+-  const status = String(persistenceStatus || 'idle');
+-  const answer = Boolean(subject?.pendingAnswer) || count(pendingGradeCount) > 0;
+-  switch (status) {
 +/*
 + * Nor before anything is entered (polish walk, row 70). Moving between
 + * questions queues only the time spent, and the line then said "Draft saved"
 + * under a question nobody had typed in. App.jsx marks the question whose typed
 + * answer was queued (`subject.draftOn`) and shows a line about drafts only there.
 + */
- export const saveLineIsAboutDrafts = ({
-   persistenceStatus = 'idle',
-   subject = initialSaveSubject(),
++export const saveLineIsAboutDrafts = ({ persistenceStatus = 'idle', subject, pendingGradeCount = 0 } = {}) => {
++  switch (persistenceStatus) {
+     case 'capturing':
+     case 'queued':
+     case 'syncing':
+-      return !answer;
++      return !subject?.pendingAnswer && !count(pendingGradeCount);
+     case 'durable':
+     case 'submitted':
+       return subject?.lastRecorded !== SAVE_SUBJECT.ANSWER;
 diff --git a/src/platform/student/timeLeftAlerts.js b/src/platform/student/timeLeftAlerts.js
 index fabf0e015b..b5b396e625 100644
 --- a/src/platform/student/timeLeftAlerts.js
@@ -240,19 +273,33 @@ index 40840f07cb..8294461816 100644
 2.43.0
 
 
-From 99b8fb3aac8338bf78ce7c627631e62dfe6a486c Mon Sep 17 00:00:00 2001
+From b0364e89dcfaae51bbc5e6eba903dff279069e1b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 14:48:17 +0000
+Date: Sat, 26 Dec 2026 17:46:00 +0000
 Subject: [PATCH 2/2] Ledger: "Draft saved" only where typed, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- docs/plans/switch-ledger/src/App.jsx.json                     | 4 +++-
- .../src/platform/assessment/dolCloseCopy.js.json              | 1 +
- .../src/platform/student/saveStatusModel.js.json              | 2 ++
- .../switch-ledger/src/platform/student/timeLeftAlerts.js.json | 1 +
- 4 files changed, 7 insertions(+), 1 deletion(-)
+ .../switch-ledger/notes/draft-saved-only-when-typed.md     | 2 ++
+ docs/plans/switch-ledger/src/App.jsx.json                  | 4 +++-
+ .../src/platform/assessment/dolCloseCopy.js.json           | 1 +
+ .../src/platform/student/saveStatusModel.js.json           | 7 ++++++-
+ .../src/platform/student/timeLeftAlerts.js.json            | 1 +
+ 5 files changed, 13 insertions(+), 2 deletions(-)
 
+diff --git a/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md b/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
+index d23dce6120..b57768c899 100644
+--- a/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
++++ b/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
+@@ -12,6 +12,8 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes to
+ 
+ **What does not change:** what is saved and when; "Answer saved" and "Answer recorded"; "Not saved", offline, needs review and refused; Home and Log Out. Offline, moving on without typing still says "Draft saved on this device. It will sync when you are back online.": that line asks something of the student, so it is left.
+ 
++**No larger a first load:** three functions in `saveStatusModel.js` lose defaults that nothing reads differently without, and one is written more shortly. Their answers are the same for every input the App gives.
++
+ **Checks edited, because the lines are the change.**
+ 
+ | Check | Old | New |
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
 index 61c9a1dcef..28a6af9fab 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
@@ -285,18 +332,28 @@ index 84e29bd1bb..506ffc9c68 100644
  {"key":"af41301df3fdd850","at":"+94","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
-index 1a24f35754..6dc821aa7c 100644
+index 1a24f35754..64ff7dd9a7 100644
 --- a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,10 @@
  [
++{"key":"0b646f32ba83d6fb","at":"+361,8","box":"a","what":"\"Draft saved\" only under a question a student typed in; the same functions said more shortly, so a first load is no larger (notes/draft-saved-only-when-typed.md)"},
++{"key":"12a0468b91244e74","at":"+296","box":"a","what":"\"Draft saved\" only under a question a student typed in; the same functions said more shortly, so a first load is no larger (notes/draft-saved-only-when-typed.md)"},
++{"key":"1c5c2cfe8329978a","at":"+272","box":"a","what":"\"Draft saved\" only under a question a student typed in; the same functions said more shortly, so a first load is no larger (notes/draft-saved-only-when-typed.md)"},
  {"key":"2068df30377b501d","at":"+318,2","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
-+{"key":"24e5b0be5565f1e6","at":"+361,6","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"},
  {"key":"28e32b116b8cb891","at":"+166,2","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
 +{"key":"2b45ab4bfaeea46c","at":"+282","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"},
  {"key":"37478eba8565e71d","at":"+310,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"3c03355877c9cdcc","at":"+171,3","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
  {"key":"44bf8ce7e2027a2a","at":"+314,3","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+@@ -13,5 +17,6 @@
+ {"key":"bd7e7463f3b463a4","at":"+208","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"dcbafeaa05e83364","at":"+286,4","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"e3b3ce7c301e4fd0","at":"+175","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+-{"key":"ed4a02f3b41b2c9c","at":"+37","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
++{"key":"ed4a02f3b41b2c9c","at":"+37","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"f667d7d64ecbef71","at":"+372","box":"a","what":"\"Draft saved\" only under a question a student typed in; the same functions said more shortly, so a first load is no larger (notes/draft-saved-only-when-typed.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json b/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
 index 0a81750d40..2fb8a1a8e9 100644
 --- a/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json

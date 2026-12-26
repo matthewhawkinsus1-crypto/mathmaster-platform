@@ -1,5 +1,15 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 17:47 UTC: everything listed is green on the new main; rows 70 and 71 cut again
+
+- **On main `f92c3c2183ee` and the eleven, tree `6d658f7a7ac9`, the eleven's seven browser jobs, once each: all clean** (`polish-screens`, `-2`, `pass3-student-journeys`, `-2`, `student`, `teacher-drafts`, `student-runtime-3`). First load 0 bytes, no file changed.
+- **On main, the fourth set and my six patches, tree `f3e0dd2d7442`:** the whole platform and tools suites, 2,917 files, 27,135 tests, 0 red, 2 skipped as on main; lint exit 0; `oneSubmitInWorkView` 179 of 179; `blankSubmit` 201 of 201; `phoneSaveLineJourneys` 95 of 95; no outside address reached. That tree holds one-Submit `42aa7ad02e59`.
+- **Two faults of mine in the two owner patches, repaired:**
+  - **Row 71:** its new browser line could not press "Show a hint". The test's own page has no section list, so the pinned question card sits over the button there. In the real App at 1366 by 633 (made-up school, a Classwork question) nothing covers it, a mouse press works, and the cost is on the screen once before and once after. The line now presses by key. No product change. New cut `5546618c1bdc6d716179867658893bf3f50365571bd45abe0c6c4e67b351a9a6`, tree `86bbaaee92c0`.
+  - **Row 70:** it added 8 bytes (gzip) to a student's and a teacher's first load. Three functions beside it are written more shortly; 22,880 inputs give the same answers as before. By my estimate it now adds nothing; the real measure is running. New cut `646d7d8bcc137cffca1c9db17758cf0235ab6211ee71ccff8212cce2dd867d5c`, tree `a353fec45daf`.
+  - Near tests on both, 365 of 365, ledger 0 over the stack. **Running:** first load, lint, both browser cases and the whole suite once more, on `a353fec45daf`.
+- **Sent to the wrong audit, then put right:** one-Submit `42aa7ad02e59` and the headings `95bb6f5aa83d` went to the student polish audit first. They are audit two's, and it has them (16:39 UTC). **The lanes lead, 16:40 UTC, in short:** the same, and "The board says no one-Submit cut before 42aa7ad02e59 is to be taken."
+
 ## 26 Dec, 16:19 UTC: the whole unit suite found one red, my own; the one-Submit patch is cut again (one attribute moved)
 
 - **`e4daadda0fd1` is VOID, do not land it.** The whole platform and tools suites ran on tree `9c90b8794bae` (main, the fourth set and five patches of this lane): 2,917 files, 27,134 tests, 27,131 pass, 2 skipped as on main, **1 red**: `transformationsLabSharedGrading.test.mjs:733`. It reads the Transformations "Check parameters" button line in order, and the patch had put its marker in the middle of that line. No screen was wrong.

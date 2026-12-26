@@ -1,6 +1,6 @@
-From 6843102be6efc06aef6a3973f873158857ffeb04 Mon Sep 17 00:00:00 2001
+From a862161a083ab1e4b0a4a147764f5f15d720e487 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 00:05:24 +0000
+Date: Sat, 26 Dec 2026 17:45:49 +0000
 Subject: [PATCH 1/2] One try is said in one short line, and a hint's cost once
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -8,10 +8,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../switch-ledger/notes/one-try-said-once.md   | 18 ++++++++++++++++++
  src/QuestionEngine.jsx                         | 13 +++++++------
  src/platform/supports/feedback/oneTryChoice.js | 10 ++++------
- tests/browser/afterLastMiss.mjs                | 12 ++++++++++--
+ tests/browser/afterLastMiss.mjs                | 13 +++++++++++--
  tests/platform/afterLastMiss.test.mjs          | 18 +++++++++---------
  tests/platform/studentWords.test.mjs           |  5 ++++-
- 6 files changed, 52 insertions(+), 24 deletions(-)
+ 6 files changed, 53 insertions(+), 24 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-try-said-once.md
 
 diff --git a/docs/plans/switch-ledger/notes/one-try-said-once.md b/docs/plans/switch-ledger/notes/one-try-said-once.md
@@ -109,7 +109,7 @@ index d6d4119b3b..97cf85c38f 100644
  
  /** The option's display text (an option may be a string or { value, label }). */
 diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
-index 06e2a0e60d..863267f173 100644
+index 06e2a0e60d..3a10bc6e19 100644
 --- a/tests/browser/afterLastMiss.mjs
 +++ b/tests/browser/afterLastMiss.mjs
 @@ -13,7 +13,7 @@
@@ -121,7 +121,7 @@ index 06e2a0e60d..863267f173 100644
  //              try; after a wrong pick, the author's reason for that option.
  //   system3    (FB19) a closed 3×3 system, which no question family covers,
  //              offers the same system with new numbers: one box per
-@@ -491,8 +491,16 @@ for (const device of DEVICES) {
+@@ -491,8 +491,17 @@ for (const device of DEVICES) {
      const { page, context } = await open(device, 'q=choice&role=practice');
      const notice = page.locator('[data-one-try-notice]');
      check(await notice.isVisible(), `${device.name}: a one-try item says so before the try`);
@@ -131,7 +131,8 @@ index 06e2a0e60d..863267f173 100644
 +    // What a hint costs is said once at a time: beside the button, then in the open Hint panel (polish walk, row 71).
 +    const costSaid = () => page.evaluate(() => (document.body.innerText.match(/Hints never lower your grade/g) || []).length);
 +    const costBefore = await costSaid();
-+    await notice.getByRole('button', { name: 'Show a hint' }).click();
++    // By key: this page has no section list above, so the pinned question card sits over the button and takes a pointer's press.
++    await notice.getByRole('button', { name: 'Show a hint' }).press('Enter');
 +    await page.waitForTimeout(500);
 +    const costAfter = await costSaid();
 +    check(costBefore === 1 && costAfter === 1, `${device.name}: the hint's cost is said once before the hint and once with it`, `${costBefore}, then ${costAfter}`);
@@ -212,7 +213,7 @@ index ed91c4e837..6f4b0e637e 100644
 2.43.0
 
 
-From cba540ceb2f24d8248f9718a8d4e2054beb8edd0 Mon Sep 17 00:00:00 2001
+From 87f722f23a63d7e68a2124a0f33c4c57612fe400 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 00:05:28 +0000
 Subject: [PATCH 2/2] Ledger: one try said once, box a
