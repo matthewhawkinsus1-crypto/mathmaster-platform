@@ -1,4 +1,4 @@
-From 52b45ddd2831b58305ca618b7157a8077f57d30c Mon Sep 17 00:00:00 2001
+From 37a5c30bbe899c6413df6db726db677da682ccb5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:24:03 +0000
 Subject: [PATCH 1/6] The case review knows Plane Space by name
@@ -40,7 +40,7 @@ index 70556fe1059ad2b0f031b7d243416eacb9ff476d..675d4923834f7d954b385e78c215946c
 2.43.0
 
 
-From 9cd66961b79baa63575791d5e46314abf6e1aa3a Mon Sep 17 00:00:00 2001
+From 144eba49c102367dcfceb0289dc9eeea0b1db9f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:24:07 +0000
 Subject: [PATCH 2/6] Switch ledger: The case review knows Plane Space by name
@@ -64,9 +64,9 @@ index 4d1136b486773f15d7e73c9505e1f14759cc2ad1..1a9b9c24080cda39fda8f4fb60e087a4
 2.43.0
 
 
-From aa2cc8f19af91eacfc8c3cdc6fe808f258867217 Mon Sep 17 00:00:00 2001
+From cda4bd23f7a6a3d1d63787a76156a291a902df2c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:23:19 +0000
+Date: Sat, 26 Dec 2026 15:42:07 +0000
 Subject: [PATCH 3/6] The review before assigning speaks of the lesson in front
  of it
 
@@ -74,7 +74,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
  .../notes/review-says-what-the-lesson-has.md  |  23 +++
  src/components/teacher/AdaptivePreview.jsx    |   7 +-
- .../teacher/LessonPreflightModal.jsx          | 122 ++++++++-------
+ .../teacher/LessonPreflightModal.jsx          |  48 +++---
  src/components/teacher/preflightSteps.js      |  14 ++
  .../preflight/solutionReviewPreflight.js      |   4 +-
  .../preflight/spanishVersionPreflight.js      |   6 +-
@@ -83,7 +83,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  .../questionEditorPreflightFindings.test.mjs  |   9 +-
  .../reviewSaysWhatTheLessonHas.test.mjs       | 144 ++++++++++++++++++
  .../teacherSpanishHintsAndSolutions.test.mjs  |   9 +-
- 11 files changed, 274 insertions(+), 83 deletions(-)
+ 11 files changed, 237 insertions(+), 46 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/review-says-what-the-lesson-has.md
  create mode 100644 tests/platform/reviewSaysWhatTheLessonHas.test.mjs
 
@@ -148,7 +148,7 @@ index 61793ea23b86438f0a86c68b7a24adbf61d9eca1..35bad93be3be0bd005440318446e619d
                        <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.example && 'For example: '}<MathText>{row.prompt || '—'}</MathText></div>
                        <span style={{ display: 'inline-block', marginTop: 4, padding: '2px 7px', borderRadius: 999, background: tone.bg, color: tone.fg, border: `1px solid ${tone.border}`, fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5a8051f3d 100644
+index f9900e7c796e95ea3f6a6191dc2a0f7ee6df1b16..0bd478c702f8930ed5909b0bf7c57fa846e1affc 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -8,7 +8,7 @@ import {
@@ -169,7 +169,7 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
  } from './preflightSteps';
  import AdaptivePreview from './AdaptivePreview.jsx';
  import { NO_TEKS, lessonTeks, questionTeksLine } from '../../platform/teacher/nextView/lessonTeksModel.js';
-@@ -218,8 +218,16 @@ const humanRole = (role) => ({
+@@ -221,8 +221,16 @@ const humanRole = (role) => ({
    practice: 'Practice',
    quiz: 'Quiz',
    test: 'Test',
@@ -186,7 +186,7 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
  const CCMR_FRAMEWORK_LABELS = Object.freeze({ digitalSAT: 'Digital SAT', act: 'ACT', tsia2: 'TSIA2', asvab: 'ASVAB' });
  const ccmrFrameworkLabel = (framework) => CCMR_FRAMEWORK_LABELS[framework] || framework || 'Audited CCMR';
  // An audited item is a template ({{m}}, {{b|signed}}). The teacher reads one
-@@ -1763,19 +1771,17 @@ export const LessonPreflightModal = ({
+@@ -1771,19 +1779,17 @@ export const LessonPreflightModal = ({
            style={{
              padding: '12px 15px',
              marginBottom: 14,
@@ -209,7 +209,7 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
            </div>
          </div>
        )}
-@@ -1789,7 +1795,7 @@ export const LessonPreflightModal = ({
+@@ -1797,7 +1803,7 @@ export const LessonPreflightModal = ({
            assigned and lets MathMaster move complexity and depth by one step, using what each student has
            actually shown.
          </p>
@@ -218,7 +218,7 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
            {activityRoles.map((role) => {
              // Assessment sections are offered the first two options only.
              // Levelling a DOL or a quiz per student makes its grades
-@@ -1972,64 +1978,56 @@ export const LessonPreflightModal = ({
+@@ -1980,10 +1986,9 @@ export const LessonPreflightModal = ({
          </p>
        </fieldset>
  
@@ -227,47 +227,17 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
          <legend style={legendStyle}>Warm-Up timing</legend>
 -        {hasAuthoredWarmup ? (
 -          <>
--            <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.warmupEnabled !== false} onChange={(event) => setField('warmupEnabled', event.target.checked)} /> Use the class-period Warm-Up window for the authored Warm-Up section</label>
--            {draft.warmupEnabled !== false && (
--              <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
--                <label style={labelStyle}>Warm-Up instructional date<input type="date" value={resolvedWarmupInstructionDate} onChange={(event) => setField('warmupInstructionDate', event.target.value)} style={inputStyle} /></label>
--                <label style={labelStyle}>Open before class (minutes)<input type="number" min="0" max="30" value={draft.warmupMinutesBeforeStart ?? 7} onChange={(event) => setField('warmupMinutesBeforeStart', event.target.value)} style={inputStyle} /></label>
-+          <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.warmupEnabled !== false} onChange={(event) => setField('warmupEnabled', event.target.checked)} /> Use the class-period Warm-Up window for the authored Warm-Up section</label>
-+          {draft.warmupEnabled !== false && (
-+            <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
-+              <label style={labelStyle}>Warm-Up instructional date<input type="date" value={resolvedWarmupInstructionDate} onChange={(event) => setField('warmupInstructionDate', event.target.value)} style={inputStyle} /></label>
-+              <label style={labelStyle}>Open before class (minutes)<input type="number" min="0" max="30" value={draft.warmupMinutesBeforeStart ?? 7} onChange={(event) => setField('warmupMinutesBeforeStart', event.target.value)} style={inputStyle} /></label>
-+            </div>
-+          )}
-+          {draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
-+          {draft.warmupEnabled !== false && draft.assignedClassPeriods.length > 0 && (
-+            <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
-+              <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different Warm-Up date for a specific class (optional)</summary>
-+              <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>Useful for A-Day/B-Day sections that receive this same bundled lesson on different dates. Leaving a class unchanged uses the default Warm-Up date above.</p>
-+              <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
-+                {draft.assignedClassPeriods.map((period) => (
-+                  <label key={period} style={labelStyle}>{period}<input type="date" value={draft.warmupInstructionDatesByClassPeriod?.[period] || resolvedWarmupInstructionDate} onChange={(event) => setWarmupClassDate(period, event.target.value)} style={inputStyle} /></label>
-+                ))}
-               </div>
--            )}
--            {draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
--            {draft.warmupEnabled !== false && draft.assignedClassPeriods.length > 0 && (
--              <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
--                <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different Warm-Up date for a specific class (optional)</summary>
--                <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>Useful for A-Day/B-Day sections that receive this same bundled lesson on different dates. Leaving a class unchanged uses the default Warm-Up date above.</p>
--                <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
--                  {draft.assignedClassPeriods.map((period) => (
--                    <label key={period} style={labelStyle}>{period}<input type="date" value={draft.warmupInstructionDatesByClassPeriod?.[period] || resolvedWarmupInstructionDate} onChange={(event) => setWarmupClassDate(period, event.target.value)} style={inputStyle} /></label>
--                  ))}
--                </div>
--              </details>
--            )}
+             <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.warmupEnabled !== false} onChange={(event) => setField('warmupEnabled', event.target.checked)} /> Use the class-period Warm-Up window for the authored Warm-Up section</label>
+             {draft.warmupEnabled !== false && (
+               <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
+@@ -2003,16 +2008,12 @@ export const LessonPreflightModal = ({
+                 </div>
+               </details>
+             )}
 -          </>
 -        ) : (
 -          <p style={{ margin: 0, color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>This assignment has no Warm-Up section, so no class-start Warm-Up window will be created.</p>
 -        )}
-+            </details>
-+          )}
        </fieldset>
 +      )}
  
@@ -276,55 +246,23 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
          <legend style={legendStyle}>DOL timing</legend>
 -        {hasAuthoredDOL ? (
 -          <>
--            <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.dolEnabled === true} onChange={(event) => setField('dolEnabled', event.target.checked)} /> Use the class-period DOL window for the authored DOL section</label>
--            {draft.dolEnabled && (
--              <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
--                <label style={labelStyle}>DOL instructional date<input type="date" value={resolvedDOLInstructionDate} onChange={(event) => setField('dolInstructionDate', event.target.value)} style={inputStyle} /></label>
--                <label style={labelStyle}>DOL working time (minutes)<input type="number" min="1" max="20" value={draft.dolMinutesBeforeEnd || 10} onChange={(event) => setField('dolMinutesBeforeEnd', event.target.value)} style={inputStyle} /></label>
--                <label style={labelStyle}>Close before the bell (minutes)<input type="number" min="0" max="15" value={draft.dolCloseMinutesBeforeEnd ?? 5} onChange={(event) => setField('dolCloseMinutesBeforeEnd', event.target.value)} style={inputStyle} /></label>
-+          <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.dolEnabled === true} onChange={(event) => setField('dolEnabled', event.target.checked)} /> Use the class-period DOL window for the authored DOL section</label>
-+          {draft.dolEnabled && (
-+            <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
-+              <label style={labelStyle}>DOL instructional date<input type="date" value={resolvedDOLInstructionDate} onChange={(event) => setField('dolInstructionDate', event.target.value)} style={inputStyle} /></label>
-+              <label style={labelStyle}>DOL working time (minutes)<input type="number" min="1" max="20" value={draft.dolMinutesBeforeEnd || 10} onChange={(event) => setField('dolMinutesBeforeEnd', event.target.value)} style={inputStyle} /></label>
-+              <label style={labelStyle}>Close before the bell (minutes)<input type="number" min="0" max="15" value={draft.dolCloseMinutesBeforeEnd ?? 5} onChange={(event) => setField('dolCloseMinutesBeforeEnd', event.target.value)} style={inputStyle} /></label>
-+            </div>
-+          )}
-+          {draft.dolEnabled && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The DOL opens {dolOpensMinutesBeforeEnd} minutes before the bell, gives students {dolWorkMinutes} minutes to work, and closes {dolCloseMinutesBeforeEnd} minutes before class ends so technology can be returned. If you unlock it early from the live class controls, the same {dolWorkMinutes}-minute timer starts then but still cannot run into the final {dolCloseMinutesBeforeEnd}-minute pack-up window.</p>}
-+          {draft.dolEnabled && draft.assignedClassPeriods.length > 0 && (
-+            <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
-+              <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different DOL date for a specific class (optional)</summary>
-+              <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>Use this when A-Day and B-Day sections receive the same bundled lesson on different calendar dates. Leaving a class unchanged uses the default DOL date above.</p>
-+              <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
-+                {draft.assignedClassPeriods.map((period) => (
-+                  <label key={period} style={labelStyle}>{period}<input type="date" value={draft.dolInstructionDatesByClassPeriod?.[period] || resolvedDOLInstructionDate} onChange={(event) => setDOLClassDate(period, event.target.value)} style={inputStyle} /></label>
-+                ))}
-               </div>
--            )}
--            {draft.dolEnabled && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The DOL opens {dolOpensMinutesBeforeEnd} minutes before the bell, gives students {dolWorkMinutes} minutes to work, and closes {dolCloseMinutesBeforeEnd} minutes before class ends so technology can be returned. If you unlock it early from the live class controls, the same {dolWorkMinutes}-minute timer starts then but still cannot run into the final {dolCloseMinutesBeforeEnd}-minute pack-up window.</p>}
--            {draft.dolEnabled && draft.assignedClassPeriods.length > 0 && (
--              <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
--                <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different DOL date for a specific class (optional)</summary>
--                <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>Use this when A-Day and B-Day sections receive the same bundled lesson on different calendar dates. Leaving a class unchanged uses the default DOL date above.</p>
--                <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 10 }}>
--                  {draft.assignedClassPeriods.map((period) => (
--                    <label key={period} style={labelStyle}>{period}<input type="date" value={draft.dolInstructionDatesByClassPeriod?.[period] || resolvedDOLInstructionDate} onChange={(event) => setDOLClassDate(period, event.target.value)} style={inputStyle} /></label>
--                  ))}
--                </div>
--              </details>
--            )}
+             <label style={{ ...labelStyle, minHeight: 44, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" style={checkboxStyle} checked={draft.dolEnabled === true} onChange={(event) => setField('dolEnabled', event.target.checked)} /> Use the class-period DOL window for the authored DOL section</label>
+             {draft.dolEnabled && (
+               <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 12, marginTop: 10 }}>
+@@ -2033,11 +2034,8 @@ export const LessonPreflightModal = ({
+                 </div>
+               </details>
+             )}
 -          </>
 -        ) : (
 -          <p style={{ margin: 0, color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>This assignment has no DOL section, so no timed DOL window will be created.</p>
 -        )}
-+            </details>
-+          )}
        </fieldset>
 +      )}
  
        {hasLms && (
        <fieldset style={fieldsetStyle}>
-@@ -2037,7 +2035,7 @@ export const LessonPreflightModal = ({
+@@ -2045,7 +2043,7 @@ export const LessonPreflightModal = ({
          <p style={{ margin: '0 0 12px', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
            Each assignment section gets its own Google Classroom post and grade column. Titles start with the section name, followed by the assignment name, so student gradebooks stay easy to scan.
          </p>
@@ -333,7 +271,7 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
          <div style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{publicationPlan.summary}</div>
        </fieldset>
        )}
-@@ -2072,7 +2070,7 @@ export const LessonPreflightModal = ({
+@@ -2080,7 +2078,7 @@ export const LessonPreflightModal = ({
          <div style={{ background: 'var(--mm-surface)', padding: 10, borderRadius: 6, border: '1px solid var(--mm-border)', marginBottom: 14, fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.55 }}>
            <strong style={{ color: 'var(--mm-primary)' }}>Enforced section policy</strong>
            <div>Attempts: {attemptLimitLabel(currentPolicy.attempts)}</div>
@@ -342,7 +280,7 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
            <div>Hints: {currentPolicy.hintsAllowed ? 'Allowed' : 'Disabled'}</div>
            <div>Remediation: {currentPolicy.remediationAllowed ? 'Allowed' : 'Disabled'}</div>
            <div>Replacement: {currentPolicy.allowReplacement ? 'Allowed' : 'Disabled'}</div>
-@@ -2470,7 +2468,7 @@ export const LessonPreflightModal = ({
+@@ -2478,7 +2476,7 @@ export const LessonPreflightModal = ({
          <div data-spanish-version-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
            <strong style={{ color: 'var(--mm-info-text)' }}>Spanish for your hints and worked solutions</strong>
            <p style={{ margin: '5px 0 9px', color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
@@ -351,7 +289,7 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
            </p>
            <details>
              <summary style={{ cursor: 'pointer', minHeight: 24, fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>{preflightModel.spanishVersions.warnings.length === 1 ? '1 note' : `${preflightModel.spanishVersions.warnings.length} notes`}</summary>
-@@ -2594,7 +2592,7 @@ export const LessonPreflightModal = ({
+@@ -2602,7 +2600,7 @@ export const LessonPreflightModal = ({
            <div key={activity.id || activity.sectionId} style={{ padding: 11, border: '1px solid var(--mm-tint-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
              <strong>{humanRole(activity.role)}</strong>
              <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>
@@ -360,7 +298,7 @@ index d70e4725d5f2050eafa9b3ad55c6efc1bebce56e..ee18f2baf3da35634b7a8305694efbc5
              </div>
            </div>
          ))}
-@@ -2850,7 +2848,7 @@ export const LessonPreflightModal = ({
+@@ -2861,7 +2859,7 @@ export const LessonPreflightModal = ({
            {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
              {readiness.total === 0
                // While the form gate holds Create back, its line, never "Ready to create".
@@ -719,9 +657,9 @@ index c34702d04a1c1eb81a1bc5fff94f98078f224f9c..0662893082b24ae61de7913412cd4954
 2.43.0
 
 
-From 486efbd10628c2924d0b31d36a9e5360e13177b5 Mon Sep 17 00:00:00 2001
+From d73b67a88dec684bc6df1cb4750eef92f827ba56 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:23:22 +0000
+Date: Sat, 26 Dec 2026 15:42:12 +0000
 Subject: [PATCH 4/6] Switch ledger: The review before assigning speaks of the
  lesson in front of it
 
@@ -762,84 +700,87 @@ index 533128ddf5f97ef1af38ea9f1ce454af47934c15..e3cff4e9376d6cecdb7407f66d4e29bb
  {"key":"f9d64559cb61a271","at":"+129,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index f99442e758d221c5c0346e315b4dc8b1049debff..87b5a7ae8236a0cb3778793d535cf4026c80349e 100644
+index 065918a2883db36b7de477506498ad7fee79bed7..f90b5989d2987b827ed75d497710322c686e263d 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -2,28 +2,45 @@
+@@ -3,14 +3,22 @@
  {"key":"066aa6cf1b178c03","at":"+78,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"067ad54b4ba590cd","at":"+2783,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
  {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"0b7293a473867b0d","at":"+1958","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
-+{"key":"0d6a71f631ac90fe","at":"+84","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
-+{"key":"0e355c214fb093f7","at":"+2570","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"0b7293a473867b0d","at":"+1989","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"0d6a71f631ac90fe","at":"+86","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"0e355c214fb093f7","at":"+2603","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"0f02bdf778945bc9","at":"+2871","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
-+{"key":"1d46303e4f6e2846","at":"+1981","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
-+{"key":"1d46303e4f6e2846#2","at":"+2007","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
-+{"key":"1d94ee0de2ba5bc2","at":"+1775","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"1d46303e4f6e2846","at":"+2012","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"1d46303e4f6e2846#2","at":"+2038","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"1d94ee0de2ba5bc2","at":"+1806","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"1eab6e7aac0981ee","at":"+2004,2","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"1e8f33e95a3c5f7d","at":"+72","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
-+{"key":"21378f4c48e84729","at":"+1961,16","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
-+{"key":"23a8481e359bd32b","at":"+2826","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"23a8481e359bd32b","at":"+2862","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"245ba472b6f4942b","at":"+341,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
-+{"key":"351d2e9886b3346d","at":"+1983","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"351d2e9886b3346d","at":"+2014","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
  {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
- {"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
+ {"key":"378cb5b6cdf3914c","at":"+2786","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+@@ -18,23 +26,32 @@
  {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"4140f2ff675e3513","at":"+1395,7","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
-+{"key":"47ae422f86616753","at":"+219","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"47ae422f86616753","at":"+224","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"4aec79ea1f105a18","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
  {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"52f0ecba86ed9246","at":"+724","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
  {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
-+{"key":"564bcfed6a0ae35f","at":"+222,7","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"564bcfed6a0ae35f","at":"+227,7","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"581a6104ec923618","at":"+1179,2","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
  {"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
+ {"key":"60ea1257529a49be","at":"+2868","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
-+{"key":"611546928fe43e5a","at":"+2446","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
-+{"key":"6331fe89ec19854f","at":"+2015","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"611546928fe43e5a","at":"+2479","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"6331fe89ec19854f","at":"+2046","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
 +{"key":"63b1a60559318f29","at":"+11","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"64fe0ce0f3e2a7e9","at":"+2149,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"67ffa0fa18a154ce","at":"+1639,10","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
  {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"6c61154700d3920d","at":"+1641","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"6fd40d2ecbc5eabe","at":"+1761","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
-+{"key":"72926b87bb180627","at":"+2050","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"6fd40d2ecbc5eabe","at":"+1792","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"72926b87bb180627","at":"+2081","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"730723d3cf21bea6","at":"+261,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
  {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
-@@ -32,14 +49,18 @@
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"778d1ab7e518b76b","at":"+2010,0","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"7c3ab40335cb5f36","at":"+2036,0","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
  {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
  {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+@@ -42,14 +59,19 @@
  {"key":"8f8832b8ebb15701","at":"+2783","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
-+{"key":"91196d586ed5af39","at":"+1978,2","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"90ddb0e691e2f908","at":"+1994","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)"},
  {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
++{"key":"95134024ceb22fb4","at":"+2016,0","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
  {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
  {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
-+{"key":"a9614e5c086c15bf","at":"+1751","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"a9614e5c086c15bf","at":"+1782","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b0099c8827549b77","at":"+1654","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
  {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
-+{"key":"b167e2eaae36f286","at":"+1752,0","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
-+{"key":"bddd1f9a3eacc65b","at":"+1755","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"b167e2eaae36f286","at":"+1783,0","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"b2b98cfd8a1d7b5f","at":"+1991,0","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"bbf40ba3f0b88ad8","at":"+2609","box":"a","what":"The heading before publishing and the sentence beside held-back buttons, the owner's yes O28 (notes/test-checks-headings.md)"},
++{"key":"bddd1f9a3eacc65b","at":"+1786","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
  {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"c1c9e187ec1c3138","at":"+732","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
-@@ -55,6 +76,7 @@
- {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
- {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
-+{"key":"f6334b451340afd0","at":"+1986,17","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
- {"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
- {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
-index 9854e80a2f45471abf405a54c7a568896551b393..334fc40f0060ba9589e8cb649ee951887b409dd9 100644
+index 9854e80a2f45471abf405a54c7a568896551b393..8387cc90855cf9508aa53a90b477d3cfebf1b65e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/preflightSteps.js.json
 @@ -1,4 +1,5 @@
@@ -852,7 +793,7 @@ index 9854e80a2f45471abf405a54c7a568896551b393..334fc40f0060ba9589e8cb649ee95188
  {"key":"52f3db23cba82c6a","at":"+211,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"530feb94fd6d5835","at":"+177","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the late due date"},
  {"key":"59eef2c0ca3dba19","at":"+32","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
-+{"key":"6a3a481dfe489ee6","at":"+301,13","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"6a3a481dfe489ee6","at":"+306,13","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
  {"key":"8d5feea264c02d3f","at":"+157","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
  {"key":"9277db4affff1562","at":"+159","box":"a","what":"NEEDS THE OWNER'S YES. F15b: names the title"},
  {"key":"a36be91799c5c6de","at":"+204","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
@@ -879,7 +820,7 @@ index 0000000000000000000000000000000000000000..bdb660f04c582fe67a46853466fa1f64
 2.43.0
 
 
-From f5ba70ccc7e5c9138b79b48142ddd52869bae86b Mon Sep 17 00:00:00 2001
+From 8f0bd63988bc4633d5b958907b6a5f391d95b245 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:21:17 +0000
 Subject: [PATCH 5/6] HELD: opening a lesson from the Library opens that lesson
@@ -946,10 +887,10 @@ index 150f85ed64d249fe20a95137ddbb7f820054e6c8..996445b3cd7b75d8ca477507508cf758
                        // At least 24 px tall (WCAG 2.5.8): on a phone it was 23 px, beside the folder's open actions (a11y sweep 2026-11-28).
                        style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index fcfecbbf6c902ac6e3f729789a3eb05d758fcd56..f834a5797eb27ce0160f7b16a464346432874412 100644
+index ebaaa6bfaff21fce5f8b4433214c36e82e7b3efa..9e2bf740b4d6b7c09382755c952b46f4d1f76ad1 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
-@@ -31,9 +31,13 @@ import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups
+@@ -32,9 +32,13 @@ import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups
  import { EmptyState, SearchField } from '../../ui/primitives';
  import { districtScreenOn } from '../../platform/district/districtProfile.js';
  import { datesFormFocus } from './datesFormFocus.js';
@@ -963,7 +904,7 @@ index fcfecbbf6c902ac6e3f729789a3eb05d758fcd56..f834a5797eb27ce0160f7b16a4643464
  
  export function renderAssignmentsTab(scope) {
    const {
-@@ -107,7 +111,20 @@ export function renderAssignmentsTab(scope) {
+@@ -108,7 +112,20 @@ export function renderAssignmentsTab(scope) {
    // card. It stays on screen until its editor closes.
    const lessonBeingAssigned = assignments.find((assignment) => assignment.id === editingAssignmentId
      && isLibraryAssignment(assignment) && !visibleAssignmentIds.includes(assignment.id));
@@ -985,7 +926,7 @@ index fcfecbbf6c902ac6e3f729789a3eb05d758fcd56..f834a5797eb27ce0160f7b16a4643464
    return (
              <div>
                {/*
-@@ -186,10 +203,10 @@ export function renderAssignmentsTab(scope) {
+@@ -188,10 +205,10 @@ export function renderAssignmentsTab(scope) {
                  </label>
                )}
  
@@ -999,7 +940,7 @@ index fcfecbbf6c902ac6e3f729789a3eb05d758fcd56..f834a5797eb27ce0160f7b16a4643464
                  </div>
                )}
                {shownAssignments.length === 0 && (
-@@ -377,13 +394,24 @@ export function renderAssignmentsTab(scope) {
+@@ -383,13 +400,24 @@ export function renderAssignmentsTab(scope) {
                  nowValue: now,
                  gradingPeriodSettings,
                  flat: assignmentListIsFiltered,
@@ -1026,7 +967,7 @@ index fcfecbbf6c902ac6e3f729789a3eb05d758fcd56..f834a5797eb27ce0160f7b16a4643464
                        {listGroups.length > 1 && (
                          <h3 style={{ margin: '4px 0 10px', fontSize: 'calc(15 * var(--mm-px))', textAlign: 'left' }}>
                            {group.label} <span className="tw-pill">{group.assignments.length}</span>
-@@ -394,10 +422,11 @@ export function renderAssignmentsTab(scope) {
+@@ -400,10 +428,11 @@ export function renderAssignmentsTab(scope) {
                      </section>
                    );
                  }
@@ -1233,7 +1174,7 @@ index 455779c50149b1475c986f11cba8ada574f813f5..2a27a2dd98243423ba610f04846ecec2
 2.43.0
 
 
-From 4d4c04135c2dca712651c4d064e0009aa8267a72 Mon Sep 17 00:00:00 2001
+From c801d80a5c91acb6dd95435ccad39134c0557fb3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:02:33 +0000
 Subject: [PATCH 6/6] Switch ledger: HELD: opening a lesson from the Library
@@ -1268,10 +1209,10 @@ index 13e4d4911934a94d9e53c195e3d693a0b0111f2e..907b5e148be1b1996e6fe614c130f872
 +{"key":"fc57eeb8d74fe3d3","at":"+400","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-index 04f6a65c566cd8e1ba53639f00c538462732d6f7..9d44012dabc3e3521d4949936699f0068af754fd 100644
+index fea594d45e9c5b9d1a399458b009405a5c20e393..eb1f4e4033a1155c0679043920dbfa1496a581d6 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-@@ -5,21 +5,31 @@
+@@ -5,24 +5,34 @@
  {"key":"12b2eb47de9b9df4","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson, or to the list's heading when the lesson has left the list, when they close (WCAG 2.4.3)"},
  {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
  {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -1291,6 +1232,7 @@ index 04f6a65c566cd8e1ba53639f00c538462732d6f7..9d44012dabc3e3521d4949936699f006
 +{"key":"a4344cf74dea7b12","at":"+410","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
  {"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"ad9833f3e03c477f","at":"+385,11","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"adce177431347832","at":"+128","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
 +{"key":"b07ede8d6f40d9f4","at":"+399","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
 +{"key":"bab643e1a2198eae","at":"+414","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
  {"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
@@ -1298,6 +1240,8 @@ index 04f6a65c566cd8e1ba53639f00c538462732d6f7..9d44012dabc3e3521d4949936699f006
  {"key":"c9291a8ba950f630","at":"+184","box":"a","what":"Q503, new teacher view only (classic is unchanged): \"Select all\" is plain, with the folded groups small beside it; notes/new-view-names-and-buttons.md"},
 +{"key":"cce84f5378a51150","at":"+113,14","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it; in the new view the Repair Center button's own line answers that button"},
  {"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"d381915e0a58ad66","at":"+267,4","box":"a","what":"Question repair, Q415: the Assignments list says who repaired a question, when and for how many, under the lesson. The owner's yes to Q550"},
+ {"key":"d52ec1485d2dfa89","at":"+26","box":"d","what":"Question repair, Q415: the import of the line's words"},
 -{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
 +{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
 +{"key":"d99b9213ee301e30","at":"+35,3","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},

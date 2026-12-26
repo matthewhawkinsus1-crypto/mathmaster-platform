@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-26, 15:43 UTC: this lane's three pieces, cut on the fourth set on main
+
+Each alone on the fourth set's end tree `a03ea60b50c3`, ledger 0:
+
+| Piece | sha256 begins | Tree alone | State |
+| --- | --- | --- | --- |
+| `HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS.patch` | `87c8c07a5df2` | `09287fe52f74` | **New cut in code.** Owner-gated. For audit three |
+| `HELD-LIBRARY-OPENS-ITS-LESSON.patch`, O49 | `c4ead43708ed` | `279cf1999cee` | one ledger record joined; the owner's yes, group 3 |
+| `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED.patch` | `14d4b1a5e563` | `ac0db5f5df12` | the same lines |
+
+All three in order: `AFTER-THE-FOURTH-SET-THREE.patch`, `4fdc0c811981d6898b99957dd4800bffa0e8f6022a8a0290ee99cb1a685d5e50`, end tree `2d45fa1771112e72485369d8edff9c8520368799`, ledger 0, lint 0; 112 of 112 of their own tests. It replaces `AFTER-SET-B-THREE`.
+
+- **What changed in the review page's code:** main gave the Warm-Up box new lines (a 0 is "as class starts"; the teaching settings switch), and my older cut had moved that whole box two spaces left. This cut leaves the insides of the Warm-Up and DOL boxes exactly as main has them and changes only what stands around them. What a teacher sees is the same as before.
+- **The teacher data lane builds rows 545 and 598 on top of it** (the lead, 15:41 UTC: mine lands first).
+- **Not run on these cuts:** wide tests, first load, browser jobs. They wait for the fourth set's.
+- **The fourth set's browser jobs so far on `a03ea60b50c3`:** both halves of `pass3-student-journeys`, both halves of `polish-screens` (568 and 583 seconds) and `browser-teacher-a11y-sweep` 1 to 3 pass: 7 asked, 7 ran, 7 pass. Emulator suites on main: 43 of 43, 2,108 tests (teacher data lane). Commits 42 and 59 have their audits' words (14:52, 14:12).
+
 ## 2026-12-26, 14:43 UTC: THE FOURTH SET ON MAIN: unit suite, tools tests and first load are through
 
 On `25d7b23ae8eb`, one browser check away from the end tree `a03ea60b50c3`:

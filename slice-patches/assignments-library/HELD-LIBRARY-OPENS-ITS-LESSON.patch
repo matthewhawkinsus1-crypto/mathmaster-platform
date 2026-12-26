@@ -1,4 +1,4 @@
-From f6358c639c5670096ec4e2704fedc2ac58f79acd Mon Sep 17 00:00:00 2001
+From a7f1e89e70b86b85c4735abef5780d36f0a624bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:21:17 +0000
 Subject: [PATCH 1/2] HELD: opening a lesson from the Library opens that lesson
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 
 diff --git a/docs/plans/switch-ledger/notes/library-opens-its-lesson.md b/docs/plans/switch-ledger/notes/library-opens-its-lesson.md
 new file mode 100644
-index 000000000..e6e15aaa2
+index 0000000000000000000000000000000000000000..e6e15aaa20b2a699931a390db035177658801a6a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/library-opens-its-lesson.md
 @@ -0,0 +1,13 @@
@@ -34,10 +34,10 @@ index 000000000..e6e15aaa2
 +
 +Held by `tests/platform/libraryOpensItsLesson.test.mjs`; `teacherScreensAccessibility.test.mjs` names the lesson's id now, with the reason beside it.
 diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
-index 0b6a8bbd9..47799cb0d 100644
+index 150f85ed64d249fe20a95137ddbb7f820054e6c8..996445b3cd7b75d8ca477507508cf758d39c0a63 100644
 --- a/src/AssignmentLibraryBase.jsx
 +++ b/src/AssignmentLibraryBase.jsx
-@@ -383,7 +383,7 @@ export default function AssignmentLibrary({
+@@ -392,7 +392,7 @@ export default function AssignmentLibrary({
                  draggable
                  onDragStart={() => setDraggedAssignmentId(assignment.id)}
                  onDragEnd={() => setDraggedAssignmentId(null)}
@@ -46,7 +46,7 @@ index 0b6a8bbd9..47799cb0d 100644
                  style={{
                    display: 'flex',
                    justifyContent: 'space-between',
-@@ -398,7 +398,7 @@ export default function AssignmentLibrary({
+@@ -407,7 +407,7 @@ export default function AssignmentLibrary({
                  }}
                >
                  <div style={{ flex: '1 1 auto', minWidth: 0 }}>
@@ -55,7 +55,7 @@ index 0b6a8bbd9..47799cb0d 100644
                        to the same (TT27), as the buttons beside it stop the row's press and its drag. A button does
                        not inherit the page's letter spacing or text rendering, so they are named: the title reads
                        exactly as it did before it was a button. */}
-@@ -406,7 +406,7 @@ export default function AssignmentLibrary({
+@@ -415,7 +415,7 @@ export default function AssignmentLibrary({
                      <button
                        type="button"
                        aria-label={`Open ${assignment.title} in Assignments`}
@@ -65,13 +65,13 @@ index 0b6a8bbd9..47799cb0d 100644
                        // At least 24 px tall (WCAG 2.5.8): on a phone it was 23 px, beside the folder's open actions (a11y sweep 2026-11-28).
                        style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index dcb520051..c4bfc8198 100644
+index ebaaa6bfaff21fce5f8b4433214c36e82e7b3efa..9e2bf740b4d6b7c09382755c952b46f4d1f76ad1 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
-@@ -30,9 +30,13 @@ import AssignmentCardMenu from '../../AssignmentCardMenu';
- import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
+@@ -32,9 +32,13 @@ import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups
  import { EmptyState, SearchField } from '../../ui/primitives';
  import { districtScreenOn } from '../../platform/district/districtProfile.js';
+ import { datesFormFocus } from './datesFormFocus.js';
 +import { scrollMotion } from '../../motionPreference.js';
  
  // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
@@ -82,7 +82,7 @@ index dcb520051..c4bfc8198 100644
  
  export function renderAssignmentsTab(scope) {
    const {
-@@ -106,7 +110,20 @@ export function renderAssignmentsTab(scope) {
+@@ -108,7 +112,20 @@ export function renderAssignmentsTab(scope) {
    // card. It stays on screen until its editor closes.
    const lessonBeingAssigned = assignments.find((assignment) => assignment.id === editingAssignmentId
      && isLibraryAssignment(assignment) && !visibleAssignmentIds.includes(assignment.id));
@@ -104,7 +104,7 @@ index dcb520051..c4bfc8198 100644
    return (
              <div>
                {/*
-@@ -185,10 +202,10 @@ export function renderAssignmentsTab(scope) {
+@@ -188,10 +205,10 @@ export function renderAssignmentsTab(scope) {
                  </label>
                )}
  
@@ -118,7 +118,7 @@ index dcb520051..c4bfc8198 100644
                  </div>
                )}
                {shownAssignments.length === 0 && (
-@@ -376,13 +393,24 @@ export function renderAssignmentsTab(scope) {
+@@ -383,13 +400,24 @@ export function renderAssignmentsTab(scope) {
                  nowValue: now,
                  gradingPeriodSettings,
                  flat: assignmentListIsFiltered,
@@ -145,7 +145,7 @@ index dcb520051..c4bfc8198 100644
                        {listGroups.length > 1 && (
                          <h3 style={{ margin: '4px 0 10px', fontSize: 'calc(15 * var(--mm-px))', textAlign: 'left' }}>
                            {group.label} <span className="tw-pill">{group.assignments.length}</span>
-@@ -393,10 +421,11 @@ export function renderAssignmentsTab(scope) {
+@@ -400,10 +428,11 @@ export function renderAssignmentsTab(scope) {
                      </section>
                    );
                  }
@@ -160,7 +160,7 @@ index dcb520051..c4bfc8198 100644
                      open={open}
 diff --git a/tests/platform/libraryOpensItsLesson.test.mjs b/tests/platform/libraryOpensItsLesson.test.mjs
 new file mode 100644
-index 000000000..770af7182
+index 0000000000000000000000000000000000000000..770af7182e0b3651feaada1426cef7e98a47b2a5
 --- /dev/null
 +++ b/tests/platform/libraryOpensItsLesson.test.mjs
 @@ -0,0 +1,170 @@
@@ -335,7 +335,7 @@ index 000000000..770af7182
 +  assert.equal(page.group('library').props.open, false);
 +});
 diff --git a/tests/platform/teacherScreensAccessibility.test.mjs b/tests/platform/teacherScreensAccessibility.test.mjs
-index cc6c8ebbc..31965e90b 100644
+index 455779c50149b1475c986f11cba8ada574f813f5..2a27a2dd98243423ba610f04846ecec2ee247b6f 100644
 --- a/tests/platform/teacherScreensAccessibility.test.mjs
 +++ b/tests/platform/teacherScreensAccessibility.test.mjs
 @@ -113,7 +113,8 @@ test('pressing a row\'s button opens Assignments on the same folder and view as
@@ -352,7 +352,7 @@ index cc6c8ebbc..31965e90b 100644
 2.43.0
 
 
-From c451eeb7b935a6c7ff7f7d85e6531e403c793128 Mon Sep 17 00:00:00 2001
+From 99410fd810cc5fc685ee0d44db83bcf88b528fd9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 01:02:33 +0000
 Subject: [PATCH 2/2] Switch ledger: HELD: opening a lesson from the Library
@@ -365,10 +365,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  2 files changed, 15 insertions(+), 2 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
-index 6d0d962f7..df563122d 100644
+index 13e4d4911934a94d9e53c195e3d693a0b0111f2e..907b5e148be1b1996e6fe614c130f872fb1c08a9 100644
 --- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
-@@ -1,12 +1,15 @@
+@@ -1,7 +1,9 @@
  [
  {"key":"0c9d546257d4f5a5","at":"+434","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
 +{"key":"1d2f10fcbb487fb9","at":"+377","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
@@ -376,21 +376,22 @@ index 6d0d962f7..df563122d 100644
  {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
 +{"key":"48248ae451d60b14","at":"+392","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
  {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
- {"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
- {"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
- {"key":"c08e7d44464a5750","at":"+420,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
- {"key":"cc1d7cd4c599a8d8","at":"+418","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"8405ea9ad6454dd8","at":"+22,3","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+@@ -13,5 +15,6 @@
  {"key":"cd397275125d6c01","at":"+157,4","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"d2aec5cf048a5b8f","at":"+78,11","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"d491e603cbf4c0d0","at":"+366,2","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
 -{"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"}
 +{"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
 +{"key":"fc57eeb8d74fe3d3","at":"+400","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-index 317aed4c5..c3c49c6d1 100644
+index fea594d45e9c5b9d1a399458b009405a5c20e393..eb1f4e4033a1155c0679043920dbfa1496a581d6 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-@@ -3,18 +3,28 @@
- {"key":"1145f569c042b182","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+@@ -5,24 +5,34 @@
+ {"key":"12b2eb47de9b9df4","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson, or to the list's heading when the lesson has left the list, when they close (WCAG 2.4.3)"},
  {"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
  {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"27a96b8383070b8d","at":"+31","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
@@ -401,18 +402,24 @@ index 317aed4c5..c3c49c6d1 100644
  {"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"586a36377cbc7aed","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
 +{"key":"72c32e50ca8a5ea6","at":"+382","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"7757afd5a774cf46","at":"+329","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
  {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
  {"key":"940850bfe8c3c7c4","at":"+109","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
  {"key":"95c9b416ebd0bdb1","at":"+245","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"a1e3f2a43b01f47d","at":"+337","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
 +{"key":"a4344cf74dea7b12","at":"+410","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
  {"key":"a60469f1b4a92ca3","at":"+339","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"ad9833f3e03c477f","at":"+385,11","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
+ {"key":"adce177431347832","at":"+128","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
 +{"key":"b07ede8d6f40d9f4","at":"+399","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
 +{"key":"bab643e1a2198eae","at":"+414","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
  {"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
  {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"c9291a8ba950f630","at":"+184","box":"a","what":"Q503, new teacher view only (classic is unchanged): \"Select all\" is plain, with the folded groups small beside it; notes/new-view-names-and-buttons.md"},
 +{"key":"cce84f5378a51150","at":"+113,14","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it; in the new view the Repair Center button's own line answers that button"},
  {"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"d381915e0a58ad66","at":"+267,4","box":"a","what":"Question repair, Q415: the Assignments list says who repaired a question, when and for how many, under the lesson. The owner's yes to Q550"},
+ {"key":"d52ec1485d2dfa89","at":"+26","box":"d","what":"Question repair, Q415: the import of the line's words"},
 -{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
 +{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
 +{"key":"d99b9213ee301e30","at":"+35,3","box":"a","what":"HELD. Opening a lesson from the Library opens its group in Assignments, brings its card into view and puts the focus on it"},
