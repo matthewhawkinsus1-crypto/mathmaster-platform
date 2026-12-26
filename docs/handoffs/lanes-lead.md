@@ -96,6 +96,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:02 UTC, 26 December: sweep
+
+Main is still `f92c3c2183ee`; the integrator's pages read through `89f097990`. No lane is stopped on a question or a permission prompt. READY rows now run to 62 (61 and 62 are new: the new student view's no-connection words, and the answer box clear of "Open Work View"). None of the merges is asked.
+
+**One ledger file where many of the question screen's patches meet: `QuestionEngine.jsx.json`.** No code clashes; only its records need joining to the landing order. Cut so far: row 39's eleven on the set; the fourteen's 5C for after the eleven (row 42); Start over after the eleven `c4666131b80c…`; the undrawable question (polish row 257) plain `c46362c33437a2d22e81dca87804c50290c69d0e41c111980ce28ec5b77ed93a` and after the eleven `6b55c7d4082f87884211476072db3373e6e340ad269af07e9f7bb63390435512` (audit two CONFIRMED both; it waits for the owner). Not yet cut, because the order is not known: row 257 after the fourteen; Start over against the step words `f292cf9d60fc…`; rows 30 and 50 with the held-Enter file first. **Integrator: name the order of rows 39, 42 with 43, 30 and 50, and the lanes cut the joins the same hour.**
+
+**Row 58 and the Live Challenge follow-up:** the student walk's patch 17 (nobody has scored, so no place is given; waits for the owner) must go in one step with patch 5 of row 58: `0b617fe48b10f4c73ddafde3e926f63fa600aa376fa021969177e649b2968260` on 5, or `540860d34e41d9e5ccea3912d635736725c5f7965df9924bb9d052bbb39d5b7d` on 5 and 13. Student polish audit: TAKE on the owner's yes; its browser jobs are owed.
+
+**Built and audited since 18:01, waiting for the owner:** the phone calculator `dc7621e31afd40880c0f07b05d0bface9c9cf8aa185788d4aaf60a45cea16e1d` (after the heights file; audit three TAKE on the yes; its job passed); the gradebook rows on a tablet, last cut `04cf5b94b440c42c498df5630941864549399d6150d253669e212c1d79ea1eba` (audit one TAKE on the yes; every earlier cut is dead). With audit two: polish rows 70 `646d7d8bcc13` and 71 `5cdbed2b54bc` (the whole suite clean with the lane's six on the set: 27,135 tests).
+
+**Claims out:** student screens 528; worksheet lane, a WORKFLOW cut that splits pass3-student-screens-2 (19:00 entry), offered to the integrator when audited. Every other lane is idle: its work is listed or waits for the owner.
+
 ## 19:00 UTC, 26 December: a CI job over its limit on the trees that hold row 30; row 62
 
 **pass3-student-screens-2 is over CI's 35 minutes on a lane's machine, on the fourth set with row 30 on top:** 39 minutes with nothing beside it (Chromebook lane, tree `056678f60a8b`), 44 beside unit tests (student screens lane, tree `3f66a1305426`). It passed both times; it ran about 25 on earlier trees. On the fourth set alone the finisher's run of it is under way. **It may need splitting before the pull request that brings row 30**, as the two long jobs were split (Q564); a WORKFLOW patch for that is the integrator's to ask for, and a lane of mine can cut it on its word. Earlier today: pass3-student-screens (the first half) took 27 of 35.
