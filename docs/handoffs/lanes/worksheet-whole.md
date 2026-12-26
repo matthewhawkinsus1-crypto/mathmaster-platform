@@ -13,7 +13,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 
 - Each has its own checkout, browser and server, and 35 minutes as before. The 79 `run: node` lines of the file are the same before and after. The planner names both.
 - `ciLongJobSplits.test.mjs` now holds all 22 by name and command, once each, and neither half above 35 minutes. Four planted faults red: a step dropped, a step in both, 45 minutes, no server.
-- 44 test files that read the workflows or the areas: 550 tests, 0 fail. The jobs were not run: the commands and their order within each half are the ones that passed.
+- 44 test files that read the workflows or the areas: 550 tests, 0 fail. **The worksheet audit: TAKE** (19:25). It ran both jobs once in the new form: 1,176 s and 1,124 s, all 22 commands pass.
 
 ## 2026-12-26, 16:05 UTC: Back from My Path and Tests; the fourth set's newer end tree
 
