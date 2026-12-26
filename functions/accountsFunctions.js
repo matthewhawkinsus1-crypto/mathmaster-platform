@@ -12,6 +12,7 @@ const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest } = require("./lib/districtSignIn");
 const { listingDistrictFor } = require("./lib/districtReads");
+const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -808,15 +809,18 @@ exports.listClassJoinCodes = onCall(withCallerDistrict("listClassJoinCodes", asy
   const db = getFirestore();
   const teacherEmail = callerEmail(request);
   const isRoot = authLib.isRootAdminEmail(teacherEmail);
-  const [snapshot, classes] = await Promise.all([
+  // With requestDistrictFromAccount on, this district's classes and codes only; off, every one, as before.
+  const [snapshot, classes, inAnotherDistrict] = await Promise.all([
     db.collection(authLib.JOIN_CODE_COLLECTION).where("active", "==", true).get(),
-    loadClasses(db),
+    listingDistrictFor(request.auth).then((district) => loadClasses(db, district)),
+    inAnotherDistrictFor(request.auth),
   ]);
   const visibleClassIds = new Set(classes
     .filter((entry) => isRoot || String(entry.teacherOfRecord || "").trim().toLowerCase() === teacherEmail)
     .map((entry) => String(entry.classId)));
   return {
     codes: snapshot.docs
+      .filter((codeDoc) => !inAnotherDistrict(codeDoc))
       .map((codeDoc) => ({ code: codeDoc.id, ...(codeDoc.data() || {}) }))
       .filter((entry) => entry.classId ? visibleClassIds.has(String(entry.classId)) : isRoot)
       .map((entry) => ({
@@ -839,17 +843,20 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
   const isRootAdmin = request.auth?.token?.rootAdmin === true
     && authLib.isRootAdminEmail(callerEmail(request));
   const identity = await studentIdentity();
+  // With requestDistrictFromAccount on, this district's records only, by a where; off, every one, as before.
+  const district = await listingDistrictFor(request.auth);
+  const ofDistrict = (name) => (district ? db.collection(name).where("district", "==", district) : db.collection(name));
   const [roster, credentials, directory, aliases, teachers, classes] = await Promise.all([
     // Only the shared roster fields — names (every field the name resolver
     // reads, googleName included), class membership, account state and the
     // small support profile. The rest of a grades document is the student's
     // entire attempt history and has no business in this payload.
-    db.collection("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS).get(),
-    db.collection(authLib.CREDENTIALS_COLLECTION).get(),
-    db.collection(authLib.DIRECTORY_COLLECTION).get(),
-    db.collection(authLib.ALIAS_COLLECTION).get(),
-    db.collection(authLib.TEACHER_COLLECTION).get(),
-    loadClasses(db),
+    ofDistrict("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS).get(),
+    ofDistrict(authLib.CREDENTIALS_COLLECTION).get(),
+    ofDistrict(authLib.DIRECTORY_COLLECTION).get(),
+    ofDistrict(authLib.ALIAS_COLLECTION).get(),
+    ofDistrict(authLib.TEACHER_COLLECTION).get(),
+    loadClasses(db, district),
   ]);
   const canonicalByKey = {};
   aliases.docs.forEach((aliasDoc) => {
@@ -2504,13 +2511,19 @@ async function clearPreproductionCollection(db, collectionName, deleted) {
 exports.listAdminAuditLog = onCall(withCallerDistrict("listAdminAuditLog", async (request) => {
   await requireRootAdmin(request);
   const limit = Math.max(1, Math.min(100, Number(request.data?.limit) || 40));
-  const snapshot = await getFirestore()
-    .collection(authLib.ADMIN_AUDIT_COLLECTION)
-    .orderBy("createdAt", "desc")
-    .limit(limit)
-    .get();
+  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
+  const newestFirst = getFirestore().collection(authLib.ADMIN_AUDIT_COLLECTION).orderBy("createdAt", "desc").limit(limit);
+  let page = await newestFirst.get();
+  const events = page.docs.filter((eventDoc) => !inAnotherDistrict(eventDoc));
+  // Another district's lines are left out, so ask for older ones until this district's list is full. With
+  // requestDistrictFromAccount off none is left out, and the first page is the whole answer, as before.
+  while (inAnotherDistrict.active && events.length < limit && page.size === limit) {
+    // eslint-disable-next-line no-await-in-loop
+    page = await newestFirst.startAfter(page.docs[page.docs.length - 1]).get();
+    events.push(...page.docs.filter((eventDoc) => !inAnotherDistrict(eventDoc)));
+  }
   return {
-    events: snapshot.docs.map((eventDoc) => {
+    events: events.slice(0, limit).map((eventDoc) => {
       const data = eventDoc.data() || {};
       return {
         id: eventDoc.id,

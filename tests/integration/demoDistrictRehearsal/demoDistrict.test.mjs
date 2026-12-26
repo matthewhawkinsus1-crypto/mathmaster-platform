@@ -424,6 +424,16 @@ test('5. an administrator of the demo district: what is there today', async () =
   await adminAuth.setCustomUserClaims(S.demo2.uid, { role: 'teacher', district: DEMO });
   S.demo2 = { ...(await signInAgain('demo-2-again', `two@${DOMAIN}`)), uid: S.demo2.uid };
   assert.equal(S.demo2.refusal, null);
+  // Pinned: what is so today. No administrator of the demo: every administrator's act is refused, the label or not.
+  const adminOnly = ['listAdminAuditLog', 'saveClass', 'createStudentAccount', 'setStudentClass', 'setTeacherAccess'];
+  for (const name of adminOnly) assert.match(plain[name], /restricted to the MathMaster root administrator/, name);
+  // District one's administrator is held to district one (functions/lib/administratorDistrict.js): refused before anything is written.
+  for (const name of ['saveClass', 'createStudentAccount', 'setStudentClass', 'resetStudentPasscode', `setTeacherAccess two@${DOMAIN} false`]) {
+    assert.match(root[name], /That record belongs to another district/, name);
+  }
+  assert.deepEqual([root.accountsChanged, root.demoLinesInHisAuditList], [[], 1], 'the one line is his own act below');
+  // What is left (the page's table): an address nobody has yet says no district, so his new staff record is district one's.
+  assert.deepEqual(root.changed.filter((line) => !line.startsWith('adminAuditLog/')), [`teacherDirectory/later@${DOMAIN} (district ${ONE})`]);
 });
 
 /* ---- DO 4. an assignment, a game, a report --------------------------------- */
@@ -442,16 +452,19 @@ test('6. an assignment made in the browser, answered by its students, graded, an
   const [first, second, third] = S.kids;
   const answered = await first.call('ingestStudentSubmissions', { submissions: [envelope(first.studentId, 'demo-lesson-1', 0, '2x+1'), envelope(first.studentId, 'demo-lesson-1', 1, 'x+5')] });
   await second.call('ingestStudentSubmissions', { submissions: [envelope(second.studentId, 'demo-lesson-1', 0, '2x+1'), envelope(second.studentId, 'demo-lesson-1', 1, '7')] });
-  const gradeOf = async (id) => (await db.doc(`grades/${id}`).get()).data().gradesByAssignment?.['demo-lesson-1'];
+  // Each question's credit, as the server graded it.
+  const gradeOf = async (id) => Object.values((await db.doc(`grades/${id}`).get()).data().gradesByAssignment?.['demo-lesson-1'] ?? {}).map((question) => question.bestPartialCredit);
   rows.receipts = answered.receipts.map((receipt) => receipt.disposition);
-  rows.grades = { first: (await gradeOf(first.studentId))?.score, second: (await gradeOf(second.studentId))?.score };
+  rows.grades = { first: await gradeOf(first.studentId), second: await gradeOf(second.studentId) };
   rows.teacherOverride = await callOutcome(teacher, 'overrideStudentAssignmentGrade', {
     studentId: third.studentId, assignmentId: 'demo-lesson-1', action: 'issueZero', reasonCode: 'cellPhoneUse', note: 'Rehearsal.',
     academicIntegrityConsequence: { scope: 'assignment', teacherConfirmed: true, incidentReason: 'cellPhoneUse', participantRole: 'individual' },
   });
   rows.responseGrade = await callOutcome(teacher, 'overrideStudentResponseGrade', { studentId: second.studentId, assignmentId: 'demo-lesson-1', questionIndex: 1, action: 'grantFullCredit', reason: 'Equivalent answer accepted by teacher' });
-  rows.secondAfterCredit = (await gradeOf(second.studentId))?.score;
   saw('6 assignment', rows);
+  assert.deepEqual([rows.withoutADistrict, rows.withDistrictOne], ['refused (permission-denied)', 'refused (permission-denied)']);
+  assert.deepEqual(rows.grades, { first: [100, 100], second: [100, 0] });
+  assert.deepEqual([rows.receipts, rows.teacherOverride, rows.responseGrade], [['accepted', 'accepted'], 'accepted', 'accepted']);
   assert.deepEqual(changed(S.oneBefore, notDemo(await everything())), []);
 });
 
@@ -484,6 +497,9 @@ test('8. the teacher\'s lists and reports', async () => {
     ['listDisciplineIncidents', { classId }], ['listGoogleCourses', {}], ['authorAssignmentWithAI', { prompt: 'Slope' }],
   ]) rows[name] = await callOutcome(S.demo1, name, data);
   saw('8 reports', rows);
+  const off = ['getTestItemAnalysis', 'getClassTeamsOutlook', 'getStudentTeamsGrades', 'listDisciplineIncidents', 'listGoogleCourses', 'authorAssignmentWithAI'];
+  for (const name of off) assert.match(rows[name], /This is not turned on for your district/, name);
+  for (const name of ['getAssignmentEvidenceSummary', 'getTeacherWeeklyPathCompletions', 'getLatePassClassSummary', 'loadStudentCaseEvidence']) assert.equal(rows[name], 'accepted', name);
 });
 
 /* ---- DO 5. neither district sees the other --------------------------------- */
@@ -529,6 +545,14 @@ test('9. nothing of district one in the demo, or the reverse: the callables, the
   const now = await everything();
   const moved = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((docPath) => before[docPath]?.text !== now[docPath]?.text);
   saw('9 isolation', { ...rows, recordsThatMoved: moved.map((docPath) => `${docPath}: district ${before[docPath]?.data.district ?? 'none'} to ${now[docPath]?.data.district ?? 'none'}`) });
+  // Pinned: nobody of one district reaches a record of the other, the root administrator of district one included.
+  for (const [who, row] of Object.entries(rows)) {
+    for (const [asked, answer] of Object.entries(row.rules)) assert.match(answer, /^refused/, `${who}: ${asked}`);
+    for (const [name, answer] of Object.entries(row.callables)) assert.doesNotMatch(answer, /OTHER DISTRICT'S/, `${who}: ${name}`);
+  }
+  // A demo teacher reads the settings the real district uses, and changes none (the two-district rules).
+  for (const [name, answer] of Object.entries(rows['demo teacher'].sharedSettings)) assert.equal(answer, 'read, refused (permission-denied)', name);
+  assert.deepEqual(moved, []);
   // Put back what the root administrator changed, so the way back is measured on a sound demo district.
   for (const docPath of moved) await (before[docPath] ? db.doc(docPath).set(before[docPath].data) : db.doc(docPath).delete());
 });
@@ -592,6 +616,8 @@ test('10. the way back, the same day: nothing of the demo is left and district o
   });
   assert.deepEqual(changed(S.oneBefore, notDemo(all)), []);
   assert.deepEqual(demoPaths(all).sort(), [`districts/${DEMO}`, `districts/${DEMO}/settings/policy`]);
+  // Pinned: between the end mark and the token's end an open browser still reads and writes (refuseInactiveDistrict is off, Q88).
+  assert.deepEqual([result.afterTheEndMark.browserWritesAssignment, result.afterTheEndMark.newTeacherSignIn, result.afterTheEndMark.districtOneTeacher], ['done', 'refused (permission-denied)', 'accepted']);
   // Tokens are good for up to an hour after the accounts are gone.
   const after = await leftovers('purge');
   const later = await everything();
