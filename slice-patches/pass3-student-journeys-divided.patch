@@ -1,0 +1,182 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index e669f2c26..6f99ed04e 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -244,7 +244,8 @@ name: Student and Teacher Journeys
+ #                          card opens the work; with the grades unavailable or
+ #                          the window over, nothing says "reopened";
+ #                          Chromebook and phone)
+-#   pass 3 student journeys (job pass3-student-journeys; they ran by hand
++#   pass 3 student journeys (jobs pass3-student-journeys and
++#                          pass3-student-journeys-2; they ran by hand
+ #                          only until wave 7):
+ #                          tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+ #                          (the assignment chrome; the lobby invite inside a
+@@ -999,6 +1000,7 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
++
+       - name: Find finds a page with "&" in its name
+         if: ${{ !cancelled() }}
+         env:
+@@ -1612,6 +1614,7 @@ jobs:
+   # Student pass 3's journeys in the real App. Their own job: the teacher job
+   # is near its limit. About 7 minutes locally, and about 10 since the matrices
+   # lesson on a phone joined them (2.6 minutes of its own, 2026-11-08).
++  # Two jobs since 25 December 2026: pass3-student-journeys-2 runs the second half.
+   pass3-student-journeys:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',pass3-student-journeys,') }}
+     runs-on: ubuntu-24.04
+@@ -1676,6 +1679,32 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
++
++  # The second half of pass3-student-journeys, on a runner of its own: one job
++  # took 27 minutes 17 seconds of its 30, and the next run was cancelled at 30
++  # with one step to go and nothing failed. Divided where the measured time is
++  # half (15 minutes 11 seconds and 14 minutes 27, 25 December 2026).
++  pass3-student-journeys-2:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',pass3-student-journeys-2,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the teacher harness
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/teacher-harness.log; exit 1
++      # The accessibility App harness: the same App and fixture, with snapshot
++      # metadata filled in so a Live Challenge screen renders. Ask my teacher
++      # runs on it.
++      - name: Start the accessibility App harness
++        run: |
++          TEACHER_HARNESS_PORT=5189 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs >/tmp/accessibility-app-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5189/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/accessibility-app-harness.log; exit 1
+       - name: The line under a question when MathMaster cannot be reached
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs b/tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs
+index abeeedc03..923ec9148 100644
+--- a/tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs
++++ b/tests/browser/teacherWorkflow/matrixLabPhoneJourneys.mjs
+@@ -31,7 +31,7 @@
+ //                 (student-a11y-3, the matrices walkthrough's P-4).
+ //
+ // Exit code 1 on any finding. MATRIX_PHONE_SHOTS=<dir> saves a screenshot of each. CI runs it in
+-// student-teacher-journeys.yml's pass3-student-journeys, on the teacher harness that job starts (student-keyboard-ci).
++// student-teacher-journeys.yml's pass3-student-journeys-2, on the teacher harness that job starts (student-keyboard-ci).
+ import { mkdirSync } from 'node:fs';
+ import { newSchoolContext } from './schoolClock.mjs';
+ import { readOpenerCover } from '../support/openerCover.mjs';
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index dd48957c2..68f526334 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -77,18 +77,21 @@ const DRIVERS = [
+   // The secure exam's reference sheet and graphing calculator stay in the
+   // test's Tab round, in the real app (student-a11y-2).
+   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'a11yApp', ['secureExamToolFocus']],
++  // Two jobs since 25 December 2026 (27 minutes of its 30, then cancelled at 30 with one step to go): the halves are below.
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', [
+     'teacherWorkflow/assignmentChromeJourneys', 'teacherWorkflow/studentNameJourneys',
+     // A student's panel opens that student's own record, from every way in.
+     'teacherWorkflow/fullStudentRecordJourneys',
+     'teacherWorkflow/draftSaveNoticeReloadJourneys', 'teacherWorkflow/phoneSaveLineJourneys',
++  ]],
++  ['student-teacher-journeys.yml', 'pass3-student-journeys-2', 'teacher', [
+     // LC23: the Practice Passes switch in the real Review, desktop and phone.
+     'teacherWorkflow/practicePassSwitchJourneys',
+     'teacherWorkflow/setupTitleOnceJourneys',
+     // The matrices lesson on a phone in the real App (PH10, PH03, P-4), run by hand only until student-keyboard-ci.
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+-  ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  ['student-teacher-journeys.yml', 'pass3-student-journeys-2', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
+   // The support evidence report, read from the PDF it prints.
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
+   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/caseReviewPrintJourneys']],
+@@ -253,7 +256,7 @@ const DRIVERS = [
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+   // The calculator's number keys, read where they are on the screen, in every mode.
+-  ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
++  ['student-teacher-journeys.yml', 'pass3-student-journeys-2', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+   // CI16: a whole Test Cycle, ran by hand until it was run twice in a row green.
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-lifecycle', 'self', ['testCycleLifecycleQa']],
+@@ -370,6 +373,69 @@ test('the lobby invite journey enters the game on the accessibility App harness'
+   assert.match(steps[chrome], new RegExp(`LIVE_CHALLENGE_HARNESS_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`));
+ });
+ 
++// A job that outgrew its time limit is divided in two, never given more time
++// and never fewer steps: pass3-student-journeys, cancelled twice at 30 minutes
++// in its last step with nothing failed (25 December 2026). The drivers each
++// half runs are these, in this order: a driver in neither half is a check
++// nobody sees go, and one in both is the time spent twice.
++const HALVES = {
++  'pass3-student-journeys': {
++    servers: ['teacher', 'a11yApp'],
++    first: ['assignmentChromeJourneys', 'closedUnansweredJourneys', 'studentNameJourneys', 'fullStudentRecordJourneys',
++      'colleagueClassJourneys', 'proctorSubmitJourneys', 'draftSaveNoticeReloadJourneys', 'phoneSaveLineJourneys'],
++    second: ['connectionLostLine', 'askMyTeacherJourneys', 'practicePassSwitchJourneys', 'setupGuardJourneys',
++      'leaveUnsavedLessonJourneys', 'setupTitleOnceJourneys', 'matrixLabPhoneJourneys', 'resizeLoopJourneys',
++      'sectionDoorJourneys', 'staarModeJourneys', 'calculatorKeypadJourneys'],
++  },
++};
++
++const driversOf = (jobText) => stepsOf(jobText)
++  .map((step) => (step.match(/^ +run: node tests\/browser\/((?:teacherWorkflow\/)?[\w.]+)\.mjs\s*$/m) || [])[1])
++  .filter(Boolean);
++
++for (const [job, { servers, first, second }] of Object.entries(HALVES)) {
++  test(`${job} and ${job}-2 run each driver once between them, each within the limit the one job had`, () => {
++    const jobs = jobsOf(read('student-teacher-journeys.yml'));
++    const halves = [jobs[job], jobs[`${job}-2`]];
++    halves.forEach((half, at) => assert.ok(half, `${job}${at ? '-2' : ''} is a job`));
++    const ran = halves.map(driversOf);
++    const both = ran[0].filter((driver) => ran[1].includes(driver));
++    assert.deepEqual(both, [], 'no driver runs in both halves');
++    assert.equal(new Set([...ran[0], ...ran[1]]).size, ran[0].length + ran[1].length, 'no driver runs twice in one half');
++    [first, second].forEach((want, at) => {
++      if (Array.isArray(want)) assert.deepEqual(ran[at], want.map((name) => `teacherWorkflow/${name}`), `half ${at + 1} runs these, in this order`);
++      else assert.ok(ran[at].length >= want, `half ${at + 1} runs ${ran[at].length} drivers, and ran ${want} when the job was divided`);
++    });
++    halves.forEach((half, at) => {
++      const name = `${job}${at ? '-2' : ''}`;
++      // Thirty minutes is what the one job had. A half that needs more is divided again.
++      const limit = Number((half.match(/^ {4}timeout-minutes: (\d+)$/m) || [])[1]);
++      assert.ok(limit >= 1 && limit <= 30, `${name}: ${limit} minutes`);
++      assert.match(half, /^ {4}runs-on: ubuntu-24\.04$/m, name);
++      const steps = stepsOf(half);
++      const firstDriver = steps.findIndex((step) => /run: node tests\/browser\//.test(step));
++      // Its own checkout, setup with a browser, and harnesses: nothing is handed over from the other half.
++      assert.match(steps[0], /uses: actions\/checkout@v6/, name);
++      assert.match(steps[1], /uses: \.\/\.github\/actions\/setup\n\s+with: \{ browser: "true" \}/, name);
++      servers.forEach((server) => {
++        const starts = steps.filter((step) => SERVERS[server].test(step));
++        assert.equal(starts.length, 1, `${name} starts the ${server} server once`);
++        assert.ok(steps.indexOf(starts[0]) < firstDriver, `${name} starts the ${server} server before its first driver`);
++        assert.doesNotMatch(starts[0], /if:/, `${name}: the ${server} server always starts`);
++      });
++      // No step of either half is left to run at night only, skipped, or allowed to fail.
++      steps.slice(firstDriver).forEach((step) => {
++        assert.match(step, /run: node tests\/browser\//, `${name}: every step after the harnesses is a driver`);
++        assert.doesNotMatch(step, /continue-on-error|github\.event_name|timeout-minutes/, name);
++        const condition = (step.match(/^ +if: (.*)$/m) || [])[1];
++        assert.ok(condition === undefined || condition === '${{ !cancelled() }}', `${name}: if is ${condition}`);
++      });
++      steps.slice(firstDriver + 1).forEach((step) => assert.match(step, /^ +if: \$\{\{ !cancelled\(\) \}\}$/m, `${name}: a later driver runs whatever an earlier one did`));
++      assert.doesNotMatch(half, /continue-on-error|^ {4}needs:/m, name);
++    });
++  });
++}
++
+ test('a pull request that changes one of these drivers, or a page it opens, runs its workflow', () => {
+   const gates = 'student-runtime-browser-gates.yml';
+   ['submitNotQueued', 'toolDraftSyncSweep', 'toolOpenAudit', 'matrixLabFeedback', 'algebra2MatricesLesson',
