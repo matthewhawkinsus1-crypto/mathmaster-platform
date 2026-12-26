@@ -1,4 +1,4 @@
-From fef2ddb3a00389cc001f38c1ab58086280c1e705 Mon Sep 17 00:00:00 2001
+From 37d01d32a6cbd3a013e84498d23c2c44fcd537c5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:47:52 +0000
 Subject: [PATCH] The bell schedule's times are on the screen on a phone
@@ -15,8 +15,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
  .../teacher/ClassScheduleSettings.jsx.json    |   7 +
  .../teacher/ClassScheduleSettings.jsx         |  43 ++++--
  .../teacherWorkflow/bellSchedulePhone.mjs     | 124 ++++++++++++++++++
+ .../newTeacherViewParityJourneys.mjs          |  13 +-
  tests/platform/bellSchedulePhone.test.mjs     |  58 ++++++++
- 5 files changed, 231 insertions(+), 12 deletions(-)
+ 6 files changed, 243 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/bell-schedule-phone.md
  create mode 100644 tests/browser/teacherWorkflow/bellSchedulePhone.mjs
  create mode 100644 tests/platform/bellSchedulePhone.test.mjs
@@ -265,6 +266,30 @@ index 000000000..315474f43
 +await browser.close();
 +console.log(`passed: ${passed.join(', ') || 'none'}`);
 +if (findings.length) { console.log(`${findings.length} finding(s):\n${findings.join('\n')}`); process.exit(1); }
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index ffbcab568..d5c5fea43 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -90,7 +90,18 @@ const JOURNEYS = [
+       if (centred.length) throw new Error(`${name} centres ${JSON.stringify(centred)}`);
+       // A column's heading stays over its boxes: a browser centres one by itself only while nothing around it says left.
+       if (name !== 'Schedule') continue;
+-      const apart = await page.getByRole('region', { name: 'Class period schedule' }).first().evaluate((box) => {
++      const times = page.getByRole('region', { name: 'Class period schedule' }).first();
++      // On a phone each period is a card: no heading row is drawn, and each box has its own word, at the card's left.
++      if (page.viewportSize().width < 768) {
++        const cards = await times.evaluate((box) => {
++          const row = box.querySelector('thead').getBoundingClientRect();
++          return { row: row.width <= 1 && row.height <= 1, cells: [...box.querySelectorAll('tbody td')].map((cell) => { const at = cell.getBoundingClientRect(); return [getComputedStyle(cell, '::before').content.split('"')[1]?.trim() || '', getComputedStyle(cell).textAlign, at.left >= 0 && at.right <= window.innerWidth]; }) };
++        });
++        const words = ['', 'Meets', 'Start', 'End'];
++        if (!cards.row || !cards.cells.length || cards.cells.some(([word, side, whole], index) => word !== words[index % 4] || side !== 'left' || !whole)) throw new Error(`the bell times' cards are ${JSON.stringify(cards)}`);
++        continue;
++      }
++      const apart = await times.evaluate((box) => {
+         const middle = (cell) => { const range = document.createRange(); range.selectNodeContents(cell); const at = range.getBoundingClientRect(); return (at.left + at.right) / 2; };
+         const cells = box.querySelectorAll('tbody tr:first-child td');
+         return [...box.querySelectorAll('thead th')].slice(1).map((head, index) => Math.round(Math.abs(middle(head) - middle(cells[index + 1]))));
 diff --git a/tests/platform/bellSchedulePhone.test.mjs b/tests/platform/bellSchedulePhone.test.mjs
 new file mode 100644
 index 000000000..a20145933
