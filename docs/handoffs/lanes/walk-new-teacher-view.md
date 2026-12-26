@@ -2,6 +2,24 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-26 22:57 UTC: sets 2 to 7 apply unchanged on the fourth set, rejoined on the new main
+
+Base: end tree `88e52fb3442d` (`claude/lane-polish-fixes-assignments-library` at `a6d6a54bd4ae`, `slice-patches/fourth-set-on-main-7205e19b/`, 82 files on `main` `7205e19b49f0`). The files are the same ones, in `slice-patches/walk-new-teacher-view/on-fourth-set-on-main/`; no sha256 changed.
+
+| Patch | sha256 begins | Tree after it |
+| --- | --- | --- |
+| `SET-2` | `9a7cc73f3dbd` | `3993862f564d` |
+| `SET-3-AFTER-SET-2` | `6d1f07c1ca6e` | `d72650490e1a` |
+| `SET-4-AFTER-SETS-2-AND-3` | `9f21a21414b7` | `a83bfe32b9a2` |
+| `SET-5-AFTER-SETS-2-TO-4` | `475ed147095f` | `71677174a19f` |
+| `SET-6-AFTER-SETS-2-TO-5` | `881af193eeff` | `e053641a433d` |
+| `SET-7-AFTER-SETS-2-TO-6` | `978250501af2` | `b00e3c03dd55` |
+
+- **Ledger, one step:** from `main` exit 0; from the fourth set's end tree exit 0.
+- **Near platform tests** on `b00e3c03dd55`, 577 files: 0 fail.
+- **Not run on this tree:** any browser job or journey, by the lanes lead's order.
+- No patch adds a callable, a trigger, a server write or a role-wide browser list. None touches the district files.
+
 ## 2026-12-26 14:21 UTC: set 7, "Give extra time" keeps the keyboard's place (row N18)
 
 - **Row N18 as written is gone on this base.** I looked at 1366 and 390 wide: the app does not slide the heading under the top bar, and one button at a time says "Give extra time". It is in the Gradebook, on a student's details, not on Home.
