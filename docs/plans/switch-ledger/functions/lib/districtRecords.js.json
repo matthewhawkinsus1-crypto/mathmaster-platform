@@ -1,4 +1,4 @@
 [
-{"key":"456650ddf1caaafe","at":"+29,3","box":null,"what":"NEEDS A BOX: - * the switch lived here as DISTRICT_RECORD_SWITCHES), and nothing else in"},
-{"key":"9042bbc0e41c5cb7","at":"+24","box":null,"what":"NEEDS A BOX: - * LOADED ONLY BEHIND TWO SWITCHES THAT ARE OFF. The request wrapper"}
+{"key":"456650ddf1caaafe","at":"+29,3","box":"c","what":"R2: the comment on what loads this reader (onlyKnownDistrict too); a comment only"},
+{"key":"9042bbc0e41c5cb7","at":"+24","box":"c","what":"R2: the comment on what loads this reader (onlyKnownDistrict too); a comment only"}
 ]
