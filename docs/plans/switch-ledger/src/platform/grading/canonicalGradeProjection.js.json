@@ -1,5 +1,6 @@
 [
-{"key":"01d27a8fc3c30ff8","at":"+4","box":"d","what":"A Recovery-only record sends no zero for a part with no answer to Grade Export or TEAMS."},
-{"key":"c292cba6a3fc0bf4","at":"+211,4","box":"d","what":"A Recovery-only record sends no zero for a part with no answer to Grade Export or TEAMS."},
-{"key":"d915c4d2f29497b0","at":"+125,6","box":"d","what":"A Recovery-only record sends no zero for a part with no answer to Grade Export or TEAMS."}
+{"key":"2d1b14874ebe6f2f","at":"+2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+{"key":"2d873421773ffb76","at":"+5","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+{"key":"7345e49259d1b65c","at":"+216,3","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
+{"key":"d5d24e3aa0729fe1","at":"+126,17","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
 ]

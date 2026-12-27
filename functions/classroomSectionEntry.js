@@ -51,7 +51,7 @@ const {
   deferredClassCheckpoint,
   toDate,
 } = require("./lib/classroomGradeRuntime");
-const { noWorkIsMissingNotZero, noWorkRetryRow, noWorkRetryRowIsDue } = require("./lib/classroomMissingWork");
+const { CLASSROOM_RECOVERY_BLANK_MESSAGE, noWorkIsMissingNotZero, noWorkRetryRow, noWorkRetryRowIsDue } = require("./lib/classroomMissingWork");
 const { trackerChangedBeyondTimeOnTask } = require("./lib/classroomTrackerChange");
 const { assignmentFeedbackIsHeld } = require("./lib/activityFeedback");
 const { publicationsForStudent } = require("./lib/classroomGradeAudience");
@@ -972,15 +972,32 @@ const syncSectionGradeToClassroom = onDocumentWritten(
           studentDueAt: ownDeadlines.studentDueAt,
         });
         if (!stage) { countNotSent(); continue; }
+        // Only a Recovery on record: the other parts are left blank at every
+        // stage, the final cutoff included (the same rule as TEAMS).
+        // eslint-disable-next-line no-await-in-loop
+        const leftBlank = !assignmentGradeOverride && await sectionRecoveryGrades.partLeftBlankAfterRecovery({
+          sectionKey: gradeResult.sectionKey,
+          partIndices: gradeResult.questionIndices,
+          recoveryForAssignment: afterData.sectionRecoveryByAssignment?.[assignmentId] || null,
+          tracker: afterByAssignment[assignmentId] || null,
+          challengeCredit: afterData.warmupChallengeByAssignment?.[assignmentId] || null,
+          overrides: teacherOverrides,
+        });
         // No work at the due date: nothing is sent, and Classroom shows the
         // work as Missing (lib/classroomMissingWork.js).
+        if (leftBlank) gradeResult.leftBlankAfterRecovery = true;
         if (noWorkIsMissingNotZero({ stage, progress: gradeResult })) {
           // A teacher's Retry on a row that was left failed is answered on
           // the row: why nothing was sent (lib/classroomMissingWork.js).
-          if (signalReason === "manual-retry") {
+          const sayBlank = leftBlank && stage === "final-deadline";
+          if (signalReason === "manual-retry" || sayBlank) {
             // eslint-disable-next-line no-await-in-loop
             const noWorkPrior = await db.doc(`classroomGradeSyncs/${gradeSyncDocumentId(publicationDoc.id, event.params.studentId)}`).get();
-            if (noWorkRetryRowIsDue({ signalReason, priorExists: noWorkPrior.exists, prior: noWorkPrior.data() || {} })) {
+            if (noWorkRetryRowIsDue({
+              signalReason: sayBlank ? "manual-retry" : signalReason,
+              priorExists: sayBlank || noWorkPrior.exists,
+              prior: noWorkPrior.data() || {},
+            })) {
               // eslint-disable-next-line no-await-in-loop
               await writeGradeSyncAudit(db, publicationDoc.id, event.params.studentId, {
                 // A correction sync's event, as every row of this trigger carries it.
@@ -990,7 +1007,10 @@ const syncSectionGradeToClassroom = onDocumentWritten(
                 courseworkId: publication.courseworkId || null,
                 sectionKey: gradeResult.sectionKey,
                 sectionLabel: gradeResult.sectionLabel,
-                ...noWorkRetryRow({ stage, progress: gradeResult, clearedErrors: clearedClassroomErrorFields() }),
+                ...noWorkRetryRow({
+                  stage, progress: gradeResult, clearedErrors: clearedClassroomErrorFields(),
+                  ...(leftBlank ? { message: CLASSROOM_RECOVERY_BLANK_MESSAGE } : {}),
+                }),
               });
             }
           }

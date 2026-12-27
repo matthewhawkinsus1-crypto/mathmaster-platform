@@ -135,7 +135,7 @@ test('TEAMS publish and Grade Export: only the recovered part, no zeros sent by 
   // The blank parts name the student for the teacher to look at.
   const toLookAt = parts.filter((part) => part.problems.length);
   assert.deepEqual(toLookAt.map((part) => part.sectionKey).sort(), ['classwork', 'warmup']);
-  toLookAt.forEach((part) => assert.equal(part.problems[0].reason, 'No finalized canonical grade'));
+  toLookAt.forEach((part) => assert.equal(part.problems[0].reason, 'Only a Recovery is on record: left blank, no zero sent'));
 });
 
 test('a student with an answer of their own is sent as before, zeros included', () => {
