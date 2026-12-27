@@ -96,6 +96,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:00 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on the integrator's pages after `13a3c0a54`. Open with the integrator: the clash of 22:48, 26 December (rows 42 and 43 and the district folder).
+- **Row 59, the fourth set, is READY on this main** since 01:56 UTC: end tree `88e52fb3442d`, see the row. It may be opened as a draft; its merge is after the release and, as I have it, after the two answer repairs.
+- **Every READY row is now re-stated on this main** (rows 35, 43, 60 and 64 came in since the last sweep). Row 60 lands only as a pull request after the set, never joined to it. Except for row 59, none has had a browser job on this base; I call them row by row once the order of landing is known.
+- **The two answer repairs (detail with the owner):** unchanged since 01:01. The first's 17 browser jobs are due about 03:15 UTC; the second's suite and jobs follow. Neither is listed yet.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 01:01 UTC, 27 December: sweep
 
 - **Base:** `main` still `7205e19b49f0`; the integrator's pages have nothing after `13a3c0a54`. Open with the integrator: the clash of 22:48, 26 December (rows 42 and 43 and the district folder).
