@@ -1,8 +1,68 @@
 [
-{"key":"0123f1d957a0567f","at":"+86","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
-{"key":"0302adfe9c4e5838","at":"+67","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
-{"key":"3d806f968cbc4b09","at":"+17","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
-{"key":"7aa61d45d640ba5a","at":"+14","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
-{"key":"a47eb7c62c025aa9","at":"+87","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
-{"key":"e0bb4fcf563e996e","at":"+39","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"}
+{
+"key": "0123f1d957a0567f",
+"at": "+86",
+"box": "a",
+"what": "A refused setting or mark says so in words (notes/refused-settings-in-words.md)"
+},
+{
+"key": "0302adfe9c4e5838",
+"at": "+67",
+"box": "a",
+"what": "A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"
+},
+{
+"key": "0bc57b51aeb1337f",
+"at": "+64",
+"box": "c",
+"what": "The bell schedule's save asks through the same module as the other settings: with OWN_SETTINGS off, the same getDoc and setDoc of the same document (notes/own-settings.md)"
+},
+{
+"key": "0f851c0ee8b3171f",
+"at": "+66",
+"box": "c",
+"what": "The bell schedule's save asks through the same module as the other settings: with OWN_SETTINGS off, the same getDoc and setDoc of the same document (notes/own-settings.md)"
+},
+{
+"key": "34f3a32dd010f798",
+"at": "+60,0",
+"box": "c",
+"what": "The bell schedule's save asks through the same module as the other settings: with OWN_SETTINGS off, the same getDoc and setDoc of the same document (notes/own-settings.md)"
+},
+{
+"key": "3d806f968cbc4b09",
+"at": "+17",
+"box": "a",
+"what": "A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"
+},
+{
+"key": "70d5916e14462e90",
+"at": "+6",
+"box": "c",
+"what": "The bell schedule's save asks through the same module as the other settings: with OWN_SETTINGS off, the same getDoc and setDoc of the same document (notes/own-settings.md)"
+},
+{
+"key": "7aa61d45d640ba5a",
+"at": "+14",
+"box": "a",
+"what": "A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"
+},
+{
+"key": "a47eb7c62c025aa9",
+"at": "+87",
+"box": "a",
+"what": "A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"
+},
+{
+"key": "e0bb4fcf563e996e",
+"at": "+39",
+"box": "a",
+"what": "A refused setting or mark says so in words (notes/refused-settings-in-words.md)"
+},
+{
+"key": "f2d54466085b9b24",
+"at": "+12",
+"box": "c",
+"what": "The bell schedule's save asks through the same module as the other settings: with OWN_SETTINGS off, the same getDoc and setDoc of the same document (notes/own-settings.md)"
+}
 ]
