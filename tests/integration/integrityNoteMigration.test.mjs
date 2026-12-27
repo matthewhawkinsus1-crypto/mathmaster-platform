@@ -56,3 +56,19 @@ test('a section zero\'s saved correction survives the migration verbatim and nev
   const reasons = report.ids.unresolved.filter((entry) => entry.studentId === studentId).map((entry) => entry.reason).sort();
   assert.deepEqual(reasons, ['not-an-integrity-override', 'saved-previous-override']);
 });
+
+test('an incident the migration creates carries its student\'s district when the roster row names one, and none when it names none', async () => {
+  const { migratedIncidentId } = await import(path.join(repo, 'functions/shared/integrityOverridePrivacy.mjs'));
+  const zero = { active: true, score: 0, reasonCode: 'academicDishonesty', reason: 'Unauthorized assistance / cheating', note: 'A NOTE', source: 'teacher-assignment-zero', participantRole: 'received', actor: ACTOR, at: NOW };
+  const rows = { 'inm-district-named': { district: 'district-of-the-row' }, 'inm-district-none': {} };
+  for (const [studentId, label] of Object.entries(rows)) {
+    await db.collection('grades').doc(studentId).set({ ...label, classId: 'inm-class', assignedTeacherEmail: 'teacher@example.test', teacherGradeOverridesByAssignment: { A9: { __assignment: zero } } });
+  }
+  await runIntegrityOverrideNoteMigration({ db, FieldPath, mode: 'execute', actor: 'ops@example.test', now: () => NOW });
+  const created = async (studentId) => (await db.collection('studentSupportEvents').doc(migratedIncidentId({ studentId, assignmentId: 'A9', groupKey: 'assignment' })).get()).data();
+  const [named, none] = [await created('inm-district-named'), await created('inm-district-none')];
+  assert.equal(named.kind, 'academicIntegrityIncident');
+  assert.equal(named.district, 'district-of-the-row');
+  assert.equal(none.kind, 'academicIntegrityIncident');
+  assert.equal('district' in none, false);
+});
