@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Four small administrator patches on next main (`claude/lane-demo-school-administrator`, `administrator-small-patches/on-next-main/`): TAKE all four
+
+On `54ecf00dcb` with the two My Math Path patches (tree `ce78330ca70a`): `CLASSES-BEFORE-REPAIRS-2` (`167c16fa13a8`), `MAINTENANCE-BOX` (`adc04cf22c7a`), `DELETE-BEHIND-MORE` (`733b29fec926`), `COVERAGE-TABLE-PLAIN-WORDS` (`0316ec7467ff`). Every tree matches, ending at `56bc367aa616`. Ledger 0 after each, lint 0.
+
+- **Every added and removed line is the same as in the cuts I took,** outside the ledger records, but for one test.
+- **That test is no weaker.** `accountFormsKeepTyping.test.mjs` now opens a row's "More…" before "Permanently delete", and also holds that only that row offers it. I put back the fault #1020 mended (the window closes when the list has reloaded), and separately left the window open after the deletion: each turns it red, before the change and after it. A "More…" button that opens no row, or has no name, turns it red too.
+- **Built files:** only Administration's and the coverage audit's screens differ, with the list of files and one they share. No first load grows.
+- **Ran:** 518 platform tests in 57 files, 0 fail; the browser journeys `adminAnswerInSight`, `privateControls` (438 checks) and `accountsTabNamed`, at the widths they use, exit 0.
+
+**Not run:** the whole platform suite, the emulator suites.
+
 ### The course-level rule in My Math Path, without the fourth set (`claude/lane-demo-school-administrator` at `a1daa389c`): TAKE
 
 Two patches on next main `26c1c1a7f` joined with #1022 (`da4814e99`); that tree is `1e62e69579bf`, as stated. Checksums and trees match: `PATH-PURPOSE-ON-ITS-OWN-ON-NEXT-MAIN` (`e5ac6aa1784a`, tree `998d3ddf5852`) and `COURSE-LEVEL-IN-MY-MATH-PATH-ON-NEXT-MAIN` (`900bed5e0f3f`, tree `065a928c913c`). Ledger 0 and lint 0 after each. Every hunk of the first read; the second compared with the patches I took.
