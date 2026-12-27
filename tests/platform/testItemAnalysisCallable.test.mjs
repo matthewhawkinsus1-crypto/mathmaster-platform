@@ -24,7 +24,8 @@ import { fileURLToPath } from 'node:url';
 import { DISTRICT_FEATURE_OFF_MESSAGE, standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
 import { currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
 import { TEST_CYCLE_CONTRACT } from '../integration/callableIsolation/callableIsolationWorld.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -130,7 +131,7 @@ const seed = () => {
 const recommendationsOn = { ...currentDistrictFeatures(), recommendations: true };
 const call = async (name, auth, data, { switches = recommendationsOn, tenancy = null } = {}) => {
   const restoreSwitches = standInDistrictFeaturesForTest(switches);
-  const restoreTenancy = standInDistrictTenancyForTest(tenancy);
+  const restoreTenancy = standInOver(tenancy ?? {});
   const accountReads = [];
   // Installed afresh for each call, so nothing a call before kept is used: each call reads as a first one does.
   const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => {
@@ -150,6 +151,12 @@ const call = async (name, auth, data, { switches = recommendationsOn, tenancy = 
   }
 };
 const analysis = (auth, data = {}, options) => call('getTestItemAnalysis', auth, { assignmentId: TEST, ...data }, options);
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and the database here holds no
+// staff record of them, so before R5 the server read them as the current district's. These cases measure their
+// own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 test.beforeEach(seed);
 

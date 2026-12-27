@@ -224,7 +224,9 @@ const onWrite = (memory, after) => shadowLib.shadowAssignmentKeysOnWrite({ db: m
 
 // With stamping off (the undo of R1), and as shipped (on): the copy is a district's record (assignmentKeys), so
 // as shipped its own write stamps it, once, when it is made. Either way a stamp of the assignment changes nothing in it.
-const shadowStampCases = [['stamping off', { stampNewWrites: false }], ['as shipped', null]];
+// The copy is called here directly, outside the trigger that wraps it (which gives it the record's district), so
+// claimRequired (on as shipped since release R5) is stood in as off: outside any request there is no district.
+const shadowStampCases = [['stamping off', { stampNewWrites: false, claimRequired: false }], ['stamping on, as shipped', { claimRequired: false }]];
 
 async function shadowCopyOnAStamp(mode) {
   const assignment = lesson();

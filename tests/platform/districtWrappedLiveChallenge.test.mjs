@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
 const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 
@@ -107,6 +107,13 @@ const states = async () => {
   built = { roomId, lobby, running, round, answered, closed, finished, dry: rehearsal.state(), dryRunId: dry.dryRunId, rush };
   return built;
 };
+
+// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
+// is logged; the job's own failure is the same.
+expectClaimRequiredFindings({
+  'closeOverdueLiveChallengeRounds, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'retryLiveChallengeAchievementJobs, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+});
 
 test('liveChallengeFunctions: the twenty-seven callables, wrapped, behave exactly as before', async () => {
   const s = await states();

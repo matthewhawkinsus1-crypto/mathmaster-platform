@@ -29,8 +29,7 @@ let readProgramDistrictIds = async () => {
   if (!profiles) profiles = await import("../shared/districtProfile.mjs");
   return profiles.programDistrictIds();
 };
-let readActiveRecordIds = async () => {
-  const records = require("./districtRecords");
+let readActiveRecordIds = async (records = require("./districtRecords")) => {
   return [...await records.listActiveDistrictIds(), ...(await records.listDistrictRecordProblems()).map(({ id }) => id)];
 };
 
@@ -39,15 +38,16 @@ let readActiveRecordIds = async () => {
  * own list has one, and no other district's record says active. Else null. The records are read only here, only for a
  * record that needs it, and kept a minute (functions/lib/districtRecords.js). A record marked active but not valid
  * counts: it is a second district all the same. A read that fails refuses for now ("unavailable"): with a second
- * district not ruled out, none is assumed.
+ * district not ruled out, none is assumed. `records`: for an operator's script, which opens its own database, the
+ * reader over it (functions/lib/districtRecords.js districtRecordsFor); the server leaves it out.
  */
-async function onlyKnownDistrict(tenancy, unavailable = DISTRICTS_UNAVAILABLE) {
+async function onlyKnownDistrict(tenancy, unavailable = DISTRICTS_UNAVAILABLE, records = undefined) {
   if (tenancy.districtTenancy().knownDistrictsFromRecords) return null;
   const listed = await readProgramDistrictIds();
   if (listed.length !== 1) return null;
   let active;
   try {
-    active = await readActiveRecordIds();
+    active = await readActiveRecordIds(records);
   } catch (error) {
     logger.error("The district records could not be read, so a record naming no district was given none.", { message: String(error?.message ?? error).slice(0, 300) });
     throw new HttpsError("unavailable", unavailable);

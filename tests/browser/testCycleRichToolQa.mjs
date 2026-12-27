@@ -57,6 +57,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
+
+// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
+// real sign-in does since R2, so the driver measures the server as R5 ships it.
+const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
 const PROJECT = 'mathmaster-game-harness';
 const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
 const VITE_PORT = Number(process.env.QA_VITE_PORT || 5198);
@@ -131,8 +135,8 @@ const { readStoredItem } = require(path.join(repo, 'functions/lib/secureItemStor
 const { payloadHasWork } = require(path.join(repo, 'functions/lib/secureItems.js'));
 
 const authFor = (identity = {}) => (identity.as === 'teacher'
-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId } });
+  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
+  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId } });
 
 const bridge = http.createServer(async (request, response) => {
   response.setHeader('access-control-allow-origin', '*');

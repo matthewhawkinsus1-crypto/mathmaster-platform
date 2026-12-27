@@ -19,7 +19,14 @@ import { LATE_ANSWER_CHOICE, LATE_ANSWER_PRACTICE } from '../../src/platform/stu
 import { homeLateAnswerWords } from '../../src/platform/student/homeLateAnswers.js';
 import { lateAnswerWords, waitingByAssignment } from '../../src/platform/student/lateAnswerWords.js';
 
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { setOnlyKnownDistrict } from '../../functions/shared/districtTenancy.mjs';
+
 const reviewMyWork = createRequire(import.meta.url)('../../functions/lib/reviewMyWork.js');
+// The handler is called directly here, and the record of opening the solutions is stamped with the request's district
+// (districtStampFor()); in production only inside a request wrapper, which hands in the one known district (release R5).
+test.before(() => setOnlyKnownDistrict(resolveDistrictProfile().id));
+test.after(() => setOnlyKnownDistrict(null));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 const TITLE = 'Look at the solutions now?';

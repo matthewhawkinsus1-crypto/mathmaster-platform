@@ -99,9 +99,13 @@ const keyDocument = async (id) => {
   assert.ok(updatedAt, `${id}: a written key document carries its time`);
   return rest;
 };
-/** Under main's switches (both R2 switches off); `stampNewWrites` (R1) keeps its value: the stand-in sets only these. */
+/**
+ * Under main's switches (both R2 switches off); `stampNewWrites` (R1) keeps its value: the stand-in sets only these.
+ * claimRequired, on as shipped since release R5, is named off with them: main has it off, and R5's undo comes
+ * before R2's (with it on and requestDistrictFromAccount off, a trigger has no district and its shadow is not stored).
+ */
 const onMainSwitches = async (run) => {
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
   try { return await run(); } finally { restore(); }
 };
 /** The student ids queued for Classroom passback of one assignment. */

@@ -68,22 +68,47 @@ test('4a, off (as shipped before release R2, stood in): every teacher is listed 
   }
 });
 
-test('4a, as shipped (release R2, no stand-in), one district: a teacher is listed the district\'s classes and those that name none, never one that names another', async () => {
+test('4a, as shipped (releases R2 and R5, no stand-in), one district: a teacher is listed the district\'s classes and those that name none, never one that names another', async () => {
   const oneDistrict = () => {
     const db = twoDistricts();
     db.docsOf('teacherDirectory').delete(B_TEACHER);
     return db;
   };
-  for (const request of [as(A_TEACHER), as(A_TEACHER, A), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
+  // The administrator here has no staff record and carries no label. As shipped since release R5 (claimRequired
+  // on) such a caller is the one known district's while one is known, and refused once a second is; with a staff
+  // record that names the district they are listed like the teacher.
+  const administrator = as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true });
+  const withStaffRecord = () => {
     const db = oneDistrict();
+    db.docsOf('teacherDirectory').set(ROOT_ADMIN_EMAIL, { email: ROOT_ADMIN_EMAIL, active: true, accessLevel: 'rootAdmin', [DISTRICT_FIELD]: A });
+    return db;
+  };
+  for (const [request, makeDb] of [[as(A_TEACHER), oneDistrict], [as(A_TEACHER, A), oneDistrict], [administrator, withStaffRecord], [as(ROOT_ADMIN_EMAIL, A, { rootAdmin: true }), oneDistrict]]) {
+    const db = makeDb();
     // While one district is known, a class the backfill missed is not dropped from the list (functions/lib/
     // oneKnownDistrict.js, the integrator's ruling of 2026-12-27); one naming a district not known still is.
     assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4', 'never-stamped'], request.auth.token.email);
     assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [] }]);
     // Once a second is known: the district's classes only, by a where.
-    const beside = oneDistrict();
+    const beside = makeDb();
     assert.deepEqual((await withSecondDistrict(() => listed(beside, request))).sort(), ['a-alg1-p2', 'a-geo-p4']);
     assert.deepEqual(classReads(beside), [{ via: 'query.get', filters: [{ field: DISTRICT_FIELD, op: '==', value: A }] }]);
+  }
+  // One district known: the administrator with no record is listed what a teacher is.
+  const alone = oneDistrict();
+  assert.deepEqual((await listed(alone, administrator)).sort(), ['a-alg1-p2', 'a-geo-p4', 'never-stamped']);
+  assert.deepEqual(classReads(alone), [{ via: 'query.get', filters: [] }]);
+  const bare = oneDistrict();
+  await assert.rejects(withSecondDistrict(() => listed(bare, administrator)), (error) => error.code === 'permission-denied' && error.message === 'This account is not assigned to a district.');
+  assert.deepEqual(classReads(bare), [], 'refused before the classes are read');
+  // With R5 off (what shipped from R2 until R5): that administrator is the current district's, and is listed.
+  const restore = standInDistrictTenancyForTest({ claimRequired: false });
+  try {
+    const db = oneDistrict();
+    assert.deepEqual((await listed(db, administrator)).sort(), ['a-alg1-p2', 'a-geo-p4', 'never-stamped']);
+    assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [] }]);
+  } finally {
+    restore();
   }
 });
 

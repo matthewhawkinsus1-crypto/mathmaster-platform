@@ -14,6 +14,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
@@ -30,6 +32,9 @@ const A = `${RUN}-a@example.test`;
 const B = `${RUN}-b@example.test`;
 const CLASS_A = `${RUN}-class-a`;
 const CLASS_B = `${RUN}-class-b`;
+// A job written by hand here carries its district, as every job the server queues does: the scheduled job's walk is
+// scoped by district (scopeJobWalks) and does not find one without.
+const LABEL = Object.freeze({ [DISTRICT_FIELD]: resolveDistrictProfile().id });
 const root = (data) => ({
   auth: { uid: `${RUN}-root`, token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, data, rawRequest: { headers: {} },
 });
@@ -241,7 +246,7 @@ test('a combined account has no teacher, whatever class its row still names', as
   const studentId = await seedStudent('combined');
   await db.collection('grades').doc(studentId).update({ mergedInto: `${RUN}-kept` });
   const batch = db.batch();
-  moves.queueAccessMoves(batch, db, [studentId], { stamp: (_ref, data) => data, nowMs: Date.now() - 120_000 });
+  moves.queueAccessMoves(batch, db, [studentId], { stamp: (_ref, data) => ({ ...data, ...LABEL }), nowMs: Date.now() - 120_000 });
   await batch.commit();
   await sweep();
   await assertAllNamed(studentId, [], null);
@@ -249,7 +254,7 @@ test('a combined account has no teacher, whatever class its row still names', as
 
 test('a student deleted before their job runs: the job ends and nothing of theirs comes back', async () => {
   const studentId = `${RUN}-deleted`;
-  await jobRef(studentId).set({ studentId, moveId: 'm', requestedAtMs: Date.now() - 60_000, nextAtMs: Date.now() - 1, attempts: 0 });
+  await jobRef(studentId).set({ studentId, moveId: 'm', requestedAtMs: Date.now() - 60_000, nextAtMs: Date.now() - 1, attempts: 0, ...LABEL });
   await sweep();
   assert.equal((await jobRef(studentId).get()).exists, false);
   assert.equal((await db.collection('grades').doc(studentId).get()).exists, false);
@@ -341,7 +346,7 @@ test('the operator\'s count (scripts/report-record-readers.mjs) finds a student 
     const sizes = await sizesOf(copy);
     assert.deepEqual(sizes, Object.fromEntries(['grades', 'classes', ...RECORDS_WITH_READERS.map(({ name }) => name)].map((name) => [name, 1])));
 
-    await jobRef(studentId).set({ studentId, moveId: `${RUN}-by-hand`, requestedAtMs: Date.now(), nextAtMs: Date.now() - 1, attempts: 0 });
+    await jobRef(studentId).set({ studentId, moveId: `${RUN}-by-hand`, requestedAtMs: Date.now(), nextAtMs: Date.now() - 1, attempts: 0, ...LABEL });
     await sweep();
     assert.deepEqual(await counted(), { students: 1, readByAnother: 0, toRewrite: 0, collections: each({ right: 1 }) });
   } finally {
@@ -434,6 +439,21 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
     const late = await applyRewrite(store, { students: ['gone'], offRoster: [`grades/settled/evidenceEvents/r1`, 'latePassUses/settled-r1', 'studentCcmrPlans/settled', 'latePassUses/deleted-since'] });
     assert.deepEqual(late, { queued: 0, alreadyWaiting: 0, leftSince: 1, emptied: 0 }, 'a student back on the roster keeps their teacher');
     assert.deepEqual(await everything(store), after);
+
+    // A ROSTER ROW THAT NAMES NO DISTRICT (release R5): its job is the one known district's while one is known, as
+    // the run above queued them; once a second district's record is active the run stops, and nothing is queued.
+    const unlabelled = store.collection('grades').doc('names-no-district');
+    await unlabelled.set({ studentId: 'names-no-district', assignedTeacherEmail: B });
+    try {
+      await store.doc('districts/a-second-district').set({ status: 'active' });
+      await assert.rejects(applyRewrite(store, { students: ['names-no-district'], offRoster: [] }), { message: 'This account is not assigned to a district.' });
+      assert.equal((await store.doc('accessMoves/names-no-district').get()).exists, false, 'refused: no job');
+      await store.doc('districts/a-second-district').delete();
+      assert.deepEqual(await applyRewrite(store, { students: ['names-no-district'], offRoster: [] }), { queued: 1, alreadyWaiting: 0, leftSince: 0, emptied: 0 });
+      assert.equal((await store.doc('accessMoves/names-no-district').get()).data()[DISTRICT_FIELD], resolveDistrictProfile().id, 'one district known: the job is its');
+    } finally {
+      await Promise.all([store.doc('districts/a-second-district').delete(), unlabelled.delete(), store.doc('accessMoves/names-no-district').delete()]);
+    }
 
     // THE JOB IT QUEUED, run by the server: every record is the current teacher's, and the recommendation stays.
     const studentId = await seedStudent('repaired');

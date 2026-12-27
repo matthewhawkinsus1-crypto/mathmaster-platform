@@ -171,7 +171,8 @@ test('a changed district form stops the batch and says why; nothing is guessed',
   assert.match(summary.formProblems[0], /no longer offers: Electronic Device Collected/);
   assert.equal(db.store.get('disciplineStatus/form').ok, false);
   // The district's own copy is written with it, the same (dualWriteDistrictSettings, on as shipped).
-  assert.deepEqual(db.store.get(`districts/${requestDistrict()}/status/disciplineForm`), db.store.get('disciplineStatus/form'));
+  // (The district is read inside a pass: R5 on, outside any request there is no district to read.)
+  assert.deepEqual(db.store.get(`districts/${await inAPass(() => requestDistrict())}/status/disciplineForm`), db.store.get('disciplineStatus/form'));
   assert.equal(stateOf(db, 't1').state, 'pending', 'still waiting, to go once the form is fixed');
   // A sign-in page instead of the form: also stopped.
   const signIn = fakeForms({ page: '<html>Sign in</html>' });
@@ -380,7 +381,7 @@ test('as shipped (R2): outside any request the form is refused, and nothing is r
 });
 
 test('with both R2 switches off (the undo): outside any request a run is the current district\'s, as before R2', async () => {
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
   try {
     const { districtSetting } = await import('../../functions/shared/districtProfile.mjs');
     assert.deepEqual(await districtDisciplineForm(), districtSetting('disciplineForm'));
