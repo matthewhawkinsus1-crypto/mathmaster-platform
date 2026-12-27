@@ -4,13 +4,13 @@
 
 ## The answer
 
-**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 2 to 6, the rules lane's rules and its browser work.** The owner answered every question on 27 December.
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 2 to 6, the rules lane's rules and its browser work.** The owner answered the questions on 27 December; one (Q609) is open.
 
 - The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
 - Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 9).
 - Three faults were found that would have hurt on the day. Two have a patch and tests here; the rules lane closes the third.
 - The demo now gets its own bells, marking periods and folders. Its screens show them once the rules lane's browser work is in.
-- **The demo opens with the teacher's and the student's screens only.** Nothing on `main` can give the demo an administrator, and the owner accepted that for 15 January.
+- **The demo opens with the teacher's screens only,** the teacher's own preview as a student included. Nothing on `main` can give the demo an administrator, and the owner accepted that for 15 January.
 - **Tools that are off are now hidden** (patch 6). For district one the built site is the same, byte for byte.
 - **Emptying the demo between two visiting groups works** at the size chosen: 6 teachers, 6 classes, 60 students. The steps are in section 7.
 
@@ -145,7 +145,7 @@ The times are my estimates.
 | 1 | **A demo teacher could change district one's bell schedule, marking periods, Library folders, course profiles, pacing, weekly goals and skill settings.** They are one shared copy, and the rules let any teacher save them | **The rules lane holds the final text** (`claude/lane-rules-promotion-december-26`, `8cb46b1f4`), which replaces patch 1: only the one district named in the rules' flag document reads or saves them. Whoever turns the flag on by hand must also write `sharedSettingsDistrict`, district one's id; the tool then needs `--shared-settings-district <id>` | Review: 1 hour |
 | 2 | **District one's administrator could read and change the demo** through 83 callables, sometimes half-way: a refused "stop this teacher" had already locked the account | **Patched here** (`functions/lib/administratorDistrict.js`; the decision was Q40). Goes in with or after R2, before the demo's record. Also, the lists no longer lose a record that names no district (audit eight) | Review: half a day |
 | 3 | **The way back refused to run at all** once real shared settings exist: the export called itself incomplete, and the purge refuses an incomplete export | **Patched here** (`scripts/lib/districtExport.mjs`, for the demo only). It never takes a shared document, and stays incomplete beside one that names a district or holds records | Review: 1 hour |
-| 4 | **No administrator is possible in the demo.** Accepted by the owner for 15 January: coordinators see the teacher's and the student's screens | The roles lane, later | See below |
+| 4 | **No administrator is possible in the demo.** Accepted by the owner for 15 January: coordinators see the teacher's screens | The roles lane, later | See below |
 | 5 | Tools that are off were still in the menu, and two opened on a red error | **Closed here** (patch 6), off until its switch goes on | Review: half a day |
 | 6 | People could be added once: a second run was refused | **Closed here** (patch 4: `write-demo-people --add` and `undo-demo-people`) | Review: half a day |
 | 7 | The demo had no bells, marking periods or folders of its own | **Its own are written here** (patch 5), the server reads them, and the way back removes them. **The screens cannot read them yet:** the rules lane is building that | That lane |
@@ -184,7 +184,8 @@ A class added later with `--add` starts at the built-in pacing, and its period k
 
 | Question | Answer |
 |---|---|
-| May the demo open on 15 January with no administrator? (Q592) | Yes: the teacher's and the student's screens only |
+| May the demo open on 15 January with no administrator? (Q592) | Yes: the teacher's screens only, the teacher's own preview as a student included |
+| May a visitor also sign in as a made-up student? (Q609) | **Not answered yet.** It works in the rehearsal. Gap 16 matters only if the answer is yes |
 | Hide the tools that are off before any visitor signs in? (Q593) | Yes: patch 6 |
 | The owner's own administrator account cannot help a demo teacher or student (Q594) | Accepted. **The training guide should say:** "The MathMaster administrator cannot see or change anything in the demo. A demo teacher can reset a student's PIN. For anything else, ask the operator" |
 | May visiting districts share one demo? (Q595) | Yes: at most two a week, emptied between groups (section 7) |
