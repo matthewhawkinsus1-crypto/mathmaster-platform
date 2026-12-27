@@ -4,6 +4,18 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 27 December 2026, 09:23 UTC: rows 30 and 60 cut for the final order (both answer repairs, the fourth set, the eleven: `c925e7689171`)
+
+**Row 60: TAKE.** A `b6ae5fd0eb64` (in place of `fd29aef5e669`) and L `d0bbeadd6258` (in place of `fbef39a8718f`): only the ledger record moved, five entries added, none lost. Trees A, B, Bell, L, Bar, late answers: `081f9ad82d14`, `2111ece9089c`, `e424bbef0d4d`, `cb6b84695f30`, `cf0a29f9fc47`, `dc6100e969b9`, each the lane's. Ledger 0 at each step from that base. Late answers still waits for the owner.
+
+**Row 30: TAKE.** 11 `445e2e4dbb4d` and 16 `124b960aba30`: only the ledger record moved. 20 `ef731e504018`: the change I asked for and nothing else, the edited check named in its note with old and new. The other eight are unchanged. End tree `75540ee679c3`, ledger 0.
+
+**Student screens that wait for the owner,** 24 `9eb885c0dbb5` and 28 `df2c88b2d3e0`: only records moved; my words stand. 21 to 24, 26, 27, 26b, 28 after row 30: tree `10136be85c7a`, ledger 0 from main and from the eleven. 25a `742353390b57`: only records moved, its tree not built.
+
+**One thing to know: rows 30 and 60 clash with each other.** Each is right alone on `c925e7689171`; with one landed, plain apply stops at one file of the other: L if row 30 is first, 16 if row 60 is first. Again it is one ledger record, no code. **Exact change:** the row that lands second is applied with `git am -3` (or its one file is cut again on the first): git joins the record by itself, and both orders give the same tree, `dca25390fcb3`, ledger 0 from the eleven.
+
+**Not run by me:** the whole unit suite on each row's own end tree (the lanes' to run); it is running here once on `dca25390fcb3`, and the count goes on this page. No browser job, no emulator suite, no lint. Row 42's fourteen are not in any tree here; if they land before rows 30 or 60, both are to be tried again.
+
 ### 27 December 2026, 08:55 UTC: the new main `7205e19b49f0`, the rejoined fourth set `88e52fb3442d`, and the read after both answer repairs
 
 **Nothing was cut again and nothing moved.** Every file keeps its sha256. Main changed no file under `src/`, and no file these patches touch. Built by me, each equal to its lane's figure: the fourth set; row 167's five `06e8a886ebf7` and 583 `ec2a288c4429`; the walk's seven `f7235784e207` and `f141909ccb7a`, with 16 `655208bb755e`, all of them `e1b107846463`, after the page-top patch `2a04ac352e32`; the student screens 20b `cda6c86e3b76` and 28 `d2e684dc8217`; Safari's four `6774062d59bb` and `4a1c11955a3c`; the worksheet lane's page top, grade card, ring and can-reopen, each alone on main. My words on them stand, but for the two below.
