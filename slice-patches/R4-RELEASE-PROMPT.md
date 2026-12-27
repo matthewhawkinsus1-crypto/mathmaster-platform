@@ -59,7 +59,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 # The day of the release
 
-**R4's merge and steps 1 to 7 on one day.** If the day ends before step 6, the count is worth nothing tomorrow: begin again at step 2. **And tell the integrator at once:** `main` then holds R4 without its release, and nobody may release anything else from `main` until R4 is out by this page or taken back.
+**R4's merge and steps 1 to 7 on one day.** If the day ends before step 6, the count is worth nothing tomorrow: begin again at **step 1**, all of it, with new lists to compare with. (`mkdir` then says `File exists`: that is fine on such a second day, and only then. `names.sh` stays as it is.) If labels were made, step 3's "Labelling a second time" comes before new ones. **And tell the integrator at once:** `main` then holds R4 without its release, and nobody may release anything else from `main` until R4 is out by this page or taken back.
 
 ## 1. Look (reads only)
 
@@ -172,12 +172,14 @@ tmux kill-session -t labels4
 
 STOP if any of them names `database`. If the plan could not be made, STOP: do not guess.
 
+**If the second command above showed that the rules or the index changed, STOP here:** the integrator reads the difference first. Otherwise the plan:
+
 ```
 . ~/mathmaster-r4/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
 . ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --only "$(cat "$NOTES/parts.txt")" | tee "$NOTES/plan.txt"
 ```
 
-**If the rules or the index changed, STOP before this:** the integrator reads the difference first. Expect: `Provenance OK`, exit 0. The steps are the parts of `parts.txt`, `hosting` last. `Plan only.`
+Expect: `Provenance OK`, exit 0. The steps are the parts of `parts.txt`, `hosting` last. `Plan only.`
 
 ## 5. The count that decides, and my yes
 
