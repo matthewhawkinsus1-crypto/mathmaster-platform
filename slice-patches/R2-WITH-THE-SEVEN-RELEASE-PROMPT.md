@@ -254,7 +254,7 @@ Expect `COPIED.`, where `overwritten` or `copied` stands beside the names of my 
 | **12** grades in no class | READY or NOTED. NOTED: write the number down and go on. They can sign in, and must be in a class before a second district is made. **NOT READY: STOP** |
 | **19** roster rows not naming their class's teacher | READY or NOTED. The same: write the number down and go on. **NOT READY: STOP** |
 | 3 | NOT READY only for collections of the nine, and only with the words `… without a district` (perhaps `(… with the field empty)`): **expected**, they wait for R3. STOP on any other collection. STOP on any other words, whatever the collection: the third command must print nothing |
-| **6** staff, students | staff NOT READY: **expected**. Existing accounts have no label yet, and R2 gives it at the next sign-in. But both lines must say **`0 carry another district's`** |
+| **6** staff, students | staff NOT READY: **expected**. Existing accounts have no label yet, and R2 gives it at the next sign-in. Students the same, or NOTED `no accounts yet`: right too, there are few accounts since 27 December. But both lines must say **`0 carry another district's`** |
 | 7 | NOTED: `platformFlags/districtTenancy does not exist`, or not enforced. STOP if it is enforced |
 | 11, 14, 22, 23, 24 | READY or NOTED |
 | 5 (the list), 10, 15 | NOTED |

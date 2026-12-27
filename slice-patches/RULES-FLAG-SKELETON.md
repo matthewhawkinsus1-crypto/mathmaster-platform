@@ -21,7 +21,7 @@ It comes after R4, the same day if R4's page allows it. **No date and no waiting
 | Live | website `<R4_COMMIT>`, rules `<RULES_COMMIT>` (the last release that sent them), functions `<FUNCTIONS_COMMIT>` |
 | Notes folder of the release that sent the rules | `<RULES_NOTES>` (`mathmaster-r3`, or `mathmaster-r4` if R4 sent them again) |
 | The commit of this checkout | `<SWITCH_COMMIT>`: `main` with the mended readiness line 6. It may be newer than the website; then only tools, tests and notes may differ (step 1 looks) |
-| The accounts an earlier deletion left behind | on 27 December: 27, and 7 with no owner. Both must be 0 today (step 1): `<DATE AND RESULT OF THAT JOB>` |
+| The accounts an earlier deletion left behind | **settled on 27 December 2026.** The 27 are deleted (one run, 20:39 UTC, exit 0). The 7 with no owner are deleted too; I kept none. The check after it, 21:08:30 UTC: PASS on all five lines, 0 left of either kind |
 | The owner's yes | `<NUMBER>` |
 
 ---
@@ -43,12 +43,9 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: R4's page says yes to all its five points; nobody asked for something missing; no class is running. **And these two, with their counts:**
+Ask me to confirm, and wait: R4's page says yes to all its five points; nobody asked for something missing; no class is running.
 
-- **The 27 accounts an earlier deletion left behind are gone: 0 left.** That is a job of its own, with its own yes. It is not done here.
-- **The 7 accounts with no owner are settled, each one by me:** it is kept and has a record of its own, or it is disabled, or it is deleted. I say how many of each; together they make 7, and 0 are open.
-
-**STOP if either is not 0.** Such an account has no record to take a mark from. The check below then says NOT READY, and the switch tool refuses.
+**Every sign-in account must have a record.** The 27 accounts an earlier deletion left behind and the 7 with no owner were deleted on 27 December, 0 left (the table above): nothing to do for them. New ones can have come since, so line 6 below looks again today. Such an account has no record to take a mark from: the line then says NOT READY, and the switch tool refuses.
 
 ```
 mkdir -m 700 ~/mathmaster-flag
