@@ -18,7 +18,7 @@ The page: `docs/handoffs/lanes/teacher-settings-step-5.md`. Everything is behind
 
 | Check | Result |
 |---|---|
-| Full platform suite, in 16 shards | not in yet (SUITE5) |
+| Full platform suite, in 16 shards | exit 0: 24,756 tests, 24,754 pass, 2 skipped, 0 fail |
 | Emulator: Live Challenge finish, grade authority, stored grade records | 859, 14 and 35 pass, 0 fail |
 | Emulator: the record's district, callable boundaries, Classroom returns | 15, 153 and 6 pass, 0 fail |
 | Emulator: callable isolation, student deletion | 5 and 78 pass, 0 fail |
@@ -27,7 +27,9 @@ The page: `docs/handoffs/lanes/teacher-settings-step-5.md`. Everything is behind
 | Switch ledger; lint | 0; no error |
 | Build, switch off | byte for byte step 4's, 779 files |
 
-**The last recut** changed only `scripts/lib/upwardRegrade.mjs`, a script an operator runs by hand, and its test. The emulator groups, the walk and the builds ran just before it, and use neither file.
+**The last recut** changed `functions/gradingFunctions.js`: the section's own close has its own name, `sectionCloseAtMs`, and nothing is decided differently. The suite and the first six emulator groups ran after it. Callable isolation, student deletion, the walk and the builds ran just before it.
+
+One existing test changed: `lateArrivals.test.mjs` names the line of source it holds, and now names it with the section's close, as exactly as before.
 
 ## First load, gzip bytes
 
