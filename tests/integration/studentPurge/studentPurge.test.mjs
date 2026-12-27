@@ -328,7 +328,7 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
   const receipt = receiptOf(out);
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents], ['incomplete', 1, 1]);
   // DEACT item 3, part-way: the second student's one account; the plan said 1 for them, 3 for all.
-  assert.match(failing.stdout, /^Sign-in accounts deleted: 1; the plan's dry run said 1 would be for the students finished, 3 for all\.$/m);
+  assert.match(failing.stdout, /^Sign-in accounts deleted: at least 1; 1 student\(s\) failed and are not finished: accounts the run deleted for them are not counted; the plan's dry run said 1 would be for the students finished, 3 for all\.$/m);
   assert.equal(Object.hasOwn((await everything()).found, `grades/${SECOND}`), false, 'the other student is done');
   const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
