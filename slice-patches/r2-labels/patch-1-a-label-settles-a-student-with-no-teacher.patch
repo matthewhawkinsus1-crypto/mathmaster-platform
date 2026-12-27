@@ -15,16 +15,30 @@ index 75a8306f8..2df25884d 100644
  **The indexes before step 5.** `firestore.indexes.json` declares the two composite indexes step 5 needs (row 8's is required, row 7's precautionary; `tests/platform/queriesAskByDistrictIndexes.test.mjs` holds that every switched list's index is declared). They are not deployed by CI, and the emulator does not check indexes. The owner deploys them, and step 5 waits until both have finished building.
  
 diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
-index c5679f988..2cd9c1830 100644
+index 755413437..0d6fe7483 100644
 --- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
-@@ -23,10 +23,10 @@
+@@ -1,7 +1,6 @@
+ [
+ {"key":"04d15bd72f921788","at":"+130,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message; reached only when accountRecordFor reads, i.e. requestDistrictFromAccount on"},
+ {"key":"0f68b65c41aa40b3","at":"+512,6","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the kept entry holds them; anchorDistrict answers its district as before; reached only with an R2 switch on"},
+-{"key":"197925aeafd9136e","at":"+627,112","box":"b","what":"R2: studentRecordFromClass and its refusals: a row in no class, with no teacher on row or class, or in a class that is gone or names no district is in the one known district (the integrator's ruling of 2026-12-27); a kept class is read once more before a teacher mismatch refuses (audit ten); reached only with an R2 switch on"},
+ {"key":"1c64868d6e0d4a7f","at":"+423,2","box":"c","what":"R2: the comment on a grade in no class; a comment only"},
+ {"key":"1f92571117825927","at":"+224,3","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): accountRecordFor passes a roster row through studentRecordFromClass; reads only with requestDistrictFromAccount on"},
+ {"key":"359667bd86d74800","at":"+468,6","box":"b","what":"R2: anchorEntry's comment: district, whether the record exists, and a class's teachers from one read; reached only with an R2 switch on"},
+@@ -15,6 +14,7 @@
+ {"key":"6cdfd58d195d452e","at":"+475,5","box":"b","what":"R2: keptAnchor, the kept entry while fresh, so a teacher mismatch can tell a kept class from one just read (audit ten); reached only with an R2 switch on"},
+ {"key":"77f3d7985b71d4fd","at":"+170","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
+ {"key":"7f5d17479da9cf1c","at":"+170,5","box":"b","what":"The wrapper asks functions/lib/administratorDistrict.js only with requestDistrictFromAccount on (release R2, off); off, no read and no await (tests/platform/administratorDistrict.test.mjs)."},
++{"key":"81ca89d570d277ea","at":"+639,117","box":"b","what":"R2: studentRecordFromClass and its refusals: a row in no class, with no teacher on row or class, or in a class that is gone or names no district is in the one known district; once a second is known and the rules' flag is on, a class with no teacher gives its own district; a kept class is read once more before a teacher mismatch refuses (audit ten); reached only with an R2 switch on"},
+ {"key":"83b2487ca75a6ba1","at":"+453,2","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the anchors' comment; a comment only"},
+ {"key":"87b78b5c78b8fbb1","at":"+505,5","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): a missing label is told from one that is no text, and a class's teachers are kept; reached only with an R2 switch on"},
+ {"key":"8b36a586f04000af","at":"+754","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
+@@ -24,9 +24,9 @@
  {"key":"a353f2c7cfcf4688","at":"+758","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
  {"key":"b327fe4cb4f5217a","at":"+866","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the scheduled jobs' check asks that same reader; the same answer"},
  {"key":"b86c06dadf588a23","at":"+815,2","box":"b","what":"R2: withRecordDistrict holds the record so a grade in no class can be judged by it; inside the requestDistrictFromAccount branch"},
 -{"key":"c0672770e9579872","at":"+547,69","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): assignmentAnchorsDistrict (a deleted class is left out, audit ten), rowInNoClassDistrict, and classAnchorDistrict, which gives such a class the one known district; reached only with an R2 switch on"},
--{"key":"c5e7d0b4522d8254","at":"+627,109","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): studentRecordFromClass and its refusals: a row in no class, with no teacher on row or class, or in such a class is in the one known district; a kept class is read once more before a teacher mismatch refuses (audit ten); reached only with an R2 switch on"},
-+{"key":"c65c8b3674561791","at":"+639,114","box":"b","what":"R2: studentRecordFromClass and its refusals: a row in no class, with no teacher on row or class, or in a class naming no district is in the one known district; once a second is known and the rules' flag is on, a class with no teacher gives its own district; a kept class is read once more before a teacher mismatch refuses (audit ten); reached only with an R2 switch on"},
  {"key":"d709ca2aef70949a","at":"+979,9","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the refusals and helpers exported"},
  {"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"},
  {"key":"e14c133934ed5309","at":"+488,3","box":"b","what":"R2: the anchor read is kept whole, for a class's teachers and whether the record exists; reached only with an R2 switch on"},
@@ -32,7 +46,7 @@ index c5679f988..2cd9c1830 100644
  {"key":"ed81752f9e3a78f5","at":"+985","box":"c","what":"R2: the test-only stand-in exported"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/r2-sign-in-district.md b/docs/plans/switch-ledger/notes/r2-sign-in-district.md
-index 5245e8be4..eb923e039 100644
+index 8edbb3653..c062b0daf 100644
 --- a/docs/plans/switch-ledger/notes/r2-sign-in-district.md
 +++ b/docs/plans/switch-ledger/notes/r2-sign-in-district.md
 @@ -133,6 +133,11 @@ R2 was cut on 22 December. This is what had come onto main by `7205e19b4` (R1 in
@@ -48,7 +62,7 @@ index 5245e8be4..eb923e039 100644
  - **A class that names no district (the integrator's ruling of 27 December, second part).** It was refused; six browser jobs with made-up classes showed what one missed class would do to a real school. While one district is known, as above, such a class counts as that district's: for sign-in, requests, triggers, scheduled jobs, the class lists and the question stamp (`functions/lib/oneKnownDistrict.js`).
    - Only a missing label. A class naming an unknown or inactive district, or carrying a label that is no text, is refused as before. So is a class whose teacher's staff record names another district, and a student whose own row does.
 diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
-index 2eb42c635..7fdec81bf 100644
+index 7f1d44d8c..aafbcd125 100644
 --- a/functions/lib/districtRequest.js
 +++ b/functions/lib/districtRequest.js
 @@ -580,13 +580,25 @@ async function assignmentAnchorsDistrict(anchors, tenancy) {
@@ -97,14 +111,14 @@ index 2eb42c635..7fdec81bf 100644
   * A row naming no teacher, or a class with no teacher, does not agree either
   * (STUDENT_CLASS_HAS_NO_TEACHER), but for one case: neither names one ("No
   * teacher yet"), and the class's district is the one known district
-- * (onlyKnownDistrict).
+- * (onlyKnownDistrict). And a class that no longer exists is as no class, so its missing teacher refuses nobody then.
 + * (onlyKnownDistrict) or, once a second is known, the rules keep the labels
-+ * (rulesKeepLabels).
++ * (rulesKeepLabels). And a class that no longer exists is as no class, so its missing teacher refuses nobody then.
   * Answered "unavailable": nothing about the class's district is said, and a
   * campus administrator can act on it. A row naming no class is not this case
   * (STUDENT_IN_NO_CLASS).
-@@ -682,8 +696,11 @@ async function rowTeacherRefusal(record, anchors, anchored, tenancy) {
-     const { teachers } = await anchorEntry(anchor);
+@@ -685,8 +699,11 @@ async function rowTeacherRefusal(record, anchors, anchored, tenancy) {
+     if (!exists && await rowInNoClassDistrict(record, tenancy) === anchored) continue;
      if (named.some((email) => teachers.includes(email))) continue;
      if (named.length && teachers.length) return STUDENT_CLASS_TAUGHT_BY_ANOTHER;
 +    if (named.length || teachers.length) return STUDENT_CLASS_HAS_NO_TEACHER;
@@ -308,7 +322,7 @@ index c4885095b..6c7b8659a 100644
      assert.equal(mixed.status, READINESS.NOT_READY);
      assert.match(mixed.why, /2 of them, in a class with no teacher yet and naming none, are not refused until a second district is known\./);
 diff --git a/tests/platform/studentDistrictFromClass.test.mjs b/tests/platform/studentDistrictFromClass.test.mjs
-index a1bee9997..b86d1f37c 100644
+index a240aff5f..4402ac565 100644
 --- a/tests/platform/studentDistrictFromClass.test.mjs
 +++ b/tests/platform/studentDistrictFromClass.test.mjs
 @@ -29,7 +29,9 @@
@@ -322,7 +336,7 @@ index a1bee9997..b86d1f37c 100644
  //   - both R2 switches off: the record as read, and no class is read.
  //
  // Held for the PIN sign-in, the linked Google sign-in (resolveSignedInRole),
-@@ -602,6 +604,71 @@ test('ONE DISTRICT KNOWN, the sign-ins themselves: PIN, linked Google and the Go
+@@ -603,6 +605,71 @@ test('ONE DISTRICT KNOWN, the sign-ins themselves: PIN, linked Google and the Go
    }
  });
  
@@ -394,7 +408,7 @@ index a1bee9997..b86d1f37c 100644
  test('a class given to another teacher: the class kept from before is read once more before the row naming the new teacher is refused, and a refusal that stands reads nothing twice', async () => {
    const NEW_TEACHER = 'new.teacher@district-b.test';
    const classes = { 'classes/c-b': { teacherOfRecord: B_TEACHER, [DISTRICT_FIELD]: B } };
-@@ -644,8 +711,8 @@ test('a rightful row, as shipped: a student whose row names district B\'s class
+@@ -645,8 +712,8 @@ test('a rightful row, as shipped: a student whose row names district B\'s class
    });
  });
  
