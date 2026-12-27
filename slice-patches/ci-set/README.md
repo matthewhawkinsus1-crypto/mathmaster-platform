@@ -99,8 +99,8 @@ four runs share:
 | #953 `46f167b90a` (24 December) | 21 s | 32.5 min |
 | #953 `297c662c6d` (23 December) | 20 s | 30.1 min |
 
-About 21 runner-minutes less per full run, 17 to 18 seconds a job at the
-median. Limits: two runs on each side, on different days and runners; the first
+About 21 runner-minutes less per full run: 14 seconds a job on average, 18
+at the median. Limits: two runs on each side, on different days and runners; the first
 run after it lands, and after any change to the lockfile, finds no cache and
 saves nothing; the jobs run side by side, so the wall-clock time of a run
 falls by seconds, not minutes.
