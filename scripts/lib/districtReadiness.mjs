@@ -487,25 +487,25 @@ export const readinessLines = (facts) => {
   // count said apart, and its line stays READY: it never makes line 3 NOT READY. Every other collection is strict.
   for (const entry of completeness.report.collections ?? []) {
     // By kind, counts only: no district (the field missing, null or an empty text), a value that is no text, a district
-    // with no record. Any of them is NOT READY: the first is served only while one district is known, the others are
-    // refused now. A district with a record that is not active is counted and said, and is that record's (line 2).
+    // with no record, a district whose record is not active. Any of them is NOT READY (the integrator's ruling of
+    // 2026-12-27): the first is served only while one district is known, the others are refused now.
     const expectedNone = Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, entry.collection);
     const wrong = [
       [entry.notText ?? 0, 'whose district is no text'],
       [entry.unknownDistrict ?? 0, 'naming a district that has no record'],
+      [entry.inactiveDistrict ?? 0, 'of a district whose record is not active'],
     ].filter(([count]) => count > 0).map(([count, what]) => `${plural(count, 'record')} ${what}`);
     const empty = entry.emptyDistrict ? ` (${entry.emptyDistrict} with the field empty)` : '';
-    const inactive = entry.inactiveDistrict ? `; ${plural(entry.inactiveDistrict, 'record')} of a district whose record is not active` : '';
     if (entry.none && expectedNone && !wrong.length) {
       lines.push(line(3, `backfill ${entry.collection}`, READINESS.READY,
-        `${plural(entry.none, 'record')} without a district, expected and not counted against readiness: ${EXPECTED_WITHOUT_DISTRICT[entry.collection]} (${age})${inactive}`,
+        `${plural(entry.none, 'record')} without a district, expected and not counted against readiness: ${EXPECTED_WITHOUT_DISTRICT[entry.collection]} (${age})`,
         EXPECTED_WITHOUT_DISTRICT_CODE));
       continue;
     }
     const missing = [...(entry.none && !expectedNone ? [`${plural(entry.none, 'record')} without a district${empty}`] : []), ...wrong];
     lines.push(missing.length
-      ? line(3, `backfill ${entry.collection}`, READINESS.NOT_READY, `${missing.join('; ')} (${age})${inactive}`)
-      : line(3, `backfill ${entry.collection}`, READINESS.READY, `every record carries a district (${age})${inactive}`));
+      ? line(3, `backfill ${entry.collection}`, READINESS.NOT_READY, `${missing.join('; ')} (${age})`)
+      : line(3, `backfill ${entry.collection}`, READINESS.READY, `every record carries a district (${age})`));
   }
 
   // 4. The settings copy. Equal now stays equal only while the server writes both copies (KG16 of the break
