@@ -20,7 +20,7 @@ The copy: `assignments/{id}.lessonRules.byClassId.{classId}` = `{ version, given
 ## What it decides
 
 - **No copy is today's rules, for good.** The reader then answers the very object used for today. So a class with no choice costs no write.
-- **Written once.** Editing the lesson, or a second delivery of the same event, never replaces it.
+- **The earliest giving wins.** Editing the lesson, or a second delivery of the same event, never replaces the copy. Only an event about an earlier giving does, when events arrive out of order.
 - **As it stood when given.** An event can arrive late. A choice changed after the lesson was given is put back from the record of changes before the copy is written.
 - **Taken off a class, then given again:** the lesson keeps the rules its work was done under. If it had none, "today" is written down when it is taken off.
 - **Copied:** the copy leaves the rules behind and takes those of the class it is given to.
@@ -33,4 +33,4 @@ Each adds its choices to the settings list with the same ids and limits as `LESS
 
 ## Order of release
 
-The rules part first, or with it. Only then can the switch be turned on.
+The rules part first, or with it. Only then can the switch be turned on, and some days later: a browser tab opened before this release cannot copy a lesson that has rules. It sends the rules along, and the new line refuses it until the page is refreshed.

@@ -3,6 +3,7 @@
 // its class had when it was given, and one without them has today's.
 import test, { afterEach, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { FakeFirestore } from './helpers/fakeFirestore.mjs';
@@ -150,10 +151,53 @@ test('taken off a class and given again: the rules its work was done under stay'
   assert.equal(lessonRulesFor(now(db), 'c1'), TODAY_RULES);
 });
 
-test('nothing is written for a lesson with a Test, one that is gone, a class taken off since, or a class of another district', async () => {
+test('given, taken off and given again: whatever order the events come in, the first giving\'s rules are the lesson\'s', async () => {
+  const [first, off, again] = ['2027-01-11T15:00:00.000Z', '2027-01-12T15:00:00.000Z', '2027-01-13T15:00:00.000Z'];
+  const on = lesson();
+  const none = lesson({ assignedClassIds: [] });
+  const EVENTS = { 1: [null, on, first], 2: [on, none, off], 3: [none, on, again] };
+  const run = async (order, choose, stored = on) => {
+    const db = await world({}, { stored });
+    await choose(db);
+    for (const step of order) await give(db, ...EVENTS[step]);
+    return lessonRulesFor(now(db), 'c1').latePointsEachDay;
+  };
+  const ORDERS = ['123', '132', '213', '231', '312', '321'];
+  // Chosen before the lesson was first given.
+  const before = (db) => db.doc('classTeachingSettings/c1').set({ values: LATE, revision: 1, updatedAt: '2027-01-04T15:00:00.000Z' });
+  // Chosen while the class did not have it: its first work was done under today's rules.
+  const between = async (db) => {
+    await db.doc('classTeachingSettings/c1').set({ values: LATE, revision: 1, updatedAt: '2027-01-12T20:00:00.000Z' });
+    await db.doc('classTeachingSettings/c1/changes/000001').set({ revision: 1, at: '2027-01-12T20:00:00.000Z', changes: [{ id: 'latePointsEachDay', from: null, to: 10 }, { id: 'lateLowestCredit', from: null, to: 50 }] });
+  };
+  for (const order of ORDERS) {
+    assert.equal(await run(order, before), 10, `chosen before, events ${order}`);
+    assert.equal(await run(order, between), 0, `chosen between, events ${order}`);
+  }
+  // The first event is slow: the class is already off the lesson when it is handled.
+  const slow = await world({}, { stored: none });
+  await before(slow);
+  await give(slow, ...EVENTS[1]);
+  await give(slow, ...EVENTS[2]);
+  slow.documents.set('assignments/a1', { ...now(slow), assignedClassIds: ['c1'] });
+  await give(slow, ...EVENTS[3]);
+  assert.equal(lessonRulesFor(now(slow), 'c1').latePointsEachDay, 10);
+  // The same event again writes nothing.
+  const { writes } = slow.counters;
+  await give(slow, ...EVENTS[1]);
+  assert.equal(slow.counters.writes, writes);
+});
+
+test('the event is tried again if it fails, and one class with an id no document can have does not stop the others', async () => {
+  const source = readFileSync(new URL('../../functions/teachingSettingsFunctions.js', import.meta.url), 'utf8');
+  assert.match(source, /writeLessonRules = onDocumentWritten\(\s*\{ document: "assignments\/\{assignmentId\}", retry: true \}/);
+  assert.deepEqual(classesGivenAndTaken(null, { assignedClassIds: ['.', '..', '__x__', 'c1'] }).given, ['c1']);
+});
+
+test('nothing is written for a lesson with a Test, one that is gone, or a class of another district', async () => {
   const testLesson = lesson({ sections: [{ role: 'Test' }] });
   const cycle = lesson({ sections: [], assessmentPolicy: { mode: TEST_CYCLE_MODE } });
-  for (const stored of [testLesson, cycle, null, lesson({ assignedClassIds: [] })]) {
+  for (const stored of [testLesson, cycle, null]) {
     const db = await world({ c1: LATE }, { stored });
     assert.deepEqual(await give(db, null, lesson()), { written: [] });
     assert.equal(db.counters.writes, 0);

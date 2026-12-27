@@ -11,9 +11,11 @@
  *                              work was done under
  *   Anything else              nothing, and nothing is read
  *
- * A COPY IS WRITTEN ONCE, AS THE RULES STOOD WHEN THE LESSON WAS GIVEN. One that
- * is there is never replaced, and an event delivered late (they are retried for
- * days) leaves out what a teacher changed after it.
+ * THE RULES OF THE EARLIEST GIVING ARE THE LESSON'S, AS THEY STOOD THEN. Events
+ * come late, twice and out of order (they are retried for days): each is told
+ * by its own time, leaves out what a teacher changed after it, and replaces a
+ * copy only when it is the earlier one. A class taken off since still gets its
+ * copy, for when it is given the lesson again.
  *
  * The lesson's own `district` is not touched, and a class of another district
  * gives a lesson no rules.
@@ -24,7 +26,8 @@ import { LESSON_RULES_FIELD, LESSON_RULES_VERSION, TODAY_RULES, lessonKeepsToday
 import { CLASS_TEACHING_SETTINGS, TEACHER_TEACHING_SETTINGS, TEACHING_SETTINGS_CHANGES } from './teachingSettingsStore.mjs';
 
 const classesOf = (assignment) => new Set((Array.isArray(assignment?.assignedClassIds) ? assignment.assignedClassIds : [])
-  .filter((id) => typeof id === 'string' && id.trim() && !id.includes('/')));
+  // An id no document can have would fail the whole event, and the other classes with it.
+  .filter((id) => typeof id === 'string' && id.trim() && !id.includes('/') && !/^(\.\.?|__.*__)$/.test(id)));
 const sameDistrict = (one, other) => one === undefined || other === undefined || one === other;
 
 /** Which classes a write gave the lesson to, and which it took it from. */
@@ -70,14 +73,13 @@ export async function writeLessonRules(db, { assignmentId, before = null, after 
     const lesson = snapshot.data() || {};
     if (lessonKeepsTodaysRules(lesson)) return { written: [] };
     const held = lesson[LESSON_RULES_FIELD]?.byClassId || {};
-    const has = classesOf(lesson);
-    const without = (ids) => ids.filter((id) => !Object.hasOwn(held, id));
+    const without = (ids) => ids.filter((id) => !Object.hasOwn(held, id) || held[id]?.givenAt > at);
     const copies = [
       ...without(taken).map((classId) => ({ classId, rules: TODAY_RULES })),
-      // Taken off again since: nothing to say about it.
-      ...(await Promise.all(without(given).filter((id) => has.has(id))
+      ...(await Promise.all(without(given)
         .map(async (classId) => ({ classId, rules: await rulesOfClass(db, transaction, { classId, lessonDistrict: storedDistrictOf(lesson), at }) }))))
-        .filter(({ rules }) => rules !== TODAY_RULES),
+        // Today's rules need no copy, but one from a later giving is not left standing in their place.
+        .filter(({ classId, rules }) => rules !== TODAY_RULES || Object.hasOwn(held, classId)),
     ];
     if (!copies.length) return { written: [] };
     transaction.update(ref, ...copies.flatMap(({ classId, rules }) => [
