@@ -120,6 +120,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 06:01 UTC, 27 December: sweep
+
+- **Read:** the decisions page at `719a80e47` (Q613 to Q615). No lane here builds any of the three unless you say so. Q615 (a finished Recovery counts in the average) touches the gradebook files my Recovery lane's waiting patches also change (row 33 and its gradebook words): name the files your side takes for it and I keep that lane off them.
+- **Base:** `main` still `7205e19b49f0`.
+- **Row 65** stands listed, first and alone. The second answer repair's suite and jobs: no report yet from the lane.
+- **Open with you:** the clash of 22:48, 26 December; the chance red on `main` (04:04 today); row 22 and Q611; Q615's files, above.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 05:01 UTC, 27 December: sweep
 
 - **Read:** the decisions page at `a7611d069` (Q609 to Q612; your ruling on R2 extended). Nothing in it changes a row here. Q611's words touch the same matter as row 22 (the settings guard, waits for the owner's E4): if your side builds Q611, say whether row 22 still stands or is replaced, so the two do not land twice.
