@@ -120,6 +120,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 09:01 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
+- **Rows 30 and 60 are not to be taken as they stand** (08:51, see the rows): a unit test that patch 20 of row 30 turns red, found by the student-polish audit, and one ledger record that clashes after both answer repairs. Both lanes cut once on the final order: both repairs, the fourth set, the eleven (tree `c925e7689171`). New patch 20: `ef731e504018`, not yet read by the audit.
+- **A rule I add from this, for every row not yet taken:** near tests are not enough. Before a row is called READY again, its lane or its audit runs the whole unit suite on the row's own end tree. Rows whose "Ran" cell shows only near tests on `7205e19b49f0` are to be read as waiting for that.
+- **The second answer repair** `a228a77881dc`, tree `321f75985c8e`: the lane's runs are all in at 08:54: whole suite 26,877, 0 red; lint 0; own browser case 11 of 11; two emulator suites green; 17 browser jobs, 131 of 132 steps green; the red step is the chance red of 04:04, 4 checks of the two known kinds. I list it when audit two has given its word on those figures.
+- **Row 65** stands listed, first and alone.
+- **Open with you, unchanged:** the clash of 22:48, 26 December; the chance red on `main`; row 22 and Q611; Q615's files.
+- **Lanes:** nothing stopped on a permission prompt; no new claims (one asked for, held).
+
 ## 08:01 UTC, 27 December: sweep
 
 - **Read:** the decisions page at `9e7811c66` (Q616 to Q623; the measure for R2). No lane here builds any of them unless you say so. Two that sit beside waiting work here, for you to weigh, not rows of mine to change: Q623 (only the teacher of record changes a class's Path choices) beside the co-teacher patch `3c740599bb19` of my Gate Rider lane (owner-gated, not listed); Q618 (the week planner out of the student's first load) changes first-load figures, so every row's first-load line will be measured again on the `main` that carries it.

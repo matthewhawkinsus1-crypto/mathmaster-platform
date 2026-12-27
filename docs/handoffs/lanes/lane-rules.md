@@ -100,3 +100,7 @@ District R1 (#869) is merged. main is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`
 - EV-1 stays held and switched off until EV-2 lands with it.
 - `src/platform/profile/studentLearningProfile.js` is left alone: its rule is with the owner (Q605).
 - CLASSES-BEFORE-REPAIRS and ON-TRACK-NOTHING-DONE were cut again on the fourth set on the integrator's side and are with an audit there. No lane here cuts them again.
+
+## Since 09:01 UTC, 27 December: the whole unit suite before READY
+
+Near tests are not enough. Before a row is called READY, its lane or its audit runs the whole unit suite (`npm test`, and `tests/tools`) on the row's own end tree and reports the count. A row listed on near tests alone is read as waiting for that run. Run it once, when the lead names the row or its order of landing is fixed; not on every re-base.
