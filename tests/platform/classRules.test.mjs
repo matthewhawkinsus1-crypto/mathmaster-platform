@@ -23,6 +23,7 @@ const { describeWeeklyGradeForStudent, gradeWeeklyGoal, publishedWeeklyGoal, wee
 const { freezeWeeklyPathGoalProposal } = await import('../../functions/shared/weeklyPathSlotAuthority.mjs');
 const settings = await import('../../functions/shared/teachingSettings.mjs');
 const { RETEST_TODAY, fillRetest, retestFilling } = await import('../../src/platform/assignments/startingValues.js');
+const { EMPTY_STUDENT_CONTROLS, projectStudentAssignments } = await import('../../src/platform/assignments/studentAssignmentControls.js');
 const { prepareClassroomSync } = await import('../../src/platform/path/weeklyPathGradebook.js');
 const { mergeWeeklyGoalSnapshot } = await import('../../src/platform/path/weeklyPathChoice.js');
 const { capsOfAssignment, loadTeamsCaps } = createRequire(import.meta.url)('../../functions/lib/myTeamsGrades.js');
@@ -118,6 +119,14 @@ test('Recovery off: nobody is offered one, except after an excused absence', () 
   // Only the server knows of an absence. A student given time for one keeps seeing it, and the server decides.
   const away = student({ ...given, studentOverrides: { s1: { extension: { lateDueAt: '2027-02-01' } } } });
   assert.equal(recoveryPolicy.normalizeRecoveryPolicy(away).enabled, true);
+});
+
+test('a student’s screens get the lesson with their class’s rules on it, and with the switch off as it was', () => {
+  const given = lesson({ classworkPracticeTries: 'unlimited' });
+  const seen = (classId) => projectStudentAssignments({ assignments: [given], studentId: 's1', controls: { ...EMPTY_STUDENT_CONTROLS, classId } })[0].gradingPolicy.attemptPolicy;
+  assert.deepEqual([seen('c1'), seen('c2'), seen(undefined)], ['classworkPracticeUnlimited', 'rolePolicy', 'rolePolicy']);
+  delete globalThis.__CLASS_RULES__;
+  assert.equal(seen('c1'), 'rolePolicy');
 });
 
 test('one student away does not turn Recovery back on in the teacher’s table for the class', () => {
