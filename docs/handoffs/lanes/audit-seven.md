@@ -416,6 +416,8 @@ Raised only; none of these holds a patch.
 | Restore and deletion set, 2 cut again | `fd9c1af65d05` | end tree `b8dda8d340d6` on main `7205e19b49f0` | TAKE; so all three are TAKE. It cleans recognition lists only, and says so. |
 | Scheduled run record, and its index | `076dab41cf24`, `bbda63b8e5da` | trees `4dc78fb17404`, `701593c43b54` on main `7205e19b49f0` | Record: CHANGES, sent to the lane. Index: TAKE. |
 | Scheduled run record cut again, and its index | `56a78693f12a`, `bbda63b8e5da` | trees `7a8786d9e988`, `f51ae8862560` on main `7205e19b49f0` | TAKE both. |
+| Account forms keep typing | `7e8ff0c71fde` | tree `2c165c407f09` on main `7205e19b49f0` | TAKE. |
+| Real-rules journeys in CI | `7598d1838906` | tree `7efb2d0d7d83` on R4 `6e843e9a8228` | CHANGES, sent to the lane. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
