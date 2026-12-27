@@ -122,3 +122,12 @@ b63d71cb38059a09fc2f3e12b50fbfb0dec3815522be9bd6e09305209368de50  ./r7-on-r5/jou
 03d1b5ccb3808b7d9564052e01103ddfad4da48b76c2088ba50a772b7a9f01cd  ./r7-on-r5/ledger-against-parent.txt
 b837e39da789256212274847ab89cfd81f6d93f118c831305ad69bf205a93fa2  ./rebuild/build-base.sh
 a71ead8c524177fa2b90299353355e724328c7fecf58512c5cfd985d2e488a84  ./rebuild/union-ledger.py
+01585ec5b6d18075eba0dc44b4c67240c2c6eb9ac81d513a0eee21e1d066aaf7  ./district-on-main/1-R6.patch
+27206b0060e4edca3a9f71f14c79ec7320be12a426593cd15a128572080a63e1  ./district-on-main/2-R6-T.patch
+07c72c7205b003617dce8429a4f609c980a037180fde04015369bc0e7bf7d690  ./district-on-main/3-GUARD.patch
+b6f74c1b6e444794d5dd46f61f0d24af13e5b1c7d0206bb63217fcd883964023  ./district-on-main/4-BASE-SEEDS.patch
+0726c068bf3fd654b9ac91494f9657cc5f63b22e807443ca8a2711cd0cb6b385  ./district-on-main/5-R5.patch
+34ccad3d71d48fdb37baa8f4664390ce10ae1d656bd1a57ed647765bba4ebfa9  ./district-on-main/6-R7.patch
+08d4cc9dc5bf7868cfa35cc1db3211de4410e3eb4a752c454fde1f14426171c4  ./district-on-main/7-LEDGER.patch
+09e84a5329da16d2b29d04fb2e37734b563a237a17310749622ed35c2cc15ee7  ./district-on-main/tests-changed-R5.txt
+56a18efe6adddc189065da2ee9143d8884247c288c682a5aed0760e106facca5  ./district-on-main/tests-changed-R7.txt
