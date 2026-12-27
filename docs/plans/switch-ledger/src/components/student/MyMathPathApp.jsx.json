@@ -38,7 +38,6 @@
 {"key":"b345ea4ff036f25b","at":"+12,0","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; My Math Path's one import of studentErrorWords.js, joined with the sentence"},
 {"key":"b437b35cca57fa52","at":"+965,5","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
 {"key":"bbab31c85be1cbd4","at":"+1021,6","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): waiting records are left out of what the Path beside it reads"},
-{"key":"bfb92006d01d5b75","at":"+965,6","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; My Math Path's mastery failure goes through studentErrorSentence with the owner's sentence, only with QUERIES_ASK_BY_DISTRICT on; off the raw message as today; studentWorkLoadFailed.test.mjs"},
 {"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
 {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
 {"key":"cc0b649e4b22db33","at":"+514","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
