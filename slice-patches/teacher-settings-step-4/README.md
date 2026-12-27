@@ -5,7 +5,7 @@ The page: `docs/handoffs/lanes/teacher-settings-step-4.md`. Everything is behind
 | Patch | sha256 | Tree |
 |---|---|---|
 | (the base: step 2's end tree) | | `9ca5d69e4a7290eaa1d0f6a611a90d666bfd05ee` |
-| `01-late-points.patch` | `e2438fb622e75638a861c9f5b2862dd91d7bf013f4e0c2b4dc3ea13e00afaf58` | `bb0e865bbfa98c99c764f6351a387eac24d26012` |
+| `01-late-points.patch` | `246678702106733f6bd2549b9599f5915aa27886fcb47b330ac748f2789ad8d0` | `4568681ec167684cdb587a480f24bec70e80aee5` |
 
 ## Before the switch is turned on
 
@@ -26,6 +26,8 @@ The page: `docs/handoffs/lanes/teacher-settings-step-4.md`. Everything is behind
 | Broken on purpose | 12 of 12 caught |
 | Switch ledger; lint | 0; no error |
 | Build, switch off | byte for byte step 2's, 779 files |
+
+**The last recut** changed only `scripts/lib/upwardRegrade.mjs`, a script an operator runs by hand, and its test. The emulator groups, the walk and the builds ran just before it, and use neither file.
 
 ## First load, gzip bytes
 

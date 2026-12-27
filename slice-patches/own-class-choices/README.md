@@ -4,9 +4,9 @@ The page: `docs/handoffs/lanes/own-class-choices.md`. Part 01 is behind `OWN_CLA
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: step 5's end tree) | | `22ea9614057536dfc6fd82481eebf1c7675212ee` |
-| `01-own-class-choices.patch` | `70ebd7ca8c4ccc6b700f7d38d7779d6921e2bfb4213509425cd6afe91d9890a1` | `a67737f98b51768b147b731ae9a731877112b407` |
-| `02-own-class-choices-rules.patch` | `a8cc8b198d9ad78584a9de4d308227faf6cf3dc25c63792d313c72c6364b7e0e` | `4ab64e6fa3429ae6294074c203c7a2de73bddd8f` |
+| (the base: step 5's end tree) | | `12f80d3717ca6319418057a75d0964f0b12dda97` |
+| `01-own-class-choices.patch` | `70ebd7ca8c4ccc6b700f7d38d7779d6921e2bfb4213509425cd6afe91d9890a1` | `25a7035aa0eda509f3b15fdd9d0d453e03b5c3d0` |
+| `02-own-class-choices-rules.patch` | `a8cc8b198d9ad78584a9de4d308227faf6cf3dc25c63792d313c72c6364b7e0e` | `40d50cb1dfc1040fd8924f493ecd1e8f53d2b391` |
 
 ## The order matters
 
@@ -26,6 +26,8 @@ With both live, a co-teacher who is not the class's teacher of record can no lon
 | Broken on purpose | 5 of 5 caught |
 | Switch ledger; lint | 0; no error |
 | Build of part 01, switch off | byte for byte step 5's, 779 files |
+
+**The last recut** changed only `scripts/lib/upwardRegrade.mjs`, a script an operator runs by hand, and its test. The emulator groups, the walk and the builds ran just before it, and use neither file.
 
 ## First load, gzip bytes
 
