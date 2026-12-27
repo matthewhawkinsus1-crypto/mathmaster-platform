@@ -121,6 +121,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 14:02 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
+- **Row 60:** its second file is cut again with the cure, `00cce05e09a59b093952340a4dbe713fd2ad2a6b80f85632c504ea1d352ac8f1` (in place of `88a72d299186`): it steps aside where the work holds Gate Rider; one new unit case, red when broken. The other four keep their bytes; new END TREE `8575bec480e1` after row 30. Audit: READ RIGHT, CHECKS OWED. Running now on the sealed rig: the riding check three times on two trees, the whole `pass3-student-screens-2`, both halves of polish-screens, the whole unit suite. Not to be taken until they are in.
+- **Row 42, the fourteen:** stood on the old row 60; to be tried once on `8575bec480e1` when row 60 is taken again.
+- **Rows 65, 66, 59, 39, 30:** READY for the order of 10:01, as their rows say.
+- **Open with you, unchanged:** the clash of 22:48, 26 December; the chance red on `main`; row 22 and Q611; Q615's files; row 63 before or with rows 39 and 30 (13:22).
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 13:22 UTC, 27 December: the red of 12:30 is settled: row 60's; rows 39 and 30 READY for the order
 
 - **Proved** on the sealed rig, the riding check at 844 by 390, three rounds each, turn about: after the eleven 3 green; after row 30 3 green; after row 60's first file 3 green; after its second file `88a72d299186` 0 green of 3. Row 60 is not to be taken until its lane has cut that file again and the audit has read it. The fourteen (row 42) stand after row 60 in the order, so they wait with it, or you take them before it and I have row 60 cut once on them: say which.
