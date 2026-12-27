@@ -155,3 +155,94 @@ time, and the commit's own tests run: red every time.
   the unfinished runs of closed pull requests.
 - Not in this set, and still owed if wanted: `package-test-runs-load-the-guard-2.patch`
   (the 47 package scripts load #977's guard), which goes after #977 and #980.
+
+## After the audit (27 December, afternoon)
+
+Audit seven: TAKE, all eight (every sha256 and tree reproduced). It found one
+fault in 07, and asked for the tools suite: 2,165 of 2,165 under the guard
+flag on the end tree. Two patches follow, each on the one before, on end tree
+`037ea98fa34a611a671a9a5dd497e0e9c18e99f2`. Neither changes a workflow or any
+file under `src/` or `functions/`.
+
+| # | file | sha256 | tree after |
+|---|------|--------|------------|
+| 9 | `09-guard-order.patch` | `db0f03796e12f5122ba1e4007260cd4a8505bcfee1e87f08f56b7948cb093cb1` | `dc96ea62a77b9b29d82ffd0ddbed5831475b316a` |
+| 10 | `10-emulator-browser-scripts-by-rule.patch` | `a3127654be04901b0dd7ef4f9305380369db9c37601f757bc6b801970324a1e2` | `7c4ba5cc43bf11129ef62aca31e312651269edf6` |
+
+**09, the fault audit seven found in 07.** The hand-over to main's guard worked
+only when main's guard was loaded first. Loaded after #977's (a file that
+imports the Cloud Functions harness, run with the flag), main's guard stood in
+front, refused, and never called #977's: nothing was noted and the test
+passed. CI has no such run today; the package-scripts patch would have opened
+one. Now #977's guard imports main's guard itself, first, so main's is below
+it in every order. What follows from that: a refused TCP connection always
+carries main's error (`ETESTNETWORK`), where #977's guard alone used to give
+its own (`EOUTSIDECONNECTION`); three of #977's own tests expected the old code
+and now expect main's. DNS, UDP and a proxy on this machine are still refused
+by #977's guard in its own words. The header also says a Worker started from a
+string of code loads neither guard (audit seven's small point).
+Tests: five orders of loading (main's first; #977's first; #977's alone; #977's
+first and the file imports the Cloud Functions harness, which is the audit's
+case; a helper imports #977's and the file then imports main's), each must
+show main's error, main's line, the test that tried failed and the next test
+passed. Planted faults, 4 of 4 red: main's guard no longer imported; the
+refusal not handed over; a proxy handed over; handed over without the note.
+09 must land before `package-test-runs-load-the-guard-2.patch`.
+
+**10, found on the next main.** #980's test (as mended in 02) kept a list of
+the emulator scripts that run a browser driver with plain node: two names.
+The next main has five, so the test went red there, and would again with each
+one added. It now holds every such script by rule: the script runs one
+real-rules browser driver and nothing else; the driver loads the helper that
+sets the switch; and nothing the driver loads before that helper names the
+Admin SDK, followed through imports and through paths required by name (one
+new driver loads a support file that requires code from `functions/` first:
+that code does not touch the SDK, and the test fails if it comes to). Planted
+faults, 7 of 7 red, the last on the next main.
+
+Run on tree `dc96ea62a77b` (with 09): whole platform suite in four parts,
+24,841 tests, 0 failed, 2 skipped; tools suite 2,165 of 2,165. With 10: its
+file 8 of 8, lint 0, switch ledger 0 over all ten. Not run after 10: the whole
+suite (10 changes one test file and nothing it tests).
+
+## On the next main, and on the R3/R4 branch
+
+**Next main** (`claude/lane-after-release-set`, `54ecf00dcbd106149eb47736d9353b26097b3d36`,
+tree `ed3346ee1ea3`): all ten apply unchanged, no clash.
+
+| after | tree |
+|-------|------|
+| 01 | `b8b3187279eb` |
+| 05 (tests-only end) | `b026c9830262` |
+| 08 | `21b55b0a2667` |
+| 09 | `7be24907a66a` |
+| 10 | `e40c085483c55901ead3e765bf3a866567763cb2` |
+
+There, on the end tree: the platform test files the set adds or changes, 322
+tests, 0 failed, 2 skipped (without 10: 1 failed, the list of names); tools
+suite 2,165 of 2,165; lint 0. Not run there: the whole platform suite, any
+browser driver.
+
+**R3/R4 branch** (`6e843e9a82286c124556fb05d1368ea4ba273896`): nine apply
+unchanged; 05 clashes in one place in
+`tests/browser/teacherWorkflow/fakeFirestore.js`. That branch turned
+
+    if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+
+into a block that also stamps the district again. The mend, whichever lands
+second: keep that branch's block whole, and put #973's one line after it:
+
+    if (lessonFixtures?.classworkNotes) fixture['assignments/a-today'].classworkNotes = lessonFixtures.classworkNotes;
+
+`05-pr-973-on-r3r4.patch` is 05 cut that way (sha256
+`ecf3b0ebfe8956cdea0081c6727e9f965101b4e8e567512cfe92e88a209a0b3b`): on that
+branch after 01 to 04 (tree `f2fd66f5777957694371b81e70edc4aedc0c2fa1`) it
+gives `ce4e44d029b49f035c03ea184930ed4e651b0d88`; its changed lines are the
+same as 05's. All ten there end at `eaa1905cfd698a207df7f1beae2b6f39502cbf25`.
+Nothing was run on that branch: applies only.
+
+## The owner's yes
+
+Audit seven found no owner's yes for #953's Playwright cache or its server log
+on failure. The integrator has put those, and #975's step, to the owner as
+Q636: nothing of 06 to 08 lands before his answer.

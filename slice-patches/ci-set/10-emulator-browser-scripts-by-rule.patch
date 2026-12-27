@@ -1,0 +1,111 @@
+diff --git a/tests/platform/emulatorSuitesDoNotAskMetadata.test.mjs b/tests/platform/emulatorSuitesDoNotAskMetadata.test.mjs
+index 1dcd73f06..d7a938892 100644
+--- a/tests/platform/emulatorSuitesDoNotAskMetadata.test.mjs
++++ b/tests/platform/emulatorSuitesDoNotAskMetadata.test.mjs
+@@ -8,7 +8,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { spawnSync } from 'node:child_process';
+-import { readFileSync } from 'node:fs';
++import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+@@ -66,35 +66,81 @@ test('it is set before anything that could ask is loaded', () => {
+   }
+ });
+ 
++// The files of this repository that `file` loads, itself included, which name the Admin SDK. Followed: what a file
++// imports, and what it requires by a path written out (the way test helpers load code from functions/). The
++// module that sets the switch is left out: it sets it before it loads anything (the test above).
++const reachesAdminSdk = (file, seen = new Set([path.normalize(SUPPORT)])) => {
++  const relative = path.normalize(file);
++  if (seen.has(relative)) return [];
++  seen.add(relative);
++  const source = readFileSync(path.join(repo, relative), 'utf8');
++  const found = /firebase-admin|@google-cloud/.test(source) ? [relative] : [];
++  const loaded = [
++    ...[...source.matchAll(/^(?:import|export) [^;]*? from '(\.[^']+)';$/gm)].map(([, from]) => from),
++    ...[...source.matchAll(/^import '(\.[^']+)';$/gm)].map(([, from]) => from),
++    ...[...source.matchAll(/(?:\brequire|\))\('(\.[^']+)'\)/g)].map(([, from]) => from),
++  ];
++  for (const from of loaded) {
++    const target = path.join(path.dirname(relative), from);
++    const real = [target, `${target}.js`, `${target}.cjs`].find((name) => /\.[cm]?js$/.test(name) && existsSync(path.join(repo, name)));
++    if (real) found.push(...reachesAdminSdk(real, seen));
++  }
++  return found;
++};
++
+ test('every emulator script loads the module first; the rules suite never asked; the browser drivers load it themselves', () => {
+   const emulator = Object.entries(scripts).filter(([, command]) => /firebase emulators:exec/.test(command));
+   assert.ok(emulator.length >= 43);
+   const without = emulator.filter(([, command]) => !command.includes(`node --import ${SUPPORT} `)).map(([name]) => name);
+   // test:rules uses the rules-testing library, not the Admin SDK: 481 tests, nothing tried.
+-  // The two real-rules browser scripts each run a browser driver with plain node. Audit four measured the first
+-  // asking both metadata addresses. Their helper loads the module as its first import, before the Admin SDK it
+-  // requires later; the second script (26 December 2026) runs another driver on the same helper.
+-  const BROWSER_DRIVERS = {
+-    'test:real-rules-browser:emulator': 'studentLessonJourney',
+-    'test:stored-copy-browser:emulator': 'storedCopyJourney',
+-  };
+-  assert.deepEqual(without, ['test:rules', ...Object.keys(BROWSER_DRIVERS)]);
++  // The real-rules browser scripts each run a browser driver with plain node. Audit four measured the first asking
++  // both metadata addresses. Their helper loads the module as its first import, before the Admin SDK it requires
++  // later. Every such script is held to that, whatever it is called: two on 26 December 2026, five a day later,
++  // and a list of names kept here went red with each one added.
++  const browser = without.filter((name) => name !== 'test:rules');
++  assert.ok(without.includes('test:rules') && browser.length >= 2, without.join(' '));
++  const BROWSER_DRIVERS = Object.fromEntries(browser.map((name) => {
++    const driver = (scripts[name].match(/ "node tests\/browser\/realRules\/(\w+)\.mjs"$/) || [])[1];
++    assert.ok(driver, `${name} loads the module by flag, or runs one real-rules browser driver and nothing else: ${scripts[name]}`);
++    return [name, driver];
++  }));
++  assert.equal(BROWSER_DRIVERS['test:real-rules-browser:emulator'], 'studentLessonJourney');
++  assert.equal(BROWSER_DRIVERS['test:stored-copy-browser:emulator'], 'storedCopyJourney');
+   const helper = readFileSync(path.join(repo, 'tests/browser/realRules/realRulesSchool.mjs'), 'utf8');
+   const imports = helper.match(/^import .*$/gm);
+   assert.equal(imports[0], "import '../../integration/support/emulatorTransactions.mjs';", 'the first import of the helper');
+   assert.ok(helper.indexOf(imports[0]) < helper.indexOf('firebase-admin'), 'before the Admin SDK');
+-  for (const [script, driver] of Object.entries(BROWSER_DRIVERS)) {
+-    assert.ok(scripts[script].endsWith(`"node tests/browser/realRules/${driver}.mjs"`), script);
+-    const journey = readFileSync(path.join(repo, `tests/browser/realRules/${driver}.mjs`), 'utf8');
++  for (const driver of Object.values(BROWSER_DRIVERS)) {
++    const file = `tests/browser/realRules/${driver}.mjs`;
++    const journey = readFileSync(path.join(repo, file), 'utf8');
+     assert.match(journey, /^import \{[^}]+\} from '\.\/realRulesSchool\.mjs';$/m, `${driver} loads its helper`);
+-    // Nothing in the driver itself reaches for the Admin SDK ahead of its helper, and what it loads before
+-    // the helper is the in-memory fixture alone.
+-    assert.doesNotMatch(journey, /firebase-admin|@google-cloud|createRequire/, driver);
+-    const before = journey.slice(0, journey.indexOf("from './realRulesSchool.mjs'")).match(/^import .* from '([^']+)';$/gm) || [];
+-    assert.ok(before.every((line) => /from '(node:[\w/]+|\.\.\/teacherWorkflow\/fixture\.js)';$/.test(line)), `${driver}: ${before.join(' ')}`);
++    // Imports run in the order written, and the driver's own lines after them all. So what matters is what the
++    // driver loads BEFORE its helper: node's own modules, or files of this repository that neither they nor
++    // anything they load reaches for the Admin SDK.
++    const before = [...journey.slice(0, journey.indexOf("from './realRulesSchool.mjs'")).matchAll(/^import [^;]*? from '([^']+)';$/gm)].map(([, from]) => from);
++    for (const from of before) {
++      if (from.startsWith('node:')) continue;
++      assert.ok(from.startsWith('.'), `${driver} loads the package ${from} before its helper`);
++      assert.deepEqual(reachesAdminSdk(path.join(path.dirname(file), from)), [], `${driver}: ${from} is loaded before the helper`);
++    }
+   }
+ });
+ 
++test('the scan of what a driver loads first finds the Admin SDK, directly and through another file', () => {
++  assert.deepEqual(reachesAdminSdk('tests/browser/teacherWorkflow/fixture.js'), []);
++  assert.deepEqual(reachesAdminSdk('tests/browser/realRules/realRulesSchool.mjs'), ['tests/browser/realRules/realRulesSchool.mjs']);
++  assert.ok(reachesAdminSdk('tests/browser/realRules/studentLessonJourney.mjs').includes('tests/browser/realRules/realRulesSchool.mjs'), 'through an import');
++  // Through a path required by name, in a file that does not name the SDK itself.
++  const scratch = 'tests/browser/artifacts/metadataScan';
++  mkdirSync(path.join(repo, scratch), { recursive: true });
++  try {
++    writeFileSync(path.join(repo, scratch, 'first.mjs'), "import { createRequire } from 'node:module';\nexport const two = createRequire(import.meta.url)('./second.cjs');\n");
++    writeFileSync(path.join(repo, scratch, 'second.cjs'), "module.exports = require('./third');\n");
++    writeFileSync(path.join(repo, scratch, 'third.js'), "module.exports = require('firebase-admin/app');\n");
++    assert.deepEqual(reachesAdminSdk(`${scratch}/first.mjs`), [path.normalize(`${scratch}/third.js`)]);
++  } finally { rmSync(path.join(repo, scratch), { recursive: true, force: true }); }
++});
++
+ test('the one emulator test a workflow runs by itself loads the module too', () => {
+   const source = readFileSync(path.join(repo, 'tests/platform/retroactiveAccommodationEmulator.test.mjs'), 'utf8');
+   assert.match(source, /^await import\('\.\.\/integration\/support\/emulatorTransactions\.mjs'\);$/m);
