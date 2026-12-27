@@ -295,6 +295,15 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The demo district's patch 5, cut again (`160d01559`): TAKE
+
+Replaces my TAKE on patch 5 in `9f8a19c47`, which had a fault I missed: its new log action, `demo_settings_written`, was on neither side of the list that says whether an entry is about a student, and `studentAuditTargets.test.mjs` was red. I had not run that file.
+
+- sha256 `32a360900e0b...` and tree `e6fba96d1e9d` match, on main `7205e19b4` with patches 3 and 4 (both unchanged). One word differs from the old cut: the action is now `school_settings_written`, which the list's `school` prefix covers. Nothing reads the old name.
+- `studentAuditTargets` and the demo platform tests: 34 pass, 0 fail. With the old name put back, `studentAuditTargets` is red. Ledger 0, lint 0.
+- Patch 4 stays TAKE. Its undo entry, `demo_people_add_undone`, is on neither side either and the test cannot see it, but its target is a class id, `mathmaster-demo-class-<n>`, which no student has. Harmless.
+- **Not run by me:** the emulator suite on this cut (the lane reports 27 of 27) and the full platform suite, which the lane has running.
+
 ### The demo administrator (`bfcce7edf`): patches 2, 5 and 7 TAKE, patch 10 and the guide CHANGES
 
 Patches from `slice-patches/administrator-small-patches/`, on the fourth set's tree `88e52fb3442d`. Each sha256 and each tree alone matches the lane's page. The four without patch 13 give tree `95725a7853293e78d3a6089d003a70e6f02ff469`. The switch ledger exits 0 alone and together; lint exits 0.
@@ -320,7 +329,7 @@ Patches from `slice-patches/administrator-small-patches/`, on the fourth set's t
 
 **What I did not run:** the full platform suite, a comparison of built files, faults in patch 10, a real screen reader, the demo's `--production` and `--your-school` forms, patch 13.
 
-### The demo district's recuts (`9f8a19c47`): patches 2, 3, 4 and 5 all TAKE
+### The demo district's recuts (`9f8a19c47`): patches 2, 3, 4 and 5 all TAKE (patch 5 since cut again, above)
 
 These replace the verdicts below. Every sha256 and tree matches; ledger 0 and lint 0 on each. Order on main: 3, 4, 5. Patch 2 goes on the R2 join (`5ae623dc732d`).
 
