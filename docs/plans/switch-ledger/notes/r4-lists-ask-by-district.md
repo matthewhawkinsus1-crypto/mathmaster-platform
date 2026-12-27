@@ -14,7 +14,7 @@ R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3.
 - a refused mastery read (above, row 8's My Math Path): main's newer journey asked for main's line on a student's page;
 - a journey that added its own lessons to the fake school without a district, which the teacher's list then left out: the harness's server writes are stamped now, as the server's are.
 
-What it found and does not mend: the server's `listSignInAccess` answers the root administrator with every district's students, classes and staff, so with a second district their names are on that administrator's Home, Assignments, Library, Classes, Students and Student Access. It is a server list, on the server's own work list (`docs/plans/2026-12-11-server-enforcement-work-list.md`), and no switch of the browser's reaches it. The new journey measures it as it is.
+What it found, and what mended it: before R2's last commits, the server's `listSignInAccess` answered the root administrator with every district's students, classes and staff, so a second district's names were on that administrator's pages. No switch of the browser's reaches a server list. R2 now holds that list to the caller's own district (`a35347c67`), and with R2 merged the journey finds nothing of the second district, on any page or in any answer, for the student, the teacher or the administrator.
 
 A draft saved as a student logs out goes out after the sign-out, so with no district. The rules refuse any write with no sign-in, today as before, so no such record is stored.
 

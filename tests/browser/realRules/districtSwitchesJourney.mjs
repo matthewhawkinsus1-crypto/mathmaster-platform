@@ -20,10 +20,8 @@
 //
 // Then, for everyone: nothing refused, no error on a page, and no request off this machine. Nothing of the made-up
 // district is in the browser's own store, whichever rules are loaded: its lesson names the first district's class, which
-// any browser of that district could write. Nor is it on any page, but for one thing, MEASURED AS IT IS TODAY: the
-// server's listSignInAccess answers the root administrator with every district's students, classes and staff
-// (docs/plans/2026-12-11-server-enforcement-work-list.md, row listSignInAccess), so its pages show them. The day the
-// server asks by district there, KNOWN_FROM_THE_SERVER below goes red, and is emptied.
+// any browser of that district could write. Nor is it on any page, or in anything the server answers: release R2 holds
+// the server's listSignInAccess to the caller's own district, the root administrator's too.
 // And in the database: every top-level record of a district carries one, and no record under a roster row does.
 //
 // Exit code 1 on any finding. REAL_RULES_SHOTS=<dir> saves screenshots; DISTRICT_JOURNEY_RULES=today|district runs one.
@@ -50,8 +48,6 @@ const LESSON = 'a-today';
 const NEIGHBOUR = 'made-up-neighbour';
 const NEIGHBOUR_WORDS = 'Neighbour District';
 const MISSING = { refused: 'permission-denied' };
-/** The callables that answer with the made-up district's records, for the people who are answered so today. */
-const KNOWN_FROM_THE_SERVER = { administrator: ['listSignInAccess'] };
 
 /** The made-up district: its lesson names the first district's class, and its class and student sit beside theirs. */
 const neighbours = (fixture) => ({
@@ -180,8 +176,7 @@ const PEOPLE = {
     say(await labelOf('harness-admin-uid') === CURRENT_DISTRICT_ID, 'the sign-in labelled the administrator');
     const seen = [];
     const pages = await walkTheMenu(page, seen);
-    say(pages.length > 15, 'the administrator opens every page of the menu', `${pages.length} pages`);
-    console.log(`     pages that show the administrator what listSignInAccess answers: ${seen.join(', ') || 'none'}`);
+    say(pages.length > 15 && seen.length === 0, 'the administrator opens every page of the menu, and none shows the made-up district', `${pages.length} pages; shown on ${seen.join(', ')}`);
   },
 };
 
@@ -229,7 +224,7 @@ try {
         await run(page, say);
         const paths = await kept(page);
         say(paths.some((path) => path.startsWith('assignments/')) && !paths.some((path) => /(^|\/)(nb-|990001)/.test(path)), `${who}: the browser keeps lessons, and nothing of the made-up district`, `${paths.length} records; ${paths.filter((path) => /(^|\/)(nb-|990001)/.test(path)).join(', ')}`);
-        say(JSON.stringify([...answered].sort()) === JSON.stringify(KNOWN_FROM_THE_SERVER[who] || []), `${who}: the server answers with the made-up district only where it is known to`, [...answered].join(', '));
+        say(answered.size === 0, `${who}: the server answers with nothing of the made-up district`, [...answered].join(', '));
         // The rules in force, asked with this browser's own token: the made-up district's lesson.
         if (who === 'student') {
           const answer = await probe(page, 'readOne', 'assignments/nb-lesson');
@@ -263,5 +258,5 @@ try {
   await school.close();
 }
 
-console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nThe first district works with the browser\'s district switches on, under both sets of rules. Of the made-up one it sees only what listSignInAccess answers the administrator.');
+console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nThe first district works with the browser\'s district switches on, under both sets of rules, and sees nothing of the made-up one.');
 process.exit(failures.length ? 1 : 0);
