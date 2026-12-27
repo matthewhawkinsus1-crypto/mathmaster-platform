@@ -26,6 +26,7 @@ import { normalizeStudentProfile } from '../../studentSupport.js';
 import { derivedSupportIds, resolveEffectiveSupportPlan, supportAppliesToRole, translationLanguageOf } from '../../../functions/shared/supportProfileModel.mjs';
 import { INCLUSION_IMPLIED_SUPPORT_IDS, SUPPORT_CATALOG } from '../../../functions/shared/supportCatalog.mjs';
 import { lastPlatformLinkAt } from './signalPageNotes.js';
+import { forOnePerson } from '../runtime/personMemory.js';
 
 export const ATTEMPT_SIGNAL_KIND = Object.freeze({
   LEFT_THEN_RIGHT: 'leftThenRight',
@@ -182,7 +183,17 @@ export const createPageAwayClock = ({ now = () => Date.now(), linkAt = () => 0 }
   let platformLinkAt = 0;
   let lastReturn = null;
   let copiedInPage = false;
+  let forgottenAt = 0;
   return {
+    /** Somebody else is signed in: what the page noticed before them is not about them. */
+    clear() {
+      hiddenAt = 0;
+      hiddenByPlatformLink = false;
+      platformLinkAt = 0;
+      lastReturn = null;
+      copiedInPage = false;
+      forgottenAt = now();
+    },
     /** The platform opened one of its own links in a new tab. */
     platformLinkOpened() {
       platformLinkAt = now();
@@ -192,7 +203,8 @@ export const createPageAwayClock = ({ now = () => Date.now(), linkAt = () => 0 }
       hiddenAt = now();
       // The link's time: told to this clock, or noted for the page before this
       // module had loaded (signalPageNotes.js).
-      const opened = Math.max(platformLinkAt, Number(linkAt()) || 0);
+      const noted = Number(linkAt()) || 0;
+      const opened = Math.max(platformLinkAt, noted > forgottenAt ? noted : 0);
       hiddenByPlatformLink = opened > 0 && hiddenAt >= opened && hiddenAt - opened <= PLATFORM_LINK_GRACE_MS;
       platformLinkAt = 0;
       // What is on the clipboard after time elsewhere is not known to be ours.
@@ -236,6 +248,7 @@ let sharedClock = null;
 export const sharedPageAwayClock = () => {
   if (sharedClock) return sharedClock;
   sharedClock = createPageAwayClock({ linkAt: lastPlatformLinkAt });
+  forOnePerson(sharedClock);
   if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) sharedClock.pageHidden();

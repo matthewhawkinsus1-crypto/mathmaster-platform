@@ -158,6 +158,58 @@ test('the next student has their own time warnings, late-pass answer, example qu
   }
 });
 
+test('what the page noticed about one student is never said of the next', async (t) => {
+  const { forgetPerson } = await import('../../src/platform/runtime/personMemory.js');
+  const { createAttemptSignalTracker, sharedPageAwayClock } = await import('../../src/platform/signals/attemptSignalFacts.js');
+  const { notePlatformLinkOpened, resetSignalPageNotes } = await import('../../src/platform/signals/signalPageNotes.js');
+  t.mock.timers.enable({ apis: ['Date'], now: 10_000_000 });
+  const heard = {};
+  globalThis.document = { hidden: false, addEventListener: (name, listener) => { heard[name] = listener; } };
+  globalThis.window.addEventListener = () => {};
+  const page = (hidden) => { document.hidden = hidden; heard.visibilitychange(); };
+  const wait = (ms) => t.mock.timers.tick(ms);
+  try {
+    const clock = sharedPageAwayClock();
+    /** Somebody opens a question now and answers both of its parts: the kinds of fact it raises. */
+    const answers = () => {
+      const tracker = createAttemptSignalTracker({ clock });
+      const state = (a, b) => ({ responseKey: JSON.stringify({ a, b }), parts: [{ id: 'a', isCorrect: Boolean(a) }, { id: 'b', isCorrect: Boolean(b) }] });
+      tracker.noteAnswerState(state('', ''));
+      wait(1000);
+      tracker.noteAnswerState(state('1', '2'));
+      return tracker.attemptSubmitted({ answerState: state('1', '2'), attemptNumber: 1 }).map(({ kind }) => kind);
+    };
+    const said = answers();
+    const away = () => { page(true); wait(20_000); page(false); wait(1000); };
+
+    away();
+    assert.equal(answers().length, said.length + 1, 'the one who was away');
+    away();
+    forgetPerson();
+    assert.deepEqual(answers(), said, 'the next one, who was not');
+
+    page(true);
+    wait(20_000);
+    forgetPerson();
+    page(false);
+    assert.deepEqual(answers(), said, 'an absence that began before they came');
+
+    clock.pageCopied();
+    forgetPerson();
+    assert.equal(clock.clipboardIsFromPage(), false, 'nor what somebody else copied');
+
+    notePlatformLinkOpened(Date.now());
+    clock.platformLinkOpened();
+    forgetPerson();
+    wait(200);
+    away();
+    assert.equal(answers().length, said.length + 1, 'nor a link somebody else opened');
+  } finally {
+    resetSignalPageNotes();
+    delete globalThis.document;
+  }
+});
+
 test('a notice one student put away is shown to the next, and stays away for the first', async () => {
   const { default: AssignmentNotice } = await loader.ssrLoadModule('/src/components/student/AssignmentNotice.jsx');
   const stored = new Map();
