@@ -720,7 +720,7 @@ test('12. two groups in one week, 6 teachers, 6 classes and 60 students: emptied
   const { markOut } = await wayBack(today);
   S.markOut = markOut;
   assert.equal(await outcomeOf(setDoc(doc(files, 'assignments/group-one-late'), lesson)), 'done', 'for up to an hour an open browser still saves');
-  const accountsGone = await outcomeOf(one.user.getIdToken(true));
+  const accountsGone = await outcomeOf(one.auth.currentUser.getIdToken(true));
   assert.match(accountsGone, /^refused/, 'and it is never given another hour');
   const exportDir = newOut('export');
   ok(tool('export-district-data', ['--district', DEMO, '--execute', '--project', PROJECT, '--out', exportDir, ...OPERATOR]));

@@ -125,7 +125,14 @@ One demo, at most two visiting districts a week. **Start at least two hours befo
 | 7 | Load the sample lessons again (gap 14). Sign in as one teacher and look at the class and the lesson list | The purge took the lessons too |
 | 8 | Give the new group its passwords. Its teachers make new class codes | The old PINs and codes no longer work |
 
-**Proved on the emulators** (test 12 of the rehearsal): RESULT12
+**Proved on the emulators** (test 12 of the rehearsal): both groups, with 6 teachers, 6 classes and 60 students each time, took 37 seconds of machine time.
+
+- The second filling was the same as the first, record for record, though group one had changed the bell schedule.
+- Group two's teacher found no lesson of group one. Group one's PIN and class code were refused.
+- Group one's sign-in could not be renewed once its accounts were deleted. Until its hour ran out, its open browser did read a student of group two: that is why step 3 comes before step 5.
+- District one was byte for byte as it was, sign-in accounts included.
+
+Not proved there: step 2, which is in Google's console, and step 7, because no lesson is chosen yet.
 
 The input is `tests/integration/demoDistrictRehearsal/demo-people.first-run.json`. Copy it outside the repository and put in the real demo domain; the people tool asks for the sentence it prints, "WRITE 66 DEMO PEOPLE TO mathmaster-demo".
 
@@ -213,10 +220,11 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 
 ## Checks on this branch
 
-- **On this branch, with the rules lane's rules:** rehearsal 12 of 12, rules 534 of 534, people writer 27 of 27, and the browser journey passed. The whole platform suite: 24,724 passed, 2 failed.
-- **One of the two was a fault in patch 5.** A new entry in the administrators' log was not on the list that says whether an entry is about a student. It is fixed, and patch 5 is cut again.
-- **The other is `testsAffected.test.mjs`.** It needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
+- **On this branch, with the rules lane's rules:** rehearsal 13 of 13, rules 534 of 534, people writer 27 of 27.
+- **The browser journey** walks both teacher views, the addresses of the tools that are off, a lesson's own menu and setup screens, and the student's screens. It passed with one line left, gap 16.
+- **Patch 6:** the site built from `main` with the patch is the same as `main`'s, file for file. With its switch on, first loads stay within the budget. Seven faults planted one at a time each turned a test red. The whole platform suite on `main` with patch 6: running (27 December, 04:20 UTC).
+- **`main` with patches 3, 4 and 5:** running; four of six parts done, clean apart from `testsAffected.test.mjs`.
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
-- **`main` with patches 3, 4 and 5:** the whole platform suite is running (27 December, 03:45 UTC).
+- **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
 - **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
-- Audit eight accepted patches 2, 3 and 4. It accepted patch 5 before the fault above was found, so it has the new cut to look at.
+- Audit eight accepted patches 2, 3 and 4. It has the new cut of patch 5 to look at, and patch 6.
