@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 
 import { FakeFirestore } from './helpers/fakeFirestore.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { setOnlyKnownDistrict } from '../../functions/shared/districtTenancy.mjs';
 import { LESSON_RULES_LIST, TODAY_RULES, lessonRulesFor, lessonRulesInForce, storedLessonRules } from '../../functions/shared/lessonRules.mjs';
 import { classesGivenAndTaken, writeLessonRules } from '../../functions/shared/lessonRulesStore.mjs';
 import { LESSON_RULES, lessonRulesOn } from '../../functions/shared/teachingSettingsSwitch.mjs';
@@ -208,6 +209,36 @@ test('nothing is written for a lesson with a Test, one that is gone, or a class 
   await db.doc('classes/c1').set({ teacherOfRecord: 'rowan.teacher@example.test', district: 'south-district' });
   assert.deepEqual(await give(db, null), { written: [] });
   assert.equal(now(db).district, 'north-district');
+});
+
+// A lesson or a class that names no district is the one known district's; once a second is known it is no district's.
+// In production the trigger's wrapper hands the one known district in; here the test does, and takes it away.
+test('a lesson or a class that names no district: the one known district\'s while one is known, no district\'s once a second is', async (t) => {
+  t.after(() => setOnlyKnownDistrict(null));
+  const ONLY = resolveDistrictProfile().id;
+  const tried = async ({ ofClass, ofLesson }) => {
+    const stored = lesson();
+    if (ofLesson === undefined) delete stored.district; else stored.district = ofLesson;
+    const db = await world({ c1: LATE }, { stored });
+    await db.doc('classes/c1').set({ teacherOfRecord: 'rowan.teacher@example.test', ...(ofClass === undefined ? {} : { district: ofClass }) });
+    return give(db, null);
+  };
+  setOnlyKnownDistrict(ONLY);
+  for (const [ofClass, ofLesson] of [[undefined, undefined], [undefined, ONLY], [ONLY, undefined], [ONLY, ONLY]]) {
+    assert.deepEqual(await tried({ ofClass, ofLesson }), { written: ['c1'] }, `one known district: class ${ofClass}, lesson ${ofLesson}`);
+  }
+  for (const [ofClass, ofLesson] of [[undefined, 'north-district'], ['north-district', undefined], [ONLY, 'north-district']]) {
+    assert.deepEqual(await tried({ ofClass, ofLesson }), { written: [] }, `the other names another district: class ${ofClass}, lesson ${ofLesson}`);
+  }
+  // A second district is known: the wrapper hands none in.
+  setOnlyKnownDistrict(null);
+  for (const [ofClass, ofLesson] of [[undefined, undefined], [undefined, ONLY], [ONLY, undefined]]) {
+    assert.deepEqual(await tried({ ofClass, ofLesson }), { written: [] }, `a second district known: class ${ofClass}, lesson ${ofLesson}`);
+  }
+  assert.deepEqual(await tried({ ofClass: ONLY, ofLesson: ONLY }), { written: ['c1'] }, 'both named and the same: as ever');
+  // The districts could not be read: the event fails and is tried again, and nothing is taken as "one" or "none".
+  setOnlyKnownDistrict(null, { unavailable: 'Try again in a moment.' });
+  await assert.rejects(tried({ ofClass: undefined, ofLesson: ONLY }), /Try again in a moment/);
 });
 
 test('which classes a write gave the lesson to, and took it from', () => {

@@ -18,17 +18,33 @@
  * copy, for when it is given the lesson again.
  *
  * The lesson's own `district` is not touched, and a class of another district
- * gives a lesson no rules.
+ * gives a lesson no rules. A lesson or a class that names no district is the one
+ * known district's (districtTenancy.mjs accountDistrictId); once a second
+ * district is known it is no district's, and gives or gets no rules.
  */
 import { FieldPath } from 'firebase-admin/firestore';
-import { storedDistrictOf } from './districtTenancy.mjs';
+import { DistrictTenancyError, accountDistrictId, storedDistrictOf } from './districtTenancy.mjs';
 import { LESSON_RULES_FIELD, LESSON_RULES_VERSION, TODAY_RULES, lessonKeepsTodaysRules, lessonRulesInForce } from './lessonRules.mjs';
 import { CLASS_TEACHING_SETTINGS, TEACHER_TEACHING_SETTINGS, TEACHING_SETTINGS_CHANGES } from './teachingSettingsStore.mjs';
 
 const classesOf = (assignment) => new Set((Array.isArray(assignment?.assignedClassIds) ? assignment.assignedClassIds : [])
   // An id no document can have would fail the whole event, and the other classes with it.
   .filter((id) => typeof id === 'string' && id.trim() && !id.includes('/') && !/^(\.\.?|__.*__)$/.test(id)));
-const sameDistrict = (one, other) => one === undefined || other === undefined || one === other;
+/** The district of a record that names none: the one known district, or null once a second is known. */
+const districtOfNoLabel = () => {
+  try {
+    return accountDistrictId(null);
+  } catch (error) {
+    // The districts could not be read just now: the event fails, and is tried again.
+    if (error instanceof DistrictTenancyError && error.code !== 'unavailable') return null;
+    throw error;
+  }
+};
+const sameDistrict = (one, other) => {
+  if (one !== undefined && other !== undefined) return one === other;
+  const only = districtOfNoLabel();
+  return only !== null && (one ?? only) === only && (other ?? only) === only;
+};
 
 /** Which classes a write gave the lesson to, and which it took it from. */
 export const classesGivenAndTaken = (before, after) => {
