@@ -13,7 +13,8 @@ A teacher can choose points off for each late day, the lowest it can go, and whi
 | Marking, by hand and at the close | `submissionIngestion.mjs`, `responseCheckpointFinalizer.mjs` |
 | The one line every grade reads | `creditAfterLate` in `attemptPolicy.mjs`, the same rule in `functions/lib/lateCredit.js` |
 | Time given afterwards | `returnLatePoints` in `studentAssignmentOverrideStore.mjs` |
-| The words | `latePointsWords.mjs`, `LessonRulesNote.jsx` |
+| The words, loaded only while the switch is on | `latePointsWords.mjs`, `src/components/student/LateWords.jsx` |
+| The open page takes the server's late points | `src/platform/persistence/serverLatePoints.js` |
 
 The record: `latePoints: { days, keeps, floor }` on the question, written once, when the answer is marked.
 
@@ -28,7 +29,8 @@ The record: `latePoints: { days, keeps, floor }` on the question, written once, 
 - **A teacher's own score is the score.** Replaying a grade keeps the late points.
 - **Skills read the answer at full credit.** Late is not a gap in what a student knows.
 - **Work sent in by itself at the close** is late by when the student last worked on it.
-- **Words** (T8): under the lesson's dates, in its "Late" notice, on the question after it is marked, and on the lesson's grade page, where a family reads with the student. A lesson with today's rules shows nothing.
+- **The server decides.** For the moment before it answers, the page shows a late answer at full credit, then the points.
+- **Words** (T8): in a strip above the work (on a phone, in the status panel), on the question after it is marked, and on the lesson's grade page, where a family reads with the student. A lesson with today's rules shows nothing.
 
 ## Order of release, and one way only
 

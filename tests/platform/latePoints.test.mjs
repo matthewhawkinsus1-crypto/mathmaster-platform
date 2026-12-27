@@ -216,6 +216,20 @@ test('the words on the lesson: its rule and when it was given, and nothing on a 
   assert.equal(late.lessonLateRuleWords(lesson(), 'c1'), '');
 });
 
+test('the open page takes the server’s late points for the same try, and nothing else', async () => {
+  const { withServerLatePoints } = await import('../../src/platform/persistence/serverLatePoints.js');
+  const server = answer('2027-01-19T10:00:00');
+  const { latePoints, ...mine } = server;
+  const page = { A1: { 0: { ...mine, note: 'the page’s own' }, 1: { status: 'correct', attemptCount: 1, totalAttempts: 1 } }, A2: {} };
+  const next = withServerLatePoints(page, { A1: { 0: server } });
+  assert.deepEqual(next.A1[0], { ...mine, note: 'the page’s own', latePoints });
+  assert.equal(next.A1[1], page.A1[1]);
+  assert.equal(withServerLatePoints(next, { A1: { 0: server } }), next, 'the same snapshot again moves nothing');
+  assert.ok(!('latePoints' in withServerLatePoints(next, { A1: { 0: mine } }).A1[0]), 'given back');
+  const ahead = { A1: { 0: { ...mine, totalAttempts: 2, attemptCount: 2 } } };
+  assert.equal(withServerLatePoints(ahead, { A1: { 0: server } }), ahead, 'a try the server has not marked yet');
+});
+
 test('the choices: three, at today’s value, with the ids and limits the lesson copies by', () => {
   const mine = settings.TEACHING_SETTINGS_LIST.filter((entry) => entry.group === 'late');
   assert.deepEqual(mine.map(({ id, inventory, today, touchesGrade }) => [id, inventory, today, touchesGrade]), [['latePointsEachDay', 'S3', 0, true], ['lateLowestCredit', 'S4', 0, true], ['lateDaysCounted', 'S5', 'school', true]]);
