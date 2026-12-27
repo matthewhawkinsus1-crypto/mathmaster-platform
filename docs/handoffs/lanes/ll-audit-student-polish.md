@@ -4,6 +4,22 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 27 December 2026, 13:24 UTC: row 60's B `88a72d299186`: TAKE WITH CHANGE (the Gate Rider red is B's)
+
+Settled by the student screens lane's run, not mine: `gateRiderApp.mjs`, RIDING at 844x390, three rounds, turn about. `c925e7689171`, `75540ee679c3` and `79b900449b2e`: green 3 of 3 each. B's `07d5a90a79cb`: red 3 of 3, always the same two checks. So rows 39 and 30 and row 60's A are clear of it. I looked at both pictures: before B the ride's picture is whole, with B the verdict and the tool's header take its place and three quarters of it is off the screen. My TAKE of B was given without this job having been run on it: my miss.
+
+**The exact change,** in `closedVerdictFor` (`src/platform/mobile/mobileFocusViewport.js`): no verdict is kept in sight where the work holds Gate Rider, so its focus goes on as before B, and the ride keeps its own place.
+
+```js
+const closedVerdictFor = (target, scroller) => (
+  target.matches?.(CLOSED_CARD) && !scroller.querySelector?.('.mm-gate-rider') ? scroller.querySelector?.(CLOSED_VERDICT) || null : null
+);
+```
+
+With it: one case in `closedVerdictInSight.test.mjs` (a work box that holds Gate Rider moves as it did before B; it must fail without the change), the reason in the comment above and in B's note, and the ledger records. No check in `gateRiderApp.mjs` is touched. The cost, to be said in the note: on a phone, a closed Gate Rider question still goes on to its solution with "Almost" or "Incorrect" off the top, as today. The change is by reading; nothing was run with it here.
+
+**Owed before row 60 is ready again:** Bell, L and Bar on the new B, the whole unit suite on the row's new end tree, and, on the lanes lead's word, `gateRiderApp.mjs` whole and the jobs that check B. What was built after row 60 has a new base.
+
 ### 27 December 2026, 12:31 UTC: a red in the browser jobs on `dca25390fcb3`; my TAKE on row 60's B `88a72d299186` is held until it is explained
 
 Reported by the student screens lane: `gateRiderApp.mjs`, 2 of 371 checks, both on a phone on its side (844x390) after a last miss: the picture is 25% in view during the ride, and again when it stops. Seen once. Not run by me.
