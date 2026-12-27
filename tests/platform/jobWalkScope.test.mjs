@@ -12,7 +12,7 @@ import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.
 
 const require = createRequire(import.meta.url);
 const { jobWalkDistrict, withDistrictField } = require('../../functions/lib/jobWalkScope.js');
-const { currentDistrictRequest, withEachDistrict } = require('../../functions/lib/districtRequest.js');
+const { currentDistrictRequest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest, withEachDistrict } = require('../../functions/lib/districtRequest.js');
 // No district record is kept here, so one district is known to the wrapper (claimRequired is on as shipped).
 test.after(noDistrictRecords());
 // The made-up second district: a pass runs only for a district the server knows.
@@ -42,12 +42,17 @@ test('off (release R6\'s undo, stood in): no walk is scoped, and a selection is 
   assert.equal(withDistrictField(fields, null), fields);
 });
 
-test('as shipped (release R6, no stand-in): each pass walks its own district, and a walk outside a pass is refused', async () => {
+test('as shipped (releases R6 and R7, no switch stood in): each pass walks its own district, and a walk outside a pass is refused', async (t) => {
   assert.equal(DISTRICT_TENANCY.scopeJobWalks, true);
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
   const seen = [];
   await withEachDistrict('aJob', async () => ['north-district', 'tx-desoto'], async () => { seen.push(await jobWalkDistrict()); })();
   assert.deepEqual(seen, ['north-district', 'tx-desoto']);
-  // The one current district, the list every job is given as shipped (knownDistrictsFromRecords off).
+  // The list every job is given as shipped since release R7: the districts whose records are active and valid.
+  // Here the one current district's record is (what R7's release requires first), so its one pass runs, as before.
+  const restoreProfiles = standInDistrictRecordProfilesForTest(async () => ({ 'tx-desoto': {} }));
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+  t.after(() => { restoreProblems(); restoreProfiles(); });
   const current = [];
   await withEachDistrict('aJob', undefined, async () => { current.push(await jobWalkDistrict()); })();
   assert.deepEqual(current, ['tx-desoto']);
@@ -71,7 +76,12 @@ test('on: a walk outside a district\'s pass is refused, never a walk of every di
   });
 });
 
-test('on, with requestDistrictFromAccount off: another district\'s pass is refused, its writes would be stamped as the current district\'s', async () => {
+test('on, with requestDistrictFromAccount off: another district\'s pass is refused, its writes would be stamped as the current district\'s', async (t) => {
+  // With knownDistrictsFromRecords on (release R7, as shipped) a job told no list, below, reads its districts from the
+  // district records: here the current district's is active and valid, as in the "as shipped" case above.
+  const restoreProfiles = standInDistrictRecordProfilesForTest(async () => ({ 'tx-desoto': {} }));
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+  t.after(() => { restoreProblems(); restoreProfiles(); });
   const passes = await scoped(async () => {
     const answers = {};
     await withEachDistrict('aJob', async () => ['north-district', 'tx-desoto'], async () => {

@@ -41,12 +41,13 @@ const query = (labels, asked = [], teacherOfRecord = 'teacher@school.example') =
 const idsOf = (docs) => docs.map(({ id }) => id);
 const LABELS = { here: HERE, none: undefined, empty: '', nothing: null, other: SECOND_DISTRICT, unknown: 'north-district', malformed: 42 };
 
-test('one district is known only with the switch off, one in the program\'s list, and no other record active', async () => {
+test('one district is known, with knownDistrictsFromRecords on or off, only with one in the program\'s list and no other record active', async () => {
   assert.equal(await withActiveRecords([], () => onlyKnownDistrict(tenancy)), HERE, 'before any record is written');
   assert.equal(await alone(() => onlyKnownDistrict(tenancy)), HERE);
   assert.equal(await withSecondDistrict(() => onlyKnownDistrict(tenancy)), null);
   assert.equal(await withActiveRecords([SECOND_DISTRICT], () => onlyKnownDistrict(tenancy)), null, 'another\'s alone');
-  assert.equal(await alone(() => onlyKnownDistrict(switches({ knownDistrictsFromRecords: true }))), null);
+  assert.equal(await alone(() => onlyKnownDistrict(switches({ knownDistrictsFromRecords: true }))), HERE, 'the switch on, one known');
+  assert.equal(await withSecondDistrict(() => onlyKnownDistrict(switches({ knownDistrictsFromRecords: true }))), null, 'the switch on, a second known');
   const restore = standInProgramDistrictIdsForTest(async () => [HERE, SECOND_DISTRICT]);
   try { assert.equal(await alone(() => onlyKnownDistrict(tenancy)), null); } finally { restore(); }
 });

@@ -20,6 +20,13 @@ import test from 'node:test';
 import { CRASH_REPORT_LIMITS, crashBucketId, normalizeCrashBucket } from '../../functions/shared/crashReport.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+
+// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
+// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
+// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
+// measured).
+test.after(standInDistrictsFromTheList());
 
 // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
 // that names their district, so before R5 the server read them as the current district's. These cases measure

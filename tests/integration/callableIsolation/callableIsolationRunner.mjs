@@ -200,7 +200,12 @@ export const harness = Object.freeze({
 // Since release R5 claimRequired is on as shipped: "every switch off as before R1" names it off too. With it on
 // and R2's switches off, no caller of this baseline has anything that says their district, and every one,
 // the owners too, is refused: that answers nothing this baseline asks either.
-export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
+// Since release R7 knownDistrictsFromRecords is on as shipped: "every switch off as before R1" names it off too.
+// With it on the request wrapper reads the district records once a minute per server instance, before whichever
+// call comes next, refused or not: a read of the wrapper's, not of any callable's, which would land on a
+// different call of this baseline every run. As shipped it is measured, counted, in
+// tests/integration/callableBoundaries/refusedBeforeReading.test.mjs ("as shipped (R7)").
+export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false });
 
 export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
   const restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);
