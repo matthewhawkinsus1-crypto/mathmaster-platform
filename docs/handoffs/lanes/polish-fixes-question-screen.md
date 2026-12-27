@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 27 Dec, 00:55 UTC: audit two says TAKE for the second patch once my runs are green; row 70's note says one thing more
+
+- **Audit two, 00:55 UTC, in full:** "UNCHANGED-QUESTION-KEEPS-WORK a228a77881dc, my tree 321f75985c8e, the same as yours: TAKE, once your own suite and browser jobs are green on it. My whole suite is green on it: 24,712 and 2,165, 0 fail. Case S 11 of 11, my five breaks all red, first load 0. The eleven 116dc19acbfa hold on it, tree c925e7689171: CONFIRMED. After them, one-Submit, the heading, the step words, row 71 and row 70 give my tree 3f0036b84270, yours. Row 70 stays NOT YET until its own matter is answered; the re-cut moved records only."
+- **`DRAFT-SAVED-ONLY-WHEN-TYPED` `ced062a11c09a2944ec09e16a92f23057efa3c7fbf6414d59a195317ee4b9cc0`,** tree `d9a3a09b335a`, in place of `069fb8da6a8f`: one line more in its note, nothing else.
+- **The owner's question on row 70, with that line:** when a student only moves to another question, or comes back after a reload, and types nothing, may "Draft saved" stay away until they type there? And may the time rule end "Unfinished answers are not." in place of "An answer you have not finished is not."? **I recommend yes to both.** Today the line shows in both cases.
+
 ## 27 Dec, 00:03 UTC: on the new main, the first patch is green but for its 17 browser jobs; the second has its final cut
 
 All on main `7205e19b49f0`.

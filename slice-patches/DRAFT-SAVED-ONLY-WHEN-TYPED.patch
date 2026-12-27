@@ -1,4 +1,4 @@
-From 0707af3a681d506626d0493a1c38e654a6fb7581 Mon Sep 17 00:00:00 2001
+From 5608496fde3ec0f08cc8c65788e1a375398ce785 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 17:45:54 +0000
 Subject: [PATCH 1/2] "Draft saved" only under a question a student typed in
@@ -273,25 +273,32 @@ index 40840f07cb..8294461816 100644
 2.43.0
 
 
-From 11c5d66c8b08051616545631edb393a9f06c57c4 Mon Sep 17 00:00:00 2001
+From fc9908de478af4d2fe855ceaffc220f50ca56527 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 17:46:00 +0000
+Date: Sun, 27 Dec 2026 00:55:34 +0000
 Subject: [PATCH 2/2] Ledger: "Draft saved" only where typed, box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../switch-ledger/notes/draft-saved-only-when-typed.md     | 2 ++
+ .../switch-ledger/notes/draft-saved-only-when-typed.md     | 3 +++
  docs/plans/switch-ledger/src/App.jsx.json                  | 4 +++-
  .../src/platform/assessment/dolCloseCopy.js.json           | 1 +
  .../src/platform/student/saveStatusModel.js.json           | 7 ++++++-
  .../src/platform/student/timeLeftAlerts.js.json            | 1 +
- 5 files changed, 13 insertions(+), 2 deletions(-)
+ 5 files changed, 14 insertions(+), 2 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md b/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
-index d23dce6120..b57768c899 100644
+index d23dce6120..976d247596 100644
 --- a/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
 +++ b/docs/plans/switch-ledger/notes/draft-saved-only-when-typed.md
-@@ -12,6 +12,8 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes to
+@@ -6,12 +6,15 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes to
+ | --- | --- | --- |
+ | Under a question, after Next or Previous, nothing typed | "Draft saved on this device. You may keep working.", then "Draft saved." | no line |
+ | Under a question whose typed answer was saved | the same two lines | the same two lines |
++| After a reload, under a question whose saved work comes back | "Draft saved." | no line, until the student types there again |
+ | An open Warm-Up or exit ticket, and the timer | "... An answer you have not finished is not." | "... Unfinished answers are not." |
+ 
+ **Why it said so:** moving between questions saves only the time spent, and the line called every save a draft.
  
  **What does not change:** what is saved and when; "Answer saved" and "Answer recorded"; "Not saved", offline, needs review and refused; Home and Log Out. Offline, moving on without typing still says "Draft saved on this device. It will sync when you are back online.": that line asks something of the student, so it is left.
  
