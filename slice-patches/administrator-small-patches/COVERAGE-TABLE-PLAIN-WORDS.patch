@@ -1,4 +1,4 @@
-From c64886dc8b3cad994853892b300e6752a787116e Mon Sep 17 00:00:00 2001
+From 6144072eb6f6a287f9543fa12333f48a8f710615 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 04:13:27 +0000
 Subject: [PATCH] Path content coverage: the counts and the table in plain

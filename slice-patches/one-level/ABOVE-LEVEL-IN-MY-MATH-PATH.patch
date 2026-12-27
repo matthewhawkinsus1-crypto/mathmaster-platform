@@ -1,4 +1,4 @@
-From 1bd429edea71be59c25193fe7e78dc738951a098 Mon Sep 17 00:00:00 2001
+From a813077291af9432ddc48916c3962294b53bcbe2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 05:24:32 +0000
 Subject: [PATCH] My Math Path: an extension only when course-level work holds
@@ -6,21 +6,28 @@ Subject: [PATCH] My Math Path: an extension only when course-level work holds
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
 ---
- .../notes/above-level-in-my-math-path.md      |  12 ++
+ .../notes/above-level-in-my-math-path.md      |  21 ++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   1 +
+ .../teacher/StudentsRoster.jsx.json           |   4 +
  .../teacher/WeeklyPathExplainer.jsx.json      |   4 +-
  .../platform/mastery/aboveLevelRule.js.json   |   2 +-
+ .../platform/path/recommendationV2.js.json    |  10 +-
  .../src/platform/path/weeklyPathGoal.js.json  |   1 +
- .../src/platform/path/weeklyPathPlan.js.json  |   5 +
- scripts/lib/courseLevelStart.mjs              |  22 +++
- scripts/release-firebase.mjs                  |   8 ++
+ .../src/platform/path/weeklyPathPlan.js.json  |   6 +
+ scripts/build-firebase-hosting.mjs            |  24 +-
+ scripts/lib/courseLevelStart.mjs              |  40 +++
+ scripts/release-firebase.mjs                  |   8 +
+ src/app/teacher/TeacherWorkspace.jsx          |   1 +
+ src/components/teacher/StudentsRoster.jsx     |   6 +-
  .../teacher/WeeklyPathExplainer.jsx           |   3 +-
- src/platform/mastery/aboveLevelRule.js        |  24 +++-
+ src/platform/mastery/aboveLevelRule.js        |  24 +-
+ src/platform/path/recommendationV2.js         |  83 +++++-
  src/platform/path/weeklyPathGoal.js           |   1 +
- src/platform/path/weeklyPathPlan.js           |   7 +-
+ src/platform/path/weeklyPathPlan.js           |   8 +
  tests/platform/aboveLevelRule.test.mjs        |   4 +-
- tests/platform/aboveLevelRuleInPath.test.mjs  | 128 ++++++++++++++++++
+ tests/platform/aboveLevelRuleInPath.test.mjs  | 239 ++++++++++++++++++
  tests/platform/weeklyPlanClassInputs.test.mjs |   8 +-
- 14 files changed, 215 insertions(+), 14 deletions(-)
+ 21 files changed, 471 insertions(+), 27 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/above-level-in-my-math-path.md
  create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
  create mode 100644 scripts/lib/courseLevelStart.mjs
@@ -28,22 +35,73 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
 
 diff --git a/docs/plans/switch-ledger/notes/above-level-in-my-math-path.md b/docs/plans/switch-ledger/notes/above-level-in-my-math-path.md
 new file mode 100644
-index 000000000..cb2d9a8df
+index 000000000..51173a587
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/above-level-in-my-math-path.md
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,21 @@
 +# "Above Level" also needs course-level work, in My Math Path (Q613)
 +
 +The owner said yes on 27 December 2026. The rule is the teacher screens' own (Q605), from one place,
-+`src/platform/mastery/aboveLevelRule.js`. `buildWeeklyPathPlan` asks it once, where the level chooses the mix of a week.
++`src/platform/mastery/aboveLevelRule.js`. `buildWeeklyPathPlan` asks it once.
 +
-+- **What changes:** under 70% on four or more answers at difficulty 3, a student's week is planned as "Below Level", so
-+  review takes the Challenge's place. With fewer than four such answers it is planned as "On Level".
++- **What changes:** a student who reads "Above Level" only from hard questions gets review in place of each Challenge and
++  each college-and-career test session in the week. That is under 70% on four or more answers at difficulty 3, or fewer than
++  four answers there. Nothing else in the week moves: the week is chosen as it was, then those sessions are replaced
++  (`reviewInsteadOfChallenge`, `recommendationV2.js`). A week with neither is exactly the week it was, and a retention
++  check is never lost to this rule.
++- **Kept as they were:** a Challenge on a skill the teacher pinned; and an Honors student with fewer than four course-level
++  answers, whose level is then "On Level", where every Honors week has a Challenge.
++- **A class whose teacher requires college-and-career test practice:** such a student's week has none. The stored week
++  records it, and no screen shows it, as today for any week the planner could not give one to.
 +- **When:** weeks that begin on Sunday 10 January 2027 or later (`COURSE_LEVEL_WEEKS_FROM`). **That day must be later than
-+  the release: `scripts/release-firebase.mjs` refuses to go on if it is not (`scripts/lib/courseLevelStart.mjs`).** A week already made is returned as it was stored; the server never makes it again.
++  the release: `scripts/release-firebase.mjs` refuses to go on if it is not, and so does the site's own build
++  (`scripts/build-firebase-hosting.mjs`), which every other way of putting the site up runs (`scripts/lib/courseLevelStart.mjs`).
++  The build can only warn when it cannot read what is live.** A week already made is returned as it was stored; the server never makes it again.
 +- **What does not:** the number of sessions, any grade, any past week, any skill's mastery, the difficulty of the
 +  questions asked for, and the level on any teacher screen (`plan.profile` is handed back as it came).
 +- **No switch:** it is the owner's yes. It does not ask `LESSON_WORK_ON_TEACHER_SCREENS`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 41f5889cd..c2f218120 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"1c42fa7dd2c28f07","at":"+1366","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
+ {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"26f59f45550ac44d","at":"+520","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index 7cb818482..67961708f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"01c3a9dc695f9977","at":"+21","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
+ {"key":"0648c3368a068fbd","at":"+280,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"1584b5ab28b03ba8","at":"+10","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
++{"key":"203a0904fb5c152d","at":"+19","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
+ {"key":"319bb384e371629e","at":"+370","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"3515a9c62f963b29","at":"+154","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the open student's history also asks for waiting Quiz and Test records"},
+ {"key":"376ba2203517d81c","at":"+279","box":"a","what":"Class membership is managed in Administration is a line of text, for the owner's yes (notes/class-membership-is-text.md)"},
+@@ -14,14 +15,17 @@
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6983da5a5ac05e09","at":"+136,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"6a551efab69f618b","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"6c84fd491fc2a35c","at":"+346","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
+ {"key":"85900ab580f84af5","at":"+394","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
+ {"key":"8cef76c0a37453fe","at":"+110,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"97045c3fe5688679","at":"+383","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
+ {"key":"a0654d26262acc75","at":"+328","box":"a","what":"A teacher's view of a student's Math Path greets them first name first, for the owner's yes (notes/path-greets-by-name.md)"},
++{"key":"a1c801470a0e4a41","at":"+122,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"b5a9035ec2061615","at":"+344","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
++{"key":"bf51f4d32b4624c8","at":"+15","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
+ {"key":"c62de3463f6afeaf","at":"+353","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"e0a556fe6b95cc33","at":"+236,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+ {"key":"e1f9326b9978379a","at":"+360","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
 index 971ad5cbe..52c01ff0a 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
@@ -65,6 +123,24 @@ index 062573e55..1d3947e21 100644
 -{"key":"f5852d56f4289a99","at":"+1,31 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: Above Level only when course-level work holds too (Q605, yes; notes/above-level-needs-course-level.md)"}
 +{"key":"85aae39c7726ecff","at":"+1,45 (added)","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+index d528536e7..fb1b84725 100644
+--- a/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+@@ -1,4 +1,12 @@
+ [
+ {"key":"3826f37face6dc7e","at":"+612,2","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+-{"key":"4c686f87f417e86e","at":"+62","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"}
++{"key":"3e8200e3afa5ef06","at":"+649","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"4c686f87f417e86e","at":"+62","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
++{"key":"516e41a1f5a5c897","at":"+664,25","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"5e869d5e96b538f5","at":"+473","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"7fe62959f438f933","at":"+397","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"807ae35d43cc2ca1","at":"+477,36","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"87612bd6fb6a782e","at":"+56,3","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"987f008ab3551dc6","at":"+550,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"a0ff6a951577e321","at":"+379,3","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
 index 71e3cdea1..e9e39c42b 100644
 --- a/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
@@ -76,27 +152,73 @@ index 71e3cdea1..e9e39c42b 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
 new file mode 100644
-index 000000000..d5d5c4efe
+index 000000000..4c3110b4a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,6 @@
 +[
-+{"key":"36dc232e0e149bc9","at":"+238,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"676266581b1d540b","at":"+230,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
 +{"key":"849485b9b4256e34","at":"+22,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"8d18feab1375021c","at":"+241,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
 +{"key":"9286fbcfa9cc32a6","at":"+209,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"}
 +]
+diff --git a/scripts/build-firebase-hosting.mjs b/scripts/build-firebase-hosting.mjs
+index 478df5a89..45e1c832c 100644
+--- a/scripts/build-firebase-hosting.mjs
++++ b/scripts/build-firebase-hosting.mjs
+@@ -1,9 +1,10 @@
+ import './lib/operatorLoadGuard.mjs';
+ import { spawnSync } from 'node:child_process';
+-import { writeFileSync } from 'node:fs';
++import { readFileSync, writeFileSync } from 'node:fs';
+ import { resolve } from 'node:path';
+ import { ASSIGNMENT_RUNTIME_REPAIR_VERSION } from '../src/platform/assignments/assignmentRuntimeRepair.js';
+ import { cutoverManifestFields } from '../functions/shared/overrideRetirementGate.mjs';
++import { COURSE_LEVEL_RULE_FILE, courseLevelStartAtBuild, schoolDay } from './lib/courseLevelStart.mjs';
+ 
+ const viteBin = resolve('node_modules/vite/bin/vite.js');
+ 
+@@ -26,6 +27,27 @@ const gitDirty = (() => {
+   return result.status === 0 ? Boolean(String(result.stdout || '').trim()) : null;
+ })();
+ 
++const git = (...args) => spawnSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
++const start = await courseLevelStartAtBuild({
++  next: readFileSync(resolve(COURSE_LEVEL_RULE_FILE), 'utf8'),
++  today: schoolDay(),
++  ci: Boolean(process.env.CI),
++  liveSha: async () => {
++    const response = await fetch(`https://${process.env.FIREBASE_PROJECT || 'mathmaster-aleks'}.web.app/mathmaster-build.json?ts=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
++    return (await response.json()).gitSha;
++  },
++  fileAt: (sha, file) => {
++    if (git('cat-file', '-e', `${sha}^{commit}`).status !== 0) return { error: `the live build's commit, ${sha}, is not in this checkout` };
++    const blob = git('cat-file', 'blob', `${sha}:${file}`);
++    return blob.status === 0 ? blob.stdout : null;
++  },
++});
++if (start.unknown) console.warn(`Check before this goes up: ${start.unknown}`);
++if (start.problem) {
++  console.error(`Not built: ${start.problem}`);
++  process.exit(1);
++}
++
+ const builtAt = new Date().toISOString();
+ const env = {
+   ...process.env,
 diff --git a/scripts/lib/courseLevelStart.mjs b/scripts/lib/courseLevelStart.mjs
 new file mode 100644
-index 000000000..6b95d38c7
+index 000000000..945300cd7
 --- /dev/null
 +++ b/scripts/lib/courseLevelStart.mjs
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,40 @@
 +/*
 + * THE FIRST WEEK OF A PATH RULE MUST BE AHEAD OF THE RELEASE THAT BRINGS IT (Q613).
 + *
 + * COURSE_LEVEL_WEEKS_FROM (src/platform/mastery/aboveLevelRule.js) is the first week My Math Path plans by the course-level
-+ * rule. Released on that day or later, the rule would change a week students are already in. release-firebase.mjs asks this
-+ * before it prints a plan. Once that date is live it is not asked about again.
++ * rule. Released on that day or later, the rule would change a week students are already in. Two ask this:
++ * release-firebase.mjs before it prints a plan, and build-firebase-hosting.mjs, which every way of putting the site up runs.
++ * Once that date is live neither says anything about it again.
 + */
 +export const COURSE_LEVEL_RULE_FILE = 'src/platform/mastery/aboveLevelRule.js';
 +
@@ -113,15 +235,32 @@ index 000000000..6b95d38c7
 +  if (start > today) return null;
 +  return `COURSE_LEVEL_WEEKS_FROM in ${COURSE_LEVEL_RULE_FILE} is ${start}, and today is ${today}: the rule would change a week students are already in. Move it to a later Sunday.`;
 +};
++
++/** The school's day, as YYYY-MM-DD. */
++export const schoolDay = (now = new Date()) => now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
++
++/**
++ * The same question for a build: { problem } stops it, { unknown } is a warning. The live build is asked for only when the
++ * answer rests on it: not while the date is ahead, and not in CI, which puts nothing up. If it cannot be read, or its commit
++ * is not in this checkout, the build goes on: an old date is usually a rule that is live already.
++ */
++export const courseLevelStartAtBuild = async ({ next, today, ci = false, liveSha, fileAt }) => {
++  if (!courseLevelStartProblem({ live: null, next, today })) return {};
++  if (ci) return {};
++  const sha = await liveSha().catch(() => null);
++  const live = sha ? fileAt(sha, COURSE_LEVEL_RULE_FILE) : { error: 'the live build could not be read' };
++  if (live?.error) return { unknown: `COURSE_LEVEL_WEEKS_FROM in ${COURSE_LEVEL_RULE_FILE} is ${startIn(next)}, and ${live.error}. If that rule is not live yet, stop and move the date to a later Sunday.` };
++  return { problem: courseLevelStartProblem({ live, next, today }) };
++};
 diff --git a/scripts/release-firebase.mjs b/scripts/release-firebase.mjs
-index 65be4cba2..a9f2f375b 100644
+index 65be4cba2..2969d1604 100644
 --- a/scripts/release-firebase.mjs
 +++ b/scripts/release-firebase.mjs
 @@ -90,6 +90,7 @@ import {
  import { executeReleasePlan } from './lib/releaseExecutor.mjs';
  import { releaseAccessVerdict } from './lib/callableAccess.mjs';
  import { ensureCallableAccess } from './verify-callable-access.mjs';
-+import { COURSE_LEVEL_RULE_FILE, courseLevelStartProblem } from './lib/courseLevelStart.mjs';
++import { COURSE_LEVEL_RULE_FILE, courseLevelStartProblem, schoolDay } from './lib/courseLevelStart.mjs';
  
  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
  const argv = process.argv.slice(2);
@@ -132,13 +271,59 @@ index 65be4cba2..a9f2f375b 100644
 +const startProblem = courseLevelStartProblem({
 +  live: fileAt(base, COURSE_LEVEL_RULE_FILE),
 +  next: fileAt('HEAD', COURSE_LEVEL_RULE_FILE),
-+  today: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }),
++  today: schoolDay(),
 +});
 +if (startProblem) fail(startProblem);
 +
  const changed = git('diff', '--name-only', `${base}..HEAD`).split('\n').filter(Boolean);
  // firebase.json is also each functions codebase's when its settings there changed.
  const functionsSettings = changed.includes('firebase.json')
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 9276c17c6..fdf561eef 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1363,6 +1363,7 @@ export default function TeacherWorkspace({
+               assignments={assignments}
+               pacingByClass={pacingByClass}
+               skillOverrides={skillOverrides}
++              weeklyGoalsByClass={weeklyGoalsByClass}
+               onChangeClassPeriod={handleChangeClassPeriod}
+               teacherEmail={user.email || ''}
+               onSupportProfileSaved={handleSupportProfileSaved}
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index 34655e9df..a8c0ef738 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -13,10 +13,11 @@ import StudentLearningProfileView from './StudentLearningProfileView.jsx';
+ import AdaptationReport from './AdaptationReport.jsx';
+ import { fetchEvidenceEventsForTeacher } from '../../platform/history/evidencePersistence.js';
+ import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
++import { weekStartsOnFor } from '../../platform/path/weeklyPathGoal.js';
+ import { compareStudentsByName, formatStudentName, studentSearchText } from '../../platform/studentName';
+ import MyMathPathApp from '../student/MyMathPathApp.jsx';
+ import { buildStudentPathOptions } from '../../platform/path/studentPathOptions.js';
+-import { overridesForClassContext, storedPacingForClassContext } from '../../platform/path/pathStore.js';
++import { overridesForClassContext, storedPacingForClassContext, storedWeeklyGoalForClassContext } from '../../platform/path/pathStore.js';
+ import { assignmentIsForStudent } from '../../assignmentLifecycle.js';
+ import StudentAssignmentsList from './StudentAssignmentsList.jsx';
+ import { useClassPracticePasses } from '../../platform/rewards/useClassPracticePasses.js';
+@@ -119,6 +120,8 @@ export default function StudentsRoster({
+   assignments = [],
+   pacingByClass = {},
+   skillOverrides = [],
++  // Each class's weekly settings: the day its week begins.
++  weeklyGoalsByClass = {},
+   onChangeClassPeriod,
+   // Supports are saved only as immutable, dated revisions (SupportProfileEditor);
+   // the parent refreshes its copy of the student's profile when one is saved.
+@@ -341,6 +344,7 @@ export default function StudentsRoster({
+               profile: learningProfiles[selected.id],
+               sessions: classProfile.courseLevel === 'honors' ? 5 : 4,
+               honors: classProfile.courseLevel === 'honors',
++              weekStartsOn: weekStartsOnFor(storedWeeklyGoalForClassContext(weeklyGoalsByClass, { classId: selected.classId, classPeriod: selected.classPeriod })),
+             })}
+           />
+         )}
 diff --git a/src/components/teacher/WeeklyPathExplainer.jsx b/src/components/teacher/WeeklyPathExplainer.jsx
 index c7a371eba..b0df77e0b 100644
 --- a/src/components/teacher/WeeklyPathExplainer.jsx
@@ -204,6 +389,145 @@ index 9c0897248..f3469206f 100644
 +export const profileForWeek = (profile, weekKey) => (
 +  profile && weekKey >= COURSE_LEVEL_WEEKS_FROM ? courseLevelHoldsToo(profile) : profile
 +);
+diff --git a/src/platform/path/recommendationV2.js b/src/platform/path/recommendationV2.js
+index e4cf59e2d..126870c6b 100644
+--- a/src/platform/path/recommendationV2.js
++++ b/src/platform/path/recommendationV2.js
+@@ -53,6 +53,9 @@ export const PURPOSE_LABEL = Object.freeze({
+   [PURPOSE.EXTENSION]: 'Challenge',
+ });
+ 
++/** A skill the class has not reached is not a review of anything (Q451). */
++const reviewLabel = (ahead) => (ahead ? 'Extra practice' : PURPOSE_LABEL[PURPOSE.RESPONSIVE_REVIEW]);
++
+ /**
+  * Student-facing sentences. Concise, and about the student's learning rather
+  * than about the engine's reasoning.
+@@ -373,6 +376,9 @@ export const foundationBridgeCap = (sessions, interventionMode = false) => (
+   interventionMode ? sessions : Math.floor(sessions / 2)
+ );
+ 
++/** What a strand or a representation the week already has costs the next session that shares it. */
++const SATURATION = Object.freeze({ strand: 0.35, representation: 0.2 });
++
+ /**
+  * Choose the WEEK, not the top N.
+  *
+@@ -388,7 +394,7 @@ export const optimizeWeeklySet = ({
+   honors = false,
+   interventionMode = false,
+   allowTransfer = true,
+-  saturation = { strand: 0.35, representation: 0.2 },
++  saturation = SATURATION,
+ }) => {
+   const wanted = weeklyMixFor({ band, honors, sessions, allowTransfer });
+   const bridgeCap = foundationBridgeCap(sessions, interventionMode);
+@@ -464,17 +470,46 @@ export const optimizeWeeklySet = ({
+     requestedMix: wanted,
+     bridgeCount: bridges,
+     bridgeCap,
+-    // What the week actually looks like, so a teacher screen can show the
+-    // spread rather than a list of four codes.
+-    diversity: {
+-      skills: new Set(chosen.map((entry) => entry.skillId)).size,
+-      strands: new Set(chosen.map((entry) => entry.strand)).size,
+-      purposes: new Set(chosen.map((entry) => entry.purpose)).size,
+-      representations: new Set(chosen.map((entry) => entry.representation)).size,
+-    },
++    diversity: diversityOf(chosen),
+   };
+ };
+ 
++/**
++ * A WEEK WITH NO CHALLENGE AND NO EXAM PRACTICE, FOR A STUDENT WHOSE COURSE-LEVEL WORK DOES NOT HOLD (Q613).
++ *
++ * The week is chosen first, as it always was; then each Challenge and each transfer session in it becomes review, and no
++ * other session moves: a retention check stays, and there are as many sessions. The review is the best one not in the week
++ * yet, by the same score and variety penalty; with none left, it is the same skill, practised as review. A skill the
++ * teacher pinned stays what it was.
++ */
++export const reviewInsteadOfChallenge = ({ sessions = [], candidates = [], asReview, saturation = SATURATION }) => {
++  const week = [...sessions];
++  week.forEach((session, index) => {
++    if (session.teacherPinned || ![PURPOSE.EXTENSION, PURPOSE.TRANSFER].includes(session.purpose)) return;
++    const others = week.filter((entry) => entry !== session);
++    const alike = (key, value) => (value ? others.filter((entry) => entry[key] === value).length : 0);
++    const [best] = candidates
++      .filter((entry) => entry.purpose === PURPOSE.RESPONSIVE_REVIEW && entry.eligibility?.eligible !== false
++        && !week.some(({ skillId }) => skillId === entry.skillId))
++      .map((entry) => ({
++        ...entry,
++        adjustedScore: Number(((Number(entry.score) || 0) - alike('strand', entry.strand) * saturation.strand
++          - alike('representation', entry.representation) * saturation.representation).toFixed(4)),
++      }))
++      .sort((a, b) => b.adjustedScore - a.adjustedScore || String(a.skillId).localeCompare(String(b.skillId)));
++    week[index] = { ...(best || asReview(session)), slotPurpose: PURPOSE.RESPONSIVE_REVIEW };
++  });
++  return week;
++};
++
++/** What a week looks like, so a teacher screen can show the spread rather than a list of four codes. */
++const diversityOf = (sessions) => ({
++  skills: new Set(sessions.map((entry) => entry.skillId)).size,
++  strands: new Set(sessions.map((entry) => entry.strand)).size,
++  purposes: new Set(sessions.map((entry) => entry.purpose)).size,
++  representations: new Set(sessions.map((entry) => entry.representation)).size,
++});
++
+ /**
+  * Turn engine rows into full recommendations — TEKS, purpose, context, DOK and
+  * difficulty — then choose the week.
+@@ -512,6 +547,8 @@ export const buildWeeklyRecommendations = ({
+   // weeklyTransferFramework.js. Absent, the week is exactly what it was.
+   ccmrPlan = null,
+   teacherFramework = null,
++  // The level the course-level rule moved this student to for this week (aboveLevelRule.js, Q613); null for everyone else.
++  movedToBand = null,
+   now = Date.now(),
+ } = {}) => {
+   const currentSet = new Set(currentInstructionSkills.map(String));
+@@ -609,8 +646,7 @@ export const buildWeeklyRecommendations = ({
+       lifecycle,
+       eligibility,
+       purpose,
+-      // A skill the class has not reached is not a review of anything (Q451).
+-      purposeLabel: purpose === PURPOSE.RESPONSIVE_REVIEW && row.curriculumTiming === 'ahead' ? 'Extra practice' : PURPOSE_LABEL[purpose],
++      purposeLabel: purpose === PURPOSE.RESPONSIVE_REVIEW ? reviewLabel(row.curriculumTiming === 'ahead') : PURPOSE_LABEL[purpose],
+       studentExplanation: transferExplanationFor(transferChoice) || STUDENT_EXPLANATION[purpose],
+       context: purpose === PURPOSE.TRANSFER ? (transferChoice?.framework || transferGapFramework || 'course') : 'course',
+       // Why this transfer slot uses this test's format (teacher, test date,
+@@ -625,6 +661,31 @@ export const buildWeeklyRecommendations = ({
+   });
+ 
+   const week = optimizeWeeklySet({ candidates, sessions, band: profile?.instructionalBand, honors, interventionMode, allowTransfer });
++  // "Above Level" only without the course-level work: the same week, unless the level it moved to has a Challenge of its own
++  // (Honors at "On Level").
++  if (movedToBand && !weeklyMixFor({ band: movedToBand, honors, sessions, allowTransfer }).includes(PURPOSE.EXTENSION)) {
++    const ahead = new Set(list(rows).filter((row) => row.curriculumTiming === 'ahead').map((row) => row.skillId));
++    const target = resolveTarget({ purpose: PURPOSE.RESPONSIVE_REVIEW, profile });
++    week.sessions = reviewInsteadOfChallenge({
++      sessions: week.sessions,
++      candidates,
++      asReview: (session) => ({
++        ...session,
++        purpose: PURPOSE.RESPONSIVE_REVIEW,
++        purposeLabel: reviewLabel(ahead.has(session.skillId)),
++        studentExplanation: STUDENT_EXPLANATION[PURPOSE.RESPONSIVE_REVIEW],
++        context: 'course',
++        transferFrameworkReason: null,
++        dok: target.dok,
++        difficultyBand: target.difficultyBand,
++        targetReason: target.reason,
++      }),
++    });
++    week.requestedMix = week.requestedMix.map((purpose) => (
++      [PURPOSE.EXTENSION, PURPOSE.TRANSFER].includes(purpose) ? PURPOSE.RESPONSIVE_REVIEW : purpose
++    ));
++    week.diversity = diversityOf(week.sessions);
++  }
+ 
+   return {
+     ...week,
 diff --git a/src/platform/path/weeklyPathGoal.js b/src/platform/path/weeklyPathGoal.js
 index 8ae5ff564..4e12233f3 100644
 --- a/src/platform/path/weeklyPathGoal.js
@@ -217,7 +541,7 @@ index 8ae5ff564..4e12233f3 100644
  };
  
 diff --git a/src/platform/path/weeklyPathPlan.js b/src/platform/path/weeklyPathPlan.js
-index 5ade76898..b03f58a0d 100644
+index 5ade76898..6ee937fe2 100644
 --- a/src/platform/path/weeklyPathPlan.js
 +++ b/src/platform/path/weeklyPathPlan.js
 @@ -19,6 +19,8 @@ import { REASON, STATUS } from './recommendationEngine.js';
@@ -238,13 +562,21 @@ index 5ade76898..b03f58a0d 100644
    now = Date.now(),
  } = {}) => {
    const strandIndex = buildStrandIndex(courseId);
-@@ -231,7 +235,8 @@ export const buildWeeklyPathPlan = ({
+@@ -223,6 +227,8 @@ export const buildWeeklyPathPlan = ({
+     eventsSincePreviousChange,
+   });
  
++  const ruled = profileForWeek(learningProfile, weekKeyFor(now, weekStartsOn));
++
+   const recentFailureByTeks = buildRecentFailureIndex(evidenceEvents);
+   const rowsWithHistory = rows.map((row) => ({
+     ...row,
+@@ -232,6 +238,8 @@ export const buildWeeklyPathPlan = ({
    const week = buildWeeklyRecommendations({
      rows: rowsWithHistory,
--    profile: learningProfile,
-+    // "Above Level" gets an extension only when course-level work holds too (Q613, aboveLevelRule.js).
-+    profile: profileForWeek(learningProfile, weekKeyFor(now, weekStartsOn)),
+     profile: learningProfile,
++    // "Above Level" gets a Challenge only when course-level work holds too (Q613, aboveLevelRule.js).
++    movedToBand: ruled === learningProfile ? null : ruled.instructionalBand,
      masteryProfilesByTeks,
      retentionSchedules: schedules,
      lastPracticedByTeks: buildLastPracticedIndex(evidenceEvents),
@@ -271,10 +603,10 @@ index 76f5a40a6..bb31c7eec 100644
  test('the teacher\'s levels follow it', () => {
 diff --git a/tests/platform/aboveLevelRuleInPath.test.mjs b/tests/platform/aboveLevelRuleInPath.test.mjs
 new file mode 100644
-index 000000000..8a4488a66
+index 000000000..7e8828802
 --- /dev/null
 +++ b/tests/platform/aboveLevelRuleInPath.test.mjs
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,239 @@
 +// MY MATH PATH: AN EXTENSION ONLY WHEN COURSE-LEVEL WORK HOLDS TOO (Q613).
 +//
 +// The rule is the teacher screens' own (aboveLevelRule.js). It reaches a student's week only when that week begins on
@@ -283,9 +615,14 @@ index 000000000..8a4488a66
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
-+import { COURSE_LEVEL_RULE_FILE, courseLevelStartProblem } from '../../scripts/lib/courseLevelStart.mjs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { COURSE_LEVEL_RULE_FILE, courseLevelStartAtBuild, courseLevelStartProblem, schoolDay } from '../../scripts/lib/courseLevelStart.mjs';
 +import { COURSE_LEVEL_WEEKS_FROM, courseLevelHoldsToo, profileForWeek } from '../../src/platform/mastery/aboveLevelRule.js';
 +import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
++import { reviewInsteadOfChallenge } from '../../src/platform/path/recommendationV2.js';
 +import { buildWeeklyGoal, weeklyPlanClassInputs } from '../../src/platform/path/weeklyPathGoal.js';
 +import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
 +import { buildUnifiedMasteryProfiles } from '../../src/platform/mastery/unifiedMastery.js';
@@ -316,14 +653,22 @@ index 000000000..8a4488a66
 +});
 +
 +/** One student's week, put together as MyMathPathApp.jsx does: three skills just mastered, so a Challenge is on offer. */
-+const weekOf = ({ now, work, config = {}, honors = false }) => {
-+  const serverProfiles = { 'texas:A.2A': mastered(now, 95, 9), 'texas:A.2B': mastered(now, 94, 10), 'texas:A.2C': mastered(now, 93, 11) };
++const weekOf = ({ now, work, config = {}, honors = false, due = false, justMastered = true, unruled = false, gap = false }) => {
++  const serverProfiles = {
++    ...(justMastered ? { 'texas:A.2A': mastered(now, 95, 9), 'texas:A.2B': mastered(now, 94, 10), 'texas:A.2C': mastered(now, 93, 11) } : {}),
++    // Mastered seven weeks ago: a retention check is due.
++    ...(due ? { 'texas:A.3A': mastered(now, 92, 50) } : {}),
++  };
 +  const evidenceEvents = answersOf(now, work);
 +  const masteryProfilesByTeks = buildUnifiedMasteryProfiles({ student: { id: 'S1' }, assignments: [], serverProfiles, retentionSchedulesByTEKS: {} });
 +  const options = buildStudentPathOptions({ student: { id: 'S1' }, assignments: [], courseId: 'algebra1', serverMasteryProfiles: serverProfiles, nowValue: now });
++  const profile = buildStudentLearningProfile({ courseId: 'algebra1', masteryProfilesByTeks, evidenceEvents });
++  // Strong in class, behind in the SAT's format: every skill that can be is transfer work.
++  if (gap) Object.assign(profile, { courseMastery: 0.9, ccmrTransfer: { digitalSAT: { proficiency: 0.5, provisional: false } } });
++  // The same student in the same week without the rule: only the figure it reads is changed.
++  if (unruled) profile.difficultyProfile.byBand[3] = { attempts: 20, accuracy: 1 };
 +  const plan = buildWeeklyPathPlan({
-+    options, courseId: 'algebra1', masteryProfilesByTeks, evidenceEvents,
-+    profile: buildStudentLearningProfile({ courseId: 'algebra1', masteryProfilesByTeks, evidenceEvents }),
++    options, courseId: 'algebra1', masteryProfilesByTeks, evidenceEvents, profile,
 +    ...weeklyPlanClassInputs({ config, honors }), now,
 +  });
 +  return { plan, goal: buildWeeklyGoal({ plan, config, honors, studentId: 'S1', courseId: 'algebra1', now }) };
@@ -336,9 +681,51 @@ index 000000000..8a4488a66
 +  assert.ok(purposes(before).includes('extension'), 'the case can show it: a week begun before has the Challenge');
 +  assert.deepEqual(purposes(after), ['currentLearning', 'currentLearning', 'responsiveReview', 'responsiveReview']);
 +  assert.equal(after.goal.goalSessions, before.goal.goalSessions);
-+  assert.ok(after.plan.requestedMix.includes('foundationBridge'), 'planned as Below Level is today');
++  assert.ok(!after.plan.requestedMix.includes('extension'));
 +  // The level handed in is handed back: a screen's own level is not this file's to change.
 +  assert.equal(after.plan.profile.instructionalBand, 'above');
++});
++
++// The owner's yes is "review instead of an extension", and no more.
++test('only the Challenge and the exam session become review: every other session, retention checks too, is the same', () => {
++  const MOVED = ['extension', 'transfer'];
++  let [moved, untouched, checks, exams] = [0, 0, 0, 0];
++  for (const honors of [false, true]) for (const sessions of [3, 4, 5, 6]) for (const due of [false, true]) for (const justMastered of [false, true]) for (const gap of [false, true]) {
++    const week = (unruled) => weekOf({ now: AFTER, work: FAILING, honors, config: { sessions, ccmrExpectation: gap ? 'recommended' : 'none' }, due, justMastered, unruled, gap }).goal.sessions;
++    const [today, ruled] = [week(true), week(false)];
++    const label = JSON.stringify({ honors, sessions, due, justMastered, gap });
++    assert.equal(ruled.length, today.length, label);
++    assert.equal(new Set(ruled.map(({ skillId }) => skillId)).size, ruled.length, `${label}: no skill twice`);
++    // The options a student may swap in follow what is seated, so they may differ.
++    const seated = ({ alternatives, ...session }) => session;
++    ruled.forEach((session, index) => {
++      if (!MOVED.includes(today[index].purpose)) { assert.deepEqual(seated(session), seated(today[index]), label); return; }
++      assert.deepEqual([session.purpose, session.context], ['responsiveReview', 'course'], label);
++      assert.match(session.purposeLabel, /^(Review|Extra practice)$/);
++      assert.match(session.studentExplanation, /Extra practice with a skill from your course/);
++      assert.ok(session.alternatives.every(({ purpose }) => purpose === 'responsiveReview'), label);
++    });
++    if (today.some(({ purpose }) => purpose === 'transfer')) exams += 1;
++    if (today.some(({ purpose }) => purpose === 'retention')) checks += 1;
++    if (today.some(({ purpose }) => MOVED.includes(purpose))) moved += 1; else untouched += 1;
++  }
++  for (const count of [moved, untouched, checks, exams]) assert.ok(count >= 8, JSON.stringify({ moved, untouched, checks, exams }));
++});
++
++test('a standard week of three sessions with a check due keeps the check, and is the week it was', () => {
++  const week = (unruled) => weekOf({ now: AFTER, work: FAILING, config: { sessions: 3 }, due: true, unruled }).goal.sessions;
++  assert.deepEqual(week(false).map(({ purpose }) => purpose), ['currentLearning', 'currentLearning', 'retention']);
++  assert.deepEqual(week(false), week(true));
++});
++
++test('a Challenge the teacher pinned stays; with no review left, the same skill is practised as review', () => {
++  const pinned = weekOf({ now: AFTER, work: FAILING, config: { pinnedSkills: ['A.2A'] } }).goal.sessions;
++  assert.equal(pinned.find(({ teksCode }) => teksCode === 'A.2A').purpose, 'extension');
++  const challenge = { skillId: 'a', purpose: 'extension', strand: 'S' };
++  const asReview = (session) => ({ ...session, purpose: 'responsiveReview' });
++  assert.deepEqual(reviewInsteadOfChallenge({ sessions: [challenge], candidates: [challenge], asReview }), [{ ...challenge, purpose: 'responsiveReview', slotPurpose: 'responsiveReview' }]);
++  const resting = { skillId: 'b', purpose: 'responsiveReview', score: 1, eligibility: { eligible: false } };
++  assert.equal(reviewInsteadOfChallenge({ sessions: [challenge], candidates: [resting], asReview })[0].skillId, 'a');
 +});
 +
 +test('too few course-level answers to say: no Challenge in a standard class; Honors keeps its own', () => {
@@ -401,7 +788,63 @@ index 000000000..8a4488a66
 +  assert.equal(problem('2027-03-01', next, null), null, 'a release that takes the rule out');
 +
 +  const release = readFileSync(new URL('../../scripts/release-firebase.mjs', import.meta.url), 'utf8');
++  assert.ok(release.includes('\nif (startProblem) fail(startProblem);\n'));
 +  assert.ok(release.indexOf('if (startProblem) fail(startProblem);') < release.indexOf('MathMaster release plan for'), 'asked before the plan is printed');
++});
++
++test('a build that would put the rule up late is refused too, however it is started', async () => {
++  const next = readFileSync(new URL(`../../${COURSE_LEVEL_RULE_FILE}`, import.meta.url), 'utf8');
++  let asked = 0;
++  const build = (today, live, more = {}) => courseLevelStartAtBuild({
++    next, today, liveSha: async () => { asked += 1; return 'abc'; }, fileAt: (sha, file) => (sha === 'abc' && file === COURSE_LEVEL_RULE_FILE ? live : assert.fail(file)), ...more,
++  });
++  // Ahead of the date nothing is asked, and nothing in CI, which puts nothing up.
++  assert.deepEqual(await build('2027-01-02', null), {});
++  assert.deepEqual(await build('2027-01-12', null, { ci: true }), {});
++  assert.equal(asked, 0);
++  assert.match((await build(COURSE_LEVEL_WEEKS_FROM, null)).problem, /Move it to a later Sunday/);
++  assert.equal((await build('2027-03-01', next)).problem, null, 'live already');
++  // Not known: said, and the build goes on.
++  for (const more of [{ liveSha: async () => { throw new Error('offline'); } }, { fileAt: () => ({ error: 'the live build\'s commit is not in this checkout' }) }]) {
++    const { problem, unknown } = await build('2027-03-01', null, more);
++    assert.equal(problem, undefined);
++    assert.match(unknown, /If that rule is not live yet, stop/);
++  }
++  // Late on Saturday evening in Texas it is still Saturday.
++  assert.equal(schoolDay(new Date('2027-01-10T03:00:00Z')), '2027-01-09');
++  const script = readFileSync(new URL('../../scripts/build-firebase-hosting.mjs', import.meta.url), 'utf8');
++  const stop = /\nif \(start\.problem\) \{\n {2}console\.error\([^\n]*\n {2}process\.exit\(1\);\n\}\n/.exec(script);
++  assert.ok(stop && stop.index < script.indexOf("spawnSync(process.execPath, [viteBin, 'build']"), 'asked before anything is built');
++  assert.ok(readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8').includes('"npm run build:firebase"'));
++});
++
++// On the first day of a new week the two would otherwise use different rules for a class whose week does not begin on Monday.
++test('the Learning Profile tab plans by the class\'s own first day, as the student\'s week does', () => {
++  const source = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++  const roster = source('src/components/teacher/StudentsRoster.jsx');
++  const start = roster.indexOf('plan={buildWeeklyPathPlan({');
++  assert.match(roster.slice(start, roster.indexOf('\n            })}', start)), /weekStartsOn: weekStartsOnFor\(storedWeeklyGoalForClassContext\(weeklyGoalsByClass, \{ classId: selected\.classId, classPeriod: selected\.classPeriod \}\)\),/);
++  const workspace = source('src/app/teacher/TeacherWorkspace.jsx');
++  const opened = workspace.indexOf('<StudentsRoster\n');
++  assert.ok(workspace.slice(opened, workspace.indexOf('\n            />', opened)).includes('weeklyGoalsByClass={weeklyGoalsByClass}'));
++});
++
++test('a simulated student\'s week is explained with the level the rule gives, from the first week on', async (t) => {
++  const server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  t.after(() => server.close());
++  const { default: Explainer } = await server.ssrLoadModule('/src/components/teacher/WeeklyPathExplainer.jsx');
++  // Twelve questions at course level, three right; nine harder, all right.
++  const question = (index, dok, band) => ({
++    questionId: `q${index}`, activityRole: index % 2 ? 'practice' : 'classwork', type: 'literal', dok, difficulty: { generatorBand: band }, generatorBand: band,
++    standard: `A.${[2, 3, 5][index % 3]}A`, alignments: [{ framework: 'teks', code: `A.${[2, 3, 5][index % 3]}A`, role: 'primary' }],
++  });
++  const lesson = (id, assignmentType) => ({ id, title: id, assignmentType, questions: [...Array.from({ length: 12 }, (_, index) => question(index, 2, 3)), ...Array.from({ length: 9 }, (_, index) => question(12 + index, 3, 4))] });
++  const answer = (right) => ({ status: right ? 'correct' : 'expired', totalAttempts: 1, attemptCount: 1, partialCredit: right ? 100 : 0, bestPartialCredit: right ? 100 : 0, lastAttemptAt: '2027-01-02T16:00:00.000Z' });
++  const grades = Object.fromEntries(Array.from({ length: 21 }, (_, index) => [index, answer(index >= 12 || index < 3)]));
++  const learner = { id: 'S1', gradesByAssignment: { one: grades, two: grades } };
++  const level = (now) => renderToStaticMarkup(React.createElement(Explainer, { learner, assignments: [lesson('one', 'practice'), lesson('two', 'quiz')], now })).match(/(Above|Below|On) Level|Not enough work yet/)?.[0];
++  assert.equal(level(BEFORE), 'Above Level');
++  assert.equal(level(AFTER), 'Below Level');
 +});
 diff --git a/tests/platform/weeklyPlanClassInputs.test.mjs b/tests/platform/weeklyPlanClassInputs.test.mjs
 index bc197d8ca..0226a4f1b 100644

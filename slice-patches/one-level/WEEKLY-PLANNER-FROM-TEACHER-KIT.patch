@@ -1,4 +1,4 @@
-From a9d3911043741150d3361081c407b396203c451d Mon Sep 17 00:00:00 2001
+From a72fa694f39b2bb6fb06fb1a6d9946d621e34625 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 05:28:03 +0000
 Subject: [PATCH] The weekly planner comes with the teacher kit, not with a
@@ -6,29 +6,34 @@ Subject: [PATCH] The weekly planner comes with the teacher kit, not with a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
 ---
- .../switch-ledger/notes/planner-from-the-teacher-kit.md    | 7 +++++++
- .../plans/switch-ledger/src/app/teacher/teacherKit.js.json | 3 ++-
- .../src/app/teacher/useTeacherAnalytics.js.json            | 3 +++
- .../src/app/teacher/useTeacherLearningPaths.js.json        | 5 ++++-
- src/app/teacher/teacherKit.js                              | 2 ++
- src/app/teacher/useTeacherAnalytics.js                     | 6 +++---
- src/app/teacher/useTeacherLearningPaths.js                 | 6 +++---
- 7 files changed, 24 insertions(+), 8 deletions(-)
+ .../notes/planner-from-the-teacher-kit.md     | 10 ++++++
+ .../src/app/teacher/teacherKit.js.json        |  3 +-
+ .../app/teacher/useTeacherAnalytics.js.json   |  3 ++
+ .../teacher/useTeacherLearningPaths.js.json   |  5 ++-
+ src/app/teacher/teacherKit.js                 |  2 ++
+ src/app/teacher/useTeacherAnalytics.js        |  6 ++--
+ src/app/teacher/useTeacherLearningPaths.js    |  6 ++--
+ .../plannerFromTheTeacherKit.test.mjs         | 32 +++++++++++++++++++
+ 8 files changed, 59 insertions(+), 8 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/planner-from-the-teacher-kit.md
+ create mode 100644 tests/platform/plannerFromTheTeacherKit.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/planner-from-the-teacher-kit.md b/docs/plans/switch-ledger/notes/planner-from-the-teacher-kit.md
 new file mode 100644
-index 000000000..d3ac97670
+index 000000000..4280e10ba
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/planner-from-the-teacher-kit.md
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,10 @@
 +# The weekly planner comes with the teacher kit, not with every Home
 +
 +Two teacher hooks that `App.jsx` runs for everyone imported `buildWeeklyPathPlan`, so a student's Home fetched the planner
 +before My Math Path was opened. Both hooks now take it from the teacher kit, which the teacher's screen already waits for;
 +My Math Path still imports it itself. No screen says or does anything else.
 +
-+Compressed, on top of the Q613 patch: a student's Home 1,959 bytes less, a teacher's 349 more.
++Compressed, on main `7205e19b4` together with `TEACHER-RECORDS-READ-ONCE`: a student's Home 1,693 bytes less, a teacher's 388
++more.
++
++The owner said yes to the teacher's bytes on 27 December 2026 (Q618). Held by `plannerFromTheTeacherKit.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
 index 4a33fb126..b48dfed44 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
@@ -147,6 +152,44 @@ index 393476cb9..ba01e9dcf 100644
  
    // This week's Path completion for the class the screen shows, kept fresh
    // while a teacher is on it, by the teacher kit (app/teacher/
+diff --git a/tests/platform/plannerFromTheTeacherKit.test.mjs b/tests/platform/plannerFromTheTeacherKit.test.mjs
+new file mode 100644
+index 000000000..1a1f1d3b5
+--- /dev/null
++++ b/tests/platform/plannerFromTheTeacherKit.test.mjs
+@@ -0,0 +1,32 @@
++// THE WEEK'S PLANNER COMES WITH THE TEACHER KIT, NOT WITH A STUDENT'S HOME.
++//
++// App.jsx runs the teacher hooks for everyone, so what they import is in every first load. The planner is large and a
++// student's Home has no use for it: the hooks take it from the teacher kit, and wait for the kit.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const folder = new URL('../../src/app/teacher/', import.meta.url);
++const source = (name) => executableSource(readFileSync(new URL(name, folder), 'utf8'));
++
++test('of the teacher\'s own code in src/app, only the kit imports the planner, and App.jsx does not', () => {
++  const files = readdirSync(folder, { recursive: true }).filter((name) => /\.jsx?$/.test(name));
++  assert.ok(files.length > 20);
++  assert.deepEqual(files.filter((name) => /weeklyPathPlan\.js/.test(source(name))), ['teacherKit.js']);
++  assert.doesNotMatch(executableSource(readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8')), /weeklyPathPlan\.js/);
++});
++
++test('both hooks plan nothing until the kit is here, and plan again when it comes', () => {
++  for (const [name, start, guard] of [
++    ['useTeacherLearningPaths.js', 'const teacherWeeklyGoalsByStudent = useMemo(() => {', 'if (!classRecord || !teacherKit) return {};'],
++    ['useTeacherAnalytics.js', 'const profileDrawerPlan = useMemo(() => {', 'if (!profileDrawerStudent || !teacherKit) return null;'],
++  ]) {
++    const hook = source(name);
++    const planned = region(hook, start, '\n  }, [', name);
++    assert.ok(planned.includes(guard), name);
++    assert.ok(planned.indexOf(guard) < planned.indexOf('const { buildWeeklyPathPlan } = teacherKit;'), name);
++    const after = hook.slice(hook.indexOf('\n  }, [', hook.indexOf(start)));
++    assert.match(after.slice(0, after.indexOf(']);')), /\bteacherKit\b/, `${name}: the list of what it follows`);
++  }
++});
 -- 
 2.43.0
 

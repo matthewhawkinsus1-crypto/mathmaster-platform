@@ -1,4 +1,4 @@
-From d424d1aaa9dfb9f278bf50b134bac1c7fbb12549 Mon Sep 17 00:00:00 2001
+From 29d5962a7bd262f6cefbb58ecbe1b754f2763ead Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 04:53:42 +0000
 Subject: [PATCH] "On Track" only when the week is done, for a tree that has
@@ -116,10 +116,10 @@ index 000000000..0c30ebd88
 +never prints it directly, only through `weeklyRowProgressWords`, and a test
 +holds that no other file prints it.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 41f5889cd..d9c2aed28 100644
+index c2f218120..0e96dfa9d 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -97,6 +97,7 @@
+@@ -98,6 +98,7 @@
  {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"df6f5838a2fde08f","at":"+1195","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
@@ -128,26 +128,27 @@ index 41f5889cd..d9c2aed28 100644
  {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
  {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-index c813bff90..6ed2e55de 100644
+index 67961708f..67472375b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-@@ -1,6 +1,8 @@
- [
+@@ -2,7 +2,9 @@
  {"key":"01c3a9dc695f9977","at":"+21","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
  {"key":"0648c3368a068fbd","at":"+280,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"1584b5ab28b03ba8","at":"+10","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
 +{"key":"16f9aca7aae9fa58","at":"+1,2","box":"a","what":"Two imports, joined: for the owner, off, teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md); and the domain's words (Q323, Q328; an import)"},
+ {"key":"203a0904fb5c152d","at":"+19","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
 +{"key":"25c321376080187c","at":"+337","box":"a","what":"The owner's yes (Q323, words Q328): Domain readiness prints the domain's words from one place; a domain with a score of 0 and nothing against it reads \"Not enough evidence yet\", not \"On Track\" (notes/on-track-never-with-nothing-done.md)."},
  {"key":"319bb384e371629e","at":"+370","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"3515a9c62f963b29","at":"+154","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the open student's history also asks for waiting Quiz and Test records"},
  {"key":"376ba2203517d81c","at":"+279","box":"a","what":"Class membership is managed in Administration is a line of text, for the owner's yes (notes/class-membership-is-text.md)"},
-@@ -12,7 +14,6 @@
+@@ -14,7 +16,6 @@
  {"key":"5fbe478df6941dc0","at":"+25,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"6983da5a5ac05e09","at":"+136,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
 -{"key":"6a551efab69f618b","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"6c84fd491fc2a35c","at":"+346","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
  {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
- {"key":"85900ab580f84af5","at":"+394","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 index 669b53148..d5cb4c572 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
@@ -202,7 +203,7 @@ index 354b2637a..da9b1d95b 100644
  {"key":"3f90ad964bd3ee36","at":"+99,5","box":"c","what":"Wording only: a comment and maintainer notes (reason, missingCapability) that no screen reads. No behaviour change."}
  ]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 9276c17c6..d4ef33363 100644
+index fdf561eef..33c721a8f 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -1230,6 +1230,7 @@ export default function TeacherWorkspace({
@@ -214,7 +215,7 @@ index 9276c17c6..d4ef33363 100644
                onChange={handleSaveWeeklyGoal}
                onOpenStudent={setProfileDrawerStudentId}
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
-index 4b02376d6..6be453588 100644
+index a8c0ef738..346ee4b23 100644
 --- a/src/components/teacher/StudentsRoster.jsx
 +++ b/src/components/teacher/StudentsRoster.jsx
 @@ -1,5 +1,5 @@
@@ -224,7 +225,7 @@ index 4b02376d6..6be453588 100644
  import { courseLabel, courseLevelLabel, resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
  import { collectStudentEvidence } from '../../masteryEngine.js';
  import { evidenceRowsToEvents } from '../../platform/profile/legacyEvidenceAdapter.js';
-@@ -344,7 +344,7 @@ export default function StudentsRoster({
+@@ -349,7 +349,7 @@ export default function StudentsRoster({
            />
          )}
  

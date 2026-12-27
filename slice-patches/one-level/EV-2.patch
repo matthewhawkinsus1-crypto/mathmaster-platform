@@ -1,4 +1,4 @@
-From 3890fba173b6852bd5a32416aee842a02e17d382 Mon Sep 17 00:00:00 2001
+From 9c8f4ec788630ded27d1f60cbb177c2a5caaccbf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 06:49:07 +0000
 Subject: [PATCH] EV-2: one level for a student on every teacher screen (behind
@@ -13,36 +13,40 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
  .../src/app/teacher/TeacherWorkspace.jsx.json |  10 +-
  .../src/app/teacher/levelsShown.js.json       |   3 +
  .../src/app/teacher/teacherLevels.js.json     |   3 +
- .../teacher/StudentProfileDrawer.jsx.json     |   2 +
- .../teacher/StudentsRoster.jsx.json           |   5 +-
+ .../teacher/StudentProfileDrawer.jsx.json     |   3 +
+ .../teacher/StudentsRoster.jsx.json           |   6 +-
  .../teacher/WeeklyPathExplainer.jsx.json      |   3 +-
  .../components/teacher/next/ToReview.jsx.json |   3 +
  .../mastery/lessonEvidenceProfiles.js.json    |   2 +-
+ .../platform/mastery/pathLevelWords.js.json   |   3 +
  .../src/platform/mastery/sameRecord.js.json   |   3 +
  .../teacher/instructionalGroups.js.json       |   4 +-
  .../nextView/findingsFromLevels.js.json       |   3 +
  src/app/teacher/TeacherWorkspace.jsx          |  21 +-
- src/app/teacher/levelsShown.js                |  24 +++
- src/app/teacher/teacherLevels.js              |  30 +++
- .../teacher/StudentProfileDrawer.jsx          |  10 +-
- src/components/teacher/StudentsRoster.jsx     |   4 +-
+ src/app/teacher/levelsShown.js                |  24 ++
+ src/app/teacher/teacherLevels.js              |  31 +++
+ .../teacher/StudentProfileDrawer.jsx          |  11 +-
+ src/components/teacher/StudentsRoster.jsx     |   5 +-
  .../teacher/WeeklyPathExplainer.jsx           |   2 +-
  src/components/teacher/next/ToReview.jsx      |   7 +-
- .../mastery/lessonEvidenceProfiles.js         |  33 ++-
+ .../mastery/lessonEvidenceProfiles.js         |  57 ++++-
+ src/platform/mastery/pathLevelWords.js        |   2 +
  src/platform/mastery/sameRecord.js            |  18 ++
  src/platform/teacher/instructionalGroups.js   |   4 +-
  .../teacher/nextView/findingsFromLevels.js    |  14 ++
  tests/platform/appShellSplit.test.mjs         |   4 +-
  .../lessonWorkLeavesPathAlone.test.mjs        |  15 +-
- tests/platform/lessonWorkOneLevel.test.mjs    | 191 ++++++++++++++++++
- 27 files changed, 414 insertions(+), 37 deletions(-)
+ tests/platform/lessonWorkOneLevel.test.mjs    | 223 ++++++++++++++++++
+ 29 files changed, 480 insertions(+), 37 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/lesson-work-one-level.md
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/levelsShown.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherLevels.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/mastery/pathLevelWords.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/sameRecord.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/findingsFromLevels.js.json
  create mode 100644 src/app/teacher/levelsShown.js
  create mode 100644 src/app/teacher/teacherLevels.js
+ create mode 100644 src/platform/mastery/pathLevelWords.js
  create mode 100644 src/platform/mastery/sameRecord.js
  create mode 100644 src/platform/teacher/nextView/findingsFromLevels.js
  create mode 100644 tests/platform/lessonWorkOneLevel.test.mjs
@@ -62,7 +66,7 @@ index 3018988ca..e68852c9b 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
 diff --git a/docs/plans/switch-ledger/notes/lesson-work-one-level.md b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
 new file mode 100644
-index 000000000..7cc29a1e3
+index 000000000..bd072c07b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
 @@ -0,0 +1,31 @@
@@ -88,7 +92,7 @@ index 000000000..7cc29a1e3
 +
 +**No new read.** The levels come from the student records the screen has already loaded. Home and Classes load no records, so they show no level, as today.
 +
-+**What it costs while a class works.** Each answer sends the teacher's page the students again. Only the student whose record changed is counted again (`sameRecord.js` compares the records), and a student is counted when a screen first reads them: a screen that shows one class counts one class, and one that shows no level counts nobody. One count of a student still reads the answers twice, because `buildStudentMasteryProfile` in the shared `masteryEngine.js` reads them for itself.
++**What it costs while a class works.** Each answer sends the teacher's page the students again. Only the student whose record changed is counted again (`sameRecord.js` compares the records), and a student is counted when a screen first reads them: a screen that shows one class counts one class, and one that shows no level counts nobody. The counts are kept while the teacher moves between screens: a new list of the same lessons, which App makes when the class on screen changes, counts nobody, and a lesson that changed counts those with answers in it. They are let go when the workspace closes, so nothing outlives a sign-out. One count of a student still reads the answers twice, because `buildStudentMasteryProfile` in the shared `masteryEngine.js` reads them for itself.
 +
 +**One place it can still differ, as it can today:** the panel opened from Home reads one student's record without the detail stored apart from it (`responseDetail`). If the split storage is on and a teacher modified that student's questions, those answers are counted there and not on the other screens. Closing that needs one more read when a panel opens from Home: the documents of that student's `responseDetail`, one for each assignment stored that way. Not built.
 +
@@ -167,56 +171,58 @@ index 000000000..bd913d8d8
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherLevels.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherLevels.js.json
 new file mode 100644
-index 000000000..b997abe95
+index 000000000..d95f9cbe8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/teacherLevels.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"06f83af4efd22bff","at":"+1,30 (added)","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
++{"key":"85d6aeaf365ce0ca","at":"+1,31 (added)","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-index 29ac34236..2c6797412 100644
+index 29ac34236..963a2d32b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,9 @@
  [
  {"key":"11f7d127297fed35","at":"+284","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
-+{"key":"1742e24049ba81e6","at":"+202,6","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
  {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"8fb7e200a1e215cf","at":"+203,6","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
  {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"bbe6cd72f76b0b1d","at":"+5","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
 +{"key":"ce2b92d7f199b0cc","at":"+149,2","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
  {"key":"d0703c1aa734b2fd","at":"+199,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-index 7f02a007c..c813bff90 100644
+index 7f02a007c..7cb818482 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-@@ -7,7 +7,7 @@
+@@ -1,13 +1,14 @@
+ [
+ {"key":"01c3a9dc695f9977","at":"+21","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
+ {"key":"0648c3368a068fbd","at":"+280,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"1584b5ab28b03ba8","at":"+10","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
+ {"key":"319bb384e371629e","at":"+370","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"3515a9c62f963b29","at":"+154","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the open student's history also asks for waiting Quiz and Test records"},
+ {"key":"376ba2203517d81c","at":"+279","box":"a","what":"Class membership is managed in Administration is a line of text, for the owner's yes (notes/class-membership-is-text.md)"},
++{"key":"3e5a3d2a43066c23","at":"+329","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
  {"key":"47c72ff72c1f8b76","at":"+333","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"485d2d81256f9b03","at":"+233","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
  {"key":"4c7d2e2639fc4be0","at":"+258,5","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
 -{"key":"55ec5f2207480289","at":"+328","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"4e2140218f2feb27","at":"+382","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
  {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"5fbe478df6941dc0","at":"+25,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
-@@ -15,7 +15,7 @@
+@@ -15,8 +16,9 @@
  {"key":"6a551efab69f618b","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
 -{"key":"85900ab580f84af5","at":"+394","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
 +{"key":"85900ab580f84af5","at":"+394","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
  {"key":"8cef76c0a37453fe","at":"+110,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"97045c3fe5688679","at":"+383","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
  {"key":"a0654d26262acc75","at":"+328","box":"a","what":"A teacher's view of a student's Math Path greets them first name first, for the owner's yes (notes/path-greets-by-name.md)"},
  {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
-@@ -24,6 +24,7 @@
- {"key":"e0a556fe6b95cc33","at":"+236,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
- {"key":"e1f9326b9978379a","at":"+360","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
- {"key":"e2a40c8f8b67801d","at":"+191,2","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
-+{"key":"e2b4344971edb542","at":"+328","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
- {"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
- {"key":"fb1608cdccbe5e8a","at":"+13","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"}
- ]
+ {"key":"b5a9035ec2061615","at":"+344","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
 index 3e13ac215..971ad5cbe 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
@@ -254,14 +260,23 @@ index b0e512660..4a967586b 100644
  {"key":"e5d5df27aa779bcb","at":"+83,4","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
  {"key":"e6df722ef502770a","at":"+12,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
-index 7a7c02f0a..8147d14d2 100644
+index 7a7c02f0a..7b33f99f7 100644
 --- a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 +++ b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"67a65487200e9d0a","at":"+1,67 (added)","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
-+{"key":"fc33d24a8cb1faeb","at":"+1,78 (added)","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"}
++{"key":"f36885d56a526369","at":"+1,102 (added)","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/pathLevelWords.js.json b/docs/plans/switch-ledger/src/platform/mastery/pathLevelWords.js.json
+new file mode 100644
+index 000000000..c98fc2266
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/pathLevelWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0a0a4cd92af8d300","at":"+1,2 (added)","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/sameRecord.js.json b/docs/plans/switch-ledger/src/platform/mastery/sameRecord.js.json
 new file mode 100644
 index 000000000..822f78e39
@@ -404,10 +419,10 @@ index 000000000..54e52589a
 +};
 diff --git a/src/app/teacher/teacherLevels.js b/src/app/teacher/teacherLevels.js
 new file mode 100644
-index 000000000..b6fd053af
+index 000000000..5c6f09388
 --- /dev/null
 +++ b/src/app/teacher/teacherLevels.js
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,31 @@
 +/*
 + * ONE LEVEL FOR A STUDENT ON EVERY TEACHER SCREEN (EV-2).
 + *
@@ -422,7 +437,7 @@ index 000000000..b6fd053af
 + * The reader is asked for as a screen that shows levels opens, beside its students' records. Until it is here no level is
 + * shown, rather than one that changes a moment later. If it cannot be fetched, the levels are the ones shown without it.
 + */
-+import { useMemo } from 'react';
++import { useEffect, useMemo } from 'react';
 +import { TEACHER_FULL_STUDENT_DATA_TABS } from '../screenScopes.js';
 +import { onDemandCode, useOnDemandCode } from './onDemandCode.js';
 +
@@ -432,6 +447,7 @@ index 000000000..b6fd053af
 +
 +const useCountedLevels = (read) => {
 +  const { module } = useOnDemandCode(reader, TEACHER_FULL_STUDENT_DATA_TABS.has(read.teacherTab) || Boolean(read.profileDrawerStudent));
++  useEffect(() => () => module?.forgetCounts?.(), [module]);
 +  // `read` is written out in one place with the same names every time, so its values are as many on every render.
 +  return useMemo(() => (module ? module.levelsShown(read) : { learning: {}, mastery: {}, panel: null }), [module, ...Object.values(read)]);
 +};
@@ -439,10 +455,18 @@ index 000000000..b6fd053af
 +/** The workspace's levels, or null with the switch off. Chosen once, by the build: the same hooks run on every render. */
 +export const useTeacherLevels = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? useCountedLevels : () => null;
 diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
-index 13425dd98..c6b077040 100644
+index 13425dd98..813be3116 100644
 --- a/src/components/teacher/StudentProfileDrawer.jsx
 +++ b/src/components/teacher/StudentProfileDrawer.jsx
-@@ -146,7 +146,8 @@ export default function StudentProfileDrawer({
+@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
+ import { isRoomProjected, subscribeRoomProjected } from '../../platform/teacher/roomProjection.js';
+ import Dialog from '../../ui/Dialog.jsx';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
++import { PATH_LEVEL_WORDS } from '../../platform/mastery/pathLevelWords.js';
+ import StudentLearningProfileView from './StudentLearningProfileView.jsx';
+ import { resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
+ import { courseLabel, courseLevelLabel } from '../../../functions/shared/classModel.mjs';
+@@ -146,7 +147,8 @@ export default function StudentProfileDrawer({
    const district = describeStudentDistrictId({ ...studentRecord, id: studentId || studentRecord?.id });
    const level = courseContext?.courseLevel || classRecord?.courseLevel || 'standard';
    const course = courseContext?.courseId || classRecord?.course || 'algebra1';
@@ -452,7 +476,7 @@ index 13425dd98..c6b077040 100644
  
    return (
      <div
-@@ -198,7 +199,12 @@ export default function StudentProfileDrawer({
+@@ -198,7 +200,12 @@ export default function StudentProfileDrawer({
            <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 14, marginBottom: 20 }}>
              {fact('My Math Path', posture.label)}
              {fact('Standards worked on', profile?.skillsWithEvidence ?? 0)}
@@ -460,31 +484,39 @@ index 13425dd98..c6b077040 100644
 +            {globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && profile?.pathProfile ? (
 +              <>
 +                {fact('Pieces of work counted', profile.baseline?.events ?? 0)}
-+                <p style={{ gridColumn: '1 / -1', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))' }}>My Math Path counts its own practice, not lessons, so its level can differ.</p>
++                <p style={{ gridColumn: '1 / -1', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))' }}>{PATH_LEVEL_WORDS}</p>
 +              </>
 +            ) : fact('Pieces of work counted', profile?.baseline?.events ?? 0)}
            </section>
  
            {studentRecord && assignments.length > 0 && (
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
-index 59c00ab03..4b02376d6 100644
+index 59c00ab03..34655e9df 100644
 --- a/src/components/teacher/StudentsRoster.jsx
 +++ b/src/components/teacher/StudentsRoster.jsx
-@@ -325,7 +325,7 @@ export default function StudentsRoster({
+@@ -7,6 +7,7 @@ import SupportProfileEditor from './SupportProfileEditor.jsx';
+ import { buildStudentLearningProfile } from '../../platform/profile/studentLearningProfile.js';
+ import { adaptLegacyMasteryToPhase5 } from '../../platform/profile/legacyMasteryAdapter.js';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
++import { PATH_LEVEL_WORDS } from '../../platform/mastery/pathLevelWords.js';
+ import StudentNameLink from '../common/StudentNameLink.jsx';
+ import StudentLearningProfileView from './StudentLearningProfileView.jsx';
+ import AdaptationReport from './AdaptationReport.jsx';
+@@ -325,7 +326,7 @@ export default function StudentsRoster({
          <StudentDetailTabs active={detailTab} onSelect={setDetailTab} />
  
          <div id={STUDENT_DETAIL_PANEL_ID} role="tabpanel" aria-labelledby={studentDetailTabId(detailTab)}>
 -        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div><StudentPerformanceBadge profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
-+        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? <><StudentPerformanceBadge profile={(counted?.learning || learningProfiles)[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>My Math Path counts its own practice, not lessons, so its level can differ.</div></> : <StudentPerformanceBadge profile={learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} />}</div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
++        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? <><StudentPerformanceBadge profile={(counted?.learning || learningProfiles)[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{PATH_LEVEL_WORDS}</div></> : <StudentPerformanceBadge profile={learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} />}</div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
  
          {detailTab === 'profile' && (
            <StudentLearningProfileView
-@@ -379,7 +379,7 @@ export default function StudentsRoster({
+@@ -379,7 +380,7 @@ export default function StudentsRoster({
  
    return (
      <div style={{ textAlign: 'left' }}>
 -      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 16 }}><div><h2 style={{ margin: 0 }}>Students</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Compact roster first. Open a student only when you need details.</p></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 16 }}><div><h2 style={{ margin: 0 }}>Students</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? 'Compact roster first. Open a student only when you need details. My Math Path counts its own practice, not lessons, so its level can differ.' : 'Compact roster first. Open a student only when you need details.'}</p></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
++      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 16 }}><div><h2 style={{ margin: 0 }}>Students</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? `Compact roster first. Open a student only when you need details. ${PATH_LEVEL_WORDS}` : 'Compact roster first. Open a student only when you need details.'}</p></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search student or class" aria-label="Search student or class" style={{ width: 'min(360px, 100%)', padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8 }} />
          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 700 }}>
            Sort
@@ -534,7 +566,7 @@ index 6f9649851..53b1a3f91 100644
              sessionSummaries={sessions.summaries}
              sessionsRead={sessions.status === 'ready'}
 diff --git a/src/platform/mastery/lessonEvidenceProfiles.js b/src/platform/mastery/lessonEvidenceProfiles.js
-index 0f65c7e63..30ac3e076 100644
+index 0f65c7e63..8f981d94e 100644
 --- a/src/platform/mastery/lessonEvidenceProfiles.js
 +++ b/src/platform/mastery/lessonEvidenceProfiles.js
 @@ -20,6 +20,7 @@ import { buildStudentMasteryProfile, collectStudentEvidence } from '../../master
@@ -545,16 +577,39 @@ index 0f65c7e63..30ac3e076 100644
  import { teksDashboardAssignments } from './teksDashboardAssignments.js';
  import { whatALevelNeeds } from './whatALevelNeeds.js';
  // FOR THE BUILD ONLY: nothing from it is used. This file is fetched on its own, and the build cuts up files the first load
-@@ -31,15 +32,21 @@ import '../path/studentPathOptions.js';
+@@ -31,15 +32,45 @@ import '../path/studentPathOptions.js';
  // (teksDashboardStudents.js), this one line hands the student through the same copy.
  const studentAsTeksDashboardReads = (student) => student;
  
 -// Built once for each student and list of lessons: a screen draws again on every key typed in its search box.
 -const built = new WeakMap();
-+// COUNTED ONCE FOR A RECORD. Counting is the slow part (about 20 ms for a student with 60 lessons), so it is kept for the
-+// list of lessons, by course and student, until that student's record holds something else (sameRecord.js): one student's
-+// answer counts one student again, not the school. Only the newest record of each is held.
-+const kept = new WeakMap();
++// COUNTED ONCE FOR A RECORD. Counting is the slow part (about 20 ms for a student with 60 lessons), so a count is kept, by
++// course and student, until something it was made from holds something else (sameRecord.js): the student's record, or a
++// lesson they have answers in. One student's answer counts one student again, and a new list of the same lessons, which App
++// makes whenever a teacher moves between one class and all of them, counts nobody. Only the newest of each is held.
++const readLists = new WeakMap();
++let latestLessons = [];
++let counts = new Map();
++
++// The students' own controls (extra time, an excuse) are merged into a lesson for the classes on screen
++// (teacherClassControls.js), so they come and go as a teacher changes class. No count reads them.
++const asCounted = (lesson) => ({ ...lesson, studentOverrides: null });
++
++/** The lessons of a list, each as `{ given, read }`: the same object as in the list before when the lesson holds the same. */
++const lessonsOf = (assignments) => {
++  if (!readLists.has(assignments)) {
++    const before = new Map(latestLessons.map((lesson) => [lesson.given.id, lesson]));
++    latestLessons = assignments.map((given) => {
++      const known = before.get(given.id);
++      return known && sameRecord(asCounted(known.given), asCounted(given)) ? known : { given, read: teksDashboardAssignments([given])[0] };
++    });
++    readLists.set(assignments, latestLessons);
++  }
++  return readLists.get(assignments);
++};
++
++/** Lets go of every record and count. The workspace asks as it closes, so nothing one account read outlives its screens. */
++export const forgetCounts = () => { latestLessons = []; counts = new Map(); };
  
  /** { learning, mastery } for one student: a Student Learning Profile, and the per-standard summary it rests on. */
  export const lessonEvidenceFor = ({ student, assignments, courseId = 'algebra1' }) => {
@@ -562,23 +617,24 @@ index 0f65c7e63..30ac3e076 100644
 -  const { lessons, students } = built.get(assignments);
 -  const known = students.get(student);
 -  if (known?.courseId === courseId) return known;
-+  if (!kept.has(assignments)) kept.set(assignments, { lessons: teksDashboardAssignments(assignments), students: new Map() });
-+  const { lessons, students } = kept.get(assignments);
++  const answered = lessonsOf(assignments).filter(({ given }) => student.gradesByAssignment?.[given.id]);
 +  const key = `${courseId}|${student.id}`;
-+  const known = students.get(key);
-+  if (known && sameRecord(known.student, student)) {
++  const known = counts.get(key);
++  if (known && known.answered.length === answered.length && known.answered.every((lesson, index) => lesson === answered[index])
++    && sameRecord(known.student, student)) {
 +    known.student = student;
 +    return known.entry;
 +  }
++  const lessons = answered.map(({ read }) => read);
    const counted = studentAsTeksDashboardReads(student);
    const evidenceRows = collectStudentEvidence({ student: counted, assignments: lessons });
    const mastery = buildStudentMasteryProfile({ student: counted, assignments: lessons });
-@@ -50,18 +57,22 @@ export const lessonEvidenceFor = ({ student, assignments, courseId = 'algebra1'
+@@ -50,18 +81,22 @@ export const lessonEvidenceFor = ({ student, assignments, courseId = 'algebra1'
    });
    if (!learning.baseline.established) learning.whatALevelNeeds = whatALevelNeeds(learning.baseline);
    const entry = { courseId, learning, mastery };
 -  students.set(student, entry);
-+  students.set(key, { student, entry });
++  counts.set(key, { student, answered, entry });
    return entry;
  };
  
@@ -601,6 +657,14 @@ index 0f65c7e63..30ac3e076 100644
    });
    return { learning, mastery };
  };
+diff --git a/src/platform/mastery/pathLevelWords.js b/src/platform/mastery/pathLevelWords.js
+new file mode 100644
+index 000000000..311bf78d7
+--- /dev/null
++++ b/src/platform/mastery/pathLevelWords.js
+@@ -0,0 +1,2 @@
++/** Said beside a level that counts lessons, wherever My Math Path is named too. The owner's words (Q620), in this one place. */
++export const PATH_LEVEL_WORDS = 'My Math Path counts its own practice, not lessons, so its level can differ.';
 diff --git a/src/platform/mastery/sameRecord.js b/src/platform/mastery/sameRecord.js
 new file mode 100644
 index 000000000..1f1df0465
@@ -708,10 +772,10 @@ index 7fe055054..4798ef1d2 100644
    const ask = [];
 diff --git a/tests/platform/lessonWorkOneLevel.test.mjs b/tests/platform/lessonWorkOneLevel.test.mjs
 new file mode 100644
-index 000000000..3f71f6ad0
+index 000000000..69f4a8eee
 --- /dev/null
 +++ b/tests/platform/lessonWorkOneLevel.test.mjs
-@@ -0,0 +1,191 @@
+@@ -0,0 +1,223 @@
 +// ONE LEVEL FOR A STUDENT ON EVERY TEACHER SCREEN (EV-2, behind LESSON_WORK_ON_TEACHER_SCREENS, off as shipped).
 +//
 +// The workspace hands Analytics, Weekly Path, the Gradebook, CCMR Readiness and the student panel the levels Students and
@@ -724,7 +788,7 @@ index 000000000..3f71f6ad0
 +import { executableSource } from './helpers/sourceContract.mjs';
 +import { levelsShown } from '../../src/app/teacher/levelsShown.js';
 +import { TEACHER_FULL_STUDENT_DATA_TABS } from '../../src/app/screenScopes.js';
-+import { lessonEvidenceProfiles } from '../../src/platform/mastery/lessonEvidenceProfiles.js';
++import { forgetCounts, lessonEvidenceProfiles } from '../../src/platform/mastery/lessonEvidenceProfiles.js';
 +import { GROUP, buildInstructionalGroups } from '../../src/platform/teacher/instructionalGroups.js';
 +import { ALERT_KIND } from '../../src/platform/teacher/needsAttention.js';
 +import { findingsFromLevels } from '../../src/platform/teacher/nextView/findingsFromLevels.js';
@@ -826,6 +890,38 @@ index 000000000..3f71f6ad0
 +  assert.equal(after['9003'], first['9003']);
 +  assert.notEqual(after['9002'], first['9002']);
 +  assert.ok(after['9002'].courseMastery > first['9002'].courseMastery);
++});
++
++// App makes a new list of the lessons whenever a teacher moves between one class and all of them.
++test('a new list of the same lessons counts nobody again; a lesson that changed counts those with answers in it', () => {
++  const other = { ...structuredClone(LESSON), id: 'lesson-2' };
++  const students = structuredClone(STUDENTS);
++  students[1].gradesByAssignment['lesson-2'] = structuredClone(students[0].gradesByAssignment['lesson-1']);
++  const levels = (lessons) => { const { learning } = levelsShown(read({ allStudents: students, assignments: lessons })); return students.map(({ id }) => learning[id]); };
++  const first = levels([LESSON, other]);
++  levels([LESSON, other]).forEach((level, index) => assert.equal(level, first[index]));
++  levels(structuredClone([LESSON, other])).forEach((level, index) => assert.equal(level, first[index]));
++
++  // One class's own controls, merged in while that class is on screen.
++  levels([{ ...LESSON, studentOverrides: { 9001: { excused: true } } }, other]).forEach((level, index) => assert.equal(level, first[index]));
++
++  const changed = levels([LESSON, { ...other, evidencePolicy: { masteryEligible: false } }]);
++  assert.equal(changed[0], first[0]);
++  assert.ok(changed[1].baseline.events < first[1].baseline.events, 'the lesson that no longer counts is taken out');
++  const without = levels([LESSON]);
++  assert.equal(without[0], first[0]);
++  assert.deepEqual(without[1], changed[1]);
++
++  // Closing the workspace lets go of them.
++  forgetCounts();
++  assert.notEqual(levels([LESSON])[0], first[0]);
++  assert.match(source('src/app/teacher/teacherLevels.js'), /useEffect\(\(\) => \(\) => module\?\.forgetCounts\?\.\(\), \[module\]\);/);
++});
++
++test('a student counted for one course is counted again for another', () => {
++  const as = (courseId) => lessonEvidenceProfiles({ students: STUDENTS, assignments, courseIdOf: () => courseId }).learning['9001'];
++  assert.equal(as('algebra2').courseId, 'algebra2');
++  assert.equal(as('algebra1').courseId, 'algebra1');
 +});
 +
 +test('a student is counted when a screen reads them, not before', () => {
