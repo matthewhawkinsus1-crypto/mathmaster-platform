@@ -1,12 +1,12 @@
 # A student with no teacher or no class, once a second district exists
 
-**For before the demo district's record. Not part of R2.** The patch applies on the R2 join, `ec09c8711ee4`. Audit ten took the version before it (`3150fde561db`) with changes; they are in this one, which is not yet audited.
+**For before the demo district's record. Not part of R2.** The patch applies on the R2 join together with the promoted rules, `811485c43`: only its line 6 of the switch order differs from the one made on `ec09c8711ee4`. Audit ten took the version before it (`3150fde561db`) with changes; they are in this one, which is not yet audited.
 
 Its switch-ledger boxes are against that commit, so land it only once R2 is on main.
 
 | File | sha256 |
 |---|---|
-| `patch-1-a-label-settles-a-student-with-no-teacher.patch` | `6769bba802f8257e0afac4cb53392df4c0583f4626125112504ae09c19ce2fb8` |
+| `patch-1-a-label-settles-a-student-with-no-teacher.patch` | `9cbc4f85100955197edcee31a52123e0d4ec00f485bc774460aacaa187fd1a17` |
 
 ## Why
 

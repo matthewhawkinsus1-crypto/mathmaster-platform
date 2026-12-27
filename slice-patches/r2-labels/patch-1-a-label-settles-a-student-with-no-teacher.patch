@@ -1,13 +1,13 @@
 diff --git a/docs/plans/2026-12-14-january-switch-order.md b/docs/plans/2026-12-14-january-switch-order.md
-index 03032af40..7c94d92ef 100644
+index e2d26be21..9f7980a55 100644
 --- a/docs/plans/2026-12-14-january-switch-order.md
 +++ b/docs/plans/2026-12-14-january-switch-order.md
 @@ -46,9 +46,9 @@ G 28 (`scopeJobWalks`) is no longer in the break: it is step 4a below (finding J
  | 4 | **One hour after step 3** | **Backfill teacherPreferences**, and anything else line 3 still names. `backfill-district.mjs --execute ... --browser-carries-district`, one collection a run | Every open tab's token has refreshed with the label (KG22). Too early, and a teacher's next save drops the district | Readiness line 3 READY for every collection | `scripts/undo-district-backfill.mjs` |
  | 4a | After step 4, on a school day: the week of 12 Jan at the earliest, so it may come after step 5 | **The scheduled jobs walk their own district** (`scopeJobWalks` on; a release) (finding J1) | Steps 2, 3 and 4 done: `BROWSER_CARRIES_DISTRICT` and `issueDistrictClaim` on in the released checkout. Readiness will refuse `scopeJobWalks` without them once `jobWalksReadiness` requires them: that is the report lane's change, pending; until it lands, check both by hand. At least one hour after the claims backfill (step 3), so every open tab's token carries the label. Readiness line 3 READY for every collection the browser rewrites whole (the nine of `BROWSER_WRITES_WHOLE`). Line 11 at zero for a whole **school** day, not a break day: presence, checkpoints and spotlight frames are written only while classes run | Readiness with `--expect scopeJobWalks=true` (not rehearsed). The next day: work open at a section's close was submitted, presence expired, old spotlight frames removed | A release with it off |
  | 5 | After step 4, before 12 Jan | **The browser's lists ask by district** (`QUERIES_ASK_BY_DISTRICT` on; a release; the browser switch stays on with it) | The audit's note: only after the labels are issued and tokens refreshed (steps 3 and 4). Also: line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, since a record without a district drops out of these lists; the two composite indexes in `firestore.indexes.json`, `assignments` (`assignedClassIds` CONTAINS, `district`) and `studentAssignmentOverrides` (`classId`, `district`), deployed by the owner and finished building (state READY in `gcloud firestore indexes composite list`), since a list whose index is missing or still building fails; the owner's wording for a student's "could not load" screen in this release | A teacher, the administrator and a student each see the same classes and assignments as the day before | A release with it off |
--| 6 | Week of 12 Jan | **The two-district security rules.** In this order: first release the draft rules (`firestore.rules.district-draft`) and confirm they are the rules deployed. Then, and only then, the flag: `node scripts/set-district-rules-flag.mjs --project <project> --district <district> --readiness <report.json>` (a dry run), then the same with `--execute` and its confirmations. The report is `district-readiness ... --expect issueDistrictClaim=true --json`, under 30 minutes old. When more than one district has a record, `--readiness` is given once for each district with a record, or the tool refuses. For each district other than the one named, it needs that district's record valid, whatever its status (setup, suspended or ended is shown in the dry run and the receipt, not refused), line 3 READY, and, while its record is active, line 6 READY or NOTED only because it has no accounts. A district that is not active has its accounts' counts shown, not refused: nothing can label them while it is not active. A report whose facts disagree with its own lines is refused. Documents under `districts/<id>` with no record document are refused until they are removed or the record is written. **Only one tool at a time:** a district record written between the tool's read of the list and its write is not seen, so nothing else that writes district records runs while it does. **Warning:** releasing the draft rules while the flag is already true starts enforcement at that release, not at the tool's run. Read the flag first (readiness line 7, or the tool's dry run). The tool cannot see which rules are deployed: its receipt says only that the flag is set | Step 5 live. Without it, under these rules, teachers' lists show nothing. Line 3 READY: backfill again after any switch-off. Any spell with the switches off before the 12th (a way back like G 30, or a rollback) leaves records without a district, and the tool refuses on line 3 until each such collection is backfilled again (measured by the rehearsal lane, running the tool as step 6). The tool refuses unless readiness lines 1, 3 and 6 are READY for the district named, and the other districts with a record pass the check in the previous column. Before the run, the operator reads line 6's counts for staff and students: the accounts that carry another district's label, and the accounts that have no record to read. Line 6 can be READY with either above zero, and enforcement refuses those accounts. The readiness report is a check against accidents, not proof | Readiness with `--expect enforced=true`: line 7 READY (not rehearsed). A teacher creates an assignment, saves a preference and sees their lists. A student saves a draft | The same tool with `--turn-back --receipt <the run's receipt>`: the flag goes back to what it was, at once. Then, if needed, release the previous rules |
-+| 6 | Week of 12 Jan | **The two-district security rules.** In this order: first release the draft rules (`firestore.rules.district-draft`) and confirm they are the rules deployed. **Readiness line 12 first:** no student record in no class names another district, and a person has looked at each one it counts, because from the flag on its district is trusted, and until then a teacher's browser could write any. The tool refuses while one names another. **And line 19:** the same look at each student record in a class with no teacher. Then, and only then, the flag: `node scripts/set-district-rules-flag.mjs --project <project> --district <district> --readiness <report.json>` (a dry run), then the same with `--execute` and its confirmations. The report is `district-readiness ... --expect issueDistrictClaim=true --json`, under 30 minutes old. When more than one district has a record, `--readiness` is given once for each district with a record, or the tool refuses. For each district other than the one named, it needs that district's record valid, whatever its status (setup, suspended or ended is shown in the dry run and the receipt, not refused), line 3 READY, and, while its record is active, line 6 READY or NOTED only because it has no accounts. A district that is not active has its accounts' counts shown, not refused: nothing can label them while it is not active. A report whose facts disagree with its own lines is refused. Documents under `districts/<id>` with no record document are refused until they are removed or the record is written. **Only one tool at a time:** a district record written between the tool's read of the list and its write is not seen, so nothing else that writes district records runs while it does. **Warning:** releasing the draft rules while the flag is already true starts enforcement at that release, not at the tool's run. Read the flag first (readiness line 7, or the tool's dry run). The tool cannot see which rules are deployed: its receipt says only that the flag is set | Step 5 live. Without it, under these rules, teachers' lists show nothing. Line 3 READY: backfill again after any switch-off. Any spell with the switches off before the 12th (a way back like G 30, or a rollback) leaves records without a district, and the tool refuses on line 3 until each such collection is backfilled again (measured by the rehearsal lane, running the tool as step 6). The tool refuses unless readiness lines 1, 3 and 6 are READY for the district named, and the other districts with a record pass the check in the previous column. Before the run, the operator reads line 6's counts for staff and students: the accounts that carry another district's label, and the accounts that have no record to read. Line 6 can be READY with either above zero, and enforcement refuses those accounts. The readiness report is a check against accidents, not proof | Readiness with `--expect enforced=true`: line 7 READY (not rehearsed). A teacher creates an assignment, saves a preference and sees their lists. A student saves a draft | The same tool with `--turn-back --receipt <the run's receipt>`: the flag goes back to what it was, at once. Then, if needed, release the previous rules |
+-| 6 | Week of 12 Jan | **The two-district security rules.** In this order: first release the two-district rules (since the rules promotion they are `firestore.rules` itself, so any release from `main` after its merge deploys them, through `scripts/release-firebase.mjs` and never alone) and confirm they are the rules deployed. Then, and only then, the flag: `node scripts/set-district-rules-flag.mjs --project <project> --district <district> --readiness <report.json>` (a dry run), then the same with `--execute` and its confirmations. The report is `district-readiness ... --expect issueDistrictClaim=true --json`, under 30 minutes old. When more than one district has a record, `--readiness` is given once for each district with a record, or the tool refuses. For each district other than the one named, it needs that district's record valid, whatever its status (setup, suspended or ended is shown in the dry run and the receipt, not refused), line 3 READY, and, while its record is active, line 6 READY or NOTED only because it has no accounts. A district that is not active has its accounts' counts shown, not refused: nothing can label them while it is not active. A report whose facts disagree with its own lines is refused. Documents under `districts/<id>` with no record document are refused until they are removed or the record is written. **Only one tool at a time:** a district record written between the tool's read of the list and its write is not seen, so nothing else that writes district records runs while it does. **Warning:** releasing the draft rules while the flag is already true starts enforcement at that release, not at the tool's run. Read the flag first (readiness line 7, or the tool's dry run). The tool cannot see which rules are deployed: its receipt says only that the flag is set. If the flag is already true and names no district for the shared settings, the tool answers that there is nothing to change while screens show the built-in settings: turn it back, then on again, naming the district | Step 5 live. Without it, under these rules, teachers' lists show nothing. Line 3 READY: backfill again after any switch-off. Any spell with the switches off before the 12th (a way back like G 30, or a rollback) leaves records without a district, and the tool refuses on line 3 until each such collection is backfilled again (measured by the rehearsal lane, running the tool as step 6). The tool refuses unless readiness lines 1, 3 and 6 are READY for the district named, and the other districts with a record pass the check in the previous column. Before the run, the operator reads line 6's counts for staff and students: the accounts that carry another district's label, and the accounts that have no record to read. Line 6 can be READY with either above zero, and enforcement refuses those accounts. The readiness report is a check against accidents, not proof | Readiness with `--expect enforced=true`: line 7 READY (not rehearsed). A teacher creates an assignment, saves a preference and sees their lists. A student saves a draft | The same tool with `--turn-back --receipt <the run's receipt>`: the flag goes back to what it was, at once. Then, if needed, release the previous rules |
++| 6 | Week of 12 Jan | **The two-district security rules.** In this order: first release the two-district rules (since the rules promotion they are `firestore.rules` itself, so any release from `main` after its merge deploys them, through `scripts/release-firebase.mjs` and never alone) and confirm they are the rules deployed. **Readiness line 12 first:** no student record in no class names another district, and a person has looked at each one it counts, because from the flag on its district is trusted, and until then a teacher's browser could write any. The tool refuses while one names another. **And line 19:** the same look at each student record in a class with no teacher. Then, and only then, the flag: `node scripts/set-district-rules-flag.mjs --project <project> --district <district> --readiness <report.json>` (a dry run), then the same with `--execute` and its confirmations. The report is `district-readiness ... --expect issueDistrictClaim=true --json`, under 30 minutes old. When more than one district has a record, `--readiness` is given once for each district with a record, or the tool refuses. For each district other than the one named, it needs that district's record valid, whatever its status (setup, suspended or ended is shown in the dry run and the receipt, not refused), line 3 READY, and, while its record is active, line 6 READY or NOTED only because it has no accounts. A district that is not active has its accounts' counts shown, not refused: nothing can label them while it is not active. A report whose facts disagree with its own lines is refused. Documents under `districts/<id>` with no record document are refused until they are removed or the record is written. **Only one tool at a time:** a district record written between the tool's read of the list and its write is not seen, so nothing else that writes district records runs while it does. **Warning:** releasing the draft rules while the flag is already true starts enforcement at that release, not at the tool's run. Read the flag first (readiness line 7, or the tool's dry run). The tool cannot see which rules are deployed: its receipt says only that the flag is set. If the flag is already true and names no district for the shared settings, the tool answers that there is nothing to change while screens show the built-in settings: turn it back, then on again, naming the district | Step 5 live. Without it, under these rules, teachers' lists show nothing. Line 3 READY: backfill again after any switch-off. Any spell with the switches off before the 12th (a way back like G 30, or a rollback) leaves records without a district, and the tool refuses on line 3 until each such collection is backfilled again (measured by the rehearsal lane, running the tool as step 6). The tool refuses unless readiness lines 1, 3 and 6 are READY for the district named, and the other districts with a record pass the check in the previous column. Before the run, the operator reads line 6's counts for staff and students: the accounts that carry another district's label, and the accounts that have no record to read. Line 6 can be READY with either above zero, and enforcement refuses those accounts. The readiness report is a check against accidents, not proof | Readiness with `--expect enforced=true`: line 7 READY (not rehearsed). A teacher creates an assignment, saves a preference and sees their lists. A student saves a draft | The same tool with `--turn-back --receipt <the run's receipt>`: the flag goes back to what it was, at once. Then, if needed, release the previous rules |
  | 7 | Week of 19 Jan | **Sign-in requires the label** (`claimRequired` on; a release) | The sign-in fixes (KG13, KG14) are in the release. Readiness line 21 READY with `--expect claimRequired=true`: never claimRequired on with requestDistrictFromAccount off, the pair in which every PIN sign-in is refused. Readiness line 13 READY: every class and class code has a district. Readiness lines 23 and 24 READY with `--expect claimRequired=true`: the root administrator's staff record, and every account labelled a teacher, has a staff record carrying the district. By hand, because the tool cannot read it: each address in `INITIAL_TEACHER_EMAILS` on the deployed functions (empty, or not set, is the safe answer) has a staff record carrying the district, or is removed from the list first | Readiness with `--expect claimRequired=true`. The administrator, a returning teacher, a new teacher, a PIN student and a new Google student each sign in | A release with it off |
 -| 8 | Late Jan | **A second district can sign in.** (a) First, readiness with `--expect knownDistrictsFromRecords=true` reads lines 3, 12 and 19 READY: from here a class with no district, a student in no class, or one in a class with no teacher, is refused. Then `knownDistrictsFromRecords` on (a release). (b) Backfill, then count again, until no record lacks a district. (c) Before the second district's record is written, readiness for the first district with `--expect enforced=true` reads line 7 READY: the rules' flag is enforced (the F1 gap, above). Then write the second district's record. From here on, a backfill typed with `--district` is refused, because a second district has a record: any later backfill uses `--district-from-anchors`. (d) Import a made-up roster. No tool does this yet, and the administrator's own tools put a new teacher and class in the first district (KG15 (3): `setTeacherAccess` and `saveClass` both stamp it), so until the import exists the roster is written as a connector would write it, carrying the second district. (e) One test teacher and one test student sign in | Step 7 done. The second district's record is refused while any record lacks a district (KG15). From the audit: if the second district is added to the program's own checked-in list, it needs an active record before (a), so write its record (c) first; otherwise every scheduled job fails (readiness line 9) From the real-shape sweep (the lead, 2026-12-16): presence carries the student's district only once `BROWSER_CARRIES_DISTRICT` is on (J2), so step 2 is live and line 3 READY for `presence`; and `recordWeeklyPathClassWeekGoals` stamps from the class's district, deployed before the second district's record exists (P1, placed with the report lane). Also from the sweep: `classes` and `teacherDirectory` backfilled (typed) to zero, readiness line 14 READY, before the second district's record is written: they have no anchor row, so nothing can stamp them afterwards (D6). The record writer refuses an active second district while `stampNewWrites` is on and `requestDistrictFromAccount` off (D2, on the spine). The district purge's refusal for a second district (D1, the connectors lane) is deployed | Readiness for the second district: lines 1, 2 and 8 READY (not rehearsed). In the browser, neither district sees the other's | A release with (a) off: the server then refuses the second district again |
 +| 8 | Late Jan | **A second district can sign in.** (a) First, readiness with `--expect knownDistrictsFromRecords=true` has line 3 READY and lines 12 and 19 not NOT READY: with the rules' flag on, a class with no district and a student in no class with no district on their record are refused from here. Then `knownDistrictsFromRecords` on (a release). (b) Backfill, then count again, until no record lacks a district. (c) Before the second district's record is written, readiness for the first district with `--expect enforced=true` reads line 7 READY: the rules' flag is enforced (the F1 gap, above). Read lines 12 and 19 again: they still count the records in no class, and in a class with no teacher, from before the flag. Then write the second district's record. From here on, a backfill typed with `--district` is refused, because a second district has a record: any later backfill uses `--district-from-anchors`. (d) Import a made-up roster. No tool does this yet, and the administrator's own tools put a new teacher and class in the first district (KG15 (3): `setTeacherAccess` and `saveClass` both stamp it), so until the import exists the roster is written as a connector would write it, carrying the second district. (e) One test teacher and one test student sign in | Step 7 done. The second district's record is refused while any record lacks a district (KG15). From the audit: if the second district is added to the program's own checked-in list, it needs an active record before (a), so write its record (c) first; otherwise every scheduled job fails (readiness line 9) From the real-shape sweep (the lead, 2026-12-16): presence carries the student's district only once `BROWSER_CARRIES_DISTRICT` is on (J2), so step 2 is live and line 3 READY for `presence`; and `recordWeeklyPathClassWeekGoals` stamps from the class's district, deployed before the second district's record exists (P1, placed with the report lane). Also from the sweep: `classes` and `teacherDirectory` backfilled (typed) to zero, readiness line 14 READY, before the second district's record is written: they have no anchor row, so nothing can stamp them afterwards (D6). The record writer refuses an active second district while `stampNewWrites` is on and `requestDistrictFromAccount` off (D2, on the spine). The district purge's refusal for a second district (D1, the connectors lane) is deployed | Readiness for the second district: lines 1, 2 and 8 READY (not rehearsed). In the browser, neither district sees the other's | A release with (a) off: the server then refuses the second district again |
@@ -134,7 +134,7 @@ index 504d6bbc2..692ca3879 100644
    }
    return null;
 diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
-index 06daaad67..bbc40edea 100644
+index 748b97b1f..5528a9398 100644
 --- a/scripts/lib/districtReadiness.mjs
 +++ b/scripts/lib/districtReadiness.mjs
 @@ -50,7 +50,11 @@
@@ -162,7 +162,7 @@ index 06daaad67..bbc40edea 100644
   *                                  (Lines 14 to 18 are taken on other branches.)
   *  20. one active district until   how many districts' records say active (lines 1 and 2), and the rules' flag
   *      the rules enforce           (line 7): while platformFlags/districtTenancy is not `enforced: true`, the
-@@ -278,7 +285,6 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+@@ -279,7 +286,6 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
    const staffShapes = await db.collection('teacherDirectory').select(DISTRICT_FIELD).get();
    const staffDistricts = new Map(staffShapes.docs.map((doc) => [doc.id, doc.data()?.[DISTRICT_FIELD]]));
    const rosterClasses = await db.collection('classes').select(DISTRICT_FIELD, 'teacherOfRecord').get();
@@ -170,7 +170,7 @@ index 06daaad67..bbc40edea 100644
    const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
    const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
    const gradeClasses = await db.collection('grades').select('classId', DISTRICT_FIELD).get();
-@@ -293,12 +299,19 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+@@ -294,12 +300,19 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
    // Line 12 counts student records only: the connection check's own document (grades/test_connection) is in no class
    // and is no student, so it is left out (functions/shared/connectionProbe.js).
    const classless = gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id) && classIdsOfStudent(doc.data()).length === 0);
@@ -193,7 +193,7 @@ index 06daaad67..bbc40edea 100644
    let known;
    try {
      // As the request wrapper does before each request: with knownDistrictsFromRecords on, the server knows a
-@@ -391,6 +404,27 @@ export const assignmentsInNoClassCount = (assignments) => {
+@@ -392,6 +405,27 @@ export const assignmentsInNoClassCount = (assignments) => {
    };
  };
  
@@ -221,7 +221,7 @@ index 06daaad67..bbc40edea 100644
  /**
   * Line 19's count, from the roster rows (grades) and the classes as read: the rows in this district's classes whose
   * class is not taught by the teacher the row names, as the server judges it (functions/lib/districtRequest.js
-@@ -403,17 +437,18 @@ export const assignmentsInNoClassCount = (assignments) => {
+@@ -404,17 +438,18 @@ export const assignmentsInNoClassCount = (assignments) => {
   * failing classes name no teacher and which name none themselves ("No teacher yet"). `namesAnotherDistrictsTeacher`, of
   * those, are the rows that, or whose failing class, name a teacher whose staff record (`staffDistricts`: address to
   * district) names another district: refused even while one district is known, when the server takes the others as in it
@@ -244,7 +244,7 @@ index 06daaad67..bbc40edea 100644
      const named = classIdsOfStudent(student).filter((id) => classById.has(id)).map((id) => classById.get(id));
      if (!named.length || !named.some(inThisDistrict)) continue;
      counted.judged += 1;
-@@ -422,7 +457,10 @@ export const rowsNotNamingTheirClassTeacher = (students, classes, district, staf
+@@ -423,7 +458,10 @@ export const rowsNotNamingTheirClassTeacher = (students, classes, district, staf
      if (!failing.length) continue;
      counted.rows += 1;
      if ([...rowTeachers, ...failing.flat()].some(ofAnother)) counted.namesAnotherDistrictsTeacher += 1;
@@ -256,7 +256,7 @@ index 06daaad67..bbc40edea 100644
      if (!rowTeachers.length) counted.namesNoTeacher += 1;
      else if (failing.some((teachers) => !teachers.length)) counted.classHasNoTeacher += 1;
      else counted.teachersDiffer += 1;
-@@ -635,6 +673,9 @@ export const readinessLines = (facts) => {
+@@ -649,6 +687,9 @@ export const readinessLines = (facts) => {
    const secondDistrict = programDistrictIds().length > 1
      || facts.others.some((entry) => entry?.found && !['suspended', 'ended'].includes(entry.status))
      || (typeof expect.knownDistrictsFromRecords === 'boolean' ? expect.knownDistrictsFromRecords : facts.switches.tenancy?.knownDistrictsFromRecords === true);
@@ -266,7 +266,7 @@ index 06daaad67..bbc40edea 100644
    const UNTIL_SECOND = 'Only one district is known, so they are taken as in it; as soon as a second is known they are refused, so none may be left before it is made';
  
    // 12. Students in no class. With an R2 switch on, a student's district is their class's
-@@ -649,10 +690,20 @@ export const readinessLines = (facts) => {
+@@ -663,10 +704,20 @@ export const readinessLines = (facts) => {
      const counted = `${plural(inNoClass, 'student record')} ${inNoClass === 1 ? 'is' : 'are'} in no class${gone ? `, counting ${gone} whose class no longer exists` : ''}`;
      const refused = 'while issueDistrictClaim or requestDistrictFromAccount is on, such a student cannot sign in and the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) do not run for them. Put each in a class';
      let why = `${counted}. ${UNTIL_SECOND}`;
@@ -288,7 +288,7 @@ index 06daaad67..bbc40edea 100644
    }
  
    // 13. First links: classes and class codes. Under claimRequired a new account linking Google is judged by the
-@@ -715,14 +766,21 @@ export const readinessLines = (facts) => {
+@@ -729,14 +780,21 @@ export const readinessLines = (facts) => {
        [taught.teachersDiffer, 'names a teacher other than its class\'s', 'name a teacher other than their class\'s'],
      ].filter(([count]) => count > 0).map(([count, one, many]) => `${count} ${count === 1 ? one : many}`);
      const ofAnother = taught?.namesAnotherDistrictsTeacher ?? 'not counted how many';
@@ -312,7 +312,7 @@ index 06daaad67..bbc40edea 100644
          + 'Student records in no class are line 12\'s'));
    }
  
-@@ -854,6 +912,8 @@ export const readinessReport = (facts) => {
+@@ -868,6 +926,8 @@ export const readinessReport = (facts) => {
        active: record.found === true && !(record.problems?.length) && record.signIn?.allowed === true,
      },
      accounts: { staff: counted(facts.accounts.staff), students: counted(facts.accounts.students) },
@@ -322,10 +322,10 @@ index 06daaad67..bbc40edea 100644
    };
  };
 diff --git a/scripts/lib/districtRulesFlag.mjs b/scripts/lib/districtRulesFlag.mjs
-index 34641425d..61b917b99 100644
+index 22928cd8d..ed525f0af 100644
 --- a/scripts/lib/districtRulesFlag.mjs
 +++ b/scripts/lib/districtRulesFlag.mjs
-@@ -24,7 +24,11 @@
+@@ -31,7 +31,11 @@
  // unstamped record is refused to everyone once the rules enforce), and every
  // account carries the district's label (6, judged only when the report was run
  // with --expect issueDistrictClaim=true: a sign-in without the label is
@@ -338,7 +338,7 @@ index 34641425d..61b917b99 100644
  // every district is kept apart, so it also needs a report for EACH other
  // district with a record (--readiness given once per district). Refusing to
  // turn enforcement on is the unsafe direction, so an other district asks less:
-@@ -209,7 +213,8 @@ export const reportFactsReasons = (report) => {
+@@ -218,7 +222,8 @@ export const reportFactsReasons = (report) => {
   * this project's and district's, under READINESS_MAX_AGE_MS old, its facts
   * agree with its lines (reportFactsReasons), and
   *   - for the district named (`named` true): every line of ENABLE_NEEDS_LINES
@@ -348,7 +348,7 @@ index 34641425d..61b917b99 100644
   *   - for another district with a record: its record valid (any status),
   *     line 3 READY, and, only when its record is active, line 6 READY or
   *     NOTED for having no accounts. A district that is not active cannot have
-@@ -233,6 +238,14 @@ export const readinessReasons = ({ report, project, district, now = new Date(),
+@@ -242,6 +247,14 @@ export const readinessReasons = ({ report, project, district, now = new Date(),
      if (!report.record.found) reasons.push('The readiness report finds no record for it.');
      else if (!report.record.valid) reasons.push(`Its record is not valid (readiness line 1: ${report.lines.find((entry) => entry.number === 1).why}).`);
    }
@@ -364,10 +364,10 @@ index 34641425d..61b917b99 100644
    for (const number of numbers) {
      const lines = report.lines.filter((entry) => entry.number === number);
 diff --git a/scripts/set-district-rules-flag.mjs b/scripts/set-district-rules-flag.mjs
-index 83d80c514..fa6ff37ea 100644
+index abe6071ed..ad278644f 100644
 --- a/scripts/set-district-rules-flag.mjs
 +++ b/scripts/set-district-rules-flag.mjs
-@@ -11,7 +11,8 @@
+@@ -13,7 +13,8 @@
   *       # readiness report allows it, and the plan fingerprint. Writes nothing.
   *       # The report: node scripts/district-readiness.mjs --district <id> --project <project-id> \
   *       #   --expect issueDistrictClaim=true --json > <report.json>
@@ -378,10 +378,10 @@ index 83d80c514..fa6ff37ea 100644
   *       # give --readiness once for EACH district with a record, or it refuses. Another
   *       # district needs its record valid (any status: shown, not refused), line 3 READY,
 diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
-index 523971864..a05c95f3a 100644
+index 5f2b8bfd3..a19258df9 100644
 --- a/tests/integration/districtReadiness/districtReadiness.test.mjs
 +++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
-@@ -100,6 +100,7 @@ const everything = async () => {
+@@ -101,6 +101,7 @@ const everything = async () => {
  };
  const assertNoPerson = (output) => SECRETS_OF_PEOPLE.forEach((secret) => assert.ok(!output.includes(secret), `"${secret}" is in the output`));
  
@@ -389,7 +389,7 @@ index 523971864..a05c95f3a 100644
  test.before(async () => {
    assert.equal((await writeDistrictRecord({ db, profile: resolveDistrictProfile(), execute: true, project: PROJECT })).outcome, 'written');
    const shared = Object.fromEntries(Object.keys(DISTRICT_SETTINGS_PLACES).map((name) => [SHARED_SETTINGS_DOCS[name].join('/'), { made: `shared ${name}` }]));
-@@ -234,6 +235,35 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
+@@ -239,6 +240,35 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
    assert.match(unmet.stdout, /^NOT READY 7\. rules flag: platformFlags\/districtTenancy\.enforced is false, expected true$/m);
    assert.deepEqual(await everything(), before, 'nothing was written');
  
@@ -426,7 +426,7 @@ index 523971864..a05c95f3a 100644
    // with a note naming the feature, read as off, on line 1 itself.
    const record = db.doc(`districts/${CURRENT}`);
 diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
-index 91e4b8a6d..c36906f34 100644
+index c1b7ea16a..b32349c03 100644
 --- a/tests/platform/districtReadiness.test.mjs
 +++ b/tests/platform/districtReadiness.test.mjs
 @@ -37,7 +37,7 @@
@@ -438,7 +438,7 @@ index 91e4b8a6d..c36906f34 100644
  import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
  import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
  import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
-@@ -500,6 +500,31 @@ test('12. grades in no class: counted; NOTED while one district is known, and NO
+@@ -534,6 +534,31 @@ test('12. grades in no class: counted; NOTED while one district is known, and NO
      assert.deepEqual([line.status, line.why], [READINESS.NOT_READY, `2 student records are in no class, and a second district is known or being made: ${REFUSED}`]);
    }
    assert.equal(classless(3, (facts) => { on(facts); facts.gradesInNoClass.inDeletedClass = 1; }).why, `3 student records are in no class, counting 1 whose class no longer exists. ${UNTIL}`);
@@ -470,7 +470,7 @@ index 91e4b8a6d..c36906f34 100644
    const naming = classless(2, (facts) => { on(facts); facts.gradesInNoClass.namesAnother = 1; });
    assert.deepEqual([naming.status, naming.why], [READINESS.NOT_READY, `2 student records are in no class, 1 of them naming another district: ${REFUSED}, or correct the district`]);
    for (const setup of [(facts) => { facts.expect = { requestDistrictFromAccount: true }; }, (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, requestDistrictFromAccount: true }; }]) {
-@@ -549,11 +574,13 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
+@@ -583,11 +608,13 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
        { classId: '   ' }, // in no class: line 12's
      ];
      assert.deepEqual(rowsNotNamingTheirClassTeacher(students, classes, 'district-a'),
@@ -487,7 +487,7 @@ index 91e4b8a6d..c36906f34 100644
      // Another district's teacher, by their staff record, named by the row (two) or by the class alone (the last).
      const staff = (email) => new Map([[email, 'district-b'], ['someone.else@example.test', 'district-c']]);
      assert.equal(rowsNotNamingTheirClassTeacher(students, classes, 'district-a', staff('teacher.two@example.test')).namesAnotherDistrictsTeacher, 2);
-@@ -561,7 +588,7 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
+@@ -595,7 +622,7 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
      assert.equal(rowsNotNamingTheirClassTeacher([{ classId: 'here' }], classes, 'district-a', staff('teacher.one@example.test')).namesAnotherDistrictsTeacher, 1);
      // Fixed: the row names its class's teacher, in any letters and spacing.
      assert.deepEqual(rowsNotNamingTheirClassTeacher([{ classId: 'here', assignedTeacherEmail: 'Teacher.One@example.TEST  ' }], classes, 'district-a'),
@@ -496,7 +496,7 @@ index 91e4b8a6d..c36906f34 100644
    });
    const standing = (counted, setup = () => {}) => {
      const facts = READY_FACTS();
-@@ -604,6 +631,20 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
+@@ -638,6 +665,20 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
      // Facts that did not count them are not taken as none.
      assert.equal(standing({ ...ONE, namesAnotherDistrictsTeacher: undefined }, on).line.status, READINESS.NOT_READY);
    });
@@ -518,10 +518,10 @@ index 91e4b8a6d..c36906f34 100644
      for (const setup of [
        (facts) => { off(facts); facts.switches.tenancy.issueDistrictClaim = true; },
 diff --git a/tests/platform/districtRulesFlag.test.mjs b/tests/platform/districtRulesFlag.test.mjs
-index c8f10f1e0..2eb859082 100644
+index c1d8a1d5d..95fd9e697 100644
 --- a/tests/platform/districtRulesFlag.test.mjs
 +++ b/tests/platform/districtRulesFlag.test.mjs
-@@ -94,6 +94,7 @@ const report = (overrides = {}, lines = null) => ({
+@@ -96,6 +96,7 @@ const report = (overrides = {}, lines = null) => ({
    kind: READINESS_REPORT_KIND, project: PROJECT, district: DISTRICT, checkedAt: new Date(NOW.getTime() - 5 * 60 * 1000).toISOString(),
    record: { found: true, valid: true, status: 'active', active: true },
    accounts: { staff: counts(), students: counts() },
@@ -529,8 +529,8 @@ index c8f10f1e0..2eb859082 100644
    lines: lines ?? [
      { number: 1, topic: 'record', status: READINESS.READY, why: 'active', code: 'active' },
      { number: 3, topic: 'backfill classes', status: READINESS.READY, why: 'all' },
-@@ -118,6 +119,16 @@ test('the lines step 6 names, and the document the rules read', () => {
-     'the draft rules enforce only on `enforced` exactly true, the field this writes');
+@@ -120,6 +121,16 @@ test('the lines step 6 names, and the document the rules read', () => {
+     'the rules enforce only on `enforced` exactly true, the field this writes');
  });
  
 +test('a student record in no class naming another district refuses the flag for the district named, by the report\'s count and whatever line 12 says; not counted refuses too; another district\'s report is not asked', () => {
@@ -547,7 +547,7 @@ index c8f10f1e0..2eb859082 100644
  // store a feature added after it was written is valid, and readiness carries that as information on line 1
  // itself, so the flag is turned on for it as for any other; the dry run shows the note.
 diff --git a/tests/platform/studentDistrictFromClass.test.mjs b/tests/platform/studentDistrictFromClass.test.mjs
-index 169b1dac0..a998aac89 100644
+index 735d94723..b830c49d2 100644
 --- a/tests/platform/studentDistrictFromClass.test.mjs
 +++ b/tests/platform/studentDistrictFromClass.test.mjs
 @@ -30,9 +30,11 @@
@@ -649,10 +649,10 @@ index 169b1dac0..a998aac89 100644
      await asShipped(async () => {
        for (const record of [{ assignedTeacherEmail: TEACHER }, { assignedTeacherEmail: B_TEACHER, [DISTRICT_FIELD]: B }, {}]) {
 diff --git a/tests/rules/districtRulesFlagTool.test.mjs b/tests/rules/districtRulesFlagTool.test.mjs
-index b38663be8..1b1c01d20 100644
+index b63302eac..5b5ceb416 100644
 --- a/tests/rules/districtRulesFlagTool.test.mjs
 +++ b/tests/rules/districtRulesFlagTool.test.mjs
-@@ -58,7 +58,7 @@ let outs = 0;
+@@ -60,7 +60,7 @@ let outs = 0;
  const newOut = () => path.join(work, `run-${(outs += 1)}`);
  
  /** A readiness report as scripts/district-readiness.mjs --json writes it; lines 1, 3 and 6 as given. */
@@ -661,7 +661,7 @@ index b38663be8..1b1c01d20 100644
    const file = path.join(work, `readiness-${(outs += 1)}.json`);
    const active = status === 'active';
    // Staff only: none yet; one teacher without the label, judged; or as `line6` says (READY: all labelled; NOTED: some not, not judged).
-@@ -70,6 +70,7 @@ const reportFile = ({ checkedAt = new Date().toISOString(), line6 = READINESS.RE
+@@ -72,6 +72,7 @@ const reportFile = ({ checkedAt = new Date().toISOString(), line6 = READINESS.RE
      kind: READINESS_REPORT_KIND, district, project, checkedAt, ready: line6Status === READINESS.READY && active,
      record: { found: true, valid: true, status, active },
      accounts: { staff },
@@ -669,7 +669,7 @@ index b38663be8..1b1c01d20 100644
      lines: [
        { number: 1, topic: 'record', status: active ? READINESS.READY : READINESS.NOT_READY, code: active ? 'active' : 'not-active', why: active ? 'the record exists, is valid and is active' : `the record says "${status}"` },
        { number: 3, topic: 'backfill classes', status: READINESS.READY, why: 'every record carries a district' },
-@@ -170,6 +171,7 @@ test('a dry run, and every refusal, write nothing', async () => {
+@@ -173,6 +174,7 @@ test('a dry run, and every refusal, write nothing', async () => {
    const refusals = [
      [enableArgs(reportFile({ line6: READINESS.NOTED })), /Readiness line 6 \(accounts: staff\) is NOTED.*--expect issueDistrictClaim=true/],
      [enableArgs(reportFile({ checkedAt: new Date(Date.now() - 31 * 60 * 1000).toISOString() })), /more than 30 minutes ago/],
