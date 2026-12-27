@@ -2,6 +2,21 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## On the new main, `7205e19b49f0`: 27 December
+
+The fourth set there ends at `88e52fb3442d` (rebuilt here from its 82 files). **All six files apply after it unchanged,** ledger 0 at each step, near tests 3,709 of 3,709. No browser job was run on this base, by the lead's order.
+
+| # | Patch | sha256 | Tree after the set | Tree on bare main |
+| --- | --- | --- | --- | --- |
+| 1 | A, dark theme | `fd29aef5e669` | `73c9945ef472` | `ddb364397dae` |
+| 2 | B, phone | `88a72d299186` | `2884610f025c` | `6fccf6fa62f6` |
+| 3 | Bell Schedule | `3fff83be75b5` | `cf5b7d7bbb09` | **does not apply:** it joins the heading row the set brings |
+| 4 | L, last-try line | `fbef39a8718f` | `771f67f6bd9f` | `086e243955b1` |
+| 5 | Bar | `18129a103fb5` | **`06e8a886ebf791aaafae18fddfb5b6624b123b8c`** | `bff75c498c73` |
+| 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | **`ec2a288c4429a36c22dc81c27f3daf7262c2bdcf`** | `3b1626936e33` |
+
+Without the Bell Schedule the other five apply on bare main, ledger 0 and near tests 3,691 of 3,691. From bare main with the set in one step the ledger exits 1, for the Bell Schedule only, as before: they land as a pull request after the set.
+
 ## Row 583: the list of answers that arrived after the close, 26 December
 
 **`slice-patches/LATE-ANSWERS-LOOK-AFTER-ROW-60.patch`**, sha256 `f9eabcce21470b66fbc7d47c33fd2a9eca62e5aabf4247ed9aeffe48bc484988`, on the five below (tree `32786021760a`): tree `5fb997d7371e8a6aedcb67e58cbb6cf5f0f9db8e`. A visible change: it waits for the audit and for the owner's yes.
