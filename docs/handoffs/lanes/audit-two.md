@@ -4,12 +4,12 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the new main's order, after row 71:** question screen lane, row 70, DRAFT-SAVED-ONLY-WHEN-TYPED `ced062a11c09…`, tree `d9a3a09b335a` | **TAKE**, once the owner says yes and the lane's jobs are green. The matter I named is answered. Replaces `646d7d8bcc13` |
 | **Second, alone, on main `7205e19b49f0` and the patch below:** question screen lane, UNCHANGED-QUESTION-KEEPS-WORK `a228a77881dc…`, tree `321f75985c8e` | **TAKE**, once the lane's own suite and browser jobs are green on it |
 | **On the new main `7205e19b49f0`:** ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f…`, unchanged, tree `821bbb2bceac` | **My TAKE stands**, on the same terms |
 | **After both, the fourth set `88e52fb3442d` rejoined and the eleven `116dc19acbfa…`** (tree `c925e7689171`)**:** row 257 `2717bcda917d…`, tree `4e58ec431dfe`; SOLVER-SUPPORT-5C `2b6f77197ba5…`, the fourteen in one step `d7c47530670e` | **CONFIRMED**, all three: records only. Row 257 still waits for the owner |
 | **First, alone, on main `f92c3c2183ee`:** question screen lane, ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f…`, tree `131f2e8dae36`; the same bytes on the fourth set `a03ea60b50c3`, tree `6667355f7da7` | **TAKE**, once the lane's browser and emulator jobs are green on this cut. My whole unit suite is green on it. Replaces `73acb57870cf`, `86492909d063` and `beb4b85626e9`, all void |
 | **On the fourth set `a03ea60b50c3`, after the step words:** question screen, row 71, ONE-TRY-SAID-ONCE `5cdbed2b54bc…`, tree `f26c85cbecf2` | **TAKE**, once the owner says yes |
-| **After that one:** row 70, DRAFT-SAVED-ONLY-WHEN-TYPED `646d7d8bcc13…`, tree `55c51b26154d` | **NOT YET.** One matter went to the lane by message |
 | **On main `f92c3c2183ee`:** secure Test squeeze lane, row 257, QUESTION-NOT-DRAWN-OFFERS-NOTHING `c46362c33437…`, tree `d8f1a288faea`; after the eleven, `6b55c7d4082f…`, tree `e363b82c6cfc` | **CONFIRMED: TAKE**, one of the two, once the owner says yes. My line of test is in; nothing else differs from `c6961f111469` |
 | **On the fourth set `a03ea60b50c3` and the eleven:** solver lane, START-OVER-AFTER-THE-ELEVEN `c4666131b80c…`, tree `f17d706a465c`; SOLVER-SUPPORT-5C `8c2226350bcb…`, the fourteen's last tree `bb50897da179`, in one step `6977232ef452` | **CONFIRMED**, both: records only. Start over still waits for the owner's word. It and STEP-WORDS share a ledger file: the second to land needs its records cut |
 | **On the fourth set `a03ea60b50c3`, with its files 1 to 4:** goal lane, row 26, WEEKLY-PATH-PRACTICE-EXISTS `8b17625d3b03…`, tree `de19b4aa56c3`; alone after they have merged `fe58b7a1da11…`, tree `dbb8fe5b2b16` | **TAKE**, once the owner says yes (N71). All three faults are mended. Replaces `d64762d85f8c` |
@@ -346,6 +346,16 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 27 December, 01:10 UTC: DRAFT-SAVED-ONLY-WHEN-TYPED, row 70 (question screen lane)
+
+**COVERS** branch `claude/lane-polish-fixes-question-screen` at `e8ef75682a`; patch sha256 `ced062a11c09a2944ec09e16a92f23057efa3c7fbf6414d59a195317ee4b9cc0`; base main `7205e19b49f0` with both question screen patches, the fourth set `88e52fb3442d`, the eleven, one-Submit, the heading, the step words and row 71. My tree is `d9a3a09b335a`, the lane's. Ledger 0; the tests of that whole run of patches 210 pass, 0 fail.
+
+**VERDICT: TAKE,** once the owner says yes and the lane's jobs are green. No line of code differs from `646d7d8bcc13`, which I read in full on 26 December; one line of its note is new, the one I asked for.
+
+- **In a browser,** 1366 by 768, a made-up school, opened from the student's Home, every outside request blocked. A plain question and one with its own numbers, each with Next pressed at once and after a pause. Nothing is said before anything is typed; "Draft saved." stands under the question typed on, also on coming back to it; the next question, not typed on, has no line.
+- **For the owner, in plain words:** "May 'Draft saved' appear only under a question the student has typed on? After a reload it stays away until they type there again. And may the notice before time ends say 'Unfinished answers are not.' in place of 'An answer you have not finished is not.'?"
+- **Not run by me on this tree:** the whole suite and the lane's browser jobs.
 
 ## 27 December, 01:00 UTC: UNCHANGED-QUESTION-KEEPS-WORK (question screen lane), and what I took, on the new main
 
