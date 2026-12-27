@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| District: a label settles a student with no teacher or no class, on the rules join, `4fa7e0c1b388` on `2559bd02e2ea` (tree `2301068be7b0`) | **TAKE** the code; one ledger file depends on when it lands | In R2's own pull request: as it is. After R2 is on main: six ledger entries back, two out. |
 | District: a label settles a student with no teacher or no class, remade, `6769bba802f8` on `4e2e566c76c4` (tree `166a728a6301`) | **TAKE** | All that was owed is in. For after R2, and before the demo district's record. |
 | Classroom: no automatic zero after a Recovery only, second version, `85d33365f601` (tree `a48374eb72d5`) on `7205e19b49f0` with `a9d3c04de6ac` | **TAKE** | All three changes made. Nothing owed. |
 | Classroom: no automatic zero after a Recovery only, `b47446f37f02` (tree `0150719a8f46`) on `7205e19b49f0` with `a9d3c04de6ac` | **TAKE WITH CHANGES** | The rule works in Classroom, TEAMS and Grade Export. A Recovery held for the teacher is not covered. |
@@ -1375,6 +1376,14 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## District: a label settles a student with no teacher or no class, on the rules join (27 December): TAKE, but for one ledger file
+
+Compared with `6769bba802f8`: every changed line of product code and tests is the same, and both safety checks are in. What differs is the join's: the wording around step 6 of the switch order (the sentences the patch adds there are the same), and the ledger entries.
+
+**Owed if it lands after R2 is on main**, as its README says it should. The remake put two joined entries in place of the six it had in `districtRequest.js.json`. Against today's main the ledger passes. Against the join it exits 1, with six boxes missing: `22132fc2b30640df`, `83f9f3427fe4e06f`, `c902395eaec547e0`, `e41cf654a6fe79fb`, `ed7ad10a95e785f0`, `edcbf3405b3b27c0`. I put those six back and took out `36d50eaa1c8fd8ce` and `c3c4968dbfe9651a`: 0 against the join. The two sets cannot be kept together.
+
+**Numbers, on the join.** 4,555 related platform tests, 0 fail. Emulator: 194 pass, and the flag tool's 7. Lint 0. With the join's own rules and their flag on, a teacher or an administrator still cannot give a student another district, on creating or changing the record. Taking out either safety check turns a test red. No full suite.
 
 ## District: a label settles a student with no teacher or no class, remade (27 December): TAKE
 
