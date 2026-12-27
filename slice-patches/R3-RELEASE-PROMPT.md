@@ -1,9 +1,6 @@
 # R3, the browser writes the district, its rules first: the prompt for the owner's terminal
 
-> **SKELETON, not a page to paste.** Written on 27 December from the R3 and R4 lane's tree and the rules lane's join (`3e95be0f4`) of 27 December. Every `<…>` is a blank. A line that starts with **CHECK** is for the integrator or this lane when the commit has its name; it goes out before the owner sees the page. The lines that say STOP stay.
->
-> **Tried on 27 December**, on the test emulators with made-up records: the count, the label script with its new word over four of the nine kinds, and the readiness report after it, on the tree R2 will have. **Not tried:** the release steps, and anything against the real project. The step orders are read out of the release tool's code.
-
+**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 **This page is not a yes.** Part one releases R3. Part two, at least an hour later, labels what could not be labelled before. Each has its own typed yes. Not run by anybody yet.
 
 It comes after R2 and after the marks on the existing sign-ins (`CLAIMS-BACKFILL-PROMPT.md`), the same day if that page allows it, and before R4.
@@ -21,15 +18,24 @@ It comes after R2 and after the marks on the existing sign-ins (`CLAIMS-BACKFILL
 | | |
 |---|---|
 | Live before it | `<R2_COMMIT>` |
-| R3's commit and tree | `<R3_COMMIT>`, `<R3_TREE>` |
+| The commit to release | `<R3_COMMIT>` |
+| Its tree | starts `e852b17dc3d2`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests since R2, in order | `<R3_PULL_REQUESTS>` (880 is in it: the two-district rules) |
-| Functions | **the terminal compares them on the day** (step 2). Expected: changed, because the rules lane's join changes two files the functions read (`functions/lib/sharedSettings.js`, `functions/shared/sharedSettingsDocs.mjs`). **CHECK:** how many, added `<…>`, removed none, changed definitions `<…>` |
-| What is sent | functions changed → `indexes,functions,path-admin,rules,hosting`, about two and a half hours. Nothing changed → `rules,hosting` |
-| Rules | the two-district rules (880 is in it), sha256 `<RULES_SHA256>`. **CHECK:** the lane's file of 27 December is 181,152 bytes, the live one 163,090 |
+| Functions | 287 live, 287 now. None added, none removed, every definition the same. Two files they read are changed (`functions/lib/sharedSettings.js`, `functions/shared/sharedSettingsDocs.mjs`), so they are sent |
+| What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours. **The rules go before the website, always.** The terminal still compares on the day (step 2) |
+| Rules | the two-district rules (880 is in it), 181,685 bytes instead of 163,550, sha256 `e67c1326fb397a8ecfd9142b15b933bb900f4733ac5b83b62427cc3c47249c93` |
 | New switch | `OWN_SETTINGS`, `off` |
 | Index | none |
-| First load | the lane measured, on the build before R2, at most 0.5 KB more for a student and for a teacher. **CHECK:** before `<…>`, after `<…>` |
+| First load, before and after (the lane's measure) | student 650.4 KB, then 650.9 KB; teacher 768.1 KB, then 768.7 KB. Within the budget |
 | The owner's yes | R3 has no G number yet: `<NUMBER>` |
+
+Measured on 27 December on R3's commit `6a4b21a32cb2` (tree `e852b17dc3d27473c869d4f729ff32cd2c1c11e5`: R2, the seven, the promoted rules and R3) against `54ecf00dc`, which has the tree of R2's release. **CHECK, the integrator:** the lane's full suites on it are green.
+
+## What was tried, and what was not
+
+Tried on that commit: the switches and the functions' definitions; and on the test emulators, with made-up records in all nine kinds and two others, the readiness report, the count, `labels.sh` with its new word, the report after it, and the two wrong labels that must stop it. Another lane read R3's code: take. It found that only one thing could make R3 refuse a save that goes through today: a record whose label is wrong (step 1).
+
+Not tried: the release tool, not even its plan (the step order is read out of its code), and anything against the real project.
 
 ---
 
@@ -91,13 +97,23 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r3/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R3_TREE>`; the log shows exactly `<R3_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`BROWSER_CARRIES_DISTRICT = true`**, `OWN_SETTINGS` is `off`, and the other four are `false`. Hosting and Functions both run `<R2_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `e852b17dc3d2`; the log shows exactly `<R3_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`BROWSER_CARRIES_DISTRICT = true`**, `OWN_SETTINGS` is `off`, and the other four are `false`. Hosting and Functions both run `<R2_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ```
 . ~/mathmaster-r3/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-before.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-before.txt"
 ```
 
-Lines 1, 2, 6 (both) and 8 are READY. **Line 7: `platformFlags/districtTenancy does not exist`, or it is not enforced. STOP if it is enforced: these rules would then start to separate the moment they go out.** Line 3 is NOT READY only for the nine, with the words `without a district`. STOP on `whose district is no text`, `naming a district that has no record`, or another collection than the nine.
+Lines 1, 2, 6 (both) and 8 are READY. Line 4 is NOTED or NOT READY: that is right here, nothing reads the copies yet. **Line 7: `platformFlags/districtTenancy does not exist`, or it is not enforced. STOP if it is enforced: these rules would then start to separate the moment they go out.**
+
+Line 3 may be NOT READY, with the words `without a district` (perhaps `(… with the field empty)`), for the nine that wait for R3, and for eight that browsers write and that got new records since R2's labels: `assignments`, `assignmentAuthoringDrafts`, `modelingLabDefinitions`, `assignmentReviewScreenshots`, `parentContactLogs`, `studentSupportEvents`, `pathHistory`, `liveSpotlightRequests`. STOP on any other collection.
+
+**No wrong label, on the day itself.** From R3 on a save over a record with a wrong label is refused. These are the only saves R3 could stop:
+
+```
+. ~/mathmaster-r3/names.sh && grep -E '^[A-Z ]+ +3\..*(whose district is no text|naming a district that has no record|whose record is not active)' "$NOTES/ready-before.txt" ; echo "looked"
+```
+
+**It must print only `looked`. STOP on any line above it:** the integrator corrects that record first.
 
 ## 2. The plan, and my yes (reads only)
 
@@ -141,7 +157,7 @@ STOP if any of them names `database`. If the plan could not be made, STOP: do no
 . ~/mathmaster-r3/names.sh && node scripts/release-firebase.mjs --only "$(cat "$NOTES/parts.txt")" | tee "$NOTES/plan.txt"
 ```
 
-Expect: functions added, removed and changed exactly as the integrator wrote; only `firestore.rules` in the `git diff`; `1`, and the sha256 `<RULES_SHA256>`; `Provenance OK`, exit 0. The steps are the parts of `parts.txt` in that order, **`firestore:rules` before `hosting`**, and the plan ends `Plan only.` STOP on any difference.
+Expect: `Every function's definition is identical.`; only `firestore.rules` in the `git diff`; `1`, and the sha256 `e67c1326fb39…` of the table; `Provenance OK`, exit 0. `parts.txt` holds the full order. The steps are the parts of `parts.txt` in that order, **`firestore:rules` before `hosting`**, and the plan ends `Plan only.` STOP on any difference.
 
 STOP here. Tell me the commit, the pull requests, what is sent and why, about how long, and the time. Then wait until I type exactly:
 
@@ -183,16 +199,16 @@ Load the site again first. Every open tab keeps the old website until it is load
 | | What I do | What I should see |
 |---|---|---|
 | 1 | As the teacher I make a small lesson for `R2 check`, save it, change its name and save again | Both saves go through |
-| 2 | I change a preference of mine (how lessons are grouped on the Google Classroom page, or what the integrator names: `<PREFERENCE>`) | It stays after loading the page again |
+| 2 | I change a preference of mine (on the Google Classroom page, with a lesson chosen, the box `Name Classroom topics`) | It stays after loading the page again |
 | 3 | Student one, by PIN: answers one question and submits it; types on another and waits until it is saved | Feedback; the typed work is there after loading again |
 | 4 | Student two, by Google: leaves a question for the teacher; I answer it | It arrives, and the answer too |
 | 5 | I open an old lesson, one from before December, and save it without a change | The save goes through |
 
-Then in the Firebase console, `district` = `tx-desoto` on: `assignments`, the new lesson; `teacherPreferences`, mine; `studentResponseCheckpoints` or `studentWorkspaceDrafts`, student one's (`<WHICH>`); `askTeacherQuestions`, the new question.
+Then in the Firebase console, `district` = `tx-desoto` on: `assignments`, the new lesson; `teacherPreferences`, mine; `studentWorkspaceDrafts`, the one whose name starts with student one's ID; `askTeacherQuestions`, the new question.
 
 **STOP if a save is refused** (`could not be saved`, `Missing or insufficient permissions`): write the words, who, and what they saved. **STOP if a record has no `district`** after a second try with the page loaded again.
 
-**The way back:** a refused save → tell the integrator at once. On a new yes the integrator prepares a release with the browser's label off, or with the rules before these, whichever refused; it goes through `main` and its checks. Labels stay.
+**The way back:** a refused save → tell the integrator at once, with the name of the record: a wrong label on it can be corrected without a release. Otherwise, on a new yes, the integrator prepares a release with the browser's label off, or with the rules before these, whichever refused; it goes through `main` and its checks. Labels stay.
 
 # Part two: the nine that waited (this writes)
 

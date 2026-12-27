@@ -1,9 +1,8 @@
 # R4, the lists ask by district, with the same-day count: the prompt for the owner's terminal
 
-> **SKELETON, not a page to paste.** Written on 27 December from the R3 and R4 lane's tree of 27 December (commit `12bd13d15`) and its note `r4-lists-ask-by-district.md`. Every `<…>` is a blank. A line that starts with **CHECK** is for the integrator or this lane when the commit has its name; it goes out before the owner sees the page. The lines that say STOP stay.
->
-> **Tried on 27 December**, on the test emulators with made-up records: the four counts at zero (`4`) and with one record left (`3`), labelling that one, and the index check on made-up answers, on the tree R2 will have. **Not tried:** the release steps, and anything against the real project. The step orders are read out of the release tool's code.
+**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
+**For the integrator: R4 is merged only when it is about to be released, on the same day.** From the merge on, every release from `main` turns it on, also one that is made for something else, and then without this page's count.
 **This page is not a yes.** It labels and counts four kinds of records, releases R4 the same day, and counts again. Each writing step has its own typed yes. Not run by anybody yet.
 
 It comes after R3 with both its parts, the same day if that page allows it, and before the switch of the two-district rules, which are live since R3 and switched off. **R4 must be live before any second district is made active.**
@@ -23,14 +22,23 @@ It comes after R3 with both its parts, the same day if that page allows it, and 
 
 | | |
 |---|---|
-| Live before it | website and rules `<R3_COMMIT>`, functions `<FUNCTIONS_COMMIT>` (`<R3_COMMIT>`, or `<R2_COMMIT>` if R3 sent none) |
-| R4's commit and tree | `<R4_COMMIT>`, `<R4_TREE>` |
+| Live before it | `<R3_COMMIT>`: website, rules and functions |
+| The commit to release | `<R4_COMMIT>`, merged today |
+| Its tree | starts `2e2e6b2ad5ee`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests since R3, in order | `<R4_PULL_REQUESTS>` |
-| Functions, rules, index | expected: nothing changes. **The terminal compares them on the day** (step 4) |
+| Functions, rules, index | nothing changes: 287 functions, every definition the same; the same rules and index file. **The terminal compares them on the day** (step 4) |
 | What is sent | nothing changed → `hosting` alone. Anything changed → `indexes,functions,path-admin,rules,hosting`, about two and a half hours; the count of step 5 is still the last thing before it |
 | The two indexes | on `main` since an earlier release: `assignments` (`assignedClassIds`, `district`) and `studentAssignmentOverrides` (`classId`, `district`) |
-| First load | the lane measured, on the build before R2, 0.2 KB more than R3 for a student and for a teacher. **CHECK:** before `<…>`, after `<…>` |
+| First load, before and after (the lane's measure) | student 650.9 KB, then 651.1 KB; teacher 768.7 KB, then 768.9 KB. Within the budget |
 | The owner's yes | R4 has no G number yet: `<NUMBER>` |
+
+Measured on 27 December on R4's commit `6506abec7588` (tree `2e2e6b2ad5ee7a64b4d322e1876a5a0230560c3a`) against R3's, `6a4b21a32cb2`. **CHECK, the integrator:** the lane's full suites on it are green.
+
+## What was tried, and what was not
+
+Tried: on that commit, the switches, the functions' definitions, and on the test emulators with made-up records the readiness report, the labels and the report after them; the four counts at zero (`4`) and with one record left (`3`), on the tree of R2; the index check on made-up answers (ready, being built, missing). Another lane read R4's code: take.
+
+Not tried: the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -51,11 +59,11 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 # The day of the release
 
-**All of steps 1 to 5 on one day.** If the day ends before step 5, the count is worth nothing tomorrow: begin again at step 2.
+**R4's merge and steps 1 to 7 on one day.** If the day ends before step 6, the count is worth nothing tomorrow: begin again at step 2. **And tell the integrator at once:** `main` then holds R4 without its release, and nobody may release anything else from `main` until R4 is out by this page or taken back.
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: R3's page says yes to all its five points; **no class is running until step 6 is done**; nobody merges to `main`.
+Ask me to confirm, and wait: R3's page says yes to all its five points; **no class is running until step 6 is done**; nobody merges to `main`, and the integrator merged R4 today for this release.
 
 ```
 mkdir -m 700 ~/mathmaster-r4
@@ -71,7 +79,7 @@ export NOTES="$HOME/mathmaster-r4"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='<R3_COMMIT>'
 export NEW='<R4_COMMIT>'
-export FUNCS='<FUNCTIONS_COMMIT>'
+export FUNCS='<R3_COMMIT>'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -94,16 +102,16 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r4/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R4_TREE>`; the log shows exactly `<R4_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and **`QUERIES_ASK_BY_DISTRICT`** are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting runs `<R3_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `2e2e6b2ad5ee`; the log shows exactly `<R4_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and **`QUERIES_ASK_BY_DISTRICT`** are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting runs `<R3_COMMIT>`, Functions the same. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
-**The two indexes must be ready:**
+**The two indexes must be READY before the website goes out:**
 
 ```
 . ~/mathmaster-r4/names.sh && gcloud firestore indexes composite list --database='(default)' --project "$LIVE" --format=json > "$NOTES/indexes.json"
 . ~/mathmaster-r4/names.sh && node -e 'const d=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/indexes.json","utf8"));for(const [g,a] of [["assignments","assignedClassIds"],["studentAssignmentOverrides","classId"]]){const h=d.filter((i)=>i.name.includes("/collectionGroups/"+g+"/")&&i.fields.filter((x)=>x.fieldPath!=="__name__").map((x)=>x.fieldPath).join()===a+",district");console.log(g,h.length?h.map((i)=>i.state).join():"MISSING")}'
 ```
 
-Expect `assignments READY` and `studentAssignmentOverrides READY`. **STOP on `CREATING`, `NEEDS_REPAIR` or `MISSING`:** students would read "We couldn't load your work".
+Expect `assignments READY` and `studentAssignmentOverrides READY`. **STOP on anything else** (`CREATING`, `NEEDS_REPAIR`, `MISSING`): without them the list a student's sign-in reads fails, and students cannot start. `CREATING` means it is still being built: look again every ten minutes. For the other two the integrator decides.
 
 **What there is today, to compare with.** I write down, as a teacher: how many classes, how many lessons in Assignments. As the main administrator: how many students. In the private window, made-up student one: which lessons.
 
@@ -122,7 +130,7 @@ Put the names of those with a number before `carry none` in `labels.txt`, `assig
 
 `yes, label these <number of lines in labels.txt> collections before R4`
 
-`labels.sh` is R3's own: `. ~/mathmaster-r4/names.sh && cp ~/mathmaster-r3/labels.sh "$NOTES/"`. **CHECK:** or print it here whole.
+`labels.sh` is R3's own: `. ~/mathmaster-r4/names.sh && cp ~/mathmaster-r3/labels.sh "$NOTES/"`. It has `--browser-carries-district` in it: `grep -c browser-carries-district "$NOTES/labels.sh"` prints `1`. STOP otherwise.
 
 ```
 . ~/mathmaster-r4/names.sh && tmux new-session -d -s labels4
@@ -172,6 +180,8 @@ STOP if any of them names `database`. If the plan could not be made, STOP: do no
 **If the rules or the index changed, STOP before this:** the integrator reads the difference first. Expect: `Provenance OK`, exit 0. The steps are the parts of `parts.txt`, `hosting` last. `Plan only.`
 
 ## 5. The count that decides, and my yes
+
+**The two index commands of step 1 once more: READY twice, or STOP.**
 
 **From here until step 6 is done nobody saves anything in the app.**
 
