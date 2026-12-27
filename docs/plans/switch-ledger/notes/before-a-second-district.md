@@ -37,3 +37,17 @@ districts cannot be read just then, the event fails and is tried again. With bot
 
 Test: `tests/platform/lessonRules.test.mjs`, one case (one known district; the other side naming another; a second
 district known; the districts unreadable).
+
+## d. Two operator tools whose new records carried no district
+
+- `scripts/restore-question-repair-copies.mjs` (`scripts/lib/questionRepairRestore.mjs`): a run is one lesson's,
+  and its one `adminAuditLog` entry now carries that lesson's district; a lesson that names none gives it none.
+- `scripts/migrate-integrity-override-notes.mjs`: an incident it creates (`studentSupportEvents`) carries its
+  student's district, the roster row's own; a row that names none gives it none. The row's district is read with
+  the fields the tool already reads.
+
+Neither changes what either tool does to a grade. Not changed, and with the integrator as a question: the migration's
+own run entry in `adminAuditLog`, which is one entry for a run over the whole project and so has no one district.
+
+Tests: `tests/integration/repairCollapsedQuestions.test.mjs` (the entry's district is the lesson's) and
+`tests/integration/integrityNoteMigration.test.mjs` (a row that names a district, and one that names none).
