@@ -295,6 +295,40 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### One level on every screen, the "Above Level" rule and the small patches (`claude/lane-demo-school-administrator` at `00e0d1a1c`): seven TAKE, EV-2 and the rule CHANGES before the switch is turned on
+
+Base: the fourth set, tree `88e52fb3442d`. All nine checksums and all nine trees are as stated, to `593c515d0d1b`. Ledger exits 0, lint 0.
+
+| Patch | Verdict |
+| --- | --- |
+| EV-1, EV-1-VITE | TAKE |
+| EV-2 | **CHANGES** 1 and 2 below. Safe to merge as it is while `LESSON_WORK_ON_TEACHER_SCREENS` is off |
+| ABOVE-LEVEL-NEEDS-COURSE-LEVEL | **CHANGES** 3 and 4 below. The same: safe while off |
+| CLASSES-BEFORE-REPAIRS-2, MAINTENANCE-BOX, DELETE-BEHIND-MORE, COVERAGE-TABLE-PLAIN-WORDS, ON-TRACK-NOTHING-DONE-5-AFTER-EV | TAKE |
+
+**Changes, worst first**
+
+1. **With the switch on, each student's answer makes the teacher's page stand still longer.** Every grades snapshot builds every student again as a new object, and the counted levels are remembered by object, so all students are counted again for one answer. Demo school (240 students), time the page is blocked after one student's record is written, three tries, off then on: Weekly Path 421 to 708 ms, then 1219 to 1504; Grades 598 to 892, then 1374 to 1706; Parent Contacts, which shows no level, 335 to 387, then 1072 to 1176. In node, 165 students with 60 lessons of 15 questions: 3.2 s for one count (20 lessons: 1.1 s). Fix: keep the student object of a record that did not change (`docChanges()`), or remember by the record's content; count only on tabs that show a level; count the class on the screen, not the whole school.
+2. **"To review" in the new teacher view still reads the uncounted levels.** It is on the Action Center's tab, which loads full records. One class of 22: Weekly Path and Analytics say 8 are below level; To review says "No repeated academic pattern is large enough for a suggested group." The note and a comment in `lessonWorkOneLevel.test.mjs` say no such screen is left. Fix, tried here, after which it says "Course-access support, 8 students": hand To review `counted.learning`, and make its academic findings there with `academicFindingsFor` from those profiles. A test that reads `toReview`.
+3. **"Below Level" can stand beside "My Math Path: Enrichment / CCMR"** in the student panel. Not in the demo, whose lessons are all in today's format. In my data, 72 of 600, all with older-format lessons, which the Path does count; 12 the other way round ("Scaffold / repair" beside On Level). Each line is true; together they read as a contradiction. Fix: say on that line that My Math Path does not count these lessons. The words are the owner's.
+4. **Two sentences the rule makes untrue or unexplained.** (a) "On Level" from fewer than four course-level answers is grouped with "Grade-level work is holding. Nothing specific is in the way.": say there are too few course-level answers. (b) "Below Level" beside "Working difficulty: Band 4, the hardest questions they get right most of the time" (96 of 600 with band 3 or more; before the rule this could not happen without a foundation gap): give both counts, hard and course-level.
+5. Small: a test that Analytics hands its groups the counted profiles. With that broken the 50 tests stay green.
+
+**What I ran**
+
+- **Off:** built files the same as the fourth set's after EV-1, EV-1-VITE, EV-2 and the rule (781 compared, 0 real differences).
+- **On, first load:** student Home +34 bytes compressed on the end tree (+43 without the small patches): file names in a prefetch list and one export; no student file names the reader. Teacher Home +238 (+280). Both inside the budget. My gzip gives totals a few KB from the lane's.
+- **On, levels, my own data:** 600 students (older-format lessons, today's, both, modified questions, a student listed in two classes, one lesson only, excused work and a pass, nothing done). Students, the workspace's levels, Demand & Complexity, CCMR's course mastery and the panel: **0 differ**. With EV-1 alone 255 would. Panel opened from Home with the answers' detail stored apart: 9 of the 75 with modified questions differ, which is the lane's admitted exception. The students and lessons handed in are not changed.
+- **Reads:** Weekly Path, Grades, Analytics, Students in turn: 134 calls to the database off, 134 on. Three small code files more.
+- **Grades, weeks, questions:** `functions/` and `masteryEngine.js` untouched; plans, worksheets and the Path keep App's own profiles. No calculator, held grade or secure test is touched.
+- **Full platform suite on the end tree, in four parts:** 24,981 tests, 24,973 pass, 2 skipped, 6 fail, all six for a package this container lacks (red on main here too).
+- **Browser, end tree:** adminAnswerInSight, weeklyPathUnknown, privateControls (438 checks), lessonWorkProfile, dark mode (200 surfaces), accessibility (students, gradebook, weekly path, analytics, administration; 2 sizes): all exit 0.
+- **Maintenance box** by keyboard at 1366 light and 390 dark: closed on opening, attention said outside it, nothing inside reachable while closed, Space opens, Enter closes, no sideways scroll.
+- **Faults planted:** 12, 11 caught (the twelfth is point 5).
+- **My earlier points:** closed. Patch 10 counts questions, says the true rule, has its test and its note; patch 2 and the records name the owner's yes; the guide's untrue sentence, the names and the private matters are gone.
+
+**Not run:** other browser jobs, Safari, a real Chromebook, the emulators (no rule or function changes).
+
 ### Demo patch 2 on the R2 join (`claude/lane-district-r2-join` at `7aaf620ee9d1`, tree `5575355f0954`): TAKE
 
 - **It is the patch I took.** Every line added or removed in `functions/` is the same as in patch 2 (`358a0fb1842a`). The join adds one paragraph to the note, one test, and two ledger boxes.
