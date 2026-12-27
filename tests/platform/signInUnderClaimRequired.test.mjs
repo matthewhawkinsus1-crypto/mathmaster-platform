@@ -36,7 +36,7 @@ import { DISTRICT_FIELD, accountRecordPathFor, standInDistrictProfilesForTest, s
 
 const require = createRequire(import.meta.url);
 const {
-  FIRST_SIGN_IN_CALLABLES, INACTIVE_DISTRICT_REFUSAL, STUDENT_CLASS_HAS_NO_DISTRICT, currentDistrictRequest, settleFirstSignInFromRecord,
+  FIRST_SIGN_IN_CALLABLES, INACTIVE_DISTRICT_REFUSAL, STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_IN_NO_CLASS, standInActiveRecordIdsForTest, currentDistrictRequest, settleFirstSignInFromRecord,
   standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, withCallerDistrict,
 } = require('../../functions/lib/districtRequest.js');
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
@@ -70,6 +70,7 @@ const NOT_ASSIGNED = 'permission-denied: This account is not assigned to a distr
 // A student whose class names no district (studentRecordFromClass, the lead's ruling on R2: a student's district is
 // their class's, never their roster row's own).
 const CLASS_HAS_NONE = `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`;
+const IN_NO_CLASS = `permission-denied: ${STUDENT_IN_NO_CLASS}`;
 const ANOTHER = 'permission-denied: That record belongs to another district.';
 
 const schoolWithAdmin = (adminRecord) => new FakeFirestore({
@@ -498,7 +499,7 @@ test('SI2b: a first sign-in learns nothing of another district\'s ids, linked or
   });
 });
 
-test('SI2b: what a link is answered, and whether it is counted: today\'s order with the switch off, the class code proved first with it on', async () => {
+test('SI2b: what a link is answered, and whether it is counted: today\'s order with the switch off, the class code proved first with it on', async (t) => {
   const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
   const ALREADY_LINKED = 'already-exists: That student ID is already linked to a different Google account. Ask your teacher to unlink it.';
   const MISMATCH = 'permission-denied: That class code does not match the class assigned to this student ID.';
@@ -521,6 +522,9 @@ test('SI2b: what a link is answered, and whether it is counted: today\'s order w
   };
   // [case, the school, the id typed, { off: [answer, counted], on: [answer, counted] }] for a new account (no
   // district, no role) linking with A's class code JOIN. Off: today's words in every case (the audit's table).
+  let active = [HERE];
+  const restoreActive = standInActiveRecordIdsForTest(async () => active);
+  t.after(restoreActive);
   const cases = [
     ['1 own id, own code', () => {}, NEW_STUDENT, { off: [SERVED, 0], on: [SERVED, 0] }],
     ['2 own id linked elsewhere, own code', linked, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [ALREADY_LINKED, 1] }],
@@ -534,9 +538,10 @@ test('SI2b: what a link is answered, and whether it is counted: today\'s order w
     ['10 B\'s id, A\'s code', ofB, NEW_STUDENT, { off: [MISMATCH, 1], on: [NOT_ON_ROSTER, 1] }],
     ['11 B\'s id linked elsewhere, A\'s code', (db) => { ofB(db); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [NOT_ON_ROSTER, 1] }],
     ['12 own id, its row knows another Google account', (db) => row(db, { googleEmail: 'someone.else@students.example' }), NEW_STUDENT, { off: [NOT_THEIRS, 1], on: [NOT_THEIRS, 1] }],
-    // A row in no class has no district to be linked in (studentRecordFromClass, the lead's ruling on R2): refused,
-    // not counted (before the ruling, served with the switch on).
-    ['13 own id, a period-only code of the district', (db) => periodOnly(db, HERE), NEW_STUDENT, { off: [SERVED, 0], on: [CLASS_HAS_NONE, 0] }],
+    // A row in no class is in the one known district (the integrator's ruling of 2026-12-27): served, as with the
+    // switch off. Once a second district is active it is refused, not counted.
+    ['13 own id, a period-only code of the district', (db) => periodOnly(db, HERE), NEW_STUDENT, { off: [SERVED, 0], on: [SERVED, 0] }],
+    ['13b own id, a period-only code of the district, a second district active', (db) => { periodOnly(db, HERE); active = [HERE, OTHER]; }, NEW_STUDENT, { off: [SERVED, 0], on: [IN_NO_CLASS, 0] }],
     ['14 own id, a period-only code carrying no district', (db) => periodOnly(db, null), NEW_STUDENT, { off: [SERVED, 0], on: [NOT_ON_ROSTER, 1] }],
     // M5: the awaiting caller is judged by the code's CLASS, not by the code's own stamp: a code stamped A whose
     // class is stamped B, for a row of B in that class, is B's code.
@@ -551,6 +556,7 @@ test('SI2b: what a link is answered, and whether it is counted: today\'s order w
   for (const [name, arrange, studentId, expected] of cases) {
     for (const [label, switches] of [['off', SWITCHES_OFF], ['on', CLAIM_REQUIRED]]) {
       const db = january();
+      active = [HERE];
       arrange(db);
       // eslint-disable-next-line no-await-in-loop
       await withSwitches(switches, () => db, async () => {
