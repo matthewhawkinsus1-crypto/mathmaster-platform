@@ -28,7 +28,7 @@ Labelling a record brings it back to the lists: a lesson at once on an open page
 
 **The support line:** "Is a class, a lesson or a student missing since the update? Nothing is deleted. Tell us which one, and reload the page after we write back." Whoever answers runs the count for that collection (`scripts/backfill-district.mjs --count`). If it is not zero, they run the labelling and ask for a reload. If it is zero, the cause is something else.
 
-**The first load.** Measured exactly (`npm run budget:exact`'s build, in bytes, gzip), on main `7205e19b4`, R4 (row 8's screens included) against R3: sign-in 137,460 → 137,511 (+51); the student's Home 666,185 → 666,414 (+229); the teacher's Home 784,711 → 784,946 (+235). All three stay within the baseline.
+**The first load.** Measured exactly (`npm run budget:exact`'s build, in bytes, gzip), on next main with the promoted rules (`3e95be0f4`), R4 (row 8's screens included) against R3: sign-in 137,716 → 137,756 (+40); the student's Home 666,475 → 666,730 (+255); the teacher's Home 787,118 → 787,393 (+275). All three stay within the baseline.
 
 **The browser journeys with both switches on (gap 15 of the terminal prompts).** Run on this tree, 2026-12-26 and 27: every student and teacher journey of `.github/workflows/student-teacher-journeys.yml`, and `npm run test:district-switches-browser:emulator` (new: the real app signed in on the emulators beside a made-up second district, under today's rules and under the district's rules enforced). What broke, and is mended here:
 - a refused mastery read (above, row 8's My Math Path): main's newer journey asked for main's line on a student's page;
