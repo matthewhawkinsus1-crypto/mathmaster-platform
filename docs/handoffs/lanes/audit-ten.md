@@ -1372,7 +1372,7 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 
 **A second district.** A minute after its record turns active, a class with no label is refused at sign-in, in an open session with no label, and on lists. A session that already carries its label goes on. No label was left wrong, and the class itself is not written.
 
-**Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 22 faults planted across the two cuts, 21 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
+**Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
 
