@@ -41,7 +41,7 @@ const teardown = async () => {
     // eslint-disable-next-line no-await-in-loop
     const found = await db.collection(name).get();
     // eslint-disable-next-line no-await-in-loop
-    await Promise.all(found.docs.filter((doc) => doc.id.includes(P) || String(doc.data()?.studentId || '').startsWith(P)).map((doc) => doc.ref.delete()));
+    await Promise.all(found.docs.filter((doc) => doc.id.startsWith(P) || String(doc.data()?.studentId || '').startsWith(P)).map((doc) => doc.ref.delete()));
   }
   await Promise.all([STUDENT, MATE].map((id) => db.recursiveDelete(db.collection('grades').doc(id))));
 };
