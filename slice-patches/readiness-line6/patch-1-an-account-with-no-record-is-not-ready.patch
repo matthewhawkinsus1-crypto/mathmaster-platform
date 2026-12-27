@@ -1,0 +1,361 @@
+diff --git a/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md b/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md
+index f8020e45e..ba60bb376 100644
+--- a/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md
++++ b/docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md
+@@ -186,7 +186,7 @@ Any spell with the switches off since then leaves records without a district: ba
+    ```
+    node scripts/district-readiness.mjs --district <id> --project <the live project id> --expect issueDistrictClaim=true --json > <report.json>
+    ```
+-   Before the run, read line 6's counts for staff and students: the accounts that carry another district's label, and the accounts with no record to read. Line 6 can be READY with either above zero, and enforcement refuses those accounts.
++   Before the run, read line 6's counts for staff and students: the accounts that carry another district's label. Line 6 can be READY with that above zero, and with one district enforcement refuses those accounts. An account with neither the label nor a record to read makes line 6 NOT READY: put its record back, or disable or delete the account. A disabled one is counted and not judged.
+ 3. **The dry run** (reads, writes nothing):
+    ```
+    node scripts/set-district-rules-flag.mjs --project <the live project id> --district <id> --readiness <report.json>
+diff --git a/scripts/lib/districtClaimsBackfill.mjs b/scripts/lib/districtClaimsBackfill.mjs
+index 5ffcc0791..cc25e7c44 100644
+--- a/scripts/lib/districtClaimsBackfill.mjs
++++ b/scripts/lib/districtClaimsBackfill.mjs
+@@ -37,7 +37,7 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ 
+-import { DISTRICT_FIELD, accountDistrictId, signInClaims } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, accountDistrictId, namesNoDistrict, signInClaims } from '../../functions/shared/districtTenancy.mjs';
+ import { districtRecordReasons } from './districtBackfill.mjs';
+ 
+ export const CLAIMS_JOURNAL_FILE = 'claims-backfill-journal.json';
+@@ -118,9 +118,13 @@ const pagesOf = async function* (auth, pageSize, pageToken = undefined) {
+   } while (token);
+ };
+ 
+-/** DRY RUN (C1): counts only. Reads the account list and each account's record; writes nothing. */
++/**
++ * DRY RUN (C1): counts only. Reads the account list and each account's record; writes nothing. Two are parts of
++ * others: `noRecordDisabled` of noRecord (nobody can sign in with a disabled account), and `recordNamesNone` of
++ * wouldClaim (the account's record names no district).
++ */
+ export const countClaims = async ({ auth, db, district, pageSize = DEFAULT_CLAIMS_PACING.pageSize } = {}) => {
+-  const counts = { accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, couldNotBeClaimed: 0 };
++  const counts = { accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, noRecordDisabled: 0, recordNamesNone: 0, couldNotBeClaimed: 0 };
+   const key = { claim: 'wouldClaim', already: 'alreadyThisDistrict', stop: 'anotherDistrict', noRole: 'noRole', noRecord: 'noRecord', couldNot: 'couldNotBeClaimed' };
+   for await (const { users } of pagesOf(auth, pageSize)) {
+     for (const user of users) {
+@@ -129,7 +133,10 @@ export const countClaims = async ({ auth, db, district, pageSize = DEFAULT_CLAIM
+       const needsRecord = isText(claims.role) && claims[DISTRICT_FIELD] === undefined;
+       // eslint-disable-next-line no-await-in-loop
+       const record = needsRecord ? await readRecord(db, user) : null;
+-      counts[key[accountClaimVerdict(user, record, district).verdict]] += 1;
++      const { verdict } = accountClaimVerdict(user, record, district);
++      counts[key[verdict]] += 1;
++      if (verdict === 'noRecord' && user.disabled === true) counts.noRecordDisabled += 1;
++      if (verdict === 'claim' && namesNoDistrict(record[DISTRICT_FIELD])) counts.recordNamesNone += 1;
+     }
+   }
+   return counts;
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 748b97b1f..c23e6c22e 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -19,7 +19,8 @@
+  *                                  (refuseInactiveDistrict is a DISTRICT_TENANCY switch since the rehearsal lane's
+  *                                  piece 5 moved it from districtRecords.js)
+  *   6. accounts                    the claims tool's own count (scripts/lib/districtClaimsBackfill.mjs countClaims),
+- *                                  staff and students apart; COUNTS ONLY
++ *                                  staff and students apart, those with no record to read by whether they are
++ *                                  disabled; COUNTS ONLY
+  *   7. the rules' district flag    platformFlags/districtTenancy.enforced, read
+  *   8. known to the server         the server's own decision for a sign-in labelled with the district
+  *                                  (callerDistrictId), as the CODE IN THIS CHECKOUT makes it: a district with a
+@@ -123,7 +124,8 @@
+  * holds no targets. `--expect name=value` (a switch's name, or `enforced` for
+  * the rules' flag; true or false) adds a judged line for that switch, or judges
+  * line 7. Line 6 says NOTED for a district with no accounts yet (a new district
+- * has none before rostering), and judges accounts lacking the label NOT READY
++ * has none before rostering), and judges accounts lacking the label, and those
++ * with neither a label nor a record (unless disabled), NOT READY
+  * only when `--expect issueDistrictClaim=true` is given; otherwise it notes
+  * them. Every other line is READY or NOT READY, with why. The report is ready
+  * only when no line is NOT READY.
+@@ -439,7 +441,7 @@ const line = (number, topic, status, why, code = null, info = null) => ({ number
+  * report's `record` and `accounts` facts (scripts/lib/districtRulesFlag.mjs).
+  */
+ export const RECORD_CODES = Object.freeze({ NO_RECORD: 'no-record', NOT_VALID: 'not-valid', NOT_ACTIVE: 'not-active', ACTIVE: 'active' });
+-export const ACCOUNTS_CODES = Object.freeze({ NO_ACCOUNTS: 'no-accounts', NOT_JUDGED: 'not-judged', LACK_LABEL: 'lack-label', ALL_LABELLED: 'all-labelled' });
++export const ACCOUNTS_CODES = Object.freeze({ NO_ACCOUNTS: 'no-accounts', NOT_JUDGED: 'not-judged', LACK_LABEL: 'lack-label', NO_RECORD: 'no-record', ALL_LABELLED: 'all-labelled' });
+ 
+ /** The topic of line 6 for one kind of account ('staff' or 'students'). */
+ export const accountsTopic = (kind) => `accounts: ${kind}`;
+@@ -556,25 +558,34 @@ export const readinessLines = (facts) => {
+       `${onOff(actual)} in this checkout's code, expected ${onOff(expected)}. This is the code in this checkout, NOT what is deployed.`));
+   }
+ 
+-  // 6. Accounts: counts only.
++  // 6. Accounts: counts only. An account with neither the label nor a record to read is given no label by anything, so
++  // the rules refuse it everything once their switch is on: NOT READY, as one that lacks the label. One that is
++  // disabled is said, and not judged: nobody can sign in with it.
+   for (const [kind, counts] of Object.entries({ staff: facts.accounts.staff, students: facts.accounts.students })) {
+     const missing = counts.wouldClaim + counts.couldNotBeClaimed;
+-    const why = `${counts.alreadyThisDistrict} carry the district's label; ${counts.wouldClaim} belong to it by their record and do not; `
+-      + `${counts.couldNotBeClaimed} could not be told; ${counts.anotherDistrict} carry another district's; ${counts.noRecord} have no record to read`;
++    const disabled = counts.noRecordDisabled ?? 0;
++    const noRecord = counts.noRecord - disabled;
++    const namesNone = counts.recordNamesNone ? ` (${counts.recordNamesNone} by a record naming no district)` : '';
++    const why = `${counts.alreadyThisDistrict} carry the district's label; ${counts.wouldClaim} belong to it by their record and do not${namesNone}; `
++      + `${counts.couldNotBeClaimed} could not be told; ${counts.anotherDistrict} carry another district's; ${counts.noRecord} have no record to read${disabled ? ` (${disabled} of them disabled, not judged)` : ''}`
++      + (noRecord ? '. Nothing can label an account with no record: put its record back, or disable or delete the account' : '');
+     let status = READINESS.READY;
+     let note = '';
+     let code = ACCOUNTS_CODES.ALL_LABELLED;
+-    if (counts.alreadyThisDistrict + missing === 0) {
++    if (counts.alreadyThisDistrict + missing + noRecord === 0) {
+       status = READINESS.NOTED;
+       note = 'no accounts yet: ';
+       code = ACCOUNTS_CODES.NO_ACCOUNTS;
+-    } else if (missing && expect.issueDistrictClaim !== true) {
++    } else if ((missing || noRecord) && expect.issueDistrictClaim !== true) {
+       status = READINESS.NOTED;
+       note = 'some lack the label, not judged without --expect issueDistrictClaim=true: ';
+       code = ACCOUNTS_CODES.NOT_JUDGED;
+     } else if (missing) {
+       status = READINESS.NOT_READY;
+       code = ACCOUNTS_CODES.LACK_LABEL;
++    } else if (noRecord) {
++      status = READINESS.NOT_READY;
++      code = ACCOUNTS_CODES.NO_RECORD;
+     }
+     lines.push(line(6, accountsTopic(kind), status, `${note}${why}`, code));
+   }
+@@ -854,6 +865,7 @@ export const readinessReport = (facts) => {
+     lackLabel: counts.wouldClaim + counts.couldNotBeClaimed,
+     anotherDistrict: counts.anotherDistrict,
+     noRecord: counts.noRecord,
++    noRecordDisabled: counts.noRecordDisabled ?? 0,
+   });
+   return {
+     kind: READINESS_REPORT_KIND,
+diff --git a/scripts/lib/districtRulesFlag.mjs b/scripts/lib/districtRulesFlag.mjs
+index 22928cd8d..c6433b044 100644
+--- a/scripts/lib/districtRulesFlag.mjs
++++ b/scripts/lib/districtRulesFlag.mjs
+@@ -187,7 +187,9 @@ const HINT = ' (line 6 is judged only when the report is run with --expect issue
+  * (line 1, each line 6) disagree. Both are made from the same facts, so they
+  * cannot, unless something is wrong: such a report is refused, never read one
+  * way or the other. Compared as values: line 1's code against the record's
+- * found, valid and active; each line 6's "no-accounts" against its counts.
++ * found, valid and active; each line 6's "no-accounts" against its counts,
++ * and its READY against its accounts that have neither a label nor a record
++ * (a report of before line 6 judged those says READY beside them).
+  */
+ export const reportFactsReasons = (report) => {
+   const older = 'The readiness report holds no `record` and `accounts` facts, or no `code` on line 1 and line 6 (an older scripts/district-readiness.mjs made it): run it again.';
+@@ -204,10 +206,13 @@ export const reportFactsReasons = (report) => {
+   for (const entry of line6) {
+     const kind = kindOfTopic(entry.topic);
+     const counts = accounts[kind];
+-    if (!kind || !isPlainObject(counts) || !Number.isInteger(counts.carryLabel) || !Number.isInteger(counts.lackLabel)) {
++    const noRecord = (counts?.noRecord ?? NaN) - (counts?.noRecordDisabled ?? 0);
++    if (!kind || !isPlainObject(counts) || !Number.isInteger(counts.carryLabel) || !Number.isInteger(counts.lackLabel) || !Number.isInteger(noRecord) || noRecord < 0) {
+       disagree.push(`line 6 (${entry.topic}) has no counts`);
+-    } else if ((entry.code === ACCOUNTS_CODES.NO_ACCOUNTS) !== (counts.carryLabel + counts.lackLabel === 0)) {
+-      disagree.push(`line 6 (${entry.topic}) says "${entry.code}", its counts are ${counts.carryLabel} with the label and ${counts.lackLabel} without`);
++    } else if ((entry.code === ACCOUNTS_CODES.NO_ACCOUNTS) !== (counts.carryLabel + counts.lackLabel + noRecord === 0)) {
++      disagree.push(`line 6 (${entry.topic}) says "${entry.code}", its counts are ${counts.carryLabel} with the label and ${counts.lackLabel} without${noRecord ? `, and ${noRecord} with no record` : ''}`);
++    } else if (noRecord > 0 && entry.status === READINESS.READY) {
++      disagree.push(`line 6 (${entry.topic}) is READY, and ${noRecord} have neither a label nor a record`);
+     }
+   }
+   return disagree.length ? [`The readiness report's facts and its own lines disagree (${disagree.join('; ')}): it is refused. Run it again; if it repeats, the readiness tool is wrong.`] : [];
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index 5f2b8bfd3..7fcf33ec3 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -490,3 +490,36 @@ test('12. line 24, every staff account\'s own staff record (audit four\'s R5 ver
+   }
+   assert.deepEqual(await staffOf(), baseline, 'as it was');
+ });
++
++test('line 6: an account with neither the label nor a record is NOT READY, staff and students apart; disabled, it is said and not judged; no person in the output', async () => {
++  const topics = { staff: 'accounts: staff', students: 'accounts: students' };
++  const read = () => byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=true']).report);
++  const PLANTED = {
++    students: { uid: 'readiness-no-record-student', claims: { role: 'student', studentId: '7777001' }, secret: '7777001' },
++    staff: { uid: 'readiness-no-record-staff', email: 'readiness.no.record@example.test', claims: { role: 'teacher' }, secret: 'readiness.no.record@example.test' },
++  };
++  await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher', district: CURRENT });
++  try {
++    const clean = read();
++    assert.deepEqual([clean[topics.staff].status, clean[topics.students].status], ['ready', 'ready'], 'everybody labelled');
++    for (const [kind, planted] of Object.entries(PLANTED)) {
++      await auth.createUser({ uid: planted.uid, ...(planted.email ? { email: planted.email, emailVerified: true } : {}) }); // eslint-disable-line no-await-in-loop
++      await auth.setCustomUserClaims(planted.uid, planted.claims); // eslint-disable-line no-await-in-loop
++      const before = await everything(); // eslint-disable-line no-await-in-loop
++      const found = read();
++      assert.deepEqual([found[topics[kind]].status, found[topics[kind]].code], ['not ready', 'no-record'], kind);
++      assert.match(found[topics[kind]].why, / 1 have no record to read\. Nothing can label an account with no record/);
++      assert.equal(found[topics[kind === 'staff' ? 'students' : 'staff']].status, 'ready');
++      assert.ok(!JSON.stringify(found).includes(planted.secret) && !JSON.stringify(found).includes(planted.uid), 'no person in the output');
++      assert.deepEqual(await everything(), before, 'nothing was written'); // eslint-disable-line no-await-in-loop
++      await auth.updateUser(planted.uid, { disabled: true }); // eslint-disable-line no-await-in-loop
++      const disabled = read();
++      assert.equal(disabled[topics[kind]].status, 'ready');
++      assert.match(disabled[topics[kind]].why, / 1 have no record to read \(1 of them disabled, not judged\)$/);
++      await auth.deleteUser(planted.uid); // eslint-disable-line no-await-in-loop
++    }
++  } finally {
++    for (const { uid } of Object.values(PLANTED)) await auth.deleteUser(uid).catch(() => {}); // eslint-disable-line no-await-in-loop
++    await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
++  }
++});
+diff --git a/tests/platform/districtClaimsBackfill.test.mjs b/tests/platform/districtClaimsBackfill.test.mjs
+index 479d26558..726a8b156 100644
+--- a/tests/platform/districtClaimsBackfill.test.mjs
++++ b/tests/platform/districtClaimsBackfill.test.mjs
+@@ -84,7 +84,13 @@ test('C1: the dry run reads the accounts and their records and writes nothing; i
+   const auth = accounts();
+   const db = school();
+   const counts = await countClaims({ auth, db, district: CURRENT });
+-  assert.deepEqual(counts, { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, couldNotBeClaimed: 1 });
++  assert.deepEqual(counts, { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, noRecordDisabled: 0, recordNamesNone: 2, couldNotBeClaimed: 1 });
++  // Of those with no record, the disabled ones apart (nobody can sign in with one); a disabled account with a record is not among them.
++  const all = accounts();
++  const list = all.listUsers.bind(all);
++  all.listUsers = async (...args) => { const page = await list(...args); return { ...page, users: page.users.map((user) => (['h-no-student-record', 'b-student'].includes(user.uid) ? { ...user, disabled: true } : user)) }; };
++  const apart = await countClaims({ auth: all, db: school(), district: CURRENT });
++  assert.deepEqual([apart.noRecord, apart.noRecordDisabled], [2, 1]);
+   assert.deepEqual(auth.writes(), []);
+   assert.deepEqual([...new Set(db.calls.map((call) => call.op))], ['getAll'], 'the database is only read');
+   // The dry run counts the same with the switch off: it is not a write. Since release R2 the switch is on as
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index c1b7ea16a..18eb93e2c 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -10,7 +10,7 @@
+ //   4. the settings copy: not copied and differing documents named (field names only), else ready;
+ //   5. the switches: NOTED and said to be this checkout's; a switch named by --expect gets its own judged line;
+ //   6. accounts: staff and students apart, counts only; NOTED with none yet; accounts that belong and lack the
+-//      label are not ready only with --expect issueDistrictClaim=true, else NOTED;
++//      label, or have neither a label nor a record, are not ready only with --expect issueDistrictClaim=true, else NOTED;
+ //   7. the rules' flag: NOTED, or judged against --expect enforced=…;
+ //   --expect: only this checkout's switch names and `enforced`, only true or false, one value per name;
+ //   8. known to the server: the server's own decision for a sign-in labelled with the district;
+@@ -43,7 +43,7 @@ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.
+ import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
+ import { readinessReasons } from '../../scripts/lib/districtRulesFlag.mjs';
+ 
+-const counts = (overrides = {}) => ({ accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, couldNotBeClaimed: 0, ...overrides });
++const counts = (overrides = {}) => ({ accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, noRecordDisabled: 0, recordNamesNone: 0, couldNotBeClaimed: 0, ...overrides });
+ const READY_FACTS = () => ({
+   district: 'district-a',
+   project: 'demo-x',
+@@ -344,7 +344,7 @@ test('--expect: this checkout\'s switch names and enforced, true or false, one v
+ 
+ test('6. accounts: no accounts yet is noted; accounts lacking the label are noted unless --expect issueDistrictClaim=true', () => {
+   const facts = READY_FACTS();
+-  facts.accounts = { staff: counts(), students: counts({ anotherDistrict: 4, noRecord: 1 }) };
++  facts.accounts = { staff: counts(), students: counts({ anotherDistrict: 4, noRecord: 1, noRecordDisabled: 1 }) };
+   let lines = readinessLines(facts);
+   assert.deepEqual([topic(lines, 'accounts: staff').status, topic(lines, 'accounts: staff').why],
+     ['noted', 'no accounts yet: 0 carry the district\'s label; 0 belong to it by their record and do not; 0 could not be told; 0 carry another district\'s; 0 have no record to read']);
+@@ -370,9 +370,35 @@ test('6. accounts: staff and students apart, counts only; with --expect issueDis
+   assert.deepEqual([topic(lines, 'accounts: staff').status, topic(lines, 'accounts: staff').why],
+     ['not ready', '2 carry the district\'s label; 1 belong to it by their record and do not; 0 could not be told; 0 carry another district\'s; 0 have no record to read']);
+   assert.deepEqual([topic(lines, 'accounts: students').status, topic(lines, 'accounts: students').why],
+-    ['not ready', '5 carry the district\'s label; 0 belong to it by their record and do not; 1 could not be told; 2 carry another district\'s; 3 have no record to read']);
+-  facts.accounts.students = counts({ alreadyThisDistrict: 5, anotherDistrict: 2, noRecord: 3 });
+-  assert.equal(topic(readinessLines(facts), 'accounts: students').status, 'ready', 'another district\'s accounts and accounts with no record do not make it not ready');
++    ['not ready', '5 carry the district\'s label; 0 belong to it by their record and do not; 1 could not be told; 2 carry another district\'s; 3 have no record to read. Nothing can label an account with no record: put its record back, or disable or delete the account']);
++  facts.accounts.students = counts({ alreadyThisDistrict: 5, anotherDistrict: 2 });
++  assert.equal(topic(readinessLines(facts), 'accounts: students').status, 'ready', 'another district\'s accounts do not make it not ready');
++});
++
++test('6. accounts: one with neither the label nor a record is NOT READY with --expect issueDistrictClaim=true, staff and students apart; a disabled one is said and not judged', () => {
++  for (const [kind, other] of [['staff', 'students'], ['students', 'staff']]) {
++    const judged = (overrides, expect = { issueDistrictClaim: true }) => {
++      const facts = { ...READY_FACTS(), expect };
++      facts.accounts = { ...facts.accounts, [kind]: counts(overrides) };
++      const lines = readinessLines(facts);
++      assert.equal(topic(lines, `accounts: ${other}`).status, 'ready', 'the other kind is judged by its own');
++      const { status, code, why } = topic(lines, `accounts: ${kind}`);
++      return { status, code, why };
++    };
++    // The rehearsal's case: everybody else labelled, one with no record.
++    const found = judged({ alreadyThisDistrict: 2, noRecord: 1 });
++    assert.deepEqual([found.status, found.code], ['not ready', 'no-record'], kind);
++    assert.match(found.why, /; 1 have no record to read\. Nothing can label an account with no record: put its record back, or disable or delete the account$/);
++    assert.deepEqual([judged({ noRecord: 1 }).status, judged({ noRecord: 1 }).code], ['not ready', 'no-record'], 'the only account there is');
++    assert.deepEqual([judged({ alreadyThisDistrict: 2, noRecord: 1 }, {}).status, judged({ alreadyThisDistrict: 2, noRecord: 1 }, {}).code], ['noted', 'not-judged'], 'not judged without the expectation');
++    const disabled = judged({ alreadyThisDistrict: 2, noRecord: 2, noRecordDisabled: 2 });
++    assert.deepEqual([disabled.status, disabled.code], ['ready', 'all-labelled']);
++    assert.match(disabled.why, /; 2 have no record to read \(2 of them disabled, not judged\)$/);
++    assert.equal(judged({ alreadyThisDistrict: 2, noRecord: 2, noRecordDisabled: 1 }).status, 'not ready', 'one of two is not disabled');
++    const none = judged({ wouldClaim: 3, recordNamesNone: 2, noRecord: 1 });
++    assert.deepEqual([none.status, none.code], ['not ready', 'lack-label']);
++    assert.match(none.why, /; 3 belong to it by their record and do not \(2 by a record naming no district\); .*1 have no record to read/);
++  }
+ });
+ 
+ test('the report is not ready when any line is not, and the text says how many', () => {
+@@ -725,8 +751,8 @@ test('the report\'s facts: the record (found, valid, status, active) and line 6\
+   const ready = readinessReport({ ...READY_FACTS(), checkedAt: 'T' });
+   assert.deepEqual(ready.record, { found: true, valid: true, status: 'active', active: true });
+   assert.deepEqual(ready.accounts, {
+-    staff: { carryLabel: 3, lackLabel: 0, anotherDistrict: 0, noRecord: 0 },
+-    students: { carryLabel: 20, lackLabel: 0, anotherDistrict: 0, noRecord: 0 },
++    staff: { carryLabel: 3, lackLabel: 0, anotherDistrict: 0, noRecord: 0, noRecordDisabled: 0 },
++    students: { carryLabel: 20, lackLabel: 0, anotherDistrict: 0, noRecord: 0, noRecordDisabled: 0 },
+   });
+   const ended = readinessReport({
+     ...READY_FACTS(), checkedAt: 'T',
+@@ -734,8 +760,8 @@ test('the report\'s facts: the record (found, valid, status, active) and line 6\
+     accounts: { staff: counts({ wouldClaim: 1, couldNotBeClaimed: 2, anotherDistrict: 4, noRecord: 5 }), students: counts() },
+   });
+   assert.deepEqual(ended.record, { found: true, valid: true, status: 'ended', active: false });
+-  assert.deepEqual(ended.accounts.staff, { carryLabel: 0, lackLabel: 3, anotherDistrict: 4, noRecord: 5 });
+-  assert.deepEqual(ended.accounts.students, { carryLabel: 0, lackLabel: 0, anotherDistrict: 0, noRecord: 0 });
++  assert.deepEqual(ended.accounts.staff, { carryLabel: 0, lackLabel: 3, anotherDistrict: 4, noRecord: 5, noRecordDisabled: 0 });
++  assert.deepEqual(ended.accounts.students, { carryLabel: 0, lackLabel: 0, anotherDistrict: 0, noRecord: 0, noRecordDisabled: 0 });
+   assert.deepEqual(readinessReport({ ...READY_FACTS(), checkedAt: 'T', record: { found: true, status: 'active', problems: ['id must be lowercase.'], signIn: { allowed: true } } }).record,
+     { found: true, valid: false, status: 'active', active: false });
+   assert.deepEqual(readinessReport({ ...READY_FACTS(), checkedAt: 'T', record: { found: false } }).record, { found: false, valid: false, status: null, active: false });
+@@ -743,14 +769,15 @@ test('the report\'s facts: the record (found, valid, status, active) and line 6\
+ 
+ test('the machine-readable reason of line 1 and line 6 (`code`), beside the words', () => {
+   assert.deepEqual({ ...RECORD_CODES }, { NO_RECORD: 'no-record', NOT_VALID: 'not-valid', NOT_ACTIVE: 'not-active', ACTIVE: 'active' });
+-  assert.deepEqual({ ...ACCOUNTS_CODES }, { NO_ACCOUNTS: 'no-accounts', NOT_JUDGED: 'not-judged', LACK_LABEL: 'lack-label', ALL_LABELLED: 'all-labelled' });
++  assert.deepEqual({ ...ACCOUNTS_CODES }, { NO_ACCOUNTS: 'no-accounts', NOT_JUDGED: 'not-judged', LACK_LABEL: 'lack-label', NO_RECORD: 'no-record', ALL_LABELLED: 'all-labelled' });
+   const staff = (accounts, expect = {}) => {
+     const entry = topic(readinessLines({ ...READY_FACTS(), expect, accounts: { staff: accounts, students: counts({ alreadyThisDistrict: 1 }) } }), 'accounts: staff');
+     return [entry.status, entry.code];
+   };
+   assert.deepEqual(staff(counts({ alreadyThisDistrict: 2 })), ['ready', 'all-labelled']);
+   assert.deepEqual(staff(counts()), ['noted', 'no-accounts']);
+-  assert.deepEqual(staff(counts({ anotherDistrict: 3, noRecord: 1 })), ['noted', 'no-accounts'], 'accounts of another district or with no record are not this district\'s');
++  assert.deepEqual(staff(counts({ anotherDistrict: 3, noRecord: 1, noRecordDisabled: 1 })), ['noted', 'no-accounts'], 'accounts of another district, or disabled with no record, are not this district\'s');
++  assert.deepEqual(staff(counts({ alreadyThisDistrict: 2, noRecord: 1 }), { issueDistrictClaim: true }), ['not ready', 'no-record']);
+   assert.deepEqual(staff(counts({ alreadyThisDistrict: 2, wouldClaim: 1 })), ['noted', 'not-judged']);
+   assert.deepEqual(staff(counts({ couldNotBeClaimed: 1 }), { issueDistrictClaim: true }), ['not ready', 'lack-label']);
+   for (const entry of readinessLines(READY_FACTS()).filter((line) => ![1, 6].includes(line.number))) assert.equal(entry.code, undefined, `${entry.number} ${entry.topic}`);
+diff --git a/tests/platform/districtRulesFlag.test.mjs b/tests/platform/districtRulesFlag.test.mjs
+index c1d8a1d5d..ae80436cc 100644
+--- a/tests/platform/districtRulesFlag.test.mjs
++++ b/tests/platform/districtRulesFlag.test.mjs
+@@ -374,6 +374,19 @@ test('another district with a record: its record valid whatever its status, line
+     'The readiness report for district "district-b" (made T): its record is valid, lines 3 and 6 allow it. Its record is "active".');
+   assert.equal(dryRunReadinessLine({ district: 'district-a', made: 'T', named: true }), 'The readiness report for district "district-a" (made T) has lines 1, 3 and 6 READY.');
+ 
++  // An account with neither a label nor a record: the report as line 6 now judges it is refused by its line; one made
++  // before line 6 judged those (READY beside the count) is refused as disagreeing; a disabled one refuses nothing.
++  const withNoRecord = (kind, noRecord, noRecordDisabled, change) => {
++    const made = report({ accounts: { staff: counts(), students: counts(), [kind]: { ...counts(), noRecord, ...(noRecordDisabled === undefined ? {} : { noRecordDisabled }) } } });
++    made.lines = made.lines.map((entry) => (entry.topic === `accounts: ${kind}` ? { ...entry, ...change } : entry));
++    return readinessReasons({ report: made, project: PROJECT, district: DISTRICT, now: NOW }).join(' ');
++  };
++  for (const kind of ['staff', 'students']) {
++    assert.match(withNoRecord(kind, 1, 0, { status: READINESS.NOT_READY, code: 'no-record', why: '1 have no record to read' }), new RegExp(`^Readiness line 6 \\(accounts: ${kind}\\) is NOT READY: 1 have no record to read\\.$`));
++    assert.match(withNoRecord(kind, 1, undefined, {}), new RegExp(`facts and its own lines disagree \\(line 6 \\(accounts: ${kind}\\) is READY, and 1 have neither a label nor a record\\)`));
++    assert.equal(withNoRecord(kind, 2, 2, {}), '');
++    assert.match(withNoRecord(kind, 1, 2, {}), /has no counts/, 'more disabled than there are');
++  }
+   // A report whose facts and lines disagree, as a hand edit or a bug would leave it: refused, for the district named or another.
+   const flipped = otherReport({ status: 'ended' });
+   flipped.record.valid = false;
