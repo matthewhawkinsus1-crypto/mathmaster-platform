@@ -269,8 +269,6 @@ test('the sentences a teacher reads on the screens ask the district first', () =
     [`${T}AssignmentContentUpgradeModal.jsx`, 'Classroom', 'Student work and Classroom links were preserved.'],
     [`${T}AssignmentContentUpgradeModal.jsx`, 'Classroom', 'attempts, and Classroom posts.'],
     [`${T}LessonPreflightModal.jsx`, 'Classroom', 'notes and Google Classroom publishing details are ready.'],
-    [`${T}LessonPreflightModal.jsx`, 'Classroom', 'Google Classroom post and student notes.'],
-    [`${T}LessonPreflightModal.jsx`, 'Classroom', ' MathMaster saves the topic, post, grade settings'],
     [`${T}RecoveryUpgradeModal.jsx`, 'Classroom', 'due date or Classroom post changed.'],
     [`${T}RetroactiveAccommodationReview.jsx`, 'Classroom', 'Google Classroom sync has not been requested.'],
     [`${T}StudentSupportDashboard.jsx`, 'Gradebook', 'typed into TEAMS for that assignment.'],
@@ -298,7 +296,10 @@ test('without Google Classroom a teacher is offered no post, no topic and no syn
   const hidden = '{!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && ';
   const preflight = read('src/components/teacher/LessonPreflightModal.jsx');
   for (const what of ['<div><strong>Classroom topic:', '<div><strong>Assignment post:', 'publishingIntent.classroomPackage?.resourcesPost?.enabled !== false && <div>', '(\n      <details style={{ ...fieldsetStyle, padding: 0 }}>']) assert.ok(preflight.includes(hidden + what), what);
-  assert.match(preflight, /<strong>\{globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? 'Student notes\.' : '[^']*'\}<\/strong>\{globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? ' MathMaster saves the notes plan/);
+  // The box's first two pieces are the sentence about the post; the other district's own stand in their place, and the rest follows.
+  assert.match(preflight, /const NotesOnlyBox = [^\n]*\.\.\.\(lacksClassroom\(\)\n {2}\? \[createElement\('strong', null, 'Student notes\.'\), ' MathMaster saves the notes plan with this lesson\.[^\n]*, \.\.\.children\.slice\(2\)\]\n {2}: children\)\);/);
+  assert.match(preflight, /const LessonPlanBox = globalThis\.__SCREENS_FOLLOW_DISTRICT__ \? NotesOnlyBox : 'div';/);
+  assert.match(preflight, /<LessonPlanBox [^\n]*>\n {8}<strong>Google Classroom post and student notes\.<\/strong> MathMaster saves [^\n{]*\n {8}\{/);
   assert.match(preflight, /\{\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? publishingIntent\.lessonResources\?\.notesPdf\?\.enabled : publishingIntent\.classroomPackage \|\| /);
   const review = read('src/components/teacher/RetroactiveAccommodationReview.jsx');
   for (const what of ['<p>Classroom sync:', '<p>Classroom delivery:']) assert.ok(review.includes(hidden + what), what);

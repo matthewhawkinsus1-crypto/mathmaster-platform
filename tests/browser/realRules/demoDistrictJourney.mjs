@@ -272,6 +272,14 @@ try {
         const there = (await entry.count()) > 0;
         check(there, `the lesson menu has ${item}`);
         if (there) { await entry.evaluate((node) => node.click()); await look(item); }
+        if (there && item === 'Review / Edit Setup') {
+          const step = page.getByRole('button', { name: /Details/ }).first();
+          const open = await step.waitFor({ timeout: 15_000 }).then(() => true, () => false);
+          if (open) { await step.evaluate((node) => node.click()); await page.waitForTimeout(1500); }
+          const box = await page.locator('section[aria-label="Details"]').innerText({ timeout: 15_000 }).catch(() => '');
+          check(/Student notes\. MathMaster saves the notes plan with this lesson\./.test(box) && !/Classroom/.test(box), "the lesson check's Details speak of the notes alone", box.slice(0, 200));
+          await look("the lesson check's Details");
+        }
       }
     }
     /* The new teacher view: every place and tab, with a class chosen, folded parts opened, and one student's page. */

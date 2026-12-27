@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createElement, Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { MathMasterToolWrapper } from '../../platform/ToolWrapper';
 import { attemptLimitLabel, getEffectiveActivityPolicy } from '../../platform/policies/activityPolicies';
 import { PUBLICATION_STRATEGIES, planClassroomPublication } from '../../platform/publishing/publicationPlanner';
@@ -268,6 +268,12 @@ const StepBlockers = ({ blockers }) => {
     </div>
   );
 };
+
+// The box that says what is saved with a lesson. Its first two pieces are the sentence about the Google Classroom post: a
+// district without Google Classroom reads its own in their place (SCREENS_FOLLOW_DISTRICT, off: this is a plain div).
+const NotesOnlyBox = ({ children, ...box }) => createElement('div', box, ...(lacksClassroom()
+  ? [createElement('strong', null, 'Student notes.'), ' MathMaster saves the notes plan with this lesson. You still choose the classes and dates before anything is published.', ...children.slice(2)]
+  : children));
 
 export const LessonPreflightModal = ({
   assignmentV5,
@@ -1421,6 +1427,7 @@ export const LessonPreflightModal = ({
     }
   };
 
+  const LessonPlanBox = globalThis.__SCREENS_FOLLOW_DISTRICT__ ? NotesOnlyBox : 'div';
   const renderDetails = () => (
     <section aria-label="Details">
       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'details')} />}
@@ -1432,8 +1439,8 @@ export const LessonPreflightModal = ({
         <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} {...boxProblem(readiness, 'releaseAt')} style={inputStyle} /></label>
       </div>
 
-      <div style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
-        <strong>{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Student notes.' : 'Google Classroom post and student notes.'}</strong>{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? ' MathMaster saves the notes plan with this lesson. You still choose the classes and dates before anything is published.' : ' MathMaster saves the topic, post, grade settings and notes plan with this lesson. You still choose the classes and dates before anything is published.'}
+      <LessonPlanBox style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+        <strong>Google Classroom post and student notes.</strong> MathMaster saves the topic, post, grade settings and notes plan with this lesson. You still choose the classes and dates before anything is published.
         {(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? publishingIntent.lessonResources?.notesPdf?.enabled : publishingIntent.classroomPackage || publishingIntent.lessonResources?.notesPdf) && (
           <div style={{ marginTop: 9, padding: '9px 10px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-text)' }}>
             {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && <div><strong>Classroom topic:</strong> {publishingIntent.classroomPackage?.topic?.name || 'MathMaster will infer this from the folder.'}</div>}
@@ -1483,7 +1490,7 @@ export const LessonPreflightModal = ({
             {publishingAiMessage}
           </div>
         )}
-      </div>
+      </LessonPlanBox>
     </section>
   );
 
