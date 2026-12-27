@@ -424,6 +424,7 @@ Raised only; none of these holds a patch.
 | Eight test-and-check pull requests as one set (#981, #980, #979, #976, #973, #975, #977, #953) | `slice-patches/ci-set` at `bd3b0ab2a` | tree `037ea98fa34a` on main `7205e19b49f0` | TAKE. Owed before the package scripts load #977's guard: loaded before main's guard, it does not fail the test that tried. For #953, the owner's yes to the Playwright cache and the server log is to be named. |
 | The same set, patch 09 (order of the two guards) | `db0f03796e12` | tree `dc96ea62a77b` after 08 | TAKE. It mends the guard fault in the row above. |
 | The same set, patch 10 (emulator browser scripts by rule) | `a3127654be04` | tree `7c4ba5cc43bf` after 09; `e40c085483c5` on `54ecf00dc` | TAKE. Its scan for the Admin SDK misses most ways of loading it; the scan is not what protects the scripts, so it does not hold the set. |
+| The same set, patch 11 (the switch is read when asked) | `43668f761f38` | tree `a89c5d5085df` after 10; `a50f34838cc9` on `54ecf00dc` | TAKE. It takes out the scan named in the row above. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
