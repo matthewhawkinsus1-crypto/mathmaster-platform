@@ -410,3 +410,5 @@ Trees after 15: main `7205e19b49f0`, 12 to 15 by themselves
 `9ff64e9b6d70c19d323f87ce6d3fdb60fdc930d2`; next main `54ecf00dc`, by
 themselves `8b1681fdbac2bd8cd71e8af8c11d6f09b88394eb`, after 01 to 15
 `362963b9690db96ca8217792f2f252074453b8fa`.
+
+Audit seven on 15: TAKE, nothing owed (four plants in the product: other words red, no notice red, a Test that never takes full screen green as it should be, leaving full screen counted in neither view red). 12 to 15 go to the integrator together.
