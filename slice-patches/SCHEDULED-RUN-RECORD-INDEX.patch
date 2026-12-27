@@ -1,0 +1,61 @@
+From b40f11b43979b9f584216540bb0abb23fff45315 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 23:16:31 +0000
+Subject: [PATCH] Scheduled run record: keep 14 days by a time-to-live policy;
+ counts not indexed
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ firestore.indexes.json                           | 12 ++++++++++++
+ .../platform/scheduledRunRecordIndexes.test.mjs  | 16 ++++++++++++++++
+ 2 files changed, 28 insertions(+)
+ create mode 100644 tests/platform/scheduledRunRecordIndexes.test.mjs
+
+diff --git a/firestore.indexes.json b/firestore.indexes.json
+index f6534bdb5..70d944f85 100644
+--- a/firestore.indexes.json
++++ b/firestore.indexes.json
+@@ -719,6 +719,18 @@
+     }
+   ],
+   "fieldOverrides": [
++    {
++      "collectionGroup": "scheduledJobRuns",
++      "fieldPath": "expireAt",
++      "ttl": true,
++      "indexes": []
++    },
++    {
++      "collectionGroup": "scheduledJobRuns",
++      "fieldPath": "counts",
++      "ttl": false,
++      "indexes": []
++    },
+     {
+       "collectionGroup": "grades",
+       "fieldPath": "gradesByAssignment",
+diff --git a/tests/platform/scheduledRunRecordIndexes.test.mjs b/tests/platform/scheduledRunRecordIndexes.test.mjs
+new file mode 100644
+index 000000000..1fc6452b6
+--- /dev/null
++++ b/tests/platform/scheduledRunRecordIndexes.test.mjs
+@@ -0,0 +1,16 @@
++// The scheduled run records' time-to-live policy and the field they are kept by
++// (functions/lib/scheduledRunRecord.js). Deployed apart from the code.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++const read = (file) => fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++
++test('a record is deleted by a time-to-live policy on expireAt, and its counts are not indexed', () => {
++  const overrides = JSON.parse(read('firestore.indexes.json')).fieldOverrides.filter((entry) => entry.collectionGroup === 'scheduledJobRuns');
++  assert.deepEqual(overrides, [
++    { collectionGroup: 'scheduledJobRuns', fieldPath: 'expireAt', ttl: true, indexes: [] },
++    { collectionGroup: 'scheduledJobRuns', fieldPath: 'counts', ttl: false, indexes: [] },
++  ]);
++  assert.match(read('functions/lib/scheduledRunRecord.js'), /expireAt: Timestamp\.fromMillis\(/);
++});
+-- 
+2.43.0
+
