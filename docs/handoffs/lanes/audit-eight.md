@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Demo district patch 9, my points on 7 and 8 (`claude/lane-demo-district-rehearsal` at `0881e0e58`): TAKE
+
+On main `7205e19b49f0` with 6, 7 and 8: checksum `d6db132b3ee0` and tree `3daf847ec284`, as stated. Ledger 0, lint 0. Every hunk read.
+
+- The three sentences are fixed, and both faults that stayed green are now caught (a student of an unknown district, the reworded Recovery sentence). Two more faults planted in the new places, both caught.
+- **Off:** 779 built files compared with main's, 0 real differences.
+- **Ran:** 372 platform tests in 17 files, 0 fail; patches 3 to 9 on R2 `2cac729c3`, no conflict, the two changed test files pass.
+- **Still open before the switch goes on:** a student of another district waits at sign-in with no time limit (gap 18 on the lane's page).
+
+**Not run:** the whole platform suite; the browser journey again (only words changed since patch 8).
+
 ### Demo district patch 8, a teacher's sentences (`claude/lane-demo-district-rehearsal` at `2d0e479c8`): TAKE, three sentences missed
 
 On main `7205e19b49f0` with 6 and 7: checksum `3579be1518d8` and tree `c0808a5c490d`, as stated. Ledger 0, lint 0.
