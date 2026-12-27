@@ -1,0 +1,239 @@
+From 7b160bda52ec91a89a72345be5966812817c0b6c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 17:35:07 +0000
+Subject: [PATCH 5/6] Lesson classes saved in steps: a try that finds nothing
+ missing says so
+
+While "Try the rest again?" stands open the missing classes can get onto
+the lesson another way (a colleague, a second tab, or a last step that
+was saved with its reply lost). The try then read the full list back and
+told the teacher "These do NOT have it: ." and to add those classes
+again, which makes a second lesson when no class lacks the first.
+
+Now: every class asked for on the lesson and no other is a finished
+save, with nothing said. Nothing missing but a class still to come off,
+or a colleague's class there too: the teacher is told which classes have
+it, and is not told to add any again. A class really missing is said as
+before.
+
+The many-class journeys find a class's checkbox whether or not its label
+goes on with a period, and run in the journeys workflow from here on.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../workflows/student-teacher-journeys.yml    |  8 +++
+ .../notes/lesson-classes-saved-in-steps.md    | 26 +++++++++
+ .../authoring/assignmentClassSaves.js.json    |  6 +-
+ .../authoring/assignmentClassSaves.js         | 14 ++++-
+ .../teacherWorkflow/manyClassJourneys.mjs     | 10 ++--
+ tests/platform/assignmentClassSaves.test.mjs  | 56 +++++++++++++++++++
+ 6 files changed, 112 insertions(+), 8 deletions(-)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index bb76e97c6..357f9be20 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -376,6 +376,14 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
++      # A lesson given to more classes than one save carries: the three saves that
++      # name a lesson's classes, pressed as a teacher presses them, whole and with
++      # a step refused, and "Try the rest again".
++      - name: A lesson's classes are saved in steps, and a refused step is said
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/manyClassJourneys.mjs
+ 
+   # Case review and held Recovery, on a runner of their own (see teacher).
+   teacher-case-review:
+diff --git a/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md b/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
+index 46967aece..4bb7b3eb2 100644
+--- a/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
++++ b/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
+@@ -133,3 +133,29 @@ Tests: `tests/platform/assignmentClassSaves.test.mjs` (the shares, over every
+ shape of up to five versions; the steps from a share) and
+ `tests/rules/publishFirstCommitFits.test.mjs` (the planned commits and every
+ later step, sent to both rules files, with district enforcement off and on).
++
++## A try that finds nothing missing
++
++While the question "Try the rest again?" stands open, the missing classes can
++get onto the lesson another way: a colleague or a second tab adds them, or the
++last step was saved and only its reply was lost. The try reads the lesson
++first, as before, and writes nothing when the list is not what this save last
++wrote. What it then says depends on what it read:
++
++- every class asked for is on the lesson and no other: the save is finished.
++  No error, no warning;
++- nothing is missing, but a class the teacher took off is still on it, or a
++  colleague's class is there too: the teacher is told which classes have it
++  (and which is still to come off), and is NOT told to "add those classes
++  again", which would make a second lesson when no class lacks the first;
++- a class is still missing: said as before, with the warning about a copy.
++
++`tests/browser/teacherWorkflow/manyClassJourneys.mjs` (M1 to M10) is not part
++of `npm test`. It runs in the `student-teacher-journeys` workflow (job `teacher`,
++which has the time for it) from this change on, and is run by hand after every re-cut of these patches:
++
++    npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++    node tests/browser/teacherWorkflow/manyClassJourneys.mjs
++
++Its checkboxes are found by class name whether or not the label goes on with
++" · Period N" (the label lost that ending on `main`).
+diff --git a/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json b/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
+index cc57cdf57..1f775410d 100644
+--- a/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
++++ b/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
+@@ -5,8 +5,12 @@
+ {"key":"23d18846138c3d9b","at":"+124,18","box":"a","what":"The question put to a teacher when a save in steps stopped: which classes have the lesson, which do not yet, and \"Try the rest again? It finishes this same lesson; no copy is made.\" (the owner's yes to Q408; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"2938734dd06d6f40","at":"+86,45","box":"a","what":"The button \"Try the rest again\" and the retry itself: only the steps not saved are written, to the same lesson, with the same writes; asked after every refusal; nothing written if the lesson's classes changed meanwhile, with the sentence that says so (the owner's yes to Q408 and Q417; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"3bf08af3b6535222","at":"+62,2","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
++{"key":"3c1482d9114d1ad7","at":"+164,6","box":"d","what":"Fix: a try after a stopped save that finds every class asked for already on the lesson, and no other, is a finished save with nothing said; when nothing is missing (a class still to come off, or a colleague's class there too) the teacher is no longer told \"These do NOT have it: .\" and to add those classes again, which makes a second lesson (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs)"},
++{"key":"6329e63170a907ef","at":"+205","box":"d","what":"Fix: a try after a stopped save that finds every class asked for already on the lesson, and no other, is a finished save with nothing said; when nothing is missing (a class still to come off, or a colleague's class there too) the teacher is no longer told \"These do NOT have it: .\" and to add those classes again, which makes a second lesson (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs)"},
+ {"key":"8c39897f11844c85","at":"+74,6","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
+ {"key":"8ed26259f48c9648","at":"+80","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"a09ba16367b157ce","at":"+1,88 (added)","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): a save of more classes than one save carries is split, and a refused part is said plainly. No change within the limit: one write of the same list and fields when a create names six classes or fewer, or an edit adds five or fewer. A lesson's stored first class stays first until the last step, so the teacher is still its first class's teacher at every step"},
+-{"key":"d43cbcb190a30caf","at":"+87","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."}
++{"key":"d43cbcb190a30caf","at":"+87","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
++{"key":"d789b42de1b0b2eb","at":"+200,4","box":"d","what":"Fix: a try after a stopped save that finds every class asked for already on the lesson, and no other, is a finished save with nothing said; when nothing is missing (a class still to come off, or a colleague's class there too) the teacher is no longer told \"These do NOT have it: .\" and to add those classes again, which makes a second lesson (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs)"},
++{"key":"e769050cb5938581","at":"+172","box":"d","what":"Fix: a try after a stopped save that finds every class asked for already on the lesson, and no other, is a finished save with nothing said; when nothing is missing (a class still to come off, or a colleague's class there too) the teacher is no longer told \"These do NOT have it: .\" and to add those classes again, which makes a second lesson (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs)"}
+ ]
+diff --git a/src/platform/authoring/assignmentClassSaves.js b/src/platform/authoring/assignmentClassSaves.js
+index f5ff3564f..9e1c8072e 100644
+--- a/src/platform/authoring/assignmentClassSaves.js
++++ b/src/platform/authoring/assignmentClassSaves.js
+@@ -161,9 +161,15 @@ export const saveLaterClassStepsOrAsk = async ({ steps, write, ask, readStored }
+       const wrote = outcome.savedClassIds;
+       if (!Array.isArray(stored) || now.length !== wrote.length || now.some((id, index) => id !== wrote[index])) {
+         const whole = steps.at(-1);
++        const notSavedClassIds = whole.filter((id) => !now.includes(id));
++        // The lesson already holds every class asked for and no other (a colleague or a second tab added the
++        // rest, or the last step was saved and only its reply was lost): the save is finished, with nothing to say.
++        if (!notSavedClassIds.length && new Set(now).size === new Set(whole).size) {
++          return { savedClassIds: now, notSavedClassIds: [], error: null };
++        }
+         return {
+           savedClassIds: now,
+-          notSavedClassIds: whole.filter((id) => !now.includes(id)),
++          notSavedClassIds,
+           // Only a class this save was holding: one a colleague put on is theirs, not one to take off.
+           stillOnClassIds: (outcome.stillOnClassIds || []).filter((id) => now.includes(id)),
+           error: new Error(CLASSES_CHANGED_MEANWHILE),
+@@ -191,8 +197,12 @@ export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, stillO
+     : stillOn.length === 1 ? ` ${stillOn[0]} is still on it. Open Dates & Classes and take it off again.`
+       : ` ${stillOn.slice(0, -1).join(', ')} and ${stillOn.at(-1)} are still on it. Open Dates & Classes and take them off again.`;
+   const one = notSavedClassIds.length === 1;
++  const why = error?.message ? `\n(${error.message})` : '';
++  // No class is missing (one is still to come off, or a colleague's class is on it too): nothing to add again,
++  // so nothing is said about adding, which would make a second lesson.
++  if (!notSavedClassIds.length) return `${has}${still}${why}`;
+   // Adding them again there makes a second lesson for them; the teacher is told before they find two.
+-  return `${has}${still} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${one ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${one ? 'it' : 'them'}.${error?.message ? `\n(${error.message})` : ''}`;
++  return `${has}${still} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${one ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${one ? 'it' : 'them'}.${why}`;
+ };
+ 
+ /**
+diff --git a/tests/browser/teacherWorkflow/manyClassJourneys.mjs b/tests/browser/teacherWorkflow/manyClassJourneys.mjs
+index da3e86409..04a7afd64 100644
+--- a/tests/browser/teacherWorkflow/manyClassJourneys.mjs
++++ b/tests/browser/teacherWorkflow/manyClassJourneys.mjs
+@@ -193,8 +193,8 @@ for (const [armed, again] of [[false, false], [true, false], [true, true]]) {
+     await menu.click();
+     await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
+     await page.waitForTimeout(500);
+-    await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)} ·`) }).uncheck();
+-    for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
++    await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)}( ·|$)`) }).uncheck();
++    for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)}( ·|$)`) }).check();
+     const before = await lessons(page);
+     await begin(page);
+     if (armed) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
+@@ -282,8 +282,8 @@ if (wanted('M11')) {
+   await menu.click();
+   await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
+   await page.waitForTimeout(500);
+-  await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)} ·`) }).uncheck();
+-  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
++  await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)}( ·|$)`) }).uncheck();
++  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)}( ·|$)`) }).check();
+   const before = await lessons(page);
+   await begin(page);
+   await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
+@@ -316,7 +316,7 @@ if (wanted('M7')) {
+   await menu.click();
+   await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
+   await page.waitForTimeout(500);
+-  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
++  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)}( ·|$)`) }).check();
+   const before = await lessons(page);
+   const was = JSON.stringify(await store(page, key));
+   await begin(page);
+diff --git a/tests/platform/assignmentClassSaves.test.mjs b/tests/platform/assignmentClassSaves.test.mjs
+index 7604e7bc9..e74b10b26 100644
+--- a/tests/platform/assignmentClassSaves.test.mjs
++++ b/tests/platform/assignmentClassSaves.test.mjs
+@@ -480,3 +480,59 @@ test('the steps of a version that names fewer than six first: the first step is
+   // A lesson that already has classes is not a publish: the share is not looked at.
+   assert.deepEqual(classSaveSteps({ storedClassIds: ['c1'], nextClassIds: asked, firstRoom: 2 }).map((step) => step.length), [6, 11, 13]);
+ });
++
++// WHILE THE QUESTION STOOD OPEN THE MISSING CLASSES GOT ONTO THE LESSON ANOTHER WAY (a colleague or a second tab
++// added them, or the last step was saved and only its reply was lost). Nothing is missing, so the teacher is never
++// sent to "add those classes again", which makes a second lesson (audit nine's finding on the retry).
++test('a try that finds every class asked for already on the lesson, and no other, is a finished save: no error, nothing to say', async () => {
++  const refused = new Error('Missing or insufficient permissions.');
++  const asked = ids(8);
++  const steps = classSaveSteps({ storedClassIds: [], nextClassIds: asked });
++  assert.deepEqual(steps.map((step) => step.length), [6, 8]);
++  for (const stored of [asked, [...asked].reverse()]) {
++    const written = [];
++    // eslint-disable-next-line no-await-in-loop
++    const outcome = await saveLaterClassStepsOrAsk({
++      steps, write: async (classIds) => { written.push(classIds); throw refused; }, ask: async () => true, readStored: async () => stored,
++    });
++    assert.deepEqual(outcome, { savedClassIds: stored, notSavedClassIds: [], error: null });
++    assert.equal(written.length, 1, 'the refused step, and nothing after the re-read');
++  }
++  // The same when the change also took a class off and it is off: the lesson is the list asked.
++  const moved = classSaveSteps({ storedClassIds: ['old'], nextClassIds: asked });
++  const done = await saveLaterClassStepsOrAsk({ steps: moved, write: async () => { throw refused; }, ask: async () => true, readStored: async () => asked });
++  assert.deepEqual(done, { savedClassIds: asked, notSavedClassIds: [], error: null });
++});
++
++test('nothing missing but a class still to come off, or a colleague\'s class there too: still said, and never "add those classes again"', async () => {
++  const refused = new Error('Missing or insufficient permissions.');
++  const asked = ids(8);
++  const classes = [...asked, 'old', 'theirs'].map((classId) => ({ classId, name: `Class ${classId}` }));
++  const noAddAgain = (message) => {
++    assert.doesNotMatch(message, /do NOT have it|add (that class|those classes) again|separate copy/);
++    assert.ok(message.endsWith(`\n(${CLASSES_CHANGED_MEANWHILE})`), message);
++  };
++  // The class the teacher took off is held in first place until the last step; here everything asked is on, and so is it.
++  const moved = classSaveSteps({ storedClassIds: ['old'], nextClassIds: asked });
++  assert.equal(moved[0][0], 'old');
++  const held = await saveLaterClassStepsOrAsk({ steps: moved, write: async () => { throw refused; }, ask: async () => true, readStored: async () => ['old', ...asked] });
++  assert.deepEqual(held.notSavedClassIds, []);
++  assert.deepEqual(held.stillOnClassIds, ['old']);
++  assert.equal(held.error.message, CLASSES_CHANGED_MEANWHILE);
++  const heldWords = classesNotSavedMessage({ ...held, classes });
++  noAddAgain(heldWords);
++  assert.equal(heldWords, `These classes have it now: Class old, ${asked.map((id) => `Class ${id}`).join(', ')}. Class old is still on it. Open Dates & Classes and take it off again.\n(${CLASSES_CHANGED_MEANWHILE})`);
++  // A colleague's class is on the lesson as well as every class asked: theirs is not one to take off, and nothing is missing.
++  const steps = classSaveSteps({ storedClassIds: [], nextClassIds: asked });
++  const theirs = await saveLaterClassStepsOrAsk({ steps, write: async () => { throw refused; }, ask: async () => true, readStored: async () => [...asked, 'theirs'] });
++  assert.deepEqual(theirs.notSavedClassIds, []);
++  assert.deepEqual(theirs.stillOnClassIds, []);
++  assert.equal(theirs.error.message, CLASSES_CHANGED_MEANWHILE);
++  const theirWords = classesNotSavedMessage({ ...theirs, classes });
++  noAddAgain(theirWords);
++  assert.equal(theirWords, `These classes have it now: ${[...asked, 'theirs'].map((id) => `Class ${id}`).join(', ')}.\n(${CLASSES_CHANGED_MEANWHILE})`);
++  // A class really missing is still said, with the warning about a second lesson, as before.
++  const missing = await saveLaterClassStepsOrAsk({ steps, write: async () => { throw refused; }, ask: async () => true, readStored: async () => asked.slice(0, 7) });
++  assert.deepEqual(missing.notSavedClassIds, ['c8']);
++  assert.match(classesNotSavedMessage({ ...missing, classes }), /These do NOT have it: Class c8\. Open Dates & Classes on this assignment and add that class again\. MathMaster will make a separate copy of this lesson for it\./);
++});
+-- 
+2.43.0
+

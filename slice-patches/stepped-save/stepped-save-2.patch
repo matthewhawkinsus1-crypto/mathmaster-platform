@@ -1,0 +1,201 @@
+From cb057a042a2657dbdd695b7c8c1d9b19343871d3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:58:23 +0000
+Subject: [PATCH 2/6] Lesson classes saved in steps: say what a stopped save
+ left undone
+
+After a save that stopped part-way, the teacher is now told two more
+things, in the owner's words (Q371):
+
+- a class they took off that is still on the lesson, by name, and to
+  take it off again (the lesson's first class is held until the last
+  step, so a stopped save leaves it on);
+- that adding the left-off classes again in Dates & Classes makes a
+  separate copy of the lesson for them.
+
+Words only: what is saved, in what order and what is refused are
+unchanged. A save that finishes says nothing new.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../notes/lesson-classes-saved-in-steps.md    |  9 ++++
+ .../authoring/assignmentClassSaves.js.json    |  6 ++-
+ .../authoring/assignmentClassSaves.js         | 20 ++++++--
+ .../teacherWorkflow/manyClassJourneys.mjs     |  8 +++-
+ tests/platform/assignmentClassSaves.test.mjs  | 48 +++++++++++++++++--
+ 5 files changed, 81 insertions(+), 10 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md b/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
+index cc3e60c18..30db5e10c 100644
+--- a/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
++++ b/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
+@@ -78,3 +78,12 @@ once whole and once with the second write refused (M1 to M7). It is not in
+   stands beside (a shared lesson included).
+ - A step that fails for a reason other than a refusal (the connection drops)
+   is reported the same way, with the error's own words after it.
++
++## The words after a save that stopped part-way (owner's yes to Q371, 24 December)
++
++Two things the first words left unsaid, raised by the audit that read this change.
++
++- A class the teacher took off can still be on the lesson when the save stops: the lesson's first class is held in first place until the last step. The message listed it among the classes that have the lesson and said nothing more, so the removal read as done. It now says so by name: "Period 1 is still on it. Open Dates & Classes and take it off again."
++- Adding the left-off classes again in Dates & Classes makes a second lesson for them. The message now says so before the teacher finds two: "MathMaster will make a separate copy of this lesson for them." (for one class, "for it").
++
++Words only. What is saved, in what order, and what is refused are unchanged. Making "add again" finish the same lesson, so that there is one lesson and not two, is a separate change with its own design and is not here.
+diff --git a/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json b/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
+index 07b41522b..c238a7f0b 100644
+--- a/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
++++ b/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"a09ba16367b157ce","at":"+1,88 (added)","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): a save of more classes than one save carries is split, and a refused part is said plainly. No change within the limit: one write of the same list and fields when a create names six classes or fewer, or an edit adds five or fewer. A lesson's stored first class stays first until the last step, so the teacher is still its first class's teacher at every step"}
++{"key":"222fe159ed824922","at":"+94,8","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
++{"key":"3bf08af3b6535222","at":"+62,2","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
++{"key":"8c39897f11844c85","at":"+74,6","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
++{"key":"a09ba16367b157ce","at":"+1,88 (added)","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): a save of more classes than one save carries is split, and a refused part is said plainly. No change within the limit: one write of the same list and fields when a create names six classes or fewer, or an edit adds five or fewer. A lesson's stored first class stays first until the last step, so the teacher is still its first class's teacher at every step"},
++{"key":"d43cbcb190a30caf","at":"+87","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."}
+ ]
+diff --git a/src/platform/authoring/assignmentClassSaves.js b/src/platform/authoring/assignmentClassSaves.js
+index f2f338905..126995dd4 100644
+--- a/src/platform/authoring/assignmentClassSaves.js
++++ b/src/platform/authoring/assignmentClassSaves.js
+@@ -59,6 +59,8 @@ export const periodsOfClassIds = (classIds, classes) => [...new Set((Array.isArr
+  * Run the steps after the first. `write(classIds)` saves one step. Stops at
+  * the first step that is refused, and says what was saved and what was not:
+  *   { savedClassIds, notSavedClassIds, error }   (error null when every step was saved)
++ * A save that stopped also says which classes the teacher took off are still on
++ * the lesson (`stillOnClassIds`): the first class is held until the last step.
+  */
+ export const saveLaterClassSteps = async ({ steps, write }) => {
+   let savedClassIds = steps[0] || [];
+@@ -69,7 +71,12 @@ export const saveLaterClassSteps = async ({ steps, write }) => {
+       await write(step);
+     } catch (error) {
+       const whole = steps.at(-1);
+-      return { savedClassIds, notSavedClassIds: whole.filter((id) => !savedClassIds.includes(id)), error };
++      return {
++        savedClassIds,
++        notSavedClassIds: whole.filter((id) => !savedClassIds.includes(id)),
++        stillOnClassIds: savedClassIds.filter((id) => !whole.includes(id)),
++        error,
++      };
+     }
+     savedClassIds = step;
+   }
+@@ -77,12 +84,19 @@ export const saveLaterClassSteps = async ({ steps, write }) => {
+ };
+ 
+ /** Words for the teacher when some classes were not saved. */
+-export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, classes, error }) => {
++export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, stillOnClassIds, classes, error }) => {
+   const nameOf = (classId) => {
+     const entry = (Array.isArray(classes) ? classes : []).find((item) => item?.classId === classId);
+     return entry?.name || entry?.period || classId;
+   };
+   // Both lists by name: the classes that have it can already open it.
+   const has = savedClassIds.length ? `These classes have it now: ${savedClassIds.map(nameOf).join(', ')}.` : 'No class has it yet.';
+-  return `${has} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${notSavedClassIds.length === 1 ? 'that class' : 'those classes'} again.${error?.message ? `\n(${error.message})` : ''}`;
++  // A class the teacher took off that is still on the lesson: said, or the removal reads as done.
++  const stillOn = (Array.isArray(stillOnClassIds) ? stillOnClassIds : []).map(nameOf);
++  const still = !stillOn.length ? ''
++    : stillOn.length === 1 ? ` ${stillOn[0]} is still on it. Open Dates & Classes and take it off again.`
++      : ` ${stillOn.slice(0, -1).join(', ')} and ${stillOn.at(-1)} are still on it. Open Dates & Classes and take them off again.`;
++  const one = notSavedClassIds.length === 1;
++  // Adding them again there makes a second lesson for them; the teacher is told before they find two.
++  return `${has}${still} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${one ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${one ? 'it' : 'them'}.${error?.message ? `\n(${error.message})` : ''}`;
+ };
+diff --git a/tests/browser/teacherWorkflow/manyClassJourneys.mjs b/tests/browser/teacherWorkflow/manyClassJourneys.mjs
+index f432bc04b..ea45b26c4 100644
+--- a/tests/browser/teacherWorkflow/manyClassJourneys.mjs
++++ b/tests/browser/teacherWorkflow/manyClassJourneys.mjs
+@@ -132,7 +132,11 @@ const WHOLE = [FIRST, ...ADDED];
+ const SWAP_STEP_ONE = [FIRST, ...ADDED.slice(0, 5)];
+ const partWordsOf = (stepOne, whole) => {
+   const notSaved = whole.filter((classId) => !stepOne.includes(classId));
+-  return `These classes have it now: ${stepOne.map(nameOf).join(', ')}. These do NOT have it: ${notSaved.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add those classes again.`;
++  // A class taken off that the stopped save left on is said by name (the held first class).
++  const stillOn = stepOne.filter((classId) => !whole.includes(classId));
++  const still = stillOn.length === 1 ? ` ${nameOf(stillOn[0])} is still on it. Open Dates & Classes and take it off again.` : '';
++  if (stillOn.length > 1) throw new Error('this journey has one held class at most');
++  return `These classes have it now: ${stepOne.map(nameOf).join(', ')}.${still} These do NOT have it: ${notSaved.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${notSaved.length === 1 ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${notSaved.length === 1 ? 'it' : 'them'}.`;
+ };
+ 
+ const check = async (journey, page, key, { refused, before, whole = WHOLE, stepOne = whole.slice(0, 6), posted = true }) => {
+@@ -235,7 +239,7 @@ for (const refused of [false, true]) {
+       expect(journey, same(later.filter((list) => list.length === 7), refused ? [] : [picked]), `the saves after the lesson was made were ${JSON.stringify(later)}`);
+       expect(journey, sent.length >= 1 && sent.every((courseIds) => same(sorted(courseIds), sorted(expected.map(courseOf)))), `the Classroom post was sent ${JSON.stringify(sent)}`);
+       const text = await said(page);
+-      const words = `These classes have it now: ${picked.slice(0, 6).map(nameOf).join(', ')}. These do NOT have it: ${nameOf(picked[6])}. Open Dates & Classes on this assignment and add that class again.`;
++      const words = `These classes have it now: ${picked.slice(0, 6).map(nameOf).join(', ')}. These do NOT have it: ${nameOf(picked[6])}. Open Dates & Classes on this assignment and add that class again. MathMaster will make a separate copy of this lesson for it.`;
+       expect(journey, text.includes('Published, but not for every class') === refused && text.includes(words) === refused, refused ? `the teacher is not told which classes have it (${text.slice(-400)})` : 'a whole save says a class was left off');
+     }
+     await shot(page, journey.toLowerCase());
+diff --git a/tests/platform/assignmentClassSaves.test.mjs b/tests/platform/assignmentClassSaves.test.mjs
+index f10acea68..bd17ee493 100644
+--- a/tests/platform/assignmentClassSaves.test.mjs
++++ b/tests/platform/assignmentClassSaves.test.mjs
+@@ -110,7 +110,7 @@ test('a refused step stops the rest, and what was saved and what was not is said
+   const tried = [];
+   const part = await saveLaterClassSteps({ steps, write: async (classIds) => { tried.push(classIds.length); if (classIds.length > 11) throw refused; } });
+   assert.deepEqual(tried, [11, 16], 'nothing is tried after a refusal');
+-  assert.deepEqual(part, { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), error: refused });
++  assert.deepEqual(part, { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), stillOnClassIds: [], error: refused });
+   const first = await saveLaterClassSteps({ steps, write: async () => { throw refused; } });
+   assert.deepEqual(first.savedClassIds, ids(6));
+   assert.deepEqual(first.notSavedClassIds, ids(17).slice(6));
+@@ -118,9 +118,49 @@ test('a refused step stops the rest, and what was saved and what was not is said
+   assert.deepEqual(await saveLaterClassSteps({ steps: [ids(3)], write: async () => { throw new Error('never'); } }), { savedClassIds: ids(3), notSavedClassIds: [], error: null });
+   const classes = [{ classId: 'c1', name: 'Algebra I, 1st', period: 'P1' }, { classId: 'c7', name: 'Algebra I, 7th', period: 'P7' }, { classId: 'c8', period: 'P8' }];
+   const words = classesNotSavedMessage({ savedClassIds: ['c1', 'c2'], notSavedClassIds: ['c7', 'c8', 'c9'], classes, error: refused });
+-  assert.equal(words, 'These classes have it now: Algebra I, 1st, c2. These do NOT have it: Algebra I, 7th, P8, c9. Open Dates & Classes on this assignment and add those classes again.\n(Missing or insufficient permissions.)');
+-  assert.equal(classesNotSavedMessage({ savedClassIds: ['c1'], notSavedClassIds: ['c7'], classes, error: null }), 'These classes have it now: Algebra I, 1st. These do NOT have it: Algebra I, 7th. Open Dates & Classes on this assignment and add that class again.');
+-  assert.equal(classesNotSavedMessage({ savedClassIds: [], notSavedClassIds: ['c7'], classes: null, error: null }), 'No class has it yet. These do NOT have it: c7. Open Dates & Classes on this assignment and add that class again.');
++  assert.equal(words, 'These classes have it now: Algebra I, 1st, c2. These do NOT have it: Algebra I, 7th, P8, c9. Open Dates & Classes on this assignment and add those classes again. MathMaster will make a separate copy of this lesson for them.\n(Missing or insufficient permissions.)');
++  assert.equal(classesNotSavedMessage({ savedClassIds: ['c1'], notSavedClassIds: ['c7'], classes, error: null }), 'These classes have it now: Algebra I, 1st. These do NOT have it: Algebra I, 7th. Open Dates & Classes on this assignment and add that class again. MathMaster will make a separate copy of this lesson for it.');
++  assert.equal(classesNotSavedMessage({ savedClassIds: [], notSavedClassIds: ['c7'], classes: null, error: null }), 'No class has it yet. These do NOT have it: c7. Open Dates & Classes on this assignment and add that class again. MathMaster will make a separate copy of this lesson for it.');
++});
++
++test('a class taken off that is still on the lesson when the save stops is said, by name', async () => {
++  const mine = ids(13).map((id) => `m${id}`);
++  // The first class taken off and thirteen added: it is held in first place until the last step.
++  const steps = classSaveSteps({ storedClassIds: ['t0', 'b'], nextClassIds: ['b', ...mine] });
++  assert.ok(steps.length > 2 && steps.slice(0, -1).every((step) => step[0] === 't0') && !steps.at(-1).includes('t0'));
++  const refused = new Error('Missing or insufficient permissions.');
++  const stopped = await saveLaterClassSteps({ steps, write: async () => { throw refused; } });
++  assert.deepEqual(stopped.stillOnClassIds, ['t0'], 'the class taken off is still on what was saved');
++  assert.ok(stopped.savedClassIds.includes('t0') && !stopped.notSavedClassIds.includes('t0'));
++  // Stopped at the last step only: still on it.
++  const late = await saveLaterClassSteps({ steps, write: async (classIds) => { if (!classIds.includes('t0')) throw refused; } });
++  assert.deepEqual(late.stillOnClassIds, ['t0']);
++  // Every step saved: nothing is still on it, and the outcome is as it was.
++  assert.deepEqual(await saveLaterClassSteps({ steps, write: async () => {} }), { savedClassIds: steps.at(-1), notSavedClassIds: [], error: null });
++  // What counts is what was last saved, not what the first step held.
++  const handMade = await saveLaterClassSteps({ steps: [['x', 'a'], ['a', 'b'], ['a', 'b', 'c']], write: async (classIds) => { if (classIds.length > 2) throw refused; } });
++  assert.deepEqual(handMade, { savedClassIds: ['a', 'b'], notSavedClassIds: ['c'], stillOnClassIds: [], error: refused });
++  // Nothing taken off: nothing to say.
++  const added = await saveLaterClassSteps({ steps: classSaveSteps({ storedClassIds: ['b'], nextClassIds: ['b', ...mine] }), write: async () => { throw refused; } });
++  assert.deepEqual(added.stillOnClassIds, []);
++
++  const classes = [{ classId: 't0', name: 'Period 1' }, { classId: 't4', name: 'Period 4' }, { classId: 't5', period: 'P5' }, { classId: 'c2', name: 'Period 2' }, { classId: 'c7', name: 'Period 7' }, { classId: 'c8', name: 'Period 8' }];
++  assert.equal(
++    classesNotSavedMessage({ savedClassIds: ['t0', 'c2'], stillOnClassIds: ['t0'], notSavedClassIds: ['c7', 'c8'], classes, error: null }),
++    'These classes have it now: Period 1, Period 2. Period 1 is still on it. Open Dates & Classes and take it off again. These do NOT have it: Period 7, Period 8. Open Dates & Classes on this assignment and add those classes again. MathMaster will make a separate copy of this lesson for them.',
++  );
++  assert.equal(
++    classesNotSavedMessage({ savedClassIds: ['t0', 't4', 'c2'], stillOnClassIds: ['t0', 't4'], notSavedClassIds: ['c7'], classes, error: null }),
++    'These classes have it now: Period 1, Period 4, Period 2. Period 1 and Period 4 are still on it. Open Dates & Classes and take them off again. These do NOT have it: Period 7. Open Dates & Classes on this assignment and add that class again. MathMaster will make a separate copy of this lesson for it.',
++  );
++  assert.match(
++    classesNotSavedMessage({ savedClassIds: ['t0', 't4', 't5'], stillOnClassIds: ['t0', 't4', 't5'], notSavedClassIds: ['c7'], classes, error: refused }),
++    /now: Period 1, Period 4, P5\. Period 1, Period 4 and P5 are still on it\. Open Dates & Classes and take them off again\. These do NOT/,
++  );
++  // None still on it, or the list not given: the sentence is not there at all.
++  for (const stillOnClassIds of [[], undefined, null]) {
++    assert.doesNotMatch(classesNotSavedMessage({ savedClassIds: ['c2'], stillOnClassIds, notSavedClassIds: ['c7'], classes, error: null }), /still on it|take (it|them) off/);
++  }
+ });
+ 
+ test('the periods of a step are its own classes\', each once, never an archived class\'s', () => {
+-- 
+2.43.0
+

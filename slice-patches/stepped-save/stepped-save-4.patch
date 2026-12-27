@@ -1,0 +1,525 @@
+From 9dcbb4e05484eac73f8ee41abd8324aece7b92af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 15:00:41 +0000
+Subject: [PATCH 4/6] Lesson classes saved in steps: a publish with several
+ versions shares its first commit
+
+A publish writes every version of a lesson (Standard, Honors, each
+course) in one commit. Each version named up to six classes in it
+whatever the others named, and the rules count the lookups of the whole
+commit: with three or more versions the commit could ask for more than
+it may, and the whole publish would be refused.
+
+Now the first commit is shared between the versions: one lookup counted
+for each class named, one for each version, one more for a version with
+a modeling lab, 18 at most (the rules allow 20). The versions take their
+shares in turn, a class at a time; the classes left over are added by
+the later steps a lesson already has, with the same question to the
+teacher if a step is refused.
+
+One version, or Standard and Honors with six classes each, is the commit
+it was. Nothing is stored for this, no rule changes, and the file every
+student loads first is not touched.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../notes/lesson-classes-saved-in-steps.md    |  33 ++++++
+ .../workspaceAssignmentActions.js.json        |   4 +
+ .../authoring/assignmentClassSaves.js.json    |   3 +
+ src/app/teacher/workspaceAssignmentActions.js |  18 ++-
+ .../authoring/assignmentClassSaves.js         |  53 ++++++++-
+ tests/platform/assignmentClassSaves.test.mjs  | 112 +++++++++++++++++-
+ tests/platform/districtRequest.test.mjs       |   4 +-
+ tests/rules/publishFirstCommitFits.test.mjs   | 110 +++++++++++++++++
+ 8 files changed, 327 insertions(+), 10 deletions(-)
+ create mode 100644 tests/rules/publishFirstCommitFits.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md b/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
+index 4fe1b2c8b..46967aece 100644
+--- a/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
++++ b/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
+@@ -100,3 +100,36 @@ When a save in steps stops part-way, the teacher is now asked before the warning
+ Before each try the lesson is read again (audit nine's change). A try writes each remaining step as the lesson's whole class list, so written after a colleague changed that list it would undo their change. If the stored list is not exactly what this save last wrote, or it cannot be read, nothing more is written: the teacher gets the same warning, naming the classes the lesson has now, ending "This lesson’s classes were changed while the question was open, so nothing more was saved." A class a colleague put on is never called one still to come off. What is left: the read and the write are two steps, so a change that lands between them (a fraction of a second, not the minutes the question can stand open) is still written over where the rules allow it. Tested in `tests/platform/assignmentClassSaves.test.mjs` and by journey M11 in `tests/browser/teacherWorkflow/manyClassJourneys.mjs`.
+ 
+ Held by `tests/platform/assignmentClassSaves.test.mjs` (the retry, the question's words, the three saves) and by `tests/browser/teacherWorkflow/manyClassJourneys.mjs` M8 to M10 (each save with its second write refused once and the button pressed) and M2, M4, M6 ("Not now").
++
++## A publish with several versions shares its first commit
++
++A publish writes every version of a lesson (Standard, Honors, each course) in
++one commit, so that a failed publish leaves nothing half-made. The rules count
++the lookups of the whole commit, 20 at most, as well as of each lesson in it.
++Each version used to name up to six classes in that commit whatever the others
++named; with three or more versions that can be more than the commit carries,
++and the whole publish would be refused.
++
++Now the first commit is shared (`publishFirstRooms` in
++`src/platform/authoring/assignmentClassSaves.js`): one lookup is counted for
++each class named, one for each version, and one more for a version with a
++modeling lab, whose criteria are written in the same commit; the sum is kept
++to 18, two under the rules' 20. The versions take their shares in turn, a
++class at a time, never more than six and never more than they asked for. The
++classes left over are added by the later steps a lesson already has, five at
++a time, with the same question to the teacher if a step is refused.
++
++- One version, or Standard and Honors with six classes each, with or without
++  labs: the commit is the one it was.
++- Three versions of six classes each name five each first (four each when
++  each has a modeling lab), and the rest in one later step each.
++- A version that asked for a class always names one in the commit, since a
++  lesson's first class says whose lesson it is. Seven or more versions that
++  each have a lab cost more than a commit carries even so; the app does not
++  split a publish into several commits, and the rules decide as before.
++- Nothing is stored for this and no rule changes.
++
++Tests: `tests/platform/assignmentClassSaves.test.mjs` (the shares, over every
++shape of up to five versions; the steps from a share) and
++`tests/rules/publishFirstCommitFits.test.mjs` (the planned commits and every
++later step, sent to both rules files, with district enforcement off and on).
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 24764e13e..40baf6ce6 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -11,6 +11,7 @@
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"30af9ebe03a8b5ed","at":"+24","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"31c800696d657791","at":"+726","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): the create's closing message counts the periods of the classes that were saved, not the ones asked"},
++{"key":"32ba2ebd5fb6104e","at":"+524,2","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"33f1ab0d4db720ac","at":"+924","box":"a","what":"The later steps are run by the function that asks before it gives up; with \"Not now\" the outcome and the warning are what they were (the owner's yes to Q408; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"33f1ab0d4db720ac#2","at":"+1593","box":"a","what":"The later steps are run by the function that asks before it gives up; with \"Not now\" the outcome and the warning are what they were (the owner's yes to Q408; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"3687badf9dfbbd0a","at":"+223","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+@@ -32,6 +33,7 @@
+ {"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"71ed99f696e207c2","at":"+1296","box":"a","what":"The review's heading says the title once, for the owner's yes (notes/review-title-once.md)"},
++{"key":"77af1f2ddf9a81b7","at":"+51","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -43,6 +45,7 @@
+ {"key":"93123e167fff6e91","at":"+1588,12","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): Dates & Classes adds the later steps; a refused step is said and the screen goes on with the classes that were saved"},
+ {"key":"97521e4cdf3ce273","at":"+1598,2","box":"a","what":"The question put to a teacher when a save in steps stopped: which classes have the lesson, which do not yet, and \"Try the rest again? It finishes this same lesson; no copy is made.\"; before a try the lesson is read again (the owner's yes to Q408 and Q417; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"9abc0dbd4610d296","at":"+920,13","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): Review / Edit Setup adds the later steps; a refused step is said and the screen goes on with the classes that were saved"},
++{"key":"a00407d8f98e26b1","at":"+604,10","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+@@ -59,6 +62,7 @@
+ {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"e35685a7de7b5df3","at":"+1575,3","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): Dates & Classes takes the steps of its class list, after the list is put in the lesson's own order"},
++{"key":"e7cec56f1003e5ad","at":"+520","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"e8eec75e3d9694a2","at":"+662","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"ec076468762065b2","at":"+645","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"ef213f043571b34f","at":"+967,2","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): the green 'Assignment setup updated' is not said after 'Setup saved, but not for every class'; after a whole save it is said as before"},
+diff --git a/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json b/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
+index 302657f12..cc57cdf57 100644
+--- a/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
++++ b/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
+@@ -1,9 +1,12 @@
+ [
++{"key":"0a73b7af26519233","at":"+84,4","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
++{"key":"20d7da387580746c","at":"+27,46","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"222fe159ed824922","at":"+94,8","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
+ {"key":"23d18846138c3d9b","at":"+124,18","box":"a","what":"The question put to a teacher when a save in steps stopped: which classes have the lesson, which do not yet, and \"Try the rest again? It finishes this same lesson; no copy is made.\" (the owner's yes to Q408; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"2938734dd06d6f40","at":"+86,45","box":"a","what":"The button \"Try the rest again\" and the retry itself: only the steps not saved are written, to the same lesson, with the same writes; asked after every refusal; nothing written if the lesson's classes changed meanwhile, with the sentence that says so (the owner's yes to Q408 and Q417; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"3bf08af3b6535222","at":"+62,2","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
+ {"key":"8c39897f11844c85","at":"+74,6","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
++{"key":"8ed26259f48c9648","at":"+80","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"a09ba16367b157ce","at":"+1,88 (added)","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): a save of more classes than one save carries is split, and a refused part is said plainly. No change within the limit: one write of the same list and fields when a create names six classes or fewer, or an edit adds five or fewer. A lesson's stored first class stays first until the last step, so the teacher is still its first class's teacher at every step"},
+ {"key":"d43cbcb190a30caf","at":"+87","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."}
+ ]
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 41198839c..6754de31f 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -50,7 +50,7 @@ import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/auto
+ import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
+ import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
+ import {
+-  TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion, periodsOfClassIds, saveLaterClassStepsOrAsk,
++  TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion, periodsOfClassIds, publishFirstRooms, saveLaterClassStepsOrAsk,
+ } from '../../platform/authoring/assignmentClassSaves.js';
+ 
+ 
+@@ -529,11 +529,12 @@ export function createAssignmentActions(scope) {
+ 
+       // Every document this publish writes, built before anything is written,
+       // so a payload that cannot be saved stops the publish while nothing exists.
+-      const planAssignmentVariantWrite = ({ destination, questions, sectionsSource }) => {
++      const planAssignmentVariantWrite = ({ destination, questions, sectionsSource, firstRoom }) => {
+         const assignmentRef = doc(collection(db, 'assignments'));
+         // More classes than one save carries (assignmentClassSaves.js): this
+         // commit names the first of them, and the rest are added after it.
+-        const classSteps = classSaveSteps({ storedClassIds: [], nextClassIds: destination.classIds || [] });
++        // `firstRoom` is this version's share of what the one commit carries.
++        const classSteps = classSaveSteps({ storedClassIds: [], nextClassIds: destination.classIds || [], firstRoom });
+         const labSuffix = `${destination.course}-${destination.courseLevel}-${assignmentRef.id.slice(0, 8)}`;
+         const privateLabWrites = [];
+         const variantQuestions = questions.map((question) => {
+@@ -612,7 +613,16 @@ export function createAssignmentActions(scope) {
+           questions: parsedQuestions,
+           sectionsSource: reviewedV5,
+         })]
+-        : destinationVariants.map(planAssignmentVariantWrite);
++        // Every version is written in the one commit below, and the rules count
++        // the whole commit: each version names its share of the classes in it
++        // (publishFirstRooms), one more counted for a version with a modeling lab.
++        : (() => {
++          const firstRooms = publishFirstRooms(destinationVariants.map(({ destination, questions }) => ({
++            classCount: new Set((destination.classIds || []).filter((id) => typeof id === 'string' && id)).size,
++            hasLab: questions.some((question) => question?.type === 'modelingLab' && question.labDefinition?.labId),
++          })));
++          return destinationVariants.map((variant, at) => planAssignmentVariantWrite({ ...variant, firstRoom: firstRooms[at] }));
++        })();
+ 
+       // ONE COMMIT FOR EVERY DESTINATION. The Standard and Honors versions and
+       // their private lab definitions are written together or not at all, so a
+diff --git a/src/platform/authoring/assignmentClassSaves.js b/src/platform/authoring/assignmentClassSaves.js
+index 14450c6b2..f5ff3564f 100644
+--- a/src/platform/authoring/assignmentClassSaves.js
++++ b/src/platform/authoring/assignmentClassSaves.js
+@@ -24,6 +24,52 @@
+ export const MOST_CLASSES_IN_ONE_SAVE = 6;
+ export const MOST_CLASSES_ADDED_IN_ONE_SAVE = 5;
+ 
++/*
++ * A PUBLISH WRITES EVERY VERSION OF A LESSON IN ONE COMMIT (Standard, Honors,
++ * each course), and the rules count the lookups of the whole commit as well as
++ * of each lesson in it. So the first commit of a publish cannot give every
++ * version its six classes once there are several versions: what it can carry
++ * is shared between them, and the classes left over go in the later steps a
++ * lesson already has.
++ *
++ * WHAT ONE COMMIT CARRIES. The rules allow 20 lookups in one commit. Counted
++ * here at the most the rules can ask: one for each class named, one for each
++ * version, and one more for a version with a modeling lab, whose criteria are
++ * written in the same commit. The app cannot know which rules are live, so it
++ * keeps to that count everywhere, with two in hand: 18.
++ * tests/rules/publishFirstCommitFits.test.mjs sends the commits planned here,
++ * and every later step, to both rules files.
++ */
++export const LOOKUPS_ONE_COMMIT_CARRIES = 18;
++
++/**
++ * How many classes each version of a lesson names in the first commit of a
++ * publish. `versions` are `{ classCount, hasLab }` in the order they are
++ * written. Each gets its share in turn, one class at a time, up to
++ * MOST_CLASSES_IN_ONE_SAVE and to what it asked for; a version that asked for
++ * any always gets one, since a lesson's first class says whose lesson it is.
++ * One version, or several that fit together, get what a single save gives:
++ * nothing changes for them.
++ */
++export const publishFirstRooms = (versions) => {
++  const list = (Array.isArray(versions) ? versions : []).map((version) => ({
++    wanted: Math.min(MOST_CLASSES_IN_ONE_SAVE, Math.max(0, Math.floor(Number(version?.classCount) || 0))),
++    hasLab: Boolean(version?.hasLab),
++  }));
++  const rooms = list.map((version) => Math.min(1, version.wanted));
++  let left = LOOKUPS_ONE_COMMIT_CARRIES - list.length - list.filter((version) => version.hasLab).length - rooms.reduce((sum, room) => sum + room, 0);
++  for (let gave = true; gave && left > 0;) {
++    gave = false;
++    for (let at = 0; at < list.length && left > 0; at += 1) {
++      if (rooms[at] >= list[at].wanted) continue;
++      rooms[at] += 1;
++      left -= 1;
++      gave = true;
++    }
++  }
++  return rooms;
++};
++
+ const cleanIds = (ids) => [...new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === 'string' && id))];
+ 
+ /**
+@@ -31,11 +77,14 @@ const cleanIds = (ids) => [...new Set((Array.isArray(ids) ? ids : []).filter((id
+  * after that write; the last is `nextClassIds` itself. One entry when one
+  * save can carry the change.
+  */
+-export const classSaveSteps = ({ storedClassIds, nextClassIds }) => {
++export const classSaveSteps = ({ storedClassIds, nextClassIds, firstRoom = MOST_CLASSES_IN_ONE_SAVE }) => {
+   const stored = cleanIds(storedClassIds);
+   const next = cleanIds(nextClassIds);
+   const added = next.filter((id) => !stored.includes(id));
+-  let room = stored.length ? MOST_CLASSES_ADDED_IN_ONE_SAVE : MOST_CLASSES_IN_ONE_SAVE;
++  // `firstRoom`: what the first save of a NEW lesson may name when it shares its commit with other versions
++  // (publishFirstRooms). Never more than one save carries; anything that is not a count of one or more is no share.
++  const share = Math.floor(Number(firstRoom));
++  let room = stored.length ? MOST_CLASSES_ADDED_IN_ONE_SAVE : (share >= 1 ? Math.min(MOST_CLASSES_IN_ONE_SAVE, share) : MOST_CLASSES_IN_ONE_SAVE);
+   if (added.length <= room) return [Array.isArray(nextClassIds) ? nextClassIds : next];
+   const steps = [];
+   const saved = new Set(next.filter((id) => stored.includes(id)));
+diff --git a/tests/platform/assignmentClassSaves.test.mjs b/tests/platform/assignmentClassSaves.test.mjs
+index af7b1543b..7604e7bc9 100644
+--- a/tests/platform/assignmentClassSaves.test.mjs
++++ b/tests/platform/assignmentClassSaves.test.mjs
+@@ -10,6 +10,9 @@
+ //   - a step that is refused stops the rest, and the classes that have the lesson and the classes that do not
+ //     are both said, by name;
+ //   - the three saves use it, and the Dates & Classes save says so when it is refused;
++//   - A PUBLISH WRITES EVERY VERSION IN ONE COMMIT, and the rules count the whole commit: the first commit gives
++//     each version its share of what one commit carries (one more counted for a version with a modeling lab), a
++//     publish that fitted before is the commit it was, and the classes left over go in the later steps;
+ //   - a save that stopped can be finished: the teacher is asked, and "Try the rest again" writes only the steps
+ //     that were not saved, to the same lesson; it never makes another (the owner's yes to Q408).
+ import assert from 'node:assert/strict';
+@@ -19,8 +22,8 @@ import test from 'node:test';
+ import { fileURLToPath } from 'node:url';
+ 
+ import {
+-  CLASSES_CHANGED_MEANWHILE, MOST_CLASSES_ADDED_IN_ONE_SAVE, MOST_CLASSES_IN_ONE_SAVE, TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion,
+-  periodsOfClassIds, saveLaterClassSteps, saveLaterClassStepsOrAsk,
++  CLASSES_CHANGED_MEANWHILE, LOOKUPS_ONE_COMMIT_CARRIES, MOST_CLASSES_ADDED_IN_ONE_SAVE, MOST_CLASSES_IN_ONE_SAVE, TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage,
++  classesNotSavedQuestion, periodsOfClassIds, publishFirstRooms, saveLaterClassSteps, saveLaterClassStepsOrAsk,
+ } from '../../src/platform/authoring/assignmentClassSaves.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+@@ -178,7 +181,13 @@ test('the three saves that name a lesson\'s classes use the steps, and a refusal
+   const source = executableSource(readFileSync(path.join(repoRoot, 'src/app/teacher/workspaceAssignmentActions.js'), 'utf8'));
+   // Every write of assignedClassIds to an assignment in this file: the create payload, and the two edits.
+   assert.equal(source.match(/classSaveSteps\(\{/g).length, 3);
+-  assert.match(source, /const classSteps = classSaveSteps\(\{ storedClassIds: \[\], nextClassIds: destination\.classIds \|\| \[\] \}\);/);
++  // The create names this version's share of the one commit (publishFirstRooms, below), counted from the classes
++  // it asks for and whether it has a modeling lab.
++  assert.match(source, /const classSteps = classSaveSteps\(\{ storedClassIds: \[\], nextClassIds: destination\.classIds \|\| \[\], firstRoom \}\);/);
++  assert.match(source, /const firstRooms = publishFirstRooms\(destinationVariants\.map\(\(\{ destination, questions \}\) => \(\{\n\s+classCount: new Set\(\(destination\.classIds \|\| \[\]\)\.filter\(\(id\) => typeof id === 'string' && id\)\)\.size,\n\s+hasLab: questions\.some\(\(question\) => question\?\.type === 'modelingLab' && question\.labDefinition\?\.labId\),\n\s+\}\)\)\);/);
++  assert.match(source, /return destinationVariants\.map\(\(variant, at\) => planAssignmentVariantWrite\(\{ \.\.\.variant, firstRoom: firstRooms\[at\] \}\)\);/);
++  assert.equal(source.match(/publishFirstRooms\(/g).length, 1);
++  assert.equal(source.match(/planAssignmentVariantWrite\(\{/g).length, 2, 'the library copy (no class, no version) and the versions');
+   assert.match(source, /assignedClassIds: classSteps\[0\],\n\s+sections:/, 'the create commit names the first step');
+   assert.match(source, /assignedClassPeriods: classSteps\.length > 1 \? periodsOfClassIds\(classSteps\[0\], classes\) : destination\.periods,/, 'and within the limit, the periods it always named');
+   assert.match(source, /classSaveSteps\(\{ storedClassIds: existing\.assignedClassIds, nextClassIds: assignedClassIds \}\)/);
+@@ -374,3 +383,100 @@ test('each of the three saves asks with the confirm dialog, and says the stopped
+   assert.doesNotMatch(module, /^import /m);
+   assert.doesNotMatch(executableSource(module), /addDoc|setDoc|collection\(/);
+ });
++
++// ONE COMMIT FOR EVERY VERSION OF A LESSON. What the commit costs, counted at the most the rules can ask
++// (tests/rules/publishFirstCommitFits.test.mjs sends these very commits to both rules files).
++const commitCost = (versions, rooms) => rooms.reduce((sum, room) => sum + room, 0) + versions.length + versions.filter((version) => version.hasLab).length;
++const version = (classCount, hasLab = false) => ({ classCount, hasLab });
++
++// The rules allow 20 lookups in a commit; the app counts the most the rules can ask and keeps two in hand.
++test('one commit carries eighteen lookups: classes named, plus one for each version, plus one for each version with a modeling lab', () => {
++  assert.equal(LOOKUPS_ONE_COMMIT_CARRIES, 18);
++});
++
++test('a publish that fits in one commit is the commit it was: every version names every class it asked for, up to six', () => {
++  // One version, with or without a lab, any number of classes: what a single save gives.
++  for (let count = 0; count <= 12; count += 1) {
++    for (const hasLab of [false, true]) assert.deepEqual(publishFirstRooms([version(count, hasLab)]), [Math.min(count, MOST_CLASSES_IN_ONE_SAVE)]);
++  }
++  // Standard and Honors, six each, with labs or without: both whole.
++  assert.deepEqual(publishFirstRooms([version(6), version(6)]), [6, 6]);
++  assert.deepEqual(publishFirstRooms([version(6, true), version(6, true)]), [6, 6]);
++  assert.deepEqual(publishFirstRooms([version(9, true), version(7, true)]), [6, 6]);
++  // Three versions that fit: five each, or four each with labs; fewer asked, fewer named.
++  assert.deepEqual(publishFirstRooms([version(5), version(5), version(5)]), [5, 5, 5]);
++  assert.deepEqual(publishFirstRooms([version(4, true), version(4, true), version(4, true)]), [4, 4, 4]);
++  assert.deepEqual(publishFirstRooms([version(1), version(2), version(3), version(4)]), [1, 2, 3, 4]);
++  assert.deepEqual(publishFirstRooms([]), []);
++  assert.deepEqual(publishFirstRooms(null), []);
++});
++
++test('past what one commit carries, each version names its share and no commit costs more than eighteen', () => {
++  // The teacher this was built for: one lesson, three versions, six classes each, with a modeling lab.
++  assert.deepEqual(publishFirstRooms([version(6, true), version(6, true), version(6, true)]), [4, 4, 4]);
++  // The same without a lab.
++  assert.deepEqual(publishFirstRooms([version(6), version(6), version(6)]), [5, 5, 5]);
++  // Only the version with the lab pays for it; shares are given in turn, a class at a time.
++  assert.deepEqual(publishFirstRooms([version(6, true), version(6), version(6)]), [5, 5, 4]);
++  // What a small version does not use goes to the others.
++  assert.deepEqual(publishFirstRooms([version(2), version(9), version(9), version(0)]), [2, 6, 6, 0]);
++  assert.deepEqual(publishFirstRooms([version(1, true), version(8, true), version(8, true)]), [1, 6, 5]);
++  // Every shape of up to five versions, each asking for 0 to 8 classes, with and without labs.
++  const counts = [0, 1, 3, 6, 8];
++  let shapes = 0;
++  const walk = (versions) => {
++    if (versions.length) {
++      const rooms = publishFirstRooms(versions);
++      shapes += 1;
++      assert.equal(rooms.length, versions.length);
++      rooms.forEach((room, at) => {
++        assert.ok(Number.isInteger(room) && room >= Math.min(1, versions[at].classCount) && room <= Math.min(versions[at].classCount, MOST_CLASSES_IN_ONE_SAVE), JSON.stringify([versions, rooms]));
++      });
++      const cost = commitCost(versions, rooms);
++      const least = commitCost(versions, versions.map((entry) => Math.min(1, entry.classCount)));
++      assert.ok(cost <= Math.max(LOOKUPS_ONE_COMMIT_CARRIES, least), JSON.stringify([versions, rooms, cost]));
++      // Nothing held back that the commit could have carried: either every version has all it may name, or the commit is full.
++      const allGiven = rooms.every((room, at) => room === Math.min(versions[at].classCount, MOST_CLASSES_IN_ONE_SAVE));
++      assert.ok(allGiven || cost >= LOOKUPS_ONE_COMMIT_CARRIES, JSON.stringify([versions, rooms, cost]));
++      // And fairly: no version that still wants a class is two behind another.
++      rooms.forEach((room, at) => rooms.forEach((other) => {
++        if (room < Math.min(versions[at].classCount, MOST_CLASSES_IN_ONE_SAVE)) assert.ok(other - room <= 1, JSON.stringify([versions, rooms]));
++      }));
++    }
++    if (versions.length === 5) return;
++    for (const count of counts) for (const hasLab of [false, true]) walk([...versions, version(count, hasLab)]);
++  };
++  walk([]);
++  assert.ok(shapes > 100000, `shapes walked: ${shapes}`);
++});
++
++test('a version that asked for a class always names one, even when the commit is past what it carries', () => {
++  // Seven versions with labs cost 21 with one class each: more than a commit carries. The app does not drop a
++  // version's first class (it says whose lesson it is); the rules decide, as they did before.
++  assert.deepEqual(publishFirstRooms(Array.from({ length: 7 }, () => version(3, true))), [1, 1, 1, 1, 1, 1, 1]);
++  assert.deepEqual(publishFirstRooms(Array.from({ length: 20 }, () => version(2))), Array.from({ length: 20 }, () => 1));
++});
++
++test('the steps of a version that names fewer than six first: the first step is its share, the rest five at a time, the last the list asked', () => {
++  const asked = ids(13);
++  for (let firstRoom = 1; firstRoom <= 6; firstRoom += 1) {
++    const steps = classSaveSteps({ storedClassIds: [], nextClassIds: asked, firstRoom });
++    assert.deepEqual(steps[0], asked.slice(0, firstRoom));
++    assert.deepEqual(steps.at(-1), asked);
++    steps.forEach((step, at) => {
++      assert.deepEqual(step, asked.slice(0, step.length), 'the order asked');
++      if (at) assert.ok(step.length - steps[at - 1].length <= MOST_CLASSES_ADDED_IN_ONE_SAVE && step.length > steps[at - 1].length);
++    });
++    assert.equal(steps.length, 1 + Math.ceil((13 - firstRoom) / MOST_CLASSES_ADDED_IN_ONE_SAVE));
++  }
++  // Within its share: one step, the very list asked.
++  const few = ids(3);
++  assert.equal(classSaveSteps({ storedClassIds: [], nextClassIds: few, firstRoom: 4 })[0], few);
++  assert.equal(classSaveSteps({ storedClassIds: [], nextClassIds: few, firstRoom: 3 }).length, 1);
++  // No share given, or a share that is not a count: what a single save carries, as before.
++  for (const firstRoom of [undefined, null, 0, -2, 'x', 99, Number.NaN]) {
++    assert.deepEqual(classSaveSteps({ storedClassIds: [], nextClassIds: asked, firstRoom }).map((step) => step.length), [6, 11, 13], String(firstRoom));
++  }
++  // A lesson that already has classes is not a publish: the share is not looked at.
++  assert.deepEqual(classSaveSteps({ storedClassIds: ['c1'], nextClassIds: asked, firstRoom: 2 }).map((step) => step.length), [6, 11, 13]);
++});
+diff --git a/tests/platform/districtRequest.test.mjs b/tests/platform/districtRequest.test.mjs
+index dc44afc71..af5b387a9 100644
+--- a/tests/platform/districtRequest.test.mjs
++++ b/tests/platform/districtRequest.test.mjs
+@@ -511,7 +511,9 @@ test('K2: the browser\'s publish names its classes and no owner (what the assign
+   // The classes it names are the destination's: all of them in the one write, unless there are more than one
+   // write carries, when it names the first of them and the rest follow (assignmentClassSaves.js).
+   assert.match(payload, /assignedClassIds: classSteps\[0\]/);
+-  assert.match(source, /const classSteps = classSaveSteps\(\{ storedClassIds: \[\], nextClassIds: destination\.classIds \|\| \[\] \}\);/);
++  // `firstRoom` is the version's share of the one commit when a publish writes several versions
++  // (assignmentClassSaves.js publishFirstRooms); one version has the whole of what a write carries.
++  assert.match(source, /const classSteps = classSaveSteps\(\{ storedClassIds: \[\], nextClassIds: destination\.classIds \|\| \[\], firstRoom \}\);/);
+   const named = ['c-1', 'c-2', 'c-3', 'c-4', 'c-5', 'c-6'];
+   assert.equal(classSaveSteps({ storedClassIds: [], nextClassIds: named })[0], named, 'within the limit, the very list');
+   for (const part of [base, payload]) assert.doesNotMatch(part, /\b(ownerEmail|teacherEmail|archivedBy|unpublishedBy)\b/, 'a published assignment names no teacher');
+diff --git a/tests/rules/publishFirstCommitFits.test.mjs b/tests/rules/publishFirstCommitFits.test.mjs
+new file mode 100644
+index 000000000..920513a48
+--- /dev/null
++++ b/tests/rules/publishFirstCommitFits.test.mjs
+@@ -0,0 +1,110 @@
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { doc, getDoc, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
++import {
++  LOOKUPS_ONE_COMMIT_CARRIES, MOST_CLASSES_IN_ONE_SAVE, classSaveSteps, publishFirstRooms,
++} from '../../src/platform/authoring/assignmentClassSaves.js';
++
++// A PUBLISH WRITES EVERY VERSION OF A LESSON IN ONE COMMIT, AND THE RULES MUST TAKE THAT COMMIT.
++//
++// The rules look up each class a lesson names, and a commit has a fixed number of lookups for everything in
++// it. The app shares what one commit carries between the versions (src/platform/authoring/
++// assignmentClassSaves.js publishFirstRooms) and adds the classes left over in later steps. Here the very
++// commits it plans are sent to the rules, as the publish sends them (src/app/teacher/
++// workspaceAssignmentActions.js: each version's lesson, and for a version with a modeling lab its private lab
++// criteria naming that lesson), and then every later step, until each version has every class it asked for.
++//
++// Run against the rules as shipped and against the district draft, with district enforcement off and on: the
++// app cannot know which is live, so the one count must fit them all. Synthetic identities only.
++
++const DISTRICT = 'district-a';
++const TEACHER = 'maker@example.test';
++const version = (classCount, hasLab = false) => ({ classCount, hasLab });
++const SHAPES = {
++  'one version, nine classes, with a lab': [version(9, true)],
++  'Standard and Honors, six classes each, with labs': [version(6, true), version(6, true)],
++  'three versions, six classes each': [version(6), version(6), version(6)],
++  'three versions, six classes each, with labs': [version(6, true), version(6, true), version(6, true)],
++  'three versions, six classes each, one with a lab': [version(6, true), version(6), version(6)],
++  'three versions with labs: one class, eight, eight': [version(1, true), version(8, true), version(8, true)],
++  'four versions: two classes, nine, nine, none': [version(2), version(9), version(9), version(0)],
++  'four versions, six classes each, with labs': [version(6, true), version(6, true), version(6, true), version(6, true)],
++  'five versions, six classes each': [version(6), version(6), version(6), version(6), version(6)],
++  'six versions, six classes each': [version(6), version(6), version(6), version(6), version(6), version(6)],
++  'six versions, two classes each, with labs': [version(2, true), version(2, true), version(2, true), version(2, true), version(2, true), version(2, true)],
++};
++
++for (const [label, file, projectId] of [
++  ['the rules as shipped', 'firestore.rules', 'mathmaster-publish-commit'],
++  ['the district draft', 'firestore.rules.district-draft', 'mathmaster-publish-commit-draft'],
++]) {
++  let env;
++  const teacher = () => env.authenticatedContext('uid-maker', { email_verified: true, role: 'teacher', email: TEACHER, district: DISTRICT }).firestore();
++  const classIdsOf = (at, count) => Array.from({ length: count }, (_unused, index) => `v${at}c${index}`);
++  const stored = async (path) => {
++    let data;
++    await env.withSecurityRulesDisabled(async (context) => { data = (await getDoc(doc(context.firestore(), path))).data(); });
++    return data;
++  };
++
++  before(async () => {
++    env = await initializeTestEnvironment({
++      projectId,
++      firestore: { rules: await readFile(new URL(`../../${file}`, import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
++    });
++  });
++  after(() => env.cleanup());
++  beforeEach(() => env.clearFirestore());
++
++  for (const enforced of [false, true]) {
++    const when = enforced ? 'district enforcement on' : 'as the switches are today';
++    for (const [shape, versions] of Object.entries(SHAPES)) {
++      test(`${label}, ${when}: the first commit the app plans is accepted, and so is every later step: ${shape}`, async () => {
++        await env.withSecurityRulesDisabled(async (context) => {
++          const admin = context.firestore();
++          if (enforced) await setDoc(doc(admin, 'platformFlags/districtTenancy'), { enforced: true });
++          for (const [at, entry] of versions.entries()) {
++            for (const classId of classIdsOf(at, entry.classCount)) {
++              // eslint-disable-next-line no-await-in-loop
++              await setDoc(doc(admin, 'classes', classId), { teacherOfRecord: TEACHER, status: 'active', district: DISTRICT });
++            }
++          }
++        });
++        const rooms = publishFirstRooms(versions);
++        const plans = versions.map((entry, at) => ({
++          ...entry,
++          at,
++          steps: classSaveSteps({ storedClassIds: [], nextClassIds: classIdsOf(at, entry.classCount), firstRoom: rooms[at] }),
++        }));
++        // What the test believes the commit costs is what the app counted, and it is within what a commit carries.
++        const cost = plans.reduce((sum, plan) => sum + plan.steps[0].length + 1 + (plan.hasLab ? 1 : 0), 0);
++        assert.ok(cost <= LOOKUPS_ONE_COMMIT_CARRIES, `${cost}`);
++        plans.forEach((plan) => assert.ok(plan.steps[0].length <= MOST_CLASSES_IN_ONE_SAVE));
++
++        const db = teacher();
++        const publish = writeBatch(db);
++        plans.forEach((plan) => {
++          publish.set(doc(db, `assignments/lesson-${plan.at}`), { title: 'Lesson', assignedClassIds: plan.steps[0], district: DISTRICT });
++          if (plan.hasLab) {
++            publish.set(doc(db, `modelingLabDefinitions/lab-${plan.at}`), { labId: `lab-${plan.at}`, assignmentId: `lesson-${plan.at}`, evaluation: { targetValue: 9 }, district: DISTRICT });
++          }
++        });
++        await assertSucceeds(publish.commit());
++
++        // The classes the commit did not carry, a step at a time, each lesson by its own saves.
++        for (const plan of plans) {
++          for (const step of plan.steps.slice(1)) {
++            // eslint-disable-next-line no-await-in-loop
++            await assertSucceeds(updateDoc(doc(db, `assignments/lesson-${plan.at}`), { assignedClassIds: step }));
++          }
++          // eslint-disable-next-line no-await-in-loop
++          assert.deepEqual((await stored(`assignments/lesson-${plan.at}`)).assignedClassIds, classIdsOf(plan.at, plan.classCount));
++          // eslint-disable-next-line no-await-in-loop
++          if (plan.hasLab) assert.equal((await stored(`modelingLabDefinitions/lab-${plan.at}`)).assignmentId, `lesson-${plan.at}`);
++        }
++      });
++    }
++  }
++}
+-- 
+2.43.0
+
