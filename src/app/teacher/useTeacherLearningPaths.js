@@ -16,7 +16,6 @@ import {
   fetchTeacherWeeklyPathCompletions, overridesForClassContext, storedPacingForClassContext,
   storedWeeklyGoalForClassContext,
 } from '../../platform/path/pathStore.js';
-import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
 import { buildWeeklyGoal, weekKeyFor, weekStartsOnFor, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
 import { resolveStudentCourseContext, studentsInClass } from '../../../functions/shared/classModel.mjs';
 
@@ -79,7 +78,8 @@ export function useTeacherLearningPaths(
     if (!['weeklyPath', 'grades'].includes(teacherTab)) return {};
     const activeId = activeClass.classId || classes[0]?.classId || null;
     const classRecord = classes.find((entry) => entry.classId === activeId) || null;
-    if (!classRecord) return {};
+    if (!classRecord || !teacherKit) return {};
+    const { buildWeeklyPathPlan } = teacherKit;
     const honors = String(classRecord.courseLevel || '').toLowerCase() === 'honors';
     const courseId = classRecord.course || courseProfiles?.[classRecord.period]?.course || 'algebra1';
     const config = storedWeeklyGoalForClassContext(weeklyGoalsByClass, {
@@ -130,7 +130,7 @@ export function useTeacherLearningPaths(
       } : { ...proposedGoal, assignmentState: 'proposed' };
       return [student.id, goal];
     }));
-  }, [activeClass.classId, classes, courseProfiles, weeklyGoalsByClass, pacingByClass, skillOverrides, teacherWeeklyRoster, assignments, teacherLearningProfiles, weeklyPathGoalSnapshotsByStudent, now, teacherTab]);
+  }, [activeClass.classId, classes, courseProfiles, weeklyGoalsByClass, pacingByClass, skillOverrides, teacherWeeklyRoster, assignments, teacherLearningProfiles, weeklyPathGoalSnapshotsByStudent, now, teacherTab, teacherKit]);
 
   // This week's Path completion for the class the screen shows, kept fresh
   // while a teacher is on it, by the teacher kit (app/teacher/
