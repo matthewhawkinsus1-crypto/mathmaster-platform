@@ -31,7 +31,7 @@ const CLOSED = 'late-arrivals-closed';
 const JUST_CLOSED = 'late-arrivals-just-closed';
 const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'again', 'elsewhere', 'moretime', 'extended', 'quick', 'moved', 'opens',
   'newteacher', 'sameteacher', 'noclass', 'back', 'later', 'latercounted', 'pass', 'newpass', 'lostclass', 'noteacher', 'plainlist',
-  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice', 'later31', 'empty'];
+  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice', 'later31', 'empty', 'elsewhere1', 'elsewhere2'];
 const idOf = (name) => `late-arrivals-${name}`;
 const people = {};
 const RIGHT = { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] };
@@ -307,6 +307,29 @@ test('the administrator decides for a student in no class, and no teacher does',
   assert.deepEqual(await listed('administrator', 'plainlist', [], { noClass: true }), [], 'a student who is in a class is not in it');
   await refused(decideIn('administrator', null, inClass, true), 'permission-denied');
   await decideIn('teacher', CLASS_ID, inClass, false);
+});
+
+// No class ties a student in no class to the administrator, so the receipt and the roster row are each compared with
+// the request's district. With the label taken off again, or the request's own, the administrator decides as before.
+for (const [name, where] of [['elsewhere1', 'the roster row'], ['elsewhere2', 'the receipt']]) test(`a student in no class with another district's name on ${where} is not the administrator's to list or decide`, async () => {
+  const rows = await holdOne(name);
+  await move(name, null);
+  const labelled = where === 'the roster row' ? db.collection('grades').doc(idOf(name)) : db.collection('studentSubmissionReceipts').doc(rows[0].receiptId);
+  const own = (await labelled.get()).data()[DISTRICT_FIELD];
+  assert.deepEqual((await listed('administrator', name, [], { noClass: true })).map((row) => row.receiptId), [rows[0].receiptId], 'as labelled by the server: listed');
+
+  await labelled.update({ [DISTRICT_FIELD]: 'another-district-entirely' });
+  const was = await projectSnapshot();
+  // A named student whose row names another district is refused by the request wrapper itself, before the handler.
+  if (where === 'the roster row') await refused(listed('administrator', name, [], { noClass: true }), 'permission-denied');
+  else assert.deepEqual(await listed('administrator', name, [], { noClass: true }), [], 'not listed');
+  await refused(decideIn('administrator', null, rows, false), 'not-found');
+  await refused(decideIn('administrator', null, rows, true), 'not-found');
+  assert.deepEqual(changesBetween(was, await projectSnapshot()), { added: [], removed: [], changed: [] }, 'and nothing was written');
+  assert.equal((await receiptOf(rows[0])).disposition, 'held-for-teacher', 'the answer still waits');
+
+  await labelled.update({ [DISTRICT_FIELD]: own ?? resolveDistrictProfile().id });
+  assert.deepEqual(await decideIn('administrator', null, rows, false), ['permanently-invalid'], 'its own district again: decided as before');
 });
 
 test('a class that no longer exists, or that has no teacher, is no class', async () => {
