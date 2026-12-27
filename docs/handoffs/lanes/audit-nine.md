@@ -30,6 +30,45 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## An excused student's Late Pass, for main: TAKE, once two sentences are corrected
+
+Patch `62a0322e7908` on main `7205e19b49f0`, tree after it `4addf075869f`. No switch: it acts as soon as the server is released, so it needs the owner's yes.
+
+**Who would see it: very few, if anyone.** No screen in the app can excuse a student from a whole lesson. The server accepts it, and nothing in the site asks for it. An "Excused" mark from attendance, and a Practice Pass, are other things and do not change. I have not looked at the live data for marks set another way.
+
+**A student with that mark and a pass, on a lesson that has closed**
+
+| Where | Today | With it |
+| --- | --- | --- |
+| Review My Work | Asks first: use a Late Pass, or see the solutions | Opens the answers and solutions at once |
+| The lesson's own closed page, opened from a link | Offers a Late Pass before the practice copy | The practice copy, with no offer and no reason given |
+| The TEAMS card | Can list "Use a Late Pass" on it | Does not |
+| My Rewards and Grades | No offer | The same |
+| A confirm box already open | The pass is spent, and the work opens for 24 hours | "Your teacher excused you from this, so you do not need a pass." The pass is kept |
+
+**A teacher** sees one difference: the "With your passes" column no longer counts a pass on that lesson for that student. A pass already used stays used, and undoing one works as before.
+
+**To correct before the owner is asked**
+
+- "The lesson counts for nothing" is true of the student's own Grades page, not of TEAMS. I built the TEAMS export for one student, half done, with and without the mark: 50 is sent both times.
+- So "no grade changes" is not the whole of it. No stored grade moves, but this student could have raised that 50 with a pass, and no longer can.
+
+**A question for whoever adds a screen for excusing a student:** should TEAMS leave an excused lesson out? Recommended: yes, before such a screen exists. Nothing is needed now.
+
+**Ran:** the ledger, 0; lint, 0; 1,381 related unit tests, no failure; two faults planted, both caught. It joins step 5's code cleanly; the two ledger files conflict, as its README says. **Not run:** the full suite, the emulator groups.
+
+## Teacher settings, the cuts of 09:45: one fix left
+
+Step 4 `e692ff52b7a7` (tree `bfa99a2d91a7`) and step 3 `8632c92cef79` (tree `76f434dd0f13`). Step 5 and the class's own choices are the same patches.
+
+- **Two of the three guards are green:** `gradesIndexExemptions` and `dolExtraTime`. The line added to the first one's list is right, and is the only one added.
+- **`integrationCleanupOwnDocuments` still fails.** `latePoints.test.mjs` line 59 (step 4) and `classRules.test.mjs` line 44 (step 3) still clear up with `doc.id.includes(P)`. Use `startsWith`.
+- **The class now travels with the student's own controls: right,** and better than what I suggested. All three places that prepare a student's lessons now have it, the one for going back to saved work too. The same controls and class give the same object, so a lesson opened from a link still counts as read. With the switch off the build differs only in its time stamp.
+
+With that one word changed in each of the two files, all of them are TAKE.
+
+**Ran:** the ledger, 0; lint, 0; 1,034 related unit tests, no failure, and the failing guard on its own; step 3's browser walk, 24 checks.
+
 ## Teacher settings, all four cut again: three small fixes, then TAKE
 
 | Patch | sha256 | Tree after it | Verdict |
