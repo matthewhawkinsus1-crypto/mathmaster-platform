@@ -693,11 +693,26 @@ export const requestReplacementQuestion = (record, options = {}) => {
   };
 };
 
+/**
+ * A question's credit after late points (latePoints.mjs): what the record says
+ * was kept when the answer was marked, never less than it had already earned.
+ * A teacher's own score, shown in the record's place, is not a late answer.
+ * functions/lib/lateCredit.js is the same rule for the code that cannot import
+ * this (tests/platform/latePoints.test.mjs holds them equal).
+ */
+export const creditAfterLate = (credit, record) => (record?.latePoints && record.trackerStatusBeforeOverride === undefined
+  ? Math.min(credit, Math.max(clampPercent(record.latePoints.floor), credit * clampPercent(record.latePoints.keeps)) / 100)
+  : credit);
+
 export const getQuestionCredit = (record) => {
   const normalized = normalizeQuestionRecord(record);
-  if (normalized.status === 'correct') return 1;
-  return clampPercent(normalized.bestPartialCredit) / 100;
+  const credit = normalized.status === 'correct' ? 1 : clampPercent(normalized.bestPartialCredit) / 100;
+  // A build made before late points are on holds no record that has any.
+  return globalThis.__LATE_POINTS__ === false ? credit : creditAfterLate(credit, normalized);
 };
+
+/** What the answer showed the student knows: its credit before late points. For skills, never for a grade. */
+export const getQuestionCreditShown = (record) => getQuestionCredit(globalThis.__LATE_POINTS__ !== false && record?.latePoints ? { ...record, latePoints: null } : record);
 
 export const getQuestionCardState = (record, maximumAttempts = MAX_ATTEMPTS_PER_QUESTION) => {
   const normalized = normalizeQuestionRecord(record);

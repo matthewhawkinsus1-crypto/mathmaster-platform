@@ -26,7 +26,7 @@
 // it works because it was already true — assessment context is metadata on an
 // item, not a separate item store.
 
-import { getQuestionCredit, normalizeQuestionRecord } from '../../attemptPolicy.js';
+import { getQuestionCreditShown, normalizeQuestionRecord } from '../../attemptPolicy.js';
 import { normalizeAssessmentContext, normalizeQuestionAlignments } from '../contract/alignments.js';
 import { teksSkillId } from '../path/skillGraph.js';
 import { ALIGNMENT_TYPE, ASSESSMENT_FRAMEWORKS, getSkillCrosswalk } from './assessmentCrosswalk.js';
@@ -125,7 +125,7 @@ export const buildAssessmentEvidence = ({ student, assignments = [], evidenceEve
       if (!skillIds.length) return;
 
       const item = resolveItemAssessmentContext(question);
-      const credit = getQuestionCredit(normalized);
+      const credit = getQuestionCreditShown(normalized);
 
       skillIds.forEach((skillId) => {
         // A direct item feeds only the framework it was authored for. A course

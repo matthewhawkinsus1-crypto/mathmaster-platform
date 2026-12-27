@@ -10,6 +10,7 @@ export {
   getAttemptsRemaining,
   getQuestionCardState,
   getQuestionCredit,
+  getQuestionCreditShown,
   isChoiceOnlyQuestion,
   normalizeQuestionRecord,
   recordQuestionAttempt,

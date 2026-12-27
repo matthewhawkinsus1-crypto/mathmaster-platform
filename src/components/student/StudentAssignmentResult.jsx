@@ -11,6 +11,7 @@ import { resolveAssignmentPathLaunch } from '../../platform/path/assignmentPathL
 import { OPEN_NOTICE, describeOpenNotice } from '../../platform/student/studentOpenGate.js';
 import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
 import ExtensionNote from './ExtensionNote.jsx';
+import LessonRulesNote from './LessonRulesNote.jsx';
 import { lateAnswerWords } from '../../platform/student/lateAnswerWords.js';
 import useMyLateAnswers from '../../platform/student/useMyLateAnswers.js';
 
@@ -89,6 +90,8 @@ export default function StudentAssignmentResult({
   changes = [],
   // Why this student has more time on it (useMyExtensionReasons), or null.
   extensionWords = null,
+  // The student's class, for the rules the lesson was given with (late points).
+  classId = null,
   onViewAllGrades = null,
   onViewAllAssignments = null,
   onBackToHome = null,
@@ -332,6 +335,7 @@ export default function StudentAssignmentResult({
         )}
 
         <GradeSectionBreakdown sections={entry.sections} />
+        {globalThis.__LATE_POINTS__ ? <LessonRulesNote assignment={entry.assignment} classId={classId} /> : null}
         <TestCycleGradeBreakdown entry={entry} />
         {recoveryPanel}
 

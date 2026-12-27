@@ -12,6 +12,7 @@ import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
 import { LATE_PASS_OFFER } from '../../../platform/rewards/latePassCandidates.js';
 import ExtensionNote from '../ExtensionNote.jsx';
 import GradeSectionBreakdown from '../GradeSectionBreakdown.jsx';
+import LessonRulesNote from '../LessonRulesNote.jsx';
 import TestCycleGradeBreakdown from '../TestCycleGradeBreakdown.jsx';
 import WorkloadReceipt from '../WorkloadReceipt.jsx';
 import StudentNextAnswerHistory from './StudentNextAnswerHistory.jsx';
@@ -66,7 +67,7 @@ export default function StudentNextAssignment({
   entry, sectionLabel = null, supportPresentation = {}, onReviewWork = null, onPractice = null, onPracticeSkill = null,
   notice = null, changes = [], extensionWords = null, onViewAllGrades = null, onViewAllAssignments = null, onBackToHome = null,
   onExportPdf = null, recoveryPanel = null, todayEntry = null, onContinue = null, upNext = null, onUpNext = null,
-  reviewPanel = null, nowValue = undefined, next = null, studentId = null, watchLateAnswers = undefined,
+  reviewPanel = null, nowValue = undefined, next = null, studentId = null, watchLateAnswers = undefined, classId = null,
 }) {
   const phone = useStudentFrameLayout() === STUDENT_LAYOUT.PHONE;
   const [mountedAt] = useState(() => Date.now());
@@ -228,6 +229,7 @@ export default function StudentNextAssignment({
       <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={!hidden && !entry.feedbackHeld && entry.displayGrade !== null} />
       {showsClassroom && !hidden && <p data-classroom-receipt>Google Classroom shows <strong>{receipt.grade}%</strong> · {receipt.isFinal ? 'final' : 'not final'}</p>}
       {!entry.feedbackHeld && <TestCycleGradeBreakdown entry={entry} hidden={hidden} />}
+      {globalThis.__LATE_POINTS__ ? <LessonRulesNote assignment={entry.assignment} classId={classId} /> : null}
       <button type="button" className="svn-button" onClick={() => onViewAllGrades?.()}>See it in Grades <span aria-hidden="true">→</span></button>
     </section>
   );

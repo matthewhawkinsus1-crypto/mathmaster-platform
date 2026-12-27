@@ -7,8 +7,9 @@
  * list, so what a teacher reads is what the server checks. `inventory` is the
  * row of the design's table A.
  *
- * STEP 1 IS STARTING VALUES ONLY: what a NEW lesson begins with. No rule that
- * marks an answer is here, and nothing here is read for a lesson that exists.
+ * STARTING VALUES: what a NEW lesson begins with, and (step 4, behind its own
+ * switch) the rules it is given with. Nothing here is read for a lesson that
+ * exists: a rule that marks an answer is read off the lesson (lessonRules.mjs).
  *
  * WHAT NEVER GOES IN THE LIST (part 2): privacy, who may read a record and for
  * how long, what an outside AI is sent, a secure Test's protections, a
@@ -22,6 +23,7 @@
  *
  * Pure: no Firebase, no clock.
  */
+import { latePointsOn } from './teachingSettingsSwitch.mjs';
 
 const SECTIONS = Object.freeze([
   // role, name, on today, questions today, version today
@@ -48,6 +50,8 @@ const TIPS = Object.freeze([
   choice('off', 'Off'),
 ]);
 
+const LATE_DAYS = Object.freeze([choice('school', 'School days'), choice('calendar', 'Every day, weekends too')]);
+
 const number = (id, inventory, group, name, sentence, today, { min, max, unit, touchesGrade, zero = null }) => Object.freeze({
   id, inventory, group, name, sentence, kind: 'number', min, max, unit, zero, touchesGrade, today,
 });
@@ -60,6 +64,10 @@ export const TEACHING_SETTING_GROUPS = Object.freeze([
   Object.freeze({ id: 'sections', title: 'Sections and questions' }),
   Object.freeze({ id: 'opening', title: 'Classwork and Practice' }),
   Object.freeze({ id: 'minutes', title: 'Warm-Up and exit ticket minutes' }),
+  ...(latePointsOn() ? [Object.freeze({
+    id: 'late', title: 'Points off for late work',
+    note: 'A lesson keeps the rules it was given with, so these cannot be changed on it. Extra time, an absence extension, a Late Pass and days school is closed never cost a student points. Warm-Ups, exit tickets and Tests are left out.',
+  })] : []),
 ]);
 
 export const TEACHING_SETTINGS_LIST = Object.freeze([
@@ -82,6 +90,12 @@ export const TEACHING_SETTINGS_LIST = Object.freeze([
   number('warmupClosesAfter', 'S26', 'minutes', 'Warm-Up closes after class starts', 'The Warm-Up closes this many minutes after class starts.', 10, { min: 1, max: 60, unit: 'minutes', touchesGrade: true }),
   number('exitTicketMinutes', 'S27', 'minutes', 'Time for the exit ticket', 'Students have this many minutes to work on the exit ticket.', 10, { min: 1, max: 20, unit: 'minutes', touchesGrade: true }),
   number('exitTicketClosesBefore', 'S28', 'minutes', 'Exit ticket closes before the bell', 'The exit ticket closes this many minutes before the bell.', 5, { min: 0, max: 15, unit: 'minutes', touchesGrade: true, zero: 'at the bell' }),
+  // Step 4. The same ids and limits as lessonRules.mjs, which copies them onto a lesson when it is given.
+  ...(latePointsOn() ? [
+    number('latePointsEachDay', 'S3', 'late', 'Points off for each day late', 'A late answer loses this many points for each day it is late. An answer given on time never loses any.', 0, { min: 0, max: 100, unit: 'points', touchesGrade: true, zero: 'no points off' }),
+    number('lateLowestCredit', 'S4', 'late', 'The lowest late points can go', 'A late answer always keeps at least this percent of what it earned.', 0, { min: 0, max: 100, unit: 'percent', touchesGrade: true, zero: 'no lowest' }),
+    pick('lateDaysCounted', 'S5', 'late', 'Days that count as late', 'Which days are counted after the due date.', 'school', LATE_DAYS, true),
+  ] : []),
 ]);
 
 const BY_ID = new Map(TEACHING_SETTINGS_LIST.map((entry) => [entry.id, entry]));

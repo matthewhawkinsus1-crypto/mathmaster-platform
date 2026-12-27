@@ -48,6 +48,7 @@ import {
   studentAssignmentOverrideId,
 } from './studentAssignmentOverrides.mjs';
 import { authorizeAttendanceExtensionActor } from './attendanceExtensionAuthorization.mjs';
+import { latePointsCoveredBy } from './latePoints.mjs';
 import { teacherExtensionProblem } from './teacherExtension.mjs';
 import { districtStamper } from './districtTenancy.mjs';
 import {
@@ -111,6 +112,17 @@ const applySharedWrites = (transaction, ref, writes) => {
 };
 
 const storageModeFrom = (snapshot) => resolveOverrideStorageMode(snapshot?.exists ? snapshot.data() : null);
+
+/**
+ * Time given after a late answer was marked: that answer was on time after
+ * all, so its late points come off, in the transaction that gives the time
+ * (latePoints.mjs latePointsCoveredBy). Writes nothing when it has none.
+ */
+export const returnLatePoints = ({ transaction, gradeRef, gradeData, assignmentId, untilMs }) => {
+  const args = latePointsCoveredBy(gradeData?.gradesByAssignment?.[assignmentId], untilMs)
+    .flatMap((index) => [new FieldPath('gradesByAssignment', assignmentId, index, 'latePoints'), FieldValue.delete()]);
+  if (args.length) transaction.update(gradeRef, ...args);
+};
 
 /* ---------------------------------------------------------- teacher changes */
 
@@ -242,6 +254,7 @@ export const applyStudentControlsChange = async ({
     results.forEach(({ id, index, plan }) => {
       transaction.set(overrideRefs[index], stamp(overrideRefs[index], { ...plan.record, updatedAt: FieldValue.serverTimestamp() }, { stored: overrideSnaps[index] }));
       transaction.set(eventRef(db, id, plan.eventId), stamp(eventRef(db, id, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() }));
+      if (extensionMs !== null) returnLatePoints({ transaction, gradeRef: gradeRefs[index], gradeData: gradeSnaps[index].data(), assignmentId: aid, untilMs: extensionMs });
     });
     applySharedWrites(transaction, assignmentRef, sharedWrites);
 

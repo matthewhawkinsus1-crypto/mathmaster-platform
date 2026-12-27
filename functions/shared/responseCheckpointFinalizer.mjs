@@ -33,6 +33,7 @@ import { familySupportsGranted, resolveServerGradingQuestion } from './questionF
 import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
 import { getEffectiveActivityPolicy } from './activityPolicies.mjs';
 import { normalizeQuestionRecord, recordQuestionAttempt, resolveQuestionMaximumAttempts, resolveTeacherGrantedExtraAttempts } from './attemptPolicy.mjs';
+import { withLatePoints } from './latePoints.mjs';
 import { buildAttemptEvidenceEvent } from './attemptEvidenceEvent.mjs';
 import { gradedResponseMisconceptionEvidence } from './misconceptionEvidenceSites.mjs';
 import {
@@ -424,7 +425,17 @@ export const buildCheckpointFinalization = ({
   });
 
   const record = {
-    ...outcome.record,
+    // Late points (latePoints.mjs), by when the student last worked on it: the close it is submitted at is later.
+    ...withLatePoints(outcome.record, {
+      assignment,
+      role: decision.activityRole,
+      classId: gradeDocument?.classId || null,
+      studentId: text(checkpoint.studentId) || null,
+      profile: gradeDocument?.profile || null,
+      privateOverride,
+      previous: decision.canonicalRecord,
+      answeredAtMs: asMillis(checkpoint?.serverAcknowledgedAt) ?? academicAt,
+    }),
     lastSubmissionId: decision.submissionId,
     submissionOrigin: 'deadline-auto-submit',
     finalizationReason: decision.reason || null,

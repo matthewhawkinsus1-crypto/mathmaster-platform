@@ -95,6 +95,7 @@ import { TOOL_GRADING_DECLARATIONS } from '../functions/shared/serverGrading/gra
 import { toolWorkIsBlank } from '../functions/shared/serverGrading/blankRules.mjs';
 import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
 import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
+import { latePointsAnswerWords } from '../functions/shared/latePointsWords.mjs';
 import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
 import { buildModelingLabResponse, gradeModelingLabEvaluation } from '../functions/shared/serverGrading/modelingLabGrading.mjs';
 import { ToolDraftScopeProvider, forgetToolDrafts, stampToolDraftSubmission } from './tools/shared/usePersistentToolState.js';
@@ -3659,6 +3660,7 @@ function QuestionEngineBody({
                     : triesLeftText({ maximumAttempts: resolvedMaximumAttempts, remainingAttempts })}
           </strong>
           {terminalFeedbackHidden && <span className="mathmaster-attempt-detail">Feedback opens later</span>}
+          {globalThis.__LATE_POINTS__ && !terminalFeedbackHidden && latePointsAnswerWords(record) ? <span className="mathmaster-attempt-detail" data-late-points="">{latePointsAnswerWords(record)}</span> : null}
           {!terminalFeedbackHidden && record.bestPartialCredit > 0 && record.status !== 'correct' && (
             <span className="mathmaster-attempt-detail" data-partial-credit="">
               {record.bestPartialCredit}% partial credit so far
@@ -3678,6 +3680,10 @@ function QuestionEngineBody({
           {triesLeftText({ maximumAttempts: resolvedMaximumAttempts, remainingAttempts })}
         </p>
       )}
+
+      {globalThis.__LATE_POINTS__ && supportPresentation.declutter && !terminalFeedbackHidden && latePointsAnswerWords(record) ? (
+        <p data-late-points="" style={{ margin: '0 0 8px', color: 'var(--mm-text)', fontWeight: 700 }}>{latePointsAnswerWords(record)}</p>
+      ) : null}
 
       {/* One quiet line in the student's words. It was a full-weight banner in
           grading vocabulary ("records the daily DOL grade during the active

@@ -57,12 +57,14 @@ import { gradeModelingLabEvaluation } from './serverGrading/modelingLabGrading.m
 import {
   getAttemptsRemaining,
   getQuestionCredit,
+  getQuestionCreditShown,
   normalizeQuestionRecord,
   recordQuestionAttempt,
   recordQuestionStep,
   resolveQuestionMaximumAttempts,
   resolveTeacherGrantedExtraAttempts,
 } from './attemptPolicy.mjs';
+import { withLatePoints } from './latePoints.mjs';
 import { STEP_CREDIT_SURFACES, stepCreditContext, unverifiedStep, verifyStepAlgebraStep } from './serverGrading/stepAlgebraStepVerification.mjs';
 import { GRADING_AUTHORITY } from './serverGrading/gradingAuthority.mjs';
 import { getEffectiveActivityPolicy } from './activityPolicies.mjs';
@@ -443,7 +445,7 @@ export const sanitizeClientAttemptRecord = ({
   allowClaimedCorrect = true,
 }) => {
   const canonical = stripNonCanonicalInspectionFields(normalizeQuestionRecord(canonicalRecord));
-  const { bestRawPartialCredit: _claimedRawCredit, ...claimed } = stripNonCanonicalInspectionFields(normalizeQuestionRecord(envelope.record));
+  const { bestRawPartialCredit: _claimedRawCredit, latePoints: _claimedLatePoints, ...claimed } = stripNonCanonicalInspectionFields(normalizeQuestionRecord(envelope.record));
   const resetting = replacementResetIsAuthorized({ envelope, canonical, claimed });
 
   if (resetting) {
@@ -893,7 +895,19 @@ export const buildIngestedAttempt = ({
     gradedBy = 'client';
   }
 
-  const cleanRecord = stripNonCanonicalInspectionFields(record);
+  // Late points (latePoints.mjs), decided here once, by the answer's own time. A replacement holds no answer.
+  const cleanRecord = envelope.kind === 'questionReplacement'
+    ? stripNonCanonicalInspectionFields(record)
+    : withLatePoints(stripNonCanonicalInspectionFields(record), {
+      assignment,
+      role: envelope.activityRole,
+      classId: gradeDocument?.classId || null,
+      studentId: envelope?.studentId || null,
+      profile: gradeDocument?.profile || null,
+      privateOverride,
+      previous: canonical,
+      answeredAtMs: academicAt,
+    });
   const gradingEvidence = envelope.response
     ? captureAutomaticGradingEvidence({
       response: envelope.response,
@@ -903,7 +917,8 @@ export const buildIngestedAttempt = ({
       source: envelope.kind,
       gradingAuthority: gradedBy === 'server' ? 'server' : 'client-record-sanitized',
       graderVersion: gradedBy === 'server' ? (serverGrading?.graderVersion || 'ordinary-response-v3') : 'client-attempt-record-v1',
-      automaticScore: Math.round(getQuestionCredit(cleanRecord) * 100),
+      // What the answer is worth, before late points: what a replay of it is compared with.
+      automaticScore: Math.round(getQuestionCreditShown(cleanRecord) * 100),
     })
     : null;
 

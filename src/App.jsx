@@ -4798,6 +4798,7 @@ function App() {
             ? openStudentAssignmentResult(next.assignment.id, { origin: assignmentResultRoute.origin || 'assignments' })
             : startAssignment(next.assignment.id, next.questionIndex ?? 0))}
           origin={assignmentResultRoute.origin || 'assignments'}
+          {...(globalThis.__LATE_POINTS__ ? { classId: user.classId } : null)}
           onBackToHome={() => openStudentDashboardMode('assignments')}
           {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}
           recoveryPanel={studentRecoverySummary.length ? (

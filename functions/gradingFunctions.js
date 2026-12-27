@@ -2955,6 +2955,8 @@ exports.applyStudentAttendanceExtension = onCall(withCallerDistrict("applyStuden
     applySharedCopyWrites(transaction, assignmentRef, plan.sharedWrites);
     const grantRef = grantsRef.doc();
     transaction.set(grantRef, stamp(grantRef, { ...grant, grantedAt: FieldValue.serverTimestamp() }));
+    const { returnLatePoints } = await import("./shared/studentAssignmentOverrideStore.mjs");
+    returnLatePoints({ transaction, gradeRef, gradeData: studentRecord, assignmentId, untilMs: proposedLateDueAtMs });
 
     return { assignmentId, studentId, lateDueAt: lateDueAtIso };
   });

@@ -57,6 +57,7 @@ import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.j
 import { districtSetting } from '../../platform/district/districtSettings.js';
 import { studentViewOptedIn } from './next/studentFrameSlot.js';
 import { StudentQuestionSlot } from './next/studentQuestionSlot.js';
+import { lateRuleUnderDates, lessonLateRuleWords } from '../../../functions/shared/latePointsWords.mjs';
 
 // No Recovery is open on this assignment: no closed section's tab leads anywhere.
 const NO_SECTION_DOORS = Object.freeze([]);
@@ -701,7 +702,7 @@ export function createAssignmentWorkspaceView(
         // One word beside "More" (2026-12-02): the date it closes on is in the panel the chip opens.
         chip: 'Late',
         title: 'Late, still open',
-        text: `The due date passed. You have ${formatRemainingTime(lifecycle.millisecondsRemaining)} before this assignment closes on ${studentDueDateLines(assignment, lifecycle).finalText}.`,
+        text: `The due date passed. You have ${formatRemainingTime(lifecycle.millisecondsRemaining)} before this assignment closes on ${studentDueDateLines(assignment, lifecycle).finalText}.${globalThis.__LATE_POINTS__ ? ` ${lessonLateRuleWords(assignment, user?.classId)}` : ''}`,
       },
       lifecycle.isPracticeOnly && {
         key: 'practice',
@@ -994,7 +995,7 @@ export function createAssignmentWorkspaceView(
               question with nothing to close them. */}
           {lifecycle.isLate && !preview && (
             <AssignmentNotice assignmentId={assignment.id} kind="late" tone="late" title="Late, still open">
-              You have <strong>{formatRemainingTime(lifecycle.millisecondsRemaining)}</strong> before this assignment closes on {studentDueDateLines(assignment, lifecycle).finalText}.
+              You have <strong>{formatRemainingTime(lifecycle.millisecondsRemaining)}</strong> before this assignment closes on {studentDueDateLines(assignment, lifecycle).finalText}.{globalThis.__LATE_POINTS__ ? ` ${lessonLateRuleWords(assignment, user?.classId)}` : null}
             </AssignmentNotice>
           )}
 
@@ -1052,6 +1053,7 @@ export function createAssignmentWorkspaceView(
               </div>
               <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: '7px', lineHeight: 1.5 }}>
                 {(() => { const dates = renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)); return <>{dates.dueLine}{dates.finalLine ? <><br />{dates.finalLine}</> : null}</>; })()}
+                {globalThis.__LATE_POINTS__ ? <div data-late-rule="">{lateRuleUnderDates(renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)), assignment, user?.classId)}</div> : null}
               </div>
               {/* A student who opens the assignment from a Google Classroom link
                   never passes Home or View Results; the assignment itself says
@@ -1462,6 +1464,7 @@ export function createAssignmentWorkspaceView(
                 statusOpen: assignmentStatusOpen, late: lifecycle.isLate, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
                 classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
                 dailyClasswork: assignmentHasClasswork ? classworkGradesByAssignment?.[assignment.id] || {} : null,
+                ...(globalThis.__LATE_POINTS__ ? { lateRule: lateRuleUnderDates(renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)), assignment, user?.classId) } : null),
               }}
               >
                 {!preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
