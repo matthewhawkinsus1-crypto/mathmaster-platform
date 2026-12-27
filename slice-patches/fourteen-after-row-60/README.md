@@ -7,3 +7,5 @@ Every file from `restack-after-fourth-set/` in `ROWS.txt`'s order, but 5C from h
 End tree `126546b38449`; in one step with the ALTERNATIVE records `3cc839892807`. Ledger 0 at each step and in one step from the base. From main in one step it is 1, for row 60's Bell Schedule only.
 
 The other 5C forms are for orders not used now.
+
+**Audit two, 27 December, 09:33 UTC:** 5C `f4662a646453` CONFIRMED, records only; it rebuilt the whole order and every tree is the same; 306 tests, 0 fail. The whole unit suite on `126546b38449`: running from 09:33 UTC.
