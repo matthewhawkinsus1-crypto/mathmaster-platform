@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 27 December 2026, 13:27 UTC: row 60's B cut once more, `00cce05e09a5`: read right, checks owed
+
+In place of `9247c2b076bc` (below), so neither that one nor `88a72d299186` lands. Only words and records moved: the cost is now written in the comment and the note. The code that runs and the test are the same, so what is said below stands. Trees built here after row 30's `75540ee679c3`, each the lane's: A `79b900449b2e`, B `29b26edbf94b`, Bell `2fbcf4b81034`, L `fb10d1b188f1`, Bar `8575bec480e1` (row 60's end), late answers `49815227ff5c`. Ledger 0 at each step. The checks owed are those listed below, on these trees.
+
 ### 27 December 2026, 13:25 UTC: row 60's new B, `9247c2b076bc`: read right, checks owed
 
 In place of `88a72d299186`, which must not land. Against it, only the change I asked for moved: beside Gate Rider the closed card is revealed as before B (found by `[data-gate-rider]`, the same element I named by its class), with its reason, note, ledger record and one unit case. That case is red when I break it four ways: no stepping aside, a wrong name, the rule turned round, the tool renamed. 7 of 7 otherwise.
