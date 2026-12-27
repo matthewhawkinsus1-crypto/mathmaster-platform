@@ -1,16 +1,18 @@
 # The demo district, rehearsed from start to way back
 
-**26 December 2026.** For the owner, the integrator and the owner's terminal agent. Everything here ran on the emulators with made-up names, on `main` at `7205e19b49f0` (release R1 merged). Nothing touched the live site or its data. "District one" is the first, real district; here it was a made-up stand-in.
+**26 December 2026, brought up to date 27 December.** For the owner, the integrator and the owner's terminal agent. Everything here ran on the emulators with made-up names, on `main` at `7205e19b49f0` (release R1 merged). Nothing touched the live site or its data. "District one" is the first, real district; here it was a made-up stand-in.
 
 ## The answer
 
-**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 2 to 5, the rules lane's rules, and answers to questions 1 and 2 below.**
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 2 to 6, the rules lane's rules and its browser work.** The owner answered every question on 27 December.
 
 - The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
 - Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 9).
 - Three faults were found that would have hurt on the day. Two have a patch and tests here; the rules lane closes the third.
 - The demo now gets its own bells, marking periods and folders. Its screens show them once the rules lane's browser work is in.
-- **The demo cannot have its own administrator yet.** Nothing on `main` gives anyone that role.
+- **The demo opens with the teacher's and the student's screens only.** Nothing on `main` can give the demo an administrator, and the owner accepted that for 15 January.
+- **Tools that are off are now hidden** (patch 6). For district one the built site is the same, byte for byte.
+- **Emptying the demo between two visiting groups works** at the size chosen: 6 teachers, 6 classes, 60 students. The steps are in section 7.
 
 ## What was switched on, and how
 
@@ -74,11 +76,12 @@ The file is `tests/integration/demoDistrictRehearsal/demo-district.profile.json`
 
 In a real browser, the demo student saw only the demo lesson and opened it to a question. The demo teacher opened all 23 places in the menu (the first, classic view). No name of district one appeared on any, and none of the demo's appeared for district one's teacher.
 
-**Three screens look bad to a visitor:**
+**Before patch 6, three screens looked bad to a visitor:** Google Classroom and the Discipline Tracker opened on a red box, and Grade Export offered "Automatic TEAMS sync". With patch 6 the demo teacher walked every place of the classic view and every tab of the new one:
 
-- **Google Classroom** opens on a red box that says "This is not turned on for your district" four times, above a blue **Connect Google Classroom** button.
-- **Discipline Tracker** shows a red box: "Violations could not load: This is not turned on for your district."
-- **Grade Export** offers "Automatic TEAMS sync".
+- the menus leave out Google Classroom and the Discipline Tracker, and their addresses open Home;
+- no teacher's screen names TEAMS, Google Classroom, SchoolStatus, Frontline or the Discipline Tracker;
+- no screen asks the server for a tool that is off;
+- **one red notice is left,** on Points & passes in the new view: "Could not read the marking periods". The rules lane's browser work ends it (gap 7).
 
 A demo teacher can neither read nor save district one's bell schedule, marking periods or Library folders. The demo has its own (gap 7).
 
@@ -107,6 +110,25 @@ About 8 seconds of tools; allow 20 minutes to read each plan, and the hour befor
 
 **To open it again:** `mark-district-ended --undo --receipt <private>/ended/district-end-receipt.json`, then steps 8 to 10. Rehearsed, and emptied a second time.
 
+### 7. Between two visiting groups
+
+One demo, at most two visiting districts a week. **Start at least two hours before the next group.** Commands are in the sections above; use a new, empty folder for every `--out`.
+
+| # | Do this | Why |
+|---|---|---|
+| 1 | Tell the group its time is over. Steps 12 to 16: end mark, export, verify, purge the data, purge the accounts | Everything the group made is deleted, with its students' PINs, class codes and sign-ins |
+| 2 | In the demo domain's Google console, **change the password of all six teacher accounts** and sign them out | The next group uses the same addresses. Without this the last group could sign in again |
+| 3 | **Wait one hour** | A browser left open can still read and save until then. If the demo were filled again sooner, it could read the next group's people |
+| 4 | Step 17: export, verify and purge once more | Clears anything saved in that hour |
+| 5 | `mark-district-ended --undo` with the receipt of step 1, dry run then `--execute` | Opens the empty demo |
+| 6 | Step 8 (readiness), then steps 9 and 10 with the same input file | The same 6 teachers, 6 classes and 60 students, and the demo's own settings as new |
+| 7 | Load the sample lessons again (gap 14). Sign in as one teacher and look at the class and the lesson list | The purge took the lessons too |
+| 8 | Give the new group its passwords. Its teachers make new class codes | The old PINs and codes no longer work |
+
+**Proved on the emulators** (test 12 of the rehearsal): RESULT12
+
+The input is `tests/integration/demoDistrictRehearsal/demo-people.first-run.json`. Copy it outside the repository and put in the real demo domain; the people tool asks for the sentence it prints, "WRITE 66 DEMO PEOPLE TO mathmaster-demo".
+
 ## The gaps, most serious first
 
 The times are my estimates.
@@ -116,8 +138,8 @@ The times are my estimates.
 | 1 | **A demo teacher could change district one's bell schedule, marking periods, Library folders, course profiles, pacing, weekly goals and skill settings.** They are one shared copy, and the rules let any teacher save them | **The rules lane holds the final text** (`claude/lane-rules-promotion-december-26`, `8cb46b1f4`), which replaces patch 1: only the one district named in the rules' flag document reads or saves them. Whoever turns the flag on by hand must also write `sharedSettingsDistrict`, district one's id; the tool then needs `--shared-settings-district <id>` | Review: 1 hour |
 | 2 | **District one's administrator could read and change the demo** through 83 callables, sometimes half-way: a refused "stop this teacher" had already locked the account | **Patched here** (`functions/lib/administratorDistrict.js`; the decision was Q40). Goes in with or after R2, before the demo's record. Also, the lists no longer lose a record that names no district (audit eight) | Review: half a day |
 | 3 | **The way back refused to run at all** once real shared settings exist: the export called itself incomplete, and the purge refuses an incomplete export | **Patched here** (`scripts/lib/districtExport.mjs`, for the demo only). It never takes a shared document, and stays incomplete beside one that names a district or holds records | Review: 1 hour |
-| 4 | **No administrator is possible in the demo.** An instructional coordinator can be shown only a teacher's screens | The roles lane | See below |
-| 5 | **Tools that are off are still in the menu,** and two open on a red error | The browser lane | See below: about 1 day |
+| 4 | **No administrator is possible in the demo.** Accepted by the owner for 15 January: coordinators see the teacher's and the student's screens | The roles lane, later | See below |
+| 5 | Tools that are off were still in the menu, and two opened on a red error | **Closed here** (patch 6), off until its switch goes on | Review: half a day |
 | 6 | People could be added once: a second run was refused | **Closed here** (patch 4: `write-demo-people --add` and `undo-demo-people`) | Review: half a day |
 | 7 | The demo had no bells, marking periods or folders of its own | **Its own are written here** (patch 5), the server reads them, and the way back removes them. **The screens cannot read them yet:** the rules lane is building that | That lane |
 | 7b | A class whose period was typed "1" got no bell: every screen calls it "Period 1" | **Closed here** (patch 5): stored as "Period 1", and anything but 1 to 8 is refused | With gap 7 |
@@ -126,15 +148,18 @@ The times are my estimates.
 | 10 | People still signed in can save for up to an hour after the end | Step 17 above. Nothing to build | None |
 | 11 | District one's administrator who types a demo address that has no staff record yet makes a district one teacher of it | Operator's care: use only the people tool | A small check later |
 | 12 | A sign-in account on the demo domain that never had a staff record is not deleted | By hand in the console | Minutes |
-| 13 | Nothing on the screen says "this is the demo" | The browser lane, with gap 5 | Hours |
+| 13 | Nothing on the screen says "this is the demo" | The browser lane. Not in patch 6 | Hours |
 | 14 | The Library is empty: no lesson and no sample work | The lessons are chosen (Q188) and the sample work is being designed (Q199). Someone must load them by hand | 1 hour by hand |
 | 15 | `write-district-record` does not look at the rules' flag. Written too early, the demo would stand under one-district rules | R4's branch closes it. Until then, step 3's `--expect enforced=true` | Done in R4 |
+| 16 | **A demo student's My Rewards names TEAMS in one sentence:** "Where your class sends that Practice to TEAMS, it counts as 100." Two more sentences can appear when a Practice Pass is used. No error, and nothing asks for TEAMS. Patch 6 tells only teachers their district's list | Another small patch, if the owner wants it: the student's sign-in would have to carry the list too | Half a day |
 
 ### The larger ones
 
 **4. An administrator for the demo.** The roles lane has finished and audited 17 patches (`slice-patches/main-94ba51c2b/` on `claude/lane-roles-district-admins`), which the integrator has still to open one at a time. This rehearsal shows that the label alone is not enough: with it on, the audit log, saving a class, creating and moving a student and staff access are all still refused, so those patches must also open the screens' callables to a district administrator. After that, someone must write the first administrator's staff record by hand, because no tool does. This cannot be promised for 15 January.
 
-**5. Screens that fit the district.** The app has district one's list of tools built into it (`src/platform/district/districtProfile.js`), and a browser may not read a district's record. The smallest way is for the sign-in answer (`resolveSignedInRole`) to carry the district's own list, and for the menu and those screens to ask it. A "Demo" label can come the same way. Until it is built, tell visitors which screens to leave alone; the training guide does.
+**5. Screens that fit the district (closed).** The app has district one's list of tools built into it, and a browser may not read a district's record. With patch 6 the sign-in answer (`resolveSignedInRole`) tells a teacher of any other district their own list, and the teacher's screens start on it. For a teacher of district one the answer is what it always was. The browser half waits behind `SCREENS_FOLLOW_DISTRICT`, which ships off. **Someone must turn it on, in a release of its own, before the first visitor.** With it on, a first load grows by about 0.1 KB.
+
+The screens hide; the server still refuses. The Practice Pass limit is hidden too, because it is kept with the gradebook sync's settings.
 
 **6. Adding people later (closed).** With `--add` the input holds only what is new: a new teacher with a class, a class for a teacher already there, or `{ "addTo": "<class id>", "students": 3 }` for more students in a class. Class numbers, student ids and names go on from the last ones used. Nobody already there is changed. The limits (10 teachers, 10 classes, 200 students) count those already there. The undo removes exactly one such run, and refuses once anyone in it has signed in, changed or been named by another record. After that, the way back is the whole district's.
 
@@ -148,14 +173,18 @@ Three things must be in place before a visitor signs in, in this order:
 
 A class added later with `--add` starts at the built-in pacing, and its period keeps the course the first run gave it. Its teacher can change both.
 
-## Questions for the owner
+## The owner's answers, 27 December
 
-1. **May the demo open on 15 January with no administrator?** Coordinators would see the teacher's and student's screens only, and be told the administrator's view comes later. Recommended: yes. The video's made-up school cannot fill this gap: it has no administrator's screen. District one's administrator screens on the live site must not be shown, because they hold real people.
-2. **Should the tools that are off be hidden from the menu before any visitor signs in?** Recommended: yes. A red error box is the first thing a curious coordinator would find. About a day of work, plus review.
-3. **After patch 2 your own administrator account can no longer help a demo teacher or student. Is that right?** Recommended: yes; it follows your earlier answer (Q40). The demo teacher can reset a student's PIN, and the operator's tools do the rest.
-4. **May visitors from different districts share one demo at the same time?** They would see each other's class names and lessons. Recommended: one demo, with at most two visiting districts a week, emptied between groups.
-5. **How many people should the first run create?** Recommended: 6 teachers, 6 classes and 60 made-up students, a comfortable start; more can be added later.
-6. Answered: the demo gets its own bell schedule, marking periods and folders.
+| Question | Answer |
+|---|---|
+| May the demo open on 15 January with no administrator? (Q592) | Yes: the teacher's and the student's screens only |
+| Hide the tools that are off before any visitor signs in? (Q593) | Yes: patch 6 |
+| The owner's own administrator account cannot help a demo teacher or student (Q594) | Accepted. **The training guide should say:** "The MathMaster administrator cannot see or change anything in the demo. A demo teacher can reset a student's PIN. For anything else, ask the operator" |
+| May visiting districts share one demo? (Q595) | Yes: at most two a week, emptied between groups (section 7) |
+| How many people in the first run? (Q596) | 6 teachers, 6 classes, 60 students (`demo-people.first-run.json`) |
+| Does the demo use the real district's bells? (Q597) | Withdrawn. It has its own settings |
+
+None of these is a yes to write anything on the live project.
 
 ## What was not tried
 
@@ -164,7 +193,7 @@ A class added later with `--add` starts at the built-in pacing, and its period k
 - **Signing in with Google.** The emulator stands in for it; in the browser the teacher was handed a sign-in.
 - **Automatic jobs and record triggers** (nightly jobs, late results). They do not run in this harness. The existing two-district suites measure them.
 - **Stored files.** The demo had none, so their deletion was not shown to work here.
-- **Uploading a lesson file through the teacher's screens,** a phone or tablet, the new teacher view, and a Live Challenge played on screen. The game was played through its callables.
+- **Uploading a lesson file through the teacher's screens,** a phone or tablet, and a Live Challenge played on screen. The game was played through its callables.
 - **Two demo groups at once,** or more than 3 students in a game.
 - `listClassTechniqueStages`, which is switched off.
 
@@ -178,6 +207,7 @@ In `slice-patches/demo-district/`, for audit eight. All that touches the server 
 | `patch-3-export-of-the-demo.patch` | `main` `7205e19b49f0`, alone | Gap 3 |
 | `patch-4-adding-demo-people.patch` | On patch 3: without it the undo always refuses in a project with real shared settings | Gap 6. Its undo deletes records. Audit eight found five points on 27 December; all are answered in this cut |
 | `patch-5-the-demos-own-settings.patch` | On patch 4 | Gaps 7 and 7b |
+| `patch-6-the-demos-own-screens.patch` | `main` `7205e19b49f0`, alone; also with patches 3 to 5, and on the R2 join with patch 2 | Gap 5. The browser half is behind `SCREENS_FOLLOW_DISTRICT`, off; the server half answers only a teacher of another district |
 
 Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so the rehearsal runs on it.
 

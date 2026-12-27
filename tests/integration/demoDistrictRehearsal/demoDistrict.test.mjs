@@ -677,9 +677,81 @@ test('11. what was written after the purge is cleared by the same steps again, a
   clearDistrictRecordCache();
   const again = await signedIn({ label: 'demo-1-again', email: `one@${DOMAIN}` });
   assert.equal(again.claims.district, DEMO);
-  await wayBack(today);
+  S.markOut = (await wayBack(today)).markOut;
   const all = await everything();
   assert.deepEqual(changed(S.oneBefore, notDemo(all)), []);
   assert.deepEqual(demoPaths(all).sort(), [`districts/${DEMO}`, `districts/${DEMO}/settings/policy`]);
   saw('11 again', { secondPurge: purged.stdout.trim().split('\n')[0], refilledAndEmptied: true });
+});
+
+/* ---- between two visiting groups (the owner's Q595 and Q596) ----------------- */
+
+test('12. two groups in one week, 6 teachers, 6 classes and 60 students: emptied between them, the second finds nothing of the first', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const input = privateFile('first-run.json', fs.readFileSync(path.join(repo, HERE, 'demo-people.first-run.json'), 'utf8'));
+  /** Opens the ended, empty demo and writes its people, as the page's steps 4 and 5 between groups. */
+  const open = async (label) => {
+    mark(['--undo', '--receipt', path.join(S.markOut, fs.readdirSync(S.markOut).find((name) => name.endsWith('.json')))], 'unended');
+    const common = ['--input', input, '--project', PROJECT, '--confirm-project', PROJECT, '--operator-email', 'operator@example.org', '--readiness', readinessFile(`readiness-${label}.json`)];
+    const dry = ok(tool('write-demo-people', [...common, '--out', newOut('people-plan')]));
+    ok(tool('write-demo-people', [...common, '--out', newOut('people-run'), '--execute', '--plan', fingerprint(dry), ...OPERATOR, '--confirm', /WRITE \d+ DEMO PEOPLE TO mathmaster-demo/.exec(dry.stdout)[0]]));
+    clearDistrictRecordCache();
+    const all = await everything();
+    return Object.fromEntries(demoPaths(all).filter((docPath) => docPath !== `districts/${DEMO}`).map((docPath) => [docPath, all[docPath].text.replace(/"\d{4}-\d\d-\d\dT[\d:.]+Z"/g, '"a time"')]));
+  };
+  const started = Date.now();
+  const first = await open('group-one');
+  const counts = countsOf(Object.keys(first));
+  assert.deepEqual([counts.teacherDirectory, counts.classes, counts.grades], [6, 6, 60]);
+  const classId = `${DEMO}-class-1`;
+  const kidId = Object.keys(first).find((docPath) => /^grades\/[^/]+$/.test(docPath) && first[docPath].includes(`"${classId}"`)).split('/')[1];
+
+  // Group one uses it: a lesson, an answer, a PIN of a student's own, a changed bell schedule.
+  const one = await signedIn({ label: 'group-one-teacher', email: `one@${DOMAIN}` });
+  const { code } = await one.call('issueClassJoinCode', { classId });
+  const kid = await pinSignIn('group-one-kid', kidId, '4826', code);
+  const files = firestoreOf(one);
+  const lesson = { ...assignmentBody({ title: 'Group one lesson', teacher: one.email, classId }), district: DEMO };
+  assert.equal(await outcomeOf(setDoc(doc(files, 'assignments/group-one-lesson'), lesson)), 'done');
+  await kid.call('ingestStudentSubmissions', { submissions: [envelope(kidId, 'group-one-lesson', 0, '2x+1')] });
+  await db.doc(`districts/${DEMO}/settings/classSchedule`).set({ changedBy: 'group one' });
+
+  // Emptied. A browser still open saves one more lesson; the hour later run clears it.
+  const { markOut } = await wayBack(today);
+  S.markOut = markOut;
+  assert.equal(await outcomeOf(setDoc(doc(files, 'assignments/group-one-late'), lesson)), 'done', 'for up to an hour an open browser still saves');
+  const accountsGone = await outcomeOf(one.user.getIdToken(true));
+  assert.match(accountsGone, /^refused/, 'and it is never given another hour');
+  const exportDir = newOut('export');
+  ok(tool('export-district-data', ['--district', DEMO, '--execute', '--project', PROJECT, '--out', exportDir, ...OPERATOR]));
+  ok(tool('verify-district-export', [exportDir]));
+  ok(tool('purge-district-data', ['--district', DEMO, '--export', exportDir, '--project', PROJECT]));
+  ok(tool('purge-district-data', ['--district', DEMO, '--export', exportDir, '--execute', '--project', PROJECT, '--i-understand-this-deletes', ...OPERATOR, '--out', newOut('purged')]));
+  const emptied = await everything();
+  assert.deepEqual(demoPaths(emptied).sort(), [`districts/${DEMO}`, `districts/${DEMO}/settings/policy`]);
+  assert.deepEqual(changed(S.oneBefore, notDemo(emptied)), []);
+
+  // Filled again from the same file: the same records, whatever group one changed.
+  const second = await open('group-two');
+  assert.deepEqual(changed(first, second), []);
+  const two = await signedIn({ label: 'group-two-teacher', email: `one@${DOMAIN}` });
+  const lessons = await getDocs(query(collection(firestoreOf(two), 'assignments'), where('district', '==', DEMO)));
+  assert.equal(lessons.size, 0, 'no lesson of group one');
+  const oldPin = await outcomeOf(pinSignIn('group-one-kid-again', kidId, '4826'));
+  assert.match(oldPin, /^refused/, 'group one\'s PIN opens nothing');
+  const oldCode = await outcomeOf(pinSignIn('group-one-code-again', kidId, '4826', code));
+  assert.match(oldCode, /^refused/, 'nor does its class code');
+  const { code: newCode } = await two.call('issueClassJoinCode', { classId });
+  const newKid = await pinSignIn('group-two-kid', kidId, '7391', newCode);
+  assert.equal(newKid.claims.district, DEMO);
+  // Why the hour comes before filling again, not after: group one's open browser would read group two's people.
+  const openBrowser = await outcomeOf(getDoc(doc(files, `grades/${kidId}`)));
+
+  S.markOut = (await wayBack(today)).markOut;
+  const all = await everything();
+  assert.deepEqual(changed(S.oneBefore, notDemo(all)), []);
+  assert.deepEqual(demoPaths(all).sort(), [`districts/${DEMO}`, `districts/${DEMO}/settings/policy`]);
+  const accountsNow = await accounts();
+  assert.deepEqual(Object.keys(S.accountsBefore).filter((uid) => S.accountsBefore[uid] !== accountsNow[uid]), []);
+  saw('12 two groups', { seconds: (Date.now() - started) / 1000, counts, oldPin, oldCode, accountsGone, groupOneBrowserWithinTheHourReadsGroupTwo: openBrowser });
 });
