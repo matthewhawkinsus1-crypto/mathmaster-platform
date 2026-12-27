@@ -295,6 +295,30 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The demo district's cuts: patches 2, 3 and 4
+
+Cuts from `4d890c940`. All three sha256 match, all apply on their stated bases, and the two trees stated (patches 2 and 4) match. Ledger 0 and lint exit 0 on each. Patches 3 and 4 also apply on top of patch 2 on the R2 join.
+
+- **Patch 2 (on R2 `5ae623dc732d`): CHANGES**, in the tests. The code is right.
+- **Patch 3 (on main `7205e19b4`): TAKE.**
+- **Patch 4 (on main `7205e19b4`): CHANGES**, and it must land after patch 3.
+
+**Patch 2: 39 platform tests go red that pass on its base.** I ran the platform test files that name the changed files: 687 of 688 pass on `5ae623dc732d`, 658 of 698 with the patch. By file: `studentDeactivationTruth` 27, `districtFeatureGate` 5, `studentDistrictIdCorrection` 4, and one each in `districtStampDeclaredBeforeUse`, `districtStamping` and `latePassFinish`. The fortieth, `lessonDraftFunction` ("the real client"), is red on the base here too.
+- Most fail because R2 has `requestDistrictFromAccount` on, so the new check opens the real database, which these tests do not have. Give their harnesses `standInDistrictsReaderForTest`, as `wrappedFunctionsHarness` has. `serverCallableHarness` also needs `inAnotherDistrictFor`.
+- `districtFeatureGate` ("refuses before the database is touched") and `latePassFinish` ("before anything is read") promise something the patch changes: an administrator, and anyone at the five callables asked of everyone, now has the named records' district read first. That is harmless, but do not loosen the promise: assert that this one read, of the district field alone, is all that happens, and that everyone else still causes none.
+- My earlier points 1, 2, 3 and 5 are answered in the code. Making the sign-in list drop unlabelled records again turns 2 tests red. No `claimRequired` branch is needed.
+
+**Patch 3.** Point 4 is answered, and the separate reason is better than my version. 70 export and purge tests, 0 fail.
+
+**Patch 4.** The core is sound. Deletion is only at the version read, and it refuses when a record changed, when another labelled record of the demo names someone, or when someone has a sign-in account. Probed on the emulators:
+1. **`--resume` after an undo writes half a run and calls it done.** An --add run of two classes for one new teacher was cut off after the first class, taken back, then resumed. The resume skipped the first class, wrote the second, and its receipt says 2 batches written; the teacher has no staff record and the first class is not there. Fix: on `--add --resume`, refuse when the log holds an `undo-demo-people-<this plan>-` entry; and in `writePlan`, check that a batch the journal calls committed is still there.
+2. **Without patch 3 the undo always refuses** once the shared settings exist (`settings/classSchedule`, `disciplineStatus/form`), as they do in a real project. With patch 3 it goes through. State the order, and seed those two documents in the emulator test: it has none, so it cannot see this.
+3. **A sign-in made during the undo is not reported.** An account created between the check and the delete is left with no records, and the receipt says nothing. Fix: ask for the accounts again afterwards, as is done for the records, and put the count in the receipt and the closing note.
+4. **The plan file is trusted.** With a first-run student's two records added to `demo-people-plan.json`, the undo deleted them, although that run never wrote them. It takes a hand edit, and the student was unused, so this is small. Fix: keep the plan file's sha256 in the journal and refuse when it differs.
+5. **One guard has no test.** With "not every record could be judged" removed from the undo, all 6 tests stay green. Add a case: an unlabelled record that names an added student must stop it. Two other faults of mine (delete at any version; accounts not asked) were caught.
+
+**Ran:** the platform files above, 59 more for patch 4 (0 fail), the adding suite on the emulators (6 of 6), my probes. **Not run:** the rest of the people-writer suite, callable isolation, the sweep, the rehearsal, any full suite.
+
 ### The demo district's patches 2 and 3 (`claude/lane-demo-district-rehearsal`)
 
 Patch 2 (`functions/lib/administratorDistrict.js` and its uses): **CHANGES**, three to make before the demo's record is written; the first already matters with R2. Patch 3 (`scripts/lib/districtExport.mjs`): **CHANGES**, one small. Read at `25e05bf034a7`, on main `7205e19b4`.
