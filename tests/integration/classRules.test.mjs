@@ -10,7 +10,7 @@
 // The class chooses, the lesson is given to it by the real trigger, and the
 // real ingestion and Recovery callable go by what it was given with.
 //
-// Every id here starts with `crl-`: integration files share one emulator.
+// Every id here starts with `clsrules-`: integration files share one emulator.
 import test, { after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { db, fns, studentRequest } from './canonicalPersistenceHarness.mjs';
@@ -18,8 +18,8 @@ import { db, fns, studentRequest } from './canonicalPersistenceHarness.mjs';
 globalThis.__LESSON_RULES__ = true;
 globalThis.__CLASS_RULES__ = true;
 
-const P = 'crl-';
-const TEACHER = 'crl.teacher@example.com';
+const P = 'clsrules-';
+const TEACHER = 'clsrules.teacher@example.com';
 const [CLASS, OTHER, STUDENT, MATE, LESSON] = ['class', 'other-class', 'student', 'mate', 'lesson'].map((name) => `${P}${name}`);
 const DAY = 86_400_000;
 const NOW = Date.now();
