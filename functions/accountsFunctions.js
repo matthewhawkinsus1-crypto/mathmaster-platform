@@ -17,7 +17,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
-// Which screens another district's teacher has.
+// The screens of another district's teacher, told at sign-in.
 const { screensOfAnotherDistrict } = require("./lib/districtScreens");
 const authLib = require("./lib/auth");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
