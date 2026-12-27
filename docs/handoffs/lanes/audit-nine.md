@@ -30,6 +30,24 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher settings, one series for the pull request, on the joined next main: TAKE
+
+Folder `teacher-settings-on-next-main`, 01 to 06, on `26c1c1a7f`. All six sha256 values match its README, and the tree at the end is `a0937ba79950`. Nothing owed.
+
+- **The code is what was audited.** File by file, 01 to 05 add and remove the same lines as the last cuts, but for two emulator test files: `classRules` has its own prefix, `clsrules-`, which no other file uses, and both it and `latePoints` now clear up with `startsWith`. That closes the last fix.
+- **The mended test is right.** `teachingSettingsStore.test.mjs` keeps the district's sign-in line and names the one new server function. It still compares the whole list exactly.
+- **The ledger records are right:** 0 after each of the six patches, measured from main.
+- **06 changes no byte with the switches off,** but for the time stamp: 830 files, the same names and sizes before and after. The constant moved word for word. With all six switches on it does what it says: 1,604 bytes more than today on a student's Home instead of 2,451, and 1,788 instead of 2,913 on a teacher's.
+- **The test of a class with no district is a real one.** It goes through the real server functions, and it fails when I make the server refuse such a class.
+
+**For whoever joins it**
+
+- That branch has moved on, to `54ecf00dc`. 04 and 06 no longer apply there with a plain `git apply`, only because two ledger files moved. With `--3way` all six apply with no conflict and the same code lines; the ledger is 0, lint is 0 and 2,567 related unit tests pass.
+- If that branch reaches main before this series, the ledger must be measured again: from `26c1c1a7f` it asks for eight boxes.
+- 01, 02, 03 and 05 each add a walk to the workflow. The README holds only 05 for the owner's answer. The same yes should cover all four.
+
+**Ran:** the ledger after each patch, 0; lint, 0; 2,567 related unit tests on the series and again on the newer tip, no failure; four emulator test files with real server functions, 16 of 16; three builds with the switches as shipped, two with all on; two faults planted, both caught. **Not run:** the full suite, the other emulator groups, the browser walks again.
+
 ## An excused student's Late Pass, for main: TAKE, once two sentences are corrected
 
 Patch `62a0322e7908` on main `7205e19b49f0`, tree after it `4addf075869f`. No switch: it acts as soon as the server is released, so it needs the owner's yes.
