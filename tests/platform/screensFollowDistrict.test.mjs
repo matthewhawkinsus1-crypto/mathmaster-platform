@@ -22,6 +22,7 @@ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.
 import { DISTRICT_FEATURE_IDS, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 import { SCREENS_FOLLOW_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+import { SCREENS_WAIT_MS, studentScreens } from '../../src/platform/district/studentScreens.js';
 
 const require = createRequire(import.meta.url);
 const { screensOfAnotherDistrict } = require('../../functions/lib/districtScreens.js');
@@ -125,9 +126,9 @@ test('the sign-in keeps the list before the screens are fetched, and loads the p
   const at = provider.indexOf('if (globalThis.__SCREENS_FOLLOW_DISTRICT__)');
   assert.ok(at > 0);
   const block = provider.slice(at, provider.indexOf('writeLoginHints(', at));
-  // A student's sign-in asks for no role: one of another district asks, and no answer never stops them.
+  // A student's sign-in asks for no role: one of another district asks, for a time, and no answer never stops them.
   assert.match(block, /const ofAnother = role === 'student' && district && district !== globalThis\.__SCREENS_DISTRICT__;/);
-  assert.match(block, /const screens = \(ofAnother \? await resolveSignedInRole\(\)\.catch\(\(\) => null\) : resolution\)\?\.screens \|\| null;/);
+  assert.match(block, /const screens = ofAnother \? await studentScreens\(resolveSignedInRole\) : resolution\?\.screens \|\| null;/);
   assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT \? SCREENS_DISTRICT : null\)/);
   assert.match(block, /before !== undefined && JSON\.stringify\(before\) !== JSON\.stringify\(screens\)[\s\S]*window\.location\.reload\(\);\s*return;/);
   assert.match(block, /globalThis\.mathmasterDistrict = screens;/);
@@ -170,6 +171,35 @@ test('a student: one of the current district is answered as before, one of anoth
 
 test('a student whose district has no record still signs in, with the usual words', async () => {
   assert.deepEqual(await studentAsks('no-such-district'), { role: 'student', studentId: STUDENT, classPeriod: '3' });
+});
+
+test('a student of another district waits a few seconds at most, and with no answer goes in with every tool hidden', { timeout: 10_000 }, async (t) => {
+  assert.ok(SCREENS_WAIT_MS >= 3000 && SCREENS_WAIT_MS <= 8000);
+  const theirs = { features: { lmsSync: true }, gradebook: { name: 'A Book' }, settings: {} };
+  assert.equal(await studentScreens(async () => ({ role: 'student', screens: theirs })), theirs, 'an answer in time is theirs');
+  const hidden = await studentScreens(() => new Promise(() => {}), 20);
+  assert.deepEqual(hidden.features, Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false])), 'every switch there is, off');
+  const { gradebook, settings } = resolveDistrictProfile({ districtId: 'a-new-district', data: { 'a-new-district': { name: 'A New District' } } });
+  assert.deepEqual([hidden.gradebook.name, hidden.settings], [gradebook.name, { termName: settings.termName, passingScore: settings.passingScore }]);
+  assert.deepEqual(await studentScreens(async () => { throw new Error('refused'); }), hidden, 'a refusal');
+  assert.deepEqual(await studentScreens(() => { throw new Error('no function'); }), hidden, 'a question that could not be asked');
+  assert.deepEqual(await studentScreens(async () => ({ role: 'student' })), hidden, 'an answer that names no tools');
+  let answered;
+  const slow = studentScreens(() => new Promise((resolve) => { answered = resolve; }), 20);
+  assert.deepEqual(await slow, hidden);
+  answered({ screens: theirs });
+  assert.deepEqual(await slow, hidden, 'an answer after the wait changes nothing');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let inside = null;
+  const unasked = studentScreens(() => new Promise(() => {})).then((screens) => { inside = screens; });
+  t.mock.timers.tick(SCREENS_WAIT_MS - 1);
+  await Promise.resolve();
+  assert.equal(inside, null, 'not a moment sooner');
+  t.mock.timers.tick(1);
+  await unasked;
+  assert.deepEqual(inside, hidden, 'the wait nobody names is SCREENS_WAIT_MS');
+  t.mock.timers.reset();
+  assert.doesNotMatch(JSON.stringify(wordsInAPage(hidden)), /TEAMS|Google Classroom/);
 });
 
 /** What a person reads of passes and grades. The modules start BEFORE the sign-in, as App.jsx does behind the sign-in screen. */

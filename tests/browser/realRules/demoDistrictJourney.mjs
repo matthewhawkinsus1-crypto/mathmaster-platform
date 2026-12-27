@@ -38,7 +38,7 @@ const check = (ok, label, detail = '') => {
   if (!ok) failures.push(label);
 };
 
-const school = await openRealRulesSchool({ pinStudents: [KID] });
+const school = await openRealRulesSchool({ pinStudents: [KID, '910002'] });
 const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
 
@@ -143,6 +143,29 @@ try {
     check(studentSays.length === 0, 'no screen of the demo student names a tool the demo does not have', studentSays.join(' | '));
     check(page.realRules.pageErrors.length === 0, 'the demo student: no error on the page', page.realRules.pageErrors.slice(0, 2).join(' | '));
     console.log(`     refusals the app logged for the demo student:\n${[...new Set(page.realRules.refusals)].map((line) => `       ${line}`).join('\n') || '       none'}`);
+    await context.close();
+  }
+
+  /* The server never says which tools the demo has: its student goes in all the same, with every tool hidden. District one's is not held up. */
+  for (const [who, studentId, lesson] of [['demo', KID, 'Demo lesson: lines'], ['district one', '910002', null]]) {
+    const { context, page } = await newSchoolPage(browser);
+    let asked = 0;
+    let from = 0;
+    await page.route(/resolveSignedInRole/, () => { asked += 1; /* no answer, ever */ });
+    page.on('response', (answer) => { if (/studentSignIn/.test(answer.url()) && answer.request().method() === 'POST') from = Date.now(); });
+    await signInStudent(page, { studentId });
+    const waited = Date.now() - from;
+    const inside = await page.getByText(lesson || 'Log Out').first().waitFor({ timeout: 60_000 }).then(() => true, () => false);
+    check(inside, `the ${who} student goes in though the server never answers`, `${waited} ms after the PIN was accepted`);
+    check(who === 'demo' ? asked > 0 : asked === 0, `the ${who} student ${who === 'demo' ? 'had asked' : 'asks nothing'}`, `${asked} questions`);
+    if (who === 'demo' && inside) {
+      await page.goto(`${school.origin}/rewards`, { timeout: 180_000 });
+      await page.getByText('Log Out').first().waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(5000);
+      const line = (await page.locator('body').innerText()).split('\n').find((entry) => NOT_IN_THE_DEMO.test(entry));
+      check(!line, 'and My Rewards names no tool the demo does not have', line || '');
+      await shot(page, 'demo-student-no-answer');
+    }
     await context.close();
   }
 
