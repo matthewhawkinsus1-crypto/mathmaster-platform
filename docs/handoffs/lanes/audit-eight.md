@@ -295,6 +295,26 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The course-level rule in My Math Path, without the fourth set (`claude/lane-demo-school-administrator` at `a1daa389c`): TAKE
+
+Two patches on next main `26c1c1a7f` joined with #1022 (`da4814e99`); that tree is `1e62e69579bf`, as stated. Checksums and trees match: `PATH-PURPOSE-ON-ITS-OWN-ON-NEXT-MAIN` (`e5ac6aa1784a`, tree `998d3ddf5852`) and `COURSE-LEVEL-IN-MY-MATH-PATH-ON-NEXT-MAIN` (`900bed5e0f3f`, tree `065a928c913c`). Ledger 0 and lint 0 after each. Every hunk of the first read; the second compared with the patches I took.
+
+- **Release by Saturday 9 January 2027,** or move `COURSE_LEVEL_WEEKS_FROM` to a later Sunday first. There is no switch.
+- **The words "course level, until that work holds"** show on a teacher's Learning Profile as soon as this is live. They wait for the owner's yes (Q632).
+
+**Patch 1: the three constants moved word for word,** and `recommendationV2.js` still hands them on. The server's copy of the planner takes the new file with it: I ran the script that makes the copy.
+
+**The two first-load tests are no weaker.** The three files left the list of what Home reaches because Home no longer reaches them, and are now on the list of what must stay out. I planted four ways back in (two imports of the old file, one of each file under it); each turned a test red.
+
+**Patch 2: the same rule.** The planner, the release check and the build check change by the same lines as in the patches I took. The three tests left out are about teacher screens that are not on that main.
+
+- **6,000 made-up weeks, planned on both trees:** the same but for one label in 161 of them, "Establishing Baseline" where the fourth set says "Not enough work yet". That is the base's difference, not this patch's.
+- **Against the same tree without the rule:** seven Challenges became review, and 2,519 sessions are asked at difficulty 3 where it was 4. No other session changed its skill or its kind.
+
+**First load, both patches:** a student's Home 5,225 bytes fewer, a teacher's 206 more; inside the budget. **Ran:** 2,916 platform tests in 271 files, 0 fail, 0 skipped; the My Math Path emulator journey, exit 0.
+
+**Not run:** the whole platform suite (the lane has it next).
+
 ### The levels fill in, cut again (`claude/lane-demo-school-administrator` at `03f984daf`): TAKE
 
 `LEVELS-FILL-IN` (checksum `0ab5e16d8589`) and the new `REVIEW-NEVER-REPEATS-A-SKILL-TEST` (`d48a0dfb4ee1`), last on the fourth set: trees `c92780f6e78f` and `439a15e1a474`, as stated. Ledger 0, lint 0. The other one-level patches are byte for byte those I took. Every hunk that differs read.
