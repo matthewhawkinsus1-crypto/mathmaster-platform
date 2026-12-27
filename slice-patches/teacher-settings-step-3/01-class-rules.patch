@@ -1,9 +1,9 @@
 diff --git a/docs/handoffs/lanes/teacher-settings-step-3.md b/docs/handoffs/lanes/teacher-settings-step-3.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..227b9caad8943bdb0e0630c34f923c2bb3c0c6ed
+index 0000000000000000000000000000000000000000..c77529eccc0d8be746d0c19808a241dc66448322
 --- /dev/null
 +++ b/docs/handoffs/lanes/teacher-settings-step-3.md
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,56 @@
 +# Lane: Teacher settings, step 3: Recovery, tries, the weekly Path mix and a Test's retest
 +
 +Branch `claude/lane-teacher-settings-step-1`, on top of a class's own choices (part 1). The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`. The owner's yes to build it: Q599 to Q602, 27 December 2026. **It ships switched off (`CLASS_RULES`). Turning it on is its own question, and it can change grades.**
@@ -19,18 +19,19 @@ index 0000000000000000000000000000000000000000..227b9caad8943bdb0e0630c34f923c2b
 +| The most an exit ticket Recovery can earn | 90 | 50 to 100 | The same, with that number |
 +| Tries on Classwork and Practice | Three | Three, or unlimited | "Unlimited tries on this question" |
 +| How much of the weekly Path grade is for finishing | 80 | 50 to 100 | "Finishing your sessions is 50% of it, and how well you do is 50%." |
-+| A retest is allowed below | 70 | 1 to 100 | The Test's own retest words, as today |
++| A retest is allowed below (also the Test's passing score) | 70 | 1 to 100 | The Test's own retest words, as today |
 +| The most a retest can earn | 70 | 1 to 100 | "The highest grade retesting can record is 85%" |
 +
 +The two ranges for Recovery and the retest are this lane's; the owner's answer named only today's numbers.
 +
 +## What it decides
 +
-+- **After an excused absence, a make-up still earns up to 100**, even in a class with Recovery off. No choice lowers it. A student who may have an excused absence keeps seeing Recovery, and the server decides.
++- **After an excused absence, a make-up still earns up to 100**, even in a class with Recovery off. No choice lowers it. A student who may have an excused absence keeps seeing Recovery, and the server decides. If the absence was not excused, it says: "In your class, Recovery is only for an excused absence."
 +- **Unlimited tries are never for a Warm-Up, an exit ticket, a quiz or a Test.** From the fourth try, an answer earns its credit but does not count as knowing the skill without help. That is how a lesson file's own "unlimited" already works, and choice questions are included, as there.
 +- **The lesson's own file comes first.** What it says about Recovery or tries is kept.
 +- **Recovery and tries reach lessons given afterwards**, through the class's rules on the lesson (step 2). A lesson already given keeps its own.
 +- **The weekly mix is the one that stood when the week began**, Monday midnight in Chicago, and is kept on the week's frozen goal. Changing it in the middle of a week changes nothing until the next.
++- **"A retest is allowed below" is also the Test's passing score**, one number as before: it decides who passed, who gets Corrections and which retests earn a reward. The setting says so.
 +- **The retest fills in a new Test's review**, where the teacher sees it and can change it. After that it is the Test's own setting. A retest only ever replaces a lower grade, as today.
 +- **No stored grade is worked out again.**
 +
@@ -39,7 +40,7 @@ index 0000000000000000000000000000000000000000..227b9caad8943bdb0e0630c34f923c2b
 +| Part | File |
 +| --- | --- |
 +| The switch, `CLASS_RULES`, off; it also needs `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` |
-+| The class's rules, laid under the lesson's own in memory | `functions/shared/classRules.mjs`, `classRulesOnLesson.mjs` |
++| The class's rules, laid under the lesson's own in memory: on the server as the lesson is read, for a student in `projectStudentAssignments` | `functions/shared/classRules.mjs`, `classRulesOnLesson.mjs` |
 +| The weekly mix | `functions/shared/weeklyPathMix.mjs`, `weeklyPathGrade.mjs` |
 +| A new Test's retest | `src/platform/assignments/startingValues.js` |
 +
@@ -49,33 +50,42 @@ index 0000000000000000000000000000000000000000..227b9caad8943bdb0e0630c34f923c2b
 +
 +## The tests
 +
-+`tests/platform/classRules.test.mjs`, `tests/integration/classRules.test.mjs` (the real server functions: a fourth try in one class and not the other; Recovery off, on, and after an excused absence), and `tests/browser/teacherWorkflow/classRulesJourneys.mjs` (laptop and phone). The walk found one fault, now fixed: when a student's lessons were refreshed their class was left out, and the screen went back to "0 of 3 tries left" while the server still took the answer.
++`tests/platform/classRules.test.mjs`, `tests/integration/classRules.test.mjs` (the real server functions: a fourth try in one class and not the other; Recovery off, on, and after an excused absence), and `tests/browser/teacherWorkflow/classRulesJourneys.mjs` (laptop and phone; its line in the workflow is a patch of its own, with its time). The walk found one fault, now fixed: when a student's lessons were refreshed their class was left out, and the screen went back to "0 of 3 tries left" while the server still took the answer.
 +
 +## First load, bytes compressed (sign-in / a student's Home / a teacher's Home)
 +
 +| | Off | On, with every step before it |
 +| --- | --- | --- |
 +| Before this step | 137,451 / 665,676 / 784,157 | 137,474 / 667,295 / 786,268 |
-+| With it | 137,451 / 665,676 / 784,157 | 137,483 / 668,051 / 787,023 |
++| With it | 137,451 / 665,676 / 784,157 | 137,489 / 668,120 / 787,106 |
 +
 +Off, all 779 files of the build are its base's.
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 97b297e524c128cd3505de748a7f4963239adef9..1fea5aeb33fb0d680ac7887b12fe98f37e3da473 100644
+index f918ad4c41a982044dc9dcd70e8040a029200cb4..6c8586ea39b2abdcccac07eedfb4a66377243b4a 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `LATE_POINTS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_POINTS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-4.md`) | off | `true`, with `LESSON_RULES`: a teacher can take points off late answers in new lessons, with a lowest and a choice of school or calendar days. **It changes grades** on lessons given after it. Each late answer stores what it kept (`latePoints` on the question; time given afterwards gives it back), and students read the rule before the work and the points after it. Once an answer has been marked under it, it is not turned off again: the server goes on reading the stored points and a site built with it off would not | `latePoints.test.mjs` ("OFF as shipped"); off, the build is byte for byte its base but for the shared grading module (the slice's report) |
- | `LATE_PASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_PASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-5.md`) | off | `true`: a class chooses what a Late Pass does (reopen closed work, full credit on late work still open, or both), 24, 48 or 72 hours, and Classwork, Practice or both. Full credit also needs `LATE_POINTS`. A class that chooses nothing keeps today's pass. **It changes grades**: a pass takes late points off the work it is used on. Not turned off again while a pass used under a choice is running. Never a Warm-Up, an exit ticket or a Test. |
+ | `LATE_PASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_PASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-5.md`) | off | `true`: a class chooses what a Late Pass does (reopen closed work, full credit on late work still open, or both), 24, 48 or 72 hours, and Classwork, Practice or both. Full credit also needs `LATE_POINTS`, and the two go on together, never `LATE_POINTS` alone. A class that chooses nothing keeps today's pass. **It changes grades**: a pass takes late points off the work it is used on. Not turned off again while a pass used under a choice is running. Never a Warm-Up, an exit ticket or a Test. |
  | `OWN_CLASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__OWN_CLASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/own-class-choices.md`) | off | `true`: a class's pacing, weekly Path goal and skill choices are saved through the server, and only that class's teacher can change them. Its rules part goes live after it, never before. |
 +| `CLASS_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__CLASS_RULES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-3.md`) | off | `true`, with `LESSON_RULES`: a class chooses whether Recovery is offered and the most it can earn, unlimited tries on Classwork and Practice, the weekly Path mix (how well is at most half), and what a new Test's retest starts with. **It changes grades** on lessons given, weeks begun and Tests made after it. The 100 after an excused absence stays. Not turned off again while lessons given under a choice are open | `classRules.test.mjs` ("off, as shipped") |
  | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index ba8385a9ac3f666e7ad70a1510750105444f3abd..143ea127346fffda6c8c2a72a2330ea55ce45a28 100644
+index ba8385a9ac3f666e7ad70a1510750105444f3abd..965e35b1521e0c3748b39e1e005916562fdbf4af 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -14,6 +14,7 @@
+@@ -2,6 +2,8 @@
+ {"key":"007fad1888db08b7","at":"+1218","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"0270905d230b990b","at":"+603,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"0271170d5af7a975","at":"+1782,3","box":"a","what":"Q205: a held Recovery given a replacement question is marked, so its saved answers are turned in (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
++{"key":"04646dfb0bf57c11","at":"+240","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"04646dfb0bf57c11#2","at":"+508","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"0b0c13297ab105f7","at":"+710,31","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a date moved either way wakes its rows, those given up on included; only when to look moves (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"0ecdac16e94ca871","at":"+1642","box":"c","what":"loads the turn-in module beside the others; reads and writes nothing itself"},
+ {"key":"107de673a18239f6","at":"+1505,2","box":"c","what":"the row this Recovery is found by, named once"},
+@@ -14,6 +16,7 @@
  {"key":"1c2ceb254175d3f4","at":"+3727","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"1f746ecdd874a687","at":"+1195,12","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
  {"key":"1f8157e611e3d171","at":"+419,183","box":"a","what":"Q196: time ended, so the saved answers are turned in through the same grading as Submit, (Q196 ends here) and the record says which unanswered questions had their tries used up: this lane's own addition (cut 1C), named in no decision; no score or screen changes (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
@@ -83,16 +93,7 @@ index ba8385a9ac3f666e7ad70a1510750105444f3abd..143ea127346fffda6c8c2a72a2330ea5
  {"key":"228a7edc288f97bb","at":"+899","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
  {"key":"24b98ed19db5da67","at":"+3735,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"25c18eea047d4b7d","at":"+625,0","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-@@ -50,6 +51,8 @@
- {"key":"79f5a877d79d0efd","at":"+923,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
- {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
- {"key":"7fcca615e7621d1d","at":"+2243","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
-+{"key":"7fd9ffa4fe8a9a92","at":"+239","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
-+{"key":"7fd9ffa4fe8a9a92#2","at":"+506","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
- {"key":"802627a7e01599dd","at":"+1297","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
- {"key":"80609c8ee743533b","at":"+1017","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
- {"key":"81623983d5cee8ca","at":"+3681,11","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-@@ -85,14 +88,18 @@
+@@ -85,15 +88,19 @@
  {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"cd37f99eb9d2714b","at":"+3667","box":"c","what":"No behaviour change: the administrator check no longer takes an address; it asks the one fingerprint file itself"},
@@ -107,10 +108,11 @@ index ba8385a9ac3f666e7ad70a1510750105444f3abd..143ea127346fffda6c8c2a72a2330ea5
  {"key":"db62b4a5e83c742e","at":"+1677","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
  {"key":"e27952fd8c0bde49","at":"+1646","box":"c","what":"loads the turn-in module"},
  {"key":"e33268791bbd68be","at":"+1578,4","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: Start writes the row the minute job finds it by (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
-+{"key":"e530577fac8f9243","at":"+1715","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"e809637e152c5dc7","at":"+3659","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"eaca4384c75f9c05","at":"+1718","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"ebaf142451294434","at":"+641","box":"c","what":"the same class schedule, read by the line above for both halves of the job (tests/platform/sharedSettingsStep3.test.mjs)"},
  {"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"edef674b13cdeb3c","at":"+1063","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
 diff --git a/docs/plans/switch-ledger/functions/lib/classTeamsOutlook.js.json b/docs/plans/switch-ledger/functions/lib/classTeamsOutlook.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..9e16c9a8b7b87e0ea667415c379c63d80a0c2325
@@ -154,49 +156,76 @@ index 0000000000000000000000000000000000000000..142d6b279deddacd6a0dcb5b1c74cf5f
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/classRules.mjs.json b/docs/plans/switch-ledger/functions/shared/classRules.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..3a294bd05ecc8c1d838be72a2972c97d9abbb6cc
+index 0000000000000000000000000000000000000000..123e51524b9c812e5a5326a14a287829f04ce9c2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/classRules.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"421928467f6b98a5","at":"+1,57 (added)","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
++{"key":"77eaa348b4d103b4","at":"+1,64 (added)","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/classRulesOnLesson.mjs.json b/docs/plans/switch-ledger/functions/shared/classRulesOnLesson.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..ef2e9d2b03b11bb2b736667561477b1a085aa507
+index 0000000000000000000000000000000000000000..1d4eee31552d89c4fd65e45aa41684cb53237f9f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/classRulesOnLesson.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"619123d112b69008","at":"+1,14 (added)","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
++{"key":"4f1e2acd7755714d","at":"+1,17 (added)","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
-index cfb894bad04344bb02d8aa765f5fec1aa968ca7f..7ece4e23775de28d01ad132fe2c544f07770f788 100644
+index 9f53ef4211173102c0094636f2b6b79d5e66edbf..eb0d74c53d8ab0bce6b025ea85d32c2197bf083e 100644
 --- a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
-@@ -9,7 +9,6 @@
+@@ -2,24 +2,24 @@
+ {"key":"0107b36116fb46da","at":"+1021,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"032965eab505c557","at":"+482","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"0c0df2ff34ef2d80","at":"+440","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+-{"key":"1647d32026f53544","at":"+417,10","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
++{"key":"1647d32026f53544","at":"+418,10","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
+ {"key":"1bb2d8165f89e449","at":"+645","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"1fc176cdc0c45660","at":"+58","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"24221b5a32be2dce","at":"+1044","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"2695318d099850f9","at":"+391,4","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"29a1c712406e7978","at":"+574","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
- {"key":"308ee84d1bc4c219","at":"+69,17","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"47da9ef7eb9463ad","at":"+729","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
 -{"key":"492c0e3dc260b52b","at":"+402,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+-{"key":"4e009dbd7e2718ae","at":"+480,7","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
++{"key":"4e009dbd7e2718ae","at":"+481,7","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
  {"key":"509975b4c9c7afc1","at":"+1031","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"52f5b43cb6245299","at":"+621","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"574904fbcd788898","at":"+981,4","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
-@@ -18,6 +17,7 @@
+ {"key":"5dff9bc565d43801","at":"+336,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"5e44ad7e65615614","at":"+127","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"66f31229eefc9223","at":"+464","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+-{"key":"7795c6fb70686181","at":"+69,17","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
++{"key":"7795c6fb70686181","at":"+70,17","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
  {"key":"7dc5bd55ab41df74","at":"+342,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"a128ffed5eb6b907","at":"+472","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
 +{"key":"a9c09153d80e56d0","at":"+37","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
- {"key":"ae388419c63d27be","at":"+417,8","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"af054da242f311f4","at":"+660,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
  {"key":"bda489cba4228e53","at":"+1161","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"},
-@@ -32,5 +32,6 @@
+ {"key":"d39a06b7ed33f5d0","at":"+992","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+@@ -28,9 +28,10 @@
+ {"key":"e9256e9043be3995","at":"+37","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"f216c05e2a72d337","at":"+396","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+-{"key":"f6bed5522ec5a62b","at":"+451,13","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
++{"key":"f6bed5522ec5a62b","at":"+452,13","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
  {"key":"fa553bca998fc303","at":"+101","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"fbadc12a6f9e850c","at":"+56","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"fcbad5efbe423c54","at":"+1085","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
 -{"key":"fdbdea69f423a266","at":"+577","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
 +{"key":"fdbdea69f423a266","at":"+577","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
 +{"key":"fef8786eefedd17c","at":"+403,2","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json b/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json
+index d845b6ced6fdfa7e3ffd39884400fbec7cb8869a..3cd4b1de465b609ce48b0a23d5867e68296b3a63 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"be6840ba59005a93","at":"+1,63 (added)","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"}
++{"key":"be6840ba59005a93","at":"+1,63 (added)","box":"b","what":"late points given back when time is given afterwards, behind LATE_POINTS, off; notes/teacher-settings-step-4.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json
 index aa2552812f46fc76aaf7b74bfc6f2d4cd6b3ed5c..fdab41955d79b7cc87cee110740b319b10c55f5a 100644
@@ -225,6 +254,16 @@ index 0000000000000000000000000000000000000000..a937f4d5a17754d308eb77a9e7bc4721
 +[
 +{"key":"dde99dfe2e426c5e","at":"+108,4","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
 +]
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+index b0db2c70c9918725e4a4d935c576c3c016560856..4d1640ad56b202ccabdcb604d32d5300876e22c9 100644
+--- a/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"33c7bb28c8b9f55f","at":"+346,6","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"691f8455b65b6957","at":"+478,0","box":"c","what":"the end of the Submit code moved into submitRecoveryAnswers (tests/platform/sectionRecovery.test.mjs)"},
+ {"key":"6eeb0d625ba93048","at":"+48,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank Recovery Practice press does not use the item"},
+ {"key":"8460e486db9d076f","at":"+473,4","box":"c","what":"Submit calls the same code from its new place (tests/platform/sectionRecovery.test.mjs, tests/integration/sectionRecoveryPlatformFailure.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryEligibility.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryEligibility.mjs.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..3373a1ffea33c72d26b11f36cfb482c579dbba6e
@@ -235,7 +274,7 @@ index 0000000000000000000000000000000000000000..3373a1ffea33c72d26b11f36cfb482c5
 +{"key":"a8ba49cd054b266f","at":"+191,6","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
-index 1abdb645dd3bff473eb98e118fe86084f5a342a8..ea517016e4079f62f45167e6f4bd781539ab23dd 100644
+index 1abdb645dd3bff473eb98e118fe86084f5a342a8..7ac3440029729614ae60d3d551b73cbcfc952c6f 100644
 --- a/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
 @@ -1,8 +1,9 @@
@@ -247,21 +286,21 @@ index 1abdb645dd3bff473eb98e118fe86084f5a342a8..ea517016e4079f62f45167e6f4bd7815
  {"key":"7d9d3c815e7c4ba6","at":"+1,193 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
 -{"key":"9945178323e4176e","at":"+10,3","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
 -{"key":"b668cdbd93855523","at":"+67,4","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
-+{"key":"a51af38bc4b0b969","at":"+104,16","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"9c069f38b93cab0f","at":"+104,16","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
 +{"key":"bbfa42ade0873bc5","at":"+10,3","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
 +{"key":"bef03ceadf8597b7","at":"+62,3","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
 +{"key":"e8572cae6bc99201","at":"+70,12","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
-index 3d917fe25a1ed55a25b64598aecad1e1d616a2ad..014a0d7733a6bcb28689f8e04beb01b7372315f7 100644
+index d42466f234e62f55032eac017e837ab8b052c1bc..b5c5e47f7cddc50ae40fe430a161a2c77e5a1596 100644
 --- a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
 @@ -1,5 +1,5 @@
  [
--{"key":"2e12f293730a48a3","at":"+20,52","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
-+{"key":"349cab1c676cf990","at":"+20,65","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"774f668101121586","at":"+1,19 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
- {"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
+ {"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
+-{"key":"d6446ddd5c17e071","at":"+20,56","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"}
++{"key":"c6bd7ca7bc76d358","at":"+20,69","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json b/docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json
 new file mode 100644
@@ -308,58 +347,35 @@ index 0000000000000000000000000000000000000000..65c1749bac042dc8157f5b68f277d8fa
 +
 +Held by `tests/platform/classRules.test.mjs`, `lessonRules.test.mjs` and `tests/integration/classRules.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 61c9a1dcef36c46195de0eb48e4a7f43e2217b7d..cf0ddc7046e437ceef5f49ba86579c4b2f9160db 100644
+index 61c9a1dcef36c46195de0eb48e4a7f43e2217b7d..29fd034a523689cd4f27dc2cfac9d358bbb9a5a2 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -7,9 +7,11 @@
- {"key":"1237da6f8a4f1d0b","at":"+4646,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
- {"key":"13d5da5f262bbe58","at":"+3779","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
- {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
-+{"key":"15dfb93499ada69a","at":"+4","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
- {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
- {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
- {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
-+{"key":"320c8a317f8a2ac4","at":"+1644","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
- {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
- {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
- {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-@@ -21,6 +23,7 @@
- {"key":"61402dc61b05c98a","at":"+317","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
- {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
+@@ -23,7 +23,9 @@
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
-+{"key":"6fadb8d7096ab5e6","at":"+2363","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"7ec84e3cb9d0a5a6","at":"+2360","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
-@@ -33,6 +36,7 @@
- {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
- {"key":"b6601a9f4bf039fd","at":"+1326","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
- {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
-+{"key":"bea465a22ae33637","at":"+2355","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
- {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
- {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
- {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-diff --git a/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
-new file mode 100644
-index 0000000000000000000000000000000000000000..32b0c9a16223ecb8d41f3f4f4124737bf0833670
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"9a831f60def1412e","at":"+30","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
-+{"key":"aeca434183c58025","at":"+58","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
-+]
++{"key":"93ccb88413add71f","at":"+1642","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
-index ceb02d8267ae361565fff689eff698c6a3c4d165..4953c77d6e9f5760b47e3dd14cf4fee4679ed5fa 100644
+index ceb02d8267ae361565fff689eff698c6a3c4d165..5b46f31871399c6608ee61f664adf403c2e802a0 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
-@@ -7,7 +7,9 @@
- {"key":"49189bdecf423728","at":"+184,6","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1f6b5e65b954cc5a","at":"+408,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"22960a5fb0d8e6d4","at":"+200","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"2b2500eaf224ab9e","at":"+543","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+@@ -8,6 +9,7 @@
  {"key":"51b3a3b1818e3a79","at":"+189,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"5e7e016e056e4632","at":"+590","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
-+{"key":"7c71f6a1713fb023","at":"+200","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"c58e49db41290efe","at":"+241","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
-+{"key":"cefe196c6df8d572","at":"+2","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"c7b077ac4d0e91de","at":"+2","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
@@ -386,15 +402,16 @@ index 669b5314870ff86f27d9d1783ad562c385c5e19e..89dc993b8896ec2a4d6925c04d409b03
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathGradePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathGradePanel.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..18d9cedcbad333c911eeb251fa57686918c74d67
+index 0000000000000000000000000000000000000000..3185f8531f46184a322b01e89272d52159f7a600
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathGradePanel.jsx.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,7 @@
 +[
-+{"key":"0c6ba718cc9ff20f","at":"+77,2","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
 +{"key":"1a72888e7125a435","at":"+2","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
-+{"key":"7af56abc5a0b663c","at":"+87","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
-+{"key":"eb2895470debb004","at":"+91","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
++{"key":"1af3233ee3345406","at":"+77,2","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"9f11bea438e182d0","at":"+152","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"eb2895470debb004","at":"+91","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"f0c2542281981135","at":"+87","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/startingValues/ReviewStartingValues.jsx.json b/docs/plans/switch-ledger/src/components/teacher/startingValues/ReviewStartingValues.jsx.json
 index 6402b208710203a5bdee9239cc83efd429b11327..f3072246565e6456d6c1d12a1e0c6d4fe94e7aa5 100644
@@ -417,13 +434,13 @@ index 6402b208710203a5bdee9239cc83efd429b11327..f3072246565e6456d6c1d12a1e0c6d4f
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/assignment/liveQuestionCorrection.js.json b/docs/plans/switch-ledger/src/platform/assignment/liveQuestionCorrection.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..27ae83bbe948db27fde8275145c8106127595f87
+index 0000000000000000000000000000000000000000..3d211d5237b3497633a1d1130ccad75366675d4e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assignment/liveQuestionCorrection.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"64fb9930cebc5044","at":"+6","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
-+{"key":"ad6d3a22d7f3ec83","at":"+55","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
++{"key":"5d01fe5c2ef5b239","at":"+54","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"7d0675c4d9b35ea3","at":"+6","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assignments/startingValues.js.json b/docs/plans/switch-ledger/src/platform/assignments/startingValues.js.json
 index 3b8bf41fbc465c5845ed996d09f594f4aa2b45a7..1879496078d0e2f55ffc342c497af54ddead432d 100644
@@ -434,39 +451,47 @@ index 3b8bf41fbc465c5845ed996d09f594f4aa2b45a7..1879496078d0e2f55ffc342c497af54d
 +{"key":"12c934d35c8b1b12","at":"+115,20","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"3d5f82f71bac23b1","at":"+1,114 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/studentAssignmentControls.js.json b/docs/plans/switch-ledger/src/platform/assignments/studentAssignmentControls.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..312224da7ccf075582f508efbd86eb909db72bb8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/studentAssignmentControls.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"521ff52862470afa","at":"+173,6","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"ef4f57ecdb4f2348","at":"+7","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/attemptAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/attemptAnalysis.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d2259ee8aad36f83060ab0eb744e800424041789
+index 0000000000000000000000000000000000000000..c8c02b22710b365736bbe3a8dab38eb45798cccd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/attemptAnalysis.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"a472a49c885af72a","at":"+32","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
-+{"key":"b24465561f3f7165","at":"+294","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
++{"key":"53041e35efa2a328","at":"+258","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"5c86a3dc572c4910","at":"+32","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index b5ce425dcd555c598e2d7f549fe72036235851bf..d373cc9528ae121b96621e1832b12d4005c6e2c4 100644
+index b5ce425dcd555c598e2d7f549fe72036235851bf..64a77ce90591c7d8d74f33d099c1949432b91304 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -238,7 +238,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
-       return retire("invalid-context", assignmentSnapshot.exists ? "missing-grade-record" : "missing-assignment");
+@@ -239,6 +239,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
      }
  
--    const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
-+    const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, authoritativeStudentClassId(gradeSnapshot.data() || {}));
+     const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
++    (await classRulesOnLesson()).layClassRules(assignment, authoritativeStudentClassId(gradeSnapshot.data() || {}));
      // Whether this record is written split (settings/serverGrading.splitGradeRecords,
      // or a grades document near the cap), measured on the document as stored.
      const storedGradeData = gradeSnapshot.data() || {};
-@@ -507,7 +507,7 @@ async function turnInOneSectionRecovery({ db, ref, schedule, classPeriodCache, n
-     };
+@@ -508,6 +509,7 @@ async function turnInOneSectionRecovery({ db, ref, schedule, classPeriodCache, n
      const { INVALID, NOTHING_SAVED, TURNED_IN } = turnIn.RECOVERY_TURN_IN_STATUS;
      if (!assignmentSnapshot.exists || !gradeSnapshot.exists) return retire(INVALID, assignmentSnapshot.exists ? "missing-grade-record" : "missing-assignment");
--    const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
-+    const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, authoritativeStudentClassId(gradeSnapshot.data() || {}));
+     const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
++    (await classRulesOnLesson()).layClassRules(assignment, authoritativeStudentClassId(gradeSnapshot.data() || {}));
      const gradeData = await hydrateGradeData({ transaction, gradeRef, gradeData: gradeSnapshot.data() || {}, assignmentIds: [assignmentId] });
      const classId = authoritativeStudentClassId(gradeData);
      // What advanceSectionRecovery refuses, this never turns in. Either can be undone.
-@@ -829,6 +829,9 @@ exports.countReleasedResults = onDocumentWritten(
+@@ -829,6 +831,9 @@ exports.countReleasedResults = onDocumentWritten(
  const answerHistory = () => require("./lib/studentAnswerHistoryStore");
  
  let submissionIngestionModule = null;
@@ -476,7 +501,7 @@ index b5ce425dcd555c598e2d7f549fe72036235851bf..d373cc9528ae121b96621e1832b12d40
  async function submissionIngestion() {
    if (!submissionIngestionModule) {
      submissionIngestionModule = await import("./shared/submissionIngestion.mjs");
-@@ -941,7 +944,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -941,7 +946,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      }
  
      const assignment = assignmentSnapshot.exists
@@ -485,7 +510,7 @@ index b5ce425dcd555c598e2d7f549fe72036235851bf..d373cc9528ae121b96621e1832b12d40
        : null;
      // The whole record of this assignment's questions: the summary joined to
      // its stored detail, read in this transaction (attempt policy compares the
-@@ -1674,7 +1677,9 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
+@@ -1674,7 +1679,9 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
    const classId = authoritativeStudentClassId(preGradeData);
    const classPeriod = await resolveCheckpointClassPeriod(db, classId, preGradeData, new Map());
    let supportEvents = null;
@@ -496,16 +521,15 @@ index b5ce425dcd555c598e2d7f549fe72036235851bf..d373cc9528ae121b96621e1832b12d40
      const deadlines = await import("./shared/sectionDeadline.mjs");
      const preAssignmentData = { id: preAssignment.id, ...preAssignment.data() };
      const dateKey = section === "warmup"
-@@ -1715,7 +1720,7 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
-       ]);
+@@ -1716,6 +1723,7 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
        if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment is no longer available.");
        if (!gradeSnapshot.exists) throw new HttpsError("failed-precondition", "Your class record is not ready yet.");
--      const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
-+      const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, authoritativeStudentClassId(gradeSnapshot.data() || {}));
+       const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
++      (await classRulesOnLesson()).layClassRules(assignment, authoritativeStudentClassId(gradeSnapshot.data() || {}));
        // The records whole: recovery reads their family pins and practice evidence,
        // stored beside the grades document (gradeEntryStorage.mjs).
        const gradeData = await hydrateGradeData({ transaction, gradeRef, gradeData: gradeSnapshot.data() || {}, assignmentIds: [assignmentId] });
-@@ -1899,7 +1904,7 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
+@@ -1899,7 +1907,7 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
        if (!authLib.isRootAdminEmail(teacherEmail) && !ownsClass) {
          throw new HttpsError("permission-denied", "Only this student's teacher of record may resolve this Recovery.");
        }
@@ -594,10 +618,10 @@ index ecb2fc7aecd8c3d4086e3ae994192cd5631d07e8..1370999f324871244d346b02747e3b23
      ...policy,
 diff --git a/functions/shared/classRules.mjs b/functions/shared/classRules.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f1db4c817ed32ac31625e51d41728e55478a4892
+index 0000000000000000000000000000000000000000..17d961614cea0470a7ca8610487ad2c5b3cd0e87
 --- /dev/null
 +++ b/functions/shared/classRules.mjs
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,64 @@
 +/*
 + * A CLASS'S RULES, PUT WHERE THE CODE ALREADY LOOKS FOR THEM
 + * (docs/plans/teacher-settings-design.md, step 3; the owner's yes: Q599, Q600).
@@ -649,18 +673,25 @@ index 0000000000000000000000000000000000000000..f1db4c817ed32ac31625e51d41728e55
 +  };
 +};
 +
-+/** A student's own lessons, as their class was given them. */
-+export const lessonsWithClassRules = (assignments, classId) => assignments.map((assignment) => withRulesLaidUnder(
++/** One lesson as `classId` was given it. A lesson with a Test has no class's rules. */
++export const lessonWithClassRules = (assignment, classId, options) => withRulesLaidUnder(
 +  assignment,
 +  assignment?.sections?.some?.((section) => section?.role === 'test') ? null : assignment?.lessonRules?.byClassId?.[classId]?.rules,
++  options,
++);
++
++/** A student's own lessons (each holds only their own entry), as their class was given them. */
++export const lessonsWithClassRules = (assignments, classId) => assignments.map((assignment) => lessonWithClassRules(
++  assignment,
++  classId,
 +  { excused: Object.values(assignment?.studentOverrides || {}).some((entry) => entry?.extension) },
 +));
 diff --git a/functions/shared/classRulesOnLesson.mjs b/functions/shared/classRulesOnLesson.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d3f85e9dce2011498d859016243bec4c710a2d83
+index 0000000000000000000000000000000000000000..c06af00679444be2b8c3c2e2607bd6d7b82fdd10
 --- /dev/null
 +++ b/functions/shared/classRulesOnLesson.mjs
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,17 @@
 +/*
 + * THE LESSON AS A CLASS WAS GIVEN IT, for the server and a teacher's screens:
 + * classRules.mjs, asked with the one reader of the rules on a lesson. With
@@ -675,8 +706,11 @@ index 0000000000000000000000000000000000000000..d3f85e9dce2011498d859016243bec4c
 +  const rules = lessonRulesFor(assignment, classId);
 +  return rules === TODAY_RULES ? assignment : withRulesLaidUnder(assignment, rules);
 +};
++
++/** The same, put on the caller's own copy in memory of a lesson just read. Never stored. */
++export const layClassRules = (assignment, classId) => { Object.assign(assignment, withClassRules(assignment, classId)); };
 diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
-index 87e8446637067513ba87103ad7b1af1e8177497d..53c2c83a7e4385cae6f79ca3461794447db69427 100644
+index 9e090dd0f3eaa15a31ee9a83f22f3ac494daeba7..2518ff9a4476bec2e9d87708e5b20b5f023199f0 100644
 --- a/functions/shared/latePassStore.mjs
 +++ b/functions/shared/latePassStore.mjs
 @@ -34,6 +34,7 @@
@@ -749,6 +783,23 @@ index f455a6290c185ea5154bd5a59e011c25acf8e98e..7974f2222b4ead4f27c89eacb27c4f0d
    const mastery = isObject(authored.mastery) ? authored.mastery : {};
    const warmup = isObject(authored.warmup) ? authored.warmup : {};
    const dol = isObject(authored.dol) ? authored.dol : {};
+diff --git a/functions/shared/sectionRecoveryActions.mjs b/functions/shared/sectionRecoveryActions.mjs
+index 6901e91e69b28458981b4194edebb29541bdd00f..818c7c3d698c4176aad28d63127d373b0d670f79 100644
+--- a/functions/shared/sectionRecoveryActions.mjs
++++ b/functions/shared/sectionRecoveryActions.mjs
+@@ -343,6 +343,12 @@ export const runSectionRecoveryAction = ({ context, action, payload = {}, at = D
+     refuse('recovery-window-ended', 'The final submission date for this assignment has passed, so Recovery is closed.');
+   }
+ 
++  // A class with Recovery off (classRules.mjs), and an absence that was not excused: their screen could not know.
++  if (globalThis.__CLASS_RULES__ !== false && policy?.excusedOnly && eligibility.reason === 'policy-disabled'
++    && [RECOVERY_ACTION.PRACTICE, RECOVERY_ACTION.UNLOCK].includes(action)) {
++    refuse('practice-not-available', 'In your class, Recovery is only for an excused absence.');
++  }
++
+   if (action === RECOVERY_ACTION.PRACTICE) {
+     if (![RECOVERY_STATE.LOCKED, RECOVERY_STATE.UNLOCKED].includes(eligibility.state)) {
+       refuse('practice-not-available', 'Recovery Practice is not available right now.');
 diff --git a/functions/shared/sectionRecoveryEligibility.mjs b/functions/shared/sectionRecoveryEligibility.mjs
 index f786b4f07368e60f1f99453320d57539f4df94ce..85eb9df9f85be07bb3f2d2c535f805154cfc53ee 100644
 --- a/functions/shared/sectionRecoveryEligibility.mjs
@@ -767,7 +818,7 @@ index f786b4f07368e60f1f99453320d57539f4df94ce..85eb9df9f85be07bb3f2d2c535f80515
    const sectionPolicy = normalizedPolicy[section];
    const type = attendance?.excused ? RECOVERY_TYPE.EXCUSED_MAKE_UP : RECOVERY_TYPE.RECOVERY;
 diff --git a/functions/shared/teachingSettings.mjs b/functions/shared/teachingSettings.mjs
-index 0ce67823268a343bb1fecde8e07f7a582853c79f..1a06029e2e4a30fd1ee1afab86d43625a8b70d8b 100644
+index 0ce67823268a343bb1fecde8e07f7a582853c79f..48711bf93d9e3fe6cf25ae284a23c814ad9a2ac6 100644
 --- a/functions/shared/teachingSettings.mjs
 +++ b/functions/shared/teachingSettings.mjs
 @@ -7,8 +7,8 @@
@@ -824,17 +875,17 @@ index 0ce67823268a343bb1fecde8e07f7a582853c79f..1a06029e2e4a30fd1ee1afab86d43625
 +    number('recoveryExitTicketMost', 'S51', 'chances', 'The most an exit ticket Recovery can earn', 'A higher score than this counts as this.', 90, { min: 50, max: 100, unit: 'percent', touchesGrade: true }),
 +    pick('classworkPracticeTries', 'S30', 'chances', 'Tries in Classwork and Practice', 'How many tries a student has on each Classwork and Practice question. Warm-Ups, exit tickets, quizzes and Tests keep their own.', 'three', TRIES, true),
 +    number('weeklyPathFinishing', 'S58', 'path', 'How much of the grade is for finishing', 'The rest is for how well students do. It is at most half.', 80, { min: 50, max: 100, unit: 'percent', touchesGrade: true }),
-+    number('retestBelow', 'S53', 'retest', 'A retest is allowed below', 'A student whose Test grade is lower than this can take the retest.', 70, { min: 1, max: 100, unit: 'percent', touchesGrade: true }),
++    number('retestBelow', 'S53', 'retest', 'A retest is allowed below', 'A student whose Test grade is lower than this can take the retest. This is also the Test’s passing score: a student below it gets Corrections.', 70, { min: 1, max: 100, unit: 'percent', touchesGrade: true }),
 +    number('retestMost', 'S53', 'retest', 'The most a retest can earn', 'A higher retest score than this counts as this.', 70, { min: 1, max: 100, unit: 'percent', touchesGrade: true }),
 +  ] : []),
    // Step 4. The same ids and limits as lessonRules.mjs, which copies them onto a lesson when it is given.
    ...(latePointsOn() ? [
      number('latePointsEachDay', 'S3', 'late', 'Credit taken off for each day late', 'A late answer keeps this much less of the credit it earned for each day it is late. An answer given on time never loses any.', 0, { min: 0, max: 100, unit: 'percent', touchesGrade: true, zero: 'nothing off' }),
 diff --git a/functions/shared/teachingSettingsSwitch.mjs b/functions/shared/teachingSettingsSwitch.mjs
-index 032dbe41a585f8c99e722008f34e498eb1d94437..339956f17b6545bf0978779791ca22bb3c0db27a 100644
+index 07a9a428faab5fd93b283e9de0f5092e53e04d19..42cf6e383a5ca58eb71766481c8cb30be94feb7a 100644
 --- a/functions/shared/teachingSettingsSwitch.mjs
 +++ b/functions/shared/teachingSettingsSwitch.mjs
-@@ -69,3 +69,16 @@ export const latePassChoicesOn = () => (globalThis.__LATE_PASS_CHOICES__ ?? LATE
+@@ -73,3 +73,16 @@ export const latePassChoicesOn = () => (globalThis.__LATE_PASS_CHOICES__ ?? LATE
   */
  export const OWN_CLASS_CHOICES = false;
  export const ownClassChoicesOn = () => (globalThis.__OWN_CLASS_CHOICES__ ?? OWN_CLASS_CHOICES) === true;
@@ -944,69 +995,32 @@ index 59c8a3a81b9ff2f797cd4a39f3cbe698e30bd3b9..52d8f155006efe6efda6f961308f41af
      // (the teacher table and the Classroom post say "graded on N of M").
      shortWeekReason: sessions.length < requested ? (text(shortWeekReason) || 'plannerShortfall') : null,
 diff --git a/src/App.jsx b/src/App.jsx
-index 6953d3786f19182fb010a7cd00eaeac2c527e3bb..5b5711207afc70bc26b2392fc779da54732b117c 100644
+index 6953d3786f19182fb010a7cd00eaeac2c527e3bb..ec9289a1f4a25ef274f450d6c721f228b2168b34 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -1,6 +1,7 @@
- import { Suspense, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
- // Stylesheets that must link before App.css, in 805b69e2's order
- // (app/shell/leadingStyles.js says why and how).
-+import { lessonsWithClassRules } from '../functions/shared/classRules.mjs';
- import './app/shell/leadingStyles.js';
- import './App.css';
- import {
-@@ -1640,6 +1641,7 @@ function App() {
+@@ -1639,6 +1639,7 @@ function App() {
+       profile,
        timingProfile,
        controls: studentControlsRef.current,
++      ...(globalThis.__CLASS_RULES__ ? { controls: { ...studentControlsRef.current, classId: user?.classId } } : null),
      }));
-+    if (globalThis.__CLASS_RULES__) setAssignments((given) => lessonsWithClassRules(given, studentViewerRef.current.classId));
    };
  
-   // Which classes' controls a teacher's screens need right now: the class
-@@ -2350,6 +2352,7 @@ function App() {
-         studentPriorWorkAssignmentsRef.current = fetchedAssignments
-           .filter((assignment) => !studentClassAssignmentsRef.current.includes(assignment));
-         studentViewerRef.current = { studentId, profile: studentProfile, timingProfile: studentData.profile || null };
-+        if (globalThis.__CLASS_RULES__) studentViewerRef.current.classId = studentData.classId;
-         const projectedAssignments = projectStudentAssignments({
-           assignments: fetchedAssignments,
-           studentId,
-@@ -2357,7 +2360,7 @@ function App() {
+@@ -2356,6 +2357,7 @@ function App() {
+           profile: studentProfile,
            timingProfile: studentData.profile || null,
            controls: studentControlsRef.current,
++          ...(globalThis.__CLASS_RULES__ ? { controls: { ...studentControlsRef.current, classId: studentData.classId } } : null),
          });
--        setAssignments(projectedAssignments);
-+        setAssignments(globalThis.__CLASS_RULES__ ? lessonsWithClassRules(projectedAssignments, studentData.classId) : projectedAssignments);
+         setAssignments(projectedAssignments);
          const loadedCourseProfiles = await fetchCourseProfiles();
-         await fetchClassSchedule();
-         await fetchGradingPeriodSettings();
-diff --git a/src/app/shell/useAssignmentListeners.js b/src/app/shell/useAssignmentListeners.js
-index d67898d606090891b7a694085e843466f2e3ae9e..86a8b316f4829f757cf5fe88f6a11a7e5f34527d 100644
---- a/src/app/shell/useAssignmentListeners.js
-+++ b/src/app/shell/useAssignmentListeners.js
-@@ -27,6 +27,7 @@ export function useAssignmentListeners({
-   useEffect(() => {
-     if (user?.role === 'student' && user.id) {
-       studentViewerRef.current = { studentId: user.id, profile: user.profile || null, timingProfile: user.timingProfile || null };
-+      if (globalThis.__CLASS_RULES__) studentViewerRef.current.classId = user.classId;
-       publishStudentAssignments();
-     } else if (user?.role === 'teacher') {
-       publishTeacherAssignments();
-@@ -54,6 +55,7 @@ export function useAssignmentListeners({
-           const keptFromClassLeft = priorWorkFromClassLeft({ classAssignments: studentClassAssignmentsRef.current, classId: user.classId, workedIds: studentWorkedIds });
-           if (keptFromClassLeft.length) studentPriorWorkAssignmentsRef.current = mergeStudentAssignments(studentPriorWorkAssignmentsRef.current, keptFromClassLeft);
-           studentClassAssignmentsRef.current = classAssignments;
-+          if (globalThis.__CLASS_RULES__) studentViewerRef.current.classId = user.classId;
-           publishStudentAssignments();
-           // A teacher DOL unlock is an assignment update; see below.
-           setNow(Date.now());
 diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
-index 2935ef3af52735d69eeb36f483726ffe66c11df1..9ab9b1a53372e28dd69e1324b52fbd0d7a9ef432 100644
+index 2935ef3af52735d69eeb36f483726ffe66c11df1..3ca005b55e2c70304d70a72cb198a05593686f70 100644
 --- a/src/components/teacher/AssignmentHub.jsx
 +++ b/src/components/teacher/AssignmentHub.jsx
 @@ -1,4 +1,5 @@
  import { useEffect, useMemo, useRef, useState } from 'react';
-+import { lessonsWithClassRules } from '../../../functions/shared/classRules.mjs';
++import { lessonWithClassRules } from '../../../functions/shared/classRules.mjs';
  import { assignmentIsForStudent, formatDateTime, getAssignmentLifecycle } from '../../assignmentLifecycle.js';
  import { studentsInClass } from '../../../functions/shared/classModel.mjs';
  import { formatStudentLabel } from '../../platform/studentName.js';
@@ -1015,7 +1029,7 @@ index 2935ef3af52735d69eeb36f483726ffe66c11df1..9ab9b1a53372e28dd69e1324b52fbd0d
        if (!students) throw new Error('Student records are not available here.');
        const roster = buildTeacherRecoveryRoster({
 -        assignment,
-+        assignment: globalThis.__CLASS_RULES__ ? lessonsWithClassRules([assignment], classContext.classId)[0] : assignment,
++        assignment: globalThis.__CLASS_RULES__ ? lessonWithClassRules(assignment, classContext.classId) : assignment,
          students,
          classId: classContext.classId,
          classPeriod: classContext.classPeriod || null,
@@ -1051,7 +1065,7 @@ index c5dcd03ff77b57a264a9a518079d43d7c8e7ea48..a5c0080ac808e9f6e717cad8c18430d1
          {progressLoading && <div style={{ margin: '-4px 0 10px', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Loading completed Path sessions…</div>}
          {progressTruncated && (
 diff --git a/src/components/teacher/WeeklyPathGradePanel.jsx b/src/components/teacher/WeeklyPathGradePanel.jsx
-index 0071aae1e221651c8086a0de33109e80496ae611..e4ebe6da1ccf96eebfb1f6f9830a2e04036e6bed 100644
+index 0071aae1e221651c8086a0de33109e80496ae611..6e3277e9f5332fa6a712b8633b41b39fcae00dbe 100644
 --- a/src/components/teacher/WeeklyPathGradePanel.jsx
 +++ b/src/components/teacher/WeeklyPathGradePanel.jsx
 @@ -1,4 +1,5 @@
@@ -1065,7 +1079,7 @@ index 0071aae1e221651c8086a0de33109e80496ae611..e4ebe6da1ccf96eebfb1f6f9830a2e04
  
    const graded = rows.filter((row) => row.goal > 0);
 +  // The class's own mix, frozen on its students' weeks (Q601): these words are this week's, not today's choice.
-+  const ownMix = globalThis.__CLASS_RULES__ ? weeklyMixWords(Object.values(goalsByStudentId).find((goal) => goal?.grading)) : null;
++  const ownGoal = globalThis.__CLASS_RULES__ ? Object.values(goalsByStudentId).find((goal) => goal?.grading) : null;
    const tone = STATE_TONE[readiness.state];
  
    if (!students.length) return null;
@@ -1074,7 +1088,7 @@ index 0071aae1e221651c8086a0de33109e80496ae611..e4ebe6da1ccf96eebfb1f6f9830a2e04
        <header style={{ padding: '15px 18px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
          <h3 style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))' }}>Weekly learning path{weekKey ? ` · week of ${weekKey}` : ''}</h3>
 -        <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>
-+        {ownMix ? <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>{`A separate grade from assignment work. ${ownMix} A student who completes every session never scores below the part for finishing.`}</p> : <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>
++        {ownGoal ? <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>{`A separate grade from assignment work. ${weeklyMixWords(ownGoal)} A student who completes every session scores at least 80%, whatever the quality.`}</p> : <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>
            A separate grade from assignment work: 80% for completing the week&apos;s assigned sessions, 20% for how
            they went. A student who completes every session scores at least 80%, whatever the quality — this grade
            is about doing the practice, and it must not punish a student for finding it hard.
@@ -1083,6 +1097,15 @@ index 0071aae1e221651c8086a0de33109e80496ae611..e4ebe6da1ccf96eebfb1f6f9830a2e04
        </header>
  
        {!progressKnown && (
+@@ -146,7 +149,7 @@ export default function WeeklyPathGradePanel({
+           type="button"
+           disabled={readiness.state !== SYNC_STATE.READY_FOR_REVIEW || !onReviewClassroomSync}
+           onClick={() => onReviewClassroomSync?.(prepareClassroomSync({
+-            classId, weekKey, rows: graded, weekComplete, progressTruncated, classroomLinked,
++            classId, weekKey, rows: graded, weekComplete, progressTruncated, classroomLinked, ...(ownGoal ? { policy: ownGoal.grading } : null),
+           }))}
+           style={{
+             padding: '8px 13px',
 diff --git a/src/components/teacher/startingValues/ReviewStartingValues.jsx b/src/components/teacher/startingValues/ReviewStartingValues.jsx
 index b17645eb467c6f674d5de6ea6871af8f43914269..57536ef7f832a2ea3a28ddb267adefbd20c8884b 100644
 --- a/src/components/teacher/startingValues/ReviewStartingValues.jsx
@@ -1174,26 +1197,25 @@ index b17645eb467c6f674d5de6ea6871af8f43914269..57536ef7f832a2ea3a28ddb267adefbd
            <button type="button" className="tw-btn" onClick={() => setUsual(!usual)}>{usual ? 'Use my starting values' : 'Use MathMaster’s usual values'}</button>
          </p>
 diff --git a/src/platform/assignment/liveQuestionCorrection.js b/src/platform/assignment/liveQuestionCorrection.js
-index fb7e36692a1f2dc8a66ee1557c8a6fffba92bbea..ab80a2ba7362bad7ade08f4564d38ceac093f1ca 100644
+index fb7e36692a1f2dc8a66ee1557c8a6fffba92bbea..b8538ce54f1a7cefd3b231c293c3e1b291157754 100644
 --- a/src/platform/assignment/liveQuestionCorrection.js
 +++ b/src/platform/assignment/liveQuestionCorrection.js
 @@ -3,6 +3,7 @@ import {
    resolveQuestionMaximumAttempts,
    resolveTeacherGrantedExtraAttempts,
  } from '../../attemptPolicy.js';
-+import { lessonsWithClassRules } from '../../../functions/shared/classRules.mjs';
++import { lessonWithClassRules } from '../../../functions/shared/classRules.mjs';
  import { getEffectiveActivityPolicy } from '../policies/activityPolicies.js';
  import { countedQuestion } from '../generation/shownFamilyQuestion.js';
  import { dealtFamilyQuestion } from '../generation/dealtFamilyQuestion.js';
-@@ -51,7 +52,7 @@ const compactRepairHistory = (history, entry) => [
+@@ -50,6 +51,7 @@ const compactRepairHistory = (history, entry) => [
+  * assignment or a student (an older caller) the policy still applies.
   */
  const repairAttemptLimit = ({ record, question, questionIndex = 0, assignment = null, studentId = null, classId = null }) => {
++  if (globalThis.__CLASS_RULES__) assignment = lessonWithClassRules(assignment, classId);
    const activityRole = question?.activityRole || null;
--  const activityPolicy = getEffectiveActivityPolicy(activityRole, assignment);
-+  const activityPolicy = getEffectiveActivityPolicy(activityRole, globalThis.__CLASS_RULES__ ? lessonsWithClassRules([assignment], classId)[0] : assignment);
+   const activityPolicy = getEffectiveActivityPolicy(activityRole, assignment);
    const triesCountedOn = countedQuestion({
-     assignmentId: assignment?.id || '',
-     storedQuestion: question,
 diff --git a/src/platform/assignments/startingValues.js b/src/platform/assignments/startingValues.js
 index 85b4bd9360f70e557b1a9792ecbeb0d4cd0d91ac..8caf26b97ffee8105743d5d4d50bf934d9b4e568 100644
 --- a/src/platform/assignments/startingValues.js
@@ -1222,27 +1244,51 @@ index 85b4bd9360f70e557b1a9792ecbeb0d4cd0d91ac..8caf26b97ffee8105743d5d4d50bf934
 +  if (filled.below === held.below && filled.most === held.most) return { assignment, last: remembered };
 +  return { assignment: { ...assignment, assessmentPolicy: { ...policy, passingScore: filled.below, retest: { ...policy.retest, maxRecordedGrade: filled.most } } }, last: remembered };
 +};
+diff --git a/src/platform/assignments/studentAssignmentControls.js b/src/platform/assignments/studentAssignmentControls.js
+index 7025baed7007d25c49158784b6e32c3df3e6696d..9891807bde8c28e14577f7f13da19470644bd50c 100644
+--- a/src/platform/assignments/studentAssignmentControls.js
++++ b/src/platform/assignments/studentAssignmentControls.js
+@@ -4,6 +4,7 @@ import {
+   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
+   studentAssignmentView,
+ } from '../../../functions/shared/studentAssignmentOverrides.mjs';
++import { lessonsWithClassRules } from '../../../functions/shared/classRules.mjs';
+ import { withStudentSupportDates } from '../../../functions/shared/supportDeadline.mjs';
+ import { withStudentTimingProfile } from '../../../functions/shared/sectionDeadline.mjs';
+ import { studentFacingDol } from './studentAssignmentScope.js';
+@@ -169,6 +170,12 @@ export const sameTimingProfile = (left, right) => stableJson(left || null) === s
+ // apart from `profile`, the normalized copy, which falls back to the whole
+ // grade document when the field is missing.
+ export const projectStudentAssignments = ({ assignments = [], studentId = null, profile = null, timingProfile = null, controls = EMPTY_STUDENT_CONTROLS } = {}) => {
++  // The class's rules go on here, once, so every screen of the student's reads a lesson that has them
++  // (classRules.mjs). The student's class comes with their controls.
++  if (globalThis.__CLASS_RULES__ && controls?.classId) {
++    const { classId, ...own } = controls;
++    return lessonsWithClassRules(projectStudentAssignments({ assignments, studentId, profile, timingProfile, controls: own }), classId);
++  }
+   const owner = clean(studentId);
+   if (!owner) return [];
+   const own = controlsForStudent(controls, owner);
 diff --git a/src/platform/caseReview/attemptAnalysis.js b/src/platform/caseReview/attemptAnalysis.js
-index 671bfdcc4d775f5a7d6b08dea6d51974ef8b8083..79b1ceab478a7e30dca8798281ac098c032ff3ae 100644
+index 671bfdcc4d775f5a7d6b08dea6d51974ef8b8083..c0c046a2b9496a65797a2d6fac70abd40222dfb7 100644
 --- a/src/platform/caseReview/attemptAnalysis.js
 +++ b/src/platform/caseReview/attemptAnalysis.js
 @@ -29,6 +29,7 @@
   * The attempt history is the student's own: a teacher override changes the
   * grade the question contributes (shown beside it), never the attempts.
   */
-+import { lessonsWithClassRules } from '../../../functions/shared/classRules.mjs';
++import { lessonWithClassRules } from '../../../functions/shared/classRules.mjs';
  import {
    normalizeQuestionRecord, getQuestionCredit, resolveQuestionMaximumAttempts, resolveTeacherGrantedExtraAttempts,
  } from '../../../functions/shared/attemptPolicy.mjs';
-@@ -290,7 +291,7 @@ export const analyzeAssignmentQuestions = ({
-     });
-     const maxAttempts = resolveQuestionMaximumAttempts({
-       question: triesCountedOn,
--      activityPolicy: getEffectiveActivityPolicy(role, assignment),
-+      activityPolicy: getEffectiveActivityPolicy(role, globalThis.__CLASS_RULES__ ? lessonsWithClassRules([assignment], student?.classId)[0] : assignment),
-       teacherGrantedExtraAttempts: resolveTeacherGrantedExtraAttempts({
-         assignment, activityRole: role, classId: student?.classId || null, studentId: student?.id || null,
-       }),
+@@ -254,6 +255,7 @@ export const analyzeAssignmentQuestions = ({
+   supportEvidence = [],
+   closedForStudent = false,
+ } = {}) => {
++  if (globalThis.__CLASS_RULES__) assignment = lessonWithClassRules(assignment, student?.classId);
+   const assignmentId = clean(assignment?.id);
+   const rawTracker = student?.gradesByAssignment?.[assignmentId] || {};
+   const projected = projectedAssignmentTrackerFor({ student, assignment }) || {};
 diff --git a/tests/browser/teacherWorkflow/classRules.vite.config.mjs b/tests/browser/teacherWorkflow/classRules.vite.config.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..600d0749decc42d1039a821f7cc85f7c035dc032
@@ -1461,7 +1507,7 @@ index ed32989e8e3c8d236ba32c26dccdc43ed98ba5df..1b7d080360e797e5b85fab42f49d00db
    }
 diff --git a/tests/integration/classRules.test.mjs b/tests/integration/classRules.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..ba75ab23d020443ff823e55cbd1c6c46cd19b702
+index 0000000000000000000000000000000000000000..7b48eed609aad4dbaf112deb9f7997c4f1c4072f
 --- /dev/null
 +++ b/tests/integration/classRules.test.mjs
 @@ -0,0 +1,100 @@
@@ -1557,7 +1603,7 @@ index 0000000000000000000000000000000000000000..ba75ab23d020443ff823e55cbd1c6c46
 +  const reason = async (studentId) => (await recovery(studentId)).eligibility.reason;
 +  assert.equal(await reason(STUDENT), 'policy-disabled');
 +  assert.notEqual(await reason(MATE), 'policy-disabled');
-+  await assert.rejects(() => recovery(STUDENT, 'practice'), /not available right now/);
++  await assert.rejects(() => recovery(STUDENT, 'practice'), /only for an excused absence/);
 +  await db.collection('studentSupportEvents').doc(`${P}absence`).set({
 +    kind: 'attendanceHistory', studentId: STUDENT, classId: CLASS, dateKey: PAST, evidence: { dateKey: PAST, mark: 'excused', markedAt: NOW - DAY },
 +  });
@@ -1565,25 +1611,39 @@ index 0000000000000000000000000000000000000000..ba75ab23d020443ff823e55cbd1c6c46
 +  assert.notEqual(eligibility.reason, 'policy-disabled');
 +  assert.deepEqual([eligibility.type, eligibility.cap], ['excusedMakeUp', 100]);
 +});
+diff --git a/tests/integration/recordDistrict/recordDistrict.test.mjs b/tests/integration/recordDistrict/recordDistrict.test.mjs
+index 3e98ced67dc6691761dd8a3f1eaf6f847afef9e3..370e3a4f4a490796d7811345e12343f0e7673d11 100644
+--- a/tests/integration/recordDistrict/recordDistrict.test.mjs
++++ b/tests/integration/recordDistrict/recordDistrict.test.mjs
+@@ -667,7 +667,7 @@ test('writeLessonRules, switched on, against the real database: the class\'s rul
+   };
+   const ref = db.doc('assignments/rules-lesson');
+   const give = async (time) => fns.writeLessonRules.run({ params: { assignmentId: 'rules-lesson' }, time, data: { before: heldSnapshot(ref.path, { ...lesson, assignedClassIds: [] }), after: await ref.get() } });
+-  const copy = (time, points) => ({ byClassId: { 'class.one': { version: 1, givenAt: time, rules: { latePointsEachDay: points, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, latePassSections: 'both' } } } });
++  const copy = (time, points) => ({ byClassId: { 'class.one': { version: 1, givenAt: time, rules: { latePointsEachDay: points, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, latePassSections: 'both', recoveryOffered: true, recoveryWarmupMost: 85, recoveryExitTicketMost: 90, classworkPracticeTries: 'three' } } } });
+   await seed();
+   await give('2027-01-11T15:00:00.000Z');
+   assert.deepEqual((await ref.get()).data(), lesson, 'off, as shipped: nothing is written');
 diff --git a/tests/platform/classRules.test.mjs b/tests/platform/classRules.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..282150fb18a4ed2bca1a12d4c15e7088ea934a8d
+index 0000000000000000000000000000000000000000..d65940e27282837c6c396ac7326a4b6f97474dde
 --- /dev/null
 +++ b/tests/platform/classRules.test.mjs
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,219 @@
 +// RULES THE CODE ALREADY HAD, CHOSEN BY A CLASS (functions/shared/classRules.mjs;
 +// teacher settings, step 3; Q599 to Q602): Recovery and the most it can earn,
 +// unlimited tries, the mix of the weekly Path grade, and a new Test's retest.
 +process.env.TZ = 'America/Chicago';
 +import test, { afterEach, beforeEach } from 'node:test';
 +import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
 +import { createRequire } from 'node:module';
 +
 +const SWITCHES = ['__LESSON_RULES__', '__CLASS_RULES__'];
 +const switchOn = () => SWITCHES.forEach((name) => { globalThis[name] = true; });
 +switchOn();
 +const { CLASS_RULES, classRulesOn } = await import('../../functions/shared/teachingSettingsSwitch.mjs');
-+const { lessonsWithClassRules } = await import('../../functions/shared/classRules.mjs');
++const { lessonWithClassRules, lessonsWithClassRules } = await import('../../functions/shared/classRules.mjs');
 +const { withClassRules } = await import('../../functions/shared/classRulesOnLesson.mjs');
 +const { LESSON_RULES_LIST, TODAY_RULES } = await import('../../functions/shared/lessonRules.mjs');
 +const { attemptIsBeyondRolePolicy, attemptsAreUnlimited, getEffectiveActivityPolicy } = await import('../../functions/shared/activityPolicies.mjs');
@@ -1595,6 +1655,7 @@ index 0000000000000000000000000000000000000000..282150fb18a4ed2bca1a12d4c15e7088
 +const { freezeWeeklyPathGoalProposal } = await import('../../functions/shared/weeklyPathSlotAuthority.mjs');
 +const settings = await import('../../functions/shared/teachingSettings.mjs');
 +const { RETEST_TODAY, fillRetest, retestFilling } = await import('../../src/platform/assignments/startingValues.js');
++const { prepareClassroomSync } = await import('../../src/platform/path/weeklyPathGradebook.js');
 +const { mergeWeeklyGoalSnapshot } = await import('../../src/platform/path/weeklyPathChoice.js');
 +const { capsOfAssignment, loadTeamsCaps } = createRequire(import.meta.url)('../../functions/lib/myTeamsGrades.js');
 +beforeEach(switchOn);
@@ -1668,6 +1729,8 @@ index 0000000000000000000000000000000000000000..282150fb18a4ed2bca1a12d4c15e7088
 +      assert.deepEqual([policy.warmup.maxRecordedScore, policy.dol.maxRecordedScore], [60, 95]);
 +    });
 +  }
++  const warmup = student(lesson({ recoveryWarmupMost: 60, recoveryExitTicketMost: 75 }, { gradingPolicy: { recovery: { warmup: { maxRecordedScore: 95 } } } }));
++  assert.deepEqual(['warmup', 'dol'].map((section) => recoveryPolicy.normalizeRecoveryPolicy(warmup)[section].maxRecordedScore), [95, 75]);
 +});
 +
 +test('Recovery off: nobody is offered one, except after an excused absence', () => {
@@ -1687,6 +1750,19 @@ index 0000000000000000000000000000000000000000..282150fb18a4ed2bca1a12d4c15e7088
 +  // Only the server knows of an absence. A student given time for one keeps seeing it, and the server decides.
 +  const away = student({ ...given, studentOverrides: { s1: { extension: { lateDueAt: '2027-02-01' } } } });
 +  assert.equal(recoveryPolicy.normalizeRecoveryPolicy(away).enabled, true);
++});
++
++test('one student away does not turn Recovery back on in the teacher’s table for the class', () => {
++  const everyones = lesson({ recoveryOffered: false }, { studentOverrides: { s1: { extension: { lateDueAt: '2027-02-01' } } } });
++  assert.equal(recoveryPolicy.normalizeRecoveryPolicy(lessonWithClassRules(everyones, 'c1')).enabled, false);
++  assert.match(readFileSync(new URL('../../src/components/teacher/AssignmentHub.jsx', import.meta.url), 'utf8'), /lessonWithClassRules\(assignment, classContext\.classId\)/);
++});
++
++test('the Classroom review names the week’s own mix', () => {
++  const words = (more) => prepareClassroomSync({ classId: 'c1', weekKey: '2027-01-11', rows: [], ...more }).policy.description;
++  assert.match(words({ policy: { completionWeight: 0.5 } }), /^50% completion and 50% quality\./);
++  assert.match(words({}), /^80% completion and 20% quality\./);
++  assert.match(readFileSync(new URL('../../src/components/teacher/WeeklyPathGradePanel.jsx', import.meta.url), 'utf8'), /prepareClassroomSync\(\{[^}]*\.\.\.\(ownGoal \? \{ policy: ownGoal\.grading \} : null\)/);
 +});
 +
 +test('My Grades and the class’s outlook read the class’s limits, each class its own', async () => {

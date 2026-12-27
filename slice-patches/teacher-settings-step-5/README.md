@@ -4,24 +4,25 @@ The page: `docs/handoffs/lanes/teacher-settings-step-5.md`. Everything is behind
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: step 4's end tree) | | `cce0a13782c0d3affd7851c035172f0466910c43` |
-| `01-late-pass-choices.patch` | `240765445f28a248f3e8fc97f2592ec837dc3ff0d97f13259701fddcf0cd2c82` | `4eca4d019389146cca93b7faceda6ddf141d618c` |
+| (the base: step 4's end tree) | | `2dc9c1267aaecb5f55e32e3965dfcc95b0d9ac07` |
+| `01-late-pass-choices.patch` | `052e36dfafe97a5542b23bf9f52c69f1019ba1d9047ee76cdc0c9c2c45cafe9b` | `5d7d75906225d1937677e2bccbe8f37ad2ba1ebc` |
 
 ## Before the switch is turned on
 
 - **It can change grades:** a pass can take late points off. Turning it on is its own question.
-- Full credit needs `LATE_POINTS` on too.
+- **It goes on together with `LATE_POINTS`**, which full credit needs.
 - The server first, then the site. Not turned off while a pass used under a choice is running.
 - **Not built:** the most a passed answer can earn (S12), passes for each marking period (S13), a class-wide answer for make-ups (S14). No question to the owner named them.
 
-## Results on the end tree
+## Results
+
+Cut again after audit nine: each section keeps the best date any pass gave it, whichever section came first; an excused student keeps the pass on open work; and a test holds that `LATE_POINTS` is never on without this.
 
 | Check | Result |
 |---|---|
-| Full platform suite, in 16 shards | still running |
-| Emulator groups | still running |
-| Browser walk, switched on: laptop and phone, axe and sideways scroll | 22 of 22 |
-| Broken on purpose | 5 of 5 caught, on the cut before; this piece's own rules are the same |
+| Related unit tests and every guard, on this tree | 639 pass, 0 fail |
+| Full platform suite, and emulator groups | the one full suite and the emulator groups ran on step 3's end tree, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
+| Browser walk, switched on: laptop and phone, axe and sideways scroll | 22 of 22, 20 seconds |
 | Switch ledger; lint | 0; no error |
 | Build, switch off | byte for byte step 4's, 779 files |
 

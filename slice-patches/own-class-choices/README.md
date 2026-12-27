@@ -4,9 +4,9 @@ The page: `docs/handoffs/lanes/own-class-choices.md`. Part 01 is behind `OWN_CLA
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: step 5's end tree) | | `4eca4d019389146cca93b7faceda6ddf141d618c` |
-| `01-own-class-choices.patch` | `0aec3721751e03425373c2075657c4a73ce4b016db91ecb98cd9dbaa58e8dc61` | `a4f3a88cb3e533759ac4660c846317b9dd0d2d62` |
-| `02-own-class-choices-rules.patch` | `a8cc8b198d9ad78584a9de4d308227faf6cf3dc25c63792d313c72c6364b7e0e` | `f93c77a09a78299e0c16e2349dfb63fce9dc99f7` |
+| (the base: step 5's end tree) | | `5d7d75906225d1937677e2bccbe8f37ad2ba1ebc` |
+| `01-own-class-choices.patch` | `8ce074199ff4717efe9026e09b27cacec3ec04f2baef4f641c2ca1e2138ec72b` | `931a92f4759c8eebd6520ad596aa08de6b48c24e` |
+| `02-own-class-choices-rules.patch` | `a8cc8b198d9ad78584a9de4d308227faf6cf3dc25c63792d313c72c6364b7e0e` | `e23f754f16cdd08ebf4e94797f384c5a0b6adda8` |
 
 ## The order matters
 
@@ -16,16 +16,14 @@ With both live, a co-teacher who is not the class's teacher of record can no lon
 
 ## Results
 
-The code of both parts is the same as in the cut before; this cut puts it on the new steps 4 and 5, and the page says how it meets the rules lane's own-copy settings.
+The code is what audit nine took; this cut puts it on the new steps 4 and 5.
 
 | Check | Result |
 |---|---|
-| Full platform suite | not run on this tree alone; it ran on step 3's end tree, which holds all of part 01 |
-| Settings tests | 29 pass, 0 fail |
+| Related unit tests and every guard, on part 01's tree | 645 pass, 0 fail |
+| Full platform suite, and emulator groups, part 01 | the one full suite and the emulator groups ran on step 3's end tree, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
 | Emulator: rules, with part 02 | still running |
-| Emulator: district settings read and settings copy (9 and 9), callable isolation and boundaries (5 and 153) | pass, on the cut before |
-| Browser walk, switched on: laptop and phone | 8 of 8, on this cut |
-| Broken on purpose | 5 of 5 caught, on the cut before |
+| Browser walk, switched on: laptop and phone | 8 of 8, 11 seconds |
 | Switch ledger; lint | 0; no error |
 | Build of part 01, switch off | byte for byte step 5's, 779 files |
 

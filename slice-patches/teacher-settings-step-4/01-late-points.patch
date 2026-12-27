@@ -194,12 +194,12 @@ index 0000000000000000000000000000000000000000..31e5aacd80aa1262817b593efea45683
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json b/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..847cac281defff25a11c59850859ffeaa4c5f14b
+index 0000000000000000000000000000000000000000..3cd4b1de465b609ce48b0a23d5867e68296b3a63
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/latePointsReturn.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c265f7b9f5afb1b0","at":"+1,62 (added)","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"}
++{"key":"be6840ba59005a93","at":"+1,63 (added)","box":"b","what":"late points given back when time is given afterwards, behind LATE_POINTS, off; notes/teacher-settings-step-4.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/latePointsWords.mjs.json b/docs/plans/switch-ledger/functions/shared/latePointsWords.mjs.json
 new file mode 100644
@@ -843,10 +843,10 @@ index 0000000000000000000000000000000000000000..c1d3708918a47bd8183cd3e8a5b9cde9
 +});
 diff --git a/functions/shared/latePointsReturn.mjs b/functions/shared/latePointsReturn.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d1bc8dd5f632c5b9bf6358f40ca1830677986bd6
+index 0000000000000000000000000000000000000000..88a7d193e0c1b6d7079c6e72b0f124d7646a5fa3
 --- /dev/null
 +++ b/functions/shared/latePointsReturn.mjs
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,63 @@
 +/*
 + * TIME GIVEN TO A LATE ANSWER BY A SAVE THE SERVER DID NOT MAKE (latePoints.mjs
 + * latePointsAfterTime). An extension, an absence and a Late Pass are given by the
@@ -861,6 +861,7 @@ index 0000000000000000000000000000000000000000..d1bc8dd5f632c5b9bf6358f40ca18306
 +import { parseInstant } from './instructionalCalendar.mjs';
 +import { onTimeUntil } from './latePoints.mjs';
 +import { storedLessonRules } from './lessonRules.mjs';
++import { studentsOfClassFilter } from './rosterMembership.mjs';
 +import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from './studentAssignmentOverrides.mjs';
 +import { returnLatePoints } from './studentAssignmentOverrideStore.mjs';
 +import { SUPPORT_DEADLINE_TIME_ZONE } from './supportDeadline.mjs';
@@ -898,7 +899,7 @@ index 0000000000000000000000000000000000000000..d1bc8dd5f632c5b9bf6358f40ca18306
 +  if (!after || was === null || (is !== null && is <= was)) return 0;
 +  const classIds = (after.assignedClassIds || []).filter((classId) => storedLessonRules(after, classId)?.rules?.latePointsEachDay > 0);
 +  return inTurn(classIds, async (classId) => {
-+    const students = await db.collection('grades').where('classId', '==', classId).select(new FieldPath('gradesByAssignment', assignmentId)).get();
++    const students = await db.collection('grades').where(...studentsOfClassFilter(classId)).select(new FieldPath('gradesByAssignment', assignmentId)).get();
 +    return inTurn(students.docs.filter((student) => hasLatePoints(student.data().gradesByAssignment?.[assignmentId])), (student) => returnFor(db, { studentId: student.id, assignmentId }));
 +  });
 +}
