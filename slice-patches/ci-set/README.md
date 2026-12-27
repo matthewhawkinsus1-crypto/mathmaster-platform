@@ -1,0 +1,157 @@
+# The eight test-and-check pull requests of 24 December, as one set on main
+
+Asked by the integrator on 27 December 2026. Eight approved pull requests never
+landed: #953, #973, #975, #976, #977, #979, #980, #981. Here they are as eight
+patches, one per pull request, each applying on the one before, starting from
+main `7205e19b49f0f362d16bf3020dc7cd93d21679dd` (tree `3e2cb4993522`).
+
+**No product code:** nothing under `src/` or `functions/` changes. The switch
+ledger measured from main over the whole set: exit 0.
+
+Each commit's message is its pull request's title. Tests-only first; the last
+three change a workflow and can be cut off after patch 05 (tree `5d8532487d59`)
+for the owner's own yes.
+
+| # | Pull request | Patch | sha256 | Tree before | Tree after |
+| --- | --- | --- | --- | --- | --- |
+| 1 | #981 Tests: each colour-alone reading has its own time limit | `01-pr-981.patch` | `f60cb1fee480b00b5d49439cef599417baadd145ba1f7bb71ffa3a91a679494a` | `3e2cb4993522` | `a8d8a18eb46313d8281724c221d1863a1bfa2cfa` |
+| 2 | #980 Tests: emulator suites do not ask the cloud metadata address | `02-pr-980.patch` | `18e69c228faf2bb14c2d8fb2b949ca2bfb9ff858ee3e397c640ef3079c1189ab` | `a8d8a18eb463` | `eafc5a616efdfcfbe90e3253135956396d00f4cd` |
+| 3 | #979 Tests: the forced-colours self-test plants a fault every browser shows | `03-pr-979.patch` | `14fcf628cd41d99df68ffa73cfa7c5cc02b919a1a9be4a896ebd66279326f782` | `eafc5a616efd` | `93db7031bb85fd859bd13084934102d0abaad58a` |
+| 4 | #976 Tests: the no-tracking test lists the maths files | `04-pr-976.patch` | `c3959a65827749b19b960e1cd9868a57c5ad9ec61a31e296e7db7f2fe8c8ca10` | `93db7031bb85` | `b5982d036e7b19fe35eab241443fd5e52b8ad08f` |
+| 5 | #973 Tests: moving examples and note cards show in the new student view | `05-pr-973.patch` | `1f4e95b08736dd17ff4efbb749d5ae93e87751252fb103371f64681444f9638b` | `b5982d036e7b` | `5d8532487d59626bc1a2429f831afb208a253f5f` |
+| 6 | #975 A stopped teacher journey names its step and keeps a picture | `06-pr-975.patch` | `6a4f07ec35913b1cf4e34345d3143db31d1a5d2bb705b20db47a002c101616ee` | `5d8532487d59` | `1cc60b0fd1c2597384d3205a06f569287d599b61` |
+| 7 | #977 Tests refuse connections off their own machine | `07-pr-977.patch` | `e97f23a6b4ecfb5d7fa9ae983726c7dfce8d1941bb75ece2809dc498979fab1c` | `1cc60b0fd1c2` | `c1d248c99f50c6d71872b657055ceb577ed83d58` |
+| 8 | #953 CI repair: four checks that fail by chance, a server log on failure, and a cached install | `08-pr-953.patch` | `b089b106018db28162224770b18d9dfd61ba517de4384b76e91257899af028d9` | `c1d248c99f50` | `037ea98fa34a611a671a9a5dd497e0e9c18e99f2` |
+
+All eight applied in turn on a clean copy of main give tree
+`037ea98fa34a611a671a9a5dd497e0e9c18e99f2`.
+
+## Clashes mended by hand
+
+Five pull requests apply as they were cut (#981, #979, #976, #975, #953: the
+same change, line for line). Three needed mending:
+
+1. **#973** (patch 05). `tests/browser/teacherWorkflow/fakeFirestore.js` and
+   `fixture.js`: main added a lesson (`?questions=formats`) at the same two
+   places where #973 adds its own (`?questions=moving`). Both are kept.
+2. **#980** (patch 02). Its test listed the emulator scripts that do not load
+   the module by flag: main added a second browser script on 26 December
+   (`test:stored-copy-browser:emulator`). It runs a driver on the same helper,
+   whose first import is the module. The test now holds both scripts to the
+   same proof, and each driver to loading nothing but the in-memory fixture
+   before that helper. Not measured: that the new script asks nothing when run.
+3. **#977** (patch 07). Main gained a guard of its own on 25 December
+   (`scripts/lib/testNetworkGuard.mjs`). With #977 as cut, that guard's test
+   failed 8 of 11: #977's guard answered first, with another error code.
+   - `outsideConnectionsGuard.mjs`: where main's guard is already loaded, this
+     one notes the attempt and hands the refusal to it. Code under test meets
+     one error (`ETESTNETWORK`) whichever guards are loaded; the test that
+     tried still fails. A proxy on this machine is still refused here, since
+     main's guard would let it through.
+   - `testNetworkGuard.test.mjs` (main's test): its children start with main's
+     guard alone, as its cases are written. Its last case but one, which runs
+     the suite's own script, now also holds that the test which reached
+     outside did not pass. No assertion removed.
+   - `outsideConnectionsGuard.test.mjs`: "this very run is guarded" expects
+     main's code when main's guard is below and holds that the attempt was
+     noted; two new tests of both guards loaded together.
+
+## Does each reason still hold on today's main?
+
+None is dropped. All eight still hold.
+
+| Pull request | What it is for | On today's main |
+| --- | --- | --- |
+| #981 | A colour-alone reading that stalls ends at its own 5-minute limit, named, in place of the job's whole limit | Holds. Main has not touched the driver since. |
+| #980 | Emulator suites do not ask the cloud metadata address | Holds. Main has not touched the two files; one script was added (mended above). |
+| #979 | The forced-colours self-test plants a fault every browser shows | Holds. Main has not touched the self-test. |
+| #976 | The no-tracking test is stronger for packages, and lists maths files by hand | Holds. Main's test passes an aliased Amplitude package and a nested one in a lockfile; the new test fails both. |
+| #973 | A browser check that moving examples and note cards show in the new student view | Holds: 76 of 76 on the end tree. No workflow runs it yet (a separate proposal, as its pull request says). |
+| #975 | A stopped teacher journey names its step; the district-id job keeps its pictures on failure | Holds. Main changed one of the five journeys once, not where it stops. |
+| #977 | A test that reaches off its own machine fails | **Partly cured, the main point still holds.** Since 25 December main refuses the connection in the platform suite. But the test passes: a test that swallows a failed connection to another machine exits 0 on main, with one line in its output. With #977 it fails, by name. #977 also still adds: name lookups, DNS queries and UDP refused; a proxy counted as outside; and the five test runs that workflows start outside the suite's script. |
+| #953 | Four checks that fail by chance; the queue workflow; a server log on failure; a cached install | Holds. The queue workflow still fails to start on main: 100 of its last 100 runs, 22 to 26 December, "startup failure". Main has not touched the four mended checks. Whether the four chance failures still occur was not observed: none showed in main's last 12 runs, and they were rare. |
+
+## Minutes on each GitHub job
+
+| Pull request | Job | Effect |
+| --- | --- | --- |
+| #981 | theme-certification's colour-alone step | None on a healthy run. A stalled reading costs at most 5 minutes. |
+| #980 | Every emulator job | Not measured on GitHub. Here each request to the metadata address is refused at once, so I claim nothing. |
+| #979 | The forced-colours self-test | Not measured. It reads one more planted page. |
+| #976 | Platform tests | Under a second. |
+| #973 | None | No job runs it. About 2 minutes by hand. |
+| #975 | district-id | None on a passing run. On a failed one, an upload of the screenshots. |
+| #977 | Platform tests and five single test steps | Not measurable here: the suite took about the same with and without (first run 24,835 tests, second the same count). |
+| #953 | Every job that sets up (90 of them) | **Saves about 14 s a job, about 21 runner-minutes a full run** (below). |
+| #953 | Platform tests, four shards | Adds about 8 s a shard for the whole history (its own measure), so `testsAffected.test.mjs` is no longer skipped. |
+| #953 | every-question-renders | None on a passing run; prints the server's log on a failed one. |
+| #953 | The queue workflow | One short job on each push to main, where today 100 of 100 runs fail to start. |
+
+### How much #953's cache saves
+
+The time of the step "Run ./.github/actions/setup", over the 90 jobs that all
+four runs share:
+
+| Run | Median | Sum over the 90 jobs |
+| --- | --- | --- |
+| main `7205e19b49` (26 December) | 38 s | 51.7 min |
+| main `407ea33669` (26 December) | 39 s | 53.5 min |
+| #953 `46f167b90a` (24 December) | 21 s | 32.5 min |
+| #953 `297c662c6d` (23 December) | 20 s | 30.1 min |
+
+About 21 runner-minutes less per full run, 17 to 18 seconds a job at the
+median. Limits: two runs on each side, on different days and runners; the first
+run after it lands, and after any change to the lockfile, finds no cache and
+saves nothing; the jobs run side by side, so the wall-clock time of a run
+falls by seconds, not minutes.
+
+## Each guard proved with a planted fault
+
+For every commit, each file it mends was put back as it stood before, one at a
+time, and the commit's own tests run: red every time.
+
+- #981: `colourAloneCues.mjs`: red.
+- #980: `realRulesSchool.mjs`, `emulatorTransactions.mjs`: red (with the mended test).
+- #979: `forcedColorsSelfTest.mjs`: red.
+- #976 changes only its test, so the faults were planted in the app. Both the
+  old and new test catch a file that loads the library, the bare maths word, a
+  call to `window.amplitude.track`, the script's address, and a direct
+  dependency. Only the new one catches an alias in `package.json` and a nested
+  entry in `functions/package-lock.json`.
+- #973: with the note cards switched off in its lesson, the driver exits 1;
+  restored, 76 of 76.
+- #975: the workflow and each of the five journeys: red, six of six.
+- #977: each of five workflows, the suite's script and three helpers: red,
+  nine of nine. In the mend: the refusal not handed over, red; handed over
+  without noting, red; handed over when main's guard is absent, red; a proxy
+  handed over, red (it was green until the two tests of both guards were
+  added).
+- #953: the setup action, two workflows, the queue workflow, two scripts, two
+  drivers, the simulated student and three integration tests: red, twelve of twelve.
+
+## Runs
+
+- **Whole platform suite, four parts side by side, twice.**
+  First, on the set before the #977 and #980 mends: 24,835 tests, 15 failed in
+  four files. Eight were the guard clash and one #980's test (both mended
+  above). Six were mine, not the set's: my installed server dependencies were
+  older than main's (`@anthropic-ai/sdk` missing); with main's installed they pass.
+  Second, on tree `1e014233bac0` (the end tree less the two tests added last
+  to `outsideConnectionsGuard.test.mjs`): **24,835 tests, 0 failed, 2 skipped**
+  (two real-callable tests that skip themselves). That file and main's guard
+  test on the end tree, through the suite's script: 52 of 52.
+- Lint: exit 0. Switch ledger over the set: exit 0.
+- #973's driver on the end tree: 76 of 76.
+- The CI job polish-screens on the end tree, here, each half on a harness
+  started cold: 28 of 28 and 31 of 31.
+- Not run: any workflow on GitHub; the emulator suites; the other browser
+  jobs; CI's Playwright 1.55.
+
+## For whoever lands it
+
+- #953 changes how the queue workflow is triggered (a push to main in place of
+  the blocked event), by the owner's ruling of 22 December recorded in its
+  pull request. It is the one change here that acts on other runs: it cancels
+  the unfinished runs of closed pull requests.
+- Not in this set, and still owed if wanted: `package-test-runs-load-the-guard-2.patch`
+  (the 47 package scripts load #977's guard), which goes after #977 and #980.

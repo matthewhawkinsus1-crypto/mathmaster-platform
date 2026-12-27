@@ -1,0 +1,2490 @@
+diff --git a/.github/actions/setup/action.yml b/.github/actions/setup/action.yml
+index d8d102659..fc7fca535 100644
+--- a/.github/actions/setup/action.yml
++++ b/.github/actions/setup/action.yml
+@@ -71,9 +71,48 @@ runs:
+ 
+     # Playwright is not in package.json. CI adds it on top of the lockfile and
+     # then proves nothing else moved (tests/platform/ciLockfileInstall.test.mjs).
++    #
++    # Adding those two packages took about 20 s in every browser job, some 86
++    # jobs of a full run (docs/audits/2026-12-23-ci-queue.md). They come from a
++    # cache instead, under a key naming the Playwright version and everything
++    # node_modules is keyed on. The restored copy is used only when both
++    # packages are there at exactly that version with their commands; anything
++    # else is removed and npm adds them as before. The lockfile check ends the
++    # step either way, and its result is the step's.
+     - if: inputs.browser == 'true'
++      id: playwright-modules
++      uses: actions/cache/restore@v4
++      with:
++        path: |
++          node_modules/playwright
++          node_modules/playwright-core
++          node_modules/.bin/playwright
++          node_modules/.bin/playwright-core
++        key: playwright-modules-1.55.0-${{ steps.modules-key.outputs.key }}
++    - if: inputs.browser == 'true'
++      id: playwright
+       shell: bash
+-      run: npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs
++      run: |
++        version_of() { node -p "require('./node_modules/$1/package.json').version" 2>/dev/null || true; }
++        if [ "$(version_of playwright)" = "1.55.0" ] && [ "$(version_of playwright-core)" = "1.55.0" ] \
++          && [ -x node_modules/.bin/playwright ] && [ -x node_modules/.bin/playwright-core ]; then
++          echo "Playwright 1.55.0 is in node_modules already (restored from the cache)."
++          exec node scripts/check-lockfile-install.mjs
++        fi
++        rm -rf node_modules/playwright node_modules/playwright-core node_modules/.bin/playwright node_modules/.bin/playwright-core
++        npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs
++    # Saved when the key was not there, and only by a job whose step above
++    # passed: the packages npm has just added, checked. A key is written once.
++    - if: inputs.browser == 'true' && steps.playwright-modules.outputs.cache-hit != 'true'
++      uses: actions/cache/save@v4
++      continue-on-error: true
++      with:
++        path: |
++          node_modules/playwright
++          node_modules/playwright-core
++          node_modules/.bin/playwright
++          node_modules/.bin/playwright-core
++        key: playwright-modules-1.55.0-${{ steps.modules-key.outputs.key }}
+ 
+     # The cache of Playwright's system packages has a key per runner image, and a
+     # new image (they change about weekly) starts from the newest cache for the
+diff --git a/.github/workflows/ci-queue.yml b/.github/workflows/ci-queue.yml
+index 9cda97efa..5a9459534 100644
+--- a/.github/workflows/ci-queue.yml
++++ b/.github/workflows/ci-queue.yml
+@@ -2,8 +2,10 @@ name: CI queue
+ 
+ # Clears pull requests' runs of ci.yml out of the queue (docs/ci.md).
+ #
+-# - When a pull request is closed or merged, its unfinished runs are cancelled:
+-#   nobody is waiting for them, and main's run needs the runners.
++# - On every push to main (a merge is one), the unfinished runs of CLOSED pull
++#   requests are cancelled: nobody is waiting for them, and main's run needs
++#   the runners. That is the pull request the push merged, and any pull
++#   request closed without merging since the last push.
+ # - "Run workflow" (or the API) cancels every pull-request run older than a
+ #   number of minutes, or one pull request's runs, for the day the queue is
+ #   full and nobody can cancel runs one at a time.
+@@ -12,21 +14,26 @@ name: CI queue
+ # `pull_request` runs, and every deploy waits for main's
+ # (scripts/check-deploy-provenance.mjs).
+ #
+-# `pull_request_target`, not `pull_request`: a closed pull request with a merge
+-# conflict sends no `pull_request` event, and a fork's has a read-only token.
+-# This workflow checks out and runs the BASE branch's script only, never the
+-# pull request's code, and uses the event for nothing but the pull request's
+-# number. It cancels only runs that GitHub lists under that number AND whose
+-# head branch is in this repository (scripts/lib/ciQueue.mjs), so it can never
+-# cancel another open pull request's runs. It reports no check on the pull
+-# request.
++# WHY A PUSH, AND NOT THE PULL REQUEST'S OWN "CLOSED" EVENT. Until 2026-12-22
++# this ran on `pull_request_target` (closed). GitHub blocks that event in a
++# public repository unless a repository setting allows it (enforced from
++# 2026-12-02): every run from 2026-12-07 to 2026-12-22, 135 of 135, ended in
++# "startup failure" with no job. The owner's ruling of 2026-12-22: no
++# repository setting is changed, so the trigger is gone. `pull_request`
++# (closed) is no substitute: it would run for every pull request as a check of
++# its own, outside the one entry point (AGENTS.md), and a fork's has a
++# read-only token.
++#
++# So a pull request closed WITHOUT merging keeps its unfinished runs until the
++# next push to main, which sweeps them (or until someone runs this by hand).
++#
++# It checks out and runs main's scripts only, never a pull request's code. It
++# runs no test, and its job on main's commit is not the check a deploy or
++# branch protection reads (those read ci.yml's).
+ 
+ on:
+-  pull_request_target:
+-    # Only pull requests into main: those are the only ones ci.yml runs for,
+-    # so a closed pull request into any other branch has nothing to cancel.
++  push:
+     branches: [main]
+-    types: [closed]
+   workflow_dispatch:
+     inputs:
+       older_than_minutes:
+@@ -45,8 +52,10 @@ on:
+ permissions:
+   contents: read
+ 
++# One at a time is not needed: cancelling a run twice is harmless (the second
++# is told it has finished).
+ concurrency:
+-  group: ci-queue-${{ github.event.pull_request.number || github.run_id }}
++  group: ci-queue-${{ github.run_id }}
+ 
+ jobs:
+   cancel:
+@@ -57,18 +66,20 @@ jobs:
+       contents: read
+       # Cancelling a workflow run.
+       actions: write
++      # Whether a pull request is closed, and its branch and head commit: a
++      # closed pull request's runs no longer list it (scripts/lib/ciQueue.mjs).
++      pull-requests: read
+     steps:
+-      # The base branch (the default for pull_request_target), scripts only.
++      # The branch that was pushed (main) or chosen by hand, scripts only.
+       - uses: actions/checkout@v6
+         with:
+           sparse-checkout: scripts
+           persist-credentials: false
+-      - name: Cancel the closed pull request's unfinished runs
+-        if: github.event_name == 'pull_request_target'
++      - name: Cancel closed pull requests' unfinished runs
++        if: github.event_name == 'push'
+         env:
+           GITHUB_TOKEN: ${{ github.token }}
+-          PR_NUMBER: ${{ github.event.pull_request.number }}
+-        run: node scripts/ci-cancel-pr-runs.mjs --pr "$PR_NUMBER"
++        run: node scripts/ci-cancel-pr-runs.mjs --closed
+       - name: Cancel pull-request runs (on demand)
+         if: github.event_name == 'workflow_dispatch'
+         env:
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 16c03d15f..9e8f89a81 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -36,7 +36,13 @@ jobs:
+       matrix:
+         shard: [1, 2, 3, 4]
+     steps:
++      # The whole history, not one commit: tests/platform/testsAffected.test.mjs
++      # checks the affected-tests command against past pull requests, and with
++      # one commit it has nothing to read and is skipped. Measured on the
++      # ledger job, the fuller checkout costs about 8 seconds a shard.
+       - uses: actions/checkout@v6
++        with:
++          fetch-depth: 0
+       - uses: ./.github/actions/setup
+       # The Live Challenge integration suite loads functions/index.js and the
+       # Admin SDK, and firebase-admin lives only in functions/. Without this the
+@@ -582,7 +588,7 @@ jobs:
+   # every hunk under functions/ and src/ that differs from main has a box in
+   # its file under docs/plans/switch-ledger/, and none is unexplained. It diffs
+   # against the merge base with main, so it needs the whole history (its own
+-  # job, so the platform shards keep their shallow checkout). It runs on every
++  # job, so one failure names the ledger and not a test shard). It runs on every
+   # pull request and on every push to main, where it must be clean too: there
+   # the records of a merged pull request are main's own, listed to move to
+   # on-main/, never a failure. It writes the branch's answer (the counts in
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index c364206b6..90186f8c0 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1544,6 +1544,14 @@ jobs:
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+           EVERY_QUESTION_MODE: ci
+         run: node tests/browser/everyQuestionRenders.mjs
++      # A page reloaded under the driver fails a question with "Execution context was destroyed, most likely because of
++      # a navigation" and nothing else (#914, 22 December 2026: once in 508 questions, passing when run again, and not
++      # reproduced in 46 local runs). Whether the dev server sent that reload (a dependency found late, a file changed,
++      # a restart) is in the server's own log and nowhere else, so a failed run prints it. Only on failure; it changes
++      # nothing that passes or fails.
++      - name: The harness server's log, when the job failed
++        if: failure()
++        run: tail -n 400 /tmp/student-harness.log
+ 
+   # The representations board, and its Process Mode (see student).
+   student-representations:
+diff --git a/AGENTS.md b/AGENTS.md
+index 9c506419b..1f69ba542 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -84,7 +84,9 @@ written anywhere else never runs — check your new file is inside one of them.
+ - **One entry point, one required check.** `.github/workflows/ci.yml` runs on
+   every pull request and every push to main. It calls the other workflows and
+   ends in **CI gate**, the only check branch protection requires: red anywhere
+-  is red there. Nothing else triggers on `pull_request` or `push`.
++  is red there. Nothing else triggers on `pull_request` or `push`, except
++  `ci-queue.yml` on a push to main: it runs no test, and only cancels the
++  runs closed pull requests left behind (`docs/ci.md`, "Clear the queue").
+ - **Areas.** `full-platform-suite.yml` runs on every pull request. Each other
+   workflow runs only when the pull request changes a file in its area,
+   `scripts/lib/ciAreas.mjs` (GitHub's `paths` rules: in order, the last match
+diff --git a/docs/audits/2026-12-23-ci-queue.md b/docs/audits/2026-12-23-ci-queue.md
+new file mode 100644
+index 000000000..5a76a9a8e
+--- /dev/null
++++ b/docs/audits/2026-12-23-ci-queue.md
+@@ -0,0 +1,218 @@
++# The checks queue, 2026-12-23
++
++Why a pull request waits more than an hour for its checks with eleven open, and what can
++be done about it without dropping a test or loosening a gate. From lane
++`claude/lane-ci-repair`, for the integrator.
++
++Every figure is **measured** from the GitHub Actions API, read-only (the runs, jobs and
++steps of `ci.yml`, and seventeen job logs), unless it is marked **estimated**, with the
++working shown. The window is 21 December 12:00 UTC to 23 December 14:00 UTC: 49.6 hours,
++208 runs of CI, 9,979 finished jobs, 82,640 runner-minutes (1,377 runner-hours).
++
++## Summary
++
++- **The queue is the runner ceiling, and nothing else.** The account runs **40 jobs at
++  once**. Of 2,933 jobs of main that waited two minutes or more for a runner, 2,143 waited
++  while exactly 40 were running. CI sat at that ceiling for **28.3 of the 49.6 hours
++  (57%)**; another 11.9 hours were nights with almost nothing running. `docs/ci.md` and the
++  28 November audit still say 20.
++- **It is not the lanes.** Pull-request browser jobs waited 6,434 job-hours in all. Only 16
++  of those (0.2%) were spent while a runner stood free that main was not waiting for. A
++  third lane would change the order of the line, not its length.
++- **So only runner-minutes count.** A full run is about 842 runner-minutes (101 jobs) and
++  its longest job is 21 minutes, so on free runners a run takes about 25 minutes. Full
++  pull-request runs took **136 minutes (median)** and 399 (worst tenth). Main's took 60.
++- **Almost everything on the integrator's list is already in place, and measured here to
++  be working**: superseded runs are cancelled, a draft runs no browser workflow, each
++  workflow runs only when its area changed, dependencies and browsers come from caches.
++  What is left in each is small (section 5).
++- **One code change is worth making now**: Playwright's two packages from a cache. It
++  saves about **24 runner-minutes of every full run (2.8%)**, measured from job logs, and
++  runs every test as before. It is the patch `setup-playwright-packages-cache` (in
++  `slice-patches/` on the lane's branch), which also carries this page.
++- **The large savings are not code.** Every merge runs everything again on main: 40 whole
++  runs, **41% of all runner time**. A merge made while main's run is still going, and
++  followed by another, costs nothing (24 of 65 pushes went that way). And nine full runs of
++  a pull request were followed by another full run of the same pull request: **6,915
++  runner-minutes, 8.4% of everything**.
++
++## 1. Where the runner time went
++
++| | Runs | Runner-minutes | Share |
++| --- | ---: | ---: | ---: |
++| Pull requests, passed | 68 | 38,183 | 46.2% |
++| Main, passed (every workflow, whole) | 39 | 32,819 | 39.7% |
++| Pull requests, failed | 20 | 5,581 | 6.8% |
++| Pull requests, cancelled by a newer push | 44 | 2,804 | 3.4% |
++| Still running when read | 13 | 3,253 | 3.9% |
++| Main, replaced while waiting | 24 | 0 | 0% |
++
++By workflow, on main (39 whole runs; a pull request's shares are about the same):
++
++| Workflow | Jobs | Runner-minutes a run | Share |
++| --- | ---: | ---: | ---: |
++| Accessibility Certification | 24 | 257 | 30.6% |
++| Student and Teacher Journeys | 21 | 166 | 19.8% |
++| Student Runtime Browser Gates | 12 | 121 | 14.5% |
++| Full Platform Test Suite | 12 | 101 | 12.1% |
++| Interactive Capability Certification | 3 | 47 | 5.5% |
++| Theme Readability Certification | | 36 | 4.2% |
++| Student Pass 3 Emulator Journeys | | 35 | 4.1% |
++| The other eight | | 77 | 9.3% |
++
++The longest jobs (median minutes, main): `pass3-student-screens-2` 20.3,
++`student-runtime-2` 19.6, `browser-accessibility-contrast-and-targets` 18.5,
++`browser-teacher-large-text (2/3)` 18.0, `pass3-student-journeys` 17.8,
++`certify (capabilities)` 17.3, `student-teaching` 16.6, `work-view-opener-cover` 16.0. The
++four platform-test shards are 12 to 13 minutes each.
++
++The largest single steps over the window: the platform tests (6,997 runner-minutes, 8.5%),
++the keyboard sweep (5,458, 6.6%), the shared setup (5,175, 6.3%, 34 s a job), teacher
++screens at large text (3,919, 4.8%), the capability certification (2,482, 3.0%), checkout
++(1,563, 1.9%, 10 s a job).
++
++## 2. How long jobs wait
++
++| | Median | Worst tenth | Longest |
++| --- | ---: | ---: | ---: |
++| A pull request's job, from created to started | 53.8 min | 188 min | 356 min |
++| A job of main | 10.8 min | 31.4 min | 70 min |
++| A full pull-request run, start to last job | 136 min | 399 min | |
++| A run of main, start to gate | 59.5 min | 113 min | 179 min |
++
++The first, second and fourth rows are from the last 30 finished runs of each kind; the
++third from all 47 full pull-request runs in the window that passed first time.
++
++A pull request's first job ("Changed areas", five seconds of work) itself finished 9.4
++minutes after the run began (median): it was waiting for a runner too. On main the run
++first waits for the run before it (12.4 minutes, median), which is by design.
++
++## 3. What runs twice
++
++- **A pull request's change, then main.** The pull request runs the workflows its files
++  reach; the merge then runs all of them, whole. 40 whole runs of main, 33,670
++  runner-minutes, 40.7% of everything. This is the owner's rule for what may be deployed,
++  and nothing here changes it.
++- **A draft, then the same commit marked ready.** 15 commits. The draft's run is the
++  platform suite only (101 runner-minutes); the ready run repeats it. 1,292 runner-minutes,
++  1.6%.
++- **A full run, then another full run of the same pull request.** 8 pull requests, 9 extra
++  full runs, 6,915 runner-minutes, 8.4%. The causes are not in the data (a new commit after
++  it was ready, main merged in for fresh checks, a new commit to get past a random
++  failure).
++- **A run cancelled by a newer push** had used 2,804 runner-minutes (3.4%) before it was
++  cancelled. 54 of the 68 cancelled runs had used none.
++
++## 4. What a small change still runs
++
++From the repository's own plan (`scripts/lib/ciAreas.mjs`), on a pull request:
++
++| Change | Runs | Runner-minutes |
++| --- | --- | ---: |
++| Documents only | the suite without its five emulator jobs | about 63 |
++| A platform or integration test only | the suite, whole | about 101 |
++| One lesson | the suite without its five emulator jobs, the answer audit, "every question renders" | about 68 |
++| A browser driver | the suite and the workflows that run that driver | 101 and up |
++| One `src` component, as a draft | the suite | about 101 |
++| One `src` component, ready | the suite and six browser workflows | about 760 |
++| Anything under `.github/` | everything | about 842 |
++
++Then, once merged, **every one of them runs everything on main: 842**. Of the 82 pull
++requests in the window, the files of 11 reached no browser workflow at all (tests,
++documents and scripts). Their own checks cost about 101 runner-minutes; their merges cost
++842 each.
++
++## 5. What is already in place, and what is left in it
++
++| Asked for | State | What is left |
++| --- | --- | --- |
++| Cancel superseded runs | In place for pull requests (`concurrency`, `cancel-in-progress`). On main the newest waiting run replaces the older waiting one. | Nothing: 3.4% is what the cancelled runs had used already. |
++| Runs of a closed pull request | `ci-queue.yml` is meant to cancel them. Its trigger is blocked: **41 of the last 200 workflow runs are its "startup failure"**. | The patch `ci-repair-queue` (audited: take; waits for the owner's yes). It costs no runner time today. |
++| No full run on drafts | In place: a draft runs no browser workflow. | The draft still runs the whole suite: 22 runs, 2,173 runner-minutes (2.6%). Leaving the five emulator jobs for the ready run would save 35 minutes a draft run, 781 in the window (0.9%), and delay that feedback. **Not proposed.** |
++| Path filters | In place, per workflow, with tests that hold the map to the files. | See section 7: nothing provably safe that is worth its risk. |
++| Shard balance | The longest job is 21 minutes; a full run waits 136. | **No gain while the ceiling binds**: splitting a job adds about 45 s of setup and saves no runner time. |
++| Caching | `node_modules`, the browser builds and the system packages are cached. Setup is 34 s a job. | **20 s of the browser jobs' setup is one `npm install` of Playwright**: the patch below. |
++
++## 6. Proposals, most saved for least risk first
++
++**1. Playwright's packages from a cache.** A change to the shared setup action
++(`.github/actions/setup/action.yml`), so it needs the owner's yes. The patch
++`setup-playwright-packages-cache`.
++
++- Measured: in 14 browser jobs picked at random the step took 15.5 to 25.6 s, mean
++  20.3 s. It adds two packages, 12.5 MB. 7,225 jobs in the window ran the browser setup;
++  77 a full run.
++- With the patch, measured here on real files: 0.15 s when the cache holds them. The
++  restore itself is not measured on a runner; the 20 MB system-package cache beside it
++  restores in under a second.
++- **Estimated saving: 18.5 s × 77 = about 24 runner-minutes a full run (2.8%); about
++  2,230 runner-minutes over the window.**
++- Risk: low. The key names the Playwright version and everything `node_modules` is keyed
++  on. A restored copy is used only if both packages are at exactly that version with
++  their commands; otherwise it is removed and npm installs as today. The lockfile check
++  still ends the step on both paths. A miss is today's behaviour.
++
++**2. Merge green pull requests together, not as each turns green.** No code. The
++integrator's choice under Q288.
++
++- Measured: a whole run of main is 842 runner-minutes, 14 runner-hours. Main keeps only
++  the newest waiting run, so a merge made while a run of main is going, and followed by
++  another merge, is never run on its own: 24 of 65 pushes went that way, at no cost. The
++  median gap between pushes was 31 minutes; a run of main takes 60.
++- **Each further merge folded in saves 842 runner-minutes, 1% of the window's total.**
++  Merging in pairs would have saved up to 20 runs, 16,840 runner-minutes, 20%
++  (estimated: 40 whole runs halved).
++- Risk: the commit between the two is not checked on its own, and a red main then covers
++  two merges. That is already true of every burst today. The last commit is always
++  checked whole, and only a commit whose gate passed can be deployed.
++
++**3. One full run per pull request.** No code. Push while it is a draft (101
++runner-minutes a push) and mark it ready once; merging main into a ready pull request
++costs a full run (about 560 to 840).
++
++- Measured: 9 extra full runs, 6,915 runner-minutes, 8.4%.
++
++**4. The random failures.** Each one costs a new commit and so another run. Three fixes
++are with audit four, tests only: the patches `every-question-holds-dev-server-socket`,
++`keyboard-sweep-waits-for-panel-focus` and `launch-finish-waits-for-standings`.
++
++- Measured: 20 failed pull-request runs used 5,581 runner-minutes (6.8%). The jobs that
++  failed most: the 4/4 emulator shard 8 times, the finish suite 2, "every question
++  renders" 2, the keyboard sweep 1. How many of the 20 were random is not in the data.
++
++**5. The ceiling itself.** The owner's decision; it is the account's plan, not a file.
++At 40 the runners were full 57% of the time. Nothing above removes the ceiling; each
++only shortens the line in front of it.
++
++## 7. Looked at and not proposed
++
++- **Main running only the changed areas.** It would save about 740 runner-minutes on each
++  merge whose files reach no browser workflow (11 of 82 pull requests). It also removes the one run
++  that does not trust the area map, on the commit that is deployed. Not safe to call
++  provable.
++- **Reusing the draft's suite result when the same commit is marked ready.** 1.6%. The
++  two runs can be against different commits of main, and the gate would be trusting a
++  result from another run.
++- **A wider "light change".** A pull request that changes only platform tests and
++  documents still runs the five emulator jobs (35 runner-minutes). Extending the rule
++  needs the same proof the lessons-and-documents rule has. About 0.5% (estimated).
++- **Fewer, larger jobs.** 22 jobs of a full run take under three minutes, 38
++  runner-minutes together, 15 of them setup. Merging them saves at most those 15 (1.8%)
++  and gives up their separate names and reports.
++- **More lanes for pull requests.** Measured above: not what holds the line.
++- **A cache for `functions/node_modules`.** `npm --prefix functions ci` is 5 s in 2,712
++  jobs: 204 runner-minutes, 0.2%.
++
++- **The platform tests on every core.** Node runs three test files at once on a four-core
++  runner; the job could ask for four. Timed here on four cores, one shard, all 5,812 tests
++  passing each time: three at once 536, 591 and 697 s; four at once 564 and 566 s. The
++  machine's own drift is larger than any gain. **No measured saving, so no patch.**
++
++## 8. Not measured
++
++- Nothing was run on a GitHub runner: the patch's saving is the measured cost of the step
++  it replaces, less its own measured cost here. Its first run on main saves nothing (it
++  fills the cache); a pull request reads main's cache from then on.
++- Why a pull request had a second full run, and which failed runs were random.
++- Jobs of the nightly and on-demand workflows: they are outside `ci.yml` and were not
++  counted against the ceiling (one or two a night).
+diff --git a/docs/ci.md b/docs/ci.md
+index 088486088..163b9be29 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -11,6 +11,13 @@ of runner time, so one full run fills every runner for about 40 minutes
+ added that day: "The longest jobs are split" below). That
+ is why a pull request does not run everything on every push.
+ 
++**Measured 2026-12-22:** the account ran **40** jobs at a time, not 20 (40 at
++once for about nine of that day's hours; never 41), and used 31,200 runner
++minutes by 20:00 UTC: 15,900 for main's 18 full runs (about 840 each) and
++15,300 for pull requests. The times on this page that are "of the 20-runner
++pool" were written for 20: with 40, halve them. The runner minutes are
++unchanged.
++
+ ## What runs when
+ 
+ | | What runs | Jobs | Runner minutes |
+@@ -196,12 +203,29 @@ main matters more than pull requests.
+ 
+ ## Clear the queue
+ 
+-**It happens by itself when a pull request into main is closed or merged.**
+-The **CI queue** workflow cancels that pull request's unfinished runs: only
+-runs GitHub lists under that pull request's number whose branch is in this
+-repository. Another open pull request's runs are never touched, even on the
+-same commit. A pull request from a fork is not listed on its runs, so its runs
+-are not cancelled this way; the "older than" sweep below catches them.
++**It happens by itself on every push to main** (a merge is one). On that push
++the **CI queue** workflow cancels the unfinished runs that closed pull requests
++left behind: the pull request the push merged, and any pull request closed
++without merging since the last push.
++
++Which runs are a closed pull request's: GitHub lists a pull request on its runs
++only while it is open, so they are the runs that list **no** pull request, on a
++branch of this repository whose pull requests into main are all closed, at a
++closed pull request's head commit (all read from GitHub). A branch with an open
++pull request is left alone, and so is a run that lists any pull request: another
++open pull request's runs are never touched, even on the same commit. A fork's
++runs are not cancelled this way; the "older than" sweep below catches them.
++
++**Not covered:** a pull request closed without merging keeps its unfinished runs
++until the next push to main, or until someone clears them by hand (below, with
++its number). On a working day that is minutes to an hour; overnight it is until
++its runs finish by themselves. Nothing can cancel them at the moment of closing:
++the only event GitHub sends then to a workflow that may cancel is
++`pull_request_target`, which GitHub blocks in a public repository unless a
++repository setting allows it (every run of **CI queue** from 2026-12-07 to
++2026-12-22, 135 of 135, failed to start for that reason), and the owner's
++ruling of 2026-12-22 is that no setting is changed. A nightly sweep could
++shorten "overnight"; there is none.
+ 
+ **To clear it by hand:** Actions → **CI queue** → **Run workflow**.
+ 
+@@ -224,6 +248,28 @@ can only select runs that a pull request started.
+ A cancelled pull request shows a failed CI gate. It runs again on its next
+ push, or with **Re-run all jobs**.
+ 
++## Is it stuck, or only full?
++
++Read CI **by job**, not by run. A run whose jobs wait in a lane is "pending" or
++"queued" as a whole even while other jobs of it run, so "no run is in progress"
++says nothing (2026-12-22: it was read as a 45-minute stall while jobs were
++starting five a minute).
++
++```
++GITHUB_REPOSITORY=owner/name node scripts/ci-queue-health.mjs
++```
++
++It reads the jobs of every unfinished run, changes nothing, and prints one of:
++
++| | What it saw | Whose it is |
++| --- | --- | --- |
++| **CI is moving** | A job started in the last 20 minutes (`--stall N` changes the limit). | Nobody's: full is not stuck. |
++| **STALLED (no runner)** | Nothing started, nothing runs, and jobs are `queued` for a runner. | GitHub's runner pool. |
++| **STALLED (lanes)** | Nothing started, nothing runs, nothing is queued, and jobs are `pending`: every lane is held by a run that is itself waiting. | Ours: `ci.yml`'s lanes. |
++| **STALLED (long jobs)** | Nothing started, but jobs still run. | The jobs holding the pool. |
++
++It exits 2 on a stall, so anything that runs it on a timer can report one.
++
+ ## What the CI gate checks
+ 
+ - On a **draft** (the fast tier): always fails, with "Draft: checks run when
+@@ -247,7 +293,8 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
+ | The Changed areas job | `scripts/ci-changed-areas.mjs` |
+ | The CI gate | `scripts/lib/ciGate.mjs`, `scripts/ci-gate.mjs` |
+ | Clearing the queue | `.github/workflows/ci-queue.yml`, `scripts/ci-cancel-pr-runs.mjs`, `scripts/lib/ciQueue.mjs` |
+-| Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs` |
++| Stuck or full | `scripts/ci-queue-health.mjs`, `scripts/lib/ciQueueHealth.mjs` |
++| Tests | `tests/platform/ciPlan.test.mjs`, `tests/platform/ciWorkflow.test.mjs`, `tests/platform/ciQueueHealth.test.mjs` |
+ 
+ Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
+ the two jobs this change added by splitting the two longest, plus the twelve
+diff --git a/scripts/ci-cancel-pr-runs.mjs b/scripts/ci-cancel-pr-runs.mjs
+index 64597aae5..069c4caf5 100644
+--- a/scripts/ci-cancel-pr-runs.mjs
++++ b/scripts/ci-cancel-pr-runs.mjs
+@@ -4,16 +4,17 @@
+ // is checked again before it is cancelled.
+ //
+ //   node scripts/ci-cancel-pr-runs.mjs --pr 741                      that pull request's runs (from this repository's branches)
++//   node scripts/ci-cancel-pr-runs.mjs --closed                      the runs closed (merged or not) pull requests left behind
+ //   node scripts/ci-cancel-pr-runs.mjs --older-than 60               every pull-request run older than 60 minutes
+ //   ... --dry-run                                                    list them, cancel nothing
+ //
+-// Needs GITHUB_TOKEN (actions: write) and GITHUB_REPOSITORY (owner/name).
++// Needs GITHUB_TOKEN (actions: write, pull-requests: read) and GITHUB_REPOSITORY (owner/name).
+ // Run by .github/workflows/ci-queue.yml. A cancelled run fails its pull
+ // request's CI gate; a new push, or "Re-run all jobs", runs it again.
+ import './lib/operatorLoadGuard.mjs';
+ import { appendFileSync } from 'node:fs';
+ import { CI_WORKFLOW } from './lib/ciGateStatus.mjs';
+-import { UNFINISHED, cancellable, runsToCancel } from './lib/ciQueue.mjs';
++import { UNFINISHED, cancellable, closedPullRequests, runsToCancel, unlistedBranches } from './lib/ciQueue.mjs';
+ 
+ const option = (name) => {
+   const index = process.argv.indexOf(name);
+@@ -27,13 +28,14 @@ const api = process.env.GITHUB_API_URL || 'https://api.github.com';
+ const dryRun = process.argv.includes('--dry-run');
+ const pr = wholeNumber(option('--pr'));
+ const olderThan = wholeNumber(option('--older-than'));
++const closed = process.argv.includes('--closed');
+ 
+ if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) {
+   console.error('GITHUB_REPOSITORY (owner/name) and GITHUB_TOKEN are required.');
+   process.exit(1);
+ }
+-if (pr === null && olderThan === null) {
+-  console.error('Say which runs: --pr <number>, or --older-than <minutes>.');
++if (pr === null && olderThan === null && !closed) {
++  console.error('Say which runs: --pr <number>, --closed, or --older-than <minutes>.');
+   process.exit(1);
+ }
+ 
+@@ -62,9 +64,49 @@ for (const status of UNFINISHED) {
+   }
+ }
+ 
+-const ask = pr !== null ? { pullRequest: { number: pr, repo } } : { olderThanMinutes: olderThan, now: Date.now() };
+-const chosen = runsToCancel([...runs.values()], ask);
+-const what = pr !== null ? `pull request #${pr}` : `pull requests, older than ${olderThan} minute(s)`;
++// Which pull request(s), read from GitHub and never from the event: whether
++// each is closed, and its branch and head commit. A closed pull request's runs
++// list no pull request any more (scripts/lib/ciQueue.mjs), so they are found
++// by that branch and commit. If GitHub cannot be read, a pull request is
++// matched by its number alone, as before, and nothing more.
++const asks = [];
++let what = '';
++let unread = 0;
++if (closed) {
++  // Runs that list no pull request, on a branch of this repository: ask GitHub
++  // for each branch's pull requests, and take the closed ones only when none
++  // from that branch is open. At most 50 branches a time; the rest wait for
++  // the next push.
++  const base = process.env.CI_QUEUE_BASE || 'main';
++  const owner = repo.split('/')[0];
++  const numbers = [];
++  for (const headRef of unlistedBranches([...runs.values()], { repo }).slice(0, 50)) {
++    const listed = await call('GET', `/repos/${repo}/pulls?state=all&base=${encodeURIComponent(base)}&head=${encodeURIComponent(`${owner}:${headRef}`)}&per_page=100`);
++    if (!listed.ok) {
++      unread += 1;
++      console.error(`Could not list the pull requests of a branch (HTTP ${listed.status}): its runs are left alone.`);
++      continue;
++    }
++    closedPullRequests(listed.body, { repo, headRef, base }).forEach((pullRequest) => { asks.push({ pullRequest }); numbers.push(pullRequest.number); });
++  }
++  what = numbers.length ? `closed pull request(s) ${[...new Set(numbers)].sort((a, b) => a - b).map((number) => `#${number}`).join(', ')}` : 'closed pull requests (none has a run left)';
++} else if (pr !== null) {
++  const pullRequest = { number: pr, repo };
++  const read = await call('GET', `/repos/${repo}/pulls/${pr}`);
++  if (read.ok && read.body?.state === 'closed' && read.body?.head?.repo?.full_name === repo) {
++    Object.assign(pullRequest, { closed: true, headRef: read.body.head.ref, headSha: read.body.head.sha });
++  } else if (!read.ok) {
++    console.log(`Could not read pull request #${pr} (HTTP ${read.status}): only runs that list its number are matched.`);
++  }
++  asks.push({ pullRequest });
++  what = `pull request #${pr}${pullRequest.closed ? ' (closed)' : ''}`;
++} else {
++  asks.push({ olderThanMinutes: olderThan, now: Date.now() });
++  what = `pull requests, older than ${olderThan} minute(s)`;
++}
++const picked = new Map();
++for (const ask of asks) runsToCancel([...runs.values()], ask).forEach((run) => picked.set(run.id, run));
++const chosen = [...picked.values()].sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+ console.log(`${runs.size} unfinished pull-request run(s) of ci.yml; ${chosen.length} to cancel for ${what}${dryRun ? ' (dry run: nothing is cancelled)' : ''}.`);
+ 
+ const rows = [];
+@@ -95,4 +137,4 @@ if (process.env.GITHUB_STEP_SUMMARY) {
+     '',
+   ].join('\n'));
+ }
+-process.exit(failed ? 1 : 0);
++process.exit(failed || unread ? 1 : 0);
+diff --git a/scripts/ci-queue-health.mjs b/scripts/ci-queue-health.mjs
+new file mode 100644
+index 000000000..9864a2f2e
+--- /dev/null
++++ b/scripts/ci-queue-health.mjs
+@@ -0,0 +1,63 @@
++#!/usr/bin/env node
++// Is CI stuck, or only full? Reads the jobs of every unfinished run of ci.yml
++// and says which (scripts/lib/ciQueueHealth.mjs). It reads only: it cancels,
++// re-runs and starts nothing.
++//
++//   node scripts/ci-queue-health.mjs                  the verdict, in one paragraph
++//   node scripts/ci-queue-health.mjs --stall 30       "stalled" after 30 minutes without a job starting (default 20)
++//   node scripts/ci-queue-health.mjs --json           the numbers
++//
++// Needs GITHUB_REPOSITORY (owner/name); GITHUB_TOKEN if the repository is
++// private or the anonymous rate limit is spent (actions: read is enough).
++// Exit 0 moving or idle, 2 stalled, 1 if GitHub could not be read.
++import './lib/operatorLoadGuard.mjs';
++import { CI_WORKFLOW } from './lib/ciGateStatus.mjs';
++import { UNFINISHED } from './lib/ciQueue.mjs';
++import { describeQueueHealth, queueHealth } from './lib/ciQueueHealth.mjs';
++
++const option = (name) => {
++  const index = process.argv.indexOf(name);
++  return index > -1 ? process.argv[index + 1] : null;
++};
++const repo = process.env.GITHUB_REPOSITORY || '';
++const token = process.env.GITHUB_TOKEN || '';
++const api = process.env.GITHUB_API_URL || 'https://api.github.com';
++const stallText = option('--stall');
++const stallMinutes = stallText === null ? 20 : (/^\d{1,4}$/.test(stallText) && Number(stallText) > 0 ? Number(stallText) : null);
++if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || stallMinutes === null) {
++  console.error('GITHUB_REPOSITORY (owner/name) is required, and --stall takes minutes (1 or more).');
++  process.exit(1);
++}
++
++const get = async (path) => {
++  const response = await fetch(`${api}${path}`, {
++    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
++    signal: AbortSignal.timeout(30_000),
++  });
++  if (!response.ok) {
++    console.error(`Could not read ${path} (HTTP ${response.status}). No verdict.`);
++    process.exit(1);
++  }
++  return response.json();
++};
++
++const workflow = CI_WORKFLOW.split('/').pop();
++const runs = new Map();
++for (const status of UNFINISHED) {
++  for (let page = 1; page <= 10; page += 1) {
++    const batch = (await get(`/repos/${repo}/actions/workflows/${workflow}/runs?status=${status}&per_page=100&page=${page}`)).workflow_runs || [];
++    batch.forEach((run) => runs.set(run.id, run));
++    if (batch.length < 100) break;
++  }
++}
++const jobs = [];
++for (const id of runs.keys()) {
++  for (let page = 1; page <= 10; page += 1) {
++    const batch = (await get(`/repos/${repo}/actions/runs/${id}/jobs?per_page=100&page=${page}`)).jobs || [];
++    jobs.push(...batch);
++    if (batch.length < 100) break;
++  }
++}
++const health = queueHealth(jobs, { now: Date.now(), stallMinutes });
++console.log(process.argv.includes('--json') ? JSON.stringify({ ...health, unfinishedRuns: runs.size, stallMinutes }, null, 2) : describeQueueHealth(health, { stallMinutes }));
++process.exit(health.verdict === 'stalled' ? 2 : 0);
+diff --git a/scripts/lib/ciQueue.mjs b/scripts/lib/ciQueue.mjs
+index 2bbf3a7d6..c1ed83834 100644
+--- a/scripts/lib/ciQueue.mjs
++++ b/scripts/lib/ciQueue.mjs
+@@ -19,17 +19,32 @@ export const cancellable = (run) => Boolean(run)
+   && UNFINISHED.includes(run.status);
+ 
+ /**
+- * A run is that pull request's only when GitHub lists the pull request's
+- * number on it AND its head branch is in this repository. Nothing else counts:
+- * not a head commit (another open pull request can have the same one, and
+- * would lose its runs), and not a fork's run, which GitHub lists with no pull
+- * request. A fork's runs are left to the "older than" sweep or their own push.
++ * A run is that pull request's when its head branch is in this repository AND
++ * one of:
++ *
++ * - GitHub lists the pull request's number on it. GitHub lists a number only
++ *   while that pull request is OPEN.
++ * - The pull request is CLOSED (`closed: true`, read from GitHub by the
++ *   caller) and the run lists no pull request at all, and is on the closed
++ *   pull request's own branch and head commit. Once a pull request closes,
++ *   GitHub empties the list on every one of its runs (2026-12-22: all 27 runs
++ *   of merged pull requests listed none, all 51 of open ones listed theirs),
++ *   so the number alone can never select the runs this exists to cancel.
++ *
++ * A head commit alone still selects nothing: another open pull request can
++ * have the same one (#740's review), and its runs list ITS number, on its own
++ * branch. A fork's run is never matched; the "older than" sweep or its own
++ * push clears those.
+  */
+-const ofPullRequest = (run, { number, repo }) => {
++const ofPullRequest = (run, { number, repo, closed, headRef, headSha }) => {
+   const home = repo || run.repository?.full_name;
+   const head = run.head_repository?.full_name;
+-  return Boolean(home) && head === home
+-    && Array.isArray(run.pull_requests) && run.pull_requests.some((entry) => entry?.number === number);
++  if (!home || head !== home || !Array.isArray(run.pull_requests)) return false;
++  if (run.pull_requests.some((entry) => entry?.number === number)) return true;
++  return closed === true
++    && run.pull_requests.length === 0
++    && typeof headRef === 'string' && headRef !== '' && run.head_branch === headRef
++    && /^[0-9a-f]{40}$/.test(String(headSha || '')) && run.head_sha === headSha;
+ };
+ 
+ /**
+@@ -39,6 +54,9 @@ const ofPullRequest = (run, { number, repo }) => {
+  * @param {object} ask     one of:
+  *   { pullRequest: { number, repo } }      every unfinished run of that pull request whose
+  *                                          head is in `repo` (owner/name; default the run's own)
++ *   { pullRequest: { ..., closed: true, headRef, headSha } }
++ *                                          the same for a pull request GitHub says is closed:
++ *                                          also its runs that no longer list any pull request
+  *   { olderThanMinutes, now }              every unfinished pull-request run created at least that long ago
+  */
+ export const runsToCancel = (runs, ask = {}) => {
+@@ -52,3 +70,29 @@ export const runsToCancel = (runs, ask = {}) => {
+   }
+   return chosen.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+ };
++
++/**
++ * The branches, in this repository, of unfinished pull-request runs that list
++ * no pull request: the only runs a CLOSED pull request can have left behind
++ * (an open pull request's runs list it). Each is then asked about, below.
++ */
++export const unlistedBranches = (runs, { repo } = {}) => [...new Set((Array.isArray(runs) ? runs : [])
++  .filter(cancellable)
++  .filter((run) => Array.isArray(run.pull_requests) && run.pull_requests.length === 0
++    && Boolean(repo || run.repository?.full_name) && run.head_repository?.full_name === (repo || run.repository?.full_name)
++    && typeof run.head_branch === 'string' && run.head_branch !== '')
++  .map((run) => run.head_branch))].sort();
++
++/**
++ * From GitHub's list of one branch's pull requests (open and closed): the
++ * closed ones into `base` from this repository, each as an `ask.pullRequest`
++ * for runsToCancel. NONE if any pull request from that branch into `base` is
++ * open: its runs are wanted, and a run of the branch could be its.
++ */
++export const closedPullRequests = (pulls, { repo, headRef, base = 'main' } = {}) => {
++  if (!repo || typeof headRef !== 'string' || headRef === '') return [];
++  const ofBranch = (Array.isArray(pulls) ? pulls : []).filter((pull) => pull && Number.isInteger(pull.number)
++    && pull.base?.ref === base && pull.head?.ref === headRef && pull.head?.repo?.full_name === repo);
++  if (ofBranch.some((pull) => pull.state !== 'closed')) return [];
++  return ofBranch.map((pull) => ({ number: pull.number, repo, closed: true, headRef, headSha: pull.head.sha }));
++};
+diff --git a/scripts/lib/ciQueueHealth.mjs b/scripts/lib/ciQueueHealth.mjs
+new file mode 100644
+index 000000000..4fbc662d9
+--- /dev/null
++++ b/scripts/lib/ciQueueHealth.mjs
+@@ -0,0 +1,75 @@
++// Is CI stuck, or only full? (scripts/ci-queue-health.mjs, docs/ci.md.)
++//
++// Read by JOB, never by run. On 2026-12-22 a count of runs "in progress" said
++// nothing had started for 45 minutes while jobs were starting five a minute:
++// a run whose jobs wait in a lane is "pending" or "queued" as a whole even
++// while its other jobs run. What tells the cases apart is in the jobs:
++//
++//   queued       the job wants a runner and has none        (GitHub's pool)
++//   pending      the job is held: a lane (concurrency), or  (our lanes)
++//   / waiting    the jobs it needs have not finished
++//   in_progress  a runner has it
++//
++// - moving:   a job started within `stallMinutes`. Full is not stuck.
++// - stalled, no runner: nothing started, nothing runs, and jobs are queued.
++//   GitHub is not handing out runners (an outage, or the account's limit held
++//   by another repository). Nothing in this repository can fix it.
++// - stalled, lanes: nothing started, nothing runs, nothing is queued, and jobs
++//   are held. Every lane is held by a run that is itself waiting: ours.
++// - stalled, long jobs: nothing started, but jobs still run. The pool is held
++//   by jobs older than `stallMinutes` (or the plan's limit is lower than
++//   thought); it clears when they end or time out.
++// - idle: nothing unfinished.
++
++const time = (text) => { const at = Date.parse(text || ''); return Number.isFinite(at) ? at : null; };
++
++/**
++ * @param {object[]} jobs  the jobs of every UNFINISHED run of ci.yml (GitHub's
++ *                         job objects: status, started_at, runner_name, run_id)
++ * @param {object} options { now (ms), stallMinutes = 20 }
++ */
++export const queueHealth = (jobs, { now, stallMinutes = 20 } = {}) => {
++  const list = (Array.isArray(jobs) ? jobs : []).filter(Boolean);
++  // A job has started only once a runner has it: a queued job's `started_at`
++  // is when it was queued.
++  const startedAt = list.filter((job) => job.runner_name && job.status !== 'queued').map((job) => time(job.started_at)).filter((at) => at !== null);
++  const lastStart = startedAt.length ? Math.max(...startedAt) : null;
++  const count = (...statuses) => list.filter((job) => statuses.includes(job.status)).length;
++  const running = count('in_progress');
++  const noRunner = count('queued');
++  const held = count('pending', 'waiting', 'requested');
++  const unfinished = running + noRunner + held;
++  const quietMinutes = lastStart === null || !Number.isFinite(now) ? null : Math.max(0, Math.round((now - lastStart) / 60_000));
++  const runsWaiting = new Set(list.filter((job) => job.status !== 'completed').map((job) => job.run_id)).size;
++  const oldestQueued = list.filter((job) => job.status === 'queued').map((job) => time(job.created_at) ?? time(job.started_at)).filter((at) => at !== null).sort((a, b) => a - b)[0] ?? null;
++
++  let verdict = 'moving';
++  let cause = null;
++  if (unfinished === 0) verdict = 'idle';
++  else if (!Number.isFinite(now) || !(stallMinutes > 0)) { verdict = 'unknown'; cause = 'no time to compare with'; }
++  else if (quietMinutes === null || quietMinutes >= stallMinutes) {
++    // No job has ever started (quietMinutes null) counts only once something has waited that long.
++    const waitedLongEnough = quietMinutes !== null || (oldestQueued !== null && now - oldestQueued >= stallMinutes * 60_000) || (oldestQueued === null && noRunner === 0);
++    if (waitedLongEnough) {
++      verdict = 'stalled';
++      cause = running > 0 ? 'long jobs' : noRunner > 0 ? 'no runner' : 'lanes';
++    }
++  }
++  return { verdict, cause, running, noRunner, held, runsWaiting, quietMinutes, lastStart: lastStart === null ? null : new Date(lastStart).toISOString() };
++};
++
++const EXPLAIN = {
++  'no runner': 'Jobs are queued for a runner and none has been given one. This is GitHub\'s runner pool, not this repository\'s lanes: check githubstatus.com and the account\'s other repositories.',
++  lanes: 'No job wants a runner, none runs, and jobs are held: every lane is held by a run that is itself waiting. This is our own lanes (ci.yml): cancel the holder with CI queue, and report it.',
++  'long jobs': 'Jobs are running but none has started for this long: the pool is held by long jobs. It clears when they end or time out.',
++};
++
++/** One paragraph a person can act on. */
++export const describeQueueHealth = (health, { stallMinutes = 20 } = {}) => {
++  const counts = `${health.running} job(s) running, ${health.noRunner} queued for a runner, ${health.held} held in a lane or behind other jobs, in ${health.runsWaiting} unfinished run(s)`;
++  const last = health.lastStart ? `the last job started ${health.quietMinutes} minute(s) ago (${health.lastStart})` : 'no job of these runs has started';
++  if (health.verdict === 'idle') return 'CI is idle: no unfinished run.';
++  if (health.verdict === 'stalled') return `CI IS STALLED (${health.cause}): ${last}, limit ${stallMinutes}. ${counts}. ${EXPLAIN[health.cause]}`;
++  if (health.verdict === 'unknown') return `CI: ${counts}; ${last}.`;
++  return `CI is moving: ${last}. ${counts}. Full is not stuck: runs wait their turn.`;
++};
+diff --git a/tests/browser/everyQuestionRenders.mjs b/tests/browser/everyQuestionRenders.mjs
+index aa3447167..200e7dcd1 100644
+--- a/tests/browser/everyQuestionRenders.mjs
++++ b/tests/browser/everyQuestionRenders.mjs
+@@ -43,6 +43,7 @@ import { spawn } from 'node:child_process';
+ import { mkdirSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { holdDevServerSocket } from './support/devServerSocket.mjs';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+@@ -292,6 +293,8 @@ const openPage = async (device, { textScale = 1 } = {}) => {
+     hasTouch: device.hasTouch || false,
+     reducedMotion: 'reduce',
+   });
++  // No reload from the dev server under the driver (support/devServerSocket.mjs).
++  await holdDevServerSocket(context, ORIGIN);
+   const page = await context.newPage();
+   page.setDefaultTimeout(15000);
+   const state = { errors: [], current: null };
+diff --git a/tests/browser/keyboardSweep.mjs b/tests/browser/keyboardSweep.mjs
+index 71017a1e2..d5503186d 100644
+--- a/tests/browser/keyboardSweep.mjs
++++ b/tests/browser/keyboardSweep.mjs
+@@ -94,6 +94,7 @@ import path from 'node:path';
+ import { gateLines, gateVerdict } from './support/keyboardSweepGate.mjs';
+ import { collectTargetBoxes, smallTargetsOf } from './support/targetSize.mjs';
+ import { itemsOfShard, parseShard } from './support/sceneShards.mjs';
++import { popupAwaitsFocus, waitForFocusToLeaveTrigger } from './support/popupFocusWait.mjs';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+@@ -738,7 +739,7 @@ const popupProbe = async (page, stops) => {
+     const sincePress = () => Date.now() - pressedAt;
+     await page.keyboard.press('Enter');
+     await wait(page, 450);
+-    const opened = await page.evaluate((id) => {
++    const readOpened = () => page.evaluate((id) => {
+       const el = window.__kb.byId(id);
+       const act = window.__kb.active();
+       return {
+@@ -746,8 +747,10 @@ const popupProbe = async (page, stops) => {
+         expanded: el ? el.getAttribute('aria-expanded') : 'gone',
+         activeInDialog: Boolean(act && act.closest && act.closest('[role="dialog"], [aria-modal="true"], dialog')),
+         active: window.__kb.describe(act),
++        focusOnTrigger: Boolean(el && act && (act === el || el.contains(act))),
+       };
+     }, stop.id);
++    let opened = await readOpened();
+     const newSurfaces = opened.surfaces.filter((s) => !before.surfaces.includes(s));
+     const expandedNow = before.expanded === 'false' && opened.expanded === 'true';
+     const didOpen = newSurfaces.length > 0 || expandedNow;
+@@ -758,7 +761,18 @@ const popupProbe = async (page, stops) => {
+       .filter((el) => !el.hasAttribute('data-kb-fixed') && getComputedStyle(el).position === 'fixed' && window.__kb.visible(el))
+       .map((el) => `${el.tagName.toLowerCase()} ${(el.getAttribute('aria-label') || el.innerText || el.getAttribute('class') || '').replace(/\s+/g, ' ').trim().slice(0, 60)}`)) : [];
+     const kind = newSurfaces.some((s) => /dialog/.test(s)) ? 'dialog' : newSurfaces.length ? 'popover' : floating.length ? 'floating-panel' : 'disclosure';
+-    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, floating, focusMovedIntoDialog: opened.activeInDialog, seenOpenMs: sincePress() };
++    // When the opened panel was first seen, before any wait for focus below.
++    const seenOpenMs = sincePress();
++    // A panel takes focus a frame or more after it opens, and Escape is judged
++    // from where focus is: wait for focus to leave the trigger, up to a limit
++    // (support/popupFocusWait.mjs). What was opened is what the first look found.
++    let focusWait = null;
++    if (popupAwaitsFocus({ opened: didOpen, kind, focusOnTrigger: opened.focusOnTrigger })) {
++      const waited = await waitForFocusToLeaveTrigger({ read: readOpened, sleep: (ms) => wait(page, ms) });
++      opened = waited.reading;
++      focusWait = { waitedMs: waited.waitedMs, moved: waited.moved };
++    }
++    const entry = { id: stop.id, name: stop.name || stop.text, tag: stop.tag, opened: didOpen, kind, newSurfaces, dialogInfo, expandedNow, floating, focusMovedIntoDialog: opened.activeInDialog, seenOpenMs, ...(focusWait ? { focusWait } : {}) };
+     if (!didOpen) { results.push(entry); continue; }
+     let dialogTabbing = null;
+     if (newSurfaces.some((s) => /dialog/.test(s))) {
+diff --git a/tests/browser/support/devServerSocket.mjs b/tests/browser/support/devServerSocket.mjs
+new file mode 100644
+index 000000000..a66b11832
+--- /dev/null
++++ b/tests/browser/support/devServerSocket.mjs
+@@ -0,0 +1,47 @@
++/*
++ * A DRIVER'S PAGE TAKES NO RELOAD FROM THE DEV SERVER (everyQuestionRenders.mjs).
++ *
++ * A page served by the Vite dev server opens a socket back to it, for a
++ * developer's live reload. Through that socket the page is reloaded in two
++ * ways, neither of which a driver wants:
++ *
++ *   - the server tells every page to reload (a watched file changed, a
++ *     dependency was prepared late);
++ *   - the socket closes for ONE page, whose own script then waits for the
++ *     server to answer and reloads itself ("server connection lost").
++ *
++ * A reload under a driver destroys the page it is reading. Playwright says
++ * "Execution context was destroyed, most likely because of a navigation", the
++ * driver reports that the question could not be rendered, and the next run
++ * passes: #914 and #923 (22 and 23 December 2026), each one question of 508,
++ * each on one of the four pages the driver runs at once. One page of four is
++ * what a closed socket does; a server's reload reaches all four. Closing one
++ * page's socket on purpose reloaded that page alone and failed its question;
++ * touching a served file reloaded all four.
++ *
++ * So the driver answers the socket itself and never connects it to the
++ * server: the page's script finds its socket open, hears nothing, and is
++ * never told to reload or that the connection was lost. Everything a question
++ * needs comes over ordinary requests, which are untouched. Only sockets to
++ * the dev server's own host are held.
++ */
++
++/** A matcher for sockets to the host that serves `origin`. */
++export const isDevServerSocket = (origin) => {
++  const { host } = new URL(origin);
++  return (url) => {
++    try {
++      const parsed = url instanceof URL ? url : new URL(String(url));
++      return (parsed.protocol === 'ws:' || parsed.protocol === 'wss:') && parsed.host === host;
++    } catch {
++      return false;
++    }
++  };
++};
++
++/** Answer the dev server's socket for every page of `context`, without connecting it to the server. */
++export const holdDevServerSocket = (context, origin) => context.routeWebSocket(isDevServerSocket(origin), (socket) => {
++  // Not connected to the server (no connectToServer): Playwright keeps it open
++  // for the page. What the page sends goes nowhere.
++  socket.onMessage(() => {});
++});
+diff --git a/tests/browser/support/popupFocusWait.mjs b/tests/browser/support/popupFocusWait.mjs
+new file mode 100644
+index 000000000..a287c825b
+--- /dev/null
++++ b/tests/browser/support/popupFocusWait.mjs
+@@ -0,0 +1,50 @@
++/*
++ * THE KEYBOARD SWEEP WAITS FOR A PANEL TO TAKE FOCUS BEFORE IT PRESSES ESCAPE.
++ *
++ * The sweep (tests/browser/keyboardSweep.mjs, popupProbe) opens each dialog and
++ * floating panel with Enter and then asks whether Escape closes it. A panel
++ * takes focus a frame or more after it opens: the Calculator focuses its field
++ * in a requestAnimationFrame (CalculatorPanel.jsx), and closes on Escape while
++ * focus is in it. The sweep used to look once, 450 ms after Enter. On a slow
++ * runner focus was still on the button that opened the panel, so Escape went
++ * to that button, the panel stayed open and the gate reported "cannotClose":
++ * literal:typed, once, on #922 (22 December 2026), a pull request that touched
++ * none of it, passing when run again.
++ *
++ * Measured here on main e9327740c: focus reached the Calculator's field 57 to
++ * 79 ms after Enter on an idle machine, 417 and 619 ms with the CPU slowed 20
++ * times (the Scratchpad: up to 1,124 ms). Looking before it arrived gives the
++ * failure from #922 exactly.
++ *
++ * So where a dialog or floating panel has opened and focus is still on its
++ * trigger, the sweep waits for focus to leave the trigger. It is a condition
++ * with a limit, not a longer pause: it ends the moment focus moves, and a
++ * panel that never takes focus is then judged exactly as before, with Escape
++ * pressed where focus is. A plain disclosure keeps focus on its trigger by
++ * design and is not waited for.
++ */
++
++export const POPUP_FOCUS_LIMIT_MS = 5_000;
++export const POPUP_FOCUS_POLL_MS = 25;
++
++/** Whether the sweep should wait for focus: something that Escape must close has opened, and focus has not left its trigger. */
++export const popupAwaitsFocus = ({ opened, kind, focusOnTrigger }) => opened === true && kind !== 'disclosure' && focusOnTrigger === true;
++
++/**
++ * Read `read()` until `focusOnTrigger` is false or the limit passes.
++ * Returns the last reading, how long it waited, and whether focus moved.
++ */
++export const waitForFocusToLeaveTrigger = async ({
++  read, sleep, now = Date.now, limitMs = POPUP_FOCUS_LIMIT_MS, pollMs = POPUP_FOCUS_POLL_MS,
++}) => {
++  const startedAt = now();
++  for (;;) {
++    // eslint-disable-next-line no-await-in-loop
++    const reading = await read();
++    const waitedMs = now() - startedAt;
++    if (reading.focusOnTrigger !== true) return { reading, waitedMs, moved: true };
++    if (waitedMs >= limitMs) return { reading, waitedMs, moved: false };
++    // eslint-disable-next-line no-await-in-loop
++    await sleep(pollMs);
++  }
++};
+diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+index 2e7f8f05c..59b32f695 100644
+--- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
++++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+@@ -50,6 +50,7 @@ import { createRequire } from 'node:module';
+ import { writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { waitForStandingsHeard } from '../support/screensHeardStandings.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const require = createRequire(import.meta.url);
+@@ -304,7 +305,7 @@ const assertFinished = async ({ label, entry, roomId, farm, totals }) => {
+   // or read them from the server (challengeFinalRepair.js) missed a delivery,
+   // which this certification reports rather than lets the repair hide.
+   const repaired = [...finished.values()].filter((view) => view.stats?.finalRepair?.asked > 0 || view.stats?.finalRepair?.read > 0);
+-  assert.deepEqual(repaired.map((view) => `${view.studentId} ${JSON.stringify(view.stats.finalRepair)}`), [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
++  assert.deepEqual(repaired.map((view) => `${view.studentId} ${JSON.stringify(view.stats.finalRepair)} heard ${JSON.stringify(view.stats.finalHeard || [])}`), [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
+   const lineReport = await waitUntil(`${label}: the report`, async () => (await db.collection('liveChallengeReports').doc(roomId).get()).data()?.lineGraph || null, 15_000);
+   assert.equal(lineReport.players.length, entry.students.length, `${label}: the report has every student`);
+   assert.equal(lineReport.itemsCompleted, totals.completed, `${label}: the report's lines right are the receipts'`);
+@@ -419,6 +420,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
+       closeAfterLastAnswerMs: close.at - lastAnswerAt,
+       roundMs: millis(closed.roundClosedAt || closed.updatedAt) - startsAtMs,
+     };
++    await waitForStandingsHeard({ farm, roomId, label: 'sprint', room: () => roomOf(roomId) });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'sprint', entry, roomId, farm, totals: sumStates([states]) });
+     });
+@@ -510,6 +512,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
+       reveals.push({ round: roundIndex + 1, ...facts, mistake: { students: facts.mistake.students, label: facts.mistake.label }, closeAfterLastAnswerMs: close.at - lastAnswerAt });
+     }
+     report.classic = { students: CLASSIC_CLASS, rounds: reveals };
++    await waitForStandingsHeard({ farm, roomId, label: 'classic', room: () => roomOf(roomId) });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'classic', entry, roomId, farm, totals: sumStates(statesByRound) });
+     });
+@@ -566,6 +569,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
+       firstBatchBytesMax: Math.max(...[...views.values()].map((view) => lineRecord(view, roomId, 0).firstBatchBytes)),
+       lateBatchesDropped: [...views.values()].filter((view) => lineRecord(view, roomId, 0).finalRefusal).length,
+     };
++    await waitForStandingsHeard({ farm, roomId, label: 'rush', room: () => roomOf(roomId) });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'rush', entry, roomId, farm, totals: sumStates([states]) });
+     });
+diff --git a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
+index 2ccefc589..5ef3999f9 100644
+--- a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
++++ b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
+@@ -52,6 +52,7 @@ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { waitForStandingsHeard } from '../support/screensHeardStandings.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const require = createRequire(import.meta.url);
+@@ -130,7 +131,7 @@ const repairOf = (view) => view.stats?.finalRepair || { asked: 0, read: 0, appli
+ const assertNoFinalRepair = (views, label, { except = [] } = {}) => {
+   const repaired = [...views.values()]
+     .filter((view) => !except.includes(view.studentId) && (repairOf(view).asked > 0 || repairOf(view).read > 0))
+-    .map((view) => `${view.studentId} ${JSON.stringify(repairOf(view))}`);
++    .map((view) => `${view.studentId} ${JSON.stringify(repairOf(view))} heard ${JSON.stringify(view.stats?.finalHeard || [])}`);
+   assert.deepEqual(repaired, [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
+ };
+ 
+@@ -526,6 +527,7 @@ for (const size of SIZES) {
+ 
+       await playRounds(entry, farm, roomId);
+       const privateAtLastClose = await privatePlayers(roomId);
++      await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
+       await teacherCall(entry, 'finishLiveChallenge', { roomId });
+       const views = await waitUntil(`${label}: not every screen reached the finished game`, async () => {
+         const all = await farm.views();
+@@ -655,6 +657,7 @@ test('the host console stops publishing mid-game (asleep, offline, closed): ever
+       },
+     });
+     const privateAtLastClose = await privatePlayers(roomId);
++    await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     const views = await waitUntil(`${label}: finished on every screen`, async () => {
+       const all = await farm.views();
+@@ -703,6 +706,8 @@ test('a screen that never hears the final standings shows them from one server r
+     await teacherCall(entry, 'startLiveChallenge', { roomId });
+     await playRounds(entry, farm, roomId);
+     const privateAtLastClose = await privatePlayers(roomId);
++    await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
++    // Taken after the wait: the time a screen takes to show its final is counted from the finish, not from the wait before it.
+     const finishSentAt = Date.now();
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     const views = await waitUntil(`${label}: finished on every screen`, async () => {
+@@ -768,6 +773,7 @@ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own grap
+       graphBatchBytesTotal: payloads.reduce((total, bytes) => total + bytes, 0),
+       roundFetches: sum(views, (view) => view.stats.requests.getGraphFeatureRushRound),
+     };
++    await waitForStandingsHeard({ farm, roomId, label: 'rush', room: () => roomOf(roomId) });
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     const finished = await waitUntil('rush finished on every screen, with its final standings', async () => {
+       const all = await farm.views();
+@@ -866,6 +872,8 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
+       // eslint-disable-next-line no-await-in-loop
+       const privateAtLastClose = await privatePlayers(roomId);
+       // eslint-disable-next-line no-await-in-loop
++      await waitForStandingsHeard({ farm, roomId, label, room: () => roomOf(roomId) });
++      // eslint-disable-next-line no-await-in-loop
+       await teacherCall(entry, 'finishLiveChallenge', { roomId });
+       // eslint-disable-next-line no-await-in-loop
+       const views = await waitUntil(`${label}: finished on every screen`, async () => {
+diff --git a/tests/integration/liveChallengeLifecycle.test.mjs b/tests/integration/liveChallengeLifecycle.test.mjs
+index 050e19216..66554eaf5 100644
+--- a/tests/integration/liveChallengeLifecycle.test.mjs
++++ b/tests/integration/liveChallengeLifecycle.test.mjs
+@@ -2,9 +2,9 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+-import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { pickChallengeCandidates, seedBankItems } from './support/challengeBankCandidates.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -22,21 +22,14 @@ const teacherRequest = (teacherEmail, data) => ({
+   rawRequest: { headers: {} },
+ });
+ 
+-const candidates = [];
+-for (const file of readdirSync(path.join(repo, 'functions/seeds/pathQuestionBank')).filter((name) => name.endsWith('.json'))) {
+-  const parsed = JSON.parse(readFileSync(path.join(repo, 'functions/seeds/pathQuestionBank', file), 'utf8'));
+-  for (const item of (Array.isArray(parsed) ? parsed : (parsed.documents || []))) {
+-    if (String(item.courseId || 'algebra1') !== 'algebra1') continue;
+-    const instantiated = await mathPath.instantiateQuestion(item, `lifecycle-probe|${item.id}`);
+-    if (!instantiated?.question || !challenge.liveChallengeEligible(instantiated.question)) continue;
+-    const plan = await mathPath.buildIssuePlan(instantiated.question);
+-    if (plan.issuable) candidates.push(item);
+-    if (candidates.length >= 3) break;
+-  }
+-  if (candidates.length >= 3) break;
+-}
++// Questions the server's own lookup can find (support/challengeBankCandidates.mjs): a seed
++// question with no course is not one, whatever else shares this emulator's bank.
++const candidates = await pickChallengeCandidates({ items: seedBankItems(repo), mathPath, challenge, courseId: 'algebra1', count: 3 });
+ assert.equal(candidates.length, 3, 'three challenge candidates are required');
+ await Promise.all(candidates.map((item) => db.collection('pathQuestionBank').doc(item.id).set(item)));
++// Asked as the server asks: the three are in what a mixed Algebra I game is offered.
++const offered = new Set((await db.collection('pathQuestionBank').where('courseId', '==', 'algebra1').get()).docs.map((doc) => doc.id));
++assert.deepEqual(candidates.map((item) => item.id).filter((id) => !offered.has(id)), [], "every seeded candidate is found by the server's course lookup");
+ 
+ const seedTeacher = async (suffix) => {
+   const teacherEmail = `lifecycle-${suffix}@example.com`;
+diff --git a/tests/integration/support/challengeBankCandidates.mjs b/tests/integration/support/challengeBankCandidates.mjs
+new file mode 100644
+index 000000000..df4fd808f
+--- /dev/null
++++ b/tests/integration/support/challengeBankCandidates.mjs
+@@ -0,0 +1,67 @@
++/*
++ * THE BANK QUESTIONS A LIVE CHALLENGE TEST SEEDS ARE ONES THE SERVER CAN FIND
++ * (liveChallengeLifecycle.test.mjs).
++ *
++ * The lifecycle test took the first three seed questions that were "Algebra I"
++ * and reading a question with no course as Algebra I. The seed files are read
++ * in name order, the first is the ACT bank, and its questions carry no
++ * `courseId`. The server looks a mixed Algebra I game's questions up by
++ * `where('courseId', '==', 'algebra1')` (functions/liveChallengeFunctions.js,
++ * loadChallengeCandidates), and a document without the field never matches.
++ * So the test seeded three questions the server could not see, and run alone
++ * six of its ten tests failed: "The secure Algebra I bank needs at least 3
++ * usable questions before a Live Challenge can start."
++ *
++ * CI was green because `npm run test:challenge-finish` runs every file in
++ * tests/integration against one emulator, and other files seed Algebra I
++ * questions into the same bank.
++ *
++ * So a candidate must carry the course itself, as the server's query needs.
++ */
++import { readdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++
++/** Whether the server's lookup for `courseId` would return this stored question. */
++export const serverFindsForCourse = (item, courseId) => Boolean(item) && item.courseId === courseId && item.active !== false;
++
++/**
++ * Whether Firestore stores the value as it is: it refuses an array directly
++ * inside an array, which some seed questions hold (a table's rows) and the
++ * bank's real import rewrites. A test that stores a seed question unchanged
++ * must pick one that needs no rewriting.
++ */
++export const storesUnchanged = (value, insideArray = false) => {
++  if (Array.isArray(value)) return !insideArray && value.every((entry) => storesUnchanged(entry, true));
++  if (value && typeof value === 'object') return Object.values(value).every((entry) => storesUnchanged(entry, false));
++  return value !== undefined;
++};
++
++/** Every question of every seed file, in file-name order. */
++export const seedBankItems = (repo) => readdirSync(path.join(repo, 'functions/seeds/pathQuestionBank'))
++  .filter((name) => name.endsWith('.json'))
++  .sort()
++  .flatMap((file) => {
++    const parsed = JSON.parse(readFileSync(path.join(repo, 'functions/seeds/pathQuestionBank', file), 'utf8'));
++    return Array.isArray(parsed) ? parsed : (parsed.documents || []);
++  });
++
++/**
++ * The first `count` seed questions a mixed game of `courseId` can use: found
++ * by the server's lookup, stored as they are, eligible for a live round, and
++ * issuable.
++ */
++export const pickChallengeCandidates = async ({ items, mathPath, challenge, courseId = 'algebra1', count = 3 }) => {
++  const picked = [];
++  for (const item of items) {
++    if (picked.length >= count) break;
++    if (!serverFindsForCourse(item, courseId)) continue;
++    if (!storesUnchanged(item)) continue;
++    // eslint-disable-next-line no-await-in-loop
++    const instantiated = await mathPath.instantiateQuestion(item, `lifecycle-probe|${item.id}`);
++    if (!instantiated?.question || !challenge.liveChallengeEligible(instantiated.question)) continue;
++    // eslint-disable-next-line no-await-in-loop
++    const plan = await mathPath.buildIssuePlan(instantiated.question);
++    if (plan.issuable) picked.push(item);
++  }
++  return picked;
++};
+diff --git a/tests/integration/support/liveChallengeSimStudent.mjs b/tests/integration/support/liveChallengeSimStudent.mjs
+index a2a356b3c..7e2d8d5d3 100644
+--- a/tests/integration/support/liveChallengeSimStudent.mjs
++++ b/tests/integration/support/liveChallengeSimStudent.mjs
+@@ -171,6 +171,17 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+   // from the server and handed one to the screen, and how many final
+   // snapshots a `loseFinalStandings` profile kept from the screen.
+   tally.finalRepair ||= { asked: 0, read: 0, applied: 0, lostFinals: 0 };
++  // What this screen heard about the finish, in order, each with its clock
++  // time in ms: the standings listener attaching, each standings snapshot's
++  // kind, the room turning finished, and each step of the repair. A
++  // certification prints it for a screen that needed the repair, so the
++  // failure says whether the final was ever delivered (screensHeardStandings.mjs).
++  tally.finalHeard ||= [];
++  const FINAL_HEARD_KEEP = 16;
++  const noteFinalHeard = (what) => {
++    tally.finalHeard.push(`${Date.now()} ${what}`);
++    if (tally.finalHeard.length > FINAL_HEARD_KEEP) tally.finalHeard.shift();
++  };
+   const device = {
+     studentId,
+     profile,
+@@ -779,7 +790,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     ...service,
+     watchLiveChallengeStandings: (roomId, onValue, onError) => {
+       listenerFresh.standings = false;
++      noteFinalHeard('standings listener attached');
+       return service.watchLiveChallengeStandings(roomId, (snapshot) => {
++        noteFinalHeard(`standings ${snapshot?.kind || 'none'}`);
+         if (profile.loseFinalStandings && snapshot?.kind === PROJECTION_KIND.FINAL) {
+           tally.finalRepair.lostFinals += 1;
+           return;
+@@ -805,15 +818,18 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     finalRepair = createFinalStandingsRepair({
+       ensure: (payload) => {
+         tally.finalRepair.asked += 1;
++        noteFinalHeard('repair asked');
+         return request('ensureLiveChallengeFinalStandings', payload);
+       },
+       readFinal: (forRoom) => {
+         tally.finalRepair.read += 1;
++        noteFinalHeard('repair read');
+         return readFinalStandingsFromServer(device.firebase.db, forRoom);
+       },
+       onFinal: (forRoom, snapshot) => {
+         if (device.closed || forRoom !== device.roomId) return;
+         tally.finalRepair.applied += 1;
++        noteFinalHeard('repair applied');
+         device.projection = snapshot;
+         deriveStandings();
+         render();
+@@ -826,6 +842,10 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+   const syncFinalRepair = () => {
+     const missing = device.room?.status === 'finished' && listenerFresh.standings && listenerFresh.summary
+       && (device.standingsView?.kind !== PROJECTION_KIND.FINAL || (device.selfRow?.joined === true && !device.ownFinal));
++    if (device.room?.status === 'finished' && device.finishHeardFor !== device.roomId) {
++      device.finishHeardFor = device.roomId;
++      noteFinalHeard(`room finished (final ${missing ? 'missing' : 'not missing'})`);
++    }
+     finalRepair?.update({ roomId: device.roomId, missing });
+   };
+ 
+@@ -918,6 +938,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+         studentId,
+         roomId: device.roomId,
+         invite: device.invite ? { roomId: device.invite.roomId, playerKey: device.invite.playerKey } : null,
++        // The standings listener: null when none is attached, false until it has
++        // delivered since it was attached, then true (screensHeardStandings.mjs).
++        standingsHeard: standingsFor ? listenerFresh.standings : null,
+         // Whether this screen follows its invite pointer now (followInvites).
+         inviteListener: Boolean(device.stops.invite),
+         inviteHeard: device.inviteHeard ? { ...device.inviteHeard } : null,
+diff --git a/tests/integration/support/screensHeardStandings.mjs b/tests/integration/support/screensHeardStandings.mjs
+new file mode 100644
+index 000000000..cb52ea408
+--- /dev/null
++++ b/tests/integration/support/screensHeardStandings.mjs
+@@ -0,0 +1,81 @@
++/*
++ * FINISH ONLY ONCE EVERY SCREEN'S STANDINGS LISTENER HAS DELIVERED.
++ *
++ * A student's screen opens its standings listener when a question-set round
++ * closes (liveChallengeSimStudent.mjs, as LiveChallengeStudent.jsx does). A
++ * certification that finishes the match a moment later raced the Firestore
++ * emulator: a listener added to a device's open Listen stream, whose first
++ * snapshot had not yet come back when the finish committed, was sometimes
++ * sent the standings from BEFORE the finish, after it, and then never the
++ * final ones. The screen waited, asked for the repair (challengeFinalRepair.js)
++ * and read its final from the server, and the certification's "a normal
++ * finish needs no repair" failed: once on #913 and once on #902 (22 December
++ * 2026), each on one of 30 screens, each passing when run again.
++ *
++ * Measured against the emulator alone (cloud-firestore-emulator v1.19.8, 30
++ * web SDK clients, 60 trials each way): finishing 0 to 60 ms after the close,
++ * 19 trials lost the final on at least one client, and the client's own wire
++ * log shows the final was never sent to it; a later write to the same
++ * document was. Finishing once every client's listener had delivered: none
++ * in 60. The server SDK, which opens a stream per listener, lost none.
++ *
++ * So the certifications wait here before they finish a match. It is a
++ * condition, not a pause: it returns as soon as no screen on the room can
++ * still be caught by that race, and it fails, naming the screens, if one
++ * stays so. What the finish must then do is unchanged.
++ *
++ * Two kinds of screen can be caught:
++ *
++ *   - one whose standings listener is attached and has delivered nothing;
++ *   - one that has not yet heard the round close, where the server's room
++ *     says it has closed. In a question-set game a screen attaches its
++ *     listener when it hears the close, so this screen is about to attach:
++ *     finishing now has it attach as the finish commits, which is the same
++ *     race (audit four, 23 December 2026: with only the first rule, 1 trial
++ *     of 40 still lost the final on 16 clients).
++ *
++ * The second rule reads the server's room and asks for nothing the server
++ * does not say: a match that finishes with its round open (Graph Feature
++ * Rush) has no close for a screen to be behind on.
++ */
++
++const watchedOnRoom = (view, roomId) => Boolean(view) && view.roomId === roomId && view.online !== false && view.frozen !== true;
++
++/** Whether the screen's own room is on the round the server has closed. */
++export const screenHeardClose = (view, serverRoom) => Boolean(view?.room)
++  && view.room.roundState === 'closed'
++  && view.room.currentRound === serverRoom.currentRound
++  && Number(view.room.roundVersion || 0) >= Number(serverRoom.roundVersion || 0);
++
++/**
++ * The screens on `roomId` that finishing now could catch, each with why:
++ * 'listener silent' (attached, nothing delivered) or 'close not heard' (the
++ * server's room has closed its round and the screen's has not).
++ */
++export const standingsNotYetHeard = (views, roomId, serverRoom = null) => [...(views?.values?.() || [])]
++  .filter((view) => watchedOnRoom(view, roomId))
++  .map((view) => {
++    if (view.standingsHeard === false) return { studentId: view.studentId, why: 'listener silent' };
++    if (serverRoom?.roundState === 'closed' && !screenHeardClose(view, serverRoom)) return { studentId: view.studentId, why: 'close not heard' };
++    return null;
++  })
++  .filter(Boolean);
++
++/**
++ * Wait until no screen on the room can be caught. `room` reads the server's
++ * room (the certification's own `roomOf`); it is read on every poll, with the
++ * screens' views.
++ */
++export const waitForStandingsHeard = async ({ farm, roomId, label, room, timeoutMs = 15_000, pollMs = 50, now = Date.now, sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }) }) => {
++  if (typeof room !== 'function') throw new Error(`${label}: waitForStandingsHeard needs the server's room (room: () => roomOf(roomId))`);
++  const deadline = now() + timeoutMs;
++  for (;;) {
++    // eslint-disable-next-line no-await-in-loop
++    const [views, serverRoom] = await Promise.all([farm.views(), room()]);
++    const waiting = standingsNotYetHeard(views, roomId, serverRoom);
++    if (!waiting.length) return;
++    if (now() >= deadline) throw new Error(`${label}: before the finish, ${waiting.length} screens were not ready for it in ${timeoutMs} ms: ${waiting.slice(0, 10).map((entry) => `${entry.studentId} (${entry.why})`).join(', ')}`);
++    // eslint-disable-next-line no-await-in-loop
++    await sleep(pollMs);
++  }
++};
+diff --git a/tests/platform/ciDependencyCache.test.mjs b/tests/platform/ciDependencyCache.test.mjs
+index 042e9a1a0..023a9ed2e 100644
+--- a/tests/platform/ciDependencyCache.test.mjs
++++ b/tests/platform/ciDependencyCache.test.mjs
+@@ -21,11 +21,18 @@
+  *   3. `npm ci` on every miss, and the tree saved straight after it, before
+  *      Playwright is added on top;
+  *   4. the browser builds keyed on the Playwright version, restored before
+- *      install-chromium.sh, which still runs `npx playwright install chromium`.
++ *      install-chromium.sh, which still runs `npx playwright install chromium`;
++ *   5. Playwright's own two packages, which took about 20 s to add in every
++ *      browser job (docs/audits/2026-12-23-ci-queue.md), restored
++ *      under a key naming that version and everything node_modules is keyed
++ *      on, and used only when both are there at exactly that version with
++ *      their commands; anything else is removed and npm installs them as
++ *      before. The lockfile check runs either way, and a failed job saves
++ *      nothing (run here, on real trees with a stand-in npm).
+  */
+ import assert from 'node:assert/strict';
+ import { execFileSync, spawnSync } from 'node:child_process';
+-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
++import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import test from 'node:test';
+@@ -160,3 +167,162 @@ test('a restored tree that is not the lockfile\'s is deleted, and the step says
+     assert.match(run.stdout, /not the lockfile's: installing it again/);
+   }
+ });
++
++/* --- Playwright's packages from a cache ---------------------------------- */
++
++const PLAYWRIGHT_PATHS = ['node_modules/playwright', 'node_modules/playwright-core', 'node_modules/.bin/playwright', 'node_modules/.bin/playwright-core'];
++const pathsOf = (step) => step.split(/^ {8}path: \|\n/m)[1].split('\n').filter((line) => /^ {10}\S/.test(line)).map((line) => line.trim());
++const keyOf = (step) => /^ {8}key: (.*)$/m.exec(step)?.[1];
++
++test('Playwright\'s packages are restored under a key naming its version and everything node_modules is keyed on, just before the step that uses or installs them', () => {
++  const restore = indexOf(/id: playwright-modules\n/, 'restoring Playwright\'s packages');
++  const use = indexOf(/id: playwright\n/, 'using or installing Playwright');
++  assert.equal(use, restore + 1, 'nothing runs between the restore and the decision');
++  assert.match(steps[restore], /if: inputs\.browser == 'true'\n/);
++  assert.match(steps[restore], /uses: actions\/cache\/restore@v4/);
++  assert.deepEqual(pathsOf(steps[restore]), PLAYWRIGHT_PATHS);
++  // An exact key only: a copy for another version or another lockfile is never a starting point.
++  assert.doesNotMatch(steps[restore], /restore-keys/);
++  const key = keyOf(steps[restore]);
++  const version = /^playwright-modules-(\d+\.\d+\.\d+)-\$\{\{ steps\.modules-key\.outputs\.key \}\}$/.exec(key)?.[1];
++  assert.ok(version, `the key is the version and the node_modules key: ${key}`);
++  // One version everywhere: the key, what the script accepts and what npm installs.
++  assert.deepEqual([...new Set(action.match(/\b\d+\.\d+\.\d+\b/g))], [version], 'every version named in the action is the one in the key');
++  assert.match(steps[use], new RegExp(`npm install --no-save playwright@${version.replaceAll('.', '\\.')} `));
++  // The node_modules tree is settled first: restored and checked, or installed and saved.
++  const saveModules = indexOf(/uses: actions\/cache\/save@v4\n(?:.*\n)*?\s+path: node_modules\n/, 'saving node_modules');
++  assert.ok(saveModules < restore, 'after node_modules is saved without Playwright');
++});
++
++test('the packages are saved under the same key and paths, only when the key was not there, and only by a job that got past the install and the lockfile check', () => {
++  const restore = stepWith(/id: playwright-modules\n/, 'restoring Playwright\'s packages');
++  const use = indexOf(/id: playwright\n/, 'using or installing Playwright');
++  const save = indexOf(/uses: actions\/cache\/save@v4\n(?:.*\n)*?\s+node_modules\/playwright\n/, 'saving Playwright\'s packages');
++  assert.equal(save, use + 1);
++  assert.deepEqual(pathsOf(steps[save]), PLAYWRIGHT_PATHS);
++  assert.equal(keyOf(steps[save]), keyOf(restore));
++  assert.match(steps[save], /if: inputs\.browser == 'true' && steps\.playwright-modules\.outputs\.cache-hit != 'true'\n/);
++  // No always() or failure(): after a step that failed (npm, or the lockfile check) nothing is saved.
++  assert.doesNotMatch(steps[save], /always\(\)|failure\(\)|cancelled\(\)/);
++  assert.doesNotMatch(steps[use], /continue-on-error/);
++  assert.match(steps[save], /continue-on-error: true/);
++  // On both paths the lockfile check is the last command, so its result is the
++  // step's: the restored path hands over to it, and the install is one list
++  // with it, the script's last line (a failure earlier in a list would not
++  // stop a script that went on).
++  const script = steps[use].split(/^ {6}run: \|\n/m)[1].split('\n').filter((line) => /^ {8}/.test(line)).map((line) => line.trim());
++  assert.equal(script.at(-1), 'npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs');
++  assert.deepEqual(script.slice(script.indexOf('fi') - 1, script.indexOf('fi') + 1), ['exec node scripts/check-lockfile-install.mjs', 'fi']);
++});
++
++// The `run:` of the Playwright step, with the lockfile check taken from this
++// repository and a stand-in `npm` first on PATH: it records its arguments and
++// does what `npm install --no-save playwright@X` leaves behind (or fails).
++const playwrightScript = () => stepWith(/id: playwright\n/, 'using or installing Playwright')
++  .split(/^ {6}run: \|\n/m)[1]
++  .split('\n')
++  .map((line) => line.replace(/^ {8}/, ''))
++  .join('\n')
++  .replaceAll('node scripts/check-lockfile-install.mjs', `node ${JSON.stringify(path.join(root, 'scripts/check-lockfile-install.mjs'))}`);
++
++const addPlaywright = (dir, { playwright = '1.55.0', core = '1.55.0', bins = ['playwright', 'playwright-core'], mode = 0o755 } = {}) => {
++  if (playwright) install(dir, 'playwright', playwright);
++  if (core) install(dir, 'playwright-core', core);
++  mkdirSync(path.join(dir, 'node_modules/.bin'), { recursive: true });
++  for (const bin of bins) {
++    writeFileSync(path.join(dir, 'node_modules/.bin', bin), '#!/bin/sh\n');
++    chmodSync(path.join(dir, 'node_modules/.bin', bin), mode);
++  }
++};
++const runPlaywrightStep = (dir, { npmFails = false } = {}) => {
++  const bin = path.join(dir, 'stand-in-bin');
++  mkdirSync(bin, { recursive: true });
++  const calls = path.join(dir, 'npm-calls');
++  writeFileSync(calls, '');
++  writeFileSync(path.join(bin, 'npm'), [
++    '#!/bin/bash',
++    `echo "$*" >> ${JSON.stringify(calls)}`,
++    npmFails ? 'echo "npm ERR! network" >&2; exit 1' : [
++      'version="${3#playwright@}"',
++      'for name in playwright playwright-core; do',
++      '  mkdir -p "node_modules/$name" node_modules/.bin',
++      '  echo "{\\"name\\":\\"$name\\",\\"version\\":\\"$version\\"}" > "node_modules/$name/package.json"',
++      '  printf "#!/bin/sh\\n" > "node_modules/.bin/$name"; chmod 755 "node_modules/.bin/$name"',
++      'done',
++    ].join('\n'),
++    '',
++  ].join('\n'));
++  chmodSync(path.join(bin, 'npm'), 0o755);
++  // As GitHub runs a composite step's `shell: bash`.
++  const run = spawnSync('bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', playwrightScript()], {
++    cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
++  });
++  return { status: run.status, npm: readFileSync(calls, 'utf8').trim(), stdout: run.stdout, stderr: run.stderr };
++};
++const versionAt = (dir, name) => JSON.parse(readFileSync(path.join(dir, 'node_modules', name, 'package.json'), 'utf8')).version;
++const lockedTree = (t) => {
++  const dir = repoWithLock(t);
++  install(dir, 'react', '19.2.8');
++  install(dir, 'react-dom', '19.2.8');
++  return dir;
++};
++
++test('restored packages at exactly the version, with their commands, are used as they are: npm is not run, and the lockfile check is', (t) => {
++  const dir = lockedTree(t);
++  addPlaywright(dir);
++  const run = runPlaywrightStep(dir);
++  assert.equal(run.status, 0, run.stderr);
++  assert.equal(run.npm, '', 'npm was not run');
++  assert.match(run.stdout, /restored from the cache/);
++  assert.match(run.stdout, /node_modules matches package-lock\.json/);
++});
++
++test('with nothing restored, or anything short of both packages at that version with both commands, the leftovers are removed and npm installs them as before', (t) => {
++  for (const [label, restored] of [
++    ['nothing restored', null],
++    ['another version of playwright', { playwright: '1.54.0' }],
++    ['another version of playwright-core', { core: '1.56.1' }],
++    ['playwright-core missing', { core: null }],
++    ['playwright missing', { playwright: null }],
++    ['the playwright command missing', { bins: ['playwright-core'] }],
++    ['the playwright-core command missing', { bins: ['playwright'] }],
++    ['commands that cannot be run', { mode: 0o644 }],
++  ]) {
++    const dir = lockedTree(t);
++    if (restored) addPlaywright(dir, restored);
++    // Something only a rejected copy holds: the stand-in npm, like npm on a
++    // package folder it thinks it knows, would leave it where it is.
++    const leftovers = ['playwright', 'playwright-core'].map((name) => path.join(dir, 'node_modules', name, 'from-the-rejected-copy.js')).filter((file) => existsSync(path.dirname(file)));
++    for (const file of leftovers) writeFileSync(file, '');
++    const run = runPlaywrightStep(dir);
++    assert.equal(run.status, 0, `${label}: ${run.stderr}`);
++    for (const file of leftovers) assert.equal(existsSync(file), false, `${label}: the rejected copy is removed before npm adds the packages`);
++    assert.equal(run.npm, 'install --no-save playwright@1.55.0', label);
++    assert.deepEqual([versionAt(dir, 'playwright'), versionAt(dir, 'playwright-core')], ['1.55.0', '1.55.0'], label);
++    assert.match(run.stdout, /node_modules matches package-lock\.json/, label);
++  }
++});
++
++test('the step fails when the lockfile check fails, from the cache as much as from npm, and when npm fails', (t) => {
++  // A tree that is not the lockfile's, with Playwright restored: the cached path must not skip the check.
++  const drifted = repoWithLock(t);
++  install(drifted, 'react', '19.3.1');
++  install(drifted, 'react-dom', '19.2.8');
++  addPlaywright(drifted);
++  const fromCache = runPlaywrightStep(drifted);
++  assert.equal(fromCache.npm, '');
++  assert.notEqual(fromCache.status, 0, 'the restored path ran the check and failed on it');
++  assert.match(fromCache.stderr, /does not match package-lock\.json/);
++
++  const driftedInstall = repoWithLock(t);
++  install(driftedInstall, 'react', '19.2.8');
++  const fromNpm = runPlaywrightStep(driftedInstall);
++  assert.equal(fromNpm.npm, 'install --no-save playwright@1.55.0');
++  assert.notEqual(fromNpm.status, 0);
++
++  const offline = lockedTree(t);
++  const failed = runPlaywrightStep(offline, { npmFails: true });
++  assert.equal(failed.npm, 'install --no-save playwright@1.55.0');
++  assert.notEqual(failed.status, 0, 'npm failing fails the step, so nothing after it saves a cache');
++  assert.doesNotMatch(failed.stdout, /node_modules matches/, 'and the check is not reached');
++});
+diff --git a/tests/platform/ciPlan.test.mjs b/tests/platform/ciPlan.test.mjs
+index 13a8c613a..bed67debe 100644
+--- a/tests/platform/ciPlan.test.mjs
++++ b/tests/platform/ciPlan.test.mjs
+@@ -27,7 +27,7 @@ import {
+   AREA_PARTS, CI_AREAS, DRIVER_LESSONS, FAST_TIER_AREAS, FULL_CI_LABEL, LIGHT_CHANGE, PARTIAL_WORKFLOWS,
+   LANE_SLOTS, SUITE, SUITE_LIGHT_JOBS, chooseLane, ciPlan, laneTag, parseLaneTag, reachedBy,
+ } from '../../scripts/lib/ciAreas.mjs';
+-import { UNFINISHED, cancellable, runsToCancel } from '../../scripts/lib/ciQueue.mjs';
++import { UNFINISHED, cancellable, closedPullRequests, runsToCancel, unlistedBranches } from '../../scripts/lib/ciQueue.mjs';
+ import { calledWorkflows, jobsOf, readWorkflow, stepsOf, triggersOf, workflowFiles } from './helpers/ciWorkflows.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+@@ -555,6 +555,71 @@ const sampleRuns = (now) => [
+   { id: 10, path: CI, event: 'pull_request', status: 'queued', head_branch: 'main', head_sha: 'e'.repeat(40), created_at: at(4, now), pull_requests: [{ number: 741 }], ...FORK },
+ ];
+ 
++// What GitHub really returns once a pull request is CLOSED: its runs list no
++// pull request at all (2026-12-22: 27 of 27 runs of merged pull requests).
++// 750 (claude/d, commit d) was merged while two of its runs were unfinished.
++const D = 'd'.repeat(40);
++const closedRuns = (now) => [
++  { id: 20, path: CI, event: 'pull_request', status: 'in_progress', head_branch: 'claude/d', head_sha: D, created_at: at(30, now), pull_requests: [], ...HOME },
++  { id: 21, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d', head_sha: D, created_at: at(20, now), pull_requests: [], ...HOME },
++  // Its finished run, and main's run of the merge.
++  { id: 22, path: CI, event: 'pull_request', status: 'completed', head_branch: 'claude/d', head_sha: D, created_at: at(90, now), pull_requests: [], ...HOME },
++  { id: 23, path: CI, event: 'push', status: 'in_progress', head_branch: 'main', head_sha: 'm'.repeat(40), created_at: at(1, now), pull_requests: [], ...HOME },
++  // Another OPEN pull request, 751, from another branch on the same commit: it lists its number.
++  { id: 24, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d-copy', head_sha: D, created_at: at(3, now), pull_requests: [{ number: 751 }], ...HOME },
++  // A pull request REOPENED from the same branch and commit (752): the run lists it, so it is 752's.
++  { id: 25, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d', head_sha: D, created_at: at(2, now), pull_requests: [{ number: 752 }], ...HOME },
++  // The same branch name and commit in a fork; and the branch at an older commit (a run a later push replaced).
++  { id: 26, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d', head_sha: D, created_at: at(2, now), pull_requests: [], ...FORK },
++  { id: 27, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/d', head_sha: '9'.repeat(40), created_at: at(60, now), pull_requests: [], ...HOME },
++];
++const CLOSED_750 = { number: 750, repo: 'o/r', closed: true, headRef: 'claude/d', headSha: D };
++const pull = (number, over = {}) => ({ number, state: 'closed', merged_at: '2026-12-22T18:50:44Z', base: { ref: 'main' }, head: { ref: 'claude/d', sha: D, repo: { full_name: 'o/r' } }, ...over });
++
++test('a CLOSED pull request\'s runs list no pull request: they are found by its own branch and commit, and nobody else\'s are', () => {
++  const now = Date.parse('2026-12-22T19:00:00Z');
++  const runs = [...sampleRuns(now), ...closedRuns(now)];
++  const ids = (pullRequest) => runsToCancel(runs, { pullRequest }).map((run) => run.id);
++  // The defect: by number alone, a closed pull request has nothing to cancel.
++  assert.deepEqual(ids({ number: 750, repo: 'o/r' }), []);
++  assert.deepEqual(ids(CLOSED_750), [20, 21], 'its two unfinished runs: not its finished one, main\'s, 751\'s, the reopened 752\'s, a fork\'s, or an older commit\'s');
++  // Only when GitHub said it is closed, with both the branch and a whole commit id.
++  for (const less of [{ closed: false }, { closed: 'true' }, { headRef: '' }, { headRef: undefined }, { headSha: undefined }, { headSha: 'd'.repeat(7) }, { headSha: '' }]) {
++    assert.deepEqual(ids({ ...CLOSED_750, ...less }), [], JSON.stringify(less));
++  }
++  // An open pull request is still matched by its number, and a closed one never takes an open one's run.
++  assert.deepEqual(ids({ number: 751, repo: 'o/r' }), [24]);
++  assert.deepEqual(ids({ ...CLOSED_750, headRef: 'claude/d-copy' }), [], '751\'s run lists 751');
++  assert.deepEqual(ids({ ...CLOSED_750, headRef: 'main', headSha: 'm'.repeat(40) }), [], 'never main\'s run, whatever is asked');
++});
++
++test('the sweep asks only about branches of unlisted runs, and takes a branch\'s closed pull requests only when none is open', () => {
++  const now = Date.parse('2026-12-22T19:00:00Z');
++  const runs = [...sampleRuns(now), ...closedRuns(now)];
++  // Unfinished pull-request runs in this repository that list no pull request: 20, 21 and 27, all on claude/d.
++  // Not a listed run's branch (claude/a, claude/d-copy), a fork's, main's, a finished run's or a run by hand's.
++  assert.deepEqual(unlistedBranches(runs, { repo: 'o/r' }), ['claude/d']);
++  assert.deepEqual(unlistedBranches(runs), ['claude/d'], 'the repository defaults to the run\'s own');
++  assert.deepEqual(unlistedBranches(undefined, { repo: 'o/r' }), []);
++
++  const ask = (pulls, options = { repo: 'o/r', headRef: 'claude/d' }) => closedPullRequests(pulls, options);
++  // Merged or closed without merging: both are closed, and both are taken.
++  assert.deepEqual(ask([pull(750), pull(754, { merged_at: null })]), [CLOSED_750, { ...CLOSED_750, number: 754 }]);
++  // One open pull request from the branch into main, and nothing of that branch is taken.
++  assert.deepEqual(ask([pull(750), pull(752, { state: 'open', merged_at: null })]), []);
++  // Another base, another branch, a fork's, a head repository that is gone, a number that is not one.
++  assert.deepEqual(ask([
++    pull(755, { base: { ref: 'release' } }),
++    pull(756, { head: { ref: 'claude/other', sha: D, repo: { full_name: 'o/r' } } }),
++    pull(757, { head: { ref: 'claude/d', sha: D, repo: { full_name: 'someone/r' } } }),
++    pull(758, { head: { ref: 'claude/d', sha: D, repo: null } }),
++    pull('759'), null,
++  ]), []);
++  // An open pull request into ANOTHER base does not protect, and is not taken: ci.yml runs for main only.
++  assert.deepEqual(ask([pull(750), pull(760, { state: 'open', merged_at: null, base: { ref: 'release' } })]), [CLOSED_750]);
++  for (const options of [{}, { repo: 'o/r' }, { headRef: 'claude/d' }, { repo: 'o/r', headRef: '' }]) assert.deepEqual(ask([pull(750)], options), [], JSON.stringify(options));
++});
++
+ test('only a pull request\'s unfinished run of ci.yml can be cancelled: never main\'s, a nightly, or a run by hand', () => {
+   const now = Date.parse('2026-12-07T12:00:00Z');
+   const runs = sampleRuns(now);
+@@ -579,7 +644,7 @@ test('only a pull request\'s unfinished run of ci.yml can be cancelled: never ma
+ });
+ 
+ /** A stand-in for GitHub: lists `runs` by event and status, records every cancel. */
+-const fakeGitHub = async (runs) => {
++const fakeGitHub = async (runs, { pulls = {}, branches = {} } = {}) => {
+   const cancelled = [];
+   const asked = [];
+   const server = http.createServer((request, response) => {
+@@ -593,6 +658,13 @@ const fakeGitHub = async (runs) => {
+       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ workflow_runs: listed }));
+       return;
+     }
++    const one = url.pathname.match(/^\/repos\/o\/r\/pulls\/(\d+)$/);
++    if (request.method === 'GET' && one && pulls[one[1]]) { response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(pulls[one[1]])); return; }
++    // A branch's pull requests, open and closed (`branches[head]`; a branch not listed there cannot be read).
++    if (request.method === 'GET' && url.pathname === '/repos/o/r/pulls' && url.searchParams.get('state') === 'all' && url.searchParams.get('base') === 'main') {
++      const of = branches[url.searchParams.get('head')];
++      if (of) { response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(of)); return; }
++    }
+     response.writeHead(404).end('{}');
+   });
+   await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+@@ -626,7 +698,9 @@ test('the cancel script cancels pull-request runs only, even when GitHub lists m
+     const all = await github.run('--older-than', '0');
+     assert.deepEqual(github.cancelled.splice(0).sort((a, b) => a - b), [1, 2, 8, 9, 10]);
+     assert.equal(all.status, 0);
+-    assert.ok(github.asked.filter((line) => line.startsWith('GET')).every((line) => line.includes('event=pull_request')), 'it asks GitHub for pull-request runs only');
++    // (It also reads the one pull request it was asked about: /pulls/741.)
++    assert.ok(github.asked.filter((line) => line.startsWith('GET') && line.includes('/actions/')).every((line) => line.includes('event=pull_request')), 'it asks GitHub for pull-request runs only');
++    assert.ok(github.asked.filter((line) => line.startsWith('GET') && !line.includes('/actions/')).every((line) => /^GET \/repos\/o\/r\/pulls\/741$/.test(line)), 'and reads nothing else but that pull request');
+ 
+     // Nothing said, or something that is not a number: nothing cancelled.
+     for (const args of [[], ['--older-than', 'all'], ['--pr', '741; rm -rf /'], ['--older-than', '-5']]) {
+@@ -639,28 +713,101 @@ test('the cancel script cancels pull-request runs only, even when GitHub lists m
+   }
+ });
+ 
+-test('ci-queue.yml runs the base branch\'s script with the event as data, when a pull request closes or by hand', () => {
++test('the cancel script reads a closed pull request from GitHub and cancels its unlisted runs; the sweep cancels every closed pull request\'s', async () => {
++  const now = Date.now();
++  const E = 'e'.repeat(40);
++  // 770 (claude/e) was closed WITHOUT merging with a run going; claude/f's pull request 771 is open,
++  // and one of its runs lists nothing (GitHub has not caught up); claude/g cannot be read.
++  const more = [
++    { id: 30, path: CI, event: 'pull_request', status: 'in_progress', head_branch: 'claude/e', head_sha: E, created_at: at(15, now), pull_requests: [], ...HOME },
++    { id: 31, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/f', head_sha: 'f'.repeat(40), created_at: at(1, now), pull_requests: [], ...HOME },
++    { id: 32, path: CI, event: 'pull_request', status: 'queued', head_branch: 'claude/g', head_sha: '7'.repeat(40), created_at: at(1, now), pull_requests: [], ...HOME },
++  ];
++  const state = {
++    pulls: { 750: pull(750), 751: pull(751, { state: 'open', merged_at: null, head: { ref: 'claude/d-copy', sha: D, repo: { full_name: 'o/r' } } }) },
++    branches: {
++      'o:claude/d': [pull(750)],
++      'o:claude/e': [pull(770, { merged_at: null, head: { ref: 'claude/e', sha: E, repo: { full_name: 'o/r' } } })],
++      'o:claude/f': [pull(771, { state: 'open', merged_at: null, head: { ref: 'claude/f', sha: 'f'.repeat(40), repo: { full_name: 'o/r' } } }), pull(772, { head: { ref: 'claude/f', sha: 'f'.repeat(40), repo: { full_name: 'o/r' } } })],
++    },
++  };
++  const github = await fakeGitHub([...sampleRuns(now), ...closedRuns(now), ...more], state);
++  try {
++    const closed = await github.run('--pr', '750');
++    assert.equal(closed.status, 0);
++    assert.deepEqual(github.cancelled.splice(0), [20, 21]);
++    assert.match(closed.stdout, /2 to cancel for pull request #750 \(closed\)/);
++
++    const open = await github.run('--pr', '751');
++    assert.deepEqual(github.cancelled.splice(0), [24], 'an open pull request: its listed run only');
++
++    // 741 cannot be read here (404): matched by its number alone, as before.
++    const unread = await github.run('--pr', '741');
++    assert.equal(unread.status, 0);
++    assert.deepEqual(github.cancelled.splice(0), [1]);
++    assert.match(unread.stdout, /Could not read pull request #741/);
++
++    // The sweep: the merged 750 and the closed-unmerged 770. Not the open 771's unlisted run though
++    // 772 from the same branch is closed, not claude/g's (unreadable: left alone, and the sweep fails
++    // so that someone looks), never a listed run, a fork's, or main's.
++    const dry = await github.run('--closed', '--dry-run');
++    assert.deepEqual(github.cancelled, []);
++    assert.match(dry.stdout, /3 to cancel for closed pull request\(s\) #750, #770 \(dry run/);
++    const swept = await github.run('--closed');
++    assert.deepEqual(github.cancelled.splice(0), [20, 21, 30]);
++    assert.equal(swept.status, 1, 'a branch it could not read');
++    state.branches['o:claude/g'] = [];
++    const clean = await github.run('--closed');
++    assert.equal(clean.status, 0);
++    assert.deepEqual(github.cancelled.splice(0), [20, 21, 30], 'a branch with no pull request at all: nothing of it');
++    assert.ok(github.asked.filter((line) => line.startsWith('POST')).every((line) => /\/actions\/runs\/(1|20|21|24|30)\/cancel$/.test(line)));
++  } finally {
++    github.close();
++  }
++});
++
++test('with nothing left behind, the sweep asks about no branch and cancels nothing', async () => {
++  const github = await fakeGitHub(sampleRuns(Date.now()));
++  try {
++    const swept = await github.run('--closed');
++    assert.equal(swept.status, 0);
++    assert.match(swept.stdout, /0 to cancel for closed pull requests \(none has a run left\)/);
++    assert.deepEqual(github.cancelled, []);
++    assert.ok(github.asked.every((line) => line.includes('/actions/workflows/ci.yml/runs')), 'only the list of runs was read');
++  } finally {
++    github.close();
++  }
++});
++
++test('ci-queue.yml runs main\'s script on a push to main or by hand, never on a pull request\'s event, and pastes nothing into a shell line', () => {
+   const text = readWorkflow('ci-queue.yml');
+-  // Only pull requests into main: a closed one into another branch has no run of ci.yml to cancel.
+-  assert.match(triggersOf(text), /^ {2}pull_request_target:\n(?: {4}#.*\n)* {4}branches: \[main\]\n {4}types: \[closed\]$/m);
+-  assert.match(triggersOf(text), /^ {2}workflow_dispatch:\n {4}inputs:\n {6}older_than_minutes:/m);
++  const triggers = triggersOf(text);
++  assert.match(triggers, /^ {2}push:\n {4}branches: \[main\]$/m);
++  assert.match(triggers, /^ {2}workflow_dispatch:\n {4}inputs:\n {6}older_than_minutes:/m);
++  // pull_request_target is blocked by GitHub in a public repository (135 of 135 startup failures,
++  // 2026-12-07 to 2026-12-22), and pull_request would be a check outside the one entry point.
++  assert.deepEqual([...triggers.matchAll(/^ {2}([a-z_]+):/gm)].map((match) => match[1]), ['push', 'workflow_dispatch']);
+   const jobs = jobsOf(text);
+   assert.deepEqual(Object.keys(jobs), ['cancel']);
+   const steps = stepsOf(jobs.cancel);
+-  // pull_request_target has a token that can write. So: the default checkout
+-  // (the base branch), and never the pull request's code.
++  // The token can write (cancel a run). So: the default checkout (main, or the
++  // branch chosen by hand), scripts only, and nothing installed or built.
+   const checkout = steps.find((step) => /uses: actions\/checkout@/.test(step));
+-  assert.doesNotMatch(checkout, /\bref:|repository:/, 'the base branch only');
++  assert.doesNotMatch(checkout, /\bref:|repository:/, 'the pushed branch only');
+   assert.match(checkout, /persist-credentials: false/);
+-  assert.doesNotMatch(text, /head\.ref|head_ref|npm (ci|install)|\.github\/actions\/setup/, 'nothing of the pull request is checked out, installed or run');
+-  assert.doesNotMatch(executableYaml(text), /head\.sha|head-sha/, 'a head commit selects nothing: another open pull request can share it');
++  assert.doesNotMatch(text, /head\.ref|head_ref|npm (ci|install)|\.github\/actions\/setup/, 'nothing of a pull request is checked out, installed or run');
++  assert.doesNotMatch(executableYaml(text), /head\.sha|head-sha|github\.event\./, 'nothing is selected from the event: the script asks GitHub');
+   // Nothing from the event or the form is pasted into a shell line.
+   for (const step of steps) {
+     const script = step.split(/^ {8}run: /m)[1] || '';
+     assert.doesNotMatch(script, /\$\{\{/, 'values reach the script through env');
+   }
+   assert.match(jobs.cancel, /^ {4}permissions:\n {6}contents: read\n(?: {6}#.*\n)* {6}actions: write$/m);
++  assert.match(jobs.cancel, /^ {6}pull-requests: read$/m, 'to read whether a pull request is closed, and its branch and commit');
+   assert.equal((text.match(/node scripts\/ci-cancel-pr-runs\.mjs/g) || []).length, 3);
++  const onPush = steps.find((step) => /if: github\.event_name == 'push'/.test(step));
++  assert.match(onPush, /run: node scripts\/ci-cancel-pr-runs\.mjs --closed$/m);
++  for (const step of steps.filter((entry) => /ci-cancel-pr-runs/.test(entry))) assert.match(step, /^ {8}if: github\.event_name == '(push|workflow_dispatch)'$/m, 'each cancel step is for one event');
+   // It reports no check called "CI gate", and is not one of the gate's workflows.
+   assert.doesNotMatch(text, /CI gate|workflow_call/);
+ });
+diff --git a/tests/platform/ciQueueHealth.test.mjs b/tests/platform/ciQueueHealth.test.mjs
+new file mode 100644
+index 000000000..85be65f33
+--- /dev/null
++++ b/tests/platform/ciQueueHealth.test.mjs
+@@ -0,0 +1,100 @@
++// IS CI STUCK, OR ONLY FULL?
++//
++// 2026-12-22: about 27 runs of CI were "queued" or "pending" and none "in
++// progress", and it was read as a 45-minute stall. Read by job, jobs had been
++// starting about five a minute the whole time: the pool was full. These pin
++// the reading by job, and the three stalls it must tell apart.
++import assert from 'node:assert/strict';
++import http from 'node:http';
++import { spawn } from 'node:child_process';
++import path from 'node:path';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++
++import { describeQueueHealth, queueHealth } from '../../scripts/lib/ciQueueHealth.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const now = Date.parse('2026-12-22T19:55:00Z');
++const ago = (minutes) => new Date(now - minutes * 60_000).toISOString();
++const done = (run, minutes) => ({ run_id: run, status: 'completed', started_at: ago(minutes), runner_name: 'r' });
++const running = (run, minutes) => ({ run_id: run, status: 'in_progress', started_at: ago(minutes), runner_name: 'r' });
++// A queued job's started_at is when it was queued; it has no runner.
++const queued = (run, minutes) => ({ run_id: run, status: 'queued', created_at: ago(minutes), started_at: ago(minutes), runner_name: null });
++const held = (run) => ({ run_id: run, status: 'pending', started_at: null, runner_name: null });
++
++test('full is not stuck: runs that are pending as a whole, with a job started a minute ago, are moving', () => {
++  // The shape of 2026-12-22 19:55: pull request 901's run, 18 done and 83 held since 17:49, beside runs whose jobs start.
++  const jobs = [...Array.from({ length: 18 }, () => done(901, 120)), ...Array.from({ length: 83 }, () => held(901)), running(909, 1), running(909, 14), queued(924, 35), held(924)];
++  const health = queueHealth(jobs, { now });
++  assert.equal(health.verdict, 'moving');
++  assert.deepEqual([health.running, health.noRunner, health.held, health.runsWaiting, health.quietMinutes], [2, 1, 84, 3, 1]);
++  assert.match(describeQueueHealth(health), /^CI is moving: the last job started 1 minute\(s\) ago/);
++});
++
++test('a stall names its cause: no runner (GitHub), lanes (ours), or long jobs', () => {
++  const noRunner = queueHealth([done(1, 50), queued(2, 45), held(2)], { now });
++  assert.deepEqual([noRunner.verdict, noRunner.cause], ['stalled', 'no runner']);
++  assert.match(describeQueueHealth(noRunner), /^CI IS STALLED \(no runner\): the last job started 50 minute\(s\) ago.*GitHub's runner pool, not this repository's lanes/);
++
++  const lanes = queueHealth([done(1, 50), held(1), held(2), held(3)], { now });
++  assert.deepEqual([lanes.verdict, lanes.cause], ['stalled', 'lanes']);
++  assert.match(describeQueueHealth(lanes), /our own lanes/);
++
++  const long = queueHealth([running(1, 50), queued(2, 45)], { now });
++  assert.deepEqual([long.verdict, long.cause], ['stalled', 'long jobs']);
++
++  // A queued job is not a started one: its started_at must not hide a stall.
++  assert.equal(queueHealth([done(1, 50), queued(2, 1)], { now }).verdict, 'stalled');
++  // The limit is the caller's.
++  assert.equal(queueHealth([done(1, 50), queued(2, 45)], { now, stallMinutes: 60 }).verdict, 'moving');
++  assert.equal(queueHealth([done(1, 19), queued(2, 45)], { now }).verdict, 'moving');
++  assert.equal(queueHealth([done(1, 20), queued(2, 45)], { now }).verdict, 'stalled');
++});
++
++test('nothing has ever started: stalled only once a job has waited the limit; nothing unfinished is idle', () => {
++  assert.equal(queueHealth([queued(1, 3)], { now }).verdict, 'moving', 'a run that has just begun');
++  assert.deepEqual(queueHealth([queued(1, 30)], { now }).cause, 'no runner');
++  assert.equal(queueHealth([], { now }).verdict, 'idle');
++  assert.equal(queueHealth([done(1, 500)], { now }).verdict, 'idle');
++  assert.equal(describeQueueHealth(queueHealth(undefined, { now })), 'CI is idle: no unfinished run.');
++  assert.equal(queueHealth([queued(1, 30)], {}).verdict, 'unknown', 'no clock, no verdict');
++});
++
++test('the script reads jobs, changes nothing, and exits 2 on a stall', async () => {
++  const asked = [];
++  const jobsOf = { 7: [{ ...done(7, 50) }, { ...queued(7, 45) }] };
++  const server = http.createServer((request, response) => {
++    const url = new URL(request.url, 'http://x');
++    asked.push(`${request.method} ${url.pathname}`);
++    const send = (body) => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
++    if (request.method !== 'GET') { response.writeHead(500).end('{}'); return; }
++    if (url.pathname === '/repos/o/r/actions/workflows/ci.yml/runs') { send({ workflow_runs: url.searchParams.get('status') === 'queued' ? [{ id: 7 }] : [] }); return; }
++    const jobs = url.pathname.match(/^\/repos\/o\/r\/actions\/runs\/(\d+)\/jobs$/);
++    if (jobs) { send({ jobs: jobsOf[jobs[1]] || [] }); return; }
++    response.writeHead(404).end('{}');
++  });
++  await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
++  const run = (...args) => new Promise((resolve) => {
++    let stdout = '';
++    const child = spawn(process.execPath, [path.join(repo, 'scripts/ci-queue-health.mjs'), ...args], {
++      env: { PATH: process.env.PATH, GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: `http://127.0.0.1:${server.address().port}` },
++    });
++    child.stdout.on('data', (chunk) => { stdout += chunk; });
++    child.on('close', (status) => resolve({ status, stdout }));
++  });
++  try {
++    // The fixture's times are from 2026-12-22, so against the real clock nothing has started for far longer than any limit.
++    const stalled = await run();
++    assert.equal(stalled.status, 2);
++    assert.match(stalled.stdout, /^CI IS STALLED \(no runner\)/);
++    const numbers = JSON.parse((await run('--json')).stdout);
++    assert.deepEqual([numbers.verdict, numbers.cause, numbers.noRunner, numbers.unfinishedRuns], ['stalled', 'no runner', 1, 1]);
++    jobsOf[7] = [];
++    assert.equal((await run()).status, 0, 'idle');
++    assert.equal((await run('--stall', '0')).status, 1);
++    assert.equal((await run('--stall', 'soon')).status, 1);
++    assert.ok(asked.length > 5 && asked.every((line) => line.startsWith('GET ')), 'it only reads');
++  } finally {
++    server.close();
++  }
++});
+diff --git a/tests/platform/ciWorkflow.test.mjs b/tests/platform/ciWorkflow.test.mjs
+index 0fbe929a0..1da07da7d 100644
+--- a/tests/platform/ciWorkflow.test.mjs
++++ b/tests/platform/ciWorkflow.test.mjs
+@@ -46,9 +46,15 @@ test('ci.yml runs on pull requests to main and on pushes to main, and is the onl
+     assert.doesNotMatch(triggersOf(readWorkflow(name)), /^ {2}(pull_request|pull_request_target|push):/m,
+       `${name} triggers itself: it would run outside the CI gate`);
+   }
++  // It never runs on a pull request's own event: `pull_request` would report
++  // a check outside the gate, and GitHub blocks `pull_request_target` in a
++  // public repository (every run of it failed to start, 2026-12-07 to
++  // 2026-12-22). It runs on a push to main, where it runs no test: it cancels
++  // the runs closed pull requests left behind.
+   const queue = triggersOf(readWorkflow('ci-queue.yml'));
+-  assert.doesNotMatch(queue, /^ {2}(pull_request|push):/m);
+-  assert.match(queue, /^ {2}pull_request_target:\n(?: {4}#.*\n)* {4}branches: \[main\]\n {4}types: \[closed\]$/m, 'ci-queue.yml runs only when a pull request into main closes (or by hand)');
++  assert.doesNotMatch(queue, /^ {2}(pull_request|pull_request_target):/m);
++  assert.match(queue, /^ {2}push:\n {4}branches: \[main\]$/m, 'ci-queue.yml runs on a push to main only, never another branch');
++  assert.doesNotMatch(readWorkflow('ci-queue.yml'), /workflow_call|npm (ci|install|run|test)|\.github\/actions\/setup/, 'ci-queue.yml runs no check and installs nothing');
+ });
+ 
+ test('a new push to a pull request replaces its run; a push to main is checked to the end', () => {
+@@ -105,6 +111,20 @@ test('the changed-areas job diffs the merge against its base and hands the areas
+   }
+ });
+ 
++test('the platform shards check out the whole history, so the test over past pull requests runs in CI', () => {
++  // With one commit, tests/platform/testsAffected.test.mjs has no past pull
++  // request to read and skips its history test: CI then never runs it.
++  const suite = readWorkflow('full-platform-suite.yml');
++  const shards = jobsOf(suite)['platform-tests'];
++  assert.match(shards, /^ {6}- uses: actions\/checkout@v\d+\n {8}with:\n {10}fetch-depth: 0\n {6}- uses: \.\/\.github\/actions\/setup$/m, 'the checkout step itself asks for every commit');
++  assert.equal(shards.match(/fetch-depth:/g).length, 1);
++  assert.match(shards, /^ {8}run: npm run test:platform -- --test-shard=\$\{\{ matrix\.shard \}\}\/4$/m, 'and the shards still run every platform test');
++  // The history test still names a clone without the history, so a checkout made shallow again is seen.
++  const history = readFileSync(path.join(repo, 'tests/platform/testsAffected.test.mjs'), 'utf8');
++  assert.match(history, /over past pull requests/);
++  assert.match(history, /shallow checkout/);
++});
++
+ test('no called workflow sets its own concurrency (it would cancel a nightly, or main\'s run, from inside ci.yml)', () => {
+   for (const { workflow } of Object.values(calls)) {
+     assert.doesNotMatch(readWorkflow(workflow), /^concurrency:/m, workflow);
+diff --git a/tests/platform/everyQuestionHoldsDevServerSocket.test.mjs b/tests/platform/everyQuestionHoldsDevServerSocket.test.mjs
+new file mode 100644
+index 000000000..26d3a1b00
+--- /dev/null
++++ b/tests/platform/everyQuestionHoldsDevServerSocket.test.mjs
+@@ -0,0 +1,66 @@
++// THE EVERY-QUESTION DRIVER'S PAGES TAKE NO RELOAD FROM THE DEV SERVER.
++//
++// every-question-renders failed one question of 508 with "Execution context
++// was destroyed, most likely because of a navigation" on #914 and on #923 and
++// passed when run again. The page had been reloaded through the dev server's
++// live-reload socket (tests/browser/support/devServerSocket.mjs says how that
++// was shown). The driver now answers that socket itself. Here: which sockets
++// it holds, that a held socket is never connected to the server, and that
++// every page the driver opens is held before it loads.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { holdDevServerSocket, isDevServerSocket } from '../browser/support/devServerSocket.mjs';
++
++test("only sockets to the dev server's own host are held", () => {
++  const held = isDevServerSocket('http://127.0.0.1:5199');
++  assert.equal(held(new URL('ws://127.0.0.1:5199/?token=abc')), true, "the dev server's socket");
++  assert.equal(held('ws://127.0.0.1:5199/'), true, 'given as text');
++  assert.equal(held(new URL('wss://127.0.0.1:5199/')), true);
++  assert.equal(held(new URL('ws://127.0.0.1:8080/')), false, 'another port is another server (an emulator)');
++  assert.equal(held(new URL('ws://localhost:5199/')), false, 'another host');
++  assert.equal(held(new URL('wss://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel')), false);
++  assert.equal(held(new URL('http://127.0.0.1:5199/tests/browser/everyQuestionRenders.html')), false, 'an ordinary request is not a socket');
++  assert.equal(held('not an address'), false);
++  // The matcher follows the origin it is given.
++  assert.equal(isDevServerSocket('http://127.0.0.1:5231')(new URL('ws://127.0.0.1:5231/')), true);
++  assert.equal(isDevServerSocket('http://127.0.0.1:5231')(new URL('ws://127.0.0.1:5199/')), false);
++});
++
++test('a held socket is answered for the page and never connected to the server', async () => {
++  const routed = [];
++  const context = { routeWebSocket: async (matcher, handler) => { routed.push({ matcher, handler }); } };
++  await holdDevServerSocket(context, 'http://127.0.0.1:5199');
++  assert.equal(routed.length, 1);
++  assert.equal(routed[0].matcher(new URL('ws://127.0.0.1:5199/?token=abc')), true);
++  assert.equal(routed[0].matcher(new URL('ws://127.0.0.1:9099/')), false);
++  const calls = [];
++  const socket = {
++    onMessage: (listener) => { calls.push('onMessage'); assert.equal(listener('{"type":"ping"}'), undefined, 'what the page sends goes nowhere'); },
++    connectToServer: () => { calls.push('connectToServer'); return {}; },
++    close: () => { calls.push('close'); },
++    send: () => { calls.push('send'); },
++  };
++  routed[0].handler(socket);
++  // Connected, the server could reload the page; closed, the page's own script would.
++  assert.deepEqual(calls, ['onMessage']);
++});
++
++test('the driver holds the socket for every page it opens, before the page exists', () => {
++  const driver = readFileSync(new URL('../browser/everyQuestionRenders.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /^import \{ holdDevServerSocket \} from '\.\/support\/devServerSocket\.mjs';$/m);
++  // One place opens a context, and every page comes from it.
++  assert.equal((driver.match(/browser\.newContext\(/g) || []).length, 1);
++  assert.equal((driver.match(/\.newPage\(\)/g) || []).length, 1);
++  const open = driver.slice(driver.indexOf('const openPage = async (device'), driver.indexOf('return { page, context, state };'));
++  const contextAt = open.indexOf('const context = await browser.newContext({');
++  const holdAt = open.indexOf('await holdDevServerSocket(context, ORIGIN);');
++  const pageAt = open.indexOf('const page = await context.newPage();');
++  const gotoAt = open.indexOf('await page.goto(');
++  assert.ok(contextAt >= 0 && holdAt > contextAt && pageAt > holdAt && gotoAt > pageAt, 'context, then the hold, then the page, then its load');
++  // ORIGIN is the server the driver loads its page from.
++  assert.match(open, /await page\.goto\(`\$\{ORIGIN\}\/tests\/browser\/everyQuestionRenders\.html`/);
++  // A reload that does happen is still a finding: the driver does not catch and retry it.
++  assert.match(driver, /the driver could not render it: /);
++  assert.doesNotMatch(driver, /Execution context was destroyed/);
++});
+diff --git a/tests/platform/keyboardSweepPopupFocusWait.test.mjs b/tests/platform/keyboardSweepPopupFocusWait.test.mjs
+new file mode 100644
+index 000000000..38b563a76
+--- /dev/null
++++ b/tests/platform/keyboardSweepPopupFocusWait.test.mjs
+@@ -0,0 +1,94 @@
++// THE KEYBOARD SWEEP WAITS FOR A PANEL TO TAKE FOCUS BEFORE IT PRESSES ESCAPE.
++//
++// The sweep looked once, 450 ms after opening a panel, and pressed Escape where
++// focus then was. The Calculator takes focus a frame after it opens and closes
++// on Escape while focus is in it, so on a slow runner Escape went to the button
++// that opened it and the gate reported "cannotClose" for a panel that closes:
++// literal:typed on #922 (22 December 2026). tests/browser/support/
++// popupFocusWait.mjs has the measurement. Here: when the sweep waits, the wait
++// itself with the clock held, and that the sweep's probe uses both.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import {
++  POPUP_FOCUS_LIMIT_MS, POPUP_FOCUS_POLL_MS, popupAwaitsFocus, waitForFocusToLeaveTrigger,
++} from '../browser/support/popupFocusWait.mjs';
++
++test('the sweep waits only where Escape must close what opened and focus is still on the trigger', () => {
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'floating-panel', focusOnTrigger: true }), true);
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'dialog', focusOnTrigger: true }), true);
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'popover', focusOnTrigger: true }), true);
++  // A plain disclosure keeps focus on its trigger by design: waiting would cost the limit every time.
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'disclosure', focusOnTrigger: true }), false);
++  // Focus already moved, or nothing opened: nothing to wait for.
++  assert.equal(popupAwaitsFocus({ opened: true, kind: 'floating-panel', focusOnTrigger: false }), false);
++  assert.equal(popupAwaitsFocus({ opened: false, kind: 'floating-panel', focusOnTrigger: true }), false);
++});
++
++// Focus leaves the trigger at `movesAtMs`; the clock moves only when the wait sleeps.
++const heldClock = (movesAtMs) => {
++  let nowMs = 1_000;
++  const startedAt = nowMs;
++  const slept = [];
++  let reads = 0;
++  return {
++    read: async () => { reads += 1; return { focusOnTrigger: nowMs - startedAt < movesAtMs, readAtMs: nowMs - startedAt }; },
++    sleep: async (ms) => { assert.ok(slept.length < 1_000, 'the wait went on past its limit'); slept.push(ms); nowMs += ms; },
++    now: () => nowMs,
++    slept,
++    reads: () => reads,
++  };
++};
++
++test('the wait ends the moment focus has moved, with the reading taken then', async () => {
++  const clock = heldClock(260);
++  const waited = await waitForFocusToLeaveTrigger({ read: clock.read, sleep: clock.sleep, now: clock.now });
++  assert.deepEqual(waited, { reading: { focusOnTrigger: false, readAtMs: 275 }, waitedMs: 275, moved: true });
++  assert.equal(clock.slept.length, 11);
++  assert.ok(clock.slept.every((ms) => ms === POPUP_FOCUS_POLL_MS));
++});
++
++test('focus that has already moved costs one reading and no sleep', async () => {
++  const clock = heldClock(0);
++  const waited = await waitForFocusToLeaveTrigger({ read: clock.read, sleep: clock.sleep, now: clock.now });
++  assert.equal(waited.moved, true);
++  assert.equal(waited.waitedMs, 0);
++  assert.equal(clock.reads(), 1);
++  assert.deepEqual(clock.slept, []);
++});
++
++test('focus that never moves stops the wait at its limit, and says so', async () => {
++  const clock = heldClock(Infinity);
++  const waited = await waitForFocusToLeaveTrigger({ read: clock.read, sleep: clock.sleep, now: clock.now });
++  assert.equal(waited.moved, false, 'the panel is then judged with Escape where focus is, as before');
++  assert.equal(waited.waitedMs, POPUP_FOCUS_LIMIT_MS);
++  assert.equal(waited.reading.focusOnTrigger, true);
++  assert.equal(clock.slept.length, POPUP_FOCUS_LIMIT_MS / POPUP_FOCUS_POLL_MS);
++});
++
++test('the limit is five seconds and the poll 25 ms', () => {
++  assert.equal(POPUP_FOCUS_LIMIT_MS, 5_000);
++  assert.equal(POPUP_FOCUS_POLL_MS, 25);
++});
++
++test("the sweep's popup probe reads where focus is, waits by the rule, and still presses Escape and judges it", () => {
++  const driver = readFileSync(new URL('../browser/keyboardSweep.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /^import \{ popupAwaitsFocus, waitForFocusToLeaveTrigger \} from '\.\/support\/popupFocusWait\.mjs';$/m);
++  const probe = driver.slice(driver.indexOf('const popupProbe = async (page, stops) => {'), driver.indexOf('\n};\n', driver.indexOf('const popupProbe = async (page, stops) => {')));
++  // The reading says whether focus is still on the trigger.
++  assert.match(probe, /focusOnTrigger: Boolean\(el && act && \(act === el \|\| el\.contains\(act\)\)\),/);
++  // The first look is where it was: 450 ms after Enter.
++  assert.match(probe, /await page\.keyboard\.press\('Enter'\);\n\s*await wait\(page, 450\);\n\s*const readOpened = \(\) => page\.evaluate\(/);
++  // The wait: by the rule, on the probe's own reading, once the kind is known and before the entry is made.
++  const kindAt = probe.indexOf("const kind = newSurfaces.some((s) => /dialog/.test(s)) ? 'dialog'");
++  const waitAt = probe.indexOf('if (popupAwaitsFocus({ opened: didOpen, kind, focusOnTrigger: opened.focusOnTrigger })) {');
++  const entryAt = probe.indexOf('const entry = { id: stop.id,');
++  const escapeAt = probe.lastIndexOf("await page.keyboard.press('Escape');");
++  assert.ok(kindAt > 0 && waitAt > kindAt && entryAt > waitAt && escapeAt > entryAt, 'kind, then the wait, then the entry, then Escape');
++  assert.match(probe.slice(waitAt, entryAt), /const waited = await waitForFocusToLeaveTrigger\(\{ read: readOpened, sleep: \(ms\) => wait\(page, ms\) \}\);\n\s*opened = waited\.reading;\n\s*focusWait = \{ waitedMs: waited\.waitedMs, moved: waited\.moved \};/);
++  // The report keeps how long it waited and whether focus moved.
++  assert.match(probe, /\.\.\.\(focusWait \? \{ focusWait \} : \{\}\) \};/);
++  // What is judged is unchanged: Escape, then whether what opened is still open.
++  assert.match(probe, /const closedByEscape = newSurfaces\.every\(\(s\) => !after\.surfaces\.includes\(s\)\) && !\(expandedNow && after\.expanded === 'true'\);/);
++  assert.match(driver, /escapeFailures: \(entry\.popups \|\| \[\]\)\.filter\(\(p\) => p\.opened && p\.escapeExpected && p\.closedByEscape === false\),/);
++});
+diff --git a/tests/platform/launchFinishWaitsForStandingsListeners.test.mjs b/tests/platform/launchFinishWaitsForStandingsListeners.test.mjs
+new file mode 100644
+index 000000000..a98c60078
+--- /dev/null
++++ b/tests/platform/launchFinishWaitsForStandingsListeners.test.mjs
+@@ -0,0 +1,185 @@
++// THE LAUNCH CERTIFICATIONS FINISH A MATCH ONLY ONCE EVERY SCREEN'S STANDINGS LISTENER HAS DELIVERED.
++//
++// "Graph the Line Sprint, 30 students" failed at random in CI (#913 and #902,
++// 22 December 2026): one screen of thirty needed the final standings repair
++// after a normal finish. The cause is the Firestore emulator, not the match:
++// a listener added to an open Listen stream whose first snapshot has not come
++// back when a commit lands can be sent the document from before the commit,
++// after it, and never the committed one (tests/integration/support/
++// screensHeardStandings.mjs has the measurement). The certifications now wait
++// for every screen's standings listener to have delivered before they finish.
++//
++// Here: the rule that says which screens are still waiting, the wait itself
++// with the clock held, and that every finish in both certifications follows
++// it and still asserts that no screen needed the repair.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { screenHeardClose, standingsNotYetHeard, waitForStandingsHeard } from '../integration/support/screensHeardStandings.mjs';
++
++const read = (file) => readFileSync(new URL(`../integration/${file}`, import.meta.url), 'utf8');
++const screens = (...list) => new Map(list.map((view) => [view.studentId, view]));
++const CLOSED = Object.freeze({ status: 'running', currentRound: 2, roundState: 'closed', roundVersion: 7 });
++const OPEN = Object.freeze({ status: 'running', currentRound: 2, roundState: 'open', roundVersion: 6 });
++const view = (studentId, fields = {}) => ({ studentId, roomId: 'room-1', online: true, frozen: false, standingsHeard: true, room: { ...CLOSED }, ...fields });
++
++test('a screen is still waiting when its standings listener is attached and has delivered nothing', () => {
++  const views = screens(
++    view('heard'),
++    view('attached-not-heard', { standingsHeard: false }),
++    view('no-listener', { standingsHeard: null }),
++    view('offline', { standingsHeard: false, online: false }),
++    view('frozen', { standingsHeard: false, frozen: true }),
++    view('another-room', { standingsHeard: false, roomId: 'room-2' }),
++    view('not-on-a-room', { standingsHeard: false, roomId: null }),
++  );
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1'), [{ studentId: 'attached-not-heard', why: 'listener silent' }]);
++  assert.deepEqual(standingsNotYetHeard(views, 'room-2'), [{ studentId: 'another-room', why: 'listener silent' }]);
++  assert.deepEqual(standingsNotYetHeard(new Map(), 'room-1'), []);
++  assert.deepEqual(standingsNotYetHeard(null, 'room-1'), []);
++});
++
++// Audit four's gap: in a question-set game a screen attaches its listener when
++// it hears the round close. Until then it has no listener (null), and a wait
++// that only looks at attached listeners passes it over; it then attaches as
++// the finish commits.
++test('a screen with no listener yet, whose room is still open where the server has closed the round, is still waiting', () => {
++  const views = screens(
++    view('on-the-close'),
++    view('still-open', { standingsHeard: null, room: { ...OPEN } }),
++    view('a-round-behind', { standingsHeard: null, room: { ...CLOSED, currentRound: 1 } }),
++    view('older-version', { standingsHeard: null, room: { ...CLOSED, roundVersion: 6 } }),
++    view('no-room-yet', { standingsHeard: null, room: null }),
++    view('offline-and-behind', { standingsHeard: null, room: { ...OPEN }, online: false }),
++    view('frozen-and-behind', { standingsHeard: null, room: { ...OPEN }, frozen: true }),
++    view('elsewhere', { standingsHeard: null, room: { ...OPEN }, roomId: 'room-2' }),
++    view('closed-no-listener', { standingsHeard: null }),
++  );
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1', CLOSED), [
++    { studentId: 'still-open', why: 'close not heard' },
++    { studentId: 'a-round-behind', why: 'close not heard' },
++    { studentId: 'older-version', why: 'close not heard' },
++    { studentId: 'no-room-yet', why: 'close not heard' },
++  ]);
++  // A silent listener is named as that, whatever the room says.
++  assert.deepEqual(standingsNotYetHeard(screens(view('silent', { standingsHeard: false, room: { ...OPEN } })), 'room-1', CLOSED), [{ studentId: 'silent', why: 'listener silent' }]);
++});
++
++test('nothing is asked that the server does not say: a round the server has open has no close to be behind on', () => {
++  // Graph Feature Rush finishes with its round open.
++  const views = screens(view('playing', { standingsHeard: null, room: { ...OPEN } }), view('listening', { standingsHeard: true, room: { ...OPEN } }));
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1', OPEN), []);
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1', null), []);
++  assert.deepEqual(standingsNotYetHeard(views, 'room-1', {}), []);
++});
++
++test('a screen has heard the close when its room is closed on the same round at the server\'s version or later', () => {
++  assert.equal(screenHeardClose(view('a'), CLOSED), true);
++  assert.equal(screenHeardClose(view('a', { room: { ...CLOSED, roundVersion: 8 } }), CLOSED), true);
++  assert.equal(screenHeardClose(view('a', { room: { ...CLOSED, roundVersion: 6 } }), CLOSED), false);
++  assert.equal(screenHeardClose(view('a', { room: { ...CLOSED, currentRound: 3 } }), CLOSED), false);
++  assert.equal(screenHeardClose(view('a', { room: { ...OPEN, roundVersion: 7 } }), CLOSED), false);
++  assert.equal(screenHeardClose(view('a', { room: null }), CLOSED), false);
++});
++
++// A farm whose screens hear their standings at given clock times; the clock moves only when the wait sleeps.
++const heldClock = (heardAt) => {
++  let nowMs = 0;
++  const slept = [];
++  let reads = 0;
++  let roomReads = 0;
++  return {
++    farm: { views: async () => { reads += 1; return screens(...Object.entries(heardAt).map(([id, at]) => view(id, { standingsHeard: nowMs >= at }))); } },
++    room: async () => { roomReads += 1; return { ...CLOSED }; },
++    roomReads: () => roomReads,
++    now: () => nowMs,
++    sleep: async (ms) => { slept.push(ms); nowMs += ms; },
++    slept,
++    reads: () => reads,
++  };
++};
++
++test('the wait returns the moment every screen has heard, and not before', async () => {
++  const clock = heldClock({ a: 0, b: 120, c: 260 });
++  await waitForStandingsHeard({ farm: clock.farm, room: clock.room, roomId: 'room-1', label: 'sprint', pollMs: 50, now: clock.now, sleep: clock.sleep });
++  assert.equal(clock.now(), 300, 'the first poll at or after 260 ms');
++  assert.deepEqual(clock.slept, [50, 50, 50, 50, 50, 50]);
++});
++
++test('with every screen already heard it reads once and does not sleep', async () => {
++  const clock = heldClock({ a: 0, b: 0 });
++  await waitForStandingsHeard({ farm: clock.farm, room: clock.room, roomId: 'room-1', label: 'sprint', now: clock.now, sleep: clock.sleep });
++  assert.equal(clock.reads(), 1);
++  assert.equal(clock.roomReads(), 1, "the server's room is read with the screens");
++  assert.deepEqual(clock.slept, []);
++});
++
++test('a screen that never hears fails the scenario, by name, and is not waited for without end', async () => {
++  const clock = heldClock({ a: 0, 'never-1': Infinity, 'never-2': Infinity });
++  // A wait with no end would spin here for ever: the held clock gives it a bound to trip over.
++  const sleep = clock.sleep;
++  clock.sleep = async (ms) => { assert.ok(clock.now() < 5_000, 'the wait went on past its limit'); await sleep(ms); };
++  await assert.rejects(
++    waitForStandingsHeard({ farm: clock.farm, room: clock.room, roomId: 'room-1', label: 'classic', timeoutMs: 1_000, pollMs: 100, now: clock.now, sleep: clock.sleep }),
++    (error) => {
++      assert.match(error.message, /^classic: before the finish, 2 screens were not ready for it in 1000 ms: never-1 \(listener silent\), never-2 \(listener silent\)$/);
++      return true;
++    },
++  );
++  assert.equal(clock.now(), 1_000);
++});
++
++test('the wait covers a screen that hears the close late and only then attaches', async () => {
++  // The screen hears the close at 200 ms, attaches then, and its listener delivers at 320 ms.
++  let nowMs = 0;
++  const farm = { views: async () => screens(view('late', nowMs < 200 ? { standingsHeard: null, room: { ...OPEN } } : { standingsHeard: nowMs >= 320 })) };
++  await waitForStandingsHeard({ farm, room: async () => ({ ...CLOSED }), roomId: 'room-1', label: 'sprint', pollMs: 50, now: () => nowMs, sleep: async (ms) => { assert.ok(nowMs < 5_000); nowMs += ms; } });
++  assert.equal(nowMs, 350, 'not at 0 ms, when it had no listener; not at 200 ms, when it had just attached');
++});
++
++test('the wait refuses to run without the server\'s room', async () => {
++  await assert.rejects(waitForStandingsHeard({ farm: { views: async () => screens() }, roomId: 'room-1', label: 'rush' }), /rush: waitForStandingsHeard needs the server's room/);
++});
++
++test('the simulated screen reports its standings listener: none, attached and silent, or heard', () => {
++  const student = read('support/liveChallengeSimStudent.mjs');
++  assert.match(student, /standingsHeard: standingsFor \? listenerFresh\.standings : null,/);
++  // Attaching makes it silent again, and only a delivery the screen is given makes it heard.
++  const wrapper = student.slice(student.indexOf('watchLiveChallengeStandings: (roomId, onValue, onError) => {'), student.indexOf('watchLiveChallengePlayerSummary: (roomId, ownStudentId, onValue, onError) => {'));
++  assert.match(wrapper, /listenerFresh\.standings = false;[\s\S]*return service\.watchLiveChallengeStandings\(roomId, \(snapshot\) => \{[\s\S]*listenerFresh\.standings = true;\n\s*onValue\?\.\(snapshot\);/);
++  // A final kept from the screen on purpose (loseFinalStandings) is not a delivery.
++  assert.ok(wrapper.indexOf('tally.finalRepair.lostFinals += 1;') < wrapper.indexOf('listenerFresh.standings = true;'));
++});
++
++for (const [file, finishes] of [['lineGraphLaunch/lineGraphLaunchCertification.test.mjs', 3], ['liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs', 5]]) {
++  test(`${file}: every finish follows the wait, and no finish is without it`, () => {
++    const source = read(file);
++    assert.match(source, /^import \{ waitForStandingsHeard \} from '\.\.\/support\/screensHeardStandings\.mjs';$/m);
++    const lines = source.split('\n');
++    const finishLines = lines.map((line, index) => [line, index]).filter(([line]) => /await teacherCall\(entry, 'finishLiveChallenge', \{ roomId \}\);/.test(line));
++    assert.equal(finishLines.length, finishes, 'the finishes this test knows of');
++    for (const [, index] of finishLines) {
++      const before = lines.slice(Math.max(0, index - 4), index).filter((line) => !/eslint-disable-next-line|^\s*\/\/|const finishSentAt = Date\.now\(\);/.test(line)).at(-1);
++      assert.match(before, /^\s*await waitForStandingsHeard\(\{ farm, roomId, label(?:: '\w+')?, room: \(\) => roomOf\(roomId\) \}\);$/, `line ${index + 1}: the wait before the finish, reading the server's room`);
++    }
++    assert.equal((source.match(/waitForStandingsHeard\(/g) || []).length, finishes);
++    // A time measured from the finish is taken after the wait, so the wait is not counted in it.
++    for (const [index, line] of lines.entries()) {
++      if (!/const finishSentAt = Date\.now\(\);/.test(line)) continue;
++      assert.match(lines[index + 1], /await teacherCall\(entry, 'finishLiveChallenge', \{ roomId \}\);/, `line ${index + 1}: finishSentAt is taken on the line before the finish`);
++    }
++    // What the finish must do is unchanged: no screen may need the repair.
++    assert.match(source, /a screen needed the final standings repair after a normal finish \(a lost delivery\)/);
++    // And a screen that did need it says what it heard.
++    assert.match(source, /heard \$\{JSON\.stringify\(view\.stats\??\.finalHeard \|\| \[\]\)\}/);
++  });
++}
++
++test('the simulated screen keeps what it heard about the finish, in order, and only the last sixteen', () => {
++  const student = read('support/liveChallengeSimStudent.mjs');
++  for (const note of ["noteFinalHeard('standings listener attached');", 'noteFinalHeard(`standings ${snapshot?.kind || \'none\'}`);', "noteFinalHeard('repair asked');", "noteFinalHeard('repair read');", "noteFinalHeard('repair applied');", "noteFinalHeard(`room finished (final ${missing ? 'missing' : 'not missing'})`);"]) {
++    assert.ok(student.includes(note), note);
++  }
++  assert.match(student, /const FINAL_HEARD_KEEP = 16;/);
++  assert.match(student, /if \(tally\.finalHeard\.length > FINAL_HEARD_KEEP\) tally\.finalHeard\.shift\(\);/);
++});
+diff --git a/tests/platform/liveChallengeLifecycleSeedsFindableQuestions.test.mjs b/tests/platform/liveChallengeLifecycleSeedsFindableQuestions.test.mjs
+new file mode 100644
+index 000000000..928dbb602
+--- /dev/null
++++ b/tests/platform/liveChallengeLifecycleSeedsFindableQuestions.test.mjs
+@@ -0,0 +1,100 @@
++// THE LIFECYCLE TEST SEEDS BANK QUESTIONS THE SERVER CAN FIND.
++//
++// tests/integration/liveChallengeLifecycle.test.mjs, run alone, failed six of
++// ten: "The secure Algebra I bank needs at least 3 usable questions". It had
++// seeded three ACT questions, which carry no courseId, and the server looks a
++// mixed Algebra I game's questions up by courseId. CI was green only because
++// every file in tests/integration shares one emulator, and other files seed
++// Algebra I questions (tests/integration/support/challengeBankCandidates.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import {
++  pickChallengeCandidates, seedBankItems, serverFindsForCourse, storesUnchanged,
++} from '../integration/support/challengeBankCandidates.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++test("the server's course lookup returns only a question that carries the course and is not retired", () => {
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: 'algebra1' }, 'algebra1'), true);
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: 'algebra1', active: true }, 'algebra1'), true);
++  assert.equal(serverFindsForCourse({ id: 'a' }, 'algebra1'), false, 'no course on the question: where(courseId ==) never returns it');
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: null }, 'algebra1'), false);
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: 'algebra2' }, 'algebra1'), false);
++  assert.equal(serverFindsForCourse({ id: 'a', courseId: 'algebra1', active: false }, 'algebra1'), false);
++  assert.equal(serverFindsForCourse(null, 'algebra1'), false);
++});
++
++test('a question is stored unchanged only with no array directly inside an array', () => {
++  assert.equal(storesUnchanged({ id: 'a', options: ['1', '2'], spec: { rows: [{ cells: [1, 2] }] } }), true);
++  assert.equal(storesUnchanged({ id: 'a', rows: [[1, 2], [3, 4]] }), false);
++  assert.equal(storesUnchanged({ id: 'a', spec: { table: { rows: [['x', 'y']] } } }), false);
++  assert.equal(storesUnchanged({ id: 'a', list: [{ inner: [[1]] }] }), false);
++  assert.equal(storesUnchanged({ id: 'a', gone: undefined }), false, 'Firestore refuses undefined too');
++  assert.equal(storesUnchanged({ id: 'a', nothing: null, zero: 0, empty: [] }), true);
++});
++
++test('the trap is still there: the first seed questions, in file order, carry no course', () => {
++  const items = seedBankItems(repo);
++  assert.ok(items.length > 1000, `${items.length} seed questions`);
++  assert.equal(items[0].courseId, undefined, 'the ACT bank is read first and its questions name no course');
++  assert.match(String(items[0].id), /^mm_act_/, 'files are read in name order, the ACT bank first');
++  assert.ok(items.some((item) => item.courseId === 'algebra1'));
++});
++
++const fakes = {
++  mathPath: {
++    instantiateQuestion: async (item) => (item.broken ? null : { question: item }),
++    buildIssuePlan: async (question) => ({ issuable: question.issuable !== false }),
++  },
++  challenge: { liveChallengeEligible: (question) => question.eligible !== false },
++};
++
++test('the picker takes the first questions that pass every gate, in order, and stops at the count', async () => {
++  const items = [
++    { id: 'no-course' },
++    { id: 'other-course', courseId: 'algebra2' },
++    { id: 'retired', courseId: 'algebra1', active: false },
++    { id: 'nested', courseId: 'algebra1', rows: [[1]] },
++    { id: 'broken', courseId: 'algebra1', broken: true },
++    { id: 'not-eligible', courseId: 'algebra1', eligible: false },
++    { id: 'not-issuable', courseId: 'algebra1', issuable: false },
++    { id: 'first', courseId: 'algebra1' },
++    { id: 'second', courseId: 'algebra1' },
++    { id: 'third', courseId: 'algebra1' },
++    { id: 'fourth', courseId: 'algebra1' },
++  ];
++  assert.deepEqual((await pickChallengeCandidates({ items, ...fakes, courseId: 'algebra1', count: 3 })).map((item) => item.id), ['first', 'second', 'third']);
++  assert.deepEqual((await pickChallengeCandidates({ items, ...fakes, courseId: 'algebra2', count: 3 })).map((item) => item.id), ['other-course']);
++  assert.deepEqual(await pickChallengeCandidates({ items: items.slice(0, 7), ...fakes }), [], 'too few is reported as too few, not padded');
++});
++
++test('from the real seeds it picks three Algebra I questions the server finds and Firestore stores', async () => {
++  const require = createRequire(import.meta.url);
++  const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
++  const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
++  const picked = await pickChallengeCandidates({ items: seedBankItems(repo), mathPath, challenge, courseId: 'algebra1', count: 3 });
++  assert.equal(picked.length, 3);
++  for (const item of picked) {
++    assert.equal(item.courseId, 'algebra1', item.id);
++    assert.notEqual(item.active, false, item.id);
++    assert.equal(storesUnchanged(item), true, item.id);
++    assert.equal(challenge.liveChallengeEligible(item), true, `${item.id}: eligible as stored, which is what the server judges`);
++  }
++  assert.equal(new Set(picked.map((item) => item.id)).size, 3);
++});
++
++test('the lifecycle test seeds through the picker and checks its seeds as the server asks', () => {
++  const source = readFileSync(path.join(repo, 'tests/integration/liveChallengeLifecycle.test.mjs'), 'utf8');
++  assert.match(source, /^import \{ pickChallengeCandidates, seedBankItems \} from '\.\/support\/challengeBankCandidates\.mjs';$/m);
++  assert.match(source, /const candidates = await pickChallengeCandidates\(\{ items: seedBankItems\(repo\), mathPath, challenge, courseId: 'algebra1', count: 3 \}\);\nassert\.equal\(candidates\.length, 3, 'three challenge candidates are required'\);/);
++  assert.match(source, /db\.collection\('pathQuestionBank'\)\.where\('courseId', '==', 'algebra1'\)\.get\(\)/);
++  assert.match(source, /assert\.deepEqual\(candidates\.map\(\(item\) => item\.id\)\.filter\(\(id\) => !offered\.has\(id\)\), \[\], /);
++  // A question with no course is no longer read as Algebra I.
++  assert.doesNotMatch(source, /item\.courseId \|\| 'algebra1'/);
++  // The game it creates is the mixed Algebra I one the lookup serves.
++  assert.match(source, /courseId: 'algebra1', standardCode: 'mixed', roundCount: 3/);
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 2f483421f..f420b2269 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -564,6 +564,23 @@ test('no workflow here runs on pull_request_target', () => {
+ 
+ // The full run (about 1,500 questions on two screens in two themes) is local;
+ // CI runs the self-test and the stratified sample, inside its time limit.
++// A page reloaded under the driver fails one question and says only "Execution
++// context was destroyed" (#914). Whether the dev server sent the reload is in
++// the server's log, which the job wrote to a file and never showed.
++test('every-question-renders prints its dev server log when it fails, and only then', () => {
++  const steps = stepsOf(jobsOf(read('student-teacher-journeys.yml'))['every-question-renders']);
++  const start = steps.findIndex((entry) => /npx vite --host 127\.0\.0\.1 --port 5199 --strictPort >\/tmp\/student-harness\.log 2>&1 &/.test(entry));
++  const drive = steps.findIndex((entry) => /run: node tests\/browser\/everyQuestionRenders\.mjs\s*$/m.test(entry));
++  const show = steps.findIndex((entry) => /run: tail -n 400 \/tmp\/student-harness\.log\s*$/m.test(entry));
++  assert.ok(start >= 0 && drive > start, 'the server is started, writing its log to the file, before the driver');
++  assert.ok(show > drive, 'the log is shown after the driver has run');
++  assert.match(steps[show], /^\s*if: failure\(\)$/m, 'only when a step before it failed');
++  assert.doesNotMatch(steps[show], /continue-on-error|if: always\(\)|\|\| true/, 'and it cannot turn the job green or run on a pass');
++  // The driver's own step is as it was: nothing lets its failure through.
++  assert.doesNotMatch(steps[drive], /continue-on-error|\|\| true|if:/);
++  assert.equal(steps.filter((entry) => /student-harness\.log/.test(entry)).length, 2, 'the step that writes the log and the step that shows it');
++});
++
+ test('every-question-renders runs the self-test and the sample, and is its own short job', () => {
+   const job = jobsOf(read('student-teacher-journeys.yml'))['every-question-renders'];
+   const minutes = Number(job.match(/timeout-minutes: (\d+)/)[1]);

@@ -1,0 +1,409 @@
+diff --git a/tests/browser/colourAloneCues.mjs b/tests/browser/colourAloneCues.mjs
+index c793b90f0..923451ad8 100644
+--- a/tests/browser/colourAloneCues.mjs
++++ b/tests/browser/colourAloneCues.mjs
+@@ -49,6 +49,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
++import { closeWithin, ReadingStalled, withinLimit } from './support/readingLimit.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+@@ -310,6 +311,15 @@ const READ_LARGE_TEXT = () => {
+   return problems;
+ };
+ 
++// One reading takes about four seconds. Its waits each keep their own limit (the longest 180 s); this is the limit of
++// the whole reading, so a call that has none cannot hold the job in silence until the job's own limit cancels it.
++const READING_LIMIT_DEFAULT_MS = 5 * 60_000;
++// COLOUR_ALONE_READING_LIMIT_MS can only shorten it (a planted stall is tried with a few seconds), never lengthen it.
++export const readingLimit = (asked) => (Number(asked) > 0 ? Math.min(Number(asked), READING_LIMIT_DEFAULT_MS) : READING_LIMIT_DEFAULT_MS);
++export const READING_LIMIT_MS = readingLimit(process.env.COLOUR_ALONE_READING_LIMIT_MS);
++const CLOSE_LIMIT_MS = 30_000;
++export const closeProblem = (what, closed) => (closed === 'gave up' ? `${what} did not close in ${CLOSE_LIMIT_MS / 1000} s` : `${what} failed to close`);
++
+ const main = async () => {
+   const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
+   const artifacts = process.env.COLOUR_ALONE_ARTIFACTS || path.join(repo, 'tests/browser/artifacts/colourAlone');
+@@ -320,27 +330,37 @@ const main = async () => {
+   else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
+   const browser = await chromium.launch(launchOptions);
+   const results = [];
++  let stalled = null;
+   const started = Date.now();
+   try {
+     for (const viewport of CUE_VIEWPORTS) {
++      if (stalled) break;
+       for (const theme of CUE_THEMES) {
+-        const context = await browser.newContext({
+-          viewport: { width: viewport.width, height: viewport.height },
+-          isMobile: Boolean(viewport.isMobile),
+-          hasTouch: Boolean(viewport.hasTouch),
+-          colorScheme: theme,
+-          reducedMotion: 'reduce',
+-        });
+-        await context.route(/^(?!http:\/\/(127\.0\.0\.1|localhost)[:/])/, (route) => route.abort());
+-        const page = await context.newPage();
+-        const errors = [];
+-        page.on('pageerror', (error) => errors.push(error.message));
++        let context = null;
+         try {
++          await withinLimit(`${viewport.id} ${theme}`, async (at) => {
++          // Opening the window has no time limit of its own: it is inside the reading's.
++          at('opening the window');
++          context = await browser.newContext({
++            viewport: { width: viewport.width, height: viewport.height },
++            isMobile: Boolean(viewport.isMobile),
++            hasTouch: Boolean(viewport.hasTouch),
++            colorScheme: theme,
++            reducedMotion: 'reduce',
++          });
++          await context.route(/^(?!http:\/\/(127\.0\.0\.1|localhost)[:/])/, (route) => route.abort());
++          const page = await context.newPage();
++          const errors = [];
++          page.on('pageerror', (error) => errors.push(error.message));
++          at('opening the page');
+           await openCues(page, origin, theme);
++          at('drawing the line');
+           await drawLineWithoutMethod(page);
+           // Colour taken away: what is left must still tell each thing apart.
++          at('reading the page without colour');
+           await page.evaluate(() => { document.documentElement.style.filter = 'grayscale(1)'; });
+           const reading = await page.evaluate(READ, { planeNames: PLANE_NAMES });
++          at('taking the pictures');
+           for (const scene of await page.locator('[data-cue-scene]').evaluateAll((els) => els.map((el) => el.dataset.cueScene))) {
+             await screenshotKeepingTouch(page.locator(`[data-cue-scene="${scene}"]`), { path: path.join(artifacts, `${scene}-${theme}-${viewport.id}-grey.png`) });
+           }
+@@ -350,6 +370,7 @@ const main = async () => {
+           problems.forEach((problem) => console.log(`       ${problem}`));
+           // 200% text (the browser's default size 16 → 32), where the screen follows it: the key and the list.
+           if (theme === 'light') {
++            at('reading at 200% text');
+             const cdp = await context.newCDPSession(page);
+             await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+             await page.waitForTimeout(600);
+@@ -359,48 +380,80 @@ const main = async () => {
+             large.forEach((problem) => console.log(`       ${problem}`));
+             await screenshotKeepingTouch(page.locator('[data-cue-scene="mastery-wheel"] [data-mastery-key]').locator('xpath=..'), { path: path.join(artifacts, `mastery-key-${viewport.id}-200pct-grey.png`) });
+           }
++          }, { limitMs: READING_LIMIT_MS });
+         } catch (error) {
+           results.push({ viewport: viewport.id, theme, problems: [`could not read the page: ${error.message.split('\n')[0]}`] });
+           console.log(`FAIL ${viewport.id} ${theme}: ${error.message.split('\n')[0]}`);
++          // A browser that stalled once is not read again: the run stops here, failed, with the reading named.
++          if (error instanceof ReadingStalled) stalled = error;
+         } finally {
+-          await context.close();
++          // A window that will not close, or fails to, is a failed reading as it was before (unless the reading has
++          // already stalled, which says more). One that never opened has nothing to close.
++          const closed = context ? await closeWithin(() => context.close(), CLOSE_LIMIT_MS) : 'closed';
++          if (closed !== 'closed' && !stalled) {
++            results.push({ viewport: viewport.id, theme, problems: [closeProblem('its window', closed)] });
++            console.log(`FAIL ${viewport.id} ${theme}: ${closeProblem('its window', closed)}`);
++          }
+         }
++        if (stalled) break;
+       }
+     }
+     // The planes' names again under a contrast theme (the page in the theme the device is in, as the forced-colours
+     // walk puts it): there, and only there, two lines are drawn alike whatever their colours.
+     for (const viewport of CUE_CONTRAST_VIEWPORTS) {
++      if (stalled) break;
+       for (const scheme of CUE_CONTRAST_THEMES) {
+         const theme = `forced ${scheme}`;
+-        const context = await browser.newContext({
+-          viewport: { width: viewport.width, height: viewport.height },
+-          isMobile: Boolean(viewport.isMobile),
+-          hasTouch: Boolean(viewport.hasTouch),
+-          colorScheme: scheme,
+-          forcedColors: 'active',
+-          reducedMotion: 'reduce',
+-        });
+-        await context.route(/^(?!http:\/\/(127\.0\.0\.1|localhost)[:/])/, (route) => route.abort());
+-        const page = await context.newPage();
+-        const errors = [];
+-        page.on('pageerror', (error) => errors.push(error.message));
++        let context = null;
+         try {
++          await withinLimit(`${viewport.id} ${theme}`, async (at) => {
++          at('opening the window');
++          context = await browser.newContext({
++            viewport: { width: viewport.width, height: viewport.height },
++            isMobile: Boolean(viewport.isMobile),
++            hasTouch: Boolean(viewport.hasTouch),
++            colorScheme: scheme,
++            forcedColors: 'active',
++            reducedMotion: 'reduce',
++          });
++          await context.route(/^(?!http:\/\/(127\.0\.0\.1|localhost)[:/])/, (route) => route.abort());
++          const page = await context.newPage();
++          const errors = [];
++          page.on('pageerror', (error) => errors.push(error.message));
++          at('opening the page');
+           await openCues(page, origin, scheme);
++          at('reading the names');
+           const reading = await page.evaluate(READ, { planeNames: PLANE_NAMES, namesOnly: true });
+           const problems = [...reading.problems, ...errors.map((message) => `page error: ${message}`)];
+           results.push({ viewport: viewport.id, theme, problems, facts: reading.facts });
+           console.log(`${problems.length ? 'FAIL' : 'ok  '} ${viewport.id.padEnd(10)} ${theme} names ${Object.values(reading.facts.names || {}).flat().length}`);
+           problems.forEach((problem) => console.log(`       ${problem}`));
++          }, { limitMs: READING_LIMIT_MS });
+         } catch (error) {
+           results.push({ viewport: viewport.id, theme, problems: [`could not read the page: ${error.message.split('\n')[0]}`] });
+           console.log(`FAIL ${viewport.id} ${theme}: ${error.message.split('\n')[0]}`);
++          // A browser that stalled once is not read again: the run stops here, failed, with the reading named.
++          if (error instanceof ReadingStalled) stalled = error;
+         } finally {
+-          await context.close();
++          // A window that will not close, or fails to, is a failed reading as it was before (unless the reading has
++          // already stalled, which says more). One that never opened has nothing to close.
++          const closed = context ? await closeWithin(() => context.close(), CLOSE_LIMIT_MS) : 'closed';
++          if (closed !== 'closed' && !stalled) {
++            results.push({ viewport: viewport.id, theme, problems: [closeProblem('its window', closed)] });
++            console.log(`FAIL ${viewport.id} ${theme}: ${closeProblem('its window', closed)}`);
++          }
+         }
++        if (stalled) break;
+       }
+     }
+   } finally {
+-    await browser.close();
++    const closed = await closeWithin(() => browser.close(), CLOSE_LIMIT_MS);
++    if (closed !== 'closed' && !stalled) {
++      results.push({ viewport: 'all', theme: 'the end', problems: [closeProblem('the browser', closed)] });
++      console.log(`FAIL at the end: ${closeProblem('the browser', closed)}`);
++      // A browser that would not close can hold the process open: leave once the report is written.
++      stalled = stalled || new Error(closeProblem('the browser', closed));
++    }
+   }
+   const failing = results.filter((result) => result.problems.length);
+   writeFileSync(path.join(artifacts, 'report.json'), `${JSON.stringify({ origin, results }, null, 2)}\n`);
+@@ -408,6 +461,8 @@ const main = async () => {
+   if (failing.length) {
+     console.log(`Told apart without colour: ${failing.length} reading(s) failed. Report: ${path.relative(process.cwd(), path.join(artifacts, 'report.json'))}`);
+     process.exitCode = 1;
++    // A stalled browser can hold the process open after the report is written: leave, failed.
++    if (stalled) process.exit(1);
+   } else {
+     console.log(`Told apart without colour: passed. Report: ${path.relative(process.cwd(), path.join(artifacts, 'report.json'))}`);
+   }
+diff --git a/tests/browser/support/readingLimit.mjs b/tests/browser/support/readingLimit.mjs
+new file mode 100644
+index 000000000..1d4600645
+--- /dev/null
++++ b/tests/browser/support/readingLimit.mjs
+@@ -0,0 +1,51 @@
++/*
++ * ONE READING OF A PAGE, WITH A TIME LIMIT OF ITS OWN.
++ *
++ * A browser driver that reads a page many times can stall in a call that has
++ * no time limit (opening a page, a read inside it). The job then says nothing
++ * until its own limit cancels it, half an hour later, and the log names neither
++ * the reading nor the step (pull request #971, 24 December 2026: 24 minutes of
++ * silence in a step that takes 43 seconds).
++ *
++ * `withinLimit` runs one reading and, if it has not finished in time, fails by
++ * name: which reading, how long, and the last step it said it had begun. It
++ * shortens no wait inside the reading: each keeps its own limit. It only stops
++ * the whole reading from running for ever.
++ */
++export class ReadingStalled extends Error {
++  constructor(label, limitMs, step) {
++    super(`${label} did not finish in ${Math.round(limitMs / 1000)} s${step ? ` (it had begun: ${step})` : ' (it had begun nothing it named)'}`);
++    this.name = 'ReadingStalled';
++    this.label = label;
++    this.step = step || null;
++  }
++}
++
++/**
++ * Run `work(at)` and resolve with its value, or reject with ReadingStalled
++ * after `limitMs`. `work` calls `at('a step')` as it begins each step. Its own
++ * error is thrown unchanged. The timer is cleared when the reading ends, and
++ * until then it keeps the process alive on purpose: a reading whose browser
++ * has gone must still fail by name, not let the process end quietly.
++ */
++export const withinLimit = (label, work, { limitMs, setTimer = setTimeout, clearTimer = clearTimeout } = {}) => {
++  if (!(limitMs > 0)) throw new RangeError(`${label}: a reading needs a time limit`);
++  let step = null;
++  let timer;
++  const stalled = new Promise((_, reject) => {
++    timer = setTimer(() => reject(new ReadingStalled(label, limitMs, step)), limitMs);
++  });
++  const done = Promise.resolve().then(() => work((name) => { step = name; }));
++  // A reading that stalled may still fail later: the race has already taken that failure, so it is not a second error.
++  return Promise.race([done, stalled]).finally(() => clearTimer(timer));
++};
++
++/**
++ * Close something that may itself be stuck: wait for it only so long, and never throw. Resolves 'closed', 'failed'
++ * or 'gave up'. The caller must treat the last two as a failure: they are not swallowed here to be forgotten.
++ */
++export const closeWithin = (close, limitMs, { setTimer = setTimeout, clearTimer = clearTimeout } = {}) => {
++  let timer;
++  const gaveUp = new Promise((resolve) => { timer = setTimer(() => resolve('gave up'), limitMs); });
++  return Promise.race([Promise.resolve().then(close).then(() => 'closed', () => 'failed'), gaveUp]).finally(() => clearTimer(timer));
++};
+diff --git a/tests/platform/colourAloneReadingLimit.test.mjs b/tests/platform/colourAloneReadingLimit.test.mjs
+new file mode 100644
+index 000000000..38db16992
+--- /dev/null
++++ b/tests/platform/colourAloneReadingLimit.test.mjs
+@@ -0,0 +1,156 @@
++// Each reading of the colour-alone driver has a time limit of its own and fails
++// by name (tests/browser/support/readingLimit.mjs, tests/browser/colourAloneCues.mjs).
++//
++// On pull request #971 the step that takes 43 seconds said nothing for 24
++// minutes and was cancelled by the job's 30-minute limit: no reading named, no
++// step, a cancelled job instead of a failed one.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { closeWithin, ReadingStalled, withinLimit } from '../browser/support/readingLimit.mjs';
++import { closeProblem, READING_LIMIT_MS, readingLimit } from '../browser/colourAloneCues.mjs';
++import { jobsOf, readWorkflow, stepsOf } from './helpers/ciWorkflows.mjs';
++
++const driver = readFileSync(new URL('../browser/colourAloneCues.mjs', import.meta.url), 'utf8');
++// A clock the test turns by hand.
++const clock = () => {
++  const timers = new Map(); let id = 0;
++  return { setTimer: (run, ms) => { id += 1; timers.set(id, { run, ms }); return id; }, clearTimer: (which) => timers.delete(which), fire: () => { for (const [key, { run }] of [...timers]) { timers.delete(key); run(); } }, pending: () => timers.size, waits: () => [...timers.values()].map(({ ms }) => ms) };
++};
++const never = () => new Promise(() => {});
++
++test('a reading that finishes gives its value, and leaves no timer behind', async () => {
++  const time = clock();
++  assert.equal(await withinLimit('phone light', async (at) => { at('opening the page'); return 26; }, { limitMs: 1000, ...time }), 26);
++  assert.equal(time.pending(), 0);
++});
++
++test('a reading that never finishes fails by name, with its limit and the step it had begun', async () => {
++  const time = clock();
++  const reading = withinLimit('phone light', async (at) => { at('opening the page'); at('reading the page without colour'); await never(); }, { limitMs: 300_000, ...time });
++  await Promise.resolve(); await Promise.resolve();
++  assert.deepEqual(time.waits(), [300_000]);
++  time.fire();
++  await assert.rejects(reading, (error) => {
++    assert.ok(error instanceof ReadingStalled);
++    assert.equal(error.message, 'phone light did not finish in 300 s (it had begun: reading the page without colour)');
++    assert.equal(error.step, 'reading the page without colour');
++    return true;
++  });
++});
++
++test('one that stalls before naming a step says so', async () => {
++  const time = clock();
++  const reading = withinLimit('desktop dark', never, { limitMs: 5000, ...time });
++  await Promise.resolve();
++  time.fire();
++  await assert.rejects(reading, { message: 'desktop dark did not finish in 5 s (it had begun nothing it named)' });
++});
++
++test('the reading\'s own failure is thrown as it is, at once, not turned into a stall', async () => {
++  const time = clock();
++  const boom = new Error('locator.waitFor: Timeout 180000ms exceeded.');
++  await assert.rejects(withinLimit('phone dark', async () => { throw boom; }, { limitMs: 1000, ...time }), (error) => error === boom);
++  assert.equal(time.pending(), 0);
++});
++
++test('a reading with no limit is refused: there is no way to ask for "for ever"', () => {
++  for (const limitMs of [undefined, 0, -1, NaN]) assert.throws(() => withinLimit('x', async () => 1, { limitMs }), RangeError);
++});
++
++test('with a real clock: the timer alone keeps the process waiting, and a late failure after a stall is not a second error', async () => {
++  // Nothing else is pending here, as when a browser has gone: the reading must still fail by name, not end the run quietly.
++  let rejectLater;
++  const reading = withinLimit('phone light', () => new Promise((_, reject) => { rejectLater = reject; }), { limitMs: 20 });
++  await assert.rejects(reading, ReadingStalled);
++  rejectLater(new Error('the page closed'));
++  await new Promise((resolve) => setTimeout(resolve, 10));
++});
++
++test('closing something stuck gives up after its limit and never throws', async () => {
++  const time = clock();
++  const stuck = closeWithin(never, 30_000, time);
++  await Promise.resolve();
++  assert.deepEqual(time.waits(), [30_000]);
++  time.fire();
++  assert.equal(await stuck, 'gave up');
++  assert.equal(await closeWithin(async () => {}, 1000, clock()), 'closed');
++  assert.equal(await closeWithin(async () => { throw new Error('already closed'); }, 1000, clock()), 'failed');
++});
++
++// ---- the driver -----------------------------------------------------------------
++
++test('the limit is five minutes, and the environment can shorten it but never lengthen it', () => {
++  assert.equal(readingLimit(undefined), 300_000);
++  assert.equal(readingLimit(''), 300_000);
++  assert.equal(readingLimit('8000'), 8000);
++  assert.equal(readingLimit('99999999'), 300_000);
++  assert.equal(readingLimit('-5'), 300_000);
++  assert.equal(readingLimit('soon'), 300_000);
++  if (!process.env.COLOUR_ALONE_READING_LIMIT_MS) assert.equal(READING_LIMIT_MS, 300_000);
++});
++
++test('both kinds of reading run inside the limit, each naming itself and its steps', () => {
++  const wrapped = driver.match(/await withinLimit\(`\$\{viewport\.id\} \$\{theme\}`, async \(at\) => \{[\s\S]*?\n {10}\}, \{ limitMs: READING_LIMIT_MS \}\);/g) || [];
++  assert.equal(wrapped.length, 2);
++  for (const step of ['opening the window', 'opening the page', 'drawing the line', 'reading the page without colour', 'taking the pictures', 'reading at 200% text']) assert.ok(wrapped[0].includes(`at('${step}');`), step);
++  for (const step of ['opening the window', 'opening the page', 'reading the names']) assert.ok(wrapped[1].includes(`at('${step}');`), step);
++  // Everything that touches the page is inside: nothing is left before or after the wrap in either try.
++  assert.equal((driver.match(/try \{\n {10}await withinLimit\(/g) || []).length, 2);
++  assert.equal((driver.match(/\}, \{ limitMs: READING_LIMIT_MS \}\);\n {8}\} catch \(error\) \{/g) || []).length, 2);
++  assert.equal((driver.match(/await openCues\(page, origin, /g) || []).length, 2);
++});
++
++test('opening the window is inside the limit too: it has no limit of its own', () => {
++  // On #971 six readings printed and then nothing. With newPage held, the first cut of this patch did the same.
++  const wrapped = driver.match(/await withinLimit\(`\$\{viewport\.id\} \$\{theme\}`, async \(at\) => \{[\s\S]*?\n {10}\}, \{ limitMs: READING_LIMIT_MS \}\);/g) || [];
++  for (const call of ['context = await browser.newContext(', 'await context.route(', 'const page = await context.newPage(', "page.on('pageerror'"]) {
++    assert.equal(driver.split(call).length - 1, 2, `${call} twice in the driver`);
++    for (const reading of wrapped) assert.equal(reading.split(call).length - 1, 1, `${call} inside each reading`);
++  }
++  // Each is awaited: none is started and left behind.
++  for (const call of ['browser.newContext(', 'context.route(', 'context.newPage(']) assert.equal(driver.split(call).length - 1, 2, call);
++  for (const reading of wrapped) {
++    assert.ok(reading.indexOf("at('opening the window');") < reading.indexOf('browser.newContext('));
++    assert.ok(reading.indexOf('context.newPage(') < reading.indexOf("at('opening the page');"));
++  }
++  assert.equal((driver.match(/\n {8}let context = null;\n {8}try \{\n {10}await withinLimit\(/g) || []).length, 2);
++});
++
++test('a window or browser that fails to close, or will not, is a failed reading, by name', () => {
++  // Before the limit, context.close() throwing failed the run. Closing within a limit must not make that pass.
++  assert.equal(closeProblem('its window', 'failed'), 'its window failed to close');
++  assert.equal(closeProblem('its window', 'gave up'), 'its window did not close in 30 s');
++  const windows = driver.match(/const closed = context \? await closeWithin\(\(\) => context\.close\(\), CLOSE_LIMIT_MS\) : 'closed';\n {10}if \(closed !== 'closed' && !stalled\) \{\n {12}results\.push\(\{ viewport: viewport\.id, theme, problems: \[closeProblem\('its window', closed\)\] \}\);\n {12}console\.log\(`FAIL \$\{viewport\.id\} \$\{theme\}: \$\{closeProblem\('its window', closed\)\}`\);/g) || [];
++  assert.equal(windows.length, 2);
++  assert.match(driver, /const closed = await closeWithin\(\(\) => browser\.close\(\), CLOSE_LIMIT_MS\);\n {4}if \(closed !== 'closed' && !stalled\) \{\n {6}results\.push\(\{ viewport: 'all', theme: 'the end', problems: \[closeProblem\('the browser', closed\)\] \}\);/);
++  // Every result of closeWithin is looked at: none is awaited and dropped.
++  assert.equal((driver.match(/closeWithin\(/g) || []).length, 3);
++  assert.equal((driver.match(/const closed = [^\n]*closeWithin\(/g) || []).length, 3);
++  // A failing reading fails the run: that rule is the driver's own and unchanged.
++  assert.match(driver, /const failing = results\.filter\(\(result\) => result\.problems\.length\);/);
++  assert.match(driver, /if \(failing\.length\) \{[\s\S]*?process\.exitCode = 1;/);
++});
++
++test('a stall is a failed reading, stops the run, and the process leaves even if the browser will not close', () => {
++  assert.equal((driver.match(/results\.push\(\{ viewport: viewport\.id, theme, problems: \[`could not read the page: \$\{error\.message\.split\('\\n'\)\[0\]\}`\] \}\);\n\s+console\.log\(`FAIL \$\{viewport\.id\} \$\{theme\}: [^\n]+\n\s+\/\/[^\n]+\n\s+if \(error instanceof ReadingStalled\) stalled = error;/g) || []).length, 2);
++  assert.equal((driver.match(/\n {8}\}\n {8}if \(stalled\) break;\n {6}\}/g) || []).length, 2);
++  assert.equal((driver.match(/\) \{\n {6}if \(stalled\) break;\n/g) || []).length, 2);
++  assert.match(driver, /process\.exitCode = 1;\n[^\n]+\n {4}if \(stalled\) process\.exit\(1\);/);
++  assert.doesNotMatch(driver, /await (context|browser)\.close\(\);/, 'no close left that could wait for ever');
++});
++
++test('no wait inside a reading was shortened or taken out', () => {
++  const limits = [...driver.matchAll(/timeout: ([\d_]+)/g)].map((match) => Number(match[1].replaceAll('_', ''))).sort((a, b) => a - b);
++  assert.deepEqual(limits, [5000, 60000, 180000, 180000]);
++  assert.equal((driver.match(/waitForTimeout\(/g) || []).length, 3);
++  // The whole reading's limit is longer than the longest single wait, and far shorter than the job's.
++  assert.ok(READING_LIMIT_MS > 180_000 || Boolean(process.env.COLOUR_ALONE_READING_LIMIT_MS));
++});
++
++test('the workflow still runs the driver as before, with no limit of its own set for it', () => {
++  const steps = Object.values(jobsOf(readWorkflow('theme-certification.yml'))).flatMap(stepsOf).filter((step) => /run: node tests\/browser\/colourAloneCues\.mjs\s*$/m.test(step));
++  assert.ok(steps.length >= 1);
++  for (const step of steps) assert.doesNotMatch(step, /COLOUR_ALONE_READING_LIMIT_MS|continue-on-error/);
++  assert.doesNotMatch(readWorkflow('theme-certification.yml'), /COLOUR_ALONE_READING_LIMIT_MS/);
++});
