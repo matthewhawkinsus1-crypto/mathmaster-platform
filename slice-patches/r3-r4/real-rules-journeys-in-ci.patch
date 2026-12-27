@@ -1,0 +1,94 @@
+From 6c39dbb4f670b841f4f41bb53b1f948ba9ea5c28 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 07:22:11 +0000
+Subject: [PATCH] The four real-rules browser journeys run on every pull
+ request
+
+A job of the full platform suite: the app, the sign-in, the callables and firestore.rules together. Left out, as the
+other emulator jobs are, when only lessons or documents changed.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFmC7u9AgEAV67ZQBuU
+---
+ .github/workflows/full-platform-suite.yml | 38 +++++++++++++++++++++++
+ scripts/lib/ciAreas.mjs                   |  2 +-
+ tests/platform/ciPlan.test.mjs            |  2 +-
+ 3 files changed, 40 insertions(+), 2 deletions(-)
+
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 60a30126a..a15f92c56 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -471,6 +471,44 @@ jobs:
+         timeout-minutes: 10
+         run: npm run test:callable-boundaries:emulator
+ 
++  # The real app in a real browser, a real sign-in, the real callables and the
++  # repository's firestore.rules, together: what no fake school can show. Four
++  # journeys (tests/browser/realRules), each starting its own emulators, one
++  # after another because they share ports. About 7 minutes with setup.
++  # It is in this suite because the rules, the functions and the app can each
++  # break it, and no one browser area holds all three.
++  real-rules-browser:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',real-rules-browser,') }}
++    name: The app in a browser with the real rules and callables
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    env:
++      PLAYWRIGHT_MODULE: playwright
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - run: npm --prefix functions ci
++
++      - name: A student signs in, opens a lesson and submits it
++        timeout-minutes: 8
++        run: npm run test:real-rules-browser:emulator
++
++      - name: A class made in the app today, and its students' first sign-ins
++        if: ${{ !cancelled() }}
++        timeout-minutes: 8
++        run: npm run test:new-class-browser:emulator
++
++      - name: What a browser keeps of a teacher's records goes with the sign-out
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:stored-copy-browser:emulator
++
++      - name: The first district beside a made-up second one, both browser switches on
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:district-switches-browser:emulator
++
+   # The standalone tool tests, the release and content audits, the builds and
+   # lint.
+   audits-and-builds:
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index e7e2cffd1..6e976599c 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -771,7 +771,7 @@ export const AREA_PARTS = {
+  */
+ export const LIGHT_CHANGE = ['docs/**', 'teacher-import-jsons/**', '*.md'];
+ 
+-/** What full-platform-suite.yml runs for a LIGHT_CHANGE. Left out: live-challenge-launch and the four firestore-certifications-* jobs. */
++/** What full-platform-suite.yml runs for a LIGHT_CHANGE. Left out: live-challenge-launch, the four firestore-certifications-* jobs and real-rules-browser. */
+ export const SUITE_LIGHT_JOBS = ['platform-tests', 'live-challenge-finish', 'audits-and-builds', 'switch-ledger'];
+ 
+ /** Workflows that can be called in part, and so declare the `only` input. */
+diff --git a/tests/platform/ciPlan.test.mjs b/tests/platform/ciPlan.test.mjs
+index 13a8c613a..ad9c8ec3f 100644
+--- a/tests/platform/ciPlan.test.mjs
++++ b/tests/platform/ciPlan.test.mjs
+@@ -224,7 +224,7 @@ test('every job of a workflow that can run in part honours `only`; no other work
+ 
+ // The Firestore rules and emulator certifications are four jobs since 2026-12-19 (ciFirestoreSplit.test.mjs).
+ const SUITE_LEFT_OUT = ['live-challenge-launch', 'firestore-certifications-rules', 'firestore-certifications-isolation',
+-  'firestore-certifications-districts', 'firestore-certifications-classes'];
++  'firestore-certifications-districts', 'firestore-certifications-classes', 'real-rules-browser'];
+ 
+ test('lessons, documents and plans alone run the suite without its emulator jobs; anything else runs it whole', () => {
+   for (const files of [['docs/plans/2026-12-07-x.md'], ['teacher-import-jsons/algebra1-module4/New.json', 'docs/ci.md', 'README.md']]) {
+-- 
+2.43.0
+
