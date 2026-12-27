@@ -4,9 +4,9 @@ The page: `docs/handoffs/lanes/own-class-choices.md`. Part 01 is behind `OWN_CLA
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: step 5's end tree) | | `12f80d3717ca6319418057a75d0964f0b12dda97` |
-| `01-own-class-choices.patch` | `70ebd7ca8c4ccc6b700f7d38d7779d6921e2bfb4213509425cd6afe91d9890a1` | `25a7035aa0eda509f3b15fdd9d0d453e03b5c3d0` |
-| `02-own-class-choices-rules.patch` | `a8cc8b198d9ad78584a9de4d308227faf6cf3dc25c63792d313c72c6364b7e0e` | `40d50cb1dfc1040fd8924f493ecd1e8f53d2b391` |
+| (the base: step 5's end tree) | | `3fb384d4ede19b88890fe206c883d1296c92c1c5` |
+| `01-own-class-choices.patch` | `70ebd7ca8c4ccc6b700f7d38d7779d6921e2bfb4213509425cd6afe91d9890a1` | `2cd1cce96c098a5758649c298251d41b9171879c` |
+| `02-own-class-choices-rules.patch` | `a8cc8b198d9ad78584a9de4d308227faf6cf3dc25c63792d313c72c6364b7e0e` | `34685ac04724688aca2511c17bfa68474505ae9f` |
 
 ## The order matters
 

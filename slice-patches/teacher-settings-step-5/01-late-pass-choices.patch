@@ -80,21 +80,63 @@ index 15edc2427224f336cd58da40d263bf0ecfcbd7cf..b2e54b099cf14c502b4c027587e4582f
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 8d0bf7058d86e0efa308447895cbd4642d7763e8..6d46f54cf6f3a84cbf7d02027c3aee2668b0e32a 100644
+index 8d0bf7058d86e0efa308447895cbd4642d7763e8..19a812bb61fd68028984c4783e7a4104e59bf961 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -16,9 +16,11 @@
+@@ -14,8 +14,10 @@
+ {"key":"1f8157e611e3d171","at":"+419,183","box":"a","what":"Q196: time ended, so the saved answers are turned in through the same grading as Submit, (Q196 ends here) and the record says which unanswered questions had their tries used up: this lane's own addition (cut 1C), named in no decision; no score or screen changes (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"24b98ed19db5da67","at":"+3735,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"25c18eea047d4b7d","at":"+625,0","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"2ac250bfc4f20ae4","at":"+1042","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"2b8fd29cacc09816","at":"+791,30","box":"c","what":"countReleasedResults runs whatever the switch says; while it is off nothing waits, so it finds nothing (held-results.md)"},
  {"key":"2eb1e949a620486d","at":"+602,12","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the minute job turns in the Recoveries whose time has ended, before the checkpoints and unable to stop them; the class schedule is read once for both (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 +{"key":"30948a19606e6873","at":"+876","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"34a7a63d5ea47a96","at":"+2290","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too"},
  {"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"37e25381fb5009af#2","at":"+950","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"382f02bfdeb4978d","at":"+996,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
- {"key":"386874f10475ac57","at":"+1061","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+@@ -23,6 +25,7 @@
  {"key":"3d6a60acaa557f4f","at":"+357","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
  {"key":"3f20352e84effc64","at":"+3733","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"400f5eaed463000c","at":"+19","box":"c","what":"loads the held-results module"},
++{"key":"414877e2b5e53e88","at":"+1047","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"41bff98cba942728","at":"+710","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"43b3cfbe355be662","at":"+3705,6","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"444beb46fb7875ce","at":"+784,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+@@ -35,6 +38,7 @@
+ {"key":"54d311903bd8a5dc","at":"+1513","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
+ {"key":"56651d05c29be048","at":"+2230","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"61ad9e5aebc37b4e","at":"+1019","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"664706b5d6f9ece9","at":"+1288,4","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"670365ac5f6401ea","at":"+593,7","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
+@@ -44,6 +48,7 @@
+ {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"7fcca615e7621d1d","at":"+2243","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"802627a7e01599dd","at":"+1297","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"80609c8ee743533b","at":"+1017","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"81623983d5cee8ca","at":"+3681,11","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"8559b64ec0c2f9a8","at":"+742,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the assignment trigger calls it, and an error there stops nothing else (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+ {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+@@ -72,6 +77,7 @@
+ {"key":"bc2d252cd10ae29e","at":"+829,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"bc4de47d4c740a53","at":"+781,3","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"c2878b61d2c24ff1","at":"+3627,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"c3f6893c7941002b","at":"+997,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"c8311366db7a514d","at":"+1335,3","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the submission writer asks where the record goes; off, evidenceEvents as before"},
+ {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+@@ -88,8 +94,10 @@
+ {"key":"e809637e152c5dc7","at":"+3659","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"ebaf142451294434","at":"+641","box":"c","what":"the same class schedule, read by the line above for both halves of the job (tests/platform/sharedSettingsStep3.test.mjs)"},
+ {"key":"ed311e44ead65af7","at":"+848","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"edef674b13cdeb3c","at":"+1063","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"f3bba623d40213c6","at":"+722,11","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
++{"key":"f7552ce07d2778a9","at":"+1036","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"fbc7f6f9564fc0ef","at":"+1455","box":"c","what":"loads the turn-in module beside the service"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json b/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..7433266acd05ce14841a182a93a82c9f16687074
@@ -385,7 +427,7 @@ index 0000000000000000000000000000000000000000..2a67dd3f126f747011975ce546179aec
 +{"key":"8cc61068fe662b9c","at":"+194","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 1167af768a0801792b6250b9a3231dfc7c2f9283..ad8aabe9c9398fc7b92a0a2ad157a91cba5839e6 100644
+index 1167af768a0801792b6250b9a3231dfc7c2f9283..651decadc5c044b08f66141ba838884cd4aa3edd 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -878,7 +878,7 @@ const refuseEmptyLate = ({ decision, dispositions, ingestion, ...answer }) => {
@@ -397,17 +439,58 @@ index 1167af768a0801792b6250b9a3231dfc7c2f9283..ad8aabe9c9398fc7b92a0a2ad157a91c
    const solutions = await import("./shared/solutionsOpened.mjs");
    const lateArrivals = await import("./shared/lateArrivals.mjs");
    const reviewMyWork = require("./lib/reviewMyWork");
-@@ -999,7 +999,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
-     // The individualized extra-time deadline is derived from the student's
+@@ -1000,6 +1000,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      // pinned profile (functions/shared/supportDeadline.mjs) — same answer the
      // student's dashboard and the checkpoint finalizer give.
--    const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
-+    const finalCloseAtMs = assignment
-+      ? cutoffForSection({ finalCloseAtMs: assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }), privateOverride, role: activityRole })
-+      : null;
+     const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
++    // This section's own: a Late Pass may have opened only the other one.
++    const sectionCloseAtMs = cutoffForSection({ finalCloseAtMs, privateOverride, role: activityRole });
      // Whether this student had the solutions before this answer arrived
      // (solutionsOpened.mjs), from the server's own records. A teacher's draft
      // recovery is not a delivery: its time is the server's own save time. An
+@@ -1018,9 +1020,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+         : null,
+       // Judged at the moment the student pressed Submit, not at the moment the
+       // background queue happened to reach this function.
+-      assignmentClosedAtCapture: finalCloseAtMs === null
++      assignmentClosedAtCapture: sectionCloseAtMs === null
+         ? null
+-        : Number(envelope.capturedAt || now) > Number(finalCloseAtMs),
++        : Number(envelope.capturedAt || now) > Number(sectionCloseAtMs),
+       liveSectionAccess: assignment
+         ? ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId })
+         : null,
+@@ -1037,18 +1039,18 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       if (numbered) ordinaryDecision = decide(numbered);
+     }
+     const openedDecision = solutions.decideAfterSolutionsOpened({
+-      decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs, activityRole,
++      decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs: sectionCloseAtMs, activityRole,
+       warmupsWithheld: solutionsOpenedAtMs !== null && reviewMyWork.warmupReopenPending({ assignment, now: solutionsOpenedAtMs, deps: reviewDeps }),
+     });
+     // An answer that arrives after the close waits for the teacher, unless the
+     // server held the same answer before it (lateArrivals.mjs).
+     const late = historySource === "submission" && !teacherReview
+-      && lateArrivals.arrivedAfterClose({ capturedAt: envelope.capturedAt, finalCloseAtMs, now });
++      && lateArrivals.arrivedAfterClose({ capturedAt: envelope.capturedAt, finalCloseAtMs: sectionCloseAtMs, now });
+     const lateDecision = lateArrivals.decideLateArrival({
+       decision: openedDecision,
+       late,
+       saved: late && await lateArrivals.answerSavedBeforeClose({
+-        envelope, finalCloseAtMs, checkpointSnapshot,
++        envelope, finalCloseAtMs: sectionCloseAtMs, checkpointSnapshot,
+         readDraft: () => savedWorkOnAssignment({ db, transaction, studentId, assignmentId: envelope.assignmentId }),
+       }),
+     });
+@@ -1064,7 +1066,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+         return { actionId: envelope.actionId, disposition: decision.disposition, reason: decision.reason };
+       }
+       const heldFields = decision.disposition === dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER
+-        ? lateArrivals.heldReceiptFields({ envelope, classId, finalCloseAtMs })
++        ? lateArrivals.heldReceiptFields({ envelope, classId, finalCloseAtMs: sectionCloseAtMs })
+         : {};
+       if (!heldFields) {
+         return { actionId: envelope.actionId, disposition: dispositions.SUBMISSION_DISPOSITION.NEEDS_REVIEW, reason: "late-answer-too-large" };
 diff --git a/functions/lib/latePassSteps.js b/functions/lib/latePassSteps.js
 index 6e45d76b3b29f8c35c95b3d07b140533654efbd3..e0ba9d165a578aaa6c4c4b8f12790bc673d6d816 100644
 --- a/functions/lib/latePassSteps.js
@@ -1599,17 +1682,31 @@ index 0000000000000000000000000000000000000000..e4bf12935f5928ddd21f3bec5aea9649
 +await browser.close();
 +console.log(findings.length ? `${findings.length} finding(s)` : 'The class chooses what a Late Pass does, and the student reads it before using one.');
 +process.exit(findings.length ? 1 : 0);
+diff --git a/tests/platform/lateArrivals.test.mjs b/tests/platform/lateArrivals.test.mjs
+index 6b8672423093055a0c2bf9d3c099968fe4e6be68..12bc23b2df607954fc091f74dd34e9a3ea1cafee 100644
+--- a/tests/platform/lateArrivals.test.mjs
++++ b/tests/platform/lateArrivals.test.mjs
+@@ -72,7 +72,7 @@ test('a checkpoint was saved when the database last wrote it, and saved work is
+ 
+ test('ingestion asks with the stored checkpoint, for a late answer only', () => {
+   const body = executableSource(topLevelDeclaration(functionsBackendSource(), 'function ingestOneSubmission'));
+-  assert.match(body, /saved: late && await lateArrivals\.answerSavedBeforeClose\(\{\s*envelope, finalCloseAtMs, checkpointSnapshot,/);
++  assert.match(body, /saved: late && await lateArrivals\.answerSavedBeforeClose\(\{\s*envelope, finalCloseAtMs: sectionCloseAtMs, checkpointSnapshot,/);
+ });
+ 
+ test("an answer's parts are compared, not the page's notes about them", () => {
 diff --git a/tests/platform/latePassChoices.test.mjs b/tests/platform/latePassChoices.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..9868c7934311f748438c11e5ad3c3c050fd4092e
+index 0000000000000000000000000000000000000000..492e7e643f9e3b3770cf725169e2199a41291e81
 --- /dev/null
 +++ b/tests/platform/latePassChoices.test.mjs
-@@ -0,0 +1,221 @@
+@@ -0,0 +1,228 @@
 +// WHAT A CLASS'S LATE PASS DOES (functions/shared/latePassChoices.mjs; teacher
 +// settings, step 5): what it does, for how long, and in which sections.
 +process.env.TZ = 'America/Chicago';
 +import test, { afterEach, beforeEach } from 'node:test';
 +import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
 +
 +const SWITCHES = ['__LESSON_RULES__', '__LATE_POINTS__', '__LATE_PASS_CHOICES__'];
 +const switchOn = () => SWITCHES.forEach((name) => { globalThis[name] = true; });
@@ -1825,6 +1922,12 @@ index 0000000000000000000000000000000000000000..9868c7934311f748438c11e5ad3c3c05
 +  assert.deepEqual([list(null), list({ does: 'both' }), list({ does: 'fullCredit' })], [0, 1, 1]);
 +  assert.deepEqual([list(null, CLOSED), list({ does: 'both' }, CLOSED), list({ does: 'fullCredit' }, CLOSED)], [1, 1, 0]);
 +  assert.equal(list({ does: 'both' }, lesson(OPEN.lateDueAt, { lessonRules: null })), 0);
++});
++
++test('every answer is held to its own section\'s close', () => {
++  const source = readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8');
++  assert.match(source, /const sectionCloseAtMs = cutoffForSection\(\{ finalCloseAtMs, privateOverride, role: activityRole \}\);/);
++  assert.match(source, /assignmentClosedAtCapture: sectionCloseAtMs === null\s*\? null\s*: Number\(envelope\.capturedAt \|\| now\) > Number\(sectionCloseAtMs\),/);
 +});
 diff --git a/vite.config.js b/vite.config.js
 index 9a8d3d1c4a18193da31562583d557400836ec9d9..2d300666f2f78d4ecfb716435638887b2dbcc35d 100644
