@@ -21,10 +21,10 @@ index 8c26d8ecce7049d321e1b085fe3918f0c9127414..a814bae360ea483db3e1375bda3503fa
          env:
 diff --git a/docs/handoffs/lanes/own-class-choices.md b/docs/handoffs/lanes/own-class-choices.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..3a81ecf828b28687ef0484d2c47caa13bc0a210a
+index 0000000000000000000000000000000000000000..4a1b03277e2e0780330a1797b6e34ce1accc3754
 --- /dev/null
 +++ b/docs/handoffs/lanes/own-class-choices.md
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,38 @@
 +# Lane: only a class's own teacher changes its Path, pacing and skills
 +
 +Branch `claude/lane-teacher-settings-step-1`. The owner's yes to build it: Q587 (T15), 26 December 2026. Two parts, sent apart. **Turning it on is its own question.**
@@ -42,18 +42,34 @@ index 0000000000000000000000000000000000000000..3a81ecf828b28687ef0484d2c47caa13
 +
 +To go back: the rules first, then the switch.
 +
++## With each district's own settings (the rules lane's `OWN_SETTINGS`)
++
++With `OWN_CLASS_CHOICES` on, the server is the only writer of the three, whatever position `OWN_SETTINGS` is in:
++
++| | Server saves |
++| --- | --- |
++| The first district (the shared documents are its own) | the shared document and its own copy, each changed from what it holds, both or neither |
++| Any other district | its own copy alone |
++
++- **No second rule for it.** The server asks `sharedSettingsDocs`, which already names the places; that lane's change to it gives no shared place for another district, and this save already takes that answer.
++- **The server's dual write is on before either**, as it is today (`dualWriteDistrictSettings`). Without it the first district's own copy would fall behind.
++- **Which goes first:** their branch, then this one on it. The two switches may then go on in either order, and `OWN_CLASS_CHOICES` before a second district's first sign-in is best: a browser then never saves these three.
++- **Before a second district's first sign-in, both `readDistrictSettings` and `requestDistrictFromAccount` are on** (the rules lane's condition; steps 6 and 9 of its page, before step 10). With the first off, a second district's save would also change the first district's document, and would start its own copy from it. With the second off, its save counts as the first district's.
++- **A test to add when this is joined to their branch:** for another district with no copy yet, a save starts from empty and never reads the shared document. It cannot be written on main, where every district still has the shared place. Run by hand with the two put together, 27 December: it holds, and the first district's save changes both.
++- **Part 2 goes last, and is cut again on their rules.** There the same list of names also opens a district's own copy to be read. The three leave the list of what a teacher's browser may save, in both places, and stay in the list of what it may read. Create, update and delete all use the shorter list. The main administrator's own browser saves stay, in both places. Their three tests that say a teacher saves all seven change with it (`districtOwnSettings`, `ownSettingsThroughRules`, `sharedSettingsByDistrict`), and perhaps the two isolation tables.
++
 +## What it decides
 +
-+- A co-teacher who is not the class's teacher of record can no longer change these. Neither can the main administrator from the class's page.
++- A co-teacher who is not the class's teacher of record can no longer change these (Q623, the owner's yes). They see only their own classes on these screens, so they cannot open another's. A page still open when a class changes hands is told: "Only this class's teacher can change its Path, pacing and skills." Neither can the main administrator from the class's page.
 +- A choice saved long ago under a period, not a class, is still read, and can no longer be changed or removed by a teacher. Saving for the class replaces it for that class.
 +- An archived class cannot be changed.
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index b2e54b099cf14c502b4c027587e4582f4c5715d6..db4e5ba812a4c845971157e3eae91e2d51fce53c 100644
+index f4aba2b8a86cf963f0e1a275d0a69409c4863734..97b297e524c128cd3505de748a7f4963239adef9 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -161,6 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
- | `LATE_POINTS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_POINTS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-4.md`) | off | `true`, with `LESSON_RULES`: a teacher can take points off late answers in new lessons, with a lowest and a choice of school or calendar days. **It changes grades** on lessons given after it. Each late answer stores what it kept (`latePoints` on the question), and students read the rule before the work and the points after it. Once an answer has been marked under it, it is not turned off again: the server goes on reading the stored points and a site built with it off would not | `latePoints.test.mjs` ("OFF as shipped"); off, the build is byte for byte its base but for the shared grading module (the slice's report) |
+ | `LATE_POINTS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_POINTS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-4.md`) | off | `true`, with `LESSON_RULES`: a teacher can take points off late answers in new lessons, with a lowest and a choice of school or calendar days. **It changes grades** on lessons given after it. Each late answer stores what it kept (`latePoints` on the question; time given afterwards gives it back), and students read the rule before the work and the points after it. Once an answer has been marked under it, it is not turned off again: the server goes on reading the stored points and a site built with it off would not | `latePoints.test.mjs` ("OFF as shipped"); off, the build is byte for byte its base but for the shared grading module (the slice's report) |
  | `LATE_PASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_PASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-5.md`) | off | `true`: a class chooses what a Late Pass does (reopen closed work, full credit on late work still open, or both), 24, 48 or 72 hours, and Classwork, Practice or both. Full credit also needs `LATE_POINTS`. A class that chooses nothing keeps today's pass. **It changes grades**: a pass takes late points off the work it is used on. Not turned off again while a pass used under a choice is running. Never a Warm-Up, an exit ticket or a Test. |
 +| `OWN_CLASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__OWN_CLASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/own-class-choices.md`) | off | `true`: a class's pacing, weekly Path goal and skill choices are saved through the server, and only that class's teacher can change them. Its rules part goes live after it, never before. |
  | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
@@ -70,13 +86,13 @@ index 0000000000000000000000000000000000000000..0a7f3f9c96335af123d8c5384478e9f0
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/sharedSettingsDocs.mjs.json b/docs/plans/switch-ledger/functions/shared/sharedSettingsDocs.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..c025b85da3b3ca8b611da58e38e13c010101f839
+index 0000000000000000000000000000000000000000..ecaee03aff7d67606d4e81ce5ac83f70f8c8a704
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/sharedSettingsDocs.mjs.json
 @@ -0,0 +1,4 @@
 +[
 +{"key":"57ab014722236123","at":"+161,2","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
-+{"key":"cc6510ca7c97a739","at":"+196,8","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"}
++{"key":"d31367bc4409564f","at":"+196,9","box":"b","what":"One class changed in a shared settings document, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
 index c30d872a3094ecb8f6815d5a68f28f837907c261..3d917fe25a1ed55a25b64598aecad1e1d616a2ad 100644
@@ -91,7 +107,7 @@ index c30d872a3094ecb8f6815d5a68f28f837907c261..3d917fe25a1ed55a25b64598aecad1e1
 +{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
-index 080d23decee4181796899c8a52c47cab704bf63d..4d661aae128b39d0bd079430e35985bad128150e 100644
+index 8b767d7b18b3043b95e3d9bb60e7d57572ad8da6..5897aac77e8a90655cf8c23ccf42fb7130194bb6 100644
 --- a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
 @@ -1,7 +1,9 @@
@@ -99,9 +115,9 @@ index 080d23decee4181796899c8a52c47cab704bf63d..4d661aae128b39d0bd079430e35985ba
  {"key":"0c976f045e924be8","at":"+4,3","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
 +{"key":"108e9a62a042b6f3","at":"+22,2","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
 +{"key":"22a4c5258329984e","at":"+26,15","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
- {"key":"68bd1032238de6da","at":"+54,21","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
--{"key":"6c5eadfd7e224a79","at":"+22","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
- {"key":"84433a2ed527b0ac","at":"+20","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
+ {"key":"663f54797f63d694","at":"+71,44","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+-{"key":"6c5eadfd7e224a79","at":"+22","box":"b","what":"A lesson's rules and time given to a late answer afterwards; notes/teacher-settings-step-4.md"},
+ {"key":"9ff251d17d85c8a1","at":"+20","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
 +{"key":"cc7130c9d0b3f83c","at":"+43","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
  {"key":"fee13cdefc986b88","at":"+1,50 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
  ]
@@ -239,7 +255,7 @@ index 0000000000000000000000000000000000000000..761765e2b7daf186fc14a07a309e0fa9
 +  return { saved: true };
 +};
 diff --git a/functions/shared/sharedSettingsDocs.mjs b/functions/shared/sharedSettingsDocs.mjs
-index 36c94f0a43afd4d81e51a6dde2231b67379ef49a..475210e87ab464da2f3df3f23ff1c4108c99b72c 100644
+index 36c94f0a43afd4d81e51a6dde2231b67379ef49a..e4372a607adf276493860f3191f84dd9940fe8e7 100644
 --- a/functions/shared/sharedSettingsDocs.mjs
 +++ b/functions/shared/sharedSettingsDocs.mjs
 @@ -158,6 +158,8 @@ const placesFor = (db, name, context, { forWrite = false } = {}) => {
@@ -251,17 +267,18 @@ index 36c94f0a43afd4d81e51a6dde2231b67379ef49a..475210e87ab464da2f3df3f23ff1c410
   * each as described at STEP 3 above.
   */
  export const sharedSettingsDocs = (db) => {
-@@ -191,5 +193,13 @@ export const sharedSettingsDocs = (db) => {
+@@ -191,5 +193,14 @@ export const sharedSettingsDocs = (db) => {
        const [written] = await batch.commit();
        return written;
      },
 +    // Each place is changed from what IT holds: one district's part must not replace the shared document's others.
++    // Where the shared document is another district's (placesFor gives none), only the district's own copy is.
 +    txChange: async (transaction, name, change) => {
 +      const { shared, own } = placesFor(db, name, context(), { forWrite: true });
-+      const [sharedNow, ownNow] = await Promise.all([transaction.get(shared), own ? transaction.get(own) : null]);
++      const [sharedNow, ownNow] = await Promise.all([shared ? transaction.get(shared) : null, own ? transaction.get(own) : null]);
 +      const dataOf = (snapshot) => (snapshot?.exists ? snapshot.data() || {} : null);
 +      if (own) transaction.set(own, change(dataOf(ownNow) ?? dataOf(sharedNow) ?? {}));
-+      transaction.set(shared, change(dataOf(sharedNow) ?? {}));
++      if (shared) transaction.set(shared, change(dataOf(sharedNow) ?? {}));
 +    },
    });
  };
@@ -286,10 +303,10 @@ index 31a77d1120f4f17d08269a84650058d6ec2ddd5c..032dbe41a585f8c99e722008f34e498e
 +export const OWN_CLASS_CHOICES = false;
 +export const ownClassChoicesOn = () => (globalThis.__OWN_CLASS_CHOICES__ ?? OWN_CLASS_CHOICES) === true;
 diff --git a/functions/teachingSettingsFunctions.js b/functions/teachingSettingsFunctions.js
-index 2a4f597ae8ad6bbf1ecca2d9b96f202a0eb64179..0ec349cf9f2d293d7cc2b81b9a996bc7b93d9174 100644
+index d901baeabcd267cf7c88ffe4afe734fb957f5326..89449a540193d15724ca5d630237f2dac725dfe5 100644
 --- a/functions/teachingSettingsFunctions.js
 +++ b/functions/teachingSettingsFunctions.js
-@@ -21,10 +21,27 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+@@ -21,10 +21,27 @@ const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/
  const { onCall, HttpsError } = require("firebase-functions/v2/https");
  const logger = require("firebase-functions/logger");
  const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");

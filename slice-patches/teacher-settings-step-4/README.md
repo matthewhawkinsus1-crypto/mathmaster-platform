@@ -5,7 +5,7 @@ The page: `docs/handoffs/lanes/teacher-settings-step-4.md`. Everything is behind
 | Patch | sha256 | Tree |
 |---|---|---|
 | (the base: step 2's end tree) | | `9ca5d69e4a7290eaa1d0f6a611a90d666bfd05ee` |
-| `01-late-points.patch` | `246678702106733f6bd2549b9599f5915aa27886fcb47b330ac748f2789ad8d0` | `4568681ec167684cdb587a480f24bec70e80aee5` |
+| `01-late-points.patch` | `87b0e6140fe5a12df51a702e3b5f28ab1a9028cea366f490556e1acd0fd2b1a0` | `cce0a13782c0d3affd7851c035172f0466910c43` |
 
 ## Before the switch is turned on
 
@@ -17,18 +17,19 @@ The page: `docs/handoffs/lanes/teacher-settings-step-4.md`. Everything is behind
 
 ## Results on the end tree
 
+Cut again after the audit's CHANGES: when an answer counts as given, points given back when time is given afterwards by any road, and the words for part credit.
+
 | Check | Result |
 |---|---|
-| Full platform suite, in 16 shards | exit 0: 24,742 tests, 24,740 pass, 2 skipped, 0 fail |
-| Emulator: Live Challenge finish, grade authority, stored grade records | 859, 14 and 35 pass, 0 fail |
+| Full platform suite | not run on this tree alone; it runs on step 5's, which holds all of this |
+| Late points against the real server functions | 6 of 6 |
+| Emulator: Live Challenge finish, grade authority, stored grade records | 864, 14 and 35 pass, 0 fail |
 | Emulator: the record's district, callable boundaries, Classroom returns | 15, 153 and 6 pass, 0 fail |
-| Browser walk, switched on: laptop and phone, axe and sideways scroll | 28 of 28 (run before the last recut, which changed only step 2's own files) |
-| Broken on purpose | 12 of 12 caught |
+| Browser walk, switched on: laptop and phone, axe and sideways scroll | 28 of 28 |
+| Broken on purpose | 20 of 20 caught, one after a test was added for it |
 | Switch ledger; lint | 0; no error |
 | Build, switch off | byte for byte step 2's, 779 files |
 
-**The last recut** changed only `scripts/lib/upwardRegrade.mjs`, a script an operator runs by hand, and its test. The emulator groups, the walk and the builds ran just before it, and use neither file.
-
 ## First load, gzip bytes
 
-Off: sign-in 137,451, student Home 665,676, teacher Home 784,157. The same as step 2. On: 137,491, 667,606 and 786,588.
+Off: sign-in 137,451, student Home 665,676, teacher Home 784,157. The same as step 2. On: 137,481, 667,135 and 786,122.
