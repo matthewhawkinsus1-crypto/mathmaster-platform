@@ -1,0 +1,98 @@
+diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
+index cea1fee97..d7a834d55 100644
+--- a/functions/lib/districtRequest.js
++++ b/functions/lib/districtRequest.js
+@@ -474,6 +474,7 @@ async function anchorEntry(where) {
+   const kept = recordAnchors.get(where);
+   if (kept && Date.now() < kept.expiresAt) return kept;
+   let district;
++  let missing = false;
+   let teachers = [];
+   if (where.startsWith(ACCOUNT_ANCHOR)) {
+     // A uid: its account's email's staff record, itself an anchor kept a minute.
+@@ -481,6 +482,7 @@ async function anchorEntry(where) {
+     district = staff ? await anchorDistrict(staff) : null;
+   } else {
+     const read = await readRecordAnchor(where);
++    missing = !read;
+     const value = read?.[DISTRICT_FIELD];
+     district = typeof value === "string" && value !== "" ? value : null;
+     if (read && where.startsWith("classes/")) {
+@@ -489,7 +491,7 @@ async function anchorEntry(where) {
+     }
+   }
+   while (recordAnchors.size >= RECORD_ANCHOR_CACHE_LIMIT) recordAnchors.delete(recordAnchors.keys().next().value);
+-  const entry = { district, teachers, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS };
++  const entry = { district, teachers, missing, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS };
+   recordAnchors.set(where, entry);
+   return entry;
+ }
+@@ -537,18 +539,25 @@ async function anchorsOf(where, data) {
+  * trigger does not see its writer, and no author field is written by the server on every save path (the
+  * finding in docs/plans/switch-ledger/notes/r2-sign-in-district.md). Null when refused.
+  */
++async function onlyKnownDistrict(tenancy) {
++  if (tenancy.districtTenancy().knownDistrictsFromRecords) return null;
++  const known = await readProgramDistrictIds();
++  return known.length === 1 ? known[0] : null;
++}
+ async function assignmentAnchorsDistrict(anchors, tenancy) {
+-  const classes = anchors.filter((anchor) => anchor.startsWith("classes/"));
++  const classes = [];
++  for (const anchor of anchors.filter((name) => name.startsWith("classes/"))) {
++    // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
++    if (!(await anchorEntry(anchor)).missing) classes.push(anchor);
++  }
+   const teachers = anchors.filter((anchor) => !anchor.startsWith("classes/"));
+   let district;
+   if (classes.length) {
+     district = await anchorsDistrict(classes);
+     if (!district) return null;
+   } else {
+-    if (tenancy.districtTenancy().knownDistrictsFromRecords) return null;
+-    const known = await readProgramDistrictIds();
+-    if (known.length !== 1) return null;
+-    [district] = known;
++    district = await onlyKnownDistrict(tenancy);
++    if (!district) return null;
+   }
+   for (const teacher of teachers) {
+     // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
+@@ -614,10 +623,17 @@ const STUDENT_CLASS_TAUGHT_BY_ANOTHER = "This student's roster record names a cl
+ async function rowTeacherTeachesItsClasses(record, anchors) {
+   if (!rosterMembership) rosterMembership = await import("../shared/rosterMembership.mjs");
+   const named = rosterMembership.teachersOfStudent(record).map((teacher) => teacher.email);
++  const only = await onlyKnownDistrict(await loadTenancy());
++  const agrees = (teachers) => named.some((email) => teachers.includes(email)) || (only !== null && !named.length && !teachers.length);
+   for (const anchor of anchors) {
+     // eslint-disable-next-line no-await-in-loop -- a class or two at most; each already read and kept
+-    const { teachers } = await anchorEntry(anchor);
+-    if (!named.some((email) => teachers.includes(email))) return false;
++    let { teachers } = await anchorEntry(anchor);
++    if (!agrees(teachers)) {
++      recordAnchors.delete(anchor);
++      // eslint-disable-next-line no-await-in-loop
++      ({ teachers } = await anchorEntry(anchor));
++    }
++    if (!agrees(teachers)) return false;
+   }
+   return true;
+ }
+@@ -634,7 +650,7 @@ async function studentRecordFromClass(record) {
+   if (!await studentDistrictFromClassOn()) return record;
+   if (record === null || record === undefined) return record;
+   const anchors = await anchorsOf("grades/student", record);
+-  const anchored = await anchorsDistrict(anchors);
++  const anchored = anchors.length ? await anchorsDistrict(anchors) : await onlyKnownDistrict(loaded);
+   if (!anchored) throw new HttpsError("permission-denied", STUDENT_CLASS_HAS_NO_DISTRICT);
+   // Before anything else is said of the class's district (whether it is active, or known here): a class taught by
+   // another teacher than the row names gives this row no district at all.
+@@ -740,7 +756,7 @@ function withRecordDistrict(name, handler) {
+       const anchors = await anchorsOf(where, typeof snapshot?.data === "function" ? snapshot.data() : null);
+       if (anchors !== undefined) {
+         const anchor = anchors.length ? anchors.join(", ") : null;
+-        const anchored = String(where).startsWith("assignments/") ? await assignmentAnchorsDistrict(anchors, loaded) : await anchorsDistrict(anchors);
++        const anchored = String(where).startsWith("assignments/") ? await assignmentAnchorsDistrict(anchors, loaded) : (anchors.length ? await anchorsDistrict(anchors) : await onlyKnownDistrict(loaded));
+         if (!anchored) {
+           const none = "no class";
+           logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? none}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
