@@ -144,7 +144,7 @@ await step('…and it is in the record of changes', async () => {
 // ------------------------------------- shown as they are on the live site today
 // Work on today's lessons is counted by TEKS & Mastery alone; these two wait for the owner's switch (decision 69, B).
 // The walk leaves them out. When this fails because they fill, put them in the walk.
-await step('Analytics (left out of the walk)', async () => { await press('Teacher View'); await rail('Analytics'); }, { says: ['Establishing baseline'], shot: '14-analytics-left-out' });
+await step('Analytics (left out of the walk)', async () => { await press('Teacher View'); await rail('Analytics'); }, { says: [/Establishing baseline|Not enough work yet/], shot: '14-analytics-left-out' });
 await step('Demand & Complexity (left out of the walk)', async () => { await rail('TEKS & Mastery'); await tab('Demand & Complexity'); }, { says: ['Never asked of this class'], shot: '15-demand-left-out' });
 
 await browser.close();

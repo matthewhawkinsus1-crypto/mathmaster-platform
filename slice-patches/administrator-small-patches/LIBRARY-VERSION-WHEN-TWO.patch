@@ -1,0 +1,91 @@
+diff --git a/docs/plans/switch-ledger/notes/library-version-when-two.md b/docs/plans/switch-ledger/notes/library-version-when-two.md
+new file mode 100644
+index 000000000..bf3d34f21
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/library-version-when-two.md
+@@ -0,0 +1,11 @@
++# The Library names a version once there are two (lane: demo school administrator)
++
++Box **a**, a visible change with no switch. **NEEDS THE OWNER'S YES.** The Library's half of polish walk row 25; `ASSIGNMENT-ROWS` (audited, the owner said yes) does the same on Assignments.
++
++**Where:** Library, the classic teacher view. The new view already does this.
++
++**What was wrong:** every lesson carried "Content V1", also when there was no other version. A lesson never copied from another says nothing by it.
++
++**What changes:** "Content V2" and "CURRENT" show only on a lesson that has more than one version, beside its "Version History" button.
++
++Held by `tests/platform/libraryVersionWhenTwo.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+index 13e4d4911..7d04d0e60 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -3,9 +3,11 @@
+ {"key":"2d5b02ccd7e6c539","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"62411886037d222f","at":"+427,2","box":"a","what":"NEEDS THE OWNER'S YES: the classic Library names a lesson's version once there are two (notes/library-version-when-two.md)"},
+ {"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"8405ea9ad6454dd8","at":"+22,3","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+ {"key":"89154a2fd686198c","at":"+437","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
++{"key":"9bc5effdbd19be99","at":"+431","box":"a","what":"NEEDS THE OWNER'S YES: the classic Library names a lesson's version once there are two (notes/library-version-when-two.md)"},
+ {"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"c08e7d44464a5750","at":"+420,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 150f85ed6..78bb8e8d0 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -424,10 +424,11 @@ export default function AssignmentLibrary({
+                     </button>
+                   </div>
+                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 4 }}>
+-                    {!nv && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, padding: '2px 6px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>
++                    {/* Which version it is matters once there are two (as the new view has it, below). */}
++                    {!nv && hasVersionHistory && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, padding: '2px 6px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>
+                       {contentVersionLabel(assignment)}
+                     </span>}
+-                    {!nv && lineage.familyId && <span style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, padding: '2px 6px', borderRadius: 999, background: lineage.releaseStatus === 'superseded' ? 'var(--mm-surface-control)' : 'var(--mm-success-bg)', color: lineage.releaseStatus === 'superseded' ? 'var(--mm-text-muted)' : 'var(--mm-success-text)' }}>
++                    {!nv && hasVersionHistory && <span style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, padding: '2px 6px', borderRadius: 999, background: lineage.releaseStatus === 'superseded' ? 'var(--mm-surface-control)' : 'var(--mm-success-bg)', color: lineage.releaseStatus === 'superseded' ? 'var(--mm-text-muted)' : 'var(--mm-success-text)' }}>
+                       {lineage.releaseStatus === 'superseded' ? 'SUPERSEDED' : 'CURRENT'}
+                     </span>}
+                     {hasVersionHistory && <button
+diff --git a/tests/platform/libraryVersionWhenTwo.test.mjs b/tests/platform/libraryVersionWhenTwo.test.mjs
+new file mode 100644
+index 000000000..0c7b5d12a
+--- /dev/null
++++ b/tests/platform/libraryVersionWhenTwo.test.mjs
+@@ -0,0 +1,34 @@
++// THE LIBRARY NAMES A LESSON'S VERSION ONCE THERE ARE TWO
++// (docs/plans/switch-ledger/notes/library-version-when-two.md).
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++
++const lesson = (id, contentLineage) => ({ id, title: `Lesson ${id}`, folder: '', questions: [], ...(contentLineage ? { contentLineage } : {}) });
++const draw = async (assignments) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  const { default: Library } = await vite.ssrLoadModule('/src/AssignmentLibraryBase.jsx');
++  return renderToStaticMarkup(React.createElement(Library, { assignments, folders: [], onNavigateToAssignments() {} }));
++};
++
++test('a lesson with one version carries no version label', async () => {
++  const html = await draw([lesson('one'), lesson('two', { familyId: 'solo', version: 1, releaseStatus: 'current' })]);
++  assert.match(html, /Lesson one/);
++  assert.match(html, /Lesson two/);
++  assert.doesNotMatch(html, /Content V\d|>\s*CURRENT/);
++});
++
++test('a lesson with two versions still says which it is, and offers its history', async () => {
++  const html = await draw([
++    lesson('old', { familyId: 'pair', version: 1, releaseStatus: 'superseded' }),
++    lesson('new', { familyId: 'pair', version: 2, releaseStatus: 'current' }),
++  ]);
++  assert.match(html, /Content V2/);
++  assert.match(html, /CURRENT/);
++  assert.match(html, /Version History/i);
++});

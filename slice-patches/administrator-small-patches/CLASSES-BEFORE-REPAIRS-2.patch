@@ -1,0 +1,580 @@
+diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md b/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md
+new file mode 100644
+index 000000000..18401aa5d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md
+@@ -0,0 +1,18 @@
++# Administration opens on classes (lane: polish top twenty)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 159.
++
++**Where:** Administration, Classes & rosters.
++
++**What was wrong:** The first screen was one-off repairs; "Create a class" was far below.
++
++| Today | Proposed |
++| --- | --- |
++| Order: failures and crash reporting, four repair boxes, then classes | Order: classes, then the four repair boxes, then failures and crash reporting. A crash that needs a look today is said first, above the classes |
++| If the crash counts cannot be read: the reason alone, in the Crash reporting box, and "No failures have been reported." beside it | "Crash counts could not be read:" and the reason, above the classes, once; "No failures have been reported." is not said |
++
++**What does not change:** Every box, button and other word, and who can open the page. **The owner's other choice (form B), not built:** move the repairs to a page of their own.
++
++**One thing in the code that nobody sees:** in Crash reporting, the fold "Exactly what is sent…" sits inside the fold "Change what devices send". It is now drawn only while the outer one is open. Closed, it still took a place below the end of the page, because this box is now last, and CI's large-text check counted that as cut-off words.
++
++**Cut again for the fourth set** (lane: demo school administrator, `CLASSES-BEFORE-REPAIRS-2`): the same change, joined to "Your school" and to the page's newer words ("Accounts & sign-in"). One browser check, `tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs`, scrolled to the roster check to reach the top of the page; it now scrolls to "Create a class", which is there instead.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+index d09980ee3..3b4cbc371 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
++{"key":"631a7b4764ed2dbc","at":"+110","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
+ {"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+index fb238fc3b..baafdfda8 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -1,10 +1,12 @@
+ [
+ {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
++{"key":"1fdb74d9d894d7ee","at":"+526,0","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
+ {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+ {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
++{"key":"81ca73e5d6f4729e","at":"+160,162","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
+ {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+ {"key":"a57140446ded0c34","at":"+38,13","box":"a","what":"The administrator's answer is seen where they are, approved in batch eight; main does not load the notice here yet, so the join loads it (notes/admin-answer-in-sight.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json b/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json
+new file mode 100644
+index 000000000..49686b8b5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"25fe3f9c585cafbb","at":"+66","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"3b7fc38aa9e18dd1","at":"+152","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"4862c581930ded60","at":"+221","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"511454f37d071dd2","at":"+132,13","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"7d11a99f7bd7e943","at":"+235","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"a2191261b7ccfc0b","at":"+63","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"c2b982e78a5e554e","at":"+209,2","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"d4fa87cf46786be5","at":"+198","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"}
++]
+diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
+index 6b6d4b527..df9153749 100644
+--- a/src/app/teacher/administrationView.jsx
++++ b/src/app/teacher/administrationView.jsx
+@@ -107,7 +107,7 @@ export function renderAdministration(scope) {
+                 left in the build. */}
+             {globalThis.__YOUR_SCHOOL__ && adminTab === 'school'
+               ? <ClassesAdmin.YourSchool onOpenSection={setAdminTab} onOpenScreen={(tab) => { setTeacherWorkspaceMode('teacher'); setTeacherTab(tab); }} />
+-              : adminTab === 'classes' && <><PlatformHealth /><ClassesAdmin /></>}
++              : adminTab === 'classes' && <PlatformHealth><ClassesAdmin /></PlatformHealth>}
+             {adminTab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="admin" onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
+             {adminTab === 'coverage' && <PathCoverageAudit />}
+             {adminTab === 'ai' && <AssignmentAiHealth />}
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index e5f4369de..c96470664 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -157,6 +157,168 @@ export default function ClassesAdmin() {
+       {error && <div ref={answerRef} role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
+       {status && <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
+ 
++      {/* --- Create / edit a class ------------------------------------------- */}
++      <section style={card}>
++        <h3 style={{ margin: '0 0 4px' }}>{draft.classId ? 'Edit class' : 'Create a class'}</h3>
++        <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
++          The class decides the course and rigor its students learn under, and the teacher who sees them. Two teachers may
++          each have a third-period class — the period is a schedule label, not the class's identity.
++        </p>
++        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 12, alignItems: 'end' }}>
++          <label style={field}>CLASS NAME
++            <input style={{ ...input, width: '100%', marginTop: 4 }} value={draft.name} placeholder="Algebra I — 3rd Period" onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
++          </label>
++          <label style={field}>COURSE
++            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.course} onChange={(event) => setDraft({ ...draft, course: event.target.value })}>
++              {COURSES.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}
++            </select>
++          </label>
++          <label style={field}>COURSE LEVEL
++            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.courseLevel} onChange={(event) => setDraft({ ...draft, courseLevel: event.target.value })}>
++              {COURSE_LEVELS.map((level) => <option key={level.id} value={level.id}>{level.label}</option>)}
++            </select>
++          </label>
++          <label style={field}>PERIOD
++            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.period} onChange={(event) => setDraft({ ...draft, period: event.target.value })}>
++              {DEFAULT_PERIODS.map((period) => <option key={period} value={period}>{period}</option>)}
++              <option value="Unassigned">Unassigned</option>
++            </select>
++          </label>
++          <label style={field}>TEACHER OF RECORD
++            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.teacherOfRecord} onChange={(event) => setDraft({ ...draft, teacherOfRecord: event.target.value })}>
++              <option value="">No teacher yet</option>
++              {teachers.map((email) => <option key={email} value={email}>{email}</option>)}
++            </select>
++          </label>
++        </div>
++        <div style={{ display: 'flex', gap: 9, marginTop: 16, flexWrap: 'wrap' }}>
++          <button type="button" style={{ ...primary, opacity: busy === 'save-class' ? 0.6 : 1 }} disabled={busy === 'save-class'} onClick={saveDraft}>
++            {busy === 'save-class' ? 'Saving…' : draft.classId ? 'Save changes' : 'Create class'}
++          </button>
++          {draft.classId && <button type="button" style={quiet} onClick={() => setDraft(EMPTY_CLASS)}>Cancel</button>}
++          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>Add a teacher under Accounts &amp; sign-in before assigning one.</span>}
++        </div>
++      </section>
++
++      {/* --- The classes ------------------------------------------------------ */}
++      <section style={card}>
++        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
++          <h3 style={{ margin: 0 }}>Classes</h3>
++          <div style={{ display: 'flex', gap: 9, alignItems: 'center', flexWrap: 'wrap' }}>
++            <label style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)', display: 'flex', gap: 6, alignItems: 'center' }}>
++              <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
++              Show archived
++            </label>
++            <button type="button" style={quiet} onClick={refresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button>
++          </div>
++        </div>
++
++        {loading && <p style={{ color: 'var(--mm-text-muted)' }}>Loading classes…</p>}
++        {!loading && visibleClasses.length === 0 && <p style={{ color: 'var(--mm-text-muted)' }}>No classes yet. Create one above.</p>}
++
++        <div style={{ display: 'grid', gap: 10 }}>
++          {visibleClasses.map((entry) => {
++            const count = countsByClass[entry.classId] || 0;
++            const archived = entry.status === 'archived';
++            return (
++              <div key={entry.classId} style={{ padding: '13px 15px', border: `1px solid ${selectedClassId === entry.classId ? '#1a73e8' : 'var(--mm-border-soft)'}`, borderRadius: 10, background: archived ? 'var(--mm-surface-sunken)' : 'var(--mm-surface)' }}>
++                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
++                  <div style={{ minWidth: 0 }}>
++                    <strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>{entry.name}</strong>
++                    <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 3 }}>
++                      {courseLabel(entry.course)} · {courseLevelLabel(entry.courseLevel)} · {entry.period} ·{' '}
++                      {entry.teacherOfRecord || <span style={{ color: 'var(--mm-error-text)' }}>no teacher of record</span>} · {count} student{count === 1 ? '' : 's'}
++                    </div>
++                  </div>
++                  <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' }}>
++                    {archived && <span style={pill('var(--mm-surface-control)', 'var(--mm-text)')}>Archived</span>}
++                    {entry.courseLevel === 'honors' && <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>Honors</span>}
++                    <button type="button" style={quiet} onClick={() => setSelectedClassId(selectedClassId === entry.classId ? '' : entry.classId)}>
++                      {selectedClassId === entry.classId ? 'Hide roster' : 'Manage roster'}
++                    </button>
++                    <button type="button" style={quiet} onClick={() => editClass(entry)}>Edit</button>
++                    {archived
++                      ? <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'restore'), `${entry.name} restored.`)}>Restore</button>
++                      : <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'archive'), `${entry.name} archived. Its roster and history are kept.`)}>Archive</button>}
++                    <button type="button" style={danger} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'delete'), `${entry.name} deleted.`)}>Delete</button>
++                  </div>
++                </div>
++
++                {selectedClassId === entry.classId && (
++                  <div style={{ marginTop: 14, paddingTop: 13, borderTop: '1px solid var(--mm-border-soft)' }}>
++                    <h4 style={{ margin: '0 0 9px', fontSize: 'calc(14 * var(--mm-px))' }}>Roster · {entry.name}</h4>
++                    {roster.length === 0 && <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No students in this class yet. Add one from the unassigned list below, or move one from another class.</p>}
++                    <div style={{ display: 'grid', gap: 7 }}>
++                      {roster.map((student) => (
++                        <StudentRow
++                          key={student.studentId}
++                          student={student}
++                          classes={visibleClasses}
++                          busy={busy}
++                          removalKinds={removalKinds}
++                          confirming={confirming}
++                          setConfirming={setConfirming}
++                          onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} is now in ${classes.find((c) => c.classId === result.classId)?.name || 'no class'}.`)}
++                          onRemove={() => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: '' }), `${formatStudentLabel(student, { includeId: true })} was removed from ${entry.name}. The account and all of its work are untouched.`)}
++                          onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
++                        />
++                      ))}
++                    </div>
++                  </div>
++                )}
++              </div>
++            );
++          })}
++        </div>
++      </section>
++
++      {/* --- Students nobody has placed --------------------------------------- */}
++      <section style={card}>
++        <h3 style={{ margin: '0 0 4px' }}>Students without a class{unassigned.length ? ` (${unassigned.length})` : ''}</h3>
++        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
++          A student with no class receives no assignments and has no course, so My Math Path cannot tell whether they are an
++          Algebra I or Algebra II learner. These need resolving.
++        </p>
++        {unassigned.length === 0 && <p style={{ color: 'var(--mm-success-text)', fontWeight: 700 }}>Every student is in a class.</p>}
++        <div style={{ display: 'grid', gap: 7 }}>
++          {unassigned.map((student) => (
++            <StudentRow
++              key={student.studentId}
++              student={student}
++              classes={visibleClasses.filter((entry) => entry.status !== 'archived')}
++              busy={busy}
++              removalKinds={removalKinds}
++              confirming={confirming}
++              setConfirming={setConfirming}
++              onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} added to ${classes.find((c) => c.classId === result.classId)?.name || 'a class'}.`)}
++              onRemove={null}
++              onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
++            />
++          ))}
++        </div>
++      </section>
++
++      {/* What each removal actually costs, stated once rather than in a dialog
++          nobody reads. */}
++      <section style={{ ...card, background: 'var(--mm-surface-sunken)' }}>
++        <h3 style={{ margin: '0 0 10px', fontSize: 'calc(15 * var(--mm-px))' }}>What each removal means</h3>
++        <div style={{ display: 'grid', gap: 9 }}>
++          {removalKinds.map((kind) => (
++            <div key={kind.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
++              <strong style={{ minWidth: 150 }}>{kind.label}</strong>
++              <span style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', flex: '1 1 320px', lineHeight: 1.5 }}>{kind.summary}</span>
++              {kind.destroysHistory
++                ? <span style={pill('var(--mm-error-bg)', 'var(--mm-error-text)')}>Cannot be undone</span>
++                : <span style={pill('var(--mm-success-bg)', 'var(--mm-success-text)')}>Reversible</span>}
++            </div>
++          ))}
++        </div>
++        <p style={{ margin: '12px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
++          Permanent deletion lives with the student account under Accounts &amp; sign-in, and asks for the student ID to be typed.
++        </p>
++      </section>
++
++      {/* One-off checks and repairs, below the work an administrator comes for. */}
+       {/* The migration is the deployment gate for the scoped security rule, so
+           it reports rather than just runs, and it can be re-run safely. */}
+       <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
+@@ -362,167 +524,6 @@ export default function ClassesAdmin() {
+           backfill to retiring and stripping the shared copy, with restore
+           (docs/architecture/student-assignment-overrides.md §11). */}
+       <StudentControlsMigrationCard />
+-
+-      {/* --- Create / edit a class ------------------------------------------- */}
+-      <section style={card}>
+-        <h3 style={{ margin: '0 0 4px' }}>{draft.classId ? 'Edit class' : 'Create a class'}</h3>
+-        <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+-          The class decides the course and rigor its students learn under, and the teacher who sees them. Two teachers may
+-          each have a third-period class — the period is a schedule label, not the class's identity.
+-        </p>
+-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 12, alignItems: 'end' }}>
+-          <label style={field}>CLASS NAME
+-            <input style={{ ...input, width: '100%', marginTop: 4 }} value={draft.name} placeholder="Algebra I — 3rd Period" onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+-          </label>
+-          <label style={field}>COURSE
+-            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.course} onChange={(event) => setDraft({ ...draft, course: event.target.value })}>
+-              {COURSES.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}
+-            </select>
+-          </label>
+-          <label style={field}>COURSE LEVEL
+-            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.courseLevel} onChange={(event) => setDraft({ ...draft, courseLevel: event.target.value })}>
+-              {COURSE_LEVELS.map((level) => <option key={level.id} value={level.id}>{level.label}</option>)}
+-            </select>
+-          </label>
+-          <label style={field}>PERIOD
+-            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.period} onChange={(event) => setDraft({ ...draft, period: event.target.value })}>
+-              {DEFAULT_PERIODS.map((period) => <option key={period} value={period}>{period}</option>)}
+-              <option value="Unassigned">Unassigned</option>
+-            </select>
+-          </label>
+-          <label style={field}>TEACHER OF RECORD
+-            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.teacherOfRecord} onChange={(event) => setDraft({ ...draft, teacherOfRecord: event.target.value })}>
+-              <option value="">No teacher yet</option>
+-              {teachers.map((email) => <option key={email} value={email}>{email}</option>)}
+-            </select>
+-          </label>
+-        </div>
+-        <div style={{ display: 'flex', gap: 9, marginTop: 16, flexWrap: 'wrap' }}>
+-          <button type="button" style={{ ...primary, opacity: busy === 'save-class' ? 0.6 : 1 }} disabled={busy === 'save-class'} onClick={saveDraft}>
+-            {busy === 'save-class' ? 'Saving…' : draft.classId ? 'Save changes' : 'Create class'}
+-          </button>
+-          {draft.classId && <button type="button" style={quiet} onClick={() => setDraft(EMPTY_CLASS)}>Cancel</button>}
+-          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>Add a teacher under Accounts &amp; sign-in before assigning one.</span>}
+-        </div>
+-      </section>
+-
+-      {/* --- The classes ------------------------------------------------------ */}
+-      <section style={card}>
+-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
+-          <h3 style={{ margin: 0 }}>Classes</h3>
+-          <div style={{ display: 'flex', gap: 9, alignItems: 'center', flexWrap: 'wrap' }}>
+-            <label style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)', display: 'flex', gap: 6, alignItems: 'center' }}>
+-              <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
+-              Show archived
+-            </label>
+-            <button type="button" style={quiet} onClick={refresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button>
+-          </div>
+-        </div>
+-
+-        {loading && <p style={{ color: 'var(--mm-text-muted)' }}>Loading classes…</p>}
+-        {!loading && visibleClasses.length === 0 && <p style={{ color: 'var(--mm-text-muted)' }}>No classes yet. Create one above.</p>}
+-
+-        <div style={{ display: 'grid', gap: 10 }}>
+-          {visibleClasses.map((entry) => {
+-            const count = countsByClass[entry.classId] || 0;
+-            const archived = entry.status === 'archived';
+-            return (
+-              <div key={entry.classId} style={{ padding: '13px 15px', border: `1px solid ${selectedClassId === entry.classId ? '#1a73e8' : 'var(--mm-border-soft)'}`, borderRadius: 10, background: archived ? 'var(--mm-surface-sunken)' : 'var(--mm-surface)' }}>
+-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+-                  <div style={{ minWidth: 0 }}>
+-                    <strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>{entry.name}</strong>
+-                    <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 3 }}>
+-                      {courseLabel(entry.course)} · {courseLevelLabel(entry.courseLevel)} · {entry.period} ·{' '}
+-                      {entry.teacherOfRecord || <span style={{ color: 'var(--mm-error-text)' }}>no teacher of record</span>} · {count} student{count === 1 ? '' : 's'}
+-                    </div>
+-                  </div>
+-                  <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' }}>
+-                    {archived && <span style={pill('var(--mm-surface-control)', 'var(--mm-text)')}>Archived</span>}
+-                    {entry.courseLevel === 'honors' && <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>Honors</span>}
+-                    <button type="button" style={quiet} onClick={() => setSelectedClassId(selectedClassId === entry.classId ? '' : entry.classId)}>
+-                      {selectedClassId === entry.classId ? 'Hide roster' : 'Manage roster'}
+-                    </button>
+-                    <button type="button" style={quiet} onClick={() => editClass(entry)}>Edit</button>
+-                    {archived
+-                      ? <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'restore'), `${entry.name} restored.`)}>Restore</button>
+-                      : <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'archive'), `${entry.name} archived. Its roster and history are kept.`)}>Archive</button>}
+-                    <button type="button" style={danger} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'delete'), `${entry.name} deleted.`)}>Delete</button>
+-                  </div>
+-                </div>
+-
+-                {selectedClassId === entry.classId && (
+-                  <div style={{ marginTop: 14, paddingTop: 13, borderTop: '1px solid var(--mm-border-soft)' }}>
+-                    <h4 style={{ margin: '0 0 9px', fontSize: 'calc(14 * var(--mm-px))' }}>Roster · {entry.name}</h4>
+-                    {roster.length === 0 && <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No students in this class yet. Add one from the unassigned list below, or move one from another class.</p>}
+-                    <div style={{ display: 'grid', gap: 7 }}>
+-                      {roster.map((student) => (
+-                        <StudentRow
+-                          key={student.studentId}
+-                          student={student}
+-                          classes={visibleClasses}
+-                          busy={busy}
+-                          removalKinds={removalKinds}
+-                          confirming={confirming}
+-                          setConfirming={setConfirming}
+-                          onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} is now in ${classes.find((c) => c.classId === result.classId)?.name || 'no class'}.`)}
+-                          onRemove={() => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: '' }), `${formatStudentLabel(student, { includeId: true })} was removed from ${entry.name}. The account and all of its work are untouched.`)}
+-                          onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
+-                        />
+-                      ))}
+-                    </div>
+-                  </div>
+-                )}
+-              </div>
+-            );
+-          })}
+-        </div>
+-      </section>
+-
+-      {/* --- Students nobody has placed --------------------------------------- */}
+-      <section style={card}>
+-        <h3 style={{ margin: '0 0 4px' }}>Students without a class{unassigned.length ? ` (${unassigned.length})` : ''}</h3>
+-        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+-          A student with no class receives no assignments and has no course, so My Math Path cannot tell whether they are an
+-          Algebra I or Algebra II learner. These need resolving.
+-        </p>
+-        {unassigned.length === 0 && <p style={{ color: 'var(--mm-success-text)', fontWeight: 700 }}>Every student is in a class.</p>}
+-        <div style={{ display: 'grid', gap: 7 }}>
+-          {unassigned.map((student) => (
+-            <StudentRow
+-              key={student.studentId}
+-              student={student}
+-              classes={visibleClasses.filter((entry) => entry.status !== 'archived')}
+-              busy={busy}
+-              removalKinds={removalKinds}
+-              confirming={confirming}
+-              setConfirming={setConfirming}
+-              onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} added to ${classes.find((c) => c.classId === result.classId)?.name || 'a class'}.`)}
+-              onRemove={null}
+-              onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
+-            />
+-          ))}
+-        </div>
+-      </section>
+-
+-      {/* What each removal actually costs, stated once rather than in a dialog
+-          nobody reads. */}
+-      <section style={{ ...card, background: 'var(--mm-surface-sunken)' }}>
+-        <h3 style={{ margin: '0 0 10px', fontSize: 'calc(15 * var(--mm-px))' }}>What each removal means</h3>
+-        <div style={{ display: 'grid', gap: 9 }}>
+-          {removalKinds.map((kind) => (
+-            <div key={kind.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
+-              <strong style={{ minWidth: 150 }}>{kind.label}</strong>
+-              <span style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', flex: '1 1 320px', lineHeight: 1.5 }}>{kind.summary}</span>
+-              {kind.destroysHistory
+-                ? <span style={pill('var(--mm-error-bg)', 'var(--mm-error-text)')}>Cannot be undone</span>
+-                : <span style={pill('var(--mm-success-bg)', 'var(--mm-success-text)')}>Reversible</span>}
+-            </div>
+-          ))}
+-        </div>
+-        <p style={{ margin: '12px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+-          Permanent deletion lives with the student account under Accounts &amp; sign-in, and asks for the student ID to be typed.
+-        </p>
+-      </section>
+     </div>
+   );
+ }
+diff --git a/src/components/admin/PlatformHealth.jsx b/src/components/admin/PlatformHealth.jsx
+index f4798498f..43437dc8b 100644
+--- a/src/components/admin/PlatformHealth.jsx
++++ b/src/components/admin/PlatformHealth.jsx
+@@ -60,9 +60,10 @@ const where = (issue) => [
+   issue.assignmentId ? `assignment ${issue.assignmentId}` : '',
+ ].filter(Boolean).join(' · ') || 'not in a question';
+ 
+-export default function PlatformHealth() {
++export default function PlatformHealth({ children = null }) {
+   const [mode, setMode] = useState(null);
+   const [choice, setChoice] = useState('off');
++  const [changing, setChanging] = useState(false);
+   const [days, setDays] = useState([]);
+   const [busy, setBusy] = useState('loading');
+   const [error, setError] = useState('');
+@@ -128,6 +129,19 @@ export default function PlatformHealth() {
+ 
+   return (
+     <div>
++      {/* First on the page, above the classes it wraps: the owner sees a crash alert on opening Administration. */}
++      {summary.alerts.length ? (
++        <div role="alert" style={{ border: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-danger-soft)', borderRadius: 10, padding: '12px 14px', marginBottom: 14, textAlign: 'left' }}>
++          <strong style={{ color: 'var(--mm-danger-text)' }}>{summary.alerts.length === 1 ? '1 failure needs a look today' : `${summary.alerts.length} failures need a look today`}</strong>
++          <ul style={{ margin: '6px 0 0', paddingLeft: 20, fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
++            {summary.alerts.slice(0, 5).map((issue) => (
++              <li key={issue.key}>{issue.signals.map((signal) => SIGNAL_LABEL[signal]).join(', ')}: {issue.kind}, {where(issue)} ({issue.today} today)</li>
++            ))}
++          </ul>
++        </div>
++      ) : null}
++      {error && mode === null ? <p role="alert" style={{ ...muted, margin: '0 0 14px', textAlign: 'left', color: 'var(--mm-error-text)' }}>Crash counts could not be read: {error}</p> : null}
++      {children}
+       <section style={panel} aria-labelledby="platform-health-today">
+         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+           <h2 id="platform-health-today" style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))' }}>Failures, last {HEALTH_DAYS_SHOWN} days</h2>
+@@ -135,18 +149,7 @@ export default function PlatformHealth() {
+         </div>
+         <p style={{ ...muted, margin: '6px 0 12px' }}>Days are UTC. Today is {today}.</p>
+ 
+-        {summary.alerts.length ? (
+-          <div role="alert" style={{ border: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-danger-soft)', borderRadius: 10, padding: '12px 14px', marginBottom: 14 }}>
+-            <strong style={{ color: 'var(--mm-danger-text)' }}>{summary.alerts.length === 1 ? '1 failure needs a look today' : `${summary.alerts.length} failures need a look today`}</strong>
+-            <ul style={{ margin: '6px 0 0', paddingLeft: 20, fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
+-              {summary.alerts.slice(0, 5).map((issue) => (
+-                <li key={issue.key}>{issue.signals.map((signal) => SIGNAL_LABEL[signal]).join(', ')}: {issue.kind}, {where(issue)} ({issue.today} today)</li>
+-              ))}
+-            </ul>
+-          </div>
+-        ) : null}
+-
+-        {!summary.issues.length && busy === '' ? (
++        {!summary.issues.length && busy === '' && mode !== null ? (
+           <p style={muted}>{mode === 'off' ? 'Reporting is off, so there is nothing here.' : 'No failures have been reported.'}</p>
+         ) : null}
+ 
+@@ -192,7 +195,7 @@ export default function PlatformHealth() {
+           When it is on, a device that records a failure sends a <em>count</em> of it. It never sends who the student is, their
+           class, what they typed, the question&rsquo;s text, a stack trace or the time of day.
+         </p>
+-        <details style={{ marginTop: 10 }}>
++        <details style={{ marginTop: 10 }} onToggle={(event) => { if (event.target === event.currentTarget) setChanging(event.currentTarget.open); }}>
+           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)', minHeight: 32 }}>Change what devices send</summary>
+         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+           <legend style={{ fontWeight: 800, marginBottom: 6 }}>What devices send</legend>
+@@ -203,7 +206,8 @@ export default function PlatformHealth() {
+             </label>
+           ))}
+         </fieldset>
+-        <details style={{ ...muted, margin: '10px 0 0' }}>
++        {/* Drawn while the box around it is open: in a closed one it still takes a place, past the end of the page. */}
++        {changing ? <details style={{ ...muted, margin: '10px 0 0' }}>
+           <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--mm-text)' }}>Exactly what is sent, who can read it, and how long it is kept</summary>
+           <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
+             <li>The build (a short commit id), the kind of failure, which boundary caught it, and whether the account is a student or a teacher.</li>
+@@ -214,7 +218,7 @@ export default function PlatformHealth() {
+             <li>To limit how often one account can report, the server keeps a per-day record named by a hash of the account. Nobody can read it and it is deleted after {CRASH_REPORT_LIMITS.reporterRetentionDays} days.</li>
+             <li>Each account can send at most {CRASH_REPORT_LIMITS.callsPerReporterPerDay} reports a day. No student screen reads anything for this.</li>
+           </ul>
+-        </details>
++        </details> : null}
+         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+           <button type="button" style={primary} onClick={save} disabled={busy !== '' || mode === null || choice === mode}>{busy === 'saving' ? 'Saving…' : 'Save'}</button>
+           {confirmPurge ? (
+@@ -228,7 +232,7 @@ export default function PlatformHealth() {
+         </div>
+         </details>
+         {notice ? <p role="status" style={{ ...muted, margin: '10px 0 0', color: 'var(--mm-success-text)' }}>{notice}</p> : null}
+-        {error ? <p role="alert" style={{ ...muted, margin: '10px 0 0', color: 'var(--mm-error-text)' }}>{error}</p> : null}
++        {error && mode !== null ? <p role="alert" style={{ ...muted, margin: '10px 0 0', color: 'var(--mm-error-text)' }}>{error}</p> : null}
+       </section>
+ 
+     </div>
+diff --git a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+index 6bb132260..16c36c8d3 100644
+--- a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
++++ b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+@@ -87,7 +87,7 @@ for (const [label, width, height] of [['laptop', 1366, 768], ['tablet', 820, 118
+   await restoreShown.evaluate((node) => node.click());
+   const restore = page.getByRole('button', { name: 'Restore', exact: true }).first();
+   await restore.waitFor({ timeout: 20000 });
+-  await page.locator('h3', { hasText: /No classes exist yet|Roster migration check/ }).first().evaluate((node) => node.scrollIntoView({ block: 'center' }));
++  await page.locator('h3', { hasText: /^Create a class$/ }).first().evaluate((node) => node.scrollIntoView({ block: 'center' }));
+   await restore.evaluate((node) => node.click());
+   await page.getByText(/ restored\.$/).first().waitFor({ timeout: 20000 });
+   await page.waitForTimeout(700);
+diff --git a/tests/platform/adminClassesBeforeRepairs.test.mjs b/tests/platform/adminClassesBeforeRepairs.test.mjs
+new file mode 100644
+index 000000000..3259b0454
+--- /dev/null
++++ b/tests/platform/adminClassesBeforeRepairs.test.mjs
+@@ -0,0 +1,47 @@
++// Administration opens on classes; one-off checks and repairs come below them (polish walk row 159).
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++const load = async (path) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  return vite.ssrLoadModule(path);
++};
++
++import { readFileSync } from 'node:fs';
++
++test('the class form and list are above every repair, and every repair is still there', async () => {
++  const { default: Admin } = await load('/src/components/admin/ClassesAdmin.jsx');
++  const html = renderToStaticMarkup(React.createElement(Admin));
++  const at = (words) => { const index = html.indexOf(words); assert.ok(index > 0, words); return index; };
++  const work = [at('Create a class'), at('What each removal means')];
++  const repairs = ['No classes exist yet', 'Evidence &amp; mastery access', 'Student privacy on assignments'].map(at);
++  assert.ok(Math.max(...work) < Math.min(...repairs));
++});
++
++test('a crash alert is still the first thing on the page: above the classes, with the rest of the health boxes below them', () => {
++  const read = (file) => readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8');
++  assert.match(read('app/teacher/administrationView.jsx'), /adminTab === 'classes' && <PlatformHealth><ClassesAdmin \/><\/PlatformHealth>/);
++  const health = read('components/admin/PlatformHealth.jsx');
++  const order = ['<div role="alert" style', 'error && mode === null', '{children}', 'id="platform-health-today"', 'id="platform-health-reporting"'].map((mark) => health.indexOf(mark));
++  assert.ok(order.every((at) => at > 0), String(order));
++  assert.deepEqual([...order].sort((a, b) => a - b), order);
++  // Counts that could not be read are not "no failures", and are said once.
++  assert.match(health, /!summary\.issues\.length && busy === '' && mode !== null \?/);
++  assert.match(health, /\{error && mode !== null \? <p role="alert"/);
++});
++
++test('the fold inside "Change what devices send" is drawn only while that one is open', async () => {
++  // The section now ends the page. Closed, the inner title kept a place below the page's end, where CI's large-text check found it.
++  const { default: Health } = await load('/src/components/admin/PlatformHealth.jsx');
++  const html = renderToStaticMarkup(React.createElement(Health));
++  assert.match(html, /Change what devices send/);
++  assert.doesNotMatch(html, /Exactly what is sent/);
++  const health = readFileSync(new URL('../../src/components/admin/PlatformHealth.jsx', import.meta.url), 'utf8');
++  assert.match(health, /onToggle=\{\(event\) => \{ if \(event\.target === event\.currentTarget\) setChanging\(event\.currentTarget\.open\); \}\}/);
++  assert.match(health, /\{changing \? <details[^]*?Exactly what is sent/);
++});

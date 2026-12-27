@@ -91,7 +91,7 @@ Do not claim: that an administrator sets it. Only the class's own teacher change
 
 ## What looked weak or wrong to a coordinator's eye, most serious first
 
-1. **Analytics says "Establishing baseline" for all 240 students, after eight weeks of work** ([14](2026-12-27-administrator-walk-through/14-analytics-left-out.jpg)). So do the Mastery column on Students and Weekly Path's "Academic profile". Demand & Complexity says "Never asked of this class" ([15](2026-12-27-administrator-walk-through/15-demand-left-out.jpg)), beside an Item Analysis full of DOK 2 and 3 questions. This is the live product, not the demo: only TEKS & Mastery's matrix and items read lessons in today's format (decision 69 (A)). The rest is decision 69 (B), which the owner had built behind an off switch; it is not on main. The demo was not made to hide it. It needs no new data when (B) lands: given the lessons in a form it can read, today's Analytics code places 235 of the 238 students who are in a class, and leaves 3 at baseline. **This is the one thing worth fixing before 15 January.** A coordinator will click Analytics.
+1. **Analytics says "Establishing baseline" for all 240 students, after eight weeks of work** ([14](2026-12-27-administrator-walk-through/14-analytics-left-out.jpg)). So do the Mastery column on Students and Weekly Path's "Academic profile". Demand & Complexity says "Never asked of this class" ([15](2026-12-27-administrator-walk-through/15-demand-left-out.jpg)), beside an Item Analysis full of DOK 2 and 3 questions. This is the live product, not the demo: only TEKS & Mastery's matrix and items read lessons in today's format (decision 69 (A)). The rest is decision 69 (B), which the owner had built behind an off switch; it is not on main. The demo was not made to hide it. **Corrected after trying it:** its first patch, `EV-1`, fills Students and Demand & Complexity. Analytics needs `EV-2`, which nobody has built, and some of the levels are wrong ([what I saw](2026-12-27-evidence-switch-on.md)). **This is the one thing worth fixing before 15 January.** A coordinator will click Analytics.
 2. **Administration opens on repair tools** ([12](2026-12-27-administrator-walk-through/12-classes-and-rosters.jpg)): "Failures, last 14 days", then yellow boxes offering "Run migration" and "Backfill record access". It reads as a system in trouble. Do not leave this tab on screen.
 3. **"ROOT ADMINISTRATOR" at the top**, over a screen shown to a school person.
 4. **Nothing by school.** With three schools the only sign of one is the class name.
@@ -106,6 +106,8 @@ Do not claim: that an administrator sets it. Only the class's own teacher change
 13. **Library says "onTime"** and "Content V1" on lesson cards.
 14. **Action Center lists 79 rows**, nearly all "Prepare grade export", when it is every teacher's at once.
 15. **Large lists are slow.** Students, TEKS & Mastery and Accounts show every row at once. With 240 students the page takes a moment; a real district has thousands.
+
+Which of these already have a patch, and five patches with pictures: [the small patches](2026-12-27-administrator-small-patches.md).
 
 Most of these were found before by the coordinator-walk lane, and several have patches waiting on the owner. Nothing in `src/` or `functions/` was changed here.
 
