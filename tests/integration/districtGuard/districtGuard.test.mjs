@@ -296,24 +296,27 @@ test('a handler under the request wrapper is counted under its own name and dist
   assert.equal(guard.currentRequestSummary(), null);
 });
 
-test('as shipped (R2), one district: a callable and a trigger whose class gives its district are counted as before; a trigger whose class gives none does not run', async () => {
+test('as shipped (R2), one district: a callable and a trigger whose class gives its district are counted as before; one whose class names none is that district\'s, and does not run once a second is known', async () => {
   assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true], 'as shipped: R2 on');
   await seed();
-  const { withCallerDistrict, withRecordDistrict, standInRecordAnchorReaderForTest } = functionsRequire('./lib/districtRequest.js');
+  const { withCallerDistrict, withRecordDistrict, standInRecordAnchorReaderForTest, standInActiveRecordIdsForTest } = functionsRequire('./lib/districtRequest.js');
   // The wrapper reads a trigger's class through the default app, which this file does not make: it is given this
   // file's database. The read is the wrapper's, outside the handler's request, so it is counted in no request.
   const restoreAnchors = standInRecordAnchorReaderForTest(async (where) => {
     const snapshot = await db.doc(where).get();
     return snapshot.exists ? snapshot.data() : null;
   });
+  let active = [];
+  const restoreActive = standInActiveRecordIdsForTest(async () => active);
   try {
-    await asShippedOneDistrict(withCallerDistrict, withRecordDistrict);
+    await asShippedOneDistrict(withCallerDistrict, withRecordDistrict, () => { active = [D, 'a-second-district']; });
   } finally {
+    restoreActive();
     restoreAnchors();
   }
   assert.equal(guard.currentRequestSummary(), null);
 });
-const asShippedOneDistrict = async (withCallerDistrict, withRecordDistrict) => {
+const asShippedOneDistrict = async (withCallerDistrict, withRecordDistrict, aSecondIsKnown) => {
   // A sign-in carrying its district label: nothing is read, the request is that district's, as before.
   const called = await withCallerDistrict('loadGrade', readUnderRequest)({ auth: { uid: 't-1', token: { [DISTRICT_FIELD]: D } }, data: {} });
   assert.deepEqual([called.name, called.district, called.reads.byCollection], ['loadGrade', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
@@ -321,12 +324,16 @@ const asShippedOneDistrict = async (withCallerDistrict, withRecordDistrict) => {
   const [one] = await db.getAll(db.doc('grades/s1'));
   const woken = await withRecordDistrict('onGrade', readUnderRequest)({ data: { before: one, after: one }, params: { studentId: 's1' } });
   assert.deepEqual([woken.name, woken.district, woken.reads.byCollection], ['onGrade', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
-  // grades/s3: no district, and its class c2 has none (a class the backfill has not stamped). The trigger does not
-  // run (a release precondition: the backfill stamps every class before R2), and nothing is counted.
+  // grades/s3: no district, and its class c2 has none (a class the backfill has not stamped): that one district's while
+  // it is the only one known, so the trigger runs, counted as before.
   const [three] = await db.getAll(db.doc('grades/s3'));
+  const alone = await withRecordDistrict('onGrade', readUnderRequest)({ data: { before: three, after: three }, params: { studentId: 's3' } });
+  assert.deepEqual([alone.name, alone.district, alone.reads.byCollection], ['onGrade', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
+  // Once a second is known it does not run, and nothing is counted.
+  aSecondIsKnown();
   let ran = false;
   const skipped = await withRecordDistrict('onGrade', async () => { ran = true; return readUnderRequest(); })({ data: { before: three, after: three }, params: { studentId: 's3' } });
-  assert.deepEqual([skipped, ran], [undefined, false], 'no class gives its district: the trigger did not run');
+  assert.deepEqual([skipped, ran], [undefined, false], 'no class gives its district, and two are known: the trigger did not run');
 };
 
 // A READ THAT DOES NOT SELECT THE DISTRICT FIELD (the lead's decision of 2026-12-11,

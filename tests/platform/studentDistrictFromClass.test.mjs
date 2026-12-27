@@ -530,7 +530,7 @@ test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in 
   const restoreReader = standInRecordAnchorReaderForTest(async (place) => anchors[place] ?? null);
   const accepted = [{}, { classId: '' }, { ...TAUGHT }, { [DISTRICT_FIELD]: HERE }, { assignedTeacherEmail: 'no.staff.record@school.example' }, { classId: 'c-untaught' }, { classId: 'c-untaught', assignedTeacherEmail: null, [DISTRICT_FIELD]: HERE },
     // A class naming no district, or no longer there.
-    { classId: 'c-none' }, { classId: 'c-none', [DISTRICT_FIELD]: HERE }, { classId: 'c-missing' }, { classId: 'c-none-taught', ...TAUGHT }, { classId: 'c-none-no-staff-record', assignedTeacherEmail: 'no.staff.record@school.example' }];
+    { classId: 'c-none' }, { classId: 'c-none', [DISTRICT_FIELD]: HERE }, { classId: 'c-missing' }, { classId: 'c-missing', ...TAUGHT }, { classId: 'c-missing', ...TAUGHT, [DISTRICT_FIELD]: HERE }, { classId: 'c-none-taught', ...TAUGHT }, { classId: 'c-none-no-staff-record', assignedTeacherEmail: 'no.staff.record@school.example' }];
   try {
     await oneDistrict(async () => {
       for (const record of accepted) {
@@ -550,6 +550,7 @@ test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in 
         [{ classId: 'c-unknown', ...TAUGHT }, UNKNOWN_DISTRICT],
         [{ classId: 'c-malformed', ...TAUGHT }, CLASS_HAS_NONE],
         [{ classId: 'c-none-of-b', assignedTeacherEmail: B_TEACHER }, CLASS_HAS_NONE],
+        [{ classId: 'c-missing', assignedTeacherEmail: B_TEACHER }, NO_TEACHER],
         [{ classId: 'c-none-taught' }, NO_TEACHER],
         [{ classId: 'c-none-taught', assignedTeacherEmail: B_TEACHER }, TAUGHT_BY_ANOTHER],
       ]) {

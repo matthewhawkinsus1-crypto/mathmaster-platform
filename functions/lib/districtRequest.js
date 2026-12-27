@@ -663,7 +663,7 @@ const STUDENT_ROSTER_DISAGREES = "This student's roster record and class name di
  * A row naming no teacher, or a class with no teacher, does not agree either
  * (STUDENT_CLASS_HAS_NO_TEACHER), but for one case: neither names one ("No
  * teacher yet"), and the class's district is the one known district
- * (onlyKnownDistrict).
+ * (onlyKnownDistrict). And a class that no longer exists is as no class, so its missing teacher refuses nobody then.
  * Answered "unavailable": nothing about the class's district is said, and a
  * campus administrator can act on it. A row naming no class is not this case
  * (STUDENT_IN_NO_CLASS).
@@ -679,7 +679,10 @@ async function rowTeacherRefusal(record, anchors, anchored, tenancy) {
   const named = rosterMembership.teachersOfStudent(record).map((teacher) => teacher.email);
   for (const anchor of anchors) {
     // eslint-disable-next-line no-await-in-loop -- a class or two at most; each already read and kept
-    const { teachers } = await anchorEntry(anchor);
+    const { teachers, exists } = await anchorEntry(anchor);
+    // A class that is no longer there has no teacher to agree with: while one district is known, as in no class.
+    // eslint-disable-next-line no-await-in-loop -- kept a minute
+    if (!exists && await rowInNoClassDistrict(record, tenancy) === anchored) continue;
     if (named.some((email) => teachers.includes(email))) continue;
     if (named.length && teachers.length) return STUDENT_CLASS_TAUGHT_BY_ANOTHER;
     // eslint-disable-next-line no-await-in-loop -- kept a minute
