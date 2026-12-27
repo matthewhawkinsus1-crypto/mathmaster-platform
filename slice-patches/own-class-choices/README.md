@@ -18,16 +18,16 @@ With both live, a co-teacher who is not the class's teacher of record can no lon
 
 | Check | Result |
 |---|---|
-| Full platform suite, in 16 shards | not in yet (SUITE15) |
+| Full platform suite, in 16 shards | exit 0: 24,762 tests, 24,760 pass, 2 skipped, 0 fail |
 | Emulator: rules | 497 pass, 0 fail |
 | Emulator: district settings read, and settings copy | 9 and 9 pass, 0 fail |
 | Emulator: callable isolation, callable boundaries | 5 and 153 pass, 0 fail |
-| Browser walk, switched on: laptop and phone | 8 of 8 (the last recut changed only step 2's own files) |
+| Browser walk, switched on: laptop and phone | 8 of 8 |
 | Broken on purpose | 5 of 5 caught |
 | Switch ledger; lint | 0; no error |
 | Build of part 01, switch off | byte for byte step 5's, 779 files |
 
-**The last recut** changed only `scripts/lib/upwardRegrade.mjs`, a script an operator runs by hand, and its test. The emulator groups, the walk and the builds ran just before it, and use neither file.
+The suite, lint, the ledger and callable boundaries ran on this very tree. The other emulator groups, the walk and the builds ran before steps 4 and 5 below it were cut again; this piece's own patches did not change.
 
 ## First load, gzip bytes
 
