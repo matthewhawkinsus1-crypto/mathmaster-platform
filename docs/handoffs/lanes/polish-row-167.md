@@ -2,6 +2,10 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## Row 60 is held, 27 December, 12:35 UTC
+
+`gateRiderApp.mjs` went red once at 844 by 390 on `dca25390fcb3`: after a last miss 25% of the ride's picture was in view. Whether B moves it is not known. The student screens lane runs the comparison, three times each with and without B. Until then the audit's word on B is held and nothing of row 60 is to be taken. A cure is drafted and **held, not to be landed:** `slice-patches/drafts/DRAFT-HELD-VERDICT-STEPS-ASIDE-FOR-GATE-RIDER.patch`.
+
 ## After row 30: the order in force, 27 December
 
 The lead ruled that row 30 (student screens) lands before these. Base: `c925e7689171` below, then row 30's eleven files: tree `75540ee679c3`, rebuilt here and the same. **L is cut once more, for the ledger record of `QuestionEngine.jsx` only;** the other five apply unchanged. Ledger 0 at each step from that base; own tests 56 of 56.
