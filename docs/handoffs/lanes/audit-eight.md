@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Demo patch 2 on the R2 join (`claude/lane-district-r2-join` at `7aaf620ee9d1`, tree `5575355f0954`): TAKE
+
+- **It is the patch I took.** Every line added or removed in `functions/` is the same as in patch 2 (`358a0fb1842a`). The join adds one paragraph to the note, one test, and two ledger boxes.
+- **Added test (an administrator, and a student in no class or with no label):** right, and it can fail. Refusing unlabelled records, never refusing, or not reading `studentId` each turn the related tests red.
+- **`studentDeletion`:** every check that was there is still there. New: the other district's administrator is refused with the exact words and nothing changed, then the student's own district's administrator deletes them. One combination is no longer tried, a deletion where the request and the student are in different districts, because the server now refuses it.
+- **`liveChallengeDistricts`:** stricter. The refusal is now asserted, and "nothing recorded" and the control still are. The callable's own inner check is now behind that refusal, so this file no longer reaches it: with it removed, all 9 tests here still pass. `districtWrappedLiveChallenge` goes red, so it is still held.
+- **The refusal is the right one:** `permission-denied`, "That record belongs to another district.", before the callable runs. An administrator sees one district (Q40).
+- **With one district, nothing is refused:** 252 made requests (each of the 21 keys that name a record, singly and in lists, at the top and one level down, with the district's label, none, or null): 0 refused. As R2 already has it, a class with no district is left out of the class lists until the backfill.
+
+**Ran:** 670 platform tests in the district files, 0 fail; on the emulators `liveChallengeDistricts` 9 of 9 and the student deletion suite 78 of 78; ledger 0, lint 0. **Not run:** the full platform suite, the other emulator suites. **Not read:** the join's other commits.
+
 ### The demo district's patch 5, cut again (`160d01559`): TAKE
 
 Replaces my TAKE on patch 5 in `9f8a19c47`, which had a fault I missed: its new log action, `demo_settings_written`, was on neither side of the list that says whether an entry is about a student, and `studentAuditTargets.test.mjs` was red. I had not run that file.
