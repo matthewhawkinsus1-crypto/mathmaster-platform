@@ -14,7 +14,6 @@
 {"key":"43b3dcd969ccd0dd","at":"+341,2","box":"b","what":"R2: linking Google with a class code: a class whose label is an empty text names no district, as a missing one; reached only with an R2 switch on"},
 {"key":"43dc5d66640dbd6d","at":"+858,0","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the reader of the program's own list moved to oneKnownDistrict.js, unchanged"},
 {"key":"4a64d042fb8406ab","at":"+335","box":"b","what":"R2: an empty text on a student's record names no district, as a missing one; asked only with an R2 switch on"},
-{"key":"4d2e83a171900a8b","at":"+549,65","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): an assignment's anchors and a class's district while one is known, its teacher's staff record asked; reached only with an R2 switch on"},
 {"key":"58a00ea2baec7d5b","at":"+46,5","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the one-known-district rule moved to its own file, and the administrator's check beside it; asked only with an R2 switch on"},
 {"key":"6cdfd58d195d452e","at":"+475,5","box":"b","what":"R2: keptAnchor, the kept entry while fresh, so a teacher mismatch can tell a kept class from one just read (audit ten); reached only with an R2 switch on"},
 {"key":"77f3d7985b71d4fd","at":"+170","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
@@ -30,6 +29,7 @@
 {"key":"b327fe4cb4f5217a","at":"+866","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the scheduled jobs' check asks that same reader; the same answer"},
 {"key":"b86c06dadf588a23","at":"+815,2","box":"b","what":"R2: withRecordDistrict holds the record so a grade in no class can be judged by it; inside the requestDistrictFromAccount branch"},
 {"key":"d709ca2aef70949a","at":"+979,9","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the refusals and helpers exported"},
+{"key":"da94c220060a168e","at":"+549,66","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): an assignment's anchors and a class's district while one is known, its teacher's staff record asked; reached only with an R2 switch on"},
 {"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"},
 {"key":"e14c133934ed5309","at":"+488,3","box":"b","what":"R2: the anchor read is kept whole, for a class's teachers and whether the record exists; reached only with an R2 switch on"}
 ]
