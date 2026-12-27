@@ -10,6 +10,7 @@
  * off no job leaves a record and every one reads MISSING. Exit 0 when every
  * job is OK, 1 otherwise, 2 for a mistake in the command.
  */
+import './lib/operatorLoadGuard.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { openDatabase } from './lib/districtDataCli.mjs';
 import { NIGHT_HOURS, PLATFORM_JOBS, SCHEDULED_JOBS, scheduledRunRows, scheduledRunText } from './lib/scheduledRunReport.mjs';

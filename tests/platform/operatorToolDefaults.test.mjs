@@ -73,6 +73,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/report-record-readers.mjs': 'refuses',
   'scripts/report-roster-file.mjs': 'refuses',
   'scripts/report-sat-factor-regrade.mjs': 'refuses',
+  'scripts/scheduled-runs-report.mjs': 'refuses',
   'scripts/report-step-key-credit-changes.mjs': 'refuses',
   'scripts/report-unfinished-and-long-answers.mjs': 'refuses',
   'scripts/report-unverified-teacher-sign-ins.mjs': 'refuses',
