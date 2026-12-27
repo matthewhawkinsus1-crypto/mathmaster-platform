@@ -67,7 +67,7 @@ The creation functions' literals live in `functions/accountsFunctions.js`. `test
 - no class code. The training teacher issues it (`issueClassJoinCode` asks only `requireTeacher`, `accountsFunctions.js:666-667`);
 - no sign-in account. Each training teacher's Google account is created by Google on the demo domain, and the Firebase account at their first sign-in;
 - no assignment, no student work, no Live Challenge record;
-- nothing in a platform collection, and nothing in `settings`.
+- nothing in a platform collection, and nothing in `settings`. **Since 27 December 2026** the first run also creates the demo's own seven settings, at `districts/mathmaster-demo/settings/` (`scripts/lib/demoSettings.mjs`): bells, marking periods, courses by period, folders, pacing, and two empty ones. The district's data purge removes them. A class's period must be 1 to 8, and is stored as "Period 3", the name the bells use.
 
 **How it writes:**
 - **Create only.** Every document is written with `create()`, never `set()` or a merge. A document already there is refused before anything is written (guard 11). A rerun can never change a record.

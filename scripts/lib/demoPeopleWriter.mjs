@@ -17,6 +17,8 @@
 // Nothing is overwritten and nobody is moved: every write is a create, every path is read again at
 // --execute (W8). It deletes nothing, mints no sign-in and writes no credential, class code or work.
 //
+// The first run also writes the district's own seven settings (demoSettings.mjs): bells, marking periods, folders.
+//
 // People are added later with --add (demoPeopleAdding.mjs), numbered on from what is there; scripts/undo-demo-people.mjs
 // takes back one such run while nobody has used it.
 //
@@ -43,6 +45,7 @@ import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH } from './districtRea
 import { reportFactsReasons } from './districtRulesFlag.mjs';
 import { DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
 import { addingProblems } from './demoPeopleAdding.mjs';
+import { demoPeriodName, demoSettingsDocuments } from './demoSettings.mjs';
 import { deploymentVouches } from './deploymentVouches.mjs';
 
 /** The one district this tool writes to (W1). Made up; not in the program's own list. */
@@ -174,9 +177,12 @@ export const readInput = (text, { add = false } = {}) => {
     const teacher = normalizeEmail(entry.teacher);
     if (!teacher || !teachers.includes(teacher)) problems.push(`classes[${index}].teacher must be one of the teachers listed.`);
     if (!Number.isInteger(entry.students) || entry.students < 1) problems.push(`classes[${index}].students must be a whole number of students, at least 1.`);
+    // The name every screen knows a period by; any other would be a class with no bell.
+    const period = demoPeriodName(entry.period);
+    if (!period) problems.push(`classes[${index}].period must be a period of the day, 1 to 8.`);
     let normalized = null;
     try {
-      normalized = normalizeClassInput({ name: entry.name, course: entry.course, courseLevel: entry.courseLevel, period: entry.period, teacherOfRecord: teacher ?? '' });
+      normalized = normalizeClassInput({ name: entry.name, course: entry.course, courseLevel: entry.courseLevel, period: period ?? undefined, teacherOfRecord: teacher ?? '' });
     } catch (error) {
       problems.push(`classes[${index}]: ${error.message}`);
     }
@@ -195,7 +201,7 @@ const nameFor = (serial) => ({ firstName: DEMO_FIRST_NAMES[(serial * 7) % DEMO_F
 export const demoClassId = (district, index) => `${district}-class-${index + 1}`;
 
 /**
- * The plan: one batch per class (W3), each its documents in a fixed order, and a fingerprint over the whole
+ * The plan: one batch per class (W3) and, in a first run, one after them for the settings; each its documents in a fixed order, and a fingerprint over the whole
  * (the project and the district in it). Pure. Throws DemoPeopleRefused for a plan that cannot be made
  * (a name the validator refuses, which the invented lists never are).
  *
@@ -248,6 +254,12 @@ export const buildPlan = ({ input, project, operatorEmail = null, add = null }) 
     }
     return { index, classId, docs, audit };
   });
+  // The district's own settings: a batch of its own, the last, with the first people only.
+  if (!add) {
+    const classes = input.classes.map((entry, index) => ({ classId: demoClassId(district, index), period: entry.period, course: entry.course, courseLevel: entry.courseLevel }));
+    const docs = demoSettingsDocuments(district, classes).map((entry) => ({ path: entry.path, kind: 'setting', data: entry.data }));
+    batches.push({ index: batches.length, classId: null, docs, audit: [{ action: 'demo_settings_written', target: district, details: { settings: docs.length } }] });
+  }
   // The fingerprint is over everything but the audit entries' own copy of it.
   const body = { tool: TOOL_NAME, project, district, operatorEmail, ...(add ? { add: { undone: add.undone } } : {}), batches: batches.map(({ classId, docs, audit }) => ({ classId, docs, audit })) };
   const fingerprint = sha256(canonical(body)).slice(0, 16);
@@ -275,7 +287,7 @@ export const buildPlan = ({ input, project, operatorEmail = null, add = null }) 
 export const planCounts = (plan) => {
   const docs = plan.batches.flatMap((batch) => batch.docs);
   const count = (kind) => docs.filter((doc) => doc.kind === kind).length;
-  return { teachers: count('teacher'), classes: count('class'), students: count('student'), aliases: count('alias'), auditEntries: count('audit'), batches: plan.batches.length, documents: docs.length };
+  return { teachers: count('teacher'), classes: count('class'), students: count('student'), settings: count('setting'), aliases: count('alias'), auditEntries: count('audit'), batches: plan.batches.length, documents: docs.length };
 };
 
 /* ---- the guards (pure: each returns its problems as sentences) ---- */
@@ -400,6 +412,7 @@ export const existenceProblems = ({ plan, existing, sisHolders = [], accountHold
   const byKind = (kind) => there.filter((doc) => doc.kind === kind).length;
   if (byKind('teacher')) problems.push(`${byKind('teacher')} teacher(s) already have a staff record, in some district: one account belongs to one district, and nothing moves it (guard 11).`);
   if (byKind('class')) problems.push(`${byKind('class')} class id(s) are taken (guard 11).`);
+  if (byKind('setting')) problems.push(`${byKind('setting')} of the demo district's own settings are already there: a first run has been made, or someone saved one. People are added with --add.`);
   if (byKind('student') || byKind('alias')) problems.push(`${Math.max(byKind('student'), byKind('alias'))} student id(s) are already on the roster or held as an alias (guard 9).`);
   if (byKind('audit')) problems.push(`${byKind('audit')} of this plan's audit entries are already written: this plan has run. A rerun is refused; --resume finishes a run that was cut off.`);
   if (sisHolders.length) problems.push(`${sisHolders.length} student id(s) are already some student's district id (sisStudentId), in some written form (guard 9).`);
@@ -550,7 +563,7 @@ export const writePlan = async ({ db, plan, outDir, serverTime, resume = false, 
       writeJson(journalFile, journal);
       continue;
     }
-    if (present.length) throw new DemoPeopleRefused([`Class ${batch.index + 1}'s documents are partly there, or differ from the plan (${present.length} of ${batch.docs.length}): something else wrote them. Nothing more was written.`]);
+    if (present.length) throw new DemoPeopleRefused([`${batch.classId === null ? 'The settings' : `Class ${batch.index + 1}'s documents`} are partly there, or differ from the plan (${present.length} of ${batch.docs.length}): something else wrote them. Nothing more was written.`]);
     const write = db.batch();
     for (const doc of batch.docs) write.create(db.doc(doc.path), withServerTime(doc.data, serverTime));
     // eslint-disable-next-line no-await-in-loop

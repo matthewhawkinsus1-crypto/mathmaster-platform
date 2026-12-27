@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * THE DEMO DISTRICT'S PEOPLE: training teachers, classes and spare made-up students, written as the
+ * THE DEMO DISTRICT'S PEOPLE: training teachers, classes and spare made-up students, and its own settings, written as the
  * administrator's own functions write them, each carrying the demo district
  * (docs/plans/2026-12-17-demo-people-writer-design.md; scripts/lib/demoPeopleWriter.mjs says how).
  *
@@ -175,3 +175,4 @@ if (!result.written) {
 }
 console.log(JSON.stringify(result.receipt, null, 2));
 console.log(`\nWRITTEN. Receipt and journal in ${outDir}.`);
+if (add) console.log('NOTE: the demo\'s own settings were left as they are. A class added now starts at the first pacing part, and a course the demo did not have has no Library folders: set both as the demo teacher.');
