@@ -49,7 +49,7 @@ Time the page is blocked after one student's record is written: the sum of long 
 
 The `-ON-MAIN` file differs from the plain one only in the switch ledger: the row audit eight found, which belongs to another patch of the fourth set, is left out. Its tree is not audit eight's expected `bd73887123cb`, because this cut also adds the test audit eight asked for and one line to the note. On the fourth set, use the plain file.
 
-**The full platform run on this tree is still going.** Its result will replace this line.
+**The full platform run on this tree** (`67a82589dded`): 24,707 tests, 24,705 pass, 2 skipped, none fail.
 
 ## Cut again after audit eight
 
@@ -82,10 +82,20 @@ That was the one part not solved, and audit eight found it wider: moving from Ho
 
 The screen opens as it does with the switch off. Students are then counted a few at a time, with the page free in between.
 
-**Final timings are still to come,** on a machine with nothing else running.
+Longest single stop in the first seconds after opening, two tries, in ms:
+
+| First opening | Off | On, with this patch | On, before it |
+| --- | --- | --- | --- |
+| Students, 240 students | 98, 94 | **94, 86** | 958 |
+| Analytics, 240 students | 98, 92 | **91, 90** | 788 |
+| Students, 165 of up to 60 lessons | 350, 372 | **419, 353** | 4,139 |
+| Analytics, 165 of up to 60 lessons | 377, 339 | **364, 373** | 4,009 |
+
+The long stop that is left is the page reading the records, and it is there with the switch off too. While the students are counted, and as their levels appear, the longest stop I saw was 73 ms, and most were under 50. (React's production build, where the older tables above used its slower development build; the "before" column is from those.)
 
 - **While a student is counted**, Students, Weekly Path and the Gradebook say "Counting…" in their place. It is never a level and never "Not enough work yet".
 - **Screens that add a class or a school up wait until everyone is counted:** Analytics, CCMR Readiness, Demand & Complexity, and To review's groups. They say "Counting this work: 40 of 165 students so far." A total of half a class would be wrong.
+- **It ends where `EV-2` did:** read again in the browser, 0 of 238 differ between Students, Weekly Path and the Gradebook, and the same 113 are "Above Level". With 165 students of up to 60 lessons the last level was there about 7 seconds after opening, with a test run going beside it.
 - **Nobody is counted twice.** I went Students, Home, Students, Analytics, Weekly Path, Home, Analytics: 165 students were counted on the first opening and none after it. Only a student whose record holds something else, or a lesson they have answers in, is counted again.
 - **The student who answers, and the one who is opened, are counted at once.**
 - **The limit is one student.** Counting one student with 60 lessons takes about 20 ms here, and that piece is not cut up further. A slow Chromebook will take longer over each.
