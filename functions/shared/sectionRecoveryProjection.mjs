@@ -184,3 +184,36 @@ export const applySectionRecoveriesToTracker = ({
   });
   return { tracker: next, states, challenge };
 };
+
+/*
+ * ONE RULE FOR EVERY GRADE EXPORT (owner, 2026-12-27): no automatic zero for
+ * the untouched parts of a student who only finished a Recovery. Grade Export,
+ * the TEAMS publish and Google Classroom section passback all ask here.
+ */
+const answeredRecord = (record) => isObject(record) && (
+  Number(record.totalAttempts || record.attemptCount || 0) > 0
+  || record.status === 'correct' || record.status === 'expired'
+  || Number(record.bestPartialCredit ?? record.partialCredit ?? 0) > 0
+);
+
+/** A Recovery, completed or held for the teacher, and nothing else the student did on the lesson. */
+export const hasOnlyRecoveryWork = ({ recoveryForAssignment = null, tracker = null, challengeCredit = null } = {}) => (
+  Object.keys({ ...completedSectionRecoveries(recoveryForAssignment), ...heldSectionRecoveries(recoveryForAssignment) }).length > 0
+  && !challengeCredit
+  && !Object.values(tracker || {}).some(answeredRecord)
+);
+
+/**
+ * Whether one lesson part is left blank rather than sent as 0. `tracker` is the
+ * student's own record; `overrides` the teacher's per-question grades, and a
+ * part the teacher graded is never left blank.
+ */
+export const isPartLeftBlankAfterRecovery = ({
+  sectionKey, partIndices = [], overrides = null, ...record
+} = {}) => (
+  ['warmup', 'classwork', 'practice', 'dol'].includes(sectionKey)
+  && hasOnlyRecoveryWork(record)
+  && !completedSectionRecoveries(record.recoveryForAssignment)[sectionKey]
+  && !heldSectionRecoveries(record.recoveryForAssignment)[sectionKey]
+  && !partIndices.some((index) => overrides?.[index]?.active === true)
+);

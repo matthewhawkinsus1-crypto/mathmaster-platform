@@ -1,5 +1,6 @@
 [
 {"key":"2481511550ed8dcf","at":"+65,3","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"},
 {"key":"66a5f4429899ab43","at":"+25","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
-{"key":"925fc644985b3afd","at":"+69,0","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"}
+{"key":"925fc644985b3afd","at":"+69,0","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"},
+{"key":"ffaeb69d48d57736","at":"+25,2","box":"d","what":"The teacher's two hooks take the weekly planner from the teacher kit, so a student's Home no longer fetches it; the same function on the same inputs (notes/planner-from-the-teacher-kit.md)"}
 ]

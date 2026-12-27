@@ -66,13 +66,15 @@ export default function AssignmentSupportLayer({
   const individualDeadlines = useMemo(() => roster
     .map((student) => {
       const support = resolveStudentSupportDeadline({ assignment, profile: student.profile });
-      const attendanceFinal = parseInstant(resolveStudentOverride({ assignment, studentId: student.id })?.lateDueAt, { endOfDay: true });
+      const own = resolveStudentOverride({ assignment, studentId: student.id });
+      const attendanceFinal = parseInstant(own?.lateDueAt, { endOfDay: true });
       if (!support && attendanceFinal === null) return null;
       return {
         id: student.id,
         name: nameOf(student),
         support,
         attendanceFinal,
+        extensionRecorded: Boolean(own?.extension),
       };
     })
     .filter(Boolean), [roster, assignment, nameOf]);
@@ -119,7 +121,7 @@ export default function AssignmentSupportLayer({
             <div key={entry.id} className="tw-small">
               {onOpenStudent ? <button type="button" className="tw-link" onClick={() => onOpenStudent(entry.id)}>{entry.name}</button> : entry.name}
               {entry.support && <> · due {shortDate(entry.support.supportDueAtMs)} (extra time: {describeDueDateExtension(entry.support.extension)})</>}
-              {entry.attendanceFinal !== null && <> · attendance extension to {shortDate(entry.attendanceFinal)}</>}
+              {entry.attendanceFinal !== null && <> · own last day {shortDate(entry.attendanceFinal)}{entry.extensionRecorded ? ' (an attendance extension is recorded)' : ''}</>}
             </div>
           ))}
         </div>

@@ -21,7 +21,7 @@
 // (and `districts/{id}/status/{name}` for the three status documents), read
 // first with a fallback to the shared document, and written to both.
 // `sharedSettingsPath` still answers the shared document, always: the
-// browser's half (not built) reads it as today. `serverGrading` stays the
+// browser's half is its own module's (src/platform/district/districtSettings.js). `serverGrading` stays the
 // platform's (the design's decision P3).
 //
 // Pure and import-free: the server binds it to the Admin SDK's database
@@ -118,27 +118,31 @@ export const districtSettingsPath = (district, name) => {
  * With readDistrictSettings ON (it counts only while dualWriteDistrictSettings is on too: a district's copy
  * that writes do not reach would go stale), for a document a district has a copy of (DISTRICT_SETTINGS_PLACES; never
  * serverGrading, the platform's), and the district the server names for the call (requestDistrict()):
- *   get / txGet   read the district's own copy (districtSettingsPath); a district with no copy yet reads the
- *                 shared document, and the fall-back is reported (onFallback: the district and the document's
- *                 name, never a person).
+ *   get / txGet   read the district's own copy (districtSettingsPath). With no copy yet, the district the shared
+ *                 documents belong to (sharedDistrict) reads the shared one. ANY OTHER district gets its own
+ *                 missing copy, so the caller takes its built-in values: the shared documents are another
+ *                 district's. Either way it is reported (onFallback: the district, the document's name, and
+ *                 whether the shared one was read; never a person).
  * With dualWriteDistrictSettings ON, for the same document and district:
  *   set           writes the district's copy and the shared document in ONE batch, with the same value and
  *                 options: both or neither (the design's step 4). A failure is the write's failure, and leaves
- *                 both as they were.
+ *                 both as they were. With readDistrictSettings on too, any other district's write goes to its
+ *                 own copy alone: it reads nothing else, and the shared one is not its own to change.
  * The district is asked only when a switch is on for the call and the document has a district's copy.
  */
 let serverBinding = null;
 
 /**
  * THE SERVER ONLY (functions/lib/sharedSettings.js): `context()` answers, per call,
- * { readDistrict, dualWrite, district(), onFallback }; district() gives the district's id. Called with null,
+ * { readDistrict, dualWrite, district(), sharedDistrict, onFallback }; district() gives the district's id, and
+ * sharedDistrict is the id the shared documents belong to. Called with null,
  * unbinds (tests).
  */
 export const bindSharedSettingsServer = (context) => {
   serverBinding = typeof context === 'function' ? context : null;
 };
 
-/** Where `name` is read and written for this call: { shared, own } references; own is null when the shared one is the only place. */
+/** Where `name` is read and written for this call: { shared, own } references; own is null when the shared one is the only place, shared when it is another district's. */
 const placesFor = (db, name, context, { forWrite = false } = {}) => {
   const [collection, id] = sharedSettingsPath(name);
   const shared = db.collection(collection).doc(id);
@@ -147,7 +151,8 @@ const placesFor = (db, name, context, { forWrite = false } = {}) => {
   const on = context?.dualWrite === true && (forWrite || context?.readDistrict === true);
   if (!on || !Object.hasOwn(DISTRICT_SETTINGS_PLACES, name)) return { shared, own: null };
   const [, district, place] = districtSettingsPath(context.district(), name);
-  return { shared, own: db.collection('districts').doc(district).collection(place).doc(name), district };
+  const others = context.readDistrict === true && district !== context.sharedDistrict;
+  return { shared: others ? null : shared, own: db.collection('districts').doc(district).collection(place).doc(name), district };
 };
 
 /**
@@ -172,8 +177,8 @@ export const sharedSettingsDocs = (db) => {
     if (!own) return readOne(shared);
     const mine = await readOne(own);
     if (mine.exists) return mine;
-    if (typeof current.onFallback === 'function') current.onFallback({ district, name });
-    return readOne(shared);
+    if (typeof current.onFallback === 'function') current.onFallback({ district, name, readShared: shared !== null });
+    return shared ? readOne(shared) : mine;
   };
   const write = (writer, reference, value, options) => (options === undefined ? writer.set(reference, value) : writer.set(reference, value, options));
   return Object.freeze({
@@ -183,6 +188,7 @@ export const sharedSettingsDocs = (db) => {
     set: async (name, value, options) => {
       const { shared, own } = placesFor(db, name, context(), { forWrite: true });
       if (!own) return options === undefined ? shared.set(value) : shared.set(value, options);
+      if (!shared) return options === undefined ? own.set(value) : own.set(value, options);
       // One batch, not a transaction: no server write of a shared settings document is inside a transaction
       // today. A write added inside one must set both places on that transaction instead (transaction.set).
       const batch = db.batch();

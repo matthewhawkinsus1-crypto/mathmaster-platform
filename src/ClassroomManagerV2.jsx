@@ -53,6 +53,7 @@ import {
   reconcileRunForAssignment,
   reconcileRunSummaryText,
   retryEligibleGradeSyncs,
+  recoveryOnlyBlankNotice,
 } from './classroomGradeSyncUi';
 
 const card = { background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', borderRadius: 12, padding: 16 };
@@ -1177,8 +1178,9 @@ export default function ClassroomManagerV2({
               style={{ ...secondary, marginTop: 8, borderColor: '#1a73e8', color: 'var(--mm-primary-text)', background: 'var(--mm-surface)' }}
               disabled={busy}
               onClick={() => {
+                const blankNotice = recoveryOnlyBlankNotice(students, selectedAssignment?.id);
                 const confirmed = window.confirm(
-                  `Reconcile section grades for "${selectedAssignment?.title || 'this assignment'}"?\n\nThis will update your existing Google Classroom section columns that differ from each student's saved MathMaster work. It will not create posts, change student work, or touch another teacher's columns.`
+                  `Reconcile section grades for "${selectedAssignment?.title || 'this assignment'}"?\n\nThis will update your existing Google Classroom section columns that differ from each student's saved MathMaster work. It will not create posts, change student work, or touch another teacher's columns.${blankNotice ? `\n\n${blankNotice}` : ''}`
                 );
                 if (!confirmed) return;
                 run(async () => {

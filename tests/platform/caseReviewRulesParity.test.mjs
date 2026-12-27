@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 
 import { region } from './helpers/sourceContract.mjs';
 import { SIS_SNAPSHOT_LIMITS, buildSisSnapshotDocument, snapshotFromDocument } from '../../functions/shared/sisGradebookSnapshot.mjs';
+import { ISOLATION_TABLES, decision, decisionsOf } from './helpers/isolationTables.mjs';
 
 const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 const validator = region(rules, 'function sisGradebookSnapshotValid(studentId) {', '\n    }\n', 'snapshot validator');
@@ -37,11 +38,29 @@ test('the builder writes exactly the fields the rules allow (plus the server-tim
 
 test('the collection is staff-read, created only through the validator, and never updated or deleted', () => {
   const block = region(rules, 'match /sisGradebookSnapshots/{snapshotId} {', '\n      }\n', 'snapshot match');
-  // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
-  // record's own district is let in beside it, here by adminOfParent(the roster row) (a subcollection's records carry no district); the rest of the rule is unchanged.
-  assert.match(block, /allow read: if adminOfParent\(\/databases\/\$\(database\)\/documents\/grades\/\$\(studentId\)\) \|\| teachesPresenceStudent\(studentId\) \|\| authorizedTeacher\(\);/);
+  // Who reads, creates, updates and deletes is asked of the measured decisions (the isolation tables, held equal to
+  // the rules in the emulator by npm run test:rules), with the district switch off and on, not of the wording of each
+  // `allow`: since the rules promotion every statement here is also district-checked. Staff read; no student reads or
+  // creates one; nobody updates or deletes one.
+  const PATH = 'grades/sisGradebookSnapshots';
+  for (const [name, table] of Object.entries(ISOLATION_TABLES)) {
+    for (const op of ['get', 'list', 'create']) {
+      for (const [column, outcome] of decisionsOf(table, PATH, op, 'student')) assert.equal(outcome, 'refused', `${name}: a student's ${op} (${column})`);
+    }
+    for (const op of ['get', 'list']) assert.equal(decision(table, PATH, op, 'teacher'), 'allowed', `${name}: the teacher's ${op}`);
+    for (const op of ['update', 'delete']) {
+      for (const kind of ['student', 'teacher', 'administrator', 'districtAdministrator', 'rootAdministrator', 'signedOut']) {
+        for (const [column, outcome] of decisionsOf(table, PATH, op, kind)) assert.equal(outcome, 'refused', `${name}: ${kind}'s ${op} (${column})`);
+      }
+    }
+  }
+  const readRule = region(block, 'allow read:', ';', 'the read statement');
+  for (const grant of ['adminOfParent(', 'teachesPresenceStudent(studentId)', 'authorizedTeacher()']) assert.ok(readRule.includes(grant), `the read names ${grant}`);
   assert.doesNotMatch(block, /ownsStudent/);
-  assert.match(block, /allow create: if sisGradebookSnapshotValid\(studentId\);/);
+  // Created only through the validator: the create's condition is one conjunction (no `||`) that calls it.
+  const createRule = region(block, 'allow create:', ';', 'the create statement');
+  assert.match(createRule, /\bsisGradebookSnapshotValid\(studentId\)/);
+  assert.doesNotMatch(createRule, /\|\||!\s*\(?\s*sisGradebookSnapshotValid/);
   assert.match(block, /allow update, delete: if false;/);
 });
 

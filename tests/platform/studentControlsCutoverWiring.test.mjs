@@ -156,7 +156,8 @@ test('5. the staff-only override history is read by staff screens only — never
   const readers = sourceFiles(srcRoot)
     .filter((file) => /ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION|assignmentOverrideEvents/.test(executableSource(readFileSync(file, 'utf8'))))
     .map((file) => path.relative(srcRoot, file).replaceAll('\\', '/'));
-  assert.deepEqual(readers, ['platform/teacher/studentOverrideHistory.js']);
+  // narrativeFacts.js reads nothing: it names the collection as a fact's source.
+  assert.deepEqual(readers, ['platform/caseReview/narrativeFacts.js', 'platform/teacher/studentOverrideHistory.js']);
   const studentSide = ['platform/assignments/studentAssignmentControls.js', 'platform/assignments/useStudentAssignmentControls.js', 'platform/assignments/studentAssignmentScope.js']
     .map((file) => readFileSync(path.join(srcRoot, file), 'utf8')).join('\n');
   assert.doesNotMatch(studentSide, /studentOverrideHistory|assignmentOverrideArchives|platformMigrations/);

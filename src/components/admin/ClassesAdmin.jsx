@@ -142,12 +142,16 @@ export default function ClassesAdmin() {
     // A second class of the same name and period may be meant, so it is asked about, not refused.
     const twin = classTwin(draft, classes);
     if (twin && !(await confirm(classTwinQuestion(twin)))) return;
-    const result = await run(
+    await run(
       'save-class',
-      () => teacherAdmin.saveClass(draft),
+      async () => {
+        const saved = await teacherAdmin.saveClass(draft);
+        // Before the classes reload, so the next class can be typed or opened; changed since it was sent, it stays.
+        setDraft((current) => (current === draft ? EMPTY_CLASS : current));
+        return saved;
+      },
       (saved) => `${saved.name} saved.${saved.rostersUpdated ? ` ${saved.rostersUpdated} student record${saved.rostersUpdated === 1 ? '' : 's'} moved with it.` : ''}`,
     );
-    if (result) setDraft(EMPTY_CLASS);
   };
 
   const removalKinds = describeRemovalKinds();

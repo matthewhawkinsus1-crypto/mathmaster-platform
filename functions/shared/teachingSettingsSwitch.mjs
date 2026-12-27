@@ -1,5 +1,5 @@
 /*
- * TEACHER SETTINGS: THE ONE SWITCH (docs/plans/teacher-settings-design.md,
+ * TEACHER SETTINGS: THE SWITCHES, ONE FOR EACH STEP (docs/plans/teacher-settings-design.md,
  * step 1; the owner's yes to build it: Q562, 25 December 2026).
  *
  * TEACHING_SETTINGS lets a teacher choose how a new lesson starts: due date,
@@ -17,3 +17,15 @@
  */
 export const TEACHING_SETTINGS = false;
 export const teachingSettingsOn = () => (globalThis.__TEACHING_SETTINGS__ ?? TEACHING_SETTINGS) === true;
+
+/*
+ * LESSON_RULES (step 2; Q576, 26 December 2026) writes a class's rules onto a
+ * lesson when it is given to that class (lessonRules.mjs). OFF as shipped: the
+ * trigger `writeLessonRules` ends before it reads anything, and every lesson
+ * has today's rules, whatever is stored on it. Server only: no screen reads it.
+ *
+ * BEFORE IT IS TURNED ON the firestore.rules part must be live: it is what
+ * keeps a browser from writing `lessonRules` itself.
+ */
+export const LESSON_RULES = false;
+export const lessonRulesOn = () => (globalThis.__LESSON_RULES__ ?? LESSON_RULES) === true;

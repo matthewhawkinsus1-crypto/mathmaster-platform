@@ -1,11 +1,14 @@
 [
 {"key":"16aec40054fdfabf","at":"+414","box":"a","what":"a teacher's Send now covers the students they teach now; an administrator's and the schedule are as before (districtWrappedDiscipline.test.mjs)"},
+{"key":"500a64b5afe7d568","at":"+34","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
 {"key":"84ea944d70f52444","at":"+350,7","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
 {"key":"917827a26139db24","at":"+102,6","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
 {"key":"98f3f073aae6ff45","at":"+244,4","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
 {"key":"ae9863792cb80017","at":"+417,2","box":"a","what":"a teacher's Send now covers the students they teach now; an administrator's and the schedule are as before (districtWrappedDiscipline.test.mjs)"},
 {"key":"b82a52457bc82bc0","at":"+38","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
 {"key":"ea6750161aa270cd","at":"+258","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"ec4bb81a3cfd3d93","at":"+469","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
 {"key":"ed99e4009c5e1f88","at":"+241","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
-{"key":"fa61845d9ab15d4f","at":"+341,5","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"}
+{"key":"fa61845d9ab15d4f","at":"+341,5","box":"a","what":"discipline records and principal reports: listed and changed by the student's teacher now, or the administrator (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"ffe7299b85d93e45","at":"+467","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."}
 ]

@@ -183,16 +183,19 @@ test('an update: a stamped record keeps its district (changed or removed, refuse
 // record (its own writes, the creation-stamp triggers, the backfill) weeks
 // before the browser carries its district. From then on, today's sign-ins (no
 // claim) whole-save the records they save whole, with no `district` key: on
-// today's rules that is accepted as before, so no save is lost mid-class. The
-// draft with its district switch ON keeps the strict form: the same save over a
-// stamped record, by the record's own district, is refused.
+// today's rules that is accepted as before, so no save is lost mid-class, and
+// so it is on firestore.rules with the district switch absent or off. With the
+// switch ON the rules keep the strict form: the same save over a stamped
+// record, by the record's own district, is refused.
 const WHOLE_SAVES_GUARDED = Object.freeze(['assignmentQuestionReviews', 'studentResponseCheckpoints', 'studentWorkspaceDrafts', 'walkthroughSessions']);
 
-test('a stamped record whole-saved with no key by today\'s sign-ins is accepted on today\'s rules; refused on the draft with its switch on', async () => {
+test('a stamped record whole-saved with no key by today\'s sign-ins is accepted with the switch absent or off; refused with it on', async () => {
   const { host, port } = emulatorAddress();
   const outcomes = {};
-  for (const [name, file, enforced] of [['today', 'firestore.rules', false], ['enforced', 'firestore.rules.district-draft', true]]) {
-    const rulesText = await readFile(new URL(`../../${file}`, import.meta.url), 'utf8');
+  const rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
+  // The switch: absent (no document), off (`enforced: false`), on (`enforced: true`).
+  for (const [name, flag] of [['today', undefined], ['off', false], ['enforced', true]]) {
+    const enforced = flag === true;
     const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
     const orderEnv = await initializeTestEnvironment({ projectId: `${PROJECT}-order-${name}`, firestore: { rules: rulesText, host, port } });
     try {
@@ -203,7 +206,7 @@ test('a stamped record whole-saved with no key by today\'s sign-ins is accepted 
         await orderEnv.withSecurityRulesDisabled(async (context) => {
           const db = context.firestore();
           for (const [path, data] of stampedWorld(WORLD, ctx)) await setDoc(doc(db, path), data);
-          if (enforced) await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: true });
+          if (flag !== undefined) await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: flag });
           await setDoc(doc(db, target), entry.seed(ctx));
         });
         const owner = ASKERS.find(({ column, person }) => column === 'districtA' && person.kind === (['studentResponseCheckpoints', 'studentWorkspaceDrafts'].includes(entry.path) ? 'student' : 'teacher')).person;
@@ -211,7 +214,7 @@ test('a stamped record whole-saved with no key by today\'s sign-ins is accepted 
         const db = orderEnv.authenticatedContext(owner.uid, claims).firestore();
         const save = withoutDistrict(entry.create(ctx, whoIs(owner, DISTRICT_A), { unstamped: true }));
         outcomes[`${entry.path} ${name}`] = await outcomeOf(() => setDoc(doc(db, target), save), `${entry.path} whole save, ${name}`);
-        // The control: on the enforced draft the refusal is the dropped district alone; the same save carrying it is accepted.
+        // The control: with the switch on the refusal is the dropped district alone; the same save carrying it is accepted.
         if (enforced) {
           await orderEnv.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), target), entry.seed(ctx)));
           outcomes[`${entry.path} enforced, carrying it`] = await outcomeOf(() => setDoc(doc(db, target), { ...save, district: DISTRICT_A }), `${entry.path} whole save carrying its district, enforced`);
@@ -223,6 +226,7 @@ test('a stamped record whole-saved with no key by today\'s sign-ins is accepted 
   }
   assert.deepEqual(outcomes, Object.fromEntries(WHOLE_SAVES_GUARDED.flatMap((path) => [
     [`${path} today`, OUTCOMES.ALLOWED],
+    [`${path} off`, OUTCOMES.ALLOWED],
     [`${path} enforced`, OUTCOMES.REFUSED],
     [`${path} enforced, carrying it`, OUTCOMES.ALLOWED],
   ])));

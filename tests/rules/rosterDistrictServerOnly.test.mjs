@@ -17,10 +17,10 @@ import { saveSupportProfileRevision } from '../../src/platform/supportEvidence/s
 // the lead's ruling, 2026-12-19).
 //
 // The server writes a student's roster row's district (grades/{studentId}:
-// the creation stamps and the backfill). In the grades block of firestore.rules
-// and of firestore.rules.district-draft, rosterDistrictUnchanged() keeps it on
-// every browser update. Proven here, by the database, under today's rules and
-// the draft with its switch absent, off and on:
+// the creation stamps and the backfill). In the grades block of firestore.rules,
+// rosterDistrictUnchanged() keeps it on every browser update. Proven here, by
+// the database, under firestore.rules with its district switch absent, off
+// and on:
 //
 //   - no browser update sets, changes or removes it: the teacher, the student,
 //     a district administrator, the root administrator;
@@ -29,8 +29,8 @@ import { saveSupportProfileRevision } from '../../src/platform/supportEvidence/s
 //     stamped row, and leave its district where it was.
 //
 // THE CREATE IS NOT CHANGED, and the last test records it: a browser create
-// carrying a district is allowed today (with the draft's switch on, only the
-// caller's own). Whether a browser create may carry one is an open question
+// carrying a district is allowed today (with the switch on, only the caller's
+// own). Whether a browser create may carry one is an open question
 // for the owner (slice-patches/README.md, ROSTERDISTRICT).
 //
 // Synthetic identities only. Each case has its own projectId: node --test runs
@@ -42,10 +42,9 @@ const HERE = 'district-here';
 const ELSEWHERE = 'district-elsewhere';
 
 const CASES = [
-  { name: 'today\'s rules', file: 'firestore.rules', flag: undefined },
-  { name: 'the draft, switch absent', file: 'firestore.rules.district-draft', flag: undefined },
-  { name: 'the draft, switch off', file: 'firestore.rules.district-draft', flag: false },
-  { name: 'the draft, switch on', file: 'firestore.rules.district-draft', flag: true },
+  { name: 'switch absent', file: 'firestore.rules', flag: undefined },
+  { name: 'switch off', file: 'firestore.rules', flag: false },
+  { name: 'switch on', file: 'firestore.rules', flag: true },
 ];
 
 const membership = { classId: 'class-a', classPeriod: 'Period 1', assignedTeacherEmail: TEACHER_A, status: 'active' };
@@ -79,6 +78,9 @@ const withRules = async (rulesCase, run) => {
     };
     if (rulesCase.flag !== undefined) await seed('platformFlags/districtTenancy', { enforced: rulesCase.flag });
     await seed('classes/class-a', { name: 'Algebra 1', teacherOfRecord: TEACHER_A, status: 'active', [DISTRICT_FIELD]: HERE });
+    // The root administrator's own class: with the switch on, a teacher's new row names only a class
+    // they teach, in their district (rosterCreateClassIsCallersOwn), the root administrator's sign-in included.
+    await seed('classes/class-root', { name: 'Geometry', teacherOfRecord: ROOT, status: 'active', [DISTRICT_FIELD]: HERE });
     await seed('grades/STUDENT_A', stampedRow());
     // With the switch on, a sign-in reaches its district by its claim; today none carries one.
     const claim = rulesCase.flag === true ? { [DISTRICT_FIELD]: HERE } : {};
@@ -165,8 +167,9 @@ for (const rulesCase of CASES) {
         for (const district of [HERE, ELSEWHERE]) {
           const path = `grades/NEW_BY_${who}_${district}`;
           const expect = rulesCase.flag === true && district !== HERE ? assertFails : assertSucceeds;
+          const ownClass = who === 'rootAdministrator' ? { classId: 'class-root', assignedTeacherEmail: ROOT } : {};
           // eslint-disable-next-line no-await-in-loop
-          await expect(setDoc(doc(as[who](), path), { ...rosterCreate(), [DISTRICT_FIELD]: district }), `${who} creates with ${district}`);
+          await expect(setDoc(doc(as[who](), path), { ...rosterCreate(), ...ownClass, [DISTRICT_FIELD]: district }), `${who} creates with ${district}`);
           // eslint-disable-next-line no-await-in-loop
           if (expect === assertSucceeds) assert.equal((await stored(path))[DISTRICT_FIELD], district);
         }

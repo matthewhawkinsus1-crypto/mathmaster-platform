@@ -1,12 +1,12 @@
-// STUDENT GOALS: EACH COLLECTION HAS ITS OWN DENY-ALL BLOCK, IN BOTH RULES FILES (no emulator).
+// STUDENT GOALS: EACH COLLECTION HAS ITS OWN DENY-ALL BLOCK IN THE RULES (no emulator).
 //
 // A goal (studentGoals), its weekly look-backs (studentGoalCheckIns) and a student's own words on it
 // (studentGoalWords) are read and written only by the studentGoals functions, never by a browser
-// (the goal-setting design, 5.6; the owner's Q48). Both rules files end in a catch-all that refuses
+// (the goal-setting design, 5.6; the owner's Q48). The rules end in a catch-all that refuses
 // every path no block matches, so the emulator suite (tests/rules/studentGoalsRules.test.mjs) would
 // stay green if a block were deleted: it proves the denial, not that the block is there. This test
-// proves the block is there, word for word, in firestore.rules and in firestore.rules.district-draft,
-// and that nothing else in either file matches those collections (a second, wider block would be read
+// proves the block is there, word for word, in firestore.rules (the one rules file since the promotion),
+// and that nothing else in it matches those collections (a second, wider block would be read
 // beside the first and could grant what it refuses).
 
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ import test from 'node:test';
 
 import { stripComments } from './helpers/stripComments.mjs';
 
-const FILES = Object.freeze(['firestore.rules', 'firestore.rules.district-draft']);
+const FILES = Object.freeze(['firestore.rules']);
 const COLLECTIONS = Object.freeze({
   studentGoals: 'goalId',
   studentGoalCheckIns: 'checkInId',

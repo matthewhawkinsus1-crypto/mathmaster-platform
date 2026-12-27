@@ -20,6 +20,10 @@
  * is loaded by most of the backend.
  */
 function noWorkIsMissingNotZero({ stage, progress } = {}) {
+  // A part left blank after a Recovery (the shared rule in
+  // functions/shared/sectionRecoveryProjection.mjs) is never sent as 0, at the
+  // final cutoff either. Only the section trigger marks one.
+  if (progress?.leftBlankAfterRecovery === true) return true;
   return ["due-checkpoint", "manual-retry"].includes(String(stage || ""))
     && !(Number(progress?.attempted) > 0);
 }
@@ -48,8 +52,10 @@ function noWorkRetryRowIsDue({ signalReason, priorExists, prior = {} } = {}) {
     && !NO_WORK_ROW_KEEPS.includes(String(prior.status || ""));
 }
 
+const CLASSROOM_RECOVERY_BLANK_MESSAGE = "Only a Recovery is on record for this assignment, so this part was left blank: no zero was sent. A grade Google Classroom already holds is not changed.";
+
 /** The row's fields; `clearedErrors` is clearedClassroomErrorFields(). */
-function noWorkRetryRow({ stage, progress = {}, clearedErrors = {} } = {}) {
+function noWorkRetryRow({ stage, progress = {}, clearedErrors = {}, message = CLASSROOM_NO_WORK_MESSAGE } = {}) {
   return {
     ...clearedErrors,
     status: CLASSROOM_SKIPPED_NO_WORK,
@@ -61,12 +67,15 @@ function noWorkRetryRow({ stage, progress = {}, clearedErrors = {} } = {}) {
     isFinal: false,
     studentVisible: false,
     returnedToStudent: false,
-    message: CLASSROOM_NO_WORK_MESSAGE,
+    message,
+    // Always written, so a row once left blank does not keep saying so.
+    leftBlankAfterRecovery: message === CLASSROOM_RECOVERY_BLANK_MESSAGE,
   };
 }
 
 module.exports = {
   CLASSROOM_NO_WORK_MESSAGE,
+  CLASSROOM_RECOVERY_BLANK_MESSAGE,
   CLASSROOM_SKIPPED_NO_WORK,
   noWorkIsMissingNotZero,
   noWorkRetryRow,

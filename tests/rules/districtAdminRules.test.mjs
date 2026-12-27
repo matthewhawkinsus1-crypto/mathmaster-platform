@@ -1,7 +1,6 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   collection, doc, getDoc, getDocs, query, setDoc, setLogLevel, updateDoc, where,
@@ -20,8 +19,8 @@ import {
 // list of their addresses is empty as shipped.
 //
 // Nobody holds either label until the owner's step 5 (the server gives them
-// only behind ROLE_SWITCHES.issueRoleClaims, off). In firestore.rules and the
-// district draft alike, and in the draft with the flag absent and on.
+// only behind ROLE_SWITCHES.issueRoleClaims, off). In firestore.rules (one
+// file since the rules promotion) with the flag absent, off and on.
 //
 // Synthetic identities only. Its own projectId: rules suites run in parallel
 // against one emulator.
@@ -55,20 +54,11 @@ const ROW_NONE = { classId: 'class-a', classPeriod: '1', assignedTeacherEmail: T
 before(async () => {
   setLogLevel('silent');
   const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
-  // Whichever rules files exist (two today; one once the draft is promoted into firestore.rules). A file that reads
-  // the rules' district switch is run with the switch absent and on; one that does not, as it is. The cases below
-  // are keyed by the switch, not by a file's name, so they hold unchanged on either side of the promotion.
-  const runs = [];
-  for (const file of ['../../firestore.rules', '../../firestore.rules.district-draft']) {
-    const url = new URL(file, import.meta.url);
-    if (!existsSync(url)) continue;
-    // eslint-disable-next-line no-await-in-loop
-    const rules = await readFile(url, 'utf8');
-    const label = file.split('/').pop();
-    if (rules.includes('/platformFlags/districtTenancy')) runs.push([`${label}, flag absent`, rules, undefined], [`${label}, flag on`, rules, true]);
-    else runs.push([label, rules, undefined]);
-  }
-  assert.ok(runs.some(([, , flag]) => flag === true), 'some rules file reads the district switch');
+  // One rules file since the rules promotion moved the district draft into firestore.rules. It reads the rules'
+  // district switch, and is run with the switch absent, off and on. The cases below are keyed by the switch.
+  const rules = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
+  assert.ok(rules.includes('/platformFlags/districtTenancy'), 'firestore.rules reads the district switch');
+  const runs = [['firestore.rules, flag absent', rules, undefined], ['firestore.rules, flag off', rules, false], ['firestore.rules, flag on', rules, true]];
   for (const [name, rules, flag] of runs) {
     // eslint-disable-next-line no-await-in-loop
     const env = await initializeTestEnvironment({

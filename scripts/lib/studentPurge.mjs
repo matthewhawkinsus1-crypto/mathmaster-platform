@@ -225,8 +225,9 @@ export const planSignInAccountsLine = (total) => (total === null
  * The run's line for the sign-in accounts, from the receipt's fields: what was deleted, added up over every student
  * finished across the runs, beside what the plan's dry run said.
  */
-export const runSignInAccountsLine = ({ deleted, notCounted, cutOff = false, retried = 0, planned, asPlanned }, { finishedAll }) => {
+export const runSignInAccountsLine = ({ deleted, notCounted, cutOff = false, retried = 0, unfinished = 0, planned, asPlanned }, { finishedAll }) => {
   const short = [
+    ...(unfinished ? [`${unfinished} student(s) failed and are not finished: accounts the run deleted for them are not counted`] : []),
     ...(notCounted ? [`${notCounted} finished student(s) not counted (already gone when sent, or finished in a run that was cut off with no audit entry found for them)`] : []),
     ...(cutOff ? ['a run was cut off: it may have deleted accounts it never counted (the rule deletes every student\'s accounts before it finishes the first)'] : []),
     ...(retried ? [`${retried} student(s) failed in a run and were finished by another: accounts the failed run deleted are counted only if it wrote their audit entry`] : []),
@@ -803,6 +804,10 @@ export const runStudentPurge = async ({
     // Why the count may be short of what was deleted: a run cut off, or a student finished after failing in a run.
     cutOff: interrupted,
     retried: finishedDeleted.filter((id) => journal.failedOnce?.[id]).length,
+    // A student who failed and is not finished: the rule deletes accounts before it finishes anybody, so some of theirs
+    // may be gone and no count holds them.
+    ...(Object.keys(journal.failedOnce ?? {}).some((id) => !journal.finished[id])
+      ? { unfinished: Object.keys(journal.failedOnce).filter((id) => !journal.finished[id]).length } : {}),
     planned: accountCount(dry.signInAccounts),
     asPlanned: finishedDeleted.some((id) => accountCount(dry.byStudent[id]?.signInAccounts) === null)
       ? null : finishedDeleted.reduce((sum, id) => sum + dry.byStudent[id].signInAccounts, 0),
@@ -862,11 +867,11 @@ export const runStudentPurge = async ({
     asPlannedNote: 'The dry run\'s own counts (student-purge-dry-run.json) for the students finished, added up: equal to its totals once every planned student is finished.',
     // The sign-in accounts (each student's ID-and-PIN account and any Google account linked to them): deleted, added up
     // over every student finished across the runs; not counted, the finished students with no count; exact false when
-    // the count may be short (a student not counted, a run cut off, a student finished after failing); beside them the
+    // the count may be short (a student not counted, a run cut off, a student who failed); beside them the
     // plan's dry run, its total and its counts for the students finished (null: not known, an older tool's file).
     signInAccountsDeleted: signInAccounts.deleted,
     signInAccountsNotCounted: signInAccounts.notCounted,
-    signInAccountsExact: !signInAccounts.notCounted && !signInAccounts.cutOff && !signInAccounts.retried,
+    signInAccountsExact: !signInAccounts.notCounted && !signInAccounts.cutOff && !signInAccounts.retried && !signInAccounts.unfinished,
     signInAccountsPlanned: signInAccounts.planned,
     signInAccountsAsPlanned: signInAccounts.asPlanned,
   }, null, 2)}\n`);

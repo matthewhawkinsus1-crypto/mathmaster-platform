@@ -17,6 +17,7 @@
  * provided".
  */
 import { supportLabel } from '../../../functions/shared/supportCatalog.mjs';
+import { LATER_DATE_REASON } from './laterDate.js';
 import { absenceDatesText, extensionAmountText } from '../../../functions/shared/extensionReasons.mjs';
 import { CASE_PROVENANCE, caseFact, caseSource, fromSupportProvenance } from './caseProvenance.js';
 import { renderNarrativeTemplate } from './narrativeGuard.js';
@@ -45,6 +46,12 @@ export const TEMPLATES = Object.freeze({
   individualizedDueCount: 'Individualized due dates derived from the student\'s support profile applied to {count} {assignmentWord} in this period.',
   attendanceExtension: 'An attendance extension set the student\'s last day to turn in {title} to {date}.',
   attendanceExtensionWhy: 'The student was marked absent on {days}, and {title} was extended by {amount}, to {date}.',
+  attendanceExtensionNoDate: 'An attendance extension is recorded for {title}.',
+  latePassDate: 'A Late Pass the student received on {received} and used on {used} set the last day to turn in {title} to {date}.',
+  latePassDateUsed: 'A Late Pass used on {used} set the last day to turn in {title} to {date}.',
+  latePassEnded: 'A Late Pass used on {used} for {title} was ended by the student on {ended}. The last day to turn in became {date}.',
+  latePassRecorded: 'A Late Pass set the last day to turn in {title} to {date}.',
+  laterDateNoReason: 'A later last day to turn in {title} was set: {date}.',
   calculatorRecorded: 'The platform records calculator use on {count} {assignmentWord}.',
   supportUsed: 'MathMaster records {support} as used {uses} {timesWord} during this period.',
   staffDocumented: 'Staff documented {support} {count} {timesWord} in MathMaster during this period.',
@@ -206,12 +213,14 @@ export const buildNarrativeFacts = (model) => {
       add(`deadline.individualized.${entry.assignmentId}`, 'deadlines', 'individualizedDue', { title: entry.title, date: fmtDate(entry.individualizedDueAtMs) }, CASE_PROVENANCE.DERIVED,
         [caseSource({ label: 'Support profile extra-time rule (PR #401)', path: 'grades/{student}/supportProfileRevisions', detail: 'Individualized dates are derived from the profile; they are not stored.' })]);
     }
-    if (entry.attendanceExtension?.finalAtMs) {
+    if (entry.attendanceExtension) {
       const days = absenceDatesText(entry.attendanceExtension);
       const amount = extensionAmountText({ meetings: entry.attendanceExtension.meetingsGranted });
-      const why = days && amount;
-      add(`deadline.attendance.${entry.assignmentId}`, 'deadlines', why ? 'attendanceExtensionWhy' : 'attendanceExtension',
-        { title: entry.title, date: fmtDate(entry.attendanceExtension.finalAtMs), ...(why ? { days, amount } : {}) }, CASE_PROVENANCE.DIRECT,
+      const dated = Number.isFinite(entry.attendanceExtension.finalAtMs);
+      const why = dated && days && amount;
+      const template = why ? 'attendanceExtensionWhy' : dated ? 'attendanceExtension' : 'attendanceExtensionNoDate';
+      add(`deadline.attendance.${entry.assignmentId}`, 'deadlines', template,
+        { title: entry.title, ...(dated ? { date: fmtDate(entry.attendanceExtension.finalAtMs) } : {}), ...(why ? { days, amount } : {}) }, CASE_PROVENANCE.DIRECT,
         [caseSource({
           label: 'Attendance extension',
           // Without the grant history, the date comes from the student's own
@@ -219,6 +228,22 @@ export const buildNarrativeFacts = (model) => {
           path: entry.attendanceExtension.source === 'grant-history' ? 'grades/{student}/attendanceExtensionGrants' : 'studentAssignmentOverrides/{student}:{assignment}',
           ids: [entry.assignmentId],
         })]);
+    }
+    if (entry.laterDate) {
+      const { reason, finalAtMs, receivedAtMs, usedAtMs, endedAtMs } = entry.laterDate;
+      const values = { title: entry.title, date: fmtDate(finalAtMs) };
+      let template = 'laterDateNoReason';
+      if (reason === LATER_DATE_REASON.LATE_PASS_ENDED && usedAtMs && endedAtMs) {
+        template = 'latePassEnded';
+        Object.assign(values, { used: fmtDate(usedAtMs), ended: fmtDate(endedAtMs) });
+      } else if (reason === LATER_DATE_REASON.LATE_PASS && usedAtMs) {
+        template = receivedAtMs ? 'latePassDate' : 'latePassDateUsed';
+        Object.assign(values, { used: fmtDate(usedAtMs), ...(receivedAtMs ? { received: fmtDate(receivedAtMs) } : {}) });
+      } else if (reason !== LATER_DATE_REASON.NOT_RECORDED) {
+        template = 'latePassRecorded';
+      }
+      add(`deadline.later.${entry.assignmentId}`, 'deadlines', template, values, CASE_PROVENANCE.DIRECT,
+        [caseSource({ label: 'This student\'s own last day', path: 'grades/{student}/assignmentOverrideEvents', ids: [entry.assignmentId] })]);
     }
   });
 

@@ -27,6 +27,8 @@ import react from '@vitejs/plugin-react';
 import { swapModules } from '../emulator/swapModules.mjs';
 import { skipOpenedExample } from '../teacherWorkflow/skipOpenedExample.mjs';
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+import { OWN_SETTINGS, ownSettingsConstants } from '../../../src/platform/district/ownSettingsSwitch.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../..');
@@ -59,6 +61,8 @@ export default defineConfig({
       firestore: String(process.env.FIRESTORE_EMULATOR_HOST || ''),
       auth: String(process.env.FIREBASE_AUTH_EMULATOR_HOST || ''),
     }),
+    // Whose settings the screens read and save (district/ownSettingsSwitch.js), as shipped unless named.
+    ...ownSettingsConstants(process.env.REAL_RULES_OWN_SETTINGS || OWN_SETTINGS, CURRENT_DISTRICT_ID),
     ...Object.fromEntries(Object.entries(SWITCHES).map(([name, constant]) => [`globalThis.${constant}`, JSON.stringify(asked.includes(name))])),
   },
   server: {

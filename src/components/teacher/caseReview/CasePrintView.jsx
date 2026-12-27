@@ -1,4 +1,5 @@
 import { absenceDatesText, extensionAmountText } from '../../../../functions/shared/extensionReasons.mjs';
+import { laterDateLabel } from '../../../platform/caseReview/laterDate.js';
 import { extensionRowsFor } from '../../../platform/caseReview/completionAnalysis.js';
 import { PRINT_SECTIONS, TEACHER_AUTHORED_LABEL, gradeItemLabel } from '../../../platform/caseReview/caseReviewExport.js';
 import { CASE_PROVENANCE_LABEL } from '../../../platform/caseReview/caseProvenance.js';
@@ -198,7 +199,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
                 <td>{row.opened.recorded ? (row.opened.firstAtMs ? day(row.opened.firstAtMs) : 'Yes') : 'No open record'}</td>
                 <td>{row.completedAt ? when(row.completedAt.atMs) : '—'}</td>
                 <td>{row.resumed === null ? 'Not determinable' : row.resumed ? 'Yes' : 'No'}</td>
-                <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery`)].filter(Boolean).join(', ') || '—'}</td>
+                <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', laterDateLabel(row.reopened.laterDate), ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery`)].filter(Boolean).join(', ') || '—'}</td>
                 <td>{row.time.activeMinutes !== null ? `${row.time.activeMinutes} min (${label(row.time.activeProvenance)})` : 'Not recorded'}</td>
                 <td>{row.practiceMode.loaded === false ? 'Not loaded' : row.practiceMode.recorded ? `${row.practiceMode.questionsPracticed} questions` : '—'}</td>
               </tr>

@@ -138,7 +138,7 @@ test('it reads only whose a record is and its list, and prints numbers: no stude
 });
 
 test('it looks at every collection the database rules open by the list, and no other, and the one they open by an address', () => {
-  for (const file of ['firestore.rules', 'firestore.rules.district-draft']) {
+  for (const file of ['firestore.rules']) {
     const opened = new Set();
     let block = null;
     readFileSync(path.join(repoRoot, file), 'utf8').split('\n').forEach((line) => {

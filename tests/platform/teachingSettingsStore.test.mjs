@@ -172,7 +172,7 @@ test('a class that changed hands: the new teacher sees the changes, not whose th
 
 test('switched off, the callable refuses before it touches a record', async () => {
   const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
-  assert.deepEqual(Object.keys(backend), ['teachingSettings']);
+  assert.deepEqual(Object.keys(backend), ['teachingSettings', 'writeLessonRules']);
   // Every sign-in carries its district (release R2), so the wrapper reads no record either.
   const district = resolveDistrictProfile().id;
   const auth = { uid: 'u1', token: { role: 'teacher', email: 'rowan.teacher@example.test', email_verified: true, district } };

@@ -720,6 +720,18 @@
   ],
   "fieldOverrides": [
     {
+      "collectionGroup": "scheduledJobRuns",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "scheduledJobRuns",
+      "fieldPath": "counts",
+      "ttl": false,
+      "indexes": []
+    },
+    {
       "collectionGroup": "grades",
       "fieldPath": "gradesByAssignment",
       "ttl": false,

@@ -1,3 +1,4 @@
+import { hasOnlyRecoveryWork } from '../functions/shared/sectionRecoveryProjection.mjs';
 import { resolveRosterStudentName, studentIdentityIndexFor } from './platform/studentName.js';
 
 const clean = (value) => String(value ?? '').trim();
@@ -27,7 +28,7 @@ export function gradeSyncStatusLabel(sync = {}) {
   if (status === 'skipped-unlinked') return 'Needs roster link';
   // Nothing attempted between the due date and the final cutoff: nothing is
   // sent, on purpose (functions/lib/classroomMissingWork.js).
-  if (status === 'skipped-no-work') return 'No work yet: Missing in Classroom';
+  if (status === 'skipped-no-work') return sync?.leftBlankAfterRecovery ? 'Left blank: Recovery only' : 'No work yet: Missing in Classroom';
   if (status === 'failed') return 'Failed';
   if (status === 'synced') return 'Synced';
   if (status === 'not-yet-synced') return 'Not yet synced';
@@ -108,4 +109,19 @@ export function reconcileRunForAssignment(runs, assignmentId) {
   const id = clean(assignmentId);
   if (!id) return null;
   return (Array.isArray(runs) ? runs : []).find((run) => clean(run?.assignmentId) === id) || null;
+}
+
+/**
+ * Said before a Reconcile: who has only a completed Recovery on the assignment,
+ * so their other parts are left blank. Empty when nobody.
+ */
+export function recoveryOnlyBlankNotice(students, assignmentId) {
+  const id = clean(assignmentId);
+  const n = (Array.isArray(students) ? students : []).filter((student) => hasOnlyRecoveryWork({
+    recoveryForAssignment: student?.sectionRecoveryByAssignment?.[id] || null,
+    tracker: student?.gradesByAssignment?.[id] || null,
+    challengeCredit: student?.warmupChallengeByAssignment?.[id] || null,
+  })).length;
+  if (!n) return '';
+  return `${n} student${n === 1 ? ' has' : 's have'} only a Recovery on this assignment: the parts they did not answer are left blank, not sent as 0.`;
 }

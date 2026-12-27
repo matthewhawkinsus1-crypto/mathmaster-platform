@@ -1,8 +1,9 @@
 "use strict";
 
 /*
- * TEACHER SETTINGS (docs/plans/teacher-settings-design.md, step 1): how a new
- * lesson starts, chosen by its teacher. One callable; the rules are in
+ * TEACHER SETTINGS (docs/plans/teacher-settings-design.md): how a new lesson
+ * starts, chosen by its teacher (step 1), and the rules it is given with (step
+ * 2, writeLessonRules at the end). One callable; the rules are in
  * shared/teachingSettings.mjs and the reads and writes in
  * shared/teachingSettingsStore.mjs.
  *
@@ -16,8 +17,10 @@
  */
 
 const { getFirestore } = require("firebase-admin/firestore");
+const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { withCallerDistrict } = require("./lib/districtRequest");
+const logger = require("firebase-functions/logger");
+const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { callerEmail, requireTeacher } = require("./functionsCommon");
 
 exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (request) => {
@@ -49,3 +52,24 @@ exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (
     throw error;
   }
 }));
+
+/**
+ * THE RULES ON THE LESSON (step 2; shared/lessonRules.mjs): when a lesson is
+ * given to a class, that class's rules are written onto it, once. Switched off,
+ * it ends before it reads anything. Retried: a copy that was never written
+ * would leave the lesson with today's rules for good, and a second delivery
+ * writes nothing.
+ */
+exports.writeLessonRules = onDocumentWritten(
+  { document: "assignments/{assignmentId}", retry: true },
+  withRecordDistrict("writeLessonRules", async (event) => {
+    const { lessonRulesOn } = await import("./shared/teachingSettingsSwitch.mjs");
+    if (!lessonRulesOn()) return;
+    const dataOf = (snapshot) => (snapshot?.exists ? snapshot.data() || {} : null);
+    const store = await import("./shared/lessonRulesStore.mjs");
+    const { written } = await store.writeLessonRules(getFirestore(), {
+      assignmentId: event.params.assignmentId, before: dataOf(event.data?.before), after: dataOf(event.data?.after), givenAt: event.time,
+    });
+    if (written.length) logger.info("A lesson was given with its class's rules", { assignmentId: event.params.assignmentId, classes: written.length });
+  }),
+);

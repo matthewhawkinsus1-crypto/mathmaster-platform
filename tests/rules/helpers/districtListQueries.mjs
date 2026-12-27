@@ -2,7 +2,7 @@
 // the app builds it today (src/ at the time of writing; the switches lane's
 // inventory, docs/plans/2026-12-13-district-queries-plan.md, rows 1-40, rows
 // 41-43, which the detector below found, and rows 44-45, added since), and
-// what the draft rules (firestore.rules.district-draft) ask of it once the
+// what the two-district rules (firestore.rules) ask of it once the
 // district switch is on:
 //
 //   - `asksByDistrict: true`: the query must add `where('district', '==',
@@ -102,6 +102,9 @@ export const LIST_QUERIES = Object.freeze([
 
   // ---- added with LATE-ANSWERS-ON-RESULTS: no browser can write a receipt ----
   q({ row: 45, site: 'src/platform/student/myLateAnswersStore.js', what: 'a student\'s own answers waiting for the teacher', collection: 'studentSubmissionReceipts', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['disposition', '==', 'held-for-teacher']] }),
+
+  // ---- the case review: why a last day moved
+  q({ row: 46, site: 'src/platform/caseReview/caseReviewStore.js', what: 'one student\'s reward grants', collection: 'rewardGrants', asker: 'teacher', asksByDistrict: false, where: (who) => [['studentId', '==', S_A], ['authorizedTeacherEmails', 'array-contains', who.email]] }),
 ]);
 
 /**

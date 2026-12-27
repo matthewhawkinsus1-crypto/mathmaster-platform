@@ -10,9 +10,10 @@
 //      document; a write reaches the shared document only;
 //   2. the read switch on (through the test hook, with the dual write and requestDistrictFromAccount on): district-a and
 //      district-b, with different values, each read their own, in a plain read and inside a transaction;
-//      district-c, with no copy, reads the shared one;
-//   3. the dual-write switch on: a district's write reaches its own copy and the shared document, value for
-//      value, in one batch; with it off, the shared document only and the district's copy is untouched;
+//      district-c, with no copy, gets a missing document, never the shared one, which is the current
+//      district's; the current district, with no copy, reads the shared one;
+//   3. the dual-write switch on: the current district's write reaches its own copy and the shared document,
+//      value for value, in one batch; any other district's its own copy alone, with the read switch on; with it off, the shared document only and the district's copy is untouched;
 //   4. both or neither: a write whose district copy, or whose shared document, the database refuses leaves
 //      BOTH as they were;
 //   5. the three writes keep their merge or replace on each path: disciplineForm and familyMessaging merge
@@ -124,63 +125,73 @@ test('1. switches off: every district reads the shared document; a write reaches
   await db.doc('disciplineStatus/teamsNotices').set({ mode: 'off' });
 });
 
-test('2. read on: two districts with different values each read their own; a district with no copy reads the shared one', async () => {
+test('2. read on: two districts with different values each read their own; one with no copy never reads the shared one, the current district does', async () => {
   const read = await withSwitches(BOTH, readAll);
   assert.deepEqual(read, [
     ['a', 'a', 'live', 'platform'],
     ['b', 'b', 'test', 'platform'],
-    ['shared', 'shared', 'off', 'platform'],
+    [undefined, undefined, 'off', 'platform'],
   ]);
+  const current = await withSwitches(BOTH, () => asDistrict(CURRENT_DISTRICT_ID, async () => (await getSharedSetting(db, 'classSchedule')).data()?.v));
+  assert.equal(current, 'shared', 'the current district, with no copy yet');
 });
 
-test('3. dual write on: a district\'s write reaches its copy and the shared document; off, the shared one only', async () => {
-  await withSwitches(BOTH, () => asDistrict('district-b', () => setTeamsNoticeSwitch({ db, mode: 'on', byEmail: 'root@example.test', nowMs: 2000 })));
-  const own = await valueAt('districts/district-b/status/teamsNotices');
+test('3. dual write on: the current district\'s write reaches its copy and the shared document, any other\'s its own copy; off, the shared one only', async () => {
+  const OWN = `districts/${CURRENT_DISTRICT_ID}`;
+  await withSwitches(BOTH, () => asDistrict(CURRENT_DISTRICT_ID, () => setTeamsNoticeSwitch({ db, mode: 'on', byEmail: 'root@example.test', nowMs: 2000 })));
   const shared = await valueAt('disciplineStatus/teamsNotices');
-  assert.equal(own.mode, 'on');
-  assert.deepEqual(own, shared, 'value for value');
-  assert.equal(await valueAt('districts/district-a/status/teamsNotices'), undefined, 'the other district untouched');
-  // Read back as district-b and district-a, the read switch on.
-  const modes = await withSwitches(BOTH, () => Promise.all(['district-b', 'district-a'].map((district) => asDistrict(district, async () => (await getSharedSetting(db, 'teamsNotices')).data().mode))));
-  assert.deepEqual(modes, ['on', 'on'], 'district-b its own copy; district-a, with no copy, the shared one');
+  assert.equal(shared.mode, 'on');
+  assert.deepEqual(await valueAt(`${OWN}/status/teamsNotices`), shared, 'value for value');
+  assert.equal(await valueAt('districts/district-a/status/teamsNotices'), undefined, 'the other districts untouched');
+
+  // Another district's: its own copy, and the shared document stays the current district's.
+  await withSwitches(BOTH, () => asDistrict('district-b', () => setTeamsNoticeSwitch({ db, mode: 'off', byEmail: 'root@example.test', nowMs: 2500 })));
+  assert.equal((await valueAt('districts/district-b/status/teamsNotices')).mode, 'off');
+  assert.deepEqual(await valueAt('disciplineStatus/teamsNotices'), shared, 'the shared document untouched');
+  const modes = await withSwitches(BOTH, () => Promise.all([CURRENT_DISTRICT_ID, 'district-b', 'district-a'].map((district) => asDistrict(district, async () => (await getSharedSetting(db, 'teamsNotices')).data()?.mode))));
+  assert.deepEqual(modes, ['on', 'off', undefined], 'each its own; district-a, with no copy, none');
 
   // A merge write, as the family-texting settings are saved.
   await withSwitches(BOTH, () => asDistrict('district-a', () => setSharedSetting(db, 'familyMessaging', { note: 'kept' }, { merge: true })));
   assert.deepEqual(await valueAt('districts/district-a/status/familyMessaging'), { mode: 'live', note: 'kept' }, 'merged into the district\'s copy');
-  assert.deepEqual(await valueAt('disciplineStatus/familyMessaging'), { mode: 'off', note: 'kept' }, 'merged into the shared document');
+  assert.deepEqual(await valueAt('disciplineStatus/familyMessaging'), { mode: 'off' }, 'the shared document untouched');
+  await db.doc(`${OWN}/status/familyMessaging`).set({ mode: 'test' });
+  await withSwitches(BOTH, () => asDistrict(CURRENT_DISTRICT_ID, () => setSharedSetting(db, 'familyMessaging', { note: 'kept' }, { merge: true })));
+  assert.deepEqual(await valueAt(`${OWN}/status/familyMessaging`), { mode: 'test', note: 'kept' }, 'merged into the current district\'s copy');
+  assert.deepEqual(await valueAt('disciplineStatus/familyMessaging'), { mode: 'off', note: 'kept' }, 'and into the shared document');
 
   // Read on, dual write off: as if both were off. The shared document only, the district's copy untouched.
-  await withSwitches(READ, () => asDistrict('district-b', () => setSharedSetting(db, 'teamsNotices', { mode: 'off' })));
+  await withSwitches(READ, () => asDistrict(CURRENT_DISTRICT_ID, () => setSharedSetting(db, 'teamsNotices', { mode: 'off' })));
   assert.equal((await valueAt('disciplineStatus/teamsNotices')).mode, 'off');
-  assert.equal((await valueAt('districts/district-b/status/teamsNotices')).mode, 'on', 'the district\'s copy is not written');
+  assert.equal((await valueAt(`${OWN}/status/teamsNotices`)).mode, 'on', 'the district\'s copy is not written');
 });
 
 test('4. both or neither: a write the database refuses in either place leaves both as they were', async () => {
-  const own = 'districts/district-a/status/teamsNotices';
+  const own = `districts/${CURRENT_DISTRICT_ID}/status/teamsNotices`;
   const shared = 'disciplineStatus/teamsNotices';
   await db.doc(own).set({ mode: 'before-own' });
   await db.doc(shared).set({ mode: 'before-shared' });
   for (const refused of [own, shared]) {
     // eslint-disable-next-line no-await-in-loop
-    await withSwitches(BOTH, () => asDistrict('district-a', () => assert.rejects(setSharedSetting(refusingDb(refused), 'teamsNotices', { mode: 'on' }), /reserved|INVALID_ARGUMENT/)));
+    await withSwitches(BOTH, () => asDistrict(CURRENT_DISTRICT_ID, () => assert.rejects(setSharedSetting(refusingDb(refused), 'teamsNotices', { mode: 'on' }), /reserved|INVALID_ARGUMENT/)));
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual([await valueAt(own), await valueAt(shared)], [{ mode: 'before-own' }, { mode: 'before-shared' }], `${refused} refused: neither written`);
   }
   // And the same database, refusing nothing, writes both: the refusal above was the only difference.
-  await withSwitches(BOTH, () => asDistrict('district-a', () => setSharedSetting(refusingDb('nowhere'), 'teamsNotices', { mode: 'on' })));
+  await withSwitches(BOTH, () => asDistrict(CURRENT_DISTRICT_ID, () => setSharedSetting(refusingDb('nowhere'), 'teamsNotices', { mode: 'on' })));
   assert.deepEqual([await valueAt(own), await valueAt(shared)], [{ mode: 'on' }, { mode: 'on' }]);
 });
 
 test('5. each write merges or replaces as today, on both paths', async () => {
   const places = {
-    disciplineForm: ['districts/district-b/status/disciplineForm', 'disciplineStatus/form'],
-    familyMessaging: ['districts/district-b/status/familyMessaging', 'disciplineStatus/familyMessaging'],
-    teamsNotices: ['districts/district-b/status/teamsNotices', 'disciplineStatus/teamsNotices'],
+    disciplineForm: [`districts/${CURRENT_DISTRICT_ID}/status/disciplineForm`, 'disciplineStatus/form'],
+    familyMessaging: [`districts/${CURRENT_DISTRICT_ID}/status/familyMessaging`, 'disciplineStatus/familyMessaging'],
+    teamsNotices: [`districts/${CURRENT_DISTRICT_ID}/status/teamsNotices`, 'disciplineStatus/teamsNotices'],
   };
   const seed = async () => {
     for (const paths of Object.values(places)) for (const where of paths) await db.doc(where).set({ untouched: 'kept?' });
   };
-  const write = () => asDistrict('district-b', async () => {
+  const write = () => asDistrict(CURRENT_DISTRICT_ID, async () => {
     // As the server writes each: the discipline form's check with { merge: true } (lib/disciplineFormBatch.js),
     // the family-texting settings by the real save (merge), the TEAMS switch by the real save (replace).
     await setSharedSetting(db, 'disciplineForm', { ok: true }, { merge: true });

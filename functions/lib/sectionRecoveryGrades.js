@@ -142,6 +142,12 @@ async function projectRecoveredGradeInputs({
   return { tracker: applied.tracker, overrides: remainingOverrides, states: applied.states, challenge: applied.challenge || null };
 }
 
+/** A Classroom part left blank: only a Recovery is on record (shared rule). */
+async function partLeftBlankAfterRecovery(input) {
+  if (!input?.recoveryForAssignment) return false;
+  return (await sectionRecoveryProjection()).isPartLeftBlankAfterRecovery(input);
+}
+
 /** The sections of one assignment whose Recovery is HELD for a teacher. */
 function heldRecoverySections(recoveryForAssignment = null) {
   return RECOVERY_SECTIONS.filter((section) => recoveryForAssignment?.[section]?.status === "held");
@@ -181,6 +187,7 @@ module.exports = {
   RECOVERY_HELD_SYNC_MESSAGE,
   RECOVERY_SECTIONS,
   heldRecoverySections,
+  partLeftBlankAfterRecovery,
   projectRecoveredGradeInputs,
   recoveryChangedAssignmentIds,
   recoveryPassbackHold,

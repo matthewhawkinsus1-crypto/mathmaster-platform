@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /*
- * How the rules-enforcement draft accounts for every `allow` in firestore.rules
- * (docs/plans/2026-12-10-rules-enforcement-draft.md, "Carrying the draft onto
- * newer rules"): checked, reviewed, or nobody.
+ * How the two-district rules (firestore.rules, which hold the district check
+ * since the draft was promoted into them) account for every `allow`: checked,
+ * reviewed, or nobody (docs/plans/2026-12-10-rules-enforcement-draft.md).
  *
  *   node scripts/district-rules-draft-manifest.mjs           # print the differences from the checked-in manifest
  *   node scripts/district-rules-draft-manifest.mjs --write   # update tests/platform/districtRulesDraft.manifest.json
@@ -26,7 +26,7 @@ if (args.some((arg) => arg !== '--write')) {
   process.exit(2);
 }
 const districtPaths = Object.keys(TENANCY_COLLECTIONS).filter((p) => [TENANCY_SCOPES.DISTRICT, TENANCY_SCOPES.UNDECIDED].includes(TENANCY_COLLECTIONS[p]));
-const now = draftManifest(fs.readFileSync(path.join(repoRoot, 'firestore.rules.district-draft'), 'utf8'), districtPaths);
+const now = draftManifest(fs.readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8'), districtPaths);
 const file = path.join(repoRoot, FILE);
 const held = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).statements : [];
 const gained = now.filter((line) => !held.includes(line));

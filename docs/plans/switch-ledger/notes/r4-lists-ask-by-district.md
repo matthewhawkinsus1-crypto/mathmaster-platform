@@ -6,9 +6,29 @@ R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3.
 
 **What changes.** `QUERIES_ASK_BY_DISTRICT` in `src/platform/district/browserCarriesDistrict.js` ships on. The production build (`vite.config.js`) turns it into the constant `globalThis.__QUERIES_ASK_BY_DISTRICT__`. The seven role-wide lists (`docs/plans/2026-12-13-district-queries-plan.md`, rows 1-5, 7 and 8) then ask `where('district', '==', <the token's district>)`, and only when the token carries one. Session hydration waits for the token to be read first.
 
-**Who sees it.** Nobody, if every record those lists read carries `district`. A record without it drops out of the list silently. So R4 needs readiness line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, read after a school day. From the day R4 goes on until the rules check districts, line 3 is read every school day. Rows 7 and 8 need their composite indexes (in `firestore.indexes.json` since #805) built first. The emulator does not check indexes. Row 8's "could not load" screens are built (below).
+**Who sees it.** Nobody, if every record those lists read carries `district`. A record without one, or with an empty one, drops out of the list with no error. Rows 7 and 8 need their composite indexes (in `firestore.indexes.json` since #805) built first. The emulator does not check indexes. Row 8's "could not load" screens are built (below).
 
-**The first load.** Measured exactly (`npm run budget:exact`'s build, in bytes, gzip), on main `7205e19b4`, R4 (row 8's screens included) against R3: sign-in 137,460 → 137,511 (+51); the student's Home 666,185 → 666,414 (+229); the teacher's Home 784,711 → 784,946 (+235). All three stay within the baseline. The first cut, measured the same way (`npm run budget:exact`) against R3, found the sign-in and the student unchanged and the teacher's 803.3 → 803.4 KB gzip, within the baseline.
+**The one named exception to the measure (the integrator's ruling, 27 December).** The measure: while one district is known, whoever works today still does. R2 serves a record with no label; R4's seven lists cannot, because Firestore cannot ask for "mine or missing". So R4 stays as built and is held by the count.
+- What it would hide is listed by name in `tests/rules/helpers/r4Hides.mjs`. `tests/rules/listsAsBeforeR4.test.mjs` measures each list with R4 off and on, over every label a record can carry: exactly that list, and nothing for a sign-in from before R2.
+- `tests/platform/r4HidesByName.test.mjs` fails if any other query in `src/` starts to ask by district, or if a collection those lists read is missing from the steps below.
+- **The other way, not taken:** ask by district only once the rules' flag is on. The measure would hold in full, but the filter, the indexes and the rules would all start at the same moment, and lists open then would be refused.
+
+**R4's release steps** (on top of the January order's step 5):
+1. **The day of the release, before it.** Run the labelling again (`scripts/backfill-district.mjs --execute`, one collection a run) for `classes`, `studentAssignmentOverrides`, `assignments` and `grades`: the last two outside class hours. Then count, that same day: readiness line 3 must read READY for each of the four. **One record left in any of them: STOP.** An earlier day's count does not do.
+2. **Straight after the site is out,** count the four again. A tab older than the server's labelling can still have written a record with none. Not zero: run the labelling again.
+3. **The next day,** the same count again, and the labelling again if it is not zero.
+4. **Every school day after that,** until the rules check districts, line 3 is read.
+
+Labelling a record brings it back to the lists: a lesson at once on an open page, a class, a student or a control at the latest when the page is reloaded.
+
+**How a hidden record shows itself.** No error and no message: something is missing.
+- A teacher: a lesson is missing from their lists, or a class is missing though its students are still on the roster.
+- A student: a lesson their class was given is missing, for the whole class. One they already worked on is still there.
+- The administrator: a student is on the sign-in list and missing from other pages, or a student's excuse or extra time does not show.
+
+**The support line:** "Is a class, a lesson or a student missing since the update? Nothing is deleted. Tell us which one, and reload the page after we write back." Whoever answers runs the count for that collection (`scripts/backfill-district.mjs --count`). If it is not zero, they run the labelling and ask for a reload. If it is zero, the cause is something else.
+
+**The first load.** Measured exactly (`npm run budget:exact`'s build, in bytes, gzip), on next main with the promoted rules (`3e95be0f4`), R4 (row 8's screens included) against R3: sign-in 137,716 → 137,756 (+40); the student's Home 666,475 → 666,730 (+255); the teacher's Home 787,118 → 787,393 (+275). All three stay within the baseline.
 
 **The browser journeys with both switches on (gap 15 of the terminal prompts).** Run on this tree, 2026-12-26 and 27: every student and teacher journey of `.github/workflows/student-teacher-journeys.yml`, and `npm run test:district-switches-browser:emulator` (new: the real app signed in on the emulators beside a made-up second district, under today's rules and under the district's rules enforced). What broke, and is mended here:
 - a refused mastery read (above, row 8's My Math Path): main's newer journey asked for main's line on a student's page;

@@ -418,6 +418,8 @@ function QuestionEngineBody({
   // A closed or locked question still says so.
   showTriesCount = true,
   onResponseCheckpoint = null,
+  // The question's own section, for the answer handed over to be kept.
+  sectionRole = null,
   // Set when this mount only shows work a server copy restored after the
   // question had opened (App.jsx): { position } — where the student's cursor
   // was, from answerFocusPosition. Such a mount is not an opening.
@@ -545,8 +547,16 @@ function QuestionEngineBody({
   );
   // A sort's cards take a stable shuffled order here, once, so everything that
   // names a card by its position names the same card (sortCardOrder.js, P-2).
+  // A question that has not changed keeps what the student typed: made again
+  // with the same key and the same content, it is the same question.
+  const madeQuestionRef = useRef(null);
+  const sameQuestion = (made) => {
+    const signature = stableStringify([generationKey ?? null, made ?? null]);
+    if (madeQuestionRef.current?.signature !== signature) madeQuestionRef.current = { signature, made };
+    return madeQuestionRef.current.made;
+  };
   const processedQuestion = useMemo(
-    () => withShuffledSortCards(normalizeContextualQuestion(generateQuestion(runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, stableFamilyContext))),
+    () => withShuffledSortCards(normalizeContextualQuestion(generateQuestion(runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, stableFamilyContext)), sameQuestion),
     [runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, stableFamilyContext],
   );
   const familyDelivery = processedQuestion?.familyDelivery || null;
@@ -1161,8 +1171,11 @@ function QuestionEngineBody({
     const { eligible, state } = checkpointPendingRef.current;
     if (!eligible || !state) return;
     checkpointWrittenRef.current = true;
-    onResponseCheckpoint?.(state, { reason });
-  }, [onResponseCheckpoint]);
+    // An answer is kept only for the question it was typed on: its assignment,
+    // its place and version (the end of generationKey) and its section go with it.
+    const [, questionIndex, variantIndex] = /\|(\d+)\|variant:(\d+)$/.exec(generationKey) || [];
+    onResponseCheckpoint?.({ ...state, typedOn: [assignmentId, Number(questionIndex), Number(variantIndex), sectionRole] }, { reason });
+  }, [onResponseCheckpoint, assignmentId, generationKey, sectionRole]);
 
   useEffect(() => {
     if (!checkpointPending) return undefined;

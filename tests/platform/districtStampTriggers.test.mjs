@@ -66,8 +66,11 @@ const backend = {
   ...functionsRequire('./gradingFunctions.js'),
   ...functionsRequire('./entry.js'),
   ...functionsRequire('./classroomSectionEntry.js').cloudFunctions,
+  ...functionsRequire('./teachingSettingsFunctions.js'),
 };
 Module._load = loadModule;
+// The rules on a lesson (writeLessonRules) are off as shipped: on here, so that its trigger is really run.
+globalThis.__LESSON_RULES__ = true;
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const snapshot = (data) => ({ exists: data !== null, id: 'doc', data: () => (data === null ? undefined : clone(data)) });
@@ -119,6 +122,7 @@ const TRIGGERS = Object.freeze([
   { name: 'queueReleasedAssessmentGrades', collection: 'assignments', control: [{ ...ASSIGNMENT, feedbackReleased: false, feedbackReleasedAt: null }, ASSIGNMENT] },
   { name: 'expediteCheckpointsOnSectionClose', collection: 'assignments', control: [ASSIGNMENT, { ...ASSIGNMENT, warmup: { closedByClassId: { 'alg1-p3': { closedAt: '2026-12-02T14:00:00.000Z' } } } }] },
   { name: 'countReleasedResults', collection: 'assignments', control: [{ ...ASSIGNMENT, feedbackReleased: false, feedbackReleasedAt: null }, ASSIGNMENT] },
+  { name: 'writeLessonRules', collection: 'assignments', control: [{ ...ASSIGNMENT, assignedClassIds: [] }, ASSIGNMENT] },
 ]);
 const paramsFor = (collection) => (collection === 'grades' ? { studentId: 'u-ada' } : { assignmentId: 'a1' });
 
@@ -129,12 +133,12 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
   assert.deepEqual(firestoreTriggers, [
     'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'countReleasedResults', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
     'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion',
-    'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence',
+    'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence', 'writeLessonRules',
   ], 'a new document trigger: run it here on a stamp-only write before any backfill of its collection');
-  // Seven run on any write (an update included). They are the six below and the answer-key shadow.
+  // Eight run on any write (an update included). They are the seven below and the answer-key shadow.
   const onAnyWrite = [...TRIGGERS.map((entry) => entry.name), 'shadowAssignmentKeys'].sort();
   const source = (file) => readFileSync(path.join(repoRoot, 'functions', file), 'utf8');
-  const written = ['accountsFunctions.js', 'classroomFunctions.js', 'classroomSectionEntry.js', 'entry.js', 'gradingFunctions.js', 'mathPathFunctions.js', 'platformFunctions.js']
+  const written = ['accountsFunctions.js', 'classroomFunctions.js', 'classroomSectionEntry.js', 'entry.js', 'gradingFunctions.js', 'mathPathFunctions.js', 'platformFunctions.js', 'teachingSettingsFunctions.js']
     .flatMap((file) => [...source(file).matchAll(/(?:exports\.|const )(\w+) = onDocument(Written|Updated)\(/g)].map((match) => match[1])).sort();
   assert.deepEqual(written, onAnyWrite);
   // The other two cannot be woken by an update: one is for a create, one for a delete.

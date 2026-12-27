@@ -61,6 +61,7 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
   "liveChallengeTeacherActive": "a teacher's active-room pointer",
   "modelingLabDefinitions": "a lab definition",
   "oauthStates": "a teacher's OAuth state",
+  "scheduledJobRuns": "one record per run of a scheduled job: its name, times, outcome and numbers; no id of any person",
   "schools": "a district's school records: name, campus number, grades (no student)",
   "secureTestManifests": "a test blueprint",
   "settings": "shared settings",

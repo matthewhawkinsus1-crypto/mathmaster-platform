@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
+import { deleteField, doc, getDoc, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
 
 import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../platform/tenancy/tenancyInventory.mjs';
 import { draftManifest } from '../platform/helpers/districtCheckCoverage.mjs';
@@ -15,8 +15,8 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 // THE RULES' DISTRICT SWITCH ON: DISTRICTS KEPT APART, through the real
 // Security Rules in the Firestore emulator (`npm run test:rules`).
 //
-// A DRAFT FOR REVIEW (docs/handoffs/lanes/rules-matrix.md): the rules it
-// tests are not to be merged or deployed until the lead has read them.
+// The rules it tests are firestore.rules, which hold the district check since
+// the draft file was promoted into them (docs/plans/2026-12-19-rules-promotion.md).
 //
 // The whole isolation matrix, with platformFlags/districtTenancy.enforced
 // true, and a list of a district's top-level records asking by district (as
@@ -35,8 +35,9 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 //   - no district A cell moves: district A's own people do exactly what they
 //     did, except the cells named in DISTRICT_A_MOVES, each with its decision
 //     (a district administrator's roster-row create naming another teacher);
-//   - the platform's own collections and the shared settings documents are
-//     as they were.
+//   - the platform's own collections are as they were, and the shared settings
+//     documents, named district A's on the switch's own document, are refused
+//     to district B like its records (tests/rules/sharedSettingsByDistrict.test.mjs).
 //
 // And, by hand: a create must carry the caller's own district; an update
 // may not change it (the known gap of districtStampRules.test.mjs, closed).
@@ -46,7 +47,7 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 
 const PROJECT = 'mathmaster-district-isolation-matrix-enforced';
 const HAND_PROJECT = 'mathmaster-district-enforced-hand-checks';
-const STAYS_OPEN = new Set(['platform', 'districtSettings']);
+const STAYS_OPEN = new Set(['platform']);
 const DISTRICT_PATHS = Object.keys(TENANCY_COLLECTIONS).filter((path) => [TENANCY_SCOPES.DISTRICT, TENANCY_SCOPES.UNDECIDED].includes(TENANCY_COLLECTIONS[path]));
 
 let rulesText;
@@ -58,7 +59,7 @@ let env;
 
 before(async () => {
   setLogLevel('silent');
-  rulesText = await readFile(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
+  rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
   matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
   today = parseTable(await readFile(new URL('./districtIsolationMatrix.expected.json', import.meta.url), 'utf8'));
   expected = parseTable(await readFile(new URL('./districtIsolationMatrix.enforced.expected.json', import.meta.url), 'utf8'));
@@ -147,6 +148,10 @@ const DISTRICT_A_MOVES = Object.freeze({
   'gradeTransferSnapshots list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
   'grades create administrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator',
   'grades create districtAdministrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator (slice R keeps rosterCreateNamesOnlyItsCreator for the root administrator alone)',
+  // The lead, 2026-12-20 (option (a), on audit four's finding): a teacher's browser create of a roster row that names
+  // a class names one they teach, in their district (rosterCreateClassIsCallersOwn), the root administrator's sign-in
+  // included. The matrix's row names class-a, whose teacher of record is teacher.a.
+  'grades create rootAdministrator districtA: allowed -> refused': 'a roster row created in the browser names only a class its creator teaches, in their district',
   'helpAcknowledgements list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
   'latePassClassPolicies list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
   'liveChallengeTeacherActive list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
@@ -162,7 +167,7 @@ const DISTRICT_A_MOVES = Object.freeze({
   'studentWorkspaceDrafts list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
 });
 
-test('with the switch on, no district A cell moves, and the platform\'s own and the shared settings are as they were', () => {
+test('with the switch on, no district A cell moves, and the platform\'s own are as they were', () => {
   const byKey = new Map(cellsOf(today).map((cell) => [`${cell.path}|${cell.op}|${cell.kind}|${cell.column}`, cell.outcome]));
   const moved = cellsOf(measured)
     .filter(({ path, column }) => column === 'districtA' || STAYS_OPEN.has(today.scopes[path]))
@@ -201,6 +206,30 @@ test('with the switch on, a create must carry the caller\'s own district', async
   await assertSucceeds(publish(env.authenticatedContext('uid-teacher', { role: 'teacher', email: TEACHER }).firestore(), 'lab-today', null));
 });
 
+// isCallerDistrict() asks that the caller HAS a district (callerDistrict() != '') as well as that it matches. Without
+// the first half, a sign-in with no district claim would match every record whose district is empty or missing.
+test('with the switch on, a sign-in with no district claim is refused on a record with no district, or an empty one', async () => {
+  await seed({ enforced: true });
+  await asServer(async (db) => {
+    await setDoc(doc(db, 'teacherPreferences/uid-teacher'), { classroomTopicStyle: 'module', updatedAt: Timestamp.now() });
+    await setDoc(doc(db, 'teacherPreferences/uid-teacher-empty'), { classroomTopicStyle: 'module', updatedAt: Timestamp.now(), district: '' });
+  });
+  const noClaim = (uid) => env.authenticatedContext(uid, { role: 'teacher', email: TEACHER }).firestore();
+  const emptyClaim = (uid) => env.authenticatedContext(uid, { role: 'teacher', email: TEACHER, district: '' }).firestore();
+  for (const [who, signIn] of [['no district claim', noClaim], ['an empty district claim', emptyClaim]]) {
+    /* eslint-disable no-await-in-loop */
+    await assertFails(getDoc(doc(signIn('uid-teacher'), 'teacherPreferences/uid-teacher')), `${who}: get, record with no district`);
+    await assertFails(getDoc(doc(signIn('uid-teacher-empty'), 'teacherPreferences/uid-teacher-empty')), `${who}: get, record with an empty district`);
+    await assertFails(setDoc(doc(signIn('uid-teacher-new'), 'teacherPreferences/uid-teacher-new'), { classroomTopicStyle: 'week', updatedAt: serverTimestamp() }), `${who}: create with no district`);
+    /* eslint-enable no-await-in-loop */
+  }
+  // The same records, with the switch off, are the owner's to read and write, as today.
+  await asServer(async (db) => setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: false }));
+  await assertSucceeds(getDoc(doc(noClaim('uid-teacher'), 'teacherPreferences/uid-teacher')));
+  await assertSucceeds(getDoc(doc(noClaim('uid-teacher-empty'), 'teacherPreferences/uid-teacher-empty')));
+  await assertSucceeds(setDoc(doc(noClaim('uid-teacher-new'), 'teacherPreferences/uid-teacher-new'), { classroomTopicStyle: 'week', updatedAt: serverTimestamp() }));
+});
+
 test('with the switch on, an update may not change a record\'s district: the known gap of districtStampRules.test.mjs, closed', async () => {
   await seed({ enforced: true });
   await assertFails(setDoc(doc(teacherIn('district-a'), 'grades/S_GAP'), { district: 'district-b' }, { merge: true }));
@@ -209,4 +238,28 @@ test('with the switch on, an update may not change a record\'s district: the kno
   // Another district's teacher cannot even read it.
   await assertFails(getDoc(doc(teacherIn('district-b'), 'grades/S_GAP')));
   await asServer(async (db) => assert.equal((await getDoc(doc(db, 'grades/S_GAP'))).data().district, 'district-a'));
+});
+
+// The roster row above is also guarded by its own line (rosterDistrictUnchanged, #844), whatever the
+// switch says, so that test alone no longer proves districtUnchanged(). These two records are not
+// roster rows: a teacher's own preferences (a top-level record, recordInCallerDistrict) and a
+// scratchpad under the roster row (rosterInCallerDistrict). Only districtUnchanged() refuses here.
+test('with the switch on, an update may not change or drop the district of a record that is not a roster row', async () => {
+  await seed({ enforced: true });
+  await asServer(async (db) => {
+    await setDoc(doc(db, 'teacherPreferences/uid-teacher'), { classroomTopicStyle: 'module', updatedAt: Timestamp.now(), district: 'district-a' });
+    await setDoc(doc(db, 'grades/S_GAP/scratchpads/pad-gap'), { assignmentId: 'assignment-gap', authorizedTeacherEmails: [TEACHER], strokes: [], district: 'district-a' });
+  });
+  const teacher = teacherIn('district-a');
+  const preferences = doc(teacher, 'teacherPreferences/uid-teacher');
+  await assertFails(updateDoc(preferences, { classroomTopicStyle: 'week', updatedAt: serverTimestamp(), district: deleteField() }));
+  await assertSucceeds(updateDoc(preferences, { classroomTopicStyle: 'week', updatedAt: serverTimestamp() }));
+  const pad = doc(teacher, 'grades/S_GAP/scratchpads/pad-gap');
+  await assertFails(updateDoc(pad, { district: 'district-b' }));
+  await assertFails(updateDoc(pad, { district: deleteField() }));
+  await assertSucceeds(updateDoc(pad, { strokes: [{ x: 1, y: 2 }] }));
+  await asServer(async (db) => {
+    assert.equal((await getDoc(doc(db, 'teacherPreferences/uid-teacher'))).data().district, 'district-a');
+    assert.equal((await getDoc(doc(db, 'grades/S_GAP/scratchpads/pad-gap'))).data().district, 'district-a');
+  });
 });

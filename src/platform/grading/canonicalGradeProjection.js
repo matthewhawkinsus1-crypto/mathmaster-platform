@@ -1,7 +1,8 @@
 import { buildTestCycleGradeState, isTestCycleAssignment } from '../assessment/testCycle.js';
+import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 import { splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
 import { projectSectionRecoveryForAssignment } from './sectionRecoveryGrades.js';
-import { heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
+import { hasOnlyRecoveryWork, heldSectionRecoveries, isPartLeftBlankAfterRecovery } from '../../../functions/shared/sectionRecoveryProjection.mjs';
 
 export const ASSIGNMENT_GRADE_OVERRIDE_KEY = '__assignment';
 
@@ -122,6 +123,23 @@ export const recoveryHoldFor = ({ student = null, assignment = null, sectionKey 
   return held.includes(key) ? { sections: [key] } : null;
 };
 
+/** True when this part is left blank for this student: only a Recovery is on record. */
+export const isSectionLeftBlankAfterRecovery = ({ student, assignment, sectionKey }) => {
+  const record = {
+    recoveryForAssignment: student?.sectionRecoveryByAssignment?.[assignment?.id] || null,
+    tracker: student?.gradesByAssignment?.[assignment?.id] || null,
+    challengeCredit: student?.warmupChallengeByAssignment?.[assignment?.id] || null,
+  };
+  // Asked first: the lesson's content is only read for a student it can apply to.
+  if (!hasOnlyRecoveryWork(record)) return false;
+  return isPartLeftBlankAfterRecovery({
+    ...record,
+    sectionKey,
+    partIndices: projectCurrentAssignmentContent(assignment).entries.filter((entry) => entry.logicalRole === sectionKey).map((entry) => entry.storageIndex),
+    overrides: student?.teacherGradeOverridesByAssignment?.[assignment?.id] || null,
+  });
+};
+
 /**
  * Canonical grade presentation shared by the teacher gradebook and TEAMS.
  * Test Cycles read their released secure scores from testCycleGrades; ordinary
@@ -202,6 +220,9 @@ export const canonicalPresentedSectionGrade = ({
   // assignment override may create a canonical score without student evidence.
   if (!tracker) return null;
   if (section.excused === true) return null;
+  // Only a Recovery on record: the other parts stay blank, no zero is sent,
+  // and the teacher sees them as needing a grade.
+  if (isSectionLeftBlankAfterRecovery({ student, assignment, sectionKey })) return null;
   return section.score ?? null;
 };
 

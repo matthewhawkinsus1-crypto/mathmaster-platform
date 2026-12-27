@@ -17,8 +17,8 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 // on audit four's R2 verdict, 2026-12-19), because the roster row's own
 // `district` is a field the student's teacher can write
 // (districtStampRules.test.mjs, "KNOWN GAP"). That holds only while no
-// browser can write a class. Proven here, under the rules deployed today
-// (firestore.rules) and the district draft (firestore.rules.district-draft):
+// browser can write a class. Proven here, with the rules' district switch
+// absent and on:
 // for every browser role, the root administrator and the platform
 // administrator included, a class cannot be created, its district cannot be
 // set, changed or removed, and it cannot be deleted. The class is stored as
@@ -58,19 +58,21 @@ const WRITES = Object.freeze({
 });
 
 const RULES = Object.freeze({
-  'the rules deployed today': { file: '../../firestore.rules', project: 'mathmaster-class-district-today' },
-  'the district draft': { file: '../../firestore.rules.district-draft', project: 'mathmaster-class-district-draft' },
+  'the district switch absent': { flag: null, project: 'mathmaster-class-district-today' },
+  'the district switch on': { flag: { enforced: true, sharedSettingsDistrict: HERE }, project: 'mathmaster-class-district-on' },
 });
 
 const envs = {};
 
 before(async () => {
-  for (const [name, { file, project }] of Object.entries(RULES)) {
+  for (const [name, { flag, project }] of Object.entries(RULES)) {
     // eslint-disable-next-line no-await-in-loop
     envs[name] = await initializeTestEnvironment({
       projectId: project,
-      firestore: { rules: await readFile(new URL(file, import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
+      firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
     });
+    // eslint-disable-next-line no-await-in-loop
+    if (flag) await envs[name].withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), 'platformFlags/districtTenancy'), flag));
   }
 });
 

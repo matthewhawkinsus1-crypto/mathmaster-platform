@@ -32,6 +32,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const authLib = require("./lib/auth");
 const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState } = require("./lib/disciplineFormBatch");
@@ -468,8 +469,9 @@ exports.submitDisciplineFormsOnSchedule = onSchedule({
   timeZone: "America/Chicago",
   timeoutSeconds: 300,
 }, withEachDistrict("submitDisciplineFormsOnSchedule", undefined, async () => {
-  if (!(await districtFeatureEnabled("disciplineTracker"))) return;
+  if (!(await districtFeatureEnabled("disciplineTracker"))) return runIsOff();
   const summary = await submitDisciplineForms({ db: getFirestore(), logger, walkDistrict: await jobWalkDistrict() });
+  countRun(() => ({ submitted: summary.submitted.length, waiting: summary.waiting.length, blocked: summary.blocked.length, retry: summary.retry.length, failed: summary.failed.length, unknown: summary.unknown.length }));
   logger.info("Discipline forms on schedule", {
     submitted: summary.submitted.length, waiting: summary.waiting.length, blocked: summary.blocked.length,
     retry: summary.retry.length, failed: summary.failed.length, unknown: summary.unknown.length, formProblems: summary.formProblems,

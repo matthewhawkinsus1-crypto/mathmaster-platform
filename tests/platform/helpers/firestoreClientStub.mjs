@@ -136,6 +136,7 @@ export const where = refused('where');
 export const onSnapshot = refused('onSnapshot');
 export const setDoc = refused('setDoc');
 export const updateDoc = refused('updateDoc');
+export const writeBatch = refused('writeBatch');
 export const httpsCallable = (_functions, name) => async (data) => {
   state.calls.push({ name, data });
   const answer = state.answers[name];
