@@ -1,0 +1,32 @@
+# Only a class's own teacher changes its Path, pacing and skills: the patches
+
+The page: `docs/handoffs/lanes/own-class-choices.md`. Part 01 is behind `OWN_CLASS_CHOICES`, which is off. It goes on after step 5.
+
+| Patch | sha256 | Tree |
+|---|---|---|
+| (the base: step 5's end tree) | | `22ea9614057536dfc6fd82481eebf1c7675212ee` |
+| `01-own-class-choices.patch` | `70ebd7ca8c4ccc6b700f7d38d7779d6921e2bfb4213509425cd6afe91d9890a1` | `a67737f98b51768b147b731ae9a731877112b407` |
+| `02-own-class-choices-rules.patch` | `a8cc8b198d9ad78584a9de4d308227faf6cf3dc25c63792d313c72c6364b7e0e` | `4ab64e6fa3429ae6294074c203c7a2de73bddd8f` |
+
+## The order matters
+
+**Part 02 has no switch: it acts as soon as the rules are released.** Hold it until part 01 is switched on and no older page is open. Before that it would refuse every teacher's save of these three settings.
+
+With both live, a co-teacher who is not the class's teacher of record can no longer change them.
+
+## Results on the end tree (both parts)
+
+| Check | Result |
+|---|---|
+| Full platform suite, in 16 shards | not in yet (SUITE15) |
+| Emulator: rules | not in yet (RULES15) |
+| Emulator: district settings read, and settings copy | not in yet (SET15) |
+| Emulator: callable isolation, callable boundaries | not in yet (CALL15) |
+| Browser walk, switched on: laptop and phone | 8 of 8 (the last recut changed only step 2's own files) |
+| Broken on purpose | 5 of 5 caught |
+| Switch ledger; lint | 0; no error |
+| Build of part 01, switch off | byte for byte step 5's, 779 files |
+
+## First load, gzip bytes
+
+Off: the same as step 5. On, with steps 4 and 5: 137,491, 667,794 and 786,773.
