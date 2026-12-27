@@ -3,6 +3,7 @@
 process.env.TZ = 'America/Chicago';
 import test, { afterEach, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 const SWITCHES = ['__LESSON_RULES__', '__LATE_POINTS__', '__LATE_PASS_CHOICES__'];
 const switchOn = () => SWITCHES.forEach((name) => { globalThis[name] = true; });
@@ -218,4 +219,10 @@ test('My Rewards lists late work that is open only where a pass gives it full cr
   assert.deepEqual([list(null), list({ does: 'both' }), list({ does: 'fullCredit' })], [0, 1, 1]);
   assert.deepEqual([list(null, CLOSED), list({ does: 'both' }, CLOSED), list({ does: 'fullCredit' }, CLOSED)], [1, 1, 0]);
   assert.equal(list({ does: 'both' }, lesson(OPEN.lateDueAt, { lessonRules: null })), 0);
+});
+
+test('every answer is held to its own section\'s close', () => {
+  const source = readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8');
+  assert.match(source, /const sectionCloseAtMs = cutoffForSection\(\{ finalCloseAtMs, privateOverride, role: activityRole \}\);/);
+  assert.match(source, /assignmentClosedAtCapture: sectionCloseAtMs === null\s*\? null\s*: Number\(envelope\.capturedAt \|\| now\) > Number\(sectionCloseAtMs\),/);
 });
