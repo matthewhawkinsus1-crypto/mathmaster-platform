@@ -13,7 +13,7 @@ Each step waits for the one before it. Nothing here is on today except the serve
 3. **The rules released, with their switch still off.** They open a district's own copy to its own people. This must be before step 4: a save of both is refused whole where one half is refused.
 4. **`OWN_SETTINGS` to `saveBoth`, released.** The first district reads the shared documents as today and saves both. Wait a full school day, so that no page opened before the release is still saving the shared one alone.
 5. **The one-time copy** (`scripts/copy-district-settings.mjs`): it copies, then compares. It must say "Nothing differs", then again the next day. Readiness line 4 then says READY.
-6. **`OWN_SETTINGS` to `readOwn`, and `readDistrictSettings` on, released together.** The screens and the server read the first district's own copy. Both documents are still saved, so turning either back loses nothing.
+6. **`OWN_SETTINGS` to `readOwn`, and `readDistrictSettings` on, released together.** The screens and the server read the first district's own copy. Both documents are still saved, so turning either back loses nothing. Compare again after this step and once more just before step 8, "Nothing differs" both times: until the rules' switch is on, a teacher whose sign-in carries no district still saves the shared document alone, and the others would not see that save.
 7. **R4 released** (`QUERIES_ASK_BY_DISTRICT`), after the backfill says every record carries a district and the indexes are built.
 8. **The rules' switch on**, naming the district the shared documents belong to (`scripts/set-district-rules-flag.mjs`).
 9. **`requestDistrictFromAccount`, `claimRequired` and `knownDistrictsFromRecords` on:** the server works for the district of whoever asks.

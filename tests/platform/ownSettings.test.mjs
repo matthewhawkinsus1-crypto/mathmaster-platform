@@ -193,3 +193,63 @@ test('a teacher is told once that the settings could not be read; a student is n
   assert.equal(app.match(/if \(globalThis\.__OWN_SETTINGS__\) saySettingsUnread\(auth\.session, showToast\);/g)?.length, 6);
   assert.equal(app.match(/saySettingsUnread\(/g).length, 6);
 });
+
+test('nothing is asked for before the sign-in\'s district is known: a read, a save and the live schedule wait for it', async () => {
+  const name = 'classSchedule';
+  for (const [position, district, readsFrom, saves] of [
+    ['saveBoth', FIRST, `settings/${name}`, `batch ${own(FIRST, name)} + settings/${name}`],
+    ['readOwn', FIRST, own(FIRST, name), `batch ${own(FIRST, name)} + settings/${name}`],
+    ['saveBoth', SECOND, own(SECOND, name), `set ${own(SECOND, name)}`],
+    ['readOwn', SECOND, own(SECOND, name), `set ${own(SECOND, name)}`],
+  ]) {
+    const world = worldOf(district, { [`settings/${name}`]: { of: 'shared' }, [own(district, name)]: { of: 'own' } });
+    const module = await load(position, world);
+    // As browserCarriesDistrict.js: the field is null until the token has been read, and `ready` says when.
+    let known = null;
+    let tokenRead;
+    const ready = new Promise((resolve) => { tokenRead = () => { known = { district }; resolve(); }; });
+    const db = { callerDistrictReady: () => ready, callerDistrictField: () => known };
+    const seen = [];
+    const read = module.readSharedSetting(db, name);
+    const save = module.writeSharedSetting(db, name, { of: 'saved' });
+    const stop = module.watchSharedSetting(db, name, (snapshot) => seen.push(snapshot.path), assert.fail);
+    await settled();
+    assert.deepEqual(world.calls, [], `${position}, ${district}: nothing is asked for yet`);
+    tokenRead();
+    assert.equal((await read).path, readsFrom);
+    await save;
+    await settled();
+    stop();
+    assert.deepEqual([...world.calls].sort(), [`get ${readsFrom}`, saves, `watch ${readsFrom}`].sort(), `${position}, ${district}`);
+    assert.ok(seen.length > 0 && seen.every((path) => path === readsFrom));
+  }
+});
+
+test('a live bell schedule the rules refuse reaches the caller, from the own copy and from the shared one', async () => {
+  const name = 'classSchedule';
+  for (const [position, refusedPath] of [['readOwn', own(FIRST, name)], ['saveBoth', `settings/${name}`]]) {
+    // The sign-in says the first district; the rules, asked, answer for another one.
+    const world = worldOf(FIRST);
+    const db = dbOf({ district: FIRST });
+    world.district = SECOND;
+    const module = await load(position, world);
+    const refusals = [];
+    const stop = module.watchSharedSetting(db, name, assert.fail, (error) => refusals.push(error.code));
+    await settled();
+    stop();
+    assert.deepEqual([world.calls, refusals], [[`watch ${refusedPath}`], ['permission-denied']], position);
+  }
+});
+
+test('the own copy answering "missing" twice opens the shared listener once', async () => {
+  const name = 'classSchedule';
+  const world = worldOf(FIRST, { [`settings/${name}`]: { bell: 1 } });
+  const module = await load('readOwn', world);
+  const stop = module.watchSharedSetting(dbOf(world), name, () => {}, assert.fail);
+  await settled();
+  world.tell(own(FIRST, name));
+  await settled();
+  assert.equal(world.calls.filter((call) => call === `watch settings/${name}`).length, 1);
+  stop();
+  assert.equal(world.listeners.size, 0);
+});
