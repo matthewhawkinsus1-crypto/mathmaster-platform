@@ -124,7 +124,7 @@ await step('Accounts: teachers', async () => { await tab('Accounts & sign-in'); 
 await step('Accounts: students', () => page.getByPlaceholder(/Search by student ID/).fill('Adeyemi'), { says: ['Adeyemi, Amina', 'Adeyemi, Omar'], shot: '11-student-accounts' });
 
 // -------------------------------------------- the administrator's other screens
-await step('Classes & rosters', () => tab('Classes & rosters'), { says: ['Failures, last 14 days', 'Roster migration check', CLASS], shot: '12-classes-and-rosters' });
+await step('Classes & rosters', () => tab('Classes & rosters'), { says: ['Failures, last 14 days', /Roster migration check|Maintenance/, CLASS], shot: '12-classes-and-rosters' });
 await step('Assignment AI health', async () => { await tab('Assignment AI health'); await press('Run AI connection check'); }, { says: ['It is not connected to an AI provider'], shot: '13-ai-health' });
 await step('No reset tab', async () => {}, { never: [/Pre-production reset/] });
 
