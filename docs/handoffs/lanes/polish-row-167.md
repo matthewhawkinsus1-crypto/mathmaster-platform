@@ -15,7 +15,7 @@
 | 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`8575bec480e18a68d7044d4647082d4fb78eb370`** |
 | 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | `49815227ff5c` |
 
-Ledger 0 at each step. The new unit check in `closedVerdictInSight.test.mjs` goes red four ways: not stepping aside, a wrong name, the rule turned round, the tool renamed. In CI `gateRider.mjs` runs the ride itself. **Running since 13:28 UTC:** the ride three times on the new B and on the new end tree, `gateRider.mjs` whole, then the whole unit suite.
+Ledger 0 at each step. The new unit check in `closedVerdictInSight.test.mjs` goes red four ways: not stepping aside, a wrong name, the rule turned round, the tool renamed. In CI `gateRider.mjs` runs the ride itself. **Running since 13:28 UTC:** the ride three times on the new B and on the new end tree, the jobs `pass3-student-screens-2` (it holds `gateRider.mjs`) and both halves of `polish-screens`, then the whole unit suite.
 
 ## After row 30: the order in force, 27 December
 
