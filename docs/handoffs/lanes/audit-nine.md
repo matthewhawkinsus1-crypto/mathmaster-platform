@@ -30,6 +30,19 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher settings, step 2, cut again: TAKE both
+
+On main `7205e19b49f0`, off by `LESSON_RULES`. They take the place of the cut below.
+
+| File | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| 01, the server, tests and documents | `4a0c7ac41c5d` | `df72f270c8f8` | TAKE |
+| 02, the rules line, unchanged | `17c15f52c6d8` | `9ca5d69e4a72` | TAKE |
+
+**Owed:** nothing. I read the difference between the two cuts whole: it is the fix I asked for, the three smaller points, and their tests. All six orders of giving, taking off and giving again now end with the rules of the first giving.
+
+**Ran:** the ledger, 0; lint, 0; 51 related unit tests; 15 emulator tests; six faults planted in the new lines, five caught. The sixth changes no end result: the event for the taking off puts the same thing right. **Not run:** the full suite and the rules group on this tree, which the lane is running. Turning the switch on is its own question for the owner, some days after the release.
+
 ## Teacher settings, step 2, the rules on the lesson: CHANGES, one fix
 
 On main `7205e19b49f0`. Both files are off by `LESSON_RULES`. Off, they harm nobody; the fix is owed before the switch can be turned on, and so before step 4.
