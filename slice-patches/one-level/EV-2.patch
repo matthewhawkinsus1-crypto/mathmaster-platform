@@ -1,4 +1,4 @@
-From 337e060bf5bc77263b2ff66356da1472db2830d7 Mon Sep 17 00:00:00 2001
+From 0bc730cb2eead8460609a8e99be317de391f60a5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 06:49:07 +0000
 Subject: [PATCH] EV-2: one level for a student on every teacher screen (behind
@@ -62,7 +62,7 @@ index 3018988ca..e68852c9b 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
 diff --git a/docs/plans/switch-ledger/notes/lesson-work-one-level.md b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
 new file mode 100644
-index 000000000..267f9b703
+index 000000000..7cc29a1e3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
 @@ -0,0 +1,31 @@
@@ -79,7 +79,7 @@ index 000000000..267f9b703
 +| The Gradebook: the level beside a name, and on a student's scores | The same | The level Students shows |
 +| The student panel, from any screen | The same | The level Students shows. Its "My Math Path" line still says what the Path is doing, which does not count lessons |
 +| To review (new teacher view), "Productivity review and notes" | "No repeated academic pattern is large enough", beside eight students below level | Its groups are made from the level Students shows |
-+| The student panel and Students, beside My Math Path | Nothing said | "The level counts work in every lesson. My Math Path does not, so the two can differ." |
++| The student panel and Students, beside My Math Path | Nothing said | "My Math Path counts its own practice, not lessons, so its level can differ." |
 +| CCMR Readiness: "Course mastery" | A dash | A figure. This is what `EV-1C` did; with this patch it is not needed |
 +| Analytics, a student in no group | "19 of 12 pieces of classifying evidence so far" | "19 answers counted, on 2 standards. A level needs answers on 3." |
 +| The Path Simulator, a simulated student with no level | "19/12 events" | What is counted, then what is needed |
@@ -175,37 +175,32 @@ index 000000000..b997abe95
 +{"key":"06f83af4efd22bff","at":"+1,30 (added)","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-index 29ac34236..ec707794b 100644
+index 29ac34236..2c6797412 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-@@ -2,5 +2,7 @@
+@@ -1,6 +1,8 @@
+ [
  {"key":"11f7d127297fed35","at":"+284","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
++{"key":"1742e24049ba81e6","at":"+202,6","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
  {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
-+{"key":"ccfd67b2cf56235a","at":"+202,6","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
 +{"key":"ce2b92d7f199b0cc","at":"+149,2","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
  {"key":"d0703c1aa734b2fd","at":"+199,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-index 7f02a007c..1d3e4e6b7 100644
+index 7f02a007c..c813bff90 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-@@ -1,13 +1,13 @@
- [
- {"key":"01c3a9dc695f9977","at":"+21","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
- {"key":"0648c3368a068fbd","at":"+280,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"0bec56e21f5ba834","at":"+328","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
- {"key":"319bb384e371629e","at":"+370","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
- {"key":"3515a9c62f963b29","at":"+154","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the open student's history also asks for waiting Quiz and Test records"},
- {"key":"376ba2203517d81c","at":"+279","box":"a","what":"Class membership is managed in Administration is a line of text, for the owner's yes (notes/class-membership-is-text.md)"},
+@@ -7,7 +7,7 @@
  {"key":"47c72ff72c1f8b76","at":"+333","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"485d2d81256f9b03","at":"+233","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
  {"key":"4c7d2e2639fc4be0","at":"+258,5","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
 -{"key":"55ec5f2207480289","at":"+328","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"4e2140218f2feb27","at":"+382","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
  {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"5fbe478df6941dc0","at":"+25,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
-@@ -15,11 +15,12 @@
+@@ -15,7 +15,7 @@
  {"key":"6a551efab69f618b","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
@@ -214,11 +209,14 @@ index 7f02a007c..1d3e4e6b7 100644
  {"key":"8cef76c0a37453fe","at":"+110,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
  {"key":"a0654d26262acc75","at":"+328","box":"a","what":"A teacher's view of a student's Math Path greets them first name first, for the owner's yes (notes/path-greets-by-name.md)"},
  {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
- {"key":"b5a9035ec2061615","at":"+344","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
-+{"key":"be4f841e966839be","at":"+382","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
- {"key":"c62de3463f6afeaf","at":"+353","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
+@@ -24,6 +24,7 @@
  {"key":"e0a556fe6b95cc33","at":"+236,2","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
  {"key":"e1f9326b9978379a","at":"+360","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"e2a40c8f8b67801d","at":"+191,2","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
++{"key":"e2b4344971edb542","at":"+328","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
+ {"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"fb1608cdccbe5e8a","at":"+13","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
 index 3e13ac215..971ad5cbe 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
@@ -441,7 +439,7 @@ index 000000000..b6fd053af
 +/** The workspace's levels, or null with the switch off. Chosen once, by the build: the same hooks run on every render. */
 +export const useTeacherLevels = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? useCountedLevels : () => null;
 diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
-index 13425dd98..994b1c3ef 100644
+index 13425dd98..c6b077040 100644
 --- a/src/components/teacher/StudentProfileDrawer.jsx
 +++ b/src/components/teacher/StudentProfileDrawer.jsx
 @@ -146,7 +146,8 @@ export default function StudentProfileDrawer({
@@ -462,14 +460,14 @@ index 13425dd98..994b1c3ef 100644
 +            {globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && profile?.pathProfile ? (
 +              <>
 +                {fact('Pieces of work counted', profile.baseline?.events ?? 0)}
-+                <p style={{ gridColumn: '1 / -1', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))' }}>The level counts work in every lesson. My Math Path does not, so the two can differ.</p>
++                <p style={{ gridColumn: '1 / -1', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))' }}>My Math Path counts its own practice, not lessons, so its level can differ.</p>
 +              </>
 +            ) : fact('Pieces of work counted', profile?.baseline?.events ?? 0)}
            </section>
  
            {studentRecord && assignments.length > 0 && (
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
-index 59c00ab03..0fdcfb44e 100644
+index 59c00ab03..4b02376d6 100644
 --- a/src/components/teacher/StudentsRoster.jsx
 +++ b/src/components/teacher/StudentsRoster.jsx
 @@ -325,7 +325,7 @@ export default function StudentsRoster({
@@ -477,7 +475,7 @@ index 59c00ab03..0fdcfb44e 100644
  
          <div id={STUDENT_DETAIL_PANEL_ID} role="tabpanel" aria-labelledby={studentDetailTabId(detailTab)}>
 -        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div><StudentPerformanceBadge profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
-+        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? <><StudentPerformanceBadge profile={(counted?.learning || learningProfiles)[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>The level counts work in every lesson. My Math Path does not, so the two can differ.</div></> : <StudentPerformanceBadge profile={learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} />}</div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
++        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? <><StudentPerformanceBadge profile={(counted?.learning || learningProfiles)[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>My Math Path counts its own practice, not lessons, so its level can differ.</div></> : <StudentPerformanceBadge profile={learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} />}</div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[selected.id] : learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
  
          {detailTab === 'profile' && (
            <StudentLearningProfileView
@@ -486,7 +484,7 @@ index 59c00ab03..0fdcfb44e 100644
    return (
      <div style={{ textAlign: 'left' }}>
 -      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 16 }}><div><h2 style={{ margin: 0 }}>Students</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Compact roster first. Open a student only when you need details.</p></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 16 }}><div><h2 style={{ margin: 0 }}>Students</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? 'Compact roster first. Open a student only when you need details. The level counts work in every lesson. My Math Path does not, so the two can differ.' : 'Compact roster first. Open a student only when you need details.'}</p></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
++      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 16 }}><div><h2 style={{ margin: 0 }}>Students</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? 'Compact roster first. Open a student only when you need details. My Math Path counts its own practice, not lessons, so its level can differ.' : 'Compact roster first. Open a student only when you need details.'}</p></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search student or class" aria-label="Search student or class" style={{ width: 'min(360px, 100%)', padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8 }} />
          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 700 }}>
            Sort
@@ -710,7 +708,7 @@ index 7fe055054..4798ef1d2 100644
    const ask = [];
 diff --git a/tests/platform/lessonWorkOneLevel.test.mjs b/tests/platform/lessonWorkOneLevel.test.mjs
 new file mode 100644
-index 000000000..350bbde55
+index 000000000..3f71f6ad0
 --- /dev/null
 +++ b/tests/platform/lessonWorkOneLevel.test.mjs
 @@ -0,0 +1,191 @@
@@ -877,8 +875,8 @@ index 000000000..350bbde55
 +  assert.doesNotMatch(off, /Below Level/);
 +  assert.equal(path(shown), path(off));
 +  // The level and the Path can say different things, and the panel says why.
-+  assert.match(shown, /The level counts work in every lesson\. My Math Path does not, so the two can differ\./);
-+  assert.doesNotMatch(off, /so the two can differ/);
++  assert.match(shown, /My Math Path counts its own practice, not lessons, so its level can differ\./);
++  assert.doesNotMatch(off, /so its level can differ/);
 +  assert.equal(path(off), 'Not enough work yet');
 +});
 +

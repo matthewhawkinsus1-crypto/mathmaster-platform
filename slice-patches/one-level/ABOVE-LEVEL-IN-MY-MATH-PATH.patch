@@ -1,4 +1,4 @@
-From ad107928813b18e13211a80003a43209cda274b6 Mon Sep 17 00:00:00 2001
+From 5cee4be67e02944c6d918670f2cc8f71d4ec612c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 05:24:32 +0000
 Subject: [PATCH] My Math Path: an extension only when course-level work holds
@@ -11,21 +11,24 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
  .../platform/mastery/aboveLevelRule.js.json   |   2 +-
  .../src/platform/path/weeklyPathGoal.js.json  |   1 +
  .../src/platform/path/weeklyPathPlan.js.json  |   5 +
+ scripts/lib/courseLevelStart.mjs              |  22 +++
+ scripts/release-firebase.mjs                  |   8 ++
  .../teacher/WeeklyPathExplainer.jsx           |   3 +-
  src/platform/mastery/aboveLevelRule.js        |  24 +++-
  src/platform/path/weeklyPathGoal.js           |   1 +
  src/platform/path/weeklyPathPlan.js           |   7 +-
  tests/platform/aboveLevelRule.test.mjs        |   4 +-
- tests/platform/aboveLevelRuleInPath.test.mjs  | 108 ++++++++++++++++++
+ tests/platform/aboveLevelRuleInPath.test.mjs  | 128 ++++++++++++++++++
  tests/platform/weeklyPlanClassInputs.test.mjs |   8 +-
- 12 files changed, 165 insertions(+), 14 deletions(-)
+ 14 files changed, 215 insertions(+), 14 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/above-level-in-my-math-path.md
  create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+ create mode 100644 scripts/lib/courseLevelStart.mjs
  create mode 100644 tests/platform/aboveLevelRuleInPath.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/above-level-in-my-math-path.md b/docs/plans/switch-ledger/notes/above-level-in-my-math-path.md
 new file mode 100644
-index 000000000..5a5834325
+index 000000000..cb2d9a8df
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/above-level-in-my-math-path.md
 @@ -0,0 +1,12 @@
@@ -37,7 +40,7 @@ index 000000000..5a5834325
 +- **What changes:** under 70% on four or more answers at difficulty 3, a student's week is planned as "Below Level", so
 +  review takes the Challenge's place. With fewer than four such answers it is planned as "On Level".
 +- **When:** weeks that begin on Sunday 10 January 2027 or later (`COURSE_LEVEL_WEEKS_FROM`). **That day must be later than
-+  the release; if it is not, move it.** A week already made is returned as it was stored; the server never makes it again.
++  the release: `scripts/release-firebase.mjs` refuses to go on if it is not (`scripts/lib/courseLevelStart.mjs`).** A week already made is returned as it was stored; the server never makes it again.
 +- **What does not:** the number of sessions, any grade, any past week, any skill's mastery, the difficulty of the
 +  questions asked for, and the level on any teacher screen (`plan.profile` is handed back as it came).
 +- **No switch:** it is the owner's yes. It does not ask `LESSON_WORK_ON_TEACHER_SCREENS`.
@@ -82,6 +85,60 @@ index 000000000..d5d5c4efe
 +{"key":"849485b9b4256e34","at":"+22,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"},
 +{"key":"9286fbcfa9cc32a6","at":"+209,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"}
 +]
+diff --git a/scripts/lib/courseLevelStart.mjs b/scripts/lib/courseLevelStart.mjs
+new file mode 100644
+index 000000000..6b95d38c7
+--- /dev/null
++++ b/scripts/lib/courseLevelStart.mjs
+@@ -0,0 +1,22 @@
++/*
++ * THE FIRST WEEK OF A PATH RULE MUST BE AHEAD OF THE RELEASE THAT BRINGS IT (Q613).
++ *
++ * COURSE_LEVEL_WEEKS_FROM (src/platform/mastery/aboveLevelRule.js) is the first week My Math Path plans by the course-level
++ * rule. Released on that day or later, the rule would change a week students are already in. release-firebase.mjs asks this
++ * before it prints a plan. Once that date is live it is not asked about again.
++ */
++export const COURSE_LEVEL_RULE_FILE = 'src/platform/mastery/aboveLevelRule.js';
++
++const startIn = (source) => /COURSE_LEVEL_WEEKS_FROM = '(\d{4}-\d{2}-\d{2})'/.exec(source || '')?.[1] || null;
++
++/**
++ * What is wrong, in words, or null. `live` and `next`: the rule's file as the live build has it and as this release has it
++ * (null: no such file). `today`: the school's day, as YYYY-MM-DD.
++ */
++export const courseLevelStartProblem = ({ live, next, today }) => {
++  const start = startIn(next);
++  if (!start || start === startIn(live)) return null;
++  if (new Date(`${start}T12:00:00Z`).getUTCDay() !== 0) return `COURSE_LEVEL_WEEKS_FROM in ${COURSE_LEVEL_RULE_FILE} is ${start}, which is not a Sunday.`;
++  if (start > today) return null;
++  return `COURSE_LEVEL_WEEKS_FROM in ${COURSE_LEVEL_RULE_FILE} is ${start}, and today is ${today}: the rule would change a week students are already in. Move it to a later Sunday.`;
++};
+diff --git a/scripts/release-firebase.mjs b/scripts/release-firebase.mjs
+index 65be4cba2..a9f2f375b 100644
+--- a/scripts/release-firebase.mjs
++++ b/scripts/release-firebase.mjs
+@@ -90,6 +90,7 @@ import {
+ import { executeReleasePlan } from './lib/releaseExecutor.mjs';
+ import { releaseAccessVerdict } from './lib/callableAccess.mjs';
+ import { ensureCallableAccess } from './verify-callable-access.mjs';
++import { COURSE_LEVEL_RULE_FILE, courseLevelStartProblem } from './lib/courseLevelStart.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+ const argv = process.argv.slice(2);
+@@ -290,6 +291,13 @@ if (spawnSync('git', ['cat-file', '-e', `${base}^{commit}`], { cwd: repoRoot }).
+   fail(`${base} is not a commit in this checkout. Run \`git fetch origin\` or pass --since <commit>.`);
+ }
+ 
++const startProblem = courseLevelStartProblem({
++  live: fileAt(base, COURSE_LEVEL_RULE_FILE),
++  next: fileAt('HEAD', COURSE_LEVEL_RULE_FILE),
++  today: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }),
++});
++if (startProblem) fail(startProblem);
++
+ const changed = git('diff', '--name-only', `${base}..HEAD`).split('\n').filter(Boolean);
+ // firebase.json is also each functions codebase's when its settings there changed.
+ const functionsSettings = changed.includes('firebase.json')
 diff --git a/src/components/teacher/WeeklyPathExplainer.jsx b/src/components/teacher/WeeklyPathExplainer.jsx
 index c7a371eba..b0df77e0b 100644
 --- a/src/components/teacher/WeeklyPathExplainer.jsx
@@ -192,7 +249,7 @@ index 5ade76898..b03f58a0d 100644
      retentionSchedules: schedules,
      lastPracticedByTeks: buildLastPracticedIndex(evidenceEvents),
 diff --git a/tests/platform/aboveLevelRule.test.mjs b/tests/platform/aboveLevelRule.test.mjs
-index 5f9edc423..7f1279f2a 100644
+index 76f5a40a6..bb31c7eec 100644
 --- a/tests/platform/aboveLevelRule.test.mjs
 +++ b/tests/platform/aboveLevelRule.test.mjs
 @@ -72,14 +72,14 @@ test('no other level moves, and nothing else on the profile does', () => {
@@ -214,10 +271,10 @@ index 5f9edc423..7f1279f2a 100644
  test('the teacher\'s levels follow it', () => {
 diff --git a/tests/platform/aboveLevelRuleInPath.test.mjs b/tests/platform/aboveLevelRuleInPath.test.mjs
 new file mode 100644
-index 000000000..cdd78c75a
+index 000000000..8a4488a66
 --- /dev/null
 +++ b/tests/platform/aboveLevelRuleInPath.test.mjs
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,128 @@
 +// MY MATH PATH: AN EXTENSION ONLY WHEN COURSE-LEVEL WORK HOLDS TOO (Q613).
 +//
 +// The rule is the teacher screens' own (aboveLevelRule.js). It reaches a student's week only when that week begins on
@@ -225,6 +282,8 @@ index 000000000..cdd78c75a
 +// planner, which is handed no answers, plans what it planned.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { COURSE_LEVEL_RULE_FILE, courseLevelStartProblem } from '../../scripts/lib/courseLevelStart.mjs';
 +import { COURSE_LEVEL_WEEKS_FROM, courseLevelHoldsToo, profileForWeek } from '../../src/platform/mastery/aboveLevelRule.js';
 +import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
 +import { buildWeeklyGoal, weeklyPlanClassInputs } from '../../src/platform/path/weeklyPathGoal.js';
@@ -325,6 +384,24 @@ index 000000000..cdd78c75a
 +      for (const work of [FAILING, FEW, HOLDS]) assert.equal(count(work), server, `${honors} ${sessions}`);
 +    }
 +  }
++});
++
++test('a release that brings the rule is refused when its first week is not still ahead', () => {
++  const next = readFileSync(new URL(`../../${COURSE_LEVEL_RULE_FILE}`, import.meta.url), 'utf8');
++  const problem = (today, live = null, source = next) => courseLevelStartProblem({ live, next: source, today });
++  const dayBefore = new Date(Date.parse(`${COURSE_LEVEL_WEEKS_FROM}T12:00:00Z`) - DAY).toISOString().slice(0, 10);
++  assert.equal(problem(dayBefore), null);
++  assert.match(problem(COURSE_LEVEL_WEEKS_FROM), /Move it to a later Sunday/);
++  assert.match(problem('2027-03-01'), /Move it to a later Sunday/);
++  // The file without the rule's date is live today: still a first release. With this date live: released already.
++  assert.match(problem('2027-03-01', 'export const COURSE_LEVEL = 3;'), /Move it/);
++  assert.equal(problem('2027-03-01', next), null);
++  assert.match(problem('2027-03-01', next, next.replace(COURSE_LEVEL_WEEKS_FROM, '2027-02-21')), /Move it/);
++  assert.match(problem('2027-01-01', null, next.replace(COURSE_LEVEL_WEEKS_FROM, '2027-01-11')), /not a Sunday/);
++  assert.equal(problem('2027-03-01', next, null), null, 'a release that takes the rule out');
++
++  const release = readFileSync(new URL('../../scripts/release-firebase.mjs', import.meta.url), 'utf8');
++  assert.ok(release.indexOf('if (startProblem) fail(startProblem);') < release.indexOf('MathMaster release plan for'), 'asked before the plan is printed');
 +});
 diff --git a/tests/platform/weeklyPlanClassInputs.test.mjs b/tests/platform/weeklyPlanClassInputs.test.mjs
 index bc197d8ca..0226a4f1b 100644

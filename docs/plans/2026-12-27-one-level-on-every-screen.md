@@ -24,46 +24,77 @@
 | CCMR | [picture](2026-12-27-one-level-on-every-screen/ccmr-off.jpg) | [picture](2026-12-27-one-level-on-every-screen/ccmr-on.jpg) |
 | Student panel, Hugo Iyer | [picture](2026-12-27-one-level-on-every-screen/hugo-off.jpg) | [EV-2: "Above Level"](2026-12-27-one-level-on-every-screen/hugo-on.jpg), [with the rule: "Below Level"](2026-12-27-one-level-on-every-screen/hugo-rule.jpg) |
 
+## A repair for every teacher, now: the page no longer stops for a second at each answer
+
+`TEACHER-RECORDS-READ-ONCE.patch` has no switch. It changes no screen, word, number or read of the database. When one student answers, the teacher's page read every student's record again, up to four times each. It now reads that one student's.
+
+Time the page is blocked after one student's record is written: the sum of long tasks, three tries, in ms, with `LESSON_WORK_ON_TEACHER_SCREENS` off.
+
+| Screen | 240 students, today | with the patch | 165 students of up to 60 lessons, today | with the patch |
+| --- | --- | --- | --- | --- |
+| Grades | 466, 454, 445 | **287, 208, 210** | 1446, 1307, 1423 | **337, 202, 195** |
+| Weekly Path | 447, 523, 547 | **214, 201, 294** | 1357, 1267, 1407 | **202, 183, 265** |
+| Parent Contacts | 404, 275, 292 | **201, 95, 108** | 1266, 1189, 1107 | **126, 74, 80** |
+
+- **A limit of the measurement.** The made-up school copies a record to read it, and the real database builds it from its own store. The number of reads saved is the same; the time saved may not be.
+- **Records are now shared between one reading and the next,** so nothing may change one in place. I locked every record in a made-up school and went through 18 of the teacher's 23 screens (the other five sit in a menu that was closed), as a teacher and as an administrator, with the switch off and on, with a student's record written on each. Nothing tried to change one. A change I planted was caught.
+- **It adds 42 bytes to a student's Home** (654,662 to 654,704), because the code is in everyone's first load. Release it together with `WEEKLY-PLANNER-FROM-TEACHER-KIT`, which takes 1,727 off. The two apply together on the fourth set, without the level patches (tree `b62b342178d5`). That second patch adds 584 bytes to a teacher's Home, which is the owner's question Q618.
+
 ## Cut again after audit eight
 
-**1. One student's answer no longer counts the whole school again.** Time the teacher's page is blocked after one student's record is written, in the made-up school (240 students), as audit eight measured it: the sum of long tasks, three tries, in ms.
+**1. With the switch on, an answer now costs no more than with it off.** Measured the same way, in ms:
 
-| Screen | Switch off | On, before this cut | On, now |
-| --- | --- | --- | --- |
-| Grades | 669, 497, 499 | 1373, 1407, 1437 | 501, 504, 384 |
-| Weekly Path | 475, 528, 480 | 1315, 1324, 1342 | 397, 439, 510 |
-| Parent Contacts | 469, 279, 347 | 1202, 1234, 1439 | 401, 236, 244 |
-| Students | 302, 437, 373 | 1187, 1029, 1051 | 290, 365, 348 |
-| Analytics | 406, 362, 439 | 1067, 997, 942 | 556, 314, 305 |
-
-In node, 165 students with 60 lessons of 18 questions: 3.9 to 4.3 s before, 0.1 s now, or 0.02 s where one class is on screen.
+| Screen | 240 students: on, before | **on, now** | 165 of up to 60 lessons: on, before | **on, now** |
+| --- | --- | --- | --- | --- |
+| Grades | 1373, 1407, 1437 | **315, 242, 225** | about 5,600 to 6,100 | **311, 199, 203** |
+| Weekly Path | 1315, 1324, 1342 | **254, 220, 348** | about 5,600 to 6,100 | **299, 217, 195** |
+| Parent Contacts | 1202, 1234, 1439 | **192, 96, 99** | about 5,600 to 6,100 | **75, 78, 154** |
+| Students | 1187, 1029, 1051 | **98, 102, 215** | not measured | **134, 127, 125** |
+| Analytics | 1067, 997, 942 | **209, 97, 90** | not measured | **69, 74, 149** |
 
 - A student is counted again only if the record holds something else than last time. The whole record is compared (`sameRecord.js`).
 - A student is counted when a screen first reads them, so a screen of one class counts one class, and Parent Contacts, Grade Export and Tests count nobody.
-- **Not improved:** the first opening of a screen that lists the whole school still counts everyone once. And one count still reads a student's answers twice, because the shared `masteryEngine.js` reads them itself and is not touched.
+- **Not solved: the first opening.** Students and Analytics list everyone, so the first time one of them is opened everyone is counted once. Longest stop, in ms:
+
+| First opening | Off | On, before | On, now |
+| --- | --- | --- | --- |
+| Students, 240 students | 95 | 964 | 958 |
+| Analytics, 240 students | 84 | 828 | 788 |
+| Students, 165 of up to 60 lessons | 367 | 4,066 | **4,139** |
+| Analytics, 165 of up to 60 lessons | 357 | 4,060 | **4,009** |
+| Grades, 165 of up to 60 lessons | 368 | 3,954 | 373 |
+| Weekly Path, 165 of up to 60 lessons | 355 | 3,864 | 907 |
+
+A teacher with a full year of lessons would wait about four seconds, once each time the page is loaded. Counting in small pieces while the page stays usable would fix it, but some levels would then fill in a moment after the screen opens. That is not built, and I would do it before this switch goes on for real classes.
 
 **2. "To review" makes its groups from the same levels.** Quillfen, Algebra I Period 2: 4 students "Below Level" on Students, and To review now says "Course-access support, 4 students". It said that no pattern was large enough.
 
-**3 and 4. New words, for the owner's yes** (they show only with the switch on):
+**3 and 4. New words, before the owner as Q620** (they show only with the switch on):
 
 | Where | Words |
 | --- | --- |
-| The student panel, under "My Math Path"; the Students list, at the top; a student's Overview, under the level | "The level counts work in every lesson. My Math Path does not, so the two can differ." |
-| Learning Profile, under "Working difficulty: Band 4", when the level is "Below Level" by the new rule | "Harder questions: 6 of 8 right. Course-level questions: 19 of 42 right. The level waits for the course-level work to hold." |
-| The same place, and Analytics' groups, for "On Level" from fewer than four course-level answers. It replaces "Grade-level work is holding. Nothing specific is in the way." | "Harder questions are going well (6 of 7 right), but there are too few course-level answers to say more: 3 so far, and 4 are needed." |
+| The student panel, under "My Math Path"; the Students list, at the top; a student's Overview, under the level | "My Math Path counts its own practice, not lessons, so its level can differ." |
+| Learning Profile, beside "Working difficulty" | "The hardest questions this student gets right most of the time." |
+| After it, when the level is "Below Level" by the new rule | "Harder questions: 6 of 8 right. Grade-level questions: 19 of 42 right." |
+| The same place, and Analytics' groups, for "On Level" from fewer than four course-level answers. It replaces "Grade-level work is holding. Nothing specific is in the way." | "Not enough grade-level work yet to say more." |
+
+**One thing about the first sentence.** "Not lessons" is true of every lesson published today. My Math Path still counts lessons stored in the older flat format, as audit eight found. If that matters, this is true of both: "The level counts work in every lesson. My Math Path does not, so the two can differ."
 
 **5.** Analytics handing its groups no levels now turns a test red.
 
-The levels were counted again on the new cut: 0 of 238 differ, and the same 113 "Above Level".
+The levels were counted again on this cut: none of 238 differ between Students, Weekly Path and the Gradebook, and the same 113 are "Above Level".
 
 ## The patches
 
-Apply in this order on the fourth set's tree `88e52fb3442d`, after `EV-1.patch` and `EV-1-VITE.patch` (tree `b19985917a81`):
+Apply in this order on the fourth set's tree `88e52fb3442d`:
 
 | Patch | Tree after it | sha256 begins |
 | --- | --- | --- |
-| `EV-2.patch` | `dca818d5bd17` | `c4ad3f119459` |
-| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `a7ccf61622ed` | `8f3bbb1cc373` |
+| `TEACHER-RECORDS-READ-ONCE.patch` | `d6f499935833` | `4b0811314962` |
+| `EV-1.patch` (another lane's) | `1b5a364c4ed5` | |
+| `EV-1-VITE.patch` (another lane's) | `1d259b1e7706` | |
+| `EV-2.patch` | `bbbf596cc686` | `3a6abf6fced1` |
+| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `aad63219932a` | `8e71d89920fe` |
 
 - **`EV-2`** uses EV-1's switch, `LESSON_WORK_ON_TEACHER_SCREENS`. It replaces `EV-1C`: CCMR is included.
 - **The rule** has no switch of its own: the owner said yes on 27 December (Q605). Only the levels behind EV-1's switch ask it.
@@ -73,12 +104,12 @@ Apply in this order on the fourth set's tree `88e52fb3442d`, after `EV-1.patch` 
 
 | Limit | Result |
 | --- | --- |
-| Off: byte for byte | Yes, but for one line. 774 built files are the same as the fourth set's and 4 differ only by the time and commit stamped in every build. The file of To review, in the new teacher view, now names one more file, which that screen already loads; the 2 lists of files say so too |
+| Off: byte for byte | Yes, but for one line. 774 built files are the same as with `TEACHER-RECORDS-READ-ONCE` alone and 4 differ only by the time and commit stamped in every build. The file of To review, in the new teacher view, now names one more file, which that screen already loads; the 2 lists of files say so too |
 | The shared reader | `masteryEngine.js` and `functions/` are not touched |
 | Grades, stored weeks, what a student is given | `EV-2` and Q605 change nothing (Q613, below, does). The "My Math Path" line in the panel still shows the Path's own reading, "Not enough work yet" for all 238 |
 | New reads per student | None |
-| First load, off | No byte |
-| First load, on (compressed) | A student's Home: 654,694 bytes, 32 more than off (17 are EV-1's, 15 EV-2's). A teacher's Home: 767,447, 240 more. The file that works the levels out is fetched only when a screen that shows them opens |
+| First load, off | No byte from these two |
+| First load, on (compressed) | A student's Home: 654,735 bytes, 31 more than off. A teacher's Home: 767,488, 239 more. The file that works the levels out is fetched only when a screen that shows them opens |
 
 **One case that can still differ, as it can today.** The panel opened from Home reads one record for the student. If that student's answers are kept in the separate detail records and some of their questions were modified, the panel does not see which, and its level can differ from Weekly Path's. The made-up school has no such student, so I did not see it happen. Closing it costs one read for each separately stored assignment of that one student, each time a panel is opened from Home. I did not add it.
 
@@ -104,10 +135,10 @@ The owner said yes on 27 December. A student failing course-level work now gets 
 
 | Patch, after `ABOVE-LEVEL-NEEDS-COURSE-LEVEL` | Tree after it | sha256 begins |
 | --- | --- | --- |
-| `ABOVE-LEVEL-IN-MY-MATH-PATH.patch` | `582025e8b74d` | `91674838f0c8` |
-| `WEEKLY-PLANNER-FROM-TEACHER-KIT.patch` (advised with it: see first load) | `4464713aabff` | `d36a689441d2` |
+| `ABOVE-LEVEL-IN-MY-MATH-PATH.patch` | `f2ede77cf8d8` | `fd03064c8813` |
+| `WEEKLY-PLANNER-FROM-TEACHER-KIT.patch` (must go with it: see first load) | `dfa59665f526` | `d36a689441d2` |
 
-- **Set the date when you release it.** It reaches weeks that begin on **Sunday 10 January 2027** or later: `COURSE_LEVEL_WEEKS_FROM` in `aboveLevelRule.js`. If the release is on or after that day, move the date to a later Sunday first.
+- **Set the date when you release it.** It reaches weeks that begin on **Sunday 10 January 2027** or later: `COURSE_LEVEL_WEEKS_FROM` in `aboveLevelRule.js`. If the release is on or after that day, move the date to a later Sunday first. **The release stops if nobody does:** `scripts/release-firebase.mjs`, the script that plans and runs a release, refuses to print a plan when the date is not later than today, and says which line to change. It also refuses a date that is not a Sunday. Once that date is live it does not ask again. Its limit: `npm run deploy:hosting`, or a `firebase deploy` typed by hand, does not go through that script.
 - **A week already made never changes.** The server stores a week once and hands the same one back. A week that began before the date is planned the old way even if the student first opens it late.
 - **No grade and no past week changes.** The number of sessions was the same in all 5,600 made-up weeks I compared (both courses, Standard and Honors, 3 to 6 sessions). 464 of them have different sessions, and none of those began before the date.
 - **One rule, one file.** The teachers' levels and the week both ask `aboveLevelRule.js`. The planner asks it itself, so every screen that previews a week shows the same plan.
@@ -127,6 +158,17 @@ The owner said yes on 27 December. A student failing course-level work now gets 
 An Honors student with fewer than four course-level answers keeps the Challenge, as every Honors week at "On Level" does today.
 
 **Not changed, and worth a question:** the difficulty of the questions. Ada's review is still asked for at difficulty 4, because the planner takes the difficulty from the hardest questions a student gets right, not from the level. So a student failing at difficulty 3 gets review at difficulty 4. Asking for difficulty 3 there would be a separate change to what students are given.
+
+### What the student sees
+
+A made-up student's own My Math Path in a browser: three skills just mastered, 12 of 39 at course level, 5 of 7 hard.
+
+| Opened on | Session 4 of 4 |
+| --- | --- |
+| Wednesday 6 January, before the date | **Challenge**: Writing linear equations from a point and slope. "You have shown this, so here is a version that goes further." |
+| Wednesday 13 January, after it | **Review**: Linear models from data. "Extra practice with a skill from your course." |
+
+Sessions 1 to 3 are the same, nothing on the page says that anything changed, and there was no page error at computer or phone width.
 
 ### Does the server need anything?
 
@@ -174,6 +216,7 @@ With it, the Weekly Path table for three classes and twelve student panels read 
 
 ## Checks
 
-- New tests: 12 for EV-2, 8 for the rule. The switch ledger is complete.
-- The full platform run, on both level patches and the five small ones together: 24,981 tests, 24,978 pass, 2 skipped, 1 fail. The failure was a fault of `EV-2`: the groups code read a field that only the lesson reader adds. It is fixed in the patch, and the test was not touched. After the fix I ran 316 tests around it, all passing, and the count above again, still 0. The full run was then repeated with the two My Math Path patches in as well (tree `a32d11456b09`): **24,987 tests, 24,985 pass, 2 skipped, none fail.**
+- New tests: 1 for the records, 12 for EV-2, 8 for the rule, 8 for it in My Math Path. The switch ledger is complete after every patch.
+- **The full platform run on this cut** (tree `efdf30650b26`, every patch on this page and the small ones) is running as this is written; its result follows here.
+- Before this cut: the full platform run, on both level patches and the five small ones together: 24,981 tests, 24,978 pass, 2 skipped, 1 fail. The failure was a fault of `EV-2`: the groups code read a field that only the lesson reader adds. It is fixed in the patch, and the test was not touched. After the fix I ran 316 tests around it, all passing, and the count above again, still 0. The full run was then repeated with the two My Math Path patches in as well (tree `a32d11456b09`): **24,987 tests, 24,985 pass, 2 skipped, none fail.**
 - Not run: the emulator suites.
