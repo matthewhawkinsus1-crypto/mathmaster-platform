@@ -86,6 +86,8 @@ test('a district\'s own copy keeps to its own content', async () => {
 test('the screens name the class they change', () => {
   const panel = read('src/components/teacher/PacingControls.jsx');
   assert.equal(panel.split('...(globalThis.__OWN_CLASS_CHOICES__ ? [classId] : [])').length - 1, 3);
-  const store = read('src/platform/path/pathStore.js');
-  for (const kind of ['pacing', 'weeklyGoal', 'skills']) assert.match(store, new RegExp(`if \\(globalThis\\.__OWN_CLASS_CHOICES__\\) return saveClassChoice\\('${kind}', classId, `));
+  const controls = read('src/app/teacher/controls/pathPacingControls.js');
+  const own = controls.slice(controls.indexOf('if (globalThis.__OWN_CLASS_CHOICES__) {'), controls.indexOf('  return [handleSavePacing,'));
+  for (const kind of ['pacing', 'weeklyGoal', 'skills']) assert.match(own, new RegExp(`save\\('${kind}', `));
+  assert.doesNotMatch(own, /saveClassPacing|saveWeeklyGoalSettings|saveSkillOverrides/, 'never the whole document');
 });

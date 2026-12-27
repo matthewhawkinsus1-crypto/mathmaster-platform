@@ -383,11 +383,7 @@ export const fetchClassPacing = async () => {
   return snapshot.exists() ? normalizePacingByClass(snapshot.data()?.byClass) : {};
 };
 
-/** One class's part, through the server, which lets only that class's teacher change it (functions/shared/classChoicesStore.mjs). */
-const saveClassChoice = (kind, classId, value) => httpsCallable(functions, 'teachingSettings')({ action: 'classChoice', kind, classId, value: value ?? null });
-
-export const saveClassPacing = async (pacingByClass, classId) => {
-  if (globalThis.__OWN_CLASS_CHOICES__) return saveClassChoice('pacing', classId, normalizePacingByClass(pacingByClass)[classId]);
+export const saveClassPacing = async (pacingByClass) => {
   await writeSharedSetting(db, PACING_DOC, { byClass: normalizePacingByClass(pacingByClass) });
 };
 
@@ -396,8 +392,7 @@ export const fetchWeeklyGoalSettings = async () => {
   return snapshot.exists() ? normalizeWeeklyGoalsByClass(snapshot.data()?.byClass) : {};
 };
 
-export const saveWeeklyGoalSettings = async (goalsByClass, classId) => {
-  if (globalThis.__OWN_CLASS_CHOICES__) return saveClassChoice('weeklyGoal', classId, normalizeWeeklyGoalsByClass(goalsByClass)[classId]);
+export const saveWeeklyGoalSettings = async (goalsByClass) => {
   await writeSharedSetting(db, WEEKLY_GOAL_DOC, { byClass: normalizeWeeklyGoalsByClass(goalsByClass) });
 };
 
@@ -406,10 +401,21 @@ export const fetchSkillOverrides = async () => {
   return snapshot.exists() ? normalizeOverrides(snapshot.data()?.overrides) : [];
 };
 
-export const saveSkillOverrides = async (overrides, classId) => {
-  if (globalThis.__OWN_CLASS_CHOICES__) return saveClassChoice('skills', classId, pruneExpiredOverrides(overrides).filter((entry) => entry.classId === classId));
+export const saveSkillOverrides = async (overrides) => {
   // Expired entries are dropped on write rather than accumulating forever.
   await writeSharedSetting(db, OVERRIDES_DOC, { overrides: pruneExpiredOverrides(overrides) });
+};
+
+/**
+ * One class's part of one of the three, through the server, which lets only
+ * that class's teacher change it (functions/shared/classChoicesStore.mjs;
+ * behind OWN_CLASS_CHOICES). `all` is what the screen holds for every class.
+ */
+export const saveClassChoice = async (kind, classId, all) => {
+  const value = kind === 'skills'
+    ? pruneExpiredOverrides(all).filter((entry) => entry.classId === classId)
+    : (kind === 'pacing' ? normalizePacingByClass : normalizeWeeklyGoalsByClass)(all)[classId] || null;
+  await httpsCallable(functions, 'teachingSettings')({ action: 'classChoice', kind, classId, value });
 };
 
 export const fetchRouteHistory = async (studentId) => {
