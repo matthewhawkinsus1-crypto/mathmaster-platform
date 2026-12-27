@@ -91,6 +91,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
+| District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| District: a label settles a student with no teacher or no class, remade, `6769bba802f8` on `4e2e566c76c4` (tree `166a728a6301`) | **TAKE** | All that was owed is in. For after R2, and before the demo district's record. |
 | Classroom: no automatic zero after a Recovery only, second version, `85d33365f601` (tree `a48374eb72d5`) on `7205e19b49f0` with `a9d3c04de6ac` | **TAKE** | All three changes made. Nothing owed. |
 | Classroom: no automatic zero after a Recovery only, `b47446f37f02` (tree `0150719a8f46`) on `7205e19b49f0` with `a9d3c04de6ac` | **TAKE WITH CHANGES** | The rule works in Classroom, TEAMS and Grade Export. A Recovery held for the teacher is not covered. |
 | District R2 joined to main, second cut, `81b6da6fcdaa` (tree `e427746b67db`) on `7205e19b49f0` | **TAKE** | All four changes are made and the four cases work. The moment a second district becomes active holds. One small test to add, not a condition. |
@@ -182,6 +184,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
+- District R2: no test goes red when a reserved class id ("__x__") is read as an ordinary one (`isDocumentPath`).
 - District R2: a student already signed in keeps an unlabelled sign-in until they sign in again or the claims backfill runs. Only student goals need the label, and they are off.
 - **`functions-path-admin/lib/releaseService.js:48`** adds to `adminAuditLog` with no district label. Older than `d9b7ad8b57e4`; the stamping test does not read that folder.
 - **`scripts/lib/ciAreas.mjs` after #1016:** `newStudentViewHarness.mjs` is listed twice in one area (lines 317 and 329). Harmless.
@@ -1354,6 +1357,28 @@ Turning the flag on or off counts at the next PIN sign-in. A session already ope
 **Not run.** The full suite, which the lane is running, and a browser walk.
 
 **R2's final commit.** I approved `81b6da6fcdaa`. The final `7aaf620ee9d1` adds the change that holds an administrator to their own district. I read it and its tests ran green here, but I have not audited it.
+
+## District R2 joined, final (27 December): TAKE
+
+Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and work on main today still can the day R2 is live, while one district is known.
+
+**What I compared.** 37 shapes of student record and 7 of staff record, each with R2's switches off and then on, on the emulator: a PIN sign-in, an open session and a PIN reset for students; the role check and the class list for staff. Only two kinds are still refused, both by ruling: a district label that is unknown or is no text, and a teacher whose staff record names another district. Readiness counts both.
+
+**Fixed after my reading of `a6fe48e6fde0`:**
+
+- A student whose record and class name different teachers, or where one side names none, was refused. They are now served while one district is known.
+- Readiness line 3 counted only a missing label. A null, empty, non-text or unknown one read READY. Each is now counted and is NOT READY.
+- An empty label on a student's record is now no label. A class id no document can have is a class that is gone. A student of a deleted class is counted on line 12.
+
+**A second district.** A minute after its record turns active, a class with no label is refused at sign-in, in an open session with no label, and on lists. A session that already carries its label goes on. No label was left wrong, and the class itself is not written.
+
+**Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 22 faults planted across the two cuts, 21 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
+
+**Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## District: a label settles a student with no teacher or no class, remade (27 December): TAKE
+
+Line 19 now counts the records older than the rules' flag, the flag tool refuses while a student in no class names another district, and the note on open sessions is right. 4,465 related tests and 201 on the emulator, 0 fail; lint 0; ledger 0 against R2 (2 boxes missing against main until R2 lands). Four faults planted, four red.
 
 ## Classroom sends no automatic zero after a Recovery only, second version (27 December): TAKE
 
