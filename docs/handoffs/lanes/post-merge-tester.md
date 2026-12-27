@@ -12,7 +12,7 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 ## Patch for fault 2: a reason for a later last day only when one is on record (27 December, for after the release)
 
-`post-merge-tester/patches/case-review-later-date-reason.patch`, on main `7205e19b49f0` (sha256 `c19229dbc8804ae8b77ac43254770180df122ccdbe1962aba8fefea60f95ba02`, tree `faad47de549c2ff50d1734fc99ea7a22b71fd8e1`). It applies with or without the Recovery patch.
+`post-merge-tester/patches/case-review-later-date-reason.patch`, on main `7205e19b49f0` (sha256 `720eca5c70ab0917ff1af0b96300f6a8c90b3710a265cd4befd9f5f45755e131`, tree `519aea639ff239c740081898503bd4c91bfa915f`). It applies with or without the Recovery patch.
 
 **Sentences for the owner:**
 - A Late Pass the student received on [date] and used on [date] set the last day to turn in [lesson] to [date].
@@ -34,13 +34,13 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 **Saved narratives:** MathMaster stores no generated sentence, so nothing stored needs changing. A page already printed, or text a teacher copied elsewhere (the next-steps box in an open tab included), can hold the wrong sentence.
 
-The reason comes from two records, read when a case review is built: the change history of the student's controls and their reward grants. Checked under the real rules on the emulator: the current and original teacher read them, another teacher reads nothing. Six new tests fail without the patch and pass with it; 2040 related tests pass; the site builds. One test fixture now says the history was read and is empty. Not walked in a browser with the patch in place.
+The reason comes from two records, read when a case review is built: the change history of the student's controls and their reward grants. Checked under the real rules on the emulator: the current and original teacher read them, another teacher reads nothing. Six new tests fail without the patch and pass with it; 3853 related tests pass; the change ledger passes; the site builds. One test fixture now says the history was read and is empty. Not walked in a browser with the patch in place.
 
 ## Patch for fault 1: a Recovery counts without any other answer (27 December, for after the release)
 
 `post-merge-tester/patches/recovery-grade-without-own-answers.patch`, on main `7205e19b49f0` (sha256 `a9d3c04de6ac213f7a7449bd9330f572c4a8488a0a0dbbfeb36c3e09e782d254`, tree `e510810448c1e78064d50c00717438a0278d995a`). Second version, with audit ten's changes. No stored record changes. **Site and functions go out together** (the scheduled TEAMS publish uses a copy of the site's grading code).
 
-Tests: the counting cases and the TEAMS case fail without the fix and pass with it, browser equal to Classroom in each; a Recovery not yet turned in still counts for nothing. 3437 grade, Recovery, TEAMS, Classroom and report tests pass; the change ledger passes; the site builds. With both patches the tree is `6526a4e99a47d9ce3a427dcd6ca5ec79129e48fb`.
+Tests: the counting cases and the TEAMS case fail without the fix and pass with it, browser equal to Classroom in each; a Recovery not yet turned in still counts for nothing. 3437 grade, Recovery, TEAMS, Classroom and report tests pass; the change ledger passes; the site builds. With both patches the tree is `68196122b9897eb05b644e17d2d5bcf10966a027`.
 
 What a teacher and student see for the absent student (made-up lesson, DOL Recovery 60, nothing else answered):
 

@@ -1,6 +1,6 @@
-From 042d37b008e1504f14bda1925366e4c6800b0a13 Mon Sep 17 00:00:00 2001
+From 2b0091d9d470bf23a39a307eb4e2c806853aeb18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 27 Dec 2026 00:26:36 +0000
+Date: Sun, 27 Dec 2026 00:32:52 +0000
 Subject: [PATCH] Case review: name a reason for a later last day only when one
  is on record
 
@@ -10,6 +10,19 @@ extension or grant, and the redeemed pass; with none, no reason is given.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnfumM77Ztu4X4jEz3
 ---
+ .../switch-ledger/notes/later-date-reason.md  |  7 ++
+ .../teacher/AssignmentSupportLayer.jsx.json   |  5 +
+ .../SupportEvidenceReportView.jsx.json        |  1 +
+ .../caseReview/CaseCompletionTab.jsx.json     |  4 +
+ .../teacher/caseReview/CaseGradesTab.jsx.json |  4 +
+ .../teacher/caseReview/CasePrintView.jsx.json |  4 +-
+ .../caseReview/StudentCaseReviewView.jsx.json |  3 +-
+ .../caseReview/caseReviewStore.js.json        |  7 ++
+ .../caseReview/completionAnalysis.js.json     |  8 ++
+ .../src/platform/caseReview/laterDate.js.json |  3 +
+ .../caseReview/narrativeFacts.js.json         |  7 +-
+ .../caseReview/studentCaseReview.js.json      |  3 +
+ .../evidenceAggregation.js.json               |  3 +
  .../teacher/AssignmentSupportLayer.jsx        |  6 +-
  .../teacher/SupportEvidenceReportView.jsx     |  2 +-
  .../teacher/caseReview/CaseCompletionTab.jsx  |  3 +-
@@ -24,10 +37,168 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnfumM77Ztu4X4jEz3
  .../supportEvidence/evidenceAggregation.js    |  1 +
  tests/platform/caseReviewLaterDate.test.mjs   | 98 +++++++++++++++++++
  tests/platform/helpers/caseReviewFixture.mjs  |  3 +
- 14 files changed, 305 insertions(+), 13 deletions(-)
+ 27 files changed, 361 insertions(+), 16 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/later-date-reason.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseCompletionTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/caseReviewStore.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/laterDate.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supportEvidence/evidenceAggregation.js.json
  create mode 100644 src/platform/caseReview/laterDate.js
  create mode 100644 tests/platform/caseReviewLaterDate.test.mjs
 
+diff --git a/docs/plans/switch-ledger/notes/later-date-reason.md b/docs/plans/switch-ledger/notes/later-date-reason.md
+new file mode 100644
+index 000000000..bb00d1b0e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/later-date-reason.md
+@@ -0,0 +1,7 @@
++# The case review names a reason for a later last day only when one is on record
++
++Box **d**: a fix. A student's own last day was reported as an attendance extension whatever set it, a Late Pass included.
++
++A case review now reads the change history of the student's controls and their reward grants (two reads when it is built). A recorded extension or grant is still an attendance extension; a Late Pass is named, with when it was received and used; with neither, a later last day was set and no reason is given. The support report and the accommodation panel no longer call every own date an attendance extension. No stored record changes and no generated sentence is stored.
++
++Held by `tests/platform/caseReviewLaterDate.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json
+new file mode 100644
+index 000000000..d5e84d219
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"30241f4cfcf6f004","at":"+69,2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"5cd7977d04b2383f","at":"+124","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"91e6c849d74b4ca5","at":"+77","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
+index bba4740bb..5768508a9 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"6022d81425fe5b90","at":"+325","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"b6cb21744d3e6e5d","at":"+76","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+ {"key":"cc3e169d052c2d72","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseCompletionTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseCompletionTab.jsx.json
+new file mode 100644
+index 000000000..a42893fba
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseCompletionTab.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"748cec6c877d364d","at":"+2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"a3185158c8eff1bf","at":"+95","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json
+new file mode 100644
+index 000000000..c2f3f3458
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0d91ae47d40b5c2d","at":"+82","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"5df62eab3b26fca4","at":"+2","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+index cc407be61..699a4defd 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"164ebc9d603b051e","at":"+51","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+-{"key":"b28fb0211cbff2e8","at":"+16","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++{"key":"386e399f2b13f031","at":"+2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"b28fb0211cbff2e8","at":"+16","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"d97e58351698d159","at":"+202","box":"d","what":"A report names a reason for a later last day only when one is on record."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+index 9029862d2..e117be836 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+@@ -2,5 +2,6 @@
+ {"key":"459e61f5bdaeb0aa","at":"+199","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"653040a1d3e93328","at":"+188,4","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"6adfcfd5d54ab6f1","at":"+7","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+-{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"f13f53f6be7665ef","at":"+224,2","box":"d","what":"A report names a reason for a later last day only when one is on record."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/caseReviewStore.js.json b/docs/plans/switch-ledger/src/platform/caseReview/caseReviewStore.js.json
+new file mode 100644
+index 000000000..60bd59e23
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/caseReviewStore.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"016ee63c24bef832","at":"+210,5","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"21142faed913a4f4","at":"+228","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"36133052a2ba27b2","at":"+24","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"93e048929493a971","at":"+251,3","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"d5ba9dab6aa6cdb3","at":"+111,31","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+new file mode 100644
+index 000000000..643256b5f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"143da1a68b51f605","at":"+186,2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"4700e69f7f2f6f1d","at":"+341","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"4de22278f8fa9070","at":"+92,2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"67672a7fa5a1a7b1","at":"+25","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"bef96629d64e80ad","at":"+175,10","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"cb0a82b6190b0ecb","at":"+189","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/laterDate.js.json b/docs/plans/switch-ledger/src/platform/caseReview/laterDate.js.json
+new file mode 100644
+index 000000000..d70ee670f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/laterDate.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"aa26b8f0f78187f6","at":"+1,96 (added)","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
+index e7138a069..93b4b0874 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
++++ b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
+@@ -1,4 +1,9 @@
+ [
++{"key":"6fb2f4b708845118","at":"+20","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+ {"key":"90db907f39d7332c","at":"+90,6","box":"a","what":"The case review says how much assigned work is still open; the owner's ask, Q461 (notes/case-facts-say-what-is-open.md)"},
+-{"key":"c2131bed66488e95","at":"+27,4","box":"a","what":"The case review says how much assigned work is still open; owner Q461 and Q467 (notes/case-facts-say-what-is-open.md)"}
++{"key":"c2131bed66488e95","at":"+27,4","box":"a","what":"The case review says how much assigned work is still open; owner Q461 and Q467 (notes/case-facts-say-what-is-open.md)"},
++{"key":"c4379d01fa476198","at":"+216","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"e5dcde446be1c312","at":"+219,5","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"e62ab310b25f2633","at":"+49,6","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"fe8f40a8a590da3d","at":"+232,16","box":"d","what":"A report names a reason for a later last day only when one is on record."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+index d78945bc8..e5fd15611 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
++++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"34c5562782af4643","at":"+261,2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+ {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
++{"key":"5f18ce6051c5e7b4","at":"+195,4","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"62ec3b9b14ac4bb1","at":"+284","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+ {"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/evidenceAggregation.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/evidenceAggregation.js.json
+new file mode 100644
+index 000000000..24a0b7474
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supportEvidence/evidenceAggregation.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6597c635b6035ef4","at":"+583","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++]
 diff --git a/src/components/teacher/AssignmentSupportLayer.jsx b/src/components/teacher/AssignmentSupportLayer.jsx
 index fe92f34a9..7e99f7c68 100644
 --- a/src/components/teacher/AssignmentSupportLayer.jsx
