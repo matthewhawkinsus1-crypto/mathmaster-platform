@@ -1,6 +1,6 @@
 # R3, the browser writes the district, its rules first: the prompt for the owner's terminal
 
-> **SKELETON, not a page to paste.** Written on 27 December from the R3 and R4 lane's tree of 27 December (R3's step alone: commit `66195a8fe`, on R2's final commit). Every `<…>` is a blank. A line that starts with **CHECK** is for the integrator or this lane when the commit has its name; it goes out before the owner sees the page. The lines that say STOP stay.
+> **SKELETON, not a page to paste.** Written on 27 December from the R3 and R4 lane's tree and the rules lane's join (`3e95be0f4`) of 27 December. Every `<…>` is a blank. A line that starts with **CHECK** is for the integrator or this lane when the commit has its name; it goes out before the owner sees the page. The lines that say STOP stay.
 >
 > **Tried on 27 December**, on the test emulators with made-up records: the count, the label script with its new word over four of the nine kinds, and the readiness report after it, on the tree R2 will have. **Not tried:** the release steps, and anything against the real project. The step orders are read out of the release tool's code.
 
@@ -12,7 +12,8 @@ It comes after R2 and after the marks on the existing sign-ins (`CLAIMS-BACKFILL
 
 - Until now only the server labels a record with the district. From R3 on a teacher's or student's browser labels what it saves itself: a lesson, a draft, a preference, a question.
 - Nobody sees anything. If the label is missing or cannot be read, the save goes through without it, as today.
-- **The rules go out before the website**, in the same run. They accept one thing more: a save over a record whose label is empty. With the old rules those saves would be refused.
+- **The rules go out before the website**, in the same run. **They are the rules that can keep two districts apart, switched off.** Switched off they let everybody do what they do today. Their switch is a later page with its own yes.
+- They accept one thing the old rules refuse: a labelled save over a record whose label is empty.
 - After it, the nine kinds of records that had to wait get their labels too.
 
 ## What the integrator fills in
@@ -21,10 +22,11 @@ It comes after R2 and after the marks on the existing sign-ins (`CLAIMS-BACKFILL
 |---|---|
 | Live before it | `<R2_COMMIT>` |
 | R3's commit and tree | `<R3_COMMIT>`, `<R3_TREE>` |
-| Pull requests since R2, in order | `<R3_PULL_REQUESTS>` (without 880 and 840) |
-| Functions | expected: none added, removed or changed. The lane's tree of 27 December changes no file under `functions/`. **CHECK** on R3's commit: `git diff --stat <R2_COMMIT> <R3_COMMIT> -- functions functions-path-admin` prints nothing |
-| What is sent | `rules,hosting`, in that order. The functions that run already are the same, so they are not sent again. **CHECK:** if anything else was merged that changes functions, this becomes `functions,rules,hosting` and two hours longer |
-| Rules | one condition in `browserDistrictKeyAllowed`: `stored == null` becomes `stored == null` or `stored == ''`. Nothing else but comments |
+| Pull requests since R2, in order | `<R3_PULL_REQUESTS>` (880 is in it: the two-district rules) |
+| Functions | **the terminal compares them on the day** (step 2). Expected: changed, because the rules lane's join changes two files the functions read (`functions/lib/sharedSettings.js`, `functions/shared/sharedSettingsDocs.mjs`). **CHECK:** how many, added `<…>`, removed none, changed definitions `<…>` |
+| What is sent | functions changed → `indexes,functions,path-admin,rules,hosting`, about two and a half hours. Nothing changed → `rules,hosting` |
+| Rules | the two-district rules (880 is in it), sha256 `<RULES_SHA256>`. **CHECK:** the lane's file of 27 December is 181,152 bytes, the live one 163,090 |
+| New switch | `OWN_SETTINGS`, `off` |
 | Index | none |
 | First load | the lane measured, on the build before R2, at most 0.5 KB more for a student and for a teacher. **CHECK:** before `<…>`, after `<…>` |
 | The owner's yes | R3 has no G number yet: `<NUMBER>` |
@@ -41,7 +43,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
-- Not in this prompt, each its own yes: R4, the rules that enforce the district and their switch, the My Math Path publish, any other switch.
+- Not in this prompt, each its own yes: R4, **the switch of the two-district rules**, `OWN_SETTINGS`, the My Math Path publish, any other switch.
 - The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
 - Never print a student's or a teacher's name, an account's address or the project's id in a public place.
 - My computer stays on, awake and online.
@@ -66,6 +68,7 @@ export NOTES="$HOME/mathmaster-r3"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='<R2_COMMIT>'
 export NEW='<R3_COMMIT>'
+export FUNCS='<R2_COMMIT>'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -80,51 +83,76 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r3/names.sh && git status --porcelain --untracked-files=no && git fetch origin && git checkout main && git pull --ff-only origin main
 . ~/mathmaster-r3/names.sh && git rev-parse HEAD origin/main 'HEAD^{tree}' && echo "$NEW"
 . ~/mathmaster-r3/names.sh && git log --first-parent --reverse --format='%h %s' "$OLD..HEAD"
-. ~/mathmaster-r3/names.sh && git log --format='%s' "$OLD..HEAD" | grep -E '#(880|840)([^0-9]|$)'
 . ~/mathmaster-r3/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
-. ~/mathmaster-r3/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|LESSON_RULES|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
+. ~/mathmaster-r3/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|OWN_SETTINGS|LESSON_RULES|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
 . ~/mathmaster-r3/names.sh && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
 . ~/mathmaster-r3/names.sh && npx firebase login:list
 . ~/mathmaster-r3/names.sh && node scripts/release-firebase.mjs --whats-live
 . ~/mathmaster-r3/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R3_TREE>`; the log shows exactly `<R3_PULL_REQUESTS>`, and the last log prints **nothing**: no 880, no 840. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`BROWSER_CARRIES_DISTRICT = true`** and the other four `false`. Hosting and Functions both run `<R2_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R3_TREE>`; the log shows exactly `<R3_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`BROWSER_CARRIES_DISTRICT = true`**, `OWN_SETTINGS` is `off`, and the other four are `false`. Hosting and Functions both run `<R2_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ```
 . ~/mathmaster-r3/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-before.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-before.txt"
 ```
 
-Lines 1, 2, 6 (both) and 8 are READY. **Line 7: the rules' flag must not be enforced. STOP if it is.** Line 3 is NOT READY only for the nine, with the words `without a district`. STOP on `whose district is no text`, `naming a district that has no record`, or another collection than the nine.
+Lines 1, 2, 6 (both) and 8 are READY. **Line 7: `platformFlags/districtTenancy does not exist`, or it is not enforced. STOP if it is enforced: these rules would then start to separate the moment they go out.** Line 3 is NOT READY only for the nine, with the words `without a district`. STOP on `whose district is no text`, `naming a district that has no record`, or another collection than the nine.
 
 ## 2. The plan, and my yes (reads only)
+
+**a. What changed, and so what is sent.**
 
 ```
 . ~/mathmaster-r3/names.sh && mv functions/deploy-provenance.json "$NOTES/old-functions.json"
 . ~/mathmaster-r3/names.sh && mv functions-path-admin/deploy-provenance.json "$NOTES/old-path-admin.json"
-. ~/mathmaster-r3/names.sh && node scripts/functions-manifest.mjs --compare "$OLD"
-. ~/mathmaster-r3/names.sh && git diff --stat "$OLD" HEAD -- functions functions-path-admin firestore.indexes.json database.rules.json
-. ~/mathmaster-r3/names.sh && git diff "$OLD" HEAD -- firestore.rules
-. ~/mathmaster-r3/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
-. ~/mathmaster-r3/names.sh && node scripts/release-firebase.mjs --only rules,hosting | tee "$NOTES/plan.txt"
 ```
 
-("No such file" from the first two is fine.) Expect:
+("No such file" is fine.)
 
-- `Every function's definition is identical.`, and the first `git diff` prints **nothing**. **STOP otherwise**: then the functions must go too, and the integrator writes this page anew.
-- The rules' difference is comments and **one** changed line: it had `stored == null || stored == written`, and now has `stored == ''` between them. STOP on any other changed line.
-- `Provenance OK`, exit 0. Two steps: `firestore:rules`, **then** `hosting`. `Plan only.` STOP on another order or part. (The lines with `because` name what changed, not what is sent.)
+```
+. ~/mathmaster-r3/names.sh && git diff --stat "$FUNCS" HEAD -- functions functions-path-admin
+. ~/mathmaster-r3/names.sh && node scripts/release-firebase.mjs --since "$FUNCS" | tee "$NOTES/targets.txt" | grep ' because '
+```
 
-STOP here. Tell me the commit, the pull requests, the one rule line in plain words, and the time. Then wait until I type exactly:
+`FUNCS` is the commit the live functions run. **The difference on this day decides, not a note:**
 
-`yes, release R3 (<NUMBER>): rules, then website`
+- The first prints **nothing**, and the second has no line that starts with `functions` → only the rules and the website go, the rules first:
+
+```
+. ~/mathmaster-r3/names.sh && echo 'rules,hosting' > "$NOTES/parts.txt" ; cat "$NOTES/parts.txt"
+```
+
+- **Anything else** → the tool's full order, about two and a half hours:
+
+```
+. ~/mathmaster-r3/names.sh && echo 'indexes,functions,path-admin,rules,hosting' > "$NOTES/parts.txt" ; cat "$NOTES/parts.txt"
+```
+
+STOP if the second names `database`. If the plan could not be made, STOP: do not guess.
+
+**b. The rules, and the plan.**
+
+```
+. ~/mathmaster-r3/names.sh && node scripts/functions-manifest.mjs --compare "$FUNCS"
+. ~/mathmaster-r3/names.sh && git diff --stat "$OLD" HEAD -- firestore.rules firestore.indexes.json database.rules.json
+. ~/mathmaster-r3/names.sh && grep -c 'function districtEnforced()' firestore.rules ; shasum -a 256 firestore.rules
+. ~/mathmaster-r3/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
+. ~/mathmaster-r3/names.sh && node scripts/release-firebase.mjs --only "$(cat "$NOTES/parts.txt")" | tee "$NOTES/plan.txt"
+```
+
+Expect: functions added, removed and changed exactly as the integrator wrote; only `firestore.rules` in the `git diff`; `1`, and the sha256 `<RULES_SHA256>`; `Provenance OK`, exit 0. The steps are the parts of `parts.txt` in that order, **`firestore:rules` before `hosting`**, and the plan ends `Plan only.` STOP on any difference.
+
+STOP here. Tell me the commit, the pull requests, what is sent and why, about how long, and the time. Then wait until I type exactly:
+
+`yes, release R3 (<NUMBER>) with the two-district rules switched off: <what parts.txt says>`
 
 ## 3. The release (this changes the live site)
 
 ```
 . ~/mathmaster-r3/names.sh && tmux new-session -d -s release3 -c "$CHECKOUT" && tmux pipe-pane -t release3 "cat >> $NOTES/release.log"
 . ~/mathmaster-r3/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-start.txt"
-tmux send-keys -t release3 '. ~/mathmaster-r3/names.sh && node scripts/release-firebase.mjs --execute --only rules,hosting' Enter
+tmux send-keys -t release3 '. ~/mathmaster-r3/names.sh && node scripts/release-firebase.mjs --execute --only "$(cat "$NOTES/parts.txt")"' Enter
 ```
 
 It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts, and `Live site started cleanly.` or `Live-site check skipped: …` (then the private window below is that check). **STOP on `Live site did NOT start cleanly`.** Then:
@@ -136,12 +164,14 @@ It prints the plan again and asks for the project's id. If it is the plan I said
 . ~/mathmaster-r3/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | diff "$NOTES/jobs-before.txt" - && echo "JOBS SAME"
 ```
 
-Expect: Hosting the new commit, `= local HEAD`; **Functions still `<R2_COMMIT>`, `≠ local HEAD`: right here**; exit 0; `JOBS SAME`.
+Expect: Hosting the new commit, `= local HEAD`; exit 0; `JOBS SAME`. Functions: the new commit too if they were sent, with `Functions verified` and `Browser access verified` above; **otherwise still `<R2_COMMIT>`, `≠ local HEAD`, which is right then**.
+
+**Are these the rules that are live?** No command shows it. I open the Firebase console, Firestore, Rules: the newest version is from the time of this release, and a search finds `function districtEnforced()`. STOP if not.
 
 **If it stops part-way:**
 
-- The rules failed: the website was not sent. STOP and show me. After my word, once: the same command again.
-- The website failed: the new rules are out and serve the old website as before. STOP and show me. After my word, once: `node scripts/release-firebase.mjs --execute --only hosting`.
+- It printed `Finish with:` → that command exactly, once, in the same session.
+- `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `indexes,functions,path-admin,rules,hosting`: for the rules `rules,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions and rules.
 - The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
 - `Provenance` refused because `main` moved → STOP. The integrator decides.
@@ -162,7 +192,7 @@ Then in the Firebase console, `district` = `tx-desoto` on: `assignments`, the ne
 
 **STOP if a save is refused** (`could not be saved`, `Missing or insufficient permissions`): write the words, who, and what they saved. **STOP if a record has no `district`** after a second try with the page loaded again.
 
-**The way back:** a refused save → on a new yes a release of the website of `<R2_COMMIT>` through the integrator. The rules stay: they accept both. Labels stay.
+**The way back:** a refused save → tell the integrator at once. On a new yes the integrator prepares a release with the browser's label off, or with the rules before these, whichever refused; it goes through `main` and its checks. Labels stay.
 
 # Part two: the nine that waited (this writes)
 

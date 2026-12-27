@@ -1,32 +1,26 @@
-# The two-district rules, then their switch: the prompt for the owner's terminal
+# The switch of the two-district rules: the prompt for the owner's terminal
 
 > **SKELETON, not a page to paste.** Written on 27 December from the rules lane's branch of 27 December (commit `3e95be0f4`) and its page `2026-12-26-rules-promotion-on-december-main.md`. Every `<…>` is a blank. A line that starts with **CHECK** is for the integrator or this lane when the commit has its name; it goes out before the owner sees the page. The lines that say STOP stay.
 >
-> **Tried on 27 December**, on the test emulators with made-up records: on the rules lane's tree, the readiness report, the switch's dry run, turning it on, line 7 after it, and turning it back. **Not tried:** the release steps, and anything against the real project. The step orders are read out of the release tool's code.
+> **Tried on 27 December**, on the test emulators with made-up records: on the rules lane's tree, the count and the labels, the readiness report, the switch's dry run, turning it on, line 7 after it, and `back.sh` before and after it. **Not tried:** the release steps, and anything against the real project. The step orders are read out of the release tool's code.
 
-**This page is not a yes.** Part one releases the rules that can keep two districts apart, switched off. Part two turns the switch on. **Two yeses, each its own.** Not run by anybody yet.
+**This page is not a yes.** The rules that can keep two districts apart are live since R3, switched off. This page turns the switch on. Nothing is released. It has two typed yeses: one for the last labels, one for the switch. Not run by anybody yet.
 
-It comes after R4, and after a count of zero on the day after R4.
+It comes after R4, the same day if R4's page allows it. **No date and no waiting day:** the conditions in step 6 are all checked on the day itself.
 
 ## For the owner: what changes
 
-- Part one: the rules know about districts and do not look yet. Nobody can do more or less than before.
-- Part two: from that moment a person sees and saves only records with their own district's label. With one district, all people and all records labelled, nobody should notice.
+- From that moment a person sees and saves only records with their own district's label. With one district, everybody marked and everything labelled, nobody should notice.
 - **What goes wrong if something was missed:** a record without a label opens for nobody, you included. A person whose sign-in has no mark is refused everything. A list that does not ask by district stays empty, so R4 must be live.
-- **The way back is quick:** one command puts the switch back, and everything is as before at once. It is ready before the switch goes on.
+- **The way back is quick, and it is written before the switch goes on:** one command, and everything is as before at once.
 
 ## What the integrator fills in
 
 | | |
 |---|---|
-| Live before it | website `<R4_COMMIT>`, rules `<R3_COMMIT>`, functions `<FUNCTIONS_COMMIT>` |
-| The commit with the rules, and its tree | `<RULES_COMMIT>`, `<RULES_TREE>` |
-| Pull requests since R4, in order | `<RULES_PULL_REQUESTS>` (880 is in it) |
-| Functions | the lane's tree changes two files the functions use (`lib/sharedSettings.js`, `shared/sharedSettingsDocs.mjs`), so **all functions are sent**. **CHECK:** how many, added `<…>`, removed none, changed definitions `<…>` |
-| What is sent | `functions,rules,hosting`, about two hours. **CHECK:** and Path admin and the index, if they changed |
-| Rules | the file is 181,152 bytes instead of 163,090. With the switch off it decides as the rules before it, but for a district's own copy of seven settings, which its own people may now read and save (no screen does yet) |
-| Switches | all as before R4's release; `OWN_SETTINGS` is new and off |
-| The owner's yeses | release `<NUMBER>`, switch `<NUMBER>` |
+| Live | website `<R4_COMMIT>`, rules `<RULES_COMMIT>` (the last release that sent them), functions `<FUNCTIONS_COMMIT>` |
+| Notes folder of the release that sent the rules | `<RULES_NOTES>` (`mathmaster-r3`, or `mathmaster-r4` if R4 sent them again) |
+| The owner's yes | `<NUMBER>` |
 
 ---
 
@@ -36,21 +30,18 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 - One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
 - Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
-- Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`. **The rules never go out alone by hand.**
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
-- Not in this prompt, each its own yes: a second district, `claimRequired`, `scopeJobWalks`, `OWN_SETTINGS`, any other switch.
+- Not in this prompt, each its own yes: every release, a second district, `claimRequired`, `scopeJobWalks`, `OWN_SETTINGS`, any other switch.
 - The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
 - Never print a student's or a teacher's name, an account's address or the project's id in a public place.
 - My computer stays on, awake and online.
-- **One tool at a time.** Nobody else writes district records, labels or marks while part two runs.
-
-# Part one: the rules, switched off
+- **One tool at a time.** Nobody else writes district records, labels or marks while this page runs.
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: R4's page says yes to all its five points; no class is running for the next three hours; nobody merges to `main`.
+Ask me to confirm, and wait: R4's page says yes to all its five points; nobody asked for something missing; no class is running.
 
 ```
 mkdir -m 700 ~/mathmaster-flag
@@ -65,7 +56,8 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-flag"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='<R4_COMMIT>'
-export NEW='<RULES_COMMIT>'
+export NEW='<R4_COMMIT>'
+export RULES_NOTES="$HOME/<RULES_NOTES>"
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -77,98 +69,132 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 **Every command below starts with `. ~/mathmaster-flag/names.sh &&`.** If it says STOP, stop.
 
 ```
-. ~/mathmaster-flag/names.sh && git status --porcelain --untracked-files=no && git fetch origin && git checkout main && git pull --ff-only origin main
-. ~/mathmaster-flag/names.sh && git rev-parse HEAD origin/main 'HEAD^{tree}' && echo "$NEW"
-. ~/mathmaster-flag/names.sh && git log --first-parent --reverse --format='%h %s' "$OLD..HEAD"
-. ~/mathmaster-flag/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
-. ~/mathmaster-flag/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|OWN_SETTINGS|LESSON_RULES|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
-. ~/mathmaster-flag/names.sh && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
-. ~/mathmaster-flag/names.sh && npx firebase login:list
+. ~/mathmaster-flag/names.sh && git status --porcelain --untracked-files=no ; git rev-parse HEAD ; echo "$NEW"
 . ~/mathmaster-flag/names.sh && node scripts/release-firebase.mjs --whats-live
-. ~/mathmaster-flag/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
+. ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-first.txt" ; grep -E '^[A-Z ]+ +(1|2|6|7|23|24)\.' "$NOTES/ready-first.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<RULES_TREE>`; the log shows exactly `<RULES_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, and the others `false`. Hosting runs `<R4_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`; HEAD and Hosting are `<R4_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
 
-**The switch must be off NOW, before the rules go out.** If it were on already, the release itself would start the separation:
+**The rules are live:** I open the Firebase console, Firestore, Rules. The newest version is from the release of `<RULES_COMMIT>`, and a search finds `function districtEnforced()`. **STOP if not: the switch would do nothing, and nobody would know.**
 
-```
-. ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-before.txt" ; grep -E '^[A-Z ]+ +(1|2|3|6|7)\.' "$NOTES/ready-before.txt" | grep -vE '^READY +3\.'
-```
+## 2. The way back, written first
 
-Expect line 7: `platformFlags/districtTenancy does not exist`, or that it is not enforced. **STOP if it is enforced.** Lines 1, 2 and 6 READY; no line 3.
-
-## 2. The plan, and my yes (reads only)
+Write `back.sh` in the notes folder. It turns the switch back with the receipt the switch leaves. It writes only when I type the four words:
 
 ```
-. ~/mathmaster-flag/names.sh && mv functions/deploy-provenance.json "$NOTES/old-functions.json"
-. ~/mathmaster-flag/names.sh && mv functions-path-admin/deploy-provenance.json "$NOTES/old-path-admin.json"
-. ~/mathmaster-flag/names.sh && node scripts/functions-manifest.mjs --compare "$OLD"
-. ~/mathmaster-flag/names.sh && git diff --stat "$OLD" HEAD -- firestore.rules firestore.indexes.json database.rules.json functions-path-admin
-. ~/mathmaster-flag/names.sh && grep -c 'function districtEnforced()' firestore.rules ; sha256sum firestore.rules
-. ~/mathmaster-flag/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
-. ~/mathmaster-flag/names.sh && node scripts/release-firebase.mjs --only functions,rules,hosting | tee "$NOTES/plan.txt"
+# bash back.sh PROJECT "FULL NAME"   : turns the rules' switch back to what the receipt says it was.
+P="$1"; WHO="$2"; R="${NOTES:?}/flag/rules-flag-receipt.json"; cd "${CHECKOUT:?}" || exit 1
+[ -n "$P" ] && [ -n "$WHO" ] || { echo "STOP: project or name is missing"; exit 1; }
+[ -s "$R" ] || { echo "NOTHING TO TURN BACK: there is no receipt"; exit 1; }
+node scripts/set-district-rules-flag.mjs --turn-back --receipt "$R" --project "$P" | tee "$NOTES/back-plan.txt"
+F="$(sed -n 's/^PLAN FINGERPRINT: //p' "$NOTES/back-plan.txt")"
+[ -n "$F" ] || { echo "STOP: no plan, nothing was written"; exit 1; }
+printf 'Type: turn it back now  > '; read -r A; [ "$A" = "turn it back now" ] || { echo "Nothing was written."; exit 1; }
+node scripts/set-district-rules-flag.mjs --turn-back --receipt "$R" --project "$P" --execute --confirm-project "$P" --plan "$F" --operator "$WHO" --out "$NOTES/flag-back-$(date +%s)" --i-understand-this-writes
 ```
 
-Expect: the functions as the integrator wrote them; only `firestore.rules` in the `git diff`; `1`, and the sha256 `<RULES_SHA256>`; `Provenance OK`, exit 0; the functions, then `firestore:rules`, then `hosting`. **STOP on any difference.** Then wait until I type exactly:
-
-`yes, release the two-district rules (<NUMBER>), switched off`
-
-## 3. The release (this changes the live site)
+Open a second window with it ready, and leave it open:
 
 ```
-. ~/mathmaster-flag/names.sh && tmux new-session -d -s release5 -c "$CHECKOUT" && tmux pipe-pane -t release5 "cat >> $NOTES/release.log"
-. ~/mathmaster-flag/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-start.txt"
-tmux send-keys -t release5 '. ~/mathmaster-flag/names.sh && node scripts/release-firebase.mjs --execute --only functions,rules,hosting' Enter
+. ~/mathmaster-flag/names.sh && bash "$NOTES/back.sh" "$LIVE" "MY FULL NAME"
 ```
 
-It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts, and `Live site started cleanly.` or `Live-site check skipped: …` (then the private window below is that check). **STOP on `Live site did NOT start cleanly`.** Then:
+Now it says `NOTHING TO TURN BACK: there is no receipt`. That is right. After the switch the same line turns it back.
+
+**If the command itself cannot run** (the computer, the network): I open the Firebase console, Firestore, Data, `platformFlags`, `districtTenancy`, and set `enforced` to `false`. That has the same effect at once. Tell the integrator: the receipt then no longer fits.
+
+## 3. Nobody is on, and no old window is open
+
+**What the terminal can and cannot know.** Nothing records which version of the site an open window runs. So the terminal cannot count old windows. It can see whether anybody used the server just now, and step 4 shows whether an old window saved something without a label. The rest I confirm.
 
 ```
-. ~/mathmaster-flag/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-end.txt"
-. ~/mathmaster-flag/names.sh && node scripts/release-firebase.mjs --whats-live
-. ~/mathmaster-flag/names.sh && npm run verify:deployed-build ; echo "exit $?"
-. ~/mathmaster-flag/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | diff "$NOTES/jobs-before.txt" - && echo "JOBS SAME"
+. ~/mathmaster-flag/names.sh && gcloud logging read "resource.type=\"cloud_run_revision\" AND log_id(\"run.googleapis.com/requests\") AND httpRequest.requestMethod=\"POST\" AND timestamp>=\"$(node -p 'new Date(Date.now()-9e5).toISOString()')\"" --project "$LIVE" --limit 5000 --format="value(resource.labels.service_name)" | sort | uniq -c
 ```
 
-Expect: `Functions verified`, `Browser access verified`; Hosting and Functions the new commit; exit 0; `JOBS SAME`.
+It lists the functions that ran in the last 15 minutes. The 17 jobs may be there (the list `JOBS` in `night.sh`). **Any other one means that somebody is on: wait 15 minutes and look again.** Two times in a row only jobs: go on.
 
-**If it stops part-way:**
+Then ask me to confirm, and wait for each:
 
-- It printed `Finish with:` → that command exactly, once, in the same session.
-- `Failed step:` and no `Finish with:` → STOP and show me. After my word, once: for the rules `node scripts/release-firebase.mjs --execute --only rules,hosting`; for the website `… --only hosting`.
-- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
-- It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
-- `Provenance` refused because `main` moved → STOP. The integrator decides.
+1. School is out, or it is late in the evening, and I know of nobody who is working in MathMaster.
+2. I asked the teachers to close MathMaster, or to load it again. (A window left open shows by itself, within 15 minutes, that a newer version is there.)
+3. All my own windows are closed or loaded again after R4's release.
 
-## 4. Are these the rules that are live?
+**What an old window does after the switch,** so that I can decide: one from before R4 shows no new lists, and one from before R3 is refused when it saves. Loading it again puts it right; what was typed there and not yet saved could be lost. That is why nobody should be in the middle of work.
 
-No command shows it. I open the Firebase console, Firestore, Rules: the newest version is from the time of this release, and a search finds `function districtEnforced()`. **STOP if not: part two must never come before these rules are live.**
-
-Then, with the switch still off: I sign in, see my classes, save a lesson; made-up student one answers a question. All as before. **STOP on a refused save.** The way back for part one: on a new yes, the integrator releases the rules before these.
-
-## Between the parts
-
-The January order asks for **one school day** with these rules live and the switch off: a save refused that day has one cause to look for. **CHECK, the integrator:** say here whether part two waits for that day. Until it is said, it waits.
-
-# Part two: the switch
-
-## 5. Everything labelled, everybody marked (reads only)
-
-Ask me to confirm, and wait: no class is running; R4's count was zero on the day after R4 and is so today; nobody asked for something missing.
+## 4. Label once more, and count (this writes, on its own yes)
 
 ```
-. ~/mathmaster-flag/names.sh && git rev-parse HEAD ; node scripts/release-firebase.mjs --whats-live
+. ~/mathmaster-flag/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/hour-start.txt"
+. ~/mathmaster-flag/names.sh && node scripts/backfill-district.mjs --count-all --project "$LIVE" --district "$DISTRICT" --out "$NOTES/labels-before.json" > "$NOTES/labels-before.txt"
+. ~/mathmaster-flag/names.sh && grep -vE ", 0 another district's$" "$NOTES/labels-before.txt"
+. ~/mathmaster-flag/names.sh && cd "$NOTES" && grep -E ' records, [1-9][0-9]* without' labels-before.txt | tee left.txt | awk '{print $1}' | grep -vx authThrottle > all.txt
+. ~/mathmaster-flag/names.sh && cd "$NOTES" && { grep -vxE 'assignments|grades' all.txt ; grep -xE 'assignments|grades' all.txt ; } > labels.txt ; cat left.txt
+```
+
+The third shows only the heading and the closing lines. **STOP if it shows a collection.** If `labels.txt` is empty, nothing is left: go to step 5. Otherwise somebody saved without a label since R3's labels. Show me which and how many, and **ask the integrator whether it was an old window or a mistake, before anything is labelled.** Then wait until I type exactly:
+
+`yes, label these <number of lines in labels.txt> collections before the switch`
+
+`labels.sh`, the same as on R3's page:
+
+```
+# bash labels.sh PROJECT "FULL NAME"   : one collection after another, from labels.txt. Stops at the first surprise.
+P="$1"; WHO="$2"; HERE="$PWD"; cd "${CHECKOUT:?}" && cd "$HERE" || exit 1
+[ -n "$P" ] && [ -n "$WHO" ] && [ -s labels.txt ] || { echo "STOP: project, name or labels.txt is missing"; exit 1; }
+[ ! -e labels.log ] || { echo "STOP: labels.log is there already"; exit 1; }
+tool() { ( cd "$CHECKOUT" && node scripts/backfill-district.mjs "$@" ) ; }
+while read -r N; do
+  echo "== $N"; date -u
+  tool --count --project "$P" --collection "$N" --district tx-desoto < /dev/null || { echo "STOP at $N: the count before"; exit 1; }
+  tool --execute --project "$P" --confirm-project "$P" --district tx-desoto --collection "$N" --operator "$WHO" --out "$HERE/label-$N" --browser-carries-district --i-understand-this-writes < /dev/null || { echo "STOP at $N: not COMPLETE"; exit 1; }
+  tool --count --project "$P" --collection "$N" --district tx-desoto < /dev/null | tee last-count.txt
+  grep -q ' already carry the district, 0 carry none, 0 carry another district' last-count.txt || { echo "STOP at $N: some are left"; exit 1; }
+done < labels.txt > labels.log 2>&1
+echo "ALL LABELLED: $(wc -l < labels.txt) collections" >> labels.log
+```
+
+```
+. ~/mathmaster-flag/names.sh && tmux new-session -d -s labels6
+tmux send-keys -t labels6 '. ~/mathmaster-flag/names.sh && cd "$NOTES" && bash labels.sh "$LIVE" "MY FULL NAME"' Enter
+```
+
+It ends `ALL LABELLED: … collections`, or STOP.
+
+## 5. The made-up class under these rules (`R2 check`)
+
+The switch is still off. This shows that the rules themselves refuse nobody.
+
+| | What I do | What I should see |
+|---|---|---|
+| 1 | Sign in: I with Google; student one by PIN; student two with Google | Home, three times |
+| 2 | I make a lesson for `R2 check`, post it to the TEST course, and open Assignments and my classes | The lesson, and every class and lesson I had |
+| 3 | Both students open it; each answers and submits one question; student one types on another until it is saved | Feedback; the typed work is there after loading again |
+| 4 | I open the grades of `R2 check` | Both grades; student two's is in the TEST course a few minutes later |
+
+**STOP on anything refused or missing.** Then the switch waits, and the integrator looks at the rules.
+
+## 6. The conditions, all in one hour (reads only)
+
+```
+. ~/mathmaster-flag/names.sh && cp ~/mathmaster-r2/night.sh "$NOTES/" ; bash "$NOTES/night.sh" "$LIVE" "$(cat "$RULES_NOTES/release-end.txt")" | tee "$NOTES/log-before.txt"
 . ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --district "$DISTRICT" --project "$LIVE" --expect issueDistrictClaim=true --json > "$NOTES/ready.json" ; echo "exit $?"
-. ~/mathmaster-flag/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));console.log(r.checkedAt);for(const l of r.lines.filter((l)=>[1,2,3,6,7,20].includes(l.number)&&!(l.number===3&&l.status==="ready")))console.log(l.number,l.topic,l.status,l.why);console.log(JSON.stringify(r.accounts))'
+. ~/mathmaster-flag/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));const l3=r.lines.filter((l)=>l.number===3);console.log(r.checkedAt,"| line 3:",l3.length,"kinds,",l3.filter((l)=>l.status!=="ready").length,"not ready");for(const l of r.lines.filter((l)=>[1,2,3,6,7,20].includes(l.number)&&!(l.number===3&&l.status==="ready")))console.log(l.number,l.topic,l.status,l.why);console.log(JSON.stringify(r.accounts))'
 ```
 
-- HEAD, Hosting and Functions are `<RULES_COMMIT>`.
-- Lines 1, 2 and 6 (both) `ready`; no line 3 that is not. **STOP otherwise.** Line 7: not enforced.
-- **Read me the last line in words. `anotherDistrict` and `noRecord` must be 0 for staff and for students**, or I know each one: line 6 can say READY with such an account, and it is refused everything from then on. **STOP if one of them is a real person who still works here.**
-- My own account carries the mark: it is among `carryLabel`, and lines 23 and 24 of a full report do not name me.
+Show me this list, each with yes or no:
 
-## 6. What would be written, and my yes (reads only)
+1. **The rules are live for at least one hour**, and the log since then is clean: `REFUSED FOR ITS DISTRICT` `none`, no 403 that is not mine, no warning or error with words. (A save that the rules refuse is not in this log. It shows only on a person's screen; rows 1 to 4 and point 6 stand for that.)
+2. Step 5: all four rows, today, under these rules.
+3. **Line 3: `0 not ready`**, counted now, less than one hour after `hour-start.txt`, with step 4 done before it.
+4. Lines 1, 2 and 6 (both) `ready`; line 7 not enforced.
+5. **The last line: `anotherDistrict` and `noRecord` are 0 for staff and for students**, or I know each one. Line 6 can say READY with such an account, and it is refused everything from then on. STOP if one is a real person who works or learns here.
+6. Step 3: nobody is on; I confirmed all three; nobody told me of a refused save since R3.
+7. `back.sh` stands ready in the second window.
+
+**One `no`: no switch today.** Line 3 is made again after every new label. More than one hour since `hour-start.txt`: step 4 again.
+
+## 7. What would be written, and my yes (reads only)
 
 ```
 . ~/mathmaster-flag/names.sh && node scripts/set-district-rules-flag.mjs --project "$LIVE" --district "$DISTRICT" --readiness "$NOTES/ready.json" | tee "$NOTES/flag-plan.txt"
@@ -176,13 +202,13 @@ Ask me to confirm, and wait: no class is running; R4's count was zero on the day
 
 Expect `DRY RUN. Nothing was written.`; `now` as line 7 said; `after  {"enforced":true,"sharedSettingsDistrict":"tx-desoto"}`; `has lines 1, 3 and 6 READY`; `Districts with a record: tx-desoto.` STOP on `REFUSED` or on another district.
 
-Before I say yes, I have ready: my own teacher window, and a private window with made-up student one, both signed in.
+I have ready: my own teacher window and a private window with made-up student one, both signed in and loaded again.
 
 STOP here. The report is good for 30 minutes from its time. PLAN is the code after `PLAN FINGERPRINT:`. Wait until I type exactly:
 
 `yes, turn the district rules on (<NUMBER>)`
 
-## 7. The switch (this writes one record; it works at once)
+## 8. The switch (this writes one record; it works at once)
 
 ```
 . ~/mathmaster-flag/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/flag-start.txt"
@@ -191,51 +217,43 @@ STOP here. The report is good for 30 minutes from its time. PLAN is the code aft
 
 Expect `TURNED ON: platformFlags/districtTenancy …`, `Receipt: …`, exit 0. **Keep the folder `flag`: the way back needs it.**
 
-- `REFUSED. Nothing was written.` → STOP. (`more than 30 minutes ago`: step 5 again, with a new yes.)
-- `OUTCOME UNKNOWN.` or `WRITTEN.` with an error → STOP. Run only the dry run of step 6: its `now` says what is there. Show me.
+- `REFUSED. Nothing was written.` → STOP. (`more than 30 minutes ago`: step 6 again, then a new yes.)
+- `OUTCOME UNKNOWN.` or `WRITTEN.` with an error → STOP. Run only the dry run of step 7: its `now` says what is there. Show me.
 
-## 8. At once, within five minutes
+## 9. At once, within five minutes
 
 1. I load my teacher window again: the same classes, lessons and students. I save a lesson, and a preference.
 2. Student one loads again: the same lessons. They answer a question, and type on another until it is saved.
 3. As the main administrator: the students' list, one student's record, the bell schedule.
-4. I sign out and in again.
+4. I sign out and in again. Student two signs in with Google.
 
 ```
 . ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true > "$NOTES/ready-after.txt" ; grep -E '^[A-Z ]+ +7\.' "$NOTES/ready-after.txt"
-. ~/mathmaster-flag/names.sh && cp ~/mathmaster-r2/night.sh "$NOTES/" ; bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/flag-start.txt")"
+. ~/mathmaster-flag/names.sh && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/flag-start.txt")"
 ```
 
-Line 7 reads READY. The log shows no refusal. (A save the rules refuse is not in this log: it shows only on the person's screen.)
+Line 7 reads READY. The log shows no refusal.
 
-**STOP, and go straight to the way back, if any list is empty, anything does not open, or a save is refused.** Do not look for the cause first.
-
-**The way back** (dry run, then the same with its confirmations; no readiness report is needed). My word `turn it back` is enough for it:
-
-```
-. ~/mathmaster-flag/names.sh && node scripts/set-district-rules-flag.mjs --turn-back --receipt "$NOTES/flag/rules-flag-receipt.json" --project "$LIVE"
-. ~/mathmaster-flag/names.sh && node scripts/set-district-rules-flag.mjs --turn-back --receipt "$NOTES/flag/rules-flag-receipt.json" --project "$LIVE" --execute --confirm-project "$LIVE" --plan PLAN_BACK --operator "MY FULL NAME" --out "$NOTES/flag-back" --i-understand-this-writes ; echo "exit $?"
-```
-
-PLAN_BACK is the code the first of the two prints. Expect `TURNED BACK: …`. Everyone loads the page again. The rules stay; switched off they look at no district.
+**If any list is empty, anything does not open, or a save is refused: the way back first, the cause later.** In the second window I press the same line again; it shows the plan; I type `turn it back now`. Expect `TURNED BACK: …`. Everyone loads the page again. The rules stay; switched off they look at no district.
 
 ## When may the next step start?
 
-The next is a second district, or `claimRequired`; each has its own page. **Not the same day.** Show me the list, each with yes or no:
+The next is a second district, or `claimRequired`; each has its own page. Show me the list, each with yes or no:
 
-1. Step 8 was right, for all four, and line 7 is READY.
-2. **One whole school day** with the switch on, and nobody was refused or missed something.
-3. The count of all labels at the end of that day is zero (`--count-all`), and no new account is without its mark (line 6).
-4. Part three of R2's page, read that next morning, is right in every line.
-5. The integrator has said that the next page is ready.
+1. Step 9 was right in all four, and line 7 is READY.
+2. The log of at least one hour after the switch is clean.
+3. The four rows of step 5 once more, now with the switch on.
+4. The count of all labels, made after that hour, is zero, and line 6 is READY.
+5. People who used it since then met nothing refused or missing. If nobody has used it yet, the integrator says whether the next step waits for them.
+6. The integrator has said that the next page is ready.
 
 Report, then STOP:
 
 ```
-Commit, tree, pull requests:              Rules sha256; seen in the console at:
-Release: start, end UTC, last line:       The day between the parts:
-Lines 1, 2, 3, 6, 7 before / after:       Accounts of another district / without a record:
+Live: website, rules, functions:          Rules seen in the console at:
+Labelled again: collections, records:     Conditions 1 to 7:
+Line 3: kinds, not ready:                 Accounts of another district / without a record:
 My yeses, word for word, and their times: The switch: time, last line, receipt folder:
-Step 8, 1 to 4:                           Turned back (when, why):
-When may the next start, 1 to 5:          Report files' names:
+Step 9, 1 to 4:                           Turned back (when, why):
+When may the next start, 1 to 6:          Report files' names:
 ```

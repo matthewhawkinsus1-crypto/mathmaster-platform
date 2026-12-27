@@ -6,7 +6,7 @@
 
 **This page is not a yes.** It labels and counts four kinds of records, releases R4 the same day, and counts again. Each writing step has its own typed yes. Not run by anybody yet.
 
-It comes after R3 with both its parts, the same day if that page allows it, and before the rules that enforce the district. **R4 must be live before any second district is made active.**
+It comes after R3 with both its parts, the same day if that page allows it, and before the switch of the two-district rules, which are live since R3 and switched off. **R4 must be live before any second district is made active.**
 
 ## For the owner: what changes
 
@@ -23,11 +23,11 @@ It comes after R3 with both its parts, the same day if that page allows it, and 
 
 | | |
 |---|---|
-| Live before it | website and rules `<R3_COMMIT>`, functions `<FUNCTIONS_COMMIT>` (`<R2_COMMIT>`, if R3 sent none) |
+| Live before it | website and rules `<R3_COMMIT>`, functions `<FUNCTIONS_COMMIT>` (`<R3_COMMIT>`, or `<R2_COMMIT>` if R3 sent none) |
 | R4's commit and tree | `<R4_COMMIT>`, `<R4_TREE>` |
-| Pull requests since R3, in order | `<R4_PULL_REQUESTS>` (without 880 and 840) |
-| Functions, rules, index | expected: nothing changes. **CHECK** on R4's commit |
-| What is sent | `hosting` alone. **CHECK:** if anything else was merged that changes functions or rules, they are added before it |
+| Pull requests since R3, in order | `<R4_PULL_REQUESTS>` |
+| Functions, rules, index | expected: nothing changes. **The terminal compares them on the day** (step 4) |
+| What is sent | nothing changed → `hosting` alone. Anything changed → `indexes,functions,path-admin,rules,hosting`, about two and a half hours; the count of step 5 is still the last thing before it |
 | The two indexes | on `main` since an earlier release: `assignments` (`assignedClassIds`, `district`) and `studentAssignmentOverrides` (`classId`, `district`) |
 | First load | the lane measured, on the build before R2, 0.2 KB more than R3 for a student and for a teacher. **CHECK:** before `<…>`, after `<…>` |
 | The owner's yes | R4 has no G number yet: `<NUMBER>` |
@@ -44,7 +44,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
-- Not in this prompt, each its own yes: the rules that enforce the district and their switch, a second district, the My Math Path publish, any other switch.
+- Not in this prompt, each its own yes: the switch of the two-district rules, a second district, the My Math Path publish, any other switch.
 - The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
 - Never print a student's or a teacher's name, an account's address or the project's id in a public place.
 - My computer stays on, awake and online.
@@ -71,6 +71,7 @@ export NOTES="$HOME/mathmaster-r4"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='<R3_COMMIT>'
 export NEW='<R4_COMMIT>'
+export FUNCS='<FUNCTIONS_COMMIT>'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -85,16 +86,15 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r4/names.sh && git status --porcelain --untracked-files=no && git fetch origin && git checkout main && git pull --ff-only origin main
 . ~/mathmaster-r4/names.sh && git rev-parse HEAD origin/main 'HEAD^{tree}' && echo "$NEW"
 . ~/mathmaster-r4/names.sh && git log --first-parent --reverse --format='%h %s' "$OLD..HEAD"
-. ~/mathmaster-r4/names.sh && git log --format='%s' "$OLD..HEAD" | grep -E '#(880|840)([^0-9]|$)'
 . ~/mathmaster-r4/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
-. ~/mathmaster-r4/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|LESSON_RULES|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
+. ~/mathmaster-r4/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|OWN_SETTINGS|LESSON_RULES|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
 . ~/mathmaster-r4/names.sh && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
 . ~/mathmaster-r4/names.sh && npx firebase login:list
 . ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --whats-live
 . ~/mathmaster-r4/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R4_TREE>`; the log shows exactly `<R4_PULL_REQUESTS>`, and the last log prints **nothing**: no 880, no 840. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and **`QUERIES_ASK_BY_DISTRICT`** are `true`, the other three `false`. Hosting runs `<R3_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R4_TREE>`; the log shows exactly `<R4_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and **`QUERIES_ASK_BY_DISTRICT`** are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting runs `<R3_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 **The two indexes must be ready:**
 
@@ -134,12 +134,33 @@ It ends `ALL LABELLED: … collections`. STOP on `STOP at …`.
 ## 4. The plan (reads only)
 
 ```
-. ~/mathmaster-r4/names.sh && git diff --stat "$OLD" HEAD -- functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json
-. ~/mathmaster-r4/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
-. ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --only hosting | tee "$NOTES/plan.txt"
+. ~/mathmaster-r4/names.sh && git diff --stat "$FUNCS" HEAD -- functions functions-path-admin
+. ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --since "$FUNCS" | tee "$NOTES/targets.txt" | grep ' because '
 ```
 
-Expect: the first prints **nothing**. STOP otherwise: another part must go too. `Provenance OK`, exit 0. One step: `hosting`. `Plan only.`
+`FUNCS` is the commit the live functions run. **The difference on this day decides, not a note:**
+
+- The first prints **nothing**, and the second has no line that starts with `functions` → only the website goes:
+
+```
+. ~/mathmaster-r4/names.sh && echo 'hosting' > "$NOTES/parts.txt" ; cat "$NOTES/parts.txt"
+```
+
+- **Anything else** → the tool's full order, about two and a half hours:
+
+```
+. ~/mathmaster-r4/names.sh && echo 'indexes,functions,path-admin,rules,hosting' > "$NOTES/parts.txt" ; cat "$NOTES/parts.txt"
+```
+
+STOP if the second names `database`. If the plan could not be made, STOP: do not guess.
+
+```
+. ~/mathmaster-r4/names.sh && git diff --stat "$OLD" HEAD -- firestore.rules firestore.indexes.json database.rules.json
+. ~/mathmaster-r4/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
+. ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --only "$(cat "$NOTES/parts.txt")" | tee "$NOTES/plan.txt"
+```
+
+Expect: the first prints **nothing**. If it prints `firestore.rules` or `firestore.indexes.json`: the full order, and the integrator reads the difference first. `Provenance OK`, exit 0. The steps are the parts of `parts.txt`, `hosting` last. `Plan only.`
 
 ## 5. The count that decides, and my yes
 
@@ -156,7 +177,7 @@ Expect: the first prints **nothing**. STOP otherwise: another part must go too. 
 
 STOP here. Tell me the four numbers, the commit and the time. Then, within 30 minutes of `count-time.txt`, I type exactly:
 
-`yes, release R4 (<NUMBER>): website, all four counts at zero`
+`yes, release R4 (<NUMBER>), all four counts at zero: <what parts.txt says>`
 
 Later than 30 minutes: count again first.
 
@@ -165,7 +186,7 @@ Later than 30 minutes: count again first.
 ```
 . ~/mathmaster-r4/names.sh && tmux new-session -d -s release4 -c "$CHECKOUT" && tmux pipe-pane -t release4 "cat >> $NOTES/release.log"
 . ~/mathmaster-r4/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-start.txt"
-tmux send-keys -t release4 '. ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --execute --only hosting' Enter
+tmux send-keys -t release4 '. ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --execute --only "$(cat "$NOTES/parts.txt")"' Enter
 ```
 
 It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts, and `Live site started cleanly.` or `Live-site check skipped: …` (then the private window below is that check). **STOP on `Live site did NOT start cleanly`.** Then:
@@ -177,7 +198,10 @@ It prints the plan again and asks for the project's id. If it is the plan I said
 . ~/mathmaster-r4/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | diff "$NOTES/jobs-before.txt" - && echo "JOBS SAME"
 ```
 
-Expect: Hosting the new commit, `= local HEAD`; Functions as before; exit 0; `JOBS SAME`. If the website failed: STOP; after my word, once, the same command again.
+Expect: Hosting the new commit, `= local HEAD`; Functions the new commit if they were sent, else as before; exit 0; `JOBS SAME`. **If it stops part-way:**
+
+- It printed `Finish with:` → that command exactly, once, in the same session.
+- `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `indexes,functions,path-admin,rules,hosting`: for the rules `rules,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions and rules.
 - The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
 - `Provenance` refused because `main` moved → STOP. The integrator decides.
@@ -199,7 +223,7 @@ I load the site again, and compare with step 1: as a teacher the same classes an
 
 **The way back:** on a new yes, a release of the website of `<R3_COMMIT>` through the integrator. The lists then ask as before, at once. Labels stay.
 
-## 8. The next day, and every school day until the rules enforce the district
+## 8. The next day, and every day people use it, until the rules' switch is on
 
 ```
 . ~/mathmaster-r4/names.sh && for N in classes studentAssignmentOverrides assignments grades; do node scripts/backfill-district.mjs --count --project "$LIVE" --collection "$N" --district "$DISTRICT" ; done
@@ -207,17 +231,17 @@ I load the site again, and compare with step 1: as a teacher the same classes an
 
 Not zero → label again the same day, on a yes. Tell the integrator each time: something still saves without a label.
 
-## When may the next step (the two-district rules) start?
+## When may the next step (the switch of the two-district rules) start?
 
 Show me the list, each with yes or no:
 
 1. The release is complete, and the count straight after is `4`.
 2. Step 7: nothing is missing, for all of us.
-3. `night.sh` from this release's end over at least one hour shows no refusal and no error with words.
+3. `. ~/mathmaster-r4/names.sh && cp ~/mathmaster-r2/night.sh "$NOTES/" && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")"`, at least one hour after this release's end, shows no refusal and no error with words.
 4. Nobody asked for something missing.
 5. The integrator has filled in the next page and said it is ready.
 
-The **release** of those rules may follow the same day. **Their switch may not** before the count of the next day is zero as well.
+The same day, when all five say yes. The switch has its own page, and that page labels and counts everything once more in the hour before it.
 
 Report, then STOP:
 
