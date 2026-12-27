@@ -1,0 +1,56 @@
+diff --git a/firestore.rules b/firestore.rules
+index f8dbd3567acac28b015a28ab970afda79534cf91..4705fb03f930578097fd8eace69dc15f6424b649 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -2188,12 +2188,17 @@ service cloud.firestore {
+       allow list: if teacher()
+         || studentListsOwnClassAssignments()
+         || (signedIn() && !studentAssignmentListScoped());
++      // `lessonRules`: the rules a class was given the lesson with (functions/shared/lessonRules.mjs).
++      // Written by the server alone, once: a browser that could write it could change what work already
++      // given is worth. No client, the main administrator's included, at creation or after.
+       allow create: if (teacher()
+         && !request.resource.data.keys().hasAny(['studentOverrides'])
++        && !request.resource.data.keys().hasAny(['lessonRules'])
+         && (!sharedStudentControlsRetired() || perStudentSharedFieldsAbsent())) && browserDistrictKeyAllowed();
+       allow delete: if adminHere();
+       allow update: if (teacher()
+         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studentOverrides'])
++        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['lessonRules'])
+         && (adminHere() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedAssignmentFields()))
+         && (adminHere() || assignmentIsTheirsToChange())
+         && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged())) && browserDistrictKeyAllowed();
+diff --git a/tests/rules/attendanceHistoryAuthorizationRules.test.mjs b/tests/rules/attendanceHistoryAuthorizationRules.test.mjs
+index d31ea51e82ee9cef5a8b6c113702a7d8a2714fe9..d7824eaacfd4d319d84d2d138f20276c029b1fa6 100644
+--- a/tests/rules/attendanceHistoryAuthorizationRules.test.mjs
++++ b/tests/rules/attendanceHistoryAuthorizationRules.test.mjs
+@@ -1,7 +1,7 @@
+ import test, { after, before, beforeEach } from 'node:test';
+ import { readFile } from 'node:fs/promises';
+ import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+-import { deleteDoc, doc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
++import { deleteDoc, deleteField, doc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
+ 
+ /*
+  * CLASS/TEACHER AUTHORIZATION AND "A STUDENT CANNOT ALTER THIS HISTORY", in the
+@@ -74,6 +74,20 @@ test('studentSupportEvents: a teacher creates for their own roster in their own
+   }
+ });
+ 
++test('assignments: the rules a class was given a lesson with are the server\'s alone: no client writes, changes or removes them', async () => {
++  const lessonRules = { byClassId: { 'class-a': { version: 1, givenAt: '2026-09-01T15:00:00.000Z', rules: { latePointsEachDay: 10 } } } };
++  await asServer((db) => updateDoc(doc(db, 'assignments/asg-a'), { lessonRules }));
++  for (const db of [teacher(), root(), student()]) {
++    const at = doc(db, 'assignments/asg-a');
++    await assertFails(updateDoc(at, { 'lessonRules.byClassId.class-a.rules.latePointsEachDay': 0 }));
++    await assertFails(updateDoc(at, { lessonRules: deleteField() }));
++    await assertFails(setDoc(at, { title: 'A whole save without them' }));
++    await assertFails(setDoc(doc(db, 'assignments/with-rules'), { title: 'New', lessonRules }));
++  }
++  // Every other save goes on as before, on a lesson that carries them.
++  await assertSucceeds(updateDoc(doc(teacher(), 'assignments/asg-a'), { title: 'Fractions, renamed', assignedClassIds: ['class-a'] }));
++});
++
+ test('assignments: teacher-only writes; no client touches studentOverrides; only the root administrator deletes', async () => {
+   const at = (db) => doc(db, 'assignments/asg-a');
+   await assertFails(setDoc(doc(student(), 'assignments/by-student'), { title: 'Mine', assignedClassIds: ['class-a'] }));

@@ -1,0 +1,1007 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 70e2218bbab95a45588d9ce2474912aac9d07c5d..6fbe846a2da25389d14f9b662ee6abd2b28b086c 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -43,7 +43,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `assignmentRepairHistory` | The before/after question history kept when an assignment was repaired, so the change can be reviewed. Record id: random id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `assignmentReviewScreenshots` | A screenshot image a teacher attached to a review note on an assignment question. Record id: generated id (shot_ + random). | none | teacher uid (owner); image content is whatever was on the teacher screen | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `assignmentVersionEvents` | An audit event for a change of assignment content version (release created, upgrade approved, question repaired) with the approver. Record id: random id. | none | teacher/admin email (approver) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `assignments` | One assignment a teacher authored: its questions, sections, due dates, the classes it is assigned to and its Google Classroom links. Record id: random assignment id. | ID, messages | teacher identity; legacy per-student fields (deadlines, extensions, excusals, extra attempts, and a recovery audit with the teacher’s typed reason) may remain until the privacy migration strips them; answer keys until the key split completes | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `assignments` | One assignment a teacher authored: its questions, sections, due dates, the classes it is assigned to, its Google Classroom links and, for each class, the grading rules it was given with (written only by the server, only while the LESSON_RULES switch is on; off as shipped). Record id: random assignment id. | ID, messages | teacher identity; legacy per-student fields (deadlines, extensions, excusals, extra attempts, and a recovery audit with the teacher’s typed reason) may remain until the privacy migration strips them; answer keys until the key split completes | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `authThrottle` | A counter of recent failed sign-in attempts for one student account, with a lock-out time. Record id: student_ + student id (uppercased). | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classJoinCodes` | A six-character code a teacher issued so students can join one class; holds the class id, name and period. Record id: the join code. | none | uid of the teacher who created it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `classPointAccounts` | One student's Class Points wallet for one class: the current balance. Record id: length:studentId:classId. | ID, grades | teacher emails authorised to see it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/handoffs/lanes/teacher-settings-step-2.md b/docs/handoffs/lanes/teacher-settings-step-2.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..bfec7c461d8fa36ec4475812b8190d003ab1a35c
+--- /dev/null
++++ b/docs/handoffs/lanes/teacher-settings-step-2.md
+@@ -0,0 +1,36 @@
++# Lane: Teacher settings, step 2: the rules on the lesson
++
++Branch `claude/lane-teacher-settings-step-1`. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 2 of part 7. The owner's yes to build it: Q576, 26 December 2026. **It ships switched off. Turning it on is its own question.**
++
++**State: built, ready for its audit.** The patches and the check results: `slice-patches/teacher-settings-step-2/README.md`.
++
++## What it does
++
++Nothing to see. When a lesson is given to a class, the server writes that class's rules onto the lesson. Everything that marks or shows work will read that copy, so a rule changed later applies to new lessons only (T4).
++
++| Part | File |
++| --- | --- |
++| The switch, `LESSON_RULES`, off; server only | `functions/shared/teachingSettingsSwitch.mjs` |
++| The rules (S3 to S5, S9 to S11), today's value of each, and the one reader, `lessonRulesFor` | `functions/shared/lessonRules.mjs` |
++| Writing the copy | `functions/shared/lessonRulesStore.mjs`, asked by the trigger `writeLessonRules` (`functions/teachingSettingsFunctions.js`) |
++| No browser may write it | `firestore.rules`, as its own patch |
++
++The copy: `assignments/{id}.lessonRules.byClassId.{classId}` = `{ version, givenAt, rules }`.
++
++## What it decides
++
++- **No copy is today's rules, for good.** The reader then answers the very object used for today. So a class with no choice costs no write.
++- **Written once.** Editing the lesson, or a second delivery of the same event, never replaces it.
++- **As it stood when given.** An event can arrive late. A choice changed after the lesson was given is put back from the record of changes before the copy is written.
++- **Taken off a class, then given again:** the lesson keeps the rules its work was done under. If it had none, "today" is written down when it is taken off.
++- **Copied:** the copy leaves the rules behind and takes those of the class it is given to.
++- **A lesson with a Test** gets no copy, and one is not read.
++- **Districts:** the lesson's own district is not touched, and a class of another district gives a lesson no rules. Nothing in `src/platform/district/` changed.
++
++## For steps 4 and 5
++
++Each adds its choices to the settings list with the same ids and limits as `LESSON_RULES_LIST`, and acts on `lessonRulesFor(assignment, classId)` behind its own switch. `classId` is the student's class when the answer is marked. `tests/platform/lessonRulesHeldToday.test.mjs` must stay green: made-up lessons and what they are worth today, worked out by hand.
++
++## Order of release
++
++The rules part first, or with it. Only then can the switch be turned on.
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 39bc63572908b1409170b4418728daf0adc0ab7a..c161a2b04513282262d4e0ce9fbddae1b99b08bc 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -158,6 +158,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+ | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
++| `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+diff --git a/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json b/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json
+index bb4d4656960806e7784e7ab85ae8ee295530a113..e311f0cfceb88c6719ed47574a4d332b36bb0120 100644
+--- a/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/assignmentPrivacy.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"9996357e06f13022","at":"+137,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++{"key":"28bade3f3b1937ff","at":"+155,2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"9996357e06f13022","at":"+137,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"db28d76a9f817e35","at":"+191","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa2552812f46fc76aaf7b74bfc6f2d4cd6b3ed5c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8961c14fb2a5287a","at":"+1,80 (added)","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..edf1731da703ab26cc0b21878e153fabfa186bc4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d7e3bbc091205964","at":"+1,88 (added)","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
+index b3e9c228f225bce06522062eee04728f54816f5b..4e8d87ea9b29586a5ea31e41cc61f0b1d2aaf8aa 100644
+--- a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"774f668101121586","at":"+1,19 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"774f668101121586","at":"+1,19 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
++{"key":"8623d7a20edda8d7","at":"+20,12","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+index c3e96c2fb452e3c8534a7fbc7895a033f9de802d..080d23decee4181796899c8a52c47cab704bf63d 100644
+--- a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+@@ -1,3 +1,7 @@
+ [
++{"key":"0c976f045e924be8","at":"+4,3","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"68bd1032238de6da","at":"+54,21","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"6c5eadfd7e224a79","at":"+22","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"84433a2ed527b0ac","at":"+20","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
+ {"key":"fee13cdefc986b88","at":"+1,50 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/teacher-settings-step-2.md b/docs/plans/switch-ledger/notes/teacher-settings-step-2.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7d008b8b07e0ccb5444618ee00d679ff264bdb5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-settings-step-2.md
+@@ -0,0 +1,11 @@
++# Teacher settings, step 2: the rules on the lesson
++
++Box **b**: behind `LESSON_RULES` (`functions/shared/teachingSettingsSwitch.mjs`), which is off. The owner's yes to build it: Q576, 26 December 2026. Turning it on is its own question.
++
++**With the switch off, nothing changes:** the one new trigger ends before it asks for the database, and every lesson has today's rules, whatever is stored on it. Two lines act whatever the switch says, and only on a field that nothing writes while it is off: a copy of a lesson leaves `lessonRules` behind, and `firestore.rules` refuses it from a browser.
++
++**With it on:** when a lesson is given to a class, the server writes that class's rules onto it, once, as they stood at that moment. A rule changed later never touches a lesson already given. A class with no choice, a lesson given before, and a lesson with a Test have no copy, and that means today's rules for good.
++
++**What does not change:** no grade, no date, no screen. No rule can be chosen until steps 4 and 5, and nothing acts on one.
++
++Held by `tests/platform/lessonRules.test.mjs`, `lessonRulesHeldToday.test.mjs`, `tests/integration/recordDistrict` (the real trigger on the emulator) and `tests/rules/attendanceHistoryAuthorizationRules.test.mjs`.
+diff --git a/functions/shared/assignmentPrivacy.mjs b/functions/shared/assignmentPrivacy.mjs
+index 16b2bcda1cf824d7ba68f0937259a7ef426160cf..219e48785c1182186b11a92aca5878ed94785f30 100644
+--- a/functions/shared/assignmentPrivacy.mjs
++++ b/functions/shared/assignmentPrivacy.mjs
+@@ -152,6 +152,8 @@ export const legacyExtensionGrantId = (assignmentId) => `legacy__${String(assign
+  * section-access overrides) belong to that one assigned instance. Carried
+  * into a copy they publish students' records again, and the copy, once
+  * assigned to the same class, would open closed or on the wrong day.
++ * The rules a class was given the lesson with (lessonRules.mjs) stay behind
++ * too: a copy takes the rules of the class it is given to, on that day.
+  * Authored configuration (minutes, instruction dates per period, Live
+  * Challenge settings, section-access defaults) is kept.
+  *
+@@ -186,6 +188,7 @@ export const stripAssignmentInstanceState = (assignment) => {
+   if (!isObject(assignment)) return assignment;
+   const next = { ...assignment };
+   PER_STUDENT_ASSIGNMENT_FIELDS.forEach((field) => { delete next[field]; });
++  delete next.lessonRules;
+   Object.entries(SECTION_RUNTIME_STATE_FIELDS).forEach(([section, fields]) => {
+     if (!isObject(next[section])) return;
+     const kept = { ...next[section] };
+diff --git a/functions/shared/lessonRules.mjs b/functions/shared/lessonRules.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..47dd586164ea952b28d24620bb56ceeca681579c
+--- /dev/null
++++ b/functions/shared/lessonRules.mjs
+@@ -0,0 +1,80 @@
++/*
++ * THE RULES ON THE LESSON (docs/plans/teacher-settings-design.md, part 4 and
++ * step 2 of part 7; the owner's yes to build it: Q576, 26 December 2026).
++ *
++ * Most grades are worked out again each time they are shown. A grade that
++ * looked up a class's rule then would change the day its teacher changed the
++ * rule. So when a lesson is given to a class, the server writes that class's
++ * rules onto it, and everything that marks or shows work reads that copy:
++ *
++ *   assignments/{id}.lessonRules.byClassId.{classId} = { version, givenAt, rules }
++ *
++ * NO COPY IS TODAY'S RULES, FOR GOOD. A lesson given before this existed, or to
++ * a class whose teacher has chosen no rule, has none, and lessonRulesFor
++ * answers TODAY_RULES itself, the same object every time.
++ *
++ * NOBODY READS A CLASS'S LIVE CHOICE TO MARK WORK. The one reader of the
++ * settings is lessonRulesInForce, asked by the server's writer
++ * (lessonRulesStore.mjs) when a lesson is given.
++ *
++ * A LESSON WITH A TEST HAS NO COPY, and one that reached it is not read: a
++ * secure Test, its Corrections and its Retest keep their own rules (part 2).
++ *
++ * Each rule is acted on by the step that adds it (steps 4 and 5 of the plan),
++ * behind that step's own switch. Until then the copy is written and read, and
++ * changes nothing. Pure: no Firebase, no clock.
++ */
++import { lessonRulesOn } from './teachingSettingsSwitch.mjs';
++import { isTestCycleAssignment } from './testCyclePolicy.mjs';
++
++export const LESSON_RULES_FIELD = 'lessonRules';
++export const LESSON_RULES_VERSION = 1;
++
++const between = (min, max) => (value) => Number.isInteger(value) && value >= min && value <= max;
++const oneOf = (...values) => (value) => values.includes(value);
++/** id, the row of the design's table A, today's value, and what is allowed. */
++const rule = (id, inventory, today, allows) => Object.freeze({ id, inventory, today, allows });
++
++export const LESSON_RULES_LIST = Object.freeze([
++  rule('latePointsEachDay', 'S3', 0, between(0, 100)),
++  rule('lateLowestCredit', 'S4', 0, between(0, 100)),
++  rule('lateDaysCounted', 'S5', 'school', oneOf('school', 'calendar')),
++  rule('latePassDoes', 'S9', 'reopen', oneOf('reopen', 'fullCredit', 'both')),
++  rule('latePassHours', 'S10', 24, oneOf(24, 48, 72)),
++  rule('latePassSections', 'S11', 'both', oneOf('both', 'classwork', 'practice')),
++]);
++
++/** Today's rules: what every lesson without a copy has. */
++export const TODAY_RULES = Object.freeze(Object.fromEntries(LESSON_RULES_LIST.map(({ id, today }) => [id, today])));
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const said = (values, { id, allows }) => (isObject(values) && Object.hasOwn(values, id) && allows(values[id]) ? values[id] : undefined);
++
++/** Values over today's rules, the first that speaks winning. TODAY_RULES itself when none differs. */
++const combined = (...levels) => {
++  const rules = Object.fromEntries(LESSON_RULES_LIST.map((entry) => [
++    entry.id, levels.map((values) => said(values, entry)).find((value) => value !== undefined) ?? entry.today,
++  ]));
++  return LESSON_RULES_LIST.some(({ id, today }) => rules[id] !== today) ? Object.freeze(rules) : TODAY_RULES;
++};
++
++/** The rules a class has now: its own choices, then its teacher's for all their classes, then today's. Only for a lesson being given. */
++export const lessonRulesInForce = ({ classValues = null, teacherValues = null } = {}) => combined(classValues, teacherValues);
++
++/** Does this lesson hold a Test? It then keeps today's rules, whatever its class has chosen. */
++export const lessonKeepsTodaysRules = (assignment) => isTestCycleAssignment(assignment)
++  || (Array.isArray(assignment?.sections) && assignment.sections.some((section) => String(section?.role || '').trim().toLowerCase() === 'test'));
++
++/** The copy as it is stored for one class, or null. */
++export const storedLessonRules = (assignment, classId) => {
++  const held = assignment?.[LESSON_RULES_FIELD]?.byClassId;
++  const copy = classId && isObject(held) ? held[classId] : null;
++  return isObject(copy) && copy.version === LESSON_RULES_VERSION && isObject(copy.rules) ? copy : null;
++};
++
++/** THE ONE READER: the rules this lesson was given to this class with. */
++export const lessonRulesFor = (assignment, classId) => {
++  if (!lessonRulesOn()) return TODAY_RULES;
++  const copy = storedLessonRules(assignment, classId);
++  return copy && !lessonKeepsTodaysRules(assignment) ? combined(copy.rules) : TODAY_RULES;
++};
+diff --git a/functions/shared/lessonRulesStore.mjs b/functions/shared/lessonRulesStore.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..df7b92d2fde19e469beebbdad6c4fe59eae8b520
+--- /dev/null
++++ b/functions/shared/lessonRulesStore.mjs
+@@ -0,0 +1,88 @@
++/*
++ * WRITING A CLASS'S RULES ONTO A LESSON GIVEN TO IT (lessonRules.mjs).
++ *
++ * Asked after every write of an assignment (functions/teachingSettingsFunctions.js,
++ * writeLessonRules). Browsers give lessons to classes by writing the assignment
++ * themselves, so the copy is written just after.
++ *
++ *   A class was added          its rules now, unless they are today's: then nothing
++ *   A class was taken off      today's rules, if it had no copy. Given to it
++ *                              again later, the lesson keeps the rules its
++ *                              work was done under
++ *   Anything else              nothing, and nothing is read
++ *
++ * A COPY IS WRITTEN ONCE, AS THE RULES STOOD WHEN THE LESSON WAS GIVEN. One that
++ * is there is never replaced, and an event delivered late (they are retried for
++ * days) leaves out what a teacher changed after it.
++ *
++ * The lesson's own `district` is not touched, and a class of another district
++ * gives a lesson no rules.
++ */
++import { FieldPath } from 'firebase-admin/firestore';
++import { storedDistrictOf } from './districtTenancy.mjs';
++import { LESSON_RULES_FIELD, LESSON_RULES_VERSION, TODAY_RULES, lessonKeepsTodaysRules, lessonRulesInForce } from './lessonRules.mjs';
++import { CLASS_TEACHING_SETTINGS, TEACHER_TEACHING_SETTINGS, TEACHING_SETTINGS_CHANGES } from './teachingSettingsStore.mjs';
++
++const classesOf = (assignment) => new Set((Array.isArray(assignment?.assignedClassIds) ? assignment.assignedClassIds : [])
++  .filter((id) => typeof id === 'string' && id.trim() && !id.includes('/')));
++const sameDistrict = (one, other) => one === undefined || other === undefined || one === other;
++
++/** Which classes a write gave the lesson to, and which it took it from. */
++export const classesGivenAndTaken = (before, after) => {
++  const had = classesOf(before);
++  const has = classesOf(after);
++  return { given: [...has].filter((id) => !had.has(id)), taken: [...had].filter((id) => !has.has(id)) };
++};
++
++/** One settings record's values as they stood at a moment: what was changed after it is put back, the newest first. */
++const valuesAt = async (transaction, ref, at) => {
++  const snapshot = await transaction.get(ref);
++  const record = snapshot.exists ? snapshot.data() || {} : {};
++  if (!record.updatedAt || record.updatedAt <= at) return record.values;
++  const later = await transaction.get(ref.collection(TEACHING_SETTINGS_CHANGES).where('at', '>', at));
++  const values = { ...record.values };
++  later.docs.map((entry) => entry.data()).sort((one, other) => other.revision - one.revision)
++    .forEach(({ changes = [] }) => changes.forEach(({ id, from }) => { if (from === null) delete values[id]; else values[id] = from; }));
++  return values;
++};
++
++const rulesOfClass = async (db, transaction, { classId, lessonDistrict, at }) => {
++  const classSnapshot = await transaction.get(db.collection('classes').doc(classId));
++  if (!classSnapshot.exists || !sameDistrict(storedDistrictOf(classSnapshot), lessonDistrict)) return TODAY_RULES;
++  const teacher = String(classSnapshot.data()?.teacherOfRecord || '').trim().toLowerCase();
++  const [classValues, teacherValues] = await Promise.all([
++    valuesAt(transaction, db.collection(CLASS_TEACHING_SETTINGS).doc(classId), at),
++    teacher && !teacher.includes('/') ? valuesAt(transaction, db.collection(TEACHER_TEACHING_SETTINGS).doc(teacher), at) : null,
++  ]);
++  return lessonRulesInForce({ classValues, teacherValues });
++};
++
++/** `before` and `after` are the assignment's data as the event tells it (null when there was none), `givenAt` the event's own time. */
++export async function writeLessonRules(db, { assignmentId, before = null, after = null, givenAt } = {}) {
++  if (!assignmentId || !after) return { written: [] };
++  const { given, taken } = classesGivenAndTaken(before, after);
++  if (!given.length && !taken.length) return { written: [] };
++  const at = new Date(givenAt).toISOString();
++  const ref = db.collection('assignments').doc(assignmentId);
++  return db.runTransaction(async (transaction) => {
++    const snapshot = await transaction.get(ref);
++    if (!snapshot.exists) return { written: [] };
++    const lesson = snapshot.data() || {};
++    if (lessonKeepsTodaysRules(lesson)) return { written: [] };
++    const held = lesson[LESSON_RULES_FIELD]?.byClassId || {};
++    const has = classesOf(lesson);
++    const without = (ids) => ids.filter((id) => !Object.hasOwn(held, id));
++    const copies = [
++      ...without(taken).map((classId) => ({ classId, rules: TODAY_RULES })),
++      // Taken off again since: nothing to say about it.
++      ...(await Promise.all(without(given).filter((id) => has.has(id))
++        .map(async (classId) => ({ classId, rules: await rulesOfClass(db, transaction, { classId, lessonDistrict: storedDistrictOf(lesson), at }) }))))
++        .filter(({ rules }) => rules !== TODAY_RULES),
++    ];
++    if (!copies.length) return { written: [] };
++    transaction.update(ref, ...copies.flatMap(({ classId, rules }) => [
++      new FieldPath(LESSON_RULES_FIELD, 'byClassId', classId), { version: LESSON_RULES_VERSION, givenAt: at, rules: { ...rules } },
++    ]));
++    return { written: copies.map(({ classId }) => classId) };
++  });
++}
+diff --git a/functions/shared/teachingSettingsSwitch.mjs b/functions/shared/teachingSettingsSwitch.mjs
+index 34b21165b775a8c08a8f64b148858c6613d07750..6c564d95c93565516edf5c4bf95cbb149b37c4e4 100644
+--- a/functions/shared/teachingSettingsSwitch.mjs
++++ b/functions/shared/teachingSettingsSwitch.mjs
+@@ -1,5 +1,5 @@
+ /*
+- * TEACHER SETTINGS: THE ONE SWITCH (docs/plans/teacher-settings-design.md,
++ * TEACHER SETTINGS: THE SWITCHES, ONE FOR EACH STEP (docs/plans/teacher-settings-design.md,
+  * step 1; the owner's yes to build it: Q562, 25 December 2026).
+  *
+  * TEACHING_SETTINGS lets a teacher choose how a new lesson starts: due date,
+@@ -17,3 +17,15 @@
+  */
+ export const TEACHING_SETTINGS = false;
+ export const teachingSettingsOn = () => (globalThis.__TEACHING_SETTINGS__ ?? TEACHING_SETTINGS) === true;
++
++/*
++ * LESSON_RULES (step 2; Q576, 26 December 2026) writes a class's rules onto a
++ * lesson when it is given to that class (lessonRules.mjs). OFF as shipped: the
++ * trigger `writeLessonRules` ends before it reads anything, and every lesson
++ * has today's rules, whatever is stored on it. Server only: no screen reads it.
++ *
++ * BEFORE IT IS TURNED ON the firestore.rules part must be live: it is what
++ * keeps a browser from writing `lessonRules` itself.
++ */
++export const LESSON_RULES = false;
++export const lessonRulesOn = () => (globalThis.__LESSON_RULES__ ?? LESSON_RULES) === true;
+diff --git a/functions/teachingSettingsFunctions.js b/functions/teachingSettingsFunctions.js
+index e84a826878df54f47f6b428044f263c6ca4c1cee..2a4f597ae8ad6bbf1ecca2d9b96f202a0eb64179 100644
+--- a/functions/teachingSettingsFunctions.js
++++ b/functions/teachingSettingsFunctions.js
+@@ -1,8 +1,9 @@
+ "use strict";
+ 
+ /*
+- * TEACHER SETTINGS (docs/plans/teacher-settings-design.md, step 1): how a new
+- * lesson starts, chosen by its teacher. One callable; the rules are in
++ * TEACHER SETTINGS (docs/plans/teacher-settings-design.md): how a new lesson
++ * starts, chosen by its teacher (step 1), and the rules it is given with (step
++ * 2, writeLessonRules at the end). One callable; the rules are in
+  * shared/teachingSettings.mjs and the reads and writes in
+  * shared/teachingSettingsStore.mjs.
+  *
+@@ -16,8 +17,10 @@
+  */
+ 
+ const { getFirestore } = require("firebase-admin/firestore");
++const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+-const { withCallerDistrict } = require("./lib/districtRequest");
++const logger = require("firebase-functions/logger");
++const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+ const { callerEmail, requireTeacher } = require("./functionsCommon");
+ 
+ exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (request) => {
+@@ -49,3 +52,24 @@ exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (
+     throw error;
+   }
+ }));
++
++/**
++ * THE RULES ON THE LESSON (step 2; shared/lessonRules.mjs): when a lesson is
++ * given to a class, that class's rules are written onto it, once. Switched off,
++ * it ends before it reads anything. Retried: a copy that was never written
++ * would leave the lesson with today's rules for good, and a second delivery
++ * writes nothing.
++ */
++exports.writeLessonRules = onDocumentWritten(
++  { document: "assignments/{assignmentId}", retry: true },
++  withRecordDistrict("writeLessonRules", async (event) => {
++    const { lessonRulesOn } = await import("./shared/teachingSettingsSwitch.mjs");
++    if (!lessonRulesOn()) return;
++    const dataOf = (snapshot) => (snapshot?.exists ? snapshot.data() || {} : null);
++    const store = await import("./shared/lessonRulesStore.mjs");
++    const { written } = await store.writeLessonRules(getFirestore(), {
++      assignmentId: event.params.assignmentId, before: dataOf(event.data?.before), after: dataOf(event.data?.after), givenAt: event.time,
++    });
++    if (written.length) logger.info("A lesson was given with its class's rules", { assignmentId: event.params.assignmentId, classes: written.length });
++  }),
++);
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 20bf73c3c77a257048df5b5e3cb3a940966f401e..27f0952c025e468ec53e27fbdb1435683f01224a 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -184,11 +184,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   assignments: {
+-    holds: 'One assignment a teacher authored: its questions, sections, due dates, the classes it is assigned to and its Google Classroom links.',
++    holds: 'One assignment a teacher authored: its questions, sections, due dates, the classes it is assigned to, its Google Classroom links and, for each class, the grading rules it was given with (written only by the server, only while the LESSON_RULES switch is on; off as shipped).',
+     keyedBy: 'random assignment id',
+     studentData: ['ids', 'messages'],
+     other: 'teacher identity; legacy per-student fields (deadlines, extensions, excusals, extra attempts, and a recovery audit with the teacher’s typed reason) may remain until the privacy migration strips them; answer keys until the key split completes',
+-    readFrom: 'src/app/teacher/workspaceAssignmentActions.js, src/app/teacher/controls/*, functions/authoringFunctions.js, functions/gradingFunctions.js, functions/accountsFunctions.js, functions/shared/studentAssignmentOverrideStore.mjs',
++    readFrom: 'src/app/teacher/workspaceAssignmentActions.js, src/app/teacher/controls/*, functions/authoringFunctions.js, functions/gradingFunctions.js, functions/accountsFunctions.js, functions/shared/studentAssignmentOverrideStore.mjs, functions/shared/lessonRulesStore.mjs',
+     confirmed: true,
+   },
+   authThrottle: {
+diff --git a/tests/integration/districtBackfill/districtBackfill.test.mjs b/tests/integration/districtBackfill/districtBackfill.test.mjs
+index 600964919b2b9a684a4dfff4854caf31617d7c4e..deb777441681cc34b6e208beb363c5b56c4d6046 100644
+--- a/tests/integration/districtBackfill/districtBackfill.test.mjs
++++ b/tests/integration/districtBackfill/districtBackfill.test.mjs
+@@ -158,11 +158,14 @@ const backend = {
+   ...functionsRequire('./gradingFunctions.js'),
+   ...functionsRequire('./entry.js'),
+   ...functionsRequire('./classroomSectionEntry.js').cloudFunctions,
++  ...functionsRequire('./teachingSettingsFunctions.js'),
+ };
+ Module._load = loadModule;
++// The rules on a lesson (writeLessonRules) are off as shipped: on here, so that its trigger is really run.
++globalThis.__LESSON_RULES__ = true;
+ const TRIGGERS = Object.freeze({
+   grades: ['syncGradeToClassroom', 'syncSectionGradeToClassroom'],
+-  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'],
++  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys', 'writeLessonRules'],
+ });
+ /** Run a shipped trigger on one write, and say what it touched. */
+ const wake = async (name, before, after, params) => {
+@@ -294,6 +297,7 @@ test('control: on these same records, the change each trigger exists for does re
+     queueReleasedAssessmentGrades: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
+     expediteCheckpointsOnSectionClose: [a, { ...a, warmup: { closedByClassId: { [`${DISTRICT}-class-1`]: { closedAt: '2026-12-09T14:00:00.000Z' } } } }, assignment.ref.path],
+     countReleasedResults: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
++    writeLessonRules: [{ ...a, assignedClassIds: [] }, a, assignment.ref.path],
+   };
+   for (const [name, [beforeData, afterData, documentPath]] of Object.entries(changed)) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs b/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs
+index a745b679bdb472cb93c6c696ae31901d743318fc..20e3d30f78223b0907abeb139d13526eb1fc9d85 100644
+--- a/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs
++++ b/tests/integration/districtBackfillUndo/districtBackfillUndo.test.mjs
+@@ -165,11 +165,14 @@ const backend = {
+   ...functionsRequire('./gradingFunctions.js'),
+   ...functionsRequire('./entry.js'),
+   ...functionsRequire('./classroomSectionEntry.js').cloudFunctions,
++  ...functionsRequire('./teachingSettingsFunctions.js'),
+ };
+ Module._load = loadModule;
++// The rules on a lesson (writeLessonRules) are off as shipped: on here, so that its trigger is really run.
++globalThis.__LESSON_RULES__ = true;
+ const TRIGGERS = Object.freeze({
+   grades: ['syncGradeToClassroom', 'syncSectionGradeToClassroom'],
+-  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'],
++  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys', 'writeLessonRules'],
+ });
+ /** Run a shipped trigger on one write, and say what it touched. */
+ const wake = async (name, before, after, params) => {
+@@ -331,6 +334,7 @@ test('control: on these same records, the change each trigger exists for does re
+     queueReleasedAssessmentGrades: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
+     expediteCheckpointsOnSectionClose: [a, { ...a, warmup: { closedByClassId: { [`${DISTRICT}-class-1`]: { closedAt: '2026-12-09T14:00:00.000Z' } } } }, assignment.ref.path],
+     countReleasedResults: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
++    writeLessonRules: [{ ...a, assignedClassIds: [] }, a, assignment.ref.path],
+   };
+   for (const [name, [beforeData, afterData, documentPath]] of Object.entries(changed)) {
+     const result = await wake(name, plainSnapshot(beforeData), plainSnapshot(afterData), paramsOf(documentPath));
+diff --git a/tests/integration/recordDistrict/recordDistrict.test.mjs b/tests/integration/recordDistrict/recordDistrict.test.mjs
+index db03abca007d261ef73d5d4da6efbd452396fde4..3e98ced67dc6691761dd8a3f1eaf6f847afef9e3 100644
+--- a/tests/integration/recordDistrict/recordDistrict.test.mjs
++++ b/tests/integration/recordDistrict/recordDistrict.test.mjs
+@@ -172,6 +172,7 @@ const TRIGGERS = Object.freeze({
+   absorbSharedStudentControls: { fn: () => fns.absorbSharedStudentControls, event: assignmentEvent },
+   expediteCheckpointsOnSectionClose: { fn: () => fns.expediteCheckpointsOnSectionClose, event: assignmentEvent },
+   countReleasedResults: { fn: () => fns.countReleasedResults, event: assignmentEvent },
++  writeLessonRules: { fn: () => fns.writeLessonRules, event: assignmentEvent },
+   updateMyMathPathMasteryFromEvidence: { fn: () => fns.updateMyMathPathMasteryFromEvidence, event: evidenceEvent },
+   archiveStudentPresenceSession: { fn: () => fns.archiveStudentPresenceSession, event: presenceEvent },
+ });
+@@ -221,9 +222,9 @@ before(async () => {
+ });
+ after(() => { globalThis.fetch = fetchEmulator; });
+ 
+-test('the eight triggers wrapped by withRecordDistrict are the eight this suite runs', () => {
++test('the nine triggers wrapped by withRecordDistrict are the nine this suite runs', () => {
+   const wrapped = Object.keys(TRIGGERS).sort();
+-  assert.equal(wrapped.length, 8);
++  assert.equal(wrapped.length, 9);
+   for (const name of wrapped) assert.equal(typeof TRIGGERS[name].fn()?.run, 'function', `${name} is a deployed trigger`);
+ });
+ 
+@@ -333,6 +334,20 @@ const OUTCOMES = {
+       otherKnown: { ranAs: "not run", error: null, wrote: [] },
+     },
+   },
++  writeLessonRules: {
++    switchesOff: {
++      absent: { ranAs: "A", error: null, wrote: [] },
++      unknown: { ranAs: "unknown", error: null, wrote: [] },
++      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
++      otherKnown: { ranAs: "B", error: null, wrote: [] },
++    },
++    requestDistrictOn: {
++      absent: { ranAs: "A", error: null, wrote: [] },
++      unknown: { ranAs: "not run", error: null, wrote: [] },
++      misCased: { ranAs: "not run", error: null, wrote: [] },
++      otherKnown: { ranAs: "not run", error: null, wrote: [] },
++    },
++  },
+   updateMyMathPathMasteryFromEvidence: {
+     switchesOff: {
+       absent: { ranAs: "A", error: null, wrote: [] },
+@@ -492,6 +507,7 @@ test('K2: a published assignment (its classes, no owner) runs as its classes\' d
+     queueReleasedAssessmentGrades: TRIGGERS.queueReleasedAssessmentGrades.fn(),
+     expediteCheckpointsOnSectionClose: TRIGGERS.expediteCheckpointsOnSectionClose.fn(),
+     countReleasedResults: TRIGGERS.countReleasedResults.fn(),
++    writeLessonRules: TRIGGERS.writeLessonRules.fn(),
+     shadowAssignmentKeys: fns.shadowAssignmentKeys ?? functionsRequire('./entry.js').shadowAssignmentKeys,
+     absorbSharedStudentControls: TRIGGERS.absorbSharedStudentControls.fn(),
+   };
+@@ -636,6 +652,40 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
+   assert.deepEqual(outcomes, expected);
+ });
+ 
++test('writeLessonRules, switched on, against the real database: the class\'s rules as they stood when the lesson was given, once, and the lesson keeps its district', async () => {
++  const lesson = { title: 'Slope', assignedClassIds: ['class.one'], [DISTRICT_FIELD]: A };
++  const settings = 'classTeachingSettings/class.one';
++  const seed = async (more = {}) => {
++    await clearEmulator();
++    await seedEmulator(db, {
++      'classes/class.one': { name: 'A class', teacherOfRecord: 'rowan.teacher@example.test', [DISTRICT_FIELD]: A },
++      [settings]: { classId: 'class.one', values: { latePointsEachDay: 20 }, revision: 2, updatedAt: '2027-01-12T09:00:00.000Z', [DISTRICT_FIELD]: A },
++      [`${settings}/changes/000001`]: { revision: 1, at: '2027-01-04T15:00:00.000Z', changes: [{ id: 'latePointsEachDay', from: null, to: 10 }], [DISTRICT_FIELD]: A },
++      [`${settings}/changes/000002`]: { revision: 2, at: '2027-01-12T09:00:00.000Z', changes: [{ id: 'latePointsEachDay', from: 10, to: 20 }], [DISTRICT_FIELD]: A },
++      'assignments/rules-lesson': lesson, ...more,
++    }, { project: PROJECT });
++  };
++  const ref = db.doc('assignments/rules-lesson');
++  const give = async (time) => fns.writeLessonRules.run({ params: { assignmentId: 'rules-lesson' }, time, data: { before: heldSnapshot(ref.path, { ...lesson, assignedClassIds: [] }), after: await ref.get() } });
++  const copy = (time, points) => ({ byClassId: { 'class.one': { version: 1, givenAt: time, rules: { latePointsEachDay: points, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, latePassSections: 'both' } } } });
++  await seed();
++  await give('2027-01-11T15:00:00.000Z');
++  assert.deepEqual((await ref.get()).data(), lesson, 'off, as shipped: nothing is written');
++  globalThis.__LESSON_RULES__ = true;
++  try {
++    await give('2027-01-11T15:00:00.000Z');
++    const given = { ...lesson, lessonRules: copy('2027-01-11T15:00:00.000Z', 10) };
++    assert.deepEqual((await ref.get()).data(), given, 'the 20 was chosen the day after');
++    await give('2027-01-13T15:00:00.000Z');
++    assert.deepEqual((await ref.get()).data(), given, 'a copy is written once');
++    await seed();
++    await give('2027-01-13T15:00:00.000Z');
++    assert.deepEqual((await ref.get()).data().lessonRules, copy('2027-01-13T15:00:00.000Z', 20));
++  } finally {
++    delete globalThis.__LESSON_RULES__;
++  }
++});
++
+ test('why the stamp is on ask-teacher questions alone: it lasts through the app\'s own later writes to a question (updates), and a whole save like a heartbeat\'s takes it off', async () => {
+   await clearEmulator();
+   await seedEmulator(db, {
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 5c4ddb50d19b5740bbeae1648867d87e12bfdafe..2701c8249122db27634e498e84b56c9c7f8e9918 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -53,8 +53,9 @@ export const WRAPPED = Object.freeze([
+   'repairAssignmentQuestionWithAI',
+   // functions/lessonImportFunctions.js: three callables and the daily purge (Create from my lesson, first slice).
+   'discardLessonImport', 'draftAssignmentFromLesson', 'purgeExpiredLessonImports', 'startLessonImport',
+-  // functions/teachingSettingsFunctions.js: one callable (a teacher's starting values for a new lesson).
+-  'teachingSettings',
++  // functions/teachingSettingsFunctions.js: one callable (a teacher's starting values for a new lesson) and
++  // the trigger that writes a class's rules onto a lesson given to it.
++  'teachingSettings', 'writeLessonRules',
+   // functions/disciplineFunctions.js: fourteen callables and the scheduled form submission.
+   'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'queueFamilyMessages',
+   'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
+@@ -192,7 +193,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+   });
+   assert.deepEqual(byKind, {
+     callable: { functions: 256, wrapped: 256 },
+-    event: { functions: 10, wrapped: 9 },
++    event: { functions: 11, wrapped: 10 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+   });
+diff --git a/tests/platform/districtStampTriggers.test.mjs b/tests/platform/districtStampTriggers.test.mjs
+index 2b08432ffd8e3d695e482ce0edeb3569b64a3a45..3734c36bc12d1d04b4d8be3d84d969216f7faed8 100644
+--- a/tests/platform/districtStampTriggers.test.mjs
++++ b/tests/platform/districtStampTriggers.test.mjs
+@@ -66,8 +66,11 @@ const backend = {
+   ...functionsRequire('./gradingFunctions.js'),
+   ...functionsRequire('./entry.js'),
+   ...functionsRequire('./classroomSectionEntry.js').cloudFunctions,
++  ...functionsRequire('./teachingSettingsFunctions.js'),
+ };
+ Module._load = loadModule;
++// The rules on a lesson (writeLessonRules) are off as shipped: on here, so that its trigger is really run.
++globalThis.__LESSON_RULES__ = true;
+ 
+ const clone = (value) => JSON.parse(JSON.stringify(value));
+ const snapshot = (data) => ({ exists: data !== null, id: 'doc', data: () => (data === null ? undefined : clone(data)) });
+@@ -119,6 +122,7 @@ const TRIGGERS = Object.freeze([
+   { name: 'queueReleasedAssessmentGrades', collection: 'assignments', control: [{ ...ASSIGNMENT, feedbackReleased: false, feedbackReleasedAt: null }, ASSIGNMENT] },
+   { name: 'expediteCheckpointsOnSectionClose', collection: 'assignments', control: [ASSIGNMENT, { ...ASSIGNMENT, warmup: { closedByClassId: { 'alg1-p3': { closedAt: '2026-12-02T14:00:00.000Z' } } } }] },
+   { name: 'countReleasedResults', collection: 'assignments', control: [{ ...ASSIGNMENT, feedbackReleased: false, feedbackReleasedAt: null }, ASSIGNMENT] },
++  { name: 'writeLessonRules', collection: 'assignments', control: [{ ...ASSIGNMENT, assignedClassIds: [] }, ASSIGNMENT] },
+ ]);
+ const paramsFor = (collection) => (collection === 'grades' ? { studentId: 'u-ada' } : { assignmentId: 'a1' });
+ 
+@@ -129,12 +133,12 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
+   assert.deepEqual(firestoreTriggers, [
+     'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'countReleasedResults', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
+     'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion',
+-    'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence',
++    'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence', 'writeLessonRules',
+   ], 'a new document trigger: run it here on a stamp-only write before any backfill of its collection');
+-  // Seven run on any write (an update included). They are the six below and the answer-key shadow.
++  // Eight run on any write (an update included). They are the seven below and the answer-key shadow.
+   const onAnyWrite = [...TRIGGERS.map((entry) => entry.name), 'shadowAssignmentKeys'].sort();
+   const source = (file) => readFileSync(path.join(repoRoot, 'functions', file), 'utf8');
+-  const written = ['accountsFunctions.js', 'classroomFunctions.js', 'classroomSectionEntry.js', 'entry.js', 'gradingFunctions.js', 'mathPathFunctions.js', 'platformFunctions.js']
++  const written = ['accountsFunctions.js', 'classroomFunctions.js', 'classroomSectionEntry.js', 'entry.js', 'gradingFunctions.js', 'mathPathFunctions.js', 'platformFunctions.js', 'teachingSettingsFunctions.js']
+     .flatMap((file) => [...source(file).matchAll(/(?:exports\.|const )(\w+) = onDocument(Written|Updated)\(/g)].map((match) => match[1])).sort();
+   assert.deepEqual(written, onAnyWrite);
+   // The other two cannot be woken by an update: one is for a create, one for a delete.
+diff --git a/tests/platform/lessonRules.test.mjs b/tests/platform/lessonRules.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0a337fdd9a5c1475f963d8484178262badeaf6f
+--- /dev/null
++++ b/tests/platform/lessonRules.test.mjs
+@@ -0,0 +1,197 @@
++// THE RULES ON THE LESSON (functions/shared/lessonRules.mjs and
++// lessonRulesStore.mjs; teacher settings, step 2): a lesson carries the rules
++// its class had when it was given, and one without them has today's.
++import test, { afterEach, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore } from './helpers/fakeFirestore.mjs';
++import { LESSON_RULES_LIST, TODAY_RULES, lessonRulesFor, lessonRulesInForce, storedLessonRules } from '../../functions/shared/lessonRules.mjs';
++import { classesGivenAndTaken, writeLessonRules } from '../../functions/shared/lessonRulesStore.mjs';
++import { LESSON_RULES, lessonRulesOn } from '../../functions/shared/teachingSettingsSwitch.mjs';
++import { TEST_CYCLE_MODE } from '../../functions/shared/testCyclePolicy.mjs';
++import { canonicalPresentedAssignmentGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
++import { stripAssignmentInstanceState } from '../../functions/shared/assignmentPrivacy.mjs';
++
++const FieldPath = createRequire(new URL('../../functions/package.json', import.meta.url))('firebase-admin/firestore').FieldPath;
++const GIVEN = '2027-01-11T15:00:00.000Z';
++const LATE = { latePointsEachDay: 10, lateLowestCredit: 50 };
++const lesson = (more = {}) => ({ title: 'Slope', district: 'north-district', assignedClassIds: ['c1'], sections: [{ role: 'classwork', questions: [] }], ...more });
++
++/** The stand-in, with the three things this writer asks of a transaction: a read, a query on `at`, and an update by field path. */
++class Db extends FakeFirestore {
++  collection(path) {
++    const list = super.collection(path);
++    const doc = list.doc.bind(list);
++    return Object.assign(list, {
++      doc: (id) => { const ref = doc(id); ref.collection = (name) => this.collection(`${path}/${id}/${name}`); return ref; },
++      where: (field, how, value) => {
++        assert.equal(how, '>');
++        return { path, get: async () => { const found = await list.get(); return { docs: found.docs.filter((entry) => entry.data()[field] > value) }; } };
++      },
++    });
++  }
++
++  async runTransaction(work) {
++    const updates = [];
++    const answer = await work({
++      get: (ref) => { assert.equal(updates.length, 0, 'a transaction reads before it writes'); return ref.get(); },
++      update: (ref, ...pairs) => updates.push([ref.path, pairs]),
++    });
++    for (const [path, pairs] of updates) {
++      const next = structuredClone(this.documents.get(path));
++      for (let index = 0; index < pairs.length; index += 2) {
++        assert.ok(pairs[index] instanceof FieldPath, 'by field path: a class id may hold a dot');
++        const [last, ...way] = [...pairs[index].segments].reverse();
++        way.reverse().reduce((at, key) => (at[key] ??= {}), next)[last] = pairs[index + 1];
++      }
++      this.documents.set(path, next);
++      this.counters.writes += 1;
++    }
++    return answer;
++  }
++}
++const world = async (settings = { c1: LATE }, { all = null, stored = lesson() } = {}) => {
++  const db = new Db();
++  for (const id of ['c1', 'c2', 'c.3']) await db.doc(`classes/${id}`).set({ teacherOfRecord: 'Rowan.Teacher@example.test', district: 'north-district' });
++  for (const [id, values] of Object.entries(settings)) await db.doc(`classTeachingSettings/${id}`).set({ values, revision: 1, updatedAt: '2027-01-04T15:00:00.000Z' });
++  if (all) await db.doc('teacherTeachingSettings/rowan.teacher@example.test').set({ values: all, revision: 1, updatedAt: '2027-01-04T15:00:00.000Z' });
++  if (stored) await db.doc('assignments/a1').set(stored);
++  Object.assign(db.counters, { reads: 0, writes: 0 });
++  return db;
++};
++const now = (db) => db.documents.get('assignments/a1');
++const give = (db, before, after = now(db), givenAt = GIVEN) => writeLessonRules(db, { assignmentId: 'a1', before, after, givenAt });
++
++beforeEach(() => { globalThis.__LESSON_RULES__ = true; });
++afterEach(() => { delete globalThis.__LESSON_RULES__; });
++
++test('OFF as shipped: the switch is false, every lesson has the very object of today, and the trigger asks for no database', async () => {
++  delete globalThis.__LESSON_RULES__;
++  assert.deepEqual([LESSON_RULES, lessonRulesOn()], [false, false]);
++  const carried = lesson({ lessonRules: { byClassId: { c1: { version: 1, givenAt: GIVEN, rules: { ...TODAY_RULES, ...LATE } } } } });
++  assert.equal(lessonRulesFor(carried, 'c1'), TODAY_RULES);
++  // No app is set up in this file: getFirestore() would throw.
++  const { writeLessonRules: trigger } = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
++  const snapshot = (data) => ({ exists: data !== null, data: () => data ?? undefined });
++  const event = { params: { assignmentId: 'a1' }, time: GIVEN, data: { before: snapshot(null), after: snapshot(lesson()) } };
++  assert.equal(await trigger.run(event), undefined);
++  globalThis.__LESSON_RULES__ = true;
++  await assert.rejects(trigger.run(event), /default Firebase app does not exist/, 'control: on, it does ask');
++});
++
++test("today's rules, in plain numbers, and each allowed by its own list", () => {
++  assert.deepEqual({ ...TODAY_RULES }, { latePointsEachDay: 0, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, latePassSections: 'both' });
++  LESSON_RULES_LIST.forEach(({ id, today, allows }) => { assert.ok(allows(today), id); assert.ok(!allows(String(today)) || typeof today === 'string', id); });
++});
++
++test('no copy is today, the same object: no lesson, no class, nothing chosen, nothing known, a copy of another shape', () => {
++  for (const [given, classId] of [[null, 'c1'], [lesson(), 'c1'], [lesson(), null], [lesson({ lessonRules: 'x' }), 'c1'], [lesson({ lessonRules: { byClassId: { c1: null } } }), 'c1'],
++    [lesson({ lessonRules: { byClassId: { c1: { version: 2, rules: LATE } } } }), 'c1'], [lesson({ lessonRules: { byClassId: { c1: { version: 1, rules: LATE } } } }), 'c2'],
++    [lesson({ lessonRules: { byClassId: {} } }), 'constructor']]) assert.equal(lessonRulesFor(given, classId), TODAY_RULES);
++  assert.equal(lessonRulesInForce(), TODAY_RULES);
++  assert.equal(lessonRulesInForce({ classValues: { dueDays: 3, latePointsEachDay: 0 }, teacherValues: { latePassHours: 24 } }), TODAY_RULES);
++  assert.equal(lessonRulesInForce({ classValues: { latePointsEachDay: '10', latePassHours: 36, lateDaysCounted: true } }), TODAY_RULES);
++});
++
++test('given to a class: its rules are written, its own choice before its teacher\'s, and nothing else on the lesson changes', async () => {
++  const db = await world({ c1: LATE }, { all: { latePointsEachDay: 5, latePassHours: 48 } });
++  const before = structuredClone(now(db));
++  assert.deepEqual(await give(db, null), { written: ['c1'] });
++  const { lessonRules, ...rest } = now(db);
++  assert.deepEqual(rest, before);
++  assert.deepEqual(lessonRules, { byClassId: { c1: { version: 1, givenAt: GIVEN, rules: { ...TODAY_RULES, ...LATE, latePassHours: 48 } } } });
++  assert.deepEqual({ ...lessonRulesFor(now(db), 'c1') }, { ...TODAY_RULES, ...LATE, latePassHours: 48 });
++});
++
++test('nothing chosen: nothing is written, and the lesson reads as today', async () => {
++  const db = await world({});
++  assert.deepEqual(await give(db, null), { written: [] });
++  assert.equal(db.counters.writes, 0);
++  assert.equal(lessonRulesFor(now(db), 'c1'), TODAY_RULES);
++});
++
++test('a rule changed later never touches a lesson already given: not by an edit, a second delivery, or a late one', async () => {
++  const db = await world();
++  await give(db, null);
++  const held = structuredClone(now(db));
++  await db.doc('classTeachingSettings/c1').set({ values: { latePointsEachDay: 40 }, revision: 2, updatedAt: '2027-01-12T09:00:00.000Z' });
++  Object.assign(db.counters, { reads: 0, writes: 0 });
++  assert.deepEqual(await give(db, held, { ...held, title: 'Slope, again' }), { written: [] });
++  assert.deepEqual(db.counters.reads, 0, 'an edit reads nothing at all');
++  assert.deepEqual(await give(db, null), { written: [] });
++  assert.deepEqual(now(db), held);
++
++  // The event is delivered a day late, after two changes: the rules are those of the moment it was given.
++  const late = await world({});
++  await late.doc('classTeachingSettings/c1').set({ values: { latePointsEachDay: 40, latePassHours: 72 }, revision: 3, updatedAt: '2027-01-12T09:00:00.000Z' });
++  const line = (revision, at, changes) => late.doc(`classTeachingSettings/c1/changes/00000${revision}`).set({ revision, at, changes });
++  await line(1, '2027-01-04T15:00:00.000Z', [{ id: 'latePointsEachDay', from: null, to: 10 }]);
++  await line(2, '2027-01-11T16:00:00.000Z', [{ id: 'latePointsEachDay', from: 10, to: 20 }, { id: 'latePassHours', from: null, to: 72 }]);
++  await line(3, '2027-01-12T09:00:00.000Z', [{ id: 'latePointsEachDay', from: 20, to: 40 }]);
++  await give(late, null);
++  assert.deepEqual({ ...lessonRulesFor(now(late), 'c1') }, { ...TODAY_RULES, latePointsEachDay: 10 });
++});
++
++test('a second class gets its own rules that day; the first keeps its own; an old lesson keeps today for the class that had it', async () => {
++  const db = await world({ c1: LATE, 'c.3': { latePassHours: 72 } }, { stored: lesson({ assignedClassIds: ['c1', 'c.3'] }) });
++  // c1 had the lesson before any of this: it has no copy, and gets none.
++  assert.deepEqual(await give(db, lesson()), { written: ['c.3'] });
++  assert.equal(lessonRulesFor(now(db), 'c1'), TODAY_RULES);
++  assert.equal(lessonRulesFor(now(db), 'c.3').latePassHours, 72);
++});
++
++test('taken off a class and given again: the rules its work was done under stay', async () => {
++  const db = await world({ c1: LATE }, { stored: lesson({ assignedClassIds: [] }) });
++  assert.deepEqual(await give(db, lesson()), { written: ['c1'] });
++  assert.equal(lessonRulesFor(now(db), 'c1'), TODAY_RULES);
++  db.documents.set('assignments/a1', { ...now(db), assignedClassIds: ['c1'] });
++  assert.deepEqual(await give(db, lesson({ assignedClassIds: [] })), { written: [] });
++  assert.equal(lessonRulesFor(now(db), 'c1'), TODAY_RULES);
++});
++
++test('nothing is written for a lesson with a Test, one that is gone, a class taken off since, or a class of another district', async () => {
++  const testLesson = lesson({ sections: [{ role: 'Test' }] });
++  const cycle = lesson({ sections: [], assessmentPolicy: { mode: TEST_CYCLE_MODE } });
++  for (const stored of [testLesson, cycle, null, lesson({ assignedClassIds: [] })]) {
++    const db = await world({ c1: LATE }, { stored });
++    assert.deepEqual(await give(db, null, lesson()), { written: [] });
++    assert.equal(db.counters.writes, 0);
++  }
++  assert.equal(lessonRulesFor({ ...testLesson, lessonRules: { byClassId: { c1: { version: 1, rules: LATE } } } }, 'c1'), TODAY_RULES, 'nor read, if one got there');
++  const db = await world();
++  await db.doc('classes/c1').set({ teacherOfRecord: 'rowan.teacher@example.test', district: 'south-district' });
++  assert.deepEqual(await give(db, null), { written: [] });
++  assert.equal(now(db).district, 'north-district');
++});
++
++test('which classes a write gave the lesson to, and took it from', () => {
++  assert.deepEqual(classesGivenAndTaken(null, { assignedClassIds: ['a', 'b', 'a', '', null, 'x/y'] }), { given: ['a', 'b'], taken: [] });
++  assert.deepEqual(classesGivenAndTaken({ assignedClassIds: ['a', 'b'] }, { assignedClassIds: ['b', 'c'] }), { given: ['c'], taken: ['a'] });
++  assert.deepEqual(classesGivenAndTaken({ assignedClassPeriods: ['Period 1'] }, {}), { given: [], taken: [] });
++});
++
++test('a copy of a lesson leaves the rules behind: they are those of the class it is given to', async () => {
++  const db = await world();
++  await give(db, null);
++  assert.ok(storedLessonRules(now(db), 'c1'));
++  assert.ok(!('lessonRules' in stripAssignmentInstanceState(now(db))));
++});
++
++test('every grade is equal, with a copy and without: on the server and on the screens', async () => {
++  const { serverAssignmentTrackerGrade } = createRequire(import.meta.url)('../../functions/functionsCommon.js');
++  const asked = (questionId, questionWeight) => ({ questionId, questionWeight, type: 'freeResponse', prompt: questionId, expected: '4' });
++  const plain = lesson({ id: 'a1', schemaVersion: 5, dueAt: '2027-01-12T04:59:00Z', lateDueAt: '2027-01-19T04:59:00Z',
++    sections: [{ id: 'cw', role: 'classwork', questions: [asked('c1', 2), asked('c2', 1)] }, { id: 'pr', role: 'practice', questions: [asked('p1', 1)] }] });
++  // One on time, one three days late, one missed at half credit: 3.5 of 4.
++  const right = (at) => ({ status: 'correct', attemptCount: 1, totalAttempts: 1, lastAttemptAt: at });
++  const work = { 0: right('2027-01-11T15:00:00Z'), 1: { status: 'expired', attemptCount: 3, totalAttempts: 3, bestPartialCredit: 50, partialCredit: 50, lastAttemptAt: '2027-01-11T15:00:00Z' }, 2: right('2027-01-15T15:00:00Z') };
++  const db = await world({ c1: { ...LATE, latePassDoes: 'both' } }, { stored: plain });
++  await give(db, null);
++  assert.ok(storedLessonRules(now(db), 'c1'), 'this lesson does carry rules');
++  const record = { id: 'student-1', classId: 'c1', gradesByAssignment: { a1: work } };
++  for (const assignment of [plain, now(db)]) {
++    assert.equal(await serverAssignmentTrackerGrade({ assignment, gradeData: record }), 88);
++    assert.equal(canonicalPresentedAssignmentGrade({ student: record, assignment }), 88);
++  }
++});
+diff --git a/tests/platform/lessonRulesHeldToday.test.mjs b/tests/platform/lessonRulesHeldToday.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d969437ad0953fdd99b596aefab1ad6374b7182d
+--- /dev/null
++++ b/tests/platform/lessonRulesHeldToday.test.mjs
+@@ -0,0 +1,122 @@
++/*
++ * TODAY'S RULES, WRITTEN DOWN, ON LESSONS ALREADY GIVEN.
++ *
++ * Teacher settings (docs/plans/teacher-settings-design.md) will let a teacher
++ * choose rules that are fixed in the code today. None of that may move a grade
++ * already given. So this file holds made-up saved lessons, one student's work
++ * on them, and what each is worth today, as plain numbers worked out by hand.
++ * It never compares the code with its own constants: a later step that changes
++ * what one of these lessons earns, allows or closes at goes red here.
++ *
++ * A number here changes only on the owner's word that work already given is to
++ * be marked by a new rule.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { getEffectiveActivityPolicy } from '../../functions/shared/activityPolicies.mjs';
++import { getQuestionCredit, recordQuestionAttempt, resolveQuestionMaximumAttempts } from '../../functions/shared/attemptPolicy.mjs';
++import { normalizeRecoveryPolicy, recoveryCapFor, RECOVERY_TYPE } from '../../functions/shared/recoveryPolicy.mjs';
++import { assignmentFinalCloseAt, resolveDolWindow, resolveWarmupClose } from '../../functions/shared/sectionDeadline.mjs';
++import { getAssignmentLifecycle } from '../../src/assignmentLifecycle.js';
++import { canonicalPresentedAssignmentGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
++
++const { serverAssignmentTrackerGrade } = createRequire(import.meta.url)('../../functions/functionsCommon.js');
++
++const CLASS = 'class-rules-held';
++const question = (questionId, questionWeight, more = {}) => ({ questionId, questionWeight, type: 'freeResponse', prompt: `Question ${questionId}`, expected: '4', ...more });
++/** A lesson as it is stored: Warm-Up 1 point, Classwork 2 and 1, Practice 1, exit ticket 2 and 1. Eight in all. */
++const lesson = (more = {}) => ({
++  id: 'lesson-rules-held',
++  schemaVersion: 5,
++  title: 'A lesson given in September',
++  assignedClassIds: [CLASS],
++  dueAt: '2026-09-02T04:59:00Z',
++  lateDueAt: '2026-09-09T04:59:00Z',
++  sections: [
++    { id: 'wu', role: 'warmup', title: 'Warm-Up', questions: [question('w1', 1)] },
++    { id: 'cw', role: 'classwork', title: 'Classwork', questions: [question('c1', 2), question('c2', 1)] },
++    { id: 'pr', role: 'practice', title: 'Practice', questions: [question('p1', 1)] },
++    { id: 'ex', role: 'dol', title: 'Exit ticket', questions: [question('d1', 2), question('d2', 1)] },
++  ],
++  ...more,
++});
++const right = (tries = 1, at = '2026-09-01T15:00:00Z') => ({ status: 'correct', attemptCount: tries, totalAttempts: tries, lastAttemptAt: at });
++const wrong = (tries, best = 0) => ({ status: 'expired', attemptCount: tries, totalAttempts: tries, bestPartialCredit: best, partialCredit: best, lastAttemptAt: '2026-09-01T15:00:00Z' });
++// 1 + (half of 2) + 1 + nothing + nothing + 1 = 4 of 8.
++const WORK = { 0: right(3), 1: wrong(3, 50), 2: right(), 4: wrong(1), 5: right() };
++
++/** The one grade, as the server and as the screens work it out. They must agree. */
++const gradeOf = async (assignment, tracker, recovery = null) => {
++  const record = {
++    gradesByAssignment: { [assignment.id]: tracker },
++    ...(recovery ? { sectionRecoveryByAssignment: { [assignment.id]: recovery } } : {}),
++  };
++  const server = await serverAssignmentTrackerGrade({ assignment, gradeData: record });
++  assert.equal(canonicalPresentedAssignmentGrade({ student: { id: 'student-1', ...record }, assignment }), server, 'the screens and the server agree');
++  return server;
++};
++const exitTicketRecovery = (rawScore, cap) => ({
++  dol: { section: 'dol', type: 'recovery', status: 'completed', rawScore, cap, completedAt: '2026-09-04T15:00:00Z' },
++});
++
++test('the grade: each question by its value, a right answer in full on any try, a miss at its best partial credit', async () => {
++  assert.equal(await gradeOf(lesson(), WORK), 50);
++  assert.equal(await gradeOf(lesson(), { ...WORK, 0: right(1) }), 50, 'a third-try answer is worth what a first-try answer is');
++  assert.equal(await gradeOf(lesson(), { ...WORK, 3: right() }), 63, '5 of 8');
++});
++
++test('a late answer earns full credit until the last late day, and no points come off by the day', async () => {
++  const late = Object.fromEntries(Object.entries(WORK).map(([index, record]) => [index, { ...record, lastAttemptAt: '2026-09-08T20:00:00Z' }]));
++  assert.equal(await gradeOf(lesson(), late), 50);
++  const at = (now) => { const { isOpen, isLate, isPracticeOnly } = getAssignmentLifecycle(lesson(), new Date(now)); return { isOpen, isLate, isPracticeOnly }; };
++  assert.equal(at('2026-09-01T15:00:00Z').isLate, false);
++  assert.deepEqual([at('2026-09-08T20:00:00Z').isLate, at('2026-09-08T20:00:00Z').isPracticeOnly], [true, false]);
++  assert.equal(at('2026-09-09T05:00:00Z').isPracticeOnly, true);
++  assert.equal(assignmentFinalCloseAt(lesson()), Date.parse('2026-09-09T04:59:00Z'));
++  assert.equal(assignmentFinalCloseAt(lesson({ lateDueAt: null })), Date.parse('2026-09-02T04:59:00Z'), 'no late day: the due date closes it');
++});
++
++test('the tries: 3 in Warm-Up, Classwork and Practice, 1 on an exit ticket, a quiz or a test, 1 where the answer is a choice', () => {
++  const tries = (role, assignment = lesson(), item = question('q', 1)) => resolveQuestionMaximumAttempts({ question: item, activityPolicy: getEffectiveActivityPolicy(role, assignment) });
++  assert.deepEqual(['warmup', 'classwork', 'practice', 'dol', 'quiz', 'test'].map((role) => tries(role)), [3, 3, 3, 1, 1, 1]);
++  assert.equal(tries('classwork', lesson(), { type: 'multipleChoice', choices: ['4', '5'], answer: '4' }), 1);
++  const open = lesson({ gradingPolicy: { attemptPolicy: 'unlimited' } });
++  assert.deepEqual(['warmup', 'classwork', 'practice', 'dol'].map((role) => tries(role, open)), [1000000, 1000000, 1000000, 1], 'a lesson file that says so');
++});
++
++test('one question, answered: the third miss closes it, partial credit stops at 90, and the last try can still earn it all', () => {
++  const answer = (record, isCorrect, partialCreditPercent = null) => recordQuestionAttempt({ record, isCorrect, partialCreditPercent, maximumAttempts: 3, occurredAt: '2026-09-01T15:00:00Z' }).record;
++  const once = answer(null, false, 40);
++  const twice = answer(once, false, 97);
++  assert.deepEqual([once.status, getQuestionCredit(once)], ['attempted', 0.4]);
++  assert.deepEqual([twice.status, getQuestionCredit(twice)], ['attempted', 0.9]);
++  assert.deepEqual([answer(twice, false).status, getQuestionCredit(answer(twice, false))], ['expired', 0.9]);
++  assert.deepEqual([answer(twice, true).status, getQuestionCredit(answer(twice, true))], ['correct', 1]);
++});
++
++test('the minutes: a Warm-Up from 7 before class to 10 in, an exit ticket of 10 that ends 5 before the bell, unless the lesson says', () => {
++  const minute = 60_000;
++  const window = { startMs: 0, endMs: 50 * minute };
++  const minutes = (assignment) => {
++    const warmup = resolveWarmupClose({ assignment, window, classId: CLASS });
++    const exitTicket = resolveDolWindow({ assignment, window, classId: CLASS });
++    return [warmup.opensAtMs, warmup.effectiveCloseAtMs, exitTicket.opensAtMs, exitTicket.endsAtMs].map((ms) => ms / minute);
++  };
++  assert.deepEqual(minutes(lesson()), [-7, 10, 35, 45]);
++  assert.deepEqual(minutes(lesson({ warmup: { minutesBeforeStart: 0, closeMinutesAfterStart: 15 }, dol: { minutesBeforeEnd: 12, closeMinutesBeforeEnd: 3 } })), [0, 15, 35, 47]);
++});
++
++test('Recovery: once, on, up to 85 for a Warm-Up and 90 for an exit ticket, 100 when excused, 7 of the last 8 in 21 days', async () => {
++  const policy = normalizeRecoveryPolicy(lesson());
++  assert.deepEqual([policy.enabled, policy.warmup.enabled, policy.dol.enabled, policy.automaticOpportunities], [true, true, true, 1]);
++  assert.deepEqual([policy.mastery.requiredCorrect, policy.mastery.windowSize, policy.mastery.lookbackDays], [7, 8, 21]);
++  const cap = (section, type) => recoveryCapFor(policy, section, type);
++  assert.deepEqual([cap('warmup', RECOVERY_TYPE.RECOVERY), cap('dol', RECOVERY_TYPE.RECOVERY), cap('warmup', RECOVERY_TYPE.EXCUSED_MAKE_UP), cap('dol', RECOVERY_TYPE.EXCUSED_MAKE_UP)], [85, 90, 100, 100]);
++  // The exit ticket's 3 points at the recorded score, the other 5 as they were: 3 + 2.7 of 8, then 3 + 1.8 of 8.
++  assert.equal(await gradeOf(lesson(), WORK, exitTicketRecovery(100, 90)), 71);
++  assert.equal(await gradeOf(lesson(), WORK, exitTicketRecovery(60, 90)), 60);
++  assert.equal(await gradeOf(lesson(), WORK, exitTicketRecovery(20, 90)), 50, 'it never lowers a grade');
++  assert.equal(await gradeOf(lesson({ gradingPolicy: { recovery: { dol: { maxRecordedScore: 40 } } } }), WORK, exitTicketRecovery(100, 90)), 71, 'the limit it was started under, not a later one');
++});
+diff --git a/tests/platform/teachingSettingsStore.test.mjs b/tests/platform/teachingSettingsStore.test.mjs
+index 2fcfecd21b4537a2f10e63b7fcb437fddc0c5990..7effa5aba581b88311d9b25426cda44d2fd1996f 100644
+--- a/tests/platform/teachingSettingsStore.test.mjs
++++ b/tests/platform/teachingSettingsStore.test.mjs
+@@ -171,7 +171,7 @@ test('a class that changed hands: the new teacher sees the changes, not whose th
+ 
+ test('switched off, the callable refuses before it touches a record', async () => {
+   const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
+-  assert.deepEqual(Object.keys(backend), ['teachingSettings']);
++  assert.deepEqual(Object.keys(backend), ['teachingSettings', 'writeLessonRules']);
+   const auth = { uid: 'u1', token: { role: 'teacher', email: 'rowan.teacher@example.test', email_verified: true } };
+   await assert.rejects(backend.teachingSettings.run({ auth: null, data: { action: 'open' } }), (error) => error.code === 'unauthenticated');
+   // No database is set up here: had it asked for one, this would be another refusal.
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index aadcd6532ca0ca8db7000da95d1b2ccd0042e8f0..5aa1d89c43c9fc885b6dde542e80ad65e83b8213 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -383,7 +383,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     teachingSettings teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
+     updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
+     updateTestCycleAudience updateTestCycleAvailability updateTestCyclePolicy useLatePass
+-    voidDisciplineIncident withdrawQuestionFromPathBank
++    voidDisciplineIncident withdrawQuestionFromPathBank writeLessonRules
+   `.trim().split(/\s+/)),
+ });
+ 
