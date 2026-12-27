@@ -1,7 +1,7 @@
 [
-{"key":"0e7c515ab4e96756","at":"+51","box":"b","what":"readDistrictSettings (off): the accessor is told which district the shared documents belong to, and the log line says which was read (notes/own-settings.md)"},
-{"key":"28de7b11649723c0","at":"+53","box":"b","what":"readDistrictSettings (off): the accessor is told which district the shared documents belong to, and the log line says which was read (notes/own-settings.md)"},
+{"key":"2232c1ead572b695","at":"+53","box":"b","what":"readDistrictSettings (off): the accessor is told which district the shared documents belong to, and the log line says which was read (notes/own-settings.md)"},
+{"key":"4a9cfda46b92a6c3","at":"+51","box":"b","what":"readDistrictSettings (off): the accessor is told which district the shared documents belong to, and the log line says which was read (notes/own-settings.md)"},
+{"key":"6661074d70157a1a","at":"+26,2","box":"b","what":"readDistrictSettings (off): the accessor is told which district the shared documents belong to, and the log line says which was read (notes/own-settings.md)"},
 {"key":"860f6719a81ed25b","at":"+17,4","box":"c","what":"R1: a comment only, the settings binding's header says reading is off and the dual write on as shipped since R1"},
-{"key":"e6d5972d0c2dce4f","at":"+42,3","box":"b","what":"readDistrictSettings (off): the accessor is told which district the shared documents belong to, and the log line says which was read (notes/own-settings.md)"},
-{"key":"ef08474e77fb24b3","at":"+26,2","box":"b","what":"readDistrictSettings (off): the accessor is told which district the shared documents belong to, and the log line says which was read (notes/own-settings.md)"}
+{"key":"e6d5972d0c2dce4f","at":"+42,3","box":"b","what":"readDistrictSettings (off): the accessor is told which district the shared documents belong to, and the log line says which was read (notes/own-settings.md)"}
 ]
