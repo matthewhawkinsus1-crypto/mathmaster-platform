@@ -92,14 +92,14 @@ Held by `tests/platform/ownSettings.test.mjs`, `tests/rules/ownSettingsThroughRu
 
 **Run in the real app once, by hand:** this branch merged with the R3 and R4 branch in a throwaway copy, its district journey with students, a teacher and the root administrator. In `saveBoth` and in `readOwn`, with the rules' switch absent and on: 74 of 74 checks each, nothing refused, and after the teacher's save the two bell schedules are equal. The journey cannot be kept here before the two branches meet, because no sign-in here carries a district.
 
-### For the owner: the words when a read fails
+### The words when a read fails
 
 Today a failed read is silent, and the built-in bell times look like the school's. While `OWN_SETTINGS` is on, a teacher is told once, in a notice that stays until it is closed:
 
 > **Your school's settings could not be read**
 > The bell times, marking periods and class settings on this screen may not be your school's. Reload the page. Do not save any of them until you see your own again.
 
-**Proposed, not decided.** A student is told nothing, as today. Should a student be told that the times shown may be wrong?
+**Decided** (the owner, 27 December): these words, as they stand (Q611), and a student is told nothing, as today (Q612).
 
 ### After it
 

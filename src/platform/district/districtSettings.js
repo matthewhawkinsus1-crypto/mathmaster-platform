@@ -125,7 +125,7 @@ export const writeSharedSetting = (db, name, value, options) => {
 let settingsUnreadSaidTo = '';
 /**
  * A teacher is told, once a page, when a read of their settings fails: the built-in bell times the screen then shows
- * look like the school's. Only while OWN_SETTINGS is not 'off'. The words are PROPOSED, for the owner.
+ * look like the school's. Only while OWN_SETTINGS is not 'off'. The words are the owner's yes (Q611); a student is told nothing (Q612).
  */
 export const saySettingsUnread = (session, showToast) => {
   if (session?.role !== 'teacher' || settingsUnreadSaidTo === session.uid) return;

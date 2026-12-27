@@ -10,4 +10,4 @@ Boxes **b** (behind `OWN_SETTINGS`, shipped `off`, or behind `readDistrictSettin
 
 First load, compressed, as shipped: 650.6 KB for a student and 766.3 KB for a teacher, the same as before. With the switch on it adds 0.7 KB to each.
 
-The safe order, and the words proposed for a failed read: `docs/plans/2026-12-26-shared-settings-by-district.md`.
+The safe order, and the words for a failed read (the owner's yes, Q611 and Q612): `docs/plans/2026-12-26-shared-settings-by-district.md`.
