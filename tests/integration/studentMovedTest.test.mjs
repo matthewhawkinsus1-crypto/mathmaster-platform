@@ -290,6 +290,8 @@ test('a student the administrator added from a class the teacher had then is not
     const acted = await act();
     assert.equal(acted.success, true);
     const table = await fns.listTeacherTestCycleRecords.run(asA());
+    // The row names its class's teacher, as the server writes it: R2 refuses the student's own request otherwise.
+    await db.doc(`grades/${MOVED}`).update({ assignedTeacherEmail: OTHER_TEACHER_EMAIL });
     const own = await fns.getStudentTestCycle.run({ auth: { uid: `student:${MOVED}`, token: { role: 'student', studentId: MOVED } }, data: { assignmentId: TEST }, rawRequest: { headers: {} } });
     for (const answer of [acted, table, own]) assert.doesNotMatch(JSON.stringify(answer), new RegExp(`classTeacher|taughtSince|${OTHER_TEACHER_EMAIL}|third.teacher@example.test`));
     assert.equal((await read(MOVED)).audience.classTeacher, OTHER_TEACHER_EMAIL);
