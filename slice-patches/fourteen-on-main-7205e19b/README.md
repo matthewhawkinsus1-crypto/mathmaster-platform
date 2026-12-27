@@ -21,3 +21,5 @@ The fourth set rejoined: tree `88e52fb3442d`. **No file of this lane changed for
 **Near tests, once, on everything together** (the set, the eleven, the fourteen, Start over, 99, 711, 102, the heights file, 483; tree `b1ca09ca3991`): 7,483 of 7,483 in 701 files, 0 skipped, 26 December, 23:07 UTC. No browser job and no emulator suite yet.
 
 **Audit two, 23:09 UTC:** 5C `2b6f77197ba5` CONFIRMED, records only; its trees are the same. It holds while UNCHANGED is `618d6dcd5456`, which has no verdict yet. One pull request of the fourteen needs the ALTERNATIVE records file.
+
+**27 December, 00:15 UTC: UNCHANGED has its final form, `a228a77881dc`** (`618d6dcd5456` is replaced). The order is now: main, ANSWER-KEPT `721e2925d01f`, UNCHANGED `a228a77881dc`, the fourth set, the eleven `116dc19acbfa`: tree `c925e7689171`. **5C `2b6f77197ba5` fits it as it is; no new cut.** The fourteen: `0b256c95e035`; in one step with the ALTERNATIVE records `d7c47530670e`, ledger 0 from main. With Start over, 99, 711, 102, the heights file and 483 on it: `3220a49746d9`. The 293 test files that read the question screen or the solver, and the new ones: 3,454 of 3,454 on that tree.

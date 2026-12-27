@@ -13,6 +13,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 ## MAIN MOVED, 26 December: `7205e19b49f0`, tree `3e2cb4993522` (District R1, #869). RE-BASED ONCE
 
+- **THE ORDER NOW, 27 December, 00:15 UTC:** main, ANSWER-KEPT `721e2925d01f`, UNCHANGED `a228a77881dc` (final), the fourth set, the eleven `116dc19acbfa` = `c925e7689171`. No file of mine changed; 5C is `2b6f77197ba5`; the fourteen `0b256c95e035`, one step `d7c47530670e`, ledger 0; all of mine `3220a49746d9`. The 27 December release is main as it is; the two repairs come first after it.
 - **RE-BASED, 26 December, on the set's new end tree `88e52fb3442d`: `slice-patches/fourteen-on-main-7205e19b/README.md` has every file, tree and ledger exit. No file of mine changed.** All together with the eleven and the heights file: tree `b1ca09ca3991`; its near tests, 23:07 UTC: 7,483 of 7,483 in 701 files, 0 skipped. No browser job until the lead names a row.
 - **The lead, 22:46 UTC:** work that lands after the fourth set waits for the set's new end tree; then re-base once. That is all of mine. Browser jobs only when the lead says, row by row. No new claim; nothing new in `src/QuestionEngine.jsx`. Nothing merges until the release of 27 December is done.
 - Every tree number below is on the old main and no longer counts. The patches' own sha256 hold.
