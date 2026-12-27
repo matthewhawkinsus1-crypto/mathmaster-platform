@@ -20,12 +20,12 @@ index 0000000000..2583029e02
 +
 +Tests: `tests/platform/questionNotDrawnOffersNothing.test.mjs`, and the page `moduleRecoveryLockAnswered` in `tests/browser/moduleRecoveryLock.mjs`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index fc7bd8f699..0d1c5e664c 100644
+index 59d498b2f3..acd9bc1262 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 @@ -1,4 +1,5 @@
  [
-+{"key":"0452aec58e5af565","at":"+722,2","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
++{"key":"0452aec58e5af565","at":"+730,2","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
  {"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
  {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
  {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
@@ -33,33 +33,33 @@ index fc7bd8f699..0d1c5e664c 100644
  {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
  {"key":"255992a5eda70668","at":"+2035","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
-+{"key":"2e3733183ba2b178","at":"+2267","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
++{"key":"2e3733183ba2b178","at":"+2275","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
  {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
-@@ -18,10 +20,14 @@
- {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+@@ -19,10 +21,14 @@
+ {"key":"4f9743f718303142","at":"+550,8","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
-+{"key":"54a814f21f5fc49c","at":"+2541,2","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
++{"key":"54a814f21f5fc49c","at":"+2549,2","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
  {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"5c3c705c3dea8077","at":"+1244,6","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
++{"key":"5c3c705c3dea8077","at":"+1252,6","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
-+{"key":"63127bc9230f3f62","at":"+4239","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
++{"key":"63127bc9230f3f62","at":"+4247","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
  {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
  {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
-+{"key":"7bdfd7502eacc4ea","at":"+3088","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
++{"key":"7bdfd7502eacc4ea","at":"+3096","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
  {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
  {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
-@@ -47,6 +53,7 @@
+@@ -48,6 +54,7 @@
  {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
-+{"key":"ecceb35273c248f7","at":"+3535","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
++{"key":"ecceb35273c248f7","at":"+3543","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
  {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
- {"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (the owner's yes, Q7) (notes/loading-the-tool.md)"},
 diff --git a/docs/plans/switch-ledger/src/QuestionModuleBoundary.jsx.json b/docs/plans/switch-ledger/src/QuestionModuleBoundary.jsx.json
 new file mode 100644
 index 0000000000..655c87ced0
@@ -70,10 +70,10 @@ index 0000000000..655c87ced0
 +{"key":"4c56be31250856cb","at":"+98","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 300c1bfd85..70949d2f0e 100644
+index 09ed921732..5477c7e254 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -719,6 +719,8 @@ function QuestionEngineBody({
+@@ -727,6 +727,8 @@ function QuestionEngineBody({
    // Which module failed to render (QuestionModuleBoundary): the boundary key
    // and question it failed under. See `moduleFailed` below.
    const [failedModule, setFailedModule] = useState(null);
@@ -82,7 +82,7 @@ index 300c1bfd85..70949d2f0e 100644
    const [resettingQuestion, setResettingQuestion] = useState(false);
    const [solverWorkspaceMode, setSolverWorkspaceMode] = useState('normal');
    const solverWorkspaceActive = solverWorkspaceMode !== 'normal';
-@@ -1239,6 +1241,12 @@ function QuestionEngineBody({
+@@ -1247,6 +1249,12 @@ function QuestionEngineBody({
    // cleared in the new-question effect: a module that throws as it first mounts
    // reports during the commit, before that effect, and would lose its panel.)
    const moduleFailed = failedModule !== null && failedModule.key === moduleFailureKey && failedModule.question === processedQuestion;
@@ -95,7 +95,7 @@ index 300c1bfd85..70949d2f0e 100644
    // The work area cannot be changed while the question is closed or waiting —
    // except when its module failed: then it holds only the failure panel.
    const workAreaClosed = !moduleFailed && Boolean(locked || scaffoldRequired || contextScaffoldRequired || submitting || pausedByAnotherTab);
-@@ -2256,7 +2264,7 @@ function QuestionEngineBody({
+@@ -2264,7 +2272,7 @@ function QuestionEngineBody({
      toolRungsAwaited.current = false;
      setRevealedHintTexts(hintLadder.hints.slice(0, hintLadder.revealed));
    }, [toolRungsPending]);
@@ -104,7 +104,7 @@ index 300c1bfd85..70949d2f0e 100644
    // Where the platform carries the ladder, a registry tool hands its rungs to
    // it instead of showing a second ladder (ToolShell HintPanel).
    const toolHintPublisher = hintControlAllowed ? toolHintChannel.publish : null;
-@@ -2530,6 +2538,8 @@ function QuestionEngineBody({
+@@ -2538,6 +2546,8 @@ function QuestionEngineBody({
        costNote={hintCostNote}
        diagnosis={missRung && !locked ? { shown: missRung.shown ? missRung.hint : null, onShow: showMissDiagnosis } : null}
        rungsPending={toolRungsPending}
@@ -113,7 +113,7 @@ index 300c1bfd85..70949d2f0e 100644
      />
    ) : null;
    // The step-algebra solvers carry their own strategic hint: the same
-@@ -3075,7 +3085,7 @@ function QuestionEngineBody({
+@@ -3083,7 +3093,7 @@ function QuestionEngineBody({
  
    // One predicate for what the button refuses; auto-submit (autoSubmitWhenSolved) uses it too.
    const submitDisabled = submitIsBlocked({ isComplete: answerState.isComplete, followThroughLoading, submitting, locked, scaffoldRequired, contextScaffoldRequired, pausedByAnotherTab });
@@ -122,7 +122,7 @@ index 300c1bfd85..70949d2f0e 100644
    const scratchpadQuestionDetails = answerState.questionDetails || processedQuestion?.prompt || 'Show your work for this question.';
    // "40% partial credit so far" says how much, never what for. Where outcome
    // feedback is open, the latest graded attempt's parts say which.
-@@ -3522,7 +3532,7 @@ function QuestionEngineBody({
+@@ -3530,7 +3540,7 @@ function QuestionEngineBody({
      question: processedQuestion,
      maximumAttempts: resolvedMaximumAttempts,
      attemptCount: record.attemptCount,
@@ -131,7 +131,7 @@ index 300c1bfd85..70949d2f0e 100644
      immediateFeedback: showOutcomeFeedback && resolvedActivityPolicy?.feedback === 'immediate',
      hintAvailable: hintState.canRevealNext,
    });
-@@ -4226,6 +4236,7 @@ function QuestionEngineBody({
+@@ -4234,6 +4244,7 @@ function QuestionEngineBody({
                }}
                onRecover={draftKey && moduleRecoveries < 1 ? handleRecoverQuestionModule : null}
                onFailureChange={(failed) => setFailedModule(failed ? { key: moduleFailureKey, question: processedQuestion } : null)}

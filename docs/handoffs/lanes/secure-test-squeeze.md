@@ -1,12 +1,13 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
+- **Row 257 behind the question screen lane's final patches, 27 December, 00:10 UTC: the form to take.** `QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT-AND-THE-ELEVEN`, sha256 `2717bcda917db05024d9290282194c1f38d96a4f38c00a70220772c4ebad297c`, records only (it replaces `aad40ca3410b`, whose base is gone). Base: main `7205e19b49f0`, `721e2925d01f`, `a228a77881dc`, the fourth set, the eleven `116dc19acbfa`; tree `c925e7689171`. Tree after `4e58ec431dfee7cfc398d6f58ebb131790c70f87`. With this lane's two approved patches before it, which go on as they are (`74485f40b82d`, `1850a19e9e24`): `611a55335017d85b4d366b4fd3aa496702618254`. Ledger exit 0 in one step from main on both; 16 test files, 128 of 128 on the last tree. No browser job. It waits for audit two's word on this form and the owner's yes.
 - **On the new main, 26 December, 23:13 UTC.** Main is `7205e19b49f0`; the fourth set on it ends at `88e52fb3442d`. All three patches go on after it, in this order, with the same sha256. Nothing in them moved. Every older tree below is void.
 
 | | Patch | sha256 | Tree after | Waits for |
 | --- | --- | --- | --- | --- |
 | 1 | `TEST-SCRATCHPAD-KEEPS-DRAWING` | `2d6b9f928f42` | `42a424c688ad275b18e3b013321b456c38ea6f7f` | its browser jobs on this main, when the lead names them |
 | 2 | `ASSIGNMENT-SHEET-FOUR-JOINED` | `5aec4bd0007f` | `e07140e220d88a9058e1f7e9da7df5c7f7072f4f` | the same |
-| 3 | `QUESTION-NOT-DRAWN-OFFERS-NOTHING` (walk row 257) | `c46362c33437` | `e3fbfdb69bac608a9ff656865e7c46004fac0e3d` | the owner's yes, and a cut of its ledger records behind the question screen lane's patches, once those stand on this main |
+| 3 | `QUESTION-NOT-DRAWN-OFFERS-NOTHING` (walk row 257) | `c46362c33437` | `e3fbfdb69bac608a9ff656865e7c46004fac0e3d` | the owner's yes; behind the question screen lane's patches, take the form in the line above |
 
   Switch ledger in one step from main: exit 0 after each. On the last tree, own and near tests: 5,707 of 5,707 (548 files). No browser job and no first-load measure on this main yet. No callable, trigger, server write or role-wide browser list is added.
 
