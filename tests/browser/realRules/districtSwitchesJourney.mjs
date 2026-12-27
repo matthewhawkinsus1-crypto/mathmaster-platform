@@ -137,8 +137,20 @@ const PEOPLE = {
     await panel.getByRole('button', { name: /Leave a question for my teacher/ }).click({ timeout: 20_000 });
     await panel.getByLabel('Your question for your teacher').fill('Why do I divide both sides?');
     await panel.getByRole('button', { name: 'Send to my teacher' }).click();
-    await panel.locator('[data-ask-teacher-status="waiting"]').waitFor({ timeout: 20_000 });
-    say(true, 'a student leaves the teacher a question');
+    const waiting = panel.locator('[data-ask-teacher-status="waiting"]');
+    const notSent = panel.getByRole('alert').filter({ hasText: 'could not be sent' });
+    await waiting.or(notSent).first().waitFor({ timeout: 20_000 });
+    // This school's day is not the emulator's, so the rules refuse the minutes a lesson counts (engagementMinutes),
+    // and a refusal closes the browser's write channel. A question stored in that instant is sent a second time and
+    // refused as a repeat: the page says it was not sent, over a question that is. The student saves it once more.
+    // A question the rules really refuse is never stored, and fails here either way.
+    if (await notSent.count()) {
+      console.log('     the question was stored, sent again by the browser and refused as a repeat: saved once more');
+      await panel.getByRole('button', { name: 'Save my question' }).click({ timeout: 20_000 });
+      await waiting.waitFor({ timeout: 20_000 });
+    }
+    const stored = (await school.db.collection('askTeacherQuestions').where('studentId', '==', ASKER).get()).docs.map((entry) => entry.data());
+    say(stored.length === 1 && stored[0].text === 'Why do I divide both sides?' && stored[0][DISTRICT_FIELD] === CURRENT_DISTRICT_ID, 'a student leaves the teacher a question, and it is stored with the district', JSON.stringify(stored).slice(0, 300));
   },
   teacher: async (page, say) => {
     await signInStaff(page, TEACHER_EMAIL);
