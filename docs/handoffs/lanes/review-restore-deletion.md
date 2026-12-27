@@ -21,6 +21,10 @@
 
 `main` `7205e19b4` (district R1 on) plus the set. One made-up student; old unlabelled and new labelled records side by side, each half of the seed labelled in turn; the real deletion; emulator export; import over the live database, into an empty one, and from a backup taken afterwards. **No new fault.** Finding 3 stands: a backup older than a deletion brings the student back, and the log no longer says who was deleted. Not covered: managed Firestore export and point-in-time recovery, the real Auth export and import (password hashes), Storage, triggers and scheduled jobs.
 
+## 27 December: patch 2 re-cut after audit seven
+
+Audit seven took patches 1 and 3 and asked for changes to 2. Re-cut, same file name: it writes its record (started file, journal, receipt) and stops before writing if it cannot; one transaction per match, the result and its room together; another district's label on either leaves both; it leaves a player still on the roster; it says it reads the recognition lists only. End tree of the three on `7205e19b4`: `b8dda8d340d6`. Purge emulator group 52 of 52; five planted faults each turned a test red.
+
 ## 27 December: the set on `main` at `7205e19b4`. This section replaces the patch table below.
 
 **Apply:** `git am slice-patches/restore-deletion-set/*.patch`. End tree `7ecd0cccc873cceea0dac9feb45cda70ddaf10ba`.
