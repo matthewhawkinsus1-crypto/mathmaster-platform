@@ -51,3 +51,15 @@ own run entry in `adminAuditLog`, which is one entry for a run over the whole pr
 
 Tests: `tests/integration/repairCollapsedQuestions.test.mjs` (the entry's district is the lesson's) and
 `tests/integration/integrityNoteMigration.test.mjs` (a row that names a district, and one that names none).
+
+## Read, and left as they are
+
+- **e. The reward grants a case review reads** (`src/platform/caseReview/caseReviewStore.js`
+  `fetchStudentRewardGrants`): the query names the student and the teacher; `firestore.rules` lets a teacher list
+  grants that name them, and decides a single read by district. Nothing under `src/` is changed: a district filter
+  there would need a new index and would change the built app.
+- `functions/authoringFunctions.js` `assignmentEvidenceSummary` reads every roster row for work on one lesson and
+  returns a count for that lesson only: no change.
+- `functions/lib/studentLiveChallengeErasure.js` `rowsTiedToNobody` is a count the deletion tool prints, over the
+  whole program: no change; the number is the program's, not one district's.
+- `scripts/scheduled-runs-report.mjs` reads only, and prints each named district's runs: no change.
