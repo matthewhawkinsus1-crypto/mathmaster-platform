@@ -412,3 +412,14 @@ themselves `8b1681fdbac2bd8cd71e8af8c11d6f09b88394eb`, after 01 to 15
 `362963b9690db96ca8217792f2f252074453b8fa`.
 
 Audit seven on 15: TAKE, nothing owed (four plants in the product: other words red, no notice red, a Test that never takes full screen green as it should be, leaving full screen counted in neither view red). 12 to 15 go to the integrator together.
+
+## A join to mend by hand (audit seven's note, 27 December evening)
+
+The polish fixes lane's `STEP-KEPT-AS-THE-STUDENT-LEAVES.patch` (c674d882aba7,
+audited TAKE) renames the board's 620 ms timer from `window.setTimeout` to
+`settleStep`. Patch 12's platform test pins the old name
+(`tests/platform/workViewMatrixFindings.test.mjs`, the assertion on
+`StepByStepAlgebraCore.jsx`'s timer). With both in, that one test is red.
+Whichever lands second changes `window\.setTimeout\(` to `settleStep\(` in
+that one line. Audit seven tried it: the file then passes 5 of 5 and the whole
+Work View matrix passes on main with 12 to 15 and that patch.
