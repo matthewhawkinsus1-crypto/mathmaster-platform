@@ -6,10 +6,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const TEACHER = 'teacher@harness.example';
 const LESSON = 'lesson-1';
+// Every sign-in carries its district (release R2).
+const SIGNED_IN = { role: 'teacher', email_verified: true, [DISTRICT_FIELD]: resolveDistrictProfile().id };
 const lesson = { title: 'Lines', assignedClassIds: ['c1', 'c2'] };
 const classes = { c1: { teacherOfRecord: TEACHER }, c2: { teacherOfRecord: 'co.teacher@harness.example' }, c9: { teacherOfRecord: 'new.teacher@harness.example' } };
 let store = {};
@@ -54,7 +58,7 @@ const backend = require('../../functions/authoringFunctions.js');
 Module._load = loadModule;
 
 const ask = (email, data = { assignmentId: LESSON, everyStudent: true }) => backend.getAssignmentEvidenceSummary.run({
-  auth: { uid: `u-${email}`, token: { role: 'teacher', email, email_verified: true } }, data,
+  auth: { uid: `u-${email}`, token: { ...SIGNED_IN, email } }, data,
 });
 const school = (grades, extra = {}) => { masks = []; deleted = []; store = { assignments: { [LESSON]: lesson }, classes, grades, ...extra }; };
 const worked = { gradesByAssignment: { [LESSON]: { 0: { status: 'correct' } } } };
@@ -91,7 +95,7 @@ test('a teacher of any one of the lesson\'s classes may ask; another teacher may
 
 const mine = { classes: { ...classes, c2: { teacherOfRecord: TEACHER } } };
 const lifecycle = (data) => backend.manageAssignmentLifecycle.run({
-  auth: { uid: 'u-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } }, data: { assignmentId: LESSON, ...data },
+  auth: { uid: 'u-teacher', token: { ...SIGNED_IN, email: TEACHER } }, data: { assignmentId: LESSON, ...data },
 });
 
 test('the delete dialog is told of a moved student\'s work, and counts each student once', async () => {

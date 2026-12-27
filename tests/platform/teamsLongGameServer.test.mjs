@@ -12,6 +12,8 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+
 import { serializeTeamsGradebookCopy } from '../../functions/shared/teamsGradebookCopy.mjs';
 import { parseTeamsReportCardCopy } from '../../functions/shared/teamsReportCardCopy.mjs';
 import { NEED_STATE } from '../../functions/shared/teamsLongGame.mjs';
@@ -102,6 +104,18 @@ Module._load = function load(request, ...rest) {
 };
 const backend = functionsRequire('./gradingFunctions.js');
 Module._load = loadModule;
+// With requestDistrictFromAccount on (R2), the request wrapper reads a caller with no district label's own
+// record (the teacher's staff record, the student's roster row) before the handler runs. Its lazy require of
+// firebase-admin comes after the stand-in above is gone, so it is handed this test's store here: the same
+// module instance gradingFunctions.js wraps its callables with. The read is the wrapper's, outside the
+// handler, and is not counted in db.counters: the counts below are the callables' own, as before.
+const { STUDENT_CLASS_HAS_NO_DISTRICT, standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = functionsRequire('./lib/districtRequest.js');
+const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => (db.docs.has(place) ? structuredClone(db.docs.get(place)) : null));
+// A student's roster row decides as its class says (studentRecordFromClass): the wrapper reads the class through the
+// anchor reader, from this store, and that read is not counted either.
+const restoreAnchorReader = standInRecordAnchorReaderForTest(async (place) => (db.docs.has(place) ? structuredClone(db.docs.get(place)) : null));
+test.after(() => { restoreAnchorReader(); restoreAccountReader(); });
+const CURRENT = resolveDistrictProfile().id;
 
 const teacherAuth = (email = TEACHER) => ({ uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true } });
 const studentAuth = (studentId = 'u-ada', extra = {}) => ({ uid: `uid-${studentId}`, token: { role: 'student', studentId, ...extra } });
@@ -109,13 +123,15 @@ const refused = (code) => (error) => { assert.equal(error.code, code, `${error.c
 // The callables keep the class's part in memory for a minute, by the real
 // clock. A fresh class id per test keeps each count its own.
 let seedNumber = 0;
-const freshSchool = (extra = {}) => {
+const freshSchool = (extra = {}, { unstampedClass = false } = {}) => {
   seedNumber += 1;
   const classId = `${CLASS}-${seedNumber}`;
   // (Its own lesson per test too: an assignment's rules are kept for five minutes.)
   const fresh = buildClassOutlookSchool({ classId, now: Date.now(), work: { lesson1: `a-lesson-1-${seedNumber}` } });
   const seed = {
-    [`classes/${classId}`]: { name: fresh.className, teacherOfRecord: TEACHER },
+    // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+    // (studentRecordFromClass, the lead's ruling on R2). `unstampedClass` takes it off.
+    [`classes/${classId}`]: { name: fresh.className, teacherOfRecord: TEACHER, ...(unstampedClass ? {} : { district: CURRENT }) },
     'classes/geo-p2': { name: 'Geometry — Period 2', teacherOfRecord: OTHER_TEACHER },
     [`teamsSyncClasses/${classId}`]: fresh.classState,
     [`teamsSyncClasses/${classId}/gradebook/${copyDocId(classId, SECTION)}`]: { classId, sectionRef: SECTION, readAt: fresh.copies[0].copy.readAt, copy: serializeTeamsGradebookCopy(fresh.copies[0].copy) },
@@ -178,6 +194,18 @@ test('a student\'s own answer carries their own long game, from their own row on
   // A student with no report-card row still gets the long game, unread.
   const cara = (await callMine('u-cara')).classes[0];
   assert.equal(cara.longGame.read, false);
+  // As shipped, a student whose class names no district is refused in the class's words (studentRecordFromClass,
+  // through the wrapper), nothing written. (The readers
+  // are stood in afresh: what the wrapper kept of Ada's record a moment ago is forgotten.)
+  freshSchool({}, { unstampedClass: true });
+  const fromStore = async (place) => (db.docs.has(place) ? structuredClone(db.docs.get(place)) : null);
+  const forget = [standInAccountRecordReaderForTest(fromStore), standInRecordAnchorReaderForTest(fromStore)];
+  try {
+    await assert.rejects(callMine('u-ada'), (error) => error.code === 'permission-denied' && error.message === STUDENT_CLASS_HAS_NO_DISTRICT);
+  } finally {
+    forget.reverse().forEach((restore) => restore());
+  }
+  assert.equal(db.counters.writes, 0);
 });
 
 test('reads: the report card costs one read per section, kept with the copies for the minute', async () => {

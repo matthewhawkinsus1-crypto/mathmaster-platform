@@ -12,7 +12,7 @@ import test from 'node:test';
 import { resolveDistrictProfile, buildDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { backfillPlan } from '../../scripts/lib/districtBackfill.mjs';
-import { COMPLETENESS_MAX_AGE_MS, completenessFingerprint, completenessProblems, countAllCollections } from '../../scripts/lib/districtCompleteness.mjs';
+import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessFingerprint, completenessProblems, countAllCollections } from '../../scripts/lib/districtCompleteness.mjs';
 import { districtRecordWrites, writeDistrictRecord } from '../../scripts/lib/districtRecordWriter.mjs';
 import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
 
@@ -75,9 +75,31 @@ test('the writer writes a second district\'s record only with a report proving t
   await assert.rejects(write(database(), { completeness: await reportOf(database(), { at: minutesBefore(45) }) }), /under 30 minutes old/);
   await assert.rejects(write(database(), { completeness: await reportOf(database(), { project: 'demo-elsewhere' }) }), /counted in the project "demo-elsewhere"/);
   await assert.rejects(write(database({ none: 1 }), { completeness: await reportOf(database({ none: 1 })) }), /Records without a district remain: presence \(1\)/);
+  // With A complete, B is written only with the rules' flag enforced (audit four's F1: no second active district while
+  // the rules do not keep districts apart; tests/platform/districtSecondActive.test.mjs holds the refusal).
   const db = database();
-  assert.equal((await write(db, { completeness: await reportOf(db) })).outcome, 'written');
+  const completeness = await reportOf(db);
+  await assert.rejects(write(db, { completeness }), /A second active district is refused while the rules do not keep districts apart/);
+  db.put('platformFlags/districtTenancy', { enforced: true });
+  assert.equal((await write(db, { completeness })).outcome, 'written');
   // The current district's own record, written again with no other district's there, needs no report: "unchanged".
   const alone = database();
   assert.equal((await writeDistrictRecord({ db: alone, profile: resolveDistrictProfile(), execute: true })).outcome, 'unchanged');
+});
+
+test('authThrottle records without a district are expected: counted apart, never making a report incomplete; every other collection stays strict', async () => {
+  // Once claimRequired is on, a wrong guess at a student ID on no roster is counted with no district (the lead's ruling on R5-PRE).
+  assert.deepEqual(Object.keys(EXPECTED_WITHOUT_DISTRICT), ['authThrottle']);
+  const db = database();
+  db.put('authThrottle/student_ZZ999', { failures: 2 });
+  db.put('authThrottle/student_ZZ998', { failures: 1 });
+  const report = await reportOf(db);
+  assert.deepEqual(report.collections.find((entry) => entry.collection === 'authThrottle'), { collection: 'authThrottle', records: 2, alreadyThisDistrict: 0, anotherDistrict: 0, none: 2 });
+  assert.deepEqual([report.withoutDistrict, report.expectedWithoutDistrict], [0, 2]);
+  assert.deepEqual(completenessProblems(report, { district: CURRENT, project: PROJECT, now: NOW }), []);
+  // Any other collection without a district still makes it incomplete, beside the expected ones.
+  db.put('presence/p-strict', { online: true });
+  const strict = await reportOf(db);
+  assert.deepEqual([strict.withoutDistrict, strict.expectedWithoutDistrict], [1, 2]);
+  assert.deepEqual(completenessProblems(strict, { district: CURRENT, project: PROJECT, now: NOW }), ['Records without a district remain: presence (1). Finish the current district\'s backfill first.']);
 });

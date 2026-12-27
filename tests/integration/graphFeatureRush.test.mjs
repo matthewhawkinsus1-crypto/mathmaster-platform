@@ -15,6 +15,8 @@ import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -59,7 +61,7 @@ const privatePlayer = async (roomId, studentId) => (await privateRef(roomId).col
 
 for (const [, entry] of Object.entries(CLASSES)) {
   // eslint-disable-next-line no-await-in-loop
-  await db.collection('classes').doc(entry.id).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Rush ${entry.id}` });
+  await db.collection('classes').doc(entry.id).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Rush ${entry.id}` });
 }
 for (const key of Object.keys(CLASSES)) {
   const batch = db.batch();

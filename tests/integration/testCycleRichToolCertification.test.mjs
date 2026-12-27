@@ -48,6 +48,8 @@ import { assistanceKeysIn } from '../../functions/shared/questionRuntimePolicy.m
 import {
   db, fns, readCorrectionPlan, readRecord, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL, OTHER_TEACHER_EMAIL,
 } from './testCycleCertificationHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const secureItems = require('../../functions/lib/secureItems.js');
@@ -162,6 +164,8 @@ before(async () => {
     generator: { parameters: { a: { type: 'int', min: 1, max: 5 } } },
   });
   await db.collection('classes').doc(CLASS_ID).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Rich Period 1', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   await db.collection('grades').doc(STUDENT).set({

@@ -25,11 +25,19 @@
  * No trigger fires on its own here (callableHost.mjs), so each test releases
  * the queue and then runs both triggers for the students the drain signalled,
  * as Firestore would.
+ *
+ * R2's two switches (issueDistrictClaim, requestDistrictFromAccount) stand in
+ * as off for this whole file, as it was measured: its classes carry no
+ * district, and with requestDistrictFromAccount on a grade trigger runs only
+ * for a grade whose class gives its district. The release order puts the
+ * backfill (every class stamped) before R2.
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+
+import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 
 const {
   FieldPath, answerGoogle, db, fns, refusalOf, repo, shutdown, signedIn,
@@ -154,7 +162,9 @@ const cleanup = async () => {
   }
 };
 
+let restoreSwitches = () => {};
 before(async () => {
+  restoreSwitches = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
   await cleanup();
   for (const [key, teacher] of Object.entries(TEACHER)) {
     // eslint-disable-next-line no-await-in-loop
@@ -201,6 +211,7 @@ before(async () => {
 after(async () => {
   await cleanup();
   await shutdown();
+  restoreSwitches();
 });
 
 /* --- the queue's drain, then both triggers, as Firestore would run them ---- */

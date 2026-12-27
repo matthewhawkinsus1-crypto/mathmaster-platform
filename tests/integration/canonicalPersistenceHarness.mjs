@@ -16,6 +16,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repo = path.resolve(here, '../..');
 const require = createRequire(import.meta.url);
@@ -163,10 +166,13 @@ export const seedFixture = async () => {
   await db.collection('classes').doc(CLASS_ID).set({
     name: 'Canonical Persistence — Period 1', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+    // Stamped as the backfill stamps every class; the rows below name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
   });
   await db.collection('classes').doc(OTHER_CLASS_ID).set({
     name: 'Canonical Persistence — Period 2', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
   });
   for (const studentId of [STUDENT_A, STUDENT_B, STUDENT_C]) {
     // eslint-disable-next-line no-await-in-loop

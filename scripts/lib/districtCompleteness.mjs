@@ -11,7 +11,8 @@
 //                                                     completeness report, edited (its fingerprint), another
 //                                                     district's or another project's, counted more than 30
 //                                                     minutes ago (or in the future), a planned collection
-//                                                     missing, or any record without a district.
+//                                                     missing, or any record without a district (but those of
+//                                                     EXPECTED_WITHOUT_DISTRICT, counted apart).
 //
 // The district-record writer (districtRecordWriter.mjs) will not write a second district's record unless it is
 // handed a report for the current district that has no problems. `scripts/backfill-district.mjs --count-all`
@@ -36,6 +37,19 @@ export const completenessFingerprint = (report) => {
   return createHash('sha256').update(canonical(rest)).digest('hex');
 };
 
+/**
+ * The collections whose records may carry no district by design, each with why (the lead's ruling on R5-PRE,
+ * 2026-12-20). They are counted, and reported apart (expectedWithoutDistrict), but never make a report
+ * incomplete. Every other collection stays strict.
+ *   authThrottle: once claimRequired is on, a wrong guess at a student ID on no roster is counted in a throttle
+ *                 record with no district (the typed ID and a counter only): nothing says which district a
+ *                 mistyped ID belongs to.
+ */
+export const EXPECTED_WITHOUT_DISTRICT = Object.freeze({
+  authThrottle: 'a wrong guess at a student ID on no roster is counted with no district: nothing says which district a mistyped ID belongs to',
+});
+const expectedWithoutDistrict = (collection) => Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, collection);
+
 /** READS ONLY: every planned collection, counted. */
 export const countAllCollections = async ({ db, district, project, documentId = '__name__', now = () => new Date() } = {}) => {
   const collections = [];
@@ -46,7 +60,9 @@ export const countAllCollections = async ({ db, district, project, documentId = 
   }
   const report = {
     kind: COMPLETENESS_REPORT_KIND, district, project, countedAt: now().toISOString(),
-    collections, withoutDistrict: collections.reduce((sum, entry) => sum + entry.none, 0),
+    collections,
+    withoutDistrict: collections.filter((entry) => !expectedWithoutDistrict(entry.collection)).reduce((sum, entry) => sum + entry.none, 0),
+    expectedWithoutDistrict: collections.filter((entry) => expectedWithoutDistrict(entry.collection)).reduce((sum, entry) => sum + entry.none, 0),
   };
   return { ...report, fingerprint: completenessFingerprint(report) };
 };
@@ -63,7 +79,7 @@ export const completenessProblems = (report, { district, project, now = new Date
   const counted = new Map((report.collections ?? []).map((entry) => [entry.collection, entry]));
   const missing = plan.map((entry) => entry.collection).filter((collection) => !counted.has(collection));
   if (missing.length) problems.push(`It does not count ${missing.join(', ')}: every collection the backfill plans is counted, the ones the browser rewrites whole included.`);
-  const incomplete = [...counted.values()].filter((entry) => entry.none !== 0);
+  const incomplete = [...counted.values()].filter((entry) => entry.none !== 0 && !expectedWithoutDistrict(entry.collection));
   if (incomplete.length) problems.push(`Records without a district remain: ${incomplete.map((entry) => `${entry.collection} (${entry.none})`).join(', ')}. Finish the current district's backfill first.`);
   return problems;
 };

@@ -5,12 +5,22 @@
 // five a student calls are also run for a student of the class, as the app
 // signs one in (with and without a district the platform does not have).
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+// The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const REWARDS = { file: 'rewardsFunctions.js', nowMs: NOW, fresh: true };
@@ -26,8 +36,13 @@ const assignment = (extra = {}) => ({
 });
 /** The teacher's class with one student, an assignment past due, the student's reward balances. */
 const rewardsDb = () => documentDb({
-  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER },
-  'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101', gradesByAssignment: {} },
+  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT },
+  // The roster agrees with the class: the student's stored teacher is its teacher of record, as the server writes it
+  // (classModel membershipFieldsFor). A row naming another teacher than its class's gives no district as shipped
+  // (studentRecordFromClass; studentDistrictFromClass.test.mjs), so a student of the class here names the class's.
+  'grades/u-ada': { classId: 'c1', assignedTeacherEmail: TEACHER, firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101', gradesByAssignment: {} },
   'assignments/a1': assignment(),
 });
 
@@ -59,23 +74,25 @@ test('rewardsFunctions: the eighteen callables, wrapped, behave exactly as befor
   // district. A answered; U unauthenticated; P permission-denied; I
   // invalid-argument; N not-found; F failed-precondition. An unknown district
   // is answered, or refused by the function's own stamp or check, exactly as
-  // before.
+  // before. (The roster row names its class's teacher, so the teacher's roster checks pass: before option (b) of
+  // audit four the row named none, and awardClassPoints, awardRewardGrant, allowLatePassAfterSolutions,
+  // getStudentRewards and checkLatePassUse answered F, "out of sync".)
   const expected = {
-    awardClassPoints: { 'a point': 'U P P F P F P A P P P', 'no class': 'U P P I I I I I I P P' },
+    awardClassPoints: { 'a point': 'U P P A P A P A P P P', 'no class': 'U P P I I I I I I P P' },
     reverseClassPointAward: { 'a missing award': 'U P P N P N N N P P P', 'nothing named': 'U P P I I I I I I P P' },
-    awardRewardGrant: { 'a practice pass': 'U P P F F F P A A P P', 'nothing named': 'U P P I I I I I I P P' },
+    awardRewardGrant: { 'a practice pass': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
     revokeRewardGrant: { 'a missing grant': 'U P P N N N N N N P P', 'nothing named': 'U P P I I I I I I P P' },
     undoPracticePassRedemption: { 'a missing redemption': 'U P P N N N N N N P P', 'nothing named': 'U P P I I I I I I P P' },
     undoLatePassUse: { 'a missing use': 'U P P N N N N N N P P', 'nothing named': 'U P P I I I I I I P P' },
-    allowLatePassAfterSolutions: { 'the assignment': 'U P P F F F P A A P P', 'nothing named': 'U P P I I I I I I P P' },
+    allowLatePassAfterSolutions: { 'the assignment': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
     setLatePassClassPolicy: { 'two a week': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
     getLatePassClassSummary: { 'the class': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
-    getStudentRewards: { 'the student': 'U P P F F F P A A P P', 'nothing named': 'U P P I I I I I I P P' },
+    getStudentRewards: { 'the student': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
     saveClassRewardCatalog: { 'one reward': 'U P P A A A P A A P P', 'a field it does not know': 'U P P I I I I I I P P' },
     resolveClassRewardRequest: { 'a missing request': 'U P P N N N N N N P P', 'nothing named': 'U P P I I I I I I P P' },
     redeemPracticePass: { 'the assignment': 'U P P P P P P P P F F', 'nothing named': 'U P P P P P P P P I I' },
     checkPracticePassUse: { 'the assignment': 'U P P P P P P P P A A', 'nothing named': 'U P P P P P P P P I I' },
-    checkLatePassUse: { 'the assignment': 'U P P P P P P P P F F', 'nothing named': 'U P P P P P P P P I I' },
+    checkLatePassUse: { 'the assignment': 'U P P P P P P P P A A', 'nothing named': 'U P P P P P P P P I I' },
     useLatePass: { 'the assignment': 'U P P P P P P P P F F', 'nothing named': 'U P P P P P P P P I I' },
     redeemClassReward: { 'a reward not on the list': 'U P P P P P P P P I I', 'nothing named': 'U P P P P P P P P I I' },
     syncStudentGrowthRewards: { 'the student': 'U P P P P P P P P A P', 'a class': 'U P P P P P P P P A P' },
@@ -91,7 +108,9 @@ test('rewardsFunctions: the eighteen callables, wrapped, behave exactly as befor
 // states are built by the platform's own functions, one after another, and
 // each writer is then proven, wrapped and as it was, from the state it needs.
 const SYNCED = Object.freeze({
-  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER },
+  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT },
   // The roster agrees with the class: the student's stored teacher is its teacher of record.
   'grades/u-ada': { classId: 'c1', classPeriod: '1', assignedTeacherEmail: TEACHER, firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101', gradesByAssignment: {} },
   'assignments/a1': assignment({
@@ -156,4 +175,41 @@ test('rewardsFunctions: which functions reached a write in this proof, and why t
     'reverseClassPointAward', 'revokeRewardGrant', 'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse',
     'undoPracticePassRedemption', 'useLatePass',
   ]);
+});
+
+test('rewardsFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
+  // A student is a caller of the district because their class is stamped (as the backfill stamps every class
+  // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
+  // the same student is refused, in the class's words, before anything is written.
+  assert.deepEqual(await asShippedWithClassUnstamped(REWARDS, 'syncStudentGrowthRewards', {}, STUDENTS['student of the class'], rewardsDb().snapshot(), 'classes/c1'), { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false });
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with its
+  // wrapped run as before. For every caller of the district (signed in or not, teacher, administrator, student)
+  // nothing differs: the same answer, database, log, requests and touches. What differs is only a caller whose sign-
+  // in names a district the platform does not have: now refused with the district's refusal, writing nothing (before,
+  // refused later by another check, or answered).
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    // 'database': before R2 this teacher's grant is written (the roster agrees with the class), as shipped it is refused.
+    'awardRewardGrant a practice pass, teacher, unknown district': ['answer', 'database', 'touches'],
+    'awardRewardGrant a practice pass, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'revokeRewardGrant a missing grant, teacher, unknown district': ['answer', 'touches'],
+    'revokeRewardGrant a missing grant, root administrator, unknown district': ['answer', 'touches'],
+    'undoPracticePassRedemption a missing redemption, teacher, unknown district': ['answer', 'touches'],
+    'undoPracticePassRedemption a missing redemption, root administrator, unknown district': ['answer', 'touches'],
+    'undoLatePassUse a missing use, teacher, unknown district': ['answer', 'touches'],
+    'undoLatePassUse a missing use, root administrator, unknown district': ['answer', 'touches'],
+    'allowLatePassAfterSolutions the assignment, teacher, unknown district': ['answer', 'touches'],
+    'allowLatePassAfterSolutions the assignment, root administrator, unknown district': ['answer', 'touches'],
+    'setLatePassClassPolicy two a week, teacher, unknown district': ['answer', 'database', 'touches'],
+    'setLatePassClassPolicy two a week, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'saveClassRewardCatalog one reward, teacher, unknown district': ['answer', 'database', 'touches'],
+    'saveClassRewardCatalog one reward, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'resolveClassRewardRequest a missing request, teacher, unknown district': ['answer', 'touches'],
+    'resolveClassRewardRequest a missing request, root administrator, unknown district': ['answer', 'touches'],
+    'redeemPracticePass the assignment, student of the class, unknown district': ['answer', 'touches'],
+    'checkPracticePassUse the assignment, student of the class, unknown district': ['answer', 'touches'],
+    'checkLatePassUse the assignment, student of the class, unknown district': ['answer', 'touches'],
+    'useLatePass the assignment, student of the class, unknown district': ['answer', 'touches'],
+  });
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {}, `each is refused with "${NOT_IN_A_DISTRICT}" and writes nothing`);
+  assert.equal(Object.keys(unknownDistrictCasesAsShipped()).length, AS_SHIPPED_DIFFERENCES.size, 'every difference is such a caller');
 });

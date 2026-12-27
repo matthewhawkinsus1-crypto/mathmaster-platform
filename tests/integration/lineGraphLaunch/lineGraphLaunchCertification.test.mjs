@@ -67,6 +67,7 @@ const { createDeviceFarm } = await import('../support/deviceFarm.mjs');
 const { closeScenario } = await import('../support/launchScenarioClose.mjs');
 const { createSimHost } = await import('../support/liveChallengeSimHost.mjs');
 const { LINE_PLAN } = await import('../support/liveChallengeSimLineRound.mjs');
+const { CURRENT_DISTRICT_ID } = await import(path.join(repo, 'functions/shared/districtProfileData.mjs'));
 const db = admin.firestore();
 
 const SPRINT_CLASS = Number(process.env.LINE_LAUNCH_SPRINT) || 30;
@@ -131,7 +132,11 @@ const classFor = (key, size) => ({
   students: Array.from({ length: size }, (_, index) => `ll-${key}-s${String(index + 1).padStart(2, '0')}`),
 });
 const seedClass = async (entry) => {
-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.key, name: `Line ${entry.key}` });
+  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.key, name: `Line ${entry.key}`,
+    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
+    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+    district: CURRENT_DISTRICT_ID,
+  });
   const batch = db.batch();
   entry.students.forEach((studentId, index) => batch.set(db.collection('grades').doc(studentId), {
     assignedTeacherEmail: entry.teacher, classId: entry.classId, classPeriod: entry.key, firstName: `Line${index + 1}`, lastName: entry.key,

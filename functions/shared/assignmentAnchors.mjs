@@ -6,9 +6,11 @@
 //   scripts/lib/districtAnchors.mjs    ANCHOR_ROWS.assignments: what the backfill stamps it with
 //
 // An assignment's district is given by its classes (classes/{id} for each of assignedClassIds) and by every
-// teacher it names (assignmentTeachers). Every one must give a district, and the same one. An assignment in
-// no class has no district (a library assignment: refused by the server, listed noClasses by the backfill),
-// whoever it names.
+// teacher it names (assignmentTeachers). For the backfill every one must give a district, and the same one,
+// and an assignment in no class has none (listed noClasses). The server's triggers judge them a little
+// differently since the lead's ruling of 2026-12-21 (functions/lib/districtRequest.js
+// assignmentAnchorsDistrict): a named teacher who gives no district is no evidence against the classes', and
+// in no class, while knownDistrictsFromRecords is off and one district is listed, it is that district.
 //
 // assignedClassIds is a field a teacher's browser can write. The rules must keep a teacher to their own
 // district's classes (the F1 position): a pointer alone must not be able to move an assignment, and where a

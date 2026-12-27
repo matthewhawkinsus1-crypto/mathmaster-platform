@@ -266,12 +266,21 @@ test('a teacher gives a Late Pass with an end date; never one without; never in 
 test('a student, or nobody signed in, is refused by every teacher callable before any store runs', async () => {
   const require = createRequire(new URL('../../functions/index.js', import.meta.url));
   const functions = require('./rewardsFunctions.js');
-  const student = { auth: { uid: 'u1', token: { role: 'student', studentId: 's1', email: 's1@school.org', email_verified: true } }, data: { classId: 'c1', useId: 'x', reason: 'r', enabled: true, openAtOnce: 1, perWeek: 2 } };
-  for (const name of ['setLatePassClassPolicy', 'getLatePassClassSummary', 'undoLatePassUse']) {
-    // eslint-disable-next-line no-await-in-loop
-    await assert.rejects(functions[name].run(student), (error) => error.code === 'permission-denied', name);
-    // eslint-disable-next-line no-await-in-loop
-    await assert.rejects(functions[name].run({ data: student.data }), (error) => error.code === 'unauthenticated', name);
+  // With requestDistrictFromAccount on, the request wrapper reads a label-less caller's own record (and a
+  // student's class) before the handler runs. There is no store here: the wrapper is handed one with no records,
+  // so the read is answered rather than failing (a failed read is now refused 'unavailable' at the wrapper).
+  const { standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = require('./lib/districtRequest.js');
+  const restore = [standInAccountRecordReaderForTest(async () => null), standInRecordAnchorReaderForTest(async () => null)];
+  try {
+    const student = { auth: { uid: 'u1', token: { role: 'student', studentId: 's1', email: 's1@school.org', email_verified: true } }, data: { classId: 'c1', useId: 'x', reason: 'r', enabled: true, openAtOnce: 1, perWeek: 2 } };
+    for (const name of ['setLatePassClassPolicy', 'getLatePassClassSummary', 'undoLatePassUse']) {
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(functions[name].run(student), (error) => error.code === 'permission-denied', name);
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(functions[name].run({ data: student.data }), (error) => error.code === 'unauthenticated', name);
+    }
+  } finally {
+    restore.reverse().forEach((undo) => undo());
   }
 });
 

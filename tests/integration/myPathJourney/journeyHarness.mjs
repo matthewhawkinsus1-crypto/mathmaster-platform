@@ -24,6 +24,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repo = path.resolve(here, '../../..');
 const requireFromFunctions = createRequire(path.join(repo, 'functions/package.json'));
@@ -153,7 +155,12 @@ export const MAX_POINTS = 50;
 
 /** Every document of the class: [path, data]. Students: { id, googleUserId?, profile? }. */
 export const classWorld = (students) => [
-  [`classes/${CLASS_ID}`, { classId: CLASS_ID, name: 'Journey Algebra', course: 'algebra1', courseLevel: 'onLevel', period: '3', teacherOfRecord: TEACHER.email, teacherEmail: TEACHER.email }],
+  // The class carries its district, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
+  // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+  [`classes/${CLASS_ID}`, {
+    classId: CLASS_ID, name: 'Journey Algebra', course: 'algebra1', courseLevel: 'onLevel', period: '3', teacherOfRecord: TEACHER.email, teacherEmail: TEACHER.email,
+    district: CURRENT_DISTRICT_ID,
+  }],
   ['settings/weeklyPathGoals', { byClass: { [CLASS_ID]: { sessions: WEEKLY_SESSIONS, selectionMode: 'automatic', dueDayOfWeek: 0, weekStartsOn: 1 } } }],
   ['pathCoverage/algebra1', { skills: { [SKILL]: { studentReady: true } } }],
   ['pathCoverage/grade8', { skills: { [PREREQ]: { studentReady: true } } }],

@@ -600,7 +600,7 @@ function requireStudent(request) {
 // THE ONLY TWO PLACES THAT WRITE SIGN-IN CLAIMS. Setting an account's claims
 // REPLACES all of them, so a claim one path forgets is wiped at that path's
 // next use: every path comes through here, and here the account's district
-// is added when that switch is on (signInClaimsFor; off as shipped, when the
+// is added when that switch is on (signInClaimsFor; on since R2. Off, the
 // claims are written exactly as given). `record` is the account's own staff
 // or roster record (its data). An empty `claims` clears the account.
 // tests/platform/districtSignInClaims.test.mjs holds that nothing else in the

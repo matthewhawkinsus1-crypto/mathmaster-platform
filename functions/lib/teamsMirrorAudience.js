@@ -7,9 +7,12 @@
  * The copy is TEAMS' own roster as last read, so a student who has left can
  * stay in it until the next read. Only a student MathMaster knows, and whom
  * the caller does not teach now, is taken out: a TEAMS student MathMaster has
- * no record of stays, as today.
+ * no record of stays, as today. A student number is unique only inside one
+ * district, so another district's student with the same number says nothing
+ * here (once requestDistrictFromAccount is on).
  */
 const { studentsTaughtNow } = require("./currentTeacher");
+const { inAnotherDistrictFor } = require("./districtRead");
 
 const text = (value) => String(value ?? "").trim();
 const chunksOf = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, index) => list.slice(index * size, (index + 1) * size));
@@ -34,13 +37,14 @@ async function departedDistrictIds(db, { teacherEmail, classId, sections }) {
   if (!others.length) return new Set();
   const variants = [...new Set(others.flatMap((sis) => ids.districtStudentIdVariants(sis)))];
   const [stored, accounts] = await Promise.all([
-    Promise.all(chunksOf(variants, 30).map((chunk) => db.collection("grades").where("sisStudentId", "in", chunk).select("sisStudentId", "mergedInto").get())),
+    Promise.all(chunksOf(variants, 30).map((chunk) => db.collection("grades").where("sisStudentId", "in", chunk).select("sisStudentId", "mergedInto", "district").get())),
     // A legacy record has no district id stored: its account id is the number.
-    Promise.all(chunksOf(variants, 300).map((chunk) => db.getAll(...chunk.map((id) => db.collection("grades").doc(id)), { fieldMask: ["sisStudentId", "mergedInto"] }))),
+    Promise.all(chunksOf(variants, 300).map((chunk) => db.getAll(...chunk.map((id) => db.collection("grades").doc(id)), { fieldMask: ["sisStudentId", "mergedInto", "district"] }))),
   ]);
+  const inAnotherDistrict = await inAnotherDistrictFor();
   const holders = new Map([...stored.flatMap((snapshot) => snapshot.docs), ...accounts.flat().filter((entry) => entry.exists)]
     .map((entry) => ({ id: entry.id, ...entry.data() }))
-    .filter((record) => !ids.isMergedStudentRecord(record))
+    .filter((record) => !inAnotherDistrict(record) && !ids.isMergedStudentRecord(record))
     .map((record) => [record.id, ids.canonicalDistrictStudentId(ids.effectiveDistrictStudentId(record))]));
   const taught = await studentsTaughtNow(db, teacherEmail, [...holders.keys()]);
   const known = new Set(holders.values());
