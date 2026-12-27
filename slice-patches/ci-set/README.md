@@ -341,7 +341,8 @@ later 1 and 1. (I could not make it red for 56 comparisons because my runs
 used the full Chromium, where that question leaves full screen alone.)
 
 Cause two, "the saved words are today's" while paused by the teacher. Each
-Back shows a notice for five seconds whose second line has the word "saved".
+Back shows a notice for ten seconds (corrected: I had written five) whose
+second line has the word "saved".
 On a busy machine it was still up in one view and gone in the other. 6 of 12
 unmended runs red here under load, with the headless shell.
 
@@ -387,3 +388,25 @@ Trees, each on the one before:
 
 Not run for 12 to 14: any workflow on GitHub, the whole platform suite, CI's
 own Playwright version (here 1.63).
+
+Audit seven on 13 and 14: TAKE both, no conditions. It made the first cause
+certain (one view's event 700 ms late: unmended red on the count and on the
+saved words, mended green), and found that an event later than the settle
+gives a red further on, not a false green. Three small points, taken up in:
+
+**15.** `15-secure-test-notice-words-compared.patch`, sha256
+`e0afbf760ca4e270468203778c24354077b3996cd9e1773774e769610ad192f8`, on 14. The secure Test's driver and its platform
+test. (1) The notice a Back leaves is read while it is certainly up, straight
+after the Backs, and its words compared between the views: before, a notice
+with other words in one view was green, mended or not (the audit planted
+"Nothing is saved at all."; with 15 that is red). (2) The full-screen check
+asks nothing of a Test the browser never put in full screen. (3) The comment
+says ten seconds. Whole driver 209 of 209 in each browser kind; 12 of 12
+under mixed load at 390 in the headless shell; platform test 2 of 2; lint 0.
+Planted in the product for (1): red, "the notice a Back leaves has today's words".
+
+Trees after 15: main `7205e19b49f0`, 12 to 15 by themselves
+`d07db177f4401b474ea17434a28ed7b53c7ad3f0`, after 01 to 15
+`9ff64e9b6d70c19d323f87ce6d3fdb60fdc930d2`; next main `54ecf00dc`, by
+themselves `8b1681fdbac2bd8cd71e8af8c11d6f09b88394eb`, after 01 to 15
+`362963b9690db96ca8217792f2f252074453b8fa`.
