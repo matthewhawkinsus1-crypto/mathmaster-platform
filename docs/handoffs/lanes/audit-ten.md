@@ -91,6 +91,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
+| Classroom: no automatic zero after a Recovery only, second version, `85d33365f601` (tree `a48374eb72d5`) on `7205e19b49f0` with `a9d3c04de6ac` | **TAKE** | All three changes made. Nothing owed. |
 | Classroom: no automatic zero after a Recovery only, `b47446f37f02` (tree `0150719a8f46`) on `7205e19b49f0` with `a9d3c04de6ac` | **TAKE WITH CHANGES** | The rule works in Classroom, TEAMS and Grade Export. A Recovery held for the teacher is not covered. |
 | District R2 joined to main, second cut, `81b6da6fcdaa` (tree `e427746b67db`) on `7205e19b49f0` | **TAKE** | All four changes are made and the four cases work. The moment a second district becomes active holds. One small test to add, not a condition. |
 | District R2 joined to main, `5ae623dc732d` (tree `912d9c053879`) on `7205e19b49f0` | **CHANGES** | Lessons with no label work through every stage. Four everyday cases that work on main do not work with R2 on: see below. |
@@ -181,7 +182,6 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
-- Grade Export now works out a lesson's current content for every student and part before asking whether there is a Recovery. For 150 students and 30 lessons it took about 1.5 to 1.9 seconds here, against 1.4 before. Asking about the Recovery first would avoid it.
 - District R2: a student already signed in keeps an unlabelled sign-in until they sign in again or the claims backfill runs. Only student goals need the label, and they are off.
 - **`functions-path-admin/lib/releaseService.js:48`** adds to `adminAuditLog` with no district label. Older than `d9b7ad8b57e4`; the stamping test does not read that folder.
 - **`scripts/lib/ciAreas.mjs` after #1016:** `newStudentViewHarness.mjs` is listed twice in one area (lines 317 and 329). Harmless.
@@ -1354,6 +1354,15 @@ Turning the flag on or off counts at the next PIN sign-in. A session already ope
 **Not run.** The full suite, which the lane is running, and a browser walk.
 
 **R2's final commit.** I approved `81b6da6fcdaa`. The final `7aaf620ee9d1` adds the change that holds an administrator to their own district. I read it and its tests ran green here, but I have not audited it.
+
+## Classroom sends no automatic zero after a Recovery only, second version (27 December): TAKE
+
+- **A held Recovery:** nothing is sent for the untouched parts, at the final date or after the teacher settles it.
+- **The row's label:** it now follows the message.
+- **Tests:** a held Recovery, a section zero, Live Challenge credit and a whole-assignment grade each have a case. I took each guard out and its case went red.
+- **The speed note** is done as well: the lesson's content is read only for a student with nothing but a Recovery.
+
+No test names removed, 8 added. The one edited row test now expects the new field: stricter. Ledger 0, lint 0, build 0, first load within its baseline. 183 related platform files: 2,483 pass, 0 fail, 2 skipped. Emulator: 36 pass. It merges cleanly with R2 at `7aaf620ee9d1`. The lane reports its full platform suite green; I did not run it, a browser walk, or a real Classroom course.
 
 ## Classroom sends no automatic zero after a Recovery only (27 December): TAKE WITH CHANGES
 
