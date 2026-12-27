@@ -229,7 +229,7 @@ Show me this list, each with yes or no:
 6. Step 3: nobody is on; I confirmed all three; nobody told me of a refused save since R3.
 7. `back.sh` stands ready in the second window.
 
-**One `no`: no switch today.** On another day begin again at step 1; `mkdir` then says `File exists`, which is fine then, and `names.sh` and `back.sh` stay as they are. Line 3 is made again after every new label. More than one hour since `hour-start.txt`: move the last run aside, and step 4 again.
+**One `no`: no switch today.** On another day begin again at step 1; `mkdir` then says `File exists`, which is fine then, and `names.sh` and `back.sh` stay as they are. Before step 4 move the earlier run aside ("Labelling a second time"), also if nothing was labelled: the count refuses to write over its old file. Line 3 is made again after every new label. More than one hour since `hour-start.txt`: move the last run aside, and step 4 again.
 
 ## 7. What would be written, and my yes (reads only)
 
