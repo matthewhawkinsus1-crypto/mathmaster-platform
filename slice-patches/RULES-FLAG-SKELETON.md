@@ -272,7 +272,7 @@ Line 7 reads READY. The log shows no refusal.
 
 ## When may the next step start?
 
-The next is a second district, or `claimRequired`; each has its own page. Show me the list, each with yes or no:
+The next is **R6** (`scopeJobWalks`), then R5 (`claimRequired`), then R7 (`knownDistrictsFromRecords`), then the record of the demo district. Each has its own page and its own yes. Show me the list, each with yes or no:
 
 1. Step 9 was right in all four, and line 7 is READY.
 2. The log of at least one hour after the switch is clean.

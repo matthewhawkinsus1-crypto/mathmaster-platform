@@ -2,11 +2,11 @@
 
 > **SKELETON, not a page to paste.** Written on 27 December from the last-three-switches lane's branch (its commit `48cfa8a324d9`; audit four: take). Every `<…>` is a blank, filled in when the commit is on `main`. A line that starts with **CHECK** is for the integrator or this lane and goes out before the owner sees the page. The lines that say STOP stay.
 
-> **Tried on 27 December** on that commit, on the test emulators with made-up records and a made-up administrator: step 2's report, READY with everything in order; NOT READY with one record without a label; and the check inside the release tool, alone, took the first report and refused one without the administrator's record. The functions' definitions were compared with R4's. **Not tried:** the release tool, not even its plan, the count of addresses, and anything against the real project.
+> **Tried on 27 December** on that commit, on the test emulators with made-up records and a made-up administrator: with the rules' switch on, step 2's report, READY with everything in order; NOT READY with one record without a label; and the check inside the release tool, alone, took the first report and refused one without the administrator's record. The functions' definitions were compared with R4's. **Not tried:** the release tool, not even its plan, the count of addresses, and anything against the real project.
 
 **This page is not a yes.** It releases R5, the switch `claimRequired`, on its own typed yes. It writes no record. Not run by anybody yet.
 
-The order of the last three is **R6, then R5, then R7**. **CHECK, the integrator:** before or after the rules' switch, `<WHICH>`.
+The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on.
 
 ## For the owner: what changes
 
@@ -21,7 +21,7 @@ The order of the last three is **R6, then R5, then R7**. **CHECK, the integrator
 |---|---|
 | Live before it | `<R6_COMMIT>`: R6 |
 | The commit to release | `<R5_COMMIT>` |
-| Its tree | in the lane it starts `aee26c0f9aa1`. **CHECK:** on `main` it will be another one if anything else was merged before it (the mended readiness line 6 will be); then this page is measured again |
+| Its tree | in the lane it starts `aee26c0f9aa1`. **CHECK:** **it will be another one on `main`:** the lane joins its set with the mended readiness line 6 and names the new tree. Then this page is measured again |
 | Pull requests, in order | `<R5_PULL_REQUESTS>` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/districtRequest.js`, `districtGuard.js`, `districtStamp.js`, `oneKnownDistrict.js` |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
@@ -91,7 +91,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 
 ```
 . ~/mathmaster-r5/names.sh && gcloud firestore indexes composite list --database='(default)' --project "$LIVE" --format=json > "$NOTES/indexes.json"
-. ~/mathmaster-r5/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect scopeJobWalks=true --expect claimRequired=true --json > "$NOTES/ready.json" ; echo "exit $?"
+. ~/mathmaster-r5/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --expect claimRequired=true --json > "$NOTES/ready.json" ; echo "exit $?"
 . ~/mathmaster-r5/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));for(const l of r.lines.filter((l)=>l.status==="not ready"||[1,2,6,7,8,9,10,11,21,23,24,25].includes(l.number)))console.log(l.number,l.status.toUpperCase(),l.topic,"|",l.why);console.log(r.checkedAt,r.ready?"READY":"NOT READY")'
 ```
 
@@ -104,7 +104,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 | **24**, every teacher's record | **READY** |
 | **25** | READY |
 | 10 | NOTED, with the words of R6's page |
-| 7 | as the integrator wrote: `<RULES SWITCH ON OR OFF>` |
+| **7** | **READY**, `platformFlags/districtTenancy.enforced is true, expected true`: the rules' switch is on. STOP otherwise |
 
 **STOP on anything else, and on any line that says NOT READY.** The report is good for today only.
 
@@ -181,7 +181,7 @@ Then step 2's three commands once more, with `ready-after.json` in the place of 
 
 **After this release the tool that pays late-pass bonuses needs `--district tx-desoto`.** Without it, it refuses.
 
-**The way back:** on a new yes, a release of `<R6_COMMIT>` through the integrator. An unmarked sign-in then counts as your district's again, whatever there is. **R5 must be off before any release that turns R2's switches off.** No record was changed, so there is nothing to undo in the records.
+**The way back:** on a new yes, a release of `<R6_COMMIT>` through the integrator. An unmarked sign-in then counts as your district's again, whatever there is. **R5 must be off before any release that turns R2's switches off.** No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
 
 ## When may the next R7 start?
 

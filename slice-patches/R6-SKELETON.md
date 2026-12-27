@@ -2,11 +2,11 @@
 
 > **SKELETON, not a page to paste.** Written on 27 December from the last-three-switches lane's branch (its commit `4fceb776818a` with the three patches after it, up to `30b90c2212a5`; audit four: take). Every `<…>` is a blank, filled in when the commit is on `main`. A line that starts with **CHECK** is for the integrator or this lane and goes out before the owner sees the page. The lines that say STOP stay.
 
-> **Tried on 27 December** on that commit, on the test emulators with made-up records and a made-up administrator: step 2's report, READY with everything in order; NOT READY with one record without a label. The functions' definitions were compared with R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+> **Tried on 27 December** on that commit, on the test emulators with made-up records and a made-up administrator: with the rules' switch on, step 2's report, READY with everything in order; NOT READY with one record without a label. The functions' definitions were compared with R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 **This page is not a yes.** It releases R6, the switch `scopeJobWalks`, on its own typed yes. It writes no record. Not run by anybody yet.
 
-The order of the last three is **R6, then R5, then R7**. **CHECK, the integrator:** before or after the rules' switch, `<WHICH>`.
+The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on.
 
 ## For the owner: what changes
 
@@ -18,9 +18,9 @@ The order of the last three is **R6, then R5, then R7**. **CHECK, the integrator
 
 | | |
 |---|---|
-| Live before it | `<COMMIT_BEFORE_R6>`: the release before it (R4, or `main` as it is then) |
+| Live before it | `<R4_COMMIT>`: R4. The mended line 6 came onto `main` after it, but was never released: it is a tool |
 | The commit to release | `<R6_COMMIT>` |
-| Its tree | in the lane it starts `5322817728c4`. **CHECK:** on `main` it will be another one if anything else was merged before it (the mended readiness line 6 will be); then this page is measured again |
+| Its tree | in the lane it starts `5322817728c4`. **CHECK:** **it will be another one on `main`:** the lane joins its set with the mended readiness line 6 and names the new tree. Then this page is measured again |
 | Pull requests, in order | `<R6_PULL_REQUESTS>` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), and `functions/lib/districtRequest.js`, which changes only what R7 turns on later |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
@@ -60,7 +60,7 @@ Expect a path for each, Node 22, and **nothing** from `env`. Write `~/mathmaster
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r6"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<COMMIT_BEFORE_R6>'
+export OLD='<R4_COMMIT>'
 export NEW='<R6_COMMIT>'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
@@ -84,13 +84,13 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r6/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `5322817728c4`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<COMMIT_BEFORE_R6>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `5322817728c4`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<R4_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
 ```
 . ~/mathmaster-r6/names.sh && gcloud firestore indexes composite list --database='(default)' --project "$LIVE" --format=json > "$NOTES/indexes.json"
-. ~/mathmaster-r6/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect scopeJobWalks=true --json > "$NOTES/ready.json" ; echo "exit $?"
+. ~/mathmaster-r6/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --json > "$NOTES/ready.json" ; echo "exit $?"
 . ~/mathmaster-r6/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));for(const l of r.lines.filter((l)=>l.status==="not ready"||[1,2,6,7,8,9,10,11,21,23,24,25].includes(l.number)))console.log(l.number,l.status.toUpperCase(),l.topic,"|",l.why);console.log(r.checkedAt,r.ready?"READY":"NOT READY")'
 ```
 
@@ -102,7 +102,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 | **10** | NOTED, with the words `every record in the collections the scheduled jobs walk carries an active district, exactly, or none`. This line never says READY. **NOT READY, or other words: STOP.** "Or none" is why line 3 counts too |
 | **11** | **READY** |
 | **25** | **READY**, `all 7 are in the project's list and built`. `not read`, missing or still being built: STOP; without its index a job fails at its first run |
-| 7 | as the integrator wrote: `<RULES SWITCH ON OR OFF>` |
+| **7** | **READY**, `platformFlags/districtTenancy.enforced is true, expected true`: the rules' switch is on. STOP otherwise |
 
 **STOP on anything else, and on any line that says NOT READY.** The report is good for today only.
 
@@ -166,7 +166,7 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 
 Then step 2's three commands once more, with `ready-after.json` in the place of `ready.json`. The same answers.
 
-**The way back:** on a new yes, a release of `<COMMIT_BEFORE_R6>` through the integrator. The jobs then look at every record again. No record was changed, so there is nothing to undo in the records.
+**The way back:** on a new yes, a release of `<R4_COMMIT>` through the integrator. The jobs then look at every record again. No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
 
 ## When may the next R5 start?
 
