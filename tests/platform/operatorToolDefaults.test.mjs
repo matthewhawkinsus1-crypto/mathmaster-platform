@@ -54,6 +54,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/purge-district-data.mjs': 'refuses',
   'scripts/count-leftover-accounts.mjs': 'refuses',
   'scripts/purge-students.mjs': 'refuses',
+  'scripts/repair-match-recognitions.mjs': 'refuses',
   // An offline dry run from the lesson file, which writes its report under
   // recovery-reports/ (git-ignored) in this repository: not run here, so the
   // test leaves no file behind. It opens no project without --project.
