@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **In the fixed order, after rows 65, 66, the fourth set, the eleven, row 30 and row 60** (tree `dca25390fcb3`, main `7205e19b49f0`)**:** solver lane, SOLVER-SUPPORT-5C `f4662a646453…`, head `15a37f9f54`; the fourteen end at `126546b38449`, in one step with their records `3cc839892807` | **CONFIRMED: records only.** Every tree is mine, rebuilt from main, and the lane's. No added or removed line of code, test or note differs from `2b6f77197ba5`. Ledger 0 from that base in one step; 306 tests, 0 fail. From main in one step it is 1, for row 60's Bell Schedule |
 | Ruling, main `7205e19b49f0`: the same step, 4 of 193 red with UNCHANGED-QUESTION-KEEPS-WORK `a228a77881dc` | **Not the patch's.** My six runs, three with it and three without, are all green. The lane's runs are in: **my TAKE is met.** CI's own job on the merge must still be green |
 | Ruling, main `7205e19b49f0`: `newStudentViewSecureTest.mjs`, 2 of 193 red with ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f` | **Not the patch's.** The lane's jobs are in and its emulator suites are green: **my TAKE is met.** CI's own job on the merge must still be green |
 | **On the new main's order, after row 71:** question screen lane, row 70, DRAFT-SAVED-ONLY-WHEN-TYPED `ced062a11c09…`, tree `d9a3a09b335a` | **TAKE**, once the owner says yes and the lane's jobs are green. The matter I named is answered. Replaces `646d7d8bcc13` |
