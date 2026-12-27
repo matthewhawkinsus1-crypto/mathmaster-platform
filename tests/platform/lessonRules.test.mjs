@@ -82,7 +82,7 @@ test('OFF as shipped: the switch is false, every lesson has the very object of t
 });
 
 test("today's rules, in plain numbers, and each allowed by its own list", () => {
-  assert.deepEqual({ ...TODAY_RULES }, { latePointsEachDay: 0, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, latePassSections: 'both' });
+  assert.deepEqual({ ...TODAY_RULES }, { latePointsEachDay: 0, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, recoveryOffered: true, recoveryWarmupMost: 85, recoveryExitTicketMost: 90, classworkPracticeTries: 'three', latePassSections: 'both' });
   LESSON_RULES_LIST.forEach(({ id, today, allows }) => { assert.ok(allows(today), id); assert.ok(!allows(String(today)) || typeof today === 'string', id); });
 });
 

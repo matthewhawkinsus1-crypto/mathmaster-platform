@@ -109,7 +109,13 @@ async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, class
       db, studentId, studentData, classRecord, serverProfiles: profiles, schedules, displayCodes: retentionCodes, now, plannerOptions,
     })
     : new Map();
+  // How this week's grade is made, as it was chosen when the week began (Q601). Today's mix is null, and is not stored.
+  const { classRulesOn } = await import("../shared/teachingSettingsSwitch.mjs");
+  const grading = classRulesOn()
+    ? await (await import("../shared/weeklyPathMix.mjs")).weeklyPathMixAt(db, { classId: classRecord?.classId, teacher: classRecord?.teacherOfRecord, weekKey: goal?.weekKey })
+    : null;
   return {
+    ...(grading ? { grading } : null),
     requestedSessions,
     shortWeekReason,
     plannedSessions,

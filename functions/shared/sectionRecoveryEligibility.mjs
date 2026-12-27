@@ -188,6 +188,12 @@ export const evaluateSectionRecoveryEligibility = ({
   mastery = null,
   record = null,
 } = {}) => {
+  // A class with Recovery off keeps the make-up after an excused absence (classRules.mjs).
+  if (globalThis.__CLASS_RULES__ !== false && policy?.excusedOnly && !policy.enabled && attendance?.excused) {
+    return evaluateSectionRecoveryEligibility({
+      section, policy: { ...policy, enabled: true }, original, opportunity, warmupDelivery, attendance, readiness, mastery, record,
+    });
+  }
   const normalizedPolicy = policy?.version ? policy : normalizeRecoveryPolicy(policy || {});
   const sectionPolicy = normalizedPolicy[section];
   const type = attendance?.excused ? RECOVERY_TYPE.EXCUSED_MAKE_UP : RECOVERY_TYPE.RECOVERY;

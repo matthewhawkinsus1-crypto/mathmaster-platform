@@ -34,6 +34,7 @@
  * conflict: Firestore retries the later one, which then sees the first's
  * open window and is refused (tests/platform/latePassConcurrency.test.mjs).
  */
+import { withClassRules } from './classRulesOnLesson.mjs';
 import { LATE_PASS_SOLUTION_UNLOCKS_COLLECTION } from './solutionsOpened.mjs';
 import { createHash } from 'node:crypto';
 import { FieldPath, FieldValue } from 'firebase-admin/firestore';
@@ -400,7 +401,7 @@ export const decideLatePassUse = ({
       manuallyClosed: (facts.manuallyClosedRoles || []).includes(role),
       complete: (role === 'practice' && practiceExcused)
         || practiceGradedByTeacher(gradeData, assignmentKey, role, indices)
-        || (sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment, questions: runtimeQuestions, role, indices }))
+        || (sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment: withClassRules(assignment, gradeData?.classId), questions: runtimeQuestions, role, indices }))
           && !(chosenOn && hasLatePoints(tracker, indices))),
     }));
 

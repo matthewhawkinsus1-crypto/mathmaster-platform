@@ -2757,7 +2757,7 @@ export const LessonPreflightModal = ({
 
   const RENDERERS = { details: renderDetails, classes: renderClasses, delivery: renderDelivery, check: renderCheck };
   if (globalThis.__TEACHING_SETTINGS__ && !isUpdateMode) {
-    RENDERERS.classes = () => <>{renderClasses()}<Suspense fallback={null}><ReviewStartingValues classes={activeClassChoices} draft={draft} setDraft={setDraft} roles={activityRoles} hasTest={activityRoles.includes('test') || isTestCycleAssignment(effectiveAssignmentV5)} /></Suspense></>;
+    RENDERERS.classes = () => <>{renderClasses()}<Suspense fallback={null}><ReviewStartingValues classes={activeClassChoices} draft={draft} setDraft={setDraft} assignment={workingAssignmentV5} setAssignment={setWorkingAssignmentV5} roles={activityRoles} hasTest={activityRoles.includes('test') || isTestCycleAssignment(effectiveAssignmentV5)} /></Suspense></>;
   }
 
   return (

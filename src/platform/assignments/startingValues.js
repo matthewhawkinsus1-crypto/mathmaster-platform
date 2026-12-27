@@ -112,3 +112,23 @@ export const classesStartingDifferently = (classIds, valuesOf, roles = []) => {
   const own = valuesOf(first);
   return others.filter((classId) => reviewDiffers(valuesOf(classId), own, roles));
 };
+
+/*
+ * A NEW TEST'S RETEST (step 3; Q602): who may take one, and the most it can
+ * earn. They are in the Test's own policy, not in the review's boxes, so they
+ * are filled into the reviewed assignment by the same rule: a value that still
+ * holds what was filled last is the class's to fill, any other is the
+ * teacher's, or the file's. `last` is { below, most }.
+ */
+export const RETEST_TODAY = Object.freeze({ below: 70, most: 70 });
+export const retestFilling = (values) => ({ below: values.retestBelow ?? 70, most: values.retestMost ?? 70 });
+/** Answers { assignment, last }: the same assignment when nothing changed. */
+export const fillRetest = (assignment, last, next) => {
+  const policy = assignment?.assessmentPolicy;
+  if (policy?.mode !== 'testCycle') return { assignment, last };
+  const held = { below: policy.passingScore ?? 70, most: policy.retest?.maxRecordedGrade ?? 70 };
+  const filled = { below: held.below === last.below ? next.below : held.below, most: held.most === last.most ? next.most : held.most };
+  const remembered = { below: held.below === last.below ? next.below : last.below, most: held.most === last.most ? next.most : last.most };
+  if (filled.below === held.below && filled.most === held.most) return { assignment, last: remembered };
+  return { assignment: { ...assignment, assessmentPolicy: { ...policy, passingScore: filled.below, retest: { ...policy.retest, maxRecordedGrade: filled.most } } }, last: remembered };
+};

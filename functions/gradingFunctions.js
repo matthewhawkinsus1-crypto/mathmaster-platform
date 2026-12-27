@@ -238,7 +238,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       return retire("invalid-context", assignmentSnapshot.exists ? "missing-grade-record" : "missing-assignment");
     }
 
-    const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
+    const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, authoritativeStudentClassId(gradeSnapshot.data() || {}));
     // Whether this record is written split (settings/serverGrading.splitGradeRecords,
     // or a grades document near the cap), measured on the document as stored.
     const storedGradeData = gradeSnapshot.data() || {};
@@ -507,7 +507,7 @@ async function turnInOneSectionRecovery({ db, ref, schedule, classPeriodCache, n
     };
     const { INVALID, NOTHING_SAVED, TURNED_IN } = turnIn.RECOVERY_TURN_IN_STATUS;
     if (!assignmentSnapshot.exists || !gradeSnapshot.exists) return retire(INVALID, assignmentSnapshot.exists ? "missing-grade-record" : "missing-assignment");
-    const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
+    const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, authoritativeStudentClassId(gradeSnapshot.data() || {}));
     const gradeData = await hydrateGradeData({ transaction, gradeRef, gradeData: gradeSnapshot.data() || {}, assignmentIds: [assignmentId] });
     const classId = authoritativeStudentClassId(gradeData);
     // What advanceSectionRecovery refuses, this never turns in. Either can be undone.
@@ -829,6 +829,9 @@ exports.countReleasedResults = onDocumentWritten(
 const answerHistory = () => require("./lib/studentAnswerHistoryStore");
 
 let submissionIngestionModule = null;
+// A lesson as its class was given it: Recovery and tries (classRules.mjs). The same object with CLASS_RULES off.
+const classRulesOnLesson = () => import("./shared/classRulesOnLesson.mjs");
+
 async function submissionIngestion() {
   if (!submissionIngestionModule) {
     submissionIngestionModule = await import("./shared/submissionIngestion.mjs");
@@ -941,7 +944,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     }
 
     const assignment = assignmentSnapshot.exists
-      ? { id: assignmentSnapshot.id, ...assignmentSnapshot.data() }
+      ? (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, held ? previous.classId : authoritativeStudentClassId(gradeSnapshot.exists ? gradeSnapshot.data() || {} : {}))
       : null;
     // The whole record of this assignment's questions: the summary joined to
     // its stored detail, read in this transaction (attempt policy compares the
@@ -1674,7 +1677,9 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
   const classId = authoritativeStudentClassId(preGradeData);
   const classPeriod = await resolveCheckpointClassPeriod(db, classId, preGradeData, new Map());
   let supportEvents = null;
-  if (RECOVERY_ACTIONS_WITH_ATTENDANCE.has(action)) {
+  // Where the class has Recovery only after an excused absence, practice needs to know of one too.
+  const excusedOnly = (await classRulesOnLesson()).withClassRules(preAssignment.data() || {}, classId).gradingPolicy?.recovery?.excusedOnly === true;
+  if (RECOVERY_ACTIONS_WITH_ATTENDANCE.has(action) || excusedOnly) {
     const deadlines = await import("./shared/sectionDeadline.mjs");
     const preAssignmentData = { id: preAssignment.id, ...preAssignment.data() };
     const dateKey = section === "warmup"
@@ -1715,7 +1720,7 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
       ]);
       if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment is no longer available.");
       if (!gradeSnapshot.exists) throw new HttpsError("failed-precondition", "Your class record is not ready yet.");
-      const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
+      const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, authoritativeStudentClassId(gradeSnapshot.data() || {}));
       // The records whole: recovery reads their family pins and practice evidence,
       // stored beside the grades document (gradeEntryStorage.mjs).
       const gradeData = await hydrateGradeData({ transaction, gradeRef, gradeData: gradeSnapshot.data() || {}, assignmentIds: [assignmentId] });
@@ -1899,7 +1904,7 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
       if (!authLib.isRootAdminEmail(teacherEmail) && !ownsClass) {
         throw new HttpsError("permission-denied", "Only this student's teacher of record may resolve this Recovery.");
       }
-      const assignment = { id: assignmentSnap.id, ...assignmentSnap.data() };
+      const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnap.id, ...assignmentSnap.data() }, classId);
       if (!authLib.isRootAdminEmail(teacherEmail) && !studentMatchesAssignmentAudience({ assignment, classId })) {
         throw new HttpsError("permission-denied", "This assignment is not assigned to the student's current class.");
       }

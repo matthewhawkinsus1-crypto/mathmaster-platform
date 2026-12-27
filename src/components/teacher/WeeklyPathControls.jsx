@@ -248,7 +248,7 @@ export default function WeeklyPathControls({
           Completion and academic profile are separate columns on purpose. A student can be
           above level and still not doing the work, and a student can be doing every session
           and still need help — collapsing the two into one number hides both facts. The weekly
-          grade is 80% completion and 20% quality by default; mastery remains separate.
+          grade is 80% completion and 20% quality{globalThis.__CLASS_RULES__ ? ' unless you chose another mix in How new lessons start' : ' by default'}; mastery remains separate.
         </p>
         {progressLoading && <div style={{ margin: '-4px 0 10px', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Loading completed Path sessions…</div>}
         {progressTruncated && (

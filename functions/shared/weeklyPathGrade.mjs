@@ -385,6 +385,10 @@ export const gradeWeeklyGoal = ({
   policy = null,
   now = Date.now(),
 } = {}) => {
+  // The mix this week was begun with, frozen on it by the server (step 3 of the teacher settings; Q601).
+  if (globalThis.__CLASS_RULES__ !== false && !policy && goal?.grading) {
+    return gradeWeeklyGoal({ goal, completions, policy: goal.grading, now });
+  }
   const rules = policy ? normalizeGradingPolicy(policy) : (goal?.settings?.grading || normalizeGradingPolicy());
   const progress = evaluateWeeklyGoalProgress({ goal, completions, now });
   const frozen = Boolean(goal?.dueAt && now > Number(goal.dueAt));
@@ -461,6 +465,15 @@ export const weeklyDueDayName = (goal = null, { timeZone = WEEK_TIME_ZONE } = {}
   return Number.isInteger(configured) && configured >= 0 && configured <= 6 ? DUE_DAY_NAMES[configured] : null;
 };
 
+/** A class's own mix, in words for a student or a teacher; null for a week with today's. */
+export const weeklyMixWords = (goal) => {
+  if (!goal?.grading) return null;
+  const { completionWeight, qualityWeight } = normalizeGradingPolicy(goal.grading);
+  return qualityWeight
+    ? `Finishing your sessions is ${Math.round(completionWeight * 100)}% of it, and how well you do is ${Math.round(qualityWeight * 100)}%.`
+    : 'All of it is for finishing your sessions.';
+};
+
 /*
  * THE WEEK'S GRADE, IN WORDS A STUDENT CAN ACT ON.
  *
@@ -525,6 +538,10 @@ export const describeWeeklyGradeForStudent = ({
       : `Finish ${remaining} more session${remaining === 1 ? '' : 's'} to earn at least ${floor}.`;
 
   const dueDay = weeklyDueDayName(goal);
+  if (globalThis.__CLASS_RULES__ !== false && goal.grading && !policy) {
+    const described = describeWeeklyGradeForStudent({ goal, completions, policy: goal.grading, now });
+    return { ...described, teacherNote: `${described.teacherNote} ${weeklyMixWords(goal)}` };
+  }
 
   return {
     // The same number the gradebook will carry, out of 100.

@@ -12,6 +12,7 @@
  * is recorded in `window.__mmHarness.unimplementedCalls`, which every journey
  * reports as a finding. Give the harness a fake when a journey needs one.
  */
+import { withClassRules } from '../../../functions/shared/classRulesOnLesson.mjs';
 import { extensionReasonsByAssignment } from '../../../functions/shared/extensionReasons.mjs';
 import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '../../../functions/shared/collapsedQuestionRepair.mjs';
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
@@ -294,7 +295,7 @@ const harnessRecoveryContext = ({ studentId, assignmentId, section, action = 'st
   const gradeData = harnessStore.get(`grades/${studentId}`) || {};
   return recoveryContextFor({
     misconceptionRecords: ['status', 'practice'].includes(action) ? harnessMisconceptionRecords({ studentId, assignmentId }) : null,
-    assignment: { id: assignmentId, ...stored },
+    assignment: withClassRules({ id: assignmentId, ...stored }, gradeData.classId),
     gradeData,
     studentId,
     section,

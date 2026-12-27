@@ -124,12 +124,14 @@ function longGameFor({ modules, answer, sis, reportCards = [], classState = {} }
 }
 
 /** Each assignment's Recovery and retest caps, read once and kept for five minutes. */
-async function loadTeamsCaps({ db, assignmentIds, now, cache, modules }) {
+async function loadTeamsCaps({ db, assignmentIds, classId = null, now, cache, modules }) {
   const caps = {};
+  // A class's own Recovery rules, on the lesson since it was given (classRules.mjs).
+  const { withClassRules } = await import("../shared/classRulesOnLesson.mjs");
   await Promise.all(assignmentIds.map(async (assignmentId) => {
-    caps[assignmentId] = await cached(cache.caps, assignmentId, CAPS_CACHE_MS, now, async () => {
+    caps[assignmentId] = await cached(cache.caps, `${classId || ""}/${assignmentId}`, CAPS_CACHE_MS, now, async () => {
       const assignment = await db.collection("assignments").doc(assignmentId).get();
-      return capsOfAssignment(assignment.exists ? assignment.data() || {} : null, modules);
+      return capsOfAssignment(assignment.exists ? withClassRules(assignment.data() || {}, classId) : null, modules);
     });
   }));
   return caps;
@@ -187,7 +189,7 @@ async function loadMyTeamsPlan({ db, studentId, now, cache, modules, copyDoc, re
   });
   if (plan.nothing) return { nothing: plan.nothing };
 
-  const caps = await loadTeamsCaps({ db, assignmentIds: plan.capAssignmentIds, now, cache, modules });
+  const caps = await loadTeamsCaps({ db, assignmentIds: plan.capAssignmentIds, classId, now, cache, modules });
   return {
     classId, classRef, studentId: id, targetKeyOf: plan.targetKeyOf, finish: (options) => plan.finish(caps, options),
     // Read already: handed to the Late Pass step so it reads neither again.

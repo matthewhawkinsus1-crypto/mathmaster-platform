@@ -27,6 +27,7 @@ export function useAssignmentListeners({
   useEffect(() => {
     if (user?.role === 'student' && user.id) {
       studentViewerRef.current = { studentId: user.id, profile: user.profile || null, timingProfile: user.timingProfile || null };
+      if (globalThis.__CLASS_RULES__) studentViewerRef.current.classId = user.classId;
       publishStudentAssignments();
     } else if (user?.role === 'teacher') {
       publishTeacherAssignments();
@@ -54,6 +55,7 @@ export function useAssignmentListeners({
           const keptFromClassLeft = priorWorkFromClassLeft({ classAssignments: studentClassAssignmentsRef.current, classId: user.classId, workedIds: studentWorkedIds });
           if (keptFromClassLeft.length) studentPriorWorkAssignmentsRef.current = mergeStudentAssignments(studentPriorWorkAssignmentsRef.current, keptFromClassLeft);
           studentClassAssignmentsRef.current = classAssignments;
+          if (globalThis.__CLASS_RULES__) studentViewerRef.current.classId = user.classId;
           publishStudentAssignments();
           // A teacher DOL unlock is an assignment update; see below.
           setNow(Date.now());

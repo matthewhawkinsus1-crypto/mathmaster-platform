@@ -38,7 +38,7 @@ export const classesGivenAndTaken = (before, after) => {
 };
 
 /** One settings record's values as they stood at a moment: what was changed after it is put back, the newest first. */
-const valuesAt = async (transaction, ref, at) => {
+export const valuesAt = async (transaction, ref, at) => {
   const snapshot = await transaction.get(ref);
   const record = snapshot.exists ? snapshot.data() || {} : {};
   if (!record.updatedAt || record.updatedAt <= at) return record.values;

@@ -7,8 +7,8 @@
  * list, so what a teacher reads is what the server checks. `inventory` is the
  * row of the design's table A.
  *
- * STARTING VALUES: what a NEW lesson begins with, and (step 4, behind its own
- * switch) the rules it is given with. Nothing here is read for a lesson that
+ * STARTING VALUES: what a NEW lesson begins with, and (steps 3 and 4, each behind
+ * its own switch) the rules it is given with. Nothing here is read for a lesson that
  * exists: a rule that marks an answer is read off the lesson (lessonRules.mjs).
  *
  * WHAT NEVER GOES IN THE LIST (part 2): privacy, who may read a record and for
@@ -23,7 +23,7 @@
  *
  * Pure: no Firebase, no clock.
  */
-import { latePointsOn } from './teachingSettingsSwitch.mjs';
+import { classRulesOn, latePointsOn } from './teachingSettingsSwitch.mjs';
 
 const SECTIONS = Object.freeze([
   // role, name, on today, questions today, version today
@@ -59,11 +59,22 @@ const pick = (id, inventory, group, name, sentence, today, options, touchesGrade
   id, inventory, group, name, sentence, kind: 'choice', options, touchesGrade, today,
 });
 
+const RECOVERY = Object.freeze([choice(true, 'Students can earn one'), choice(false, 'Only after an excused absence')]);
+const TRIES = Object.freeze([choice('three', '3 tries on each question'), choice('unlimited', 'As many tries as they need')]);
+
 export const TEACHING_SETTING_GROUPS = Object.freeze([
   Object.freeze({ id: 'dates', title: 'Dates', note: 'Tests keep their own dates: a lesson with a Test starts with MathMaster’s usual dates and minutes.' }),
   Object.freeze({ id: 'sections', title: 'Sections and questions' }),
   Object.freeze({ id: 'opening', title: 'Classwork and Practice' }),
   Object.freeze({ id: 'minutes', title: 'Warm-Up and exit ticket minutes' }),
+  ...(classRulesOn() ? [
+    Object.freeze({
+      id: 'chances', title: 'Second chances and tries',
+      note: 'A lesson keeps the rules it was given with, so these cannot be changed on it. A second chance never lowers a grade, and an excused absence can always earn 100.',
+    }),
+    Object.freeze({ id: 'path', title: 'Weekly Path grade', note: 'A week keeps the mix it began with: a change counts from the next week. A student who finishes every session gets at least 80.' }),
+    Object.freeze({ id: 'retest', title: 'Retests', note: 'A new Test starts with these, and you can change them on it. A retest only ever replaces a lower grade.' }),
+  ] : []),
   ...(latePointsOn() ? [Object.freeze({
     id: 'late', title: 'Points off for late work',
     note: 'A lesson keeps the rules it was given with, so these cannot be changed on it. Extra time, an absence extension, a Late Pass and days school is closed never cost a student points. Warm-Ups, exit tickets and Tests are left out.',
@@ -90,6 +101,16 @@ export const TEACHING_SETTINGS_LIST = Object.freeze([
   number('warmupClosesAfter', 'S26', 'minutes', 'Warm-Up closes after class starts', 'The Warm-Up closes this many minutes after class starts.', 10, { min: 1, max: 60, unit: 'minutes', touchesGrade: true }),
   number('exitTicketMinutes', 'S27', 'minutes', 'Time for the exit ticket', 'Students have this many minutes to work on the exit ticket.', 10, { min: 1, max: 20, unit: 'minutes', touchesGrade: true }),
   number('exitTicketClosesBefore', 'S28', 'minutes', 'Exit ticket closes before the bell', 'The exit ticket closes this many minutes before the bell.', 5, { min: 0, max: 15, unit: 'minutes', touchesGrade: true, zero: 'at the bell' }),
+  // Step 3. Rules the code already had. The first four are lessonRules.mjs's, with the same ids and limits.
+  ...(classRulesOn() ? [
+    pick('recoveryOffered', 'S50', 'chances', 'Recovery', 'Whether a student who practices can try a missed Warm-Up or exit ticket again.', true, RECOVERY, true),
+    number('recoveryWarmupMost', 'S51', 'chances', 'The most a Warm-Up Recovery can earn', 'A higher score than this counts as this.', 85, { min: 50, max: 100, unit: 'percent', touchesGrade: true }),
+    number('recoveryExitTicketMost', 'S51', 'chances', 'The most an exit ticket Recovery can earn', 'A higher score than this counts as this.', 90, { min: 50, max: 100, unit: 'percent', touchesGrade: true }),
+    pick('classworkPracticeTries', 'S30', 'chances', 'Tries in Classwork and Practice', 'How many tries a student has on each Classwork and Practice question. Warm-Ups, exit tickets, quizzes and Tests keep their own.', 'three', TRIES, true),
+    number('weeklyPathFinishing', 'S58', 'path', 'How much of the grade is for finishing', 'The rest is for how well students do. It is at most half.', 80, { min: 50, max: 100, unit: 'percent', touchesGrade: true }),
+    number('retestBelow', 'S53', 'retest', 'A retest is allowed below', 'A student whose Test grade is lower than this can take the retest.', 70, { min: 1, max: 100, unit: 'percent', touchesGrade: true }),
+    number('retestMost', 'S53', 'retest', 'The most a retest can earn', 'A higher retest score than this counts as this.', 70, { min: 1, max: 100, unit: 'percent', touchesGrade: true }),
+  ] : []),
   // Step 4. The same ids and limits as lessonRules.mjs, which copies them onto a lesson when it is given.
   ...(latePointsOn() ? [
     number('latePointsEachDay', 'S3', 'late', 'Credit taken off for each day late', 'A late answer keeps this much less of the credit it earned for each day it is late. An answer given on time never loses any.', 0, { min: 0, max: 100, unit: 'percent', touchesGrade: true, zero: 'nothing off' }),

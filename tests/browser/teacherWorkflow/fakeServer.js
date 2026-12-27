@@ -24,6 +24,7 @@
  * harness student has one), receipts' server timestamps beyond the store's,
  * and transactions (one page owns this store, so nothing interleaves).
  */
+import { withClassRules } from '../../../functions/shared/classRulesOnLesson.mjs';
 import { harnessStore, Timestamp } from './fakeFirestore.js';
 import * as ingestion from '../../../functions/shared/submissionIngestion.mjs';
 import { RETIRING_DISPOSITIONS, SUBMISSION_DISPOSITION } from '../../../functions/shared/studentSubmissionDisposition.mjs';
@@ -77,9 +78,9 @@ const ingestOneSubmission = ({ studentId, envelope, now }) => {
   if (harnessStore.get(receiptPath)) {
     return { actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.DUPLICATE, reason: 'receipt-already-issued' };
   }
-  const assignment = readAssignment(envelope.assignmentId);
   const gradeData = harnessStore.get(`grades/${studentId}`) || null;
   const classId = classIdOf(gradeData);
+  const assignment = withClassRules(readAssignment(envelope.assignmentId), classId);
   if (assignment && secure(assignment)) {
     return { actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, reason: 'secure-assignment-excluded' };
   }
