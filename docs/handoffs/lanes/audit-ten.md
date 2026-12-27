@@ -90,7 +90,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
-| A completed Recovery counts with no other answer, `8b968302d7fc…` on `7205e19b49f0` | **CHANGES**. The credit is right; it also puts zeros in TEAMS for the untouched parts, which nobody has decided; three ledger entries owed |
+| Case review: a reason for a later last day only when one is on record, `c19229dbc880…` on `7205e19b49f0` | **CHANGES**. The rule is right; two existing checks go red and the switch ledger has 32 hunks with no box |
+| A completed Recovery counts with no other answer, `a9d3c04de6ac…` on `7205e19b49f0` | **TAKE**. Site and functions go out together |
 | The one-off for the 27 left-behind sign-in accounts, `8362db3fe8e2…`, and its prompt `d0d96869ee7e…`, at `e52901e61bb3` | **TAKE**, once somebody other than me has read the fixes, which I wrote |
 | District R1 joined to main `f92c3c2183ee`: commit `b7b9d8177`, tree `3e2cb4993522` | **TAKE**. Both changes owed at `781c75a3a977` are made; five tests mended since |
 | #1016, the joining only, head `331d9694e526`, tree `2a67e105fa8f`, on main `2b184350aae7` | **TAKE**. Each part is the audited change and nothing more |
@@ -1318,7 +1319,33 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
 
-## A completed Recovery counts when nothing else was answered (27 December): CHANGES
+## Case review, a later last day (27 December): CHANGES
+
+`case-review-later-date-reason.patch`, sha256 `c19229dbc880…`, on main `7205e19b49f0`, tree `faad47de549c…`: both confirmed. Screens and reports for teachers only; nothing stored, no grade.
+
+**What holds.** I made the change history with the server's own planner (`planStudentOverrideChange`) and read it with the patch: an extension, also with a date and no time; a Late Pass; a Late Pass ended early; a teacher's extra time; an extension and then a Late Pass; an extension and then a reopening. Each came out with the right reason or, for the teacher's extra time, none. With today's rules in the emulator its two new reads give the student's teacher, and a teacher they had before, their own records; another teacher gets none. Lint 0. The two patches of this lane apply together.
+
+**Owed:**
+
+1. The switch ledger exits 1: 32 hunks have no box.
+2. `tests/platform/studentControlsCutoverWiring.test.mjs`, "5. the staff-only override history is read by staff screens only": red. It holds an exact list of the files that read that history, and the patch adds two (`caseReviewStore.js` reads it, `narrativeFacts.js` only names its path). Best: put the read in `src/platform/teacher/studentOverrideHistory.js`, where the first one lives, and name what is left in the list. Do not loosen the list to a pattern.
+3. `tests/rules/districtListQueries.test.mjs`, "src/ has no list query on a district-checked collection that the inventory does not hold": red, for the new query on `rewardGrants`. It goes in `tests/rules/helpers/districtListQueries.mjs`, in both its forms, so it is measured under the district rules too. The emulator suites do not run with the lane's own tests, so this would have been found late.
+
+**Raised, not owed:** the history does say when a teacher gave the extra time, and the older history screen says "Extra time from the teacher"; this report says only that a later day was set. The case timeline shows an extension and no Late Pass.
+
+**Numbers:** 90 test files on these screens, 1,103 pass, 1 fail (item 2). Three rules files, 19 pass, 1 fail (item 3; the 19 include my own probe). **Not run:** a browser, a full suite.
+
+## A completed Recovery, second look (27 December): TAKE
+
+`recovery-grade-without-own-answers.patch`, sha256 `a9d3c04de6ac…`, on main `7205e19b49f0`, tree `e510810448c1…`: both confirmed. Everything owed is in.
+
+- **TEAMS and Grade Export:** a DOL Recovery of 60 and nothing else sends the 60; the other parts stay blank with the teacher's line, as today. Whether zeros should go instead is the owner's question, Q598.
+- **Its limit is narrower than mine and right:** the blank applies only where a completed Recovery is the student's only record, so a teacher's own grade on a question, or a Live Challenge, behaves as before.
+- **Tests:** 234 files, 3,315 pass, 0 fail. With the new line taken out, 5 go red, the TEAMS one among them. Ledger 0, lint 0. No existing test is touched.
+- **Release:** site and functions together, or Grade Export and the scheduled publish differ.
+- **Not run:** a browser, a full suite.
+
+## A completed Recovery counts when nothing else was answered, first look (27 December): CHANGES
 
 `recovery-grade-without-own-answers.patch`, sha256 `8b968302d7fc…`, on main `7205e19b49f0`, tree `180731d3e41b…`: both confirmed. One source file, one new test, nothing stored.
 
