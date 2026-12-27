@@ -125,4 +125,10 @@ R2 was cut on 22 December. This is what had come onto main by `7205e19b4` (R1 in
 
 **`classJoinedAt` now has server writers**, `classJoinFields` and `classMoveFields` in `functions/shared/classModel.mjs`, called when the server adds a student to a class or moves one. It is still not proof of placement: rows from before are not backfilled, and the period migration deliberately does not write it. The audit's other option above stays unbuilt.
 
+**Audit ten on the join (27 December).**
+- **A lesson naming a deleted class.** Deleting an empty class (`setClassStatus`) leaves its id in the lesson's `assignedClassIds`. That class gave no district, so every trigger on the lesson was refused, for its other classes too: a released quiz queued no grades. Now a class whose record does not exist is left out, and a lesson with none left is in no class, as ruled on 21 December. A class that exists with no district still refuses. The backfill's rule stays stricter: it lists such a lesson and does not stamp it. **For R7:** readiness line 22 counts a lesson with an empty class list only, so it does not count one whose classes were all deleted. With `knownDistrictsFromRecords` on, that lesson's triggers are refused.
+- **A class given to another teacher.** A class is kept for a minute, so the row could name the new teacher while the kept class named the old one, and the student was refused "unavailable". On a mismatch with a kept class, the class is read once more before the refusal.
+- `classroomReconcileRuns.test.mjs` now runs with R2 on, its classes labelled and its rows naming their teachers.
+- Tests: "an assignment naming a class that was deleted …" (`tests/platform/districtRequest.test.mjs`) and "a class given to another teacher …" (`tests/platform/studentDistrictFromClass.test.mjs`). Box (b).
+
 **Tests.** Main's newer tests seed classes with no district, which R2 refuses. They are given the district and the teacher the server writes, as this note's other tests were. No assertion was loosened.

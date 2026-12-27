@@ -679,6 +679,43 @@ test('K2, switch on: a published assignment is decided by its classes (and every
   }
 });
 
+test('an assignment naming a class that was deleted: the classes still there decide; none left is in no class; a class that exists with no district still refuses', async () => {
+  const { standInRecordAnchorReaderForTest, standInStampFromAnchorForTest } = require('../../functions/lib/districtRequest.js');
+  const anchors = {
+    'classes/c-a1': { [DISTRICT_FIELD]: 'district-a' }, 'classes/c-b1': { [DISTRICT_FIELD]: 'district-b' }, 'classes/c-none': { name: 'no district yet' },
+  };
+  const restoreReader = standInRecordAnchorReaderForTest(async (where) => anchors[where] ?? null);
+  const restorePrograms = standInProgramDistrictIdsForTest(async () => ['district-a']);
+  const restoreStamp = standInStampFromAnchorForTest(async () => true);
+  const event = (classIds) => ({ document: 'assignments/p1', data: { before: snapshot(null), after: snapshot(publishedAssignment(classIds)) } });
+  let restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, knownDistrictsFromRecords: false });
+  try {
+    for (const name of ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys', 'countReleasedResults']) {
+      const run = withRecordDistrict(name, async () => currentDistrictRequest().district);
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await run(event(['c-deleted', 'c-a1'])), 'district-a', `${name}: the class still there`);
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await run(event(['c-deleted', 'c-b1'])), 'district-b', `${name}: its district, not the one listed`);
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await run(event(['c-deleted'])), 'district-a', `${name}: none left, in no class`);
+      for (const refused of [['c-deleted', 'c-none'], ['c-deleted', 'c-a1', 'c-b1']]) {
+        // eslint-disable-next-line no-await-in-loop
+        const logged = await loggedErrors(async () => assert.equal(await run(event(refused)), undefined, `${name}: ${refused}`));
+        assert.equal(logged.length, 1);
+      }
+    }
+    restore();
+    restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, knownDistrictsFromRecords: true });
+    const run = withRecordDistrict('shadowAssignmentKeys', async () => currentDistrictRequest().district);
+    assert.equal((await loggedErrors(async () => assert.equal(await run(event(['c-deleted'])), undefined))).length, 1, 'in no class with districts known from records: refused');
+  } finally {
+    restore();
+    restoreStamp();
+    restorePrograms();
+    restoreReader();
+  }
+});
+
 test('an assignment in no class (the lead\'s ruling of 2026-12-21): with knownDistrictsFromRecords off and one district in the program\'s list, every assignment trigger runs as that district and the stamping one stamps it; refused with knownDistrictsFromRecords on, with two districts listed, a teacher of another district, or its own other district; a class with no district still refuses', async () => {
   const { standInRecordAnchorReaderForTest, standInAccountEmailReaderForTest, standInStampFromAnchorForTest } = require('../../functions/lib/districtRequest.js');
   const anchors = {

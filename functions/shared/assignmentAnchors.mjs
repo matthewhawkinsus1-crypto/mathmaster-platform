@@ -9,7 +9,8 @@
 // teacher it names (assignmentTeachers). For the backfill every one must give a district, and the same one,
 // and an assignment in no class has none (listed noClasses). The server's triggers judge them a little
 // differently since the lead's ruling of 2026-12-21 (functions/lib/districtRequest.js
-// assignmentAnchorsDistrict): a named teacher who gives no district is no evidence against the classes', and
+// assignmentAnchorsDistrict): a class that no longer exists is left out, a named teacher who gives no district
+// is no evidence against the classes', and
 // in no class, while knownDistrictsFromRecords is off and one district is listed, it is that district.
 //
 // assignedClassIds is a field a teacher's browser can write. The rules must keep a teacher to their own

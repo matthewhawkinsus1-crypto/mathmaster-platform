@@ -504,6 +504,34 @@ test('a row\'s class is trusted only when its teacher is the row\'s: a rightful 
   } finally { restoreReader(); }
 });
 
+test('a class given to another teacher: the class kept from before is read once more before the row naming the new teacher is refused, and a refusal that stands reads nothing twice', async () => {
+  const NEW_TEACHER = 'new.teacher@district-b.test';
+  const classes = { 'classes/c-b': { teacherOfRecord: B_TEACHER, [DISTRICT_FIELD]: B } };
+  const asked = [];
+  const restoreReader = standInRecordAnchorReaderForTest(async (place) => { asked.push(place); return classes[place] ?? null; });
+  try {
+    await asShipped(async () => {
+      await studentRecordFromClass({ classId: 'c-b', assignedTeacherEmail: B_TEACHER });
+      classes['classes/c-b'] = { teacherOfRecord: NEW_TEACHER, [DISTRICT_FIELD]: B };
+      const moved = { classId: 'c-b', assignedTeacherEmail: NEW_TEACHER };
+      assert.deepEqual(await studentRecordFromClass(moved), { ...moved, [DISTRICT_FIELD]: B }, 'the new teacher\'s row, inside the minute');
+      assert.equal(asked.length, 2, 'read once more');
+      await studentRecordFromClass(moved);
+      assert.equal(asked.length, 2, 'and kept again');
+      // A row that names neither is refused after that one more read; a class just read is not read again.
+      assert.equal(await refusal(studentRecordFromClass({ classId: 'c-b', assignedTeacherEmail: TEACHER })), TAUGHT_BY_ANOTHER);
+      assert.equal(asked.length, 3);
+      classes['classes/c-new'] = classes['classes/c-b'];
+      assert.equal(await refusal(studentRecordFromClass({ classId: 'c-new', assignedTeacherEmail: TEACHER })), TAUGHT_BY_ANOTHER);
+      assert.equal(asked.length, 4);
+      // The class read again no longer gives a district: refused as any such class is.
+      await studentRecordFromClass(moved);
+      classes['classes/c-b'] = { teacherOfRecord: B_TEACHER };
+      assert.equal(await refusal(studentRecordFromClass({ classId: 'c-b', assignedTeacherEmail: B_TEACHER })), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
+    });
+  } finally { restoreReader(); }
+});
+
 test('a rightful row, as shipped: a student whose row names district B\'s class and that class\'s own teacher signs in in district B', async () => {
   await asShipped(async () => {
     const db = school({ klass: B, classTeacher: B_TEACHER, rowTeacher: B_TEACHER });

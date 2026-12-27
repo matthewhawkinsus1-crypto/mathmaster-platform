@@ -466,21 +466,27 @@ let readAccountEmail = async (uid) => {
   }
 };
 /**
- * What an anchor says, kept a minute: its district, and for a class its teachers' emails (rosterMembership
+ * What an anchor says, kept a minute: its district, whether its record exists, and for a class its teachers' emails (rosterMembership
  * teachersOfClass: today its teacher of record, trimmed and lower-cased; none for any other anchor). The same
  * one read gives both, so asking for a class's teachers never reads it a second time.
  */
-async function anchorEntry(where) {
+const keptAnchor = (where) => {
   const kept = recordAnchors.get(where);
-  if (kept && Date.now() < kept.expiresAt) return kept;
+  return kept && Date.now() < kept.expiresAt ? kept : null;
+};
+async function anchorEntry(where) {
+  const kept = keptAnchor(where);
+  if (kept) return kept;
   let district;
   let teachers = [];
+  let exists = true;
   if (where.startsWith(ACCOUNT_ANCHOR)) {
     // A uid: its account's email's staff record, itself an anchor kept a minute.
     const staff = staffRecordPath(await readAccountEmail(where.slice(ACCOUNT_ANCHOR.length)));
     district = staff ? await anchorDistrict(staff) : null;
   } else {
     const read = await readRecordAnchor(where);
+    exists = Boolean(read);
     const value = read?.[DISTRICT_FIELD];
     district = typeof value === "string" && value !== "" ? value : null;
     if (read && where.startsWith("classes/")) {
@@ -489,7 +495,7 @@ async function anchorEntry(where) {
     }
   }
   while (recordAnchors.size >= RECORD_ANCHOR_CACHE_LIMIT) recordAnchors.delete(recordAnchors.keys().next().value);
-  const entry = { district, teachers, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS };
+  const entry = { district, teachers, exists, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS };
   recordAnchors.set(where, entry);
   return entry;
 }
@@ -526,7 +532,9 @@ async function anchorsOf(where, data) {
 }
 /**
  * AN ASSIGNMENT'S DISTRICT FROM ITS ANCHORS (the lead's ruling of 2026-12-21, on the assignment saved in no
- * class). Its classes decide: every class must give a district, and the same one. A named teacher is
+ * class). Its classes decide: every class must give a district, and the same one. A class that no longer
+ * exists is left out: deleting an empty class (setClassStatus) leaves its id in assignedClassIds, and must not
+ * stop the triggers of the classes still there. With none left, it is an assignment in no class. A named teacher is
  * evidence only against: one giving another district refuses; one giving none (a uid with no Auth email, an
  * email with no stamped staff record) is no evidence against the classes' district. In no class (a library
  * item, the server's own content release, an assignment whose classes were all removed), while the server
@@ -538,7 +546,11 @@ async function anchorsOf(where, data) {
  * finding in docs/plans/switch-ledger/notes/r2-sign-in-district.md). Null when refused.
  */
 async function assignmentAnchorsDistrict(anchors, tenancy) {
-  const classes = anchors.filter((anchor) => anchor.startsWith("classes/"));
+  const classes = [];
+  for (const anchor of anchors) {
+    // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
+    if (anchor.startsWith("classes/") && (await anchorEntry(anchor)).exists) classes.push(anchor);
+  }
   const teachers = anchors.filter((anchor) => !anchor.startsWith("classes/"));
   let district;
   if (classes.length) {
@@ -634,11 +646,20 @@ async function studentRecordFromClass(record) {
   if (!await studentDistrictFromClassOn()) return record;
   if (record === null || record === undefined) return record;
   const anchors = await anchorsOf("grades/student", record);
-  const anchored = await anchorsDistrict(anchors);
+  const kept = anchors.filter(keptAnchor);
+  let anchored = await anchorsDistrict(anchors);
+  let sameTeacher = Boolean(anchored) && await rowTeacherTeachesItsClasses(record, anchors);
+  // A class given to another teacher: the row, read just now, names the new one, and a class kept from up to a
+  // minute ago the old one. What was kept is read once more before the student is refused.
+  if (anchored && !sameTeacher && kept.length) {
+    kept.forEach((anchor) => recordAnchors.delete(anchor));
+    anchored = await anchorsDistrict(anchors);
+    sameTeacher = Boolean(anchored) && await rowTeacherTeachesItsClasses(record, anchors);
+  }
   if (!anchored) throw new HttpsError("permission-denied", STUDENT_CLASS_HAS_NO_DISTRICT);
   // Before anything else is said of the class's district (whether it is active, or known here): a class taught by
   // another teacher than the row names gives this row no district at all.
-  if (!await rowTeacherTeachesItsClasses(record, anchors)) throw new HttpsError("unavailable", STUDENT_CLASS_TAUGHT_BY_ANOTHER);
+  if (!sameTeacher) throw new HttpsError("unavailable", STUDENT_CLASS_TAUGHT_BY_ANOTHER);
   // Gap 12, in the order signInClaimsFor checks (refuseInactiveSignIn before the unknown district): with
   // refuseInactiveDistrict on, a class whose district's record says it is not active is refused as such.
   if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(anchored)) {
