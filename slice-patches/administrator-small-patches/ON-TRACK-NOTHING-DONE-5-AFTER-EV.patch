@@ -1,4 +1,4 @@
-From fa2daba1c611884bc89a7b61f20308867219a2ec Mon Sep 17 00:00:00 2001
+From d424d1aaa9dfb9f278bf50b134bac1c7fbb12549 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 04:53:42 +0000
 Subject: [PATCH] "On Track" only when the week is done, for a tree that has

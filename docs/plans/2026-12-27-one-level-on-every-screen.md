@@ -37,7 +37,7 @@ Time the page is blocked after one student's record is written: the sum of long 
 | Parent Contacts | 404, 275, 292 | **201, 95, 108** | 1266, 1189, 1107 | **126, 74, 80** |
 
 - **A limit of the measurement.** The made-up school copies a record to read it, and the real database builds it from its own store. The number of reads saved is the same; the time saved may not be.
-- **Records are now shared between one reading and the next,** so nothing may change one in place. I locked every record in a made-up school and went through 18 of the teacher's 23 screens (the other five sit in a menu that was closed), as a teacher and as an administrator, with the switch off and on, with a student's record written on each. Nothing tried to change one. A change I planted was caught.
+- **Records are now shared between one reading and the next,** so nothing may change one in place. I locked every record in a made-up school and went through all 23 of the teacher's screens, as a teacher and as an administrator, with the switch off and on, with a student's record written on each. Nothing tried to change one. A change I planted was caught.
 - **It adds 42 bytes to a student's Home** (654,662 to 654,704), because the code is in everyone's first load. Release it together with `WEEKLY-PLANNER-FROM-TEACHER-KIT`, which takes 1,727 off. The two apply together on the fourth set, without the level patches (tree `b62b342178d5`). That second patch adds 584 bytes to a teacher's Home, which is the owner's question Q618.
 
 ## Cut again after audit eight
@@ -93,8 +93,8 @@ Apply in this order on the fourth set's tree `88e52fb3442d`:
 | `TEACHER-RECORDS-READ-ONCE.patch` | `d6f499935833` | `4b0811314962` |
 | `EV-1.patch` (another lane's) | `1b5a364c4ed5` | |
 | `EV-1-VITE.patch` (another lane's) | `1d259b1e7706` | |
-| `EV-2.patch` | `bbbf596cc686` | `3a6abf6fced1` |
-| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `aad63219932a` | `8e71d89920fe` |
+| `EV-2.patch` | `bbbf596cc686` | `c244958304cd` |
+| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `a7834cdaa61d` | `085fc7c1bb51` |
 
 - **`EV-2`** uses EV-1's switch, `LESSON_WORK_ON_TEACHER_SCREENS`. It replaces `EV-1C`: CCMR is included.
 - **The rule** has no switch of its own: the owner said yes on 27 December (Q605). Only the levels behind EV-1's switch ask it.
@@ -135,8 +135,8 @@ The owner said yes on 27 December. A student failing course-level work now gets 
 
 | Patch, after `ABOVE-LEVEL-NEEDS-COURSE-LEVEL` | Tree after it | sha256 begins |
 | --- | --- | --- |
-| `ABOVE-LEVEL-IN-MY-MATH-PATH.patch` | `f2ede77cf8d8` | `fd03064c8813` |
-| `WEEKLY-PLANNER-FROM-TEACHER-KIT.patch` (must go with it: see first load) | `dfa59665f526` | `d36a689441d2` |
+| `ABOVE-LEVEL-IN-MY-MATH-PATH.patch` | `11a7563468b9` | `2b1f9c4899cc` |
+| `WEEKLY-PLANNER-FROM-TEACHER-KIT.patch` (must go with it: see first load) | `8b657feb10e0` | `d36a689441d2` |
 
 - **Set the date when you release it.** It reaches weeks that begin on **Sunday 10 January 2027** or later: `COURSE_LEVEL_WEEKS_FROM` in `aboveLevelRule.js`. If the release is on or after that day, move the date to a later Sunday first. **The release stops if nobody does:** `scripts/release-firebase.mjs`, the script that plans and runs a release, refuses to print a plan when the date is not later than today, and says which line to change. It also refuses a date that is not a Sunday. Once that date is live it does not ask again. Its limit: `npm run deploy:hosting`, or a `firebase deploy` typed by hand, does not go through that script.
 - **A week already made never changes.** The server stores a week once and hands the same one back. A week that began before the date is planned the old way even if the student first opens it late.
@@ -217,6 +217,6 @@ With it, the Weekly Path table for three classes and twelve student panels read 
 ## Checks
 
 - New tests: 1 for the records, 12 for EV-2, 8 for the rule, 8 for it in My Math Path. The switch ledger is complete after every patch.
-- **The full platform run on this cut** (tree `efdf30650b26`, every patch on this page and the small ones) is running as this is written; its result follows here.
+- **The full platform run on this cut** (tree `090d28990ebf`, every patch on this page and the small ones) is being repeated as this is written. The first try had 24,994 of 24,997 pass, 2 skipped, 1 fail: a test holds today's words under "Working difficulty" exactly as they are written, and the new words had been put into the same line. Today's line is whole again, beside the new one, and the test was not touched.
 - Before this cut: the full platform run, on both level patches and the five small ones together: 24,981 tests, 24,978 pass, 2 skipped, 1 fail. The failure was a fault of `EV-2`: the groups code read a field that only the lesson reader adds. It is fixed in the patch, and the test was not touched. After the fix I ran 316 tests around it, all passing, and the count above again, still 0. The full run was then repeated with the two My Math Path patches in as well (tree `a32d11456b09`): **24,987 tests, 24,985 pass, 2 skipped, none fail.**
 - Not run: the emulator suites.
