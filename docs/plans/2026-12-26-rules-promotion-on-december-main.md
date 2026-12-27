@@ -6,7 +6,13 @@
 
 ## 1. What main had gained, and that all of it is in the promoted file
 
-`firestore.rules` holds main's 271 `allow` statements: the same paths and operations in the same order, and with the district checks set aside each condition is main's. One statement differs on purpose, as audited in December: a teacher's create of a roster row also asks about its class, only while the switch is on.
+`firestore.rules` holds main's 271 `allow` statements, the same paths and operations in the same order, and one more. With the district checks set aside each condition is main's, except these, on purpose:
+
+- A teacher's create of a roster row also asks about its class, only while the switch is on (audited in December).
+- A district's own copy of the seven settings is read and saved by its own people. Main refuses it to everybody; here one statement became a read and a save ([the shared settings](2026-12-26-shared-settings-by-district.md)).
+- A student's create of a support record is asked only a student's questions, and the functions that check its fields are written anew to do less work (section 6). What they accept and refuse is main's: audit four sent 21,000 random requests to both files, and nothing main accepts is refused.
+
+It also gained, from main:
 
 - `heldEvidenceEvents`, `secureTestQuestions` and the four teaching-settings paths.
 - An assignment is changed only by a teacher of one of its classes, with the district check beside it.
@@ -15,13 +21,13 @@
 
 ## 2. With the switch off, nothing changes
 
-The isolation matrix is 178 collection paths, 14,240 requests. With no switch document, and with `enforced: false`, the promoted file gives main's own checked-in table: **0 differences** in either run. That table was not edited.
+The isolation matrix is 178 collection paths, 14,240 requests. With no switch document, and with `enforced: false`, the promoted file gives main's own checked-in table: **0 differences** in either run when the promotion was made (26 December). One thing has been opened since, with the switch off as well as on: a district's own copy of the seven settings, which no screen reads yet. The table was edited for it, 17 cells, all of district A's own people; no other cell moved.
 
 The matrix's records name their teacher, so it cannot see a read that opens by the roster row alone. `tests/rules/currentTeacherReadsByDistrict.test.mjs` holds those with the switch absent, off and on.
 
 ## 3. With the switch on, collection by collection
 
-456 of the 14,240 decisions change. No one signed in to district B opens, creates, changes or deletes a record of district A in any of a district's collections, and no different person of district B lists one. The counts below are requests that today's rules allow a sign-in carrying district B (the same person, or a different one).
+495 of the 14,240 decisions change (39 of them on the shared settings documents, a later patch). In every case the matrix holds, no one signed in to district B opens, creates, changes or deletes a record of district A in any of a district's collections, and no different person of district B lists one. A new path history is refused unless its student's roster row is in the caller's district, and a district that is null, blank or not text matches nothing (`tests/rules/districtAuditFour.test.mjs`, from audit four's reading of 27 December). The counts below are requests that today's rules allow a sign-in carrying district B (the same person, or a different one).
 
 **District A's own people keep every decision but 20:** three creates of a roster row in the browser are refused (an administrator, a district administrator and the root administrator, for a class they do not teach or a row naming another teacher; the app creates rows through the server), and 17 lists by a district administrator open, because they ask by district.
 
@@ -103,9 +109,11 @@ Every get, create, change and delete is refused as above. A list tied to the cal
 | `studentWorkspaceDrafts` | 6 | Refused; own lists hold none of A |
 | `walkthroughSessions` | 13 | Refused; own lists hold none of A |
 
-### 102 collections no browser reads or writes, switch on or off
+### 101 collections no browser reads or writes, switch on or off
 
-`accessMoves` (new), `activePathLocks`, `adminAuditLog`, `adminControl`, `aiLessonImports`, `aiUsageBudgets`, `aiUsageLedger`, `aiUsageMonths`, `assignmentAiAudit`, `assignmentAiUsage`, `assignmentCcmrHydrationAudit`, `assignmentDeletionLog`, `assignmentPlatformIssues`, `assignmentRepairAudits`, `assignmentRepairHistory`, `assignmentVersionEvents`, `authThrottle`, `classJoinCodes`, `classPointIdempotencyKeys`, `classTeachingSettings` (new), `classTeachingSettings/changes` (new), `classroomCourseMappings`, `classroomGradeCheckpointState`, `classroomGradeSyncs`, `classroomLinks`, `classroomMaterialLinks`, `classroomPushQueue`, `classroomPushQueueState`, `classroomReconcileRuns`, `classroomRosterLinks`, `classroomSectionGradeCheckpointState`, `disciplineIncidents`, `disciplineSettings`, `disciplineStatus`, `districts`, `districts/settings`, `districts/status`, `examIntegrityEvents`, `examQuestionBank`, `examSessions`, `examSessions/items`, `examSubmissions`, `familyMessages`, `familyOutreachSettings`, `grades/ccmrProgress`, `grades/gradeOverrideAudits`, `grades/latePassSolutionUnlocks`, `grades/misconceptionEvidence`, `grades/questionRepairCopies` (new), `grades/responseInspectionEvidence`, `grades/reviewMyWorkOpens`, `growthRewardState`, `liveChallengeAchievementJobs`, `liveChallengeDryRuns`, `liveChallengeExperience`, `liveChallengeMatchResults`, `liveChallengePrivate`, `liveChallengePrivate/players`, `liveChallengePrivate/rounds`, `masteryEvidenceApplications`, `modelingLabSubmissions`, `oauthStates`, `outsideIds`, `pathBankReleases`, `pathContentReleases`, `pathSessions`, `pathSubmissions`, `platformHealthReporters`, `schools`, `secureTestManifests`, `secureTestQuestions` (new), `studentAccountMerges`, `studentAccountMerges/parts`, `studentAliases`, `studentAnswerHistory`, `studentCredentials`, `studentDirectory`, `studentGoalCheckIns`, `studentGoalWords`, `studentGoals`, `studentPathInterventionAudit`, `teacherDirectory`, `teacherIntegrations`, `teacherTeachingSettings` (new), `teacherTeachingSettings/changes` (new), `teamsNoticeJobs`, `teamsNoticeSettings`, `teamsSyncClasses`, `teamsSyncClasses/gradebook`, `teamsSyncClasses/mirror`, `teamsSyncClasses/reportCard`, `teamsSyncLedger`, `teamsSyncTargets`, `testCycleAnswerReleases`, `testCycleClassSittings`, `testCycleCorrectionPlans`, `testCycleOperations`, `testCycleRecords`, `testCycleRetestPlans`, `weeklyPathClassroomConfig`, `weeklyPathClassroomSyncs`, `weeklyPathGoalSnapshots`.
+`accessMoves` (new), `activePathLocks`, `adminAuditLog`, `adminControl`, `aiLessonImports`, `aiUsageBudgets`, `aiUsageLedger`, `aiUsageMonths`, `assignmentAiAudit`, `assignmentAiUsage`, `assignmentCcmrHydrationAudit`, `assignmentDeletionLog`, `assignmentPlatformIssues`, `assignmentRepairAudits`, `assignmentRepairHistory`, `assignmentVersionEvents`, `authThrottle`, `classJoinCodes`, `classPointIdempotencyKeys`, `classTeachingSettings` (new), `classTeachingSettings/changes` (new), `classroomCourseMappings`, `classroomGradeCheckpointState`, `classroomGradeSyncs`, `classroomLinks`, `classroomMaterialLinks`, `classroomPushQueue`, `classroomPushQueueState`, `classroomReconcileRuns`, `classroomRosterLinks`, `classroomSectionGradeCheckpointState`, `disciplineIncidents`, `disciplineSettings`, `disciplineStatus`, `districts`, `districts/status`, `examIntegrityEvents`, `examQuestionBank`, `examSessions`, `examSessions/items`, `examSubmissions`, `familyMessages`, `familyOutreachSettings`, `grades/ccmrProgress`, `grades/gradeOverrideAudits`, `grades/latePassSolutionUnlocks`, `grades/misconceptionEvidence`, `grades/questionRepairCopies` (new), `grades/responseInspectionEvidence`, `grades/reviewMyWorkOpens`, `growthRewardState`, `liveChallengeAchievementJobs`, `liveChallengeDryRuns`, `liveChallengeExperience`, `liveChallengeMatchResults`, `liveChallengePrivate`, `liveChallengePrivate/players`, `liveChallengePrivate/rounds`, `masteryEvidenceApplications`, `modelingLabSubmissions`, `oauthStates`, `outsideIds`, `pathBankReleases`, `pathContentReleases`, `pathSessions`, `pathSubmissions`, `platformHealthReporters`, `schools`, `secureTestManifests`, `secureTestQuestions` (new), `studentAccountMerges`, `studentAccountMerges/parts`, `studentAliases`, `studentAnswerHistory`, `studentCredentials`, `studentDirectory`, `studentGoalCheckIns`, `studentGoalWords`, `studentGoals`, `studentPathInterventionAudit`, `teacherDirectory`, `teacherIntegrations`, `teacherTeachingSettings` (new), `teacherTeachingSettings/changes` (new), `teamsNoticeJobs`, `teamsNoticeSettings`, `teamsSyncClasses`, `teamsSyncClasses/gradebook`, `teamsSyncClasses/mirror`, `teamsSyncClasses/reportCard`, `teamsSyncLedger`, `teamsSyncTargets`, `testCycleAnswerReleases`, `testCycleClassSittings`, `testCycleCorrectionPlans`, `testCycleOperations`, `testCycleRecords`, `testCycleRetestPlans`, `weeklyPathClassroomConfig`, `weeklyPathClassroomSyncs`, `weeklyPathGoalSnapshots`.
+
+`districts/settings` left this list on 27 December: a district's own copy of the seven settings is read and saved by its own people, switch on or off ([the shared settings](2026-12-26-shared-settings-by-district.md)).
 
 Student goals, lesson imports and the AI usage records are among them: the server alone reads and writes them. `questionRepairs` is a field on a lesson, not a collection; no teacher's browser may add, change or drop it, switch on or off.
 
@@ -149,9 +157,21 @@ Turning the switch off gives back every one of these at once. So the labelling (
 
 | Limit | Allowed | Main | Promoted |
 | --- | ---: | ---: | ---: |
-| Rules file | 262,144 bytes | 163,090 | 178,699 |
+| Rules file | 262,144 bytes | 163,090 | 181,152 |
 | Records one request may look up | 10 | 7 | 8 (a change to a lesson of six classes) |
 | Depth of function calls | 20 | 6 | 6 |
-| Expressions evaluated for one request | 1,000 | about 580 | about 740 |
+| Expressions evaluated for one request | 1,000 | about 980 | about 805 |
 
-The expression figures are the heaviest request measured, the change to a lesson of six classes, with every switch on. They come from adding known work to that rule in the emulator until it refused. Every allowed request of the matrix still passes with about 200 more expressions added. The service's own limit on the compiled file (250 KB) cannot be measured here: nothing was uploaded.
+The heaviest request is a student's own reduced-work support record, not the change to a lesson of six classes this page named before (about 590 on main, 735 promoted). Audit four found it on 27 December: with the switch on it had passed the limit and was refused. The rule now reads each field once, checks the reduced-work and the language fields only when one is there, and asks a student's record only the student's questions; what it accepts and refuses is the same. On main it is accepted with about 20 to 40 expressions left.
+
+| Heaviest request, switch on, every record filled in | Main | Promoted |
+| --- | ---: | ---: |
+| Support record: reduced work | 980 | 805 |
+| Support record: translation, a profile from before versions | 920 | 785 |
+| Support record: translation | 900 | 740 |
+| A lesson of six classes changed | 590 | 735 |
+| Support record: a provider's, every field | 545 | 730 |
+| A service minutes entry | 525 | 680 |
+| A new version of a support profile | 485 | 650 |
+
+Every other collection's heaviest request is 600 or less. The figures come from adding known work to every rule in the emulator until the request is refused, and are good to about 20. `tests/rules/heaviestRequests.test.mjs` fails when any request of any collection passes 850; `tests/rules/helpers/measureRulesWork.mjs` prints them all. The service's own limit on the compiled file (250 KB) cannot be measured here: nothing was uploaded.

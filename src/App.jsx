@@ -356,7 +356,7 @@ import { createAssignmentActivityFlush } from './app/student/assignmentActivity.
 import { createStudentOutbox } from './app/student/studentOutbox.js';
 import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspaceView.jsx';
 import { createStudentShellViews } from './app/student/studentShellViews.jsx';
-import { watchSharedSetting, readSharedSetting } from './platform/district/districtSettings.js';
+import { watchSharedSetting, readSharedSetting, saySettingsUnread } from './platform/district/districtSettings.js';
 import { markStartupStage } from './platform/runtime/startupStages.js';
 
 // What a teacher's controls are before the teacher kit has loaded, and for a
@@ -374,7 +374,7 @@ function App() {
   // application-level profile that the rest of this component reads: the
   // roster record, class period and inclusion supports that hang off whoever
   // the auth layer says is signed in.
-  const { toastSuccess, toastError, toastInfo, toastWarning, dismissToast, confirm: confirmAction } = useToast();
+  const { showToast, toastSuccess, toastError, toastInfo, toastWarning, dismissToast, confirm: confirmAction } = useToast();
   const [user, setUser] = useState(null);
   // Larger text, the accommodation, is one root size for every student screen.
   useLargerText(user?.role === 'student' && getStudentSupportPresentation(user.profile).largeText);
@@ -1725,6 +1725,7 @@ function App() {
       setWeeklyGoalsByClass(weeklyGoals);
     } catch (error) {
       console.error('Could not load curriculum pacing:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
     }
   };
 
@@ -2045,6 +2046,7 @@ function App() {
       return value;
     } catch (error) {
       console.error('Could not load class schedule:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       const fallback = normalizeSchedule(DEFAULT_CLASS_SCHEDULE);
       setClassSchedule(fallback);
       return fallback;
@@ -2069,6 +2071,7 @@ function App() {
       },
       (error) => {
         console.error('Could not watch class schedule:', error);
+        if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       },
     );
     return unsubscribe;
@@ -2082,6 +2085,7 @@ function App() {
       return value;
     } catch (error) {
       console.error('Could not load class course settings:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       const fallback = defaultCourseProfiles(CLASS_PERIODS);
       setCourseProfiles(fallback);
       return fallback;
@@ -2099,6 +2103,7 @@ function App() {
       // default current-period bucket, which is exactly what a school that has
       // never opened the marking-period screen already sees.
       console.error('Could not load marking periods:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       const fallback = normalizeGradingPeriodSettings({});
       setGradingPeriodSettings(fallback);
       return fallback;
@@ -2113,6 +2118,7 @@ function App() {
       return value;
     } catch (error) {
       console.error('Could not load assignment folders:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       setAssignmentFolderPaths([]);
       return [];
     }
@@ -2640,8 +2646,9 @@ function App() {
   // else), only on credit work (post-deadline practice is invisible to
   // reports, as with activity time), never in a teacher preview. "Available" and
   // "provided" records use one fixed id per assignment and profile revision;
-  // "used" is de-duplicated to once per question per minute. A failed write is
-  // dropped: evidence telemetry must never interrupt a student's work.
+  // "used" is de-duplicated to once per question per minute. A refused write is
+  // sent once more and logged (supportEvidenceStore.js), and asked again at the
+  // next opening: evidence telemetry must never interrupt a student's work.
   const supportEvidenceSeenRef = useRef(new Set());
   const recordStudentSupportEvidence = ({
     supportId, eventType, questionIndex = null, activityRole = null, details = null, variant = null, profileRevisionId = null,
@@ -2671,7 +2678,11 @@ function App() {
         assignedTeacherEmail: user.assignedTeacherEmail,
         details,
       },
-    }).catch(() => { supportEvidenceSeenRef.current.delete(key); });
+    }).catch(() => ({ refused: true })).then(({ refused }) => {
+      if (!refused) return;
+      supportEvidenceSeenRef.current.delete(key);
+      if (deterministic) launchedSupportKeyRef.current = '';
+    });
   };
   const launchedSupportKeyRef = useRef('');
   useEffect(() => {

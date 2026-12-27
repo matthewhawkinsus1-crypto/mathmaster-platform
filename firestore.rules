@@ -120,15 +120,16 @@ service cloud.firestore {
     }
 
     function isCallerDistrict(district) {
-      return callerDistrict() != '' && district == callerDistrict();
+      let own = callerDistrict();
+      return own is string && own != '' && district == own;
     }
 
     // The district on this record is not being changed (an update keeps it;
     // anything else passes). This closes the known gap of
     // tests/rules/districtStampRules.test.mjs.
     function districtUnchanged() {
-      return !districtEnforced()
-        || request.method != 'update'
+      return request.method != 'update'
+        || !districtEnforced()
         || request.resource.data.get('district', null) == resource.data.get('district', null);
     }
 
@@ -826,7 +827,10 @@ service cloud.firestore {
     }
 
     function optionalString(data, key, maxSize) {
-      return data.get(key, null) == null || (data.get(key, null) is string && data.get(key, '').size() <= maxSize);
+      // Read once, and the value there asked first: a request may evaluate 1,000
+      // expressions, and one support record asks these three helpers many times.
+      let value = data.get(key, null);
+      return (value is string && value.size() <= maxSize) || value == null;
     }
 
     function isDateKeyString(value) {
@@ -880,12 +884,42 @@ service cloud.firestore {
     }
 
     function optionalIntIn(data, key, minValue, maxValue) {
-      return data.get(key, null) == null
-        || (data.get(key, null) is int && data.get(key, minValue) >= minValue && data.get(key, maxValue) <= maxValue);
+      let value = data.get(key, null);
+      return (value is int && value >= minValue && value <= maxValue) || value == null;
     }
 
     function optionalStringIn(data, key, values) {
-      return data.get(key, null) == null || data.get(key, '') in values;
+      let value = data.get(key, null);
+      return value in values || value == null;
+    }
+
+    // What a reduced-item projection delivered.
+    function workloadDetailsValid(details) {
+      let variance = details.get('variance', null);
+      let omittedIndices = details.get('omittedIndices', null);
+      return optionalIntIn(details, 'targetPercent', 0, 100)
+        && optionalIntIn(details, 'originalCount', 0, 1000)
+        && optionalIntIn(details, 'assignedCount', 0, 1000)
+        && optionalIntIn(details, 'actualPercentTenths', 0, 1000)
+        && (variance == null || (variance is list && variance.size() <= 8
+          && variance.hasOnly([
+            'rounding', 'too-few-items', 'coverage', 'indivisible-group', 'answered-before-reduction',
+            'practice-pass', 'limited-to-activities', 'secure-assessment'
+          ])))
+        // At most 200 indices of up to three digits, as "1,5,9".
+        && (omittedIndices == null || (omittedIndices is string
+          && omittedIndices.matches('^[0-9]{1,3}(,[0-9]{1,3}){0,199}$')))
+        && optionalString(details, 'contentFingerprint', 16);
+    }
+
+    // Which language, reading or drawing resource a support came from.
+    function resourceDetailsValid(details) {
+      return optionalString(details, 'language', 12)
+        && optionalString(details, 'provider', 32)
+        && optionalString(details, 'toolType', 40)
+        && optionalStringIn(details, 'coverage', ['full', 'partial', 'none'])
+        && optionalStringIn(details, 'deliveryMode', ['automatic', 'on-demand'])
+        && optionalStringIn(details, 'surface', ['assignment', 'path', 'rich-tool', 'enlarged']);
     }
 
     // A record's compact, typed facts (functions/shared/supportEvidenceModel.mjs
@@ -902,28 +936,15 @@ service cloud.firestore {
           'contentFingerprint', 'algorithmVersion', 'omittedIndices', 'language', 'provider',
           'coverage', 'deliveryMode', 'surface', 'toolType', 'reason', 'itemCount'
         ])
-        && optionalIntIn(details, 'targetPercent', 0, 100)
-        && optionalIntIn(details, 'originalCount', 0, 1000)
-        && optionalIntIn(details, 'assignedCount', 0, 1000)
-        && optionalIntIn(details, 'actualPercentTenths', 0, 1000)
         && optionalIntIn(details, 'algorithmVersion', 0, 99)
         && optionalIntIn(details, 'itemCount', 0, 1000)
-        && (details.get('variance', null) == null || (details.get('variance', []) is list && details.get('variance', []).size() <= 8
-          && details.get('variance', []).hasOnly([
-            'rounding', 'too-few-items', 'coverage', 'indivisible-group', 'answered-before-reduction',
-            'practice-pass', 'limited-to-activities', 'secure-assessment'
-          ])))
-        // At most 200 indices of up to three digits, as "1,5,9".
-        && (details.get('omittedIndices', null) == null || (details.get('omittedIndices', '') is string
-          && details.get('omittedIndices', '').matches('^[0-9]{1,3}(,[0-9]{1,3}){0,199}$')))
-        && optionalString(details, 'contentFingerprint', 16)
-        && optionalString(details, 'language', 12)
-        && optionalString(details, 'provider', 32)
-        && optionalString(details, 'toolType', 40)
         && optionalString(details, 'reason', 48)
-        && optionalStringIn(details, 'coverage', ['full', 'partial', 'none'])
-        && optionalStringIn(details, 'deliveryMode', ['automatic', 'on-demand'])
-        && optionalStringIn(details, 'surface', ['assignment', 'path', 'rich-tool', 'enlarged'])
+        // Each group is checked only when one of its fields is there: a request
+        // may evaluate 1,000 expressions, and no record carries both groups.
+        && (!details.keys().hasAny(['targetPercent', 'originalCount', 'assignedCount', 'actualPercentTenths', 'variance', 'omittedIndices', 'contentFingerprint'])
+          || workloadDetailsValid(details))
+        && (!details.keys().hasAny(['language', 'provider', 'toolType', 'coverage', 'deliveryMode', 'surface'])
+          || resourceDetailsValid(details))
       );
     }
 
@@ -947,13 +968,10 @@ service cloud.firestore {
         && d.occurredAt == request.time
         && optionalString(d, 'assignmentId', 160)
         && optionalString(d, 'profileRevisionId', 160)
-        && optionalString(d, 'voidsEventId', 160)
         && (d.get('activityRole', null) == null
           || d.get('activityRole', null) in ['warmup', 'classwork', 'practice', 'dol', 'quiz', 'test'])
-        && (d.get('questionIndex', null) == null
-          || (d.get('questionIndex', null) is int && d.get('questionIndex', -1) >= 0 && d.get('questionIndex', 1000) < 1000))
-        && (d.get('durationSeconds', null) == null
-          || (d.get('durationSeconds', null) is int && d.get('durationSeconds', 0) > 0 && d.get('durationSeconds', 0) <= 86400));
+        && optionalIntIn(d, 'questionIndex', 0, 999)
+        && optionalIntIn(d, 'durationSeconds', 1, 86400);
     }
 
     // A correction may withdraw only a staff record its own author wrote: a
@@ -987,6 +1005,7 @@ service cloud.firestore {
         && (d.actorType != 'provider' || d.get('providerRole', null) != null)
         && d.get('details', null) == null
         && optionalString(d, 'note', 280)
+        && optionalString(d, 'voidsEventId', 160)
         && (d.get('voidsEventId', null) == null || voidTargetIsOwnStaffRecord(studentId, d.get('voidsEventId', '')))
         && classMatchesRoster(d, studentId);
     }
@@ -1014,9 +1033,9 @@ service cloud.firestore {
         && d.authorizedTeacherEmails == [roster.get('assignedTeacherEmail', null)]
         && d.get('classId', null) == roster.get('classId', null)
         && (
-          d.supportId in profile.get('accommodations', [])
+          d.supportId in profile.get('supportPlan', {}).get('entitledIds', [])
+          || d.supportId in profile.get('accommodations', [])
           || d.supportId in profile.get('modifications', [])
-          || d.supportId in profile.get('supportPlan', {}).get('entitledIds', [])
           // A pre-versioning profile authorizes translation by its language
           // alone (a versioned one lists it in entitledIds).
           || (d.supportId == 'translation' && profile.get('translationLanguage', null) is string
@@ -1232,7 +1251,7 @@ service cloud.firestore {
       match /supportEvidence/{eventId} {
         allow read: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
         allow create: if (supportEvidenceCommonValid(studentId)
-          && (staffSupportEvidenceValid(studentId) || studentSupportEvidenceValid(studentId))) && (rosterInCallerDistrict(studentId));
+          && (request.auth.token.get('role', '') == 'student' ? studentSupportEvidenceValid(studentId) : staffSupportEvidenceValid(studentId))) && (rosterInCallerDistrict(studentId));
         allow update: if (staffNoteAfterValid(studentId)) && (rosterInCallerDistrict(studentId));
         allow delete: if false;
       }
@@ -2132,7 +2151,7 @@ service cloud.firestore {
     // (security review 2026-11-28, R3); the student's own app logs each route.
     match /pathHistory/{studentId} {
       allow read: if (adminHere() || teachesPresenceStudent(studentId) || ownsStudent(studentId)) && (recordInCallerDistrict());
-      allow create, update: if ((adminHere() || teachesPresenceStudent(studentId) || (ownsStudent(studentId) && studentRowExists(studentId))) && (recordInCallerDistrict())) && browserDistrictKeyAllowed();
+      allow create, update: if ((adminHere() || teachesPresenceStudent(studentId) || (ownsStudent(studentId) && studentRowExists(studentId))) && (recordInCallerDistrict()) && rosterInCallerDistrict(studentId)) && browserDistrictKeyAllowed();
       allow delete: if (adminHere() || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
     }
 
@@ -3066,13 +3085,23 @@ service cloud.firestore {
     // A district's own record and its settings beneath it
     // (functions/shared/districtRecord.mjs). The record says which outside
     // systems a district is connected to and what it has switched on, and the
-    // platform alone writes it. No browser reads or writes either today: the
-    // server reads them for a caller. When a screen needs a district's
-    // settings, that reader is added here with its own emulator cases
-    // (tests/rules/districtRecordRules.test.mjs), for that district's people only.
+    // platform alone writes it. No browser reads or writes it, its policy
+    // settings (`settings/policy`) or its `status` documents: the server
+    // reads them for a caller (tests/rules/districtRecordRules.test.mjs).
+    //
+    // A district's OWN copy of the seven documents its screens share (the bell
+    // schedule, the marking periods and the rest) is opened to that district's
+    // own people: whoever is signed in with that district reads one, and its
+    // teachers save it, as they do the shared ones at /settings. Asked of the
+    // sign-in alone, whether the district switch is on or off: a sign-in with
+    // no district, or another one, is refused, the root administrator's too
+    // (tests/rules/districtOwnSettings.test.mjs).
     match /districts/{districtId} {
       allow read, write: if false;
-      match /settings/{settingId} { allow read, write: if false; }
+      match /settings/{settingId} {
+        allow get: if isCallerDistrict(districtId) && teacherManagedSettingsDoc(settingId) && signedIn();
+        allow create, update, delete: if isCallerDistrict(districtId) && teacherManagedSettingsDoc(settingId) && teacher() && noDistrictKey();
+      }
       match /status/{statusId} { allow read, write: if false; }
     }
     // The outside-ids lookup (docs/plans/2026-12-10-outside-ids-lookup-design.md,

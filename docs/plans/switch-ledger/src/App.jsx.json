@@ -12,6 +12,7 @@
 {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
 {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+{"key":"3a6fd27797ba00d9","at":"+377","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
 {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 {"key":"49e0164a9e7abef7","at":"+153","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
 {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -21,8 +22,16 @@
 {"key":"61402dc61b05c98a","at":"+317","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
 {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+{"key":"6efcaa40c3d5dab7","at":"+2643,3","box":"d","what":"a refused support record is told apart from one already saved: logged, sent once more, asked again at the next opening; a student sees nothing new (notes/support-record-refused.md)"},
 {"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+{"key":"7510a9d127079792","at":"+359","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
 {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+{"key":"7e3162db0ce234c1","at":"+2675,5","box":"d","what":"a refused support record is told apart from one already saved: logged, sent once more, asked again at the next opening; a student sees nothing new (notes/support-record-refused.md)"},
+{"key":"80fd9a995a0222bd","at":"+1728","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+{"key":"80fd9a995a0222bd#2","at":"+2049","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+{"key":"80fd9a995a0222bd#3","at":"+2088","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+{"key":"80fd9a995a0222bd#4","at":"+2106","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+{"key":"80fd9a995a0222bd#5","at":"+2121","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
 {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
 {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
 {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
@@ -42,5 +51,6 @@
 {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
 {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
-{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
+{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+{"key":"fc8785cac3acf550","at":"+2074","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"}
 ]

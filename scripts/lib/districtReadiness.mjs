@@ -88,10 +88,11 @@ import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
-import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+import { OWN_SETTINGS } from '../../src/platform/district/ownSettingsSwitch.js';
 import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
@@ -236,7 +237,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   return {
     district, project, checkedAt: at.toISOString(), profileProblems, expect: { ...expect }, record, others, completeness: completenessFacts,
     settings: plan.entries.map(({ name, to, status, differingFields }) => ({ name, to, status, differingFields })),
-    switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES }, browser: { BROWSER_CARRIES_DISTRICT } },
+    switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES }, browser: { BROWSER_CARRIES_DISTRICT, OWN_SETTINGS } },
     accounts,
     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
     known,
@@ -308,25 +309,38 @@ export const readinessLines = (facts) => {
 
   // 4. The settings copy. Equal now stays equal only while the server writes both copies (KG16 of the break
   // rehearsal): dualWriteDistrictSettings on (expected, or on in this checkout), then the copy, then this line.
-  // Equal with dual writes off is READY for nothing: NOTED, and NOT READY once the copies are to be read
-  // (readDistrictSettings expected, or on in this checkout).
+  // The screens too: they save the seven settings themselves, so OWN_SETTINGS must have left 'off' in this
+  // checkout (src/platform/district/ownSettingsSwitch.js). Equal with either of them saving the shared documents
+  // only is READY for nothing: NOTED, and NOT READY once the copies are to be read (readDistrictSettings
+  // expected, or on in this checkout, or OWN_SETTINGS 'readOwn').
+  // A district the shared documents do not belong to (any but the first) keeps its own settings once both the
+  // server and the screens read them: they are no copy of anything, so nothing is compared.
   const factsExpect = facts.expect ?? {};
   const dualWrites = factsExpect.dualWriteDistrictSettings === true || facts.switches.tenancy?.dualWriteDistrictSettings === true;
-  const readingCopies = factsExpect.readDistrictSettings === true || facts.switches.tenancy?.readDistrictSettings === true;
+  const serverReads = factsExpect.readDistrictSettings === true || facts.switches.tenancy?.readDistrictSettings === true;
+  const ownSettings = facts.switches.browser?.OWN_SETTINGS ?? 'off';
+  const screensSave = ownSettings !== 'off';
+  const readingCopies = serverReads || ownSettings === 'readOwn';
+  const onlyShared = [
+    ...(dualWrites ? [] : ['dualWriteDistrictSettings is off']),
+    ...(screensSave ? [] : ['OWN_SETTINGS is off in this checkout, so the screens save the shared documents only']),
+  ].join(' and ');
   const waiting = facts.settings.filter((entry) => entry.status === COPY_STATUS.TO_COPY);
   const differs = facts.settings.filter((entry) => entry.status === COPY_STATUS.DIFFERS);
-  if (!waiting.length && !differs.length && dualWrites) {
+  if (facts.district !== resolveDistrictProfile().id && serverReads && dualWrites && screensSave) {
+    lines.push(line(4, 'settings copy', READINESS.NOTED, `this district keeps its own settings, and the shared documents are another district's: nothing to compare. ${waiting.length ? `Not set, so the built-in ones are used: ${waiting.map((entry) => entry.name).join(', ')}` : 'Every one is set'}`));
+  } else if (!waiting.length && !differs.length && !onlyShared) {
     lines.push(line(4, 'settings copy', READINESS.READY, 'every settings document the program copies is there and equal to its source'));
   } else if (!waiting.length && !differs.length) {
     lines.push(line(4, 'settings copy', readingCopies ? READINESS.NOT_READY : READINESS.NOTED, 'every settings document the program copies is there and equal to its source, '
-      + 'but dualWriteDistrictSettings is off: the next change is written to the shared document only, and the district\'s copy then differs. '
-      + 'Release dualWriteDistrictSettings on first, then copy, then check'));
+      + `but ${onlyShared}: the next change is written to the shared document only, and the district's copy then differs. `
+      + `Release ${[...(dualWrites ? [] : ['dualWriteDistrictSettings on']), ...(screensSave ? [] : ["OWN_SETTINGS 'saveBoth'"])].join(' and ')} first, then copy, then check`));
   } else {
     const parts = [];
     if (waiting.length) parts.push(`not copied: ${waiting.map((entry) => entry.name).join(', ')}`);
     if (differs.length) parts.push(`differs from its source: ${differs.map((entry) => `${entry.name} (${entry.differingFields.join(', ') || 'its fields'})`).join(', ')}`);
     const why = parts.join('; ');
-    lines.push(line(4, 'settings copy', READINESS.NOT_READY, dualWrites ? why : `${why}; and dualWriteDistrictSettings is off: copy only once the server writes both copies`));
+    lines.push(line(4, 'settings copy', READINESS.NOT_READY, onlyShared ? `${why}; and ${onlyShared}: copy only once the server and the screens write both copies` : why));
   }
 
   // 5. The switches, as this checkout's code has them.
