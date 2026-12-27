@@ -27,6 +27,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 **CHANGES: two lines of text. The joining itself is sound.** The Classroom patch (Q603) and the rules line are still to come and are not covered.
 
+- **Second look, `4d7761abf` (tree `b8a59d3ca8e6`): one ledger record owed.** Both lines below are corrected and the lesson rules test names a known district: 16 of 16 on this tree and joined with R2. But the changed comment gives that hunk a new key, so the switch ledger is red. In `docs/plans/switch-ledger/src/auth/authErrorText.js.json`, `73eff2f7e581f84b` becomes `8d62a85704a523aa`; with that it is clean.
 - **Owed:** `src/auth/authErrorText.js:16` says "PROPOSED WORDS, for the owner to approve", and `docs/plans/switch-ledger/notes/signin-error-words.md` says they are not approved. They are, word for word: Q591.
 - **For the integrator to confirm:** Q604 records two case review sentences. The patch shows four more, and new labels ("Late Pass", "Later last day set", "own last day", "this student's own date"). I find no yes on record for those. Nor for one effect of the Recovery fix: a lesson that was left out now counts, so a student's average can go down.
 - **Each commit equals its audited file.** The added and removed lines are the same in all ten, ledger included; demo patch 5 is so after `a5ef6808a`. Nothing was mended by hand. `14b11c3de` adds ledger records only, and its box is right.
