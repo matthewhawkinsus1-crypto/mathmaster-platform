@@ -44,8 +44,8 @@ const NAMED_RECORDS = Object.freeze({
 const ASKED_OF_EVERYONE = Object.freeze([
   "publishAssignmentToClassrooms", "forceRepublishAssignmentToClassrooms", "repairClassroomAssignmentPublications", "updateAssignmentClassroomPublications",
 ]);
-/** A request that names more than this is not an ordinary one; the rest are left to the callable. */
-const MOST_READ = 300;
+/** Every record named is read, this many at a time. */
+const READ_AT_ONCE = 300;
 const ANOTHER_DISTRICTS_RECORD = "That record belongs to another district.";
 
 const isAdministrator = (auth) => auth?.token?.rootAdmin === true || auth?.token?.admin === true;
@@ -67,7 +67,7 @@ function recordsNamed(data) {
     } else if (deeper && isRecord(value)) take(value, false);
   });
   if (isRecord(data)) take(data, true);
-  return [...paths].slice(0, MOST_READ);
+  return [...paths];
 }
 
 /** The districts of the records at `paths`: read with nothing but the field. */
@@ -83,9 +83,12 @@ async function refuseAnotherDistrictsRecords({ data, district }) {
   if (typeof district !== "string" || !district) return;
   const paths = recordsNamed(data);
   if (!paths.length) return;
-  const districts = await readDistricts(paths);
-  if (districts.some((found) => found !== undefined && found !== null && found !== district)) {
-    throw new HttpsError("permission-denied", ANOTHER_DISTRICTS_RECORD);
+  for (let start = 0; start < paths.length; start += READ_AT_ONCE) {
+    // eslint-disable-next-line no-await-in-loop
+    const districts = await readDistricts(paths.slice(start, start + READ_AT_ONCE));
+    if (districts.some((found) => found !== undefined && found !== null && found !== district)) {
+      throw new HttpsError("permission-denied", ANOTHER_DISTRICTS_RECORD);
+    }
   }
 }
 

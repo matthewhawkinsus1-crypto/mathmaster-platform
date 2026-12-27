@@ -58,6 +58,7 @@ import {
   planIdentityRepair,
   safeStudentIdKey,
 } from '../../scripts/student-identity-repair.mjs';
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
@@ -90,12 +91,18 @@ class FakeDocRef {
 }
 
 class FakeQuery {
-  constructor(db, collection, fields = null) {
-    Object.assign(this, { db, collection, fields });
+  constructor(db, collection, fields = null, only = null) {
+    Object.assign(this, { db, collection, fields, only });
   }
 
   select(...fields) {
-    return new FakeQuery(this.db, this.collection, fields);
+    return new FakeQuery(this.db, this.collection, fields, this.only);
+  }
+
+  where(field, op, value) {
+    assert.equal(op, '==', 'this database answers one equality');
+    assert.equal(this.only, null, 'this database answers one equality');
+    return new FakeQuery(this.db, this.collection, this.fields, [field, value]);
   }
 
   doc(id) {
@@ -105,15 +112,17 @@ class FakeQuery {
 
   async get() {
     this.db.reads.push({ collection: this.collection, id: null, fields: this.fields, via: 'query.get' });
-    return { docs: [...this.db.docsOf(this.collection).keys()].map((id) => this.db.snapshot(this.collection, id, this.fields)) };
+    const asked = ([, stored]) => !this.only || stored?.[this.only[0]] === this.only[1];
+    return { docs: [...this.db.docsOf(this.collection).entries()].filter(asked).map(([id]) => this.db.snapshot(this.collection, id, this.fields)) };
   }
 }
 
+// Every seeded record carries the one district, as every real record does before a listing asks by district (release R2).
 class FakeFirestore {
   constructor(seed = {}) {
     this.collections = new Map(Object.entries(seed).map(([name, docs]) => [
       name,
-      new Map(Object.entries(docs).map(([id, data]) => [id, clone(data)])),
+      new Map(Object.entries(docs).map(([id, data]) => [id, clone({ district: CURRENT_DISTRICT_ID, ...data })])),
     ]));
     this.reads = [];
     this.writes = [];

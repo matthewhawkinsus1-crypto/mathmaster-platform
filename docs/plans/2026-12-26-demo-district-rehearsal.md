@@ -4,7 +4,7 @@
 
 ## The answer
 
-**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without the three patches on this branch and answers to questions 1 and 2 below.**
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 1 to 3 on this branch and answers to questions 1 and 2 below.**
 
 - The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
 - Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 9).
@@ -55,7 +55,8 @@ The file is `tests/integration/demoDistrictRehearsal/demo-district.profile.json`
 | 8 | `district-readiness --district <first> --project <p> --expect enforced=true --json` saved to a file | READY | 1.4 s | |
 | 9 | `write-demo-people --input <private>/people.json --project <p> --confirm-project <p> --operator-email <you@…> --readiness <file> --out <private>/plan` | 2 teachers, 2 classes, 5 students with made-up names, and the sentence to type | 0.8 s | Write the input file: teachers' addresses, classes, how many students in each |
 | 10 | The same with `--execute --plan <n> --operator "<you>" --confirm "WRITE 7 DEMO PEOPLE TO mathmaster-demo"` | Written, with 9 lines in the administrators' log | 0.9 s | Make each teacher's Google account on the demo domain |
-| 11 | Step 9 a week later, with one more teacher and class | **REFUSED.** "1 class id(s) are taken", "2 student id(s) are already on the roster" (exit 1) | 0.8 s | See gap 6 |
+| 11 | Adding people a week later: step 9 with `--add`, an input that holds only the new people, and a new `--out`; then step 10's options, with `--confirm "ADD 3 DEMO PEOPLE TO mathmaster-demo"` | One teacher, one class and two students added. Without `--add` it is refused, as before | 0.7 + 0.8 s | Make the new teacher's Google account. Keep `--out`: the undo reads it |
+| 11b | Taking them back, only while nobody has used them: `undo-demo-people --run <that --out> --project <p>`, then with `--execute --confirm-project <p> --plan <n> --operator-email <e> --operator "<you>" --confirm "REMOVE 3 DEMO PEOPLE FROM mathmaster-demo" --out <new folder>` | Taken back; the administrators' log keeps both | 1.0 + 1.4 s | Nothing |
 
 ### 4. Signing in and using it
 
@@ -116,9 +117,9 @@ The times are my estimates.
 | 3 | **The way back refused to run at all** once real shared settings exist: the export called itself incomplete, and the purge refuses an incomplete export | **Patched here** (`scripts/lib/districtExport.mjs`, for the demo only) | Review: 1 hour |
 | 4 | **No administrator is possible in the demo.** An instructional coordinator can be shown only a teacher's screens | The roles lane | See below |
 | 5 | **Tools that are off are still in the menu,** and two open on a red error | The browser lane | See below: about 1 day |
-| 6 | **People can be added once.** A second run is refused | The people-writer lane | See below: about 1 day |
+| 6 | People could be added once: a second run was refused | **Closed here** (patch 4: `write-demo-people --add` and `undo-demo-people`) | Review: half a day |
 | 7 | The demo shows district one's bells, marking periods and folders, since it has none of its own | The settings lane | See below |
-| 8 | Once R5 is on, an administrator whose own staff record names no district is refused everywhere | The operator checks that record in the console before R5 | Minutes |
+| 8 | Once R5 is on, an administrator whose own staff record names no district is refused everywhere | **Closed on the R2 branch:** readiness lines 23 (the administrator) and 24 (every staff account) count this and name nobody | None |
 | 9 | Four callables tell a student whether another district's lesson id exists, and nothing more. A Classroom launch link gives anyone who has it the lesson's title and due date, by design | The server lane, later | Small |
 | 10 | People still signed in can save for up to an hour after the end | Step 17 above. Nothing to build | None |
 | 11 | District one's administrator who types a demo address that has no staff record yet makes a district one teacher of it | Operator's care: use only the people tool | A small check later |
@@ -133,17 +134,17 @@ The times are my estimates.
 
 **5. Screens that fit the district.** The app has district one's list of tools built into it (`src/platform/district/districtProfile.js`), and a browser may not read a district's record. The smallest way is for the sign-in answer (`resolveSignedInRole`) to carry the district's own list, and for the menu and those screens to ask it. A "Demo" label can come the same way. Until it is built, tell visitors which screens to leave alone; the training guide does.
 
-**6. Adding people later.** The tool numbers its classes and students from the same start each time, so a second run collides with the first and is refused, safely. It needs to start after the last number used. Until then, create everyone in the first run (it takes up to 10 teachers, 10 classes and 200 students), or empty the demo and fill it again, which takes under half an hour.
+**6. Adding people later (closed).** With `--add` the input holds only what is new: a new teacher with a class, a class for a teacher already there, or `{ "addTo": "<class id>", "students": 3 }` for more students in a class. Class numbers, student ids and names go on from the last ones used. Nobody already there is changed. The limits (10 teachers, 10 classes, 200 students) count those already there. The undo removes exactly one such run, and refuses once anyone in it has signed in, changed or been named by another record. After that, the way back is the whole district's.
 
 **7. Settings of its own.** The server can already read a district's own copy (`readDistrictSettings`, which no release turns on), but the browser reads and saves the shared copy. Until both halves are done the demo runs on district one's bells and marking periods, read only since patch 1. For a demo that is acceptable. **For a second real district it is not, and it must be closed first.**
 
 ## Questions for the owner
 
-1. **May the demo open on 15 January with no administrator, showing coordinators the teacher's screens?** Recommended: yes. Show the administrator's view on a call from district one's made-up school until the roles work is in.
+1. **May the demo open on 15 January with no administrator?** Coordinators would see the teacher's and student's screens only, and be told the administrator's view comes later. Recommended: yes. The video's made-up school cannot fill this gap: it has no administrator's screen. District one's administrator screens on the live site must not be shown, because they hold real people.
 2. **Should the tools that are off be hidden from the menu before any visitor signs in?** Recommended: yes. A red error box is the first thing a curious coordinator would find. About a day of work, plus review.
 3. **After patch 2 your own administrator account can no longer help a demo teacher or student. Is that right?** Recommended: yes; it follows your earlier answer (Q40). The demo teacher can reset a student's PIN, and the operator's tools do the rest.
 4. **May visitors from different districts share one demo at the same time?** They would see each other's class names and lessons. Recommended: one demo, with at most two visiting districts a week, emptied between groups.
-5. **How many people should the first run create?** Recommended: 6 teachers, 6 classes and 60 made-up students, so nobody needs adding later.
+5. **How many people should the first run create?** Recommended: 6 teachers, 6 classes and 60 made-up students, a comfortable start; more can be added later.
 6. **May the demo run on district one's bell schedule and marking periods for now?** Recommended: yes, for the demo only.
 
 ## What was not tried

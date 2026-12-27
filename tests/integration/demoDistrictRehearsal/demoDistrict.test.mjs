@@ -350,6 +350,20 @@ test('3. its teachers, classes and made-up students, with the people tool as an 
     teachers: [`three@${DOMAIN}`], classes: [{ name: 'Demo Algebra I B', course: 'algebra1', courseLevel: 'standard', period: '3', teacher: `three@${DOMAIN}`, students: 2 }],
   })));
   const again = tool('write-demo-people', ['--input', more, ...common.slice(2), '--out', newOut('people-more')]);
+  assert.notEqual(again.status, 0, 'without --add it is refused');
+  // With --add: the new teacher, their class and students, numbered on. Then, unused, taken back.
+  const before = demoPaths(await everything());
+  const adding = ['--input', more, ...common.slice(2), '--add'];
+  const addDry = ok(tool('write-demo-people', [...adding, '--out', newOut('add-dry')]));
+  const addOut = newOut('add');
+  ok(tool('write-demo-people', [...adding, '--execute', '--plan', fingerprint(addDry), ...OPERATOR, '--confirm', /--confirm "([^"]+)"/.exec(addDry.stdout)[1], '--out', addOut]));
+  const grown = demoPaths(await everything()).filter((docPath) => !before.includes(docPath) && !docPath.startsWith('adminAuditLog/'));
+  assert.deepEqual(grown.sort(), [`classes/${DEMO}-class-3`, 'grades/900000005', 'grades/900000006', 'studentAliases/900000005', 'studentAliases/900000006', `teacherDirectory/three@${DOMAIN}`]);
+  const undoDry = ok(tool('undo-demo-people', ['--run', addOut, '--project', PROJECT]));
+  ok(tool('undo-demo-people', ['--run', addOut, '--project', PROJECT, '--execute', '--confirm-project', PROJECT, '--plan', fingerprint(undoDry), '--operator-email', 'operator@example.org', ...OPERATOR,
+    '--confirm', /--confirm "([^"]+)"/.exec(undoDry.stdout)[1], '--out', newOut('add-undone')]));
+  assert.deepEqual(demoPaths(await everything()).filter((docPath) => !docPath.startsWith('adminAuditLog/')).sort(), before.filter((docPath) => !docPath.startsWith('adminAuditLog/')).sort());
+  saw('3 people added later, and taken back', { added: addDry.stdout.trim().split('\n').slice(-1), undone: undoDry.stdout.trim().split('\n').slice(-1) });
   saw('3 people', { confirm, collections: countsOf(demo), names: S.students.map((entry) => `${entry.id} ${entry.displayName ?? `${entry.firstName} ${entry.lastName}`}`), addingLater: { exit: again.status, says: printed(again).split('\n').filter((line) => /already|taken|refus/i.test(line)).slice(0, 8) } });
 });
 

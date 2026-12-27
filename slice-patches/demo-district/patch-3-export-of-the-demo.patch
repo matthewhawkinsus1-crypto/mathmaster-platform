@@ -1,0 +1,99 @@
+diff --git a/scripts/lib/districtExport.mjs b/scripts/lib/districtExport.mjs
+index 3d5276a60..03eece90a 100644
+--- a/scripts/lib/districtExport.mjs
++++ b/scripts/lib/districtExport.mjs
+@@ -56,8 +56,9 @@ import { DISTRICT_FIELD, DISTRICT_MATCH, districtMatch } from '../../functions/s
+ import {
+   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
+ } from '../../tests/platform/tenancy/tenancyInventory.mjs';
++import { COLLECTIONS_NOT_STAMPED } from '../../functions/shared/districtTenancy.mjs';
+ import { decideBackend } from './districtDataCli.mjs';
+-import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
++import { DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
+ 
+ export const DISTRICT_EXPORT_KIND = 'mathmaster-district-export';
+ export const DISTRICT_EXPORT_SCHEMA_VERSION = 1;
+@@ -78,6 +79,7 @@ export const SKIP_REASONS = Object.freeze({
+   PLATFORM_SETTINGS_DOC: 'platform-settings-document',
+   UNCLASSIFIED_SETTINGS_DOC: 'unclassified-settings-document',
+   UNCLASSIFIED_COLLECTION: 'unclassified-collection',
++  SHARED_DOCUMENT: 'one-document-for-the-whole-deployment',
+   UNSTAMPED: 'no-district-on-record',
+   PARENT_MISSING_UNSTAMPED: 'parent-missing-and-no-district-on-record',
+   OTHER_DISTRICT: 'another-districts-record',
+@@ -89,6 +91,7 @@ export const SKIP_REASON_TEXT = Object.freeze({
+   [SKIP_REASONS.PLATFORM_SETTINGS_DOC]: 'A settings document of the platform itself, not of a district. Not read.',
+   [SKIP_REASONS.UNCLASSIFIED_SETTINGS_DOC]: 'A settings document nobody has classified as a district\'s or the platform\'s. Left out until it is classified.',
+   [SKIP_REASONS.UNCLASSIFIED_COLLECTION]: 'A collection the tenancy inventory does not list: nobody has said whose it is. Left out until it is classified.',
++  [SKIP_REASONS.SHARED_DOCUMENT]: 'One document for the whole deployment, which never says a district: the settings the real districts use. The demo district leaves it as it is; its own copies sit under its own record and are taken.',
+   [SKIP_REASONS.UNSTAMPED]: 'The record does not say which district it belongs to, and the export was not told to assume one district.',
+   [SKIP_REASONS.PARENT_MISSING_UNSTAMPED]: 'The record sits under a document that no longer exists, and does not itself say which district it belongs to.',
+   [SKIP_REASONS.OTHER_DISTRICT]: 'The record says it belongs to another district.',
+@@ -99,6 +102,16 @@ const INCOMPLETE_ALWAYS = Object.freeze([
+   SKIP_REASONS.UNCLASSIFIED_SETTINGS_DOC, SKIP_REASONS.UNCLASSIFIED_COLLECTION, SKIP_REASONS.UNSTAMPED, SKIP_REASONS.PARENT_MISSING_UNSTAMPED,
+ ]);
+ 
++/**
++ * Whether a record with no district is one of the single documents the whole deployment shares (`settings`,
++ * `disciplineStatus`: COLLECTIONS_NOT_STAMPED's singletons), asked for THE DEMO DISTRICT ONLY. Such a document can never
++ * carry a district, so counting it as "may be the demo's" would call every export of the demo incomplete and its purge
++ * would refuse for ever. The demo holds no real district's settings, and nothing here is deleted. For any other district
++ * the answer stays "not known": its own settings may be in there, until each district has its own
++ * (readDistrictSettings and the browser's half of it).
++ */
++const isSharedForTheDemo = (district, collectionPath) => district === DEMO_DISTRICT_ID && COLLECTIONS_NOT_STAMPED[collectionPath] === 'singleton';
++
+ /**
+  * What a Firestore export of this kind does NOT hold, whatever it is run on.
+  * Each needs its own step, and the owner's document
+@@ -303,7 +316,8 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
+           // No document here, only subcollections under where one was.
+           childMode = mode === 'OWNED' || assumeSingleDistrict ? 'OWNED' : 'DECIDE';
+         } else if (match === DISTRICT_MATCH.UNSTAMPED && mode !== 'OWNED' && !assumeSingleDistrict) {
+-          skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
++          if (isSharedForTheDemo(district, collectionPath)) skip(collectionPath, SKIP_REASONS.SHARED_DOCUMENT);
++          else skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
+           continue;
+         }
+         if (exists) await visit({ collectionPath, path: ref.path, id: ref.id, data, createTime: snapshot.createTime ?? null, updateTime: snapshot.updateTime ?? null });
+diff --git a/tests/platform/districtExport.test.mjs b/tests/platform/districtExport.test.mjs
+index 1286216e8..d2a115015 100644
+--- a/tests/platform/districtExport.test.mjs
++++ b/tests/platform/districtExport.test.mjs
+@@ -29,6 +29,7 @@ import {
+   canonicalJson, collectionPathOf, encodeFirestoreValue, exportDistrictData, exportFileFor, manifestChecksum, planDistrictExport, sha256, timestampText,
+ } from '../../scripts/lib/districtExport.mjs';
+ import { readExportFile, verifyDistrictExport } from '../../scripts/lib/districtExportVerify.mjs';
++import { DEMO_DISTRICT_ID } from '../../scripts/lib/districtRecordWriter.mjs';
+ import { PLATFORM_SETTINGS_DOCS, DISTRICT_SETTINGS_DOCS, TENANCY_COLLECTIONS } from './tenancy/tenancyInventory.mjs';
+ import { FakeDistrictDatabase, FakeTimestamp } from './helpers/fakeDistrictDatabase.mjs';
+ 
+@@ -229,6 +230,28 @@ test('without the assumption only records stamped with the district are taken; a
+   assert.equal((await run(stamped, { assumeSingleDistrict: false })).manifest.complete, true, 'all stamped: complete, with the other district\'s left where they are');
+ });
+ 
++test('the demo district\'s export is complete beside the settings the whole deployment shares; every other district\'s is not', async () => {
++  const world = (district) => new FakeDistrictDatabase({
++    'classes/theirs': { name: 'P1', [DISTRICT_FIELD]: district },
++    'settings/classSchedule': { bells: [] },
++    'settings/gradingPeriods': { periods: [] },
++    'disciplineStatus/teamsNotices': { mode: 'on' },
++  });
++  const demo = world(DEMO_DISTRICT_ID);
++  const outDir = newDirectory();
++  const { manifest } = await run(demo, { district: DEMO_DISTRICT_ID, assumeSingleDistrict: false, outDir });
++  assert.deepEqual([manifest.complete, manifest.incompleteBecause], [true, []]);
++  assert.deepEqual(exportedPaths(outDir, manifest), ['classes/theirs'], 'the shared documents are left where they are');
++  assert.deepEqual(manifest.skipped.filter((entry) => entry.reason === SKIP_REASONS.SHARED_DOCUMENT).map((entry) => [entry.collection, entry.documents]), [['disciplineStatus', 1], ['settings', 2]]);
++  // A record of any other collection that says no district still makes the demo's export incomplete.
++  demo.put('grades/nobody', { name: 'Nobody says' });
++  assert.equal((await run(demo, { district: DEMO_DISTRICT_ID, assumeSingleDistrict: false })).manifest.complete, false);
++  for (const district of [CURRENT, 'other-district']) {
++    const other = (await run(world(district), { district, assumeSingleDistrict: false })).manifest;
++    assert.deepEqual([other.complete, other.incompleteBecause.length], [false, 2], district);
++  }
++});
++
+ test('a record stamped with another district is never taken, and under the assumption it proves the assumption false', async () => {
+   const db = school();
+   db.put('grades/stu-2', { name: 'Ben', [DISTRICT_FIELD]: 'other-district' });

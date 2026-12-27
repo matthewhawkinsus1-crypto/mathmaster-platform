@@ -64,8 +64,13 @@ test('the four Classroom publishing callables are asked of a teacher too', async
   }
 });
 
-test('an id that cannot be a document\'s is left to the callable, each record is read once, and a very long list is capped', () => {
+test('an id that cannot be a document\'s is left to the callable, and each record is named once', () => {
   assert.deepEqual(recordsNamed({ classId: 'a/b', studentId: '..', assignmentId: '', email: null, roomId: '__x__' }), []);
   assert.deepEqual(recordsNamed({ classId: 'a', classIds: ['a', 'b'], deep: { classId: 'c', deeper: { classId: 'd' } } }), ['classes/a', 'classes/b', 'classes/c']);
-  assert.equal(recordsNamed({ studentIds: Array.from({ length: 900 }, (_, index) => String(index)) }).length, 300);
+});
+
+test('a very long list is read to its end: the last student named is judged as the first is', async () => {
+  const own = Array.from({ length: 900 }, (_, index) => `s${index}`);
+  assert.equal((await call({ studentIds: own })).reads.length, 900);
+  assert.deepEqual(await call({ studentIds: [...own, '900000001'] }).then(({ answer, ran }) => [answer, ran]), [REFUSED, false]);
 });
