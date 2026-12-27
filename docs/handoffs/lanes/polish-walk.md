@@ -1,6 +1,6 @@
 # Polish walk: what a visiting district would see as unfinished
 
-- **Found:** 871 things (718 of them raised first by other lanes): 751 in list 1, 120 in list 2.
+- **Found:** 872 things (719 of them raised first by other lanes): 752 in list 1, 120 in list 2.
 - **Embarrassing in a demo:** 378: 342 in list 1 and 36 in list 2 (23 of those are fixed but not merged).
 - **Not walked yet:** a real post to Google Classroom; Live Challenge sound by ear; a teacher opening a student's drawn scratchpad when it cannot be read; a number box with its unit; credit for steps, merged this evening (#951). Walked at 20:57 UTC and found working: a Warm-Up opened again after it closed, and a teacher seeing only their own classes (#901).
 - **Walked at 17:50 UTC on 23 December**, in the font GitHub's checks use, on the newest `main`: the new question before a teacher submits a student's test, the new question before a class is unlinked from TEAMS, and the refusal when a started lesson's setup is changed. The first two look finished, on a laptop and a phone. The third has one fault, row 545. **At 18:55 UTC:** two students sharing one computer in a Live Challenge. In five kinds of round, nothing of the first student's was shown or sent as the second's.
@@ -13,7 +13,7 @@ From 14:32 UTC on 24 December the owner asks for polish on the new teacher view 
 | Tag | Rows | Embarrassing | Embarrassing, with nobody |
 |---|---|---|---|
 | NEW VIEW | 114 | 33 | 0 |
-| BOTH | 730 | 331 | 1 |
+| BOTH | 731 | 331 | 1 |
 | OLD SCREEN ONLY | 27 | 14 | 1 |
 <!--/tags-->
 
@@ -28,10 +28,10 @@ From 14:32 UTC on 24 December the owner asks for polish on the new teacher view 
 ## Are the findings being worked on?
 
 <!--held-->
-**Of the 378 rows marked embarrassing, 2 have NOBODY working on them.** (0 of these are fixed only in a new view that is still switched off.) The other 376: 52 are fixed and released; 119 are fixed on `main` and not released yet; 5 are in an open pull request; 133 have a fix built as a patch, and 47 of those still wait for the owner's yes; 46 are fixed or held only in part; 19 are held with no fix built yet; and 2 are unclear from their lane's page. Over the whole page, 194 of 871 rows have nobody.
+**Of the 378 rows marked embarrassing, 2 have NOBODY working on them.** (0 of these are fixed only in a new view that is still switched off.) The other 376: 52 are fixed and released; 119 are fixed on `main` and not released yet; 5 are in an open pull request; 133 have a fix built as a patch, and 47 of those still wait for the owner's yes; 46 are fixed or held only in part; 19 are held with no fix built yet; and 2 are unclear from their lane's page. Over the whole page, 194 of 872 rows have nobody.
 <!--/held-->
 
-**The worst that nobody holds:** at 06:43 UTC on 27 December only rows 642 and 713. Row 642 is on an old screen, so it is not to be fixed. Row 713 is in the text of the questions, not the screen. **Two cures for one fault:** row 25. Nine were given to lanes earlier: 609, 639, 641, 644, 645, 655, 659, 665 and 669. Rows 612, 623 and 638 are with the Live Challenge design lane. N93 ("23 need you") has its answer from the owner (Q474) and a fix is built. Row 617 (what TEAMS is) is with the polish fixes lane; Q481 answers one sentence of it only. Row 581, the late answer thrown out by a second Enter, has a fix since 24 December. So have 640, 643, 647, 653, 661, 663, 664, 667 and 668. The owner has said yes to 647 and 668 (Q477, Q478); the other eight wait. Row 608 was row 37 again, so it is taken off, and its number is not used again. Before them, rows 567 and 573 were given to lanes at 03:02 UTC on 24 December. The one before them, row 425 (no page for the school or district itself), now has a design, and the owner has said yes to it (Q343).
+**The worst that nobody holds:** at 09:40 UTC on 27 December only rows 642 and 713. Row 642 is on an old screen, so it is not to be fixed. Row 713 is in the text of the questions, not the screen. **Two cures for one fault:** row 25. Nine were given to lanes earlier: 609, 639, 641, 644, 645, 655, 659, 665 and 669. Rows 612, 623 and 638 are with the Live Challenge design lane. N93 ("23 need you") has its answer from the owner (Q474) and a fix is built. Row 617 (what TEAMS is) is with the polish fixes lane; Q481 answers one sentence of it only. Row 581, the late answer thrown out by a second Enter, has a fix since 24 December. So have 640, 643, 647, 653, 661, 663, 664, 667 and 668. The owner has said yes to 647 and 668 (Q477, Q478); the other eight wait. Row 608 was row 37 again, so it is taken off, and its number is not used again. Before them, rows 567 and 573 were given to lanes at 03:02 UTC on 24 December. The one before them, row 425 (no page for the school or district itself), now has a design, and the owner has said yes to it (Q343).
 
 **No row but 25 has two patches now.** For row 437 the goal setting lane's patch was chosen. For rows 3 and 83 the integrator chose the Live Challenge lane's patch. For rows 34, 35 and 36 the patches the owner said yes to stand. **The older cases are settled.** Rows 499 and 526 are one fault (Submit goes gray, and the scratchpad closes by itself). Audit ten chose the Chromebook day lane's patch, because the other left the fault in some classes. For row 522 the owner said yes to the only patch left (Q313).
 
@@ -77,7 +77,7 @@ From 14:32 UTC on 24 December the owner asks for polish on the new teacher view 
 
 **Three questions for the owner.** Row 37: should Analytics count the same work as TEKS & Mastery? Row 374: should a student's grade count a lesson that is still open? A fix for row 374 is built and audited, and waits for that answer. Row 500: for a skill the class has not reached, which words? "Your class reaches this later in the course. ASVAB practice for it opens as you get closer." or "This comes later in your course. ASVAB practice for it opens as your class gets closer."
 
-How I checked "NOBODY": I read the fixing lanes' pages and claims at 06:43 UTC on 27 December. At 21:45 I also searched the 575 patch files on recent branches for the on-screen words of most of the embarrassing rows. A fix not pushed yet would not be seen.
+How I checked "NOBODY": I read the fixing lanes' pages and claims at 09:40 UTC on 27 December. At 21:45 I also searched the 575 patch files on recent branches for the on-screen words of most of the embarrassing rows. A fix not pushed yet would not be seen.
 
 **Do the lanes lead's lanes carry polish notes?** Yes: its collecting page had its sixty-third gather at 12:18 UTC on 25 December, with no new row. Its fiftieth had one, already here as 679. Its forty-third had 91 rows. The 38 of a second walk as a visiting coordinator are here from this hour: 36 new ones, and two that were on this page before. The rest of the 91 came in the two hours before. Its first audit has no page and sends rows by message. Its finished or idle older lanes have none.
 
@@ -913,6 +913,7 @@ Today's teacher view and today's student view. A fault that is in both today's v
 | 751 | Teacher: lessons and assigning | The same box at 0 | "opens 0 minutes before your class begins", where "opens when class starts" would read better. | teacher settings lane: "opens as class starts" (audited; the owner said yes, Q569; #1017; on `main` since 09:46 UTC, 26 December; not released yet; seen working on screen at 10:04 UTC, 26 December) | It reads like a machine. | **BOTH**. Yes, shared (not reopened) | teachers | minor | `src/components/teacher/LessonPreflightModal.jsx:1986` |  | from teacher-settings-step-1 and audit-eight |
 | 752 | Teacher: grades, evidence, reports | Gradebook, a student's Details, Give extra time | The form opens with its own button below the screen on a laptop. With the keyboard, the place is lost at every press. | walk-new-teacher-view lane, set 7 (audited, waits for the owner's yes) | The press seems to do nothing. | **BOTH**. Yes, shared (not reopened) | teachers | minor | `src/components/teacher/StudentExtraTimeControl.jsx` |  | from walk-new-teacher-view |
 | 753 | Student: opening a question | An exit ticket finished before its time is up | "Exit ticket open · 2 min" stays above "Question complete". | NOBODY | It says there is work left when there is none. | **BOTH**. Yes, seen there first | students | minor |  |  | from review-student-chromebook-day |
+| 754 | Teacher: Explore, Setup, Administration | Administration, add a student, a class or a teacher's email, and start typing the next one at once | When the save finishes, the form empties itself over what was just typed. | the integrator (audited; pull request #1020, held until after the release) | Adding a class of students one after another loses names. | **BOTH**. Yes, the same page | administrators, setting up a school | minor |  |  | from the integrator's #1020 |
 
 ## List 2: before a new view is switched on
 
