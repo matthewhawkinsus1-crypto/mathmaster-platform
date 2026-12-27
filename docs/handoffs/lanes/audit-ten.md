@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| A completed Recovery counts with no other answer, `8b968302d7fc…` on `7205e19b49f0` | **CHANGES**. The credit is right; it also puts zeros in TEAMS for the untouched parts, which nobody has decided; three ledger entries owed |
 | The one-off for the 27 left-behind sign-in accounts, `8362db3fe8e2…`, and its prompt `d0d96869ee7e…`, at `e52901e61bb3` | **TAKE**, once somebody other than me has read the fixes, which I wrote |
 | District R1 joined to main `f92c3c2183ee`: commit `b7b9d8177`, tree `3e2cb4993522` | **TAKE**. Both changes owed at `781c75a3a977` are made; five tests mended since |
 | #1016, the joining only, head `331d9694e526`, tree `2a67e105fa8f`, on main `2b184350aae7` | **TAKE**. Each part is the audited change and nothing more |
@@ -1316,6 +1317,39 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## A completed Recovery counts when nothing else was answered (27 December): CHANGES
+
+`recovery-grade-without-own-answers.patch`, sha256 `8b968302d7fc…`, on main `7205e19b49f0`, tree `180731d3e41b…`: both confirmed. One source file, one new test, nothing stored.
+
+**What holds.** The whole grade is now the figure Classroom works out, in every case I tried. A Recovery not turned in still counts for nothing. Its test: 6 of 6; without the fix 4 go red; with its guard for an emptied section taken out, 1 goes red. 234 test files that touch grades, Recovery, TEAMS and these screens: 3,313 pass, 0 fail. Lint 0. No existing test is touched.
+
+**What the lane's table leaves out: TEAMS.** The same function feeds Grade Export, and the server's own scheduled publish to TEAMS (`functions/lib/teamsSyncScheduledTargets.js` runs this code). For a student whose only work on a lesson of four parts is a DOL Recovery of 60:
+
+| Part, after the final date | Today | With the patch |
+|---|---|---|
+| DOL | blank, "No finalized canonical grade" | 60 |
+| Warm-Up, Classwork, Practice | blank, "No finalized canonical grade" | **0, 0, 0** |
+
+The 60 is right. The three zeros would go to the official gradebook with nobody pressing anything, for a student the patch itself calls an excused make-up, and the teacher loses the line that asked them to look. While the late window is open the zeros are in the publish list too. It is how a student who answered one question is treated today, so it may be what the owner wants, but it is the owner's to say.
+
+**Owed:**
+
+1. The owner's word on those zeros. Until then, keep them blank: in `canonicalPresentedSectionGrade`, after `if (!tracker) return null;`, also return null when the part has nothing attempted, the student has no answer of their own on the lesson, and there is no Live Challenge result. Tried: DOL 60 goes out, the other three stay blank with the teacher's line, and the only tests that change are the new file's two that expect a 0.
+2. Three switch-ledger entries: its three hunks have no box.
+3. A test that names Grade Export and the TEAMS publish list, and those two rows in the lane's table.
+4. Say that the site and the functions go out together: with only one of them, Grade Export and the scheduled publish differ.
+
+**What each screen says beside the grade** (from the screens' models; not seen in a browser):
+
+| Screen | Says | Fair? |
+|---|---|---|
+| Student Grades | Late, then Graded, 11%, 4 of 22 | Yes. Nothing says that the 60 came from a Recovery |
+| Teacher progress | In progress, and on the "below 70%" list | Yes |
+| Case review | "DOL 60, 0 of 4 answered, not started" | Reads as a contradiction; a word such as "by Recovery" would mend it |
+| Family brief | 11%, incomplete; counted as 1 completed, 1 on time and 1 missing at once | The counting is older than this patch, but this student was not in it before |
+
+**Not run:** a browser, the emulators, a full suite.
 
 ## The one-off for the 27 left-behind accounts, second look (26 December): TAKE
 
