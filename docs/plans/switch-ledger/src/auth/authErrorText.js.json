@@ -1,0 +1,5 @@
+[
+{"key":"8d62a85704a523aa","at":"+16,4","box":"d","what":"Words for two sign-in failures that showed the SDK's own code."},
+{"key":"a6237c2c1d20a0e8","at":"+32,4","box":"d","what":"Knows the SDK's message that is only its code."},
+{"key":"dd33db5a8067ccab","at":"+52,4","box":"d","what":"A message that is only the SDK's code goes to the log; the person reads what to try."}
+]

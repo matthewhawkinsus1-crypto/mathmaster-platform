@@ -250,7 +250,7 @@ test('a run cut off after its first class is finished by --resume, each class wr
   assert.match(await refusalOf(run(plan, { execute: true })), /already have a staff record|already on the roster|this plan has run/);
   const resumed = await run(plan, { execute: true, resume: true, outDir });
   assert.equal(resumed.receipt.resumed, true);
-  assert.equal(resumed.receipt.batchesWritten, 2);
+  assert.equal(resumed.receipt.batchesWritten, 3, 'both classes, and the settings');
   for (const doc of plan.batches.flatMap((batch) => batch.docs)) {
     // eslint-disable-next-line no-await-in-loop
     const stored = await db.doc(doc.path).get();
@@ -273,7 +273,7 @@ test('a run writes exactly the planned documents, each carrying the demo distric
     // eslint-disable-next-line no-await-in-loop
     const stored = (await db.doc(doc.path).get()).data();
     assert.ok(sameAsPlanned(stored, doc.data), doc.path);
-    assert.equal(stored.district, DEMO_DISTRICT_ID, doc.path);
+    assert.equal(doc.kind === 'setting' ? doc.path.split('/')[1] : stored.district, DEMO_DISTRICT_ID, doc.path);
   }
   // No credential for any made-up student (decision 71).
   assert.equal((await db.collection('studentCredentials').get()).size, 0);
@@ -312,7 +312,7 @@ test('a class partly there (one of its documents gone, or changed) is refused on
   const plan = planFor();
   const outDir = tmp('partly');
   // State: the whole plan written by the previous test; drop the last class from a fresh journal of this run.
-  const last = plan.batches[plan.batches.length - 1];
+  const last = plan.batches.findLast((batch) => batch.classId);
   const journalFile = path.join(outDir, 'demo-people-journal.json');
   fs.writeFileSync(journalFile, JSON.stringify({ kind: 'mathmaster-demo-people-journal', plan: plan.fingerprint, project: PROJECT, district: DEMO_DISTRICT_ID, startedAt: new Date().toISOString(), committed: plan.batches.filter((batch) => batch !== last).map((batch) => batch.index) }), { mode: 0o600 });
   const gone = last.docs.find((doc) => doc.kind === 'student').path;

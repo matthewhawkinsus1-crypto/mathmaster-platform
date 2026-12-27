@@ -102,6 +102,9 @@ export const LIST_QUERIES = Object.freeze([
 
   // ---- added with LATE-ANSWERS-ON-RESULTS: no browser can write a receipt ----
   q({ row: 45, site: 'src/platform/student/myLateAnswersStore.js', what: 'a student\'s own answers waiting for the teacher', collection: 'studentSubmissionReceipts', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['disposition', '==', 'held-for-teacher']] }),
+
+  // ---- the case review: why a last day moved
+  q({ row: 46, site: 'src/platform/caseReview/caseReviewStore.js', what: 'one student\'s reward grants', collection: 'rewardGrants', asker: 'teacher', asksByDistrict: false, where: (who) => [['studentId', '==', S_A], ['authorizedTeacherEmails', 'array-contains', who.email]] }),
 ]);
 
 /**

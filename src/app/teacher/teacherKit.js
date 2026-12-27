@@ -22,6 +22,8 @@
  * load then (useTeacherActionCenterData), not before a teacher's Home draws.
  */
 export { buildNeedsAttentionQueue } from '../../platform/teacher/needsAttention.js';
+// The week a student's Path plans, for the Weekly Path table and the profile drawer.
+export { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
 export { needsAttentionInputs } from './needsAttentionInputs.js';
 export { projectTestCycleTeacherActions } from '../../platform/teacher/testCycleActionProjection.js';
 export {
