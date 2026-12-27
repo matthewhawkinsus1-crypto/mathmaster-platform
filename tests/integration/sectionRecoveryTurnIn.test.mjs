@@ -537,7 +537,8 @@ test('when the Recovery half has used its time, the exit tickets still run and t
   const waiting = [S.oneSaved, S.missing];
   await Promise.all(waiting.map((studentId) => rowRef(studentId).update({ status: 'recovery-open', candidateFinalizeAt: new Date(0) })));
   const exitTicket = db.collection('studentResponseCheckpoints').doc(`${P}exit-ticket`);
-  await exitTicket.set({ status: 'active', studentId: S.oneSaved, assignmentId: ID, candidateFinalizeAt: new Date(0) });
+  // With its district, as the browser saves one (BROWSER_CARRIES_DISTRICT): the job's walk is scoped by district.
+  await exitTicket.set({ status: 'active', studentId: S.oneSaved, assignmentId: ID, candidateFinalizeAt: new Date(0), [DISTRICT_FIELD]: resolveDistrictProfile().id });
   // The first Recovery really takes the whole 20 seconds; nothing here fakes a clock.
   const real = db.runTransaction;
   let slowed = false;

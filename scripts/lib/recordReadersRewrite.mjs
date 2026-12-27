@@ -16,7 +16,11 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 
-import { districtStamper, storedDistrictOf } from '../../functions/shared/districtTenancy.mjs';
+import * as tenancy from '../../functions/shared/districtTenancy.mjs';
+
+const { districtStamper, storedDistrictOf } = tenancy;
+const { onlyKnownDistrict } = createRequire(import.meta.url)('../../functions/lib/oneKnownDistrict.js');
+const { districtRecordsFor } = createRequire(import.meta.url)('../../functions/lib/districtRecords.js');
 import { countRecordReaders } from './recordReaders.mjs';
 
 const { ACCESS_MOVES_COLLECTION, accessMoveJob } = createRequire(import.meta.url)('../../functions/lib/accessMoves.js');
@@ -68,11 +72,17 @@ const emptyLists = (db, paths) => db.runTransaction(async (transaction) => {
 /** Writes exactly what `plan` found, less what has changed since. Returns numbers only. */
 export const applyRewrite = async (db, plan) => {
   const written = { queued: 0, alreadyWaiting: 0, leftSince: 0, emptied: 0 };
-  for (let index = 0; index < plan.students.length; index += AT_ONCE) {
-    // eslint-disable-next-line no-await-in-loop
-    (await Promise.all(plan.students.slice(index, index + AT_ONCE).map((studentId) => queueOne(db, studentId))))
-      .forEach((outcome) => { written[outcome] += 1; });
-  }
+  // A roster row that names no district is the one known district's, as the server takes it (release R5): asked
+  // once, before anything is written, and of the server's own helper. A second district known, or the district
+  // records unreadable: such a row's job is refused, and the run stops there.
+  if (plan.students.length && tenancy.districtTenancy().claimRequired) tenancy.setOnlyKnownDistrict(await onlyKnownDistrict(tenancy, undefined, districtRecordsFor(db)));
+  try {
+    for (let index = 0; index < plan.students.length; index += AT_ONCE) {
+      // eslint-disable-next-line no-await-in-loop
+      (await Promise.all(plan.students.slice(index, index + AT_ONCE).map((studentId) => queueOne(db, studentId))))
+        .forEach((outcome) => { written[outcome] += 1; });
+    }
+  } finally { tenancy.setOnlyKnownDistrict(null); }
   for (let index = 0; index < plan.offRoster.length; index += PER_TRANSACTION) {
     // eslint-disable-next-line no-await-in-loop
     written.emptied += await emptyLists(db, plan.offRoster.slice(index, index + PER_TRANSACTION));

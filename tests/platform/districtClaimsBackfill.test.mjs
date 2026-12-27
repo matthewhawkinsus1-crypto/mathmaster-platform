@@ -56,9 +56,13 @@ const run = (auth, db, options = {}) => backfillClaims({
   auth, db, district: CURRENT, project: PROJECT, operator: 'Pat Operator', outDir: newDirectory(), confirmWrites: true, claimSwitchOn: true,
   sleep: async () => {}, ...options,
 });
-/** With the switch stood in as on, as a real run would have it. */
+/**
+ * With the switch stood in as on, as a real run would have it. claimRequired (on as shipped since release R5) is
+ * stood in as off: the records of this school name no district, as before the records' backfill, and the tool is
+ * run to label accounts before R5. What the tool does from a checkout of R5 is the last test.
+ */
 const withSwitchOn = async (work) => {
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: true });
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: true, claimRequired: false });
   try {
     return await work();
   } finally {
@@ -83,14 +87,16 @@ const refused = async (auth, db, options, expected) => {
 test('C1: the dry run reads the accounts and their records and writes nothing; it prints counts', async () => {
   const auth = accounts();
   const db = school();
-  const counts = await countClaims({ auth, db, district: CURRENT });
+  // (claimRequired, on as shipped since release R5, is stood in as off here and below: these records name no
+  // district yet. From a checkout of R5 the count is different; the last test.)
+  const counts = await withSwitchOn(() => countClaims({ auth, db, district: CURRENT }));
   assert.deepEqual(counts, { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, couldNotBeClaimed: 1 });
   assert.deepEqual(auth.writes(), []);
   assert.deepEqual([...new Set(db.calls.map((call) => call.op))], ['getAll'], 'the database is only read');
   // The dry run counts the same with the switch off: it is not a write. Since release R2 the switch is on as
   // shipped, so off is stood in here.
   assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'on as shipped (release R2)');
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false });
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, claimRequired: false });
   try {
     assert.deepEqual(await countClaims({ auth: accounts(), db: school(), district: CURRENT }), counts, 'the switch off: the same counts');
   } finally {
@@ -261,8 +267,10 @@ test('C5: page by page with a pause, a journal after each page, --resume from it
   await refused(auth, school(), { outDir, resume: true }, /already holds a report/);
 });
 
-test('C3: an account whose record belongs to a district other than the run\'s stops the run', () => {
+test('C3: an account whose record belongs to a district other than the run\'s stops the run', (t) => {
   // A record with no district belongs to the current district; a run for another district must not claim it.
+  // (With claimRequired off: R5's undo. As shipped since R5 such a record belongs to no district; the last test.)
+  t.after(standInDistrictTenancyForTest({ claimRequired: false }));
   const verdict = accountClaimVerdict({ uid: 'x', customClaims: { role: 'student', studentId: 'stu-1' } }, { name: 'Ada' }, 'north-district');
   assert.equal(verdict.verdict, 'stop');
   assert.match(verdict.why, new RegExp(`belongs to the district "${CURRENT}"`));
@@ -274,7 +282,7 @@ test('C4: if the claims it would write are not exactly the old ones plus this di
   // signInClaims hands the claims back unchanged.
   const auth = accounts();
   const before = auth.dump();
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false });
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, claimRequired: false });
   let report;
   try {
     report = await run(auth, school());
@@ -289,9 +297,44 @@ test('C4: if the claims it would write are not exactly the old ones plus this di
   assert.deepEqual(auth.dump(), before);
 });
 
-test('C4: as shipped (release R2, the shared switch on, no stand-in) the claims are the old ones plus this district, and are written', async () => {
+test('C4: with R5 off (release R2, the shared switch on; only claimRequired stood in as off) the claims are the old ones plus this district, and are written', async () => {
   const auth = accounts();
-  const report = await run(auth, school());
+  const restore = standInDistrictTenancyForTest({ claimRequired: false });
+  let report;
+  try {
+    report = await run(auth, school());
+  } finally {
+    restore();
+  }
+  assert.equal(report.counters.claimed, 2);
+  assert.deepEqual(auth.calls.filter((call) => call.op === 'setCustomUserClaims').map((call) => call.uid), CLAIMED);
+  assert.deepEqual(auth.users.get('b-student').customClaims, { role: 'student', studentId: 'stu-1', [DISTRICT_FIELD]: CURRENT });
+});
+
+test('AS SHIPPED (release R5, claimRequired on, no stand-in): the tool labels an account only from a record that names its district', async () => {
+  // Records that name no district (before the records' backfill): no account is labelled, and each is counted
+  // as one that could not be. The tool run from a checkout of R5 does not guess the current district.
+  const bare = accounts();
+  const before = bare.dump();
+  assert.deepEqual(await countClaims({ auth: accounts(), db: school(), district: CURRENT }),
+    { accounts: 9, wouldClaim: 0, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, couldNotBeClaimed: 3 });
+  const nothing = await run(bare, school());
+  assert.equal(nothing.counters.claimed, 0);
+  assert.deepEqual(bare.calls.filter((call) => call.op === 'setCustomUserClaims'), []);
+  assert.deepEqual(bare.dump(), before);
+  assert.equal(accountClaimVerdict({ uid: 'x', customClaims: { role: 'student', studentId: 'stu-1' } }, { name: 'Ada' }, CURRENT).verdict === 'claim', false);
+  // The same school with its records stamped (after the records' backfill): labelled exactly as before R5.
+  const stampedSchool = () => new FakeDistrictDatabase({
+    [`districts/${CURRENT}`]: { id: CURRENT, status: 'active' },
+    'teacherDirectory/teacher.one@school.example.org': { email: 'teacher.one@school.example.org', uid: 'g-teacher-1', [DISTRICT_FIELD]: CURRENT },
+    'grades/stu-1': { name: 'Ada', [DISTRICT_FIELD]: CURRENT },
+    'grades/stu-2': { name: 'Ben', [DISTRICT_FIELD]: CURRENT },
+    'grades/stu-3': { name: 'Cy', [DISTRICT_FIELD]: 'no-such-district' },
+  });
+  assert.deepEqual(await countClaims({ auth: accounts(), db: stampedSchool(), district: CURRENT }),
+    { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, couldNotBeClaimed: 1 });
+  const auth = accounts();
+  const report = await run(auth, stampedSchool());
   assert.equal(report.counters.claimed, 2);
   assert.deepEqual(auth.calls.filter((call) => call.op === 'setCustomUserClaims').map((call) => call.uid), CLAIMED);
   assert.deepEqual(auth.users.get('b-student').customClaims, { role: 'student', studentId: 'stu-1', [DISTRICT_FIELD]: CURRENT });

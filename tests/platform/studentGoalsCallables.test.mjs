@@ -10,7 +10,7 @@
 //     with the bounded read of their evidence (the last six weeks, at most 200), and nothing is written.
 // What the records hold and how a goal is set, settled and deleted is the emulator suite,
 // tests/integration/studentGoals.test.mjs.
-import { withActiveRecords, withSecondDistrict, withStaffDistricts } from './helpers/knownDistricts.mjs';
+import { noDistrictRecords, withActiveRecords, withSecondDistrict, withStaffDistricts } from './helpers/knownDistricts.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -81,6 +81,8 @@ Module._load = loadModule;
 
 // ---- the world: one student in one class of the current district, with a little recent work ----
 const CURRENT = resolveDistrictProfile().id;
+// The request wrapper asks which districts' records are active (claimRequired on): none, unless a case says otherwise.
+test.after(noDistrictRecords());
 const STUDENT = 'S-GOAL-1';
 const NOW = Date.now();
 const DAY = 24 * 60 * 60 * 1000;

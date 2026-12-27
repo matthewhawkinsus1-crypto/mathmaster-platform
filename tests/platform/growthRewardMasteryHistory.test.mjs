@@ -18,6 +18,13 @@ import { MASTERY_HISTORY_COLLECTION, buildMasteryHistoryDocument } from '../../f
 import { classifyMasteryStatus } from '../../functions/shared/masteryRule.mjs';
 import { accountId } from '../../functions/shared/classPoints.mjs';
 import { region } from './helpers/sourceContract.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 /*
  * "A skill reached Mastered" is paid from Job D's mastered-at data:

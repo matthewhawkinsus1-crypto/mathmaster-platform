@@ -16,6 +16,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 
 const require = createRequire(import.meta.url);
 const { standInAccountRecordReaderForTest, withCallerDistrict } = require('../../functions/lib/districtRequest.js');
@@ -24,6 +25,8 @@ const { inAnotherDistrictFor } = require('../../functions/lib/districtRead.js');
 const A = CURRENT_DISTRICT_ID;
 const B = 'district-elsewhere';
 standInDistrictProfilesForTest({ [B]: { name: 'District Elsewhere', shortName: 'Elsewhere', state: 'TX' } });
+// No district record is active: there is no database here (helpers/knownDistricts.mjs).
+noDistrictRecords();
 
 const signedIn = (district) => ({ uid: 'u-teacher', token: { role: 'teacher', email: 'teacher@example.org', ...(district === undefined ? {} : { [DISTRICT_FIELD]: district }) } });
 const snapshot = (data) => ({ exists: data !== null, data: () => data });
@@ -64,18 +67,31 @@ test('switch off (stood in; off as shipped before release R2): never another dis
   assert.deepEqual(await withSwitches(OFF, () => answersFor(signedIn('no-such-district'))), never);
 });
 
-test('as shipped (release R2, the switch on), one district: a record of the request\'s own district, or of none, is not another\'s', async () => {
+test('as shipped (releases R2 and R5), one district: a record of the request\'s own district, or of none, is not another\'s', async () => {
   // A teacher with no label: the wrapper reads their staff record (here, from this reader; it names no district yet).
+  // (claimRequired, on as shipped since release R5, is stood in as off for that teacher: R5's undo. As shipped
+  // since R5 is the second half of this test.)
   const reads = [];
+  const expected = { active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], 'empty district': [false, false], missing: [false, false] };
   const restore = standInAccountRecordReaderForTest(async (place) => { reads.push(place); return { email: 'teacher@example.org' }; });
   try {
-    const expected = { active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], 'empty district': [false, false], missing: [false, false] };
     assert.deepEqual(await answersFor(signedIn(A)), expected, 'labelled A');
-    assert.deepEqual(await answersFor(signedIn(undefined)), expected, 'no label: the current district, from the staff record');
+    assert.deepEqual(await withSwitches({ claimRequired: false }, () => answersFor(signedIn(undefined))), expected, 'no label: the current district, from the staff record');
+    assert.deepEqual(reads, ['teacherDirectory/teacher@example.org']);
+    // As shipped since R5, while one district is known, a staff record that names none is that district's.
+    assert.deepEqual(await answersFor(signedIn(undefined)), expected, 'one district known: the current district');
+    // Once a second is known it decides nothing, and the check is refused.
+    await assert.rejects(withSecondDistrict(() => answersFor(signedIn(undefined))), (error) => error.code === 'permission-denied' && error.message === 'This account is not assigned to a district.');
   } finally {
     restore();
   }
-  assert.deepEqual(reads, ['teacherDirectory/teacher@example.org']);
+  // As shipped since R5, a staff record that names its district: the same answers as a label.
+  const restoreStamped = standInAccountRecordReaderForTest(async () => ({ email: 'teacher@example.org', [DISTRICT_FIELD]: A }));
+  try {
+    assert.deepEqual(await answersFor(signedIn(undefined)), expected, 'no label: the district of the staff record');
+  } finally {
+    restoreStamped();
+  }
   // What changes from off: `active` is true, and a record naming a district other than A is another's.
 });
 

@@ -74,16 +74,18 @@ export const modulesOf = (spec) => {
   if (spec.fresh) {
     const wrapped = load(spec, true);
     const shipped = load(spec, true);
+    const required = load(spec, true);
     const unscoped = load(spec, true);
     const scoped = load(spec, true);
-    return { wrapped, shipped, unscoped, scoped, unwrapped: load(spec, false) };
+    return { wrapped, shipped, required, unscoped, scoped, unwrapped: load(spec, false) };
   }
   if (!spec.modules) {
     const wrapped = load(spec, true);
     const shipped = load(spec, true);
+    const required = load(spec, true);
     const unscoped = load(spec, true);
     const scoped = load(spec, true);
-    spec.modules = { wrapped, shipped, unscoped, scoped, unwrapped: load(spec, false) };
+    spec.modules = { wrapped, shipped, required, unscoped, scoped, unwrapped: load(spec, false) };
   }
   return spec.modules;
 };
@@ -96,8 +98,13 @@ export const modulesOf = (spec) => {
  * after its last. Each case is then also run once more, wrapped, with the two
  * switches as shipped, and compared with the wrapped run as before
  * (asShippedDifferences, below): one district, the same callers.
+ *
+ * Since release R5 claimRequired is on as shipped too. "As before" stands it
+ * in as off with the other two (R5's undo comes before R2's), and the
+ * as-shipped-R2 run keeps it off, so what R2 changed stays pinned as it was.
+ * What R5 changes is the fourth run of each case (THE RULE, further down).
  */
-export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false });
+export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false });
 const R2_SWITCHES_AS_SHIPPED = Object.freeze({
   issueDistrictClaim: DISTRICT_TENANCY.issueDistrictClaim,
   requestDistrictFromAccount: DISTRICT_TENANCY.requestDistrictFromAccount,
@@ -238,15 +245,31 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
     restoreShipped();
   }
   const shippedExtra = extra ? extra() : null;
+  // The same case once more, wrapped, with claimRequired on over the R2 switches as shipped: what release R5 ships.
+  const restoreRequired = standInSwitches({ ...R2_SWITCHES_AS_SHIPPED, claimRequired: true });
+  let required;
+  try {
+    // The case's own set-up (its database, and any server code it runs to build it) is made as for the other
+    // runs, with claimRequired off: the switch is on for the function under proof, not for the set-up.
+    const setUpAsBefore = async () => {
+      const restoreSetUp = standInSwitches({ claimRequired: false });
+      try { return await setup(); } finally { restoreSetUp(); }
+    };
+    forgetKeptCaptureSwitch();
+    required = await runOnce(modules.required, name, input, { ...options, makeDb: setUpAsBefore });
+  } finally {
+    restoreRequired();
+  }
+  const requiredExtra = extra ? extra() : null;
   // The same case twice more, wrapped, over the same database with every record of a district's collections
   // stamped with this district (what the backfill leaves): the job walks not scoped, then scoped (release R6).
   const stampedSetUp = async () => {
-    // The set-up itself as for the other runs (the walks not scoped), then the stamps.
-    const restoreSetUp = standInSwitches({ scopeJobWalks: false });
+    // The set-up itself as for the other runs (claimRequired off, the walks not scoped), then the stamps.
+    const restoreSetUp = standInSwitches({ claimRequired: false, scopeJobWalks: false });
     try { return await stampEveryRecord(await setup()); } finally { restoreSetUp(); }
   };
   const walks = async (copy, scopeJobWalks) => {
-    const restoreWalks = standInSwitches({ ...R2_SWITCHES_AS_SHIPPED, scopeJobWalks });
+    const restoreWalks = standInSwitches({ ...R2_SWITCHES_AS_SHIPPED, claimRequired: true, scopeJobWalks });
     try {
       forgetKeptCaptureSwitch();
       const ran = await runOnce(modules[copy], name, input, { ...options, makeDb: stampedSetUp });
@@ -292,13 +315,103 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
     const kept = ({ after: _after, ...run }, runExtra) => ({ ...run, extra: runExtra });
     AS_SHIPPED_RUNS.set(where, { before: kept(wrapped, wrappedExtra), shipped: kept(shipped, shippedExtra), documents });
   }
+  noteClaimRequiredRun(where, input, { shipped, shippedExtra, required, requiredExtra });
   noteScopedRun(where, { unscoped, scoped });
   return { ...wrapped, extra: wrappedExtra };
 };
 
 /*
+ * RELEASE R5: claimRequired ON (functions/shared/districtTenancy.mjs). Each case is run a fourth time, wrapped,
+ * with claimRequired on over the R2 switches as shipped, and compared with its as-shipped-R2 run (claimRequired
+ * off). The databases these proofs start from are as they were before any backfill: no record in them names a
+ * district. THE RULE, held for every case of every file of these proofs (the `after` below):
+ *
+ *   - a caller whose sign-in carries this district's label, a caller with no sign-in, and a trigger or job:
+ *     NOTHING differs (answer, database, log, outside calls, sign-in accounts, requests, touches);
+ *   - a signed-in caller with no district label (their own record names none either): either the request ran
+ *     in no district and everything else is the same (the function never asked for its district), or it is
+ *     refused with NOT_IN_A_DISTRICT having written nothing (these databases know one district, so such a caller is
+ *     that district's and is served: besideClaimRequired runs a case beside a second district);
+ *   - a caller whose label names a district the platform does not have: refused as it already was, the same
+ *     answer, having written nothing.
+ *
+ * A case that breaks the rule is a FINDING. A file names each of its findings, and why, with
+ * expectClaimRequiredFindings; a finding not named, or a named one that no longer occurs, fails the file.
+ */
+const CLAIM_REQUIRED_FINDINGS = new Map();
+let claimRequiredCases = 0;
+let expectedClaimRequiredFindings = {};
+/** How many cases were run with claimRequired on (a file may assert its proof was not empty). */
+export const claimRequiredCasesRun = () => claimRequiredCases;
+/** The findings so far: `${where}` -> what it answers with claimRequired on, and whether it wrote. */
+export const claimRequiredFindings = () => Object.fromEntries(CLAIM_REQUIRED_FINDINGS);
+/** Name this file's findings (see THE RULE): `${where}` -> exactly what claimRequiredFindings() gives for it. */
+export const expectClaimRequiredFindings = (findings) => { expectedClaimRequiredFindings = { ...expectedClaimRequiredFindings, ...findings }; };
+after(() => {
+  assert.deepEqual(claimRequiredFindings(), expectedClaimRequiredFindings, 'with claimRequired on (release R5): the cases that break the rule in wrappedFunctionsProof.mjs, each named by its file');
+});
+
+/** The parts of a run with claimRequired on that differ from the same run with it off. */
+const claimRequiredDiffers = (shipped, shippedExtra, required, requiredExtra) => {
+  const same = isDeepStrictEqual;
+  return [
+    ['answer', !same(required.outcome, shipped.outcome) || required.outcome.failed?.class !== shipped.outcome.failed?.class],
+    ['database', !same(required.after, shipped.after)],
+    ['log', !same(withoutTestFrames(required.logged), withoutTestFrames(shipped.logged))],
+    ['outside calls', !same(requiredExtra, shippedExtra)],
+    ['sign-in accounts', !same(required.auth, shipped.auth)],
+    ['requests', !same(required.requests, shipped.requests)],
+    ['touches', !same(required.touched, shipped.touched)],
+  ].filter(([, different]) => different).map(([part]) => part);
+};
+const findingOf = (required, differs) => `${required.outcome.failed ? required.outcome.failed.message : 'Answered.'} ${required.wrote ? 'Wrote.' : 'Wrote nothing.'} Differs: ${differs.join(', ')}.`;
+
+/**
+ * One case as shipped, with claimRequired off and then on, over `seed` (one district known) and over it beside a
+ * second district's active record. For each: `on`, the run with claimRequired on, `extra`, what `extra()` gave after
+ * it, and `finding`, what a finding of this case would read (null when nothing differs from claimRequired off).
+ */
+export const besideClaimRequired = async (spec, name, input, seed, { extra = null } = {}) => {
+  const once = async (claimRequired, records) => {
+    const restore = standInSwitches({ claimRequired });
+    try {
+      forgetKeptCaptureSwitch();
+      const ran = await runAsShipped(spec, name, input, { makeDb: () => documentDb(records) });
+      return { ran, ranExtra: extra ? extra() : null };
+    } finally {
+      restore();
+    }
+  };
+  const pair = async (records) => {
+    const off = await once(false, records);
+    const on = await once(true, records);
+    const differs = claimRequiredDiffers(off.ran, off.ranExtra, on.ran, on.ranExtra);
+    return { on: on.ran, extra: on.ranExtra, finding: differs.length ? findingOf(on.ran, differs) : null };
+  };
+  return { oneKnown: await pair(seed), secondKnown: await pair({ ...seed, ...SECOND_DISTRICT_ACTIVE }) };
+};
+
+const noteClaimRequiredRun = (where, input, { shipped, shippedExtra, required, requiredExtra }) => {
+  claimRequiredCases += 1;
+  const same = isDeepStrictEqual;
+  const differs = claimRequiredDiffers(shipped, shippedExtra, required, requiredExtra);
+  if (!differs.length) return;
+  const label = input?.auth ? (input.auth.token?.[DISTRICT_FIELD] ?? null) : undefined;
+  const refusedNow = required.outcome.failed?.message === NOT_IN_A_DISTRICT;
+  const wroteNothing = !required.wrote;
+  let allowed = false;
+  if (input?.auth && label === null) {
+    allowed = same(differs, ['requests']) || (refusedNow && wroteNothing);
+  } else if (input?.auth && label !== CURRENT) {
+    allowed = !differs.includes('answer') && refusedNow && wroteNothing;
+  }
+  if (allowed) return;
+  CLAIM_REQUIRED_FINDINGS.set(where, findingOf(required, differs));
+};
+
+/*
  * RELEASE R6: scopeJobWalks ON (functions/shared/districtTenancy.mjs). Each case is run twice more, wrapped, with
- * the switches as shipped before R6 (releases R1 and R2), over the case's own database with every record of a district's
+ * the switches of release R5 as shipped, over the case's own database with every record of a district's
  * collections (placeIsStamped) stamped with this district, which is what the backfill leaves and what the
  * readiness report's jobs line counts before the switch may go on: once with the job walks not scoped, once
  * scoped. THE RULE, held for every case of every file of these proofs (the `after` below):

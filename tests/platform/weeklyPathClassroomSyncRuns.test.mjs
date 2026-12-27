@@ -22,13 +22,17 @@ import assert from 'node:assert/strict';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
 import { CALLERS, CURRENT, callerRequest, compareCase, stateAfter, uidOf } from './helpers/wrappedFunctionsProof.mjs';
 import { scheduledPublishAt } from '../../functions/shared/weeklyPathGrade.mjs';
-import { standInJobWalksNotScoped } from './helpers/jobWalksNotScoped.mjs';
+import { standInJobWalksNotScopedAndClaimNotRequired } from './helpers/jobWalksNotScoped.mjs';
 
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
 // R6 (scopeJobWalks on as shipped): these cases measure a job's walk as it was before R6 (its queries, fields
 // and pages, over records that name no district, the job's body often called outside any district's pass), not
 // the scope: scopeJobWalks is stood in as off, by name, and every assertion is as it was
 // (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured).
-test.after(standInJobWalksNotScoped());
+test.after(standInJobWalksNotScopedAndClaimNotRequired());
 
 // Monday 2026-11-30, 07:00 in Chicago: the week of 2026-11-23 has just closed;
 // the week of 2026-11-30 is open; 2026-11-16 is an earlier week.

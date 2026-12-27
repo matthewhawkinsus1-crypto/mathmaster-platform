@@ -1,0 +1,6 @@
+[
+{"key":"15a3d898deafd255","at":"+84","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: runWithDistrictRequest takes the request's own one known district and its 'try again' words"},
+{"key":"59e67f5811e36b17","at":"+122,11","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: currentRequestOwnAnswer: what the wrapper read for the request now running"},
+{"key":"7623daa5ebce0e28","at":"+363","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: currentRequestOwnAnswer exported"},
+{"key":"7aa5b418ed0a244b","at":"+90,5","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the request's own answer kept in its context; null when the wrapper read none (claimRequired off)"}
+]
