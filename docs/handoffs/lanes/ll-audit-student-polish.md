@@ -6,7 +6,7 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ### 27 December 2026, 10:15 UTC: the whole unit suite on rows 30 and 60 together, `dca25390fcb3`: 0 red
 
-2,923 files, 27,165 tests: 27,163 pass, 0 fail, 2 skipped (two that call real server functions, in one part of the list; not run here). It is row 60's end tree. Row 30's own, `75540ee679c3`, is that tree without row 60, and its lane runs it. Browser jobs still wait for the lanes lead's word.
+2,923 files, 27,165 tests: 27,163 pass, 0 fail, 2 skipped (two that call real server functions, in one part of the list; not run here). It is row 60's end tree. Row 30's own, `75540ee679c3`, by its lane's word: 2,918 files, 27,145 tests, 27,143 pass, 0 fail, 2 skipped. Also by its word, on the patches that wait for the owner (`10136be85c7a`), every test that reaches a changed file: 15,171 of 15,171. Browser jobs still wait for the lanes lead's word.
 
 ### 27 December 2026, 09:27 UTC: row 60 after row 30, L cut once more, `ee89545d6816`: TAKE
 
