@@ -843,20 +843,23 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
   const isRootAdmin = request.auth?.token?.rootAdmin === true
     && authLib.isRootAdminEmail(callerEmail(request));
   const identity = await studentIdentity();
-  // With requestDistrictFromAccount on, this district's records only, by a where; off, every one, as before.
-  const district = await listingDistrictFor(request.auth);
-  const ofDistrict = (name) => (district ? db.collection(name).where("district", "==", district) : db.collection(name));
+  // With requestDistrictFromAccount on, another district's records are left out; off, none is. A record that says no
+  // district (a roster row a browser wrote, a staff record first written at sign-in) is still listed: a where on
+  // the district would hide a student from their own teacher.
+  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
+  const districtField = inAnotherDistrict.active ? ["district"] : [];
+  const ours = (snapshot) => (inAnotherDistrict.active ? { docs: snapshot.docs.filter((entry) => !inAnotherDistrict(entry)) } : snapshot);
   const [roster, credentials, directory, aliases, teachers, classes] = await Promise.all([
     // Only the shared roster fields — names (every field the name resolver
     // reads, googleName included), class membership, account state and the
     // small support profile. The rest of a grades document is the student's
     // entire attempt history and has no business in this payload.
-    ofDistrict("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS).get(),
-    ofDistrict(authLib.CREDENTIALS_COLLECTION).get(),
-    ofDistrict(authLib.DIRECTORY_COLLECTION).get(),
-    ofDistrict(authLib.ALIAS_COLLECTION).get(),
-    ofDistrict(authLib.TEACHER_COLLECTION).get(),
-    loadClasses(db, district),
+    db.collection("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS, ...districtField).get().then(ours),
+    db.collection(authLib.CREDENTIALS_COLLECTION).get().then(ours),
+    db.collection(authLib.DIRECTORY_COLLECTION).get().then(ours),
+    db.collection(authLib.ALIAS_COLLECTION).get().then(ours),
+    db.collection(authLib.TEACHER_COLLECTION).get().then(ours),
+    listingDistrictFor(request.auth).then((district) => loadClasses(db, district)),
   ]);
   const canonicalByKey = {};
   aliases.docs.forEach((aliasDoc) => {

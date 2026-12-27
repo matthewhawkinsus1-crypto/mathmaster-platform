@@ -24,8 +24,11 @@ const NAMED_RECORDS = Object.freeze({
   classId: "classes",
   classIds: "classes",
   targetClassId: "classes",
+  addClassIds: "classes",
+  sitsWithClassId: "classes",
   studentId: "grades",
   studentIds: "grades",
+  addStudentIds: "grades",
   keepStudentId: "grades",
   retireStudentId: "grades",
   assignmentId: "assignments",
@@ -40,9 +43,13 @@ const NAMED_RECORDS = Object.freeze({
   publicationId: "classroomLinks",
   roomId: "liveChallengeRooms",
 });
-/** Callables whose own check lets any teacher name an assignment, and answer with its title: asked of everyone. */
+/**
+ * Callables whose own check lets any teacher name an assignment, and answer with its title; and the one whose answer
+ * to a teacher tells another district's student from one who does not exist: asked of everyone.
+ */
 const ASKED_OF_EVERYONE = Object.freeze([
   "publishAssignmentToClassrooms", "forceRepublishAssignmentToClassrooms", "repairClassroomAssignmentPublications", "updateAssignmentClassroomPublications",
+  "updateTestCycleAudience",
 ]);
 /** Every record named is read, this many at a time. */
 const READ_AT_ONCE = 300;

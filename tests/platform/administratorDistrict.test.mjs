@@ -55,9 +55,12 @@ test('with the switch off, and for a teacher, a student or nobody signed in, not
   }
 });
 
-test('the four Classroom publishing callables are asked of a teacher too', async () => {
+test('the four Classroom publishing callables and a Test\'s added people are asked of a teacher too', async () => {
   const token = { role: 'teacher', email: 't@example.com', district: CURRENT };
-  assert.equal(ASKED_OF_EVERYONE.length, 4);
+  assert.equal(ASKED_OF_EVERYONE.length, 5);
+  for (const data of [{ addStudentIds: ['1001', '900000001'] }, { addClassIds: ['theirs'] }, { sitsWithClassId: 'theirs' }]) {
+    assert.deepEqual([(await call(data, { token, name: 'updateTestCycleAudience' })).answer, (await call(data)).answer], [REFUSED, REFUSED], JSON.stringify(data));
+  }
   for (const name of ASKED_OF_EVERYONE) {
     assert.deepEqual(await call({ classId: 'theirs' }, { token, name }), { answer: REFUSED, ran: false, reads: ['classes/theirs'] });
     assert.equal((await call({ classId: 'mine' }, { token, name })).answer, 'done');

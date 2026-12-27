@@ -66,6 +66,7 @@ const authLib = require('../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
 const { listingDistrictFor } = require('../../functions/lib/districtReads.js');
+const { inAnotherDistrictFor } = require('../../functions/lib/districtRead.js');
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 // ---------------------------------------------------------------------------
@@ -227,6 +228,7 @@ const runServerCallable = async (name, { db, request }) => {
     authLib,
     districtStampFor,
     listingDistrictFor,
+    inAnotherDistrictFor,
     FieldValue: FAKE_FIELD_VALUE,
     getFirestore: () => db,
     studentIdentity: async () => identity,

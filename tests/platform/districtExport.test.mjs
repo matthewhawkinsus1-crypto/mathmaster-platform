@@ -243,6 +243,19 @@ test('the demo district\'s export is complete beside the settings the whole depl
   assert.deepEqual([manifest.complete, manifest.incompleteBecause], [true, []]);
   assert.deepEqual(exportedPaths(outDir, manifest), ['classes/theirs'], 'the shared documents are left where they are');
   assert.deepEqual(manifest.skipped.filter((entry) => entry.reason === SKIP_REASONS.SHARED_DOCUMENT).map((entry) => [entry.collection, entry.documents]), [['disciplineStatus', 1], ['settings', 2]]);
+  // Never taken, but not passed over either: a shared document that says a district or holds records, and one nobody knows.
+  for (const [where, data, reason] of [
+    ['settings/classSchedule', { bells: [], [DISTRICT_FIELD]: DEMO_DISTRICT_ID }, SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR],
+    ['disciplineStatus/teamsNotices/log/one', { text: 'x', [DISTRICT_FIELD]: DEMO_DISTRICT_ID }, SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR],
+    ['disciplineStatus/somethingNew', { mode: 'on' }, SKIP_REASONS.UNSTAMPED],
+  ]) {
+    const odd = world(DEMO_DISTRICT_ID);
+    odd.put(where, data);
+    const place = newDirectory();
+    const { manifest: found } = await run(odd, { district: DEMO_DISTRICT_ID, assumeSingleDistrict: false, outDir: place });
+    assert.deepEqual([found.complete, exportedPaths(place, found)], [false, ['classes/theirs']], where);
+    assert.equal(found.skipped.filter((entry) => entry.reason === reason).reduce((sum, entry) => sum + entry.documents, 0), 1, where);
+  }
   // A record of any other collection that says no district still makes the demo's export incomplete.
   demo.put('grades/nobody', { name: 'Nobody says' });
   assert.equal((await run(demo, { district: DEMO_DISTRICT_ID, assumeSingleDistrict: false })).manifest.complete, false);

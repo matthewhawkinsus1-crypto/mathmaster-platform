@@ -155,7 +155,7 @@ function withCallerDistrict(name, handler) {
     if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(district ?? labelOf(request?.auth))) {
       throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
     }
-    // The administrator (and anyone at four Classroom callables) names records of its own district only (Q40; functions/lib/administratorDistrict.js). With
+    // The administrator (and anyone at the callables in ASKED_OF_EVERYONE) names records of its own district only (Q40; functions/lib/administratorDistrict.js). With
     // requestDistrictFromAccount off, and for anyone else: no read, no await.
     if (loaded.districtTenancy().requestDistrictFromAccount && district && isHeldToItsDistrict(name, request?.auth)) {
       await refuseAnotherDistrictsRecords({ data: request.data, district });

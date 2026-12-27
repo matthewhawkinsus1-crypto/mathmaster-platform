@@ -56,7 +56,7 @@ import { DISTRICT_FIELD, DISTRICT_MATCH, districtMatch } from '../../functions/s
 import {
   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
 } from '../../tests/platform/tenancy/tenancyInventory.mjs';
-import { COLLECTIONS_NOT_STAMPED } from '../../functions/shared/districtTenancy.mjs';
+import { SHARED_SETTINGS_DOCS } from '../../functions/shared/sharedSettingsDocs.mjs';
 import { decideBackend } from './districtDataCli.mjs';
 import { DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
 
@@ -80,6 +80,7 @@ export const SKIP_REASONS = Object.freeze({
   UNCLASSIFIED_SETTINGS_DOC: 'unclassified-settings-document',
   UNCLASSIFIED_COLLECTION: 'unclassified-collection',
   SHARED_DOCUMENT: 'one-document-for-the-whole-deployment',
+  SHARED_DOCUMENT_UNCLEAR: 'one-document-for-the-whole-deployment-that-says-a-district-or-holds-records',
   UNSTAMPED: 'no-district-on-record',
   PARENT_MISSING_UNSTAMPED: 'parent-missing-and-no-district-on-record',
   OTHER_DISTRICT: 'another-districts-record',
@@ -92,6 +93,7 @@ export const SKIP_REASON_TEXT = Object.freeze({
   [SKIP_REASONS.UNCLASSIFIED_SETTINGS_DOC]: 'A settings document nobody has classified as a district\'s or the platform\'s. Left out until it is classified.',
   [SKIP_REASONS.UNCLASSIFIED_COLLECTION]: 'A collection the tenancy inventory does not list: nobody has said whose it is. Left out until it is classified.',
   [SKIP_REASONS.SHARED_DOCUMENT]: 'One document for the whole deployment, which never says a district: the settings the real districts use. The demo district leaves it as it is; its own copies sit under its own record and are taken.',
+  [SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR]: 'One document for the whole deployment that says a district, or has records under it, which it never should. Left where it is: look at it by hand.',
   [SKIP_REASONS.UNSTAMPED]: 'The record does not say which district it belongs to, and the export was not told to assume one district.',
   [SKIP_REASONS.PARENT_MISSING_UNSTAMPED]: 'The record sits under a document that no longer exists, and does not itself say which district it belongs to.',
   [SKIP_REASONS.OTHER_DISTRICT]: 'The record says it belongs to another district.',
@@ -100,17 +102,20 @@ export const SKIP_REASON_TEXT = Object.freeze({
 /** Reasons that mean "this export cannot claim to hold all of the district's data". */
 const INCOMPLETE_ALWAYS = Object.freeze([
   SKIP_REASONS.UNCLASSIFIED_SETTINGS_DOC, SKIP_REASONS.UNCLASSIFIED_COLLECTION, SKIP_REASONS.UNSTAMPED, SKIP_REASONS.PARENT_MISSING_UNSTAMPED,
+  SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR,
 ]);
 
 /**
- * Whether a record with no district is one of the single documents the whole deployment shares (`settings`,
- * `disciplineStatus`: COLLECTIONS_NOT_STAMPED's singletons), asked for THE DEMO DISTRICT ONLY. Such a document can never
- * carry a district, so counting it as "may be the demo's" would call every export of the demo incomplete and its purge
- * would refuse for ever. The demo holds no real district's settings, and nothing here is deleted. For any other district
+ * Whether a document is one of the single documents the whole deployment shares, by its own path (SHARED_SETTINGS_DOCS),
+ * asked for THE DEMO DISTRICT ONLY. Such a document should carry no district, so counting it as "may be the demo's"
+ * would call every export of the demo incomplete and its purge would refuse for ever. It is never taken for the demo,
+ * whatever it says, so never deleted; and the export is complete beside it only while it says no district and holds
+ * nothing under it. Any other document of those collections is judged as every record is. For any other district
  * the answer stays "not known": its own settings may be in there, until each district has its own
  * (readDistrictSettings and the browser's half of it).
  */
-const isSharedForTheDemo = (district, collectionPath) => district === DEMO_DISTRICT_ID && COLLECTIONS_NOT_STAMPED[collectionPath] === 'singleton';
+const SHARED_PATHS = new Set(Object.values(SHARED_SETTINGS_DOCS).map((place) => place.join('/')));
+const isSharedForTheDemo = (district, documentPath) => district === DEMO_DISTRICT_ID && SHARED_PATHS.has(documentPath);
 
 /**
  * What a Firestore export of this kind does NOT hold, whatever it is run on.
@@ -307,6 +312,10 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
         const data = exists ? snapshot.data() : null;
         const match = districtMatch(data, district);
         let childMode = 'OWNED';
+        if (isSharedForTheDemo(district, ref.path)) {
+          skip(collectionPath, match === DISTRICT_MATCH.UNSTAMPED && !subcollections[index].length ? SKIP_REASONS.SHARED_DOCUMENT : SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR);
+          continue;
+        }
         if (match === DISTRICT_MATCH.OTHER) {
           // Never taken, whatever was assumed, and nothing under it is looked at.
           skip(collectionPath, SKIP_REASONS.OTHER_DISTRICT);
@@ -316,8 +325,7 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
           // No document here, only subcollections under where one was.
           childMode = mode === 'OWNED' || assumeSingleDistrict ? 'OWNED' : 'DECIDE';
         } else if (match === DISTRICT_MATCH.UNSTAMPED && mode !== 'OWNED' && !assumeSingleDistrict) {
-          if (isSharedForTheDemo(district, collectionPath)) skip(collectionPath, SKIP_REASONS.SHARED_DOCUMENT);
-          else skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
+          skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
           continue;
         }
         if (exists) await visit({ collectionPath, path: ref.path, id: ref.id, data, createTime: snapshot.createTime ?? null, updateTime: snapshot.updateTime ?? null });
