@@ -715,12 +715,20 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
     return next.result;
   }, [closeItem, current, maximumAttempts, stepRecords, stepsKey]);
 
+  // Closed (the student left, or their sign-in ended) while Submit waited: the saved
+  // answers are no longer in hand, so nothing more is asked and nothing is sent.
+  const openRef = useRef(false);
+  useEffect(() => {
+    openRef.current = true;
+    return () => { openRef.current = false; };
+  }, []);
   const submitAll = async () => {
     if (submitting) return;
     setSubmitting(true);
     // Every answer saved on any Chromebook: the save on its way lands, then
     // the server's newest copy is read (useRecoveryAnswerDrafts.js).
     const latest = await drafts.prepareSubmit();
+    if (!openRef.current) return;
     setSubmitting(false);
     // Never a silent partial submission: without the server copy, answers
     // saved on another Chromebook could be missing (and count as unanswered).
@@ -731,6 +739,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
         confirmLabel: 'Submit anyway',
         cancelLabel: 'Try again',
       });
+      if (!openRef.current) return;
       if (!anyway) return submitAll();
     }
     const latestOver = (itemId) => isOver(stepRecords[itemId]) || latest.closed[itemId] === true;
@@ -747,7 +756,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
         confirmLabel: 'Submit anyway',
         cancelLabel: 'Keep working',
       });
-      if (!proceed) return;
+      if (!proceed || !openRef.current) return;
     }
     setSubmitting(true);
     setError('');

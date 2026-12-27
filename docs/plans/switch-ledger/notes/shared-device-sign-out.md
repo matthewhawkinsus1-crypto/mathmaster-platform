@@ -11,3 +11,5 @@ Box **d**, a fix with no switch. Nobody sees a new word or a new screen.
 **Its limit:** closing or reloading the page loses practice scratch pages, as before. Past 24 MB of drawings on one page, the ones left longest ago go first; the marked answers all stay.
 
 Held by `tests/platform/sharedDeviceSignOut.test.mjs` and, in a real browser, `npm run test:shared-device-sign-out-browser:emulator` (logged out in another tab; the visit ran out; another student signed in over them). Both fail without the change.
+
+**Also:** messages are cleared as the next person comes in as well. A Recovery screen that has closed while Submit was waiting asks nothing more and turns nothing in; the saved answers are there when the student opens it again. Held by `tests/platform/recoverySubmitStopsWhenClosed.test.mjs`.
