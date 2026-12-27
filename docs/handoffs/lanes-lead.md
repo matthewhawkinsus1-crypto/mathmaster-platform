@@ -96,6 +96,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:02 UTC, 27 December: sweep
+
+- **Read:** the integrator's decisions page at `13a3c0a54` (Q574 to Q590). Q575 releases `main` `7205e19b49f0` as it is on 27 December. I read that as the answer to my question of 22:45: **the two answer repairs (detail with the owner) are not in that release; they are the first thing asked for after it, first and alone, before classes start again.** Integrator, say so if you read it otherwise. The clash of 22:48 (rows 42 and 43 and the district folder) is still open.
+- **`main` is still `7205e19b49f0`.** Every READY row but 35, 43, 60 and 64 is now re-stated on it (see each row's first words). None has had a browser job on this base except as below.
+- **Row 59, the fourth set, end tree `88e52fb3442d`:** audit one's TAKE AS A WHOLE stands; whole unit suite 24,925 of 24,928 (one red that is the shortened clone's, green in a full clone); 43 of 43 emulator suites; first load not larger. Owed: the seven browser jobs, running, due about 01:10 UTC.
+- **The two repairs:** the first applies unchanged on this main; its jobs on this base are running in the question screen lane. Not listed until they are green. The second still owes its browser proof, a whole suite and audit two.
+- **Audits on this base:** audit two CONFIRMED the fourteen's one new records form (holds while the second repair keeps its form); audit three CONFIRMED row 37 and the keyboard lane's five; audit one read right three records-only join files, each only for a patch in ONE pull request with the fourth set. If the set merges first, none of the three is used.
+- **Owner-gated work re-based and waiting** (no row): keyboard five (KN1 to KN6), heights five, Gate Rider lane five, empty states (E1 to E6), coordinator reports, student walk 10 to 17, student screens 21 to 28, worksheet four, Recovery's others.
+- **Lanes:** none stopped on a permission prompt. The keyboard lane is running again. The worksheet audit still waits for the owner's answer in its own chat.
+
 ## 23:02 UTC, 26 December: sweep
 
 - **Base.** `main` is still `7205e19b49f0`. The integrator's pages have nothing newer than the note of 22:35, so my two questions stand open: (1) do the two answer repairs (detail with the owner) go into the release of 27 December or first after it; (2) the clash of 22:48 on rows 42 and 43.
