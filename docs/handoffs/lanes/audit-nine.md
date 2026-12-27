@@ -30,6 +30,32 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher settings, all four cut again: three small fixes, then TAKE
+
+| Patch | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| Step 4 | `fc282da640b4` | `2dc9c1267aae` | CHANGES: fixes 1 and 2 |
+| Step 5 | `052e36dfafe9` | `5d7d75906225` | TAKE, on step 4 mended |
+| A class's own choices, 01 | `8ce074199ff4` | `931a92f4759c` | TAKE, the same lines as before |
+| Step 3, 01 | `2ca111deddfd` | `a955b38a468d` | CHANGES: fixes 2 and 3 |
+| Step 3, 02, its walk in the workflow | `1fe55f2863fc` | `0a6a58c4976a` | TAKE, with the owner's yes |
+
+Everything asked for in the two sections below is closed. What is left is three guards that fail, so the full suite now running cannot end green.
+
+1. **`gradesIndexExemptions.test.mjs`, from step 4 up, seven tests. This comes from my own advice:** I asked for the shared class filter and checked one guard, not this one. The test keeps an exact list of the places that use that filter, and says that a new one is a reviewed edit to the list. Add `{ file: 'functions/shared/latePointsReturn.mjs', clause: 'where(...studentsOfClassFilter(classId))' }`. This audit has read that place: the field is `classId`, which stays indexed. It loosens nothing.
+2. **`integrationCleanupOwnDocuments.test.mjs`, from step 4 up.** Two new emulator tests, `latePoints` and `classRules`, clear up by an id that merely contains their prefix. Use `startsWith`. It failed on the first cuts too, and I missed it then.
+3. **`dolExtraTime.test.mjs`, step 3.** It counts three calls of `projectStudentAssignments` in `App.jsx` and now finds one, because the new lines put braces inside two of them. Have a small function in `classRules.mjs` answer `{ controls: { ...controls, classId } }`, and spread its answer. The test stays as it is.
+
+With the three made here: 4,986 related unit tests, no failure; the real server functions, 8 of 8; lint, 0; and the build with the switches off unchanged but for its time stamp.
+
+**The two tests that gained lines are added to, not loosened.** `lessonRules` and `recordDistrict` compare the whole list of a lesson's rules exactly. Each gained the same four, at today's values: Recovery offered, 85, 90, three tries. A wrong value, or a fifth rule, would still fail. I read `recordDistrict` and did not run it.
+
+**The four walks go in the job `teacher-case-review`**, limit 35 minutes. Its last four good runs took 8 to 13 minutes. The walks add 109 seconds and the start of four pages, so about 15 at most.
+
+**For the integrator:** only step 3's walk is held apart for the owner's yes. The walks of steps 4 and 5 and of the class's own choices change the same workflow from inside their 01 patches. One question should cover all four. Recommended: yes.
+
+**Ran:** the ledger over the whole set, 0; lint, 0; 4,102 related unit tests on the cut as sent, eight failures (points 1 and 3); the four walks, 28, 22, 8 and 24 checks; four faults planted in the new lines, four caught. **Not run:** the full suite and the other emulator groups.
+
 ## Teacher settings, step 3, Recovery, tries, the weekly Path mix and a Test's retest: CHANGES
 
 On the class's own choices, tree `a4f3a88cb3e5`. Patch `a10574261146`, tree after it `05871094b1cd`. Off as shipped: the build differs from the one before it only in its time stamp.
