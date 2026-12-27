@@ -104,7 +104,7 @@ test('authThrottle records without a district are expected: counted apart, never
   assert.deepEqual(completenessProblems(strict, { district: CURRENT, project: PROJECT, now: NOW }), ['Records without a district remain: presence (1). Finish the current district\'s backfill first.']);
 });
 
-test('by kind: an empty district is none; one that is no text, or has no record, makes the report incomplete; one whose record is not active is counted; no value is in the report', async () => {
+test('by kind: an empty district is none; one that is no text makes the report incomplete; one with no record, or whose record is not active, is counted; no value is in the report', async () => {
   const check = (report) => completenessProblems(report, { district: CURRENT, project: PROJECT, now: NOW });
   const counted = async (...districts) => {
     const db = database();
@@ -119,13 +119,16 @@ test('by kind: an empty district is none; one that is no text, or has no record,
   for (const empty of [null, '']) {
     // eslint-disable-next-line no-await-in-loop
     const { report, kinds } = await counted(empty);
-    assert.deepEqual([kinds, report.withoutDistrict, report.wrongDistrict], [kindsOf({ none: 1, emptyDistrict: 1 }), 1, 0]);
+    assert.deepEqual([kinds, report.withoutDistrict, report.districtNotText], [kindsOf({ none: 1, emptyDistrict: 1 }), 1, 0]);
     assert.match(check(report).join(' '), /Records without a district remain: presence \(1\)/);
   }
   const wrong = await counted(42, 'nobody-knows-this', 'nobody-knows-this');
-  assert.deepEqual([wrong.kinds, wrong.report.withoutDistrict, wrong.report.wrongDistrict], [kindsOf({ anotherDistrict: 3, notText: 1, unknownDistrict: 2 }), 0, 3]);
-  assert.deepEqual(check(wrong.report), ['Records whose district is no text, or has no record, remain: presence (3). Correct each: the backfill stops at them.']);
+  assert.deepEqual([wrong.kinds, wrong.report.withoutDistrict, wrong.report.districtNotText], [kindsOf({ anotherDistrict: 3, notText: 1, unknownDistrict: 2 }), 0, 1]);
+  assert.deepEqual(check(wrong.report), ['Records whose district is no text remain: presence (1). Correct each: the backfill stops at them.']);
   assert.ok(!JSON.stringify(wrong.report).includes('nobody-knows-this'));
+  // A district whose record was deleted, its records still there: its record can be written again (to end it).
+  const deleted = await counted('nobody-knows-this');
+  assert.deepEqual([deleted.kinds.unknownDistrict, check(deleted.report)], [1, []]);
   const known = await counted('suspended-district', 'active-district', CURRENT);
   assert.deepEqual([known.kinds, check(known.report)], [kindsOf({ alreadyThisDistrict: 1, anotherDistrict: 2, inactiveDistrict: 1 }), []]);
   // A report of before these counts proves nothing of them.

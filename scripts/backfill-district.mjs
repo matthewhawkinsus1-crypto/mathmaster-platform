@@ -116,7 +116,9 @@ if (countAll && !problems.length) {
   fs.writeFileSync(args.values['--out'], `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });
   console.log(`READ ONLY. Every collection the backfill plans, for "${report.district}" (project "${project}"), counted at ${report.countedAt}:`);
   report.collections.forEach((entry) => console.log(`  ${entry.collection.padEnd(36)} ${String(entry.records).padStart(7)} records, ${entry.none} without a district${entry.emptyDistrict ? ` (${entry.emptyDistrict} with the field empty)` : ''}, ${entry.anotherDistrict} another district's${entry.notText ? `, ${entry.notText} of them no text` : ''}${entry.unknownDistrict ? `, ${entry.unknownDistrict} of a district with no record` : ''}${entry.inactiveDistrict ? `, ${entry.inactiveDistrict} of one not active` : ''}`));
-  const left = [report.withoutDistrict ? `${report.withoutDistrict} records without a district` : '', report.wrongDistrict ? `${report.wrongDistrict} whose district is no text or has no record (the backfill stops at each: correct it first)` : ''].filter(Boolean);
+  const left = [report.withoutDistrict ? `${report.withoutDistrict} records without a district` : '', report.districtNotText ? `${report.districtNotText} whose district is no text (the backfill stops at each: correct it first)` : ''].filter(Boolean);
+  const unknown = report.collections.reduce((sum, entry) => sum + entry.unknownDistrict, 0);
+  if (unknown) console.log(`\n${unknown} records name a district that has no record: not one of this district's own, and readiness line 3 is NOT READY until each is corrected or that district's record is written.`);
   console.log(left.length ? `\nNOT COMPLETE: ${left.join('; ')}.` : '\nCOMPLETE: no record without a district in any collection.');
   // Counted apart, never making the count incomplete (districtCompleteness.mjs EXPECTED_WITHOUT_DISTRICT).
   if (report.expectedWithoutDistrict) console.log(`Expected without a district, not counted against completeness: ${report.expectedWithoutDistrict} (${Object.keys(EXPECTED_WITHOUT_DISTRICT).join(', ')}).`);

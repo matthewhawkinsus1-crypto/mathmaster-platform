@@ -17,8 +17,10 @@
 //                                                     minutes ago (or in the future), a planned collection
 //                                                     missing, or any record without a district (but those of
 //                                                     EXPECTED_WITHOUT_DISTRICT, counted apart), any whose district
-//                                                     is no text or has no record. (A district with a record, active
-//                                                     or not, is known to whoever wrote it: counted, not a problem.)
+//                                                     is no text. A district with no record is counted and is not a
+//                                                     problem here: a district whose record was deleted has its record
+//                                                     written again, to be ended, while its records are still there
+//                                                     (the two-district rehearsal, 5a2). Readiness line 3 is NOT READY.
 //
 // The district-record writer (districtRecordWriter.mjs) will not write a second district's record unless it is
 // handed a report for the current district that has no problems. `scripts/backfill-district.mjs --count-all`
@@ -73,7 +75,7 @@ export const countAllCollections = async ({ db, district, project, documentId = 
     kind: COMPLETENESS_REPORT_KIND, district, project, countedAt: now().toISOString(),
     collections,
     withoutDistrict: collections.filter((entry) => !expectedWithoutDistrict(entry.collection)).reduce((sum, entry) => sum + entry.none, 0),
-    wrongDistrict: collections.reduce((sum, entry) => sum + entry.notText + entry.unknownDistrict, 0),
+    districtNotText: collections.reduce((sum, entry) => sum + entry.notText, 0),
     expectedWithoutDistrict: collections.filter((entry) => expectedWithoutDistrict(entry.collection)).reduce((sum, entry) => sum + entry.none, 0),
   };
   return { ...report, fingerprint: completenessFingerprint(report) };
@@ -95,7 +97,7 @@ export const completenessProblems = (report, { district, project, now = new Date
   if (incomplete.length) problems.push(`Records without a district remain: ${incomplete.map((entry) => `${entry.collection} (${entry.none})`).join(', ')}. Finish the current district's backfill first.`);
   const entries = [...counted.values()];
   if (entries.some((entry) => !Number.isInteger(entry.notText) || !Number.isInteger(entry.unknownDistrict))) problems.push('It does not count the records whose district is no text or has no record: an older tool wrote it. Count again.');
-  const wrong = entries.filter((entry) => entry.notText || entry.unknownDistrict);
-  if (wrong.length) problems.push(`Records whose district is no text, or has no record, remain: ${wrong.map((entry) => `${entry.collection} (${entry.notText + entry.unknownDistrict})`).join(', ')}. Correct each: the backfill stops at them.`);
+  const wrong = entries.filter((entry) => entry.notText);
+  if (wrong.length) problems.push(`Records whose district is no text remain: ${wrong.map((entry) => `${entry.collection} (${entry.notText})`).join(', ')}. Correct each: the backfill stops at them.`);
   return problems;
 };
