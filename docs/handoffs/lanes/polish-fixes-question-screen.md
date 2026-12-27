@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 27 Dec, 00:03 UTC: on the new main, the first patch is green but for its 17 browser jobs; the second has its final cut
+
+All on main `7205e19b49f0`.
+
+- **`ANSWER-KEPT-FOR-ITS-QUESTION` `721e2925d01f`, tree `821bbb2bceac`:** whole platform and tools suites, 2,860 files, 26,875 tests, 0 red, 2 skipped as on main; lint exit 0; first load 22 bytes less; its browser case 21 of 21; `test:warmup-reopen:emulator` 1 of 1; `test:challenge-finish` 859 of 859; no outside address reached. **The 17 browser jobs are running.**
+- **`UNCHANGED-QUESTION-KEEPS-WORK` final cut `a228a77881dcba5bb2f815ec71090d8ca62574636a6c1d1769d5582ef9bde6be`, tree `321f75985c8ebe4e6c2f03c51185aade920caf0b`,** in place of `618d6dcd5456`: a browser case and a unit line more, no product line. Ledger exit 0. Its browser case S is green, 11 of 11 lines, on a Chromebook and a phone size, and red without the patch. **Owed:** its whole suite and the 17 jobs, after the first patch's.
+- **Everything behind it keeps its bytes.** Trees: the fourth set `fb404c0532aa`, the eleven `c925e7689171`, one-Submit `a351895dcbd6`, headings `3c1afa47ee10`, step words `5256cc9b5545`, one try `e926e8561e46`, draft saved `3f0036b84270`. Ledger exit 0 in one step from main.
+- **Near tests of the re-based patches:** 714 files, 7,244 tests, 0 red.
+
 ## 26 Dec, 22:56 UTC: everything waiting is re-based on the fourth set on the new main
 
 - **The lanes lead, 22:50 UTC, in short:** the fourth set is joined again on main `7205e19b49f0`, end tree `88e52fb3442d` (`slice-patches/fourth-set-on-main-7205e19b/`, 82 files). Re-base once, own and near tests only, no browser job until the row is named, no new claim.
