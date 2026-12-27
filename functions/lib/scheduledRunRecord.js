@@ -7,8 +7,10 @@
  * nothing is read or written, and countRun() does not even work its numbers
  * out.
  *
- * On, withEachDistrict (lib/districtRequest.js) writes, after each district's
- * pass, `scheduledJobRuns/{id}`: the job, the district, when it started and
+ * On, withEachDistrict (lib/districtRequest.js) writes `scheduledJobRuns/{id}`
+ * for each district's pass: a "started" record as the pass begins (not waited
+ * for), set over with the whole record when it ends, so a run killed part-way
+ * leaves "started". The record is the job, the district, when it started and
  * ended, how it ended, and the numbers the job handed to countRun(). Never a
  * name, an id of a person or a record, an answer or an error's message: a
  * count is a finite number under a plain word, and an error is its code.
@@ -73,25 +75,54 @@ const errorCodeOf = (error) => {
   return found ?? "unknown";
 };
 
-async function writeRun({ job, district, startedAtMs, outcome, counts = {}, errorCode = null }) {
-  let timer = null;
-  try {
-    const { getFirestore, Timestamp } = require("firebase-admin/firestore");
-    const { stampDistrict } = await import("../shared/districtTenancy.mjs");
-    const endedAtMs = Date.now();
-    const ref = getFirestore().collection(SCHEDULED_RUNS_COLLECTION).doc();
-    const record = stampDistrict(ref, {
+/** The record of one run, to be written when and as the caller says. */
+async function runRecord({ job, district, startedAtMs, endedAtMs = null, outcome, counts = {}, errorCode = null }) {
+  const { getFirestore, Timestamp } = require("firebase-admin/firestore");
+  const { stampDistrict } = await import("../shared/districtTenancy.mjs");
+  return (ref = getFirestore().collection(SCHEDULED_RUNS_COLLECTION).doc()) => ({
+    ref,
+    record: stampDistrict(ref, {
       job,
       district,
       startedAt: Timestamp.fromMillis(startedAtMs),
-      endedAt: Timestamp.fromMillis(endedAtMs),
-      durationMs: endedAtMs - startedAtMs,
+      endedAt: endedAtMs === null ? null : Timestamp.fromMillis(endedAtMs),
+      durationMs: endedAtMs === null ? null : endedAtMs - startedAtMs,
       outcome,
       counts,
       errorCode,
-      expireAt: Timestamp.fromMillis(endedAtMs + KEEP_DAYS * 24 * 60 * 60 * 1000),
-    }, district);
-    const written = ref.create(record);
+      expireAt: Timestamp.fromMillis((endedAtMs ?? startedAtMs) + KEEP_DAYS * 24 * 60 * 60 * 1000),
+    }, district),
+  });
+}
+
+const notWritten = ({ job, district }, error) => logger.warn("A scheduled run's record was not written.", { job, district, errorCode: errorCodeOf(error) });
+
+/**
+ * The "started" record, sent and not waited for. A create, so one that lands
+ * after the run's end has been set is refused and never covers it. Gives the
+ * place the run's end is to be written, or null when there is none.
+ */
+async function writeStarted({ job, district, startedAtMs }) {
+  try {
+    const { ref, record } = (await runRecord({ job, district, startedAtMs, outcome: "started" }))();
+    ref.create(record).catch((error) => {
+      // ALREADY_EXISTS: the end got there first, which is as it should be.
+      if (error?.code !== 6) notWritten({ job, district }, error);
+    });
+    return ref;
+  } catch (error) {
+    notWritten({ job, district }, error);
+    return null;
+  }
+}
+
+/** The run's whole record, over its "started" one when there is one. Waited for at most WRITE_WAIT_MS. */
+async function writeRun({ ref: place = null, ...run }) {
+  const { job, district } = run;
+  let timer = null;
+  try {
+    const { ref, record } = (await runRecord({ ...run, endedAtMs: Date.now() }))(place ?? undefined);
+    const written = ref.set(record);
     // Left to fail on its own if the wait ends first.
     written.catch(() => {});
     await Promise.race([
@@ -101,7 +132,7 @@ async function writeRun({ job, district, startedAtMs, outcome, counts = {}, erro
       }),
     ]);
   } catch (error) {
-    logger.warn("A scheduled run's record was not written.", { job, district, errorCode: errorCodeOf(error) });
+    notWritten({ job, district }, error);
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -116,15 +147,16 @@ function recordedPass({ job, district }, pass) {
 async function recordPass({ job, district }, pass) {
   const run = { counts: {}, off: false };
   const startedAtMs = Date.now();
+  const ref = await writeStarted({ job, district, startedAtMs });
   let result;
   try {
     result = await runs.run(run, pass);
   } catch (error) {
-    await writeRun({ job, district, startedAtMs, outcome: "failed", counts: run.counts, errorCode: errorCodeOf(error) });
+    await writeRun({ ref, job, district, startedAtMs, outcome: "failed", counts: run.counts, errorCode: errorCodeOf(error) });
     throw error;
   }
   const short = (run.counts.failed ?? 0) > 0 || (run.counts.refused ?? 0) > 0;
-  await writeRun({ job, district, startedAtMs, outcome: short ? "partial" : run.off ? "off" : "ok", counts: run.counts });
+  await writeRun({ ref, job, district, startedAtMs, outcome: short ? "partial" : run.off ? "off" : "ok", counts: run.counts });
   return result;
 }
 

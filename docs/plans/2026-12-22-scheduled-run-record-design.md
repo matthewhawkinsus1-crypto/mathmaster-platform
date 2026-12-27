@@ -63,18 +63,26 @@ A job that catches its own per-item errors and returns is recorded as finished.
 Built as the integrator asked, which differs from the above:
 
 - **A record for every run,** not one per job, so a job that ran too few times
-  shows. About 6,000 writes a day a district, kept 14 days: about 84,000
-  documents.
+  shows. About 6,250 records a day a district, kept 14 days: about 87,500
+  documents. Each takes two writes (about 12,500 a day a district).
 - `scheduledJobRuns/{random id}`: `job`, `district`, `startedAt`, `endedAt`,
-  `durationMs`, `outcome` (`ok`, `partial`, `failed`, `off`, `refused`),
-  `counts`, `errorCode`, `expireAt`.
-- The record is waited for at most 2 seconds and never fails the job.
+  `durationMs`, `outcome` (`started`, `ok`, `partial`, `failed`, `off`,
+  `refused`), `counts`, `errorCode`, `expireAt`.
+- Created as `started` when the pass begins (not waited for), then set over
+  when it ends (waited for at most 2 seconds). Neither ever fails the job. A
+  run killed part-way stays `started`.
 - **Read by** `node scripts/scheduled-runs-report.mjs --project <id>
   --district <id>`: MISSING, FAILED and TOO FEW by name. It costs about one read
   per run of the last 26 hours.
+  - MISSING: a daily or weekly job has no run since it last came due in its own
+    time zone (called 15 minutes after).
+  - FAILED: a run failed, counted something failed or refused, ran past its
+    time limit, or is still `started` after it.
+  - TOO FEW: under 9 in 10 of the scheduled runs, or a repeating job went more
+    than 3 intervals without starting, inside its hours.
 - **Not built:** the readiness line, the alert and the daily staleness job.
-- **Not recorded:** a run killed part-way (it shows as TOO FEW), and a pass that
-  never started because the list of districts could not be read (MISSING).
+- **Not recorded:** a pass that never started because the list of districts
+  could not be read (MISSING, or a gap).
 - **Deploy apart from the code:** the time-to-live policy on `expireAt`
   (`firestore.indexes.json`). Without it records are kept. No rules change: the
   rules already refuse every browser.

@@ -3428,7 +3428,8 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
     nowMs,
     walkDistrict: await jobWalkDistrict(),
   });
-  countRun(() => ({ examined: result.scanned, failed: result.outcomes.failed ?? 0 }));
+  // outcomes is keyed by room id: the failed ones are the values.
+  countRun(() => ({ examined: result.scanned, failed: Object.values(result.outcomes).filter((outcome) => outcome === "failed").length }));
   if (result.scanned) logger.info("liveChallenge.serverSweep", result);
   return result;
 }));
@@ -5083,13 +5084,15 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       const finalizedAtMs = Number(resultDoc.data()?.finalizedAtMs) || 0;
       if (finalizedAtMs && Date.now() - finalizedAtMs < 2 * 60 * 1000) continue;
       // eslint-disable-next-line no-await-in-loop
-      await runLiveChallengeFinalizationEffects(db, resultDoc.id).catch((error) => {
+      const finished = await runLiveChallengeFinalizationEffects(db, resultDoc.id).catch((error) => {
         logger.error(
           "liveChallenge.finalization.sweep.failed",
           { roomId: resultDoc.id, message: error?.message || String(error) },
         );
         countRun(() => ({ failed: 1 }));
       });
+      // An effect that fails is caught there and only marked.
+      countRun(() => ({ failed: Object.values(finished?.effects ?? {}).filter((outcome) => outcome === "failed").length }));
     }
   } catch (error) {
     logger.error("liveChallenge.finalization.sweep.queryFailed", { message: error?.message || String(error) });
@@ -5097,7 +5100,8 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
   }
 
   try {
-    await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
+    const retried = await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
+    countRun(() => ({ failed: retried.failed }));
   } catch (error) {
     logger.error("liveChallenge.classPoints.retryJobs.failed", {
       message: error?.message || String(error),

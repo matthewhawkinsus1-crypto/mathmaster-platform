@@ -608,6 +608,7 @@ async function turnInDueSectionRecoveries({ db, now, walkDistrict, readSchedule 
     }
   }, { budgetMs: RECOVERY_TURN_IN_BUDGET_MS, clock: Date.now });
   logger.info("Recovery turn-in batch complete", { due: due.size, examined: done, ...outcomes });
+  countRun(() => ({ failed: outcomes.failed ?? 0 }));
 }
 
 exports.finalizeStudentResponseCheckpoints = onSchedule(

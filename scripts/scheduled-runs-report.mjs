@@ -29,7 +29,7 @@ if (!districts.length) refuse('--district <id> is needed: a district with no rec
 
 const { db } = openDatabase(project);
 const nowMs = Date.now();
-const FIELDS = ['job', 'district', 'startedAt', 'outcome', 'counts', 'errorCode'];
+const FIELDS = ['job', 'district', 'startedAt', 'durationMs', 'outcome', 'counts', 'errorCode'];
 const runs = db.collection('scheduledJobRuns');
 const read = async (query) => (await query.select(...FIELDS).get()).docs.map((doc) => doc.data());
 // The last 26 hours of every job; the weekly job's runs by name (14 days are kept, so there are one or two).
