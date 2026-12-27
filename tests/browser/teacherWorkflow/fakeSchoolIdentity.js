@@ -4,4 +4,4 @@ import { DEMO_ADMINISTRATOR_PAGE, DEMO_SCHOOLS } from './demoDistrict.js';
 
 const DEMO = new URLSearchParams(window.location.search).get('demo') === '1';
 
-export const schoolIdentity = () => (DEMO ? { name: DEMO_ADMINISTRATOR_PAGE ? DEMO_SCHOOLS['Juniper Ridge'] : 'Bluebonnet Ridge High School', demo: true } : { name: null, demo: false });
+export const schoolIdentity = () => (DEMO ? { name: DEMO_ADMINISTRATOR_PAGE ? DEMO_SCHOOLS.Quillfen : 'Bluebonnet Ridge High School', demo: true } : { name: null, demo: false });

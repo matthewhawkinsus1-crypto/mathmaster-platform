@@ -8,10 +8,10 @@
 //   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE and CHROMIUM_PATH as demoSchoolJourneys.mjs has them.)
 //
 // The page is on the school clock (schoolClock.mjs), the most recent school Wednesday at 11:00; the screenshots are at
-// 11:00 on Wednesday 20 January 2027, a day the calls are on (AT=<ISO time> for another moment). On each screen: no error on the page or in the console, none of the
+// 11:00 on Wednesday 20 January 2027 (AT=<ISO time> for another moment). On each screen: no error on the page or in the console, none of the
 // demo school's forbidden words, not the real district's name or the platform administrator's address, no call the
 // page could not answer, and what the screen is shown for is there. Then the changes an administrator might be
-// asked to make on a call are made, and read back from the next screen.
+// asked to make are made, and read back from the next screen.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,7 +74,7 @@ const step = async (name, action, { says = [], never = [], shot = null, at = nul
     if (word) problems.push(`says "${word[0]}": …${text.slice(Math.max(0, word.index - 60), word.index + 60)}…`);
     if (REAL.some((real) => text.toLowerCase().includes(real))) problems.push('names a real district');
     if ((text.match(/[\w.+-]+@[\w.-]+\w/g) || []).some(isRootAdminEmail)) problems.push('names the platform administrator');
-    if (/bluebonnet/i.test(text)) problems.push('names the state\'s own lessons');
+    if (/bluebonnet/i.test(text)) problems.push('a lesson title that is not the demo\'s own');
     says.forEach((wanted) => { if (!(wanted instanceof RegExp ? wanted.test(text) : text.includes(wanted))) problems.push(`does not say ${wanted}`); });
     never.forEach((unwanted) => { const found = text.match(unwanted); if (found) problems.push(`says "${found[0]}"`); });
     if (errors.length) problems.push(`errors: ${errors.join(' | ')}`);
@@ -101,11 +101,11 @@ const tab = (name) => page.getByRole('tab', { name, exact: true }).or(page.getBy
 
 // ------------------------------------------------------------- the ten minutes
 await step('Home', () => page.goto(PAGE, { waitUntil: 'load', timeout: 180000 }).then(() => page.getByRole('button', { name: 'Administration', exact: true }).first().waitFor({ timeout: 180000 })), {
-  says: ['13 classes today', /2\d of 30 present students working/, 'IN SESSION NOW', 'Juniper Ridge · Algebra II, Period 3'], shot: '01-home',
+  says: ['13 classes today', /2\d of 30 present students working/, 'IN SESSION NOW', 'Quillfen · Algebra II, Period 3'], shot: '01-home',
 });
-await step('Classes', () => rail('Classes'), { says: ['Cedar Hollow', 'Stillwater', 'Juniper Ridge', CLASS], shot: '02-classes' });
+await step('Classes', () => rail('Classes'), { says: ['Tarnwick', 'Ostermere', 'Quillfen', CLASS], shot: '02-classes' });
 const openClass = (name) => page.getByRole('main').getByText(name, { exact: true }).first().click({ timeout: 20000 });
-await step('The class that is meeting', () => openClass('Juniper Ridge · Algebra II, Period 3'), { says: ['30 students', 'Three Equations, Three Unknowns, Part 2'], never: [/STUDENTS ACTIVE NOW 0/], shot: '03-class' });
+await step('The class that is meeting', () => openClass('Quillfen · Algebra II, Period 3'), { says: ['30 students', 'Three Equations, Three Unknowns, Part 2'], never: [/STUDENTS ACTIVE NOW 0/], shot: '03-class' });
 await step('Another class\'s gradebook', async () => { await page.getByText('All Classes').first().click({ timeout: 20000 }); await openClass(CLASS); await press(/View Full Gradebook/, false); }, { says: ['Gradebook and Evidence', 'IN PROGRESS'], shot: '04-grades' });
 await step('A lesson that is over', async () => {
   const lessons = page.locator('select').filter({ has: page.locator('option', { hasText: 'Multi-Step Equations, Part 2' }) }).first();

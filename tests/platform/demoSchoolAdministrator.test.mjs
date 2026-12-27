@@ -120,7 +120,7 @@ test('eight weeks of lessons on school days, and nothing done after the page ope
   assert.ok(Math.max(...moments.filter(Number.isFinite)) <= NOW);
 });
 
-test('only MathMaster\'s own lessons: nothing that rests on other people\'s material (the owner, Q359)', () => {
+test('only MathMaster\'s own lessons', () => {
   const titles = documents('assignments').map(({ title }) => title);
   assert.ok(titles.length >= 16);
   const own = new Set(OWN_LESSONS.map((lesson) => lesson.assignment.title));

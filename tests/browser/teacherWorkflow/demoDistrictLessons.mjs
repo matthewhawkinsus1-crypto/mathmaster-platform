@@ -23,8 +23,7 @@ const read = (file) => readFileSync(new URL(file, root), 'utf8');
 
 /**
  * Each course's lessons, the oldest first: one a school week, the last of them today's. All are MathMaster's own
- * (demoOwnLessons.js, written from the state standards): lessons that rest on other people's material are not shown to
- * another district (the owner, 24 December 2026, Q359). There are eight, so each is taught in two parts, its questions
+ * (demoOwnLessons.js, written from the state standards). There are eight, so each is taught in two parts, its questions
  * dealt between them in turn. `hard`: how much harder than the middle the class found it.
  */
 export const DISTRICT_LESSONS = Object.freeze([

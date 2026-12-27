@@ -1,10 +1,7 @@
 /*
- * THE DEMO SCHOOL'S OWN LESSONS (the owner, 24 December 2026, Q359: MathMaster writes its own lessons from the state
- * standards, and no lesson that rests on other people's material is shown to another district).
+ * THE DEMO SCHOOL'S OWN LESSONS.
  *
- * Written for the demo school on 24 December 2026, from the text of the state standards and from nothing else: no textbook,
- * district deck, lesson file, question bank or question family was opened or adapted for them. The standards, in the words
- * the platform keeps (functions/shared/texasStandards.mjs):
+ * Written for the demo school from the text of the state standards. The standards, in the words the platform keeps (functions/shared/texasStandards.mjs):
  *
  *   Multi-Step Equations               A.5A    Solve linear equations in one variable, including distribution and variables on both sides.
  *   Powers and Exponents (and Honors)  A.11B   Simplify numeric and algebraic expressions using laws of integral and rational exponents.

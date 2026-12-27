@@ -5,8 +5,8 @@
  * It takes the demo school's fixture, filled in as the teacher's page has it,
  * and adds seven teachers, nine classes, their students, sixteen parts of
  * MathMaster's own lessons (one a school week) and each student's work on them.
- * The teacher's page's lessons are taken out, but for the one on the balance
- * board: some rest on other people's material (demoDistrictLessons.mjs).
+ * The teacher's page's lessons are replaced with MathMaster's own, but for the
+ * one on the balance board (demoDistrictLessons.mjs).
  *
  * WHAT IS THE PLATFORM'S AND WHAT IS MADE UP. Whether a student got a question
  * right, on which try and how long they took is made up here, by a fixed rule
@@ -318,7 +318,7 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
   addStudents({ fixture, classId: 'c-alg1-p5', classRecord: fixture['classes/c-alg1-p5'], count: ADDED_TO_PERIOD_5, serial, names });
   // Two students who are new and not in a class yet, and last year's class, archived.
   addStudents({ fixture, classId: null, classRecord: null, count: 2, serial, names });
-  fixture['classes/c-prescott-p7'] = { name: 'Cedar Hollow · Algebra I, Period 7', period: 'Period 7', course: 'algebra1', courseLevel: 'standard', teacherOfRecord: DEMO_STAFF[7].email, status: 'archived' };
+  fixture['classes/c-prescott-p7'] = { name: 'Tarnwick · Algebra I, Period 7', period: 'Period 7', course: 'algebra1', courseLevel: 'standard', teacherOfRecord: DEMO_STAFF[7].email, status: 'archived' };
 
   const plans = { ...DEMO_TEACHER_CLASSES, ...Object.fromEntries(DEMO_DISTRICT_CLASSES.map((entry) => [entry.classId, entry])) };
   const students = gradesOf(fixture).filter(({ data }) => plans[data.classId]).map(({ id, data }) => {
