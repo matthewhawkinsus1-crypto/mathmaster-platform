@@ -39,7 +39,7 @@ All are cut on the fourth set (tree `88e52fb3442d`). Apply each with `git apply 
 | 13 | `LIBRARY-VERSION-WHEN-TWO` | the fourth set | `f1368d609626` | `55df37e5b371` | left out |
 
 **2, 2b, 5, 7 and 10 without the level patches:** in that order, to tree `b0a8b1e28677`.
-**With them:** `EV-1`, `EV-1-VITE`, `EV-2`, `ABOVE-LEVEL-NEEDS-COURSE-LEVEL`, 2, 2b, 7, 10 (tree `8d0d850708c9`), then `ON-TRACK-NOTHING-DONE-5-AFTER-EV`, to tree `593c515d0d1b`. `EV-1` and patch 5 change the same import line of the Students screen, so the first cut of 5 refuses there.
+**With them:** `EV-1`, `EV-1-VITE`, `EV-2`, `ABOVE-LEVEL-NEEDS-COURSE-LEVEL`, 2, 2b, 7, 10 (tree `8d0d850708c9`), then `ON-TRACK-NOTHING-DONE-5-AFTER-EV`, to tree `593c515d0d1b`. `EV-1` and patch 5 change the same import line of the Students screen, so the first cut of 5 refuses there. With the two My Math Path patches (Q613) in as well, right after the level patches, the trees are `f074c257e8e1` and `a32d11456b09`.
 
 **What changed after audit eight:** patches 2, 7 and 10 no longer say they wait for a yes. Patch 10 counts questions, not question families, with a test of three questions in one family; and it says the full rule for a finished standard.
 

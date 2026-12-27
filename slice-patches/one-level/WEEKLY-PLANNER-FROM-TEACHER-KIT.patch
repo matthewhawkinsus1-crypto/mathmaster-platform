@@ -1,0 +1,152 @@
+From a9d3911043741150d3361081c407b396203c451d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 05:28:03 +0000
+Subject: [PATCH] The weekly planner comes with the teacher kit, not with a
+ student's Home
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../switch-ledger/notes/planner-from-the-teacher-kit.md    | 7 +++++++
+ .../plans/switch-ledger/src/app/teacher/teacherKit.js.json | 3 ++-
+ .../src/app/teacher/useTeacherAnalytics.js.json            | 3 +++
+ .../src/app/teacher/useTeacherLearningPaths.js.json        | 5 ++++-
+ src/app/teacher/teacherKit.js                              | 2 ++
+ src/app/teacher/useTeacherAnalytics.js                     | 6 +++---
+ src/app/teacher/useTeacherLearningPaths.js                 | 6 +++---
+ 7 files changed, 24 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/planner-from-the-teacher-kit.md
+
+diff --git a/docs/plans/switch-ledger/notes/planner-from-the-teacher-kit.md b/docs/plans/switch-ledger/notes/planner-from-the-teacher-kit.md
+new file mode 100644
+index 000000000..d3ac97670
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/planner-from-the-teacher-kit.md
+@@ -0,0 +1,7 @@
++# The weekly planner comes with the teacher kit, not with every Home
++
++Two teacher hooks that `App.jsx` runs for everyone imported `buildWeeklyPathPlan`, so a student's Home fetched the planner
++before My Math Path was opened. Both hooks now take it from the teacher kit, which the teacher's screen already waits for;
++My Math Path still imports it itself. No screen says or does anything else.
++
++Compressed, on top of the Q613 patch: a student's Home 1,959 bytes less, a teacher's 349 more.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+index 4a33fb126..b48dfed44 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+@@ -2,5 +2,6 @@
+ {"key":"2481511550ed8dcf","at":"+65,3","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"},
+ {"key":"66a5f4429899ab43","at":"+25","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"925fc644985b3afd","at":"+69,0","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"},
+-{"key":"a2d82fe123fe589c","at":"+48,2","box":"a","what":"To review keeps a teacher's own retests when the server refuses another teacher's Test; part of row 401, for the owner's yes (notes/to-review-own-retests.md)"}
++{"key":"a2d82fe123fe589c","at":"+48,2","box":"a","what":"To review keeps a teacher's own retests when the server refuses another teacher's Test; part of row 401, for the owner's yes (notes/to-review-own-retests.md)"},
++{"key":"ffaeb69d48d57736","at":"+25,2","box":"d","what":"The teacher's two hooks take the weekly planner from the teacher kit, so a student's Home no longer fetches it; the same function on the same inputs (notes/planner-from-the-teacher-kit.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+index 10a11afd2..660023442 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherAnalytics.js.json
+@@ -1,11 +1,14 @@
+ [
+ {"key":"1d7a9a0a34de715a","at":"+20,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
++{"key":"2f3ae8c41c958f84","at":"+268","box":"d","what":"The teacher's two hooks take the weekly planner from the teacher kit, so a student's Home no longer fetches it; the same function on the same inputs (notes/planner-from-the-teacher-kit.md)"},
+ {"key":"39ad6bdc557374bc","at":"+114,0","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"3d30556356fb36de","at":"+126","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"7517b04f48b680f6","at":"+28,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
++{"key":"947d4c517a27a5e4","at":"+240,2","box":"d","what":"The teacher's two hooks take the weekly planner from the teacher kit, so a student's Home no longer fetches it; the same function on the same inputs (notes/planner-from-the-teacher-kit.md)"},
+ {"key":"9effb65234710e4e","at":"+96","box":"a","what":"PROPOSED, needs the owner's yes: in Grading, To review, Suggested Small Groups can show a group. The screen had the grades but was never given the list groups are made from"},
+ {"key":"a167ad13e9b76db2","at":"+99,15","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"a1ff42184f222168","at":"+97","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"c4727494f59763e0","at":"+119,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
++{"key":"cbdb4faa86d47294","at":"+18,0","box":"d","what":"The teacher's two hooks take the weekly planner from the teacher kit, so a student's Home no longer fetches it; the same function on the same inputs (notes/planner-from-the-teacher-kit.md)"},
+ {"key":"ccd4a129f073a03c","at":"+129,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json
+index 600db115e..854ede1b6 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"b9d19c08cf69b31b","at":"+8","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"4caa14f7e9809b43","at":"+18,0","box":"d","what":"The teacher's two hooks take the weekly planner from the teacher kit, so a student's Home no longer fetches it; the same function on the same inputs (notes/planner-from-the-teacher-kit.md)"},
++{"key":"b0aeb1594060c47b","at":"+133","box":"d","what":"The teacher's two hooks take the weekly planner from the teacher kit, so a student's Home no longer fetches it; the same function on the same inputs (notes/planner-from-the-teacher-kit.md)"},
++{"key":"b9d19c08cf69b31b","at":"+8","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"fddbebfc99f891ad","at":"+81,2","box":"d","what":"The teacher's two hooks take the weekly planner from the teacher kit, so a student's Home no longer fetches it; the same function on the same inputs (notes/planner-from-the-teacher-kit.md)"}
+ ]
+diff --git a/src/app/teacher/teacherKit.js b/src/app/teacher/teacherKit.js
+index 35747333f..02b1e4804 100644
+--- a/src/app/teacher/teacherKit.js
++++ b/src/app/teacher/teacherKit.js
+@@ -22,6 +22,8 @@
+  * load then (useTeacherActionCenterData), not before a teacher's Home draws.
+  */
+ export { buildNeedsAttentionQueue } from '../../platform/teacher/needsAttention.js';
++// The week a student's Path plans, for the Weekly Path table and the profile drawer.
++export { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+ export { needsAttentionInputs } from './needsAttentionInputs.js';
+ export { projectTestCycleTeacherActions } from '../../platform/teacher/testCycleActionProjection.js';
+ export {
+diff --git a/src/app/teacher/useTeacherAnalytics.js b/src/app/teacher/useTeacherAnalytics.js
+index 02ff0b728..952e7ac89 100644
+--- a/src/app/teacher/useTeacherAnalytics.js
++++ b/src/app/teacher/useTeacherAnalytics.js
+@@ -16,7 +16,6 @@ import { evidenceRowsToEvents } from '../../platform/profile/legacyEvidenceAdapt
+ import { buildStudentLearningProfile } from '../../platform/profile/studentLearningProfile.js';
+ import { adaptLegacyMasteryToPhase5 } from '../../platform/profile/legacyMasteryAdapter.js';
+ import { overridesForClassContext, storedPacingForClassContext, storedWeeklyGoalForClassContext } from '../../platform/path/pathStore.js';
+-import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+ import { buildTeacherWeeklyView, dueAtFor, normalizeWeeklyGoalConfig, weekKeyFor, weekStartsOnFor, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
+ import { resolveStudentCourseContext, studentsInClass } from '../../../functions/shared/classModel.mjs';
+ 
+@@ -238,7 +237,8 @@ export function useTeacherAnalytics(
+   // built from. If the two ever disagree, a teacher is being shown a
+   // recommendation the student never received, which is worse than showing none.
+   const profileDrawerPlan = useMemo(() => {
+-    if (!profileDrawerStudent) return null;
++    if (!profileDrawerStudent || !teacherKit) return null;
++    const { buildWeeklyPathPlan } = teacherKit;
+     const context = resolveStudentCourseContext({ student: profileDrawerStudent, classesById, courseProfiles });
+     const studentAssignments = assignments.filter((assignment) => (
+       assignmentIsForStudent(assignment, { classId: profileDrawerStudent.classId || null, classPeriod: profileDrawerStudent.classPeriod })
+@@ -265,7 +265,7 @@ export function useTeacherAnalytics(
+         honors: context.courseLevel === 'honors',
+       }),
+     });
+-  }, [profileDrawerStudent, classesById, courseProfiles, assignments, pacingByClass, skillOverrides, profileDrawerLearningProfile, weeklyGoalsByClass]);
++  }, [profileDrawerStudent, classesById, courseProfiles, assignments, pacingByClass, skillOverrides, teacherKit, profileDrawerLearningProfile, weeklyGoalsByClass]);
+ 
+   // A view that cannot answer anything across five classes gets one chosen for
+   // it rather than being left on an option its own bar does not offer. Weekly
+diff --git a/src/app/teacher/useTeacherLearningPaths.js b/src/app/teacher/useTeacherLearningPaths.js
+index 393476cb9..ba01e9dcf 100644
+--- a/src/app/teacher/useTeacherLearningPaths.js
++++ b/src/app/teacher/useTeacherLearningPaths.js
+@@ -16,7 +16,6 @@ import {
+   fetchTeacherWeeklyPathCompletions, overridesForClassContext, storedPacingForClassContext,
+   storedWeeklyGoalForClassContext,
+ } from '../../platform/path/pathStore.js';
+-import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+ import { buildWeeklyGoal, weekKeyFor, weekStartsOnFor, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
+ import { resolveStudentCourseContext, studentsInClass } from '../../../functions/shared/classModel.mjs';
+ 
+@@ -79,7 +78,8 @@ export function useTeacherLearningPaths(
+     if (!['weeklyPath', 'grades'].includes(teacherTab)) return {};
+     const activeId = activeClass.classId || classes[0]?.classId || null;
+     const classRecord = classes.find((entry) => entry.classId === activeId) || null;
+-    if (!classRecord) return {};
++    if (!classRecord || !teacherKit) return {};
++    const { buildWeeklyPathPlan } = teacherKit;
+     const honors = String(classRecord.courseLevel || '').toLowerCase() === 'honors';
+     const courseId = classRecord.course || courseProfiles?.[classRecord.period]?.course || 'algebra1';
+     const config = storedWeeklyGoalForClassContext(weeklyGoalsByClass, {
+@@ -130,7 +130,7 @@ export function useTeacherLearningPaths(
+       } : { ...proposedGoal, assignmentState: 'proposed' };
+       return [student.id, goal];
+     }));
+-  }, [activeClass.classId, classes, courseProfiles, weeklyGoalsByClass, pacingByClass, skillOverrides, teacherWeeklyRoster, assignments, teacherLearningProfiles, weeklyPathGoalSnapshotsByStudent, now, teacherTab]);
++  }, [activeClass.classId, classes, courseProfiles, weeklyGoalsByClass, pacingByClass, skillOverrides, teacherWeeklyRoster, assignments, teacherLearningProfiles, weeklyPathGoalSnapshotsByStudent, now, teacherTab, teacherKit]);
+ 
+   // This week's Path completion for the class the screen shows, kept fresh
+   // while a teacher is on it, by the teacher kit (app/teacher/
+-- 
+2.43.0
+

@@ -1,0 +1,361 @@
+From 169b10551a51357ca51b0dace88b2692a143fbb3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 05:24:32 +0000
+Subject: [PATCH] My Math Path: an extension only when course-level work holds
+ too (Q613)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/above-level-in-my-math-path.md      |  12 ++
+ .../teacher/WeeklyPathExplainer.jsx.json      |   4 +-
+ .../platform/mastery/aboveLevelRule.js.json   |   2 +-
+ .../src/platform/path/weeklyPathGoal.js.json  |   1 +
+ .../src/platform/path/weeklyPathPlan.js.json  |   5 +
+ .../teacher/WeeklyPathExplainer.jsx           |   3 +-
+ src/platform/mastery/aboveLevelRule.js        |  24 +++-
+ src/platform/path/weeklyPathGoal.js           |   1 +
+ src/platform/path/weeklyPathPlan.js           |   7 +-
+ tests/platform/aboveLevelRule.test.mjs        |   4 +-
+ tests/platform/aboveLevelRuleInPath.test.mjs  | 108 ++++++++++++++++++
+ tests/platform/weeklyPlanClassInputs.test.mjs |   8 +-
+ 12 files changed, 165 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/above-level-in-my-math-path.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+ create mode 100644 tests/platform/aboveLevelRuleInPath.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/above-level-in-my-math-path.md b/docs/plans/switch-ledger/notes/above-level-in-my-math-path.md
+new file mode 100644
+index 000000000..5a5834325
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/above-level-in-my-math-path.md
+@@ -0,0 +1,12 @@
++# "Above Level" also needs course-level work, in My Math Path (Q613)
++
++The owner said yes on 27 December 2026. The rule is the teacher screens' own (Q605), from one place,
++`src/platform/mastery/aboveLevelRule.js`. `buildWeeklyPathPlan` asks it once, where the level chooses the mix of a week.
++
++- **What changes:** under 70% on four or more answers at difficulty 3, a student's week is planned as "Below Level", so
++  review takes the Challenge's place. With fewer than four such answers it is planned as "On Level".
++- **When:** weeks that begin on Sunday 10 January 2027 or later (`COURSE_LEVEL_WEEKS_FROM`). **That day must be later than
++  the release; if it is not, move it.** A week already made is returned as it was stored; the server never makes it again.
++- **What does not:** the number of sessions, any grade, any past week, any skill's mastery, the difficulty of the
++  questions asked for, and the level on any teacher screen (`plan.profile` is handed back as it came).
++- **No switch:** it is the owner's yes. It does not ask `LESSON_WORK_ON_TEACHER_SCREENS`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
+index 971ad5cbe..52c01ff0a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"37f188e1b03ec105","at":"+101","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"},
+ {"key":"61406ccd212df433","at":"+148,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+-{"key":"c425092f3bf6701d","at":"+135","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
++{"key":"c425092f3bf6701d","at":"+135","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
++{"key":"db6ef6ef65c27d51","at":"+7","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json b/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json
+index 062573e55..1d3947e21 100644
+--- a/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json
++++ b/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f5852d56f4289a99","at":"+1,31 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: Above Level only when course-level work holds too (Q605, yes; notes/above-level-needs-course-level.md)"}
++{"key":"85aae39c7726ecff","at":"+1,45 (added)","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+index 71e3cdea1..e9e39c42b 100644
+--- a/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"ac54f0bcd15395de","at":"+194","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"},
+ {"key":"e5d50d1ac5048ea9","at":"+467","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+new file mode 100644
+index 000000000..d5d5c4efe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"36dc232e0e149bc9","at":"+238,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"849485b9b4256e34","at":"+22,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"9286fbcfa9cc32a6","at":"+209,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"}
++]
+diff --git a/src/components/teacher/WeeklyPathExplainer.jsx b/src/components/teacher/WeeklyPathExplainer.jsx
+index c7a371eba..b0df77e0b 100644
+--- a/src/components/teacher/WeeklyPathExplainer.jsx
++++ b/src/components/teacher/WeeklyPathExplainer.jsx
+@@ -4,6 +4,7 @@ import { adaptLegacyMasteryToPhase5 } from '../../platform/profile/legacyMastery
+ import { evidenceRowsToEvents } from '../../platform/profile/legacyEvidenceAdapter.js';
+ import { buildStudentLearningProfile, diagnoseGaps } from '../../platform/profile/studentLearningProfile.js';
+ import { buildStudentPathOptions } from '../../platform/path/studentPathOptions.js';
++import { profileForWeek } from '../../platform/mastery/aboveLevelRule.js';
+ import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+ import { buildWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+@@ -97,7 +98,7 @@ export default function WeeklyPathExplainer({
+       evidenceEvents: events, sessions, honors, now,
+     });
+     const goal = buildWeeklyGoal({ plan, honors, courseId, now });
+-    return { profile, plan, goal, coverage, evidenceCount: events.length };
++    return { profile: profileForWeek(profile, goal.weekKey), plan, goal, coverage, evidenceCount: events.length };
+   }, [learner, assignments, courseId, retentionSchedulesByTEKS, honors, sessions, now]);
+ 
+   if (!built) {
+diff --git a/src/platform/mastery/aboveLevelRule.js b/src/platform/mastery/aboveLevelRule.js
+index 9c0897248..f3469206f 100644
+--- a/src/platform/mastery/aboveLevelRule.js
++++ b/src/platform/mastery/aboveLevelRule.js
+@@ -11,16 +11,25 @@
+  *   - fewer than four answers there: "On Level", because nothing says the course level is out of reach.
+  * No other level moves.
+  *
+- * For the levels a teacher reads, and nothing else. The profile's own rule also plans a student's week in My Math Path
+- * ("Above Level" gets an extension session in place of a review), so it is left as it is.
+- *
+- * The owner said yes on 27 December 2026 (Q605). Asked only by lessonEvidenceProfiles.js, so it shows with
+- * LESSON_WORK_ON_TEACHER_SCREENS and does nothing while that is off.
++ * Written once, here, and asked for:
++ *   - the levels a teacher reads (lessonEvidenceProfiles.js; the owner's yes, Q605, 27 December 2026), which show with
++ *     LESSON_WORK_ON_TEACHER_SCREENS;
++ *   - the week My Math Path plans (weeklyPathPlan.js; the owner's yes, Q613, 27 December 2026), whatever that switch
++ *     says, and only for weeks that begin on COURSE_LEVEL_WEEKS_FROM or later. The teacher's explainer of a simulated
++ *     week (WeeklyPathExplainer.jsx) shows the level that week was planned from.
+  */
+ import { BAND_LABEL, INSTRUCTIONAL_BAND } from '../profile/studentLearningProfile.js';
+ 
+ export const COURSE_LEVEL = Object.freeze({ difficulty: 3, answers: 4, right: 0.7 });
+ 
++/**
++ * The first week My Math Path plans by this rule, as a week key: the day a class's week begins. A week that began earlier
++ * is planned as it was, even when the student first opens it later; a week already made is never made again.
++ * IT MUST BE LATER THAN THE DAY THIS IS RELEASED. Released later than that, move it: a Sunday covers classes whose week
++ * begins on Sunday and on Monday.
++ */
++export const COURSE_LEVEL_WEEKS_FROM = '2027-01-10';
++
+ /** The same profile, unless it says "Above Level" and the student's course-level work does not. */
+ export const courseLevelHoldsToo = (profile) => {
+   if (profile.instructionalBand !== INSTRUCTIONAL_BAND.ABOVE) return profile;
+@@ -29,3 +38,8 @@ export const courseLevelHoldsToo = (profile) => {
+   const band = attempts >= COURSE_LEVEL.answers ? INSTRUCTIONAL_BAND.BELOW : INSTRUCTIONAL_BAND.ON;
+   return { ...profile, instructionalBand: band, instructionalBandLabel: BAND_LABEL[band], bandStability: { ...profile.bandStability, band } };
+ };
++
++/** The profile one week is planned from: with the rule for a week that begins on or after the first one, else as it is. */
++export const profileForWeek = (profile, weekKey) => (
++  profile && weekKey >= COURSE_LEVEL_WEEKS_FROM ? courseLevelHoldsToo(profile) : profile
++);
+diff --git a/src/platform/path/weeklyPathGoal.js b/src/platform/path/weeklyPathGoal.js
+index 8ae5ff564..4e12233f3 100644
+--- a/src/platform/path/weeklyPathGoal.js
++++ b/src/platform/path/weeklyPathGoal.js
+@@ -191,6 +191,7 @@ export const weeklyPlanClassInputs = ({ config = {}, honors = false } = {}) => {
+     allowTransfer: settings.ccmrExpectation !== CCMR_EXPECTATION.NONE,
+     pinnedSkills: config?.pinnedSkills || [],
+     ccmrFramework: settings.framework,
++    weekStartsOn: settings.weekStartsOn,
+   };
+ };
+ 
+diff --git a/src/platform/path/weeklyPathPlan.js b/src/platform/path/weeklyPathPlan.js
+index 5ade76898..b03f58a0d 100644
+--- a/src/platform/path/weeklyPathPlan.js
++++ b/src/platform/path/weeklyPathPlan.js
+@@ -19,6 +19,8 @@ import { REASON, STATUS } from './recommendationEngine.js';
+ import { TIMING } from './curriculumPacing.js';
+ import { buildStudentLearningProfile } from '../profile/studentLearningProfile.js';
+ import { buildWeeklyRecommendations } from './recommendationV2.js';
++import { profileForWeek } from '../mastery/aboveLevelRule.js';
++import { weekKeyFor } from '../../../functions/shared/weeklyPathGrade.mjs';
+ import { evaluateStudentRetentionSchedule } from '../retention/retentionScheduler.js';
+ import { toDisplayCode } from '../../utils/teksUtils.js';
+ 
+@@ -204,6 +206,8 @@ export const buildWeeklyPathPlan = ({
+   // the FORMAT of transfer slots; they never add one (weeklyTransferFramework.js).
+   ccmrPlan = null,
+   ccmrFramework = null,
++  // The day the class's week begins (0 Sunday to 6 Saturday), as weekKeyFor takes it.
++  weekStartsOn = 1,
+   now = Date.now(),
+ } = {}) => {
+   const strandIndex = buildStrandIndex(courseId);
+@@ -231,7 +235,8 @@ export const buildWeeklyPathPlan = ({
+ 
+   const week = buildWeeklyRecommendations({
+     rows: rowsWithHistory,
+-    profile: learningProfile,
++    // "Above Level" gets an extension only when course-level work holds too (Q613, aboveLevelRule.js).
++    profile: profileForWeek(learningProfile, weekKeyFor(now, weekStartsOn)),
+     masteryProfilesByTeks,
+     retentionSchedules: schedules,
+     lastPracticedByTeks: buildLastPracticedIndex(evidenceEvents),
+diff --git a/tests/platform/aboveLevelRule.test.mjs b/tests/platform/aboveLevelRule.test.mjs
+index c95e87200..708a1059a 100644
+--- a/tests/platform/aboveLevelRule.test.mjs
++++ b/tests/platform/aboveLevelRule.test.mjs
+@@ -44,14 +44,14 @@ test('no other level moves, and nothing else on the profile does', () => {
+   assert.equal(instructionalBandLabel, 'Below Level');
+ });
+ 
+-test('only the teacher\'s levels ask it: the rule that plans a student\'s week is not touched', () => {
++test('who asks it: the teacher\'s levels, the week My Math Path plans, and the explainer of that week', () => {
+   const root = new URL('../../', import.meta.url);
+   const asks = ['src', 'functions'].flatMap((directory) => readdirSync(new URL(directory, root), { recursive: true, withFileTypes: true })
+     .filter((entry) => entry.isFile() && /\.(js|jsx|mjs|cjs)$/.test(entry.name) && !/node_modules|\/vendor\//.test(entry.parentPath))
+     .map((entry) => `${entry.parentPath}/${entry.name}`)
+     .filter((file) => readFileSync(file, 'utf8').includes('aboveLevelRule.js\''))
+     .map((file) => file.slice(root.pathname.length)));
+-  assert.deepEqual(asks, ['src/platform/mastery/lessonEvidenceProfiles.js']);
++  assert.deepEqual(asks.sort(), ['src/components/teacher/WeeklyPathExplainer.jsx', 'src/platform/mastery/lessonEvidenceProfiles.js', 'src/platform/path/weeklyPathPlan.js']);
+ });
+ 
+ test('the teacher\'s levels follow it', () => {
+diff --git a/tests/platform/aboveLevelRuleInPath.test.mjs b/tests/platform/aboveLevelRuleInPath.test.mjs
+new file mode 100644
+index 000000000..cdd78c75a
+--- /dev/null
++++ b/tests/platform/aboveLevelRuleInPath.test.mjs
+@@ -0,0 +1,108 @@
++// MY MATH PATH: AN EXTENSION ONLY WHEN COURSE-LEVEL WORK HOLDS TOO (Q613).
++//
++// The rule is the teacher screens' own (aboveLevelRule.js). It reaches a student's week only when that week begins on
++// COURSE_LEVEL_WEEKS_FROM or later, it changes what fills a session and never how many there are, and the server's own
++// planner, which is handed no answers, plans what it planned.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { COURSE_LEVEL_WEEKS_FROM, courseLevelHoldsToo, profileForWeek } from '../../src/platform/mastery/aboveLevelRule.js';
++import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
++import { buildWeeklyGoal, weeklyPlanClassInputs } from '../../src/platform/path/weeklyPathGoal.js';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { buildUnifiedMasteryProfiles } from '../../src/platform/mastery/unifiedMastery.js';
++import { buildStudentLearningProfile } from '../../src/platform/profile/studentLearningProfile.js';
++
++const DAY = 86400000;
++const at = (date) => Date.parse(`${date}T18:00:00Z`);
++const AFTER = at('2027-01-13');
++const BEFORE = at('2027-01-06');
++
++// `[difficulty, right, answers]`, finished, over three standards and two kinds of work.
++const FAILING = [[2, 7, 15], [3, 12, 39], [4, 5, 7]];
++const FEW = [[3, 2, 3], [4, 12, 14]];
++const HOLDS = [[3, 16, 20], [4, 8, 10]];
++
++const answersOf = (now, work) => work.flatMap(([difficultyBand, right, count], group) => Array.from({ length: count }, (_, index) => ({
++  eventKey: `e${group}-${index}`,
++  occurredAt: now - (12 + group) * DAY + index * 60000,
++  alignmentKeys: [`A.${[2, 3, 5][index % 3]}A`],
++  source: { kind: 'path', activityRole: index % 2 ? 'practice' : 'dol' },
++  questionSnapshot: { questionInstanceId: `q${group}-${index}`, difficultyBand, dok: difficultyBand >= 4 ? 3 : 2 },
++  performance: { isCorrect: index < right, score: index < right ? 1 : 0, status: 'finalized' },
++})));
++const mastered = (now, estimate, daysAgo) => ({
++  mastery: { estimate },
++  accumulator: { eligibleEvents: 6, effectiveWeight: 6, independentSuccesses: 6 },
++  dimensions: { eligibleGradeLevelEvents: 6, dokRepresented: [2, 3], lastIndependentSuccessAt: now - daysAgo * DAY },
++});
++
++/** One student's week, put together as MyMathPathApp.jsx does: three skills just mastered, so a Challenge is on offer. */
++const weekOf = ({ now, work, config = {}, honors = false }) => {
++  const serverProfiles = { 'texas:A.2A': mastered(now, 95, 9), 'texas:A.2B': mastered(now, 94, 10), 'texas:A.2C': mastered(now, 93, 11) };
++  const evidenceEvents = answersOf(now, work);
++  const masteryProfilesByTeks = buildUnifiedMasteryProfiles({ student: { id: 'S1' }, assignments: [], serverProfiles, retentionSchedulesByTEKS: {} });
++  const options = buildStudentPathOptions({ student: { id: 'S1' }, assignments: [], courseId: 'algebra1', serverMasteryProfiles: serverProfiles, nowValue: now });
++  const plan = buildWeeklyPathPlan({
++    options, courseId: 'algebra1', masteryProfilesByTeks, evidenceEvents,
++    profile: buildStudentLearningProfile({ courseId: 'algebra1', masteryProfilesByTeks, evidenceEvents }),
++    ...weeklyPlanClassInputs({ config, honors }), now,
++  });
++  return { plan, goal: buildWeeklyGoal({ plan, config, honors, studentId: 'S1', courseId: 'algebra1', now }) };
++};
++const purposes = ({ goal }) => goal.sessions.map((session) => session.purpose);
++
++test('failing course-level work: review in place of the Challenge, and as many sessions', () => {
++  const before = weekOf({ now: BEFORE, work: FAILING });
++  const after = weekOf({ now: AFTER, work: FAILING });
++  assert.ok(purposes(before).includes('extension'), 'the case can show it: a week begun before has the Challenge');
++  assert.deepEqual(purposes(after), ['currentLearning', 'currentLearning', 'responsiveReview', 'responsiveReview']);
++  assert.equal(after.goal.goalSessions, before.goal.goalSessions);
++  assert.ok(after.plan.requestedMix.includes('foundationBridge'), 'planned as Below Level is today');
++  // The level handed in is handed back: a screen's own level is not this file's to change.
++  assert.equal(after.plan.profile.instructionalBand, 'above');
++});
++
++test('too few course-level answers to say: no Challenge in a standard class; Honors keeps its own', () => {
++  assert.ok(!purposes(weekOf({ now: AFTER, work: FEW })).includes('extension'));
++  assert.ok(purposes(weekOf({ now: AFTER, work: FEW, honors: true })).includes('extension'), 'as every Honors week at On Level');
++  assert.ok(!purposes(weekOf({ now: AFTER, work: FAILING, honors: true })).includes('extension'));
++});
++
++test('course-level work that holds keeps the Challenge', () => {
++  const week = weekOf({ now: AFTER, work: HOLDS });
++  assert.ok(purposes(week).includes('extension'));
++  assert.ok(week.plan.requestedMix.includes('extension'));
++});
++
++test('only a week that begins on the first one or later, whichever day the class\'s week begins', () => {
++  const planned = (now, weekStartsOn) => weekOf({ now, work: FAILING, config: { weekStartsOn } }).plan.requestedMix.includes('extension') ? 'above' : 'below';
++  assert.equal(new Date(`${COURSE_LEVEL_WEEKS_FROM}T00:00:00Z`).getUTCDay(), 0, 'a Sunday, so Sunday and Monday classes both start whole');
++  // Sunday 10 January, at noon in Texas: new for a class whose week began that day, the old week's last day for a Monday class.
++  assert.equal(planned(at('2027-01-10'), 0), 'below');
++  assert.equal(planned(at('2027-01-10'), 1), 'above');
++  assert.equal(planned(at('2027-01-11'), 1), 'below');
++  // A class whose week began on Wednesday the 6th finishes that week as it was.
++  assert.equal(planned(at('2027-01-12'), 3), 'above');
++  assert.equal(planned(at('2027-01-13'), 3), 'below');
++  // Saturday the 9th is before, for everyone.
++  for (const day of [0, 1, 2, 3, 4, 5, 6]) assert.equal(planned(at('2027-01-08'), day), 'above', `week begins on ${day}`);
++});
++
++test('the same rule as the teacher\'s levels, and nothing for the server\'s planner, which is handed no answers', () => {
++  const profile = buildStudentLearningProfile({ evidenceEvents: answersOf(AFTER, FAILING) });
++  assert.deepEqual(profileForWeek(profile, COURSE_LEVEL_WEEKS_FROM), courseLevelHoldsToo(profile));
++  assert.equal(profileForWeek(profile, '2027-01-09'), profile);
++  assert.equal(profileForWeek(null, '2027-02-01'), null);
++  const unread = buildStudentLearningProfile({ evidenceEvents: [] });
++  assert.equal(profileForWeek(unread, '2027-02-01'), unread);
++});
++
++test('a week never comes out shorter for it, so the server never refuses one', () => {
++  for (const honors of [false, true]) {
++    for (const sessions of [3, 4, 5, 6]) {
++      const count = (work) => weekOf({ now: AFTER, work, honors, config: { sessions } }).goal.sessions.length;
++      const server = count([]);
++      for (const work of [FAILING, FEW, HOLDS]) assert.equal(count(work), server, `${honors} ${sessions}`);
++    }
++  }
++});
+diff --git a/tests/platform/weeklyPlanClassInputs.test.mjs b/tests/platform/weeklyPlanClassInputs.test.mjs
+index bc197d8ca..0226a4f1b 100644
+--- a/tests/platform/weeklyPlanClassInputs.test.mjs
++++ b/tests/platform/weeklyPlanClassInputs.test.mjs
+@@ -25,20 +25,22 @@ const NOW = Date.parse('2026-10-07T15:00:00Z');
+ 
+ test('the class settings become the same planner inputs the student\'s Path uses', () => {
+   assert.deepEqual(weeklyPlanClassInputs({ config: {}, honors: false }), {
+-    sessions: 4, honors: false, interventionMode: false, allowTransfer: false, pinnedSkills: [], ccmrFramework: 'auto',
++    sessions: 4, honors: false, interventionMode: false, allowTransfer: false, pinnedSkills: [], ccmrFramework: 'auto', weekStartsOn: 1,
+   });
+   assert.deepEqual(weeklyPlanClassInputs({ config: {}, honors: true }), {
+-    sessions: 5, honors: true, interventionMode: false, allowTransfer: true, pinnedSkills: [], ccmrFramework: 'auto',
++    sessions: 5, honors: true, interventionMode: false, allowTransfer: true, pinnedSkills: [], ccmrFramework: 'auto', weekStartsOn: 1,
+   });
+   const picked = weeklyPlanClassInputs({
+     config: { sessions: 6, ccmrExpectation: 'required', framework: 'act', interventionMode: true, pinnedSkills: ['teks:A.5A'] },
+     honors: false,
+   });
+   assert.deepEqual(picked, {
+-    sessions: 6, honors: false, interventionMode: true, allowTransfer: true, pinnedSkills: ['teks:A.5A'], ccmrFramework: 'act',
++    sessions: 6, honors: false, interventionMode: true, allowTransfer: true, pinnedSkills: ['teks:A.5A'], ccmrFramework: 'act', weekStartsOn: 1,
+   });
+   // An Honors class whose teacher expects no CCMR work gets none.
+   assert.equal(weeklyPlanClassInputs({ config: { ccmrExpectation: 'none' }, honors: true }).allowTransfer, false);
++  // The day the class's week begins, a Sunday (0) included.
++  assert.equal(weeklyPlanClassInputs({ config: { weekStartsOn: 0 } }).weekStartsOn, 0);
+   // Out-of-range counts are clamped exactly as the goal clamps them.
+   assert.equal(weeklyPlanClassInputs({ config: { sessions: 40 } }).sessions, weeklyPlanClassInputs({ config: { sessions: 99 } }).sessions);
+ });
+-- 
+2.43.0
+

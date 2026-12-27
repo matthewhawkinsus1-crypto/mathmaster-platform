@@ -1,6 +1,6 @@
 # One level for a student on every teacher screen (EV-2), and the "Above Level" rule (Q605)
 
-27 December 2026. Lane: demo school administrator. Two patches in `slice-patches/one-level/`. Nothing changes for anyone until the owner turns `LESSON_WORK_ON_TEACHER_SCREENS` on. Everything below was measured in the made-up school (13 classes, 238 students in a class). The live site was not opened.
+27 December 2026. Lane: demo school administrator. `EV-2` and the rule are in `slice-patches/one-level/`. They change nothing for anyone until the owner turns `LESSON_WORK_ON_TEACHER_SCREENS` on. The rule in My Math Path (Q613) is a patch of its own, below, and does not wait for that. Everything below was measured in the made-up school (13 classes, 238 students in a class). The live site was not opened.
 
 ## The result
 
@@ -43,7 +43,7 @@ Apply in this order on the fourth set's tree `88e52fb3442d`, after `EV-1.patch` 
 | --- | --- |
 | Off: byte for byte | Yes. 776 built files are the same as the fourth set's; the other 5 differ only by the time and commit stamped in every build |
 | The shared reader | `masteryEngine.js` and `functions/` are not touched |
-| Grades, stored weeks, what a student is given | Nothing changes. The "My Math Path" line in the panel still shows the Path's own reading, "Not enough work yet" for all 238 |
+| Grades, stored weeks, what a student is given | `EV-2` and Q605 change nothing (Q613, below, does). The "My Math Path" line in the panel still shows the Path's own reading, "Not enough work yet" for all 238 |
 | New reads per student | None |
 | First load, off | No byte |
 | First load, on (compressed) | A student's Home: 654,694 bytes, 32 more than off (17 are EV-1's, 15 EV-2's). A teacher's Home: 767,439, 232 more. The file that works the levels out is fetched only when a screen that shows them opens |
@@ -66,23 +66,61 @@ Apply in this order on the fourth set's tree `88e52fb3442d`, after `EV-1.patch` 
 
 **If the owner prefers "On Level"** for those students, it is one word in the patch.
 
-### Where the rule lives, and who reads it today
+## The same rule in My Math Path (Q613)
 
-I put the rule on the teachers' levels only, not inside `deriveInstructionalBand`. That function also decides a student's week in My Math Path: "Above Level" gets an extension session in place of a review session. Changing it there would change what students are given.
+The owner said yes on 27 December. A student failing course-level work now gets review in the week, not the Challenge (the extension).
 
-`deriveInstructionalBand` is called in one place, `buildStudentLearningProfile` (`src/platform/profile/studentLearningProfile.js`). Everything that calls that:
-
-| Caller | What it is for | Does the new rule reach it? |
+| Patch, after `ABOVE-LEVEL-NEEDS-COURSE-LEVEL` | Tree after it | sha256 begins |
 | --- | --- | --- |
-| `mastery/lessonEvidenceProfiles.js` | Teachers' levels with EV-1 on | **Yes, the only one** |
-| `teacher/useTeacherLearningPaths.js`, `useTeacherAnalytics.js`, `StudentsRoster.jsx` | Teachers' levels today; with EV-2 on, only the panel's "My Math Path" line and the levels themselves if the file that works them out cannot be fetched | No |
-| `App.jsx` | The signed-in student's profile, for adapting an assignment | No |
-| `MyMathPathApp.jsx` | The student's plan for the week | No |
-| `path/weeklyPathPlan.js`, `WeeklyPathExplainer.jsx` | The plan, and its explanation | No |
-| `simulatedLearner.js`, `adaptivePreview.js`, `parentSummaryGenerator.js` | Simulator, preview and demo, on made-up students | No |
-| **Server:** `functions/lib/weeklyPathServerPlan.js` | The week's plan made on the server | No. It passes no answers, so its level is always "Not enough work yet" and no rule on levels could change it |
+| `ABOVE-LEVEL-IN-MY-MATH-PATH.patch` | `159d06794e1c` | `d87db524deca` |
+| `WEEKLY-PLANNER-FROM-TEACHER-KIT.patch` (advised with it: see first load) | `4575b3127eef` | `d36a689441d2` |
 
-**Worth knowing:** in My Math Path itself a student with a few hard answers right can still count as "Above Level". That is as today. If the owner wants the rule there too, it changes students' weeks and is a separate question.
+- **Set the date when you release it.** It reaches weeks that begin on **Sunday 10 January 2027** or later: `COURSE_LEVEL_WEEKS_FROM` in `aboveLevelRule.js`. If the release is on or after that day, move the date to a later Sunday first.
+- **A week already made never changes.** The server stores a week once and hands the same one back. A week that began before the date is planned the old way even if the student first opens it late.
+- **No grade and no past week changes.** The number of sessions was the same in all 5,600 made-up weeks I compared (both courses, Standard and Honors, 3 to 6 sessions). 464 of them have different sessions, and none of those began before the date.
+- **One rule, one file.** The teachers' levels and the week both ask `aboveLevelRule.js`. The planner asks it itself, so every screen that previews a week shows the same plan.
+- **The rule is the same, but the answers it looks at are not.** Teachers' levels count lessons; My Math Path counts only its own answers (the owner's EV3). So a student can still be "Above Level" on a teacher's screen and not in the Path, or the other way round.
+- **It does not wait for `LESSON_WORK_ON_TEACHER_SCREENS`.** While that is off, teachers' screens still use the old rule.
+
+### Five made-up students, the week of 11 January, before and after
+
+| Student | Before | After |
+| --- | --- | --- |
+| **Ada.** 12 of 39 at course level, 5 of 7 hard; two skills just mastered | A.9A and A.9B current learning, A.2E review, **A.2A Challenge** | A.9A and A.9B current learning, A.2E review, **A.12A review** |
+| **Ben.** 10 of 20 at course level, 8 of 10 hard; nothing mastered | A.9A and A.9B current learning, A.12A and A.2A review | The same: with nothing mastered there was no Challenge to give |
+| **Cam.** Honors. 9 of 20 at course level, 8 of 10 hard; three just mastered | A.9A and A.9B current learning, A.2E review, **A.2A Challenge**, A.4C review | A.9A and A.9B current learning, A.2E review, **A.4C review, A.9D current learning** |
+| **Dee.** 2 of 3 at course level, 12 of 14 hard; three just mastered | A.9A and A.9B current learning, A.2E review, **A.2A Challenge** | A.9A and A.9B current learning, A.2E review, **A.4C review** |
+| **Eli.** 16 of 20 at course level, 8 of 10 hard; three just mastered | A.9A and A.9B current learning, A.2E review, A.2A Challenge | The same: course-level work holds |
+
+An Honors student with fewer than four course-level answers keeps the Challenge, as every Honors week at "On Level" does today.
+
+**Not changed, and worth a question:** the difficulty of the questions. Ada's review is still asked for at difficulty 4, because the planner takes the difficulty from the hardest questions a student gets right, not from the level. So a student failing at difficulty 3 gets review at difficulty 4. Asking for difficulty 3 there would be a separate change to what students are given.
+
+### Does the server need anything?
+
+**No functions deploy and no Path publish.** The week is planned in the student's browser, so releasing the site is enough. The server plans only to check that a short week is not too short. It passes no answers, so its level is always "Not enough work yet" and the rule has nothing to act on. The next functions deploy will copy the rule's file along with the planner, and it does nothing there.
+
+### Every reader
+
+| Reader | Reached? |
+| --- | --- |
+| `MyMathPathApp.jsx`: the student's week, a teacher's read-only view of it, and the Path simulator | **Yes: this is what students are given** |
+| `useTeacherLearningPaths.js` (Weekly Path table and Gradebook), `useTeacherAnalytics.js` (student panel), `StudentsRoster.jsx` (Learning Profile tab) | **Yes, the plan they preview.** The levels they print are not changed by this patch |
+| `WeeklyPathExplainer.jsx`: how a simulated week was built | **Yes, the plan and the level beside it** |
+| `mastery/lessonEvidenceProfiles.js`: teachers' levels with `EV-1` on | By the Q605 patch |
+| `functions/lib/weeklyPathServerPlan.js`: the server's check of a short week | It runs, and never changes anything |
+| `App.jsx` (adapting an assignment), `simulatedLearner.js`, `adaptivePreview.js`, `parentSummaryGenerator.js` | No |
+
+### First load
+
+The rule alone adds 232 bytes to a student's Home and 235 to a teacher's (compressed), because the planner is in everyone's first load. The second patch takes the planner out of a student's Home, where nothing uses it until My Math Path is opened.
+
+| | Rule alone | With the second patch |
+| --- | --- | --- |
+| Student's Home | 232 more | **1,727 fewer** |
+| Teacher's Home | 235 more | 584 more, of 767,207 |
+
+With it, the Weekly Path table for three classes and twelve student panels read word for word the same in a browser.
 
 ## Words I would propose for faults 5, 6 and 8 (not built)
 
