@@ -64,6 +64,18 @@ test('accepted the second time, it is recorded, and known from then on', async (
   assert.equal((await send([REFUSED], { assignmentId: late.assignmentId })).result.alreadyRecorded, true);
 });
 
+test('every record one opening saves is known, not only the newest', async () => {
+  const { assignmentId } = await send([null]);
+  await send([null], { assignmentId, supportId: 'calculator' });
+  await send([null], { assignmentId, supportId: 'high-contrast' });
+  for (const supportId of ['text-to-speech', 'calculator', 'high-contrast']) {
+    assert.equal((await send([REFUSED], { assignmentId, supportId })).result.alreadyRecorded, true, supportId);
+  }
+  // Read from the device, too, not only from this page: another tab saved it.
+  const kept = JSON.parse([...stored.values()][0]);
+  assert.equal(new Set(kept).size >= 3, true);
+});
+
 test('one support\'s saved record does not answer for another\'s', async () => {
   const { assignmentId } = await send([null]);
   assert.equal((await send([REFUSED, REFUSED], { assignmentId, supportId: 'calculator' })).result.refused, true);
