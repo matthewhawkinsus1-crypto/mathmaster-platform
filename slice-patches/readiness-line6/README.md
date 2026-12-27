@@ -28,7 +28,7 @@ The label tool's dry run prints two more counts: `noRecordDisabled` and `recordN
 
 ## Finding the account it counts
 
-The line gives a count only. The label tool's report (`scripts/backfill-district-claims.mjs --execute`) lists each account it left by its account id, with "Its own record was not found." Before that run, for a student: `scripts/count-leftover-accounts.mjs` finds accounts with no roster row and can write their ids to a private file.
+The line gives a count only. The label tool's report (`scripts/backfill-district-claims.mjs --execute`) lists each account it left by its account id, with "Its own record was not found." Before that run there is no general list. For accounts one planned student purge left behind, `scripts/count-leftover-accounts.mjs` takes that purge's plan and can write their ids to a private file.
 
 ## One exception to its words
 
