@@ -2,6 +2,39 @@
 
 Newest first.
 
+## 2026-12-27, 02:05 UTC: THE FOURTH SET HAS PASSED ALL ITS RUNS ON MAIN AFTER R1; this lane's own pieces apply on it as they are
+
+**The set, tree `88e52fb3442db37673e00ba451399255ea9bb9a7` on main `7205e19b49f0`.** Main had not moved at 01:39 UTC.
+
+| Run | Result |
+| --- | --- |
+| Whole unit suite | 24,928 tests: 24,925 pass, 2 skipped, 1 red |
+| The one red | `testsAffected`, "over past pull requests". Red the same on bare main `7205e19b49f0` here: this clone's history is shortened |
+| `tests/tools` | 2,201 of 2,201 |
+| Lint | 0 |
+| First load against main, by content, names held still | sign-in 0, student Home 5 bytes smaller, teacher Home 1,884 smaller |
+| Emulator suites, by the teacher data lane | 43 asked, 43 ran, 43 pass |
+| Browser jobs, sealed rig, alarm proved first, 111 commands, none ended other than 0 | 7 asked, 7 ran, 7 pass |
+
+- **The seven (seconds):** `pass3-student-screens` 1,379; `pass3-student-screens-2` 2,216; `polish-screens` 684; `polish-screens-2` 694; `pass3-student-journeys` 925; `pass3-student-journeys-2` 890; `teacher-new-view` 700.
+- **The teacher data lane's result, from its page, which lists each suite's count:** "Tree `88e52fb3442db37673e00ba451399255ea9bb9a7`, rebuilt here from the 82 files: 43 asked, 43 ran, 43 pass, 2,116 tests, 0 fail, 0 skipped. No suite was red, so none was run on bare main. CI's 39 are among them; `test:real-rules-browser:emulator` and `test:stored-copy-browser:emulator` are not."
+- **Not run on this tree:** those two suites, and the other 20 browser jobs (all 27 passed on the set before R1, `a03ea60b50c3`).
+
+**This lane's own pieces on that tree. Every file applies with plain `git am`; no new cut, no hash changed, no ledger record joined; ledger 0 for each.**
+
+| Files, in order | Tree on `88e52fb3442d` | Own and near tests |
+| --- | --- | --- |
+| `HELD-LIBRARY-OPENS-ITS-LESSON` | `906370a5411b5849951afff687904fff0176c1e5` | 154 of 154 |
+| `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED` | `02c8a4b03bb7329dcb5e509fa448f796d425187a` | 92 of 92 |
+| `MOVE-TO-FOLDER-SAYS-IF-IT-FAILED` (row 277), alone | `c8ff72c694ab4f8724ea28d83941aa5ee43bbb6c` | 171 of 171 |
+| the first two, then row 277's `AFTER-THE-TWO` form | `b895db85b3f120743fed5f129de59cdf079dd733` | 258 of 258 |
+| `AFTER-THE-FOURTH-SET-THREE` | `3ef4d4088b5414f210659e27ac9e636f7a0c9b4a` | in the next row |
+| `AFTER-THE-FOURTH-SET-THREE`, then row 277's `AFTER-THE-TWO` form | `2f50c4f56c7b4258673707a4c2d1e71a4fda3e7d` | 1,367 of 1,367 |
+
+- **Lint and first load** were run on the three forms that hold row 277: lint 0; against the set, sign-in 0, student Home 0, teacher Home 1 byte smaller.
+- **Not run on these trees:** the whole unit suite, the emulator suites and any browser job. The whole unit suite has not run on this lane's own pieces on any tree, only the near tests. On the set before R1, `AFTER-THE-FOURTH-SET-THREE` passed 7 of 7 browser jobs and row 277 alone passed 2 of 2; row 277 together with the others has had none.
+- **Waiting for the owner:** X6; the words of row 277; the "Review before assigning" page; rows 174, 198, 566 and 624. None built.
+
 ## 2026-12-26, 22:46 UTC: THE FOURTH SET IS JOINED ON MAIN AFTER R1
 
 `slice-patches/fourth-set-on-main-7205e19b/`, on main `7205e19b49f0f362d16bf3020dc7cd93d21679dd`. **End tree `88e52fb3442db37673e00ba451399255ea9bb9a7`,** ledger 0 in one step. No file stops; one ledger record (commit 29) joined by git; no line of the 82 differs. New callables, triggers, server writes and role-wide browser lists: none (the folder's README names the one write that carries more fields).

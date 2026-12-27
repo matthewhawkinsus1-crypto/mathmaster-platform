@@ -10,6 +10,10 @@
 - **New callables, triggers, server writes, browser writes, role-wide browser lists: none.** One write that main already has carries more fields: commit 28 adds `dol.enabled`, `dol.questionIndex` and `exitTicketTimingTurnedOff` to what `commitAssignmentContentUpgrade` updates, inside main's own `withCallerDistrict`. It creates no record.
 - **District labels:** no line the set adds reads or compares one. "OFF as shipped" in commits 66 to 82 means Gate Rider's own switch, and names it.
 
+## What ran on the end tree
+
+Unit suite 24,928 tests, 1 red that bare main also shows in a shortened clone (`testsAffected`); `tests/tools` 2,201 of 2,201; lint 0; 43 of 43 emulator suites; 7 of 7 browser jobs (both halves of `polish-screens`, `pass3-student-journeys` and `pass3-student-screens`, and `teacher-new-view`). First load against main: sign-in 0, student Home 5 bytes smaller, teacher Home 1,884 smaller. The other 20 browser jobs passed on the set before R1, not here. Details: `docs/handoffs/lanes/polish-fixes-assignments-library.md`.
+
 ## From the older folder's README: sources, release order, what changed
 
 The base, end tree and dates in this part are the older folder's.
