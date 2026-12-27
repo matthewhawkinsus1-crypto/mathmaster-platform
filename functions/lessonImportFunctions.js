@@ -29,6 +29,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { countRun } = require("./lib/scheduledRunRecord");
 const { districtStampFor } = require("./lib/districtStamp");
 const { requireTeacher, requireDistrictFeature } = require("./functionsCommon");
 const { AiSpendError, assertAiAllowed } = require("./lib/aiSpend");
@@ -114,5 +115,6 @@ exports.purgeExpiredLessonImports = onSchedule({
 }, withEachDistrict("purgeExpiredLessonImports", undefined, async () => {
   const district = (await tenancy()).requestDistrict();
   const summary = await importStore.purgeExpiredImports({ db: getFirestore(), files, district, nowMs: Date.now(), logger });
+  countRun(() => ({ ...summary }));
   logger.info("Lesson import retention sweep", { district, ...summary });
 }));

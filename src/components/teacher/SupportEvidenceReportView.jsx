@@ -73,7 +73,7 @@ function AssignmentCard({ row, expanded }) {
       <dl className="se-report__facts">
         <div><dt>Class due</dt><dd>{when(row.classDueAtMs)}</dd></div>
         <div><dt>Individualized due</dt><dd>{row.individualizedDue ? <>{when(row.individualizedDue.dueAtMs)} <Prov level="derived" /></> : 'None'}</dd></div>
-        <div><dt>Final cutoff for this student</dt><dd>{when(row.effectiveFinalAtMs)}{row.attendanceFinalAtMs ? ' (attendance extension)' : ''}</dd></div>
+        <div><dt>Final cutoff for this student</dt><dd>{when(row.effectiveFinalAtMs)}{row.attendanceExtensionRecorded ? ' (an attendance extension is recorded)' : row.attendanceFinalAtMs ? ' (this student’s own date)' : ''}</dd></div>
         <div><dt>Last work</dt><dd>{Number.isFinite(row.attempts.lastAtMs) ? when(row.attempts.lastAtMs) : 'Time not recorded'} · {row.attempts.total} attempt{row.attempts.total === 1 ? '' : 's'}</dd></div>
         <div><dt>Active time</dt><dd>{row.engagement.activeMinutes !== null ? `${row.engagement.activeMinutes} min` : 'Not recorded'} <Prov level={row.engagement.provenance} /></dd></div>
         <div><dt>Condition</dt><dd>{row.condition.value === 'modified' ? `Modified: ${row.condition.modifications.map(supportLabel).join(', ') || 'recorded as modified'}` : 'Standard (grade-level)'} <Prov level={row.condition.provenance} /></dd></div>

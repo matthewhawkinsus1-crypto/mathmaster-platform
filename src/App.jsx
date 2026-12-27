@@ -356,7 +356,7 @@ import { createAssignmentActivityFlush } from './app/student/assignmentActivity.
 import { createStudentOutbox } from './app/student/studentOutbox.js';
 import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspaceView.jsx';
 import { createStudentShellViews } from './app/student/studentShellViews.jsx';
-import { watchSharedSetting, readSharedSetting } from './platform/district/districtSettings.js';
+import { watchSharedSetting, readSharedSetting, saySettingsUnread } from './platform/district/districtSettings.js';
 import { markStartupStage } from './platform/runtime/startupStages.js';
 
 // What a teacher's controls are before the teacher kit has loaded, and for a
@@ -374,7 +374,7 @@ function App() {
   // application-level profile that the rest of this component reads: the
   // roster record, class period and inclusion supports that hang off whoever
   // the auth layer says is signed in.
-  const { toastSuccess, toastError, toastInfo, toastWarning, dismissToast, confirm: confirmAction } = useToast();
+  const { showToast, toastSuccess, toastError, toastInfo, toastWarning, dismissToast, confirm: confirmAction } = useToast();
   const [user, setUser] = useState(null);
   // Larger text, the accommodation, is one root size for every student screen.
   useLargerText(user?.role === 'student' && getStudentSupportPresentation(user.profile).largeText);
@@ -1725,6 +1725,7 @@ function App() {
       setWeeklyGoalsByClass(weeklyGoals);
     } catch (error) {
       console.error('Could not load curriculum pacing:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
     }
   };
 
@@ -2045,6 +2046,7 @@ function App() {
       return value;
     } catch (error) {
       console.error('Could not load class schedule:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       const fallback = normalizeSchedule(DEFAULT_CLASS_SCHEDULE);
       setClassSchedule(fallback);
       return fallback;
@@ -2069,6 +2071,7 @@ function App() {
       },
       (error) => {
         console.error('Could not watch class schedule:', error);
+        if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       },
     );
     return unsubscribe;
@@ -2082,6 +2085,7 @@ function App() {
       return value;
     } catch (error) {
       console.error('Could not load class course settings:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       const fallback = defaultCourseProfiles(CLASS_PERIODS);
       setCourseProfiles(fallback);
       return fallback;
@@ -2099,6 +2103,7 @@ function App() {
       // default current-period bucket, which is exactly what a school that has
       // never opened the marking-period screen already sees.
       console.error('Could not load marking periods:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       const fallback = normalizeGradingPeriodSettings({});
       setGradingPeriodSettings(fallback);
       return fallback;
@@ -2113,6 +2118,7 @@ function App() {
       return value;
     } catch (error) {
       console.error('Could not load assignment folders:', error);
+      if (globalThis.__OWN_SETTINGS__) saySettingsUnread(auth.session, showToast);
       setAssignmentFolderPaths([]);
       return [];
     }
@@ -2640,8 +2646,9 @@ function App() {
   // else), only on credit work (post-deadline practice is invisible to
   // reports, as with activity time), never in a teacher preview. "Available" and
   // "provided" records use one fixed id per assignment and profile revision;
-  // "used" is de-duplicated to once per question per minute. A failed write is
-  // dropped: evidence telemetry must never interrupt a student's work.
+  // "used" is de-duplicated to once per question per minute. A refused write is
+  // sent once more and logged (supportEvidenceStore.js), and asked again at the
+  // next opening: evidence telemetry must never interrupt a student's work.
   const supportEvidenceSeenRef = useRef(new Set());
   const recordStudentSupportEvidence = ({
     supportId, eventType, questionIndex = null, activityRole = null, details = null, variant = null, profileRevisionId = null,
@@ -2650,9 +2657,11 @@ function App() {
     if (!studentMayRecordSupport(user.profile, supportId)) return;
     const revisionId = profileRevisionId || user.profile?.supportRevisionId || 'legacy-unversioned';
     const deterministic = eventType !== 'used';
+    // The student first, here and in launchKey: App stays mounted when one signs out and the
+    // next signs in, and a profile from before versioning has no revision to tell them apart.
     const key = deterministic
-      ? `${activeAssignmentId}|${revisionId}|${supportId}|${eventType}|${variant || ''}`
-      : usedRecordKey({ assignmentId: activeAssignmentId, questionIndex, supportId });
+      ? `${user.id}|${activeAssignmentId}|${revisionId}|${supportId}|${eventType}|${variant || ''}`
+      : `${user.id}|${usedRecordKey({ assignmentId: activeAssignmentId, questionIndex, supportId })}`;
     if (supportEvidenceSeenRef.current.has(key)) return;
     supportEvidenceSeenRef.current.add(key);
     saveStudentSupportEvidence({
@@ -2671,12 +2680,16 @@ function App() {
         assignedTeacherEmail: user.assignedTeacherEmail,
         details,
       },
-    }).catch(() => { supportEvidenceSeenRef.current.delete(key); });
+    }).catch(() => ({ refused: true })).then(({ refused }) => {
+      if (!refused) return;
+      supportEvidenceSeenRef.current.delete(key);
+      if (deterministic) launchedSupportKeyRef.current = '';
+    });
   };
   const launchedSupportKeyRef = useRef('');
   useEffect(() => {
     if (!isStudentAssignment || !activeAssignmentData || isPracticeMode) return;
-    const launchKey = `${activeAssignmentId}|${user?.profile?.supportRevisionId || 'legacy'}`;
+    const launchKey = `${user.id}|${activeAssignmentId}|${user?.profile?.supportRevisionId || 'legacy'}`;
     if (launchedSupportKeyRef.current === launchKey) return;
     launchedSupportKeyRef.current = launchKey;
     // What this student actually received: their own required items, and the
@@ -2698,7 +2711,7 @@ function App() {
     const roles = presentedQuestions.map((question) => resolveQuestionActivityRole({ question, assignment: activeAssignmentData }));
     launchSupportRecords({ profile: user.profile, assignment: activeAssignmentData, roles, questions: presentedQuestions, workload: accommodation })
       .records.forEach((record) => recordStudentSupportEvidence(record));
-  }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.id, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
   // The bell schedule's time-zone arithmetic, once per tick of the clock.
   const activeDOLState = useMemo(() => getDOLState({ assignment: activeAssignmentData, schedule: classSchedule, classId: user?.classId || null, classPeriod: user?.classPeriod, nowValue: now }), [activeAssignmentData, classSchedule, user?.classId, user?.classPeriod, now]);
   const activeQuestionRole = resolveQuestionActivityRole({
@@ -3624,9 +3637,12 @@ function App() {
   // assignment (platform/generation/dealtFamilyQuestion.js).
   const dealtFamilyQuestionsRef = useRef(new WeakMap());
 
+  // An answer is kept only for the question it was typed on, which the answer
+  // names itself (typedOn, QuestionEngine.jsx).
   const handleResponseCheckpoint = useCallback(async (answerState) => {
+    const [activeAssignmentId, currentQuestionIndex, variantIndex, activeQuestionRole] = answerState.typedOn;
     lastAcademicInteractionRef.current = Date.now();
-    if (!activeAssignmentId || user?.role !== 'student' || isTeacherPreview || !answerState) return;
+    if (user?.role !== 'student' || isTeacherPreview) return;
     const assignment = assignments.find((item) => item.id === activeAssignmentId);
     if (!assignment || isTestCycleAssignment(assignment)) return;
     // Eligibility is judged against the question the SERVER will grade: the
@@ -3635,9 +3651,9 @@ function App() {
     // never graded, so without the pin a family question could not be
     // finalized at a deadline at all.
     const storedQuestion = getStoredAssignmentQuestions(assignment)[currentQuestionIndex];
-    const currentRecord = normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]);
+    const currentRecord = { ...normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]), variantIndex };
     const familyDelivery = familyDeliveryForQuestion(assignment, currentQuestionIndex, currentRecord);
-    if (isFamilyBackedQuestion(storedQuestion) && !(familyDelivery?.pin && familyDelivery?.renderedQuestion)) return;
+    if (isFamilyBackedQuestion(storedQuestion) && !familyDelivery?.renderedQuestion) return;
     const gradingQuestion = familyDelivery?.renderedQuestion || storedQuestion;
     if (!checkpointEligibility({ question: gradingQuestion, activityRole: activeQuestionRole }).eligible) return;
 
@@ -3646,8 +3662,8 @@ function App() {
       assignmentId: activeAssignmentId,
       questionIndex: currentQuestionIndex,
       questionId: storedQuestion?.questionId || storedQuestion?.id || '',
-      variantIndex: currentRecord.variantIndex,
-      generationKey: `${activeAssignmentId}|${user.id}|${currentQuestionIndex}|variant:${currentRecord.variantIndex}`,
+      variantIndex,
+      generationKey: `${activeAssignmentId}|${user.id}|${currentQuestionIndex}|variant:${variantIndex}`,
     };
     const documentId = checkpointDocumentId(identity);
     // Coalesce: a student re-reading their own answer should not queue a write
@@ -3656,12 +3672,12 @@ function App() {
     if (checkpointFingerprintRef.current.get(documentId) === fingerprint) return;
 
     const now = Date.now();
+    const seatedIn = { classId: user.classId || null, classPeriod: user.classPeriod || null };
     const close = resolveAuthoritativeClose({
       assignment,
       activityRole: activeQuestionRole,
       schedule: classSchedule,
-      classId: user.classId || null,
-      classPeriod: user.classPeriod || null,
+      ...seatedIn,
       nowValue: now,
       // The student's Chromebook is in the school's timezone; the server
       // re-resolves this with the school zone regardless.
@@ -3681,7 +3697,7 @@ function App() {
       revision: now,
       finalizeAt: close.closesAtMs ? new Date(close.closesAtMs).toISOString() : null,
       finalizationReason: close.reason,
-      finalizationContext: { classId: user.classId || null, classPeriod: user.classPeriod || null },
+      finalizationContext: seatedIn,
       previousTotalAttempts: currentRecord.totalAttempts,
       supportUsage: buildSupportUsage(user?.profile, storedQuestion),
       timeSpentSeconds: activeTimeRef.current,
@@ -3706,7 +3722,7 @@ function App() {
       setStudentUnstoredAssignmentIds((ids) => withUnstoredWork(ids, activeAssignmentId));
       setStudentPersistenceStatus('volatile');
     }
-  }, [activeAssignmentId, user, isTeacherPreview, assignments, currentQuestionIndex, tracker, classSchedule, activeQuestionRole]);
+  }, [user, isTeacherPreview, assignments, tracker, classSchedule]);
 
   const [
     countedQuestionFor, countedQuestionKnownFor, terminalCountingFor, familyDeliveryForQuestion, handleGradeSubmit,

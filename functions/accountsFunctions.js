@@ -9,6 +9,7 @@ const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { countRun } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest, studentRecordFromClass,
@@ -308,6 +309,7 @@ exports.finishAccessMoves = onSchedule({
   const due = await accessMoves.dueAccessMoves(db, { walkDistrict: await jobWalkDistrict() });
   if (!due.length) return;
   const result = await moveStudentRecords(db, due, { budgetMs: 7 * 60 * 1000 });
+  countRun(() => ({ examined: due.length, ...result.outcomes, waiting: result.waiting }));
   logger.info("Student records moved to their current teachers", { due: due.length, ...result });
 }));
 

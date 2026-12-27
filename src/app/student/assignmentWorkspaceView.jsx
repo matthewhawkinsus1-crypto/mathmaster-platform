@@ -1518,6 +1518,8 @@ export function createAssignmentWorkspaceView(
               // follows this prop). Null while there is none to send to.
               onSpotlightFrame={preview ? null : studentSpotlightRequest && publishSpotlightWork}
               draftRestore={draftRestoreFocus?.questionIndex === currentQuestionIndex ? draftRestoreFocus : null}
+              // Kept with an answer (handleResponseCheckpoint); activityRole below is 'practice' after the due date.
+              sectionRole={activeQuestionRole}
               // Which question a teacher signal belongs to, as this engine was shown it.
               attemptSignalContext={renderMemo('attemptSignalContext', [currentQuestionIndex, runtimeActivityRole], () => ({ questionIndex: currentQuestionIndex, activityRole: runtimeActivityRole }))}
               question={questions[currentQuestionIndex]}

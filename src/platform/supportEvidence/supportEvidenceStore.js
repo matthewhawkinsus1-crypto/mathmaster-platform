@@ -212,13 +212,57 @@ export const addNoteToStaffSupportEvidence = async ({ db, studentId, eventId, no
   return text;
 };
 
+/*
+ * THE RECORDS THIS DEVICE KNOWS WERE SAVED.
+ *
+ * A record with a fixed id is refused the second time (the rules never let one
+ * be changed), and a refusal reads the same whether the record is there
+ * already or was never accepted. A student's browser may not read support
+ * records to find out, so the device keeps the ones the server accepted: a
+ * short number for each, never a student's id or a support's name.
+ */
+const SAVED_KEY = 'mathmaster:support-evidence-saved:v1';
+const SAVED_MAX = 1000;
+const RETRY_AFTER_MS = 60000;
+let savedHere = null;
+
+const savedNumber = (path) => {
+  let hash = 0x811c9dc5;
+  for (let at = 0; at < path.length; at += 1) hash = Math.imul(hash ^ path.charCodeAt(at), 0x01000193) >>> 0;
+  return hash.toString(36);
+};
+const savedList = () => {
+  try {
+    const kept = JSON.parse(window.localStorage.getItem(SAVED_KEY) || '[]');
+    if (Array.isArray(kept)) return [...new Set([...kept, ...(savedHere || [])])];
+  } catch { /* No storage here: this page remembers for itself. */ }
+  return savedHere || [];
+};
+const rememberSaved = (path) => {
+  const number = savedNumber(path);
+  savedHere = [...savedList().filter((entry) => entry !== number), number].slice(-SAVED_MAX);
+  try { window.localStorage.setItem(SAVED_KEY, JSON.stringify(savedHere)); } catch { /* As above. */ }
+};
+const isRefusal = (error) => /permission/i.test(String(error?.code || error?.message || ''));
+
 /**
  * A record from the student's own client. `deterministic` records
  * ("available" for an assignment and revision) use a fixed id so a relaunch
  * or second tab cannot duplicate them; the second write is refused by the
- * rules as an update, which is expected and swallowed.
+ * rules as an update.
+ *
+ * That refusal is expected only for a record this device knows was saved
+ * (`alreadyRecorded`). Any other refusal is said in the console and the same
+ * record is sent once more a minute later (a sign-in or a roster row that was
+ * just changing has settled by then); refused again, the answer is `refused`,
+ * and the caller asks again the next time the assignment is opened. A record
+ * another device saved reads as refused here: never lost, only asked again.
  */
-export const recordStudentSupportEvidence = async ({ db, event, deterministic = false, variant = null } = {}) => {
+export const recordStudentSupportEvidence = async ({
+  db, event, deterministic = false, variant = null,
+  // Tests answer for the server and the clock.
+  answer = null, wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), log = console,
+} = {}) => {
   const { payload, errors } = buildStudentEvidenceEvent(event);
   if (errors.length) throw new SupportRecordError(errors);
   const evidence = collection(db, 'grades', payload.studentId, SUPPORT_EVIDENCE_SUBCOLLECTION);
@@ -227,14 +271,19 @@ export const recordStudentSupportEvidence = async ({ db, event, deterministic = 
       assignmentId: payload.assignmentId, profileRevisionId: payload.profileRevisionId, supportId: payload.supportId, variant, eventType: payload.eventType,
     }))
     : doc(evidence);
-  try {
-    await setDoc(ref, { ...payload, occurredAt: serverTimestamp() });
-    return { id: ref.id, recorded: true };
-  } catch (error) {
-    if (deterministic && /permission|PERMISSION_DENIED/i.test(String(error?.code || error?.message || ''))) {
-      return { id: ref.id, recorded: false, alreadyRecorded: true };
+  for (let again = false; ; again = true) {
+    try {
+      if (answer) await answer(ref, payload);
+      else await setDoc(ref, { ...payload, occurredAt: serverTimestamp() });
+      if (deterministic) rememberSaved(ref.path);
+      return { id: ref.id, recorded: true };
+    } catch (error) {
+      if (!isRefusal(error)) throw error;
+      if (deterministic && savedList().includes(savedNumber(ref.path))) return { id: ref.id, recorded: false, alreadyRecorded: true };
+      log.warn(`A support record was refused by the server${deterministic ? ', or was saved from another device' : ''}. ${again ? 'It is asked again when the assignment is next opened.' : 'It is sent once more in a minute.'}`);
+      if (again) return { id: ref.id, recorded: false, refused: true };
+      await wait(RETRY_AFTER_MS);
     }
-    throw error;
   }
 };
 

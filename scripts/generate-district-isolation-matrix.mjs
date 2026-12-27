@@ -46,9 +46,9 @@ if (!process.env.FIRESTORE_EMULATOR_HOST) {
   process.exit(2);
 }
 
-// With the switch named (--flag false or true), the rules-enforcement draft is measured (its own file, which nothing
-// deploys); without it, the real firestore.rules.
-const RULES_FILE = flag === undefined ? 'firestore.rules' : 'firestore.rules.district-draft';
+// One rules file for every --flag value: firestore.rules, which hold the district check since the draft was promoted
+// into them. Absent and false must both give today's table; true, the enforced one.
+const RULES_FILE = 'firestore.rules';
 const rulesText = fs.readFileSync(path.join(repoRoot, RULES_FILE), 'utf8');
 const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
 if (matrix.problems.length) {
