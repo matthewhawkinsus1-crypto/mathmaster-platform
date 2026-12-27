@@ -10,9 +10,11 @@ import test from 'node:test';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { DISTRICT_FIELD, DISTRICT_TENANCY, requestDistrict, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
-import { SECOND_DISTRICT, withSecondDistrict } from './helpers/knownDistricts.mjs';
+import { SECOND_DISTRICT, oneKnownDistrict, withSecondDistrict } from './helpers/knownDistricts.mjs';
 
 const { standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest, withCallerDistrict } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+
+const logger = createRequire(new URL('../../functions/index.js', import.meta.url))('firebase-functions/logger');
 
 const HERE = CURRENT_DISTRICT_ID;
 const STUDENT = '555202';
@@ -150,4 +152,37 @@ test('one district known: what R2 refuses that was served before, each because s
     // eslint-disable-next-line no-await-in-loop
     assert.ok((await withSecondDistrict(() => answerOf(way, taught))).answered, way);
   }
+});
+
+test('a session held open while a second district becomes active: an old one is refused within a minute, a labelled one stays in its district, and a new sign-in is refused; the sign-in labels the account and not the class', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 12, 15) });
+  const db = school({ klass: ABSENT, classTeacher: RIVERA, rowTeacher: RIVERA, staff: STAFF['not labelled'] });
+  const read = async (place) => { const [collection, id] = place.split('/'); return db.docsOf(collection).get(id) ?? null; };
+  let active = [HERE];
+  const lines = [];
+  const restore = [standInAccountRecordReaderForTest(read), standInRecordAnchorReaderForTest(read), oneKnownDistrict.standInActiveRecordIdsForTest(async () => active)];
+  t.mock.method(logger, 'warn', (...line) => { lines.push(JSON.stringify(line)); });
+  oneKnownDistrict.forgetUnlabelledClassesForTest();
+  const asks = withCallerDistrict('anyCallable', async (request) => requestDistrict(request.auth));
+  const refusal = async (promise) => { try { await promise; return null; } catch (error) { return error.code; } };
+  const signIn = (auth) => runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } });
+  try {
+    const auth = fakeAdminAuth();
+    const classBefore = structuredClone(db.docsOf('classes').get('c1'));
+    await signIn(auth);
+    const claims = auth.claims.get(`student:${STUDENT}`);
+    assert.equal(claims[DISTRICT_FIELD], HERE, 'the account keeps the label');
+    assert.deepEqual(db.docsOf('classes').get('c1'), classBefore, 'the class is not written');
+    assert.equal(await asks({ auth: OLD_SESSION, data: {} }), HERE);
+    const labelled = { uid: OLD_SESSION.uid, token: { ...OLD_SESSION.token, [DISTRICT_FIELD]: HERE } };
+
+    active = [HERE, SECOND_DISTRICT];
+    t.mock.timers.setTime(Date.UTC(2027, 0, 12, 15, 1, 1));
+    assert.equal(await refusal(asks({ auth: OLD_SESSION, data: {} })), 'permission-denied', 'a minute later the old session is asked about again');
+    assert.equal(await asks({ auth: labelled, data: {} }), HERE, 'a session that carries its district keeps it');
+    assert.equal(await refusal(signIn(fakeAdminAuth())), 'permission-denied', 'and no new sign-in is given');
+
+    for (const line of lines) for (const secret of [STUDENT, 'Bo', 'Classen', RIVERA, EMAIL]) assert.ok(!line.includes(secret), `a log line names ${secret}: ${line}`);
+    assert.ok(lines.some((line) => line.includes('classes/c1')), 'the class is named');
+  } finally { restore.forEach((undo) => undo()); }
 });
