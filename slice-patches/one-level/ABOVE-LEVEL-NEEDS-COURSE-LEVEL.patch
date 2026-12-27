@@ -1,4 +1,4 @@
-From 37e95b0267cabad9ce9576f93f76959688a77ca9 Mon Sep 17 00:00:00 2001
+From 87197372ce8a3d96a584cbf63c45615ca1559b07 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 03:50:44 +0000
 Subject: [PATCH] Above Level only when course-level work holds too (Q605)

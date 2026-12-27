@@ -1,6 +1,6 @@
-From fa89e6c5e859272b042afa7635d8e7cca70c9992 Mon Sep 17 00:00:00 2001
+From d14b4de4462a53b0818b9d153630f3f9cca268bd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 27 Dec 2026 03:42:27 +0000
+Date: Sun, 27 Dec 2026 04:53:17 +0000
 Subject: [PATCH] EV-2: one level for a student on every teacher screen (behind
  LESSON_WORK_ON_TEACHER_SCREENS, off)
 
@@ -15,17 +15,17 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
  .../src/app/teacher/teacherLevels.js.json     |   3 +
  .../teacher/StudentProfileDrawer.jsx.json     |   1 +
  .../teacher/WeeklyPathExplainer.jsx.json      |   3 +-
- .../teacher/instructionalGroups.js.json       |   3 +-
+ .../teacher/instructionalGroups.js.json       |   4 +-
  src/app/teacher/TeacherWorkspace.jsx          |  19 ++-
  src/app/teacher/levelsShown.js                |  24 ++++
  src/app/teacher/teacherLevels.js              |  30 +++++
  .../teacher/StudentProfileDrawer.jsx          |   3 +-
  .../teacher/WeeklyPathExplainer.jsx           |   2 +-
- src/platform/teacher/instructionalGroups.js   |   3 +-
+ src/platform/teacher/instructionalGroups.js   |   4 +-
  tests/platform/appShellSplit.test.mjs         |   4 +-
  .../lessonWorkLeavesPathAlone.test.mjs        |  11 +-
  tests/platform/lessonWorkOneLevel.test.mjs    | 119 ++++++++++++++++++
- 17 files changed, 249 insertions(+), 17 deletions(-)
+ 17 files changed, 251 insertions(+), 17 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/lesson-work-one-level.md
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/levelsShown.js.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherLevels.js.json
@@ -48,7 +48,7 @@ index 3018988ca..e68852c9b 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
 diff --git a/docs/plans/switch-ledger/notes/lesson-work-one-level.md b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
 new file mode 100644
-index 000000000..a0e89d7fc
+index 000000000..e446ab39e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
 @@ -0,0 +1,27 @@
@@ -74,7 +74,7 @@ index 000000000..a0e89d7fc
 +
 +**One place it can still differ, as it can today:** the panel opened from Home reads one student's record without the detail stored apart from it (`responseDetail`). If the split storage is on and a teacher modified that student's questions, those answers are counted there and not on the other screens. Closing that needs one more read when a panel opens from Home: the documents of that student's `responseDetail`, one for each assignment stored that way. Not built.
 +
-+**First load:** switched off, the built files are EV-1's, byte for byte. Switched on, a student's Home gains 4 bytes on top of EV-1's 17, and a teacher's about 0.2 KB, compressed. Both are inside the budget.
++**First load:** switched off, the built files are EV-1's, byte for byte. Switched on, a student's Home gains 15 bytes on top of EV-1's 17, and a teacher's about 0.2 KB, compressed. Both are inside the budget.
 +
 +**With ON-TRACK-NOTHING-DONE-5** (this lane): both change `TeacherWorkspace.jsx`, in different places.
 +
@@ -171,14 +171,15 @@ index 3e13ac215..971ad5cbe 100644
 +{"key":"c425092f3bf6701d","at":"+135","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
-index 6ee1a3edd..bf6d1241d 100644
+index 6ee1a3edd..f675caa1f 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
  [
 -{"key":"a73b1538f1b9993c","at":"+52","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"}
 +{"key":"a73b1538f1b9993c","at":"+52","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"},
-+{"key":"f5d408516b2af1bf","at":"+88,2","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
++{"key":"a817fa541ca88294","at":"+1","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
++{"key":"e3cb1117880a46bf","at":"+89,2","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"}
  ]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
 index 2c9d8aa48..4ac927b6c 100644
@@ -346,16 +347,21 @@ index b64a43ca7..c7a371eba 100644
              {' '}{profile.baseline.distinctSkills}/{profile.baseline.requirement.distinctSkills} standards,
              {' '}{profile.baseline.distinctSources}/{profile.baseline.requirement.distinctSources} kinds of work.
 diff --git a/src/platform/teacher/instructionalGroups.js b/src/platform/teacher/instructionalGroups.js
-index fc684e619..26b4413f8 100644
+index fc684e619..adac11c26 100644
 --- a/src/platform/teacher/instructionalGroups.js
 +++ b/src/platform/teacher/instructionalGroups.js
-@@ -85,7 +85,8 @@ export const groupForStudent = ({ studentId, studentName, profile, classId = nul
+@@ -1,3 +1,4 @@
++import { whatALevelNeeds } from '../mastery/whatALevelNeeds.js';
+ import { INSTRUCTIONAL_BAND } from '../profile/studentLearningProfile.js';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../studentName.js';
+ import { academicFindingsFor } from './needsAttention.js';
+@@ -85,7 +86,8 @@ export const groupForStudent = ({ studentId, studentName, profile, classId = nul
        studentName,
        classId,
        group: GROUP.BASELINE,
 -      reason: `${events} of ${needed} pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.`,
 +      // With lessons counted, "19 of 12" is common: what is there, then what is missing (whatALevelNeeds.js).
-+      reason: globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && profile?.whatALevelNeeds ? `${profile.whatALevelNeeds} Not placed — MathMaster does not group a student it cannot yet describe.` : `${events} of ${needed} pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.`,
++      reason: globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && profile?.baseline?.requirement ? `${whatALevelNeeds(profile.baseline)} Not placed — MathMaster does not group a student it cannot yet describe.` : `${events} of ${needed} pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.`,
        findings: [],
      };
    }

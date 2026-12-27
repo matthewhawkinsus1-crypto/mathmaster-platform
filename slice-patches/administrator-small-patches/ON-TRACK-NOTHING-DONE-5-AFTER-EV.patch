@@ -1,8 +1,8 @@
-From 43d9f7a0c20ec6a6626beaef4682bbf041ada321 Mon Sep 17 00:00:00 2001
+From 98e17b11f24e6a3a3ed4c2ce5c8aaa063d0ee6a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 27 Dec 2026 04:16:41 +0000
+Date: Sun, 27 Dec 2026 04:53:42 +0000
 Subject: [PATCH] "On Track" only when the week is done, for a tree that has
- EV-1 and EV-2 (Q323, Q328, Q399)
+ EV-1 and EV-2 (Q323, Q328, Q399, Q610)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
 ---
@@ -32,7 +32,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
 
 diff --git a/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md b/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
 new file mode 100644
-index 000000000..5e4490079
+index 000000000..0c30ebd88
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
 @@ -0,0 +1,79 @@
@@ -76,8 +76,8 @@ index 000000000..5e4490079
 +| could not be read | Unavailable | Unavailable | Unavailable | "This week's Path progress could not be loaded, so completion, grades and engagement are not shown. Reload the page to try again." |
 +
 +"Unavailable", and the sentence, follow the words the Grades tab's Weekly Path
-+panel already uses for the same state. They are new on this screen, so they
-+go to the owner with the patch.
++panel already uses for the same state. The owner said yes to the sentence,
++word for word (Q610, 27 December 2026).
 +
 +The moment before the read is even asked for (the first draw, and the draw
 +after the class is changed) counts as loading, never as a failure, so the

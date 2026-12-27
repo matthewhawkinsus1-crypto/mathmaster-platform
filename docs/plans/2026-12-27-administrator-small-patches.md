@@ -1,6 +1,6 @@
 # The 15 weak points: who has a patch, and five patches to look at (27 December 2026)
 
-The weak points are the ones listed at the end of [the administrator's walk-through](2026-12-27-administrator-walk-through.md). The patches are in `slice-patches/administrator-small-patches/`. None is merged or applied to `src` on this branch. **The owner has said yes to 2, 5, 7, 10 and the Maintenance box; 13 is left out.** Patch 5's one sentence for a week that could not be loaded is Q610.
+The weak points are the ones listed at the end of [the administrator's walk-through](2026-12-27-administrator-walk-through.md). The patches are in `slice-patches/administrator-small-patches/`. None is merged or applied to `src` on this branch. **The owner has said yes to 2, 5, 7, 10 and the Maintenance box; 13 is left out.** His yes to 5 covers its one new sentence, for a week that could not be loaded (Q610).
 
 ## Where each weak point stands
 
@@ -32,14 +32,14 @@ All are cut on the fourth set (tree `88e52fb3442d`). Apply each with `git apply 
 | --- | --- | --- | --- | --- | --- |
 | 2 | `CLASSES-BEFORE-REPAIRS-2` | the fourth set | `a79e6eebf731` | `5134aae40844` | yes (Q347) |
 | 2b | `MAINTENANCE-BOX` | patch 2 | `325ca0541f18` | `41ac4499631a` | yes (Q608) |
-| 5 | `ON-TRACK-NOTHING-DONE-5` (unchanged) | the fourth set, **without** `EV-1` | `6778d8d239a0` | `479e060da257` | yes (Q323, Q328, Q399) |
-| 5 | `ON-TRACK-NOTHING-DONE-5-AFTER-EV` | everything below, **with** `EV-1` | `3672dd7f463f` | `596490ad5a84` | the same change |
+| 5 | `ON-TRACK-NOTHING-DONE-5` | the fourth set, **without** `EV-1` | `7d65eda1f62d` | `4a1d15cf23f9` | yes (Q323, Q328, Q399, Q610) |
+| 5 | `ON-TRACK-NOTHING-DONE-5-AFTER-EV` | everything below, **with** `EV-1` | `593c515d0d1b` | `14b992e5c677` | the same change |
 | 7 | `DELETE-BEHIND-MORE` | the fourth set | `1ba1e79e36ba` | `8d1a2766a373` | yes (Q606) |
 | 10 | `COVERAGE-TABLE-PLAIN-WORDS` | the fourth set | `c5d354eb9721` | `ada78d781a56` | yes (Q607) |
 | 13 | `LIBRARY-VERSION-WHEN-TWO` | the fourth set | `f1368d609626` | `55df37e5b371` | left out |
 
-**2, 2b, 5, 7 and 10 without the level patches:** in that order, to tree `b240edf26ba5`.
-**With them:** `EV-1`, `EV-1-VITE`, `EV-2`, `ABOVE-LEVEL-NEEDS-COURSE-LEVEL`, 2, 2b, 7, 10 (tree `1e7cce385d34`), then `ON-TRACK-NOTHING-DONE-5-AFTER-EV`, to tree `3672dd7f463f`. `EV-1` and patch 5 change the same import line of the Students screen, so the first cut of 5 refuses there.
+**2, 2b, 5, 7 and 10 without the level patches:** in that order, to tree `b0a8b1e28677`.
+**With them:** `EV-1`, `EV-1-VITE`, `EV-2`, `ABOVE-LEVEL-NEEDS-COURSE-LEVEL`, 2, 2b, 7, 10 (tree `8d0d850708c9`), then `ON-TRACK-NOTHING-DONE-5-AFTER-EV`, to tree `593c515d0d1b`. `EV-1` and patch 5 change the same import line of the Students screen, so the first cut of 5 refuses there.
 
 **What changed after audit eight:** patches 2, 7 and 10 no longer say they wait for a yes. Patch 10 counts questions, not question families, with a test of three questions in one family; and it says the full rule for a finished standard.
 

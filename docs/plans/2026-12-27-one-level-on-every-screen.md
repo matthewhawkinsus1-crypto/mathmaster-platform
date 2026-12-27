@@ -30,8 +30,8 @@ Apply in this order on the fourth set's tree `88e52fb3442d`, after `EV-1.patch` 
 
 | Patch | Tree after it | sha256 begins |
 | --- | --- | --- |
-| `EV-2.patch` | `9e0b43d233e2` | `618ad522c1a4` |
-| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `f005f1591c3d` | `f1412114bc39` |
+| `EV-2.patch` | `a6b230d13e4e` | `55fe1b389f72` |
+| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `4a3db8661871` | `7c72d2d1206e` |
 
 - **`EV-2`** uses EV-1's switch, `LESSON_WORK_ON_TEACHER_SCREENS`. It replaces `EV-1C`: CCMR is included.
 - **The rule** has no switch of its own: the owner said yes on 27 December (Q605). Only the levels behind EV-1's switch ask it.
@@ -46,7 +46,7 @@ Apply in this order on the fourth set's tree `88e52fb3442d`, after `EV-1.patch` 
 | Grades, stored weeks, what a student is given | Nothing changes. The "My Math Path" line in the panel still shows the Path's own reading, "Not enough work yet" for all 238 |
 | New reads per student | None |
 | First load, off | No byte |
-| First load, on (compressed) | A student's Home: 654,683 bytes, 21 more than off (17 are EV-1's, 4 EV-2's). A teacher's Home: 767,413, 206 more. The file that works the levels out is fetched only when a screen that shows them opens |
+| First load, on (compressed) | A student's Home: 654,694 bytes, 32 more than off (17 are EV-1's, 15 EV-2's). A teacher's Home: 767,439, 232 more. The file that works the levels out is fetched only when a screen that shows them opens |
 
 **One case that can still differ, as it can today.** The panel opened from Home reads one record for the student. If that student's answers are kept in the separate detail records and some of their questions were modified, the panel does not see which, and its level can differ from Weekly Path's. The made-up school has no such student, so I did not see it happen. Closing it costs one read for each separately stored assignment of that one student, each time a panel is opened from Home. I did not add it.
 

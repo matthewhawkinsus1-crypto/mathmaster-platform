@@ -1,6 +1,38 @@
+From f0c5fc5bce26c12a9f03a4ddc080d952dd8e1d48 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 04:53:27 +0000
+Subject: [PATCH] "On Track" only when the week is done (Q323, Q328, Q399,
+ Q610)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/on-track-never-with-nothing-done.md |  79 ++++++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   1 +
+ .../teacher/StudentsRoster.jsx.json           |   2 +
+ .../teacher/WeeklyPathControls.jsx.json       |  10 +
+ .../platform/path/weeklyProgressWords.js.json |   3 +
+ .../profile/studentLearningProfile.js.json    |   5 +-
+ .../src/platform/rigor/courseRigor.js.json    |   1 +
+ src/app/teacher/TeacherWorkspace.jsx          |   1 +
+ src/components/teacher/StudentsRoster.jsx     |   4 +-
+ src/components/teacher/WeeklyPathControls.jsx |  34 ++-
+ src/platform/path/weeklyProgressWords.js      |  65 +++++
+ .../profile/studentLearningProfile.js         |   9 +-
+ src/platform/rigor/courseRigor.js             |  13 +
+ .../weeklyPathUnknownJourneys.mjs             | 127 +++++++++
+ .../assignmentAverageSecureAtMost.test.mjs    |   4 +-
+ .../onTrackNeverWithNothingDone.test.mjs      | 240 ++++++++++++++++++
+ .../teacherExperienceV2Integration.test.mjs   |   5 +-
+ 17 files changed, 586 insertions(+), 17 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyProgressWords.js.json
+ create mode 100644 src/platform/path/weeklyProgressWords.js
+ create mode 100644 tests/browser/teacherWorkflow/weeklyPathUnknownJourneys.mjs
+ create mode 100644 tests/platform/onTrackNeverWithNothingDone.test.mjs
+
 diff --git a/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md b/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
 new file mode 100644
-index 000000000..5e4490079
+index 000000000..0c30ebd88
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/on-track-never-with-nothing-done.md
 @@ -0,0 +1,79 @@
@@ -44,8 +76,8 @@ index 000000000..5e4490079
 +| could not be read | Unavailable | Unavailable | Unavailable | "This week's Path progress could not be loaded, so completion, grades and engagement are not shown. Reload the page to try again." |
 +
 +"Unavailable", and the sentence, follow the words the Grades tab's Weekly Path
-+panel already uses for the same state. They are new on this screen, so they
-+go to the owner with the patch.
++panel already uses for the same state. The owner said yes to the sentence,
++word for word (Q610, 27 December 2026).
 +
 +The moment before the read is even asked for (the first draw, and the draw
 +after the class is changed) counts as loading, never as a failure, so the
@@ -821,3 +853,6 @@ index b1eec5f68..e48d6f91e 100644
  });
  
  test('teacher class workspace and gradebook prefer authoritative classId boundaries', () => {
+-- 
+2.43.0
+
