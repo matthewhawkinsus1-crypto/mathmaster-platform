@@ -17,6 +17,10 @@
 2. **Would your scratch-copy rehearsal show it? Not on a commit without `verify-kept-matches.patch`.** No `--verify` line looks for it, and the purge plan's report does not list those records as kept. With that patch, `--verify` prints under line 3 how many are kept and how many still hold a deleted player's name; it is information and fails nothing.
 3. **The repair** is `scripts/repair-match-recognitions.mjs` (`slice-patches/repair-match-recognitions.patch`): it looks without writing, then rewrites those names to "A deleted student". Run it after the purge is verified.
 
+## 27 December: rehearsal of one deletion, backup and restore (emulators)
+
+`main` `7205e19b4` (district R1 on) plus the set. One made-up student; old unlabelled and new labelled records side by side, each half of the seed labelled in turn; the real deletion; emulator export; import over the live database, into an empty one, and from a backup taken afterwards. **No new fault.** Finding 3 stands: a backup older than a deletion brings the student back, and the log no longer says who was deleted. Not covered: managed Firestore export and point-in-time recovery, the real Auth export and import (password hashes), Storage, triggers and scheduled jobs.
+
 ## 27 December: the set on `main` at `7205e19b4`. This section replaces the patch table below.
 
 **Apply:** `git am slice-patches/restore-deletion-set/*.patch`. End tree `7ecd0cccc873cceea0dac9feb45cda70ddaf10ba`.
