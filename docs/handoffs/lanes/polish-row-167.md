@@ -2,6 +2,21 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## In the lead's final landing order: 27 December, morning
+
+Base, by the lanes lead: main `7205e19b49f0`, `721e2925d01f`, `a228a77881dc`, the fourth set (82 files), the eleven `116dc19acbfa`: tree `c925e7689171`, rebuilt here and the same. **A and L are cut again, for the ledger record of `QuestionEngine.jsx` only:** both sides' entries kept, in key order; every other line is the same. The other four apply unchanged.
+
+| # | Patch in `slice-patches/` | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| 1 | A, `VERDICT-READABLE-IN-DARK-AFTER-THE-ELEVEN`, **cut again** | `b6ae5fd0eb64ae2af1d74124a6a005ca4840f8e3215e5ce67d6f00fec5cdf870` | `081f9ad82d14` |
+| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE-AFTER-SET-4` | `88a72d299186` | `2111ece9089c` |
+| 3 | `BELL-SCHEDULE-PHONE-AFTER-SET-4-3` | `3fff83be75b5` | `e424bbef0d4d` |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-THE-ELEVEN`, **cut again** | `d0bbeadd62583bcbf435445927a28fc9774ac76ec50dfb48458b00b956112028` | `cb6b84695f30` |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`cf0a29f9fc47cc054aaeb9432828158cdc09f0a4`** |
+| 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | **`dc6100e969b9656dd94fa0373d5e176d94080a47`** |
+
+Ledger 0 at each step from that base. In one step from main it exits 1, for the Bell Schedule only: it rewrites a line the fourth set recorded, so it lands in a pull request after the set. Near tests (529 files): running at 09:05 UTC. No browser job, by the lead's order.
+
 ## On the new main, `7205e19b49f0`: 27 December
 
 The fourth set there ends at `88e52fb3442d` (rebuilt here from its 82 files). **All six files apply after it unchanged,** ledger 0 at each step, near tests 3,709 of 3,709. No browser job was run on this base, by the lead's order.
