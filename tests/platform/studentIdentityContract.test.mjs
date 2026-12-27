@@ -59,6 +59,7 @@ import {
   safeStudentIdKey,
 } from '../../scripts/student-identity-repair.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+import { districtTenancy } from '../../functions/shared/districtTenancy.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
@@ -342,7 +343,8 @@ test('Test A: a teacher sees the human name — server projection, client roster
   const gradesReads = db.reads.filter((entry) => entry.collection === GRADES_COLLECTION);
   assert.equal(gradesReads.length, 1, 'the teacher roster is one projected query');
   assert.equal(gradesReads[0].id, null);
-  assert.deepEqual(gradesReads[0].fields, [...identity.TEACHER_ROSTER_SELECT_FIELDS]);
+  // And, once requestDistrictFromAccount is on, the one field that says whose the record is.
+  assert.deepEqual(gradesReads[0].fields, [...identity.TEACHER_ROSTER_SELECT_FIELDS, ...(districtTenancy().requestDistrictFromAccount ? ['district'] : [])]);
   HISTORY_FIELDS.forEach((field) => assert.ok(!gradesReads[0].fields.includes(field), `the roster must not select ${field}`));
 
   assert.deepEqual(response.students.map((row) => row.studentId).sort(), ['730101', '730102'], 'teacher scoping is unchanged');
