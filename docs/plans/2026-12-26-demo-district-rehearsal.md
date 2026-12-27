@@ -251,6 +251,27 @@ R2 now takes a class with no district label as district one's, while only one di
 
 Patches 3 to 11 apply on it without a conflict, and their tests pass there.
 
+## On R2's final commit (`4e2e566c7`), 27 December
+
+- **The folder to build from** is `slice-patches/demo-district-on-r2/`: patches 6 to 11, recut in order, with their trees and sha256s in its README. No line of code or test changed. Patches 3, 4 and 5 are in the after-release set.
+- **Audit eight accepted the folder** and the one settled clash with the after-release set (`30da527d0e`).
+- **The whole platform suite passes** on R2 with the folder (24,820 tests), and with the after-release set (`30a30e5c8`) on top (24,877). `testsAffected.test.mjs` failed in both runs for want of the full git history; with it fetched, it passes on both.
+- **With the switch off, the built site is the same as R2's**, file for file.
+- **The whole path was rehearsed again: 13 of 13.** Record, fill, a visitor's day, emptying, fill again. The browser journey passes too: 54 checks. Both ran on R2, the folder, the after-release set and the rules lane's branch (`1f941654f`) joined in a scratch copy that was not pushed. The later switches were stood in on, as before.
+
+**The rules lane's branch clashes with R2 and the after-release set.** Whoever joins it for real will meet these; I kept both sides' code in the scratch copy:
+
+| File | What clashes | How I settled it |
+|---|---|---|
+| `firestore.rules` | An assignment's create and update: the after-release set refuses `lessonRules`, the rules lane adds the district | Both conditions |
+| `vite.config.js` | Two lists of build switches | Both lists |
+| `scripts/lib/districtReadiness.mjs` | The imports | R2's, with `resolveDistrictProfile` added |
+| `tests/platform/districtReadiness.test.mjs` | The made-up switches | R2's, with the browser's switches added |
+| `tests/integration/districtReadiness/districtReadiness.test.mjs` | New lines in one test | Both |
+| Two pages in `docs/plans` | Text | Not settled: one side taken as it was |
+
+The rules tests and the readiness report's emulator test were not run on that scratch copy.
+
 ## The patches
 
 In `slice-patches/demo-district/`, for audit eight. All that touches the server is behind `requestDistrictFromAccount` (off until R2).
