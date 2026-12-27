@@ -228,4 +228,4 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
 - **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
 - **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
-- Audit eight accepted patches 2, 3 and 4. It has the new cut of patch 5 to look at, and patch 6.
+- Audit eight accepted patches 2, 3, 4 and the new cut of 5. Patch 6 is with it now.
