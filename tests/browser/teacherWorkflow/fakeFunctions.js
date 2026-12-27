@@ -138,6 +138,7 @@ import { recoveryContextFor } from './recoveryFixture.js';
 import { ingestStudentSubmissions as ingestLikeTheServer } from './fakeServer.js';
 import { adminScreenHandlers, classroomCourseMappings } from './fakeAdminScreens.js';
 import { OUTLOOK_NOTHING } from '../../../functions/shared/classTeamsOutlook.mjs';
+import { LATE_PASS_CLOSED_FOR_GOOD, latePassChoicesFor, latePassFullCreditSentence, latePassOpensRoles, latePassReopens } from '../../../functions/shared/latePassChoices.mjs';
 import { LATE_PASS_STAYS_CLOSED, latePassSectionsSentence, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
 import { withLongGameForStudent, withLongGameOutlook } from '../../platform/fixtures/longGame.mjs';
@@ -1556,7 +1557,7 @@ const handlers = {
     const uses = documentsWhere('latePassUses', { classId: cls }).filter((use) => use.status !== 'reversed');
     return { classId: cls, used: uses.length, finishedInTime: 0, open: uses.filter((use) => Date.parse(use.windowEndsAt || '') > Date.now()).length, students: new Set(uses.map((use) => use.studentId)).size };
   },
-  setLatePassClassPolicy: ({ classId, enabled, openAtOnce, perWeek } = {}) => {
+  setLatePassClassPolicy: ({ classId, enabled, openAtOnce, perWeek, does, hours, opens } = {}) => {
     const cls = String(classId || '').trim();
     if (!cls) throw rejection('invalid-argument', 'Choose a class.');
     const classRecord = harnessStore.get(`classes/${cls}`) || null;
@@ -1568,8 +1569,11 @@ const handlers = {
     if (!Number.isInteger(open) || open < 1 || open > 4 || !Number.isInteger(week) || week < 1 || week > 7) throw rejection('invalid-argument', 'Choose the limits from the lists.');
     const previous = harnessStore.get(`latePassClassPolicies/${cls}`) || {};
     const policy = { schemaVersion: 1, classId: cls, enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: (Number(previous.revision) || 0) + 1, updatedAt: new Date().toISOString(), updatedByEmail: TEACHER_EMAIL };
+    // What a pass does (latePassChoices.mjs), kept when left out: only with its switch on (latePassChoicesJourneys.mjs).
+    const choices = globalThis.__LATE_PASS_CHOICES__ ? { does: does ?? previous.does, hours: hours ?? previous.hours, opens: opens ?? previous.opens } : {};
+    Object.assign(policy, choices);
     harnessStore.set(`latePassClassPolicies/${cls}`, policy);
-    return { outcome: 'saved', policy: { enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: policy.revision } };
+    return { outcome: 'saved', policy: { enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: policy.revision, ...choices } };
   },
   // The Late Pass, the student's side (functions/shared/latePassStore.mjs
   // spendLatePass), for the "Use a Late Pass" step (latePassStepJourneys.mjs).
@@ -1771,6 +1775,22 @@ const harnessStudentId = () => (typeof window !== 'undefined' ? window.__mmHarne
 const availableLatePasses = (student) => harnessStore.paths('rewardGrants/')
   .map((path) => ({ id: path.slice('rewardGrants/'.length), ...harnessStore.get(path) }))
   .filter((grant) => grant.studentId === student && grant.rewardCode === 'latePass' && grant.status === 'available');
+// The same with the class's choices, in the server's own words (latePassChoicesJourneys.mjs).
+const latePassChoiceAnswer = ({ student, assignmentId, held, refuse }) => {
+  const assignment = { id: assignmentId, ...harnessStore.get(`assignments/${assignmentId}`) };
+  const gradeData = harnessStore.get(`grades/${student}`) || {};
+  const choices = latePassChoicesFor(harnessStore.get(`latePassClassPolicies/${gradeData.classId}`));
+  const closed = Date.parse(assignment.lateDueAt || assignment.dueAt) < Date.now();
+  if (closed && !latePassReopens(choices)) return refuse(LATE_PASS_CLOSED_FOR_GOOD.code, LATE_PASS_CLOSED_FOR_GOOD.message);
+  const reopens = latePassOpensRoles(choices);
+  const endsAt = Date.now() + choices.hours * 60 * 60 * 1000;
+  return {
+    outcome: 'checked', allowed: true, reason: null, message: null, reopens, staysClosed: closed ? [...LATE_PASS_STAYS_CLOSED] : [],
+    sentence: closed ? latePassSectionsSentence({ reopens, staysClosed: [...LATE_PASS_STAYS_CLOSED] }) : latePassFullCreditSentence(reopens, endsAt),
+    windowEndsAt: new Date(endsAt).toISOString(), windowEndsWords: latePassTimeWords(endsAt), windowCutShort: false, recoveryMayOpen: closed, passesHeld: held,
+    windowHours: choices.hours, gives: closed ? 'reopen' : 'fullCredit',
+  };
+};
 const latePassAnswer = (assignmentId) => {
   const student = harnessStudentId();
   const held = availableLatePasses(student).length;
@@ -1779,6 +1799,7 @@ const latePassAnswer = (assignmentId) => {
   if (!harnessStore.get(`assignments/${assignmentId}`)) return refuse('not-assigned-to-class', 'This assignment is not in your class.');
   if (open) return refuse('window-open', 'You have a Late Pass open already. Finish that one first.');
   if (!held) return refuse('no-pass', 'You have no Late Passes left.');
+  if (globalThis.__LATE_PASS_CHOICES__) return latePassChoiceAnswer({ student, assignmentId, held, refuse });
   const reopens = ['classwork', 'practice'];
   const endsAt = Date.now() + 24 * 60 * 60 * 1000;
   return {

@@ -80,10 +80,10 @@ export default function LatePassChoices({ classId }) {
 
   return (
     <section aria-labelledby={`${id}-heading`} className="rw-card" data-qa="late-pass-choices">
-      <h2 id={`${id}-heading`}>What a Late Pass does</h2>
+      <h2 id={`${id}-heading`}>How Late Passes work in this class</h2>
       <div className="rw-grid rw-grid--two" style={{ marginTop: 12 }}>
         {FIELDS.map(({ key, label, options, note }) => (
-          <div key={key} className="rw-label">
+          <div key={key} className="rw-label" style={{ alignContent: 'start' }}>
             <label htmlFor={`${id}-${key}`}>{label}</label>
             <select
               id={`${id}-${key}`}
