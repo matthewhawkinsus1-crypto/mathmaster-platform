@@ -223,8 +223,8 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 
 - **On this branch, with the rules lane's rules:** rehearsal 13 of 13, rules 534 of 534, people writer 27 of 27.
 - **The browser journey** walks both teacher views, the addresses of the tools that are off, a lesson's own menu and setup screens, and the student's screens. It passed, with gap 16 left as known.
-- **Patch 6:** the site built from `main` with the patch is the same as `main`'s, file for file. With its switch on, first loads stay within the budget. Seven faults planted one at a time each turned a test red. The whole platform suite on `main` with patch 6: running (27 December, 04:20 UTC).
-- **`main` with patches 3, 4 and 5:** the whole platform suite: 24,711 passed, 1 failed, `testsAffected.test.mjs` (next line but one).
+- **Patch 6:** the site built from `main` with the patch is the same as `main`'s, file for file. With its switch on, first loads stay within the budget. Seven faults planted one at a time each turned a test red. The whole platform suite on `main` with patch 6: 24,708 passed, 2 failed. One was a fault in the patch: its switch had no row in the list of switches. The row is in the final cut, and that test passes. The other is `testsAffected.test.mjs`.
+- **`main` with patches 3, 4 and 5:** the whole platform suite: 24,711 passed, 1 failed, `testsAffected.test.mjs` (below).
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
 - **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
 - **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
