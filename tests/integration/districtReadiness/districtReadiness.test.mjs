@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
+import { OWN_SETTINGS } from '../../../src/platform/district/ownSettingsSwitch.js';
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
@@ -117,9 +118,11 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.deepEqual([lines['backfill classes'].status, lines['backfill classes'].why], ['not ready', '1 record without a district (counted now)']);
   assert.equal(lines['settings copy'].status, 'not ready');
   // This checkout has dualWriteDistrictSettings on, as shipped since release R1: the server writes both copies, so
-  // the line names what is not copied and adds no order (KG16; the order with it off is held in tests/platform).
+  // the line does not name it (KG16; the order with it off is held in tests/platform). The screens' own switch,
+  // OWN_SETTINGS, ships off: the line says they save the shared documents only.
   assert.equal(DISTRICT_TENANCY.dualWriteDistrictSettings, true);
-  assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}`);
+  assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}`
+    + `${OWN_SETTINGS === 'off' ? '; and OWN_SETTINGS is off in this checkout, so the screens save the shared documents only: copy only once the server and the screens write both copies' : ''}`);
   assert.equal(lines['accounts: staff'].status, 'noted', 'lacking the label is noted without --expect issueDistrictClaim=true');
   assert.match(lines['accounts: staff'].why, /^some lack the label, not judged without --expect issueDistrictClaim=true: 0 carry the district's label; 1 belong to it by their record and do not;/);
   assert.deepEqual([lines['accounts: students'].status], ['ready']);
@@ -168,6 +171,8 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   assert.equal(report.ready, true);
   assert.deepEqual(report.lines.filter((entry) => entry.status === 'not ready'), []);
   assert.deepEqual(byTopic(report)['rules flag'].why, 'platformFlags/districtTenancy.enforced is false');
+  // Every copy is equal, and the screens' switch decides whether that stays so.
+  assert.equal(byTopic(report)['settings copy'].status, OWN_SETTINGS === 'off' ? 'noted' : 'ready');
   const text = run(['--district', CURRENT, '--project', PROJECT]);
   assert.equal(text.status, 0);
   assert.match(text.stdout, /READY: no line is not ready\.\n$/);
@@ -285,7 +290,7 @@ test('against the emulators a tool reaches nothing off this machine: no metadata
 test('8. the gatherer hands in this checkout\'s browser switch, and the scheduled jobs\' line judges what it was handed (R6)', async () => {
   const before = await everything();
   const facts = await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT });
-  assert.deepEqual(facts.switches.browser, { BROWSER_CARRIES_DISTRICT }, 'the browser\'s switch, as this checkout has it');
+  assert.deepEqual(facts.switches.browser, { BROWSER_CARRIES_DISTRICT, OWN_SETTINGS }, 'the browser\'s switches, as this checkout has them');
   // With the walks scoped, the line names the browser's switch exactly when the gathered value is off.
   const scoped = { ...facts, switches: { ...facts.switches, tenancy: { ...facts.switches.tenancy, scopeJobWalks: true, stampNewWrites: true, requestDistrictFromAccount: true, issueDistrictClaim: true } } };
   const why = (browser) => readinessLines({ ...scoped, switches: { ...scoped.switches, browser } }).find((entry) => entry.topic === 'scheduled jobs').why;
