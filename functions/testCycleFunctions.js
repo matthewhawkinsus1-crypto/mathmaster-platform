@@ -11,6 +11,7 @@ const { isDeepStrictEqual } = require("util");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { countRun } = require("./lib/scheduledRunRecord");
 const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { listingDistrictFor } = require("./lib/districtReads");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
@@ -1322,7 +1323,8 @@ exports.finalizeAbandonedSecureExams = onSchedule({
   // public invoker exists for client callables only.
   invoker: "private",
 }, withEachDistrict("finalizeAbandonedSecureExams", undefined, async () => {
-  await finalizeAbandonedSecureExamBatch(getFirestore(), Date.now(), await jobWalkDistrict());
+  const result = await finalizeAbandonedSecureExamBatch(getFirestore(), Date.now(), await jobWalkDistrict());
+  countRun(() => ({ examined: result.examined, ...result.outcomes }));
 }));
 
 /** Teacher-only live monitor summaries. No answer payloads are returned. */

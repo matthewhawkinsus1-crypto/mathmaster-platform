@@ -53,7 +53,7 @@ export const TENANCY_SCOPES = Object.freeze({
 
 /** Collection path (`name` or `parent/name`) -> scope. */
 export const TENANCY_COLLECTIONS = Object.freeze({
-  // district (143)
+  // district (144)
   accessMoves: 'district',
   activePathLocks: 'district',
   aiLessonImports: 'district',
@@ -177,6 +177,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   // Every attempt's answer (captures C1 and C2), server-written only: functions/shared/studentAnswerHistory.mjs.
   studentAnswerHistory: 'district',
   studentAssignmentOverrides: 'district',
+  scheduledJobRuns: 'district',
   studentCcmrPlans: 'district',
   // A student's goal, its weekly look-backs and their own words on it: written only by the studentGoals functions,
   // stamped at the first write (the goal-setting design, 5.1; behind studentGoals, off).
