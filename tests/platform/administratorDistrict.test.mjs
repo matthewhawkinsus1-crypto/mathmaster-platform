@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const { ANOTHER_DISTRICTS_RECORD, ASKED_OF_EVERYONE, recordsNamed, refuseAnotherDistrictsRecords, standInDistrictsReaderForTest } = require('../../functions/lib/administratorDistrict.js');
 const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
 
-const STORED = { 'classes/mine': CURRENT, 'classes/theirs': 'district-elsewhere', 'grades/900000001': 'district-elsewhere', 'grades/1001': CURRENT, 'teacherDirectory/them@example.org': 'district-elsewhere' };
+const STORED = { 'classes/mine': CURRENT, 'classes/empty': '', 'classes/theirs': 'district-elsewhere', 'grades/900000001': 'district-elsewhere', 'grades/1001': CURRENT, 'teacherDirectory/them@example.org': 'district-elsewhere' };
 const ADMINISTRATOR = { rootAdmin: true, admin: true, role: 'teacher', email: 'administrator@example.com', district: CURRENT };
 /** One call through the wrapper: what it answered, whether its handler ran, and the records read. */
 const call = async (data, { token = ADMINISTRATOR, on = true, name = 'probe' } = {}) => {
@@ -41,7 +41,7 @@ test('a request that names another district\'s class, student or staff account i
 });
 
 test('its own district\'s records, a record that says no district, one that does not exist and a request that names none go on', async () => {
-  for (const data of [{ classId: 'mine', studentId: '1001' }, { classId: 'unstamped' }, { studentId: 'nobody' }, {}, null, undefined]) {
+  for (const data of [{ classId: 'mine', studentId: '1001' }, { classId: 'unstamped' }, { classId: 'empty' }, { studentId: 'nobody' }, {}, null, undefined]) {
     const { answer, ran } = await call(data);
     assert.deepEqual([answer, ran], ['done', true], JSON.stringify(data));
   }

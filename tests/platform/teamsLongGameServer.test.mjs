@@ -4,6 +4,7 @@
 // Outlook gets S1, the exam needed and the year. The callables are the real
 // exported ones, on a counting in-memory store (as classTeamsOutlook.test.mjs).
 // Synthetic class and numbers only.
+import { withActiveRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
@@ -194,14 +195,16 @@ test('a student\'s own answer carries their own long game, from their own row on
   // A student with no report-card row still gets the long game, unread.
   const cara = (await callMine('u-cara')).classes[0];
   assert.equal(cara.longGame.read, false);
-  // As shipped, a student whose class names no district is refused in the class's words (studentRecordFromClass,
+  // Once a second district is known, a student whose class names none is refused in the class's words (studentRecordFromClass,
   // through the wrapper), nothing written. (The readers
   // are stood in afresh: what the wrapper kept of Ada's record a moment ago is forgotten.)
   freshSchool({}, { unstampedClass: true });
   const fromStore = async (place) => (db.docs.has(place) ? structuredClone(db.docs.get(place)) : null);
   const forget = [standInAccountRecordReaderForTest(fromStore), standInRecordAnchorReaderForTest(fromStore)];
   try {
-    await assert.rejects(callMine('u-ada'), (error) => error.code === 'permission-denied' && error.message === STUDENT_CLASS_HAS_NO_DISTRICT);
+    await assert.rejects(withSecondDistrict(() => callMine('u-ada')), (error) => error.code === 'permission-denied' && error.message === STUDENT_CLASS_HAS_NO_DISTRICT);
+    assert.equal(db.counters.writes, 0);
+    assert.equal((await withActiveRecords([], () => callMine('u-ada'))).classes.length, 1, 'while one is known, the class is that district\'s');
   } finally {
     forget.reverse().forEach((restore) => restore());
   }

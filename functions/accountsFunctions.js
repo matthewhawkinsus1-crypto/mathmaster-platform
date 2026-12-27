@@ -2216,7 +2216,7 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
     const requestDistrict = currentDistrictRequest()?.district;
     if (typeof requestDistrict !== "string") return { code: "this request's district is not known" };
     const accountDistrict = accountClaims.district ?? requestDistrict;
-    const rowDistrict = studentSnapshot.data()?.district ?? requestDistrict;
+    const rowDistrict = studentSnapshot.data()?.district || requestDistrict;
     if (accountDistrict !== rowDistrict) return { code: "an account of another district" };
     return { uid: user.uid };
   };

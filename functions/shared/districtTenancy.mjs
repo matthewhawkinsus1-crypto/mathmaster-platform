@@ -297,7 +297,7 @@ export const callerDistrictId = (auth = null) => {
  */
 export const accountDistrictId = (record = null) => {
   const found = record?.[DISTRICT_FIELD];
-  if (found === undefined || found === null) {
+  if (namesNoDistrict(found)) {
     if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
     return resolveDistrictProfile().id;
   }
@@ -374,6 +374,8 @@ export const COLLECTIONS_NOT_STAMPED = Object.freeze({
 });
 
 const isText = (value) => typeof value === 'string' && value !== '';
+/** Whether a record's `district` names none: no field, null, or an empty text (the integrator's ruling of 2026-12-27). A value that is no text is not this: it is refused. */
+export const namesNoDistrict = (value) => value === undefined || value === null || value === '';
 const isPlainRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** The path a write is going to: a reference's `path`, or a collection's name. */
@@ -413,7 +415,7 @@ export const storedDistrictOf = (stored) => {
   if (stored === null || stored === undefined) return undefined;
   const data = typeof stored.data === 'function' ? (stored.exists === false ? undefined : stored.data()) : stored;
   const found = data?.[DISTRICT_FIELD];
-  return found === null ? undefined : found;
+  return namesNoDistrict(found) ? undefined : found;
 };
 
 export const stampDistrict = (place, record, districtId, options = {}) => {

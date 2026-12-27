@@ -14,6 +14,7 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { unlabelledClassIsOf } = require("./lib/oneKnownDistrict");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 // A new or changed key written outside its box's form is refused, by the check Pre-Flight's screens share.
 const answerFormKeyGate = require("./lib/answerFormKeyGate");
@@ -1617,7 +1618,7 @@ async function goalContext(request) {
   const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
   const known = tenancy.districtTenancy().stampNewWrites === true
     && typeof claimed === "string" && claimed !== ""
-    && classRecord?.[tenancy.DISTRICT_FIELD] === claimed;
+    && (classRecord?.[tenancy.DISTRICT_FIELD] === claimed || await unlabelledClassIsOf(classRecord?.classId ?? student.classId, classRecord, claimed));
   if (!known) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
   const ownWordsAllowed = tenancy.districtProfileOf(claimed).settings?.studentGoalOwnWords === true;
   return { db, studentId, student, classRecord, ownWordsAllowed };

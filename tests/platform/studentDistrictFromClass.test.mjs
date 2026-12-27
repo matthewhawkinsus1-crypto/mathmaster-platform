@@ -13,7 +13,8 @@
 //   - the row naming ANOTHER district than its class (the auditor's attack: a
 //     teacher writes the row's district): refused, STUDENT_ROSTER_DISAGREES,
 //     before anything is written;
-//   - a class naming no district, or a class missing:
+//   - a class naming no district, or a class missing, once a second district is
+//     known (until then that one district's, the integrator's ruling of 2026-12-27):
 //     refused, STUDENT_CLASS_HAS_NO_DISTRICT (the request wrapper: a request in
 //     no district);
 //   - a class naming a district the platform does not know: refused exactly as
@@ -26,9 +27,12 @@
 //     class): "unavailable", STUDENT_CLASS_TAUGHT_BY_ANOTHER, before anything
 //     is written and before anything is said of the class's district. A row
 //     naming no class is refused STUDENT_IN_NO_CLASS;
-//   - a student in no class, or whose class and row both name no teacher, WHILE
-//     ONE DISTRICT IS KNOWN: that district (the integrator's ruling of
-//     2026-12-27). Refused once a second is listed, or active by its record;
+//   - a student in no class, or whose class and row do not name the same teacher
+//     (one or both none included), WHILE ONE DISTRICT IS KNOWN: that district,
+//     unless a teacher named has a staff record naming another (the integrator's
+//     rulings of 2026-12-27). Refused once a second is listed, or active by its
+//     record. Every shape against the sign-in before R2:
+//     tests/platform/studentsServedAsBeforeR2.test.mjs;
 //   - both R2 switches off: the record as read, and no class is read.
 //
 // Held for the PIN sign-in, the linked Google sign-in (resolveSignedInRole),
@@ -132,7 +136,7 @@ const claimsOf = (district) => ({ role: 'student', studentId: STUDENT, [DISTRICT
 test('the rule itself: the record with its class\'s district, refused when the class has none or the row names another; off, the record as read and no class read', async () => {
   const classes = {
     'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE }, 'classes/c-b': { ...TEACHES, [DISTRICT_FIELD]: B },
-    'classes/c-none': { ...TEACHES, name: 'no district' }, 'classes/c-unknown': { ...TEACHES, [DISTRICT_FIELD]: UNKNOWN },
+    'classes/c-none': { ...TEACHES, name: 'no district' }, 'classes/c-unknown': { ...TEACHES, [DISTRICT_FIELD]: UNKNOWN }, 'classes/c-malformed': { ...TEACHES, [DISTRICT_FIELD]: 42 },
   };
   const asked = [];
   const restoreReader = standInRecordAnchorReaderForTest(async (place) => { asked.push(place); return classes[place] ?? null; });
@@ -149,6 +153,7 @@ test('the rule itself: the record with its class\'s district, refused when the c
         [{ classId: 'c-here', ...TAUGHT, [DISTRICT_FIELD]: UNKNOWN }, DISAGREES],
         [{ classId: 'c-none', ...TAUGHT, [DISTRICT_FIELD]: HERE }, CLASS_HAS_NONE],
         [{ classId: 'c-unknown', ...TAUGHT }, UNKNOWN_DISTRICT],
+        [{ classId: 'c-malformed', ...TAUGHT }, CLASS_HAS_NONE],
         [{ classId: 'c-missing', ...TAUGHT, [DISTRICT_FIELD]: HERE }, CLASS_HAS_NONE],
         [{ ...TAUGHT, [DISTRICT_FIELD]: HERE }, IN_NO_CLASS],
         [{}, IN_NO_CLASS],
@@ -185,7 +190,7 @@ test('the rule itself: the record with its class\'s district, refused when the c
 
 test('gap 12, refuseInactiveDistrict on: a class whose district is not active is refused as such, before a district the platform does not know (signInClaimsFor\'s order); off, no district answer is read', async () => {
   const INACTIVE = 'permission-denied: Your district cannot use MathMaster right now. Please contact your school.';
-  const classes = { 'classes/c-b': { ...TEACHES, [DISTRICT_FIELD]: B }, 'classes/c-unknown': { ...TEACHES, [DISTRICT_FIELD]: UNKNOWN }, 'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE } };
+  const classes = { 'classes/c-b': { ...TEACHES, [DISTRICT_FIELD]: B }, 'classes/c-unknown': { ...TEACHES, [DISTRICT_FIELD]: UNKNOWN }, 'classes/c-malformed': { ...TEACHES, [DISTRICT_FIELD]: 42 }, 'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE } };
   const restoreReader = standInRecordAnchorReaderForTest(async (place) => classes[place] ?? null);
   const answered = [];
   const restoreAnswers = standInDistrictAnswerReaderForTest(async (district) => { answered.push(district); return { code: district === HERE ? 'active' : 'suspended' }; });
@@ -518,14 +523,19 @@ test('a row\'s class is trusted only when its teacher is the row\'s: a rightful 
   } finally { restoreReader(); }
 });
 
-test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in no class, and one whose class and row both name no teacher, are in it; not when the row or its teacher names another, not once a second district is active by its record or known from records, and a failed read refuses for now', async () => {
+test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in no class, one whose class and row do not name the same teacher, and one whose class names no district, are in it; not when the row, its teacher or the class\'s names another, not once a second district is active by its record or known from records, and a failed read refuses for now', async () => {
   const anchors = {
     'classes/c-untaught': { [DISTRICT_FIELD]: HERE }, 'classes/c-b-untaught': { [DISTRICT_FIELD]: B }, 'classes/c-none': { name: 'no district' },
-    'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE },
+    'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE }, 'classes/c-unknown': { ...TEACHES, [DISTRICT_FIELD]: UNKNOWN }, 'classes/c-malformed': { ...TEACHES, [DISTRICT_FIELD]: 42 },
+    'classes/c-none-taught': { ...TEACHES }, 'classes/c-none-no-staff-record': { teacherOfRecord: 'no.staff.record@school.example' }, 'classes/c-none-of-b': { teacherOfRecord: B_TEACHER },
     [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: HERE }, [`teacherDirectory/${B_TEACHER}`]: { [DISTRICT_FIELD]: B },
   };
   const restoreReader = standInRecordAnchorReaderForTest(async (place) => anchors[place] ?? null);
-  const accepted = [{}, { classId: '' }, { ...TAUGHT }, { [DISTRICT_FIELD]: HERE }, { assignedTeacherEmail: 'no.staff.record@school.example' }, { classId: 'c-untaught' }, { classId: 'c-untaught', assignedTeacherEmail: null, [DISTRICT_FIELD]: HERE }];
+  const accepted = [{}, { classId: '' }, { ...TAUGHT }, { [DISTRICT_FIELD]: HERE }, { assignedTeacherEmail: 'no.staff.record@school.example' }, { classId: 'c-untaught' }, { classId: 'c-untaught', assignedTeacherEmail: null, [DISTRICT_FIELD]: HERE },
+    // A class naming no district, or no longer there.
+    { classId: 'c-none' }, { classId: 'c-none', [DISTRICT_FIELD]: HERE }, { classId: 'c-missing' }, { classId: 'c-missing', ...TAUGHT }, { classId: 'c-missing', ...TAUGHT, [DISTRICT_FIELD]: HERE }, { classId: 'c-none-taught', ...TAUGHT }, { classId: 'c-none-no-staff-record', assignedTeacherEmail: 'no.staff.record@school.example' },
+    // Only one of the two names a teacher, or they name different ones.
+    { classId: 'c-untaught', ...TAUGHT }, { classId: 'c-here' }, { classId: 'c-here', [DISTRICT_FIELD]: '' }, { classId: 'c-none-taught' }, { classId: 'c-here', assignedTeacherEmail: 'no.staff.record@school.example' }];
   try {
     await oneDistrict(async () => {
       for (const record of accepted) {
@@ -537,11 +547,15 @@ test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in 
         [{ assignedTeacherEmail: B_TEACHER }, IN_NO_CLASS],
         [{ classId: 'c-untaught', [DISTRICT_FIELD]: B }, DISAGREES],
         [{ classId: 'c-b-untaught' }, NO_TEACHER],
-        [{ classId: 'c-untaught', ...TAUGHT }, NO_TEACHER],
-        [{ classId: 'c-here' }, NO_TEACHER],
+        [{ classId: 'c-untaught', assignedTeacherEmail: B_TEACHER }, NO_TEACHER],
         [{ classId: 'c-here', assignedTeacherEmail: B_TEACHER }, TAUGHT_BY_ANOTHER],
-        [{ classId: 'c-none' }, CLASS_HAS_NONE],
-        [{ classId: 'c-missing' }, CLASS_HAS_NONE],
+        // A label that names another is refused as before, and so is a class whose teacher's staff record does.
+        [{ classId: 'c-none', [DISTRICT_FIELD]: B }, DISAGREES],
+        [{ classId: 'c-unknown', ...TAUGHT }, UNKNOWN_DISTRICT],
+        [{ classId: 'c-malformed', ...TAUGHT }, CLASS_HAS_NONE],
+        [{ classId: 'c-none-of-b', assignedTeacherEmail: B_TEACHER }, CLASS_HAS_NONE],
+        [{ classId: 'c-missing', assignedTeacherEmail: B_TEACHER }, NO_TEACHER],
+        [{ classId: 'c-none-taught', assignedTeacherEmail: B_TEACHER }, TAUGHT_BY_ANOTHER],
       ]) {
         // eslint-disable-next-line no-await-in-loop
         assert.equal(await refusal(studentRecordFromClass(record)), expected, JSON.stringify(record));
@@ -552,7 +566,7 @@ test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in 
     const refusedAll = async () => {
       for (const record of accepted) {
         // eslint-disable-next-line no-await-in-loop
-        assert.equal(await refusal(studentRecordFromClass(record)), String(record.classId || '') ? NO_TEACHER : IN_NO_CLASS, JSON.stringify(record));
+        assert.equal(await refusal(studentRecordFromClass(record)), /^c-(none|missing)/.test(record.classId) ? CLASS_HAS_NONE : !record.classId ? IN_NO_CLASS : record.classId === 'c-here' && record.assignedTeacherEmail ? TAUGHT_BY_ANOTHER : NO_TEACHER, JSON.stringify(record));
       }
     };
     await oneDistrict(refusedAll, { active: [HERE, B] });
@@ -567,8 +581,8 @@ test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in 
   } finally { restoreReader(); }
 });
 
-test('ONE DISTRICT KNOWN, the sign-ins themselves: PIN, linked Google and the Google link serve a student in no class or in a class with no teacher; with a second active record the PIN sign-in is refused, nothing written', async () => {
-  for (const options of [{ classId: null, rowTeacher: null }, { classId: null }, { classTeacher: null, rowTeacher: null }]) {
+test('ONE DISTRICT KNOWN, the sign-ins themselves: PIN, linked Google and the Google link serve a student in no class, in a class with no teacher, or in one naming no district; with a second active record the PIN sign-in is refused, nothing written', async () => {
+  for (const options of [{ classId: null, rowTeacher: null }, { classId: null }, { classTeacher: null, rowTeacher: null }, { klass: NONE }, { klass: NONE, row: HERE }]) {
     // eslint-disable-next-line no-await-in-loop
     await oneDistrict(async () => {
       const pinAuth = fakeAdminAuth();
@@ -586,7 +600,7 @@ test('ONE DISTRICT KNOWN, the sign-ins themselves: PIN, linked Google and the Go
     // eslint-disable-next-line no-await-in-loop
     await oneDistrict(async () => {
       const db = school(options);
-      assert.equal(await refusal(pinSignIn(db, fakeAdminAuth())), options.classId === null ? IN_NO_CLASS : NO_TEACHER);
+      assert.equal(await refusal(pinSignIn(db, fakeAdminAuth())), options.klass === NONE ? CLASS_HAS_NONE : options.classId === null ? IN_NO_CLASS : NO_TEACHER);
       assert.deepEqual(db.writes, []);
     }, { active: [HERE, B] });
   }

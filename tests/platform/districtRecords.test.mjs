@@ -266,10 +266,10 @@ test('REACHED ONLY WHERE IT IS WIRED: refuseInactiveDistrict lives with the tena
       'let readDistrictAnswer = async (district) => require("./districtRecords").districtAllowsSignIn(district);',
       // The records marked active but left out, logged by currentDistrictOnly with knownDistrictsFromRecords on
       // (the lead's order of 2026-12-14; tests/platform/districtRequest.test.mjs).
-      // Whether a second district is active, asked for a record in no class (the integrator's ruling of 2026-12-27:
-      // onlyKnownDistrict; tests/platform/studentDistrictFromClass.test.mjs). Reached with R2's switches on only.
-      'const records = require("./districtRecords");',
       'let readDistrictRecordProblems = async () => require("./districtRecords").listDistrictRecordProblems();',
     ],
+    // Whether a second district is active, asked for a record that names no district (the integrator's ruling of
+    // 2026-12-27; tests/platform/studentDistrictFromClass.test.mjs). Reached with R2's switches on only.
+    'functions/lib/oneKnownDistrict.js': ['const records = require("./districtRecords");'],
   }, 'wiring the reader in anywhere else is a step of its own, the lead\'s');
 });

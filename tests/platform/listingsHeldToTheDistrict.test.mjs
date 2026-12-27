@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 
 import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+import { SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
 import { CURRENT, TEACHER, modulesOf } from './helpers/wrappedFunctionsProof.mjs';
 
 const OTHER = 'district-elsewhere';
@@ -43,7 +44,9 @@ test('the sign-in list: this district\'s students and those that say no district
   for (const who of ['teacher', 'administrator']) {
     const { students, classes } = await answer('listSignInAccess', who, { makeDb: seeded() });
     assert.deepEqual(students.map((entry) => entry.studentId ?? entry.id).sort(), ['s-ours', 's-unsaid'], who);
-    assert.deepEqual(classes.map(({ classId }) => classId), ['c-ours'], who);
+    assert.deepEqual(classes.map(({ classId }) => classId), ['c-ours', 'c-unsaid'], `${who}: a class that names none is the one known district's`);
+    const beside = await answer('listSignInAccess', who, { makeDb: seeded(SECOND_DISTRICT_ACTIVE) });
+    assert.deepEqual(beside.classes.map(({ classId }) => classId), ['c-ours'], `${who}: once a second district is known, it is not`);
     assert.doesNotMatch(JSON.stringify([students, classes]), /theirs/, who);
     const before = await answer('listSignInAccess', who, { on: false, makeDb: seeded() });
     assert.deepEqual([before.students.length, before.classes.length], [3, 3], `${who}, as before`);
