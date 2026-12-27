@@ -4,18 +4,18 @@
 
 ## Row 60: B moved Gate Rider's ride, and B is cut again, 27 December
 
-**The fault was B's.** `gateRiderApp.mjs`, `ONLY=RIDING SIZE=844x390`, three rounds each by the student screens lane: green 9 of 9 on the three trees before B, red 3 of 3 on B. After a last miss on a phone held sideways, B put the page at the verdict and left 25% of the ride's picture in view. **`88a72d299186` must not land.** The cure is inside the new B: beside Gate Rider, which places the page itself, the closed card is revealed as before B. Everywhere else B is as it was. The files after B apply unchanged.
+**The fault was B's.** `gateRiderApp.mjs`, `ONLY=RIDING SIZE=844x390`, three rounds each by the student screens lane: green 9 of 9 on the three trees before B, red 3 of 3 on B. After a last miss on a phone held sideways, B put the page at the verdict and left 25% of the ride's picture in view. **`88a72d299186` must not land.** The cure is inside the new B: beside Gate Rider, which places the page itself, the closed card is revealed as before B. The cost: beside that tool, on a phone, the verdict still goes off the top, as today. Everywhere else B is as it was. The files after B apply unchanged.
 
 | # | Patch in `slice-patches/` | sha256 | Tree after it, on row 30's `75540ee679c3` |
 | --- | --- | --- | --- |
 | 1 | A, `VERDICT-READABLE-IN-DARK-AFTER-THE-ELEVEN` | `b6ae5fd0eb64` | `79b900449b2e` |
-| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE-NOT-BESIDE-GATE-RIDER`, **new** | `9247c2b076bc79fdee0174927bd82689fe9d20c1e45010f77632ab28b5338f05` | `7f194799db7a` |
-| 3 | `BELL-SCHEDULE-PHONE-AFTER-SET-4-3` | `3fff83be75b5` | `6c562dcfd48d` |
-| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-ROW-30` | `ee89545d6816` | `22a28b8c3bb4` |
-| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`0ed16419ec8952acec4646f927f205c5a5962361`** |
-| 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | `05bff73bd717` |
+| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE-NOT-BESIDE-GATE-RIDER`, **new** | `00cce05e09a59b093952340a4dbe713fd2ad2a6b80f85632c504ea1d352ac8f1` | `29b26edbf94b` |
+| 3 | `BELL-SCHEDULE-PHONE-AFTER-SET-4-3` | `3fff83be75b5` | `2fbcf4b81034` |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-ROW-30` | `ee89545d6816` | `fb10d1b188f1` |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`8575bec480e18a68d7044d4647082d4fb78eb370`** |
+| 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | `49815227ff5c` |
 
-Ledger 0 at each step. The new unit check in `closedVerdictInSight.test.mjs` goes red four ways: not stepping aside, a wrong name, the rule turned round, the tool renamed. In CI `gateRider.mjs` runs the ride itself. **Running since 13:25 UTC:** the ride three times on the new B and on the new end tree, `gateRider.mjs` whole, then the whole unit suite.
+Ledger 0 at each step. The new unit check in `closedVerdictInSight.test.mjs` goes red four ways: not stepping aside, a wrong name, the rule turned round, the tool renamed. In CI `gateRider.mjs` runs the ride itself. **Running since 13:28 UTC:** the ride three times on the new B and on the new end tree, `gateRider.mjs` whole, then the whole unit suite.
 
 ## After row 30: the order in force, 27 December
 

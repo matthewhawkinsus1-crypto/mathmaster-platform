@@ -1,4 +1,4 @@
-From 88150bf1abb9948ec3e1bd433a3723e68c3f5c37 Mon Sep 17 00:00:00 2001
+From 3d97757056a9fdd1e41f38e2927afc6a6ba1b5a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 08:42:09 +0000
 Subject: [PATCH] The verdict stays in sight when a question closes, and a
@@ -16,18 +16,18 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
  .../student/MobileViewportContainer.jsx.json  |  1 +
  .../mobile/mobileFocusViewport.js.json        |  4 +
  .../student/MobileViewportContainer.jsx       |  5 +-
- src/platform/mobile/mobileFocusViewport.js    | 44 +++++++++
+ src/platform/mobile/mobileFocusViewport.js    | 45 ++++++++++
  tests/browser/closedVerdictChip.mjs           | 80 ++++++++++++++++-
  tests/browser/feedbackTeachesMain.jsx         |  3 +-
  tests/platform/closedVerdictInSight.test.mjs  | 90 +++++++++++++++++++
- 8 files changed, 245 insertions(+), 5 deletions(-)
+ 8 files changed, 246 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/verdict-in-sight-on-a-phone.md
  create mode 100644 docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
  create mode 100644 tests/platform/closedVerdictInSight.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/verdict-in-sight-on-a-phone.md b/docs/plans/switch-ledger/notes/verdict-in-sight-on-a-phone.md
 new file mode 100644
-index 000000000..db664660b
+index 000000000..b58253831
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/verdict-in-sight-on-a-phone.md
 @@ -0,0 +1,23 @@
@@ -53,7 +53,7 @@ index 000000000..db664660b
 +
 +Held by `tests/platform/closedVerdictInSight.test.mjs` and `tests/browser/closedVerdictChip.mjs`, which CI runs.
 +
-+**Not beside Gate Rider:** that tool keeps its own ride in sight as the question closes and then goes on to the solution, so there the page moves as it did before this change.
++**Not beside Gate Rider:** that tool keeps its own ride in sight as the question closes and then goes on to the solution, so there the page moves as it did before this change. The cost: beside that tool, on a phone, the verdict still goes off the top, as it does today.
 diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
 index 95a8309fc..331f93a95 100644
 --- a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
@@ -65,13 +65,13 @@ index 95a8309fc..331f93a95 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json b/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
 new file mode 100644
-index 000000000..2d39c3e6b
+index 000000000..228d07971
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/mobile/mobileFocusViewport.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"48caf482050905d3","at":"+207,30","box":"a","what":"The verdict stays in sight when a question closes, and a touch on the solution moves nothing, for the owner's yes; not beside Gate Rider, which places the page itself (notes/verdict-in-sight-on-a-phone.md)"},
-+{"key":"92300fb16278a58f","at":"+286,14","box":"a","what":"The verdict stays in sight when a question closes, and a touch on the solution moves nothing, for the owner's yes (notes/verdict-in-sight-on-a-phone.md)"}
++{"key":"92300fb16278a58f","at":"+286,14","box":"a","what":"The verdict stays in sight when a question closes, and a touch on the solution moves nothing, for the owner's yes (notes/verdict-in-sight-on-a-phone.md)"},
++{"key":"9da419e2cf870a0a","at":"+207,31","box":"a","what":"The verdict stays in sight when a question closes, and a touch on the solution moves nothing, for the owner's yes; not beside Gate Rider, which places the page itself (notes/verdict-in-sight-on-a-phone.md)"}
 +]
 diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
 index 0c8d76926..d92634906 100644
@@ -90,10 +90,10 @@ index 0c8d76926..d92634906 100644
      window.requestAnimationFrame(() => {
        if (isMobile && !pressedDrawing) scrollFocusedControlVertically(target, { root: rootRef.current });
 diff --git a/src/platform/mobile/mobileFocusViewport.js b/src/platform/mobile/mobileFocusViewport.js
-index efd1dd798..9fbf67eb0 100644
+index efd1dd798..b6c6c4514 100644
 --- a/src/platform/mobile/mobileFocusViewport.js
 +++ b/src/platform/mobile/mobileFocusViewport.js
-@@ -204,6 +204,36 @@ const revealBelowByPage = (target, { screenBottom, screenTop, windowObject }) =>
+@@ -204,6 +204,37 @@ const revealBelowByPage = (target, { screenBottom, screenTop, windowObject }) =>
    return true;
  };
  
@@ -117,7 +117,8 @@ index efd1dd798..9fbf67eb0 100644
 + *
 + * Not beside Gate Rider: it keeps its own ride in sight as the question closes
 + * and then goes on to the card (GateRider.jsx), so there the card is revealed
-+ * like any other control.
++ * like any other control. The cost: on a phone the verdict still goes off the
++ * top beside it.
 + */
 +const CLOSED_CARD = '.mathmaster-closed-question-card';
 +const CLOSED_VERDICT = '.mathmaster-closed-verdict';
@@ -130,7 +131,7 @@ index efd1dd798..9fbf67eb0 100644
  export const scrollFocusedControlVertically = (
    target,
    {
-@@ -258,6 +288,20 @@ export const scrollFocusedControlVertically = (
+@@ -258,6 +289,20 @@ export const scrollFocusedControlVertically = (
      deltaY = targetRect.bottom - safeBottom;
    }
  
