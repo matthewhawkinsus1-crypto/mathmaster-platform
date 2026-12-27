@@ -1634,14 +1634,14 @@ function App() {
     const inputs = [studentClassAssignmentsRef.current, studentPriorWorkAssignmentsRef.current, studentId, profile, studentControlsRef.current, timingProfile];
     if (lastPublishedRef.current && inputs.every((input, index) => input === lastPublishedRef.current[index])) return;
     lastPublishedRef.current = inputs;
-    const projected = projectStudentAssignments({
+    setAssignments(projectStudentAssignments({
       assignments: mergeStudentAssignments(studentClassAssignmentsRef.current, studentPriorWorkAssignmentsRef.current),
       studentId,
       profile,
       timingProfile,
       controls: studentControlsRef.current,
-    });
-    setAssignments(globalThis.__CLASS_RULES__ ? lessonsWithClassRules(projected, studentViewerRef.current.classId) : projected);
+    }));
+    if (globalThis.__CLASS_RULES__) setAssignments((given) => lessonsWithClassRules(given, studentViewerRef.current.classId));
   };
 
   // Which classes' controls a teacher's screens need right now: the class

@@ -3,7 +3,7 @@ import {
   resolveQuestionMaximumAttempts,
   resolveTeacherGrantedExtraAttempts,
 } from '../../attemptPolicy.js';
-import { withClassRules } from '../../../functions/shared/classRulesOnLesson.mjs';
+import { lessonsWithClassRules } from '../../../functions/shared/classRules.mjs';
 import { getEffectiveActivityPolicy } from '../policies/activityPolicies.js';
 import { countedQuestion } from '../generation/shownFamilyQuestion.js';
 import { dealtFamilyQuestion } from '../generation/dealtFamilyQuestion.js';
@@ -52,7 +52,7 @@ const compactRepairHistory = (history, entry) => [
  */
 const repairAttemptLimit = ({ record, question, questionIndex = 0, assignment = null, studentId = null, classId = null }) => {
   const activityRole = question?.activityRole || null;
-  const activityPolicy = getEffectiveActivityPolicy(activityRole, globalThis.__CLASS_RULES__ ? withClassRules(assignment, classId) : assignment);
+  const activityPolicy = getEffectiveActivityPolicy(activityRole, globalThis.__CLASS_RULES__ ? lessonsWithClassRules([assignment], classId)[0] : assignment);
   const triesCountedOn = countedQuestion({
     assignmentId: assignment?.id || '',
     storedQuestion: question,

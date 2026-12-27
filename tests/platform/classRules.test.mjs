@@ -60,6 +60,12 @@ test('a lesson with no copy, another class’s, or a Test is the lesson itself',
   assert.deepEqual(recoveryPolicy.normalizeRecoveryPolicy(student(today)), recoveryPolicy.normalizeRecoveryPolicy(today));
 });
 
+test('no lesson, or a student in no class, is what it was', () => {
+  assert.deepEqual(lessonsWithClassRules([null, undefined], 'class-a'), [null, undefined]);
+  const plain = { id: 'a', lessonRules: { byClassId: { 'class-a': { rules: { classworkPracticeTries: 'unlimited' } } } } };
+  assert.equal(lessonsWithClassRules([plain], null)[0], plain);
+});
+
 test('unlimited tries: Classwork and Practice, and nothing else', () => {
   const given = lesson({ classworkPracticeTries: 'unlimited' });
   for (const seen of both(given)) {

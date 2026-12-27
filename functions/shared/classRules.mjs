@@ -17,10 +17,8 @@
  *
  * The student's screen reads the copy the server wrote (withClassRulesOf); the
  * server asks lessonRulesFor first (withClassRules, classRulesOnLesson.mjs).
- * Pure, and small: the student's first load has it when the switch is on.
+ * Pure, small, and with no import, so a build with the switch off has none of it: the student's first load has it when the switch is on.
  */
-import { authoredRecoveryPolicy } from './recoveryPolicy.mjs';
-
 /** What `gradingPolicy.attemptPolicy` says when the class, not the lesson's file, gives unlimited tries (activityPolicies.mjs). */
 export const CLASS_UNLIMITED_TRIES = 'classworkPracticeUnlimited';
 
@@ -32,7 +30,8 @@ export const CLASS_UNLIMITED_TRIES = 'classworkPracticeUnlimited';
  */
 export const withRulesLaidUnder = (assignment, rules, { excused = false } = {}) => {
   if (!rules || assignment.assessmentPolicy) return assignment;
-  const authored = authoredRecoveryPolicy(assignment);
+  const { gradingPolicy, recoveryPolicy } = assignment;
+  const authored = gradingPolicy?.recovery || recoveryPolicy || {}; // as recoveryPolicy.mjs reads it
   const recovery = {
     ...authored,
     warmup: { maxRecordedScore: rules.recoveryWarmupMost ?? 85, ...authored.warmup },
@@ -53,6 +52,6 @@ export const withRulesLaidUnder = (assignment, rules, { excused = false } = {}) 
 /** A student's own lessons, as their class was given them. */
 export const lessonsWithClassRules = (assignments, classId) => assignments.map((assignment) => withRulesLaidUnder(
   assignment,
-  assignment.sections?.some?.((section) => section?.role === 'test') ? null : assignment.lessonRules?.byClassId?.[classId]?.rules,
-  { excused: Object.values(assignment.studentOverrides || {}).some((entry) => entry?.extension) },
+  assignment?.sections?.some?.((section) => section?.role === 'test') ? null : assignment?.lessonRules?.byClassId?.[classId]?.rules,
+  { excused: Object.values(assignment?.studentOverrides || {}).some((entry) => entry?.extension) },
 ));

@@ -240,8 +240,6 @@ export const freezeWeeklyPathGoalProposal = (goal = {}, {
   // The day the class's week starts (0 = Sunday), from its stored settings.
   // The simulator passes none.
   weekStartsOn = null,
-  // The class's own mix of the week's grade; null for today's (weeklyPathMix.mjs).
-  grading = null,
   ...toolOptions
 } = {}) => {
   const tools = toolsFrom(toolOptions);
@@ -372,7 +370,8 @@ export const freezeWeeklyPathGoalProposal = (goal = {}, {
     // when all three are done. The teacher's count is kept beside it.
     goalSessions: sessions.length,
     requestedSessions: requested,
-    ...(grading ? { grading } : null),
+    // The class's own mix of the week's grade, if it has one (`grading` among the options; weeklyPathMix.mjs).
+    ...(globalThis.__CLASS_RULES__ !== false && toolOptions.grading ? { grading: toolOptions.grading } : null),
     // Why this week holds fewer sessions than the class asks for, when it does
     // (the teacher table and the Classroom post say "graded on N of M").
     shortWeekReason: sessions.length < requested ? (text(shortWeekReason) || 'plannerShortfall') : null,

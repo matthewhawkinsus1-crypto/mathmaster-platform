@@ -44,3 +44,12 @@ Step 2 with its rules part, then the server, then the site, then the switch. Do 
 ## The tests
 
 `tests/platform/classRules.test.mjs`, `tests/integration/classRules.test.mjs` (the real server functions: a fourth try in one class and not the other; Recovery off, on, and after an excused absence), and `tests/browser/teacherWorkflow/classRulesJourneys.mjs` (laptop and phone). The walk found one fault, now fixed: when a student's lessons were refreshed their class was left out, and the screen went back to "0 of 3 tries left" while the server still took the answer.
+
+## First load, bytes compressed (sign-in / a student's Home / a teacher's Home)
+
+| | Off | On, with every step before it |
+| --- | --- | --- |
+| Before this step | 137,451 / 665,676 / 784,157 | 137,474 / 667,295 / 786,268 |
+| With it | 137,451 / 665,676 / 784,157 | 137,483 / 668,051 / 787,023 |
+
+Off, all 779 files of the build are its base's.
