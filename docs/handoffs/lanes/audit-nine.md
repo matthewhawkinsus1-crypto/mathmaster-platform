@@ -30,6 +30,34 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher settings, step 2, the rules on the lesson: CHANGES, one fix
+
+On main `7205e19b49f0`. Both files are off by `LESSON_RULES`. Off, they harm nobody; the fix is owed before the switch can be turned on, and so before step 4.
+
+| File | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| 01, the server, tests and documents | `79ff6c508c95` | `52052e3c22b3` | CHANGES |
+| 02, the rules line | `17c15f52c6d8` | `b5e9be5f2ab6` | TAKE |
+
+**The fault (switch on).** A teacher whose class has a rule gives a lesson to it, takes it off within moments, and gives it again. If the server handles the first giving after the taking off, the lesson gets today's rules for good, not the class's. No message says so. Seen on the emulator in four orders: 1-2-3 with the first handled late, 2-1-3 with the lesson off or on again, and 2-3-1. If the class's rule was chosen between the taking off and the giving again, orders 3-2-1 and 3-1-2 do the opposite: the new rule lands on work done under today's.
+
+**The fix** (`functions/shared/lessonRulesStore.mjs`), tried here: every order I ran then ends the same way.
+
+1. A class's copy may be replaced by one with an earlier `givenAt`: the earliest giving wins.
+2. Do not skip a class the lesson has since been taken off.
+3. When the earlier giving had today's rules and a later copy is there, write today's over it.
+4. Tests for these orders. One line of "nothing is written for…" (a class taken off since) changes with it.
+
+**Smaller, in the same cut:**
+
+- A class id the database refuses (`.`, `..`, `__x__`) makes the whole event fail and be tried again, so the lesson's other classes get no rules either. Leave such ids out, as `documentId` in `teachingSettingsStore.mjs` does.
+- No test notices if `retry: true` is taken off the trigger.
+- The page says a copy leaves the rules behind. With the switch on, a browser tab opened before this release cannot duplicate a lesson that has rules: the save is refused until the page is refreshed. Say so under "Order of release", and leave some days between the release and the switch.
+
+**What held:** off, the trigger ends before it asks for the database, though it does run once more on each save of a lesson; the site differs by the 21 bytes the lane names. On: two classes at once, the same event twice at once, a late event after a changed rule, a lesson that is gone, one with a Test. Fourteen kinds of browser save of a lesson with rules, by the teacher of each of its six classes in turn: none drops the field, and none is refused by the new line. Every server save of a lesson names its fields; the two places that copy a lesson leave the rules behind.
+
+**Ran:** the ledger, 0; lint, 0; both builds; 225 related unit tests; 15 emulator tests; the rules test the patch changes; 16 faults planted, 15 caught. **Not run:** the full suites, the backfill emulator files and the journeys (no screen changes).
+
 ## Four from Live Challenge on the second joined set: TAKE all four
 
 On `92c7fee40ce2`. They take the place of the cuts below made for #1013.
