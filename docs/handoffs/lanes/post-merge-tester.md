@@ -12,13 +12,14 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 ## Patch for Q603: Classroom sends no automatic zero after a Recovery only (27 December, for after the release)
 
-`post-merge-tester/patches/classroom-no-zero-after-recovery-only.patch`, **applies after the Recovery patch** (sha256 `b47446f37f0243d97e888878f52890e191a91a616a6b4a4490456171e9c8af98`, tree `0150719a8f46bf3b3884463dc332af95a8e72269` with the two; `f5b5bc7053e438be407ef18c5d14d62b09761fc1` with all three). No stored record changes. **Site and functions go out together.**
+`post-merge-tester/patches/classroom-no-zero-after-recovery-only.patch`, **applies after the Recovery patch** (sha256 `85d33365f601ed4be99a8ff42d2679e1144bcb9f4d7ca6b99aaa52b6f223a870`, tree `a48374eb72d5d88fc52f7ca46095440367968f00` with the two; `423376fcc721b515a20c566709780db5037f09d8` with all three). No stored record changes. **Site and functions go out together.**
 
-One rule (`isPartLeftBlankAfterRecovery`, in `functions/shared`) decides for Grade Export, the TEAMS publish and Classroom section columns: a completed Recovery, nothing else answered on the lesson, and no teacher grade on that part, means the part is blank.
+One rule (`isPartLeftBlankAfterRecovery`, in `functions/shared`) decides for Grade Export, the TEAMS publish and Classroom section columns: a Recovery (completed, or finished and held for the teacher), nothing else answered on the lesson, and no teacher grade on that part, means the part is blank.
 
 | Case | Google Classroom with the patch |
 |---|---|
 | Recovery only, after the final date | the recovered part is sent; nothing for the other parts; the row reads "Left blank: Recovery only" |
+| A Recovery held for the teacher, nothing else | the other parts are blank, before and after it is settled |
 | One question answered anywhere on the lesson | zeros after the final date, as today |
 | No work at all | zeros after the final date, as today |
 | A zero Classroom already holds | not taken back and not changed |
@@ -30,7 +31,7 @@ One rule (`isPartLeftBlankAfterRecovery`, in `functions/shared`) decides for Gra
 
 What a teacher sees before sending: the Reconcile dialog says how many students have only a Recovery and that their other parts stay blank; Grade Export lists each with "Only a Recovery is on record: left blank, no zero sent". There is no other Classroom preview, and a final-date send happens without one.
 
-Two of the four new tests fail without the patch (the other two are the unchanged cases). 3624 tests in the 327 files that walk the source or name a touched file pass; the change ledger passes; the site builds. Not walked in a browser; no real Classroom course.
+Second version, with audit ten's three changes (held Recovery covered; a row once left blank stops saying so; tests for the teacher's section zero, the Live Challenge result, the whole-assignment grade and the held case, each red when its guard is removed). Full platform suite: 24,718 pass, 0 fail, 2 skipped. Lint passes (warnings only); the change ledger passes; the site builds. Not walked in a browser; no real Classroom course.
 
 ## Patch for fault 2: a reason for a later last day only when one is on record (27 December, for after the release)
 

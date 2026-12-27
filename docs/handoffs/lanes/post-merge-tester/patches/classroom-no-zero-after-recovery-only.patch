@@ -1,13 +1,14 @@
-From 52ad3ed4daea31381eded199f0e072902f26ae6a Mon Sep 17 00:00:00 2001
+From 531f456e1577be9197a9d4c5428cf5bc8bb04b38 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 27 Dec 2026 04:16:16 +0000
+Date: Sun, 27 Dec 2026 04:47:49 +0000
 Subject: [PATCH] Recovery only: Google Classroom sends no automatic zero for
  the untouched parts
 
 One shared rule decides for Grade Export, the TEAMS publish and Classroom
-section columns. A student who answered one question, or whom the teacher
-graded in that part, is sent as before. A zero Classroom already holds is not
-changed. The row, the Reconcile dialog and Grade Export say what is blank.
+section columns, for a Recovery completed or held for the teacher. A student
+who answered one question, or whom the teacher graded in that part, is sent as
+before. A zero Classroom already holds is not changed. The row, the Reconcile
+dialog and Grade Export say what is blank.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnfumM77Ztu4X4jEz3
 ---
@@ -22,17 +23,18 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnfumM77Ztu4X4jEz3
  .../gradeTransferProjection.js.json           |   4 +
  .../grading/canonicalGradeProjection.js.json  |   7 +-
  functions/classroomSectionEntry.js            |  28 ++-
- functions/lib/classroomMissingWork.js         |  12 +-
+ functions/lib/classroomMissingWork.js         |  13 +-
  functions/lib/sectionRecoveryGrades.js        |   7 +
- .../shared/sectionRecoveryProjection.mjs      |  32 ++++
+ .../shared/sectionRecoveryProjection.mjs      |  33 +++
  src/ClassroomManagerV2.jsx                    |   4 +-
  src/classroomGradeSyncUi.js                   |  18 +-
  .../gradeTransfer/gradeTransferModel.js       |   5 +-
  .../gradeTransfer/gradeTransferProjection.js  |   3 +
- .../grading/canonicalGradeProjection.js       |  24 +--
- .../recoveryOnlyBlankEverywhere.test.mjs      | 170 ++++++++++++++++++
+ .../grading/canonicalGradeProjection.js       |  31 ++-
+ .../platform/classroomReconcileRuns.test.mjs  |   3 +-
+ .../recoveryOnlyBlankEverywhere.test.mjs      | 209 ++++++++++++++++++
  .../recoveryWithoutOwnAnswers.test.mjs        |   2 +-
- 21 files changed, 326 insertions(+), 24 deletions(-)
+ 22 files changed, 376 insertions(+), 25 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/classroomMissingWork.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json
@@ -58,16 +60,16 @@ index 38bddc677..0f69a7b3f 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/classroomMissingWork.js.json b/docs/plans/switch-ledger/functions/lib/classroomMissingWork.js.json
 new file mode 100644
-index 000000000..268bbe8e2
+index 000000000..ebb9f56ce
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/classroomMissingWork.js.json
 @@ -0,0 +1,7 @@
 +[
-+{"key":"1c2c27509127b5fb","at":"+70,2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
 +{"key":"4a5ce90066ce8c6b","at":"+73","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
 +{"key":"8cddb54f7b81c121","at":"+51,2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
 +{"key":"b9c7bb0ea897df56","at":"+54","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
-+{"key":"f7cb48e881c8d274","at":"+23,4","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
++{"key":"f7cb48e881c8d274","at":"+23,4","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
++{"key":"fa286e98ed908ef4","at":"+70,3","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json b/docs/plans/switch-ledger/functions/lib/sectionRecoveryGrades.js.json
 new file mode 100644
@@ -81,12 +83,12 @@ index 000000000..10653d2b1
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json
 new file mode 100644
-index 000000000..b02965522
+index 000000000..ad1bf184f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryProjection.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9a41e27a1eb2bf90","at":"+187,32","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
++{"key":"c0847a71753f5f46","at":"+187,33","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/recovery-without-own-answers.md b/docs/plans/switch-ledger/notes/recovery-without-own-answers.md
 index df524bf1d..5c0dff01c 100644
@@ -121,14 +123,14 @@ index a84ac817f..2da00082b 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/classroomGradeSyncUi.js.json b/docs/plans/switch-ledger/src/classroomGradeSyncUi.js.json
 new file mode 100644
-index 000000000..e3a491453
+index 000000000..d043724bc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/classroomGradeSyncUi.js.json
 @@ -0,0 +1,5 @@
 +[
 +{"key":"1c5c56d5692545c5","at":"+1","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
 +{"key":"7fb4ca2c7f1a628d","at":"+31","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
-+{"key":"d215784eb95f4dd0","at":"+113,15","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
++{"key":"8594351053abbda1","at":"+113,15","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferModel.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferModel.js.json
 new file mode 100644
@@ -151,7 +153,7 @@ index 000000000..a444e6e1c
 +{"key":"c817dc42f638b300","at":"+190,2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json b/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
-index 53fe65294..f481215f2 100644
+index 53fe65294..8435225d0 100644
 --- a/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
 +++ b/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
 @@ -1,5 +1,6 @@
@@ -160,9 +162,9 @@ index 53fe65294..f481215f2 100644
 -{"key":"c292cba6a3fc0bf4","at":"+211,4","box":"d","what":"A Recovery-only record sends no zero for a part with no answer to Grade Export or TEAMS."},
 -{"key":"d915c4d2f29497b0","at":"+125,6","box":"d","what":"A Recovery-only record sends no zero for a part with no answer to Grade Export or TEAMS."}
 +{"key":"2d1b14874ebe6f2f","at":"+2","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
++{"key":"2d873421773ffb76","at":"+5","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
 +{"key":"7345e49259d1b65c","at":"+216,3","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
-+{"key":"c806c87e53f40136","at":"+5","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
-+{"key":"f1525a75daba671d","at":"+126,10","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
++{"key":"d5d24e3aa0729fe1","at":"+126,17","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."}
  ]
 diff --git a/functions/classroomSectionEntry.js b/functions/classroomSectionEntry.js
 index 267c603b2..ca8767795 100644
@@ -225,7 +227,7 @@ index 267c603b2..ca8767795 100644
              }
            }
 diff --git a/functions/lib/classroomMissingWork.js b/functions/lib/classroomMissingWork.js
-index cf4f17e45..b76c41bd3 100644
+index cf4f17e45..7a2d1cb8e 100644
 --- a/functions/lib/classroomMissingWork.js
 +++ b/functions/lib/classroomMissingWork.js
 @@ -20,6 +20,10 @@
@@ -251,13 +253,14 @@ index cf4f17e45..b76c41bd3 100644
    return {
      ...clearedErrors,
      status: CLASSROOM_SKIPPED_NO_WORK,
-@@ -61,12 +67,14 @@ function noWorkRetryRow({ stage, progress = {}, clearedErrors = {} } = {}) {
+@@ -61,12 +67,15 @@ function noWorkRetryRow({ stage, progress = {}, clearedErrors = {} } = {}) {
      isFinal: false,
      studentVisible: false,
      returnedToStudent: false,
 -    message: CLASSROOM_NO_WORK_MESSAGE,
 +    message,
-+    ...(message === CLASSROOM_RECOVERY_BLANK_MESSAGE ? { leftBlankAfterRecovery: true } : {}),
++    // Always written, so a row once left blank does not keep saying so.
++    leftBlankAfterRecovery: message === CLASSROOM_RECOVERY_BLANK_MESSAGE,
    };
  }
  
@@ -293,10 +296,10 @@ index 16db453d1..a559978f5 100644
    recoveryChangedAssignmentIds,
    recoveryPassbackHold,
 diff --git a/functions/shared/sectionRecoveryProjection.mjs b/functions/shared/sectionRecoveryProjection.mjs
-index 56e95930f..1e0fe9c4d 100644
+index 56e95930f..634d86081 100644
 --- a/functions/shared/sectionRecoveryProjection.mjs
 +++ b/functions/shared/sectionRecoveryProjection.mjs
-@@ -184,3 +184,35 @@ export const applySectionRecoveriesToTracker = ({
+@@ -184,3 +184,36 @@ export const applySectionRecoveriesToTracker = ({
    });
    return { tracker: next, states, challenge };
  };
@@ -312,9 +315,9 @@ index 56e95930f..1e0fe9c4d 100644
 +  || Number(record.bestPartialCredit ?? record.partialCredit ?? 0) > 0
 +);
 +
-+/** A completed Recovery, and nothing else the student did on the lesson. */
++/** A Recovery, completed or held for the teacher, and nothing else the student did on the lesson. */
 +export const hasOnlyRecoveryWork = ({ recoveryForAssignment = null, tracker = null, challengeCredit = null } = {}) => (
-+  Object.keys(completedSectionRecoveries(recoveryForAssignment)).length > 0
++  Object.keys({ ...completedSectionRecoveries(recoveryForAssignment), ...heldSectionRecoveries(recoveryForAssignment) }).length > 0
 +  && !challengeCredit
 +  && !Object.values(tracker || {}).some(answeredRecord)
 +);
@@ -330,6 +333,7 @@ index 56e95930f..1e0fe9c4d 100644
 +  ['warmup', 'classwork', 'practice', 'dol'].includes(sectionKey)
 +  && hasOnlyRecoveryWork(record)
 +  && !completedSectionRecoveries(record.recoveryForAssignment)[sectionKey]
++  && !heldSectionRecoveries(record.recoveryForAssignment)[sectionKey]
 +  && !partIndices.some((index) => overrides?.[index]?.active === true)
 +);
 diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
@@ -356,7 +360,7 @@ index 8b85d6788..9e6de54ec 100644
                  if (!confirmed) return;
                  run(async () => {
 diff --git a/src/classroomGradeSyncUi.js b/src/classroomGradeSyncUi.js
-index dbc41d708..0f4d9e63c 100644
+index dbc41d708..72a0a4424 100644
 --- a/src/classroomGradeSyncUi.js
 +++ b/src/classroomGradeSyncUi.js
 @@ -1,3 +1,4 @@
@@ -390,7 +394,7 @@ index dbc41d708..0f4d9e63c 100644
 +    challengeCredit: student?.warmupChallengeByAssignment?.[id] || null,
 +  })).length;
 +  if (!n) return '';
-+  return `${n} student${n === 1 ? ' has' : 's have'} only a completed Recovery on this assignment: the parts they did not answer are left blank, not sent as 0.`;
++  return `${n} student${n === 1 ? ' has' : 's have'} only a Recovery on this assignment: the parts they did not answer are left blank, not sent as 0.`;
 +}
 diff --git a/src/platform/gradeTransfer/gradeTransferModel.js b/src/platform/gradeTransfer/gradeTransferModel.js
 index 2519c7452..89d447381 100644
@@ -437,7 +441,7 @@ index 568255910..2959334b1 100644
          sharedDistrictIds,
          confirmedSnapshots: history.filter((item) => item.uploadConfirmedAt),
 diff --git a/src/platform/grading/canonicalGradeProjection.js b/src/platform/grading/canonicalGradeProjection.js
-index 127982a40..2b04d51c5 100644
+index 127982a40..ed01193cc 100644
 --- a/src/platform/grading/canonicalGradeProjection.js
 +++ b/src/platform/grading/canonicalGradeProjection.js
 @@ -1,7 +1,8 @@
@@ -446,11 +450,11 @@ index 127982a40..2b04d51c5 100644
  import { splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
  import { projectSectionRecoveryForAssignment } from './sectionRecoveryGrades.js';
 -import { completedSectionRecoveries, heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
-+import { heldSectionRecoveries, isPartLeftBlankAfterRecovery } from '../../../functions/shared/sectionRecoveryProjection.mjs';
++import { hasOnlyRecoveryWork, heldSectionRecoveries, isPartLeftBlankAfterRecovery } from '../../../functions/shared/sectionRecoveryProjection.mjs';
  
  export const ASSIGNMENT_GRADE_OVERRIDE_KEY = '__assignment';
  
-@@ -122,11 +123,15 @@ export const recoveryHoldFor = ({ student = null, assignment = null, sectionKey
+@@ -122,11 +123,22 @@ export const recoveryHoldFor = ({ student = null, assignment = null, sectionKey
    return held.includes(key) ? { sections: [key] } : null;
  };
  
@@ -460,18 +464,25 @@ index 127982a40..2b04d51c5 100644
 -  && !student?.warmupChallengeByAssignment?.[assignmentId]
 -);
 +/** True when this part is left blank for this student: only a Recovery is on record. */
-+export const isSectionLeftBlankAfterRecovery = ({ student, assignment, sectionKey }) => isPartLeftBlankAfterRecovery({
-+  sectionKey,
-+  partIndices: projectCurrentAssignmentContent(assignment).entries.filter((entry) => entry.logicalRole === sectionKey).map((entry) => entry.storageIndex),
-+  recoveryForAssignment: student?.sectionRecoveryByAssignment?.[assignment?.id] || null,
-+  tracker: student?.gradesByAssignment?.[assignment?.id] || null,
-+  challengeCredit: student?.warmupChallengeByAssignment?.[assignment?.id] || null,
-+  overrides: student?.teacherGradeOverridesByAssignment?.[assignment?.id] || null,
-+});
++export const isSectionLeftBlankAfterRecovery = ({ student, assignment, sectionKey }) => {
++  const record = {
++    recoveryForAssignment: student?.sectionRecoveryByAssignment?.[assignment?.id] || null,
++    tracker: student?.gradesByAssignment?.[assignment?.id] || null,
++    challengeCredit: student?.warmupChallengeByAssignment?.[assignment?.id] || null,
++  };
++  // Asked first: the lesson's content is only read for a student it can apply to.
++  if (!hasOnlyRecoveryWork(record)) return false;
++  return isPartLeftBlankAfterRecovery({
++    ...record,
++    sectionKey,
++    partIndices: projectCurrentAssignmentContent(assignment).entries.filter((entry) => entry.logicalRole === sectionKey).map((entry) => entry.storageIndex),
++    overrides: student?.teacherGradeOverridesByAssignment?.[assignment?.id] || null,
++  });
++};
  
  /**
   * Canonical grade presentation shared by the teacher gradebook and TEAMS.
-@@ -208,10 +213,9 @@ export const canonicalPresentedSectionGrade = ({
+@@ -208,10 +220,9 @@ export const canonicalPresentedSectionGrade = ({
    // assignment override may create a canonical score without student evidence.
    if (!tracker) return null;
    if (section.excused === true) return null;
@@ -485,12 +496,26 @@ index 127982a40..2b04d51c5 100644
    return section.score ?? null;
  };
  
+diff --git a/tests/platform/classroomReconcileRuns.test.mjs b/tests/platform/classroomReconcileRuns.test.mjs
+index d92adb179..d0eaa187b 100644
+--- a/tests/platform/classroomReconcileRuns.test.mjs
++++ b/tests/platform/classroomReconcileRuns.test.mjs
+@@ -277,7 +277,8 @@ test('a Retry on a student with no work answers on the row, and only on a row th
+   const row = runtime.noWorkRetryRow({ stage: 'manual-retry', progress: { attempted: 0, total: 4 }, clearedErrors: { error: 'cleared' } });
+   assert.deepEqual(row, {
+     error: 'cleared', status: 'skipped-no-work', stage: 'manual-retry', grade: null, attempted: 0, total: 4,
+-    isFinal: false, studentVisible: false, returnedToStudent: false, message: runtime.CLASSROOM_NO_WORK_MESSAGE,
++    isFinal: false, studentVisible: false,
++    leftBlankAfterRecovery: false, returnedToStudent: false, message: runtime.CLASSROOM_NO_WORK_MESSAGE,
+   });
+   // In the monitor: said plainly, with why, and no longer offered to "Retry all".
+   assert.equal(gradeSyncStatusLabel(row), 'No work yet: Missing in Classroom');
 diff --git a/tests/platform/recoveryOnlyBlankEverywhere.test.mjs b/tests/platform/recoveryOnlyBlankEverywhere.test.mjs
 new file mode 100644
-index 000000000..ded135c52
+index 000000000..46dd2675e
 --- /dev/null
 +++ b/tests/platform/recoveryOnlyBlankEverywhere.test.mjs
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,209 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +
@@ -658,8 +683,47 @@ index 000000000..ded135c52
 +  });
 +  const classwork = units.flatMap((unit) => unit.sectionUnits || [unit]).find((unit) => unit.sectionKey === 'classwork');
 +  assert.deepEqual(classwork.problems.map((problem) => problem.reason), ['Only a Recovery is on record: left blank, no zero sent']);
-+  assert.match(recoveryOnlyBlankNotice([student], 'A1'), /^1 student has only a completed Recovery/);
++  assert.match(recoveryOnlyBlankNotice([student], 'A1'), /^1 student has only a Recovery/);
 +  assert.equal(recoveryOnlyBlankNotice([{ ...student, gradesByAssignment: { A1: { 1: answered(1, 'attempted') } } }], 'A1'), '');
++});
++
++/** One student with these grade-document fields, through the final cutoff. */
++async function oneAtFinal(extra, afterwards = null) {
++  const db = classFixture({ students: { s: null } });
++  const googleFor = { s: fakeGoogle({ states: { 'cw-warmup': 'TURNED_IN', 'cw-classwork': 'TURNED_IN' } }) };
++  const write = (fields) => writeGrades({ db, google: googleFor.s, studentId: 's', change: (grades) => ({ ...grades, ...structuredClone(fields) }) });
++  await write(extra);
++  googleFor.s.calls.length = 0;
++  db.store.set('assignments/A1', { ...db.data('assignments/A1'), dueAt: iso(-2 * DAY), lateDueAt: iso(-60_000) });
++  await dueDateScheduler(db);
++  await releaseQueue({ db, googleFor });
++  if (afterwards) await write(afterwards);
++  return { db, sent: patched(googleFor.s) };
++}
++const held = { A1: { warmup: { ...recovery.A1.warmup, status: 'held', rawScore: null } } };
++
++test('a Recovery held for the teacher leaves the other parts blank, before and after it is settled', async () => {
++  const { db, sent } = await oneAtFinal({ sectionRecoveryByAssignment: held }, { sectionRecoveryByAssignment: recovery });
++  assert.deepEqual(sent.classwork, []);
++  assert.equal(row(db, 's', 'classwork').grade, null);
++  assert.match(row(db, 's', 'classwork').message, /left blank/);
++});
++
++test('a teacher’s section zero on the untouched part is sent', async () => {
++  const zero = { active: true, score: 0, persistent: true, source: 'teacher-section-zero' };
++  const { sent } = await oneAtFinal({ sectionRecoveryByAssignment: recovery, teacherGradeOverridesByAssignment: { A1: { 1: zero, 2: zero } } });
++  assert.deepEqual(sent.classwork, [0]);
++});
++
++test('a Live Challenge Warm-Up result is work of the student’s own, so zeros go as before', async () => {
++  const { sent } = await oneAtFinal({ sectionRecoveryByAssignment: recovery, warmupChallengeByAssignment: { A1: { roundsAvailable: 5, correct: 4 } } });
++  assert.deepEqual(sent.classwork, [0]);
++});
++
++test('a teacher’s grade for the whole assignment is sent to every part', async () => {
++  const { db } = await oneAtFinal({ sectionRecoveryByAssignment: recovery, teacherGradeOverridesByAssignment: { A1: { __assignment: { active: true, score: 70 } } } });
++  // Sent when the teacher gave it, and still what the row says after the cutoff.
++  assert.equal(row(db, 's', 'classwork').grade, 70);
 +});
 diff --git a/tests/platform/recoveryWithoutOwnAnswers.test.mjs b/tests/platform/recoveryWithoutOwnAnswers.test.mjs
 index 30ea9f821..382c6aa84 100644
