@@ -295,6 +295,20 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The levels fill in, cut a third time (`claude/lane-demo-school-administrator` at `96ec89f4e`): TAKE
+
+`LEVELS-FILL-IN` (`371d44f4b91b`, tree `1a50fbb415dd`) and `REVIEW-NEVER-REPEATS-A-SKILL-TEST` (`e00dd2c10143`, tree `535e42c304af`), on the fourth set as before. Trees match; ledger 0 after each; lint 0. **This replaces my TAKE below, on `0ab5e16d8589`: do not use that cut.**
+
+**What I missed.** That cut turned `profileContract.test.mjs` red, and I had not run that file. It reads whole folders and names no single source file, so my way of choosing tests passed over it. The lane's full run found it. From now on I also run every test that reads a folder.
+
+- **The fix:** the sentence "This student's lessons could not be counted." now travels with the counts, and `instructionalGroups.js` is back to what EV-2 has. Nothing else in the code differs from the cut I read. `profileContract.test.mjs` is red on the old cut and green on this one.
+- **The new test is a real one:** it asks for the group's reason. It goes red with the sentence taken out in either of the two places the reason needs it.
+- **One small gap, not a reason to wait:** the Learning Profile and the badge read the same sentence from `NOT_COUNTED.whatALevelNeeds`. With that line taken out no test goes red, and the Learning Profile would say "Not enough is counted yet." It was so in the last cut too. One line in the same test would hold it.
+- **Switch off:** the built files are the same as before the patch, and no first load changes.
+- **Ran:** 4,535 platform tests in 437 files, 1 fail: the lesson draft test, which needs a package this container does not have and fails here on main too.
+
+**Not run again:** the browser and speed checks of the last cut, since only where one sentence is read has changed.
+
 ### Four small administrator patches on next main (`claude/lane-demo-school-administrator`, `administrator-small-patches/on-next-main/`): TAKE all four
 
 On `54ecf00dcb` with the two My Math Path patches (tree `ce78330ca70a`): `CLASSES-BEFORE-REPAIRS-2` (`167c16fa13a8`), `MAINTENANCE-BOX` (`adc04cf22c7a`), `DELETE-BEHIND-MORE` (`733b29fec926`), `COVERAGE-TABLE-PLAIN-WORDS` (`0316ec7467ff`). Every tree matches, ending at `56bc367aa616`. Ledger 0 after each, lint 0.
