@@ -18,7 +18,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_NAMES, SharedSettingsError, districtSettingsPath } from '../../functions/shared/sharedSettingsDocs.mjs';
-import { differingFields, documentHash, readSettingsCopyPlan, settingsCopyDocuments, typedProblems } from '../../scripts/lib/districtSettingsCopy.mjs';
+import { compareSentence, differingFields, documentHash, readSettingsCopyPlan, settingsCopyDocuments, typedProblems } from '../../scripts/lib/districtSettingsCopy.mjs';
 import { DISTRICT_SETTINGS_DOCS, PLATFORM_SETTINGS_DOCS } from './tenancy/tenancyInventory.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -136,4 +136,16 @@ test('the plan fingerprint holds the project: the same documents, read for anoth
   assert.match(one.fingerprint, /^[0-9a-f]{64}$/);
   assert.equal((await readSettingsCopyPlan({ db, district: 'made-up-isd', project: 'demo-a' })).fingerprint, one.fingerprint, 'the same project, the same plan');
   assert.notEqual((await readSettingsCopyPlan({ db, district: 'made-up-isd', project: 'demo-b' })).fingerprint, one.fingerprint, 'another project, another plan');
+});
+
+test('the compare says "Nothing differs" only when nothing is left to copy, none differs, and no copy stands where the shared document is gone', async () => {
+  const snapshot = (data) => ({ exists: data !== undefined, data: () => data });
+  const planOf = (documents) => readSettingsCopyPlan({ db: { doc: (place) => ({ path: place }), getAll: async (...refs) => refs.map((ref) => snapshot(documents[ref.path])) }, district: 'made-up-isd', project: 'demo-a' });
+  const said = async (documents) => compareSentence((await planOf(documents)).entries);
+  const OWN = 'districts/made-up-isd/settings/classSchedule';
+  assert.equal(await said({}), 'Nothing differs.', 'neither place has any');
+  assert.equal(await said({ 'settings/classSchedule': { a: 1 }, [OWN]: { a: 1 } }), 'Nothing differs.');
+  assert.equal(await said({ 'settings/classSchedule': { a: 1 } }), 'SOMETHING DIFFERS: not copied: classSchedule.');
+  assert.equal(await said({ 'settings/classSchedule': { a: 1 }, [OWN]: { a: 2 }, 'settings/classPacing': { b: 1 } }), 'SOMETHING DIFFERS: not copied: classPacing; differ: classSchedule.');
+  assert.equal(await said({ [OWN]: { a: 1 } }), 'SOMETHING DIFFERS: copied, and the shared document is gone: classSchedule.');
 });

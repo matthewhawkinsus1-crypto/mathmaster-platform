@@ -184,6 +184,7 @@ const TRIGGERS = Object.freeze({
   absorbSharedStudentControls: { fn: () => fns.absorbSharedStudentControls, event: assignmentEvent },
   expediteCheckpointsOnSectionClose: { fn: () => fns.expediteCheckpointsOnSectionClose, event: assignmentEvent },
   countReleasedResults: { fn: () => fns.countReleasedResults, event: assignmentEvent },
+  writeLessonRules: { fn: () => fns.writeLessonRules, event: assignmentEvent },
   updateMyMathPathMasteryFromEvidence: { fn: () => fns.updateMyMathPathMasteryFromEvidence, event: evidenceEvent },
   archiveStudentPresenceSession: { fn: () => fns.archiveStudentPresenceSession, event: presenceEvent },
 });
@@ -235,9 +236,9 @@ before(async () => {
 });
 after(() => { globalThis.fetch = fetchEmulator; });
 
-test('the eight triggers wrapped by withRecordDistrict are the eight this suite runs', () => {
+test('the nine triggers wrapped by withRecordDistrict are the nine this suite runs', () => {
   const wrapped = Object.keys(TRIGGERS).sort();
-  assert.equal(wrapped.length, 8);
+  assert.equal(wrapped.length, 9);
   for (const name of wrapped) assert.equal(typeof TRIGGERS[name].fn()?.run, 'function', `${name} is a deployed trigger`);
 });
 
@@ -334,6 +335,20 @@ const OUTCOMES = {
     },
   },
   countReleasedResults: {
+    switchesOff: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
+    },
+  },
+  writeLessonRules: {
     switchesOff: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
@@ -524,6 +539,7 @@ test('K2: a published assignment (its classes, no owner) runs as its classes\' d
     queueReleasedAssessmentGrades: TRIGGERS.queueReleasedAssessmentGrades.fn(),
     expediteCheckpointsOnSectionClose: TRIGGERS.expediteCheckpointsOnSectionClose.fn(),
     countReleasedResults: TRIGGERS.countReleasedResults.fn(),
+    writeLessonRules: TRIGGERS.writeLessonRules.fn(),
     shadowAssignmentKeys: fns.shadowAssignmentKeys ?? functionsRequire('./entry.js').shadowAssignmentKeys,
     absorbSharedStudentControls: TRIGGERS.absorbSharedStudentControls.fn(),
   };
@@ -677,6 +693,40 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
     for (const mode of ['on', 'as shipped', 'two known']) Object.assign(expected, { [`${name} ${mode} none`]: 'A', [`${name} ${mode} B`]: 'A', [`${name} ${mode} unknown`]: 'A', [`${name} ${mode} none, no class`]: mode === 'two known' ? 'none' : 'A' });
   }
   assert.deepEqual(outcomes, expected);
+});
+
+test('writeLessonRules, switched on, against the real database: the class\'s rules as they stood when the lesson was given, once, and the lesson keeps its district', async () => {
+  const lesson = { title: 'Slope', assignedClassIds: ['class.one'], [DISTRICT_FIELD]: A };
+  const settings = 'classTeachingSettings/class.one';
+  const seed = async (more = {}) => {
+    await clearEmulator();
+    await seedEmulator(db, {
+      'classes/class.one': { name: 'A class', teacherOfRecord: 'rowan.teacher@example.test', [DISTRICT_FIELD]: A },
+      [settings]: { classId: 'class.one', values: { latePointsEachDay: 20 }, revision: 2, updatedAt: '2027-01-12T09:00:00.000Z', [DISTRICT_FIELD]: A },
+      [`${settings}/changes/000001`]: { revision: 1, at: '2027-01-04T15:00:00.000Z', changes: [{ id: 'latePointsEachDay', from: null, to: 10 }], [DISTRICT_FIELD]: A },
+      [`${settings}/changes/000002`]: { revision: 2, at: '2027-01-12T09:00:00.000Z', changes: [{ id: 'latePointsEachDay', from: 10, to: 20 }], [DISTRICT_FIELD]: A },
+      'assignments/rules-lesson': lesson, ...more,
+    }, { project: PROJECT });
+  };
+  const ref = db.doc('assignments/rules-lesson');
+  const give = async (time) => fns.writeLessonRules.run({ params: { assignmentId: 'rules-lesson' }, time, data: { before: heldSnapshot(ref.path, { ...lesson, assignedClassIds: [] }), after: await ref.get() } });
+  const copy = (time, points) => ({ byClassId: { 'class.one': { version: 1, givenAt: time, rules: { latePointsEachDay: points, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, latePassSections: 'both' } } } });
+  await seed();
+  await give('2027-01-11T15:00:00.000Z');
+  assert.deepEqual((await ref.get()).data(), lesson, 'off, as shipped: nothing is written');
+  globalThis.__LESSON_RULES__ = true;
+  try {
+    await give('2027-01-11T15:00:00.000Z');
+    const given = { ...lesson, lessonRules: copy('2027-01-11T15:00:00.000Z', 10) };
+    assert.deepEqual((await ref.get()).data(), given, 'the 20 was chosen the day after');
+    await give('2027-01-13T15:00:00.000Z');
+    assert.deepEqual((await ref.get()).data(), given, 'a copy is written once');
+    await seed();
+    await give('2027-01-13T15:00:00.000Z');
+    assert.deepEqual((await ref.get()).data().lessonRules, copy('2027-01-13T15:00:00.000Z', 20));
+  } finally {
+    delete globalThis.__LESSON_RULES__;
+  }
 });
 
 test('why the stamp is on ask-teacher questions alone: it lasts through the app\'s own later writes to a question (updates), and a whole save like a heartbeat\'s takes it off', async () => {

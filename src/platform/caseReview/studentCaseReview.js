@@ -192,6 +192,10 @@ export const buildStudentCaseReview = ({
   caseEvidence = null,
   caseEvidenceError = '',
   extensionGrants = undefined,
+  // The change history of the student's own controls, and their reward
+  // grants: why a last day moved (laterDate.js). undefined = not loaded.
+  overrideEvents = undefined,
+  rewardGrants = undefined,
   // The student's stored teacher signals (grades/{student}/attemptSignals);
   // undefined = not loaded.
   attemptSignals = undefined,
@@ -254,6 +258,8 @@ export const buildStudentCaseReview = ({
       // (with a pre-#415 extension's reasons kept for staff, for the fallback below).
       studentOverride: staffOverrideEntryFor(assignment, student?.id),
       extensionGrants,
+      overrideEvents,
+      rewardGrants,
       recovery: student?.sectionRecoveryByAssignment?.[row.assignmentId] || null,
       challenge: student?.warmupChallengeByAssignment?.[row.assignmentId] || null,
       nowValue: now,
@@ -275,6 +281,7 @@ export const buildStudentCaseReview = ({
       classDueAtMs: row.classDueAtMs,
       individualizedDueAtMs: row.individualizedDue?.dueAtMs ?? null,
       attendanceExtension: completion.reopened.attendanceExtension,
+      laterDate: completion.reopened.laterDate,
       finalAtMs: row.effectiveFinalAtMs,
       completedAtMs: completion.completedAt?.atMs ?? null,
       completedAtProvenance: completion.completedAt?.provenance ?? CASE_PROVENANCE.NOT_RECORDED,

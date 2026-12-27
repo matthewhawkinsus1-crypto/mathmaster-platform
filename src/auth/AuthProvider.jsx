@@ -117,9 +117,13 @@ export function AuthProvider({ children }) {
 
     if (resolvingRef.current === firebaseUser.uid) return;
     resolvingRef.current = firebaseUser.uid;
+    // Somebody else signed in, or this one signed out, during a wait below: the
+    // page and its sign-in are no longer theirs, so what comes back is dropped.
+    const hasLeft = () => resolvingRef.current !== firebaseUser.uid;
 
     try {
       let { claims } = await firebaseUser.getIdTokenResult();
+      if (hasLeft()) return;
       let resolution;
       markStartupStage('claims');
 
@@ -129,6 +133,7 @@ export function AuthProvider({ children }) {
       // access is never trusted merely because an older token says teacher.
       if (!claims.role || claims.role === 'teacher') {
         resolution = await resolveSignedInRole();
+        if (hasLeft()) return;
         if (resolution.needsLink) {
           markStartupStage('role', 'needs-link');
           setState({
@@ -140,6 +145,7 @@ export function AuthProvider({ children }) {
         }
         markStartupStage('role');
         ({ claims } = await firebaseUser.getIdTokenResult(true));
+        if (hasLeft()) return;
       }
 
       if (!claims.role) {
@@ -156,6 +162,7 @@ export function AuthProvider({ children }) {
         rememberDevice: readRememberDevice(),
       })) {
         await promoteTemporaryClassroomStudentSession();
+        if (hasLeft()) return;
       }
 
       writeLoginHints({ role: claims.role });
@@ -163,6 +170,7 @@ export function AuthProvider({ children }) {
       sessionUidRef.current = firebaseUser.uid;
       setState({ status: 'ready', session: toSession(firebaseUser, claims, resolution), linkRequest: null });
     } catch (caught) {
+      if (hasLeft()) return;
       console.error('Could not establish the MathMaster session:', caught);
       markStartupStage('session-failed', caught?.code);
       resolvingRef.current = null;

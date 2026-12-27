@@ -53,7 +53,7 @@ const READY_FACTS = () => ({
   others: [],
   completeness: { handedIn: false, problems: [], minutesOld: 0, report: { countedAt: '2026-12-11T08:00:00.000Z', collections: [{ collection: 'classJoinCodes', none: 0 }, { collection: 'classes', none: 0 }, { collection: 'grades', none: 0 }] } },
   settings: [{ name: 'classSchedule', to: 'districts/district-a/settings/classSchedule', status: COPY_STATUS.EQUAL, differingFields: [] }, { name: 'gradingPeriods', to: 'x', status: COPY_STATUS.NO_SOURCE, differingFields: [] }],
-  switches: { tenancy: { stampNewWrites: false, claimRequired: false, refuseInactiveDistrict: false, dualWriteDistrictSettings: true }, outsideIds: { lookup: false }, schools: { records: false } },
+  switches: { tenancy: { stampNewWrites: false, claimRequired: false, refuseInactiveDistrict: false, dualWriteDistrictSettings: true }, outsideIds: { lookup: false }, schools: { records: false }, browser: { BROWSER_CARRIES_DISTRICT: true, OWN_SETTINGS: 'saveBoth' } },
   accounts: { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 20 }) },
   rulesFlag: { exists: false },
   known: { known: true },
@@ -228,13 +228,47 @@ test('4. the settings copy is ready only while the server writes both copies (KG
     assert.equal(readinessReport(judged).ready, false);
   }
   // Expected on (the released code, named with --expect): judged by that; a checkout that differs shows on line 5.
+  facts.district = CURRENT_DISTRICT_ID;
   facts.expect = { dualWriteDistrictSettings: true, readDistrictSettings: true };
   assert.equal(topic(readinessLines(facts), 'settings copy').status, 'ready');
   // Not copied yet, and dual writes off: both are said.
   delete facts.expect;
   facts.settings = [{ name: 'classSchedule', status: COPY_STATUS.TO_COPY, differingFields: [] }];
   const both = topic(readinessLines(facts), 'settings copy');
-  assert.deepEqual([both.status, both.why], ['not ready', 'not copied: classSchedule; and dualWriteDistrictSettings is off: copy only once the server writes both copies']);
+  assert.deepEqual([both.status, both.why], ['not ready', 'not copied: classSchedule; and dualWriteDistrictSettings is off: copy only once the server and the screens write both copies']);
+});
+
+test('4. the settings copy is not ready while the screens save the shared documents only', () => {
+  const ONLY = 'every settings document the program copies is there and equal to its source, '
+    + 'but OWN_SETTINGS is off in this checkout, so the screens save the shared documents only: the next change is written to the shared document only, and the district\'s copy then differs. '
+    + 'Release OWN_SETTINGS \'saveBoth\' first, then copy, then check';
+  const lineOf = (change) => {
+    const facts = READY_FACTS();
+    facts.switches.browser.OWN_SETTINGS = 'off';
+    change(facts);
+    const { status, why } = topic(readinessLines(facts), 'settings copy');
+    return [status, why];
+  };
+  assert.deepEqual(lineOf(() => {}), ['noted', ONLY]);
+  assert.deepEqual(lineOf((facts) => { delete facts.switches.browser; }), ['noted', ONLY], 'a checkout that does not say counts as off');
+  assert.deepEqual(lineOf((facts) => { facts.expect = { readDistrictSettings: true }; }), ['not ready', ONLY]);
+  assert.deepEqual(lineOf((facts) => { facts.settings[0].status = COPY_STATUS.TO_COPY; }),
+    ['not ready', 'not copied: classSchedule; and OWN_SETTINGS is off in this checkout, so the screens save the shared documents only: copy only once the server and the screens write both copies']);
+  // The screens already read the copies, and the server does not write them: not ready.
+  assert.equal(lineOf((facts) => { facts.switches.browser.OWN_SETTINGS = 'readOwn'; facts.switches.tenancy.dualWriteDistrictSettings = false; })[0], 'not ready');
+  for (const position of ['saveBoth', 'readOwn']) assert.equal(lineOf((facts) => { facts.switches.browser.OWN_SETTINGS = position; })[0], 'ready');
+});
+
+test('4. another district\'s settings are its own, compared with nothing once both the server and the screens read them', () => {
+  const facts = READY_FACTS();
+  facts.district = 'district-b';
+  facts.settings = [{ name: 'classSchedule', status: COPY_STATUS.TO_COPY, differingFields: [] }, { name: 'gradingPeriods', status: COPY_STATUS.DIFFERS, differingFields: ['year'] }];
+  assert.equal(topic(readinessLines(facts), 'settings copy').status, 'not ready', 'the server still reads the shared documents');
+  facts.expect = { readDistrictSettings: true };
+  const line = topic(readinessLines(facts), 'settings copy');
+  assert.deepEqual([line.status, line.why], ['noted', 'this district keeps its own settings, and the shared documents are another district\'s: nothing to compare. Not set, so the built-in ones are used: classSchedule']);
+  facts.settings[0].status = COPY_STATUS.EQUAL;
+  assert.match(topic(readinessLines(facts), 'settings copy').why, /Every one is set$/);
 });
 
 test('5 and 7. without --expect, the switches and the rules flag are noted, not judged', () => {

@@ -34,6 +34,7 @@ import { fileURLToPath } from 'node:url';
 
 import { sharedSettingsDocs, sharedSettingsPath, DISTRICT_SETTINGS_PLACES } from '../../functions/shared/sharedSettingsDocs.mjs';
 import { DISTRICT_FIELD, districtTenancy, setOnlyKnownDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
@@ -456,22 +457,53 @@ test('READ ON: the district is requestDistrict()\'s: the current district for ev
   assert.deepEqual(served.reads(), [['get', own, []]]);
 });
 
-test('READ ON: a district with no copy reads the shared document, and the fall-back is logged with the district and document only', async () => {
+test('READ ON: the shared documents\' own district, with no copy, reads the shared document, and the fall-back is logged with the district and document only', async () => {
   await wrapper.sharedSettingsBound();
+  assert.equal(CURRENT, CURRENT_DISTRICT_ID, 'the district the shared documents belong to');
   const db = recordingDb({ present: (where) => !where.startsWith('districts/') });
-  const { lines, result } = await logged(() => withSwitches(ON, () => inDistrict('district-b', async () => [
+  const { lines, result } = await logged(() => withSwitches(ON, async () => [
     (await wrapper.getSharedSetting(db, 'gradingPeriods')).data(),
     (await wrapper.txGetSharedSetting(db, db.transaction, 'familyMessaging')).data(),
-  ])));
+  ]));
   assert.deepEqual(result, [{ from: 'settings/gradingPeriods' }, { from: 'disciplineStatus/familyMessaging' }]);
   assert.deepEqual(db.reads(), [
-    ['get', 'districts/district-b/settings/gradingPeriods', []], ['get', 'settings/gradingPeriods', []],
-    ['tx.get', 'districts/district-b/status/familyMessaging', []], ['tx.get', 'disciplineStatus/familyMessaging', []],
+    ['get', `districts/${CURRENT}/settings/gradingPeriods`, []], ['get', 'settings/gradingPeriods', []],
+    ['tx.get', `districts/${CURRENT}/status/familyMessaging`, []], ['tx.get', 'disciplineStatus/familyMessaging', []],
   ], 'its own copy first, then the shared one');
   assert.deepEqual(lines.info.map(([, details]) => details), [
-    { event: 'sharedSettingsFallback', district: 'district-b', document: 'gradingPeriods' },
-    { event: 'sharedSettingsFallback', district: 'district-b', document: 'familyMessaging' },
+    { event: 'sharedSettingsFallback', district: CURRENT, document: 'gradingPeriods' },
+    { event: 'sharedSettingsFallback', district: CURRENT, document: 'familyMessaging' },
   ], 'the district and the document: never a person');
+});
+
+test('READ ON: a record whose district is missing, null or an empty text is served with the first district\'s settings, while one district is known', async () => {
+  await wrapper.sharedSettingsBound();
+  const own = `districts/${CURRENT}/settings/classSchedule`;
+  for (const label of [undefined, null, '']) {
+    const db = recordingDb();
+    // eslint-disable-next-line no-await-in-loop
+    const from = await withSwitches(ON, () => inDistrict(label, async () => (await wrapper.getSharedSetting(db, 'classSchedule')).data().from));
+    assert.equal(from, own, `district ${JSON.stringify(label)}`);
+    const bare = recordingDb({ present: (where) => !where.startsWith('districts/') });
+    // eslint-disable-next-line no-await-in-loop
+    const { result } = await logged(() => withSwitches(ON, () => inDistrict(label, async () => (await wrapper.getSharedSetting(bare, 'classSchedule')).data().from)));
+    assert.equal(result, 'settings/classSchedule', 'and the shared one while it has no copy');
+  }
+});
+
+test('READ ON: any other district with no copy gets a missing document, for every one of the ten, and the shared one is never read', async () => {
+  await wrapper.sharedSettingsBound();
+  for (const [name, place] of Object.entries(DISTRICT_SETTINGS_PLACES)) {
+    const own = `districts/district-b/${place}/${name}`;
+    const db = recordingDb({ present: (where) => !where.startsWith('districts/') });
+    // eslint-disable-next-line no-await-in-loop
+    const { lines, result } = await logged(() => withSwitches(ON, () => inDistrict('district-b', async () => [
+      await wrapper.getSharedSetting(db, name), await wrapper.txGetSharedSetting(db, db.transaction, name), await sharedSettingsDocs(db).get(name),
+    ])));
+    assert.deepEqual(result.map((snapshot) => [snapshot.exists, snapshot.data()]), [[false, undefined], [false, undefined], [false, undefined]], name);
+    assert.deepEqual(db.reads(), [['get', own, []], ['tx.get', own, []], ['get', own, []]], name);
+    assert.deepEqual(lines.info[0][1], { event: 'districtSettingsMissing', district: 'district-b', document: name });
+  }
 });
 
 test('two districts\' requests at once each read their own copy', async () => {
@@ -493,14 +525,14 @@ test('DUAL WRITE ON: one batch of the district\'s copy and the shared document, 
   await wrapper.sharedSettingsBound();
   const value = { mode: 'live' };
   for (const [name, options, own, shared] of [
-    ['familyMessaging', { merge: true }, 'districts/district-a/status/familyMessaging', 'disciplineStatus/familyMessaging'],
-    ['teamsNotices', undefined, 'districts/district-a/status/teamsNotices', 'disciplineStatus/teamsNotices'],
-    ['disciplineForm', { merge: true }, 'districts/district-a/status/disciplineForm', 'disciplineStatus/form'],
+    ['familyMessaging', { merge: true }, `districts/${CURRENT}/status/familyMessaging`, 'disciplineStatus/familyMessaging'],
+    ['teamsNotices', undefined, `districts/${CURRENT}/status/teamsNotices`, 'disciplineStatus/teamsNotices'],
+    ['disciplineForm', { merge: true }, `districts/${CURRENT}/status/disciplineForm`, 'disciplineStatus/form'],
   ]) {
     const db = recordingDb();
     const args = options ? [value, options] : [value];
     // eslint-disable-next-line no-await-in-loop
-    const answer = await withSwitches(ON, () => inDistrict('district-a', () => wrapper.setSharedSetting(db, name, ...args)));
+    const answer = await withSwitches(ON, () => wrapper.setSharedSetting(db, name, ...args));
     assert.equal(answer, `wrote ${own}`, 'the district\'s write result is the answer');
     assert.deepEqual(db.reads(), [['batch.set', own, args], ['batch.set', shared, args], ['commit', [own, shared]]], `${name}: one batch, nothing written alone`);
     const [first, second] = db.reads();
@@ -513,11 +545,26 @@ test('DUAL WRITE ON: a failed batch is the write\'s failure, and nothing is writ
   await wrapper.sharedSettingsBound();
   const refused = new Error('unavailable');
   const db = recordingDb({ failCommit: refused });
-  const { lines } = await logged(() => withSwitches(ON, () => inDistrict('district-a', () => assert.rejects(
+  const { lines } = await logged(() => withSwitches(ON, () => assert.rejects(
     wrapper.setSharedSetting(db, 'teamsNotices', { mode: 'off' }), (error) => error === refused,
-  ))));
+  )));
   assert.deepEqual(db.reads().filter(([kind]) => kind === 'set'), [], 'no write outside the batch');
   assert.deepEqual(lines.error, [], 'the caller has the error; nothing else is logged');
+});
+
+test('BOTH ON: any other district\'s write goes to its own copy alone, with the very value and options; the shared one is not its to change', async () => {
+  await wrapper.sharedSettingsBound();
+  const value = { mode: 'live' };
+  for (const [name, options] of [['familyMessaging', { merge: true }], ['teamsNotices', undefined], ['disciplineForm', { merge: true }]]) {
+    const db = recordingDb();
+    const args = options ? [value, options] : [value];
+    // eslint-disable-next-line no-await-in-loop
+    const answer = await withSwitches(ON, () => inDistrict('district-a', () => wrapper.setSharedSetting(db, name, ...args)));
+    const own = `districts/district-a/status/${name}`;
+    assert.equal(answer, `wrote ${own}`);
+    assert.deepEqual(db.reads(), [['set', own, args]], name);
+    assert.ok(db.reads()[0][2][0] === value, 'the very value');
+  }
 });
 
 test('the read switch counts only with the dual write on: a district\'s copy that writes do not reach would go stale', async () => {

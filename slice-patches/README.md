@@ -2,9 +2,117 @@
 
 Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing here is merged, deployed, or run against any Firebase project. Emulators only. No pull request.
 
-## The district set on `main` `7205e19b49f0`: R6, R5 and R7 with one known district still served (GATED GREEN, 2026-12-27)
+## The district set on next `main` `54ecf00dc`: R6, R5 and R7 (GATED GREEN, 2026-12-27)
 
-This is the current cut. Every older section below is history. Everything here is on this branch as commits (the branch holds the set by a merge) and as patch files in `district-on-main/`.
+This is the current cut. Every older section below is history, the one on `main` `7205e19b49f0` included. Everything here is on this branch as commits (the branch holds the set by a merge) and as patch files in `district-on-next-main/`.
+
+**The ruling this follows (the integrator, 27 December).** While exactly one district is known, whoever can sign in and work today still can on the day each release is live; a missing or empty label counts as that district; once a second district is known, a caller or record with no label is refused. A failed read of the district records is "try again", never "one". `refuseInactiveDistrict` stays off.
+
+**Base.** `f383e5cbca1abda0d3898a1118d9fda593a186b5`, tree `d15d38c7a19ceefd86076c6eabc84cac71209a87`. It is this lane's join of the district claims work (`630dbeb6e4e1`, joined at `126a8e85d265`) with the R3/R4 lane's head `ed4c212c7`, which sits on next `main` `54ecf00dc` and holds R1 to R4: merge commit `2b8805d91`, one ledger commit `460fd65c3`, and one commit that points the joined text at `firestore.rules`. So each patch below assumes on: `stampNewWrites`, `dualWriteDistrictSettings` (R1), `issueDistrictClaim`, `requestDistrictFromAccount` (R2), and what R3 and R4 turn on in that tree; R5 also assumes `scopeJobWalks` (R6); R7 assumes R6 and R5.
+
+| # | Patch (`district-on-next-main/`) | Commit | Tree | sha256 of the patch file |
+|---|---|---|---|---|
+| 1 | `1-R6.patch` (`scopeJobWalks` on; 25 files) | `4fceb776818af20d56d2baf8b0fc95bc40a69828` | `5faec52babfa6a005647ea17ada462fb2ef19d49` | `2728157f4eae2903c0a5da4cbd68e1249c95be30956337af58048b9b948b0d55` |
+| 2 | `2-R6-T.patch` (tests only) | `f635adee0bc9e3ff0c6c4a8d0046332afd85b1ae` | `05010ec4810e20ed8a0c3226297bb73593b831ad` | `2c4170daffc5e1ff94d34a8ba700ec4acb8e50442beb4c665cfea4590e1dbca1` |
+| 3 | `3-GUARD.patch` (the release tool asks for the readiness report) | `aa645fce38af4ba630e3a81ff5b1b64a7789df75` | `c12e91b961e70112995fa2c9812e8fe331ad9ddf` | `75d84a494649de343c05c5e9adb7451239d954f2ed62f21c169a9b24f703580f` |
+| 4 | `4-BASE-SEEDS.patch` (tests only) | `30b90c2212a567b5d17382ac0ca88243bcedaa2f` | `5322817728c4ace29500fd370c55f75b0141de1e` | `2ae5cbc2d5321b99d0ef4f870851c4b10a5c2f6d11f108f8fda9315a7360b629` |
+| 5 | `5-R5.patch` (`claimRequired` on; 207 files, 194 of them tests) | `48cfa8a324d90c0a5f253c0566fd708ba311d03b` | `aee26c0f9aa126dbaf7cd48dd0664bfe4782ad3d` | `364c7c60b478c66a2507102965af7a9682d644620f47bb7ccbb8883081d05267` |
+| 6 | `6-R7.patch` (`knownDistrictsFromRecords` on; 66 files, 55 of them tests) | `e2856d021b20b2ea5e88f83b648fa8cefd1665f3` | `7630a0fae5656946385beadcadc97a6a6f97e53f` | `a9146d905cb73124c0cdd80bf885d1bbec83738b169920c501cfeb2d8fb59a13` |
+| 7 | `7-LEDGER.patch` (ledger records only, so the whole set measures clean from next `main` in one step) | `6a4506f9254b11e5614643b8c8b6fc1032f9cf72` | `ecf5a3dc38a691ffcf0d2b063697d1120ecbf526` | `73b59a74ffe1da40a711e4d4b2fb735ee8b135046ce25cfada5b24fb8a9e3e96` |
+
+**How to rebuild.** `git checkout f383e5cbca1a` (it is reachable from this branch), then `git am --committer-date-is-author-date slice-patches/district-on-next-main/[1-7]-*.patch` in number order; the commits and trees above come out (done twice here, same ids both times).
+
+**Release order: R6, then R5, then R7.** R5's patch is cut on R6 and R7's on R5; they come off in the reverse order.
+
+### What each switch changes in the code the functions load
+
+- **R6:** `functions/shared/districtTenancy.mjs` only (the switch and its comment).
+- **R5:** the switch; `functions/shared/districtTenancy.mjs`, `functions/lib/districtRequest.js` and `functions/lib/districtGuard.js` (a caller with no label is the one known district's, using R2's own helper `functions/lib/oneKnownDistrict.js`; each request carries its own answer to "is one district known", so two requests at once never read each other's, and a failed read of the records reaches the caller as "try again"); `functions/lib/districtStamp.js` (a sign-in with no label never stamps a staff record as naming none); and one operator script, `scripts/lib/recordReadersRewrite.mjs`.
+- **R7:** the switch; `functions/lib/oneKnownDistrict.js` (the helper answers from the active records plus the program's list); `functions/lib/districtRequest.js` (an assignment in no class is the one known district's while one is known); `functions/lib/districtRecords.js` (comment); `scripts/lib/districtReadiness.mjs` (lines 12, 19 and 22 judge a second district by the records, not by the switch alone).
+
+Nothing under `src/`, no rule, no index changes in patches 1 to 7.
+
+### What a person in the current single district sees change: nothing
+
+- Built app: 830 files, every one byte-identical between the base and the end tree (same fixed build stamp). First-load report identical line for line; within baseline.
+- Functions: 287 definitions on next `main`, 287 on the end tree, every definition identical.
+- R2's own sweep (`tests/platform/studentsServedAsBeforeR2.test.mjs`) passes with R5 and R7 on.
+- `tests/platform/noLabelIsTheOneDistrict.test.mjs`: 9 cases in R5, a 10th in R7. Among them: the records cannot be read (the teacher is told to try again; a handler that asks no district still runs); two requests interleaved both ways; the real reader (an active record that is not valid counts as a second district, a record still being set up does not); the answer as seen inside a handler.
+- For audit four, the same three things as before: a teacher with an unverified email and no label is served while one district is known; when the records cannot be read a request is refused with "try again"; a signed-out caller's request reads the `districts` collection once (kept for a minute).
+
+### Tests where a second district now stands in, and tests that needed their seeds or a stand-in
+
+Under the ruling, a test that proved "no label is refused" proves it with a second district known and asserts beside it that the one-district case passes. No test is skipped, none loosened, no baseline raised. The files each patch touches under `tests/`: `district-on-next-main/tests-changed-R6.txt` (21), `tests-changed-R5.txt` (194), `tests-changed-R7.txt` (55).
+
+Three tests that came with next `main` seed records with no district and were red once the walks were scoped; each is mended in the patch that first turns it red, in the test only:
+
+- `tests/platform/recoveryOnlyBlankEverywhere.test.mjs`: stands the walks in as not scoped (R6) and the districts as the program's list (R7).
+- `tests/integration/districtJobs/scheduledRunFailures.test.mjs`: its five seeded items carry the district (R6), and the district's active record is seeded before each case (R7).
+- `tests/platform/districtInactiveRefusal.test.mjs`: its "no label" case runs with a second district known (R5).
+
+### The gate, with numbers (end tree `ecf5a3dc38a6`)
+
+- Platform and tools: 25,038 tests, 25,035 pass, 0 fail, 3 skipped. Lint: exit 0.
+- Both builds exit 0; first load within baseline and unchanged; functions manifest identical to next `main`.
+- Emulator suites: 45 of 45 exit 0, 2,141 tests, 0 fail (among them `test:rules` 590, `test:challenge-finish` 869, `test:callable-boundaries:emulator` 166, `test:district-jobs:emulator` 28, `test:district-readiness:emulator` 13, `test:two-district-rehearsal:emulator` 28).
+- CI job `polish-screens`: its 28 steps, 28 pass (two of them need the job's own `AUDIT_ORIGIN` and were run with it).
+- Switch ledger: the join against `ed4c212c7` and against `54ecf00dc` exit 0; R6 against the base exit 0; R5 against its parent exit 0; R7 against R5 exit 0; the whole set from next `main` `54ecf00dc` in one step exit 0.
+
+How the runs sit on the trees, exactly: the builds, the first load, the functions manifest, `polish-screens` and 44 of the 45 emulator suites ran on the tree one test-file fix earlier (`d6ba2eaef653`); the end tree differs from it in one file, `tests/integration/districtJobs/scheduledRunFailures.test.mjs`, and the one suite that holds that file (`test:district-jobs:emulator`) was run again after the fix: 25 of 25 on BASE-SEEDS, 28 of 28 on R7. Lint and the platform suite were run again on the end tree itself.
+
+### Mutations (each planted fault turned the named test red, then was taken out)
+
+- R5, `noLabelIsTheOneDistrict.test.mjs`: the request never says "try again" (2 fail); the answer taken from the last request handed in rather than this one's (1); an active record that is not valid not counted (1); the student's words changed (1); the request carries no answer of its own (1).
+- R6 and R7, `scheduledRunFailures.test.mjs`: without the district on the seeds, 5 fail on R6; without the district's record, 5 fail on R7 (this is how the fault was found).
+- R6, `recoveryOnlyBlankEverywhere.test.mjs`: without its stand-ins, 7 fail.
+- The mutations of the older cut (the one district never handed in, a failed read taken as "one", the helper giving up under R7, readiness line 22) are in the section below; the code they break is unchanged here.
+
+### NOT RUN
+
+- The full platform suite and the emulator suites on R6, R6-T, the guard, BASE-SEEDS and R5 each alone on this base (the full runs were on the end tree; on R5 the ruling test and 127 tests beside it ran).
+- 44 of the 45 emulator suites, both builds and `polish-screens` on the end tree itself (they ran one test-file fix earlier, as said above).
+- The browser journeys outside `polish-screens` (the built app is byte-identical to the base's).
+- The older cut's mutations again on this base.
+- Nothing was run against any real project. No operator command below was run.
+- The head of this branch itself (the end tree plus these record files) was not gated; the end tree was.
+
+### The operator's steps. Nobody has run these.
+
+File and line are from the end tree; where `main` does not yet hold the line, that is because R1 to R4 and this set are not on `main`.
+
+**The readiness report** (reads only, `scripts/district-readiness.mjs:5`; `--expect` at `:11`; exit 0 only when no line is NOT READY, `:18`; it writes nothing, `:21`):
+
+```
+node scripts/district-readiness.mjs --district <id> --project <project-id> --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect claimRequired=true
+```
+
+**R6 (`scopeJobWalks`), on its day:** line 3 (backfill completeness, `scripts/lib/districtReadiness.mjs:10`), line 9 (the scheduled jobs, `:30`), line 10 (records no pass walks, `:37`; it must read zero) and line 25 (the seven indexes of the scoped walks, `:125`, with `--indexes <file>`, `scripts/district-readiness.mjs:8`) read READY. A walked record with no district is found by no pass after R6.
+
+**R5 (`claimRequired`), on its day:** the backfills are done, and the whole readiness report reads READY, lines 21, 23 and 24 in order among them (`scripts/lib/districtReadiness.mjs:101`, `:107`, `:115`). The release tool holds this itself: it refuses the release that turns `claimRequired` on unless `--readiness <file>` names that project's report, made within a day, judged with `claimRequired` on, READY as a whole (`scripts/lib/releaseReadinessGate.mjs:110`: any NOT READY line stops it, line 3 for one), with lines 21, 23 and 24 in order (`:39-45`; `scripts/release-firebase.mjs:57-64`). By the ruling nobody is refused while one district is known, so these lines protect the day a second district is made active; the integrator ruled the guard stays as built. Accounts are labelled by the claims tool, dry run first (`scripts/backfill-district-claims.mjs:7`; the write, `:11`). By hand: each address in the deployed `INITIAL_TEACHER_EMAILS` has a staff record carrying the district.
+
+**R7 (`knownDistrictsFromRecords`), on its day:** line 1 (the district's record exists, is valid and active, `:8`) and line 9 (`:30`) read READY: with R7 on and no active, valid record for the program's own district, every scheduled job's run fails (`functions/lib/districtRequest.js:922`).
+
+**Before a second district's record is made active** (not before any of the three): lines 12, 13, 19 and 22 (`:46`, `:54`, `:73`, `:103`) as well as 21, 23 and 24.
+
+**The release, the check and the way back** are the same commands for each switch:
+
+```
+node scripts/release-firebase.mjs            # the plan; deploys nothing
+node scripts/release-firebase.mjs --execute  # the release, in AGENTS order, Hosting last
+node scripts/release-firebase.mjs --whats-live
+```
+
+(`AGENTS.md:246-247` and `:313`; `scripts/release-firebase.mjs:14-16`.) The plan should name Cloud Functions only. Afterwards: the readiness report again, then one real sign-in of each kind by a person who agrees to try it (the root administrator first, a teacher with Google, a student with a PIN, a student with Google). The way back for each is a release of the commit before it; none of the three writes anything, so there is nothing to undo in the data. They come off in reverse order (R7, then R5, then R6), and R5 comes off before any release that turns R2's switches off.
+
+**The late-pass bonus tool** needs `--district <id>` once `claimRequired` is on (`scripts/pay-late-pass-bonus.mjs:20-22`).
+
+### What `refuseInactiveDistrict` would add (a separate question for the owner; it is off and stays off, Q88)
+
+With it on, a district whose record says it is not active (being set up, suspended, ended) is refused, at sign-in and at every request, where today it is served (`functions/shared/districtTenancy.mjs:106-117`). A district with no record, or a record that is not valid, is not refused by it, and a failed read keeps the last answer. For the current single district it changes nothing while its record reads active, and it locks everyone out if that record is ever set to anything else. This lane's recommendation, which the integrator has: leave it off until a second district exists.
+
+## The district set on `main` `7205e19b49f0`: R6, R5 and R7 with one known district still served (SUPERSEDED by the section above, 2026-12-27)
+
+This was the cut before next `main`; audit four read it. Everything here is on this branch as commits (the branch holds the set by a merge) and as patch files in `district-on-main/`.
 
 **The ruling this follows (the integrator, 27 December).** While exactly one district is known, whoever can sign in and work today still can on the day each release is live; a missing or empty label counts as that district; once a second district is known, a caller or record with no label is refused. A failed read of the district records is "try again", never "one". `refuseInactiveDistrict` stays off.
 

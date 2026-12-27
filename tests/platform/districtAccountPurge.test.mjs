@@ -456,6 +456,38 @@ test('a run that is cut off is finished with resume, with the same export, and r
   assert.ok(OURS.every((uid) => !services.auth.users.has(uid)));
 });
 
+test('a planned account that stopped being provable and is still there is never counted as deleted: after a resume the certificate is NOT COMPLETE', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const outDir = newDirectory('certificate');
+  services.auth.failDeleteAfter = 1;
+  await assert.rejects(run(services, exportDir, { outDir }), /connection was lost/);
+  services.auth.failDeleteAfter = undefined;
+  const planned = JSON.parse(fs.readFileSync(path.join(outDir, ACCOUNT_PURGE_JOURNAL_FILE), 'utf8')).accounts;
+  const left = planned.filter((uid) => services.auth.users.has(uid)).find((uid) => uid.startsWith('student:'));
+  const user = services.auth.users.get(left);
+  user.customClaims = { ...user.customClaims, district: 'north-test' };
+  const result = await run(services, exportDir, { outDir, resume: true });
+  assert.ok(services.auth.users.has(left), 'it is not deleted');
+  assert.deepEqual([result.outcome, result.certificate.complete, result.certificate.remaining], ['deleted-incomplete', false, [`account ${left}`]]);
+  assert.deepEqual([result.certificate.deleted.studentAccounts, result.certificate.deleted.teacherAccounts], [1, 1]);
+});
+
+test('a planned file that stopped being provable and is still there is never counted as deleted: after a resume the certificate is NOT COMPLETE', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const outDir = newDirectory('certificate');
+  services.auth.failDeleteAfter = 1;
+  await assert.rejects(run(services, exportDir, { outDir }), /connection was lost/);
+  services.auth.failDeleteAfter = null;
+  const [left] = OUR_FILES;
+  services.bucket.files.set(left, { metadata: { ...services.bucket.files.get(left).metadata, mathMasterTeacherUid: 'someone' } });
+  const result = await run(services, exportDir, { outDir, resume: true });
+  assert.ok(services.bucket.files.has(left), 'it is not deleted');
+  assert.deepEqual([result.outcome, result.certificate.complete, result.certificate.remaining], ['deleted-incomplete', false, [`file ${left}`]]);
+  assert.equal(result.certificate.deleted.files, 0);
+});
+
 test('a resume refuses an account the export now proves that the interrupted run did not plan', async () => {
   const services = world();
   const exportDir = await exportOf(services.db);

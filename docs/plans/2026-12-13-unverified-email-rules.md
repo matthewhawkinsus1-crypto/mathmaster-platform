@@ -49,7 +49,7 @@ The repository cannot say which settings the project has; the owner checks them 
 
 ## The fix
 
-One helper, `verifiedEmail()`, in `firestore.rules` and `firestore.rules.district-draft`, read at all 45
+One helper, `verifiedEmail()`, in `firestore.rules` (and in the district draft, until the rules promotion made it one file), read at all 45
 comparisons: the token's address when `email_verified` is not `false`, and otherwise an error (as a token with no
 address is today), so every comparison with it refuses. A token with no flag, or `true`, is read exactly as before:
 every existing rules test and the isolation matrix's table are unchanged. Every teacher who can sign in today has a

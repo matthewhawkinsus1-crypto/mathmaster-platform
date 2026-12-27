@@ -16,7 +16,6 @@ import { evidenceRowsToEvents } from '../../platform/profile/legacyEvidenceAdapt
 import { buildStudentLearningProfile } from '../../platform/profile/studentLearningProfile.js';
 import { adaptLegacyMasteryToPhase5 } from '../../platform/profile/legacyMasteryAdapter.js';
 import { overridesForClassContext, storedPacingForClassContext, storedWeeklyGoalForClassContext } from '../../platform/path/pathStore.js';
-import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
 import { buildTeacherWeeklyView, dueAtFor, normalizeWeeklyGoalConfig, weekKeyFor, weekStartsOnFor, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
 import { resolveStudentCourseContext, studentsInClass } from '../../../functions/shared/classModel.mjs';
 
@@ -238,7 +237,8 @@ export function useTeacherAnalytics(
   // built from. If the two ever disagree, a teacher is being shown a
   // recommendation the student never received, which is worse than showing none.
   const profileDrawerPlan = useMemo(() => {
-    if (!profileDrawerStudent) return null;
+    if (!profileDrawerStudent || !teacherKit) return null;
+    const { buildWeeklyPathPlan } = teacherKit;
     const context = resolveStudentCourseContext({ student: profileDrawerStudent, classesById, courseProfiles });
     const studentAssignments = assignments.filter((assignment) => (
       assignmentIsForStudent(assignment, { classId: profileDrawerStudent.classId || null, classPeriod: profileDrawerStudent.classPeriod })
@@ -265,7 +265,7 @@ export function useTeacherAnalytics(
         honors: context.courseLevel === 'honors',
       }),
     });
-  }, [profileDrawerStudent, classesById, courseProfiles, assignments, pacingByClass, skillOverrides, profileDrawerLearningProfile, weeklyGoalsByClass]);
+  }, [profileDrawerStudent, classesById, courseProfiles, assignments, pacingByClass, skillOverrides, teacherKit, profileDrawerLearningProfile, weeklyGoalsByClass]);
 
   // A view that cannot answer anything across five classes gets one chosen for
   // it rather than being left on an option its own bar does not offer. Weekly

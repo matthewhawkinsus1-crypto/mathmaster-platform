@@ -21,7 +21,7 @@ One cost: with the switch on each server instance reads the active district reco
 
 ## What must be true before a SECOND district becomes active (not before R5)
 
-R5 itself waits on no readiness line: with one district known nobody is refused. The lines below are the condition for marking a second district's record active, because from that moment a caller or a record with no label is refused. Run the readiness report with `--expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect claimRequired=true`:
+R5 itself waits on no readiness line: with one district known nobody is refused. The release tool all the same refuses the release that turns `claimRequired` on unless it is handed a readiness report made within a day that reads READY with lines 21, 23 and 24 in order (`scripts/lib/releaseReadinessGate.mjs`; kept as built, the integrator, 27 December), so on the day of R5 the operator has those lines in order too. The lines below are the condition for marking a second district's record active, because from that moment a caller or a record with no label is refused. Run the readiness report with `--expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect claimRequired=true`:
 
 - Line 1, the district's record: it exists, is valid and is active.
 - Line 3, backfill completeness: every record carries its district (staff records, `classes`, `classJoinCodes`, `grades` are the ones that lock a person out). `authThrottle` is counted apart and never blocks (R5-PRE2).
@@ -52,3 +52,5 @@ A release with `claimRequired` off: a caller and a record with no district are t
 - **R5-PRE2.** `ingestStudentSubmissions`, `updateTestCycleAudience` and `combineStudentAccounts` now refuse a caller with no district before they write anything (`tests/platform/callerWithoutDistrictWritesNothing.test.mjs`).
 
 Both are behind this switch: with it off they change nothing.
+
+**A failed read, and many requests at once (audit four, 27 December).** Each request keeps its own answer to "which is the one known district" with the request, so it never decides on one a later request handed in. When the district records cannot be read, a caller with no label whose own record names none is told "MathMaster could not check your district just now. Try again.", never "not assigned to a district"; a handler that asks for no district (a crash report) still runs; a caller who carries a label is served. Held by `tests/platform/noLabelIsTheOneDistrict.test.mjs`, which also holds, through the real reader of the district records, that a record marked active but not valid counts as a second district.

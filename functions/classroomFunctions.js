@@ -7,6 +7,7 @@
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
 const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
@@ -4185,7 +4186,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
   schedule: "every 5 minutes",
   invoker: "private",
 }, withEachDistrict("queueClassroomGradeCheckpoints", undefined, async () => {
-  if (!(await districtFeatureEnabled("lmsSync"))) return;
+  if (!(await districtFeatureEnabled("lmsSync"))) return runIsOff();
   const db = getFirestore();
   const now = Date.now();
   const requestedAt = new Date(now).toISOString();
@@ -4403,5 +4404,6 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
     });
   }
   // An assignment refused or failed above was set aside so the others still ran: the run fails naming it.
+  countRun(() => ({ examined: scheduled.length, refused: refused.length, queuedStudents }));
   classroomCheckpointScan.failIfAnyRefused(logger, "queueClassroomGradeCheckpoints", refused);
 }));

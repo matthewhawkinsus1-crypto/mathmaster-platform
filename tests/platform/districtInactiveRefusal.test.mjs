@@ -246,14 +246,15 @@ test('ON, at the wrapper: a caller with no label is asked about the district the
       assert.deepEqual(await call(teacher(null)), REFUSED);
     })));
   assert.deepEqual(stamped.reads, [A]);
-  // A staff record that names none: the request is in no district, so there is none to ask about. The wrapper
-  // lets the handler start, and the handler's first read of its district is the claim's refusal.
+  // A staff record that names none, once a second district is known: the request is in no district, so there is
+  // none to ask about. The wrapper lets the handler start, and the handler's first read of its district is the
+  // claim's refusal.
   const bare = answers({ [A]: 'suspended' });
   await withAccountRecords({ 'teacherDirectory/teacher@school.example': { email: 'teacher@school.example' } },
-    () => withAnswers(bare, () => withSwitches({ refuseInactiveDistrict: true }, async () => {
+    () => withAnswers(bare, () => withSwitches({ refuseInactiveDistrict: true }, () => withSecondDistrict(async () => {
       assert.deepEqual(await call(teacher(null)), { answer: 'handled' });
       assert.deepEqual(await settle(withCallerDistrict('probe', async () => requestDistrict())({ auth: teacher(null), data: {} })), NOT_ASSIGNED);
-    })));
+    }))));
   assert.deepEqual(bare.reads, []);
 });
 

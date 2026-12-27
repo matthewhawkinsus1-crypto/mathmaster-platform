@@ -772,12 +772,12 @@ test('4a. callables, B\'s teacher with a session that carries district B (one th
   saw('4a callables', { listClasses: `reaches A (${ids.filter((id) => !id.startsWith('reh-b')).length} of A's classes)`, setStudentName: rename.code, resolveSignedInRole: signIn.message });
 });
 
-test('4b. the browser, under today\'s rules: B\'s teacher and student against A\'s records, with A\'s own as the control', async () => {
+test('4b. the browser, under the rules with their switch on (step 3a) and off: B\'s teacher and student against A\'s records, with A\'s own as the control', async () => {
   const bTeacher = firestoreOf(S.teacherB);
   const bStudent = await signedIn({ label: 'student-b-claimed', email: 'student.two@rehearsal-b.test', claims: { role: 'student', studentId: B_STUDENTS[1], [DISTRICT_FIELD]: B } });
   const bStudentFs = firestoreOf(bStudent);
   const aTeacher = firestoreOf(S.teacherA3);
-  const cells = {
+  const readCells = async () => ({
     'B teacher: grades of an A student': await browserRead(bTeacher, `grades/${A_STUDENTS[0]}`),
     'B teacher: an A class': await browserRead(bTeacher, `classes/${A_CLASS}`),
     'B teacher: an A assignment': await browserRead(bTeacher, `assignments/${A_ASSIGNMENT}`),
@@ -785,9 +785,28 @@ test('4b. the browser, under today\'s rules: B\'s teacher and student against A\
     'B student: grades of an A student': await browserRead(bStudentFs, `grades/${A_STUDENTS[0]}`),
     'B student: an A class': await browserRead(bStudentFs, `classes/${A_CLASS}`),
     'control, A teacher: grades of an A student': await browserRead(aTeacher, `grades/${A_STUDENTS[0]}`),
+    'control, A teacher: an A class': await browserRead(aTeacher, `classes/${A_CLASS}`),
     'control, B student: own grades': await browserRead(bStudentFs, `grades/${B_STUDENTS[1]}`),
+  });
+  const flag = db.doc('platformFlags/districtTenancy');
+  assert.equal((await flag.get()).data()?.enforced, true, 'step 3a turned it on before B\'s record');
+  const apart = {
+    'B teacher: grades of an A student': 'refused (permission-denied)',
+    'B teacher: an A class': 'refused (permission-denied)',
+    'B teacher: an A assignment': 'refused (permission-denied)',
+    'B teacher: district A\'s record': 'refused (permission-denied)',
+    'B student: grades of an A student': 'refused (permission-denied)',
+    'B student: an A class': 'refused (permission-denied)',
+    'control, A teacher: grades of an A student': 'read',
+    'control, A teacher: an A class': 'read',
+    'control, B student: own grades': 'read',
   };
-  assert.deepEqual(cells, {
+  const on = await readCells();
+  assert.deepEqual(on, apart);
+  let off;
+  await flag.update({ enforced: false });
+  try { off = await readCells(); } finally { await flag.update({ enforced: true }); }
+  assert.deepEqual(off, {
     'B teacher: grades of an A student': 'refused (permission-denied)',
     'B teacher: an A class': 'read',
     'B teacher: an A assignment': 'read',
@@ -795,9 +814,11 @@ test('4b. the browser, under today\'s rules: B\'s teacher and student against A\
     'B student: grades of an A student': 'refused (permission-denied)',
     'B student: an A class': 'read',
     'control, A teacher: grades of an A student': 'read',
+    'control, A teacher: an A class': 'read',
     'control, B student: own grades': 'read',
   });
-  saw('4b rules', cells);
+  assert.deepEqual(await readCells(), apart, 'and apart again');
+  saw('4b rules', { on, off });
 });
 
 test('4c. a district marked suspended: served today; with refuseInactiveDistrict on (gap 12), B\'s teacher and PIN student are refused at sign-in and at the wrapper, and A is untouched', async () => {

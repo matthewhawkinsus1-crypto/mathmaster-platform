@@ -22,6 +22,7 @@
  * defend. Browser session summaries are listed beside them with their
  * client-clock caveat.
  */
+import { describeLaterDate } from './laterDate.js';
 import { extensionReasonFromGrant, repeatsExtensionGrant } from '../../../functions/shared/extensionReasons.mjs';
 import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
 import { CASE_PROVENANCE, fromSupportProvenance } from './caseProvenance.js';
@@ -88,6 +89,8 @@ export const analyzeAssignmentCompletion = ({
   receipts = undefined,
   studentOverride = null,
   extensionGrants = undefined,
+  overrideEvents = undefined,
+  rewardGrants = undefined,
   recovery = null,
   challenge = null,
   nowValue = Date.now(),
@@ -169,10 +172,21 @@ export const analyzeAssignmentCompletion = ({
       completedAtMs: millis(entry.completedAt),
       recordedScore: finite(entry.recordedScoreAtCompletion),
     }));
+  // A later last day is not proof of an extension: laterDate.js says what set it.
+  const why = describeLaterDate({
+    assignmentId: row?.assignmentId,
+    studentOverride,
+    grants,
+    events: overrideEvents,
+    rewardGrants,
+    classFinalAtMs: finite(row?.classFinalAtMs),
+    finalAtMs: finite(row?.attendanceFinalAtMs),
+  });
   const reopened = {
-    attendanceExtension: studentOverride?.lateDueAt || extension || latestGrant
+    laterDate: why.laterDate,
+    attendanceExtension: why.extensionRecorded
       ? {
-        finalAtMs: finite(row?.attendanceFinalAtMs),
+        finalAtMs: why.extensionFinalAtMs,
         grantedAtMs: latestGrant?.grantedAtMs ?? finite(extension?.grantedAt) ?? millis(extension?.grantedAt),
         meetingsGranted: latestGrant?.meetingsGranted ?? finite(extension?.meetingsGranted),
         // The newest grant's reason; an extension from before the grant
@@ -324,7 +338,7 @@ export const summarizeCompletion = (assignments = []) => {
     completedLate: count((row) => row.late),
     resumed: count((row) => row.resumed === true),
     resumedDeterminable: count((row) => row.resumed !== null),
-    reopened: count((row) => Boolean(row.reopened.attendanceExtension) || row.reopened.recoveries.length > 0),
+    reopened: count((row) => Boolean(row.reopened.attendanceExtension || row.reopened.laterDate) || row.reopened.recoveries.length > 0),
     attendanceExtensions: count((row) => Boolean(row.reopened.attendanceExtension)),
     practiceModeAssignments: count((row) => row.practiceMode.recorded === true),
     practiceModeLoaded: rows.every((row) => row.practiceMode.loaded !== false),

@@ -313,8 +313,13 @@ export const setOnlyKnownDistrict = (districtId, { unavailable = null } = {}) =>
 const carriesNoLabel = (value) => value === undefined || value === null || (value === '' && districtTenancy().claimRequired === true);
 const districtOfNoLabel = () => {
   if (!districtTenancy().claimRequired) return resolveDistrictProfile().id;
-  if (onlyKnownDistrictHandedIn) return onlyKnownDistrictHandedIn;
-  if (onlyKnownDistrictUnavailable) throw new DistrictTenancyError('unavailable', onlyKnownDistrictUnavailable);
+  // A request decides on its own answer (the wrapper keeps it with the request), never on one a later request
+  // handed in; outside a request, or in one that carries none, the answer last handed in.
+  const own = requestOwnAnswer()?.oneKnown;
+  const known = own ? (isText(own.district) ? own.district : null) : onlyKnownDistrictHandedIn;
+  const unavailable = own ? (!known && isText(own.unavailable) ? own.unavailable : null) : onlyKnownDistrictUnavailable;
+  if (known) return known;
+  if (unavailable) throw new DistrictTenancyError('unavailable', unavailable);
   throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
 };
 
@@ -502,9 +507,12 @@ export const stampDistrict = (place, record, districtId, options = {}) => {
 let requestContext = () => null;
 
 /** Where requestDistrict finds the request now running: { district, unknownDistrict } or null. Set by functions/lib/districtStamp.js. */
-export const useRequestContextForDistrict = (provider) => {
+export const useRequestContextForDistrict = (provider, ownAnswer = null) => {
   requestContext = typeof provider === 'function' ? provider : () => null;
+  requestOwnAnswer = typeof ownAnswer === 'function' ? ownAnswer : () => null;
 };
+/** What the wrapper read for the request now running (claimRequired on): { oneKnown, districtUnavailable } or null (functions/lib/districtGuard.js currentRequestOwnAnswer). */
+let requestOwnAnswer = () => null;
 
 /** Whether a request (a callable, or one district's pass of a scheduled job) is running now. */
 export const requestIsRunning = () => Boolean(requestContext());
@@ -519,6 +527,9 @@ export const requestDistrict = (auth = null) => {
   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
   const current = requestContext();
   if (!current) return callerDistrictId(auth);
+  // The districts could not be read for this request, and it has no label to go by: "try again", not a refusal.
+  const unavailable = requestOwnAnswer()?.districtUnavailable;
+  if (current.unknownDistrict && isText(unavailable)) throw new DistrictTenancyError('unavailable', unavailable);
   if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   // A first sign-in whose district is not settled yet (KG14) acts in no district: nothing it would stamp is written.
   if (current.awaitingDistrict === true) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');

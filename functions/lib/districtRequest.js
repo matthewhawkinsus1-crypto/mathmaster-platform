@@ -41,10 +41,11 @@
 
 const logger = require("firebase-functions/logger");
 const { HttpsError } = require("firebase-functions/v2/https");
-const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
+const { runWithDistrictRequest, currentRequestIdentity, currentRequestOwnAnswer, settleRequestDistrict } = require("./districtGuard");
+const { recordRefusedPass, recordedPass } = require("./scheduledRunRecord");
 
 const {
-  DISTRICTS_UNAVAILABLE, isDocumentPath, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
+  DISTRICTS_UNAVAILABLE, RECORDS_UNAVAILABLE, isDocumentPath, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
 } = require("./oneKnownDistrict");
 const { isHeldToItsDistrict, refuseAnotherDistrictsRecords } = require("./administratorDistrict");
 
@@ -56,12 +57,12 @@ const loadPlatformRoles = async () => {
 };
 let tenancy = null;
 let profiles = null;
-const loadTenancy = async () => {
+const loadTenancyAndOneKnown = async () => {
   if (!tenancy) {
     tenancy = await import("../shared/districtTenancy.mjs");
     // requestDistrict() reads the request this wrapper keeps. Every wrapper loads this before its
     // handler runs, so inside any wrapped request requestDistrict() can find it.
-    tenancy.useRequestContextForDistrict(currentRequestIdentity);
+    tenancy.useRequestContextForDistrict(currentRequestIdentity, currentRequestOwnAnswer);
   }
   // Switch off: nothing is read, required or awaited here.
   if (tenancy.districtTenancy().knownDistrictsFromRecords) await refreshKnownDistricts(tenancy);
@@ -71,16 +72,20 @@ const loadTenancy = async () => {
   // program's list and the active records, kept a minute). A read that fails is never "one": it is handed in as
   // not known, and only a decision that needs it (no label) answers "try again"; a caller or a record that
   // carries its label is served as before. Switch off: nothing is read here.
+  let known = null;
   if (tenancy.districtTenancy().claimRequired) {
     try {
-      tenancy.setOnlyKnownDistrict(await onlyKnownDistrict(tenancy));
+      known = { district: await onlyKnownDistrict(tenancy, RECORDS_UNAVAILABLE), unavailable: null };
     } catch (error) {
       if (!(error instanceof HttpsError)) throw error;
-      tenancy.setOnlyKnownDistrict(null, { unavailable: error.message });
+      known = { district: null, unavailable: error.message };
     }
+    tenancy.setOnlyKnownDistrict(known.district, { unavailable: known.unavailable });
   }
-  return tenancy;
+  return { tenancy, known };
 };
+/** The tenancy module, loaded, with the one known district handed in (claimRequired on). */
+const loadTenancy = async () => (await loadTenancyAndOneKnown()).tenancy;
 
 /**
  * THE DISTRICTS KNOWN FROM THEIR RECORDS (piece 5 of
@@ -154,7 +159,8 @@ function withCallerDistrict(name, handler) {
     let district = null;
     let unknownDistrict = false;
     let awaitingDistrict = false;
-    const loaded = await loadTenancy();
+    let districtUnavailable = null;
+    const { tenancy: loaded, known } = await loadTenancyAndOneKnown();
     if (request?.auth && awaitsItsDistrict(loaded, name, request.auth)) {
       awaitingDistrict = true;
     } else if (request?.auth) {
@@ -173,10 +179,16 @@ function withCallerDistrict(name, handler) {
         // The one decision for this request (docs/plans/2026-12-11-callers-district-design.md).
         // With requestDistrictFromAccount off, or a label on the sign-in, the answer is
         // callerDistrictId(request.auth), as before.
+        // Decided on this request's own answer: another request may have handed its own in while this one read
+        // its record. No await between the two lines.
+        if (known) loaded.setOnlyKnownDistrict(known.district, { unavailable: known.unavailable });
         district = loaded.decideRequestDistrict(request.auth, { accountRecord });
-      } catch {
+      } catch (error) {
         district = null;
         unknownDistrict = true;
+        // The districts could not be read and the caller has no label: a handler that asks for no district still
+        // runs (a crash report must get through); one that asks is told "try again" (requestDistrict).
+        if (error?.code === "unavailable" && typeof error.message === "string") districtUnavailable = error.message;
       }
     }
     // Gap 12, behind refuseInactiveDistrict (off: no read, no await): the district this request is in, or the one
@@ -202,7 +214,7 @@ function withCallerDistrict(name, handler) {
     };
     let answer;
     try {
-      answer = runWithDistrictRequest({ district, name, unknownDistrict, awaitingDistrict }, () => handler.call(this, request, ...rest));
+      answer = runWithDistrictRequest({ district, name, unknownDistrict, awaitingDistrict, oneKnown: known, districtUnavailable }, () => handler.call(this, request, ...rest));
     } catch (error) {
       // A handler that throws before it returns a promise.
       return asRefusal(error);
@@ -574,7 +586,7 @@ async function anchorsOf(where, data) {
  * no class it is its OWN district, `own`, and only while the two-district rules are enforced (the owner's
  * choice (C), Q93, 2026-12-21; docs/plans/2026-12-21-assignment-district-without-a-class.md). Enforced, a
  * browser creates an assignment only with the caller's own district and updates one only when it already
- * carries the caller's district and keeps it (firestore.rules.district-draft recordInCallerDistrict), and the
+ * carries the caller's district and keeps it (firestore.rules recordInCallerDistrict), and the
  * server stamps its own writes (R1), so the field is proof. Not enforced, or carrying none: refused, as
  * before. The flag is read fresh each time (only for an assignment in no class with that switch on). Null
  * when refused.
@@ -969,9 +981,10 @@ function withEachDistrict(name, listDistricts, handler) {
       const refused = unknown(districts[0]);
       if (refused) {
         logger.error(refused.message, { name, district: districts[0] });
+        await recordRefusedPass({ job: name, district: districts[0] });
         throw refused;
       }
-      return runWithDistrictRequest({ district: districts[0], name }, () => handler.call(this, event, ...rest));
+      return runWithDistrictRequest({ district: districts[0], name }, () => recordedPass({ job: name, district: districts[0] }, () => handler.call(this, event, ...rest)));
     }
     const failures = [];
     for (const district of districts) {
@@ -979,11 +992,13 @@ function withEachDistrict(name, listDistricts, handler) {
       if (refused) {
         failures.push({ district, error: refused });
         logger.error(refused.message, { name, district });
+        // eslint-disable-next-line no-await-in-loop
+        await recordRefusedPass({ job: name, district });
         continue;
       }
       try {
         // eslint-disable-next-line no-await-in-loop
-        await runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
+        await runWithDistrictRequest({ district, name }, () => recordedPass({ job: name, district }, () => handler.call(this, event, ...rest)));
       } catch (error) {
         failures.push({ district, error });
         logger.error(`${name} failed for one district; the others still run.`, { name, district, message: String(error?.message ?? error).slice(0, 300) });

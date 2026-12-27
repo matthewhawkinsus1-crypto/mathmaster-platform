@@ -434,7 +434,7 @@ test('audit four\'s cross-district row, as shipped: a teacher here naming distri
 });
 
 // THE WINDOW: R2's server half ships on, while the RULES' district switch (platformFlags/districtTenancy `enforced`,
-// firestore.rules.district-draft districtEnforced()) may still be absent or false. In that window the browser rules
+// firestore.rules districtEnforced()) may still be absent or false. In that window the browser rules
 // let a teacher create a grades row naming another teacher's class (tests/rules/rosterCreateClassDistrictRules.test.mjs
 // proves that side). So the server alone must refuse the row, and must not depend on the rules' switch to do it:
 // whatever that document says (absent, false, or true), the same refusal, nothing written, and it is never read.

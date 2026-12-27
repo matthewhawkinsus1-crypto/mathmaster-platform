@@ -1,4 +1,4 @@
-3ee590fcddf0973c8a0a390325cc91c87e2bd608197c644c38a040026cb2c242  ./README.md
+50b1bdffd0b41e3094e9f7c29954b37021bfd7134c8054a105603c8114e771e9  ./README.md
 461860fdd6615a242c22c35f3f41927fe31de275371b76f0fdac56f433ad90e1  ./assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch
 1a27f6b8c6a477b8a343d10b3df395261fa7c97968fa7b0981fccdd46249c4dc  ./assignment-read-scope/READ-ASSIGNMENT-READ-SCOPE.patch
 a500bff95e4201d15c820127572cf6baba519c1b693d3a371d23d8a9ea49ab9a  ./assignment-read-scope/REAL-RULES-BROWSER-HARNESS.patch
@@ -131,3 +131,10 @@ b6f74c1b6e444794d5dd46f61f0d24af13e5b1c7d0206bb63217fcd883964023  ./district-on-
 08d4cc9dc5bf7868cfa35cc1db3211de4410e3eb4a752c454fde1f14426171c4  ./district-on-main/7-LEDGER.patch
 09e84a5329da16d2b29d04fb2e37734b563a237a17310749622ed35c2cc15ee7  ./district-on-main/tests-changed-R5.txt
 56a18efe6adddc189065da2ee9143d8884247c288c682a5aed0760e106facca5  ./district-on-main/tests-changed-R7.txt
+2728157f4eae2903c0a5da4cbd68e1249c95be30956337af58048b9b948b0d55  ./district-on-next-main/1-R6.patch
+2c4170daffc5e1ff94d34a8ba700ec4acb8e50442beb4c665cfea4590e1dbca1  ./district-on-next-main/2-R6-T.patch
+75d84a494649de343c05c5e9adb7451239d954f2ed62f21c169a9b24f703580f  ./district-on-next-main/3-GUARD.patch
+2ae5cbc2d5321b99d0ef4f870851c4b10a5c2f6d11f108f8fda9315a7360b629  ./district-on-next-main/4-BASE-SEEDS.patch
+364c7c60b478c66a2507102965af7a9682d644620f47bb7ccbb8883081d05267  ./district-on-next-main/5-R5.patch
+a9146d905cb73124c0cdd80bf885d1bbec83738b169920c501cfeb2d8fb59a13  ./district-on-next-main/6-R7.patch
+73b59a74ffe1da40a711e4d4b2fb735ee8b135046ce25cfada5b24fb8a9e3e96  ./district-on-next-main/7-LEDGER.patch
