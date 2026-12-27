@@ -81,7 +81,8 @@ const listQuery = (db, collectionPath, constraints) => query(
  */
 /**
  * `flag`: the rules' district switch, platformFlags/districtTenancy.enforced:
- * undefined leaves the document absent; true or false writes it.
+ * undefined leaves the document absent; true or false writes it, true with the
+ * shared settings documents named district A's, as the flag tool writes it.
  * `flagDocument`: the whole document to write there instead, as it is (for
  * values that are not a boolean, or a document without the field:
  * districtSwitchOnlyTrue.test.mjs). Unset, `flag` decides.
@@ -123,7 +124,7 @@ export const runIsolationMatrix = async ({
         const seedTarget = (options) => setDoc(doc(admin, target), entry.seed(ctx, options));
         for (const [path, data] of stampedWorld(world, ctx)) await setDoc(doc(admin, path), data);
         if (flagDocument !== undefined) await setDoc(doc(admin, 'platformFlags/districtTenancy'), flagDocument);
-        else if (flag !== undefined) await setDoc(doc(admin, 'platformFlags/districtTenancy'), { enforced: flag });
+        else if (flag !== undefined) await setDoc(doc(admin, 'platformFlags/districtTenancy'), flag === true ? { enforced: true, sharedSettingsDistrict: DISTRICT_A } : { enforced: flag });
         await seedTarget();
 
         const cells = Object.fromEntries(OPERATIONS.map((op) => [op, {}]));

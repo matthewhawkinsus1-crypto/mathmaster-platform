@@ -2746,9 +2746,26 @@ service cloud.firestore {
       ];
     }
 
+    // These documents are one district's: the district that the switch's own
+    // document names (platformFlags/districtTenancy, `sharedSettingsDistrict`,
+    // written with the switch by scripts/set-district-rules-flag.mjs). With
+    // the switch on, nobody of another district reads or changes one, and
+    // while no district is named nobody does: whose they are is never
+    // guessed. settings/serverGrading is the platform's, the same for every
+    // district, and stays readable to every signed-in user. With the switch
+    // off nothing is asked. A district's own copy lives at
+    // districts/{id}/settings
+    // (docs/plans/2026-12-26-shared-settings-by-district.md).
+    function sharedSettingIsCallers(docId) {
+      let flag = /databases/$(database)/documents/platformFlags/districtTenancy;
+      return !districtEnforced()
+        || isCallerDistrict(get(flag).data.get('sharedSettingsDistrict', ''))
+        || docId == 'serverGrading';
+    }
+
     match /settings/{docId} {
-      allow read: if signedIn();
-      allow create, update, delete: if (adminHere() || (teacher() && teacherManagedSettingsDoc(docId))) && noDistrictKey();
+      allow read: if signedIn() && sharedSettingIsCallers(docId);
+      allow create, update, delete: if (adminHere() || (teacher() && teacherManagedSettingsDoc(docId))) && noDistrictKey() && sharedSettingIsCallers(docId);
     }
 
     /*

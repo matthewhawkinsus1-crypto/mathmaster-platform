@@ -297,7 +297,7 @@ export const tableDifferences = (expected, measured) => {
 /** Which group a collection's district B cells fall in, by its scope. */
 const GROUPS = Object.freeze({
   district: 'district', // a district's records: the district check must close every district B "allowed"
-  districtSettings: 'settings', // one document per name today: closed by moving to a district's own path (priorities item 21)
+  districtSettings: 'settings', // one document per name, one district's: with the switch on refused to every other (sharedSettingIsCallers); a district's own copy has its own path (priorities item 21)
   platform: 'platform', // the same for every district: stays open to every district's people by design
 });
 const groupOf = (scope) => GROUPS[scope] ?? GROUPS.district;
@@ -374,7 +374,7 @@ export const summaryLines = (summary) => [
   `District isolation matrix: ${summary.collections} collection paths (${summary.districtCollections} of them a district's or a district's own record), ${summary.cases} collection-operation-person cases, ${summary.requests} requests (each case as district A's own person and as the same sign-in in district B; for a student, a teacher and an administrator also as a different person of district B).`,
   `Refused for everyone today (server only): ${summary.refusedForEveryone} collection paths, ${summary.refusedForEveryoneCases} cases.`,
   `District A people allowed today: ${summary.districtAAllowed}. The same people signed in to district B, on district A's records, allowed today: ${summary.districtBAllowed}:`,
-  `  ${summary.districtBAllowedToClose} on a district's records (the rules change must close every one), ${summary.districtBAllowedSettings} on the shared settings documents (closed by moving them to a district's own path), ${summary.districtBAllowedPlatform} on the platform's own (open to every district by design).`,
+  `  ${summary.districtBAllowedToClose} on a district's records (the rules change must close every one), ${summary.districtBAllowedSettings} on the shared settings documents (refused with the switch on; a district's own copy has its own path), ${summary.districtBAllowedPlatform} on the platform's own (open to every district by design).`,
   `A student, a teacher and an administrator, side by side, on a district's records (requests the rules accept / of them reaching district A's record): district A's own people ${summary.sideBySide.districtA.open} / ${summary.sideBySide.districtA.reachesTheRecord}; the same sign-in carrying district B ${summary.sideBySide.districtB.open} / ${summary.sideBySide.districtB.reachesTheRecord}; a different person of district B ${summary.sideBySide.districtBOther.open} / ${summary.sideBySide.districtBOther.reachesTheRecord}.`,
   `A different person of district B: ${summary.differentPersonAllowed} requests accepted, ${summary.differentPersonReaches} of them reaching district A's record, ${summary.differentPersonAllowedOnDistrict} on a district's records: ${Object.entries(summary.differentPersonOnDistrictByCollection).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([path, n]) => `${path} ${n}`).join(', ') || 'none'}.`,
   'What the same sign-in carrying district B can do to a district A record today, by collection, worst first:',

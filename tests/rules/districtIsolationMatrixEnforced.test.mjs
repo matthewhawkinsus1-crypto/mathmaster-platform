@@ -35,8 +35,9 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 //   - no district A cell moves: district A's own people do exactly what they
 //     did, except the cells named in DISTRICT_A_MOVES, each with its decision
 //     (a district administrator's roster-row create naming another teacher);
-//   - the platform's own collections and the shared settings documents are
-//     as they were.
+//   - the platform's own collections are as they were, and the shared settings
+//     documents, named district A's on the switch's own document, are refused
+//     to district B like its records (tests/rules/sharedSettingsByDistrict.test.mjs).
 //
 // And, by hand: a create must carry the caller's own district; an update
 // may not change it (the known gap of districtStampRules.test.mjs, closed).
@@ -46,7 +47,7 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 
 const PROJECT = 'mathmaster-district-isolation-matrix-enforced';
 const HAND_PROJECT = 'mathmaster-district-enforced-hand-checks';
-const STAYS_OPEN = new Set(['platform', 'districtSettings']);
+const STAYS_OPEN = new Set(['platform']);
 const DISTRICT_PATHS = Object.keys(TENANCY_COLLECTIONS).filter((path) => [TENANCY_SCOPES.DISTRICT, TENANCY_SCOPES.UNDECIDED].includes(TENANCY_COLLECTIONS[path]));
 
 let rulesText;
@@ -166,7 +167,7 @@ const DISTRICT_A_MOVES = Object.freeze({
   'studentWorkspaceDrafts list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
 });
 
-test('with the switch on, no district A cell moves, and the platform\'s own and the shared settings are as they were', () => {
+test('with the switch on, no district A cell moves, and the platform\'s own are as they were', () => {
   const byKey = new Map(cellsOf(today).map((cell) => [`${cell.path}|${cell.op}|${cell.kind}|${cell.column}`, cell.outcome]));
   const moved = cellsOf(measured)
     .filter(({ path, column }) => column === 'districtA' || STAYS_OPEN.has(today.scopes[path]))

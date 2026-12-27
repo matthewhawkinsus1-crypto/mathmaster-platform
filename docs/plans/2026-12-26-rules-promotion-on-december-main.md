@@ -113,7 +113,7 @@ Student goals, lesson imports and the AI usage records are among them: the serve
 
 `pathCoverage`, `pathQuestionBank`, `pathReleaseJobs`, `pathReleaseJobs/chunks`, `pathReleaseState`, `pathReleaseState/documentIndex`, `platformFlags`, `platformHealthDaily`, `platformMigrations`, `settings`.
 
-Nine are the platform's own and the same for every district. **`settings` is the exception to know about:** its documents are shared by the whole deployment today, so district B still reads the same ones. A district's own copy lives under `districts/{id}/settings`. The rules refuse a district label on the shared ones.
+Nine are the platform's own and the same for every district. **`settings` is the exception to know about:** its documents are one set for the whole deployment today, and belong to one district. A later patch refuses them to every other district under the same switch: [the shared settings documents, one district's](2026-12-26-shared-settings-by-district.md). The rules refuse a district label on them.
 
 ## 4. What the switch does to a record with no label
 

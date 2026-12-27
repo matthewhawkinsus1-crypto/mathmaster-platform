@@ -39,6 +39,8 @@ import { RULES_FLAG_RECEIPT_FILE, RULES_FLAG_RECEIPT_TEXT_FILE, RULES_FLAG_SET_N
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PROJECT = 'demo-district-rules-flag-tool';
 const FLAG = 'platformFlags/districtTenancy';
+/** What the tool writes: the switch, and the one district the shared settings documents belong to. */
+const ON = Object.freeze({ enforced: true, sharedSettingsDistrict: DISTRICT_A });
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'district-rules-flag-'));
 
 let env;
@@ -80,6 +82,7 @@ const reportFile = ({ checkedAt = new Date().toISOString(), line6 = READINESS.RE
   }));
   return file;
 };
+const SETTINGS_ARE_A = ['--shared-settings-district', DISTRICT_A];
 const enableArgs = (report) => ['--project', PROJECT, '--district', DISTRICT_A, '--readiness', report];
 
 const flagNow = async () => {
@@ -162,7 +165,7 @@ test('a dry run, and every refusal, write nothing', async () => {
   assert.equal(dry.status, 0, dry.all);
   assert.match(dry.stdout, /DRY RUN\. Nothing was written\./);
   assert.match(dry.stdout, /now {4}does not exist/);
-  assert.match(dry.stdout, /after {2}\{"enforced":true\}/);
+  assert.match(dry.stdout, /after {2}\{"enforced":true,"sharedSettingsDistrict":"district-a"\}/);
   assert.match(dry.stderr, /^Backend: the EMULATORS/m);
   const fingerprint = fingerprintOf(dry);
   assert.ok(fingerprint, dry.all);
@@ -197,9 +200,9 @@ test('--execute: the flag is written, every cell is the enforced table\'s, and t
   enableOut = newOut();
   const run = tool([...enableArgs(report), ...writes(fingerprint, enableOut)]);
   assert.equal(run.status, 0, run.all);
-  assert.match(run.stdout, /TURNED ON: platformFlags\/districtTenancy does not exist .* -> \{"enforced":true\}/);
+  assert.match(run.stdout, /TURNED ON: platformFlags\/districtTenancy does not exist .* -> \{"enforced":true,"sharedSettingsDistrict":"district-a"\}/);
   assert.ok(run.stdout.includes(RULES_FLAG_SET_NOTE), 'it says the flag is set, not that the deployed rules read it');
-  assert.deepEqual(await flagNow(), { enforced: true });
+  assert.deepEqual(await flagNow(), ON);
   await expectAll('enforced', 'with the flag the tool wrote');
 
   const receiptFile = path.join(enableOut, RULES_FLAG_RECEIPT_FILE);
@@ -207,7 +210,7 @@ test('--execute: the flag is written, every cell is the enforced table\'s, and t
   assert.equal(receipt.status, 'written');
   assert.equal(receipt.action, 'enable');
   assert.deepEqual(receipt.before, { exists: false, data: null, updateTime: null });
-  assert.deepEqual(receipt.after.data, { enforced: true });
+  assert.deepEqual(receipt.after.data, ON);
   assert.match(receipt.after.updateTime, /^\d+\.\d{9}$/);
   assert.equal(receipt.operator.startsWith('Test Operator ('), true);
   assert.equal(fs.statSync(receiptFile).mode & 0o777, 0o600);
@@ -246,25 +249,25 @@ test('a document that existed is given back field for field; a change after the 
   const out = newOut();
   const on = tool([...enableArgs(report), ...writes(fingerprintOf(tool(enableArgs(report))), out)]);
   assert.equal(on.status, 0, on.all);
-  assert.deepEqual(await flagNow(), { ...before, enforced: true });
+  assert.deepEqual(await flagNow(), { ...before, ...ON });
   await expectAll('enforced', 'with the existing document turned on');
 
   const args = ['--turn-back', '--receipt', path.join(out, RULES_FLAG_RECEIPT_FILE), '--project', PROJECT];
   const fingerprint = fingerprintOf(tool(args));
   // Someone changes it after the enable, then writes the same fields back: equal fields, a later update time.
   // (A write that changes nothing keeps the update time: then nothing has changed, and nothing is refused.)
-  const changed = { ...before, enforced: true, note: 'changed by someone else' };
+  const changed = { ...before, ...ON, note: 'changed by someone else' };
   await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), FLAG), changed); });
   const different = tool(args);
   assert.equal(different.status, 1, different.all);
   assert.match(different.stderr, /is no longer what this receipt's run wrote/);
-  await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), FLAG), { ...before, enforced: true }); });
+  await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), FLAG), { ...before, ...ON }); });
   const over = tool(args);
   assert.equal(over.status, 1, over.all);
   assert.match(over.stderr, /was written again after this receipt's run/);
   const stale = tool([...args, ...writes(fingerprint, newOut())]);
   assert.equal(stale.status, 1, stale.all);
-  assert.deepEqual(await flagNow(), { ...before, enforced: true }, 'nothing was turned back over it');
+  assert.deepEqual(await flagNow(), { ...before, ...ON }, 'nothing was turned back over it');
 
   // Back to the receipt's state by hand (a person's choice), then the turn-back works from its own dry run.
   await env.withSecurityRulesDisabled(async (context) => { await deleteDoc(doc(context.firestore(), FLAG)); });
@@ -290,16 +293,26 @@ test('two district records: the other district needs a valid record, line 3, and
   const one = tool(enableArgs(reportFile()));
   assert.equal(one.status, 1, one.all);
   assert.match(one.stderr, /More than one district has a record \(district-a, district-b\).*None was given for "district-b"/);
-  const bUnjudged = tool([...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, line6: READINESS.NOTED })]);
+  const bUnjudged = tool([...enableArgs(reportFile()), ...SETTINGS_ARE_A, '--readiness', reportFile({ district: DISTRICT_B, line6: READINESS.NOTED })]);
   assert.equal(bUnjudged.status, 1, bUnjudged.all);
   assert.match(bUnjudged.stderr, /District "district-b": Readiness line 6 \(accounts: staff\) is NOTED.*--expect issueDistrictClaim=true/);
   assert.deepEqual(await flagNow(), existing, 'nothing was written');
+
+  // Whose the shared settings documents are is never guessed: with two districts it is typed out, and it is one of them.
+  const twoReports = () => [...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, noAccounts: true })];
+  const unnamed = tool(twoReports());
+  assert.equal(unnamed.status, 1, unnamed.all);
+  assert.match(unnamed.stderr, /say which one the shared settings documents .* belong to \(--shared-settings-district <id>\)/);
+  const nobody = tool([...twoReports(), '--shared-settings-district', 'district-z']);
+  assert.equal(nobody.status, 1, nobody.all);
+  assert.match(nobody.stderr, /cannot belong to "district-z": it is not a district with a record \(district-a, district-b\)/);
+  assert.deepEqual(await flagNow(), existing, 'still nothing was written');
 
   // The cases the audit probed, each allowed: B active with no accounts yet, in setup, suspended (its accounts labelled), and
   // suspended with a teacher who lacks the label (nothing can label it while it is not active: shown with its counts).
   for (const [status, b] of [['active', { noAccounts: true }], ['setup', { noAccounts: true }], ['suspended', {}], ['suspended', { staffUnlabelled: true }]]) {
     await setRecord(DISTRICT_B, status);
-    const dry = tool([...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, status, ...b })]);
+    const dry = tool([...enableArgs(reportFile()), ...SETTINGS_ARE_A, '--readiness', reportFile({ district: DISTRICT_B, status, ...b })]);
     assert.equal(dry.status, 0, `${status}: ${dry.all}`);
     assert.ok(fingerprintOf(dry), status);
     assert.match(dry.stdout, new RegExp(`report for district "district-b" .*Its record is "${status}"${status === 'active' ? '\\.' : ': NOT ACTIVE \\(shown, not refused\\)'}`));
@@ -308,7 +321,7 @@ test('two district records: the other district needs a valid record, line 3, and
   }
   // Active, with a teacher who lacks the label: refused.
   await setRecord(DISTRICT_B, 'active');
-  const activeUnlabelled = tool([...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, staffUnlabelled: true })]);
+  const activeUnlabelled = tool([...enableArgs(reportFile()), ...SETTINGS_ARE_A, '--readiness', reportFile({ district: DISTRICT_B, staffUnlabelled: true })]);
   assert.equal(activeUnlabelled.status, 1, activeUnlabelled.all);
   assert.match(activeUnlabelled.stderr, /District "district-b": Readiness line 6 \(accounts: staff\) is NOT READY: 2 carry the district's label; 1 belongs to it by its record and does not\./);
   // A report edited by hand so its facts no longer match its lines: refused.
@@ -316,13 +329,13 @@ test('two district records: the other district needs a valid record, line 3, and
   const hand = JSON.parse(fs.readFileSync(edited, 'utf8'));
   hand.accounts.staff = { carryLabel: 0, lackLabel: 0, anotherDistrict: 0, noRecord: 0 };
   fs.writeFileSync(edited, JSON.stringify(hand));
-  const disagreeing = tool([...enableArgs(reportFile()), '--readiness', edited]);
+  const disagreeing = tool([...enableArgs(reportFile()), ...SETTINGS_ARE_A, '--readiness', edited]);
   assert.equal(disagreeing.status, 1, disagreeing.all);
   assert.match(disagreeing.stderr, /District "district-b": The readiness report's facts and its own lines disagree/);
 
   // Documents under districts/<id> with no record document: refused, by name.
   await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), 'districts/district-c/settings/policy'), { timeZone: 'America/Chicago' }); });
-  const leftover = tool([...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, noAccounts: true })]);
+  const leftover = tool([...enableArgs(reportFile()), ...SETTINGS_ARE_A, '--readiness', reportFile({ district: DISTRICT_B, noAccounts: true })]);
   assert.equal(leftover.status, 1, leftover.all);
   assert.match(leftover.stderr, /There are documents under districts\/district-c with no record; remove them or write the record\./);
   await env.withSecurityRulesDisabled(async (context) => { await deleteDoc(doc(context.firestore(), 'districts/district-c/settings/policy')); });
@@ -331,7 +344,7 @@ test('two district records: the other district needs a valid record, line 3, and
   await setRecord(DISTRICT_B, 'ended');
   await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), `districts/${DISTRICT_B}/settings/policy`), { timeZone: 'America/Chicago' }); });
   const turnOn = () => {
-    const both = [...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, status: 'ended', noAccounts: true })];
+    const both = [...enableArgs(reportFile()), ...SETTINGS_ARE_A, '--readiness', reportFile({ district: DISTRICT_B, status: 'ended', noAccounts: true })];
     const dry = tool(both);
     assert.equal(dry.status, 0, dry.all);
     const out = newOut();
@@ -340,7 +353,7 @@ test('two district records: the other district needs a valid record, line 3, and
     return out;
   };
   const out = turnOn();
-  assert.deepEqual(await flagNow(), { ...existing, enforced: true });
+  assert.deepEqual(await flagNow(), { ...existing, ...ON });
   const receipt = JSON.parse(fs.readFileSync(path.join(out, RULES_FLAG_RECEIPT_FILE), 'utf8'));
   assert.deepEqual(receipt.districts, records);
   assert.deepEqual(receipt.readiness.map((entry) => [entry.district, entry.recordStatus, entry.active]), [[DISTRICT_A, 'active', true], [DISTRICT_B, 'ended', false]]);
@@ -355,7 +368,7 @@ test('two district records: the other district needs a valid record, line 3, and
   back(out);
   assert.deepEqual(await flagNow(), existing, 'back to the document as it was');
   const again = turnOn();
-  assert.deepEqual(await flagNow(), { ...existing, enforced: true }, 'turned on again, with B ended');
+  assert.deepEqual(await flagNow(), { ...existing, ...ON }, 'turned on again, with B ended');
   back(again);
   assert.deepEqual(await flagNow(), existing);
 });
