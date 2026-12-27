@@ -295,6 +295,21 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### New skills at course level (Q634), and `EV-2` with the owner's sentence (`claude/lane-demo-school-administrator` at `e5ca42582`): TAKE both
+
+**1. `NEW-SKILLS-AT-COURSE-LEVEL-ON-NEXT-MAIN`** (`b1a3ef18f71b`), on `54ecf00dcb` with the My Math Path pair (`ce78330ca70a`), to tree `c53c5e84909f`. Matches; ledger 0, lint 0; every hunk read. No switch: it has the same date as the pair, so release by Saturday 9 January 2027 or move the date first.
+
+- **What moves, in my 6,000 made-up weeks:** 7,583 current-learning sessions, and the ones a student can swap in, go from difficulty 4 to 3. Their reason and their place's key follow. No session changes its skill, its purpose, its depth or its number; no retention check, exam session or Challenge moves.
+- **The changed tests are stricter.** The first whole-week comparison used to take whatever difficulty a review had; now it must be 3, for that reason. I planted nine faults: six turned a test red.
+- **The three that did not cannot change a week today:** a bridge is never above 3 already; the other two (exam sessions capped too; easier sessions raised to 3) left all 6,000 weeks as they were.
+- **One test line proves less than it says:** "Easier than course level already: not raised" uses a student the rule never reaches. Not a reason to wait.
+- **Built files:** two chunks differ; a student's Home 18 bytes fewer, a teacher's 24 fewer, sign-in 2 more.
+- **Ran:** 5,620 platform tests in 510 files, the ones that read folders among them, 1 fail: the lesson draft test, which needs a package this container does not have and fails here on main too. The My Math Path emulator journey, exit 0.
+
+**2. `EV-2`** (`5b240b4e9a39`), for the fourth set. Against the cut I took, only the one sentence differs, in its file, its test, its note and its ledger key. The patches after it apply in the lane's order with the trees it states, to `ba39faf17684`; ledger 0, lint 0, and the related tests pass.
+
+**Not run:** the whole platform suite (the lane's is going). I have the owner's yes on Q634 and Q628 from the lane's page only.
+
 ### The levels fill in, cut a third time (`claude/lane-demo-school-administrator` at `96ec89f4e`): TAKE
 
 `LEVELS-FILL-IN` (`371d44f4b91b`, tree `1a50fbb415dd`) and `REVIEW-NEVER-REPEATS-A-SKILL-TEST` (`e00dd2c10143`, tree `535e42c304af`), on the fourth set as before. Trees match; ledger 0 after each; lint 0. **This replaces my TAKE below, on `0ab5e16d8589`: do not use that cut.**
