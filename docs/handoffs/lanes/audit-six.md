@@ -21,6 +21,35 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The after-release set, joined (27 December)
+
+`claude/lane-after-release-set` at `a5ef6808a`, on main `7205e19b49f0`. Only the joining was read; each patch has its own audit, except the sign-in words, which I read here.
+
+**CHANGES: two lines of text. The joining itself is sound.** The Classroom patch (Q603) and the rules line are still to come and are not covered.
+
+- **Owed:** `src/auth/authErrorText.js:16` says "PROPOSED WORDS, for the owner to approve", and `docs/plans/switch-ledger/notes/signin-error-words.md` says they are not approved. They are, word for word: Q591.
+- **For the integrator to confirm:** Q604 records two case review sentences. The patch shows four more, and new labels ("Late Pass", "Later last day set", "own last day", "this student's own date"). I find no yes on record for those. Nor for one effect of the Recovery fix: a lesson that was left out now counts, so a student's average can go down.
+- **Each commit equals its audited file.** The added and removed lines are the same in all ten, ledger included; demo patch 5 is so after `a5ef6808a`. Nothing was mended by hand. `14b11c3de` adds ledger records only, and its box is right.
+- **Sign-in words, read here:** the three sentences are Q591's. Errors that already had words keep them, and the code goes to the browser's log.
+- **Recovery with settings step 2:** tried with a lesson that carries rules, switch off and on. The grade is the same (exit ticket 60, untouched parts blank), and the Late Pass is still named. Nothing reads the rules yet.
+- **Deletion, export and demo undo:** they share no record type that clashes. The new log action `demo_people_add_undone` names a class, never a student.
+- **Tests on this tree:** 5,260 in the files these patches touch or that cover the same areas; 1 fails, only because my install lacks one AI package. Ledger, lint and writing check are clean.
+
+**With district R2 (`7aaf620ee9d1`):** no new callable is added. The one new trigger, `writeLessonRules`, has its district wrapper and is on every list. One file clashes, and one test needs a word:
+
+- `teachingSettingsStore.test.mjs`: keep R2's sign-in lines and this set's two export names.
+- `lessonRules.test.mjs`, the "OFF as shipped" test, goes red: its made-up lesson says `north-district`, which R2 refuses. With a known district there it passes, 14 of 14.
+- With R2 on, the wrapper reads a lesson's class and teacher before the switch is asked. So "it ends before it reads anything" is no longer exact. No screen changes.
+- On the joined tree: 5,349 tests, 2 fail (the one above, and the missing package). Seven emulator suites pass, 269 tests: demo writer, record district, student purge, district export and purge, backfill and its undo, callable boundaries.
+
+**Raised:**
+
+- `google-sign-in-blocked` (polish top twenty) changes the same line with other words, and does not apply on this. Q591's words are here, so it should be dropped.
+- `repair-match-recognitions.mjs --assume-current-district` refuses once any other district has a record. Run it before the demo district's record is written, or label the matches first.
+- `studentAuditTargets.test.mjs` does not see an action written through a constant, so it missed `demo_people_add_undone`.
+
+**Not run:** the full platform suite, browser jobs, and the rules line. The lane is running its own.
+
 ## OWN-LESSON-QUESTIONS and OWN-LESSON-EXAMPLES, in the place-7 series on #1013
 
 **`d04f6b792e33` then `9d6ec33b4125`: TAKE both, nothing owed.** The second is cut again: four examples in `lessonPolynomials.test.mjs` have new numbers, and no other line differs. All four are right by hand; the file passes, 10 of 10. Tree after it `ceba0f273874`, as the lane says. Ledger and writing check are clean.
