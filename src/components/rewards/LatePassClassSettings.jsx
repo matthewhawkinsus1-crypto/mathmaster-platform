@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
 import { db } from '../../firebase.js';
 import {
   LATE_PASS_DEFAULT_POLICY,
@@ -28,12 +28,22 @@ import './rewards.css';
  * window already open is not touched.
  */
 
+const LatePassChoices = globalThis.__LATE_PASS_CHOICES__ ? lazy(() => import('./LatePassChoices.jsx')) : null;
+
 const OPEN_CHOICES = [1, 2, 3, 4];
 const WEEK_CHOICES = [1, 2, 3, 4, 5, 6, 7];
 const PER_ASSIGNMENT_CHOICES = Array.from({ length: LATE_PASS_PER_ASSIGNMENT_MAX }, (_, index) => index + 1);
 
 // `onSaved(policy)`: told what the server saved, for a list on the same page that depends on it.
 export default function LatePassClassSettings({ classId, className = '', onSaved = null }) {
+  if (globalThis.__LATE_PASS_CHOICES__) {
+    return (
+      <>
+        <SettingsBody key={classId || 'no-class'} classId={classId} className={className} onSaved={onSaved} />
+        {classId && <Suspense fallback={null}><LatePassChoices key={classId} classId={classId} /></Suspense>}
+      </>
+    );
+  }
   return <SettingsBody key={classId || 'no-class'} classId={classId} className={className} onSaved={onSaved} />;
 }
 
@@ -101,7 +111,7 @@ function SettingsBody({ classId, className, onSaved }) {
   return (
     <section aria-labelledby={`${formId}-heading`} className="rw-card" data-qa="late-pass-class-settings">
       <h2 id={`${formId}-heading`}><span className="mm-classic-only">⏰ </span>Late Passes{className ? ` — ${className}` : ''}</h2>
-      <p className="rw-text">A Late Pass reopens one closed assignment for 24 hours. Never a quiz or test. Not sold for Class Points: passes come from you.</p>
+      <p className="rw-text">{globalThis.__LATE_PASS_CHOICES__ ? 'A Late Pass is one more chance on one assignment. Never a quiz or test. Not sold for Class Points: passes come from you.' : 'A Late Pass reopens one closed assignment for 24 hours. Never a quiz or test. Not sold for Class Points: passes come from you.'}</p>
       {status === 'loading' && <p className="rw-muted" role="status">Loading…</p>}
       {status === 'error' && <p className="rw-feedback rw-feedback--info" role="status">The Late Pass settings could not load. Check again in a minute.</p>}
       {status === 'ready' && (
@@ -133,7 +143,7 @@ function SettingsBody({ classId, className, onSaved }) {
               <select id={`${formId}-per-assignment`} className="rw-input" data-late-pass-per-assignment="" value={draftPerAssignment} disabled={busy || !draft.enabled} onChange={(event) => { setDraftPerAssignment(Number(event.target.value)); setFeedback(null); }}>
                 {PER_ASSIGNMENT_CHOICES.map((value) => <option key={value} value={value}>{value}{value === LATE_PASS_PER_ASSIGNMENT_DEFAULT ? ' (default)' : ''}</option>)}
               </select>
-              <span className="rw-muted" style={{ fontWeight: 400 }}>With 2, a student can reopen the same work once more after its 24 hours end. Each use counts toward the week.</span>
+              <span className="rw-muted" style={{ fontWeight: 400 }}>{globalThis.__LATE_PASS_CHOICES__ ? 'With 2, a student can use a second pass on the same work after the first one ends. Each use counts toward the week.' : 'With 2, a student can reopen the same work once more after its 24 hours end. Each use counts toward the week.'}</span>
             </div>
           </div>
           <div className="rw-actions" style={{ marginTop: 0 }}>

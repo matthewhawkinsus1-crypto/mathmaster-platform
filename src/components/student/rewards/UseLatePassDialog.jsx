@@ -100,10 +100,10 @@ export default function UseLatePassDialog({
           <p id="use-late-pass-description" className="rw-text">{LATE_PASS.studentDescription}</p>
           <p className="rw-muted" data-late-pass-lock-note="">{LATE_PASS_LOCK_NOTE}</p>
           {candidates.length === 0 ? (
-            <p className="rw-feedback rw-feedback--info" role="status">You have no closed work a Late Pass can reopen right now.</p>
+            <p className="rw-feedback rw-feedback--info" role="status">{globalThis.__LATE_PASS_CHOICES__ ? 'You have no work a Late Pass can help with right now.' : 'You have no closed work a Late Pass can reopen right now.'}</p>
           ) : (
             <fieldset style={{ border: 0, padding: 0, margin: '14px 0 0' }}>
-              <legend className="rw-row__title" style={{ marginBottom: 8 }}>Closed work you can reopen</legend>
+              <legend className="rw-row__title" style={{ marginBottom: 8 }}>{globalThis.__LATE_PASS_CHOICES__ ? 'Work you can use it on' : 'Closed work you can reopen'}</legend>
               <div style={{ display: 'grid', gap: 8 }}>
                 {candidates.map((entry) => {
                   const checked = entry.assignmentId === assignmentId;
@@ -123,7 +123,7 @@ export default function UseLatePassDialog({
           <details className="rw-disclosure">
             <summary>Why isn&apos;t my assignment here?</summary>
             <ul className="rw-steps rw-muted">
-              <li>It is still open. Finish it by its due date.</li>
+              <li>{globalThis.__LATE_PASS_CHOICES__ ? 'It is still open, and nothing is late yet. Finish it by its due date.' : 'It is still open. Finish it by its due date.'}</li>
               <li>It is a quiz or a test. Use the retest instead.</li>
               <li>You already used a Late Pass on it, or your teacher turned Late Passes off for it.</li>
               <li>You saw its solutions, or practiced on it after it closed. {LATE_PASS_OFFER.askTeacher}</li>
@@ -152,7 +152,9 @@ export default function UseLatePassDialog({
       {step === 'confirm' && chosen && answer && (
         <>
           <h2 id="use-late-pass-title" ref={headingRef} tabIndex={-1}>
-            {answer.allowed ? `Reopen ${chosen.title} until ${answer.windowEndsWords}?` : `${chosen.title} can't take a Late Pass`}
+            {globalThis.__LATE_PASS_CHOICES__ && answer.allowed && answer.gives === 'fullCredit'
+              ? `Full credit on ${chosen.title} until ${answer.windowEndsWords}?`
+              : answer.allowed ? `Reopen ${chosen.title} until ${answer.windowEndsWords}?` : `${chosen.title} can't take a Late Pass`}
           </h2>
           <div id="use-late-pass-description">
             {answer.allowed ? (
@@ -163,7 +165,7 @@ export default function UseLatePassDialog({
                   {answer.recoveryMayOpen && <li>Doing the Practice can unlock their Recovery.</li>}
                   <li>
                     Finish by {answer.windowEndsWords} and it counts as on time.
-                    {answer.windowCutShort ? ' That is less than 24 hours: your Late Passes end with the marking period.' : ''}
+                    {answer.windowCutShort ? (globalThis.__LATE_PASS_CHOICES__ ? ` That is less than ${answer.windowHours || 24} hours: your Late Passes end with the marking period.` : ' That is less than 24 hours: your Late Passes end with the marking period.') : ''}
                   </li>
                   <li>What you already did is kept. Your grade can only go up.</li>
                 </ul>

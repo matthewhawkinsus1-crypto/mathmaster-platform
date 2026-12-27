@@ -59,12 +59,24 @@ export const lateDaysBetween = (onTimeUntilMs, answeredAtMs, { counted = 'school
 /** The share of its credit, in percent, an answer this many days late keeps. */
 export const shareKept = ({ latePointsEachDay, lateLowestCredit }, days) => Math.max(lateLowestCredit, 100 - latePointsEachDay * days, 0);
 
+/**
+ * Where a Late Pass says how far its full credit goes (latePassChoices.mjs):
+ * to the end of its window in the sections it was used for, and as before it in
+ * the others. Any other extension counts to its own end.
+ */
+const latePassOnTimeUntil = ({ marker, role, extensionMs }) => {
+  if (!marker?.onTimeUntil || extensionMs === null || Date.parse(marker.lateDueAt) !== extensionMs) return extensionMs;
+  const until = Date.parse((marker.opens || []).includes(role) ? marker.onTimeUntil : marker.onTimeBefore);
+  return Number.isFinite(until) ? until : null;
+};
+
 /** When this student was last on time, and when the lesson closes for them. */
-export const onTimeUntil = ({ assignment, studentId, profile = null, privateOverride = undefined }) => {
+export const onTimeUntil = ({ assignment, studentId, profile = null, privateOverride = undefined, role = null }) => {
   const view = profile ? withStudentSupportDates(assignment, studentId, profile) : assignment;
   const override = resolveStudentOverride({ assignment: view, studentId, privateOverride });
   const { dueAtMs, extensionFinalAtMs, finalCloseAtMs } = resolveStudentDeadlines({ assignment: view, override, timeZone: SUPPORT_DEADLINE_TIME_ZONE });
-  return { untilMs: dueAtMs === null ? null : Math.max(dueAtMs, extensionFinalAtMs ?? dueAtMs), finalCloseAtMs };
+  const extended = latePassOnTimeUntil({ marker: privateOverride?.latePass, role, extensionMs: extensionFinalAtMs });
+  return { untilMs: dueAtMs === null ? null : Math.max(dueAtMs, extended ?? dueAtMs), finalCloseAtMs };
 };
 
 /**
@@ -75,7 +87,7 @@ export const latePointsForAnswer = ({ assignment, role, classId, studentId, prof
   if (!latePointsOn() || !LATE_POINTS_ROLES.includes(role)) return null;
   const rules = lessonRulesFor(assignment, classId);
   if (!rules.latePointsEachDay) return null;
-  const { untilMs, finalCloseAtMs } = onTimeUntil({ assignment, studentId, profile, privateOverride });
+  const { untilMs, finalCloseAtMs } = onTimeUntil({ assignment, studentId, profile, privateOverride, role });
   if (untilMs === null || (finalCloseAtMs !== null && answeredAtMs > finalCloseAtMs)) return null;
   const days = lateDaysBetween(untilMs, answeredAtMs, { counted: rules.lateDaysCounted });
   if (!days) return null;

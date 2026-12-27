@@ -244,14 +244,15 @@ export const openLatePassUses = (uses = [], nowMs, { exceptAssignmentId = null }
 /**
  * The window a pass opens at `usedAtMs`, and the cutoff to store. The window
  * is 24 hours, or ends when the pass itself expires (`passExpiresAtMs`, the
- * end of the marking period) if that is sooner: review finding S9. The stored
+ * end of the marking period) if that is sooner: review finding S9. `windowMs`:
+ * the hours the class chose (latePassChoices.mjs). The stored
  * cutoff is never earlier than the one the student already has, so a Late
  * Pass can never shorten an attendance extension or a late window.
  */
-export const latePassWindow = ({ usedAtMs, currentFinalCloseAtMs = null, passExpiresAtMs = null } = {}) => {
+export const latePassWindow = ({ usedAtMs, currentFinalCloseAtMs = null, passExpiresAtMs = null, windowMs = LATE_PASS_WINDOW_MS } = {}) => {
   const used = finite(usedAtMs);
   if (used === null) throw new TypeError('A Late Pass window needs the moment it was used.');
-  const fullEndsAtMs = used + LATE_PASS_WINDOW_MS;
+  const fullEndsAtMs = used + windowMs;
   const expiry = finite(passExpiresAtMs);
   const windowEndsAtMs = expiry === null ? fullEndsAtMs : Math.min(fullEndsAtMs, expiry);
   const current = finite(currentFinalCloseAtMs);
@@ -468,7 +469,7 @@ export const latePassExpiryInstant = (dateKey, timeZone = LATE_PASS_TIME_ZONE) =
  * over-count. Pure.
  */
 const HOUR_MS = 60 * 60 * 1000;
-export const latePassUsesPossible = ({ expiries = [], uses = [], policy = null, nowMs, timeZone = LATE_PASS_TIME_ZONE } = {}) => {
+export const latePassUsesPossible = ({ expiries = [], uses = [], policy = null, nowMs, timeZone = LATE_PASS_TIME_ZONE, windowMs = LATE_PASS_WINDOW_MS } = {}) => {
   const start = finite(nowMs);
   if (start === null) throw new TypeError('Late Pass uses possible needs the server clock.');
   const rules = normalizeLatePassPolicy(policy);
@@ -496,7 +497,7 @@ export const latePassUsesPossible = ({ expiries = [], uses = [], policy = null, 
       continue;
     }
     const end = left.shift();
-    const { windowEndsAtMs } = latePassWindow({ usedAtMs: at, passExpiresAtMs: Number.isFinite(end) ? end : null });
+    const { windowEndsAtMs } = latePassWindow({ usedAtMs: at, passExpiresAtMs: Number.isFinite(end) ? end : null, windowMs });
     planned.push({ usedAtMs: at, windowEndsAtMs, status: 'redeemed' });
     count += 1;
   }

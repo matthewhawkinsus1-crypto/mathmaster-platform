@@ -14,7 +14,7 @@
 import { parseInstant, zonedDateKey } from './instructionalCalendar.mjs';
 import { resolvePeriodWindow } from './classSchedule.mjs';
 import { withStudentSupportDates } from './supportDeadline.mjs';
-import { resolveStudentDeadlines, resolveStudentOverride } from './studentAssignmentOverrides.mjs';
+import { latePassLeavesClosed, resolveStudentDeadlines, resolveStudentOverride } from './studentAssignmentOverrides.mjs';
 import { resolveSupportEntitlements } from './supportEntitlements.mjs';
 import { planSupportEntry, resolveEffectiveSupportPlan } from './supportProfileModel.mjs';
 
@@ -624,8 +624,18 @@ export const resolveAuthoritativeClose = ({
 
   const manualCloseAtMs = manualSectionCloseAt({ assignment, activityRole: role, classId });
   if (manualCloseAtMs) return { closesAtMs: manualCloseAtMs, reason: 'manual-section-close' };
-  return { closesAtMs: assignmentCloseAtMs, reason: 'assignment-final-deadline' };
+  return {
+    closesAtMs: globalThis.__LATE_PASS_CHOICES__ === false ? assignmentCloseAtMs : cutoffForSection({ finalCloseAtMs: assignmentCloseAtMs, privateOverride, role }),
+    reason: 'assignment-final-deadline',
+  };
 };
+
+/** The final cutoff for one section: a section a Late Pass left closed (latePassLeavesClosed) keeps the one before it. */
+export const cutoffForSection = ({ finalCloseAtMs, privateOverride = null, role } = {}) => (
+  latePassLeavesClosed(privateOverride?.latePass, privateOverride?.lateDueAt).includes(role)
+    ? cutoffWithoutLatePass({ finalCloseAtMs, privateOverride })
+    : finalCloseAtMs
+);
 
 /**
  * The student's final cutoff as the Warm-Up and exit ticket read it: when the

@@ -878,7 +878,7 @@ const refuseEmptyLate = ({ decision, dispositions, ingestion, ...answer }) => {
 async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission", teacherReview = null, reviewedOnRow = null }) {
   const ingestion = await submissionIngestion();
   const dispositions = await submissionDisposition();
-  const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
+  const { assignmentFinalCloseAt, cutoffForSection, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
   const solutions = await import("./shared/solutionsOpened.mjs");
   const lateArrivals = await import("./shared/lateArrivals.mjs");
   const reviewMyWork = require("./lib/reviewMyWork");
@@ -999,7 +999,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     // The individualized extra-time deadline is derived from the student's
     // pinned profile (functions/shared/supportDeadline.mjs) — same answer the
     // student's dashboard and the checkpoint finalizer give.
-    const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
+    const finalCloseAtMs = assignment
+      ? cutoffForSection({ finalCloseAtMs: assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }), privateOverride, role: activityRole })
+      : null;
     // Whether this student had the solutions before this answer arrived
     // (solutionsOpened.mjs), from the server's own records. A teacher's draft
     // recovery is not a delivery: its time is the server's own save time. An

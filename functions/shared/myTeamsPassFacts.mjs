@@ -38,6 +38,7 @@
 // in: it reads nothing.
 
 import { latePassUsesPossible, LATE_PASS_REWARD_CODE } from './latePass.mjs';
+import { latePassChoicesFor } from './latePassChoices.mjs';
 import { decideLatePassUse, latePassUsesAsFacts, latePassWindowOpen } from './latePassStore.mjs';
 import { pickGrantToSpend } from './rewardGrants.mjs';
 import {
@@ -54,6 +55,8 @@ import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './curr
 import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
 import { normalizeQuestionRecord } from './attemptPolicy.mjs';
 import { authorizeClassPointsActor } from './classPoints.mjs';
+
+const HOUR_MS = 3_600_000;
 
 const text = (value) => String(value ?? '').trim();
 const toMs = (value) => {
@@ -88,6 +91,7 @@ export const passesCanUse = ({ grants = [], uses = [], redemptions = [], account
     uses: latePassUsesAsFacts(uses),
     policy,
     nowMs,
+    windowMs: latePassChoicesFor(policy).hours * HOUR_MS,
   });
   const practiceHeld = list.filter((grant) => pickGrantToSpend([grant], PRACTICE_PASS_REWARD_CODE, nowMs)).length;
   const balance = Number(account?.balance);

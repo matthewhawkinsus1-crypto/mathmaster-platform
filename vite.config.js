@@ -17,7 +17,7 @@ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
 import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
-import { LATE_POINTS, LESSON_RULES } from './functions/shared/teachingSettingsSwitch.mjs'
+import { LATE_PASS_CHOICES, LATE_POINTS, LESSON_RULES } from './functions/shared/teachingSettingsSwitch.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
 
@@ -84,6 +84,7 @@ export default defineConfig(() => {
       // The rules on a lesson, and points off for late days (the same module), both OFF as shipped: folded out.
       'globalThis.__LESSON_RULES__': JSON.stringify(LESSON_RULES),
       'globalThis.__LATE_POINTS__': JSON.stringify(LATE_POINTS),
+      'globalThis.__LATE_PASS_CHOICES__': JSON.stringify(LATE_PASS_CHOICES),
       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.

@@ -43,7 +43,7 @@ export const NEXT_TAB_LABEL = Object.freeze({
 export const NEXT_TAB_EMPTY = Object.freeze({
   [NEXT_TAB.TO_DO]: 'Nothing to do right now.',
   [NEXT_TAB.UPCOMING]: 'Nothing is waiting to open.',
-  [NEXT_TAB.CAN_REOPEN]: 'You have no closed work a Late Pass can reopen right now.',
+  [NEXT_TAB.CAN_REOPEN]: globalThis.__LATE_PASS_CHOICES__ ? 'You have no work a Late Pass can help with right now.' : 'You have no closed work a Late Pass can reopen right now.',
   [NEXT_TAB.DONE]: 'Nothing is finished yet.',
 });
 

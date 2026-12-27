@@ -117,9 +117,11 @@ const storageModeFrom = (snapshot) => resolveOverrideStorageMode(snapshot?.exist
  * Time given after a late answer was marked: that answer was on time after
  * all, so its late points come off, in the transaction that gives the time
  * (latePoints.mjs latePointsCoveredBy). Writes nothing when it has none.
+ * `onlyIndices`: the questions a Late Pass was used for.
  */
-export const returnLatePoints = ({ transaction, gradeRef, gradeData, assignmentId, untilMs }) => {
+export const returnLatePoints = ({ transaction, gradeRef, gradeData, assignmentId, untilMs, onlyIndices = null }) => {
   const args = latePointsCoveredBy(gradeData?.gradesByAssignment?.[assignmentId], untilMs)
+    .filter((index) => !onlyIndices || onlyIndices.map(String).includes(index))
     .flatMap((index) => [new FieldPath('gradesByAssignment', assignmentId, index, 'latePoints'), FieldValue.delete()]);
   if (args.length) transaction.update(gradeRef, ...args);
 };

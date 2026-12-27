@@ -170,6 +170,7 @@ export const withLatePassSteps = (answer, steps = []) => {
       windowEndsWords: text(step.windowEndsWords) || null,
       windowCutShort: step.windowCutShort === true,
       recoveryMayOpen: step.recoveryMayOpen === true,
+      ...(step.windowHours ? { windowHours: step.windowHours } : {}),
     },
   }));
   const movesByKey = new Map((answer.moves || []).map((move) => [move.key, move]));

@@ -43,3 +43,17 @@ export const lessonRulesOn = () => (globalThis.__LESSON_RULES__ ?? LESSON_RULES)
  */
 export const LATE_POINTS = false;
 export const latePointsOn = () => (globalThis.__LATE_POINTS__ ?? LATE_POINTS) === true && lessonRulesOn();
+
+/*
+ * LATE_PASS_CHOICES (step 5; Q581 to Q583, 26 December 2026) lets a class
+ * choose what a Late Pass does, for how long, and in which sections
+ * (latePassChoices.mjs). OFF as shipped: whatever a class has stored, a pass
+ * reopens closed Classwork and Practice for 24 hours, and the choices are not
+ * drawn or saved. Full credit on late work also needs LATE_POINTS: with no
+ * points off, there is nothing to give back.
+ *
+ * IT IS NOT TURNED OFF AGAIN while a pass used under a choice is running: the
+ * student's screen would show a section open that the server keeps closed.
+ */
+export const LATE_PASS_CHOICES = false;
+export const latePassChoicesOn = () => (globalThis.__LATE_PASS_CHOICES__ ?? LATE_PASS_CHOICES) === true;

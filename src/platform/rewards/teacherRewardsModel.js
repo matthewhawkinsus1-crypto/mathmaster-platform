@@ -197,8 +197,8 @@ export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.is
 export const latePassUndoExplanation = (use = {}) => [
   `Undo the Late Pass on “${use.assignmentTitle || 'this assignment'}”? The student gets the pass back.`,
   use.open
-    ? `The assignment stays open for them until ${use.endsWords}, and work done in the 24 hours still counts.`
-    : 'Work done in the 24 hours still counts. No grade changes.',
+    ? (globalThis.__LATE_PASS_CHOICES__ ? `The pass runs until ${use.endsWords}, and work done in that time still counts.` : `The assignment stays open for them until ${use.endsWords}, and work done in the 24 hours still counts.`)
+    : (globalThis.__LATE_PASS_CHOICES__ ? 'Work done with the pass still counts. No grade changes.' : 'Work done in the 24 hours still counts. No grade changes.'),
 ].join(' ');
 
 /** Teacher-facing words for a failed reward action. */

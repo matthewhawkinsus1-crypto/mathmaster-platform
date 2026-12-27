@@ -2,6 +2,8 @@ import { assignmentIsForStudent, getAssignmentLifecycle } from '../../assignment
 import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 import { isTestCycleAssignment } from '../assessment/testCycle.js';
 import { latePassPerAssignment, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
+import { latePassChoicesFor, latePassGivesFullCredit, latePassReopens } from '../../../functions/shared/latePassChoices.mjs';
+import { lessonRulesFor } from '../../../functions/shared/lessonRules.mjs';
 
 /*
  * "WHICH CLOSED WORK SHOULD MY REWARDS OFFER A LATE PASS FOR?" A UX FILTER.
@@ -22,7 +24,7 @@ const LIST_LIMIT = 20;
 const hasAssessmentSection = (assignment = {}) => (Array.isArray(assignment?.sections) ? assignment.sections : [])
   .some((section) => ['quiz', 'test', 'retest', 'corrections'].includes(clean(section?.role).toLowerCase()));
 
-export const latePassLooksPossible = ({ assignment, classId, classPeriod, nowValue = Date.now(), studentId = null, usedAssignmentIds = new Set() } = {}) => {
+export const latePassLooksPossible = ({ assignment, classId, classPeriod, nowValue = Date.now(), studentId = null, usedAssignmentIds = new Set(), policy = null } = {}) => {
   if (!assignment || !assignmentIsForStudent(assignment, { classId, classPeriod })) return false;
   if (usedAssignmentIds.has(assignment.id)) return false;
   if (assignment?.rewardPolicy?.latePassEligible === false) return false;
@@ -30,6 +32,12 @@ export const latePassLooksPossible = ({ assignment, classId, classPeriod, nowVal
   if (!(assignment.dueAt || assignment.dueDate)) return false;
   const roles = new Set(projectCurrentAssignmentContent(assignment).entries.map((entry) => entry.logicalRole));
   if (!roles.has('classwork') && !roles.has('practice')) return false;
+  if (globalThis.__LATE_PASS_CHOICES__) {
+    const { isClosed, isLate } = getAssignmentLifecycle(assignment, nowValue, { studentId });
+    const choices = latePassChoicesFor(policy);
+    if (isClosed) return latePassReopens(choices);
+    return isLate && latePassGivesFullCredit(choices) && lessonRulesFor(assignment, classId).latePointsEachDay > 0;
+  }
   return getAssignmentLifecycle(assignment, nowValue, { studentId }).isClosed === true;
 };
 
@@ -59,7 +67,7 @@ export const latePassCandidates = ({
     .filter((use) => usedUp(use, perAssignment, nowValue))
     .map((use) => clean(use.assignmentId)));
   return (Array.isArray(assignments) ? assignments : [])
-    .filter((assignment) => latePassLooksPossible({ assignment, classId, classPeriod, nowValue, studentId, usedAssignmentIds }))
+    .filter((assignment) => latePassLooksPossible({ assignment, classId, classPeriod, nowValue, studentId, usedAssignmentIds, ...(globalThis.__LATE_PASS_CHOICES__ ? { policy } : null) }))
     .map((assignment) => ({ assignmentId: assignment.id, title: assignment.title || 'MathMaster assignment', dueAt: assignment.dueAt || assignment.dueDate || null }))
     .sort((a, b) => String(b.dueAt || '').localeCompare(String(a.dueAt || '')))
     .slice(0, LIST_LIMIT);
