@@ -10,6 +10,7 @@
 //   - district one's teacher opens the same screens: no name of the demo on any of them.
 // It prints what each screen shows and which refusals the app logs. DEMO_DISTRICT_SHOTS=<dir> saves pictures.
 // Exit code 1 on any finding. What it does not try: sign-in with Google (the teacher is handed a token), a phone.
+import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { newSchoolPage, openRealRulesSchool, probe, repo, signInStudent } from './realRulesSchool.mjs';
@@ -19,6 +20,7 @@ const { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } = await import('../../../fu
 const { buildDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
 const { placeIsStamped } = await import('../../../functions/shared/districtTenancy.mjs');
 const { districtRecordWrites } = await import('../../../scripts/lib/districtRecordWriter.mjs');
+const { buildRewardGrant } = await import('../../../functions/shared/rewardGrants.mjs');
 const { demoSettingsDocuments } = await import('../../../scripts/lib/demoSettings.mjs');
 
 const SHOTS = process.env.DEMO_DISTRICT_SHOTS || '';
@@ -64,7 +66,10 @@ try {
   await db.doc(`studentCredentials/${KID}`).set({ district: DEMO }, { merge: true });
   await put('assignments/demo-lesson', {
     ...fixture['assignments/a-today'], id: 'demo-lesson', title: 'Demo lesson: lines', assignedClassIds: ['demo-class'], createdBy: DEMO_TEACHER, teacherEmail: DEMO_TEACHER, district: DEMO,
+    gradingPeriod: { ...fixture['assignments/a-today'].gradingPeriod, id: 'marking-period-4', label: 'Marking Period 4' },
   });
+
+  await put('rewardGrants/demo-pass', { ...buildRewardGrant({ grantId: 'demo-pass', rewardCode: 'practicePass', studentId: KID, classId: 'demo-class', source: { type: 'teacher', id: 'demo-pass' }, originTeacherEmail: DEMO_TEACHER, authorizedTeacherEmails: [DEMO_TEACHER] }), district: DEMO });
 
   const lessonsOfOne = Object.keys(fixture).filter((docPath) => /^assignments\/[^/]+$/.test(docPath)).map((docPath) => fixture[docPath].title);
   const namesOfOne = Object.keys(fixture).filter((docPath) => /^grades\/[^/]+$/.test(docPath)).map((docPath) => fixture[docPath].displayName || `${fixture[docPath].firstName} ${fixture[docPath].lastName}`).filter((name) => name && !/undefined/.test(name));
@@ -95,13 +100,38 @@ try {
       const words = await page.locator('body').innerText();
       const alerts = (await page.locator('[role="alert"]').allInnerTexts()).map((line) => line.replace(/\s+/g, ' ').trim().slice(0, 160)).filter(Boolean);
       console.log(`     demo student, /${place}: ${words.length} characters${alerts.length ? `; ALERTS ${alerts.join(' | ')}` : ''}`);
-      // Known and left (the page's gap 16): My Rewards says what a Practice Pass does in TEAMS. The student is not told the district's tools.
-      const lines = words.split('\n').filter((line) => !/^(Use it on the|Pick an assignment\. Its) Practice .* to TEAMS, it counts as 100( there\. Warm-Up, Classwork, and DOL still count)?\.$/.test(line.trim()));
+      const lines = words.split('\n');
       const named = lines.find((line) => NOT_IN_THE_DEMO.test(line) || /not turned on for your district/i.test(line));
       if (named) studentSays.push(`/${place}: ${named.slice(0, 160)}`);
       await shot(page, `demo-student-${place.replace('/', '-')}`);
     }
-    check(studentSays.length === 0, 'no screen of the demo student names a tool the demo does not have, but for the known lines of My Rewards', studentSays.join(' | '));
+    /* A Practice Pass, used from My Rewards: the words before, on the way and after. */
+    {
+      await page.goto(`${school.origin}/rewards`, { timeout: 180_000 });
+      await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
+      await page.waitForTimeout(5000);
+      const words = async (step) => {
+        await page.waitForTimeout(2500);
+        const line = (await page.locator('body').innerText()).split('\n').find((entry) => NOT_IN_THE_DEMO.test(entry) || /not turned on for your district/i.test(entry));
+        if (line) studentSays.push(`a Practice Pass, ${step}: ${line.slice(0, 160)}`);
+        await shot(page, `demo-student-pass-${step.replace(/ /g, '-')}`);
+      };
+      const dialog = page.getByRole('dialog');
+      await page.getByRole('button', { name: /^Use (a |1 )?(Practice )?Pass/i }).first().click({ timeout: 20_000 });
+      await words('choosing');
+      const pick = dialog.getByRole('radio').first();
+      if (await pick.count()) await pick.evaluate((item) => item.click());
+      const next = dialog.getByRole('button', { name: /Continue|Next|Review/i }).first();
+      if (await next.count()) await next.click();
+      await words('before it is used');
+      await dialog.getByRole('button', { name: /^Use 1 Practice Pass/ }).click({ timeout: 20_000 });
+      const used = await dialog.getByText('Practice Pass used').waitFor({ timeout: 30_000 }).then(() => true, () => false);
+      check(used, 'the demo student uses a Practice Pass', used ? '' : (await dialog.innerText().catch(() => 'no dialog')).slice(0, 300));
+      await words('after');
+      if (used) await dialog.getByRole('button', { name: 'Done' }).click();
+      await words('in My Rewards');
+    }
+    check(studentSays.length === 0, 'no screen of the demo student names a tool the demo does not have', studentSays.join(' | '));
     check(page.realRules.pageErrors.length === 0, 'the demo student: no error on the page', page.realRules.pageErrors.slice(0, 2).join(' | '));
     console.log(`     refusals the app logged for the demo student:\n${[...new Set(page.realRules.refusals)].map((line) => `       ${line}`).join('\n') || '       none'}`);
     await context.close();
@@ -128,6 +158,7 @@ try {
     const names = [...new Set(navigation.map((name) => name.replace(/\s+/g, ' ').trim()).filter((name) => /^\p{Extended_Pictographic}/u.test(name)))]; // the menu's own places
     console.log(`     the ${who} teacher's places: ${names.join(' | ')}`);
     const saysOff = [];
+    const redNotices = [];
     const seen = new Set();
     const crossed = {};
     for (const [index, name] of ['(first screen)', ...names].entries()) {
@@ -161,6 +192,25 @@ try {
         if (NOT_IN_THE_DEMO.test(await page.locator('body').innerText())) saysOff.push(`/teacher/${place}`);
         await shot(page, `demo-teacher-address-${place}`);
       }
+    }
+    /* The demo's own bells: shown, changed and saved, and district one's settings not moved. */
+    if (who === 'demo') {
+      const settingsOf = async (place) => Object.fromEntries((await db.collection(place).get()).docs.map((entry) => [entry.id, JSON.stringify(entry.data())]));
+      const [ones, demos] = [await settingsOf('settings'), await settingsOf(`districts/${DEMO}/settings`)];
+      await page.goto(`${school.origin}/teacher/classes`, { timeout: 180_000 });
+      const save = page.getByRole('button', { name: 'Save A/B Schedule' });
+      await save.waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(4000);
+      const times = page.locator('.mm-dashboard-content input[type="time"]');
+      check(await times.first().inputValue() === '08:15', 'the demo teacher sees the demo\'s own bells', await times.first().inputValue());
+      await times.first().fill('08:10');
+      await save.click();
+      await page.getByText('A/B schedule saved').first().waitFor({ timeout: 20_000 }).then(() => check(true, 'the demo teacher saves a bell'), () => check(false, 'the demo teacher saves a bell'));
+      const after = await settingsOf(`districts/${DEMO}/settings`);
+      check(/08:10/.test(after.classSchedule), 'the bell is saved in the demo\'s own settings');
+      check(Object.keys(demos).every((name) => name === 'classSchedule' || demos[name] === after[name]), 'and nothing else of the demo\'s settings moves');
+      assert.deepEqual(await settingsOf('settings'), ones, 'district one\'s settings moved');
+      check(true, 'district one\'s settings do not move');
     }
     /* What the menu does not open: writing to a family, a lesson's own menu, its editor and its check before publishing. */
     if (who === 'demo') {
@@ -211,6 +261,7 @@ try {
       const found = theirs.filter((word) => text.includes(word));
       if (found.length) crossed[`new view, ${name}`] = found;
       const alerts = (await page.locator('[role="alert"]').allInnerTexts()).map((line) => line.replace(/\s+/g, ' ').trim().slice(0, 120)).filter(Boolean);
+      if (alerts.length) redNotices.push(`${name}: ${alerts.join(' | ')}`);
       console.log(`     ${who} teacher, new view, ${name}: ${text.length} characters${alerts.length ? `; ALERTS ${alerts.join(' | ')}` : ''}`);
       await shot(page, `${who.replace(' ', '-')}-teacher-new-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 40)}`);
       await page.evaluate(() => document.querySelectorAll('.mm-dashboard-content details[open]').forEach((item) => { item.open = false; }));
@@ -232,6 +283,7 @@ try {
     }
     if (who === 'demo') {
       check(!names.some((name) => /Google Classroom|Discipline/.test(name)), 'the demo teacher\'s menu leaves out the tools that are off');
+      check(redNotices.length === 0, 'the demo teacher\'s new view shows no red notice', redNotices.join('; '));
       check(saysOff.length === 0, 'no screen of the demo names a tool it does not have, or says one is off', saysOff.join(', '));
     } else check(names.some((name) => /Google Classroom/.test(name)) && names.some((name) => /Discipline/.test(name)), 'the district one teacher\'s menu has every tool it had');
     check(askedForOff.size === 0, `the ${who} teacher's screens ask the server for nothing that is off`, [...askedForOff].join(', '));

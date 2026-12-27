@@ -125,7 +125,10 @@ test('the sign-in keeps the list before the screens are fetched, and loads the p
   const at = provider.indexOf('if (globalThis.__SCREENS_FOLLOW_DISTRICT__)');
   assert.ok(at > 0);
   const block = provider.slice(at, provider.indexOf('writeLoginHints(', at));
-  assert.match(block, /const screens = resolution\?\.screens \|\| null;/);
+  // A student's sign-in asks for no role: one of another district asks, and no answer never stops them.
+  assert.match(block, /const ofAnother = role === 'student' && district && district !== globalThis\.__SCREENS_DISTRICT__;/);
+  assert.match(block, /const screens = \(ofAnother \? await resolveSignedInRole\(\)\.catch\(\(\) => null\) : resolution\)\?\.screens \|\| null;/);
+  assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT \? SCREENS_DISTRICT : null\)/);
   assert.match(block, /before !== undefined && JSON\.stringify\(before\) !== JSON\.stringify\(screens\)[\s\S]*window\.location\.reload\(\);\s*return;/);
   assert.match(block, /globalThis\.mathmasterDistrict = screens;/);
   assert.ok(provider.indexOf("status: 'ready'", at) > at, 'before the session is ready');
@@ -147,4 +150,66 @@ test('the screens that had no gate ask the switch', () => {
   const visits = read('src/platform/gradeTransfer/teamsVisitReads.js');
   assert.match(visits, /noSync\(\) \? Promise\.resolve\(null\) : visitReads\.read\(/);
   assert.match(visits, /noSync\(\) \? async \(\) => null : getTeamsSyncMirror, classId\)/);
+});
+
+const STUDENT = '910001';
+const studentAsks = (district, record = { status: 'active', classPeriod: '3' }) => runServerCallable('resolveSignedInRole', {
+  db: new FakeFirestore({ grades: { [STUDENT]: { ...record, district } } }),
+  auth: fakeAdminAuth(), request: { auth: { uid: `student:${STUDENT}`, token: { role: 'student', studentId: STUDENT, district } }, data: {} },
+});
+
+test('a student: one of the current district is answered as before, one of another is told theirs', async () => {
+  const plain = { role: 'student', studentId: STUDENT, classPeriod: '3' };
+  assert.deepEqual(await studentAsks(CURRENT_DISTRICT_ID), plain);
+  await withOther({ name: 'Later District', identity: { allowedEmailDomains: ['later.example'] } }, async () => {
+    const { screens, ...rest } = await studentAsks(OTHER);
+    assert.deepEqual(rest, plain);
+    assert.deepEqual(screens, await screensOfAnotherDistrict(as(OTHER)));
+  });
+});
+
+/** What a person reads of passes and grades. The modules start BEFORE the sign-in, as App.jsx does behind the sign-in screen. */
+const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
+  globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
+  const { describePracticePassUse } = await import('./src/platform/rewards/rewardWallet.js');
+  const { rewardGuide } = await import('./src/platform/rewards/teacherRewardsModel.js');
+  const { describeGradeMath } = await import('./src/platform/student/studentGradeCenterModel.js');
+  const { describeWeeklyHistoryForStudent } = await import('./src/platform/mastery/progressPresentation.js');
+  const { inDistrictWords } = await import('./src/platform/rewards/practicePassWords.js');
+  const { REWARD_DEFINITIONS } = await import('./functions/shared/rewardGrants.mjs');
+  globalThis.mathmasterDistrict = ${JSON.stringify(list)};
+  const wallet = { payment: 'pass', practicePasses: { count: 2 }, classPoints: { balance: 0 } };
+  const use = (teams) => describePracticePassUse({ wallet, assignmentTitle: 'Lines', teams });
+  const pass = REWARD_DEFINITIONS.practicePass;
+  console.log(JSON.stringify({
+    uses: [use(null), use({ counts: false, sentence: 'Your class does not send grades to TEAMS.' }), use({ counts: true, sentence: 'In TEAMS this counts.' })],
+    pass: globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(pass) : pass, guide: rewardGuide(),
+    math: describeGradeMath({ score: 90, earnedWeight: 9, possibleWeight: 10, missing: 1 }),
+    weeks: describeWeeklyHistoryForStudent({ weeks: [{ weekKey: '2027-01-11', closed: true, hasGoal: true, score: 80, gradeSource: 'mathmaster' }] }).rows,
+  }));
+`], { cwd: repo, encoding: 'utf8' }));
+
+test('no word of a Practice Pass, a grade or a week names a tool the district does not have', () => {
+  const none = { features: Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false])), gradebook: { name: '' }, settings: {} };
+  const theirs = wordsInAPage(none);
+  assert.doesNotMatch(JSON.stringify(theirs), /TEAMS|Google Classroom/);
+  assert.match(theirs.pass.studentHowToUse, /marked Excused\. Warm-Up, Classwork, and DOL still count\.$/);
+  assert.deepEqual(theirs.uses.map((use) => [use.warning, use.effects.length]), [[null, 4], [null, 4], [null, 4]]);
+  assert.match(theirs.math.lines.at(-1), /aren't in this MathMaster average\.$/);
+  assert.equal(theirs.weeks[0].gradeNote, null);
+  const before = wordsInAPage(null, { on: false });
+  assert.match(JSON.stringify(before.pass), /counts as 100/);
+  assert.match(before.math.lines.at(-1), /In Google Classroom, work with nothing done shows as Missing/);
+  assert.equal(before.uses[1].warning, 'Your class does not send grades to TEAMS.');
+  assert.deepEqual(wordsInAPage(null), before, 'on, for the current district');
+  assert.deepEqual(wordsInAPage(none, { on: false }), before, 'off, whatever is left on the page');
+});
+
+test('the screens that draw those words read them when they are drawn', () => {
+  const center = read('src/components/student/rewards/StudentRewardsCenter.jsx');
+  assert.equal(center.match(/\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ \? inDistrictWords\(PRACTICE_PASS\) : PRACTICE_PASS\)\.student/g)?.length, 2);
+  assert.match(center, /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook\(\) \? ' Their Practice is marked Excused\.'/);
+  assert.match(read('src/components/student/rewards/UsePracticePassDialog.jsx'), /inDistrictWords\(PRACTICE_PASS\) : PRACTICE_PASS\)\.studentDescription/);
+  assert.match(read('src/components/student/MyMathPathProgress.jsx'), /!\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\)\) && weekly\.rows\.some/);
+  assert.match(read('src/components/student/MyMathPathApp.jsx'), /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? 'The student sees their past weekly goals and grades here\.'/);
 });

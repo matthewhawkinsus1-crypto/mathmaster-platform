@@ -58,6 +58,7 @@ export default defineConfig({
     }),
     // Whose settings the screens read and save (district/ownSettingsSwitch.js), as shipped unless named.
     ...ownSettingsConstants(process.env.REAL_RULES_OWN_SETTINGS || OWN_SETTINGS, CURRENT_DISTRICT_ID),
+    'globalThis.__SCREENS_DISTRICT__': JSON.stringify(CURRENT_DISTRICT_ID),
     ...Object.fromEntries(asked.map((name) => [`globalThis.${SWITCHES[name]}`, 'true'])),
   },
   server: {

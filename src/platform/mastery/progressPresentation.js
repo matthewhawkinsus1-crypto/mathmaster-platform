@@ -13,6 +13,7 @@
 import { compareMasteryGrowth } from '../../../functions/shared/masteryHistory.mjs';
 import { studentLabelForTeks } from '../path/skillLabels.js';
 import { weeklyDueDayName } from '../../../functions/shared/weeklyPathGrade.mjs';
+import { lacksClassroom } from '../rewards/practicePassWords.js';
 
 const dateLabel = (weekKey) => {
   const parsed = Date.parse(`${weekKey}T00:00:00Z`);
@@ -171,7 +172,7 @@ export const describeWeeklyHistoryForStudent = (history = null) => {
         ? 'Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.'
         : week.gradeSource === 'classroom'
         ? 'Sent to Google Classroom'
-        : week.gradeSource === 'mathmaster' ? 'Not sent to Google Classroom' : null,
+        : week.gradeSource === 'mathmaster' && !(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) ? 'Not sent to Google Classroom' : null,
       passing: week.passing ?? null,
     }));
 

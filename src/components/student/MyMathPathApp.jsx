@@ -56,6 +56,7 @@ import {
 } from '../../platform/student/browserHistory.js';
 import { mathPathUrlFor } from '../../app/routes/browserUrl.js';
 import { PATH_HEADER_H1_STYLE, pathContentIsMain, pathHeaderIsH1, pathOwnExitLabel, pathSessionIsMain } from './myMathPathLandmarks.js';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 // The mastery-status priority list this used to be was a second, competing
 // idea of what to recommend, sitting beside the path engine and able to
@@ -960,7 +961,7 @@ export const MyMathPathExperience = ({
             ? 'The simulator keeps no weekly mastery snapshots. A real student sees their growth here.'
             : undefined}
           weeklyUnavailableMessage={readOnly
-            ? 'The student sees their past weekly goals and grades here. Past weekly grades go to Google Classroom when publishing is on.'
+            ? globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'The student sees their past weekly goals and grades here.' : 'The student sees their past weekly goals and grades here. Past weekly grades go to Google Classroom when publishing is on.'
             : undefined}
           onOpenPath={readOnly ? null : () => setActiveTab('path')}
           teacherView={readOnly}

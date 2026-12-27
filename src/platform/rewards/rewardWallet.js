@@ -8,6 +8,7 @@ import {
 // Read as a namespace so a catalog the growth rules add later (BADGE_CATALOG)
 // is used when present and simply absent otherwise — never a build error.
 import * as rewardGrantDefinitions from '../../../functions/shared/rewardGrants.mjs';
+import { lacksGradebook } from './practicePassWords.js';
 
 /*
  * THE STUDENT'S REWARD WALLET, AS DATA.
@@ -278,10 +279,11 @@ export const describePracticePassUse = ({ wallet, assignmentTitle, teams = null 
     cost: payingWithPass ? 'Uses 1 Practice Pass.' : `Uses ${PRACTICE_PASS_POINTS_PRICE} Class Points.`,
     remaining,
     // Said apart from the list, as a warning, when the pass changes nothing in TEAMS.
-    warning: teams && teams.counts === false ? teamsSentence : null,
+    // A district without the gradebook is told nothing of it, the server's own answer included (practicePassWords.js).
+    warning: !(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook()) && teams && teams.counts === false ? teamsSentence : null,
     effects: [
       `In MathMaster, the Practice section of ${title} will be marked Excused.`,
-      ...(teams && teams.counts === false ? [] : [teamsSentence]),
+      ...((globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook()) || (teams && teams.counts === false) ? [] : [teamsSentence]),
       'A pass does not open a second try (Recovery). You still earn that by doing Practice.',
       'Warm-Up, Classwork, and DOL still count.',
       'Only your teacher can undo this, so check the assignment name.',

@@ -158,9 +158,12 @@ export function AuthProvider({ children }) {
         await promoteTemporaryClassroomStudentSession();
       }
 
-      // Another district's teacher sees their own district's screens (SCREENS_FOLLOW_DISTRICT, off: folded away).
+      // Another district's teacher or student sees their own district's screens (SCREENS_FOLLOW_DISTRICT, off: folded away).
       if (globalThis.__SCREENS_FOLLOW_DISTRICT__) {
-        const screens = resolution?.screens || null;
+        // A student signs in without asking for a role, so one of another district asks here. No answer: the usual words.
+        const { role, district } = toSession(firebaseUser, claims, resolution);
+        const ofAnother = role === 'student' && district && district !== globalThis.__SCREENS_DISTRICT__;
+        const screens = (ofAnother ? await resolveSignedInRole().catch(() => null) : resolution)?.screens || null;
         const before = globalThis.mathmasterDistrict;
         if (before !== undefined && JSON.stringify(before) !== JSON.stringify(screens)) {
           window.location.reload();
