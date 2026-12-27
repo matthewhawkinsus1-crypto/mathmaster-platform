@@ -1,0 +1,256 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 13:48:52 +0000
+Subject: [PATCH] A Recovery that has closed asks nothing more and turns
+ nothing in
+
+What a shared device keeps after a sign-out: a message from the one who left
+is cleared as the next person comes in, and a closed Recovery screen stops.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../notes/shared-device-sign-out.md           |  2 +
+ .../src/app/shell/AppShell.jsx.json           |  2 +-
+ .../student/SectionRecoveryRunner.jsx.json    |  4 +
+ src/app/shell/AppShell.jsx                    |  7 +-
+ .../student/SectionRecoveryRunner.jsx         | 11 ++-
+ .../recoverySubmitStopsWhenClosed.test.mjs    | 92 +++++++++++++++++++
+ tests/platform/sharedDeviceSignOut.test.mjs   | 17 ++--
+ 7 files changed, 122 insertions(+), 13 deletions(-)
+ create mode 100644 tests/platform/recoverySubmitStopsWhenClosed.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/shared-device-sign-out.md b/docs/plans/switch-ledger/notes/shared-device-sign-out.md
+index f38a1c48bbb643e03312cde2ef2877c38d37f0b2..e2b12b42bb27dc32117f28b1f8238bb67f38598b 100644
+--- a/docs/plans/switch-ledger/notes/shared-device-sign-out.md
++++ b/docs/plans/switch-ledger/notes/shared-device-sign-out.md
+@@ -11,3 +11,5 @@ Box **d**, a fix with no switch. Nobody sees a new word or a new screen.
+ **Its limit:** closing or reloading the page loses practice scratch pages, as before. Past 24 MB of drawings on one page, the ones left longest ago go first; the marked answers all stay.
+ 
+ Held by `tests/platform/sharedDeviceSignOut.test.mjs` and, in a real browser, `npm run test:shared-device-sign-out-browser:emulator` (logged out in another tab; the visit ran out; another student signed in over them). Both fail without the change.
++
++**Also:** messages are cleared as the next person comes in as well. A Recovery screen that has closed while Submit was waiting asks nothing more and turns nothing in; the saved answers are there when the student opens it again. Held by `tests/platform/recoverySubmitStopsWhenClosed.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+index 0e5da97ee7ea4a7fc3d770fef9d5b3b5ddee855e..94d3e78d8fa18db1514719b9f731c1b355c63f0c 100644
+--- a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
++++ b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"14b56c8b27aa46d8","at":"+24","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"1b415c3b5c66d4f7","at":"+41,13","box":"d","what":"Each person signed in on a page has an App of their own, and the messages of the one before are cleared (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"5db33d1efe74da7c","at":"+23,2","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"6316a8ca05c5c075","at":"+9,8","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+-{"key":"af78ba4f3192c678","at":"+41,8","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"bd93b34e21c780b1","at":"+87,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+index 03808b17da3e9613cf92bdb47dc4638c77177f79..511fcc002a50a0da882ac99e98049a78233ea094 100644
+--- a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+@@ -6,11 +6,15 @@
+ {"key":"5278056f8de5d82b","at":"+267,2","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"663b96c66e97aba0","at":"+219,3","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"766816d0dbfae0d5","at":"+593","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"7a8916820ae97ca2","at":"+718,7","box":"d","what":"A Recovery screen that has closed while Submit was waiting asks nothing more and turns nothing in (notes/shared-device-sign-out.md). Test: tests/platform/recoverySubmitStopsWhenClosed.test.mjs."},
+ {"key":"8b409e8d6de2f007","at":"+54,5","box":"c","what":"imports the words and the five minutes"},
+ {"key":"9b2df41a0c0ebc43","at":"+640,2","box":"a","what":"Q196: the page knows when time ends, and when the server has had its minutes"},
+ {"key":"c8eb42acfbfa8168","at":"+812,17","box":"a","what":"Q196: time up replaces the questions, only for a Recovery the server turns in (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
++{"key":"c92b2e2899f8c1fd","at":"+731","box":"d","what":"A Recovery screen that has closed while Submit was waiting asks nothing more and turns nothing in (notes/shared-device-sign-out.md). Test: tests/platform/recoverySubmitStopsWhenClosed.test.mjs."},
+ {"key":"d72ec0fa64b66d64","at":"+283","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"db54eedd8c00bd5d","at":"+905,16","box":"a","what":"Q196: the screen shows the closing time, on the row of the question count so the Submit button stays in sight on a laptop (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+ {"key":"e66d6645f698006b","at":"+668","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
++{"key":"e7d469dbc377d7fb","at":"+742","box":"d","what":"A Recovery screen that has closed while Submit was waiting asks nothing more and turns nothing in (notes/shared-device-sign-out.md). Test: tests/platform/recoverySubmitStopsWhenClosed.test.mjs."},
++{"key":"f1f4f88fd5d22cdc","at":"+759","box":"d","what":"A Recovery screen that has closed while Submit was waiting asks nothing more and turns nothing in (notes/shared-device-sign-out.md). Test: tests/platform/recoverySubmitStopsWhenClosed.test.mjs."},
+ {"key":"f3803c3f2607f6d4","at":"+920","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"}
+ ]
+diff --git a/src/app/shell/AppShell.jsx b/src/app/shell/AppShell.jsx
+index b946e1d46543941f7fe63e2d46868d489444060f..926e3548c73b23ca96478a328ce0b813028ece52 100644
+--- a/src/app/shell/AppShell.jsx
++++ b/src/app/shell/AppShell.jsx
+@@ -45,7 +45,12 @@ export default function AppShell() {
+   if (signedInUid && signedInUid !== person.uid) setPerson({ uid: signedInUid, turn: person.turn + 1 });
+   useEffect(() => { if (person.turn > 1) forgetPerson(); }, [person.turn]);
+   const { clearMessages } = useToast();
+-  useEffect(() => (signedInUid ? clearMessages : undefined), [signedInUid, clearMessages]);
++  useEffect(() => {
++    if (!signedInUid) return undefined;
++    // As they come in too: a late answer to the one who left may have said something since.
++    clearMessages();
++    return clearMessages;
++  }, [signedInUid, clearMessages]);
+   const launchAssignment = useClassroomLaunchPreview(!appWanted);
+   // WCAG 2.4.2 before App exists: the sign-in screen names itself (App's own
+   // pageTitleFor call takes over once it is loaded).
+diff --git a/src/components/student/SectionRecoveryRunner.jsx b/src/components/student/SectionRecoveryRunner.jsx
+index 05d8bcb7dee757bb199a9a9115d34de2f461ad61..3d65a99de53c3a84a5afc57bee2527505ae1dc05 100644
+--- a/src/components/student/SectionRecoveryRunner.jsx
++++ b/src/components/student/SectionRecoveryRunner.jsx
+@@ -715,12 +715,20 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+     return next.result;
+   }, [closeItem, current, maximumAttempts, stepRecords, stepsKey]);
+ 
++  // Closed (the student left, or their sign-in ended) while Submit waited: the saved
++  // answers are no longer in hand, so nothing more is asked and nothing is sent.
++  const openRef = useRef(false);
++  useEffect(() => {
++    openRef.current = true;
++    return () => { openRef.current = false; };
++  }, []);
+   const submitAll = async () => {
+     if (submitting) return;
+     setSubmitting(true);
+     // Every answer saved on any Chromebook: the save on its way lands, then
+     // the server's newest copy is read (useRecoveryAnswerDrafts.js).
+     const latest = await drafts.prepareSubmit();
++    if (!openRef.current) return;
+     setSubmitting(false);
+     // Never a silent partial submission: without the server copy, answers
+     // saved on another Chromebook could be missing (and count as unanswered).
+@@ -731,6 +739,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+         confirmLabel: 'Submit anyway',
+         cancelLabel: 'Try again',
+       });
++      if (!openRef.current) return;
+       if (!anyway) return submitAll();
+     }
+     const latestOver = (itemId) => isOver(stepRecords[itemId]) || latest.closed[itemId] === true;
+@@ -747,7 +756,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
+         confirmLabel: 'Submit anyway',
+         cancelLabel: 'Keep working',
+       });
+-      if (!proceed) return;
++      if (!proceed || !openRef.current) return;
+     }
+     setSubmitting(true);
+     setError('');
+diff --git a/tests/platform/recoverySubmitStopsWhenClosed.test.mjs b/tests/platform/recoverySubmitStopsWhenClosed.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..63631fe080515f629a44dedb7038d4036db6fb32
+--- /dev/null
++++ b/tests/platform/recoverySubmitStopsWhenClosed.test.mjs
+@@ -0,0 +1,92 @@
++// A RECOVERY THAT HAS CLOSED ASKS NOTHING MORE AND SENDS NOTHING.
++//
++// Pressing Submit waits: for the saved answers, and for the student's answer to a
++// question. The screen can close during a wait (the student leaves it, or their sign-in
++// ends). It then holds no answers of theirs, so it must neither ask again nor turn in.
++//
++// The screen itself runs here (SectionRecoveryRunner.jsx), with stand-ins for its saved
++// answers, its server call and its question box. Synthetic identities only.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const STAND_INS = {
++  '/src/QuestionEngine.jsx': 'export default function QuestionEngine() { return null; }',
++  '/src/components/student/useRecoveryAnswerDrafts.js': 'export const page = {}; export default () => page.drafts;',
++  '/src/services/sectionRecoveryService.js': 'export const sent = []; export const submitSectionRecovery = async (submission) => { sent.push(submission); return {}; }; export const recoveryErrorCode = () => null; export const fetchSectionRecoveryStatus = async () => null; export const submitRecoveryPracticeItem = async () => null;',
++  '/src/ui/Toast.jsx': 'export const asks = []; const confirm = (words) => new Promise((answer) => { asks.push({ ...words, answer }); }); export const useToast = () => ({ confirm });',
++};
++let loader = null;
++before(async () => {
++  loader = await startRerenderingLoader({ plugins: [{
++    name: 'stand-ins',
++    enforce: 'pre',
++    load(id) { return STAND_INS[Object.keys(STAND_INS).find((path) => id.split('?')[0].endsWith(path))]; },
++  }] });
++});
++after(async () => { await loader?.close(); });
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++
++/** One question's Recovery, open, with `prepared` what each look at the saved answers finds. */
++const openRecovery = async (prepared) => {
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const { default: SectionRecoveryRunner } = await loader.ssrLoadModule('/src/components/student/SectionRecoveryRunner.jsx');
++  const { page } = await loader.ssrLoadModule('/src/components/student/useRecoveryAnswerDrafts.js');
++  const { sent } = await loader.ssrLoadModule('/src/services/sectionRecoveryService.js');
++  const { asks } = await loader.ssrLoadModule('/src/ui/Toast.jsx');
++  sent.length = 0;
++  asks.length = 0;
++  const nothing = { responses: {}, closed: {}, savedWhere: {}, fromAccount: {} };
++  page.drafts = { ...nothing, serverRead: true, saveAnswer: () => true, closeItem: () => true, clearLocal: () => {}, prepareSubmit: async () => ({ ...nothing, ...await prepared() }) };
++  const entry = { section: 'dol', label: 'Exit ticket Recovery', state: 'assessment', plan: { opportunity: 1, items: [{ itemId: 'r1', pin: { fingerprint: 'f1' }, question: { type: 'text', prompt: 'One' } }] } };
++  const outer = mount(SectionRecoveryRunner, { mode: 'assessment', assignment: { id: 'a-one', title: 'One' }, entry, studentId: 'S_ONE', studentProfile: {}, onExit() {}, onRecord() {}, onStartAssessment() {} });
++  const assessment = findElement(outer.output, ({ type }) => type?.name === 'AssessmentRunner');
++  const view = mount(assessment.type, assessment.props);
++  const submit = findElement(view.output, ({ type, props }) => type === 'button' && /^Submit /.test([props.children].flat(Infinity).join('')));
++  return { asks, sent, view, submit: () => { submit.props.onClick(); return settle(); } };
++};
++const answered = { checkedAccount: true, responses: { r1: { value: '5' } } };
++
++test('open, it asks again on Try again, and turns the answers in', async () => {
++  const looks = [{ checkedAccount: false }, answered];
++  const { asks, sent, submit } = await openRecovery(() => looks.shift());
++  await submit();
++  assert.equal(asks.length, 1);
++  asks[0].answer(false);
++  await settle();
++  assert.equal(asks.length, 1, 'the account was read this time');
++  assert.deepEqual(sent.map(({ responses }) => responses), [answered.responses]);
++});
++
++test('closed while it asks about the account, it does not ask again or turn in, whatever the answer', async () => {
++  for (const answer of [false, true]) {
++    const { asks, sent, view, submit } = await openRecovery(() => ({ checkedAccount: false }));
++    await submit();
++    view.unmount();
++    asks[0].answer(answer);
++    await settle();
++    assert.deepEqual([asks.length, sent.length], [1, 0], `answered ${answer}`);
++  }
++});
++
++test('closed while it asks about unanswered questions, it does not turn in', async () => {
++  const { asks, sent, view, submit } = await openRecovery(() => ({ checkedAccount: true }));
++  await submit();
++  assert.match(asks[0].message, /no saved answer/);
++  view.unmount();
++  asks[0].answer(true);
++  await settle();
++  assert.deepEqual([asks.length, sent.length], [1, 0]);
++});
++
++test('closed while the saved answers are read, it asks nothing and does not turn in', async () => {
++  for (const found of [{ checkedAccount: false }, answered]) {
++    let read = null;
++    const { asks, sent, view, submit } = await openRecovery(() => new Promise((resolve) => { read = () => resolve(found); }));
++    await submit();
++    view.unmount();
++    read();
++    await settle();
++    assert.deepEqual([asks.length, sent.length], [0, 0]);
++  }
++});
+diff --git a/tests/platform/sharedDeviceSignOut.test.mjs b/tests/platform/sharedDeviceSignOut.test.mjs
+index 39a4587562ab9e08bce05646d2b72181aa6308ed..78e9a7c4dc9bd6b8d814897d7739222e2173e7ec 100644
+--- a/tests/platform/sharedDeviceSignOut.test.mjs
++++ b/tests/platform/sharedDeviceSignOut.test.mjs
+@@ -88,19 +88,16 @@ test('the same person coming back has the App they left', async () => {
+   assert.deepEqual(show('ready', 'student:ONE'), one);
+ });
+ 
+-test('what the page was telling or asking someone goes when their sign-in ends', async () => {
++test('what the page was telling or asking someone goes when their sign-in ends, and again as the next one comes in', async () => {
+   const { messages } = await loader.ssrLoadModule('/src/ui/Toast.jsx');
+   const show = await openPage();
+-  messages.cleared = 0;
++  const clearedBy = (status, uid) => { messages.cleared = 0; show(status, uid); return messages.cleared > 0; };
+   show('ready', 'student:ONE');
+-  show('ready', 'student:ONE');
+-  assert.equal(messages.cleared, 0, 'nothing while they are signed in');
+-  show('signedOut');
+-  assert.equal(messages.cleared, 1, 'their session ended');
+-  show('ready', 'student:TWO');
+-  assert.equal(messages.cleared, 1);
+-  show('ready', 'student:THREE');
+-  assert.equal(messages.cleared, 2, 'one straight after another');
++  assert.equal(clearedBy('ready', 'student:ONE'), false, 'nothing while they are signed in');
++  assert.equal(clearedBy('signedOut'), true, 'their session ended');
++  assert.equal(clearedBy('loading'), false);
++  assert.equal(clearedBy('ready', 'student:TWO'), true, 'what a late answer said after the first one left');
++  assert.equal(clearedBy('ready', 'student:THREE'), true, 'one straight after another');
+ });
+ 
+ test('a question left open is cancelled, never left for the next person to answer', async () => {
+-- 
+2.43.0
+

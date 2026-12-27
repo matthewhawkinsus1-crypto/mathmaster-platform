@@ -1,0 +1,193 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 13:56:42 +0000
+Subject: [PATCH] What a page noticed about one student is not kept for the
+ next
+
+What a shared device keeps after a sign-out: time away from the page, a copy
+and a link opened start afresh with each person.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../notes/shared-device-said-once.md          |  2 +
+ .../src/platform/runtime/personMemory.js.json |  2 +-
+ .../signals/attemptSignalFacts.js.json        |  7 +++
+ src/platform/runtime/personMemory.js          |  2 +-
+ src/platform/signals/attemptSignalFacts.js    | 15 +++++-
+ .../attemptSignalsNeverGrade.test.mjs         |  2 +-
+ tests/platform/sharedDeviceSignOut.test.mjs   | 52 +++++++++++++++++++
+ 7 files changed, 78 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/signals/attemptSignalFacts.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/shared-device-said-once.md b/docs/plans/switch-ledger/notes/shared-device-said-once.md
+index 201ec7374b88f38f5714c8bde833052f25266c74..2f81d0d17c6d53d5fb9c873bd1b4af28d41721c2 100644
+--- a/docs/plans/switch-ledger/notes/shared-device-said-once.md
++++ b/docs/plans/switch-ledger/notes/shared-device-said-once.md
+@@ -9,3 +9,5 @@ Box **d**, a fix with no switch. Nobody sees a new word or a new screen.
+ **What does not:** the same student is still told once. A notice put away before this change shows once more.
+ 
+ Held by `tests/platform/sharedDeviceSignOut.test.mjs`, `assignmentChromeWiring.test.mjs` and `assignmentContentVersionUi.test.mjs`.
++
++**Also:** what the page itself noticed (time away, a copy, a link opened) starts afresh with each person.
+diff --git a/docs/plans/switch-ledger/src/platform/runtime/personMemory.js.json b/docs/plans/switch-ledger/src/platform/runtime/personMemory.js.json
+index 312b52b0289349c35c1f1cb7be5e3ac5652c1260..e047f728fb73714ae6ae7b380072c777361f10ee 100644
+--- a/docs/plans/switch-ledger/src/platform/runtime/personMemory.js.json
++++ b/docs/plans/switch-ledger/src/platform/runtime/personMemory.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"1ce969f3b6eeaa71","at":"+1,13 (added)","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++{"key":"5bdd746e8d0efbb3","at":"+1,13 (added)","box":"d","what":"What the page noticed about one student is not kept for the next one on a shared computer (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/signals/attemptSignalFacts.js.json b/docs/plans/switch-ledger/src/platform/signals/attemptSignalFacts.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2908c24675f5644ace66ba80eabe75757c8111b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/signals/attemptSignalFacts.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"207acab3d2c60ee6","at":"+186","box":"d","what":"What the page noticed about one student is not kept for the next one on a shared computer (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"68248238e0290ba9","at":"+188,9","box":"d","what":"What the page noticed about one student is not kept for the next one on a shared computer (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"8d7c9e09644273b5","at":"+29","box":"d","what":"What the page noticed about one student is not kept for the next one on a shared computer (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"9ac9bfa55cdb593c","at":"+251","box":"d","what":"What the page noticed about one student is not kept for the next one on a shared computer (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"a02232b30e725449","at":"+206,2","box":"d","what":"What the page noticed about one student is not kept for the next one on a shared computer (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++]
+diff --git a/src/platform/runtime/personMemory.js b/src/platform/runtime/personMemory.js
+index cb744f2c8537cc6f6ec930196e1e5bd1776fd5c2..6c4974636c355ac180bb1fd68044a7c359f99613 100644
+--- a/src/platform/runtime/personMemory.js
++++ b/src/platform/runtime/personMemory.js
+@@ -7,7 +7,7 @@
+  */
+ const memories = new Set();
+ 
+-/** `memory`, a Map or a Set, kept for one person at a time. */
++/** `memory`, a Map, a Set or anything else with a `clear`, kept for one person at a time. */
+ export const forOnePerson = (memory) => { memories.add(memory); return memory; };
+ 
+ export const forgetPerson = () => memories.forEach((memory) => memory.clear());
+diff --git a/src/platform/signals/attemptSignalFacts.js b/src/platform/signals/attemptSignalFacts.js
+index 5e8e1d2c8fc5ea9f408501e77bb96e5a33fe03d7..216b44cdad095a0d8aa1975fdc4cc7b91bff320a 100644
+--- a/src/platform/signals/attemptSignalFacts.js
++++ b/src/platform/signals/attemptSignalFacts.js
+@@ -26,6 +26,7 @@ import { normalizeStudentProfile } from '../../studentSupport.js';
+ import { derivedSupportIds, resolveEffectiveSupportPlan, supportAppliesToRole, translationLanguageOf } from '../../../functions/shared/supportProfileModel.mjs';
+ import { INCLUSION_IMPLIED_SUPPORT_IDS, SUPPORT_CATALOG } from '../../../functions/shared/supportCatalog.mjs';
+ import { lastPlatformLinkAt } from './signalPageNotes.js';
++import { forOnePerson } from '../runtime/personMemory.js';
+ 
+ export const ATTEMPT_SIGNAL_KIND = Object.freeze({
+   LEFT_THEN_RIGHT: 'leftThenRight',
+@@ -182,7 +183,17 @@ export const createPageAwayClock = ({ now = () => Date.now(), linkAt = () => 0 }
+   let platformLinkAt = 0;
+   let lastReturn = null;
+   let copiedInPage = false;
++  let forgottenAt = 0;
+   return {
++    /** Somebody else is signed in: what the page noticed before them is not about them. */
++    clear() {
++      hiddenAt = 0;
++      hiddenByPlatformLink = false;
++      platformLinkAt = 0;
++      lastReturn = null;
++      copiedInPage = false;
++      forgottenAt = now();
++    },
+     /** The platform opened one of its own links in a new tab. */
+     platformLinkOpened() {
+       platformLinkAt = now();
+@@ -192,7 +203,8 @@ export const createPageAwayClock = ({ now = () => Date.now(), linkAt = () => 0 }
+       hiddenAt = now();
+       // The link's time: told to this clock, or noted for the page before this
+       // module had loaded (signalPageNotes.js).
+-      const opened = Math.max(platformLinkAt, Number(linkAt()) || 0);
++      const noted = Number(linkAt()) || 0;
++      const opened = Math.max(platformLinkAt, noted > forgottenAt ? noted : 0);
+       hiddenByPlatformLink = opened > 0 && hiddenAt >= opened && hiddenAt - opened <= PLATFORM_LINK_GRACE_MS;
+       platformLinkAt = 0;
+       // What is on the clipboard after time elsewhere is not known to be ours.
+@@ -236,6 +248,7 @@ let sharedClock = null;
+ export const sharedPageAwayClock = () => {
+   if (sharedClock) return sharedClock;
+   sharedClock = createPageAwayClock({ linkAt: lastPlatformLinkAt });
++  forOnePerson(sharedClock);
+   if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+     document.addEventListener('visibilitychange', () => {
+       if (document.hidden) sharedClock.pageHidden();
+diff --git a/tests/platform/attemptSignalsNeverGrade.test.mjs b/tests/platform/attemptSignalsNeverGrade.test.mjs
+index 04ba09698183a58d964c86e98f5ae82c9db80aca..1324fac5f5766a86f3bcd4d4e31fc8466739c433 100644
+--- a/tests/platform/attemptSignalsNeverGrade.test.mjs
++++ b/tests/platform/attemptSignalsNeverGrade.test.mjs
+@@ -182,7 +182,7 @@ test('the tracker is told what was marked; it is never asked what to mark', () =
+   const writer = executableSource(read('src/platform/signals/attemptSignalWriter.js'));
+   // The signal modules import no grader, no attempt policy and no mastery.
+   const imports = (source) => [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
+-  assert.deepEqual(imports(facts), ['../../studentSupport.js', '../../../functions/shared/supportProfileModel.mjs', '../../../functions/shared/supportCatalog.mjs', './signalPageNotes.js']);
++  assert.deepEqual(imports(facts), ['../../studentSupport.js', '../../../functions/shared/supportProfileModel.mjs', '../../../functions/shared/supportCatalog.mjs', './signalPageNotes.js', '../runtime/personMemory.js']);
+   // Class time is the bell schedule and the district calendar, and nothing of the student's work.
+   assert.deepEqual(imports(executableSource(read('src/platform/signals/classTimeFact.js'))), ['../../../functions/shared/classSchedule.mjs', '../../../functions/shared/instructionalCalendar.mjs', '../path/curriculumCalendar.js', '../../curriculum/calendars/schoolYear2026-2027.js']);
+   assert.deepEqual(imports(hook), ['react', './attemptSignalFacts.js']);
+diff --git a/tests/platform/sharedDeviceSignOut.test.mjs b/tests/platform/sharedDeviceSignOut.test.mjs
+index 78e9a7c4dc9bd6b8d814897d7739222e2173e7ec..bdf21fb1cfcacb76012244826576f047a33be146 100644
+--- a/tests/platform/sharedDeviceSignOut.test.mjs
++++ b/tests/platform/sharedDeviceSignOut.test.mjs
+@@ -158,6 +158,58 @@ test('the next student has their own time warnings, late-pass answer, example qu
+   }
+ });
+ 
++test('what the page noticed about one student is never said of the next', async (t) => {
++  const { forgetPerson } = await import('../../src/platform/runtime/personMemory.js');
++  const { createAttemptSignalTracker, sharedPageAwayClock } = await import('../../src/platform/signals/attemptSignalFacts.js');
++  const { notePlatformLinkOpened, resetSignalPageNotes } = await import('../../src/platform/signals/signalPageNotes.js');
++  t.mock.timers.enable({ apis: ['Date'], now: 10_000_000 });
++  const heard = {};
++  globalThis.document = { hidden: false, addEventListener: (name, listener) => { heard[name] = listener; } };
++  globalThis.window.addEventListener = () => {};
++  const page = (hidden) => { document.hidden = hidden; heard.visibilitychange(); };
++  const wait = (ms) => t.mock.timers.tick(ms);
++  try {
++    const clock = sharedPageAwayClock();
++    /** Somebody opens a question now and answers both of its parts: the kinds of fact it raises. */
++    const answers = () => {
++      const tracker = createAttemptSignalTracker({ clock });
++      const state = (a, b) => ({ responseKey: JSON.stringify({ a, b }), parts: [{ id: 'a', isCorrect: Boolean(a) }, { id: 'b', isCorrect: Boolean(b) }] });
++      tracker.noteAnswerState(state('', ''));
++      wait(1000);
++      tracker.noteAnswerState(state('1', '2'));
++      return tracker.attemptSubmitted({ answerState: state('1', '2'), attemptNumber: 1 }).map(({ kind }) => kind);
++    };
++    const said = answers();
++    const away = () => { page(true); wait(20_000); page(false); wait(1000); };
++
++    away();
++    assert.equal(answers().length, said.length + 1, 'the one who was away');
++    away();
++    forgetPerson();
++    assert.deepEqual(answers(), said, 'the next one, who was not');
++
++    page(true);
++    wait(20_000);
++    forgetPerson();
++    page(false);
++    assert.deepEqual(answers(), said, 'an absence that began before they came');
++
++    clock.pageCopied();
++    forgetPerson();
++    assert.equal(clock.clipboardIsFromPage(), false, 'nor what somebody else copied');
++
++    notePlatformLinkOpened(Date.now());
++    clock.platformLinkOpened();
++    forgetPerson();
++    wait(200);
++    away();
++    assert.equal(answers().length, said.length + 1, 'nor a link somebody else opened');
++  } finally {
++    resetSignalPageNotes();
++    delete globalThis.document;
++  }
++});
++
+ test('a notice one student put away is shown to the next, and stays away for the first', async () => {
+   const { default: AssignmentNotice } = await loader.ssrLoadModule('/src/components/student/AssignmentNotice.jsx');
+   const stored = new Map();
+-- 
+2.43.0
+

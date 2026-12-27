@@ -1,0 +1,580 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 13:28:28 +0000
+Subject: [PATCH] What a page said or asked one student once is said to the
+ next one too
+
+What a shared device keeps after a sign-out: the time-left warnings, "Why this
+step?", the answer about a Late Pass and the notices above an assignment are
+one student's each, not the page's.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../notes/shared-device-said-once.md          | 11 ++++
+ docs/plans/switch-ledger/src/App.jsx.json     |  2 +
+ .../src/QuestionResolutionBoundary.jsx.json   |  4 ++
+ .../src/app/shell/AppShell.jsx.json           |  8 +--
+ .../student/assignmentWorkspaceView.jsx.json  |  2 +
+ .../student/AssignmentNotice.jsx.json         |  7 +++
+ .../student/ClosedWorkLatePass.jsx.json       |  3 ++
+ .../src/platform/runtime/personMemory.js.json |  3 ++
+ .../platform/student/timeLeftAlerts.js.json   |  4 +-
+ .../WorkedExamplePlayer.jsx.json              |  2 +
+ src/App.jsx                                   |  4 +-
+ src/QuestionResolutionBoundary.jsx            |  3 +-
+ src/app/shell/AppShell.jsx                    |  5 +-
+ src/app/student/assignmentWorkspaceView.jsx   |  4 +-
+ src/components/student/AssignmentNotice.jsx   | 16 +++---
+ src/components/student/ClosedWorkLatePass.jsx |  5 +-
+ src/platform/runtime/personMemory.js          | 13 +++++
+ src/platform/student/timeLeftAlerts.js        |  4 +-
+ .../workedExample/WorkedExamplePlayer.jsx     |  3 +-
+ .../platform/assignmentChromeWiring.test.mjs  |  6 +--
+ .../assignmentContentVersionUi.test.mjs       |  3 +-
+ tests/platform/planeReplay.test.mjs           |  2 +-
+ tests/platform/radicalReplay.test.mjs         |  2 +-
+ tests/platform/sharedDeviceSignOut.test.mjs   | 50 +++++++++++++++++++
+ tests/platform/stepAlgebraReplay.test.mjs     |  2 +-
+ tests/platform/workedExampleChecks.test.mjs   |  2 +-
+ tests/platform/workedExamplePlayer.test.mjs   |  2 +-
+ 27 files changed, 140 insertions(+), 32 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/shared-device-said-once.md
+ create mode 100644 docs/plans/switch-ledger/src/QuestionResolutionBoundary.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/AssignmentNotice.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/runtime/personMemory.js.json
+ create mode 100644 src/platform/runtime/personMemory.js
+
+diff --git a/docs/plans/switch-ledger/notes/shared-device-said-once.md b/docs/plans/switch-ledger/notes/shared-device-said-once.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..201ec7374b88f38f5714c8bde833052f25266c74
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/shared-device-said-once.md
+@@ -0,0 +1,11 @@
++# What a shared device keeps after a sign-out: things said or asked once (lane: support records)
++
++Box **d**, a fix with no switch. Nobody sees a new word or a new screen.
++
++**What was wrong:** some things are said or asked once and then remembered by the page or the browser, not by student. After one student, the next one could go without them: the "2 minutes" and "30 seconds left" warnings, "Assignment corrected", the late and closed notices above an assignment, "Why this step?" in a worked example. On a closed assignment they could be shown, for up to a minute, whether the student before them could use a Late Pass there.
++
++**What changes:** what a module remembers for the person signed in is made with `forOnePerson` (`platform/runtime/personMemory.js`) and emptied when somebody else signs in on the page. The two notices kept in the browser's own storage are kept by student.
++
++**What does not:** the same student is still told once. A notice put away before this change shows once more.
++
++Held by `tests/platform/sharedDeviceSignOut.test.mjs`, `assignmentChromeWiring.test.mjs` and `assignmentContentVersionUi.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index f64a6bdfc7e4e3d54f4147303f1779fad76f55ef..e7bfcc20f13cfeb81094dd6adeb21f8363ed41af 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -27,7 +27,9 @@
+ {"key":"57c9004033056e10","at":"+2654,2","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"61402dc61b05c98a","at":"+317","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"61874cf3d35146c6","at":"+2624","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"6448ac470c25fc0f","at":"+353","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"675474094b436d99","at":"+2612","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"683e4ca5a0ac636a","at":"+3713","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+diff --git a/docs/plans/switch-ledger/src/QuestionResolutionBoundary.jsx.json b/docs/plans/switch-ledger/src/QuestionResolutionBoundary.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f57fd0c6b5889ba73a8b152520c563b25c65fb0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/QuestionResolutionBoundary.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"be7dcdea04aac064","at":"+163","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"cfe5587883ca6394","at":"+4","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+index 9daf5fb7cf659b89e00442905097a6877498f888..0e5da97ee7ea4a7fc3d770fef9d5b3b5ddee855e 100644
+--- a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
++++ b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"14b56c8b27aa46d8","at":"+24","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+-{"key":"1d81ab6ed846af1b","at":"+9,7","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+-{"key":"48e7c0e498bc27ca","at":"+22","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+-{"key":"bd93b34e21c780b1","at":"+87,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+-{"key":"ddcc0cdab841e581","at":"+39,7","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++{"key":"5db33d1efe74da7c","at":"+23,2","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"6316a8ca05c5c075","at":"+9,8","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"af78ba4f3192c678","at":"+41,8","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"bd93b34e21c780b1","at":"+87,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 75a0aa0776da6502a0d4dd2acf1c7e02c9c1dd74..42d4dc704e38a530244197b167ff1146f0343f2f 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"702dc8fb5bebf97a","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"712e046f90181e33","at":"+996","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+@@ -26,6 +27,7 @@
+ {"key":"c265eb1f885af208","at":"+1521,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"c2bdd052e0ff397b","at":"+1636","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"cfff80ff506561e5","at":"+1571,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"d520fcae26d6785f","at":"+1002","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
+ {"key":"e291f45498548881","at":"+875,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"e99d4a5d7b8c365a","at":"+196,4","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/AssignmentNotice.jsx.json b/docs/plans/switch-ledger/src/components/student/AssignmentNotice.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1deb3c3ccd28629011cbf41b2a0405f8f32bbdbe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/AssignmentNotice.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"097d39d53d4b0ace","at":"+21","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"3bac904468515e76","at":"+29","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"5256827af785a752","at":"+18,2","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"5d6875675578f754","at":"+31,3","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"eef22c65b614aa6f","at":"+10","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json b/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
+index 6e41cbe4147aa98dd803dcaead18ca940e67c13e..e64a0f96e48f391f104dea3c6136dfd379579438 100644
+--- a/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
+@@ -1,9 +1,12 @@
+ [
+ {"key":"10f7f0896957e332","at":"+183,2","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
+ {"key":"17a2ff6e23c9b8b9","at":"+115,6","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"36fe31be8f2a4128","at":"+61","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"52544b436dd7add0","at":"+148,5","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"62a2d9a678cedd8e","at":"+10","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"857f2dc45b2da897","at":"+15,6","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"8c41997523276ba6","at":"+10","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"9b7e8f13ee5c7f5f","at":"+70","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"aa18e9cee39ac316","at":"+195","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
+ {"key":"b180cc3bc19df14f","at":"+173,8","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
+ {"key":"b4861fb9ed1187a1","at":"+151,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+diff --git a/docs/plans/switch-ledger/src/platform/runtime/personMemory.js.json b/docs/plans/switch-ledger/src/platform/runtime/personMemory.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..312b52b0289349c35c1f1cb7be5e3ac5652c1260
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/runtime/personMemory.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1ce969f3b6eeaa71","at":"+1,13 (added)","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json b/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
+index 0a81750d404a214ec2ce2a4e8927bc2f04c6bc48..95a5f7621e1d25af34644137e400eb745b1378ce 100644
+--- a/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"2ab9fb76c47e9ab0","at":"+71","box":"a","what":"A visible change, words only, with the owner's yes (Q215): a secure Test's time warning says the answers it has saved are turned in, not the answers entered (test-time-warning-words)"},
++{"key":"70ffcbb533d78596","at":"+16,2","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"aebcd1140c760cfc","at":"+39,0","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"},
+-{"key":"ce033fb5e5e3b1f2","at":"+41","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"}
++{"key":"ce033fb5e5e3b1f2","at":"+41","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"},
++{"key":"f1de961509642159","at":"+23","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+index 6abc7f591d9fdc20ee1a6ce2e3fcaa231e20fdee..5c348417b04707698ac7413fdc771f16f47a4a34 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"12be20c73972d241","at":"+453","box":"b","what":"MOVING_EXPLANATIONS: +  const moving = useMoving({ slides, position, forward: direction === 'next', asking: whyOpenAt !== null });"},
++{"key":"1a2e27236086f400","at":"+32","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
++{"key":"2a7761489921fa4a","at":"+136","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"3e8fdbc646c85171","at":"+589,10","box":"b","what":"MOVING_EXPLANATIONS: +      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
+ {"key":"4c5873d49e372df8","at":"+553","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.why ? ("},
+ {"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
+diff --git a/src/App.jsx b/src/App.jsx
+index d7c7a02ac4f86d6db208b80eb0d91821327e219f..03d80cde581cf7949fd0400572351c1c7487274a 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -2609,7 +2609,7 @@ function App() {
+     if (user?.role !== 'student' || activeView !== 'assignment' || !rawActiveAssignmentData?.contentUpgrade) return;
+     const version = Number(rawActiveAssignmentData.contentUpgrade.toVersion || 0);
+     if (!activeAssignmentId || version < 2) return;
+-    const key = `mathmaster:content-upgrade-notice:${activeAssignmentId}:${version}`;
++    const key = `mathmaster:content-upgrade-notice:${user.id}:${activeAssignmentId}:${version}`;
+     try {
+       if (window.localStorage.getItem(key) === 'shown') return;
+       window.localStorage.setItem(key, 'shown');
+@@ -2621,7 +2621,7 @@ function App() {
+       `Assignment corrected · Content V${version}`,
+       'This assignment was corrected by your teacher. Your previous work was preserved.',
+     );
+-  }, [user?.role, activeView, activeAssignmentId, rawActiveAssignmentData?.contentUpgrade, toastInfo]);
++  }, [user?.role, user?.id, activeView, activeAssignmentId, rawActiveAssignmentData?.contentUpgrade, toastInfo]);
+   const activeLifecycleStudentId = user?.role === 'student' ? user.id : undefined;
+   const activeLifecycle = useMemo(() => getAssignmentLifecycle(activeAssignmentData, now, {
+     studentId: activeLifecycleStudentId,
+diff --git a/src/QuestionResolutionBoundary.jsx b/src/QuestionResolutionBoundary.jsx
+index d293ebaee27d0bb2d4651a3872c313ac3228b8ae..57d6f39b8bff61b827e9e733d5752fee2e976d3d 100644
+--- a/src/QuestionResolutionBoundary.jsx
++++ b/src/QuestionResolutionBoundary.jsx
+@@ -1,6 +1,7 @@
+ import { Component, useEffect } from 'react';
+ import RecoveryPanel from './components/common/RecoveryPanel.jsx';
+ import { isChunkLoadError, recentlyReloadedForChunk, reloadForCurrentBuild } from './platform/runtime/chunkLoadRecovery.js';
++import { forOnePerson } from './platform/runtime/personMemory.js';
+ import { QUESTION_DIAGNOSTIC_MESSAGE_LIMIT, recordClientDiagnostic } from './platform/runtime/clientDiagnostics.js';
+ import {
+   QUESTION_RESOLUTION_FAILURE,
+@@ -159,7 +160,7 @@ const describeFailure = (failure = {}) => {
+   ].filter(Boolean).join(' ');
+ };
+ 
+-const recordedSignatures = new Set();
++const recordedSignatures = forOnePerson(new Set());
+ 
+ /**
+  * Record a question-level failure once per slot and classification.
+diff --git a/src/app/shell/AppShell.jsx b/src/app/shell/AppShell.jsx
+index 125efa61993689dc6623aa5a333013ffae776e75..b946e1d46543941f7fe63e2d46868d489444060f 100644
+--- a/src/app/shell/AppShell.jsx
++++ b/src/app/shell/AppShell.jsx
+@@ -11,7 +11,8 @@
+  * App's own SessionGate takes over, and the same person comes back to the same
+  * App. ANOTHER person signing in gets an App of their own (its key, below), so
+  * nothing App remembers, in state or in a ref, passes from one to the next on
+- * a shared Chromebook. Work kept for the first is kept under their own id
++ * a shared Chromebook; what a module remembers for them is emptied with it
++ * (platform/runtime/personMemory.js). Work kept for the first is kept under their own id
+  * (questionDraftStorage.js, app/student/usePracticeKeptForReturn.js).
+  *
+  * The address the page opened at is untouched until App reads it
+@@ -20,6 +21,7 @@
+ import { Suspense, lazy, useEffect, useState } from 'react';
+ import { useAuth } from '../../auth/AuthProvider.jsx';
+ import { useToast } from '../../ui/Toast.jsx';
++import { forgetPerson } from '../../platform/runtime/personMemory.js';
+ import SessionGate from './SessionGate.jsx';
+ import { AfterAnotherPerson } from './afterAnotherPerson.js';
+ import { pageTitleFor, useDocumentTitle } from '../../components/common/pageChrome.jsx';
+@@ -41,6 +43,7 @@ export default function AppShell() {
+   const [person, setPerson] = useState({ uid: null, turn: 0 });
+   const signedInUid = accountPresent(auth.status) ? auth.session.uid : null;
+   if (signedInUid && signedInUid !== person.uid) setPerson({ uid: signedInUid, turn: person.turn + 1 });
++  useEffect(() => { if (person.turn > 1) forgetPerson(); }, [person.turn]);
+   const { clearMessages } = useToast();
+   useEffect(() => (signedInUid ? clearMessages : undefined), [signedInUid, clearMessages]);
+   const launchAssignment = useClassroomLaunchPreview(!appWanted);
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index 9101637bad8574386ef4f8d4072d13ff965955eb..5799e638a1d51f1d6e483de92c670a34347e52ea 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -993,13 +993,13 @@ export function createAssignmentWorkspaceView(
+               (AssignmentNotice.jsx): they were two-line banners above every
+               question with nothing to close them. */}
+           {lifecycle.isLate && !preview && (
+-            <AssignmentNotice assignmentId={assignment.id} kind="late" tone="late" title="Late, still open">
++            <AssignmentNotice studentId={user?.id} assignmentId={assignment.id} kind="late" tone="late" title="Late, still open">
+               You have <strong>{formatRemainingTime(lifecycle.millisecondsRemaining)}</strong> before this assignment closes on {studentDueDateLines(assignment, lifecycle).finalText}.
+             </AssignmentNotice>
+           )}
+ 
+           {lifecycle.isPracticeOnly && !preview && (
+-            <AssignmentNotice assignmentId={assignment.id} kind="practice" tone="practice" title={CLOSED_WORK.bannerTitle}>
++            <AssignmentNotice studentId={user?.id} assignmentId={assignment.id} kind="practice" tone="practice" title={CLOSED_WORK.bannerTitle}>
+               {CLOSED_WORK.bannerText}
+             </AssignmentNotice>
+           )}
+diff --git a/src/components/student/AssignmentNotice.jsx b/src/components/student/AssignmentNotice.jsx
+index 3bc1bff84fe238d4cd2b95a412cf07a8cfd2915a..86d40eed21ecab1b91031d04d29fd863283fb67f 100644
+--- a/src/components/student/AssignmentNotice.jsx
++++ b/src/components/student/AssignmentNotice.jsx
+@@ -7,7 +7,7 @@ import { useState } from 'react';
+  * two-line banners with a 20px heading, above the work on every question, and
+  * nothing closed them: a student showed about a fifth of the screen taken by
+  * one. Each is now one compact strip with a "Got it" button. Put away, it
+- * stays away for this assignment on this device until the tab is closed
++ * stays away for this student and assignment on this device until the tab is closed
+  * (sessionStorage; a browser that refuses storage just shows it again next
+  * time). Nothing is lost with it: the same state is the badge beside the
+  * assignment's title and its due-date lines, and on a phone the status chip.
+@@ -15,10 +15,10 @@ import { useState } from 'react';
+  * It keeps the banner's class, so the phone rules that hide every banner above
+  * the work (App.css) still hide this one.
+  */
+-const storageKey = (assignmentId, kind) => `mm:assignment-notice-hidden:${assignmentId}:${kind}`;
+-const readHidden = (assignmentId, kind) => {
++const storageKey = (studentId, assignmentId, kind) => `mm:assignment-notice-hidden:${studentId}:${assignmentId}:${kind}`;
++const readHidden = (key) => {
+   try {
+-    return window.sessionStorage.getItem(storageKey(assignmentId, kind)) === '1';
++    return window.sessionStorage.getItem(key) === '1';
+   } catch {
+     return false;
+   }
+@@ -26,11 +26,11 @@ const readHidden = (assignmentId, kind) => {
+ 
+ export const ASSIGNMENT_NOTICE_DISMISS_LABEL = 'Got it';
+ 
+-export default function AssignmentNotice({ assignmentId, kind, title, children, tone = 'late' }) {
++export default function AssignmentNotice({ studentId, assignmentId, kind, title, children, tone = 'late' }) {
+   // Read again when the assignment or the kind of notice changes.
+-  const [state, setState] = useState(() => ({ key: storageKey(assignmentId, kind), hidden: readHidden(assignmentId, kind) }));
+-  const key = storageKey(assignmentId, kind);
+-  const hidden = state.key === key ? state.hidden : readHidden(assignmentId, kind);
++  const key = storageKey(studentId, assignmentId, kind);
++  const [state, setState] = useState(() => ({ key, hidden: readHidden(key) }));
++  const hidden = state.key === key ? state.hidden : readHidden(key);
+   if (state.key !== key) setState({ key, hidden });
+   if (hidden) return null;
+   const hide = () => {
+diff --git a/src/components/student/ClosedWorkLatePass.jsx b/src/components/student/ClosedWorkLatePass.jsx
+index c1ac14b74997a497517bba734499bb9f8a4c9d63..0f8da31993d01a6140568796684a8f7f56e024b4 100644
+--- a/src/components/student/ClosedWorkLatePass.jsx
++++ b/src/components/student/ClosedWorkLatePass.jsx
+@@ -7,6 +7,7 @@ import {
+   latePassHeldWords,
+   latePassOfferFrom,
+ } from '../../platform/rewards/latePassCandidates.js';
++import { forOnePerson } from '../../platform/runtime/personMemory.js';
+ import { LATE_ANSWER_PRACTICE } from '../../platform/student/lateAnswerReviewWords.js';
+ 
+ // "Practice anyway": the server records it, as it does when Review My Work
+@@ -57,7 +58,7 @@ const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
+  * questions. (A student with no pass gets "no" once and never sees any of
+  * this.)
+  */
+-const answers = new Map();
++const answers = forOnePerson(new Map());
+ // An answer is good for a minute: a pass earned, or a lock a teacher lifted,
+ // shows on the next question after that.
+ const ANSWER_KEPT_MS = 60_000;
+@@ -66,7 +67,7 @@ const ANSWER_KEPT_MS = 60_000;
+ // never lets the questions through. Whether they wait is the server's answer
+ // alone, so after a teacher allows the pass again the choice comes back, and
+ // practising again is recorded again (review of #771).
+-const practiced = new Set();
++const practiced = forOnePerson(new Set());
+ const askOnce = (assignmentId, onCheck) => {
+   const kept = answers.get(assignmentId);
+   if (!kept || Date.now() - kept.at > ANSWER_KEPT_MS) {
+diff --git a/src/platform/runtime/personMemory.js b/src/platform/runtime/personMemory.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb744f2c8537cc6f6ec930196e1e5bd1776fd5c2
+--- /dev/null
++++ b/src/platform/runtime/personMemory.js
+@@ -0,0 +1,13 @@
++/*
++ * WHAT A MODULE REMEMBERS FOR WHOEVER IS SIGNED IN, FORGOTTEN WHEN SOMEBODY ELSE IS.
++ *
++ * App's own state and refs go with it (app/shell/AppShell.jsx). A Map or a Set at the top
++ * of a module stays as long as the page does, so one that is about a person ("said once",
++ * "their answer") is made here, and the shell empties them all when the person changes.
++ */
++const memories = new Set();
++
++/** `memory`, a Map or a Set, kept for one person at a time. */
++export const forOnePerson = (memory) => { memories.add(memory); return memory; };
++
++export const forgetPerson = () => memories.forEach((memory) => memory.clear());
+diff --git a/src/platform/student/timeLeftAlerts.js b/src/platform/student/timeLeftAlerts.js
+index fabf0e015bd7790721a7af5a932ec58916e1e362..23e76c98d9ed2f4f974dcd5f32a266cd5705b0f6 100644
+--- a/src/platform/student/timeLeftAlerts.js
++++ b/src/platform/student/timeLeftAlerts.js
+@@ -13,12 +13,14 @@
+  * a later end time (extra time, a teacher's reopen) is a new window.
+  */
+ 
++import { forOnePerson } from '../runtime/personMemory.js';
++
+ export const TIME_ALERT_THRESHOLDS = Object.freeze([
+   Object.freeze({ ms: 120_000, words: '2 minutes' }),
+   Object.freeze({ ms: 30_000, words: '30 seconds' }),
+ ]);
+ 
+-const announcedByWindow = new Map();
++const announcedByWindow = forOnePerson(new Map());
+ 
+ /** Forget what was said (tests). */
+ export const resetTimeAlerts = () => announcedByWindow.clear();
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index c9d5f5de6cc999949baabe6f2fe38641ce5a0f35..e94be040a5e60c1886aca80f611cdda893521377 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -29,6 +29,7 @@ import {
+   whyThisStepReadingText,
+   whyThisStepTranslationText,
+ } from './exampleSlides.js';
++import { forOnePerson } from '../../runtime/personMemory.js';
+ import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';
+ 
+ /*
+@@ -132,7 +133,7 @@ const choiceList = { margin: 0, padding: 0, listStyle: 'none', display: 'grid',
+ // Each example asks "Why this step?" once: Back to that step, or the example
+ // opened again (the player drawn anew), keeps the answer it was given. Kept by
+ // the example's own words, so a redrawn example is the same example.
+-const whyAnswers = new Map();
++const whyAnswers = forOnePerson(new Map());
+ const exampleKey = (example) => [example?.prompt, ...(Array.isArray(example?.steps) ? example.steps : []).map((step) => (step && typeof step === 'object' ? step.show : step))].join('\n');
+ 
+ /*
+diff --git a/tests/platform/assignmentChromeWiring.test.mjs b/tests/platform/assignmentChromeWiring.test.mjs
+index 9ee95932c5e7e85f05948b81f2bba6564bc3e48a..9d3caf0d74e5a780fcad0396a6c4ffd7d302c7d9 100644
+--- a/tests/platform/assignmentChromeWiring.test.mjs
++++ b/tests/platform/assignmentChromeWiring.test.mjs
+@@ -227,7 +227,7 @@ test('the late and closed notices are one strip each, with a button that puts it
+   const view = executableSource(readFileSync(new URL('../../src/app/student/assignmentWorkspaceView.jsx', import.meta.url), 'utf8'));
+   for (const [gate, kind] of [['lifecycle.isLate && !preview && (', 'late'], ['lifecycle.isPracticeOnly && !preview && (', 'practice']]) {
+     const drawn = region(view, `{${gate}`, '</AssignmentNotice>', `the ${kind} notice`);
+-    assert.match(drawn, new RegExp(`<AssignmentNotice assignmentId=\\{assignment\\.id\\} kind="${kind}"`));
++    assert.match(drawn, new RegExp(`<AssignmentNotice studentId=\\{user\\?\\.id\\} assignmentId=\\{assignment\\.id\\} kind="${kind}"`));
+   }
+   assert.doesNotMatch(view, /<section className="mathmaster-assignment-banner"[^>]*>\s*<strong[^>]*>(Late|\{CLOSED_WORK)/, 'neither is drawn as a banner that cannot be closed');
+   const notice = executableSource(readFileSync(new URL('../../src/components/student/AssignmentNotice.jsx', import.meta.url), 'utf8'));
+@@ -237,8 +237,8 @@ test('the late and closed notices are one strip each, with a button that puts it
+   assert.match(hide, /sessionStorage\.setItem\(key, '1'\)/);
+   assert.match(hide, /setState\(\{ key, hidden: true \}\)/);
+   assert.match(notice, /<button[\s\S]{0,200}onClick=\{hide\}/);
+-  // Kept per assignment and per notice: putting one away hides no other.
+-  assert.match(notice, /const storageKey = \(assignmentId, kind\) => `mm:assignment-notice-hidden:\$\{assignmentId\}:\$\{kind\}`;/);
++  // Kept per student, per assignment and per notice: putting one away hides no other.
++  assert.match(notice, /const storageKey = \(studentId, assignmentId, kind\) => `mm:assignment-notice-hidden:\$\{studentId\}:\$\{assignmentId\}:\$\{kind\}`;/);
+   // The phone's status panel is closed from inside it too.
+   assert.match(region(view, '<div id="mathmaster-assignment-status-panel"', '</div>\n            )}', 'the chip panel'), /data-status-panel-close="" onClick=\{\(\) => setAssignmentStatusOpenFor\(null\)\}/);
+ });
+diff --git a/tests/platform/assignmentContentVersionUi.test.mjs b/tests/platform/assignmentContentVersionUi.test.mjs
+index e657fa0b0e72d3584b1e885e089964884297500c..ca0aa76eb5cb5d03aaa2188500e59549cf9e960a 100644
+--- a/tests/platform/assignmentContentVersionUi.test.mjs
++++ b/tests/platform/assignmentContentVersionUi.test.mjs
+@@ -46,7 +46,8 @@ test('Library delivery carries lineage while ordinary Duplicate starts a new fam
+ test('student gets a one-time preserved-work correction notice', async () => {
+   const appSource = appAndTeacherWorkspaceSource();
+   assert.match(appSource, /This assignment was corrected by your teacher\. Your previous work was preserved\./);
+-  assert.match(appSource, /mathmaster:content-upgrade-notice/);
++  // One time for each student, on a computer they share.
++  assert.match(appSource, /`mathmaster:content-upgrade-notice:\$\{user\.id\}:\$\{activeAssignmentId\}:\$\{version\}`/);
+ });
+ 
+ 
+diff --git a/tests/platform/planeReplay.test.mjs b/tests/platform/planeReplay.test.mjs
+index 164112bd27df536dc1ecd7a18aa5f102d8f24c8b..baf1563953e14de1a226884261575bd627679ef0 100644
+--- a/tests/platform/planeReplay.test.mjs
++++ b/tests/platform/planeReplay.test.mjs
+@@ -399,6 +399,6 @@ test('what the player is handed: a picture with a name in words, and the same mo
+   assert.match(region, /stroke="none"/);
+   assert.doesNotMatch(region, /strokeWidth|strokeOpacity|stroke="currentColor"/);
+   const imports = [...source.matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
++  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
+   assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
+ });
+diff --git a/tests/platform/radicalReplay.test.mjs b/tests/platform/radicalReplay.test.mjs
+index 395f30f44523407e596c0dfa8286e60f1d7c88a0..4391344b6796f545a1fbd526267c3f00a48c4f43 100644
+--- a/tests/platform/radicalReplay.test.mjs
++++ b/tests/platform/radicalReplay.test.mjs
+@@ -527,7 +527,7 @@ test('the player draws a radical move, a rejected candidate and Show how', async
+     assert.match(source, /setPosition\(shownHowSlideIndex\(example, slide\.subSkill\?\.skill\)\)/);
+     // Still only React and its slides: the replay runs in the question's chunk.
+     const imports = [...source.matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-    assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
++    assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
+     assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
+   } finally {
+     await server.close();
+diff --git a/tests/platform/sharedDeviceSignOut.test.mjs b/tests/platform/sharedDeviceSignOut.test.mjs
+index 5175588ee818f8d2a05c57162ba7f4cc6df8b487..39a4587562ab9e08bce05646d2b72181aa6308ed 100644
+--- a/tests/platform/sharedDeviceSignOut.test.mjs
++++ b/tests/platform/sharedDeviceSignOut.test.mjs
+@@ -124,6 +124,56 @@ test('a question left open is cancelled, never left for the next person to answe
+   }
+ });
+ 
++test('what a module remembers for a person is forgotten when somebody else is signed in, and not before', async () => {
++  const { forOnePerson } = await loader.ssrLoadModule('/src/platform/runtime/personMemory.js');
++  const said = forOnePerson(new Set());
++  const show = await openPage();
++  show('ready', 'student:ONE');
++  said.add('one');
++  show('signedOut');
++  show('ready', 'student:ONE');
++  assert.equal(said.size, 1, 'the same person');
++  show('signedOut');
++  show('ready', 'student:TWO');
++  assert.equal(said.size, 0, 'the next one');
++  said.add('two');
++  show('ready', 'student:TWO');
++  assert.equal(said.size, 1);
++});
++
++test('the next student has their own time warnings, late-pass answer, example questions and question notes', async () => {
++  const { forgetPerson } = await import('../../src/platform/runtime/personMemory.js');
++  const { takeDueTimeAlert } = await import('../../src/platform/student/timeLeftAlerts.js');
++  const due = () => takeDueTimeAlert({ key: 'a:dol:1', remainingMs: 100_000 });
++  assert.ok(due());
++  assert.equal(due(), null, 'said once');
++  forgetPerson();
++  assert.ok(due(), 'and once to the next');
++
++  for (const [file, names] of [
++    ['components/student/ClosedWorkLatePass.jsx', ['answers', 'practiced']],
++    ['platform/supports/workedExample/WorkedExamplePlayer.jsx', ['whyAnswers']],
++    ['QuestionResolutionBoundary.jsx', ['recordedSignatures']],
++  ]) {
++    const source = executableSource(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
++    for (const name of names) assert.match(source, new RegExp(`\\nconst ${name} = forOnePerson\\(new (Map|Set)\\(\\)\\);`), `${file}: ${name}`);
++    assert.doesNotMatch(source, /\n(const|let) \w+ = new (Map|Set)\(\);/, `${file}: nothing else remembered for whoever is there`);
++  }
++});
++
++test('a notice one student put away is shown to the next, and stays away for the first', async () => {
++  const { default: AssignmentNotice } = await loader.ssrLoadModule('/src/components/student/AssignmentNotice.jsx');
++  const stored = new Map();
++  globalThis.window.sessionStorage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) };
++  const shownTo = (studentId) => mount(AssignmentNotice, { studentId, assignmentId: 'a-one', kind: 'late', title: 'Late, still open' });
++  const first = shownTo('S_ONE');
++  findElement(first.output, ({ type }) => type === 'button').props.onClick();
++  assert.equal(first.output, null);
++  assert.ok(shownTo('S_TWO').output);
++  assert.equal(shownTo('S_ONE').output, null);
++  delete globalThis.window.sessionStorage;
++});
++
+ test('App asks whether somebody was here before it reads the page\'s address or its Classroom link', () => {
+   const asked = app.indexOf('const afterAnother = useAfterAnotherPerson();');
+   assert.ok(asked > 0);
+diff --git a/tests/platform/stepAlgebraReplay.test.mjs b/tests/platform/stepAlgebraReplay.test.mjs
+index 6b9df50fa45e13f253cba06b2881122e30424728..290234441104ccb196c61b861a158ef6ec2a05f7 100644
+--- a/tests/platform/stepAlgebraReplay.test.mjs
++++ b/tests/platform/stepAlgebraReplay.test.mjs
+@@ -503,7 +503,7 @@ test('the player draws a move as the board\'s lines, each named in words', async
+   assert.equal(slideReadingText(slide), 'Step 1 of 4. Subtract $2 x$ on both sides: $3x+3 = -9$. Why: Collect the x-terms on one side.');
+   // The player still imports only React and its slides; the replay runs in the question's chunk.
+   const imports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
++  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
+   assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
+   assert.ok(isSolvedEquation(parseEquationInput({ equation: 'x = -4' })));
+ });
+diff --git a/tests/platform/workedExampleChecks.test.mjs b/tests/platform/workedExampleChecks.test.mjs
+index 4273580502520fb8075db69a7ce50e881c871c6e..d2b8d233c06a7e0d8a278047a50d5b9798d13df3 100644
+--- a/tests/platform/workedExampleChecks.test.mjs
++++ b/tests/platform/workedExampleChecks.test.mjs
+@@ -577,7 +577,7 @@ test('the player asks Why this step? on Classwork with buttons and Skip, and dra
+   assert.match(player, /const whyPending = whyHere && !whyAnswer && !whyAnswers\.has\(exampleKey\(example\)\);/);
+   // The player still imports React and modules of its own chunk only (MovingBoard.jsx's own imports: workedExamplePlayer.test.mjs).
+   const imports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
++  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
+ });
+ 
+ test('the words Read aloud and Translate are given', () => {
+diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
+index 0b00b692e7b942fa8bfb2e5d7ea7418aea3eb070..0eecb63b4b9db18ec3849fc0fb149b2c21677029 100644
+--- a/tests/platform/workedExamplePlayer.test.mjs
++++ b/tests/platform/workedExamplePlayer.test.mjs
+@@ -726,7 +726,7 @@ test('the Hint panel loads the player on demand, and draws nothing of it with no
+   // and nothing in the question's chunk imports those slides. (Shared modules are split out by the build, and some
+   // of that reached the first load: scripts/check-first-load-budget.mjs.)
+   const playerImports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+-  assert.deepEqual(playerImports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
++  assert.deepEqual(playerImports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
+   // The moving picture is the chunk's own too: React and its plan, which imports nothing, and only the player loads it.
+   const movingImports = [...read('src/platform/supports/workedExample/MovingBoard.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
+   assert.deepEqual(movingImports, ['react', './movingPlan.js']);
+-- 
+2.43.0
+

@@ -1,0 +1,937 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 13:24:31 +0000
+Subject: [PATCH] Each person signed in on a page starts with an App of their
+ own
+
+What a shared device keeps after a sign-out: when a session ended by anything
+but Log Out on that page, the next student there started in the lesson of the
+one before, with their practice marks and scratch page. They now start at their
+own Home, and practice left behind is given back to the student whose it is.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../notes/shared-device-sign-out.md           |  13 ++
+ docs/plans/switch-ledger/src/App.jsx.json     |  11 +-
+ .../src/app/shell/AppShell.jsx.json           |   7 +
+ .../src/app/shell/afterAnotherPerson.js.json  |   3 +
+ .../student/usePracticeKeptForReturn.js.json  |   3 +
+ .../student/practiceScratchpadCache.js.json   |   3 +
+ .../plans/switch-ledger/src/ui/Toast.jsx.json |   5 +
+ package.json                                  |   1 +
+ src/App.jsx                                   |  17 +-
+ src/app/shell/AppShell.jsx                    |  24 +-
+ src/app/shell/afterAnotherPerson.js           |   9 +
+ src/app/student/usePracticeKeptForReturn.js   |  55 +++++
+ .../student/practiceScratchpadCache.js        |   3 +
+ src/ui/Toast.jsx                              |  15 +-
+ tests/browser/emulator/firebaseRealRules.js   |  11 +-
+ .../browser/realRules/sharedDeviceSignOut.mjs | 200 +++++++++++++++++
+ .../platform/helpers/rerenderingHookShim.mjs  |   3 +-
+ .../platform/practiceScratchpadCache.test.mjs |  14 +-
+ tests/platform/sharedDeviceSignOut.test.mjs   | 205 ++++++++++++++++++
+ 19 files changed, 585 insertions(+), 17 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/shared-device-sign-out.md
+ create mode 100644 docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/shell/afterAnotherPerson.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/student/usePracticeKeptForReturn.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/practiceScratchpadCache.js.json
+ create mode 100644 docs/plans/switch-ledger/src/ui/Toast.jsx.json
+ create mode 100644 src/app/shell/afterAnotherPerson.js
+ create mode 100644 src/app/student/usePracticeKeptForReturn.js
+ create mode 100644 tests/browser/realRules/sharedDeviceSignOut.mjs
+ create mode 100644 tests/platform/sharedDeviceSignOut.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/shared-device-sign-out.md b/docs/plans/switch-ledger/notes/shared-device-sign-out.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f38a1c48bbb643e03312cde2ef2877c38d37f0b2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/shared-device-sign-out.md
+@@ -0,0 +1,13 @@
++# What a shared device keeps after a sign-out (lane: support records)
++
++Box **d**, a fix with no switch. Nobody sees a new word or a new screen.
++
++**What was wrong:** when a student's session ended by anything but Log Out on that page, the next student to sign in there started in the first one's lesson, with their practice marks and their scratch page. The first student's practice scratch page was then gone.
++
++**What changes:** each person signed in on a page has an App of their own (`AppShell.jsx`), so nothing App remembers passes to the next: they start at their own Home, and neither the address nor the Classroom link the page was opened at is theirs. Practice and practice scratch pages left behind are kept, on that page and in memory only, under the student's own id, and given back when that student signs in there again (`usePracticeKeptForReturn.js`). A message or a question still on the screen goes when its person's sign-in ends; the question counts as cancelled.
++
++**What does not:** the same person coming back finds the page as they left it. Log Out still empties practice at once. A typed answer was already kept by student on the device. A teacher's Teacher Preview and anything else held only on the screen goes when somebody else signs in.
++
++**Its limit:** closing or reloading the page loses practice scratch pages, as before. Past 24 MB of drawings on one page, the ones left longest ago go first; the marked answers all stay.
++
++Held by `tests/platform/sharedDeviceSignOut.test.mjs` and, in a real browser, `npm run test:shared-device-sign-out-browser:emulator` (logged out in another tab; the visit ran out; another student signed in over them). Both fail without the change.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 3063335c797582cf199cc78145052080d7449da4..f64a6bdfc7e4e3d54f4147303f1779fad76f55ef 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -19,11 +19,15 @@
+ {"key":"49e0164a9e7abef7","at":"+153","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"49fdee3f01091f7b","at":"+3642","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4aba8d83b54625f1","at":"+484","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"50ec57d17ee57a72","at":"+497","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"5240f365d963e372","at":"+479,2","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"57c9004033056e10","at":"+2654,2","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"61402dc61b05c98a","at":"+317","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"6448ac470c25fc0f","at":"+353","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"683e4ca5a0ac636a","at":"+3713","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+@@ -32,19 +36,23 @@
+ {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7e3162db0ce234c1","at":"+2675,5","box":"d","what":"a refused support record is told apart from one already saved: logged, sent once more, asked again at the next opening; a student sees nothing new (notes/support-record-refused.md)"},
+ {"key":"7e74b55c99c3d313","at":"+2708","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
++{"key":"83bcae7d6fef490d","at":"+468","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+ {"key":"8e35b0dde147c60d","at":"+3667","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"a8dda14b6b465f07","at":"+3662","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"a9b5ce31171396a9","at":"+511","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"aa4afb087f883928","at":"+1314","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"ab20b91a7260b658","at":"+2301","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"b6601a9f4bf039fd","at":"+1326","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"baf8fc53046c18c8","at":"+351","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"bbe39d347621d2a3","at":"+3687","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
++{"key":"bf51809bf761539d","at":"+452,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -58,5 +66,6 @@
+ {"key":"e769883936370de9","at":"+3630","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+-{"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"}
++{"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
++{"key":"fb692b8d6f1d70de","at":"+739","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9daf5fb7cf659b89e00442905097a6877498f888
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"14b56c8b27aa46d8","at":"+24","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"1d81ab6ed846af1b","at":"+9,7","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"48e7c0e498bc27ca","at":"+22","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"bd93b34e21c780b1","at":"+87,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"ddcc0cdab841e581","at":"+39,7","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/shell/afterAnotherPerson.js.json b/docs/plans/switch-ledger/src/app/shell/afterAnotherPerson.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..54e923e8ae2b9ee5cb7d98e6c547a5e7017ce7e3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/shell/afterAnotherPerson.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b7f6330137f7d397","at":"+1,9 (added)","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/usePracticeKeptForReturn.js.json b/docs/plans/switch-ledger/src/app/student/usePracticeKeptForReturn.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae3e0eb9773d737008ff49b6efc2f547ba3722c8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/usePracticeKeptForReturn.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f0095d86f7e49abd","at":"+1,55 (added)","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/practiceScratchpadCache.js.json b/docs/plans/switch-ledger/src/platform/student/practiceScratchpadCache.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..36677c33a76f9fa5cc2c8ba0cfb205a224fa04bc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/practiceScratchpadCache.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3fb74d201caf5be6","at":"+94,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/ui/Toast.jsx.json b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..961d67e40861ded28f9003b4b9afda02cbc9b1f3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ui/Toast.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"14d2cd707798748e","at":"+126","box":"d","what":"A message or an open question goes when its person's sign-in ends; the question counts as cancelled (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"c0d7311b4ecffcf2","at":"+132","box":"d","what":"A message or an open question goes when its person's sign-in ends; the question counts as cancelled (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"f5fc92f286328b33","at":"+111,12","box":"d","what":"A message or an open question goes when its person's sign-in ends; the question counts as cancelled (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
++]
+diff --git a/package.json b/package.json
+index 147805c514d7b9b671b46a7351a4430d2773e16b..b97f602e280b288b7f5e1378dc7297ac45d90d6a 100644
+--- a/package.json
++++ b/package.json
+@@ -90,6 +90,7 @@
+     "test:stored-copy-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/storedCopyJourney.mjs\"",
+     "test:shared-device-supports-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSupportRecords.mjs\"",
+     "test:late-sign-in-answer-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/lateSignInAnswer.mjs\"",
++    "test:shared-device-sign-out-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSignOut.mjs\"",
+     "test:callable-boundaries:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-boundaries --config tests/integration/callableBoundaries/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableBoundaries/*.test.mjs\"",
+     "test:callable-isolation:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-isolation --config tests/integration/callableIsolation/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableIsolation/*.test.mjs\"",
+     "test:persistence-v3": "node --test tests/platform/persistenceV3.test.mjs",
+diff --git a/src/App.jsx b/src/App.jsx
+index c908725f17558b18c89a433ce577d515bbacde19..d7c7a02ac4f86d6db208b80eb0d91821327e219f 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -348,7 +348,9 @@ import { useTeacherLearningPaths } from './app/teacher/useTeacherLearningPaths.j
+ import { useTeacherBrowserHistory } from './app/teacher/useTeacherBrowserHistory.js';
+ import { createTeacherPreviewNavigation } from './app/teacher/teacherPreviewNavigation.js';
+ import { createStudentNavigation } from './app/student/studentNavigation.js';
++import { useAfterAnotherPerson } from './app/shell/afterAnotherPerson.js';
+ import { useStudentBrowserHistory } from './app/student/useStudentBrowserHistory.js';
++import { usePracticeKeptForReturn } from './app/student/usePracticeKeptForReturn.js';
+ import { createGradingControls } from './app/student/gradingControls.js';
+ import { createScratchpadControls } from './app/student/scratchpadControls.js';
+ import { createQuestionNavigation } from './app/student/questionNavigation.js';
+@@ -447,6 +449,9 @@ function App() {
+     })
+   );
+ 
++  // Somebody else was signed in on this page before (AppShell.jsx): the link and
++  // the address it was opened at were theirs, and this person starts at Home.
++  const afterAnother = useAfterAnotherPerson();
+   // Google Classroom launches preserve the server-verified publication and
+   // section identity all the way into the browser. Legacy whole-assignment
+   // links still parse as sectionKey="whole" and follow the original behavior.
+@@ -460,7 +465,7 @@ function App() {
+   // until an account has loaded, then opened through the same functions a
+   // click calls; until then the history writers leave the address alone.
+   const [urlArrival, setUrlArrival] = useState(() => (
+-    typeof window === 'undefined'
++    afterAnother || typeof window === 'undefined'
+       ? null
+       : readUrlArrival({ pathname: window.location.pathname, search: window.location.search })
+   ));
+@@ -471,12 +476,12 @@ function App() {
+   // when it mounts; cleared once the student leaves My Math Path.
+   const [mathPathArrival, setMathPathArrival] = useState(null);
+   // An account was signed in on this page. If it goes — Log Out, an expired
+-  // Classroom lease, another tab — the address it left is not the next
+-  // person's deep link.
++  // Classroom lease, another tab, another account signed in over it — the
++  // address it left is not the next person's deep link.
+   const signedInOnThisPageRef = useRef(false);
+   useEffect(() => {
+     if (auth.status === 'ready') signedInOnThisPageRef.current = true;
+-    if (auth.status === 'signedOut' && signedInOnThisPageRef.current) {
++    if (auth.status !== 'ready' && signedInOnThisPageRef.current) {
+       setUrlArrival(null);
+       resetAddressToHome();
+     }
+@@ -489,6 +494,7 @@ function App() {
+   const [activeClassroomSectionKey, setActiveClassroomSectionKey] = useState(null);
+ 
+   useEffect(() => {
++    if (afterAnother) return;
+     let launch = null;
+     try {
+       launch = parseClassroomLaunchSearch(window.location.search);
+@@ -502,7 +508,7 @@ function App() {
+     getAssignmentByLaunchId({ assignmentId: launch.assignmentId })
+       .then((assignment) => setLaunchAssignment(assignment))
+       .catch((err) => console.error('Failed to resolve Classroom launch link:', err));
+-  }, []);
++  }, [afterAnother]);
+ 
+   const [activeView, setActiveView] = useState('dashboard');
+   // Teacher Preview deliberately reuses the student assignment renderer, but the
+@@ -730,6 +736,7 @@ function App() {
+   // they live here — in budgeted, least-recently-used stores, because a page is
+   // an image of up to ~700KB and a day of practice used to keep every one.
+   const [practiceScratchpads, setPracticeScratchpads] = useState(EMPTY_SCRATCHPAD_CACHE);
++  usePracticeKeptForReturn(user, practiceTracker, setPracticeTracker, practiceScratchpads, setPracticeScratchpads);
+   const [previewTracker, setPreviewTracker] = useState({});
+   const [previewScratchpads, setPreviewScratchpads] = useState(EMPTY_SCRATCHPAD_CACHE);
+   const [previewSessionId, setPreviewSessionId] = useState(0);
+diff --git a/src/app/shell/AppShell.jsx b/src/app/shell/AppShell.jsx
+index 0fce4edb7e2c415a5ca87f5810ffd4cc942994f1..125efa61993689dc6623aa5a333013ffae776e75 100644
+--- a/src/app/shell/AppShell.jsx
++++ b/src/app/shell/AppShell.jsx
+@@ -6,17 +6,22 @@
+  * about 1.4 MB compressed. The shell renders the sign-in and "finishing sign
+  * in" states itself (SessionGate) and loads App only once an account is
+  * signed in. App is prefetched as soon as the sign-in screen has painted, so
+- * signing in is not slower; and once loaded, App stays mounted for the rest of
+- * the page's life, so everything after the first sign-in (Log Out, the next
+- * student on a shared Chromebook, another account signing in over this one)
+- * behaves exactly as before — App's own SessionGate takes over.
++ * signing in is not slower; and once loaded, App stays mounted for as long as
++ * nobody else signs in: after Log Out, or a session that ends any other way,
++ * App's own SessionGate takes over, and the same person comes back to the same
++ * App. ANOTHER person signing in gets an App of their own (its key, below), so
++ * nothing App remembers, in state or in a ref, passes from one to the next on
++ * a shared Chromebook. Work kept for the first is kept under their own id
++ * (questionDraftStorage.js, app/student/usePracticeKeptForReturn.js).
+  *
+  * The address the page opened at is untouched until App reads it
+  * (app/routes/urlArrival.js), so a deep link still waits through sign-in.
+  */
+ import { Suspense, lazy, useEffect, useState } from 'react';
+ import { useAuth } from '../../auth/AuthProvider.jsx';
++import { useToast } from '../../ui/Toast.jsx';
+ import SessionGate from './SessionGate.jsx';
++import { AfterAnotherPerson } from './afterAnotherPerson.js';
+ import { pageTitleFor, useDocumentTitle } from '../../components/common/pageChrome.jsx';
+ import { useClassroomLaunchPreview } from './useClassroomLaunchPreview.js';
+ 
+@@ -31,6 +36,13 @@ export default function AppShell() {
+   // Whether the account has been read once (signed out, linking or signed in):
+   // from then on the page shows the sign-in screen or the app.
+   const [accountRead, setAccountRead] = useState(() => auth.status !== 'loading');
++  // Who App is for, and whether anybody was here before them. Settled while drawing, so
++  // no frame of one person's App is ever drawn for another.
++  const [person, setPerson] = useState({ uid: null, turn: 0 });
++  const signedInUid = accountPresent(auth.status) ? auth.session.uid : null;
++  if (signedInUid && signedInUid !== person.uid) setPerson({ uid: signedInUid, turn: person.turn + 1 });
++  const { clearMessages } = useToast();
++  useEffect(() => (signedInUid ? clearMessages : undefined), [signedInUid, clearMessages]);
+   const launchAssignment = useClassroomLaunchPreview(!appWanted);
+   // WCAG 2.4.2 before App exists: the sign-in screen names itself (App's own
+   // pageTitleFor call takes over once it is loaded).
+@@ -72,7 +84,9 @@ export default function AppShell() {
+   if (!appWanted) return gate;
+   return (
+     <Suspense fallback={<SessionGate authStatus="loading" hydrationError={null} hydrating launchAssignment={null} onSignOut={() => auth.signOut()} />}>
+-      <App />
++      <AfterAnotherPerson.Provider value={person.turn > 1}>
++        <App key={person.turn} />
++      </AfterAnotherPerson.Provider>
+     </Suspense>
+   );
+ }
+diff --git a/src/app/shell/afterAnotherPerson.js b/src/app/shell/afterAnotherPerson.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7f6980ac1f3f43b4061d600eeaf0ea8ba1f1c34
+--- /dev/null
++++ b/src/app/shell/afterAnotherPerson.js
+@@ -0,0 +1,9 @@
++import { createContext, useContext } from 'react';
++
++/**
++ * Whether somebody else was signed in on this page before the person App is for
++ * (AppShell.jsx). The address and the Classroom link the page was opened at were then
++ * the first person's.
++ */
++export const AfterAnotherPerson = createContext(false);
++export const useAfterAnotherPerson = () => useContext(AfterAnotherPerson);
+diff --git a/src/app/student/usePracticeKeptForReturn.js b/src/app/student/usePracticeKeptForReturn.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae6bde09ec7673ac446dc1b06d0ca00133027b78
+--- /dev/null
++++ b/src/app/student/usePracticeKeptForReturn.js
+@@ -0,0 +1,55 @@
++/*
++ * PRACTICE LEFT ON A SHARED DEVICE IS KEPT FOR THE STUDENT WHOSE IT IS.
++ *
++ * A session can end without Log Out: in another tab, or when its time is up. What the
++ * student had in Practice Mode (their latest marked answers, and scratch pages, which
++ * are never saved to the server) is only in App's memory then, and the next person's
++ * sign-in starts a new App (app/shell/AppShell.jsx). So the App that ends leaves it
++ * here under that student's id, and the App they come back to takes it. Nobody else's
++ * App can: it is only ever asked for by the id of the student signed in.
++ *
++ * In memory, on this page: never on the device's storage, and gone when the page is.
++ * Log Out empties the practice before the App ends (App.jsx), so it leaves nothing.
++ */
++import { useEffect, useRef } from 'react';
++import { EMPTY_SCRATCHPAD_CACHE, SCRATCHPAD_CACHE_BUDGET_BYTES, cachedScratchpadBytes, returnCachedScratchpads } from '../../platform/student/practiceScratchpadCache.js';
++
++// A page nobody reloads all day would otherwise carry every student's drawings: past
++// this, the scratch pages left longest ago go first. The marked answers all stay.
++const BUDGET_BYTES = 3 * SCRATCHPAD_CACHE_BUDGET_BYTES;
++
++const kept = new Map(); // studentId -> { tracker, scratchpads }, the longest left first
++
++const leave = (studentId, { tracker, scratchpads }) => {
++  if (!Object.keys(tracker).length && !cachedScratchpadBytes(scratchpads)) return;
++  kept.delete(studentId);
++  kept.set(studentId, { tracker, scratchpads });
++  let bytes = [...kept.values()].reduce((sum, entry) => sum + cachedScratchpadBytes(entry.scratchpads), 0);
++  for (const [id, entry] of kept) {
++    if (bytes <= BUDGET_BYTES) break;
++    bytes -= cachedScratchpadBytes(entry.scratchpads);
++    kept.set(id, { ...entry, scratchpads: EMPTY_SCRATCHPAD_CACHE });
++  }
++};
++
++export function usePracticeKeptForReturn(user, practiceTracker, setPracticeTracker, practiceScratchpads, setPracticeScratchpads) {
++  const studentId = user?.role === 'student' ? user.id : null;
++  // Whose practice App holds: the last student signed in, signed out or not.
++  const ownerRef = useRef(null);
++  const practiceRef = useRef(null);
++  useEffect(() => { practiceRef.current = { tracker: practiceTracker, scratchpads: practiceScratchpads }; });
++
++  useEffect(() => {
++    if (!studentId) return;
++    ownerRef.current = studentId;
++    const mine = kept.get(studentId);
++    if (!mine) return;
++    kept.delete(studentId);
++    setPracticeTracker((current) => ({ ...mine.tracker, ...current }));
++    setPracticeScratchpads((current) => returnCachedScratchpads(current, mine.scratchpads));
++  }, [studentId, setPracticeTracker, setPracticeScratchpads]);
++
++  useEffect(() => () => {
++    if (ownerRef.current && practiceRef.current) leave(ownerRef.current, practiceRef.current);
++  }, []);
++}
+diff --git a/src/platform/student/practiceScratchpadCache.js b/src/platform/student/practiceScratchpadCache.js
+index 6b95bb0eb26018959e76cf8506a3afd01a0d3007..9ecca93200b19051a5a944a46c47d996a6f14240 100644
+--- a/src/platform/student/practiceScratchpadCache.js
++++ b/src/platform/student/practiceScratchpadCache.js
+@@ -91,6 +91,9 @@ export const touchCachedScratchpad = (cache, baseId) => {
+   return { ...current, order: [...current.order.filter((entry) => entry !== id), id] };
+ };
+ 
++/** The store a student left on this page, given back to them: what they have drawn since, if anything, stands. */
++export const returnCachedScratchpads = (cache, kept) => (asCache(cache).order.length ? cache : asCache(kept));
++
+ /**
+  * Store a scratchpad's pages after a save, then evict least-recently-used
+  * scratchpads until the store is within budget.
+diff --git a/src/ui/Toast.jsx b/src/ui/Toast.jsx
+index 3bc04e3cbf487c84b342da4eb0d325bef65743c6..a1fac5fb2dbd7daee15cd7507c4a4e954db85995 100644
+--- a/src/ui/Toast.jsx
++++ b/src/ui/Toast.jsx
+@@ -108,15 +108,28 @@ export function ToastProvider({ children }) {
+     }
+   }, []);
+ 
++  // A sign-in ended (app/shell/AppShell.jsx): its messages are not for whoever is at
++  // the page next, and its open question is not theirs to answer. It is cancelled.
++  const clearMessages = useCallback(() => {
++    timersRef.current.forEach((timer) => timer.cancel());
++    timersRef.current.clear();
++    setToasts([]);
++    setConfirmState((current) => {
++      current?.resolve?.(false);
++      return null;
++    });
++  }, []);
++
+   const value = useMemo(() => ({
+     showToast,
+     dismissToast,
++    clearMessages,
+     confirm,
+     toastSuccess: (title, message) => showToast({ tone: 'success', title, message }),
+     toastError: (title, message) => showToast({ tone: 'error', title, message }),
+     toastInfo: (title, message) => showToast({ tone: 'info', title, message }),
+     toastWarning: (title, message) => showToast({ tone: 'warning', title, message }),
+-  }), [showToast, dismissToast, confirm]);
++  }), [showToast, dismissToast, clearMessages, confirm]);
+ 
+   return (
+     <ToastContext.Provider value={value}>
+diff --git a/tests/browser/emulator/firebaseRealRules.js b/tests/browser/emulator/firebaseRealRules.js
+index c030c5cdc3d377b4c69b6f077bec4324a4e94b73..0f61544a13c44d956b27a27af802e1819fe99bb0 100644
+--- a/tests/browser/emulator/firebaseRealRules.js
++++ b/tests/browser/emulator/firebaseRealRules.js
+@@ -16,8 +16,8 @@
+  * on this machine. Anything else and this module refuses to load.
+  */
+ import { initializeApp, getApps, getApp } from 'firebase/app';
+-import { connectAuthEmulator, getAuth, onIdTokenChanged } from 'firebase/auth';
+-import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
++import { connectAuthEmulator, getAuth, onIdTokenChanged, signInWithCustomToken } from 'firebase/auth';
++import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
+ import {
+   collection, connectFirestoreEmulator, doc, getDoc, getDocs, initializeFirestore, persistentLocalCache,
+   persistentMultipleTabManager, query, where,
+@@ -61,6 +61,13 @@ if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTR
+ const answer = (promise, read) => promise.then(read, (error) => ({ refused: String(error?.code || error) }));
+ window.__realRulesProbe = Object.freeze({
+   signedInAs: () => auth.currentUser?.uid || null,
++  // Another student signed in over whoever is, with no signed-out moment between: what
++  // this page is given when they sign in elsewhere in the browser. The real sign-in callable.
++  signInOver: async ({ studentId, passcode }) => {
++    const { data } = await httpsCallable(functions, 'studentSignIn')({ studentId, passcode });
++    await signInWithCustomToken(auth, data.token);
++    return auth.currentUser.uid;
++  },
+   readOne: (path) => answer(getDoc(doc(db, path)), (snapshot) => ({ exists: snapshot.exists() })),
+   listAll: (name) => answer(getDocs(collection(db, name)), (snapshot) => ({ ids: snapshot.docs.map((entry) => entry.id).sort() })),
+   listLessonsOfClass: (classId) => answer(
+diff --git a/tests/browser/realRules/sharedDeviceSignOut.mjs b/tests/browser/realRules/sharedDeviceSignOut.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ea373680ebc500a0487726a5ece852371f8b82c4
+--- /dev/null
++++ b/tests/browser/realRules/sharedDeviceSignOut.mjs
+@@ -0,0 +1,200 @@
++// WHAT A SHARED DEVICE KEEPS AFTER A SIGN-OUT, IN A REAL BROWSER.
++//
++//   npm run test:shared-device-sign-out-browser:emulator
++//
++// The real app, its own sign-in screen, the real firestore.rules
++// (realRulesSchool.mjs). A student is practising a closed lesson, with an answer
++// marked, a scratch page drawn and an answer typed and not sent, when their session ends by something other
++// than Log Out on this page:
++//
++//   tab      they log out in their other tab
++//   expired  their visit's time runs out
++//   replaced the next student is signed in over them, with no sign-in screen between
++//
++// The next student is signed in on the same page, with no reload: they start at their
++// own Home, and that lesson's practice is untouched and its scratch page empty for
++// them, on the screen and on the server. Then the first student comes back: their
++// practice and their scratch page are there.
++//
++// SHARED_DEVICE_ONLY=tab|expired|replaced runs one. Exit code 1 on any finding.
++import { PIN, newSchoolPage, openRealRulesSchool, probe } from './realRulesSchool.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++const FIRST = '910001';
++const SECOND = '910003';
++const LESSON = 'a-lastweek';
++const PAD = '[aria-label="Full-screen scratchpad"]';
++const LEASE = 'mathmaster.classroomStudentSessionExpiresAt';
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const school = await openRealRulesSchool({ pinStudents: [FIRST, SECOND] });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++
++/** The practice the server holds for a student on the lesson: { questionIndex: 'status/attempts' }. */
++const practiceOnServer = async (studentId) => {
++  const stored = (await school.db.doc(`studentWorkspaceDrafts/${studentId}__${LESSON}`).get()).data();
++  return Object.fromEntries(Object.entries(stored?.practice || {}).map(([index, row]) => [index, `${row?.status}/${row?.totalAttempts}`]));
++};
++
++const during = async (how) => {
++  const name = { tab: 'logged out in another tab', expired: 'the visit ran out', replaced: 'the next student signed in over them' }[how];
++  console.log(`\n== ${name}`);
++  await school.seed();
++  const { context, page } = await newSchoolPage(browser);
++  const shot = async (when) => { if (process.env.REAL_RULES_SHOTS) await page.screenshot({ path: `${process.env.REAL_RULES_SHOTS}/${how}-${when}.png` }); };
++  const home = page.locator('section[aria-labelledby="what-now-heading"]').first();
++  const stage = page.locator('.mathmaster-question-stage').first();
++  const signedIn = async () => {
++    await page.getByText('Log Out').first().or(stage).first().waitFor({ timeout: 120_000 });
++    await page.waitForTimeout(2500);
++  };
++  const signIn = async (studentId) => {
++    await page.getByPlaceholder('e.g. S1042').first().fill(studentId, { timeout: 180_000 });
++    await page.getByLabel('PIN', { exact: true }).fill(PIN);
++    await page.locator('.mm-login__remember input').check();
++    await page.locator('.mm-login__submit').first().click();
++    await signedIn();
++  };
++  const openPractice = async () => {
++    await page.getByRole('link', { name: /^Grades$/ }).first().click({ timeout: 60_000 });
++    await page.waitForTimeout(800);
++    await page.getByRole('button', { name: /^(Try it again — no credit|Practice)$/ }).first().click({ timeout: 60_000 });
++    await stage.locator('math-field').first().waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(3000);
++  };
++  /** The first question, as the question list states it ("… question 1: not started"). */
++  const firstQuestion = () => page.evaluate(() => {
++    document.querySelector('.mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-view-button')?.click();
++    return new Promise((resolve) => { setTimeout(() => resolve([...document.querySelectorAll('.mathmaster-question-number')]
++      .map((button) => button.getAttribute('aria-label') || '').find((label) => label.startsWith('Warm-Up question 1:')) || ''), 400); });
++  });
++  const canvas = page.locator(`${PAD} canvas`).first();
++  const ink = () => canvas.evaluate((node) => {
++    const { data } = node.getContext('2d').getImageData(0, 0, node.width, node.height);
++    let dark = 0;
++    for (let at = 0; at < data.length; at += 4) if (data[at + 3] > 40 && data[at] + data[at + 1] + data[at + 2] < 380) dark += 1;
++    return dark;
++  });
++  const goTo = async (section) => {
++    await firstQuestion(); // opens the question list, which has the sections above it
++    await page.getByRole('button', { name: new RegExp(`^${section}`) }).first().click();
++    await stage.locator('math-field').first().waitFor({ timeout: 30_000 });
++    await page.waitForTimeout(1500);
++  };
++  const typed = () => stage.locator('math-field').first().evaluate((field) => field.value);
++  /** Open the scratch page, draw on it if asked, close it; how much ink was on it. */
++  const scratch = async ({ draw = false } = {}) => {
++    await page.getByRole('button', { name: /scratchpad/i }).filter({ visible: true }).first().click();
++    await canvas.waitFor({ timeout: 20_000 });
++    await page.waitForTimeout(700);
++    if (draw) {
++      const box = await canvas.boundingBox();
++      const at = (x, y) => [box.x + box.width * x, box.y + box.height * y];
++      await page.mouse.move(...at(0.2, 0.3));
++      await page.mouse.down();
++      await page.mouse.move(...at(0.7, 0.5), { steps: 12 });
++      await page.mouse.move(...at(0.3, 0.7), { steps: 12 });
++      await page.mouse.up();
++    }
++    const dots = await ink();
++    await page.locator(PAD).getByRole('button', { name: /^(Save & )?Close$/ }).last().click();
++    await page.locator(PAD).waitFor({ state: 'detached' });
++    return dots;
++  };
++  try {
++    await page.goto(`${school.origin}/`, { timeout: 180_000 });
++    await signIn(FIRST);
++    // Loaded once more before a second tab opens: beside the tab that typed the sign-in,
++    // it is refused its account in this harness (storedCopyJourney.mjs, "two tabs").
++    await page.reload();
++    await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
++    await page.evaluate(() => { window.__samePage = true; });
++    await openPractice();
++    const blank = await scratch();
++    // Drawn before the answer is sent: a question answered correctly is locked, its scratch page read-only.
++    const drawn = await scratch({ draw: true });
++    await stage.locator('math-field').first().click();
++    await page.keyboard.type('5');
++    await page.getByRole('button', { name: /^Submit/ }).first().click();
++    await page.waitForTimeout(3500);
++    check(/: correct/.test(await firstQuestion()) && drawn > blank + 100, 'the first student has practised, and drawn', `${await firstQuestion()}; ${drawn - blank} dots of ink`);
++    const theirs = await practiceOnServer(FIRST);
++    check(/^correct/.test(theirs[0] || ''), 'their practice is saved as theirs', JSON.stringify(theirs));
++
++    await goTo('Classwork');
++    await stage.locator('math-field').first().click();
++    await page.keyboard.type('37');
++    await page.waitForTimeout(500);
++    const unsent = await typed();
++    check(/37/.test(unsent), 'and an answer is typed and not sent in Classwork', unsent);
++
++    if (how === 'expired') await page.evaluate((key) => window.localStorage.setItem(key, String(Date.now() - 60_000)), LEASE);
++    if (how === 'replaced') {
++      await probe(page, 'signInOver', { studentId: SECOND, passcode: PIN });
++      await page.waitForTimeout(2500);
++      await signedIn();
++    } else {
++      const other = await context.newPage();
++      await other.goto(`${school.origin}/`, { timeout: 180_000 });
++      if (how === 'tab') await other.getByRole('button', { name: /Log Out/i }).first().click({ timeout: 120_000 });
++      await other.locator('.mm-login__submit').first().waitFor({ timeout: 120_000 });
++      await other.close();
++      await page.bringToFront();
++      await page.getByPlaceholder('e.g. S1042').first().waitFor({ timeout: 60_000 });
++      check(await probe(page, 'signedInAs') === null, 'the session has ended on this page');
++      await signIn(SECOND);
++    }
++    check(/910003/.test(JSON.stringify(await probe(page, 'signedInAs'))), 'the next student is signed in on this page');
++    await shot('second');
++    check(await home.isVisible() && !await stage.isVisible(), 'the next student starts at their own Home', await page.evaluate(() => window.location.pathname));
++    check(await page.evaluate(() => window.location.pathname) === '/', 'and the address is Home\'s');
++    if (await stage.isVisible()) await page.waitForTimeout(3000); else await openPractice();
++    check(/^Warm-Up question 1: (?!correct)/.test(await firstQuestion()), 'that practice is not started for them', await firstQuestion());
++    await goTo('Classwork');
++    check(!/37/.test(await typed()), 'nor is the typed answer there', await typed());
++    await goTo('Warm-Up');
++    const seen = await scratch();
++    check(seen <= blank + 20, 'the scratch page is empty', `${seen - blank} dots of ink`);
++    await page.waitForTimeout(4000);
++    const saved = await practiceOnServer(SECOND);
++    check(!Object.values(saved).some((row) => !/^unattempted\//.test(row)), 'no practice is saved as theirs that they did not do', JSON.stringify(saved));
++
++    await page.goBack();
++    await page.waitForTimeout(600);
++    await page.getByRole('button', { name: /^Log Out$/i }).first().click({ timeout: 60_000 });
++    await signIn(FIRST);
++    check(await home.isVisible(), 'the first student comes back to their own Home');
++    await openPractice();
++    check(/: correct/.test(await firstQuestion()), 'their practice is there', await firstQuestion());
++    const again = await scratch();
++    check(again > blank + (drawn - blank) / 2, 'and so is their scratch page', `${again - blank} dots of ink`);
++    await goTo('Classwork');
++    check(await typed() === unsent, 'and the answer they had typed and not sent', await typed());
++    check(await page.evaluate(() => window.__samePage === true), 'the page was never loaded again');
++    check(page.realRules.pageErrors.length === 0, 'no error on the page', page.realRules.pageErrors.slice(0, 3).join(' | '));
++  } catch (error) {
++    await shot('stopped');
++    check(false, `${name}: ran to its end`, String(error?.message || error).slice(0, 500));
++  } finally { await context.close(); }
++};
++
++try {
++  const only = process.env.SHARED_DEVICE_ONLY;
++  for (const how of ['tab', 'expired', 'replaced']) if (!only || only === how) await during(how);
++} catch (error) {
++  check(false, 'the journey ran to its end', String(error?.stack || error));
++} finally {
++  await browser.close();
++  await school.close();
++}
++
++console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nNothing of one student was there for the next, and all of it was there for them.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/helpers/rerenderingHookShim.mjs b/tests/platform/helpers/rerenderingHookShim.mjs
+index a4ecee5e561d942c1fc6bfcac809b1d4a83dba4e..27014b692697b37dab99ce56c323e7455dd4dac7 100644
+--- a/tests/platform/helpers/rerenderingHookShim.mjs
++++ b/tests/platform/helpers/rerenderingHookShim.mjs
+@@ -33,7 +33,8 @@ export const Fragment = Symbol.for('shim.fragment');
+ export const StrictMode = Fragment;
+ export const Suspense = Fragment;
+ export const createElement = (type, props, ...children) => ({ type, props: { ...props, children } });
+-export const jsx = (type, props) => ({ type, props });
++// JSX hands the key beside the props. Kept when there is one: a new key is a new instance.
++export const jsx = (type, props, key) => (key === undefined ? { type, props } : { type, props, key });
+ export const jsxs = jsx;
+ export const jsxDEV = jsx;
+ 
+diff --git a/tests/platform/practiceScratchpadCache.test.mjs b/tests/platform/practiceScratchpadCache.test.mjs
+index 4bf226ca654cfe502a1f4dc5d3efd0ee5442b28b..9594f54207080871ffedc5e0f0fdde0ec0cd7d2e 100644
+--- a/tests/platform/practiceScratchpadCache.test.mjs
++++ b/tests/platform/practiceScratchpadCache.test.mjs
+@@ -285,17 +285,27 @@ test('both in-memory scratchpad maps are budgeted stores, read and written only
+     within('] = createScratchpadControls(', ');', 'App\'s call of createScratchpadControls'),
+     within('export function createScratchpadControls(', ') {', 'createScratchpadControls\'s parameters'),
+   ];
++  // The practice store is also handed, whole, to the hook that keeps it for its own student when
++  // somebody else signs in, and there only put beside that student's id
++  // (usePracticeKeptForReturn.js; what it does with it: sharedDeviceSignOut.test.mjs).
++  const keptForReturn = [
++    within('  usePracticeKeptForReturn(', ');', 'App\'s call of usePracticeKeptForReturn'),
++    within('export function usePracticeKeptForReturn(', ') {', 'usePracticeKeptForReturn\'s parameters'),
++    within('practiceRef.current = {', '}', 'the practice it holds'),
++  ];
++  const kept = (index) => keptForReturn.some(([start, end]) => index > start && index < end);
+   const handedOver = (index) => handOvers.some(([start, end]) => index > start && index < end);
+   const reads = [...surface.matchAll(/\b(practiceScratchpads|previewScratchpads)\b/g)];
+   for (const store of ['practiceScratchpads', 'previewScratchpads']) {
+     assert.ok(reads.filter((match) => match[1] === store && !handedOver(match.index)).length >= 3, `${store} is declared and read`);
+     assert.equal(reads.filter((match) => match[1] === store && handedOver(match.index)).length, 2, `${store} is handed to createScratchpadControls once, and declared there once`);
+   }
++  assert.deepEqual(reads.filter((match) => kept(match.index)).map((match) => match[1]), Array(3).fill('practiceScratchpads'), 'the practice store, once in each');
+   for (const match of reads) {
+     const before = surface.slice(Math.max(0, match.index - 40), match.index);
+     const declared = before.endsWith('const [');
+     const storeRead = before.endsWith('readCachedScratchpadPage(');
+-    assert.ok(declared || storeRead || handedOver(match.index), `${match[1]} is used outside the store: …${before}${surface.slice(match.index, match.index + 40)}…`);
++    assert.ok(declared || storeRead || handedOver(match.index) || kept(match.index), `${match[1]} is used outside the store: …${before}${surface.slice(match.index, match.index + 40)}…`);
+   }
+ 
+   // Every write replaces the store with one the store built: the empty store,
+@@ -322,7 +332,7 @@ test('both in-memory scratchpad maps are budgeted stores, read and written only
+     const argument = written.slice(match.index + match[0].length, match.index + match[0].length + 80);
+     assert.match(
+       argument,
+-      /^(?:EMPTY_SCRATCHPAD_CACHE\)|\(current\) => (?:storeCachedScratchpad|touchCachedScratchpad)\(current, )/,
++      /^(?:EMPTY_SCRATCHPAD_CACHE\)|\(current\) => (?:storeCachedScratchpad|touchCachedScratchpad|returnCachedScratchpads)\(current, )/,
+       `set${match[1]}Scratchpads(${argument.slice(0, 50)}…) does not go through the store`,
+     );
+   }
+diff --git a/tests/platform/sharedDeviceSignOut.test.mjs b/tests/platform/sharedDeviceSignOut.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5175588ee818f8d2a05c57162ba7f4cc6df8b487
+--- /dev/null
++++ b/tests/platform/sharedDeviceSignOut.test.mjs
+@@ -0,0 +1,205 @@
++// WHAT A SHARED DEVICE KEEPS AFTER A SIGN-OUT (src/app/shell/AppShell.jsx,
++// src/app/student/usePracticeKeptForReturn.js).
++//
++// Every person signed in on a page has an App of their own: nothing App remembers
++// passes to the next. The same person coming back has the App they left. Practice
++// a student left is given back to that student and to nobody else.
++//
++// The shell and the hook themselves run here, with stand-ins for sign-in and App. The
++// real app in a real browser: tests/browser/realRules/sharedDeviceSignOut.mjs.
++// Synthetic identities only.
++
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const app = executableSource(readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8'));
++const { EMPTY_SCRATCHPAD_CACHE, SCRATCHPAD_CACHE_BUDGET_BYTES, cachedScratchpadIds, storeCachedScratchpad } = await import('../../src/platform/student/practiceScratchpadCache.js');
++
++const STAND_INS = {
++  '/src/auth/AuthProvider.jsx': 'export const page = { auth: null }; export const useAuth = () => page.auth;',
++  '/src/App.jsx': 'export default function App() { return null; }',
++  '/src/app/shell/SessionGate.jsx': 'export default function SessionGate() { return null; }',
++  '/src/ui/Toast.jsx': 'export const messages = { cleared: 0 }; const clearMessages = () => { messages.cleared += 1; }; export const useToast = () => ({ clearMessages });',
++  '/src/components/common/pageChrome.jsx': 'export const pageTitleFor = () => null; export const useDocumentTitle = () => {};',
++  '/src/app/shell/useClassroomLaunchPreview.js': 'export const useClassroomLaunchPreview = () => null;',
++};
++let loader = null;
++let mount = null;
++before(async () => {
++  loader = await startRerenderingLoader({ plugins: [{
++    name: 'stand-ins',
++    enforce: 'pre',
++    load(id) { return STAND_INS[Object.keys(STAND_INS).find((path) => id.split('?')[0].endsWith(path))]; },
++  }] });
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  globalThis.window = { setTimeout: () => 0, clearTimeout: () => {} };
++});
++after(async () => { delete globalThis.window; await loader?.close(); });
++
++/** The shell on one page: `show(status, uid)` is what sign-in says now; what it draws comes back. */
++const openPage = async () => {
++  const { page } = await loader.ssrLoadModule('/src/auth/AuthProvider.jsx');
++  const { default: AppShell } = await loader.ssrLoadModule('/src/app/shell/AppShell.jsx');
++  const { AfterAnotherPerson } = await loader.ssrLoadModule('/src/app/shell/afterAnotherPerson.js');
++  page.auth = { status: 'loading', session: null, signOut: () => {} };
++  const view = mount(AppShell, {});
++  return (status, uid = null) => {
++    page.auth = { status, session: uid ? { uid } : null, signOut: () => {} };
++    view.update({});
++    // The provider that says whether anybody was here before, and the App inside it.
++    const provider = findElement(view.output, ({ type, props }) => type === AfterAnotherPerson.Provider && 'value' in props);
++    if (!provider) return null;
++    // App's key: React keeps an App, and all it holds, for as long as its key stays.
++    return { person: provider.props.children.key, afterAnother: provider.props.value };
++  };
++};
++
++test('nobody\'s App is drawn before somebody is signed in', async () => {
++  const show = await openPage();
++  assert.equal(show('signedOut'), null);
++  assert.equal(show('linking'), null);
++  assert.equal(show('ready', 'student:ONE').afterAnother, false, 'the first person has the address the page was opened at');
++});
++
++test('another person has an App of their own, and does not start at the address of the one before', async () => {
++  for (const between of [['signedOut'], ['loading'], ['signedOut', 'linking', 'loading'], []]) {
++    const show = await openPage();
++    const one = show('ready', 'student:ONE');
++    assert.ok(one.person !== undefined, 'App is keyed by its person');
++    for (const status of between) assert.equal(show(status).person, one.person, `${status}: the App of the one who left goes on until somebody else comes`);
++    const two = show('ready', 'student:TWO');
++    assert.notEqual(two.person, one.person, `after ${between.join(', ') || 'nothing between'}`);
++    assert.equal(two.afterAnother, true);
++    show('signedOut');
++    const oneAgain = show('ready', 'student:ONE');
++    assert.ok(oneAgain.person !== two.person && oneAgain.person !== one.person, 'the first again, after somebody else: an App of their own too');
++    assert.equal(oneAgain.afterAnother, true);
++  }
++});
++
++test('the same person coming back has the App they left', async () => {
++  const show = await openPage();
++  const one = show('ready', 'student:ONE');
++  show('signedOut');
++  show('loading');
++  assert.deepEqual(show('ready', 'student:ONE'), one);
++});
++
++test('what the page was telling or asking someone goes when their sign-in ends', async () => {
++  const { messages } = await loader.ssrLoadModule('/src/ui/Toast.jsx');
++  const show = await openPage();
++  messages.cleared = 0;
++  show('ready', 'student:ONE');
++  show('ready', 'student:ONE');
++  assert.equal(messages.cleared, 0, 'nothing while they are signed in');
++  show('signedOut');
++  assert.equal(messages.cleared, 1, 'their session ended');
++  show('ready', 'student:TWO');
++  assert.equal(messages.cleared, 1);
++  show('ready', 'student:THREE');
++  assert.equal(messages.cleared, 2, 'one straight after another');
++});
++
++test('a question left open is cancelled, never left for the next person to answer', async () => {
++  const real = await startRerenderingLoader();
++  try {
++    const { mount: mountReal } = await real.ssrLoadModule(RERENDERING_SHIM);
++    const { ToastProvider } = await real.ssrLoadModule('/src/ui/Toast.jsx');
++    globalThis.document = { activeElement: null };
++    const view = mountReal(ToastProvider, { children: null });
++    const page = () => view.output.props.value;
++    const drawn = (words) => JSON.stringify(view.output).includes(words);
++    page().toastInfo('A message for one person', '');
++    const answer = page().confirm({ title: 'A question for one person' });
++    assert.ok(drawn('A message for one person') && drawn('A question for one person'));
++    page().clearMessages();
++    assert.equal(await answer, false);
++    assert.ok(!drawn('A message for one person') && !drawn('A question for one person'));
++  } finally {
++    delete globalThis.document;
++    await real.close();
++  }
++});
++
++test('App asks whether somebody was here before it reads the page\'s address or its Classroom link', () => {
++  const asked = app.indexOf('const afterAnother = useAfterAnotherPerson();');
++  assert.ok(asked > 0);
++  assert.match(app, /useState\(\(\) => \(\s*afterAnother \|\| typeof window === 'undefined'\s*\? null\s*: readUrlArrival\(/);
++  assert.match(app, /useEffect\(\(\) => \{\s*if \(afterAnother\) return;\s*let launch = null;/);
++  assert.equal([...app.matchAll(/readUrlArrival\(|parseClassroomLaunchSearch\(/g)].length, 2, 'and reads each in one place');
++  // The address of the one who left is gone before the next App is drawn, however they left.
++  assert.match(app, /if \(auth\.status !== 'ready' && signedInOnThisPageRef\.current\) \{\s*setUrlArrival\(null\);\s*resetAddressToHome\(\);/);
++});
++
++/** App, as far as Practice Mode goes: what it holds, and the hook, for whoever is signed in. */
++const openApp = async () => {
++  const { usePracticeKeptForReturn } = await loader.ssrLoadModule('/src/app/student/usePracticeKeptForReturn.js');
++  const { useState } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const holds = {};
++  const view = mount(({ user }) => {
++    const [tracker, setTracker] = useState({});
++    const [scratchpads, setScratchpads] = useState(EMPTY_SCRATCHPAD_CACHE);
++    usePracticeKeptForReturn(user, tracker, setTracker, scratchpads, setScratchpads);
++    Object.assign(holds, { tracker, setTracker, scratchpads, setScratchpads });
++    return null;
++  }, { user: null });
++  return { holds, signedIn: (id, role = 'student') => view.update({ user: id ? { id, role } : null }), end: () => view.unmount() };
++};
++const drawingOf = (name, size = 10) => storeCachedScratchpad(EMPTY_SCRATCHPAD_CACHE, { baseId: name, writes: [{ docId: name, data: { dataUrl: 'x'.repeat(size) } }] });
++/** A student practises, their session ends, and somebody else's App takes the place of theirs. */
++const leaves = async (id, { tracker = {}, scratchpads = EMPTY_SCRATCHPAD_CACHE } = {}) => {
++  const page = await openApp();
++  page.signedIn(id);
++  page.holds.setTracker(tracker);
++  page.holds.setScratchpads(scratchpads);
++  page.signedIn(null);
++  page.end();
++};
++const comesIn = async (id, role) => { const page = await openApp(); page.signedIn(id, role); return page; };
++
++test('practice left behind is given back to the student whose it is, and to nobody else', async () => {
++  const tracker = { 'a-closed': { 0: { status: 'correct' } } };
++  await leaves('S_ONE', { tracker, scratchpads: drawingOf('a-closed__question_0') });
++
++  for (const [id, role] of [['S_TWO'], ['S_ONE', 'teacher'], [null]]) {
++    const other = await comesIn(id, role);
++    assert.deepEqual(other.holds.tracker, {}, `${id} ${role || ''}`);
++    assert.equal(other.holds.scratchpads, EMPTY_SCRATCHPAD_CACHE);
++    other.end();
++  }
++
++  const one = await comesIn('S_ONE');
++  assert.deepEqual(one.holds.tracker, tracker);
++  assert.deepEqual(cachedScratchpadIds(one.holds.scratchpads), ['a-closed__question_0']);
++});
++
++test('two students who both left practice each get their own', async () => {
++  await leaves('S_THREE', { tracker: { a: { 0: { status: 'correct' } } } });
++  await leaves('S_FOUR', { tracker: { a: { 0: { status: 'attempted' } } } });
++  assert.equal((await comesIn('S_THREE')).holds.tracker.a[0].status, 'correct');
++  assert.equal((await comesIn('S_FOUR')).holds.tracker.a[0].status, 'attempted');
++});
++
++test('practice emptied before the App ended, as Log Out does, is not brought back', async () => {
++  await leaves('S_FIVE', { tracker: { a: { 0: { status: 'correct' } } } });
++  const back = await comesIn('S_FIVE');
++  back.holds.setTracker({});
++  back.holds.setScratchpads(EMPTY_SCRATCHPAD_CACHE);
++  back.signedIn(null);
++  back.end();
++  assert.deepEqual((await comesIn('S_FIVE')).holds.tracker, {});
++  assert.match(app, /const handleLogout = async \(\) => \{[\s\S]*?setPracticeTracker\(\{\}\);\s*setPracticeScratchpads\(EMPTY_SCRATCHPAD_CACHE\);[\s\S]*?await auth\.signOut\(\);/);
++});
++
++test('a day of students keeps every marked answer, and the drawings within a budget, the oldest going first', async () => {
++  const size = SCRATCHPAD_CACHE_BUDGET_BYTES - 1000;
++  const ids = ['D1', 'D2', 'D3', 'D4', 'D5'];
++  for (const id of ids) await leaves(id, { tracker: { a: { 0: { status: id } } }, scratchpads: drawingOf(`a__question_${id}`, size) });
++  const returned = [];
++  for (const id of ids) returned.push(await comesIn(id));
++  assert.deepEqual(returned.map(({ holds }) => holds.tracker.a[0].status), ids);
++  assert.deepEqual(returned.map(({ holds }) => cachedScratchpadIds(holds.scratchpads).length), [0, 0, 1, 1, 1]);
++});
+-- 
+2.43.0
+
