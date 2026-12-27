@@ -600,6 +600,8 @@ export const buildIngestedAttempt = ({
   // read by the caller inside the same transaction: their own DOL attempt
   // grant. The envelope is never consulted for it.
   privateOverride = undefined,
+  // When it counts as given, for late points alone (lateArrivals.mjs answerCountsFrom).
+  countsFrom = null,
 } = {}) => {
   const envelope = withAuthoritativeActivityRole({ envelope: claimedEnvelope, question });
   const canonical = stripNonCanonicalInspectionFields(normalizeQuestionRecord(canonicalRecord));
@@ -895,7 +897,7 @@ export const buildIngestedAttempt = ({
     gradedBy = 'client';
   }
 
-  // Late points (latePoints.mjs), decided here once, by the answer's own time. A replacement holds no answer.
+  // Late points (latePoints.mjs), decided here once. A replacement holds no answer.
   const cleanRecord = envelope.kind === 'questionReplacement'
     ? stripNonCanonicalInspectionFields(record)
     : withLatePoints(stripNonCanonicalInspectionFields(record), {
@@ -906,7 +908,7 @@ export const buildIngestedAttempt = ({
       profile: gradeDocument?.profile || null,
       privateOverride,
       previous: canonical,
-      answeredAtMs: academicAt,
+      answeredAtMs: countsFrom ?? academicAt,
     });
   const gradingEvidence = envelope.response
     ? captureAutomaticGradingEvidence({

@@ -1,6 +1,5 @@
 import React from 'react';
 import { latePointsAnswerWords, lessonLateRuleWords, lessonRulesGivenWords } from '../../../functions/shared/latePointsWords.mjs';
-import AssignmentNotice from './AssignmentNotice.jsx';
 
 /*
  * LATE POINTS, IN WORDS (the owner's T8): the lesson's rule before the work,
@@ -9,10 +8,10 @@ import AssignmentNotice from './AssignmentNotice.jsx';
  * while LATE_POINTS is on, and nothing is drawn for a lesson with today's rules.
  */
 
-/** Before the work, on a lesson that takes late work: one strip the student can put away. */
-export function LateRuleNotice({ assignment, classId }) {
+/** Before the work, on a lesson that takes late work: one strip the student can put away. `Notice` is AssignmentNotice, passed in so that no page loads it apart. */
+export function LateRuleNotice({ assignment, classId, Notice }) {
   const rule = lessonLateRuleWords(assignment, classId);
-  return rule ? <AssignmentNotice assignmentId={assignment.id} kind="lateRule" tone="late" title="Late work">{rule}</AssignmentNotice> : null;
+  return rule ? <Notice assignmentId={assignment.id} kind="lateRule" tone="late" title="Late work">{rule}</Notice> : null;
 }
 
 /** The same rule, inside the phone's status panel. */

@@ -1013,7 +1013,7 @@ export function createAssignmentWorkspaceView(
           )}
 
           {/* The lesson's late rule, before the work; an open exit ticket comes first. */}
-          {globalThis.__LATE_POINTS__ && lateRuleHere && dolState.status !== 'active' ? <Suspense fallback={null}><LateWords part="rule" assignment={assignment} classId={user.classId} /></Suspense> : !preview && dolState.status === 'active' && (dolState.questionIndices || [dolState.questionIndex]).some((index) => questionRecordView(workingTracker?.[index]).totalAttempts === 0) && (
+          {globalThis.__LATE_POINTS__ && lateRuleHere && dolState.status !== 'active' ? <Suspense fallback={null}><LateWords part="rule" assignment={assignment} classId={user.classId} Notice={AssignmentNotice} /></Suspense> : !preview && dolState.status === 'active' && (dolState.questionIndices || [dolState.questionIndex]).some((index) => questionRecordView(workingTracker?.[index]).totalAttempts === 0) && (
             <section className="mathmaster-assignment-banner" style={{ marginBottom: '16px', padding: '20px 22px', borderRadius: '14px', background: 'var(--mm-accent-soft)', border: '2px solid #9334e6', color: 'var(--mm-text)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '18px', flexWrap: 'wrap', textAlign: 'left' }}>
               <div>
                 <strong style={{ display: 'block', fontSize: 'calc(22 * var(--mm-px))' }}>The {exitTicketInSentence} is open now</strong>

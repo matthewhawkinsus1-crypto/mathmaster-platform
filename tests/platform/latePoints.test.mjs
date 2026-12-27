@@ -14,6 +14,8 @@ const { getQuestionCredit } = await import('../../functions/shared/attemptPolicy
 const { buildIngestedAttempt, buildSubmissionEnvelope, sanitizeClientAttemptRecord } = await import('../../functions/shared/submissionIngestion.mjs');
 const { buildCheckpointFinalization } = await import('../../functions/shared/responseCheckpointFinalizer.mjs');
 const late = { ...await import('../../functions/shared/latePoints.mjs'), ...await import('../../functions/shared/latePointsWords.mjs') };
+const { latePointsAfterTime } = late;
+const { answerCountsFrom } = await import('../../functions/shared/lateArrivals.mjs');
 const { returnLatePoints } = await import('../../functions/shared/studentAssignmentOverrideStore.mjs');
 const { LESSON_RULES_LIST, TODAY_RULES } = await import('../../functions/shared/lessonRules.mjs');
 const settings = await import('../../functions/shared/teachingSettings.mjs');
@@ -73,7 +75,7 @@ test('two school days late at 10 a day: right, and worth 80', () => {
   // Friday the 15th and Tuesday the 19th: the weekend and Monday's holiday are not school days.
   const record = answer('2027-01-19T10:00:00');
   assert.equal(record.status, 'correct');
-  assert.deepEqual(record.latePoints, { days: 2, keeps: 80, floor: 0 });
+  assert.deepEqual(record.latePoints, { days: 2, keeps: 80, floor: 0, answeredAt: new Date(at('2027-01-19T10:00:00')).toISOString(), classId: 'c1', role: 'classwork' });
   assert.equal(credit(record), 80);
   assert.equal(late.latePointsAnswerWords(record), '2 days late: 80% credit.');
   assert.equal(credit(answer('2027-01-14T23:58:00')), 100, 'on time');
@@ -86,7 +88,7 @@ test('the lowest is kept, and calendar days count the weekend but never a day sc
   assert.equal(credit(answer('2027-01-21T10:00:00', { assignment: steep('school') })), 50, 'four school days would be 0');
   assert.equal(credit(answer('2027-01-21T10:00:00', { assignment: steep('school', 0) })), 0);
   // The 15th, 16th, 17th; not the 18th.
-  assert.deepEqual(answer('2027-01-18T10:00:00', { assignment: steep('calendar', 0) }).latePoints, { days: 3, keeps: 10, floor: 0 });
+  assert.deepEqual(answer('2027-01-18T10:00:00', { assignment: steep('calendar', 0) }).latePoints.days, 3);
   const DAY = 86_400_000;
   assert.equal(late.lateDaysBetween(DUE, DUE + 60_000 * 60), 1, 'one hour late is the next day');
   assert.equal(late.lateDaysBetween(at('2027-01-14T08:00:00'), at('2027-01-14T15:00:00')), 0, 'later on the day it was due');
@@ -100,7 +102,7 @@ test('what was earned on time is never lowered, and a later try is held to its o
   assert.equal(credit(wrongLate), 60, 'a wrong late answer takes nothing away');
   assert.equal(late.latePointsAnswerWords(wrongLate), '1 day late. You keep the 60% you had already earned.');
   const rightLate = answer('2027-01-20T10:00:00', { before: wrongLate });
-  assert.deepEqual(rightLate.latePoints, { days: 3, keeps: 70, floor: 60 });
+  assert.deepEqual([rightLate.latePoints.days, rightLate.latePoints.keeps, rightLate.latePoints.floor], [3, 70, 60]);
   assert.equal(credit(rightLate), 70);
   const steep = lesson('classwork', { latePointsEachDay: 30 });
   assert.equal(credit(answer('2027-01-20T10:00:00', { assignment: steep, before: onTime })), 60, 'right, but three days at 30 would be 10: the 60 stays');
@@ -153,7 +155,7 @@ test('work sent in by itself at the close is late by when the student did it, no
     decision: { activityRole: 'classwork', canonicalRecord: null, submissionId: 'sub', cutoff: at('2027-01-21T23:59:00'), grading: { graded: true, isCorrect: true, score: 1, parts: [] } },
   }).record;
   assert.ok(!('latePoints' in finalize('2027-01-14T20:00:00')));
-  assert.deepEqual(finalize('2027-01-15T20:00:00').latePoints, { days: 1, keeps: 90, floor: 0 });
+  assert.deepEqual(finalize('2027-01-15T20:00:00').latePoints, { days: 1, keeps: 90, floor: 0, answeredAt: new Date(at('2027-01-15T20:00:00')).toISOString(), classId: 'c1', role: 'classwork' });
 });
 
 test('a browser cannot say what an answer keeps', () => {
@@ -162,17 +164,47 @@ test('a browser cannot say what an answer keeps', () => {
   assert.deepEqual(claimed.latePoints, before.latePoints);
 });
 
-test('time given afterwards gives the points back, for the answers it covers and no others', () => {
-  const tracker = { 0: answer('2027-01-15T10:00:00'), 1: answer('2027-01-20T10:00:00'), 2: { status: 'correct', lastAttemptAt: '2027-01-13T10:00:00Z' } };
-  const updates = [];
-  const give = (until) => returnLatePoints({ transaction: { update: (_ref, ...args) => updates.push(args.filter((_, index) => index % 2 === 0).map((path) => path.segments ?? path.formattedName)) }, gradeRef: {}, gradeData: { gradesByAssignment: { A1: tracker } }, assignmentId: 'A1', untilMs: at(until) });
-  give('2027-01-14T23:59:00');
-  assert.deepEqual(updates, [], 'nothing covered: nothing written');
-  give('2027-01-19T23:59:00');
-  assert.deepEqual(updates, [[['gradesByAssignment', 'A1', '0', 'latePoints']]]);
-  // And one marked again after time was given has none.
+test('time given afterwards counts the days again: all of it back, part of it, or nothing, and never more taken', () => {
+  const sentAtTheClose = { ...answer('2027-01-19T10:00:00'), lastAttemptAt: '2027-01-22T05:59:00.000Z' };
+  const tracker = { 0: answer('2027-01-15T10:00:00'), 1: answer('2027-01-20T10:00:00'), 2: { status: 'correct', lastAttemptAt: '2027-01-13T10:00:00Z' }, 3: sentAtTheClose };
+  const give = (until, more = {}) => {
+    const written = {};
+    const update = (_ref, ...args) => { for (let index = 0; index < args.length; index += 2) written[args[index].segments[2]] = args[index + 1].days === undefined ? null : args[index + 1]; };
+    const returned = returnLatePoints({ transaction: { update }, gradeRef: {}, gradeData: { gradesByAssignment: { A1: tracker } }, assignment: lesson(), untilMsOf: () => (until === null ? null : at(until)), ...more });
+    assert.equal(returned, Object.keys(written).length);
+    return Object.fromEntries(Object.entries(written).map(([index, late]) => [index, late && [late.days, late.keeps, late.floor, late.role]]));
+  };
+  assert.deepEqual(give('2027-01-14T23:59:00'), {}, 'no more time: nothing written');
+  assert.deepEqual(give('2027-01-10T23:59:00'), {}, 'an earlier date takes nothing more');
+  // To Friday: the 20th was three days late and is now two; the one sent in at the close goes by when it was done.
+  assert.deepEqual(give('2027-01-15T23:59:00'), { 0: null, 1: [2, 80, 0, 'classwork'], 3: [1, 90, 0, 'classwork'] });
+  assert.deepEqual(give('2027-01-19T23:59:00'), { 0: null, 1: [1, 90, 0, 'classwork'], 3: null });
+  assert.deepEqual(give(null), { 0: null, 1: null, 3: null }, 'the due date taken off');
+  assert.deepEqual(give('2027-01-19T23:59:00', { onlyIndices: [0, 3] }), { 0: null, 3: null });
+  // What it had already earned stays the least it keeps, and the credit goes up, never down.
+  const partly = { ...tracker[1], latePoints: { ...tracker[1].latePoints, floor: 60 } };
+  const [[, late]] = latePointsAfterTime({ assignment: lesson(), tracker: { 1: partly }, untilMsOf: () => at('2027-01-19T23:59:00') });
+  assert.equal(credit({ ...partly, latePoints: late }), 90);
+  // Marked again after time was given, it has none.
   const again = answer('2027-01-20T11:00:00', { value: 'x', before: { ...tracker[0], status: 'attempted', attemptCount: 1 }, privateOverride: { lateDueAt: new Date(at('2027-01-21T23:59:00')).toISOString() } });
   assert.ok(!('latePoints' in again));
+});
+
+test('the day an answer counts as given on is main’s own rule for late arrivals', async () => {
+  const counts = async (captured, now, { saved = null, close = '2027-01-21T23:59:00' } = {}) => {
+    const from = await answerCountsFrom({ capturedAt: captured && at(captured), now: at(now), finalCloseAtMs: at(close), savedBy: async (ms) => saved !== null && at(saved) <= ms });
+    return new Date(from - 6 * 3_600_000).toISOString().slice(0, 16);
+  };
+  assert.equal(await counts('2027-01-14T20:00:00', '2027-01-14T20:00:05'), '2027-01-14T20:00');
+  assert.equal(await counts('2027-01-14T23:58:00', '2027-01-15T00:05:00'), '2027-01-14T23:58', 'a slow connection');
+  assert.equal(await counts('2027-01-14T20:00:00', '2027-01-19T10:00:00'), '2027-01-19T10:00', 'days after: when it arrived');
+  assert.equal(await counts('2027-01-14T20:00:00', '2027-01-19T10:00:00', { saved: '2027-01-14T20:00:30' }), '2027-01-14T20:00', 'the server held it that day');
+  assert.equal(await counts('2027-01-14T20:00:00', '2027-01-19T10:00:00', { saved: '2027-01-15T08:00:00' }), '2027-01-15T23:59', 'the server held it the next day');
+  assert.equal(await counts('2027-01-14T20:00:00', '2027-01-20T00:05:00'), '2027-01-19T23:59', 'the allowance at the end of any day');
+  assert.equal(await counts('2027-01-19T20:00:00', '2027-01-22T00:04:00'), '2027-01-21T23:59', 'taken for the final close: never counted after it');
+  assert.equal(await counts(null, '2027-01-19T10:00:00'), '2027-01-19T10:00');
+  assert.equal(await counts('1970-01-02T00:00:00', '2027-01-19T10:00:00', { saved: '2027-01-15T08:00:00' }), '2027-01-15T23:59', 'a clock that is years behind');
+  assert.equal(await counts('2027-03-01T00:00:00', '2027-01-19T10:00:00'), '2027-01-19T10:00', 'never later than now');
 });
 
 test('the three graders give one credit, and a record stored in two parts keeps its late points on the summary', () => {
@@ -208,7 +240,7 @@ test('late is not a gap in what a student knows: skills read the answer at full 
 });
 
 test('the words on the lesson: its rule and when it was given, and nothing on a lesson with today’s rules', () => {
-  assert.equal(late.lessonLateRuleWords(lesson(), 'c1'), 'Each school day late takes 10 points off a late answer. It never goes below 50.');
+  assert.equal(late.lessonLateRuleWords(lesson(), 'c1'), 'Each school day late, an answer keeps 10% less of the credit it earned. It always keeps at least 50% of that credit.');
   assert.equal(late.lessonLateRuleWords(lesson('classwork', null), 'c1'), '');
   assert.equal(late.lessonLateRuleWords(lesson(), 'c2'), '');
   assert.equal(late.lessonRulesGivenWords(lesson(), 'c1'), 'Your teacher’s rules when this lesson was given on Jan 11.');
@@ -242,10 +274,15 @@ test('the choices: three, at today’s value, with the ids and limits the lesson
 });
 
 test('the rule in words, before the work', () => {
-  assert.equal(late.latePointsRuleWords({ ...TODAY_RULES, ...TEN_A_DAY }), 'Each school day late takes 10 points off a late answer. It never goes below 50.');
-  assert.equal(late.latePointsRuleWords({ ...TODAY_RULES, latePointsEachDay: 1, lateDaysCounted: 'calendar' }), 'Each day late, weekends too, takes 1 point off a late answer. It can go down to 0.');
+  assert.equal(late.latePointsRuleWords({ ...TODAY_RULES, ...TEN_A_DAY }), 'Each school day late, an answer keeps 10% less of the credit it earned. It always keeps at least 50% of that credit.');
+  assert.equal(late.latePointsRuleWords({ ...TODAY_RULES, latePointsEachDay: 1, lateDaysCounted: 'calendar' }), 'Each day late, weekends too, an answer keeps 1% less of the credit it earned. It can go down to 0%.');
   assert.equal(late.latePointsRuleWords(TODAY_RULES), '');
   assert.equal(late.latePointsAnswerWords({ status: 'correct' }), '');
+  // Partly right: what it earned and what it keeps, both said.
+  const partly = { status: 'attempted', attemptCount: 1, totalAttempts: 1, bestPartialCredit: 60, latePoints: { days: 1, keeps: 90, floor: 0 } };
+  assert.equal(late.latePointsAnswerWords(partly), '1 day late: 54% credit, from the 60% it earned.');
+  // Worth 60, five days at 10 with the lowest at 50: half of what it earned, as the rule says.
+  assert.equal(late.latePointsAnswerWords({ ...partly, latePoints: { days: 5, keeps: 50, floor: 0 } }), '5 days late: 30% credit, from the 60% it earned.');
 });
 
 test('the build folds it out while it is off, and says how the switches stand', () => {

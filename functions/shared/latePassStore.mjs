@@ -660,7 +660,7 @@ export async function spendLatePass(db, {
     transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), districtStamp(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp }));
     applySharedWrites(transaction, assignmentRef, overridePlan.sharedWrites);
     // Full credit is what a Late Pass is: what was done late in its sections gets its points back.
-    if (latePassChoicesOn()) returnLatePoints({ transaction, gradeRef, gradeData, assignmentId: assignmentKey, untilMs: nowMs, onlyIndices: reopenedIndices });
+    if (latePassChoicesOn()) returnLatePoints({ transaction, gradeRef, gradeData, assignment, untilMsOf: () => nowMs, onlyIndices: reopenedIndices });
     // Lazy expiry, as the Practice Pass does: passes past their end are recorded in the same commit.
     grantsDueToExpire(held, nowMs).forEach((stale) => {
       const expiry = planGrantTransition(stale, { to: REWARD_GRANT_STATUS.EXPIRED, at: grantExpiryTime(stale) }, nowMs);

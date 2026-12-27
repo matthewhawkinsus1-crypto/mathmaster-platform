@@ -14,8 +14,12 @@
 import { SUBMISSION_DISPOSITION } from './studentSubmissionDisposition.mjs';
 import { normalizeStoredResponse } from './responseCheckpointSchema.mjs';
 import { normalizeQuestionRecord } from './attemptPolicy.mjs';
+import { parseInstant, zonedDateKey } from './instructionalCalendar.mjs';
+import { SUPPORT_DEADLINE_TIME_ZONE } from './supportDeadline.mjs';
 
 export const LATE_ARRIVAL_ALLOWANCE_MS = 10 * 60_000;
+/** No answer waits longer on a device than a school year; it only bounds the days asked about. */
+const LONGEST_WAIT_MS = 400 * 86_400_000;
 export const LATE_ARRIVAL_REASON = 'arrived-after-close';
 export const LATE_ARRIVAL_DECLINED_REASON = 'teacher-did-not-count';
 /** The student moved between the teacher's press and the write: nothing was decided. */
@@ -98,6 +102,30 @@ export const answerSavedBeforeClose = async ({ envelope, finalCloseAtMs = null, 
     .filter((entry) => !recovery.draftKeyIsPracticeBucket(entry.key) && [null, entry.questionIndex].includes(recovery.questionIndexFromDraftKey(entry.key)))
     .map((entry) => ({ questionIndex: entry.questionIndex, variantIndex: entry.variantIndex, response: recovery.responseFromDraftEntry(entry) }));
   return savedBeforeClose({ envelope, finalCloseAtMs, drafts: { entries, savedAtMs: millis(draft.updatedAt) } });
+};
+
+/**
+ * THE DAY AN ANSWER COUNTS AS GIVEN ON (latePoints.mjs counts late days from
+ * it). The rule above, with the end of each day as the close: the first day,
+ * from the one the device says, that the answer had reached the server by.
+ * With no such day, the moment it arrived. An answer taken for the student's
+ * final close is never counted after it. `savedBy(closeMs)` is
+ * answerSavedBeforeClose for that close, asked only when it can matter.
+ */
+export const answerCountsFrom = async ({ capturedAt = null, now = Date.now(), finalCloseAtMs = null, savedBy, timeZone = SUPPORT_DEADLINE_TIME_ZONE }) => {
+  const captured = Math.max(Math.min(Number(capturedAt || now), Number(now)), Number(now) - LONGEST_WAIT_MS);
+  const endOfDay = (atMs) => parseInstant(zonedDateKey(atMs, timeZone), { endOfDay: true, timeZone });
+  const late = (close) => arrivedAfterClose({ capturedAt: captured, finalCloseAtMs: close, now });
+  const first = endOfDay(captured);
+  if (!late(first)) return captured;
+  let close = first;
+  if (await savedBy(Number(now))) {
+    // eslint-disable-next-line no-await-in-loop
+    while (late(close) && !await savedBy(close)) close = endOfDay(close + 1);
+  } else close = endOfDay(Number(now) - LATE_ARRIVAL_ALLOWANCE_MS);
+  if (close === first) return captured;
+  const latest = present(finalCloseAtMs) && captured <= Number(finalCloseAtMs) ? Math.min(Number(now), Number(finalCloseAtMs)) : Number(now);
+  return Math.min(close, latest);
 };
 
 /**

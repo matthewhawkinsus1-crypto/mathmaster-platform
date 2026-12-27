@@ -9,3 +9,5 @@ Box **b**: behind `LATE_POINTS` (`functions/shared/teachingSettingsSwitch.mjs`),
 **What does not change:** a lesson given before, a class whose teacher chose nothing, Warm-Ups, exit tickets, Tests, work done on time, a teacher's own score, and what the skills pages say a student knows.
 
 Held by `tests/platform/latePoints.test.mjs`, `lessonRulesHeldToday.test.mjs` and `gradeEntryStorage.test.mjs`.
+
+**Cut again after audit nine.** Time given after an answer was marked counts its late days again, so part of the points can come back, for an extension, an absence, a Late Pass, a due date moved later (`writeLessonRules` goes on to it) and more time in a student's plan (`returnLatePointsForPlan`, a new function that ends before it reads anything while the switch is off). The day an answer counts as given on is main's own rule for late arrivals (`answerCountsFrom`), asked only for a lesson with a late rule. Off, ingestion asks one question of the lesson, gets no, and marks as before.

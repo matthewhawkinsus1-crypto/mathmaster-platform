@@ -124,6 +124,16 @@ test('an answer marked wrong that the current grader marks right is raised to 10
   assert.deepEqual([outcomes['c-mirror-right'].oldScore, outcomes['c-mirror-right'].newScore], [0, 100]);
 });
 
+test('a late answer is raised to what a right answer keeps after its late points, and no further', () => {
+  const late = structuredClone(ATTEMPTS['d-right']);
+  late.record.latePoints = { days: 2, keeps: 80, floor: 0 };
+  const plan = planOf(late);
+  assert.deepEqual([plan.outcome, plan.oldScore, plan.newScore], ['raise', 40, 80]);
+  const wrong = structuredClone(ATTEMPTS['d-wrong']);
+  wrong.record.latePoints = { days: 2, keeps: 80, floor: 0 };
+  assert.equal(planOf(wrong).outcome, SKIP.NOT_RIGHT_NOW);
+});
+
 test('a teacher\'s decision stands, and secure work, untrusted evidence and a missing assignment are left alone', () => {
   const attempt = ATTEMPTS['d-right'];
   const teacherOverride = { active: true, score: 60, source: 'teacher-override', submissionId: attempt.record.lastSubmissionId, totalAttempts: attempt.record.totalAttempts, variantIndex: 0 };

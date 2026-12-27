@@ -237,7 +237,7 @@ export const planUpwardRegrade = ({
   });
   if (!replay.available) return skip(SKIP.REPLAY_UNAVAILABLE, { oldScore, reason: replay.reason });
   const newScore = Number(replay.currentScore);
-  if (replay.currentResult?.isCorrect !== true || newScore < 100) return skip(SKIP.NOT_RIGHT_NOW, { oldScore, newScore });
+  if (replay.currentResult?.isCorrect !== true || newScore < Math.round(creditAfterLate(1, record) * 100)) return skip(SKIP.NOT_RIGHT_NOW, { oldScore, newScore });
   if (!(newScore > oldScore)) return skip(SKIP.NOT_HIGHER, { oldScore, newScore });
   return {
     outcome: 'raise',

@@ -131,7 +131,7 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
   const firestoreTriggers = deployed.filter((entry) => !['callable', 'schedule', 'https', 'request'].includes(entry.trigger)).map((entry) => entry.name).sort();
   // Every deployed function that is neither called nor scheduled is a document trigger.
   assert.deepEqual(firestoreTriggers, [
-    'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'countReleasedResults', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
+    'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'countReleasedResults', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades', 'returnLatePointsForPlan',
     'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion',
     'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence', 'writeLessonRules',
   ], 'a new document trigger: run it here on a stamp-only write before any backfill of its collection');
@@ -146,6 +146,8 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
   assert.match(source('platformFunctions.js'), /exports\.archiveStudentPresenceSession = onDocumentDeleted\(/);
   // Nor can the creation stamp (the owner's yes of 2026-12-12, cut to ask-teacher questions on 2026-12-16): it is for a create.
   assert.match(source('platformFunctions.js'), /exports\.stampCreatedAskTeacherQuestion = onDocumentCreated\(/);
+  // Nor late points given back when a student's plan is saved: a plan's revision is only ever created.
+  assert.match(source('teachingSettingsFunctions.js'), /exports\.returnLatePointsForPlan = onDocumentCreated\(/);
   TRIGGERS.forEach(({ name }) => assert.equal(typeof backend[name]?.run, 'function', `${name} is loaded`));
 });
 

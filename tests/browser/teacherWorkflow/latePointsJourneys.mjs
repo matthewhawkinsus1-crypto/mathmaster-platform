@@ -23,7 +23,7 @@ const SHOTS = process.env.SHOTS || '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const SCENARIO = 'd7=1&p3StartMin=20&p3EndMin=30&questions=real&server=1';
 const STUDENT = '910007';
-const RULE = 'Each school day late takes 10 points off a late answer. It never goes below 50.';
+const RULE = 'Each school day late, an answer keeps 10% less of the credit it earned. It always keeps at least 50% of that credit.';
 const findings = [];
 const check = (ok, label, detail = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
@@ -109,7 +109,7 @@ for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'pho
     await shot('marked');
     const tracker = (await get(`grades/${STUDENT}`)).gradesByAssignment?.['a-today'] || {};
     const marked = Object.values(tracker).find((record) => record?.latePoints);
-    check(marked?.status === 'correct' && JSON.stringify(marked.latePoints) === JSON.stringify({ days: 2, keeps: 80, floor: 0 }), say('and the record holds it'), JSON.stringify(tracker));
+    check(marked?.status === 'correct' && ['days', 'keeps', 'floor'].map((key) => marked.latePoints[key]).join() === '2,80,0', say('and the record holds it'), JSON.stringify(tracker));
 
     // The lesson's grade page, with the student's family.
     await page.goto(`${ORIGIN}/assignments/a-today/results?${SCENARIO}&as=student&studentId=${STUDENT}`, { timeout: 180_000 });
@@ -123,7 +123,7 @@ for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'pho
     await page.goto(`${ORIGIN}/assignments/a-yesterday/classwork/1?${SCENARIO}&as=student&studentId=${STUDENT}`, { timeout: 180_000 });
     await page.locator('.mathmaster-assignment-unified-nav').first().waitFor({ timeout: 90_000 });
     await page.waitForTimeout(1500);
-    check(!/points off/.test(await page.locator('body').innerText()), say('a lesson with today’s rules says nothing'));
+    check(!/late, an answer keeps/.test(await page.locator('body').innerText()), say('a lesson with today’s rules says nothing'));
   } catch (error) {
     await shot('stopped');
     check(false, say('the walk finished'), error.message);

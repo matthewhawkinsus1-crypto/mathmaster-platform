@@ -4,13 +4,17 @@
  *
  * DECIDED ONCE, WHEN THE ANSWER IS MARKED, AND STORED WITH THE QUESTION:
  *
- *   record.latePoints = { days, keeps, floor }
+ *   record.latePoints = { days, keeps, floor, answeredAt, classId, role }
  *     days    how many days late the answer was
  *     keeps   the percent of its credit a late answer keeps
  *     floor   the percent the question had already earned: never lowered
+ *     answeredAt, classId, role   when the answer counts as given, the class
+ *             whose rule it was marked by, and its section: what the days are
+ *             counted from again when the student is given time
  *
  * Every grade then reads the record alone (attemptPolicy.mjs creditAfterLate),
- * so nothing done to the lesson, the class or the switch later moves it.
+ * so nothing done to the lesson, the class or the switch later moves it. Time
+ * given afterwards is the one exception, and it only ever gives back.
  *
  * ONLY A LATE ANSWER, AND NEVER ONE THAT WAS GIVEN TIME. The days are counted
  * from the last moment the student was on time: the due date, moved by an
@@ -79,19 +83,22 @@ export const onTimeUntil = ({ assignment, studentId, profile = null, privateOver
   return { untilMs: dueAtMs === null ? null : Math.max(dueAtMs, extended ?? dueAtMs), finalCloseAtMs };
 };
 
+/** Whether a late answer in this section, in this class, can lose points at all. */
+export const canLoseLatePoints = ({ assignment, role, classId }) => latePointsOn() && LATE_POINTS_ROLES.includes(role)
+  && lessonRulesFor(assignment, classId).latePointsEachDay > 0;
+
 /**
  * What one answer loses, or null. `previous` is the question's record before
- * this answer; `answeredAtMs` the student's own time, held to the server's clock.
+ * this answer; `answeredAtMs` when it counts as given (lateArrivals.mjs answerCountsFrom).
  */
 export const latePointsForAnswer = ({ assignment, role, classId, studentId, profile, privateOverride, previous, answeredAtMs }) => {
-  if (!latePointsOn() || !LATE_POINTS_ROLES.includes(role)) return null;
+  if (!canLoseLatePoints({ assignment, role, classId })) return null;
   const rules = lessonRulesFor(assignment, classId);
-  if (!rules.latePointsEachDay) return null;
   const { untilMs, finalCloseAtMs } = onTimeUntil({ assignment, studentId, profile, privateOverride, role });
   if (untilMs === null || (finalCloseAtMs !== null && answeredAtMs > finalCloseAtMs)) return null;
   const days = lateDaysBetween(untilMs, answeredAtMs, { counted: rules.lateDaysCounted });
   if (!days) return null;
-  return { days, keeps: shareKept(rules, days), floor: Math.round(getQuestionCredit(previous) * 10_000) / 100 };
+  return { days, keeps: shareKept(rules, days), floor: Math.round(getQuestionCredit(previous) * 10_000) / 100, answeredAt: new Date(answeredAtMs).toISOString(), classId, role };
 };
 
 /** A marked record with what it loses for being late; the same record when it loses nothing and never did. */
@@ -104,10 +111,20 @@ export const withLatePoints = (record, answer) => {
 };
 
 /**
- * TIME GIVEN AFTERWARDS. An absence recorded, or an extension or a Late Pass
- * given, after a late answer was marked: the questions whose answer that time
- * now covers. The caller takes `latePoints` off them. Nothing is ever added.
+ * TIME GIVEN AFTERWARDS, by any road: an absence, an extension, a Late Pass, a
+ * due date moved later, more time in the student's plan. The days are counted
+ * again from the new last moment on time (`untilMsOf(role)`), by the same
+ * rule, and a question gives back what that takes off: part, or all (null).
+ * It never loses more than before. `[index, latePoints | null]` for each
+ * question that changes.
  */
-export const latePointsCoveredBy = (tracker, untilMs) => Object.entries(tracker || {})
-  .filter(([, record]) => record?.latePoints && Date.parse(record.lastAttemptAt || record.academicOccurredAt || '') <= untilMs)
-  .map(([index]) => index);
+export const latePointsAfterTime = ({ assignment, tracker, untilMsOf }) => Object.entries(tracker || {}).flatMap(([index, record]) => {
+  const late = record?.latePoints;
+  const answeredAtMs = Date.parse(late?.answeredAt || '');
+  if (!Number.isFinite(answeredAtMs)) return [];
+  const rules = lessonRulesFor(assignment, late.classId);
+  // No last moment on time is a due date that is gone.
+  const days = lateDaysBetween(untilMsOf(late.role) ?? Infinity, answeredAtMs, { counted: rules.lateDaysCounted });
+  if (days >= late.days) return [];
+  return [[index, days ? { ...late, days, keeps: Math.max(late.keeps, shareKept(rules, days)) } : null]];
+});

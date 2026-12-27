@@ -4,7 +4,7 @@
  * T8, Q580). Apart from the marking so a student's page loads no calendar.
  * '' whenever there is nothing to say: a lesson with today's rules shows nothing.
  */
-import { getQuestionCredit } from './attemptPolicy.mjs';
+import { beforeLatePoints, getQuestionCredit } from './attemptPolicy.mjs';
 import { lessonRulesFor, storedLessonRules } from './lessonRules.mjs';
 import { latePointsOn } from './teachingSettingsSwitch.mjs';
 
@@ -12,8 +12,8 @@ import { latePointsOn } from './teachingSettingsSwitch.mjs';
 export const latePointsRuleWords = (rules) => {
   const points = rules?.latePointsEachDay;
   if (!points) return '';
-  const day = rules.lateDaysCounted === 'calendar' ? 'Each day late, weekends too,' : 'Each school day late';
-  return `${day} takes ${points} ${points === 1 ? 'point' : 'points'} off a late answer. ${rules.lateLowestCredit ? `It never goes below ${rules.lateLowestCredit}.` : 'It can go down to 0.'}`;
+  const day = rules.lateDaysCounted === 'calendar' ? 'Each day late, weekends too' : 'Each school day late';
+  return `${day}, an answer keeps ${points}% less of the credit it earned. ${rules.lateLowestCredit ? `It always keeps at least ${rules.lateLowestCredit}% of that credit.` : 'It can go down to 0%.'}`;
 };
 
 /** The same, for one lesson as its class was given it. */
@@ -34,5 +34,7 @@ export const latePointsAnswerWords = (record) => {
   const credit = Math.round(getQuestionCredit(record) * 100);
   const days = `${late.days} ${late.days === 1 ? 'day' : 'days'} late`;
   if (!credit && record.status !== 'correct' && !Number(record.bestPartialCredit)) return '';
-  return late.floor && credit <= Math.round(late.floor) ? `${days}. You keep the ${credit}% you had already earned.` : `${days}: ${credit}% credit.`;
+  if (late.floor && credit <= Math.round(late.floor)) return `${days}. You keep the ${credit}% you had already earned.`;
+  const earned = Math.round(getQuestionCredit(beforeLatePoints(record)) * 100);
+  return earned === 100 ? `${days}: ${credit}% credit.` : `${days}: ${credit}% credit, from the ${earned}% it earned.`;
 };

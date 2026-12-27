@@ -112,6 +112,7 @@ import {
   overrideAppliesToRecord,
   automaticQuestionScore,
   replayResponse,
+  scoreAfterLate,
   scoreGradingResult,
 } from '../../functions/shared/responseInspector.mjs';
 import { serverResponseGradingSupport } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
@@ -1109,7 +1110,7 @@ export const planClassroomAttempt = ({
   if (rebuild?.question && !replay.available && !needsTeacher) needsTeacher = NEEDS_TEACHER_REASON.REBUILT_UNGRADABLE;
 
   const originalResult = replay.available ? replay.originalResult : (evidence?.automaticResult || null);
-  const oldScore = originalResult ? scoreGradingResult(originalResult) : null;
+  const oldScore = originalResult ? scoreAfterLate(scoreGradingResult(originalResult), record) : null;
   const newScore = replay.available ? replay.currentScore : null;
   const direction = replay.available && originalResult
     ? verdictDirection({ oldCorrect: originalResult.isCorrect === true, oldScore, newCorrect: replay.currentResult.isCorrect === true, newScore })

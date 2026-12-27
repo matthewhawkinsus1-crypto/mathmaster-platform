@@ -17,7 +17,7 @@
  */
 
 const { getFirestore } = require("firebase-admin/firestore");
-const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
@@ -80,7 +80,7 @@ exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (
 exports.writeLessonRules = onDocumentWritten(
   { document: "assignments/{assignmentId}", retry: true },
   withRecordDistrict("writeLessonRules", async (event) => {
-    const { lessonRulesOn } = await import("./shared/teachingSettingsSwitch.mjs");
+    const { latePointsOn, lessonRulesOn } = await import("./shared/teachingSettingsSwitch.mjs");
     if (!lessonRulesOn()) return;
     const dataOf = (snapshot) => (snapshot?.exists ? snapshot.data() || {} : null);
     const store = await import("./shared/lessonRulesStore.mjs");
@@ -88,5 +88,28 @@ exports.writeLessonRules = onDocumentWritten(
       assignmentId: event.params.assignmentId, before: dataOf(event.data?.before), after: dataOf(event.data?.after), givenAt: event.time,
     });
     if (written.length) logger.info("A lesson was given with its class's rules", { assignmentId: event.params.assignmentId, classes: written.length });
+    if (!latePointsOn()) return;
+    // A due date moved later gives late answers their points back (step 4).
+    const { returnLatePointsForLesson } = await import("./shared/latePointsReturn.mjs");
+    const returned = await returnLatePointsForLesson(getFirestore(), {
+      assignmentId: event.params.assignmentId, before: dataOf(event.data?.before), after: dataOf(event.data?.after),
+    });
+    if (returned) logger.info("A due date moved later gave late points back", { assignmentId: event.params.assignmentId, answers: returned });
+  }),
+);
+
+/**
+ * MORE TIME IN A STUDENT'S PLAN (step 4): a late answer it covers gets its points
+ * back. Asked when a plan is saved, which writes one revision with the plan
+ * itself. Switched off, it ends before it reads anything.
+ */
+exports.returnLatePointsForPlan = onDocumentCreated(
+  { document: "grades/{studentId}/supportProfileRevisions/{revisionId}", retry: true },
+  withRecordDistrict("returnLatePointsForPlan", async (event) => {
+    const { latePointsOn } = await import("./shared/teachingSettingsSwitch.mjs");
+    if (!latePointsOn()) return;
+    const { returnLatePointsForStudent } = await import("./shared/latePointsReturn.mjs");
+    const returned = await returnLatePointsForStudent(getFirestore(), { studentId: event.params.studentId });
+    if (returned) logger.info("A student's plan gave late points back", { answers: returned });
   }),
 );

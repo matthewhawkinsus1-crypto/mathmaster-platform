@@ -902,6 +902,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
   let answerHistoryInput = null;
   const receipt = await db.runTransaction(async (transaction) => {
     answerHistoryInput = null;
+    let lateDraft = null;
     const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot, openSnapshot, unlockSnapshot] = await Promise.all([
       transaction.get(assignmentRef),
       transaction.get(gradeRef),
@@ -1197,6 +1198,18 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     });
     const classworkIndices = studentRequiredIndices(runtimeIncludedQuestionIndicesForSection(assignment, "classwork"), studentOmitted);
     const dolIndices = studentRequiredIndices(runtimeIncludedQuestionIndicesForSection(assignment, "dol"), studentOmitted);
+    // Late points: the day this answer counts as given on, by the rule for late arrivals. A teacher who
+    // counts a held answer has decided its time, and a recovered draft's is the server's own.
+    const lateRule = await import("./shared/latePoints.mjs");
+    const countsFrom = historySource === "submission" && !teacherReview && lateRule.canLoseLatePoints({ assignment, role: activityRole, classId })
+      ? await lateArrivals.answerCountsFrom({
+        capturedAt: envelope.capturedAt, now, finalCloseAtMs: sectionCloseAtMs,
+        savedBy: (close) => lateArrivals.answerSavedBeforeClose({
+          envelope, finalCloseAtMs: close, checkpointSnapshot,
+          readDraft: () => (lateDraft ??= savedWorkOnAssignment({ db, transaction, studentId, assignmentId: envelope.assignmentId })),
+        }),
+      })
+      : null;
     const built = ingestion.buildIngestedAttempt({
       envelope,
       assignment,
@@ -1208,6 +1221,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       dolIndices,
       modelingLabMarker,
       privateOverride,
+      countsFrom,
       // `now` is when the SERVER heard about this, which is the receipt's
       // business. The academic time is resolved from the capture, bounded by
       // the assignment's release and by this moment.
@@ -2958,7 +2972,7 @@ exports.applyStudentAttendanceExtension = onCall(withCallerDistrict("applyStuden
     const grantRef = grantsRef.doc();
     transaction.set(grantRef, stamp(grantRef, { ...grant, grantedAt: FieldValue.serverTimestamp() }));
     const { returnLatePoints } = await import("./shared/studentAssignmentOverrideStore.mjs");
-    returnLatePoints({ transaction, gradeRef, gradeData: studentRecord, assignmentId, untilMs: proposedLateDueAtMs });
+    returnLatePoints({ transaction, gradeRef, gradeData: studentRecord, assignment, untilMsOf: () => proposedLateDueAtMs });
 
     return { assignmentId, studentId, lateDueAt: lateDueAtIso };
   });

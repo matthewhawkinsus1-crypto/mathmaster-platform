@@ -36,7 +36,7 @@ const lesson = (closes, extra = {}) => ({
 const OPEN = lesson('2027-01-22T23:59:00-06:00');
 const CLOSED = lesson('2027-01-19T23:59:00-06:00');
 const right = (more = {}) => ({ status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100, lastAttemptAt: '2027-01-19T16:00:00.000Z', ...more });
-const LATE = { days: 2, keeps: 80, floor: 0 };
+const LATE = { days: 2, keeps: 80, floor: 0, answeredAt: '2027-01-19T16:00:00.000Z', classId: 'c1', role: 'classwork' };
 const assess = () => ({ assignedToClass: true, isAssessment: false, indicesByRole: { warmup: [0], classwork: [1], practice: [2], dol: [3] }, manuallyClosedRoles: [] });
 
 const sentinel = (value) => /Transform|Sentinel/.test(value?.constructor?.name || '');

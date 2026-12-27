@@ -171,7 +171,7 @@ test('a class that changed hands: the new teacher sees the changes, not whose th
 
 test('switched off, the callable refuses before it touches a record', async () => {
   const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
-  assert.deepEqual(Object.keys(backend), ['teachingSettings', 'writeLessonRules']);
+  assert.deepEqual(Object.keys(backend), ['teachingSettings', 'writeLessonRules', 'returnLatePointsForPlan']);
   const auth = { uid: 'u1', token: { role: 'teacher', email: 'rowan.teacher@example.test', email_verified: true } };
   await assert.rejects(backend.teachingSettings.run({ auth: null, data: { action: 'open' } }), (error) => error.code === 'unauthenticated');
   // No database is set up here: had it asked for one, this would be another refusal.

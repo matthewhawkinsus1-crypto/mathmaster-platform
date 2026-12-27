@@ -483,6 +483,20 @@ test('a change on a question none of 2a–2f describes is reported apart, never 
   assert.deepEqual(result.defects, []);
 });
 
+test('a late answer with no key changed is the same, not lower: both scores are after its late points', () => {
+  // Marked wrong by an answer key that is unchanged for d-wrong, and right by today's for d-right.
+  const latePoints = { days: 2, keeps: 80, floor: 0 };
+  const lateOf = (tag, change = {}) => {
+    const { fixture, index } = byTag[tag];
+    const attempt = stored(fixture, index, change);
+    return planClassroomAttempt({ assignment: ASSIGNMENT, question: STORED[fixture.question], questionIndex: index, record: { ...attempt.record, latePoints }, evidenceDocument: attempt.evidenceDocument, v5Index });
+  };
+  const right = { isCorrect: true, score: 1, partialCredit: 100, parts: [] };
+  const unchanged = lateOf('d-right', { grading: right });
+  assert.deepEqual([unchanged.old.score, unchanged.new.score, unchanged.direction], [80, 80, 'same']);
+  assert.deepEqual([lateOf('d-right').new.score, lateOf('d-right').direction], [80, 'higher']);
+});
+
 test('an active teacher override is shown beside the attempt', () => {
   const { fixture, index } = byTag['d-right'];
   const attempt = stored(fixture, index);

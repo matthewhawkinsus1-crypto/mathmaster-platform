@@ -92,7 +92,7 @@ export const TEACHING_SETTINGS_LIST = Object.freeze([
   number('exitTicketClosesBefore', 'S28', 'minutes', 'Exit ticket closes before the bell', 'The exit ticket closes this many minutes before the bell.', 5, { min: 0, max: 15, unit: 'minutes', touchesGrade: true, zero: 'at the bell' }),
   // Step 4. The same ids and limits as lessonRules.mjs, which copies them onto a lesson when it is given.
   ...(latePointsOn() ? [
-    number('latePointsEachDay', 'S3', 'late', 'Points off for each day late', 'A late answer loses this many points for each day it is late. An answer given on time never loses any.', 0, { min: 0, max: 100, unit: 'points', touchesGrade: true, zero: 'no points off' }),
+    number('latePointsEachDay', 'S3', 'late', 'Credit taken off for each day late', 'A late answer keeps this much less of the credit it earned for each day it is late. An answer given on time never loses any.', 0, { min: 0, max: 100, unit: 'percent', touchesGrade: true, zero: 'nothing off' }),
     number('lateLowestCredit', 'S4', 'late', 'The lowest late points can go', 'A late answer always keeps at least this percent of what it earned.', 0, { min: 0, max: 100, unit: 'percent', touchesGrade: true, zero: 'no lowest' }),
     pick('lateDaysCounted', 'S5', 'late', 'Days that count as late', 'Which days are counted after the due date.', 'school', LATE_DAYS, true),
   ] : []),
