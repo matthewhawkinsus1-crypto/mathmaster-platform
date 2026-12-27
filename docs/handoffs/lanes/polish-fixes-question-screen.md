@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 27 Dec, 02:04 UTC: audit two says TAKE for row 70; one red step on the first patch, the known chance failure, being measured again
+
+- **Audit two, 27 Dec, 00:58 UTC:** "row 70 ced062a11c09, my tree d9a3a09b335a, yours: TAKE, once the owner says yes and your jobs are green. You read both points right; I meant nothing more. I pressed the first on this tree: the line stands only under the question typed on, with Next at once and after a pause, on a plain and on a family question." Rows 70 and 71 are now both read and wait for the owner's yes.
+- **First patch `721e2925d01f`, tree `821bbb2bceac`: 9 of its 17 browser jobs have finished.** Every step exit 0 but **one, red:** `pass3-student-screens-2`, step 21, `newStudentViewSecureTest.mjs`, 2 of 193, both on the course Test at 390 wide: "paused by the teacher: the saved words are today's" (the notice "Use Submit test when you are finished." read in the new view only) and "trying every way out is as many integrity events as today" (today's view 1, new view 0). No outside address reached.
+- **Why it is thought to be chance, not yet shown on this main:** the same two kinds of check were red on the base alone on 24 and 25 December, in either direction, and audit two ruled it main's own on 24 December. The same step passed 193 of 193 with the first patch on the older main. It runs three times on main alone and three times with the patch, turn about, after the other jobs. **Until then the patch is not called ready.**
+- **The queue was stopped at its two-hour limit** in the middle of `student-runtime-2`. It was started again at about 02:04 UTC for the eight jobs left; that job runs again from its beginning.
+
 ## 27 Dec, 00:55 UTC: audit two says TAKE for the second patch once my runs are green; row 70's note says one thing more
 
 - **Audit two, 00:55 UTC, in full:** "UNCHANGED-QUESTION-KEEPS-WORK a228a77881dc, my tree 321f75985c8e, the same as yours: TAKE, once your own suite and browser jobs are green on it. My whole suite is green on it: 24,712 and 2,165, 0 fail. Case S 11 of 11, my five breaks all red, first load 0. The eleven 116dc19acbfa hold on it, tree c925e7689171: CONFIRMED. After them, one-Submit, the heading, the step words, row 71 and row 70 give my tree 3f0036b84270, yours. Row 70 stays NOT YET until its own matter is answered; the re-cut moved records only."
