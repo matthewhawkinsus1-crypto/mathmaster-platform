@@ -16,7 +16,7 @@ The tree is `git write-tree` after `git apply --index`. Part 02 touches `firesto
 
 | Check | Result |
 |---|---|
-| `npm run test:platform` | not in yet (SUITE2) |
+| `npm run test:platform` | exit 0, in 16 shards: 24,724 tests, 24,722 pass, 2 skipped, 0 fail |
 | Emulator: the record's district (nine triggers, and the new one on a real database, on and off) | 15 pass, 0 fail |
 | Emulator: district backfill, and its undo | 11 and 3 pass, 0 fail (on the first cut) |
 | Emulator: rules | 496 pass, 0 fail |
