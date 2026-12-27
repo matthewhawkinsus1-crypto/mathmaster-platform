@@ -1,4 +1,4 @@
-From 98e17b11f24e6a3a3ed4c2ce5c8aaa063d0ee6a2 Mon Sep 17 00:00:00 2001
+From 08a16fc9200c73f8070b8ec774309a9fc93bc812 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 04:53:42 +0000
 Subject: [PATCH] "On Track" only when the week is done, for a tree that has
@@ -116,10 +116,10 @@ index 000000000..0c30ebd88
 +never prints it directly, only through `weeklyRowProgressWords`, and a test
 +holds that no other file prints it.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 5b20fe22e..8dc50691c 100644
+index 41f5889cd..d9c2aed28 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -96,6 +96,7 @@
+@@ -97,6 +97,7 @@
  {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"df6f5838a2fde08f","at":"+1195","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
@@ -128,13 +128,13 @@ index 5b20fe22e..8dc50691c 100644
  {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
  {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-index 7f02a007c..1d591930a 100644
+index 1d3e4e6b7..2397bc932 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-@@ -1,6 +1,8 @@
- [
+@@ -2,6 +2,8 @@
  {"key":"01c3a9dc695f9977","at":"+21","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
  {"key":"0648c3368a068fbd","at":"+280,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"0bec56e21f5ba834","at":"+328","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
 +{"key":"16f9aca7aae9fa58","at":"+1,2","box":"a","what":"Two imports, joined: for the owner, off, teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md); and the domain's words (Q323, Q328; an import)"},
 +{"key":"25c321376080187c","at":"+337","box":"a","what":"The owner's yes (Q323, words Q328): Domain readiness prints the domain's words from one place; a domain with a score of 0 and nothing against it reads \"Not enough evidence yet\", not \"On Track\" (notes/on-track-never-with-nothing-done.md)."},
  {"key":"319bb384e371629e","at":"+370","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
@@ -147,7 +147,7 @@ index 7f02a007c..1d591930a 100644
 -{"key":"6a551efab69f618b","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
  {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
- {"key":"85900ab580f84af5","at":"+394","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"85900ab580f84af5","at":"+394","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 index 669b53148..d5cb4c572 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
@@ -202,7 +202,7 @@ index 354b2637a..da9b1d95b 100644
  {"key":"3f90ad964bd3ee36","at":"+99,5","box":"c","what":"Wording only: a comment and maintainer notes (reason, missingCapability) that no screen reads. No behaviour change."}
  ]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 4ac927b6c..08079a2e7 100644
+index 9276c17c6..d4ef33363 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -1230,6 +1230,7 @@ export default function TeacherWorkspace({
@@ -214,7 +214,7 @@ index 4ac927b6c..08079a2e7 100644
                onChange={handleSaveWeeklyGoal}
                onOpenStudent={setProfileDrawerStudentId}
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
-index 59c00ab03..adf37fb70 100644
+index 0fdcfb44e..cb509b5de 100644
 --- a/src/components/teacher/StudentsRoster.jsx
 +++ b/src/components/teacher/StudentsRoster.jsx
 @@ -1,5 +1,5 @@

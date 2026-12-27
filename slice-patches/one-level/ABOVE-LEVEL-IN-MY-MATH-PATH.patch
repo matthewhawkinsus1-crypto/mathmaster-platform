@@ -1,4 +1,4 @@
-From 169b10551a51357ca51b0dace88b2692a143fbb3 Mon Sep 17 00:00:00 2001
+From ad107928813b18e13211a80003a43209cda274b6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 05:24:32 +0000
 Subject: [PATCH] My Math Path: an extension only when course-level work holds
@@ -192,10 +192,10 @@ index 5ade76898..b03f58a0d 100644
      retentionSchedules: schedules,
      lastPracticedByTeks: buildLastPracticedIndex(evidenceEvents),
 diff --git a/tests/platform/aboveLevelRule.test.mjs b/tests/platform/aboveLevelRule.test.mjs
-index c95e87200..708a1059a 100644
+index 5f9edc423..7f1279f2a 100644
 --- a/tests/platform/aboveLevelRule.test.mjs
 +++ b/tests/platform/aboveLevelRule.test.mjs
-@@ -44,14 +44,14 @@ test('no other level moves, and nothing else on the profile does', () => {
+@@ -72,14 +72,14 @@ test('no other level moves, and nothing else on the profile does', () => {
    assert.equal(instructionalBandLabel, 'Below Level');
  });
  
@@ -207,8 +207,8 @@ index c95e87200..708a1059a 100644
      .map((entry) => `${entry.parentPath}/${entry.name}`)
      .filter((file) => readFileSync(file, 'utf8').includes('aboveLevelRule.js\''))
      .map((file) => file.slice(root.pathname.length)));
--  assert.deepEqual(asks, ['src/platform/mastery/lessonEvidenceProfiles.js']);
-+  assert.deepEqual(asks.sort(), ['src/components/teacher/WeeklyPathExplainer.jsx', 'src/platform/mastery/lessonEvidenceProfiles.js', 'src/platform/path/weeklyPathPlan.js']);
+-  assert.deepEqual(asks.sort(), ['src/platform/mastery/lessonEvidenceProfiles.js', 'src/platform/mastery/whyNotAboveLevel.js']);
++  assert.deepEqual(asks.sort(), ['src/components/teacher/WeeklyPathExplainer.jsx', 'src/platform/mastery/lessonEvidenceProfiles.js', 'src/platform/mastery/whyNotAboveLevel.js', 'src/platform/path/weeklyPathPlan.js']);
  });
  
  test('the teacher\'s levels follow it', () => {
