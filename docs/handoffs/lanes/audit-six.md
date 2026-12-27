@@ -21,6 +21,25 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The after-release set, complete (27 December)
+
+`claude/lane-after-release-set` at `30a30e5c8` (tree `19510c07ac0c`), on main `7205e19b49f0`. **TAKE. Nothing owed in the code.**
+
+- **The ledger record owed is in** (`56df93573`), and the ledger is clean.
+- **Classroom patch, `b1f0f3d2e`:** the same as its audited file `85d33365f601` (audit ten: TAKE).
+- **Rules line, `30a30e5c8`:** the same as its audited file `17c15f52c6d8` (audit nine: TAKE). It is last, so it can be left out. It must be live before `LESSON_RULES` is turned on. A copied lesson leaves its rules behind, so the line does not stop a teacher copying one.
+- **Two faults planted, both caught:** without the new check on updates, the lesson rules test goes red; without the "left blank" check, two Recovery tests go red.
+- **Tests on this tree:** 5,273 related tests; 1 fails, only because my install lacks one AI package, and 2 are skipped without an emulator. Those 2 pass with one. All 496 rules tests pass. Ledger and writing check are clean.
+- **With R2:** all 498 rules tests pass at `7aaf620ee9d1`. At R2's newer tip `90400803e` the one clash is still `teachingSettingsStore.test.mjs`; with it settled, the ledger is clean and 2,259 Classroom, Recovery, district and settings tests pass.
+
+**For the integrator to confirm** (the first two were raised below):
+
+- Case review words beyond Q604's two sentences.
+- With the Recovery fix, a student's average can go down.
+- The Classroom patch's own words for teachers: "Left blank: Recovery only", the notice before a Reconcile, and the reason in Grade Export. Q603 approves the rule; I find no yes on record for the words.
+
+**Not run:** the full platform suite and browser jobs. The lane is running the full suites.
+
 ## The after-release set, joined (27 December)
 
 `claude/lane-after-release-set` at `a5ef6808a`, on main `7205e19b49f0`. Only the joining was read; each patch has its own audit, except the sign-in words, which I read here.
