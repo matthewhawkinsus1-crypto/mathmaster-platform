@@ -15,7 +15,7 @@ index e2d26be21..9f7980a55 100644
  **The indexes before step 5.** `firestore.indexes.json` declares the two composite indexes step 5 needs (row 8's is required, row 7's precautionary; `tests/platform/queriesAskByDistrictIndexes.test.mjs` holds that every switched list's index is declared). They are not deployed by CI, and the emulator does not check indexes. The owner deploys them, and step 5 waits until both have finished building.
  
 diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
-index 3988f4203..eafde17fb 100644
+index 3988f4203..afad942c3 100644
 --- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
 @@ -3,9 +3,9 @@
@@ -33,7 +33,7 @@ index 3988f4203..eafde17fb 100644
  {"key":"b327fe4cb4f5217a","at":"+866","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the scheduled jobs' check asks that same reader; the same answer"},
  {"key":"b39ba91806bd8382","at":"+715","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
  {"key":"b86c06dadf588a23","at":"+815,2","box":"b","what":"R2: withRecordDistrict holds the record so a grade in no class can be judged by it; inside the requestDistrictFromAccount branch"},
-+{"key":"c3c4968dbfe9651a","at":"+640,118","box":"b","what":"R2: studentRecordFromClass and its refusals; and, once a second district is known and the rules' flag is on, a student with no teacher or no class; with one district known, as before; asked only with an R2 switch on"This student's class is not assigned to a district yet. Ask your teacher.\";"},
++{"key":"c3c4968dbfe9651a","at":"+640,118","box":"b","what":"R2: studentRecordFromClass and its refusals; and, once a second district is known and the rules' flag is on, a student with no teacher or no class; with one district known, as before; asked only with an R2 switch on"},
  {"key":"d709ca2aef70949a","at":"+979,9","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the refusals and helpers exported"},
 -{"key":"da94c220060a168e","at":"+549,66","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): an assignment's anchors and a class's district while one is known, its teacher's staff record asked; reached only with an R2 switch on"},
  {"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"},

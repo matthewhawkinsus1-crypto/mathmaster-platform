@@ -6,7 +6,7 @@ Its switch-ledger boxes are against that commit, so land it only once R2 is on m
 
 | File | sha256 |
 |---|---|
-| `patch-1-a-label-settles-a-student-with-no-teacher.patch` | `a41a28ad125d36c720d8afa652dd04cbdec722292c0c2fab590416c9906d889f` |
+| `patch-1-a-label-settles-a-student-with-no-teacher.patch` | `4fa7e0c1b3884d1dc32aa8d13919a6016efb9cf2b042cadb2d4c191249c9cfa6` |
 
 ## Why
 
