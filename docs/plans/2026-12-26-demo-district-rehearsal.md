@@ -192,7 +192,7 @@ The times are my estimates.
 | 11 | District one's administrator who types a demo address that has no staff record yet makes a district one teacher of it | Operator's care: use only the people tool | A small check later |
 | 12 | A sign-in account on the demo domain that never had a staff record is not deleted | By hand in the console | Minutes |
 | 13 | Nothing on the screen says "this is the demo" | The browser lane. Not in patch 6 | Hours |
-| 14 | The Library is empty: no lesson and no sample work | The lessons are chosen (Q188) and the sample work is being designed (Q199). Someone must load them by hand | 1 hour by hand |
+| 14 | The Library is empty: no lesson and no sample work | The lessons are chosen (Q188) and the sample work is being designed (Q199). Someone must load them by hand, and open each in **Review / Edit Setup** once: a lesson with no course, or a question with no expected answer, is refused there | 1 hour by hand |
 | 15 | `write-district-record` does not look at the rules' flag. Written too early, the demo would stand under one-district rules | R4's branch closes it. Until then, step 3's `--expect enforced=true` | Done in R4 |
 | 16 | A demo student's My Rewards named TEAMS in two sentences, and more while using a Practice Pass; a grade's explanation and past weeks named Google Classroom | **Closed here** (patch 7), behind the same switch as patch 6 | Review: hours |
 | 17 | About 25 teacher's sentences still named TEAMS or Google Classroom: a Test's grade, an integrity review, a student's district ID, Recovery, the lesson check, an evidence report | **Closed here** (patch 8), behind the same switch. Left as it is: the request a teacher copies to an outside AI for missing notes, which still names Google Classroom because the answer's format does | Review: hours |
@@ -248,7 +248,7 @@ R2 now takes a class with no district label as district one's, while only one di
 - A class with no label whose teacher's staff record says the demo was refused each time.
 - **One thing to know:** a class of district one with no label works until the demo's record is written, then stops. The readiness report (line 3 of what it prints) counts such classes. It must say none. This is point 1 of the safe order at the top of the steps.
 
-Patches 3 to 7 apply on it without a conflict, and their tests pass there.
+Patches 3 to 8 apply on it without a conflict, and their tests pass there.
 
 ## The patches
 
@@ -269,10 +269,10 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 ## Checks on this branch
 
 - **On this branch, with the rules lane's rules and screens (`494cb5580`):** rehearsal 13 of 13.
-- **The browser journey** walks both teacher views, the addresses of the tools that are off, a lesson's own menu and setup screens, and the student's screens. It also uses a Practice Pass, saves a bell as a demo teacher, and signs a visitor in as a new student. It passed, with no red notice on the demo teacher's new view.
+- **The browser journey** (run again with patch 8 on 27 December) walks both teacher views, the addresses of the tools that are off, a lesson's own menu and setup screens, and the student's screens. It also uses a Practice Pass, saves a bell as a demo teacher, and signs a visitor in as a new student. It passed, with no red notice on the demo teacher's new view. **A correction:** until this last run the question editor and the lesson's setup did not open in it, because the made-up lesson had no course and two questions had no expected answer. The walk had not noticed. Both open now, name no tool the demo lacks, and the walk fails if either is refused.
 - **Patch 6:** the site built from `main` with the patch is the same as `main`'s, file for file. With its switch on, first loads stay within the budget. Seven faults planted one at a time each turned a test red. The whole platform suite on `main` with patch 6: 24,708 passed, 2 failed. One was a fault in the patch: its switch had no row in the list of switches. The row is in the final cut, and that test passes. The other is `testsAffected.test.mjs`.
-- **Patch 7:** the built site is again the same as `main`'s, file for file. With the switch on, a student's first load grows by 0.7 KB and stays within the budget. Nine planted faults each turned a test red. The whole platform suite on `main` with patches 6 and 7: running.
-- **Patch 8:** the built site is the same as `main`'s, file for file, so district one reads every sentence word for word as today. With the switch on, first loads stay within the budget. 38 planted faults, one for each place the district is asked, each turned a test red. @@REL@@
+- **Patch 7:** the built site is again the same as `main`'s, file for file. With the switch on, a student's first load grows by 0.7 KB and stays within the budget. Nine planted faults each turned a test red. The whole platform suite on `main` with patches 6 and 7: 24,712 passed, 1 failed, `testsAffected.test.mjs` (below).
+- **Patch 8:** the built site is the same as `main`'s, file for file, so district one reads every sentence word for word as today. With the switch on, first loads stay within the budget. 36 planted faults, one for each place the district is asked, each turned a test red. The 202 test files that touch the changed screens found one fault, a sentence an older test keeps whole; the patch now leaves it whole, and that test passes unchanged. The whole platform suite on `main` with patches 6, 7 and 8: running.
 - **`main` with patches 3, 4 and 5:** the whole platform suite: 24,711 passed, 1 failed, `testsAffected.test.mjs` (below).
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
 - **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.

@@ -72,8 +72,10 @@ try {
   });
   await put(`studentAliases/${NEW_KID}`, { key: NEW_KID, studentId: NEW_KID, district: DEMO });
   await put('assignments/demo-lesson', {
-    ...fixture['assignments/a-today'], id: 'demo-lesson', title: 'Demo lesson: lines', assignedClassIds: ['demo-class'], createdBy: DEMO_TEACHER, teacherEmail: DEMO_TEACHER, district: DEMO,
+    ...fixture['assignments/a-today'], id: 'demo-lesson', title: 'Demo lesson: lines', courseId: 'algebra2', course: 'algebra2', assignedClassIds: ['demo-class'], createdBy: DEMO_TEACHER, teacherEmail: DEMO_TEACHER, district: DEMO,
     gradingPeriod: { ...fixture['assignments/a-today'].gradingPeriod, id: 'marking-period-4', label: 'Marking Period 4' },
+    // Whole enough for the editor and the lesson check to open it: a course (above) and an expected answer for every question.
+    sections: fixture['assignments/a-today'].sections.map((section) => ({ ...section, questions: section.questions.map((question) => (question.type === 'literal' && !question.answer ? { ...question, answer: String(question.acceptedAnswers?.[0] || 'x') } : question)) })),
   });
 
   await put('rewardGrants/demo-pass', { ...buildRewardGrant({ grantId: 'demo-pass', rewardCode: 'practicePass', studentId: KID, classId: 'demo-class', source: { type: 'teacher', id: 'demo-pass' }, originTeacherEmail: DEMO_TEACHER, authorizedTeacherEmails: [DEMO_TEACHER] }), district: DEMO });
@@ -272,11 +274,10 @@ try {
         const there = (await entry.count()) > 0;
         check(there, `the lesson menu has ${item}`);
         if (there) { await entry.evaluate((node) => node.click()); await look(item); }
+        const refused = await page.getByText(/^Could not (open|review)/).allInnerTexts();
+        check(!refused.length, `${item} opens`, refused.length ? (await page.locator('body').innerText()).split('Could not').at(-1).slice(0, 400) : '');
         if (there && item === 'Review / Edit Setup') {
-          const step = page.getByRole('button', { name: /Details/ }).first();
-          const open = await step.waitFor({ timeout: 15_000 }).then(() => true, () => false);
-          if (open) { await step.evaluate((node) => node.click()); await page.waitForTimeout(1500); }
-          const box = await page.locator('section[aria-label="Details"]').innerText({ timeout: 15_000 }).catch(() => '');
+          const box = await page.locator('section[aria-label="Details"]').innerText({ timeout: 30_000 }).catch((error) => String(error.message).slice(0, 160));
           check(/Student notes\. MathMaster saves the notes plan with this lesson\./.test(box) && !/Classroom/.test(box), "the lesson check's Details speak of the notes alone", box.slice(0, 200));
           await look("the lesson check's Details");
         }
