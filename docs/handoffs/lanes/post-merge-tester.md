@@ -10,6 +10,34 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 #929 was checked with the repository's own two tests on this commit, not by hand: `tests/platform/replacementRecordsNothingClaimed.test.mjs` 6 of 6, and `tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs` 3 of 3 against real functions on emulators. It needs a functions deploy to take effect. Network: nothing outside this machine was requested by the screen walk.
 
+## Release walk, second part: main `7205e19b4` (26 December)
+
+| Walk | Result |
+|---|---|
+| Late Pass: teacher gives it, student uses it, late work is graded | PASS (1% so far; gradebook counts 1 used, 1 still open) |
+| Warm-Up and DOL Recovery: offered, started, turned in | PASS up to turn-in. The unlock was set up by hand (8 practice answers were not typed); Warm-Up 0%, DOL 32% |
+| Recovery in the grade | FAULT 1 |
+| Test Cycle with retest, real functions (`npm run test:test-cycle-lifecycle`) | PASS, 81 checks, 0 findings (40, retest 84, recorded 70) |
+| A goal a teacher sets for one student | Nothing to walk: the Path goal is set per class, and student goal setting is switched off as main ships |
+| Family facts on screen (Open case review, Build case review, Narrative) | Shows; FAULT 2 |
+
+**Fault 1: a finished Recovery does not count if the student answered nothing else on the lesson.**
+Steps: a lesson whose class day has passed, late window open; the student has no answer on it; unlock and turn in the DOL Recovery. Student Grades still says Missing, "No recorded grade"; the teacher's gradebook shows nothing for it. This is the excused-absence case.
+Cause: `src/platform/grading/sectionRecoveryGrades.js:47` starts from no record unless there is a Live Challenge result. The Classroom calculation passes `|| {}` (`functions/classroomFunctions.js:3391`), so it counts the Recovery. Same code on live `2bd2bc82a449`: not new. Suggested fix: also start from `{}` when a completed Recovery exists, with a test.
+
+**Fault 2: the case review calls a Late Pass "an attendance extension".**
+Steps: give a student a Late Pass, they use it; open case review, Narrative. It reads "An attendance extension set the student's last day to turn in ... to December 27." No absence or extension was recorded. These facts are offered for parent and ARD narratives.
+Cause: `src/platform/caseReview/completionAnalysis.js:173` treats any `lateDueAt` on the student's assignment controls as an attendance extension. Same on live: not new.
+
+**Sign-in message patch (on this branch, for after the release).** `src/auth/authErrorText.js` and `tests/platform/authErrorText.test.mjs`. Words proposed for the owner:
+- Google sign-in did not open. Check the Wi-Fi and try again. If it keeps happening, tell your teacher.
+- The browser blocked the Google sign-in window. Allow pop-ups for this site, then try again.
+- Any other code-only failure: Sign-in did not work. Try again. If it keeps happening, tell your teacher.
+
+The code (`auth/internal-error`) is written to the browser log only. With current main: 133 of 133 sign-in and error-text tests pass. On this branch's older base, 18 of 62 fail both with and without the patch.
+
+![New words on the sign-in page](post-merge-tester/signin-words.png)
+
 ## Release walk: main `7205e19b4` on real server code (26 December)
 
 Asked by the integrator before the release. The real app, rules and functions of this commit on local emulators, switches as main ships them (`stampNewWrites` and `dualWriteDistrictSettings` on), made-up people, 1366 wide (one student at 390).
