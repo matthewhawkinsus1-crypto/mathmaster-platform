@@ -21,10 +21,27 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { sharedSettingsBound } = require("./lib/sharedSettings");
 const { callerEmail, requireTeacher } = require("./functionsCommon");
+
+/** One class's pacing, weekly Path goal or skill choices, by its teacher (shared/classChoicesStore.mjs; its own switch, OWN_CLASS_CHOICES). */
+async function saveClassChoice(request) {
+  const { ownClassChoicesOn } = await import("./shared/teachingSettingsSwitch.mjs");
+  if (!ownClassChoicesOn()) throw new HttpsError("failed-precondition", "This is not on yet.");
+  await sharedSettingsBound();
+  const store = await import("./shared/classChoicesStore.mjs");
+  const { kind, classId, value } = request.data;
+  try {
+    return await store.saveClassChoice(getFirestore(), { kind, classId, value, teacher: { email: callerEmail(request) } });
+  } catch (error) {
+    if (error?.name === "TeachingSettingsError") throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+}
 
 exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (request) => {
   await requireTeacher(request);
+  if (request.data?.action === "classChoice") return saveClassChoice(request);
   const { teachingSettingsOn } = await import("./shared/teachingSettingsSwitch.mjs");
   if (!teachingSettingsOn()) throw new HttpsError("failed-precondition", "Starting values for lessons are not on yet.");
   const store = await import("./shared/teachingSettingsStore.mjs");

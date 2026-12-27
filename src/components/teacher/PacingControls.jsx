@@ -168,7 +168,7 @@ export default function PacingControls({
     onSavePacing?.({
       ...pacingByClass,
       [classId]: { ...pacing, [field]: value },
-    });
+    }, ...(globalThis.__OWN_CLASS_CHOICES__ ? [classId] : []));
   };
 
   const applyOverride = (skillId, action) => {
@@ -178,7 +178,7 @@ export default function PacingControls({
     const next = existing?.action === action
       ? removeOverride(overrides, { classId, skillId })
       : upsertOverride(overrides, { classId, skillId, action });
-    onSaveOverrides?.(next);
+    onSaveOverrides?.(next, ...(globalThis.__OWN_CLASS_CHOICES__ ? [classId] : []));
   };
 
   const filteredSkills = useMemo(() => {
@@ -208,7 +208,7 @@ export default function PacingControls({
             <button type="button" disabled={busy} onClick={() => {
               const next = { ...pacingByClass };
               delete next[classId];
-              onSavePacing?.(next);
+              onSavePacing?.(next, ...(globalThis.__OWN_CLASS_CHOICES__ ? [classId] : []));
             }} style={{ marginLeft: 10, minHeight: 34, padding: '5px 10px', border: '1px solid var(--mm-primary-border)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: busy ? 'wait' : 'pointer' }}>
               Return to automatic
             </button>

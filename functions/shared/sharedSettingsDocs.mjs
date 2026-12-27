@@ -158,6 +158,8 @@ const placesFor = (db, name, context, { forWrite = false } = {}) => {
  *   txGet(transaction, name)        its snapshot inside a transaction, as transaction.get(ref(name))
  *   set(name, value, opts)          ref(name).set(value), or .set(value, opts) when options are given (with dual
  *                                   write on: one batch of both, each set as that)
+ *   txChange(transaction, name, change)   its content, changed by change(content), read and written in the
+ *                                   transaction, before any other write in it
  * each as described at STEP 3 above.
  */
 export const sharedSettingsDocs = (db) => {
@@ -190,6 +192,14 @@ export const sharedSettingsDocs = (db) => {
       write(batch, shared, value, options);
       const [written] = await batch.commit();
       return written;
+    },
+    // Each place is changed from what IT holds: one district's part must not replace the shared document's others.
+    txChange: async (transaction, name, change) => {
+      const { shared, own } = placesFor(db, name, context(), { forWrite: true });
+      const [sharedNow, ownNow] = await Promise.all([transaction.get(shared), own ? transaction.get(own) : null]);
+      const dataOf = (snapshot) => (snapshot?.exists ? snapshot.data() || {} : null);
+      if (own) transaction.set(own, change(dataOf(ownNow) ?? dataOf(sharedNow) ?? {}));
+      transaction.set(shared, change(dataOf(sharedNow) ?? {}));
     },
   });
 };

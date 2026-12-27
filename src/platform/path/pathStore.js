@@ -383,7 +383,11 @@ export const fetchClassPacing = async () => {
   return snapshot.exists() ? normalizePacingByClass(snapshot.data()?.byClass) : {};
 };
 
-export const saveClassPacing = async (pacingByClass) => {
+/** One class's part, through the server, which lets only that class's teacher change it (functions/shared/classChoicesStore.mjs). */
+const saveClassChoice = (kind, classId, value) => httpsCallable(functions, 'teachingSettings')({ action: 'classChoice', kind, classId, value: value ?? null });
+
+export const saveClassPacing = async (pacingByClass, classId) => {
+  if (globalThis.__OWN_CLASS_CHOICES__) return saveClassChoice('pacing', classId, normalizePacingByClass(pacingByClass)[classId]);
   await writeSharedSetting(db, PACING_DOC, { byClass: normalizePacingByClass(pacingByClass) });
 };
 
@@ -392,7 +396,8 @@ export const fetchWeeklyGoalSettings = async () => {
   return snapshot.exists() ? normalizeWeeklyGoalsByClass(snapshot.data()?.byClass) : {};
 };
 
-export const saveWeeklyGoalSettings = async (goalsByClass) => {
+export const saveWeeklyGoalSettings = async (goalsByClass, classId) => {
+  if (globalThis.__OWN_CLASS_CHOICES__) return saveClassChoice('weeklyGoal', classId, normalizeWeeklyGoalsByClass(goalsByClass)[classId]);
   await writeSharedSetting(db, WEEKLY_GOAL_DOC, { byClass: normalizeWeeklyGoalsByClass(goalsByClass) });
 };
 
@@ -401,7 +406,8 @@ export const fetchSkillOverrides = async () => {
   return snapshot.exists() ? normalizeOverrides(snapshot.data()?.overrides) : [];
 };
 
-export const saveSkillOverrides = async (overrides) => {
+export const saveSkillOverrides = async (overrides, classId) => {
+  if (globalThis.__OWN_CLASS_CHOICES__) return saveClassChoice('skills', classId, pruneExpiredOverrides(overrides).filter((entry) => entry.classId === classId));
   // Expired entries are dropped on write rather than accumulating forever.
   await writeSharedSetting(db, OVERRIDES_DOC, { overrides: pruneExpiredOverrides(overrides) });
 };

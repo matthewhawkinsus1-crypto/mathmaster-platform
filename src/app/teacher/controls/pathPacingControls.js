@@ -14,13 +14,13 @@ export function createPathPacingControls(
   setPathInterventionBusyStudentId, setPacingBusy, setWeeklyGoalsByClass, weeklyGoalsByClass, setWeeklyGoalBusy,
   teacherStudentIdentityIndex,
 ) {
-  const handleSavePacing = async (next) => {
+  const handleSavePacing = async (next, classId) => {
     setPacingByClass(next);
     setPacingBusy(true);
     try {
-      await saveClassPacing(next);
+      await (globalThis.__OWN_CLASS_CHOICES__ ? saveClassPacing(next, classId) : saveClassPacing(next));
     } catch (error) {
-      toastError('Pacing not saved', 'The change is showing locally but did not reach the server.');
+      toastError('Pacing not saved', globalThis.__OWN_CLASS_CHOICES__ ? refusedInWords(error) : 'The change is showing locally but did not reach the server.');
       console.error(error);
     } finally {
       setPacingBusy(false);
@@ -36,22 +36,22 @@ export function createPathPacingControls(
     setWeeklyGoalsByClass(next);
     setWeeklyGoalBusy(true);
     try {
-      await saveWeeklyGoalSettings(next);
+      await (globalThis.__OWN_CLASS_CHOICES__ ? saveWeeklyGoalSettings(next, classId) : saveWeeklyGoalSettings(next));
     } catch (error) {
-      toastError('Weekly goal not saved', 'The change is showing locally but did not reach the server.');
+      toastError('Weekly goal not saved', globalThis.__OWN_CLASS_CHOICES__ ? refusedInWords(error) : 'The change is showing locally but did not reach the server.');
       console.error(error);
     } finally {
       setWeeklyGoalBusy(false);
     }
   };
 
-  const handleSaveOverrides = async (next) => {
+  const handleSaveOverrides = async (next, classId) => {
     setSkillOverrides(next);
     setPacingBusy(true);
     try {
-      await saveSkillOverrides(next);
+      await (globalThis.__OWN_CLASS_CHOICES__ ? saveSkillOverrides(next, classId) : saveSkillOverrides(next));
     } catch (error) {
-      toastError('Override not saved', 'The change is showing locally but did not reach the server.');
+      toastError('Override not saved', globalThis.__OWN_CLASS_CHOICES__ ? refusedInWords(error) : 'The change is showing locally but did not reach the server.');
       console.error(error);
     } finally {
       setPacingBusy(false);
