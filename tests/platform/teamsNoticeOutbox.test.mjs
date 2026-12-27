@@ -13,6 +13,13 @@ import { DEFAULT_TEAMS_NOTICE_TEXT, TEAMS_NOTICE_LIMITS } from '../../functions/
 import {
   at, CLASS_ID, contactsIn, copyOf, extension, INCLUSION, jobsIn, outbox, queue, SECTION, serverTimestamp, TEACHER, TEXT, world,
 } from './helpers/teamsNoticeWorld.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const prepare = (db, overrides = {}) => outbox.prepareTeamsNotices({ db, teacherEmail: TEACHER, classId: CLASS_ID, kind: 'failure', nowMs: at('08:00'), ...overrides });
 const sentReport = (handout, extra = {}) => ({ confirmation: { selectedAtSend: handout.districtIds, familyCount: handout.districtIds.length, ...extra } });

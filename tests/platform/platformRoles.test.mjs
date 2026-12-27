@@ -43,6 +43,9 @@ const withRoles = async (switches, run) => {
   const restore = standInRoleSwitchesForTest(switches);
   try { return await run(); } finally { restore(); }
 };
+// Each case below that stands requestDistrictFromAccount in as off stands claimRequired (on as shipped since
+// release R5) in as off with it: R5's undo comes before R2's, and with the claim required a request whose district
+// is not read from the account has none.
 const withTenancy = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);
   try { return await run(); } finally { restore(); }
@@ -163,7 +166,7 @@ const school = (teacherRecord = {}) => new FakeFirestore({
 
 test('resolveSignedInRole off: a listed address and a teacher with a role are signed in exactly as before', async () => {
   // The district claim and the request's district stood in as off, as shipped before release R2: exactly as before.
-  await withTenancy({ issueDistrictClaim: false, requestDistrictFromAccount: false }, () => withList([COMPANY], async () => {
+  await withTenancy({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false }, () => withList([COMPANY], async () => {
     const db = school({ roles: ['districtAdmin'] });
     const auth = fakeAdminAuth();
     assert.deepEqual(await resolve(db, auth, 'uid-company', { email: COMPANY, email_verified: true }), { role: null, needsLink: true, email: COMPANY });
@@ -186,7 +189,7 @@ test('resolveSignedInRole, role switch off, as shipped (release R2: the district
 });
 
 test('resolveSignedInRole on: the platform account is exactly { platformAdmin: true }, writes no staff record, and is not written again', async () => {
-  await withRoles({ issueRoleClaims: true }, () => withTenancy({ issueDistrictClaim: true, requestDistrictFromAccount: false }, () => withList([COMPANY], async () => {
+  await withRoles({ issueRoleClaims: true }, () => withTenancy({ issueDistrictClaim: true, requestDistrictFromAccount: false, claimRequired: false }, () => withList([COMPANY], async () => {
     const db = new FakeFirestore({});
     const auth = fakeAdminAuth();
     assert.deepEqual(await resolve(db, auth, 'uid-company', { email: COMPANY, email_verified: true }), { role: null, platformAdmin: true, email: COMPANY });
@@ -203,7 +206,7 @@ test('resolveSignedInRole on: the platform account is exactly { platformAdmin: t
 
 test('resolveSignedInRole on: a teacher\'s districtAdmin follows their own staff record, given and taken away', async () => {
   // requestDistrictFromAccount is named off: R2 ships it on, and this case is the claim without it.
-  await withRoles({ issueRoleClaims: true }, () => withTenancy({ issueDistrictClaim: true, requestDistrictFromAccount: false }, async () => {
+  await withRoles({ issueRoleClaims: true }, () => withTenancy({ issueDistrictClaim: true, requestDistrictFromAccount: false, claimRequired: false }, async () => {
     const auth = fakeAdminAuth();
     await resolve(school({ roles: ['districtAdmin'] }), auth, 'uid-teacher', { email: TEACHER, email_verified: true });
     assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false, districtAdmin: true, [DISTRICT_FIELD]: HERE });

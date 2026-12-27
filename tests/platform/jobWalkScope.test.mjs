@@ -8,10 +8,13 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { DISTRICT_TENANCY, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 
 const require = createRequire(import.meta.url);
 const { jobWalkDistrict, withDistrictField } = require('../../functions/lib/jobWalkScope.js');
 const { currentDistrictRequest, withEachDistrict } = require('../../functions/lib/districtRequest.js');
+// No district record is kept here, so one district is known to the wrapper (claimRequired is on as shipped).
+test.after(noDistrictRecords());
 // The made-up second district: a pass runs only for a district the server knows.
 standInDistrictProfilesForTest({ 'north-district': { name: 'North District', shortName: 'North', state: 'TX' } });
 
@@ -80,9 +83,17 @@ test('on, with requestDistrictFromAccount off: another district\'s pass is refus
       }
     })();
     return answers;
-  }, { stampNewWrites: true, requestDistrictFromAccount: false, scopeJobWalks: true });
-  // (requestDistrictFromAccount is stood in as off above: it is on as shipped since release R2.)
-  assert.equal(requestDistrict(), 'tx-desoto', 'with the switch off a job\'s writes are stamped as the current district\'s');
+  }, { stampNewWrites: true, requestDistrictFromAccount: false, scopeJobWalks: true, claimRequired: false });
+  // (requestDistrictFromAccount is stood in as off above: it is on as shipped since release R2. claimRequired, on
+  // as shipped since release R5, is stood in as off with it: R5's undo comes before R2's.)
+  // (Read with claimRequired off as well: release R5's undo comes before R2's. As shipped since R5, outside any
+  // request there is no district to read once a second district is known; while one is, it is that one.)
+  assert.equal(await scoped(() => requestDistrict(), { requestDistrictFromAccount: false, claimRequired: false }), 'tx-desoto', 'with the switch off a job\'s writes are stamped as the current district\'s');
+  // What the wrapper hands in is what is read after it: nothing once a second district is known.
+  await withSecondDistrict(() => withEachDistrict('aJob', undefined, async () => {})());
+  assert.throws(() => requestDistrict(), /This account is not assigned to a district\./, 'as shipped (R5), outside any request, a second district known');
+  await withEachDistrict('aJob', undefined, async () => {})();
+  assert.equal(requestDistrict(), 'tx-desoto', 'as shipped (R5), outside any request, one district known');
   assert.deepEqual(passes, {
     'north-district': 'A scoped job walk for north-district would stamp its writes as tx-desoto\'s: scopeJobWalks needs requestDistrictFromAccount on.',
     'tx-desoto': 'tx-desoto',

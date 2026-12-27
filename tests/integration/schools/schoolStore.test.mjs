@@ -35,12 +35,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { newSchoolId } from '../../../functions/shared/schools.mjs';
 import { exportDistrictData } from '../../../scripts/lib/districtExport.mjs';
 import { purgeDistrictData, purgePathProblem } from '../../../scripts/lib/districtPurge.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 import { recordingQueryReads } from '../support/queryReads.mjs';
+import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
+// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-schools';
@@ -79,7 +88,7 @@ const withRecords = async (run) => {
 };
 // Stamping and the settings dual write off, as before R1: a write with no caller may then make a second district's record.
 const withSwitchesOff = async (run) => {
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: false, dualWriteDistrictSettings: false });
+  const restore = standInOver({ stampNewWrites: false, dualWriteDistrictSettings: false });
   try { return await run(); } finally { restore(); }
 };
 const create = (id, fields, extra = {}) => store.createSchool(db, { id, fields, createdBy: 'platform', reason: 'made-up campus list', ...extra });
@@ -150,7 +159,7 @@ test('4. an id already held, or the same campus number twice in one district, is
 });
 
 test('5. with stamping on, the stamp refuses a school that is not the caller\'s district', async () => {
-  const restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: true });
+  const restoreTenancy = standInOver({ stampNewWrites: true });
   try {
     await withRecords(async () => {
       const before = await everything();

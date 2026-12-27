@@ -24,6 +24,7 @@ import {
 } from '../../functions/shared/districtTenancy.mjs';
 import { buildDistrictProfile, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
+import { noDistrictRecords } from './helpers/knownDistricts.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -79,8 +80,14 @@ test('as shipped the switch is off, and the inactive-district switch now lives b
 });
 
 test('OFF: the wrappers do not load the records reader at all, and B is not known whatever was handed in', async () => {
-  // Every wrapper, with the real reader in place: nothing loads districtRecords.js.
-  await insideEachWrapper(teacherOf(A), (auth) => outcome(() => requestDistrict(auth)));
+  // Every wrapper, with this switch's real reader in place: nothing loads districtRecords.js. (With claimRequired on,
+  // as shipped since release R5, the wrapper also asks whether only one district is known; that read is stood in.)
+  const restoreActive = noDistrictRecords();
+  try {
+    await insideEachWrapper(teacherOf(A), (auth) => outcome(() => requestDistrict(auth)));
+  } finally {
+    restoreActive();
+  }
   assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'with the switch off the records reader is never required');
 
   const reader = recordsReader(() => ({ [B]: profileB }));

@@ -20,18 +20,7 @@
 //   one district, every record stamped, the walks scoped and not scoped, nothing differs), and
 //   tests/integration/districtJobs/districtJobs.test.mjs (the emulators: every job, scoped, two districts).
 
-import { DISTRICT_TENANCY, districtTenancy, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
-
-/**
- * Stand `switches` in over whatever is in force now (other switches stood in stay), until the returned function
- * is called, which puts back exactly what was in force before. standInDistrictTenancyForTest alone replaces the
- * whole set and, undone, leaves none.
- */
-export const standInOver = (switches) => {
-  const previous = districtTenancy();
-  standInDistrictTenancyForTest({ ...previous, ...switches });
-  return () => { standInDistrictTenancyForTest(previous === DISTRICT_TENANCY ? null : previous); };
-};
+import { CLAIM_NOT_REQUIRED, standInOver } from './claimNotRequired.mjs';
 
 /** scopeJobWalks off, by name: what every release before R6 shipped. */
 export const JOB_WALKS_NOT_SCOPED = Object.freeze({ scopeJobWalks: false });
@@ -42,3 +31,6 @@ export const JOB_WALKS_NOT_SCOPED = Object.freeze({ scopeJobWalks: false });
  *   test.after(standInJobWalksNotScoped());
  */
 export const standInJobWalksNotScoped = () => standInOver(JOB_WALKS_NOT_SCOPED);
+
+/** The same, with claimRequired off as well (helpers/claimNotRequired.mjs), for a file that stood that in already. */
+export const standInJobWalksNotScopedAndClaimNotRequired = () => standInOver({ ...CLAIM_NOT_REQUIRED, ...JOB_WALKS_NOT_SCOPED });

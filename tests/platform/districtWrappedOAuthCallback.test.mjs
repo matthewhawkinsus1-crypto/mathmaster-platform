@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { documentDb, httpFunction, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, asShippedSummaryOf, compareCase, standInR2SwitchesOff, standInSwitches } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, asShippedSummaryOf, besideClaimRequired, compareCase, standInR2SwitchesOff, standInSwitches, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -53,7 +53,7 @@ const STAND_INS = {
 };
 const load = (wrapped) => httpFunction(loadFunctionsModule('classroomFunctions.js', { wrapped, standIns: STAND_INS }), NAME);
 // `shipped`: a third wrapped copy, for each case's run with the R2 switches as shipped (wrappedFunctionsProof.mjs modulesOf).
-const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), unscoped: load(true), scoped: load(true), unwrapped: load(false) } };
+const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), unwrapped: load(false) } };
 
 /** The OAuth state getGoogleAuthUrl writes (its own shape), with the district given, or none. */
 const state = ({ expiresAt = NOW + 5 * 60_000, district } = {}) => ({
@@ -72,6 +72,11 @@ const CASES = [
   ['a state naming a district the platform does not have', arriving({ code: 'code-6', state: STATE }), withState(state({ district: 'no-such-district' }))],
   ['a state with no district', arriving({ code: 'code-7', state: STATE }), withState(state())],
 ];
+
+
+// RELEASE R5 (claimRequired on): no case of this file breaks the rule in wrappedFunctionsProof.mjs. A state that
+// names no district is run beside a second district in its own test below.
+expectClaimRequiredFindings({});
 
 test('oauthCallback, wrapped, behaves exactly as before with R2\'s switches stood in as off: seven cases', async () => {
   const outcomes = [];
@@ -150,6 +155,19 @@ test('with the request\'s district on, a state with no district is the current d
   const ran = await runWithSwitchOn(true, state());
   assert.equal(ran.answered.status, 302);
   assert.equal(ran.integrationDistrict, CURRENT_DISTRICT_ID);
+});
+
+// A Classroom connection whose state names no district (one begun before R1 stamped states; a state lives for
+// minutes).
+test('release R5 (claimRequired on), a state with no district: connected while one district is known; once a second is known the state is used up and the teacher is not connected', async () => {
+  google.length = 0;
+  const { oneKnown, secondKnown } = await besideClaimRequired(SPEC, NAME, arriving({ code: 'code-7', state: STATE }), { [`oauthStates/${STATE}`]: state() }, {
+    extra: () => { const calls = recorded(); google.length = 0; return calls; },
+  });
+  assert.deepEqual([oneKnown.finding, oneKnown.on.outcome.answered.status, oneKnown.extra.length, oneKnown.on.wrote], [null, 302, 2, true]);
+  assert.equal(secondKnown.finding, 'Answered. Wrote. Differs: answer, database, outside calls, requests, touches.');
+  const stored = Object.fromEntries(secondKnown.on.after);
+  assert.deepEqual([Object.hasOwn(stored, `oauthStates/${STATE}`), Object.hasOwn(stored, `teacherIntegrations/${TEACHER_UID}`), secondKnown.extra], [false, false, []]);
 });
 
 test('oauthCallback as shipped (R2 on), one district: the same seven cases, the district settled from the state', () => {

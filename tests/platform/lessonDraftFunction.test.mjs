@@ -13,6 +13,13 @@ import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
 import { makePdf } from './helpers/makePdf.mjs';
 import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
 import { LESSON_DRAFT_LIMITS, LESSON_IMPORT_LIMITS, costMicrosOf, estimateDraftReserveMicros, monthDocId } from '../../functions/shared/aiLessonImportPolicy.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
