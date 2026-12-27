@@ -53,7 +53,7 @@ Every browser read and save goes through `src/platform/district/districtSettings
 | `weeklyPathGoals` | `MyMathPathApp.jsx`, through `pathStore.js` | the student, and a teacher's view | the default week, nothing said |
 | `serverGrading` | `responseDetailStore.js` | teacher | not refused: it is the platform's |
 
-All seven are also saved from a browser, and only from a browser: no server code writes any of them.
+All seven are also saved from a browser, and only from a browser: no server code writes any of them. (With `OWN_CLASS_CHOICES` on, the server saves three of them: see below.)
 
 So a second district's people would not see an error. They would see the built-in bell schedule, and the closing times worked out from it. That is why the next section comes before a second district's first sign-in, and not after.
 
@@ -91,6 +91,14 @@ So a second district's people would not see an error. They would see the built-i
 Held by `tests/platform/ownSettings.test.mjs`, `tests/rules/ownSettingsThroughRules.test.mjs` (the screens' own code through the real rules), `tests/platform/sharedSettingsStep3.test.mjs` and `tests/integration/districtSettingsRead/`.
 
 **Run in the real app once, by hand:** this branch merged with the R3 and R4 branch in a throwaway copy, its district journey with students, a teacher and the root administrator. In `saveBoth` and in `readOwn`, with the rules' switch absent and on: 74 of 74 checks each, nothing refused, and after the teacher's save the two bell schedules are equal. The journey cannot be kept here before the two branches meet, because no sign-in here carries a district.
+
+### With a class's own choices saved by the server (`OWN_CLASS_CHOICES`, off)
+
+The teacher settings lane (`claude/lane-teacher-settings-step-1`) makes the server save `classPacing`, `weeklyPathGoals` and `skillOverrides`, one class at a time. Agreed between the two lanes, 27 December:
+
+- **Where the server saves is decided in one place,** `sharedSettingsDocs`: for the first district the shared document and its own copy, each changed from what it holds, both or neither; for any other district its own copy alone. The screens still read as the table above says, and still save the other four themselves.
+- **This branch merges first,** and theirs is cut again on it. The two switches may go on in either order, and `OWN_CLASS_CHOICES` is best on before a second district's first sign-in. `dualWriteDistrictSettings` stays on throughout. `readDistrictSettings` and `requestDistrictFromAccount` are on before that first sign-in (steps 6 and 9): the server treats another district's copy as its only place only while it reads the copies.
+- **Their part of the rules goes last,** once no open page is older than their switch, and is cut on these rules. Reading keeps all seven names; a teacher's browser may then save only the other four, in both places.
 
 ### The words when a read fails
 
