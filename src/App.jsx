@@ -2640,8 +2640,9 @@ function App() {
   // else), only on credit work (post-deadline practice is invisible to
   // reports, as with activity time), never in a teacher preview. "Available" and
   // "provided" records use one fixed id per assignment and profile revision;
-  // "used" is de-duplicated to once per question per minute. A failed write is
-  // dropped: evidence telemetry must never interrupt a student's work.
+  // "used" is de-duplicated to once per question per minute. A refused write is
+  // sent once more and logged (supportEvidenceStore.js), and asked again at the
+  // next opening: evidence telemetry must never interrupt a student's work.
   const supportEvidenceSeenRef = useRef(new Set());
   const recordStudentSupportEvidence = ({
     supportId, eventType, questionIndex = null, activityRole = null, details = null, variant = null, profileRevisionId = null,
@@ -2671,7 +2672,11 @@ function App() {
         assignedTeacherEmail: user.assignedTeacherEmail,
         details,
       },
-    }).catch(() => { supportEvidenceSeenRef.current.delete(key); });
+    }).catch(() => ({ refused: true })).then(({ refused }) => {
+      if (!refused) return;
+      supportEvidenceSeenRef.current.delete(key);
+      if (deterministic) launchedSupportKeyRef.current = '';
+    });
   };
   const launchedSupportKeyRef = useRef('');
   useEffect(() => {
