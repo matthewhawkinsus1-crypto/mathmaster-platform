@@ -108,7 +108,7 @@ export const TEACHING_SETTINGS_LIST = Object.freeze([
     number('recoveryExitTicketMost', 'S51', 'chances', 'The most an exit ticket Recovery can earn', 'A higher score than this counts as this.', 90, { min: 50, max: 100, unit: 'percent', touchesGrade: true }),
     pick('classworkPracticeTries', 'S30', 'chances', 'Tries in Classwork and Practice', 'How many tries a student has on each Classwork and Practice question. Warm-Ups, exit tickets, quizzes and Tests keep their own.', 'three', TRIES, true),
     number('weeklyPathFinishing', 'S58', 'path', 'How much of the grade is for finishing', 'The rest is for how well students do. It is at most half.', 80, { min: 50, max: 100, unit: 'percent', touchesGrade: true }),
-    number('retestBelow', 'S53', 'retest', 'A retest is allowed below', 'A student whose Test grade is lower than this can take the retest.', 70, { min: 1, max: 100, unit: 'percent', touchesGrade: true }),
+    number('retestBelow', 'S53', 'retest', 'A retest is allowed below', 'A student whose Test grade is lower than this can take the retest. This is also the Test’s passing score: a student below it gets Corrections.', 70, { min: 1, max: 100, unit: 'percent', touchesGrade: true }),
     number('retestMost', 'S53', 'retest', 'The most a retest can earn', 'A higher retest score than this counts as this.', 70, { min: 1, max: 100, unit: 'percent', touchesGrade: true }),
   ] : []),
   // Step 4. The same ids and limits as lessonRules.mjs, which copies them onto a lesson when it is given.

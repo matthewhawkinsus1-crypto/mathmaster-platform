@@ -4,13 +4,14 @@
 process.env.TZ = 'America/Chicago';
 import test, { afterEach, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const SWITCHES = ['__LESSON_RULES__', '__CLASS_RULES__'];
 const switchOn = () => SWITCHES.forEach((name) => { globalThis[name] = true; });
 switchOn();
 const { CLASS_RULES, classRulesOn } = await import('../../functions/shared/teachingSettingsSwitch.mjs');
-const { lessonsWithClassRules } = await import('../../functions/shared/classRules.mjs');
+const { lessonWithClassRules, lessonsWithClassRules } = await import('../../functions/shared/classRules.mjs');
 const { withClassRules } = await import('../../functions/shared/classRulesOnLesson.mjs');
 const { LESSON_RULES_LIST, TODAY_RULES } = await import('../../functions/shared/lessonRules.mjs');
 const { attemptIsBeyondRolePolicy, attemptsAreUnlimited, getEffectiveActivityPolicy } = await import('../../functions/shared/activityPolicies.mjs');
@@ -22,6 +23,7 @@ const { describeWeeklyGradeForStudent, gradeWeeklyGoal, publishedWeeklyGoal, wee
 const { freezeWeeklyPathGoalProposal } = await import('../../functions/shared/weeklyPathSlotAuthority.mjs');
 const settings = await import('../../functions/shared/teachingSettings.mjs');
 const { RETEST_TODAY, fillRetest, retestFilling } = await import('../../src/platform/assignments/startingValues.js');
+const { prepareClassroomSync } = await import('../../src/platform/path/weeklyPathGradebook.js');
 const { mergeWeeklyGoalSnapshot } = await import('../../src/platform/path/weeklyPathChoice.js');
 const { capsOfAssignment, loadTeamsCaps } = createRequire(import.meta.url)('../../functions/lib/myTeamsGrades.js');
 beforeEach(switchOn);
@@ -95,6 +97,8 @@ test('the most a Recovery can earn is the class’s; after an excused absence it
       assert.deepEqual([policy.warmup.maxRecordedScore, policy.dol.maxRecordedScore], [60, 95]);
     });
   }
+  const warmup = student(lesson({ recoveryWarmupMost: 60, recoveryExitTicketMost: 75 }, { gradingPolicy: { recovery: { warmup: { maxRecordedScore: 95 } } } }));
+  assert.deepEqual(['warmup', 'dol'].map((section) => recoveryPolicy.normalizeRecoveryPolicy(warmup)[section].maxRecordedScore), [95, 75]);
 });
 
 test('Recovery off: nobody is offered one, except after an excused absence', () => {
@@ -114,6 +118,19 @@ test('Recovery off: nobody is offered one, except after an excused absence', () 
   // Only the server knows of an absence. A student given time for one keeps seeing it, and the server decides.
   const away = student({ ...given, studentOverrides: { s1: { extension: { lateDueAt: '2027-02-01' } } } });
   assert.equal(recoveryPolicy.normalizeRecoveryPolicy(away).enabled, true);
+});
+
+test('one student away does not turn Recovery back on in the teacher’s table for the class', () => {
+  const everyones = lesson({ recoveryOffered: false }, { studentOverrides: { s1: { extension: { lateDueAt: '2027-02-01' } } } });
+  assert.equal(recoveryPolicy.normalizeRecoveryPolicy(lessonWithClassRules(everyones, 'c1')).enabled, false);
+  assert.match(readFileSync(new URL('../../src/components/teacher/AssignmentHub.jsx', import.meta.url), 'utf8'), /lessonWithClassRules\(assignment, classContext\.classId\)/);
+});
+
+test('the Classroom review names the week’s own mix', () => {
+  const words = (more) => prepareClassroomSync({ classId: 'c1', weekKey: '2027-01-11', rows: [], ...more }).policy.description;
+  assert.match(words({ policy: { completionWeight: 0.5 } }), /^50% completion and 50% quality\./);
+  assert.match(words({}), /^80% completion and 20% quality\./);
+  assert.match(readFileSync(new URL('../../src/components/teacher/WeeklyPathGradePanel.jsx', import.meta.url), 'utf8'), /prepareClassroomSync\(\{[^}]*\.\.\.\(ownGoal \? \{ policy: ownGoal\.grading \} : null\)/);
 });
 
 test('My Grades and the class’s outlook read the class’s limits, each class its own', async () => {

@@ -12,3 +12,6 @@ export const withClassRules = (assignment, classId) => {
   const rules = lessonRulesFor(assignment, classId);
   return rules === TODAY_RULES ? assignment : withRulesLaidUnder(assignment, rules);
 };
+
+/** The same, put on the caller's own copy in memory of a lesson just read. Never stored. */
+export const layClassRules = (assignment, classId) => { Object.assign(assignment, withClassRules(assignment, classId)); };

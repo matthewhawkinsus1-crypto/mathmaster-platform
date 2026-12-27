@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { lessonsWithClassRules } from '../../../functions/shared/classRules.mjs';
+import { lessonWithClassRules } from '../../../functions/shared/classRules.mjs';
 import { assignmentIsForStudent, formatDateTime, getAssignmentLifecycle } from '../../assignmentLifecycle.js';
 import { studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { formatStudentLabel } from '../../platform/studentName.js';
@@ -197,7 +197,7 @@ function AssignmentRecoverySection({
       const students = loaded?.students;
       if (!students) throw new Error('Student records are not available here.');
       const roster = buildTeacherRecoveryRoster({
-        assignment: globalThis.__CLASS_RULES__ ? lessonsWithClassRules([assignment], classContext.classId)[0] : assignment,
+        assignment: globalThis.__CLASS_RULES__ ? lessonWithClassRules(assignment, classContext.classId) : assignment,
         students,
         classId: classContext.classId,
         classPeriod: classContext.classPeriod || null,

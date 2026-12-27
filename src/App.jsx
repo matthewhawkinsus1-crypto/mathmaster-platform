@@ -1,7 +1,6 @@
 import { Suspense, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 // Stylesheets that must link before App.css, in 805b69e2's order
 // (app/shell/leadingStyles.js says why and how).
-import { lessonsWithClassRules } from '../functions/shared/classRules.mjs';
 import './app/shell/leadingStyles.js';
 import './App.css';
 import {
@@ -1640,8 +1639,8 @@ function App() {
       profile,
       timingProfile,
       controls: studentControlsRef.current,
+      ...(globalThis.__CLASS_RULES__ ? { controls: { ...studentControlsRef.current, classId: user?.classId } } : null),
     }));
-    if (globalThis.__CLASS_RULES__) setAssignments((given) => lessonsWithClassRules(given, studentViewerRef.current.classId));
   };
 
   // Which classes' controls a teacher's screens need right now: the class
@@ -2352,15 +2351,15 @@ function App() {
         studentPriorWorkAssignmentsRef.current = fetchedAssignments
           .filter((assignment) => !studentClassAssignmentsRef.current.includes(assignment));
         studentViewerRef.current = { studentId, profile: studentProfile, timingProfile: studentData.profile || null };
-        if (globalThis.__CLASS_RULES__) studentViewerRef.current.classId = studentData.classId;
         const projectedAssignments = projectStudentAssignments({
           assignments: fetchedAssignments,
           studentId,
           profile: studentProfile,
           timingProfile: studentData.profile || null,
           controls: studentControlsRef.current,
+          ...(globalThis.__CLASS_RULES__ ? { controls: { ...studentControlsRef.current, classId: studentData.classId } } : null),
         });
-        setAssignments(globalThis.__CLASS_RULES__ ? lessonsWithClassRules(projectedAssignments, studentData.classId) : projectedAssignments);
+        setAssignments(projectedAssignments);
         const loadedCourseProfiles = await fetchCourseProfiles();
         await fetchClassSchedule();
         await fetchGradingPeriodSettings();

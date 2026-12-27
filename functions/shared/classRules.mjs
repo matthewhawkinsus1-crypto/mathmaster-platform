@@ -49,9 +49,16 @@ export const withRulesLaidUnder = (assignment, rules, { excused = false } = {}) 
   };
 };
 
-/** A student's own lessons, as their class was given them. */
-export const lessonsWithClassRules = (assignments, classId) => assignments.map((assignment) => withRulesLaidUnder(
+/** One lesson as `classId` was given it. A lesson with a Test has no class's rules. */
+export const lessonWithClassRules = (assignment, classId, options) => withRulesLaidUnder(
   assignment,
   assignment?.sections?.some?.((section) => section?.role === 'test') ? null : assignment?.lessonRules?.byClassId?.[classId]?.rules,
+  options,
+);
+
+/** A student's own lessons (each holds only their own entry), as their class was given them. */
+export const lessonsWithClassRules = (assignments, classId) => assignments.map((assignment) => lessonWithClassRules(
+  assignment,
+  classId,
   { excused: Object.values(assignment?.studentOverrides || {}).some((entry) => entry?.extension) },
 ));

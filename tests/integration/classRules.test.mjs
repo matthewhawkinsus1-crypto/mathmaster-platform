@@ -90,7 +90,7 @@ test('Recovery off in one class: refused there, but not after an excused absence
   const reason = async (studentId) => (await recovery(studentId)).eligibility.reason;
   assert.equal(await reason(STUDENT), 'policy-disabled');
   assert.notEqual(await reason(MATE), 'policy-disabled');
-  await assert.rejects(() => recovery(STUDENT, 'practice'), /not available right now/);
+  await assert.rejects(() => recovery(STUDENT, 'practice'), /only for an excused absence/);
   await db.collection('studentSupportEvents').doc(`${P}absence`).set({
     kind: 'attendanceHistory', studentId: STUDENT, classId: CLASS, dateKey: PAST, evidence: { dateKey: PAST, mark: 'excused', markedAt: NOW - DAY },
   });

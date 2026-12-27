@@ -238,7 +238,8 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       return retire("invalid-context", assignmentSnapshot.exists ? "missing-grade-record" : "missing-assignment");
     }
 
-    const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, authoritativeStudentClassId(gradeSnapshot.data() || {}));
+    const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
+    (await classRulesOnLesson()).layClassRules(assignment, authoritativeStudentClassId(gradeSnapshot.data() || {}));
     // Whether this record is written split (settings/serverGrading.splitGradeRecords,
     // or a grades document near the cap), measured on the document as stored.
     const storedGradeData = gradeSnapshot.data() || {};
@@ -507,7 +508,8 @@ async function turnInOneSectionRecovery({ db, ref, schedule, classPeriodCache, n
     };
     const { INVALID, NOTHING_SAVED, TURNED_IN } = turnIn.RECOVERY_TURN_IN_STATUS;
     if (!assignmentSnapshot.exists || !gradeSnapshot.exists) return retire(INVALID, assignmentSnapshot.exists ? "missing-grade-record" : "missing-assignment");
-    const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, authoritativeStudentClassId(gradeSnapshot.data() || {}));
+    const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
+    (await classRulesOnLesson()).layClassRules(assignment, authoritativeStudentClassId(gradeSnapshot.data() || {}));
     const gradeData = await hydrateGradeData({ transaction, gradeRef, gradeData: gradeSnapshot.data() || {}, assignmentIds: [assignmentId] });
     const classId = authoritativeStudentClassId(gradeData);
     // What advanceSectionRecovery refuses, this never turns in. Either can be undone.
@@ -1720,7 +1722,8 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
       ]);
       if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment is no longer available.");
       if (!gradeSnapshot.exists) throw new HttpsError("failed-precondition", "Your class record is not ready yet.");
-      const assignment = (await classRulesOnLesson()).withClassRules({ id: assignmentSnapshot.id, ...assignmentSnapshot.data() }, authoritativeStudentClassId(gradeSnapshot.data() || {}));
+      const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
+      (await classRulesOnLesson()).layClassRules(assignment, authoritativeStudentClassId(gradeSnapshot.data() || {}));
       // The records whole: recovery reads their family pins and practice evidence,
       // stored beside the grades document (gradeEntryStorage.mjs).
       const gradeData = await hydrateGradeData({ transaction, gradeRef, gradeData: gradeSnapshot.data() || {}, assignmentIds: [assignmentId] });
