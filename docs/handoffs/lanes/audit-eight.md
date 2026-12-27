@@ -295,6 +295,22 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The demo district's recuts (`9f8a19c47`): patches 2, 3, 4 and 5 all TAKE
+
+These replace the verdicts below. Every sha256 and tree matches; ledger 0 and lint 0 on each. Order on main: 3, 4, 5. Patch 2 goes on the R2 join (`5ae623dc732d`).
+
+| Patch | Tree | What changed since my last reading |
+|---|---|---|
+| 2 | `ec51e3feff78` | tests only; the code is the same |
+| 3 | `c0faf49c8f47` | nothing |
+| 4 | `e2ae6c9e8aee` | my five points, all answered |
+| 5 | `17b3558efabc` | one closing note, no test holds it (harmless) |
+
+- **Patch 2:** the 39 red tests are green, and the promise is not loosened: the tests now say exactly which one read happens before a refusal, and that nobody else causes one. Two faults of mine were caught (the check asked of everyone: 3 red; the whole record read: 1 red).
+- **Patch 4:** I read the changes. A run that was taken back, or whose records are gone, is not resumed; the plan file must be as the run wrote it; an account made meanwhile is counted and said; the two shared documents are in the emulator test.
+
+**Ran:** patch 2, 699 platform tests in the files that name what it changes: 698 pass. The one red, `lessonDraftFunction` ("the real client"), is red on main here too: this container's installed packages lack `@anthropic-ai/sdk`, which `functions/package.json` lists. That is my container, not the patch. Patches 3, 4 and 5 together: 692 platform tests, 0 fail; people-writer suite on the emulators, 27 of 27. **Not run:** callable isolation, the sweep, the rehearsal, any full suite. The lane reports 20,470 pass and 0 fail in parts 1 to 5 of 6 on R2 with patch 2, with part 6 still running; I did not repeat that.
+
 ### The demo district's patch 5, its own settings: TAKE
 
 `585441a71`, on patch 4 (tree `613c71496301`). The sha256 and the tree given, `9a3bdc587d55`, both match. It goes in after patches 3 and 4. Patch 4 still needs its changes, so if its recut touches the same lines, patch 5 is cut again and I look at the difference only.
