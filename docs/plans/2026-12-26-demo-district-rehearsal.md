@@ -176,7 +176,7 @@ In `slice-patches/demo-district/`, for audit eight. All that touches the server 
 |---|---|---|
 | `patch-2-administrator-held-to-its-district.patch` | The R2 join, `5ae623dc732d` | Gap 2 |
 | `patch-3-export-of-the-demo.patch` | `main` `7205e19b49f0`, alone | Gap 3 |
-| `patch-4-adding-demo-people.patch` | `main` `7205e19b49f0`, alone | Gap 6. Its undo deletes records, so it needs its own audit |
+| `patch-4-adding-demo-people.patch` | On patch 3: without it the undo always refuses in a project with real shared settings | Gap 6. Its undo deletes records. Audit eight found five points on 27 December; all are answered in this cut |
 | `patch-5-the-demos-own-settings.patch` | On patch 4 | Gaps 7 and 7b |
 
 Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so the rehearsal runs on it.

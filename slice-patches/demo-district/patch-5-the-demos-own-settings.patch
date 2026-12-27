@@ -12,7 +12,7 @@ index 7af81a64d..827f64ef8 100644
  **How it writes:**
  - **Create only.** Every document is written with `create()`, never `set()` or a merge. A document already there is refused before anything is written (guard 11). A rerun can never change a record.
 diff --git a/scripts/lib/demoPeopleWriter.mjs b/scripts/lib/demoPeopleWriter.mjs
-index f78e865ed..30ae2d02f 100644
+index e7316487b..270248259 100644
 --- a/scripts/lib/demoPeopleWriter.mjs
 +++ b/scripts/lib/demoPeopleWriter.mjs
 @@ -17,6 +17,8 @@
@@ -85,7 +85,7 @@ index f78e865ed..30ae2d02f 100644
    if (byKind('student') || byKind('alias')) problems.push(`${Math.max(byKind('student'), byKind('alias'))} student id(s) are already on the roster or held as an alias (guard 9).`);
    if (byKind('audit')) problems.push(`${byKind('audit')} of this plan's audit entries are already written: this plan has run. A rerun is refused; --resume finishes a run that was cut off.`);
    if (sisHolders.length) problems.push(`${sisHolders.length} student id(s) are already some student's district id (sisStudentId), in some written form (guard 9).`);
-@@ -534,7 +547,7 @@ export const writePlan = async ({ db, plan, outDir, serverTime, resume = false,
+@@ -550,7 +563,7 @@ export const writePlan = async ({ db, plan, outDir, serverTime, resume = false,
        writeJson(journalFile, journal);
        continue;
      }
@@ -172,10 +172,10 @@ index 21b1d141f..a4670b435 100644
   * (docs/plans/2026-12-17-demo-people-writer-design.md; scripts/lib/demoPeopleWriter.mjs says how).
   *
 diff --git a/tests/integration/demoPeopleWriter/demoPeopleAdding.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleAdding.test.mjs
-index 21bcad82d..47e36f47c 100644
+index beae8fd4e..61851d43b 100644
 --- a/tests/integration/demoPeopleWriter/demoPeopleAdding.test.mjs
 +++ b/tests/integration/demoPeopleWriter/demoPeopleAdding.test.mjs
-@@ -139,7 +139,7 @@ test('--add writes only what is new, numbered on, and nothing that was there cha
+@@ -146,7 +146,7 @@ test('--add writes only what is new, numbered on, and nothing that was there cha
    ]);
    assert.deepEqual(newPaths(before, after).length, plan.batches.flatMap((batch) => batch.docs).length);
    const joined = (await db.doc('grades/900000008').get()).data();
@@ -184,7 +184,7 @@ index 21bcad82d..47e36f47c 100644
    assert.match(await refusalOf(add()), /is there already/);
    assert.deepEqual(await everything(), after, 'a refused run writes nothing');
  });
-@@ -237,7 +237,7 @@ test('the undo takes only an --add run of this project whose plan holds the demo
+@@ -272,7 +272,7 @@ test('the undo takes only an --add run of this project whose plan holds the demo
    fs.writeFileSync(path.join(first, 'demo-people-journal.json'), JSON.stringify({ plan: 'x', project: PROJECT, committed: [] }));
    assert.match(undoTool(['--run', first]).stderr, /was not an --add run/);
    assert.match(undoTool(['--run', tmp('nothing')]).stderr, /holds no run/);

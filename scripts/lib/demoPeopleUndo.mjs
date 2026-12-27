@@ -18,7 +18,7 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { ADD_UNDONE_ACTION } from './demoPeopleAdding.mjs';
 import {
   ALIAS_COLLECTION, AUDIT_COLLECTION, CLASS_COLLECTION, DEMO_DISTRICT_ID, DEMO_STUDENT_ID_RANGE, DemoPeopleRefused, JOURNAL_FILE, PLAN_FILE,
-  ROSTER_COLLECTION, TEACHER_COLLECTION, TOOL_NAME, auditShape, sameAsPlanned,
+  ROSTER_COLLECTION, TEACHER_COLLECTION, TOOL_NAME, auditShape, sameAsPlanned, sha256, undoEntryPath,
 } from './demoPeopleWriter.mjs';
 import { DISTRICT_RECORDS_COLLECTION } from './districtRecordWriter.mjs';
 import { canonicalJson, encodeFirestoreValue, walkDistrictData } from './districtExport.mjs';
@@ -51,6 +51,7 @@ export const readAddRun = (runDir, project) => {
   if (!plan || !Array.isArray(plan.batches)) return { plan: null, problems: [`--run ${runDir} holds no plan (${PLAN_FILE}).`] };
   const problems = [];
   if (plan.fingerprint !== journal.plan) problems.push('The plan and the journal in --run are not one run\'s.');
+  if (sha256(fs.readFileSync(path.join(runDir, PLAN_FILE), 'utf8')) !== journal.planFile) problems.push('The plan in --run is not as that run wrote it.');
   if (plan.project !== project || journal.project !== project) problems.push(`That run wrote to the project "${plan.project}", not "${project}".`);
   const docs = plan.batches.flatMap((batch) => batch.docs);
   if (plan.district !== DEMO_DISTRICT_ID || docs.some((doc) => doc.data?.[DISTRICT_FIELD] !== DEMO_DISTRICT_ID)) problems.push(`That plan is not the demo district's, "${DEMO_DISTRICT_ID}".`);
@@ -116,15 +117,16 @@ export const planUndo = async ({ db, auth, plan }) => {
   return { problems, batches: batches.reverse(), counts, fingerprint, ids };
 };
 
-/** Takes back what planUndo answered, one batch per class, the last first; then reads again for anything that named them meanwhile. */
-export const runUndo = async ({ db, plan, undo, operatorEmail, serverTime, outDir, operator, tool, now = () => new Date() }) => {
+/** Takes back what planUndo answered, one batch per class, the last first; then reads again for anything that named them, and any
+ * sign-in account made for them, meanwhile. */
+export const runUndo = async ({ db, auth, plan, undo, operatorEmail, serverTime, outDir, operator, tool, now = () => new Date() }) => {
   if (undo.problems.length) throw new DemoPeopleRefused(undo.problems);
   const startedAt = now().toISOString();
   for (const { index, classId, docs } of undo.batches) {
     const write = db.batch();
     // Deleted only at the version judged: a record written since then fails the whole batch.
     for (const doc of docs) write.delete(db.doc(doc.path), { lastUpdateTime: doc.lastUpdateTime });
-    write.create(db.doc(`${AUDIT_COLLECTION}/${UNDO_TOOL_NAME}-${plan.fingerprint}-${index + 1}`), {
+    write.create(db.doc(undoEntryPath(plan, index)), {
       ...auditShape({
         actorEmail: operatorEmail, action: ADD_UNDONE_ACTION, target: classId,
         details: { tool: UNDO_TOOL_NAME, plan: plan.fingerprint, records: docs.length },
@@ -136,7 +138,7 @@ export const runUndo = async ({ db, plan, undo, operatorEmail, serverTime, outDi
   const after = await recordsNaming({ db, plan, ids: undo.ids });
   const receipt = {
     kind: 'mathmaster-demo-people-undo-receipt', tool, project: plan.project, district: plan.district, plan: plan.fingerprint, undo: undo.fingerprint,
-    counts: undo.counts, startedAt, finishedAt: now().toISOString(), operatorName: operator, namedMeanwhile: after.naming,
+    counts: undo.counts, startedAt, finishedAt: now().toISOString(), operatorName: operator, namedMeanwhile: after.naming, accountsMeanwhile: await accountsOf({ auth, plan }),
   };
   fs.writeFileSync(path.join(outDir, UNDO_RECEIPT_FILE), `${JSON.stringify(receipt, null, 2)}\n`, { mode: 0o600 });
   return receipt;

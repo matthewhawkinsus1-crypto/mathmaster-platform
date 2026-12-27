@@ -338,10 +338,10 @@ index cea1fee97..03eed535a 100644
      // "INTERNAL". No such refusal arose with every tenancy switch off; every other error is the
 diff --git a/tests/platform/administratorDistrict.test.mjs b/tests/platform/administratorDistrict.test.mjs
 new file mode 100644
-index 000000000..41e4b569e
+index 000000000..63de536b4
 --- /dev/null
 +++ b/tests/platform/administratorDistrict.test.mjs
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,95 @@
 +// THE ADMINISTRATOR IS HELD TO ITS OWN DISTRICT (owner decision Q40; functions/lib/administratorDistrict.js, asked by
 +// the request wrapper). What each callable does with it is measured by tests/integration/demoDistrictRehearsal.
 +import test from 'node:test';
@@ -352,7 +352,7 @@ index 000000000..41e4b569e
 +import { CURRENT } from './helpers/wrappedFunctionsProof.mjs';
 +
 +const require = createRequire(import.meta.url);
-+const { ANOTHER_DISTRICTS_RECORD, ASKED_OF_EVERYONE, recordsNamed, standInDistrictsReaderForTest } = require('../../functions/lib/administratorDistrict.js');
++const { ANOTHER_DISTRICTS_RECORD, ASKED_OF_EVERYONE, recordsNamed, refuseAnotherDistrictsRecords, standInDistrictsReaderForTest } = require('../../functions/lib/administratorDistrict.js');
 +const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
 +
 +const STORED = { 'classes/mine': CURRENT, 'classes/theirs': 'district-elsewhere', 'grades/900000001': 'district-elsewhere', 'grades/1001': CURRENT, 'teacherDirectory/them@example.org': 'district-elsewhere' };
@@ -421,6 +421,62 @@ index 000000000..41e4b569e
 +  assert.equal((await call({ studentIds: own })).reads.length, 900);
 +  assert.deepEqual(await call({ studentIds: [...own, '900000001'] }).then(({ answer, ran }) => [answer, ran]), [REFUSED, false]);
 +});
++
++test('the read asks the database for the district and nothing else of the record', async () => {
++  // firebase-admin/firestore, as functions/ loads it, answered here for the length of one check.
++  const place = createRequire(new URL('../../functions/lib/administratorDistrict.js', import.meta.url)).resolve('firebase-admin/firestore');
++  const kept = require.cache[place];
++  const calls = [];
++  const db = { doc: (path) => ({ path }), getAll: async (...asked) => { calls.push(asked); return [{ exists: true, data: () => ({ district: 'district-elsewhere' }) }, { exists: false }]; } };
++  require.cache[place] = { id: place, filename: place, loaded: true, exports: { getFirestore: () => db } };
++  try {
++    await assert.rejects(refuseAnotherDistrictsRecords({ data: { classId: 'theirs', studentId: 'nobody' }, district: CURRENT }), { code: 'permission-denied', message: ANOTHER_DISTRICTS_RECORD });
++  } finally {
++    if (kept) require.cache[place] = kept;
++    else delete require.cache[place];
++  }
++  assert.deepEqual(calls, [[{ path: 'classes/theirs' }, { path: 'grades/nobody' }, { fieldMask: ['district'] }]]);
++});
+diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
+index 169198e32..de2d58dd1 100644
+--- a/tests/platform/districtFeatureGate.test.mjs
++++ b/tests/platform/districtFeatureGate.test.mjs
+@@ -36,7 +36,7 @@ import {
+ import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
+ import { SERVER_ONLY_FEATURES } from '../../functions/shared/districtServerFeatures.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+-import { DISTRICT_FIELD, DistrictTenancyError } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, DistrictTenancyError, districtTenancy } from '../../functions/shared/districtTenancy.mjs';
+ import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+ import { serverSources } from './helpers/serverCollections.mjs';
+ 
+@@ -79,6 +79,14 @@ const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRe
+ const accountRecordReads = [];
+ const restoreAccountRecordReader = standInAccountRecordReaderForTest(async (place) => { accountRecordReads.push(place); return null; });
+ test.after(() => restoreAccountRecordReader());
++// And, for an administrator and for anyone at the callables asked of everyone, the district of each record the request
++// names, and that field alone (functions/lib/administratorDistrict.js; tests/platform/administratorDistrict.test.mjs
++// holds the field). The wrapper's read too, before the switch is looked at: every one is recorded, and the test of the
++// switched-off callables says exactly which there are.
++const { ASKED_OF_EVERYONE, recordsNamed, standInDistrictsReaderForTest } = functionsRequire('./lib/administratorDistrict.js');
++const districtsAsked = [];
++const restoreDistrictsReader = standInDistrictsReaderForTest(async (places) => { districtsAsked.push(places); return places.map(() => undefined); });
++test.after(() => restoreDistrictsReader());
+ 
+ const TEACHER = 'teacher@example.org';
+ const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
+@@ -211,7 +219,11 @@ test('with the district\'s own switches, every callable behind one gets past it
+ 
+ test('with its switch off, every callable refuses a signed-in caller before the database is touched', async () => {
+   for (const { feature, name } of callables) {
++    districtsAsked.length = 0;
+     const result = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
++    // One read of the named records' districts at the callables asked of everyone (R2 on); not one anywhere else.
++    const asked = districtTenancy().requestDistrictFromAccount && ASKED_OF_EVERYONE.includes(name) ? [recordsNamed(DATA)] : [];
++    assert.deepEqual(districtsAsked, asked, `${name}: the districts asked for before its switch`);
+     assert.equal(result.error?.code, 'failed-precondition', `${name} (${feature}): ${result.error?.message}`);
+     assert.equal(result.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+     assert.equal(result.error.constructor.name, 'HttpsError', `${name} answers as a callable does`);
 diff --git a/tests/platform/districtWrappedAccounts.test.mjs b/tests/platform/districtWrappedAccounts.test.mjs
 index ce200c373..a45239ca1 100644
 --- a/tests/platform/districtWrappedAccounts.test.mjs
@@ -474,6 +530,48 @@ index ce200c373..a45239ca1 100644
 -  assert.equal(signIns.length + 2 + STUDENT_REFUSED_AT_THE_WRAPPER.length + 4 + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
 +  assert.equal(signIns.length + 2 + STUDENT_REFUSED_AT_THE_WRAPPER.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
  });
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 5d38287ff..46860280b 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -34,6 +34,8 @@ const {
+   studentRecordFromClass, studentDistrictFromClassOn,
+ } = require('../../../functions/lib/districtSignIn.js');
+ const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
++const { inAnotherDistrictFor } = require('../../../functions/lib/districtRead.js');
++const { standInDistrictsReaderForTest } = require('../../../functions/lib/administratorDistrict.js');
+ const accessMoves = require('../../../functions/lib/accessMoves.js');
+ 
+ export const DELETE = Object.freeze({ fieldValue: 'delete' });
+@@ -393,6 +395,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     studentRecordFromClass,
+     studentDistrictFromClassOn,
+     listingDistrictFor,
++    inAnotherDistrictFor,
+     HttpsError,
+     authLib,
+     districtStampFor,
+@@ -457,6 +460,12 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     const stored = db?.docsOf?.(collection)?.get(id);
+     return stored === undefined ? null : structuredClone(stored);
+   });
++  // The district of each record an administrator's request names (functions/lib/administratorDistrict.js): with R2 on the
++  // wrapper reads it before the handler runs. From this database too, and not counted, for the same reason.
++  const restoreDistrictsReader = standInDistrictsReaderForTest(async (places) => places.map((place) => {
++    const [collection, id] = place.split('/');
++    return db?.docsOf?.(collection)?.get(id)?.district;
++  }));
+   try {
+     return await factory(...Object.values(collaborators))(request);
+   } catch (error) {
+@@ -465,6 +474,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     }
+     throw error;
+   } finally {
++    restoreDistrictsReader();
+     restoreAnchorReader();
+     restoreAccountReader();
+   }
 diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
 index 3abed5759..7d6376b98 100644
 --- a/tests/platform/helpers/wrappedFunctionsHarness.mjs
@@ -496,6 +594,45 @@ index 3abed5759..7d6376b98 100644
      ];
      restoreWrapperReaders = () => restoreReaders.reverse().forEach((restoreReader) => restoreReader());
      // The database as the function finds it, to tell whether it wrote anything.
+diff --git a/tests/platform/latePassFinish.test.mjs b/tests/platform/latePassFinish.test.mjs
+index aab956bb8..ae89ac63b 100644
+--- a/tests/platform/latePassFinish.test.mjs
++++ b/tests/platform/latePassFinish.test.mjs
+@@ -39,6 +39,7 @@ import { finishLatePassErrorMessage } from '../../src/platform/rewards/latePassC
+ import { memoryDb } from './helpers/latePassMemoryDb.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
++import { districtTenancy } from '../../functions/shared/districtTenancy.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+@@ -121,6 +122,11 @@ test('off: the callable refuses every caller before anything is read: student, t
+   // rather than failing (a failed read is refused 'unavailable' at the wrapper). The handler itself reads nothing.
+   const { standInAccountRecordReaderForTest } = require('../../functions/lib/districtRequest.js');
+   const restore = standInAccountRecordReaderForTest(async () => null);
++  // R2 on, and an administrator: the wrapper asks the district of the assignment named, that field alone, and nothing
++  // more. Of everyone else it asks nothing.
++  const { standInDistrictsReaderForTest } = require('../../functions/lib/administratorDistrict.js');
++  const asked = [];
++  const restoreDistricts = standInDistrictsReaderForTest(async (places) => { asked.push(places); return places.map(() => undefined); });
+   try {
+     const callers = [
+       { auth: { uid: 'u1', token: { role: 'student', studentId: 's1', email: 's1@school.org', email_verified: true } } },
+@@ -129,11 +135,14 @@ test('off: the callable refuses every caller before anything is read: student, t
+       {},
+     ];
+     for (const caller of callers) {
++      asked.length = 0;
+       // eslint-disable-next-line no-await-in-loop
+       await assert.rejects(functions.finishLatePass.run({ ...caller, data: { assignmentId: 'a1' } }),
+         (error) => error.code === 'failed-precondition' && error.details?.reason === 'switched-off');
++      assert.deepEqual(asked, districtTenancy().requestDistrictFromAccount && caller.auth?.token.admin ? [['assignments/a1']] : [], caller.auth?.uid ?? 'nobody');
+     }
+   } finally {
++    restoreDistricts();
+     restore();
+   }
+ });
 diff --git a/tests/platform/listingsHeldToTheDistrict.test.mjs b/tests/platform/listingsHeldToTheDistrict.test.mjs
 new file mode 100644
 index 000000000..06b1da6b0

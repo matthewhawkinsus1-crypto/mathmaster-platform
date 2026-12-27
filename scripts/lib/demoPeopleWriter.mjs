@@ -92,7 +92,7 @@ const canonical = (value) => {
   if (isRecord(value)) return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
   return JSON.stringify(value);
 };
-const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+export const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
 /** An email in the one form the staff directory keys it by: functions/lib/auth.js normalizeEmail's rule (a test holds them equal). */
 export const normalizeEmail = (value) => {
@@ -497,6 +497,9 @@ export const writeJson = (file, value) => {
   fs.renameSync(temporary, file);
 };
 
+/** The log entry undo-demo-people.mjs writes when it takes a batch of `plan` back. */
+export const undoEntryPath = (plan, index) => `${AUDIT_COLLECTION}/undo-demo-people-${plan.fingerprint}-${index + 1}`;
+
 /** The receipt: counts and facts, naming nobody (guard 14). */
 export const receiptOf = ({ plan, journal, outcome, operator, tool }) => ({
   kind: 'mathmaster-demo-people-receipt',
@@ -519,6 +522,16 @@ export const receiptOf = ({ plan, journal, outcome, operator, tool }) => ({
     + 'Its way back: the end mark, export and purge-district-data for the students, classes and staff records, then purge-district-accounts for the sign-in accounts.',
 });
 
+/** Why a cut-off run must not be finished: it was taken back, in whole or in part, or what it had written is gone. */
+const takenBackSince = async ({ db, plan, journal }) => {
+  const undone = await db.getAll(...plan.batches.map((batch) => db.doc(undoEntryPath(plan, batch.index))));
+  if (undone.some((snapshot) => snapshot.exists)) return ['That run has been taken back (undo-demo-people.mjs), in whole or in part: --resume would write half of it. Run --add again, from its dry run.'];
+  const committed = plan.batches.filter((batch) => journal.committed.includes(batch.index)).flatMap((batch) => batch.docs);
+  const stored = committed.length ? await db.getAll(...committed.map((doc) => db.doc(doc.path))) : [];
+  const missing = stored.filter((snapshot) => !snapshot.exists).length;
+  return missing ? [`${missing} of the ${committed.length} records that run had written are no longer there: --resume would write half of it. Nothing more was written.`] : [];
+};
+
 /**
  * Writes the plan, one batch per class, journaled. A batch already journaled is skipped. A batch whose
  * documents are all there and equal to the plan (a crash between its commit and its journal line) is
@@ -527,16 +540,19 @@ export const receiptOf = ({ plan, journal, outcome, operator, tool }) => ({
 export const writePlan = async ({ db, plan, outDir, serverTime, resume = false, operator, tool, now = () => new Date() }) => {
   const journalFile = path.join(outDir, JOURNAL_FILE);
   let journal;
+  const planText = `${JSON.stringify(plan, null, 2)}\n`;
   if (resume) {
     journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
     if (journal.plan !== plan.fingerprint || journal.project !== plan.project) throw new DemoPeopleRefused(['The journal in --out is for another plan or project: --resume finishes the same run only.']);
+    const gone = await takenBackSince({ db, plan, journal });
+    if (gone.length) throw new DemoPeopleRefused(gone);
     journal.resumed = true;
   } else {
-    journal = { kind: 'mathmaster-demo-people-journal', plan: plan.fingerprint, project: plan.project, district: plan.district, startedAt: now().toISOString(), committed: [], ...(plan.add ? { add: plan.add.facts } : {}) };
+    journal = { kind: 'mathmaster-demo-people-journal', plan: plan.fingerprint, project: plan.project, district: plan.district, startedAt: now().toISOString(), committed: [], ...(plan.add ? { add: plan.add.facts, planFile: sha256(planText) } : {}) };
   }
   writeJson(journalFile, journal);
-  // undo-demo-people.mjs takes back exactly what this plan lists.
-  if (plan.add) writeJson(path.join(outDir, PLAN_FILE), plan);
+  // undo-demo-people.mjs takes back exactly what this file lists, and only as it is written here (planFile above).
+  if (plan.add) fs.writeFileSync(path.join(outDir, PLAN_FILE), planText, { mode: 0o600 });
   for (const batch of plan.batches) {
     if (journal.committed.includes(batch.index)) continue;
     // eslint-disable-next-line no-await-in-loop

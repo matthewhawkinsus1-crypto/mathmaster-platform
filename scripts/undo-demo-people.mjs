@@ -78,7 +78,7 @@ fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
 let receipt;
 try {
   receipt = await runUndo({
-    db, plan: run.plan, undo, outDir, operatorEmail: normalizeEmail(value('--operator-email')), serverTime: firestoreValues().FieldValue.serverTimestamp(),
+    db, auth, plan: run.plan, undo, outDir, operatorEmail: normalizeEmail(value('--operator-email')), serverTime: firestoreValues().FieldValue.serverTimestamp(),
     operator: `${value('--operator')} (${machineUser() || 'unknown machine user'})`, tool: toolVersion('scripts/undo-demo-people.mjs'),
   });
 } catch (error) {
@@ -88,3 +88,4 @@ try {
 console.log(JSON.stringify(receipt, null, 2));
 console.log(`\nTAKEN BACK. Receipt in ${path.join(outDir, UNDO_RECEIPT_FILE)}.`);
 if (Object.keys(receipt.namedMeanwhile).length) console.log('NOTE: a record written while this ran names one of them (namedMeanwhile above). Look at it by hand.');
+if (receipt.accountsMeanwhile) console.log(`NOTE: ${receipt.accountsMeanwhile} of them were given a sign-in account while this ran, and it is still there: remove it by hand.`);

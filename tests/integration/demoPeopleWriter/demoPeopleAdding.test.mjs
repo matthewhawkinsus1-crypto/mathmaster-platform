@@ -7,7 +7,12 @@
 //   - the undo, by its own command line, leaves exactly what was there before, and one log entry for each class;
 //   - the undo refuses once a record changed, another record names one of them, or one has a sign-in account;
 //   - after an undo the same people can be added again, and taken back again;
-//   - a record changed between the undo's read and its delete is not deleted.
+//   - a record changed between the undo's read and its delete is not deleted; an account made in between is reported;
+//   - a cut-off run that was taken back is not finished, nor one whose written records are gone;
+//   - the undo refuses a plan file that is not as the run wrote it, and a database it cannot judge to the end.
+//
+// The two shared documents every real project has (settings/classSchedule, disciplineStatus/form) are there
+// throughout: neither says a district, and the undo must still be able to judge every record.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -119,6 +124,8 @@ test.before(async () => {
   await db.doc('platformFlags/districtTenancy').set({ enforced: true });
   // District one's own, with a class and an id that would mislead a careless count.
   await db.doc('classes/first-class-1').set({ name: 'Demo C', period: '3', status: 'active', teacherOfRecord: `three@${DOMAIN}`, district: FIRST });
+  await db.doc('settings/classSchedule').set({ periods: [] });
+  await db.doc('disciplineStatus/form').set({ ok: true });
   await db.doc('grades/123456').set({ classId: `${DEMO}-class-2`, district: FIRST });
 });
 test.after(empty);
@@ -189,6 +196,10 @@ test('the undo refuses, deleting nothing, once anyone has used the people: a cha
     await refused(new RegExp(`1 other record\\(s\\) in ${where.split('/')[0]} name one of these`)); // eslint-disable-line no-await-in-loop
     await db.doc(where).delete(); // eslint-disable-line no-await-in-loop
   }
+  // A record that does not say its district cannot be judged: it may be the demo's.
+  await db.doc('studentAssignmentOverrides/o1').set({ studentId: student });
+  await refused(/Not every record could be judged/);
+  await db.doc('studentAssignmentOverrides/o1').delete();
   for (const account of [{ uid: `student:${student}` }, { uid: 'teacher-five', email: `five@${DOMAIN}` }]) {
     await auth.createUser(account); // eslint-disable-line no-await-in-loop
     await refused(/1 of these people have a sign-in account/); // eslint-disable-line no-await-in-loop
@@ -199,10 +210,17 @@ test('the undo refuses, deleting nothing, once anyone has used the people: a cha
   assert.deepEqual(undo.problems, []);
   await db.doc(`grades/${student}`).update({ nickname: 'just now' });
   const before = await everything();
-  await assert.rejects(runUndo({ db, plan, undo, operatorEmail: 'operator@example.org', serverTime: FieldValue.serverTimestamp(), outDir: tmp('race'), operator: 'T', tool: {} }));
+  await assert.rejects(runUndo({ db, auth, plan, undo, operatorEmail: 'operator@example.org', serverTime: FieldValue.serverTimestamp(), outDir: tmp('race'), operator: 'T', tool: {} }));
   assert.deepEqual(await everything(), before, 'the whole class stays');
   await db.doc(`grades/${student}`).update({ nickname: FieldValue.delete() });
-  assert.equal(takeBack(outDir).go().status, 0);
+  // A sign-in account made between the undo's check and its delete: left alone, and said.
+  const second = await planUndo({ db, auth, plan });
+  assert.deepEqual(second.problems, []);
+  await auth.createUser({ uid: `student:${student}` });
+  const receipt = await runUndo({ db, auth, plan, undo: second, operatorEmail: 'operator@example.org', serverTime: FieldValue.serverTimestamp(), outDir: tmp('late'), operator: 'T', tool: {} });
+  await auth.deleteUser(`student:${student}`);
+  assert.deepEqual([receipt.accountsMeanwhile, receipt.namedMeanwhile], [1, {}]);
+  assert.match(undoTool(['--run', outDir]).stdout, /nothing to take back/);
 });
 
 test('a cut-off --add run is finished from its journal with the same plan, or taken back as far as it got', async () => {
@@ -220,13 +238,30 @@ test('a cut-off --add run is finished from its journal with the same plan, or ta
     return outDir;
   };
   const before = await everything();
+  const planOf = (runDir) => {
+    const { add: facts, plan: fingerprint } = JSON.parse(fs.readFileSync(path.join(runDir, 'demo-people-journal.json'), 'utf8'));
+    const made = buildPlan({ input: readInput(JSON.stringify(input), { add: true }).input, project: PROJECT, operatorEmail: 'operator@example.org', add: facts });
+    assert.equal(made.fingerprint, fingerprint);
+    return made;
+  };
   const first = await cutOff();
   assert.equal(takeBack(first).go().status, 0);
-  kept(before, await everything());
+  const takenBack = await everything();
+  kept(before, takenBack);
+  // Taken back: finishing it now would write the second class without its teacher's staff record or the first class.
+  assert.match(await refusalOf(run(planOf(first), { outDir: first, resume: true })), /has been taken back/);
+  assert.deepEqual(await everything(), takenBack);
+
   const outDir = await cutOff();
-  const { add: facts, plan: fingerprint } = JSON.parse(fs.readFileSync(path.join(outDir, 'demo-people-journal.json'), 'utf8'));
-  const plan = buildPlan({ input: readInput(JSON.stringify(input), { add: true }).input, project: PROJECT, operatorEmail: 'operator@example.org', add: facts });
-  assert.equal(plan.fingerprint, fingerprint);
+  const plan = planOf(outDir);
+  // The same when what it had written is gone another way.
+  const classRef = db.doc(`classes/${plan.batches[0].classId}`);
+  const written = (await classRef.get()).data();
+  await classRef.delete();
+  const short = await everything();
+  assert.match(await refusalOf(run(plan, { outDir, resume: true })), /1 of the \d+ records that run had written are no longer there/);
+  assert.deepEqual(await everything(), short);
+  await classRef.set(written);
   assert.equal((await run(plan, { outDir, resume: true })).receipt.batchesWritten, 2);
   assert.equal(takeBack(outDir).go().status, 0);
   kept(before, await everything());
@@ -243,6 +278,11 @@ test('the undo takes only an --add run of this project whose plan holds the demo
   const written = fs.readFileSync(file, 'utf8');
   fs.writeFileSync(file, written.replace('"path": "grades/', '"path": "grades/1'));
   assert.match(undoTool(['--run', outDir]).stderr, /lists a record this tool never writes/);
+  // One of the first run's students added to it by hand, a place this tool does write.
+  const altered = JSON.parse(written);
+  altered.batches[0].docs.push({ path: 'grades/900000001', kind: 'student', data: (await db.doc('grades/900000001').get()).data() });
+  fs.writeFileSync(file, JSON.stringify(altered));
+  assert.match(undoTool(['--run', outDir]).stderr, /not as that run wrote it/);
   fs.writeFileSync(file, written.replace(`"district": "${DEMO}"\n        }`, `"district": "${FIRST}"\n        }`).replaceAll(/"district": "mathmaster-demo"/g, `"district": "${FIRST}"`));
   assert.match(undoTool(['--run', outDir]).stderr, /not the demo district's/);
 });

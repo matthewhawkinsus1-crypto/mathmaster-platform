@@ -8,7 +8,7 @@ import { standInDistrictTenancyForTest } from '../../functions/shared/districtTe
 import { CURRENT } from './helpers/wrappedFunctionsProof.mjs';
 
 const require = createRequire(import.meta.url);
-const { ANOTHER_DISTRICTS_RECORD, ASKED_OF_EVERYONE, recordsNamed, standInDistrictsReaderForTest } = require('../../functions/lib/administratorDistrict.js');
+const { ANOTHER_DISTRICTS_RECORD, ASKED_OF_EVERYONE, recordsNamed, refuseAnotherDistrictsRecords, standInDistrictsReaderForTest } = require('../../functions/lib/administratorDistrict.js');
 const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
 
 const STORED = { 'classes/mine': CURRENT, 'classes/theirs': 'district-elsewhere', 'grades/900000001': 'district-elsewhere', 'grades/1001': CURRENT, 'teacherDirectory/them@example.org': 'district-elsewhere' };
@@ -76,4 +76,20 @@ test('a very long list is read to its end: the last student named is judged as t
   const own = Array.from({ length: 900 }, (_, index) => `s${index}`);
   assert.equal((await call({ studentIds: own })).reads.length, 900);
   assert.deepEqual(await call({ studentIds: [...own, '900000001'] }).then(({ answer, ran }) => [answer, ran]), [REFUSED, false]);
+});
+
+test('the read asks the database for the district and nothing else of the record', async () => {
+  // firebase-admin/firestore, as functions/ loads it, answered here for the length of one check.
+  const place = createRequire(new URL('../../functions/lib/administratorDistrict.js', import.meta.url)).resolve('firebase-admin/firestore');
+  const kept = require.cache[place];
+  const calls = [];
+  const db = { doc: (path) => ({ path }), getAll: async (...asked) => { calls.push(asked); return [{ exists: true, data: () => ({ district: 'district-elsewhere' }) }, { exists: false }]; } };
+  require.cache[place] = { id: place, filename: place, loaded: true, exports: { getFirestore: () => db } };
+  try {
+    await assert.rejects(refuseAnotherDistrictsRecords({ data: { classId: 'theirs', studentId: 'nobody' }, district: CURRENT }), { code: 'permission-denied', message: ANOTHER_DISTRICTS_RECORD });
+  } finally {
+    if (kept) require.cache[place] = kept;
+    else delete require.cache[place];
+  }
+  assert.deepEqual(calls, [[{ path: 'classes/theirs' }, { path: 'grades/nobody' }, { fieldMask: ['district'] }]]);
 });

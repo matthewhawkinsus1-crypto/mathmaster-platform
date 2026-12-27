@@ -105,10 +105,10 @@ index 000000000..a3507c1fb
 +};
 diff --git a/scripts/lib/demoPeopleUndo.mjs b/scripts/lib/demoPeopleUndo.mjs
 new file mode 100644
-index 000000000..f7298f6f6
+index 000000000..43826454b
 --- /dev/null
 +++ b/scripts/lib/demoPeopleUndo.mjs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,145 @@
 +// TAKING BACK ONE --add RUN OF THE DEMO PEOPLE WRITER (scripts/undo-demo-people.mjs).
 +//
 +// It deletes exactly the staff records, classes, roster rows and id keys that run's own plan lists, and nothing else,
@@ -129,7 +129,7 @@ index 000000000..f7298f6f6
 +import { ADD_UNDONE_ACTION } from './demoPeopleAdding.mjs';
 +import {
 +  ALIAS_COLLECTION, AUDIT_COLLECTION, CLASS_COLLECTION, DEMO_DISTRICT_ID, DEMO_STUDENT_ID_RANGE, DemoPeopleRefused, JOURNAL_FILE, PLAN_FILE,
-+  ROSTER_COLLECTION, TEACHER_COLLECTION, TOOL_NAME, auditShape, sameAsPlanned,
++  ROSTER_COLLECTION, TEACHER_COLLECTION, TOOL_NAME, auditShape, sameAsPlanned, sha256, undoEntryPath,
 +} from './demoPeopleWriter.mjs';
 +import { DISTRICT_RECORDS_COLLECTION } from './districtRecordWriter.mjs';
 +import { canonicalJson, encodeFirestoreValue, walkDistrictData } from './districtExport.mjs';
@@ -162,6 +162,7 @@ index 000000000..f7298f6f6
 +  if (!plan || !Array.isArray(plan.batches)) return { plan: null, problems: [`--run ${runDir} holds no plan (${PLAN_FILE}).`] };
 +  const problems = [];
 +  if (plan.fingerprint !== journal.plan) problems.push('The plan and the journal in --run are not one run\'s.');
++  if (sha256(fs.readFileSync(path.join(runDir, PLAN_FILE), 'utf8')) !== journal.planFile) problems.push('The plan in --run is not as that run wrote it.');
 +  if (plan.project !== project || journal.project !== project) problems.push(`That run wrote to the project "${plan.project}", not "${project}".`);
 +  const docs = plan.batches.flatMap((batch) => batch.docs);
 +  if (plan.district !== DEMO_DISTRICT_ID || docs.some((doc) => doc.data?.[DISTRICT_FIELD] !== DEMO_DISTRICT_ID)) problems.push(`That plan is not the demo district's, "${DEMO_DISTRICT_ID}".`);
@@ -227,15 +228,16 @@ index 000000000..f7298f6f6
 +  return { problems, batches: batches.reverse(), counts, fingerprint, ids };
 +};
 +
-+/** Takes back what planUndo answered, one batch per class, the last first; then reads again for anything that named them meanwhile. */
-+export const runUndo = async ({ db, plan, undo, operatorEmail, serverTime, outDir, operator, tool, now = () => new Date() }) => {
++/** Takes back what planUndo answered, one batch per class, the last first; then reads again for anything that named them, and any
++ * sign-in account made for them, meanwhile. */
++export const runUndo = async ({ db, auth, plan, undo, operatorEmail, serverTime, outDir, operator, tool, now = () => new Date() }) => {
 +  if (undo.problems.length) throw new DemoPeopleRefused(undo.problems);
 +  const startedAt = now().toISOString();
 +  for (const { index, classId, docs } of undo.batches) {
 +    const write = db.batch();
 +    // Deleted only at the version judged: a record written since then fails the whole batch.
 +    for (const doc of docs) write.delete(db.doc(doc.path), { lastUpdateTime: doc.lastUpdateTime });
-+    write.create(db.doc(`${AUDIT_COLLECTION}/${UNDO_TOOL_NAME}-${plan.fingerprint}-${index + 1}`), {
++    write.create(db.doc(undoEntryPath(plan, index)), {
 +      ...auditShape({
 +        actorEmail: operatorEmail, action: ADD_UNDONE_ACTION, target: classId,
 +        details: { tool: UNDO_TOOL_NAME, plan: plan.fingerprint, records: docs.length },
@@ -247,13 +249,13 @@ index 000000000..f7298f6f6
 +  const after = await recordsNaming({ db, plan, ids: undo.ids });
 +  const receipt = {
 +    kind: 'mathmaster-demo-people-undo-receipt', tool, project: plan.project, district: plan.district, plan: plan.fingerprint, undo: undo.fingerprint,
-+    counts: undo.counts, startedAt, finishedAt: now().toISOString(), operatorName: operator, namedMeanwhile: after.naming,
++    counts: undo.counts, startedAt, finishedAt: now().toISOString(), operatorName: operator, namedMeanwhile: after.naming, accountsMeanwhile: await accountsOf({ auth, plan }),
 +  };
 +  fs.writeFileSync(path.join(outDir, UNDO_RECEIPT_FILE), `${JSON.stringify(receipt, null, 2)}\n`, { mode: 0o600 });
 +  return receipt;
 +};
 diff --git a/scripts/lib/demoPeopleWriter.mjs b/scripts/lib/demoPeopleWriter.mjs
-index f9935c8e9..f78e865ed 100644
+index f9935c8e9..e7316487b 100644
 --- a/scripts/lib/demoPeopleWriter.mjs
 +++ b/scripts/lib/demoPeopleWriter.mjs
 @@ -17,7 +17,10 @@
@@ -276,6 +278,15 @@ index f9935c8e9..f78e865ed 100644
  import { deploymentVouches } from './deploymentVouches.mjs';
  
  /** The one district this tool writes to (W1). Made up; not in the program's own list. */
+@@ -85,7 +89,7 @@ const canonical = (value) => {
+   if (isRecord(value)) return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
+   return JSON.stringify(value);
+ };
+-const sha256 = (text) => createHash('sha256').update(text).digest('hex');
++export const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+ 
+ /** An email in the one form the staff directory keys it by: functions/lib/auth.js normalizeEmail's rule (a test holds them equal). */
+ export const normalizeEmail = (value) => {
 @@ -132,8 +136,10 @@ export const auditShape = ({ actorEmail, action, target, details }, { at }) => (
   *     "teachers": ["teacher@demo.example.org", ...],
   *     "classes": [{ "name", "course", "courseLevel", "period", "teacher", "students": <count> }, ...] }
@@ -387,7 +398,7 @@ index f9935c8e9..f78e865ed 100644
    const counts = planCounts(plan);
    if (plan.teachers.length > DEMO_LIMITS.teachers) problems.push(`${plan.teachers.length} teachers: at most ${DEMO_LIMITS.teachers}.`);
    if (counts.classes > DEMO_LIMITS.classes) problems.push(`${counts.classes} classes: at most ${DEMO_LIMITS.classes}.`);
-@@ -453,7 +478,7 @@ const withServerTime = (value, serverTime) => {
+@@ -453,12 +478,15 @@ const withServerTime = (value, serverTime) => {
    return value;
  };
  
@@ -396,7 +407,15 @@ index f9935c8e9..f78e865ed 100644
    const temporary = `${file}.${process.pid}.tmp`;
    fs.writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
    fs.renameSync(temporary, file);
-@@ -477,6 +502,7 @@ export const receiptOf = ({ plan, journal, outcome, operator, tool }) => ({
+ };
+ 
++/** The log entry undo-demo-people.mjs writes when it takes a batch of `plan` back. */
++export const undoEntryPath = (plan, index) => `${AUDIT_COLLECTION}/undo-demo-people-${plan.fingerprint}-${index + 1}`;
++
+ /** The receipt: counts and facts, naming nobody (guard 14). */
+ export const receiptOf = ({ plan, journal, outcome, operator, tool }) => ({
+   kind: 'mathmaster-demo-people-receipt',
+@@ -477,9 +505,20 @@ export const receiptOf = ({ plan, journal, outcome, operator, tool }) => ({
    operatorName: operator,
    note: 'The rules deployed cannot be seen by this tool: it read the rules\' flag only. '
      + 'The audit entries it wrote name the demo teachers\' addresses and the made-up students, and the first district\'s administrator\'s audit screen (listAdminAuditLog) has no district filter yet: that administrator sees them until it gains one. '
@@ -404,25 +423,46 @@ index f9935c8e9..f78e865ed 100644
      + 'Its way back: the end mark, export and purge-district-data for the students, classes and staff records, then purge-district-accounts for the sign-in accounts.',
  });
  
-@@ -493,9 +519,11 @@ export const writePlan = async ({ db, plan, outDir, serverTime, resume = false,
++/** Why a cut-off run must not be finished: it was taken back, in whole or in part, or what it had written is gone. */
++const takenBackSince = async ({ db, plan, journal }) => {
++  const undone = await db.getAll(...plan.batches.map((batch) => db.doc(undoEntryPath(plan, batch.index))));
++  if (undone.some((snapshot) => snapshot.exists)) return ['That run has been taken back (undo-demo-people.mjs), in whole or in part: --resume would write half of it. Run --add again, from its dry run.'];
++  const committed = plan.batches.filter((batch) => journal.committed.includes(batch.index)).flatMap((batch) => batch.docs);
++  const stored = committed.length ? await db.getAll(...committed.map((doc) => db.doc(doc.path))) : [];
++  const missing = stored.filter((snapshot) => !snapshot.exists).length;
++  return missing ? [`${missing} of the ${committed.length} records that run had written are no longer there: --resume would write half of it. Nothing more was written.`] : [];
++};
++
+ /**
+  * Writes the plan, one batch per class, journaled. A batch already journaled is skipped. A batch whose
+  * documents are all there and equal to the plan (a crash between its commit and its journal line) is
+@@ -488,14 +527,19 @@ export const receiptOf = ({ plan, journal, outcome, operator, tool }) => ({
+ export const writePlan = async ({ db, plan, outDir, serverTime, resume = false, operator, tool, now = () => new Date() }) => {
+   const journalFile = path.join(outDir, JOURNAL_FILE);
+   let journal;
++  const planText = `${JSON.stringify(plan, null, 2)}\n`;
+   if (resume) {
+     journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
      if (journal.plan !== plan.fingerprint || journal.project !== plan.project) throw new DemoPeopleRefused(['The journal in --out is for another plan or project: --resume finishes the same run only.']);
++    const gone = await takenBackSince({ db, plan, journal });
++    if (gone.length) throw new DemoPeopleRefused(gone);
      journal.resumed = true;
    } else {
 -    journal = { kind: 'mathmaster-demo-people-journal', plan: plan.fingerprint, project: plan.project, district: plan.district, startedAt: now().toISOString(), committed: [] };
-+    journal = { kind: 'mathmaster-demo-people-journal', plan: plan.fingerprint, project: plan.project, district: plan.district, startedAt: now().toISOString(), committed: [], ...(plan.add ? { add: plan.add.facts } : {}) };
++    journal = { kind: 'mathmaster-demo-people-journal', plan: plan.fingerprint, project: plan.project, district: plan.district, startedAt: now().toISOString(), committed: [], ...(plan.add ? { add: plan.add.facts, planFile: sha256(planText) } : {}) };
    }
    writeJson(journalFile, journal);
-+  // undo-demo-people.mjs takes back exactly what this plan lists.
-+  if (plan.add) writeJson(path.join(outDir, PLAN_FILE), plan);
++  // undo-demo-people.mjs takes back exactly what this file lists, and only as it is written here (planFile above).
++  if (plan.add) fs.writeFileSync(path.join(outDir, PLAN_FILE), planText, { mode: 0o600 });
    for (const batch of plan.batches) {
      if (journal.committed.includes(batch.index)) continue;
      // eslint-disable-next-line no-await-in-loop
 diff --git a/scripts/undo-demo-people.mjs b/scripts/undo-demo-people.mjs
 new file mode 100644
-index 000000000..74e709f57
+index 000000000..f962fadd0
 --- /dev/null
 +++ b/scripts/undo-demo-people.mjs
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,91 @@
 +#!/usr/bin/env node
 +/*
 + * TAKES BACK ONE `write-demo-people.mjs --add` RUN, while nobody has used the people it added
@@ -503,7 +543,7 @@ index 000000000..74e709f57
 +let receipt;
 +try {
 +  receipt = await runUndo({
-+    db, plan: run.plan, undo, outDir, operatorEmail: normalizeEmail(value('--operator-email')), serverTime: firestoreValues().FieldValue.serverTimestamp(),
++    db, auth, plan: run.plan, undo, outDir, operatorEmail: normalizeEmail(value('--operator-email')), serverTime: firestoreValues().FieldValue.serverTimestamp(),
 +    operator: `${value('--operator')} (${machineUser() || 'unknown machine user'})`, tool: toolVersion('scripts/undo-demo-people.mjs'),
 +  });
 +} catch (error) {
@@ -513,6 +553,7 @@ index 000000000..74e709f57
 +console.log(JSON.stringify(receipt, null, 2));
 +console.log(`\nTAKEN BACK. Receipt in ${path.join(outDir, UNDO_RECEIPT_FILE)}.`);
 +if (Object.keys(receipt.namedMeanwhile).length) console.log('NOTE: a record written while this ran names one of them (namedMeanwhile above). Look at it by hand.');
++if (receipt.accountsMeanwhile) console.log(`NOTE: ${receipt.accountsMeanwhile} of them were given a sign-in account while this ran, and it is still there: remove it by hand.`);
 diff --git a/scripts/write-demo-people.mjs b/scripts/write-demo-people.mjs
 index 63046c938..21b1d141f 100644
 --- a/scripts/write-demo-people.mjs
@@ -630,10 +671,10 @@ index 63046c938..21b1d141f 100644
  let result;
 diff --git a/tests/integration/demoPeopleWriter/demoPeopleAdding.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleAdding.test.mjs
 new file mode 100644
-index 000000000..21bcad82d
+index 000000000..beae8fd4e
 --- /dev/null
 +++ b/tests/integration/demoPeopleWriter/demoPeopleAdding.test.mjs
-@@ -0,0 +1,248 @@
+@@ -0,0 +1,288 @@
 +// ADDING PEOPLE TO THE DEMO DISTRICT LATER, AND TAKING THEM BACK, ON THE EMULATORS (scripts/write-demo-people.mjs --add,
 +// scripts/undo-demo-people.mjs). Run through `npm run test:demo-people-writer:emulator`; it empties what it wrote.
 +//
@@ -643,7 +684,12 @@ index 000000000..21bcad82d
 +//   - the undo, by its own command line, leaves exactly what was there before, and one log entry for each class;
 +//   - the undo refuses once a record changed, another record names one of them, or one has a sign-in account;
 +//   - after an undo the same people can be added again, and taken back again;
-+//   - a record changed between the undo's read and its delete is not deleted.
++//   - a record changed between the undo's read and its delete is not deleted; an account made in between is reported;
++//   - a cut-off run that was taken back is not finished, nor one whose written records are gone;
++//   - the undo refuses a plan file that is not as the run wrote it, and a database it cannot judge to the end.
++//
++// The two shared documents every real project has (settings/classSchedule, disciplineStatus/form) are there
++// throughout: neither says a district, and the undo must still be able to judge every record.
 +
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -755,6 +801,8 @@ index 000000000..21bcad82d
 +  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
 +  // District one's own, with a class and an id that would mislead a careless count.
 +  await db.doc('classes/first-class-1').set({ name: 'Demo C', period: '3', status: 'active', teacherOfRecord: `three@${DOMAIN}`, district: FIRST });
++  await db.doc('settings/classSchedule').set({ periods: [] });
++  await db.doc('disciplineStatus/form').set({ ok: true });
 +  await db.doc('grades/123456').set({ classId: `${DEMO}-class-2`, district: FIRST });
 +});
 +test.after(empty);
@@ -825,6 +873,10 @@ index 000000000..21bcad82d
 +    await refused(new RegExp(`1 other record\\(s\\) in ${where.split('/')[0]} name one of these`)); // eslint-disable-line no-await-in-loop
 +    await db.doc(where).delete(); // eslint-disable-line no-await-in-loop
 +  }
++  // A record that does not say its district cannot be judged: it may be the demo's.
++  await db.doc('studentAssignmentOverrides/o1').set({ studentId: student });
++  await refused(/Not every record could be judged/);
++  await db.doc('studentAssignmentOverrides/o1').delete();
 +  for (const account of [{ uid: `student:${student}` }, { uid: 'teacher-five', email: `five@${DOMAIN}` }]) {
 +    await auth.createUser(account); // eslint-disable-line no-await-in-loop
 +    await refused(/1 of these people have a sign-in account/); // eslint-disable-line no-await-in-loop
@@ -835,10 +887,17 @@ index 000000000..21bcad82d
 +  assert.deepEqual(undo.problems, []);
 +  await db.doc(`grades/${student}`).update({ nickname: 'just now' });
 +  const before = await everything();
-+  await assert.rejects(runUndo({ db, plan, undo, operatorEmail: 'operator@example.org', serverTime: FieldValue.serverTimestamp(), outDir: tmp('race'), operator: 'T', tool: {} }));
++  await assert.rejects(runUndo({ db, auth, plan, undo, operatorEmail: 'operator@example.org', serverTime: FieldValue.serverTimestamp(), outDir: tmp('race'), operator: 'T', tool: {} }));
 +  assert.deepEqual(await everything(), before, 'the whole class stays');
 +  await db.doc(`grades/${student}`).update({ nickname: FieldValue.delete() });
-+  assert.equal(takeBack(outDir).go().status, 0);
++  // A sign-in account made between the undo's check and its delete: left alone, and said.
++  const second = await planUndo({ db, auth, plan });
++  assert.deepEqual(second.problems, []);
++  await auth.createUser({ uid: `student:${student}` });
++  const receipt = await runUndo({ db, auth, plan, undo: second, operatorEmail: 'operator@example.org', serverTime: FieldValue.serverTimestamp(), outDir: tmp('late'), operator: 'T', tool: {} });
++  await auth.deleteUser(`student:${student}`);
++  assert.deepEqual([receipt.accountsMeanwhile, receipt.namedMeanwhile], [1, {}]);
++  assert.match(undoTool(['--run', outDir]).stdout, /nothing to take back/);
 +});
 +
 +test('a cut-off --add run is finished from its journal with the same plan, or taken back as far as it got', async () => {
@@ -856,13 +915,30 @@ index 000000000..21bcad82d
 +    return outDir;
 +  };
 +  const before = await everything();
++  const planOf = (runDir) => {
++    const { add: facts, plan: fingerprint } = JSON.parse(fs.readFileSync(path.join(runDir, 'demo-people-journal.json'), 'utf8'));
++    const made = buildPlan({ input: readInput(JSON.stringify(input), { add: true }).input, project: PROJECT, operatorEmail: 'operator@example.org', add: facts });
++    assert.equal(made.fingerprint, fingerprint);
++    return made;
++  };
 +  const first = await cutOff();
 +  assert.equal(takeBack(first).go().status, 0);
-+  kept(before, await everything());
++  const takenBack = await everything();
++  kept(before, takenBack);
++  // Taken back: finishing it now would write the second class without its teacher's staff record or the first class.
++  assert.match(await refusalOf(run(planOf(first), { outDir: first, resume: true })), /has been taken back/);
++  assert.deepEqual(await everything(), takenBack);
++
 +  const outDir = await cutOff();
-+  const { add: facts, plan: fingerprint } = JSON.parse(fs.readFileSync(path.join(outDir, 'demo-people-journal.json'), 'utf8'));
-+  const plan = buildPlan({ input: readInput(JSON.stringify(input), { add: true }).input, project: PROJECT, operatorEmail: 'operator@example.org', add: facts });
-+  assert.equal(plan.fingerprint, fingerprint);
++  const plan = planOf(outDir);
++  // The same when what it had written is gone another way.
++  const classRef = db.doc(`classes/${plan.batches[0].classId}`);
++  const written = (await classRef.get()).data();
++  await classRef.delete();
++  const short = await everything();
++  assert.match(await refusalOf(run(plan, { outDir, resume: true })), /1 of the \d+ records that run had written are no longer there/);
++  assert.deepEqual(await everything(), short);
++  await classRef.set(written);
 +  assert.equal((await run(plan, { outDir, resume: true })).receipt.batchesWritten, 2);
 +  assert.equal(takeBack(outDir).go().status, 0);
 +  kept(before, await everything());
@@ -879,6 +955,11 @@ index 000000000..21bcad82d
 +  const written = fs.readFileSync(file, 'utf8');
 +  fs.writeFileSync(file, written.replace('"path": "grades/', '"path": "grades/1'));
 +  assert.match(undoTool(['--run', outDir]).stderr, /lists a record this tool never writes/);
++  // One of the first run's students added to it by hand, a place this tool does write.
++  const altered = JSON.parse(written);
++  altered.batches[0].docs.push({ path: 'grades/900000001', kind: 'student', data: (await db.doc('grades/900000001').get()).data() });
++  fs.writeFileSync(file, JSON.stringify(altered));
++  assert.match(undoTool(['--run', outDir]).stderr, /not as that run wrote it/);
 +  fs.writeFileSync(file, written.replace(`"district": "${DEMO}"\n        }`, `"district": "${FIRST}"\n        }`).replaceAll(/"district": "mathmaster-demo"/g, `"district": "${FIRST}"`));
 +  assert.match(undoTool(['--run', outDir]).stderr, /not the demo district's/);
 +});
