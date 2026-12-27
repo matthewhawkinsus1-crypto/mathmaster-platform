@@ -295,6 +295,32 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The administrator lane's recut (`claude/lane-demo-school-administrator` at `324b346d9`): TAKE, two fixes before the level switch goes on
+
+**The first set, on main `7205e19b49f0`: TAKE.** `TEACHER-RECORDS-READ-ONCE` and `WEEKLY-PLANNER-FROM-TEACHER-KIT-ON-MAIN` apply; tree `67a82589dded`, ledger 0, lint 0. Against the tree I audited this morning only a new test file and a note differ, so that verdict stands. Four faults planted in the planner patch, four caught.
+
+**The rest, on the fourth set** (tree `88e52fb3442d`): all thirteen patches apply in the page's order, every tree matches, ending at `1a41ea93fbbb`. Ledger 0, lint 0. Every hunk that is new since the last cut read, but for the five small patches, which I applied and did not read again.
+
+| Patch | Verdict |
+| --- | --- |
+| `EV-2`, `ABOVE-LEVEL-NEEDS-COURSE-LEVEL` | TAKE |
+| `ABOVE-LEVEL-IN-MY-MATH-PATH` (Q613), `REVIEW-AT-COURSE-LEVEL` (Q619) | TAKE. The first week, 10 January 2027, must still be ahead on the day of release |
+| `LEVELS-FILL-IN` | TAKE while the level switch is off; points 1 and 2 before it goes on |
+
+**My earlier points are closed.** Of 3,852 made-up weeks the rule reaches, none loses a retention check (200 did); only Challenges became review, and every week has as many sessions. The Learning Profile tab passes the class's first day. Moving from Home to Students or Analytics no longer stops the page: longest stop 80 ms, where it was about a second.
+
+**1. On a slow computer, every student's answer sends the screen back to "Counting".** Production build, 240 students, the processor slowed six times, three tries on each screen, every time: 42 students on Students went back to "Counting…"; the whole of Analytics was taken away for "Counting this work: 198 of 240 students so far" and put back after 0.2 to 1 second, so anything open or scrolled to there would be lost. At full speed it did not happen. The cause: after each answer every student arrives as a new object, and only as many as fit in one slice are compared at once. A student who has a count should keep showing it until the new one is ready.
+
+**2. One record that cannot be counted stops the counting for everyone after it.** If a student's count throws, `inSlices` neither goes on nor tells anyone. With ten waiting and the fifth failing, four were counted and six waited for good, so the screens would say "Counting…" without end. Tried on `inSlices` alone, not in the browser.
+
+**3. One fault no test catches:** letting the review that replaces a Challenge repeat a skill already in the week.
+
+**Off:** `LEVELS-FILL-IN` changes no built file (781 compared). With every patch, a student's Home is 1,272 bytes fewer and a teacher's 1,193 more; inside the budget.
+
+**Ran:** 3,157 platform tests in 305 files, 0 fail, 0 skipped. Twelve more faults planted, eleven caught. Counting only the lessons a student has answers in gives the same as counting with every lesson: 29 made-up students, 0 differ, though none of them had enough work for a level.
+
+**Not run:** the whole platform suite, the emulator suites, the lane's school of 165 students with up to 60 lessons, the new words at 390 wide or in dark.
+
 ### Demo district patches 6 to 11, recut on R2's final commit (`claude/lane-demo-district-rehearsal` at `1eafd117a`): TAKE
 
 The differences only, on R2 `4e2e566c76` (tree `f599d35b223c`). All six checksums match the README, and the tree afterwards is `701c998225a1`, as stated.
