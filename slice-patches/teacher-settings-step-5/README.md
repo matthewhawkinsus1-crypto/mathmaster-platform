@@ -4,8 +4,8 @@ The page: `docs/handoffs/lanes/teacher-settings-step-5.md`. Everything is behind
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: step 4's end tree) | | `2dc9c1267aaecb5f55e32e3965dfcc95b0d9ac07` |
-| `01-late-pass-choices.patch` | `052e36dfafe97a5542b23bf9f52c69f1019ba1d9047ee76cdc0c9c2c45cafe9b` | `5d7d75906225d1937677e2bccbe8f37ad2ba1ebc` |
+| (the base: step 4's end tree) | | `bfa99a2d91a7fb3be43a8a7bb68159115e2b58e5` |
+| `01-late-pass-choices.patch` | `052e36dfafe97a5542b23bf9f52c69f1019ba1d9047ee76cdc0c9c2c45cafe9b` | `ea2623a6370dd5b847615df0d17165eed34b97ed` |
 
 ## Before the switch is turned on
 

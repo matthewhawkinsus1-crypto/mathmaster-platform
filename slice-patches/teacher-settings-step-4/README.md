@@ -5,7 +5,7 @@ The page: `docs/handoffs/lanes/teacher-settings-step-4.md`. Everything is behind
 | Patch | sha256 | Tree |
 |---|---|---|
 | (the base: step 2's end tree) | | `9ca5d69e4a7290eaa1d0f6a611a90d666bfd05ee` |
-| `01-late-points.patch` | `fc282da640b42456a0f83062a8c0a145d471adf4dcbe1a77dacf6ed849f4069c` | `2dc9c1267aaecb5f55e32e3965dfcc95b0d9ac07` |
+| `01-late-points.patch` | `e692ff52b7a7ca4ac77c75c29b7149102547a4ee5f5483225adef3d042ce988d` | `bfa99a2d91a7fb3be43a8a7bb68159115e2b58e5` |
 
 ## Before the switch is turned on
 
@@ -29,6 +29,8 @@ Cut again after audit nine: a class's students are found by the one filter the p
 | Broken on purpose | 20 of 20 caught |
 | Switch ledger; lint | 0; no error |
 | Build, switch off | byte for byte step 2's, 779 files |
+
+One line joins the reviewed list in `gradesIndexExemptions.test.mjs`. That guard asks every read of student records to name its field, except the files on its list, and says "a new call site is a reviewed edit to this list". This patch adds the fourth such file.
 
 ## First load, gzip bytes
 
