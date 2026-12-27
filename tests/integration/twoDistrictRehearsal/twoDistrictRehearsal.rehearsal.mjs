@@ -250,7 +250,9 @@ const browserRead = async (firestore, docPath) => {
  * four on.
  */
 // (scopeJobWalks, on as shipped since release R6, is one of them: off today.)
-const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false });
+// Release R7 turned knownDistrictsFromRecords on as shipped: "today" names it off too, and the step that turns it
+// on does so by name, as it always did.
+const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
 let restoreSwitches = () => {};
 const switches = (set) => { restoreSwitches(); restoreSwitches = standInOver({ ...TODAY_SWITCHES, ...set }); };
 
@@ -584,44 +586,54 @@ test('3b. once B has a record, A\'s typed backfill is refused, naming the anchor
   saw('3b tools for A after B', { backfill: 'refused: names --district-from-anchors', claims: 'refused' });
 });
 
-test('3b2. the readiness report (read only): A ready after its backfill; B not ready, and exactly why', async () => {
+test('3b2. the readiness report (read only): A ready after its backfill; B ready since release R7 (known from its record); with the districts from the list only, B not ready, and exactly why', async () => {
   const readiness = (district) => {
     const run = tool('scripts/district-readiness.mjs', ['--district', district, '--project', PROJECT, '--json']);
     return { status: run.status, report: JSON.parse(run.stdout), stderr: run.stderr };
   };
   const before = await everything();
-  // The report judges this checkout's switches (line 9 included), not the test hook. Since release R1 the checkout
-  // stamps new records, so with two active districts line 9 (the scheduled jobs) is not ready, for A and for B,
-  // with exactly the switches' own rule's reasons (jobWalksReadiness). Since release R6 the checkout scopes the
-  // jobs' walks (scopeJobWalks on), so the rule no longer says that every pass walks every district's records
-  // (it did from R1 until R6: 'Stamping is on with 2 active districts, and scopeJobWalks is off: ...'); what is
-  // left is that the jobs do not list their districts from the records. Every other line of A's is ready or
-  // noted, as it was with stamping off in the checkout.
+  // The report judges this checkout's switches (line 9 included), not the test hook. From release R1 the checkout
+  // stamped new records, so with two active districts line 9 (the scheduled jobs) was not ready, for A and for B:
+  // until R6 because every pass walked every district's records, and from R6 until R7 because the jobs did not
+  // list their districts from the records ('2 districts are active, and knownDistrictsFromRecords is off: ...').
+  // Since release R7 the checkout learns the districts from their records (knownDistrictsFromRecords on), so the
+  // switches' rule for the scheduled jobs holds with two active districts, and line 9 reads ready. Every line of
+  // A's is ready or noted.
   assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
   assert.equal(DISTRICT_TENANCY.scopeJobWalks, true);
-  const SCHEDULED_JOBS = ['scheduled jobs', '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.'];
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
+  const notReady = (report) => report.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]);
   const forA = readiness(A);
-  assert.equal(forA.status, 1, forA.stderr);
-  assert.equal(forA.report.ready, false);
-  assert.deepEqual(forA.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS]);
+  assert.equal(forA.status, 0, forA.stderr);
+  assert.equal(forA.report.ready, true);
+  assert.deepEqual(notReady(forA.report), []);
+  assert.deepEqual([9].map((number) => { const line = forA.report.lines.find((entry) => entry.number === number); return [line.topic, line.status, line.why]; }), [['scheduled jobs', 'ready', 'the switches\' rule for the scheduled jobs holds (2 active districts)']]);
+  // B has a sound, active record, and nothing of its own yet. Since release R7 the server knows it from that
+  // record (line 8), and the scheduled jobs run for it: nothing stops it.
   const forB = readiness(B);
-  assert.equal(forB.status, 1);
-  const notReadyB = forB.report.lines.filter((entry) => entry.status === 'not ready');
-  // B has a sound, active record, and nothing of its own yet: what stops it is that the server does not know it,
-  // and, as for A, the scheduled jobs.
-  assert.deepEqual(notReadyB.map((entry) => [entry.topic, entry.why]), [[
-    'known to the server',
-    'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
-      + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)',
-  ], SCHEDULED_JOBS]);
+  assert.equal(forB.status, 0, forB.stderr);
+  assert.equal(forB.report.ready, true);
+  assert.deepEqual(notReady(forB.report), []);
+  const line8B = forB.report.lines.find((entry) => entry.number === 8);
+  assert.deepEqual([line8B.topic, line8B.status], ['known to the server', 'ready'], line8B.why);
   assert.equal(forB.report.lines.find((entry) => entry.topic === 'record').status, 'ready');
   assert.equal(forB.report.lines.find((entry) => entry.topic === `other record ${A}`).status, 'ready');
   assert.deepEqual(await everything(), before, 'the report wrote nothing');
 
-  // A second run, with knownDistrictsFromRecords on (the rehearsal lane's piece 5, through the test hook): the
-  // report's own library in this process, since the tool's process cannot be given a test switch. B's record is
-  // active, so the server knows B, and line 8 reads READY. The run above is unchanged. Line 9 still judges this
-  // checkout's switches (stamping on since release R1, knownDistrictsFromRecords off), as above.
+  // A second run, with knownDistrictsFromRecords OFF by name (release R7's undo; every release before R7), through
+  // the test hook: the report's own library in this process, since the tool's process cannot be given a test
+  // switch. The server then knows only the program's own list, and line 8 says so for B. Line 9 still judges this
+  // checkout's switches, as above.
+  switches({ stampNewWrites: true, issueDistrictClaim: true });
+  const listOnlyB = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: B, project: PROJECT }));
+  assert.deepEqual(notReady(listOnlyB), [[
+    'known to the server',
+    'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
+      + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)',
+  ]], 'with the districts from the list only, B is not known to the server');
+  assert.equal(listOnlyB.ready, false);
+  // And on, by name (as shipped since R7; the rehearsal lane's piece 5): B's record is active, so the server knows
+  // B, and line 8 reads READY.
   switches({ stampNewWrites: true, issueDistrictClaim: true, knownDistrictsFromRecords: true });
   let knownB;
   try {
@@ -631,8 +643,8 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
   }
   const line8 = knownB.lines.find((entry) => entry.number === 8);
   assert.deepEqual([line8.topic, line8.status], ['known to the server', 'ready'], line8.why);
-  assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS], 'with B known, only the scheduled jobs stop it');
-  assert.equal(knownB.ready, false);
+  assert.deepEqual(notReady(knownB), [], 'with B known, nothing stops it');
+  assert.equal(knownB.ready, true);
   // Line 23 for B (LINE23B, the switches lane's finding): the root administrator's staff record carries A, their
   // own, a sound active district. For B it is not judged: NOTED, never READY, and with claimRequired on as well
   // (before LINE23B it read NOT READY there, and could never clear: one administrator, one record). For A, READY.
@@ -655,7 +667,7 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
   assert.deepEqual(line23(requiredB), [ADMIN_TOPIC, 'noted', ELSEWHERE], 'claimRequired on: B does not judge the administrator');
   assert.deepEqual(line23(requiredA).slice(0, 2), [ADMIN_TOPIC, 'ready'], 'claimRequired on: A does, and it is ready');
   assert.deepEqual(await everything(), before, 'the second run wrote nothing either');
-  saw('3b2 readiness', { A: 'not ready: scheduled jobs', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'not ready: scheduled jobs (line 8 ready)' });
+  saw('3b2 readiness', { A: 'ready', B: 'ready (line 8 ready: known from its record since release R7)', BWithTheDistrictsFromTheListOnly: `not ready: ${notReady(listOnlyB).map(([topic]) => topic).join(', ')}` });
 });
 
 test('3c. onboarding B through the administrator\'s own tools: the teacher, the class and a student all land in district A', async () => {

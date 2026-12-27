@@ -49,7 +49,7 @@
  *                                  district, and refused (sign-in and grade triggers) once a second is known
  *                                  (functions/lib/districtRequest.js onlyKnownDistrict). READY at none; NOT READY
  *                                  with an R2 switch on or expected once a second district is known or being made,
- *                                  knownDistrictsFromRecords is on or expected, or one names another district;
+ *                                  or one names another district;
  *                                  else NOTED
  *  13. first links: classes and    from line 3's count: the classes and the class codes (classJoinCodes) without
  *      class codes                 a district. Under claimRequired a student's first Google link is judged by
@@ -100,7 +100,8 @@
  *                                  is on, else NOTED. Counts only.
  *  21. claimRequired only with     NOT READY when claimRequired will be on and requestDistrictFromAccount off.
  *      requestDistrictFromAccount
- *  22. assignments in no class     counted; once knownDistrictsFromRecords will be on, NOT READY while any of
+ *  22. assignments in no class     counted; once knownDistrictsFromRecords will be on and a second district is
+ *                                  known or being made, NOT READY while any of
  *                                  them carries no district, or while the rules' flag does not read enforced
  *                                  (the owner's choice (C), Q93: then each runs as its own district).
  *  23. the root administrator's    the root administrator's own staff record (teacherDirectory, found by the
@@ -645,10 +646,10 @@ export const readinessLines = (facts) => {
   // rowTeacherRefusal): a student in no class, or whose class and row do not name the same teacher, is in the one known
   // district until a second is known (unless something names another), and is refused from then on. So these are judged while the second is being
   // made: another district's record that is active or being set up (or in no state the server knows), a second
-  // district in the program's list, or knownDistrictsFromRecords on or expected.
+  // district in the program's list. knownDistrictsFromRecords on does not make a second: since release R7 one known
+  // district holds with it on (functions/lib/oneKnownDistrict.js).
   const secondDistrict = programDistrictIds().length > 1
-    || facts.others.some((entry) => entry?.found && !['suspended', 'ended'].includes(entry.status))
-    || (typeof expect.knownDistrictsFromRecords === 'boolean' ? expect.knownDistrictsFromRecords : facts.switches.tenancy?.knownDistrictsFromRecords === true);
+    || facts.others.some((entry) => entry?.found && !['suspended', 'ended'].includes(entry.status));
   const UNTIL_SECOND = 'Only one district is known, so they are taken as in it; as soon as a second is known they are refused, so none may be left before it is made';
 
   // 12. Students in no class. With an R2 switch on, a student's district is their class's
@@ -785,7 +786,7 @@ export const readinessLines = (facts) => {
   const flagEnforced = facts.rulesFlag?.exists === true && facts.rulesFlag.enforced === true;
   const noClassTopic = 'assignments in no class (before knownDistrictsFromRecords)';
   if (!inNoClassFacts) {
-    lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED, 'not counted'));
+    lines.push(line(22, noClassTopic, recordsKnown && secondDistrict ? READINESS.NOT_READY : READINESS.NOTED, 'not counted'));
   } else if (!inNoClassFacts.inNoClass) {
     lines.push(line(22, noClassTopic, READINESS.READY, `none of ${plural(inNoClassFacts.assignments, 'assignment')} is in no class`));
   } else {
@@ -797,10 +798,12 @@ export const readinessLines = (facts) => {
         inNoClassFacts.noDistrict ? `${inNoClassFacts.noDistrict === 1 ? 'one carries' : `${inNoClassFacts.noDistrict} carry`} no district (stamp them: scripts/backfill-district.mjs with --district, then count again)` : null,
         flagEnforced ? null : "the rules' flag does not read enforced (line 7)",
       ].filter(Boolean).join('; and ');
-      lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED,
-        `${counted}: with knownDistrictsFromRecords on, such an assignment runs as its own district only while the rules are enforced, and every trigger on one is refused otherwise `
+      // One district known: each is taken as that district's, with the switch on or off (release R7), so it is
+      // noted; it decides once a second district is known or being made.
+      lines.push(line(22, noClassTopic, recordsKnown && secondDistrict ? READINESS.NOT_READY : READINESS.NOTED,
+        `${counted}: ${secondDistrict ? '' : 'only one district is known, so each is taken as in it; once a second is known, '}with knownDistrictsFromRecords on, such an assignment runs as its own district only while the rules are enforced, and every trigger on one is refused otherwise `
         + '(its stale per-student fields are not absorbed into private storage, it is never stamped, its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). '
-        + `Before it goes on: ${missing} (docs/plans/2026-12-21-assignment-district-without-a-class.md)`));
+        + `Before a second district is made active: ${missing} (docs/plans/2026-12-21-assignment-district-without-a-class.md)`));
     }
   }
 

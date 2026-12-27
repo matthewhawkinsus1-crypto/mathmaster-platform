@@ -28,7 +28,7 @@ import { SECOND_DISTRICT } from './helpers/knownDistricts.mjs';
 
 const require = createRequire(import.meta.url);
 const {
-  ACCOUNT_RECORD_CACHE_LIMIT, STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_IN_NO_CLASS, STUDENT_ROSTER_DISAGREES, accountRecordsKeptForTest, standInAccountRecordReaderForTest, standInActiveRecordIdsForTest, standInRecordAnchorReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict,
+  ACCOUNT_RECORD_CACHE_LIMIT, STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_IN_NO_CLASS, STUDENT_ROSTER_DISAGREES, accountRecordsKeptForTest, standInAccountRecordReaderForTest, standInActiveRecordIdsForTest, standInRecordAnchorReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest,
 } = require('../../functions/lib/districtRequest.js');
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
 // claimRequired is on as shipped (release R5): the request wrapper asks which districts' records are active. None
@@ -86,14 +86,15 @@ const withReader = async (reader, run) => {
   }
 };
 /** requestDistrictFromAccount off, stood in: on as shipped since release R2. */
-// claimRequired (on as shipped since release R5) is stood in as off with it: R5's undo comes before R2's.
-const OFF = { requestDistrictFromAccount: false, claimRequired: false };
+// claimRequired (on as shipped since release R5) is stood in as off with it: R5's undo comes before R2's. So is
+// knownDistrictsFromRecords (on as shipped since release R7): R7's undo comes before both.
+const OFF = { requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false };
 /**
  * The request's district on, with claimRequired (on as shipped since release R5) stood in as off: what shipped from
  * R2 until R5. The cases under it hold that a caller, a record or a request that names no district is the current
  * district's; as shipped since R5 each of those is refused instead (the test "AS SHIPPED (release R5)" below).
  */
-const ON_BEFORE_R5 = { requestDistrictFromAccount: true, claimRequired: false };
+const ON_BEFORE_R5 = { requestDistrictFromAccount: true, claimRequired: false, knownDistrictsFromRecords: false };
 /** Callers' own records as they are before the backfill: none names a district (here, none is found). */
 const NO_RECORDS = () => recordsReader();
 /** What requestDistrict and callerDistrictId answer inside a callable wrapped for `auth`. */
@@ -101,9 +102,9 @@ const insideCallable = (auth) => withCallerDistrict('probe', (request) => ({
   asked: outcome(() => requestDistrict(request.auth)), today: outcome(() => callerDistrictId(request.auth)),
 }))({ auth, data: {} });
 
-test('as shipped (release R2) the request\'s district is from the account; knownDistrictsFromRecords is still off', () => {
+test('as shipped the request\'s district is from the account (release R2), and districts are known from their records (release R7)', () => {
   assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true);
-  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, false);
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
 });
 
 test('OFF: for each of the nine callers, inside a wrapped callable and outside any request, requestDistrict is callerDistrictId; nothing is read', async () => {
@@ -651,7 +652,23 @@ test('AS SHIPPED (release R5): a caller with this district\'s label, or whose ow
   // district's, and a job's pass is its district's.
   const fromTrigger = await withRecordDistrict('probe', async () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ a: 1 }) } });
   assert.deepEqual(fromTrigger, { district: CURRENT });
-  const fromJob = [];
-  await withEachDistrict('probe', undefined, () => { fromJob.push(outcome(() => requestDistrict())); })({});
-  assert.deepEqual(fromJob, [{ district: CURRENT }]);
+  // SINCE RELEASE R7 (knownDistrictsFromRecords on, no switch stood in) a job told no list reads its districts from
+  // the records: with the current district's record active and valid (what R7's release requires first), one pass,
+  // the current district's, as before.
+  let restoreProfiles = standInDistrictRecordProfilesForTest(async () => ({ [CURRENT]: {} }));
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+  try {
+    const fromJob = [];
+    await withEachDistrict('probe', undefined, () => { fromJob.push(outcome(() => requestDistrict())); })({});
+    assert.deepEqual(fromJob, [{ district: CURRENT }]);
+    // And with NO active record for the current district, the job's run fails and no pass runs: R7's own hazard.
+    restoreProfiles();
+    restoreProfiles = standInDistrictRecordProfilesForTest(async () => ({}));
+    const ran = [];
+    await assert.rejects(withEachDistrict('probe', undefined, () => { ran.push(1); })({}), new RegExp(`No active, valid district record for ${CURRENT}, of the program's own list; no district's pass was run\\.`));
+    assert.deepEqual(ran, []);
+  } finally {
+    restoreProblems();
+    restoreProfiles();
+  }
 });

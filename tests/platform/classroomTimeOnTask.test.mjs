@@ -28,8 +28,15 @@ import assert from 'node:assert/strict';
 import { PERMISSION_DENIED, fakeGoogle, passbackFirestore, requireFromFunctions, writeGrades } from './helpers/sectionPassbackHarness.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { noDistrictRecords } from './helpers/knownDistricts.mjs';
+import { standInOver } from './helpers/claimNotRequired.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+
+// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
+// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
+// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
+// measured).
+test.after(standInDistrictsFromTheList());
 
 const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
 const { trackerChangedBeyondTimeOnTask } = requireFromFunctions('./lib/classroomTrackerChange.js');
@@ -133,7 +140,7 @@ test('as shipped (R2): a time-only write to a grade with no district stamps it o
   const section = await runOnce({ grades: unstamped, change: timeOnly, triggers: ['section'] });
   assert.deepEqual([section.db.reads, section.db.writes, section.google.calls], [[], [], []]);
   // With both R2 switches off (the undo): nothing read, sent or written, as before R2.
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  const restore = standInOver({ issueDistrictClaim: false, requestDistrictFromAccount: false });
   try {
     const off = await runOnce({ grades: unstamped, change: timeOnly, triggers: ['whole'] });
     assert.deepEqual([off.db.reads, off.db.writes, off.google.calls], [[], [], []]);

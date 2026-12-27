@@ -156,7 +156,7 @@ test.before(async () => {
   firstDistrictAtStart = await firstDistrictDocs();
 });
 
-test('the command line, with this checkout\'s switches as shipped, refuses and writes nothing', async () => {
+test('the command line, with this checkout\'s switches as shipped (release R7: every switch the tool asks for is on), is not refused for a switch, and its dry run writes nothing to the database', async () => {
   const before = await dump();
   const work = tmp('cli');
   const input = path.join(work, 'input.json');
@@ -167,17 +167,15 @@ test('the command line, with this checkout\'s switches as shipped, refuses and w
     'scripts/write-demo-people.mjs', '--input', input, '--project', PROJECT, '--confirm-project', PROJECT,
     '--operator-email', 'operator@example.org', '--readiness', readiness, '--out', path.join(work, 'out'),
   ], { cwd: repo, encoding: 'utf8', env: { ...process.env } });
-  assert.equal(result.status, 1, result.stderr);
-  // Release R5 turned claimRequired on, so the tool no longer names it (before R5 its first reason was
-  // "claimRequired is off in this checkout"; tests/platform/demoPeopleWriter.test.mjs holds that with the switch
-  // stood in as off). Release R6 turned scopeJobWalks on, so it no longer names that either. It still refuses,
-  // for the scheduled jobs' rule for two districts: the districts are not yet listed from their records (R7 is
-  // not on).
-  assert.doesNotMatch(result.stderr, /claimRequired is off in this checkout/);
-  assert.doesNotMatch(result.stderr, /scopeJobWalks is off/);
-  assert.match(result.stderr, /REFUSED\. Nothing was written:/);
-  assert.match(result.stderr, /The scheduled jobs' rule for two districts says: 2 districts are active, and knownDistrictsFromRecords is off/);
-  assert.equal(fs.existsSync(path.join(work, 'out', 'demo-people-plan.json')), false, 'a refused dry run writes no plan');
+  // Release R5 turned claimRequired on, R6 scopeJobWalks and R7 knownDistrictsFromRecords: the tool's own rule
+  // (scripts/lib/demoPeopleWriter.mjs switchProblems) names none of them any more, and the scheduled jobs' rule
+  // for two districts is met. Before R7 this run was refused, "2 districts are active, and
+  // knownDistrictsFromRecords is off"; tests/platform/demoPeopleWriter.test.mjs holds each refusal with its
+  // switch stood in as off. The dry run still writes nothing to the database.
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stderr, /REFUSED/);
+  assert.doesNotMatch(result.stderr, /is off in this checkout|knownDistrictsFromRecords is off|scopeJobWalks is off/);
+  assert.equal(fs.existsSync(path.join(work, 'out', 'demo-people-plan.json')), true, 'the dry run writes its plan');
   assert.deepEqual(await dump(), before);
 });
 

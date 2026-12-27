@@ -48,7 +48,14 @@ after(noDistrictRecords());
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serverRequire = createRequire(path.join(root, 'functions/lib/sharedSettings.js'));
 const wrapper = serverRequire('./sharedSettings.js');
-const { withCallerDistrict, withRecordDistrict } = serverRequire('./districtRequest.js');
+const { standInDistrictRecordProfilesForTest, withCallerDistrict, withRecordDistrict } = serverRequire('./districtRequest.js');
+// SINCE RELEASE R7 (knownDistrictsFromRecords on as shipped) the wrapper reads the active district records'
+// profiles before each wrapped request, through firebase-admin, which has no app in a unit test (the read would
+// fail, be logged, and the districts known before kept). Here it reads this instead, every read counted: no
+// district beyond the checked-in list has an active record, as today. The cases that stand the switch in as off
+// (R7's undo) hold that nothing is read at all.
+const recordProfileReads = { count: 0 };
+standInDistrictRecordProfilesForTest(async () => { recordProfileReads.count += 1; return {}; });
 const logger = serverRequire('firebase-functions/logger');
 
 // ---------------------------------------------------------------------------------------------------------
@@ -262,8 +269,10 @@ test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets
   await wrapper.sharedSettingsBound();
   assert.notEqual(districtTenancy().readDistrictSettings, true, 'shipped off');
   assert.equal(districtTenancy().dualWriteDistrictSettings, true, 'shipped on (release R1)');
-  // R2's two switches (on as shipped since release R2) named off as well: every switch off, as the title says.
-  const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
+  // R2's two switches (on as shipped since release R2) named off as well, and R7's (knownDistrictsFromRecords, on
+  // as shipped since release R7): every switch off, as the title says.
+  const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false };
+  const readsBefore = recordProfileReads.count;
   const conditions = [
     ['the dual write set false, in a district\'s request', (run) => withSwitches({ ...BEFORE_R2, dualWriteDistrictSettings: false }, () => inDistrict('district-a', run))],
     ['the dual write set false, outside any request', (run) => withSwitches({ ...BEFORE_R2, dualWriteDistrictSettings: false }, run)],
@@ -283,6 +292,7 @@ test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets
       assert.deepEqual([lines.info, lines.warn, lines.error], [[], [], []], 'nothing logged');
     }
   }
+  assert.equal(recordProfileReads.count, readsBefore, 'with knownDistrictsFromRecords off the district records are never read');
 });
 
 test('AS SHIPPED (dual write on, read off): every read is today\'s; every write is one batch of the current district\'s copy and the shared document', async () => {
@@ -300,13 +310,15 @@ test('AS SHIPPED (dual write on, read off): every read is today\'s; every write 
     // comes before R2's. Outside any request it decides alone: off, the current district, as from R2 until R5; as
     // shipped, once a second district is known there is no district, and the write is refused; while one is known, a
     // sign-in with no label is that district's; those are the last assertions of this test.)
-    ['before R2, in a district\'s request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false }, () => inDistrict('district-a', run)), current],
-    ['before R2, outside any request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false }, run), current],
+    // (knownDistrictsFromRecords, on as shipped since release R7, is stood in as off with them: R7's undo comes first.)
+    ['before R2, in a district\'s request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false }, () => inDistrict('district-a', run)), current],
+    ['before R2, outside any request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false }, run), current],
     ['as shipped, in the current district\'s request', (run) => inDistrict(current, run), current],
     ['with R5 off, outside any request', (run) => withSwitches({ claimRequired: false }, run), current],
     ['as shipped, in another district\'s request', (run) => inDistrict('district-a', run), 'district-a'],
   ];
   let writes = 0;
+  const readsBefore = recordProfileReads.count;
   for (const reference of serverReferences()) {
     for (const [condition, around, district] of conditions) {
       const db = recordingDb();
@@ -333,6 +345,9 @@ test('AS SHIPPED (dual write on, read off): every read is today\'s; every write 
       assert.deepEqual([lines.info, lines.warn, lines.error], [[], [], []], 'nothing logged');
     }
   }
+  // What release R7 adds, as shipped: the wrapper's own read of the district records before each wrapped request
+  // (the two "in a district's request" conditions that stand no switch in); the settings calls above are unchanged.
+  assert.ok(recordProfileReads.count - readsBefore >= 2 * serverReferences().length, 'R7: the district records are read before each wrapped request');
   assert.equal(writes, conditions.length * serverReferences().filter(({ op }) => op === 'set').length);
   assert.ok(writes > 0, 'the server\'s writes were run');
   // As shipped since release R5, once a second district is known, outside any request: a write has no district to be

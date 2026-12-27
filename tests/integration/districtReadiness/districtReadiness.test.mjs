@@ -139,7 +139,7 @@ test.before(async () => {
   await auth.setCustomUserClaims(PEOPLE.student.uid, { role: 'student', studentId: PEOPLE.student.studentId, district: CURRENT });
 });
 
-test('1. the current district before it is ready: exit 1, and each line says exactly why', async () => {
+test('1. the current district before it is ready: exit 1, and each line says exactly why; with knownDistrictsFromRecords expected on, lines 12 and 19 are noted while one district is known and not ready once a second is being made', async () => {
   const before = await everything();
   const text = run(['--district', CURRENT, '--project', PROJECT]);
   assert.equal(text.status, 1, text.stderr);
@@ -161,25 +161,40 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
   assert.equal(lines['switches (this checkout)'].status, 'noted');
   // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout; release R2: issueDistrictClaim and
-  // requestDistrictFromAccount on as well; release R5: claimRequired on; release R6: scopeJobWalks on; the rest off. (The tool reads the checkout's
+  // requestDistrictFromAccount on as well; release R5: claimRequired on; release R6: scopeJobWalks on; release R7: knownDistrictsFromRecords on; the rest off. (The tool reads the checkout's
   // switches: no stand-in reaches it.)
   assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: stampNewWrites on, issueDistrictClaim on, .*requestDistrictFromAccount on, .*refuseInactiveDistrict off, readDistrictSettings off, dualWriteDistrictSettings on[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
-  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'claimRequired', 'requestDistrictFromAccount', 'dualWriteDistrictSettings', 'scopeJobWalks']);
+  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'claimRequired', 'requestDistrictFromAccount', 'knownDistrictsFromRecords', 'dualWriteDistrictSettings', 'scopeJobWalks']);
   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
   // 12: the student record in no class, and the one whose class no longer exists. Noted while one district is known, R2's switches on or not:
-  // the server takes it as in that district. Not ready before knownDistrictsFromRecords, which makes a second one known.
+  // the server takes it as in that district, with knownDistrictsFromRecords expected on too (release R7). Not ready once a second district is known or
+  // being made (below, with a second record).
   // The connection check is in no class too, and is not counted: it is no student.
   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['noted', '2 student records are in no class, counting 1 whose class no longer exists. Only one district is known, so they are taken as in it; as soon as a second is known they are refused, so none may be left before it is made']);
-  assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'knownDistrictsFromRecords=true']).report)['grades in no class'].status, 'not ready');
+  const oneKnown = byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'knownDistrictsFromRecords=true']).report);
+  assert.deepEqual([oneKnown['grades in no class'].status, oneKnown['grades in no class'].why], ['noted', lines['grades in no class'].why]);
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
   // 19: of the six student records, the three in this district's classes not naming their class's teacher, one of each
   // reason, counts only. Noted while one district is known, as line 12: the server serves them. The one in
   // no class, the one naming a class not there and the one naming its teacher in other letters are not counted.
   const LINE_19_WHY = '3 student records in a class of this district do not name their class\'s teacher of record (1 names no teacher; 1 is in a class with no teacher of record; 1 names a teacher other than its class\'s). Only one district is known, so they are taken as in it; as soon as a second is known they are refused, so none may be left before it is made. Correct each record, or explain it. Student records in no class are line 12\'s';
   assert.deepEqual([lines[LINE_19].number, lines[LINE_19].status, lines[LINE_19].why], [19, 'noted', LINE_19_WHY]);
-  assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'knownDistrictsFromRecords=true']).report)[LINE_19].status, 'not ready');
+  assert.deepEqual([oneKnown[LINE_19].status, oneKnown[LINE_19].why], ['noted', LINE_19_WHY]);
+  // A second district being made (its record, written past the record tools as test 10 does, in setup): both are not
+  // ready. The record is taken away again, so the rest of this case reads one district.
+  const second = buildDistrictProfile('readiness-second-being-made', { name: 'Second', shortName: 'Second', state: 'TX' });
+  const writes = districtRecordWrites(second);
+  try {
+    await seedEmulator(db, Object.fromEntries(writes.map((entry) => [entry.path, entry.data])), { project: PROJECT });
+    await db.doc(`${writes[0].path.split('/')[0]}/${second.id}`).update({ status: 'setup' });
+    const twoKnown = byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'knownDistrictsFromRecords=true']).report);
+    assert.deepEqual([twoKnown['grades in no class'].status, twoKnown['grades in no class'].why], ['not ready', '2 student records are in no class, counting 1 whose class no longer exists, and a second district is known or being made: while issueDistrictClaim or requestDistrictFromAccount is on, such a student cannot sign in and the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) do not run for them. Put each in a class']);
+    assert.deepEqual([twoKnown[LINE_19].status, twoKnown[LINE_19].why], ['not ready', '3 student records in a class of this district do not name their class\'s teacher of record (1 names no teacher; 1 is in a class with no teacher of record; 1 names a teacher other than its class\'s): while issueDistrictClaim or requestDistrictFromAccount is on, each such student\'s sign-in is refused "unavailable". Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s']);
+  } finally {
+    for (const entry of [...writes].reverse()) await db.doc(entry.path).delete(); // eslint-disable-line no-await-in-loop
+  }
   assert.ok(text.stdout.includes(`19. ${LINE_19}: ${LINE_19_WHY}\n`), text.stdout);
   // Another district's report does not count this district's rows (none of its classes, and no class without a district holds a row).
   assert.deepEqual([byTopic(json(['--profile', FIXTURE, '--project', PROJECT]).report)[LINE_19].status], ['ready']);

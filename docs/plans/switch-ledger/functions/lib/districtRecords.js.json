@@ -1,4 +1,6 @@
 [
+{"key":"0b4b9102e0eb2b1f","at":"+24","box":"c","what":"R7: comment only, the reader is loaded behind one switch that is on and one that is off; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
 {"key":"456650ddf1caaafe","at":"+29,3","box":"c","what":"R2: the comment on what loads this reader (onlyKnownDistrict too); a comment only"},
-{"key":"9042bbc0e41c5cb7","at":"+24","box":"c","what":"R2: the comment on what loads this reader (onlyKnownDistrict too); a comment only"}
+{"key":"9042bbc0e41c5cb7","at":"+24","box":"c","what":"R2: the comment on what loads this reader (onlyKnownDistrict too); a comment only"},
+{"key":"97fe2df747de1718","at":"+29,9","box":"c","what":"R7: comment only, who calls the reader; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"}
 ]

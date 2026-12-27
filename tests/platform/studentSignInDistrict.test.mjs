@@ -22,16 +22,22 @@
 //     a class naming none is refused in the class's words, with R5 on or off,
 //     having written nothing, and while one is known it is that district's.
 //     The R2 cases stand claimRequired in as off (R5's undo).
+//   - AS SHIPPED SINCE RELEASE R7 (knownDistrictsFromRecords on): the wrapper
+//     reads the active district records before the sign-in decides anything
+//     ("query districts", one read, which a server instance keeps a minute;
+//     here every sign-in is a fresh instance, so every one shows it). It is
+//     the first call; every call after it, and every answer, is as R5
+//     shipped. The earlier cases stand the switch in as off (R7's undo).
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-import { DISTRICT_FIELD, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 import { standInOver } from './helpers/claimNotRequired.mjs';
 import { CALLERS, CURRENT, TEACHER, UNKNOWN, modulesOf, stateAfter } from './helpers/wrappedFunctionsProof.mjs';
-import { SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
+import { SECOND_DISTRICT, SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const STUDENT_ID = '1500101';
@@ -202,7 +208,9 @@ const BEFORE = Object.freeze({
 });
 
 // The two switches release R2 turned on, stood in as off: as shipped before R2, when BEFORE was recorded.
-const BEFORE_R2 = Object.freeze({ requestDistrictFromAccount: false, issueDistrictClaim: false, claimRequired: false });
+// Release R7's one switch, stood in as off: what shipped until R7, and R7's undo.
+const BEFORE_R7 = Object.freeze({ knownDistrictsFromRecords: false });
+const BEFORE_R2 = Object.freeze({ requestDistrictFromAccount: false, issueDistrictClaim: false, claimRequired: false, ...BEFORE_R7 });
 
 test('OFF: every PIN sign-in case makes exactly the database and sign-in calls it made before, in the same order, with the same answer', async () => {
   const restore = standInDistrictTenancyForTest(BEFORE_R2);
@@ -247,7 +255,7 @@ test('ON: a student whose roster record names a district the platform does not k
     const all = await casesIn(UNKNOWN, classDistrict);
     // issueDistrictClaim is named off: R2 ships it on, and this case is the request's district without it.
     // eslint-disable-next-line no-await-in-loop
-    await withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, issueDistrictClaim: false }, async () => {
+    await withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, issueDistrictClaim: false, ...BEFORE_R7 }, async () => {
       for (const label of ['first time, with the class code', 'again, with the PIN', 'again, a wrong PIN']) {
         const [data, seed] = all[label];
         // eslint-disable-next-line no-await-in-loop
@@ -278,9 +286,9 @@ const todaysDistrict = async (all = null) => {
 };
 
 test('ON, today\'s district: the decision reads first, then the sign-in makes the calls it always made; what it writes carries the current district', () => (
-  withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, claimRequired: false }, () => todaysDistrict())));
+  withSwitches({ requestDistrictFromAccount: true, stampNewWrites: true, claimRequired: false, ...BEFORE_R7 }, () => todaysDistrict())));
 
-test('WITH R5 OFF (release R2; only claimRequired stood in as off), today\'s district: the same as with the switch stood in as on', () => withSwitches({ claimRequired: false }, async () => {
+test('WITH R5 OFF (release R2; claimRequired stood in as off, and R7\'s switch), today\'s district: the same as with the switch stood in as on', () => withSwitches({ claimRequired: false, ...BEFORE_R7 }, async () => {
   // The decision's reads, exactly: the alias, then the roster row it names; then the calls of before.
   const [data, seed] = (await cases())['again, a wrong PIN'];
   const run = await signIn(data, seed);
@@ -288,21 +296,36 @@ test('WITH R5 OFF (release R2; only claimRequired stood in as off), today\'s dis
   await todaysDistrict();
 }));
 
-test('AS SHIPPED (release R5, no stand-in): a roster record naming the current district signs in with the calls of before; one naming none signs in by its class; a class naming none is refused before anything is written once a second district is known, and is that district\'s while one is', async () => {
+/**
+ * What release R5 ships, which R7 keeps: a roster record naming the current district signs in with the calls of
+ * before; one naming none signs in by its class; a class naming none is refused before anything is written once a
+ * second district is known, and is that district's while one is. `first` is what the wrapper itself reads before
+ * the sign-in decides anything: nothing as R5 shipped, the district records as R7 ships. `districts` are the
+ * district records in the database; `firstBesideSecond` is what the wrapper reads first where a second district's
+ * record is active too (as R7 ships, that record and its policy are read with the rest).
+ */
+const asR5Ships = async (first = [], districts = {}, firstBesideSecond = first) => {
+  const withDistricts = (all) => Object.fromEntries(Object.entries(all).map(([label, [data, seed]]) => [label, [data, { ...seed, ...districts }]]));
   assert.equal(districtTenancy().claimRequired, true, 'claimRequired is on, as release R5 ships it');
   // Stamped (what the backfill leaves): the decision's reads, then the calls of before, as with R5 off.
   // The three cases of a student who IS on the roster. An ID that is not on the roster is answered differently
   // with claimRequired on; that is a fault found cutting R5, written up with its failing test in
   // slice-patches/r5-fault/ on the lane's branch, and is not pinned here as if it were meant.
-  const stamped = Object.fromEntries(Object.entries(await casesIn(CURRENT)).filter(([label]) => !label.startsWith('not on the roster')));
+  const stamped = Object.fromEntries(Object.entries(withDistricts(await casesIn(CURRENT))).filter(([label]) => !label.startsWith('not on the roster')));
   assert.deepEqual(Object.keys(stamped), ['first time, with the class code', 'again, with the PIN', 'again, a wrong PIN']);
   const [data, seed] = stamped['again, a wrong PIN'];
   const run = await signIn(data, seed);
-  assert.deepEqual(run.calls, [`get studentAliases/${STUDENT_ID}`, `get grades/${STUDENT_ID}`, ...BEFORE['again, a wrong PIN'].calls]);
+  assert.deepEqual(run.calls, [...first, `get studentAliases/${STUDENT_ID}`, `get grades/${STUDENT_ID}`, ...BEFORE['again, a wrong PIN'].calls]);
   await todaysDistrict(stamped);
+  for (const [label, [caseData, caseSeed]] of Object.entries(stamped)) {
+    // eslint-disable-next-line no-await-in-loop
+    const each = await signIn(caseData, caseSeed);
+    assert.deepEqual(each.calls.slice(0, first.length), first, `${label}: what the wrapper reads first`);
+    assert.deepEqual(each.calls.filter((call) => /^(query|get) districts(\/|$)/.test(call)), first, `${label}: the district records are read then, and not again`);
+  }
   // A roster record naming none, in a class of the current district: the student's district is their class's
   // (studentRecordFromClass, release R2), so R5 refuses nobody here; they sign in with the calls of before.
-  const bare = await cases();
+  const bare = withDistricts(await cases());
   for (const label of ['first time, with the class code', 'again, with the PIN']) {
     // eslint-disable-next-line no-await-in-loop
     const signedIn = await signIn(...bare[label]);
@@ -324,7 +347,8 @@ test('AS SHIPPED (release R5, no stand-in): a roster record naming the current d
       assert.deepEqual(refused.answer, { refused: `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}` }, label);
       assert.deepEqual(refused.calls.filter((call) => WRITE.test(call)), [], `${label}: nothing written`);
       assert.deepEqual(refused.auth, [], `${label}: no sign-in account touched`);
-      assert.equal(refused.calls[0], `get studentAliases/${STUDENT_ID}`, `${label}: the decision is the first thing it does`);
+      assert.equal(refused.calls[firstBesideSecond.length], `get studentAliases/${STUDENT_ID}`, `${label}: the decision is the first thing it does`);
+      assert.deepEqual(refused.calls.slice(0, firstBesideSecond.length), firstBesideSecond, `${label}: after what the wrapper reads first`);
     }
   }
   // While one district is known, a class naming none is that district's: the same answers and calls as a stamped one,
@@ -334,6 +358,20 @@ test('AS SHIPPED (release R5, no stand-in): a roster record naming the current d
   )));
   assert.deepEqual(Object.keys(alone), ['first time, with the class code', 'again, with the PIN', 'again, a wrong PIN']);
   await todaysDistrict(alone);
+};
+
+test('AS R5 SHIPPED (claimRequired on; R7\'s switch stood in as off, its undo): a roster record naming the current district signs in with the calls of before; one naming none signs in by its class; a class naming none is refused before anything is written once a second district is known, and is that district\'s while one is', () => (
+  withSwitches(BEFORE_R7, () => asR5Ships())));
+
+test('AS SHIPPED (release R7, no switch stood in): the district records are read first (one query; with the current district\'s record active, that record and its policy too); after that every call and every answer is as R5 shipped', async () => {
+  assert.equal(districtTenancy(), DISTRICT_TENANCY, 'no switch is stood in');
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
+  const second = [`get districts/${SECOND_DISTRICT}`, `get districts/${SECOND_DISTRICT}/settings/policy`];
+  await asR5Ships(['query districts'], {}, ['query districts', ...second]);
+  // The current district's record active (what R7's release requires first, for the scheduled jobs): the reader
+  // builds its profile from the record and its policy document, two more reads, kept the same minute.
+  const current = [`get districts/${CURRENT}`, `get districts/${CURRENT}/settings/policy`];
+  await asR5Ships(['query districts', ...current], { [`districts/${CURRENT}`]: { status: 'active', name: 'The current district' } }, ['query districts', ...second, ...current]);
 });
 
 test('ON, two districts through the test hook: a district B student\'s PIN sign-in writes everything in district B, a wrong PIN\'s count included', async () => {

@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
+import { seedCurrentDistrictRecord } from './support/currentDistrictRecord.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
@@ -98,6 +99,8 @@ const stopAt = (path) => {
 };
 
 before(async () => {
+  // The scheduled job runs for the districts the records name (release R7).
+  await seedCurrentDistrictRecord(db);
   await Promise.all([A, B].map((email) => db.collection('teacherDirectory').doc(email).set({ email, active: true })));
   await db.collection('classes').doc(CLASS_A).set(classFields(CLASS_A, A));
   await db.collection('classes').doc(CLASS_B).set(classFields(CLASS_B, B));
