@@ -1021,9 +1021,37 @@ Folder `slice-patches/student-screens/on-main-7205e19b/`. Base: main `7205e19b49
 
 **The check edited, in 20:** `tests/platform/assignmentAverageSecureAtMost.test.mjs`, `const MAIN`, from `d05b4b69c197a0703b23ff8a48295ed07112d2ee0d7f392bce0750d4a7d08ad8` to `8ea8843ed5194a060074dcade6b6077b0deb51583952e67419d4f0d9fdc0972a`. It is a fingerprint of what 600 made-up students are told. Both outputs compared in full: three sentences differ, by practise/practice alone. Green with it, red for one wrong letter. The old patch 20 (`1cefc7bcc2e6`) turned it red and this lane's nearby tests of 26 December did not include it; the student-polish audit found it.
 
-**Unit tests:** the whole suite on `75540ee679c3`, 27,143 of 27,145, 0 fail, 2 skipped; every test that reaches a changed file on `10136be85c7a`, 15,171 of 15,171; near tests on `c85384a0f26f`, 3,313 of 3,313. **No browser job has run on these trees.**
+**Unit tests:** the whole suite on `75540ee679c3`, 27,143 of 27,145, 0 fail, 2 skipped; every test that reaches a changed file on `10136be85c7a`, 15,171 of 15,171; near tests on `c85384a0f26f`, 3,313 of 3,313. Browser jobs: ten, on row 60's tree, which contains the approved patches; see below. None on the trees with the waiting patches.
 
 **Audit, 27 December, 09:24 UTC:** 11, 16 and 20 TAKE; 24, 25a and 28 records only, its words stand (25a's tree not built by it). If row 60 lands first, 16 stops on that same record, and `git am -3` joins it.
+
+## Browser jobs for rows 39, 30 and 60, and the Gate Rider red (27 December, 13:25 UTC)
+
+Ten jobs, named by the lanes lead, once each on row 60's tree `dca25390fcb3` (shared sealed rig, "proved", nothing got out). Asked 10, ran 10: **9 green, 1 red**. The other 77 are CI's.
+
+| Job | Steps | Minutes | Result |
+|---|---|---|---|
+| polish-screens | 28 | 12 | green |
+| polish-screens-2 | 31 | 14 | green |
+| pass3-student-journeys | 8 | 23 | green |
+| pass3-student-journeys-2 | 11 | 17 | green |
+| pass3-student-screens | 7 | 27 | green |
+| pass3-student-screens-2 | 22 | 41 | **RED at one step**, `gateRider.mjs` |
+| student-runtime | 15 | 18 | green |
+| student-runtime-2 | 8 | 26 | green |
+| teacher-new-view | 4 | 12 | green |
+| app-urls | 19 | 26 | green |
+
+**The red is not chance. It starts at row 60's patch B** (`88a72d299186`, the verdict kept in sight on a phone). `gateRiderApp.mjs`, `ONLY=RIDING SIZE=844x390`, three rounds, turn about:
+
+| Tree | Green | Red |
+|---|---|---|
+| `c925e7689171` (after the eleven) | 3 | 0 |
+| `75540ee679c3` (row 30's end) | 3 | 0 |
+| `79b900449b2e` (row 60's A) | 3 | 0 |
+| `07d5a90a79cb` (row 60's B) | 0 | 3 |
+
+Every red is the same two checks, a last miss on a phone held sideways: the picture 25% in view during the ride, and picture and result 25 and 100% when it stops. At the top of the work area is the verdict line ("Almost"), just under the "This question is closed" banner, where before B it was the ride's picture. Pictures: `slice-patches/student-screens/pictures-gate-rider-row-60/`. Gate Rider is behind its switch. The cure is the row 167 lane's; nothing is changed here.
 
 ## Polish notes
 
