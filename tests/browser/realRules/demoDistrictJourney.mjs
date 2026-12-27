@@ -86,6 +86,20 @@ try {
     await page.locator('.mathmaster-question-stage').first().waitFor({ timeout: 60_000 }).then(() => check(true, 'the demo lesson opens to a question'), () => check(false, 'the demo lesson opens to a question'));
     await page.waitForTimeout(2000);
     await shot(page, 'demo-student-lesson');
+    /* The student's other screens, by their addresses. A red notice, or the name of a tool the demo does not have, is a finding. */
+    const studentSays = [];
+    for (const place of ['assignments', 'grades', 'rewards', 'path', 'path/progress', 'tests', 'live']) {
+      await page.goto(`${school.origin}/${place}`, { timeout: 180_000 });
+      await page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
+      await page.waitForTimeout(5000);
+      const words = await page.locator('body').innerText();
+      const alerts = (await page.locator('[role="alert"]').allInnerTexts()).map((line) => line.replace(/\s+/g, ' ').trim().slice(0, 160)).filter(Boolean);
+      console.log(`     demo student, /${place}: ${words.length} characters${alerts.length ? `; ALERTS ${alerts.join(' | ')}` : ''}`);
+      const named = words.split('\n').find((line) => NOT_IN_THE_DEMO.test(line) || /not turned on for your district/i.test(line));
+      if (named) studentSays.push(`/${place}: ${named.slice(0, 160)}`);
+      await shot(page, `demo-student-${place.replace('/', '-')}`);
+    }
+    check(studentSays.length === 0, 'no screen of the demo student names a tool the demo does not have', studentSays.join(' | '));
     check(page.realRules.pageErrors.length === 0, 'the demo student: no error on the page', page.realRules.pageErrors.slice(0, 2).join(' | '));
     console.log(`     refusals the app logged for the demo student:\n${[...new Set(page.realRules.refusals)].map((line) => `       ${line}`).join('\n') || '       none'}`);
     await context.close();

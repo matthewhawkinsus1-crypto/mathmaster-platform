@@ -22,13 +22,13 @@ import { createRequire } from 'node:module';
 import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictContractWiring, withoutEarlyDistrictRefusal, withoutDistrictStamp } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
+const { screensOfAnotherDistrict } = require('../../../functions/lib/districtScreens.js');
 export const authLib = require('../../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
 const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
 const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 // The district request wrapper, as deployed: a wrapped callable runs through it here too.
 const { currentDistrictRequest, withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
-const { screensOfAnotherDistrict } = require('../../../functions/lib/districtScreens.js');
 // The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
