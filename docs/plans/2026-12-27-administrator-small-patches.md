@@ -95,11 +95,11 @@ Classic view only; the new view does this already. Another lane kept the classic
 
 ## What was checked
 
-- **Each patch has a test that fails without it.** The three new ones were run both ways. The two cut again keep the tests they came with.
-- **In a browser,** with all five applied: `adminAnswerInSightJourneys` (laptop, tablet, phone), `weeklyPathUnknownJourneys` and the 18-step administrator's walk pass. At 390 and 820 pixels wide the page does not scroll sideways; the coverage table scrolls in its own box.
-- **First load:** 134.3, 650.1 and 764.0 KB for sign-in, student and teacher, the same with and without the five.
-- **The switch ledger** passes for each patch and for the five together. Lint has no error.
-- **The full platform run, all five applied:** 24,947 tests, 24,943 pass, 2 skipped, 2 fail. Both failures came from these patches (below). Both tests are updated and pass; since that run only tests and a note have changed, so the whole run was not repeated.
+- **Each patch has its own test.**
+- **In a browser,** with 2, 2b, 5, 7 and 10 applied: `adminAnswerInSightJourneys`, `weeklyPathUnknownJourneys`, `privateControlsJourneys` (P5, the repair box) and the 18-step administrator's walk pass. The accessibility sweep of Administration (laptop and phone) finds nothing, and the dark mode check of Administration passes.
+- **First load,** compressed, all applied and the level switch off: sign-in the same, a student's Home 1 byte less, a teacher's Home 3 bytes more.
+- **The switch ledger** passes for each patch and for all together. Lint has no error.
+- **The full platform run,** with the level patches: 24,981 tests, 24,978 pass, 2 skipped, 1 fail. The failure was in `EV-2` and is fixed ([the checks there](2026-12-27-one-level-on-every-screen.md#checks)).
 - **Not run:** the emulator suites, and the other browser checks.
 
 **Two platform tests were changed. Please look at both:**
@@ -107,7 +107,7 @@ Classic view only; the new view does this already. Another lane kept the classic
 - `assignmentAverageSecureAtMost` (patch 5) holds a fingerprint of 600 made-up students, and the fingerprint included the label "On Track". With that label put back, it is main's to the byte, so nothing else moved. The fingerprint was made again, as was done for "Not enough work yet".
 - `newTeacherViewPlan` (patch 13) held on purpose that the classic Library stays as it was, "Content V1" included. It now holds the new behaviour, for one version and for two.
 
-**Two browser checks were edited.** `adminAnswerInSightJourneys` presses "More…" before the deletion (patch 7), and scrolls to "Create a class" to reach the top of the page, where the roster check used to be (patch 2). What each checks is unchanged.
+**Browser checks edited for 2 and 7** (for 2b, see above). `adminAnswerInSightJourneys` presses "More…" before the deletion (patch 7), and scrolls to "Create a class" to reach the top of the page, where the roster check used to be (patch 2). What each checks is unchanged.
 
 **Where they meet other patches:**
 

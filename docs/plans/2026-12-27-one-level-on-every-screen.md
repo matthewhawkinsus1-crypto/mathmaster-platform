@@ -105,4 +105,5 @@ I put the rule on the teachers' levels only, not inside `deriveInstructionalBand
 ## Checks
 
 - New tests: 7 for EV-2, 5 for the rule. The switch ledger is complete.
-- The full platform run: see the last line of this page.
+- The full platform run, on both level patches and the five small ones together: 24,981 tests, 24,978 pass, 2 skipped, 1 fail. The failure was a fault of `EV-2`: the groups code read a field that only the lesson reader adds. It is fixed in the patch, and the test was not touched. After the fix I ran 316 tests around it, all passing, and the count above again, still 0. The full run was not repeated: one code file, `instructionalGroups.js`, changed after it.
+- Not run: the emulator suites.
