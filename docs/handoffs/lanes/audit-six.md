@@ -54,7 +54,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 - Case review words beyond Q604's two sentences.
 - With the Recovery fix, a student's average can go down.
-- The Classroom patch's own words for teachers: "Left blank: Recovery only", the notice before a Reconcile, and the reason in Grade Export. Q603 approves the rule; I find no yes on record for the words.
+- The Classroom patch's own words for teachers: "Left blank: Recovery only", the notice before a Reconcile, and the reason in Grade Export. **Answered: Q622, read in the owner's decisions.** The first two points are asked again with the merge of #1019 (the integrator).
 
 **Not run:** the full platform suite and browser jobs. The lane is running the full suites.
 
