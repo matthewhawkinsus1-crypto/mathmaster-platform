@@ -21,7 +21,7 @@ standInRecordAnchorReaderForTest(async (place) => STAFF[place] ?? null);
 const WHERE = 'classes/c1';
 const switches = (extra = {}) => ({ ...tenancy, districtTenancy: () => ({ ...tenancy.districtTenancy(), ...extra }) });
 const alone = (run) => withActiveRecords([HERE], run);
-const districtOf = (staff = [], where = WHERE) => unlabelledClassDistrict({ where, tenancy, staffDistricts: async () => staff });
+const districtOf = (staff = [], where = WHERE, gone = false) => unlabelledClassDistrict({ where, tenancy, staffDistricts: async () => staff, gone });
 
 /** What `run` logs, by level; the once-per-class memory cleared first. */
 const loggedBy = async (run) => {
@@ -80,6 +80,11 @@ test('it does not hide: one warning for each class, by its id and nothing else a
   const said = (where) => ['warn', `${where} names no district: taken as ${HERE}'s, the only district known. Give it its district (the backfill) before a second district is known.`, { path: where, district: HERE }];
   assert.deepEqual(lines, ['classes/c1', 'classes/c2', 'classes/c3'].map(said));
   assert.deepEqual(await loggedBy(() => alone(() => districtOf([SECOND_DISTRICT]))), []);
+  // A deleted class cannot be given a district: the line says what can be done.
+  assert.deepEqual(await loggedBy(() => alone(() => districtOf([], 'classes/gone', true))),
+    [['warn', `classes/gone no longer exists: its students are taken as ${HERE}'s, the only district known. Put them in a class before a second district is known.`, { path: 'classes/gone', district: HERE }]]);
+  // A list leaves out another district's teacher's class, and so says nothing of it.
+  assert.deepEqual(await loggedBy(() => alone(() => classDocsOf(query({ c1: undefined }, [], 'okafor@elsewhere.example'), HERE))), []);
   assert.deepEqual(await loggedBy(() => withSecondDistrict(async () => { await districtOf(); await classDocsOf(query(LABELS), HERE); })), []);
 });
 

@@ -81,11 +81,13 @@ async function studentAnchorDistrict(db, studentId, tenancy) {
   const { classId, own } = inClass;
   const where = `classes/${classId}`;
   let teachers = [];
-  const named = await keptRead(db, where, (record) => { teachers = record ? membership.teachersOfClass(record) : []; return text(record?.[DISTRICT_FIELD]) || (namesNone(record?.[DISTRICT_FIELD]) ? null : ""); });
+  let gone = false;
+  const named = await keptRead(db, where, (record) => { gone = !record; teachers = record ? membership.teachersOfClass(record) : []; return text(record?.[DISTRICT_FIELD]) || (namesNone(record?.[DISTRICT_FIELD]) ? null : ""); });
   // ("" is a label that is no text: not a missing one, so no district.)
   const district = named ?? await unlabelledClassDistrict({
     where,
     tenancy,
+    gone,
     staffDistricts: async () => (await Promise.all(teachers.map(({ email }) => keptRead(db, `teacherDirectory/${email}`, (record) => text(record?.[DISTRICT_FIELD]) || null)))).filter(Boolean),
   });
   // A class naming none gives no district to a student whose own record names another.

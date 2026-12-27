@@ -111,10 +111,11 @@ test('on: stamped from the student\'s class; kept when it agrees; overwritten (a
   assert.deepEqual(reads.filter((where) => where === 'grades/s1' || where === 'classes/c1'), ['grades/s1', 'classes/c1']);
 }));
 
-test('while one district is known, a question whose student is in no class, or whose class names no district, is stamped with it; not when a label or a teacher names another', async () => {
+test('while one district is known, a question whose student is in no class, or whose class names no district, is stamped with it; not when a label or a teacher names another, or the class\'s label is no text', async () => {
   const [ONE] = await oneKnownDistrict.programDistrictIds();
   const roster = {
     'grades/s-none': { classId: 'c-none' }, 'classes/c-none': { name: 'no district yet', teacherOfRecord: 'T@example.org' }, 'teacherDirectory/t@example.org': { district: ONE },
+    'grades/s-odd': { classId: 'c-odd' }, 'classes/c-odd': { district: 42, teacherOfRecord: 't@example.org' }, 'grades/s-empty': { classId: 'c-empty' }, 'classes/c-empty': { district: '' },
     'grades/s-out': {}, 'grades/s-gone': { classId: 'c-gone' },
     'grades/s-other': { classId: 'c-none', district: 'district-b' }, 'grades/s-out-other': { district: 'district-b' },
     'grades/s-staff': { classId: 'c-staff' }, 'classes/c-staff': { teacherOfRecord: 'b@example.org' }, 'teacherDirectory/b@example.org': { district: 'district-b' },
@@ -128,9 +129,9 @@ test('while one district is known, a question whose student is in no class, or w
     } finally { restore(); }
   };
   await withActiveRecords([ONE], async () => {
-    for (const studentId of ['s-none', 's-out', 's-gone']) assert.deepEqual(await stampedFor(studentId), ['stamped', ONE], studentId);
+    for (const studentId of ['s-none', 's-out', 's-gone', 's-empty']) assert.deepEqual(await stampedFor(studentId), ['stamped', ONE], studentId);
     assert.deepEqual(await stampedFor('s-none', { district: 'district-b' }), ['corrected', ONE], 'the student\'s own word never decides');
-    for (const studentId of ['s-other', 's-out-other', 's-staff', 's-nobody']) assert.deepEqual(await stampedFor(studentId), ['no-anchor', null], studentId);
+    for (const studentId of ['s-other', 's-out-other', 's-staff', 's-nobody', 's-odd']) assert.deepEqual(await stampedFor(studentId), ['no-anchor', null], studentId);
   });
   await withSecondDistrict(async () => {
     for (const studentId of ['s-none', 's-out', 's-gone']) assert.deepEqual(await stampedFor(studentId), ['no-anchor', null], studentId);

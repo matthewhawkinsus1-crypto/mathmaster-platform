@@ -116,7 +116,7 @@ test.before(async () => {
     'grades/readiness-student-naming-another-teacher': { classId: 'readiness-class-1', assignedTeacherEmail: PEOPLE.otherTeacher.email, district: CURRENT },
     'grades/readiness-student-naming-no-teacher': { classId: 'readiness-class-1', district: CURRENT },
     'grades/readiness-student-in-a-class-with-no-teacher': { classId: 'readiness-class-3', assignedTeacherEmail: PEOPLE.teacher.email, district: CURRENT },
-    // Not line 19's: a class id naming no class (the server refuses it as a class with no district first).
+    // Line 12's, not line 19's: its class no longer exists.
     'grades/readiness-student-in-a-class-not-there': { classId: 'readiness-class-not-there', district: CURRENT },
     // The connection check's own document (functions/shared/connectionProbe.js): in the roster collection, in no class, no
     // student. Stamped, as the backfill stamps it; line 12 must not count it.
@@ -156,10 +156,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
-  // 12: of the two student records, the one in no class. Noted while one district is known, R2's switches on or not:
+  // 12: the student record in no class, and the one whose class no longer exists. Noted while one district is known, R2's switches on or not:
   // the server takes it as in that district. Not ready before knownDistrictsFromRecords, which makes a second one known.
   // The connection check is in no class too, and is not counted: it is no student.
-  assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['noted', '1 student record is in no class. Only one district is known, so they are taken as in it; as soon as a second is known they are refused, so none may be left before it is made']);
+  assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['noted', '2 student records are in no class, counting 1 whose class no longer exists. Only one district is known, so they are taken as in it; as soon as a second is known they are refused, so none may be left before it is made']);
   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'knownDistrictsFromRecords=true']).report)['grades in no class'].status, 'not ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
   // 19: of the six student records, the three in this district's classes not naming their class's teacher, one of each
@@ -194,11 +194,13 @@ test('1. the current district before it is ready: exit 1, and each line says exa
 
 test('2. the same district made ready: exit 0, every line ready or noted', async () => {
   await db.doc('classes/readiness-class-2').update({ district: CURRENT });
-  // Line 12, not ready since release R2 (requestDistrictFromAccount on in this checkout): the student record in no
+  // Line 12: the student record in no
   // class is put in one, as the line asks.
   // Put in a class, it names that class's teacher, as the server writes it (classModel membershipFieldsFor), for line 19.
   await db.doc(`grades/${PEOPLE.student.studentId}`).update({ classId: 'readiness-class-2', assignedTeacherEmail: PEOPLE.teacher.email });
-  // Line 19, not ready since release R2: each row corrected to name its class's teacher, and the class given one.
+  // And so is the one whose class no longer exists.
+  await db.doc('grades/readiness-student-in-a-class-not-there').update({ classId: 'readiness-class-2', assignedTeacherEmail: PEOPLE.teacher.email });
+  // Line 19: each row corrected to name its class's teacher, and the class given one.
   await db.doc('grades/readiness-student-naming-another-teacher').update({ assignedTeacherEmail: PEOPLE.teacher.email });
   await db.doc('grades/readiness-student-naming-no-teacher').update({ assignedTeacherEmail: PEOPLE.teacher.email });
   await db.doc('classes/readiness-class-3').update({ teacherOfRecord: PEOPLE.teacher.email });

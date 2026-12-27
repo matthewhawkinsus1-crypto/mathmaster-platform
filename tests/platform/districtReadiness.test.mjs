@@ -493,6 +493,7 @@ test('12. grades in no class: counted; NOTED while one district is known, and NO
     const line = classless(2, (facts) => { on(facts); second(facts); });
     assert.deepEqual([line.status, line.why], [READINESS.NOT_READY, `2 student records are in no class, and a second district is known or being made: ${REFUSED}`]);
   }
+  assert.equal(classless(3, (facts) => { on(facts); facts.gradesInNoClass.inDeletedClass = 1; }).why, `3 student records are in no class, counting 1 whose class no longer exists. ${UNTIL}`);
   const naming = classless(2, (facts) => { on(facts); facts.gradesInNoClass.namesAnother = 1; });
   assert.deepEqual([naming.status, naming.why], [READINESS.NOT_READY, `2 student records are in no class, 1 of them naming another district: ${REFUSED}, or correct the district`]);
   for (const setup of [(facts) => { facts.expect = { requestDistrictFromAccount: true }; }, (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, requestDistrictFromAccount: true }; }]) {

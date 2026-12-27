@@ -43,7 +43,7 @@
  *  11. records stamped in time     the standing count: records with no district, or an unknown one, created
  *                                  longer ago than their job's period (JOB_WALK_PERIOD_MS). READY at none;
  *                                  otherwise NOT READY once scopeJobWalks is to go on or is on, else NOTED
- *  12. grades in no class          the student records (grades) in no class, asked of
+ *  12. grades in no class          the student records (grades) in no class, or whose class was deleted, asked of
  *                                  functions/shared/rosterMembership.mjs: with an R2 switch on, a
  *                                  student's district is their class's. One in no class is in the one known
  *                                  district, and refused (sign-in and grade triggers) once a second is known
@@ -81,8 +81,7 @@
  *                                  by reason: names no teacher; class has no teacher of record; teachers differ.
  *                                  This district's: a record in a class carrying this district, or carrying none
  *                                  yet (counted in every district's report until its class is backfilled, line 3).
- *                                  Not this line's: a record in no class (line 12, or the owner's), a class id
- *                                  naming no class (the server refuses it as a class with no district first),
+ *                                  Not this line's: a record in no class, or whose class no longer exists (line 12),
  *                                  and a class of another district (that district's report). READY at none;
  *                                  otherwise NOT READY once issueDistrictClaim or requestDistrictFromAccount is
  *                                  to go on or is on, else NOTED. Until a second district is known the server serves
@@ -294,8 +293,11 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   // Line 12 counts student records only: the connection check's own document (grades/test_connection) is in no class
   // and is no student, so it is left out (functions/shared/connectionProbe.js).
   const classless = gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id) && classIdsOfStudent(doc.data()).length === 0);
-  const namesAnother = classless.filter((doc) => { const own = doc.data()?.[DISTRICT_FIELD]; return own !== undefined && own !== null && own !== '' && own !== district; });
-  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: classless.length, namesAnother: namesAnother.length };
+  // A record whose class was deleted is as one in no class (functions/lib/districtRequest.js classAnchorDistrict).
+  const classIdsThere = new Set(rosterClasses.docs.map((doc) => doc.id));
+  const inDeletedClass = gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).some((id) => !classIdsThere.has(id)));
+  const namesAnother = [...classless, ...inDeletedClass].filter((doc) => { const own = doc.data()?.[DISTRICT_FIELD]; return own !== undefined && own !== null && own !== '' && own !== district; });
+  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: classless.length + inDeletedClass.length, inDeletedClass: inDeletedClass.length, namesAnother: namesAnother.length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {
@@ -395,9 +397,8 @@ export const assignmentsInNoClassCount = (assignments) => {
  * rowTeacherRefusal: for every class the row names, one of the row's teachers, rosterMembership
  * teachersOfStudent, is one of the class's, teachersOfClass; both trimmed and lower-cased there). This district's
  * classes are those carrying `district`, and those carrying no district yet (not a non-empty text): their rows are
- * counted in every report until the class is backfilled. A row in no class (line 12's), a class id naming no class
- * (the server refuses it as a class with no district before it asks the teacher) and a class of another district
- * (that district's report) are not judged here. Each row counted once, by its first reason: it names no teacher; a
+ * counted in every report until the class is backfilled. A row in no class, a class id naming no class (both line
+ * 12's) and a class of another district (that district's report) are not judged here. Each row counted once, by its first reason: it names no teacher; a
  * class it names has no teacher of record; or the teachers differ. `neitherNamesOne`, of those, are the rows whose
  * failing classes name no teacher and which name none themselves ("No teacher yet"). `namesAnotherDistrictsTeacher`, of
  * those, are the rows that, or whose failing class, name a teacher whose staff record (`staffDistricts`: address to
@@ -633,7 +634,8 @@ export const readinessLines = (facts) => {
   } else {
     const deciding = ['requestDistrictFromAccount', 'issueDistrictClaim'].some((name) => expect[name] === true || facts.switches.tenancy?.[name] === true);
     const another = facts.gradesInNoClass?.namesAnother ?? 0;
-    const counted = `${plural(inNoClass, 'student record')} ${inNoClass === 1 ? 'is' : 'are'} in no class`;
+    const gone = facts.gradesInNoClass?.inDeletedClass ?? 0;
+    const counted = `${plural(inNoClass, 'student record')} ${inNoClass === 1 ? 'is' : 'are'} in no class${gone ? `, counting ${gone} whose class no longer exists` : ''}`;
     const refused = 'while issueDistrictClaim or requestDistrictFromAccount is on, such a student cannot sign in and the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) do not run for them. Put each in a class';
     let why = `${counted}. ${UNTIL_SECOND}`;
     if (inNoClass === undefined) why = 'not counted';

@@ -57,25 +57,27 @@ async function onlyKnownDistrict(tenancy, unavailable = DISTRICTS_UNAVAILABLE) {
 
 const LOGGED_LIMIT = 5000;
 const logged = new Set();
-/** Says once per instance that the class at `where` names no district and was taken as the one known district's. */
-function noteUnlabelledClass(where, district) {
+/** Says once per instance that the class at `where` names no district, or is `gone`, and was taken as the one known district's. */
+function noteUnlabelledClass(where, district, gone = false) {
   if (logged.has(where)) return;
   if (logged.size >= LOGGED_LIMIT) logged.clear();
   logged.add(where);
-  logger.warn(`${where} names no district: taken as ${district}'s, the only district known. Give it its district (the backfill) before a second district is known.`, { path: where, district });
+  logger.warn(gone ? `${where} no longer exists: its students are taken as ${district}'s, the only district known. Put them in a class before a second district is known.`
+    : `${where} names no district: taken as ${district}'s, the only district known. Give it its district (the backfill) before a second district is known.`, { path: where, district });
 }
 
 const namesNone = (value) => value === undefined || value === null || value === "";
 
 /**
  * The district of a class that names none. Null once a second district is known, and when another clue disagrees:
- * `staffDistricts()` answers the districts its teachers' staff records name (missing ones left out).
+ * `staffDistricts()` answers the districts its teachers' staff records name (missing ones left out). `gone`: the class was
+ * deleted (the log says so).
  */
-async function unlabelledClassDistrict({ where, tenancy, staffDistricts }) {
+async function unlabelledClassDistrict({ where, tenancy, staffDistricts, gone = false }) {
   const only = await onlyKnownDistrict(tenancy);
   if (!only) return null;
   if ((await staffDistricts()).some((given) => given !== only)) return null;
-  noteUnlabelledClass(where, only);
+  noteUnlabelledClass(where, only, gone);
   return only;
 }
 

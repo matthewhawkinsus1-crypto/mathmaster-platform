@@ -600,12 +600,13 @@ async function rowInNoClassDistrict(record, tenancy) {
  * Null once a second district is known.
  */
 async function classAnchorDistrict(anchor, tenancy) {
-  const { district, teachers, unlabelled } = await anchorEntry(anchor);
+  const { district, teachers, unlabelled, exists } = await anchorEntry(anchor);
   // A label that is no text is not a missing one: it is refused, as one naming an unknown district is.
   if (district || !unlabelled) return district;
   return unlabelledClassDistrict({
     where: anchor,
     tenancy,
+    gone: !exists,
     staffDistricts: () => staffDistrictsOf(teachers),
   });
 }
