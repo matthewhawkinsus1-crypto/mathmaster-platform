@@ -295,6 +295,20 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The levels fill in, cut again (`claude/lane-demo-school-administrator` at `03f984daf`): TAKE
+
+`LEVELS-FILL-IN` (checksum `0ab5e16d8589`) and the new `REVIEW-NEVER-REPEATS-A-SKILL-TEST` (`d48a0dfb4ee1`), last on the fourth set: trees `c92780f6e78f` and `439a15e1a474`, as stated. Ledger 0, lint 0. The other one-level patches are byte for byte those I took. Every hunk that differs read.
+
+- **Point 1 is closed.** The same browser run as before, now with changed answers: production build, 240 students, the processor slowed six times and at full speed, three writes each on Students, Analytics (twice) and Weekly Path. "Counting" was never said after an answer. A student's last level stands until the new one is counted.
+- **Point 2 is closed, by the tests.** A record that cannot be counted reads "Could not be counted", and everyone after it is counted. I tried to see it in the browser too, but the record I spoiled could still be counted, so I have not seen those words on a screen.
+- **Point 3 is closed:** the fault I planted now turns a test red.
+- **The changed `EV-2` test is no weaker.** It still fails when students are read before a screen asks for them: I planted that.
+- **Off:** no built file differs from the last cut's (781 compared). **Ran:** 383 platform tests in 33 files, 0 fail. **Faults:** seven planted, six caught. Not caught: a failed count no longer looked up at once when a screen draws.
+
+**Before the level switch goes on:** the words "Could not be counted" are new and are the owner's to approve, with "Counting…".
+
+**Not run:** the whole platform suite (the lane is running it), the emulator suites.
+
 ### The administrator lane's recut (`claude/lane-demo-school-administrator` at `324b346d9`): TAKE, two fixes before the level switch goes on
 
 **The first set, on main `7205e19b49f0`: TAKE.** `TEACHER-RECORDS-READ-ONCE` and `WEEKLY-PLANNER-FROM-TEACHER-KIT-ON-MAIN` apply; tree `67a82589dded`, ledger 0, lint 0. Against the tree I audited this morning only a new test file and a note differ, so that verdict stands. Four faults planted in the planner patch, four caught.
