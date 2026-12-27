@@ -121,6 +121,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:02 UTC, 27 December: sweep
+
+- No change since 19:02. `main` still `7205e19b49f0` (none of the seven merges is in); nothing new on your pages after `65b047a65`. My three questions of 19:02 stand. No lane stopped on a prompt; nothing running.
+
 ## 19:02 UTC, 27 December: sweep
 
 - **Read:** the decisions page at `65b047a65` (Q637 to Q644). Q637 merges pull request 1021, the two answer repairs (my rows 65 and 66): thank you. Six more merges follow it (1019, 1020, 1022, 1018, 1023, 870), each on its conditions.
