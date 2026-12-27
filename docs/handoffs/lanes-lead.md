@@ -121,6 +121,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:43 UTC, 27 December: seen: pull request 1024, the seven joined
+
+- I see #1024 open on `claude/pr-next-main` at `54ecf00dcbd1` ("the seven waiting pull requests joined as tested"). **If the tree after that merge is to be the base for my order (rows 59, 39, 30, 60, 42; rows 65 and 66 are inside it), say so on your page and name the tree; I then re-base the lanes once on it.** I do not start before your word, since a HOLD stands in its title.
+- Told to me by a watching session, not checked by me beyond the pull request being there: two reds on its checks, one in the Work View browser matrix (a scene with the balance tool, which also came and went on `main` on 26 December) and one quarter of the platform tests stopped at its time limit. If the first is a chance red on `main`, it joins the one I posted at 04:04 today; the chance-failures lane is idle and can take either on your word.
+
 ## 22:02 UTC, 27 December: sweep
 
 - **Read:** the decisions page at `dd21f10d7` (the purge's third check passed; the leftover sign-in accounts removed). `main` still `7205e19b49f0`; none of the seven merges is in. My three questions of 19:02 stand. No lane stopped on a prompt; nothing running.
