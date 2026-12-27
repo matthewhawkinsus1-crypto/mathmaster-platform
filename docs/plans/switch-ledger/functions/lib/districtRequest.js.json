@@ -12,6 +12,7 @@
 {"key":"6cdfd58d195d452e","at":"+475,5","box":"b","what":"R2: keptAnchor, the kept entry while fresh, so a teacher mismatch can tell a kept class from one just read (audit ten); reached only with an R2 switch on"},
 {"key":"77f3d7985b71d4fd","at":"+170","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
 {"key":"7e151018346ef9bb","at":"+626,109","box":"b","what":"R2: studentRecordFromClass and its refusals: a row in no class, or with no teacher on row or class, is in the one known district; a kept class is read once more before a teacher mismatch refuses (audit ten); reached only with an R2 switch on"},
+{"key":"7f5d17479da9cf1c","at":"+170,5","box":"b","what":"The wrapper asks functions/lib/administratorDistrict.js only with requestDistrictFromAccount on (release R2, off); off, no read and no await (tests/platform/administratorDistrict.test.mjs)."},
 {"key":"8b36a586f04000af","at":"+754","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
 {"key":"8fe04f025ec9dfb2","at":"+819,2","box":"b","what":"R2: withRecordDistrict judges a lesson with assignmentAnchorsDistrict and a grade in no class with rowInNoClassDistrict; inside the requestDistrictFromAccount branch"},
 {"key":"94970a82e389fc85","at":"+155,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the decide step no longer reads; same answer off"},
@@ -22,5 +23,6 @@
 {"key":"d3aaa690f5999921","at":"+993,8","box":"c","what":"R2: the refusals and helpers exported"},
 {"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"},
 {"key":"e14c133934ed5309","at":"+488,3","box":"b","what":"R2: the anchor read is kept whole, for a class's teachers and whether the record exists; reached only with an R2 switch on"},
+{"key":"e7c4bf19a581fded","at":"+46,2","box":"b","what":"The wrapper asks functions/lib/administratorDistrict.js only with requestDistrictFromAccount on (release R2, off); off, no read and no await (tests/platform/administratorDistrict.test.mjs)."},
 {"key":"ed81752f9e3a78f5","at":"+985","box":"c","what":"R2: the test-only stand-in exported"}
 ]
