@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 27 Dec, 09:12 UTC: audit two: the condition on the second patch is met; both patches are through
+
+- **Audit two, 27 Dec, 09:11 UTC, in full:** "Audit two: UNCHANGED-QUESTION-KEEPS-WORK a228a77881dc: the condition on my TAKE is met. The four reds are the two chance checks, not your patch. Because they all leaned one way and this patch does run inside a Test's tool questions, I ran the course half of that step myself, turn about: main alone 84 of 84 three times, both patches 84 of 84 three times. No more runs asked of you."
+- **Nothing is running.** Row 66 is held until the lanes lead says; the rest waits for the owner's yes.
+
 ## 27 Dec, 08:54 UTC: the second patch has run everything asked for; the same one red step
 
 **`UNCHANGED-QUESTION-KEEPS-WORK` `a228a77881dcba5bb2f815ec71090d8ca62574636a6c1d1769d5582ef9bde6be`, tree `321f75985c8ebe4e6c2f03c51185aade920caf0b`, on main `7205e19b49f0` with the first patch under it:**
