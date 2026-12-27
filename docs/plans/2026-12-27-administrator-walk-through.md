@@ -119,7 +119,7 @@ Most of these were found before by the coordinator-walk lane, and several have p
 
 Only MathMaster's own. On 24 December the owner ruled (Q359) that lessons resting on other people's material stay out of anything shown to another district. So this page uses the eight lessons written new for the demo school from the state standards (`demoOwnLessons.js`, from the demo lane's audited set, not yet on main), each in two parts, and the two-step balance lesson. The page takes out the video demo's other lessons.
 
-**The teacher's and student's demo (`npm run demo:school`) on main still shows three lessons on that list:** 3×3 Systems, Solving Linear Equations, and Remainder & Factor Theorems. The demo lane's swap is not merged. Do not show that demo to another district until it is. Its school is called "Bluebonnet Ridge", and Bluebonnet is the name of the state's own lessons, so here that school is Juniper Ridge.
+**The teacher's and student's demo (`npm run demo:school`; on this branch, not on main) still shows three lessons that the demo lane marked for swapping:** 3×3 Systems, Solving Linear Equations, and Remainder & Factor Theorems. The demo lane's swap is not in this branch. Do not show that demo to another district until it is. Its school is called "Bluebonnet Ridge", and Bluebonnet is the name of the state's own lessons, so here that school is Juniper Ridge.
 
 ## Checking it
 
