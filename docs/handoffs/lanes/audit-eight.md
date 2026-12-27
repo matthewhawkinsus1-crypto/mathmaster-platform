@@ -295,6 +295,139 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The demo district's patches 2 and 3 (`claude/lane-demo-district-rehearsal`)
+
+Patch 2 (`functions/lib/administratorDistrict.js` and its uses): **CHANGES**, three to make before the demo's record is written; the first already matters with R2. Patch 3 (`scripts/lib/districtExport.mjs`): **CHANGES**, one small. Read at `25e05bf034a7`, on main `7205e19b4`.
+
+**Does district one's administrator lose anything of their own?** I asked as the root administrator on the emulator, same records with and without a label.
+- Every switch off: no. The same answers either way.
+- With R2 only (R2's two switches on), everything labelled: no.
+- With R2 only, records with no label: **yes, 1 below.** The refusal itself is right: a record with no label is not refused (deactivating an unlabelled student went through).
+- All on: I did not try unlabelled records there. The administrator's own unlabelled staff record is the page's gap 8.
+
+**1. `listSignInAccess` leaves out every record with no label (patch 2).** It now asks `where district ==`. With R2 only, unlabelled records gave students 0, classes 0, teachers 0; on main's switches 1, 1 and 2. R2 still lets such a student sign in when their class has a label, so a teacher could not find them to reset a PIN. New ones will come: a browser may write a roster row with no label, and a staff record first written at sign-in is left with none on purpose (`storedDecides`). Fix: until `claimRequired` is on, read the grades, credentials, directory, aliases and staff collections whole and leave out only another district's: add `"district"` to the roster's `select`, and filter each `docs` with `!inAnotherDistrict(doc)`, as `listClassJoinCodes` does. Ask by `where` only once `claimRequired` is on. Classes may stay by `where`, as `listClasses` is. (Written out, not tried by me.)
+
+**2. `updateTestCycleAudience` is still open (patch 2).** The sweep sends another district's Test, so it is refused for that. With their OWN Test and another district's student in `addStudentIds`, the administrator was accepted and wrote to that student's records; with another's class in `addClassIds`, that class was put on the Test. A plain teacher writes nothing, but gets an answer that depends on the other district's student: the code returns the student's name with "You are not the teacher of record". Fix: add `addClassIds: "classes"`, `sitsWithClassId: "classes"`, `addStudentIds: "grades"` to `NAMED_RECORDS`, and `updateTestCycleAudience` to `ASKED_OF_EVERYONE`. Tried with a foreign student: administrator and teacher are both refused and nothing is written.
+
+**3. The 300 cap lets the rest through (patch 2).** Names after the 300th are not checked, and a Test bulk action takes 400. Fix: no `slice`; read them all, 300 at a time, and refuse at the first other district's. Tried with the unit tests only. Two of your tests then need new numbers: the "four" callables become five, and the cap test should expect all 900.
+
+**Another way in?** I sent the 32 callables whose request still named the other district after every listed key was swapped for the caller's own. One real crossing, number 2. Three more were flagged (`publishAssignmentToClassrooms`, `forceRepublishAssignmentToClassrooms`, `saveClassroomCourseMapping`): from the code I read these as my made-up Google course id coming back, not a record of the other district. `setTeacherAccess` was not in that run.
+
+**4. The export (patch 3).** On your two questions:
+- Take: yes, in one case. A shared document that carries the demo's label is exported as the demo's, and the purge's own path check allows `settings/classSchedule` and `disciplineStatus/form`. The rules (`noDistrictKey`) and the server's stamp should keep such a label off, so this needs a mistake first; but the loss would be district one's bells. That was so before the patch too.
+- Leave behind: yes, new with the patch. Any document in `disciplineStatus`, also one nobody has classified, and a demo record sitting under a shared document now count as "complete".
+Fix: match the documents by path (the places in `SHARED_SETTINGS_DOCS`), not by collection; never take one for the demo, whatever its label; and call the export complete only when it has no label and nothing under it. Tried: plain shared settings complete, all three cases above incomplete with nothing taken, the demo's own copies still taken; the export and purge tests pass.
+
+**The re-pinned tests are honest.** They pin the new read as strictly as the old, and one now also forbids any other read of the roster. If 1 is taken, they change again. `callableIsolation`'s recorded baseline is not touched; its runner gained options whose defaults are the old ones, and a wait when the emulator answers 409.
+
+**Not held by a platform test:** I took out, one at a time, the class scope in `listSignInAccess`, the filter in `listClassJoinCodes`, and the filter and the paging loop in `listAdminAuditLog`. All the platform tests I ran stayed green. Your sweep may catch the first three; I did not run it against them. The paging loop deserves a test of its own.
+
+**Ran:** 57 platform test files that read the changed files, 540 tests, 0 fail; the switch ledger, 0; seven faults of my own (three caught, four not, as above); the emulator probes. **Not run:** your whole sweep, the rehearsal, the rules tests, lint, a build, any full suite. Patch 1 was not asked and not judged. I will look at the cuts when they come.
+
+The changes I tried, as a diff on `25e05bf034a7` (2, 3 and 4):
+
+```diff
+diff --git a/functions/lib/administratorDistrict.js b/functions/lib/administratorDistrict.js
+index aaee0a42d..816042a1c 100644
+--- a/functions/lib/administratorDistrict.js
++++ b/functions/lib/administratorDistrict.js
+@@ -24,8 +24,11 @@ const NAMED_RECORDS = Object.freeze({
+   classId: "classes",
+   classIds: "classes",
+   targetClassId: "classes",
++  addClassIds: "classes",
++  sitsWithClassId: "classes",
+   studentId: "grades",
+   studentIds: "grades",
++  addStudentIds: "grades",
+   keepStudentId: "grades",
+   retireStudentId: "grades",
+   assignmentId: "assignments",
+@@ -43,9 +46,10 @@ const NAMED_RECORDS = Object.freeze({
+ /** Callables whose own check lets any teacher name an assignment, and answer with its title: asked of everyone. */
+ const ASKED_OF_EVERYONE = Object.freeze([
+   "publishAssignmentToClassrooms", "forceRepublishAssignmentToClassrooms", "repairClassroomAssignmentPublications", "updateAssignmentClassroomPublications",
++  "updateTestCycleAudience",
+ ]);
+-/** A request that names more than this is not an ordinary one; the rest are left to the callable. */
+-const MOST_READ = 300;
++/** Every record named is read, this many at a time. */
++const READ_AT_ONCE = 300;
+ const ANOTHER_DISTRICTS_RECORD = "That record belongs to another district.";
+ 
+ const isAdministrator = (auth) => auth?.token?.rootAdmin === true || auth?.token?.admin === true;
+@@ -67,7 +71,7 @@ function recordsNamed(data) {
+     } else if (deeper && isRecord(value)) take(value, false);
+   });
+   if (isRecord(data)) take(data, true);
+-  return [...paths].slice(0, MOST_READ);
++  return [...paths];
+ }
+ 
+ /** The districts of the records at `paths`: read with nothing but the field. */
+@@ -83,9 +87,12 @@ async function refuseAnotherDistrictsRecords({ data, district }) {
+   if (typeof district !== "string" || !district) return;
+   const paths = recordsNamed(data);
+   if (!paths.length) return;
+-  const districts = await readDistricts(paths);
+-  if (districts.some((found) => found !== undefined && found !== null && found !== district)) {
+-    throw new HttpsError("permission-denied", ANOTHER_DISTRICTS_RECORD);
++  for (let from = 0; from < paths.length; from += READ_AT_ONCE) {
++    // eslint-disable-next-line no-await-in-loop
++    const districts = await readDistricts(paths.slice(from, from + READ_AT_ONCE));
++    if (districts.some((found) => found !== undefined && found !== null && found !== district)) {
++      throw new HttpsError("permission-denied", ANOTHER_DISTRICTS_RECORD);
++    }
+   }
+ }
+ 
+diff --git a/scripts/lib/districtExport.mjs b/scripts/lib/districtExport.mjs
+index 03eece90a..845340a59 100644
+--- a/scripts/lib/districtExport.mjs
++++ b/scripts/lib/districtExport.mjs
+@@ -56,7 +56,7 @@ import { DISTRICT_FIELD, DISTRICT_MATCH, districtMatch } from '../../functions/s
+ import {
+   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
+ } from '../../tests/platform/tenancy/tenancyInventory.mjs';
+-import { COLLECTIONS_NOT_STAMPED } from '../../functions/shared/districtTenancy.mjs';
++import { SHARED_SETTINGS_DOCS } from '../../functions/shared/sharedSettingsDocs.mjs';
+ import { decideBackend } from './districtDataCli.mjs';
+ import { DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
+ 
+@@ -110,7 +110,8 @@ const INCOMPLETE_ALWAYS = Object.freeze([
+  * the answer stays "not known": its own settings may be in there, until each district has its own
+  * (readDistrictSettings and the browser's half of it).
+  */
+-const isSharedForTheDemo = (district, collectionPath) => district === DEMO_DISTRICT_ID && COLLECTIONS_NOT_STAMPED[collectionPath] === 'singleton';
++const SHARED_PATHS = new Set(Object.values(SHARED_SETTINGS_DOCS).map((place) => place.join('/')));
++const isSharedForTheDemo = (district, documentPath) => district === DEMO_DISTRICT_ID && SHARED_PATHS.has(documentPath);
+ 
+ /**
+  * What a Firestore export of this kind does NOT hold, whatever it is run on.
+@@ -307,6 +308,11 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
+         const data = exists ? snapshot.data() : null;
+         const match = districtMatch(data, district);
+         let childMode = 'OWNED';
++        // Never the demo's to take, whatever it says; and complete only when it says no district and holds nothing under it.
++        if (exists && isSharedForTheDemo(district, ref.path)) {
++          skip(collectionPath, match === DISTRICT_MATCH.UNSTAMPED && !subcollections[index].length ? SKIP_REASONS.SHARED_DOCUMENT : SKIP_REASONS.UNSTAMPED);
++          continue;
++        }
+         if (match === DISTRICT_MATCH.OTHER) {
+           // Never taken, whatever was assumed, and nothing under it is looked at.
+           skip(collectionPath, SKIP_REASONS.OTHER_DISTRICT);
+@@ -316,8 +322,7 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
+           // No document here, only subcollections under where one was.
+           childMode = mode === 'OWNED' || assumeSingleDistrict ? 'OWNED' : 'DECIDE';
+         } else if (match === DISTRICT_MATCH.UNSTAMPED && mode !== 'OWNED' && !assumeSingleDistrict) {
+-          if (isSharedForTheDemo(district, collectionPath)) skip(collectionPath, SKIP_REASONS.SHARED_DOCUMENT);
+-          else skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
++          skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
+           continue;
+         }
+         if (exists) await visit({ collectionPath, path: ref.path, id: ref.id, data, createTime: snapshot.createTime ?? null, updateTime: snapshot.updateTime ?? null });
+```
+
 ### R2's release prompt (`slice-patches/R2-RELEASE-PROMPT.md`, the integrator's own ask)
 
 **CHANGES, seven places** (26 December). Page sha256 `cbf0911602f6` at `69e7376f773b`, read against the join branch at `6460e5ea7`.
@@ -303,6 +436,8 @@ What holds:
 - Step 4 can write only the ten paths under districts/tx-desoto/. In the code the only writes are a create or a set on the copy's path; the shared document is only read. On the emulator: a differing copy overwritten, a missing one made, and every other document (shared ones, `policy`, `serverGrading`) unchanged, value and update time. The page's grep counted 10, and the fingerprint covers all twenty documents.
 - The 17 jobs are the 17 in the code, with the schedules as written. Every log phrase quoted in part three is in the code.
 - night.sh prints NO RUN for a missing job and STOPs when a log read fails.
+
+**Corrected on 27 December:** my replacement for row 6 said to set the late cutoff to the same minute. The app refuses equal dates, so the late box is left EMPTY. The finding itself stands.
 
 **1. Row 6 breaks the night's own proof.** The job turns an unsubmitted answer in at the FINAL cutoff, not at the due time. I ran the code's own close rule: due tonight with late work to 5 January closes on 5 January; with no late time, or late = due, tonight. "Late work included" would leave both answers waiting, the bold line missing, and by hand 1 and 2 answered no. An unfinished answer is not turned in either. Replace rows 6 and 9:
 | 6 | As the teacher I assign a small lesson to `R2 check` and post it to the TEST course. It is due **tonight at 11:59 PM, and the late cutoff is the same minute, not a later day**. (If part two will not be done by 11 PM: another evening) | Both students see it |
