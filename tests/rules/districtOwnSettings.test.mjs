@@ -148,3 +148,8 @@ test('with the switch on, a copy that names a district inside it is refused, as 
   await setSwitch(SWITCH['on, district A\'s']);
   await assertFails(setDoc(own(teacher(DISTRICT_A), DISTRICT_A, 'classSchedule'), { of: 'changed', district: DISTRICT_A }));
 });
+
+test('the copies are read one by one, never listed, even where nothing but the seven is there', async () => {
+  await server(async (db) => { for (const name of ['policy', 'serverGrading', 'somethingElse']) await deleteDoc(doc(db, 'districts', DISTRICT_A, 'settings', name)); });
+  for (const make of [student, teacher, districtAdmin, root]) await assertFails(getDocs(collection(make(DISTRICT_A), 'districts', DISTRICT_A, 'settings')));
+});

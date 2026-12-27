@@ -122,6 +122,21 @@ test('the question and the seconds of a record keep their bounds', async () => {
   for (const [id, more] of Object.entries({ under: { questionIndex: -1 }, over: { questionIndex: 1000 }, part: { questionIndex: 1.5 }, text: { questionIndex: '2' }, zero: { durationSeconds: 0 }, long: { durationSeconds: 86401 } })) await assertFails(save(`bad-${id}`, more));
 });
 
+test('each list of a profile entitles by itself, and none of them does for another support', async () => {
+  const profiles = {
+    accommodations: { accommodations: ['text-to-speech'] },
+    modifications: { modifications: ['text-to-speech'] },
+    entitled: { supportPlan: { entitledIds: ['text-to-speech'] } },
+  };
+  for (const [which, profile] of Object.entries(profiles)) {
+    const id = `S_${which.toUpperCase()}`;
+    await server((db) => setDoc(doc(db, 'grades', id), row(profile)));
+    const save = (supportId) => setDoc(doc(student(id), 'grades', id, 'supportEvidence', supportId), sent(id, { supportId, eventType: 'available' }));
+    await assertSucceeds(save('text-to-speech')).catch((error) => assert.fail(`${which}: ${error.message}`));
+    await assertFails(save('calculator'));
+  }
+});
+
 test('a path history is made only in the district its student\'s roster row is in', async () => {
   const path = 'pathHistory/S_REDUCED';
   // The record says district B; the student is district A's.

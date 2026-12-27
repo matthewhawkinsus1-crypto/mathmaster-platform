@@ -6,7 +6,13 @@
 
 ## 1. What main had gained, and that all of it is in the promoted file
 
-`firestore.rules` holds main's 271 `allow` statements: the same paths and operations in the same order, and with the district checks set aside each condition is main's. One statement differs on purpose, as audited in December: a teacher's create of a roster row also asks about its class, only while the switch is on.
+`firestore.rules` holds main's 271 `allow` statements, the same paths and operations in the same order, and one more. With the district checks set aside each condition is main's, except these, on purpose:
+
+- A teacher's create of a roster row also asks about its class, only while the switch is on (audited in December).
+- A district's own copy of the seven settings is read and saved by its own people. Main refuses it to everybody; here one statement became a read and a save ([the shared settings](2026-12-26-shared-settings-by-district.md)).
+- A student's create of a support record is asked only a student's questions, and the functions that check its fields are written anew to do less work (section 6). What they accept and refuse is main's: audit four sent 21,000 random requests to both files, and nothing main accepts is refused.
+
+It also gained, from main:
 
 - `heldEvidenceEvents`, `secureTestQuestions` and the four teaching-settings paths.
 - An assignment is changed only by a teacher of one of its classes, with the district check beside it.
@@ -15,7 +21,7 @@
 
 ## 2. With the switch off, nothing changes
 
-The isolation matrix is 178 collection paths, 14,240 requests. With no switch document, and with `enforced: false`, the promoted file gives main's own checked-in table: **0 differences** in either run. That table was not edited.
+The isolation matrix is 178 collection paths, 14,240 requests. With no switch document, and with `enforced: false`, the promoted file gives main's own checked-in table: **0 differences** in either run when the promotion was made (26 December). One thing has been opened since, with the switch off as well as on: a district's own copy of the seven settings, which no screen reads yet. The table was edited for it, 17 cells, all of district A's own people; no other cell moved.
 
 The matrix's records name their teacher, so it cannot see a read that opens by the roster row alone. `tests/rules/currentTeacherReadsByDistrict.test.mjs` holds those with the switch absent, off and on.
 
