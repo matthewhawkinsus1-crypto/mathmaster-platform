@@ -295,6 +295,16 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The demo district's patch 5, its own settings: TAKE
+
+`585441a71`, on patch 4 (tree `613c71496301`). The sha256 and the tree given, `9a3bdc587d55`, both match. It goes in after patches 3 and 4. Patch 4 still needs its changes, so if its recut touches the same lines, patch 5 is cut again and I look at the difference only.
+
+- **What it writes:** seven documents, all under `districts/mathmaster-demo/settings/`, created and never overwritten. Nothing goes to the shared `settings`, and `--add` writes none.
+- **The way back:** the existing suite writes, exports, purges, then writes and purges again, and passes with the settings in. In my own probe the export takes all seven and the purge's path check refuses none.
+- **Not a fault, a choice for the lane:** a class added later with `--add` gets no pacing, so it starts at part 1 of 8 while the first classes stand at part 5. A new course added that way gets no folders. A demo teacher can set both on the screens; one line in the tool's closing note would do.
+
+**Ran:** 649 platform tests in the files that touch this, 0 fail; the whole people-writer suite on the emulators, 27 of 27; ledger 0, lint 0; five faults of my own, all caught (overlapping bells, settings written on `--add`, Friday left open, a shared path, settings already there not reported). **Not run:** the rehearsal, the browser journey, the rules, any full suite. On main the rules let no browser read a district's own settings yet, so the screens need the rules lane's change; I did not check that.
+
 ### The demo district's cuts: patches 2, 3 and 4
 
 Cuts from `4d890c940`. All three sha256 match, all apply on their stated bases, and the two trees stated (patches 2 and 4) match. Ledger 0 and lint exit 0 on each. Patches 3 and 4 also apply on top of patch 2 on the R2 join.
