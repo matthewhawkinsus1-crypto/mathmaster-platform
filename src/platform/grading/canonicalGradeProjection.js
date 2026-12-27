@@ -1,7 +1,7 @@
 import { buildTestCycleGradeState, isTestCycleAssignment } from '../assessment/testCycle.js';
 import { splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
 import { projectSectionRecoveryForAssignment } from './sectionRecoveryGrades.js';
-import { heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
+import { completedSectionRecoveries, heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
 
 export const ASSIGNMENT_GRADE_OVERRIDE_KEY = '__assignment';
 
@@ -122,6 +122,12 @@ export const recoveryHoldFor = ({ student = null, assignment = null, sectionKey 
   return held.includes(key) ? { sections: [key] } : null;
 };
 
+const onlyRecordIsRecovery = (student, assignmentId) => (
+  Object.keys(completedSectionRecoveries(student?.sectionRecoveryByAssignment?.[assignmentId])).length > 0
+  && !Object.keys(student?.gradesByAssignment?.[assignmentId] || {}).length
+  && !student?.warmupChallengeByAssignment?.[assignmentId]
+);
+
 /**
  * Canonical grade presentation shared by the teacher gradebook and TEAMS.
  * Test Cycles read their released secure scores from testCycleGrades; ordinary
@@ -202,6 +208,10 @@ export const canonicalPresentedSectionGrade = ({
   // assignment override may create a canonical score without student evidence.
   if (!tracker) return null;
   if (section.excused === true) return null;
+  // Where a completed Recovery is the student's only record, a part with no
+  // answer stays blank: Grade Export and the TEAMS publish send no zero for it
+  // by themselves. The teacher sees it as missing a grade and decides.
+  if (!(Number(section.attempted) > 0) && onlyRecordIsRecovery(student, assignment?.id)) return null;
   return section.score ?? null;
 };
 
