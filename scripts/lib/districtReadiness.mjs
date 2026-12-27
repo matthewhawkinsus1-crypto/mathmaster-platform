@@ -88,8 +88,7 @@ import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
-import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
-import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
@@ -328,7 +327,7 @@ export const readinessLines = (facts) => {
   ].join(' and ');
   const waiting = facts.settings.filter((entry) => entry.status === COPY_STATUS.TO_COPY);
   const differs = facts.settings.filter((entry) => entry.status === COPY_STATUS.DIFFERS);
-  if (facts.district !== CURRENT_DISTRICT_ID && serverReads && dualWrites && screensSave) {
+  if (facts.district !== resolveDistrictProfile().id && serverReads && dualWrites && screensSave) {
     lines.push(line(4, 'settings copy', READINESS.NOTED, `this district keeps its own settings, and the shared documents are another district's: nothing to compare. ${waiting.length ? `Not set, so the built-in ones are used: ${waiting.map((entry) => entry.name).join(', ')}` : 'Every one is set'}`));
   } else if (!waiting.length && !differs.length && !onlyShared) {
     lines.push(line(4, 'settings copy', READINESS.READY, 'every settings document the program copies is there and equal to its source'));

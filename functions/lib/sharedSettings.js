@@ -23,7 +23,7 @@ const logger = require("firebase-functions/logger");
 
 let loaded = null;
 let tenancyModule = null;
-// The district the shared documents belong to: the first one (functions/shared/districtProfileData.mjs).
+// The district the shared documents belong to: the first one (functions/shared/districtProfile.mjs).
 let sharedDistrict = null;
 
 /**
@@ -48,9 +48,9 @@ function serverContext() {
 
 async function sharedSettings() {
   if (!loaded) {
-    loaded = Promise.all([import("../shared/sharedSettingsDocs.mjs"), import("../shared/districtTenancy.mjs"), import("../shared/districtProfileData.mjs")]).then(([docs, tenancy, profiles]) => {
+    loaded = Promise.all([import("../shared/sharedSettingsDocs.mjs"), import("../shared/districtTenancy.mjs"), import("../shared/districtProfile.mjs")]).then(([docs, tenancy, profiles]) => {
       tenancyModule = tenancy;
-      sharedDistrict = profiles.CURRENT_DISTRICT_ID;
+      sharedDistrict = profiles.resolveDistrictProfile().id;
       docs.bindSharedSettingsServer(serverContext);
       return docs;
     });
