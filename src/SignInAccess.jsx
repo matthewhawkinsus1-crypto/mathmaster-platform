@@ -218,15 +218,17 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const confirmPermanentDeletion = async () => {
     if (!deleteTarget || !isRootAdmin) return;
     const studentId = deleteTarget.studentId;
-    const result = await runAction(
+    await runAction(
       `delete:${studentId}`,
-      () => teacherAdmin.permanentlyDeleteStudent(studentId, deleteConfirmation),
+      async () => {
+        const deleted = await teacherAdmin.permanentlyDeleteStudent(studentId, deleteConfirmation);
+        // Before the list reloads: a window opened for another student meanwhile stays, with what is typed in it.
+        setDeleteTarget((current) => (current === deleteTarget ? null : current));
+        setDeleteConfirmation((current) => (current === deleteConfirmation ? '' : current));
+        return deleted;
+      },
       (deleted) => `${formatStudentLabel(deleteTarget, { includeId: true })} and their MathMaster data were permanently deleted.${wordsLeftInTheLog(deleted, studentId)}`,
     );
-    if (result) {
-      setDeleteTarget(null);
-      setDeleteConfirmation('');
-    }
   };
 
   const openNameEditor = (student) => {
@@ -333,9 +335,14 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
           if (!newStudentCheck.ok) return;
           runAction(
             'student:create',
-            () => teacherAdmin.createStudentAccount(newStudent),
+            async () => {
+              const created = await teacherAdmin.createStudentAccount(newStudent);
+              // Before the list reloads, so the next student's details can be typed; changed since it was sent, it stays.
+              setNewStudent((current) => (current === newStudent ? { studentId: '', firstName: '', lastName: '', classId: '' } : current));
+              return created;
+            },
             (result) => `${formatStudentLabel(result, { includeId: true })} was created and is ready for sign-in setup.`,
-          ).then((result) => { if (result) setNewStudent({ studentId: '', firstName: '', lastName: '', classId: '' }); });
+          );
         }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" pattern="[0-9]{1,20}" maxLength={20} value={newStudent.studentId} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value.replace(/\D/g, '').slice(0, 20) }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Marlowe" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
@@ -604,11 +611,13 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
             if (!teacherEmail.trim()) return;
             runAction(
               'teacher:add',
-              () => teacherAdmin.setTeacherAccess(teacherEmail.trim(), true),
+              async () => {
+                const added = await teacherAdmin.setTeacherAccess(teacherEmail.trim(), true);
+                setTeacherEmail((current) => (current === teacherEmail ? '' : current));
+                return added;
+              },
               (result) => `${result.email} can now sign in as a teacher.`,
-            ).then((result) => {
-              if (result) setTeacherEmail('');
-            });
+            );
           }}
           style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}
         >
