@@ -15,7 +15,7 @@ Base, by the lanes lead: main `7205e19b49f0`, `721e2925d01f`, `a228a77881dc`, th
 | 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`cf0a29f9fc47cc054aaeb9432828158cdc09f0a4`** |
 | 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | **`dc6100e969b9656dd94fa0373d5e176d94080a47`** |
 
-Ledger 0 at each step from that base. In one step from main it exits 1, for the Bell Schedule only: it rewrites a line the fourth set recorded, so it lands in a pull request after the set. Near tests (529 files): running at 09:05 UTC. No browser job, by the lead's order.
+Ledger 0 at each step from that base. In one step from main it exits 1, for the Bell Schedule only: it rewrites a line the fourth set recorded, so it lands in a pull request after the set. Near tests, 529 files: 5234 pass, 0 fail. No browser job, by the lead's order.
 
 ## On the new main, `7205e19b49f0`: 27 December
 
