@@ -12,6 +12,7 @@ import { FieldPath } from 'firebase-admin/firestore';
 import { parseInstant } from './instructionalCalendar.mjs';
 import { onTimeUntil } from './latePoints.mjs';
 import { storedLessonRules } from './lessonRules.mjs';
+import { studentsOfClassFilter } from './rosterMembership.mjs';
 import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from './studentAssignmentOverrides.mjs';
 import { returnLatePoints } from './studentAssignmentOverrideStore.mjs';
 import { SUPPORT_DEADLINE_TIME_ZONE } from './supportDeadline.mjs';
@@ -49,7 +50,7 @@ export async function returnLatePointsForLesson(db, { assignmentId, before = nul
   if (!after || was === null || (is !== null && is <= was)) return 0;
   const classIds = (after.assignedClassIds || []).filter((classId) => storedLessonRules(after, classId)?.rules?.latePointsEachDay > 0);
   return inTurn(classIds, async (classId) => {
-    const students = await db.collection('grades').where('classId', '==', classId).select(new FieldPath('gradesByAssignment', assignmentId)).get();
+    const students = await db.collection('grades').where(...studentsOfClassFilter(classId)).select(new FieldPath('gradesByAssignment', assignmentId)).get();
     return inTurn(students.docs.filter((student) => hasLatePoints(student.data().gradesByAssignment?.[assignmentId])), (student) => returnFor(db, { studentId: student.id, assignmentId }));
   });
 }
