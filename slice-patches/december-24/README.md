@@ -39,5 +39,5 @@ Tried on rows 65, 66, 59, 39 and 30 in the lead's order (tree `75540ee679c3`): t
   - Combining accounts: a true clash with #947, mended as above. Clean on `14f1e5c1881e`; clean on main and on the first three.
   - `browser-accessibility-ratchet`: one screen of 95 did not open in time while the unit suite ran beside it. The whole job again, alone: clean.
   - Review My Work: this machine's server refused two files from a linked package folder. With the folder allowed: clean.
-  - The operand race, a nightly step: cut off by a 25-minute limit of the lane's own, no wrong result before it. Running again in full.
+  - The operand race, a nightly step: cut off by a 25-minute limit of the lane's own, no wrong result before it. Again in full, 200 runs: clean.
 - Not run: the other browser jobs.

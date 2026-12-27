@@ -300,7 +300,11 @@ Nothing yet. Q531 and Q532 are on main (#1014, Q558).
 
 ## Claim, 27 December 2026 (main `7205e19b49f0`)
 
-The approved work of #970, #971, #972, #947 and #987, cut again, as the integrator asked. Built; `slice-patches/december-24/README.md` has the numbers. The long checks are done but for one nightly step; with audit six since 27 December.
+The approved work of #970, #971, #972, #947 and #987, cut again, as the integrator asked. Built; `slice-patches/december-24/README.md` has the numbers. The long checks are done; with audit six since 27 December.
+
+## Claim, 27 December 2026 (next main `54ecf00dcb`)
+
+A step taken as the student leaves the question, in step-by-step algebra, from audit seven by the integrator. Built: `slice-patches/after-release/`. For audit seven once the long checks are done.
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
@@ -314,4 +318,4 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 6. **My Math Path, when the check of what is published fails (Q532, sentence approved), on main (#1014).** After file 5.
 ## For the owner
 
-Nothing open.
+1. `STEP-KEPT-AS-THE-STUDENT-LEAVES`: may it add 26 bytes (compressed) to the student Home's first load and 49 to the teacher's? Recommended: yes. It keeps a student's step.

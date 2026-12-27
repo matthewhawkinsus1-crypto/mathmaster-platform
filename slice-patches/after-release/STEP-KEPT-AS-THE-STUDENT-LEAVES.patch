@@ -1,0 +1,443 @@
+From 9d708f3f2949be00a563e690a7a7fb5745d011a0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 17:33:26 +0000
+Subject: [PATCH] STEP-KEPT-AS-THE-STUDENT-LEAVES
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/step-kept-as-the-student-leaves.md  |  9 +++
+ .../src/StepByStepAlgebraCore.jsx.json        |  8 +++
+ .../src/algebraDraftState.js.json             |  3 +
+ .../src/app/student/gradingControls.js.json   |  1 +
+ .../performance/renderStability.js.json       |  5 ++
+ src/StepByStepAlgebraCore.jsx                 | 48 +++++++++++---
+ src/algebraDraftState.js                      |  7 +++
+ src/app/student/gradingControls.js            |  3 +
+ src/platform/performance/renderStability.js   | 16 +++--
+ .../stepAlgebraOperandDraftJourneys.mjs       | 63 ++++++++++++++++++-
+ tests/platform/stepAlgebraCommitOnce.test.mjs | 60 +++++++++++++++++-
+ 11 files changed, 201 insertions(+), 22 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/step-kept-as-the-student-leaves.md
+ create mode 100644 docs/plans/switch-ledger/src/algebraDraftState.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/performance/renderStability.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/step-kept-as-the-student-leaves.md b/docs/plans/switch-ledger/notes/step-kept-as-the-student-leaves.md
+new file mode 100644
+index 0000000000..82663d2d90
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/step-kept-as-the-student-leaves.md
+@@ -0,0 +1,9 @@
++# A step taken as the student leaves is kept, for its own question (lane: polish fixes, step-by-step algebra)
++
++Box **d**, a fix. No switch, no new words, and nothing on the screen changes.
++
++**The rule:** a step the student took is saved once, for the question it was taken on, and is on the board and in the work history when they come back, however soon after taking it they leave.
++
++**What does not change:** which steps are accepted, what a step is worth, tries, the animation while the student stays, a step the device could not save (still not taken), and anything already stored.
++
++Held by `stepAlgebraCommitOnce.test.mjs` and by `leftsaving` in `tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+index 587a965b7e..da6f13d4dc 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -1,16 +1,24 @@
+ [
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"272eba42a95317b7","at":"+563,3","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"389a682c0854afe3","at":"+1805","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
++{"key":"3f5a9628fa019c94","at":"+5","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"6384ca34ab8f54d9","at":"+2367","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
+ {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"70ad5e9e36de34eb","at":"+1264","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"70d0b3cc1011e4be","at":"+1254","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"7987ac1369518d2f","at":"+3160,2","box":"a","what":"The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454); waits for the owner's yes; notes/cancel-words-and-the-beam.md"},
++{"key":"7ee2e8ec2259bec6","at":"+869,11","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"8caf94d69fc613b7","at":"+128,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
++{"key":"904af7e2411fea4f","at":"+185,8","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"b82c5ddb7325ee88","at":"+545,12","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"d0114b14e745128c","at":"+1311","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
++{"key":"d1283eae7713dba7","at":"+866","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"f2f08526aa8f605c","at":"+1151","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/algebraDraftState.js.json b/docs/plans/switch-ledger/src/algebraDraftState.js.json
+new file mode 100644
+index 0000000000..ff82885cc4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/algebraDraftState.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"79238143b47650a4","at":"+297,7","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/gradingControls.js.json b/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
+index 0fcbae6950..f5124f605f 100644
+--- a/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
++++ b/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"07a5634c8840fe1a","at":"+522,3","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"11ec21d72237964f","at":"+20","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"2b3b2c8683cad040","at":"+566,3","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"50a551a17e4af2dc","at":"+445,3","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/performance/renderStability.js.json b/docs/plans/switch-ledger/src/platform/performance/renderStability.js.json
+new file mode 100644
+index 0000000000..3210bc9316
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/performance/renderStability.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2e7ae7226bd5d270","at":"+63,3","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
++{"key":"7021039c0fe7041d","at":"+68,3","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
++{"key":"fec7986377bbe384","at":"+22,4","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."}
++]
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 06af2636cc..5ad20acc13 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
+ import { writeQuestionDraft } from './questionDraftStorage';
+ import { readCheckedQuestionDraft } from './platform/persistence/checkedQuestionDraft.js';
+ import { draftNormalizer } from './tools/shared/toolDraftShape.js';
+-import { ALGEBRA_DRAFT_SHAPE, ALGEBRA_DRAFT_VERSION, makePendingMove, pendingMoveDraft, rehydrateAlgebraDraft } from './algebraDraftState';
++import { ALGEBRA_DRAFT_SHAPE, ALGEBRA_DRAFT_VERSION, draftAfterStep, makePendingMove, pendingMoveDraft, rehydrateAlgebraDraft } from './algebraDraftState';
+ import { advanceCancellationProgress } from './algebraCancellationProgress';
+ import { buildCancellationModel } from './algebraCancellationModel';
+ import { keyboardPlacementSlots, keyboardPlacementStart, moveKeyboardPlacement, placementSideName, stageOperationPlacement } from './algebraOperationPlacement';
+@@ -182,6 +182,14 @@ const mathPart = (expression) => {
+ };
+ const partsText = (parts) => parts.map((part) => (typeof part === 'string' ? part : String(part.text ?? part.latex ?? ''))).join('');
+ const describedStep = (kind, parts, after) => ({ kind, parts, description: partsText(parts), after });
++// A committed step's entry in the work history.
++const workStepOf = (before, step, after) => ({
++  kind: step.kind || 'step',
++  description: step.description || 'Algebra step',
++  parts: Array.isArray(step.parts) ? step.parts : [step.description || 'Algebra step'],
++  before: { left: before.left, right: before.right },
++  after,
++});
+ const BALANCED_STEP_WORDS = {
+   add: ['Added ', ' to both sides'],
+   subtract: ['Subtracted ', ' from both sides'],
+@@ -534,19 +542,27 @@ export default function StepByStepAlgebra({
+   // question still shows how the student got here.
+   const initialWorkStepsRef = useRef(Array.isArray(initialWorkSteps) ? initialWorkSteps : []);
+   const [workSteps, setWorkSteps] = useState(savedDraft?.workSteps || initialWorkStepsRef.current);
++  // A STEP TAKEN AS THE STUDENT LEAVES. A step settles (its animation) before
++  // it is saved. A board closed in that time settles the step at once
++  // (settleStep), and once it is accepted writes it to the draft
++  // (pushCommittedEquation), so the question reopens with the step taken.
++  const latestDraftRef = useRef(null);
++  const afterClosingRef = useRef(null); // writes the draft, once the board has closed
++  const settleNowRef = useRef(null);
++  const settleStep = (settle, wait) => {
++    const run = () => { settleNowRef.current = null; settle(); };
++    const timer = window.setTimeout(run, wait);
++    settleNowRef.current = () => { window.clearTimeout(timer); run(); };
++  };
+   const pushCommittedEquation = (snapshot, step = null) => {
+     if (!snapshot?.left || !snapshot?.right) return;
+     const copy = JSON.parse(JSON.stringify(snapshot));
+     setCommittedHistory((current) => [...current.slice(-59), copy]);
+     const after = step?.after?.left && step?.after?.right ? { left: step.after.left, right: step.after.right } : null;
+     if (!after) return;
+-    setWorkSteps((current) => [...current, {
+-      kind: step.kind || 'step',
+-      description: step.description || 'Algebra step',
+-      parts: Array.isArray(step.parts) ? step.parts : [step.description || 'Algebra step'],
+-      before: { left: copy.left, right: copy.right },
+-      after,
+-    }].slice(-MAX_WORK_STEPS));
++    const workStep = workStepOf(copy, step, after);
++    setWorkSteps((current) => [...current, workStep].slice(-MAX_WORK_STEPS));
++    afterClosingRef.current?.(step.after, workStep);
+   };
+   // One 1-5 support scale. `resolveSupportLevel` also reads the old
+   // rigorous/exploratory values, so saved drafts and old assignment JSON keep
+@@ -847,8 +863,20 @@ export default function StepByStepAlgebra({
+       // written: a draft that had them was migrated when it opened.
+       simplifyTool,
+     });
++    latestDraftRef.current = { key: localDraftKey, supportLevel, promptAnswers, workSteps };
+   }, [localDraftKey, equation, supportLevel, operand, distributionState, structureTool, workSteps, armedTile, pendingMove, crossedSides, cancelledPairIds, selectedCancellationIndices, simplificationAnswers, promptAnswers, simplifyTool]);
+ 
++  // The board closes: a step still settling is saved now, and its draft is
++  // written here, because the effect above will not run again.
++  useEffect(() => {
++    afterClosingRef.current = null;
++    return () => {
++      const { key, ...draft } = latestDraftRef.current;
++      afterClosingRef.current = (after, workStep) => writeQuestionDraft(key, draftAfterStep(draft, after, workStep), { edit: true });
++      settleNowRef.current?.();
++    };
++  }, []);
++
+   // THE WORK THIS WORKSPACE REPORTS: the committed equation and the typed
+   // prompt answers — student work only, never a verdict or the objective.
+   const gradingWork = useMemo(() => equationWorkspaceWork({ equation, promptAnswers }), [equation, promptAnswers]);
+@@ -1280,7 +1308,7 @@ export default function StepByStepAlgebra({
+       });
+     };
+     // Committed, held for "Apply the step again", or failed: the next commit may begin.
+-    window.setTimeout(() => { settle().finally(() => { stepCommitInFlightRef.current = false; }); }, motionDuration(620, reducedMotion, { floor: 40 }));
++    settleStep(() => { settle().finally(() => { stepCommitInFlightRef.current = false; }); }, motionDuration(620, reducedMotion, { floor: 40 }));
+   };
+ 
+   const hasPartialCancellationSelection = () => Object.values(selectedCancellationIndices || {})
+@@ -1774,7 +1802,7 @@ export default function StepByStepAlgebra({
+     setCancelAnimating(true);
+     setCollapsingSides([side]);
+ 
+-    window.setTimeout(async () => {
++    settleStep(async () => {
+       try {
+         if (onStepGrade) {
+           setSavingStep(true);
+diff --git a/src/algebraDraftState.js b/src/algebraDraftState.js
+index 1e34ee1d39..1aa74d3ba0 100644
+--- a/src/algebraDraftState.js
++++ b/src/algebraDraftState.js
+@@ -294,4 +294,11 @@ export const ALGEBRA_DRAFT_SHAPE = draftShape.record({
+   likeTermsAnswer: maybe(draftShape.cell()),
+ });
+ 
++/** The draft once a step is accepted: its equation, the step in the work history, and nothing half-done. */
++export const draftAfterStep = (draft, equation, workStep) => withoutLegacyFields({
++  ...cleanTransientState(draft, equation),
++  distributionState: null,
++  workSteps: [...(draft.workSteps || []), workStep].slice(-MAX_WORK_STEPS),
++});
++
+ export { sanitizeWorkSteps, MAX_WORK_STEPS };
+diff --git a/src/app/student/gradingControls.js b/src/app/student/gradingControls.js
+index bb243e1f0f..fba4758ffa 100644
+--- a/src/app/student/gradingControls.js
++++ b/src/app/student/gradingControls.js
+@@ -519,6 +519,9 @@ export function createGradingControls(
+     })();
+     return outcome.result;
+   };
++  // A step still settling is saved as its board closes, after the next question
++  // is on screen: it is filed for its own (stableCallbacks, renderStability.js).
++  handleStepGrade.stableFor = `${activeAssignmentId} ${currentQuestionIndex}`;
+ 
+   const handleRequestNewQuestion = async (options = {}) => {
+     if (!activeAssignmentId) return;
+diff --git a/src/platform/performance/renderStability.js b/src/platform/performance/renderStability.js
+index 3f08e2a511..cd36a0997f 100644
+--- a/src/platform/performance/renderStability.js
++++ b/src/platform/performance/renderStability.js
+@@ -19,7 +19,10 @@ import { stableStringify } from '../../utils/idUtils.js';
+  *   stale closure. A handler that is null or absent gives null, never a
+  *   function that does nothing: a question decides from it whether to offer
+  *   the action at all. A handler whose identity means something to the child
+- *   (an effect follows it) is handed as itself instead.
++ *   (an effect follows it) is handed as itself instead. A handler marked
++ *   `stableFor` (which question it is for) gets one function for each mark, so
++ *   a call made as its question closes reaches that question's own handler,
++ *   not the one of the question that took its place.
+  *
+  * renderMemo(name, inputs, compute, same)
+  *   compute() again only when one of `inputs` is not Object.is the one before;
+@@ -57,13 +60,14 @@ import { stableStringify } from '../../utils/idUtils.js';
+ export const createStableCallbacks = () => {
+   const latest = new Map();
+   const callers = new Map();
+-  const caller = (name) => {
+-    if (!callers.has(name)) callers.set(name, (...args) => latest.get(name)?.(...args));
+-    return callers.get(name);
++  const caller = (slot) => {
++    if (!callers.has(slot)) callers.set(slot, (...args) => latest.get(slot)?.(...args));
++    return callers.get(slot);
+   };
+   return (handlers) => Object.fromEntries(Object.entries(handlers).map(([name, handler]) => {
+-    latest.set(name, typeof handler === 'function' ? handler : null);
+-    return [name, latest.get(name) && caller(name)];
++    const slot = handler?.stableFor ? `${name} ${handler.stableFor}` : name;
++    latest.set(slot, typeof handler === 'function' ? handler : null);
++    return [name, latest.get(slot) && caller(slot)];
+   }));
+ };
+ 
+diff --git a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+index 25a57d3eef..60f87f13c5 100644
+--- a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
++++ b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+@@ -4,7 +4,7 @@
+ //   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
+ //   node tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+ //
+-//   ONLY=fresh,cancelled,reload,stepped,phone,leftasking   some journeys (names below)
++//   ONLY=fresh,cancelled,reload,stepped,phone,leftasking,leftsaving   some journeys (names below)
+ //   REPEAT=<n>       random races of each journey at each speed (default 2)
+ //   THROTTLE=1,4,6   CPU throttling rates the races run at (default 1,4), set
+ //                    once the question is on screen
+@@ -55,6 +55,10 @@
+ //              Laptop and phone. In the new student view with
+ //              STUDENT_VIEW=new, on the harness that builds it
+ //              (newStudentView.vite.config.mjs); the page says which view it is.
++//   leftsaving  the student presses "Keep as written" and leaves the question
++//              while the step settles (0 to 600 ms after), by Next or by Back:
++//              on return the step is on the board and in the work history, and
++//              the server was sent it once, for its own question.
+ //
+ // Exit code 1 on any failure.
+ 
+@@ -64,7 +68,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+ 
+ const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
+ const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
+-const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'leftasking'];
++const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'leftasking', 'leftsaving'];
+ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+ const REPEAT = Number(process.env.REPEAT ?? 2);
+ const THROTTLE = (process.env.THROTTLE || '1,4').split(',').map(Number).filter((rate) => rate >= 1);
+@@ -397,8 +401,61 @@ const leftAsking = async (device) => {
+ };
+ if (wanted('leftasking')) for (const device of ['chromebook', 'phone']) await leftAsking(device);
+ 
++/* ============================================ left while a step settles */
++
++// Every step the server was sent: which question it was for, what became of
++// it, and its own number (a step sent again keeps it).
++const stepsSent = (page) => page.evaluate((student) => (window.__mmHarnessServer?.deliveries || [])
++  .filter((entry) => entry.studentId === student && entry.envelope?.kind === 'stepSubmission')
++  .map((entry) => ({ step: entry.envelope.actionId, question: entry.envelope.questionId, verdict: entry.receipt?.disposition })), STUDENT);
++const questionShown = (page) => page.evaluate(() => (window.__mmHarnessStore.get('assignments/a-today')?.sections || [])
++  .find((section) => /class/i.test(section.role || section.type || section.id || ''))?.questions?.[2]?.questionId || null);
++const leftSaving = async (way, ms, backAtOnce = false) => {
++  const label = `leftsaving, ${way} ${ms} ms after Keep as written${backAtOnce ? ', and back at once' : ''}`;
++  const { context, page } = await openDevice({ hold: false, view: '&server=1' });
++  await operationButton(page, 'Add').click();
++  await operandBox(page).waitFor();
++  await page.keyboard.type('5');
++  await page.locator('button.algebra-pickup-button').click();
++  await page.locator('[aria-label$="on the left side"]').first().click();
++  await settle(page, 300);
++  await page.locator('[aria-label$="on the right side"]').first().click();
++  await page.locator('[aria-label="plus 5, select to cancel"]').first().click();
++  await page.locator('button.algebra-keep-written').waitFor({ timeout: 30_000 });
++  await settle(page, 400);
++  // Both presses inside the page, so the moment between them is exact.
++  await page.evaluate(([exit, wait]) => new Promise((done) => {
++    const press = (selector) => [...document.querySelectorAll(selector)].find((element) => element.offsetParent).click();
++    press('button.algebra-keep-written');
++    setTimeout(() => { press(exit); done(); }, wait);
++  }), [way === 'Next' ? 'button[aria-label="Next question"]' : 'button.mathmaster-unified-nav-back', ms]);
++  await page.locator('button.algebra-reset-work').waitFor({ state: 'detached', timeout: 30_000 });
++  if (!backAtOnce) await settle(page, 2000);
++  if (way === 'Next') await page.locator('button[aria-label="Previous question"]:visible').first().click();
++  else await page.goBack();
++  await page.locator('[data-math-state]').first().waitFor({ timeout: 60_000 });
++  const kept = await shows(page, '3x=5+10');
++  check(kept, `${label}: the step is on the board (3x = 5 + 10)`, kept ? '' : await equationShown(page));
++  const history = await page.evaluate(() => {
++    const key = Object.keys(window.localStorage).find((name) => name.endsWith(':step-algebra'));
++    return JSON.parse(window.localStorage.getItem(key)).value.workSteps.length;
++  });
++  check(history === 1, `${label}: the step is in the work history once`, String(history));
++  for (let tries = 0; tries < 60 && (await stepsSent(page)).length < 1; tries += 1) await settle(page, 500);
++  await settle(page, 1000);
++  const sent = await stepsSent(page);
++  const own = await questionShown(page);
++  check(Boolean(own) && sent.length === 1 && sent[0].question === own && sent[0].verdict === 'accepted', `${label}: the server was sent the step once, for its own question, and took it`, JSON.stringify({ own, sent }));
++  await context.close();
++};
++if (wanted('leftsaving')) {
++  for (const ms of [0, 150, 400, 600]) await leftSaving('Next', ms);
++  await leftSaving('Back', 150);
++  await leftSaving('Next', 150, true);
++}
++
+ for (const journey of JOURNEYS) {
+-  if (journey === 'leftasking' || !wanted(journey)) continue;
++  if (journey === 'leftasking' || journey === 'leftsaving' || !wanted(journey)) continue;
+   await runJourney(journey);
+ }
+ 
+diff --git a/tests/platform/stepAlgebraCommitOnce.test.mjs b/tests/platform/stepAlgebraCommitOnce.test.mjs
+index 519e6dfcee..1926b91990 100644
+--- a/tests/platform/stepAlgebraCommitOnce.test.mjs
++++ b/tests/platform/stepAlgebraCommitOnce.test.mjs
+@@ -18,6 +18,8 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ 
++import { draftAfterStep, rehydrateAlgebraDraft } from '../../src/algebraDraftState.js';
++import { createStableCallbacks } from '../../src/platform/performance/renderStability.js';
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ 
+ const board = executableSource(readFileSync(new URL('../../src/StepByStepAlgebraCore.jsx', import.meta.url), 'utf8'));
+@@ -36,9 +38,9 @@ test('a balanced step\'s commit refuses a second commit until the first has sett
+   // First thing: refused while a step is being committed, then marked.
+   assert.match(commit, /^const commitMove = async \(move, \{ resolution = 'normal', crossedSidesOverride = null \} = \{\}\) => \{\s*if \(stepCommitInFlightRef\.current\) return;\s*stepCommitInFlightRef\.current = true;/);
+   // Given back only once the step has settled: committed, held or failed.
+-  const timer = commit.slice(commit.lastIndexOf('window.setTimeout('));
+-  assert.match(timer, /^window\.setTimeout\(\(\) => \{ settle\(\)\.finally\(\(\) => \{ stepCommitInFlightRef\.current = false; \}\); \}, motionDuration\(620, reducedMotion, \{ floor: 40 \}\)\);\s*\};\s*$/);
+-  const settle = region(commit, 'const settle = async () => {', 'window.setTimeout(', 'the step settling');
++  const timer = commit.slice(commit.lastIndexOf('settleStep('));
++  assert.match(timer, /^settleStep\(\(\) => \{ settle\(\)\.finally\(\(\) => \{ stepCommitInFlightRef\.current = false; \}\); \}, motionDuration\(620, reducedMotion, \{ floor: 40 \}\)\);\s*\};\s*$/);
++  const settle = region(commit, 'const settle = async () => {', 'settleStep(', 'the step settling');
+   assert.match(settle, /const saved = await saveStep\(/, 'the save is inside what the mark covers');
+   assert.match(settle, /if \(holdUnsavedStep\(saved, \(\) => commitMove\(/, 'and so is a held step, whose "Apply the step again" commits anew');
+ });
+@@ -57,3 +59,55 @@ test('Check my simplification waits for the step to settle, from the button and
+   assert.match(panel, /className="algebra-keep-written" onClick=\{keepPendingMoveAsWritten\} disabled=\{savingStep \|\| cancelAnimating\}/);
+   assert.match(panel, /className="algebra-check-simplification" onClick=\{checkSimplifications\} disabled=\{savingStep \|\| cancelAnimating\}/, 'as Keep as written does');
+ });
++
++/*
++ * A STEP TAKEN AS THE STUDENT LEAVES (27 December) is saved once, for its own
++ * question, and is on the board when they come back. The whole App, by Next
++ * and by Back: tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
++ * `leftsaving`.
++ */
++test('closing the board settles the step at once, and the accepted step is written to its draft', () => {
++  const settleStep = region(board, 'const settleStep = (settle, wait) => {', 'const pushCommittedEquation', 'settleStep');
++  assert.match(settleStep, /const run = \(\) => \{ settleNowRef\.current = null; settle\(\); \};/, 'a step settles once: by its timer or by the board closing');
++  assert.match(settleStep, /settleNowRef\.current = \(\) => \{ window\.clearTimeout\(timer\); run\(\); \};/);
++  const closing = region(board, 'afterClosingRef.current = null;', '}, []);', 'the board closing');
++  const draftWritten = closing.indexOf('writeQuestionDraft(key, draftAfterStep(draft, after, workStep), { edit: true })');
++  assert.ok(draftWritten > 0 && draftWritten < closing.indexOf('settleNowRef.current?.()'), 'ready to write the draft before the step settles');
++  const push = region(board, 'const pushCommittedEquation = (snapshot, step = null) => {', '  };', 'an accepted step');
++  assert.match(push, /afterClosingRef\.current\?\.\(step\.after, workStep\);/, 'every kind of step passes here, once the save has accepted it');
++  assert.equal((board.match(/settleStep\(/g) || []).length, 2, 'a balanced step and a pair cancelled with no operation in hand');
++});
++
++test('the draft after a step reopens on the new equation, with the step in its history and nothing half-done', () => {
++  const before = { left: '3*x-5', right: '10', variable: 'x' };
++  const after = { left: '3*x', right: '10+5', variable: 'x' };
++  const earlier = { kind: 'step', description: 'Earlier', parts: ['Earlier'], before, after: before };
++  const step = { kind: 'balanced-operation', description: 'Added 5 to both sides', parts: ['Added 5 to both sides'], before, after };
++  const draft = draftAfterStep({ supportLevel: 'guided', promptAnswers: { a: '1' }, workSteps: [earlier] }, after, step);
++  const reopened = rehydrateAlgebraDraft({ draft, initialEquation: before });
++  assert.equal(reopened.equation.left, after.left);
++  assert.equal(reopened.equation.right, after.right);
++  assert.equal(reopened.pendingMove, null);
++  assert.equal(reopened.operand, '');
++  assert.deepEqual(reopened.workSteps.map((entry) => entry.description), ['Earlier', 'Added 5 to both sides']);
++  assert.deepEqual(reopened.promptAnswers, { a: '1' }, 'what the student typed elsewhere stays');
++  assert.equal(reopened.supportLevel, 'guided');
++});
++
++test('a step saved as its board closes reaches its own question\'s handler, not the next question\'s', () => {
++  const stableCallbacks = createStableCallbacks();
++  const render = (index, note = '') => {
++    const handler = () => `question ${index}${note}`;
++    handler.stableFor = `a1 ${index}`;
++    return stableCallbacks({ onStepGrade: handler, onGrade: () => `question ${index}` });
++  };
++  const third = render(3);
++  const again = render(3, ', latest');
++  assert.equal(again.onStepGrade, third.onStepGrade, 'the same function while its question is on screen');
++  const fourth = render(4);
++  assert.equal(third.onStepGrade(), 'question 3, latest');
++  assert.equal(fourth.onStepGrade(), 'question 4');
++  assert.equal(third.onGrade, fourth.onGrade, 'a handler with no mark is one function, as before');
++  const controls = executableSource(readFileSync(new URL('../../src/app/student/gradingControls.js', import.meta.url), 'utf8'));
++  assert.match(controls, /handleStepGrade\.stableFor = `\$\{activeAssignmentId\} \$\{currentQuestionIndex\}`;/);
++});

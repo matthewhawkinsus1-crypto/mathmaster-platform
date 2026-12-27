@@ -1,0 +1,15 @@
+# On the next main, `54ecf00dcb` (`claude/lane-after-release-set`)
+
+| File | sha256 | Tree after it | First load, gzip: sign-in / student Home / teacher Home |
+| --- | --- | --- | --- |
+| `STEP-KEPT-AS-THE-STUDENT-LEAVES.patch` | `c674d882aba759d8173454621da3a00363349e00b4437c910bf8062f06adfa2e` | `2d7a5e851132181b37fd8f8c06a728223ce3d464` | -5 / +26 / +49 (80 bytes before compression) |
+
+It also applies on main `7205e19b49f0` (tree `148fd53db407`).
+
+A step taken in step-by-step algebra as the student leaves the question is saved once, for that question, and is on the board and in the work history when they come back. No words and no controls change; no server file.
+
+- **Two parts:** the board settles the step as it closes and writes it to its draft (`StepByStepAlgebraCore.jsx`, `algebraDraftState.js`); the saved step reaches the handler of the question it was taken on (`renderStability.js`, `gradingControls.js`).
+- **Ledger** 0, box d. **Lint** 0. **First-load budget** passes. The first-load growth needs the owner's yes by number.
+- **Browser, the whole App:** `leftsaving` in `stepAlgebraOperandDraftJourneys.mjs`, 18 checks: left 0, 150, 400 and 600 ms after "Keep as written" by Next, 150 ms by Back, and back at once. All pass; without the mend it fails. No workflow change: that driver is in CI already.
+- **Near tests:** 1,788, 0 fail. One existing test's name for the timer line follows the code, as strict as before.
+- **Running:** the whole unit suite and the browser jobs near it.
