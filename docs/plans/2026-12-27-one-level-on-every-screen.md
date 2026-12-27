@@ -161,8 +161,8 @@ Apply in this order on the fourth set's tree `88e52fb3442d`:
 | `REVIEW-AT-COURSE-LEVEL.patch` (Q619) | `bad27d71802d` | `8fb0a44f0885` |
 | `WEEKLY-PLANNER-FROM-TEACHER-KIT.patch` (Q618) | `d8f6d992a414` | `5c4e1589fea2` |
 | The [five small patches](2026-12-27-administrator-small-patches.md) | `644489e3df95` | |
-| `LEVELS-FILL-IN.patch` | `c92780f6e78f` | `0ab5e16d8589` |
-| `REVIEW-NEVER-REPEATS-A-SKILL-TEST.patch` (a test only, for Q613) | **`439a15e1a474`** | `d48a0dfb4ee1` |
+| `LEVELS-FILL-IN.patch` | `1a50fbb415dd` | `371d44f4b91b` |
+| `REVIEW-NEVER-REPEATS-A-SKILL-TEST.patch` (a test only, for Q613) | **`535e42c304af`** | `e00dd2c10143` |
 
 `WEEKLY-PLANNER-FROM-TEACHER-KIT` can also go second, straight after `TEACHER-RECORDS-READ-ONCE`; the last tree is the same. Without Q613 and Q619, the last small patch and `LEVELS-FILL-IN` refuse (their ledger rows sit beside Q613's), and I would cut them again.
 
@@ -289,5 +289,5 @@ Compressed, with the switch off, against the fourth set alone. With every patch 
 - New tests: 1 for the records, 2 for the planner, 14 for `EV-2`, 7 for the rule, 15 for Q613 and Q619, 10 for the levels filling in. The switch ledger is complete after every patch.
 - **Every fault audit eight planted that no test caught** now has a test: the course left out of what a count is kept under, the release's refusal taken out, the explainer's level, and the planner's three.
 - **Full platform run on all patches but `LEVELS-FILL-IN`:** 25,008 tests, 25,006 pass, 2 skipped, none fail. One line of one note has changed since.
-- **Still to run:** the full platform run on the last tree, `439a15e1a474`. It was stopped after 10,324 tests with no failure, to run the patches for the next main first.
+- **The full platform run on the tree before this cut** (`439a15e1a474`): 25,019 tests, 25,016 pass, 2 skipped, **1 failed, and it was right.** `LEVELS-FILL-IN` read a field that ordinary profiles do not have, to say why a student could not be counted. The sentence now goes another way, and the words on the screen are the same. That test passes on this cut. The full run on it, `535e42c304af`, is going.
 - **Emulator suites:** the stored-copy journey (a teacher signs in, opens Grades and signs out), the real-rules lesson journey and the My Math Path journey pass on the first set (built on main). The first and third also pass on every patch together. The other emulator suites do not touch these files and were not run.
