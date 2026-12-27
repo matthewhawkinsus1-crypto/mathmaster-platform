@@ -21,6 +21,24 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The next merges, joined: #1019, #1020, #1018, R2 and #1021 (27 December)
+
+`claude/lane-after-release-set` at `26c1c1a7f` (tree `9b2c49740650`), on main `7205e19b49f0`; R2 at `4e2e566c7`. Only the hand-mended lines and the joined behaviour were read.
+
+**TAKE. Nothing owed.**
+
+- **Hand-mended lines** (`07d3f8e86`, `894d6737b`, `45ad6b94a`): `mathPathFunctions.js` keeps both imports. `teachingSettingsStore.test.mjs` keeps R2's sign-in lines and both export names. No ledger record is lost: four import records became two, each with both texts. The #1020 and #1021 joins needed no mending.
+- **Run records (#1018) with R2:** all 17 scheduled jobs go through R2's wrapper. I ran each in the emulator on an empty database, with the record switched on and R2 as shipped: each left one record, with the right job and district. A district the server does not know is recorded as refused, and the other district still runs. Switched off, nothing is written.
+- **Triggers:** the nine from before and `writeLessonRules` all have R2's district wrapper. I ran `writeLessonRules` with its switch on. A lesson or class with no district label still gets its rules, as R2's one-district ruling says. One that names another district gets none.
+- **`stampCreatedAskTeacherQuestion` has no wrapper, on purpose:** its work is to correct the label.
+- **Sign-in words (#1019):** R2 changes no file under `src/`. Its own refusals are shown word for word, and the Q591 sentences still appear.
+- **Kept answers (#1021):** R2 changes neither the browser code that keeps an answer nor `gradingFunctions.js`, where the job that turns it in lives. Read, and covered by the existing tests; not walked in a browser on this tree.
+- **Tests on this tree:** 3,102 in 330 files on districts, sign-in, scheduled jobs, answers, Recovery and Classroom; all pass. Ledger, lint and writing check are clean.
+
+**Raised, for when the run records are switched on:** if the list of districts cannot be read, or names none, a job fails before any record is written. It is only in the log.
+
+**Not run:** the full suites and browser jobs (the lane runs the suites).
+
 ## The after-release set, complete (27 December)
 
 `claude/lane-after-release-set` at `30a30e5c8` (tree `19510c07ac0c`), on main `7205e19b49f0`. **TAKE. Nothing owed in the code.**
