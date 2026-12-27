@@ -1001,6 +1001,30 @@ Main is `7205e19b49f0` (District R1). The fourth set on it ends at `88e52fb3442d
 
 Unit tests, mine and the near ones: 4,405 of 4,405 on `d2e684dc8217`, 3,295 of 3,295 on `dc07f93ceb21`. **No browser job has run on the new main**; the lanes lead names the row first. Nothing here adds a callable, a trigger, a server write or a role-wide list.
 
+### THE FORMS TO TAKE: cut for the lanes lead's final order (27 December, 10:25 UTC)
+
+Folder `slice-patches/student-screens/on-main-7205e19b/`. Base: main `7205e19b49f0`, `721e2925d01f`, `a228a77881dc`, the fourth set (82), the eleven `116dc19acbfa`: tree `c925e7689171`. This replaces `on-main-f92c3c2183ee/` and the table just above.
+
+| Order | sha256 | Moved |
+| --- | --- | --- |
+| 11 | `445e2e4dbb4d` | one ledger record |
+| 12, 13, 14, 15 | `c60c4e57986e`, `43249d140afb`, `f900fea51e0d`, `dc7f2fab4fe4` | nothing |
+| 16 | `124b960aba30` | one ledger record |
+| 17, 18, 19 | `7c99d11da019`, `65e27c52e1cd`, `4850dd54b8a3` | nothing |
+| 20 | `ef731e504018` | a check edited, below |
+| 20b | `dab5e2eb5452` | nothing. **Tree `75540ee679c3`, ledger 0** |
+| 21, 22, 23 (owner) | `4d723cd3c827`, `59badf4c630d`, `417cd6067350` | nothing |
+| 24 (owner) | `9eb885c0dbb5` | one ledger record |
+| 26, 27, 26b (owner) | `16b8e6abf25d`, `f1d56427b107`, `51bc6dbf5f5b` | nothing |
+| 28 (owner) | `df2c88b2d3e0` | one ledger record. **Tree `10136be85c7a`, ledger 0** |
+| after 20b: held-Enter `917bf5edc868` without its `QuestionEngine.jsx.json`, 25a, 25 (owner) | 25a `742353390b57`, 25 `a4ce25c32c18` | 25a one ledger record. **Tree `c85384a0f26f`, ledger 0** |
+
+**The check edited, in 20:** `tests/platform/assignmentAverageSecureAtMost.test.mjs`, `const MAIN`, from `d05b4b69c197a0703b23ff8a48295ed07112d2ee0d7f392bce0750d4a7d08ad8` to `8ea8843ed5194a060074dcade6b6077b0deb51583952e67419d4f0d9fdc0972a`. It is a fingerprint of what 600 made-up students are told. Both outputs compared in full: three sentences differ, by practise/practice alone. Green with it, red for one wrong letter. The old patch 20 (`1cefc7bcc2e6`) turned it red and this lane's nearby tests of 26 December did not include it; the student-polish audit found it.
+
+**Unit tests:** the whole suite on `75540ee679c3`, 27,143 of 27,145, 0 fail, 2 skipped; every test that reaches a changed file on `10136be85c7a`, 15,171 of 15,171; near tests on `c85384a0f26f`, 3,313 of 3,313. **No browser job has run on these trees.**
+
+**Audit, 27 December, 09:24 UTC:** 11, 16 and 20 TAKE; 24, 25a and 28 records only, its words stand (25a's tree not built by it). If row 60 lands first, 16 stops on that same record, and `git am -3` joins it.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
