@@ -38,6 +38,7 @@ Four of the small patches, cut on the next main `54ecf00dc` (tree `ed3346ee1ea3`
 - The code is line for line the code of the fourth-set cuts. Only the ledger rows and one test differ.
 - **The test:** #1020 added one that presses "Permanently delete" in a student's row. That button is now behind the row's "More…", so the test opens "More…" first, and checks that only that row then offers it. The same will be needed when the fourth set meets the next main.
 - Checks: 589 related tests pass, none fail; the Administration journey and the private-controls journey pass in the browser; the ledger is complete; lint has no errors; no byte is added to anyone's first Home.
+- Audit eight has read all four: TAKE. The full platform run on the last tree is still going.
 
 ## The five patches
 

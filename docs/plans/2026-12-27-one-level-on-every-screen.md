@@ -67,7 +67,7 @@ They need **nothing from the fourth set**. Cut on the next main (`26c1c1a7f`) jo
 - **One wording shows as soon as this is live,** with no switch: "course level, until that work holds" on a student's Learning Profile (Q632). It needs the owner's yes before this release.
 - **On a teacher's Learning Profile** such a student still reads "Above Level", beside a week that has no Challenge, until the "Above Level" rule for teacher screens (Q605) goes on with its switch.
 - **Two tests changed:** they listed the week-choosing files among what Home loads. They now fail if Home ever loads them again.
-- Checks: 2,451 related tests pass, none fail; the My Math Path emulator journey passes (54); the ledger is complete; lint has no errors. The full platform run on this tree comes next.
+- Checks: 2,451 related tests pass, none fail; the My Math Path emulator journey passes (54); the ledger is complete; lint has no errors. **The full platform run** on the newer tree `ce78330ca70a`: 24,950 tests, 24,948 pass, 2 skipped, none fail.
 
 **What the rest stands on.** Tried on the tree above:
 
@@ -289,5 +289,5 @@ Compressed, with the switch off, against the fourth set alone. With every patch 
 - New tests: 1 for the records, 2 for the planner, 14 for `EV-2`, 7 for the rule, 15 for Q613 and Q619, 10 for the levels filling in. The switch ledger is complete after every patch.
 - **Every fault audit eight planted that no test caught** now has a test: the course left out of what a count is kept under, the release's refusal taken out, the explainer's level, and the planner's three.
 - **Full platform run on all patches but `LEVELS-FILL-IN`:** 25,008 tests, 25,006 pass, 2 skipped, none fail. One line of one note has changed since.
-- **Going now:** the full platform run on the last tree, `439a15e1a474`. Its result will replace this line.
+- **Still to run:** the full platform run on the last tree, `439a15e1a474`. It was stopped after 10,324 tests with no failure, to run the patches for the next main first.
 - **Emulator suites:** the stored-copy journey (a teacher signs in, opens Grades and signs out), the real-rules lesson journey and the My Math Path journey pass on the first set (built on main). The first and third also pass on every patch together. The other emulator suites do not touch these files and were not run.
