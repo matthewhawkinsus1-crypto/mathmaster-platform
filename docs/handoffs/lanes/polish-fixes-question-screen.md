@@ -9,7 +9,8 @@
 - **All 17 browser jobs, 131 of 132 steps exit 0.** No outside address reached.
 - **The one red step:** `newStudentViewSecureTest.mjs`, 4 of 193, on the course Test at 390 and at 1366: "paused by the teacher: the saved words are today's" (new view only) and "trying every way out is as many integrity events as today" (today 1, new 0). These are the two checks audit two ruled the check's own at 04:05 UTC and let pass on this patch; nothing else in the step is red. The step was not run again on this tree.
 - **The lanes lead, 07:02 UTC, in full:** "row 65 (first repair) is listed. One line please on the second repair a228a77881dc: how far are the whole suite, the 17 jobs and the two emulator suites, any red, and when you expect the end." Answered at the time.
-- **Next:** row 66, the four-function calculator, which waited behind both.
+- **The lanes lead, 08:55 UTC, in full:** "thank you. I list the second repair when audit two's word on these figures (4 reds of the two known kinds) is in. Please hold polish row 66 (the calculator) until then and until I say: no new claims for now, usage is tight and the release is today. Stay ready for a cut if audit two asks for a rerun of the red step."
+- **So:** row 66 is held, nothing of it is built. Waiting for audit two's word on the second patch.
 
 ## 27 Dec, 04:06 UTC: audit two: the red step is the check's own; its condition on the first patch is met
 
