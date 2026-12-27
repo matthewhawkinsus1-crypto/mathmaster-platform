@@ -295,6 +295,18 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Demo district patch 10, a limit on the student's wait (`claude/lane-demo-district-rehearsal` at `4c206ec90`): TAKE while off, one line before the switch goes on
+
+On main `7205e19b49f0` with 6 to 9: checksum `fb6319ff4061` and tree `749fabca3721`, as stated. Ledger 0, lint 0. Every hunk read.
+
+- **The fault: a second student signs in on the same page during the first one's wait.** Two demo students, the first's answer 4 seconds late, the second in after 1 second. The second student's screen opened, then the first's answer arrived and put the first student's session back over it: "MathMaster could not load your account". With a second student of the current district, the page loaded again under them instead. A teacher's sign-in has the same gap on main; this wait gives it to students, for up to 5 seconds.
+- **The fix I tried:** in `AuthProvider.jsx`, after the wait and before `const before`, `if (resolvingRef.current !== firebaseUser.uid) return;`. In the same browser run the second student stayed in, and the sign-in tests pass. By reading, it also covers a student who signs out during the wait.
+- **It does not loop.** One page, signing in and out through the form, watched 20 seconds each: no answer, 0 page loads; then an answer, 1; again, 0; too late, 1; too late again, 0; then a student of the current district, 1, with nothing asked.
+- **Off:** 779 built files compared with main's, 0 real differences. **On, patches 6 to 10 together:** sign-in +299 bytes, student Home +870, teacher Home +1,029, inside the budget.
+- **Ran:** 268 platform tests in 26 files, 0 fail; patches 3 to 10 on R2 `2cac729c3`, no conflict. **Faults:** 4 planted, 4 caught.
+
+**Not run:** the whole platform suite; the lane's own journey unchanged (I ran mine in its place).
+
 ### Demo district patch 9, my points on 7 and 8 (`claude/lane-demo-district-rehearsal` at `0881e0e58`): TAKE
 
 On main `7205e19b49f0` with 6, 7 and 8: checksum `d6db132b3ee0` and tree `3daf847ec284`, as stated. Ledger 0, lint 0. Every hunk read.
