@@ -7,7 +7,7 @@ import { useState } from 'react';
  * two-line banners with a 20px heading, above the work on every question, and
  * nothing closed them: a student showed about a fifth of the screen taken by
  * one. Each is now one compact strip with a "Got it" button. Put away, it
- * stays away for this assignment on this device until the tab is closed
+ * stays away for this student and assignment on this device until the tab is closed
  * (sessionStorage; a browser that refuses storage just shows it again next
  * time). Nothing is lost with it: the same state is the badge beside the
  * assignment's title and its due-date lines, and on a phone the status chip.
@@ -15,10 +15,10 @@ import { useState } from 'react';
  * It keeps the banner's class, so the phone rules that hide every banner above
  * the work (App.css) still hide this one.
  */
-const storageKey = (assignmentId, kind) => `mm:assignment-notice-hidden:${assignmentId}:${kind}`;
-const readHidden = (assignmentId, kind) => {
+const storageKey = (studentId, assignmentId, kind) => `mm:assignment-notice-hidden:${studentId}:${assignmentId}:${kind}`;
+const readHidden = (key) => {
   try {
-    return window.sessionStorage.getItem(storageKey(assignmentId, kind)) === '1';
+    return window.sessionStorage.getItem(key) === '1';
   } catch {
     return false;
   }
@@ -26,11 +26,11 @@ const readHidden = (assignmentId, kind) => {
 
 export const ASSIGNMENT_NOTICE_DISMISS_LABEL = 'Got it';
 
-export default function AssignmentNotice({ assignmentId, kind, title, children, tone = 'late' }) {
+export default function AssignmentNotice({ studentId, assignmentId, kind, title, children, tone = 'late' }) {
   // Read again when the assignment or the kind of notice changes.
-  const [state, setState] = useState(() => ({ key: storageKey(assignmentId, kind), hidden: readHidden(assignmentId, kind) }));
-  const key = storageKey(assignmentId, kind);
-  const hidden = state.key === key ? state.hidden : readHidden(assignmentId, kind);
+  const key = storageKey(studentId, assignmentId, kind);
+  const [state, setState] = useState(() => ({ key, hidden: readHidden(key) }));
+  const hidden = state.key === key ? state.hidden : readHidden(key);
   if (state.key !== key) setState({ key, hidden });
   if (hidden) return null;
   const hide = () => {

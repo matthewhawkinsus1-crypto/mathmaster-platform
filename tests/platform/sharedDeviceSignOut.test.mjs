@@ -124,6 +124,56 @@ test('a question left open is cancelled, never left for the next person to answe
   }
 });
 
+test('what a module remembers for a person is forgotten when somebody else is signed in, and not before', async () => {
+  const { forOnePerson } = await loader.ssrLoadModule('/src/platform/runtime/personMemory.js');
+  const said = forOnePerson(new Set());
+  const show = await openPage();
+  show('ready', 'student:ONE');
+  said.add('one');
+  show('signedOut');
+  show('ready', 'student:ONE');
+  assert.equal(said.size, 1, 'the same person');
+  show('signedOut');
+  show('ready', 'student:TWO');
+  assert.equal(said.size, 0, 'the next one');
+  said.add('two');
+  show('ready', 'student:TWO');
+  assert.equal(said.size, 1);
+});
+
+test('the next student has their own time warnings, late-pass answer, example questions and question notes', async () => {
+  const { forgetPerson } = await import('../../src/platform/runtime/personMemory.js');
+  const { takeDueTimeAlert } = await import('../../src/platform/student/timeLeftAlerts.js');
+  const due = () => takeDueTimeAlert({ key: 'a:dol:1', remainingMs: 100_000 });
+  assert.ok(due());
+  assert.equal(due(), null, 'said once');
+  forgetPerson();
+  assert.ok(due(), 'and once to the next');
+
+  for (const [file, names] of [
+    ['components/student/ClosedWorkLatePass.jsx', ['answers', 'practiced']],
+    ['platform/supports/workedExample/WorkedExamplePlayer.jsx', ['whyAnswers']],
+    ['QuestionResolutionBoundary.jsx', ['recordedSignatures']],
+  ]) {
+    const source = executableSource(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
+    for (const name of names) assert.match(source, new RegExp(`\\nconst ${name} = forOnePerson\\(new (Map|Set)\\(\\)\\);`), `${file}: ${name}`);
+    assert.doesNotMatch(source, /\n(const|let) \w+ = new (Map|Set)\(\);/, `${file}: nothing else remembered for whoever is there`);
+  }
+});
+
+test('a notice one student put away is shown to the next, and stays away for the first', async () => {
+  const { default: AssignmentNotice } = await loader.ssrLoadModule('/src/components/student/AssignmentNotice.jsx');
+  const stored = new Map();
+  globalThis.window.sessionStorage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) };
+  const shownTo = (studentId) => mount(AssignmentNotice, { studentId, assignmentId: 'a-one', kind: 'late', title: 'Late, still open' });
+  const first = shownTo('S_ONE');
+  findElement(first.output, ({ type }) => type === 'button').props.onClick();
+  assert.equal(first.output, null);
+  assert.ok(shownTo('S_TWO').output);
+  assert.equal(shownTo('S_ONE').output, null);
+  delete globalThis.window.sessionStorage;
+});
+
 test('App asks whether somebody was here before it reads the page\'s address or its Classroom link', () => {
   const asked = app.indexOf('const afterAnother = useAfterAnotherPerson();');
   assert.ok(asked > 0);

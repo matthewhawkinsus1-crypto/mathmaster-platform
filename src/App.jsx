@@ -2609,7 +2609,7 @@ function App() {
     if (user?.role !== 'student' || activeView !== 'assignment' || !rawActiveAssignmentData?.contentUpgrade) return;
     const version = Number(rawActiveAssignmentData.contentUpgrade.toVersion || 0);
     if (!activeAssignmentId || version < 2) return;
-    const key = `mathmaster:content-upgrade-notice:${activeAssignmentId}:${version}`;
+    const key = `mathmaster:content-upgrade-notice:${user.id}:${activeAssignmentId}:${version}`;
     try {
       if (window.localStorage.getItem(key) === 'shown') return;
       window.localStorage.setItem(key, 'shown');
@@ -2621,7 +2621,7 @@ function App() {
       `Assignment corrected · Content V${version}`,
       'This assignment was corrected by your teacher. Your previous work was preserved.',
     );
-  }, [user?.role, activeView, activeAssignmentId, rawActiveAssignmentData?.contentUpgrade, toastInfo]);
+  }, [user?.role, user?.id, activeView, activeAssignmentId, rawActiveAssignmentData?.contentUpgrade, toastInfo]);
   const activeLifecycleStudentId = user?.role === 'student' ? user.id : undefined;
   const activeLifecycle = useMemo(() => getAssignmentLifecycle(activeAssignmentData, now, {
     studentId: activeLifecycleStudentId,

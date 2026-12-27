@@ -993,13 +993,13 @@ export function createAssignmentWorkspaceView(
               (AssignmentNotice.jsx): they were two-line banners above every
               question with nothing to close them. */}
           {lifecycle.isLate && !preview && (
-            <AssignmentNotice assignmentId={assignment.id} kind="late" tone="late" title="Late, still open">
+            <AssignmentNotice studentId={user?.id} assignmentId={assignment.id} kind="late" tone="late" title="Late, still open">
               You have <strong>{formatRemainingTime(lifecycle.millisecondsRemaining)}</strong> before this assignment closes on {studentDueDateLines(assignment, lifecycle).finalText}.
             </AssignmentNotice>
           )}
 
           {lifecycle.isPracticeOnly && !preview && (
-            <AssignmentNotice assignmentId={assignment.id} kind="practice" tone="practice" title={CLOSED_WORK.bannerTitle}>
+            <AssignmentNotice studentId={user?.id} assignmentId={assignment.id} kind="practice" tone="practice" title={CLOSED_WORK.bannerTitle}>
               {CLOSED_WORK.bannerText}
             </AssignmentNotice>
           )}

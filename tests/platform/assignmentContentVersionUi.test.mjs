@@ -46,7 +46,8 @@ test('Library delivery carries lineage while ordinary Duplicate starts a new fam
 test('student gets a one-time preserved-work correction notice', async () => {
   const appSource = appAndTeacherWorkspaceSource();
   assert.match(appSource, /This assignment was corrected by your teacher\. Your previous work was preserved\./);
-  assert.match(appSource, /mathmaster:content-upgrade-notice/);
+  // One time for each student, on a computer they share.
+  assert.match(appSource, /`mathmaster:content-upgrade-notice:\$\{user\.id\}:\$\{activeAssignmentId\}:\$\{version\}`/);
 });
 
 

@@ -13,12 +13,14 @@
  * a later end time (extra time, a teacher's reopen) is a new window.
  */
 
+import { forOnePerson } from '../runtime/personMemory.js';
+
 export const TIME_ALERT_THRESHOLDS = Object.freeze([
   Object.freeze({ ms: 120_000, words: '2 minutes' }),
   Object.freeze({ ms: 30_000, words: '30 seconds' }),
 ]);
 
-const announcedByWindow = new Map();
+const announcedByWindow = forOnePerson(new Map());
 
 /** Forget what was said (tests). */
 export const resetTimeAlerts = () => announcedByWindow.clear();

@@ -1,6 +1,7 @@
 import { Component, useEffect } from 'react';
 import RecoveryPanel from './components/common/RecoveryPanel.jsx';
 import { isChunkLoadError, recentlyReloadedForChunk, reloadForCurrentBuild } from './platform/runtime/chunkLoadRecovery.js';
+import { forOnePerson } from './platform/runtime/personMemory.js';
 import { QUESTION_DIAGNOSTIC_MESSAGE_LIMIT, recordClientDiagnostic } from './platform/runtime/clientDiagnostics.js';
 import {
   QUESTION_RESOLUTION_FAILURE,
@@ -159,7 +160,7 @@ const describeFailure = (failure = {}) => {
   ].filter(Boolean).join(' ');
 };
 
-const recordedSignatures = new Set();
+const recordedSignatures = forOnePerson(new Set());
 
 /**
  * Record a question-level failure once per slot and classification.
