@@ -3988,6 +3988,11 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
  * them, so attempts, credit and a newer answer are judged as for any
  * submission, by the class the answer was held in; not counting writes only
  * the receipt, which keeps the answer.
+ *
+ * A student in no class is tied to the administrator by no class, so there the
+ * receipt and the student's roster row are each compared with the request's
+ * district (lib/lateAnswerClasses.js ofAnotherDistrict): one that names another
+ * district is not listed, and is answered as an answer not in the list.
  */
 const LATE_ANSWERS_LIST_LIMIT = 2000;
 const LATE_ANSWERS_DECIDE_LIMIT = 100;
@@ -4021,7 +4026,10 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
     await requireClassTeacher(request, id);
   }
   const db = getFirestore();
-  const { assignmentTitles, classesNow, waitingReceipts } = require("./lib/lateAnswerClasses");
+  const { assignmentTitles, classesNow, ofAnotherDistrict, waitingReceipts } = require("./lib/lateAnswerClasses");
+  const { recordOfAnotherDistrict } = require("./lib/districtSignIn");
+  const { DISTRICT_FIELD } = await import("./shared/districtTenancy.mjs");
+  const anotherDistricts = (receipts) => ofAnotherDistrict(db, receipts, { isAnother: recordOfAnotherDistrict, districtField: DISTRICT_FIELD });
   const dispositions = await submissionDisposition();
   const lateArrivals = await import("./shared/lateArrivals.mjs");
   const HELD = dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER;
@@ -4031,12 +4039,14 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
     const { waiting, truncated } = await waitingReceipts(
       // Only what a row needs: the answer each receipt keeps can be large, and stays unread.
       db.collection(SUBMISSION_RECEIPT_COLLECTION).where("disposition", "==", HELD)
-        .select("classId", "studentId", "assignmentId", "questionIndex", "issuedAt", "capturedAt", "closedAt"),
+        .select("classId", "studentId", "assignmentId", "questionIndex", "issuedAt", "capturedAt", "closedAt", DISTRICT_FIELD),
       { classIds, studentIds: named.slice(0, LATE_ANSWERS_STUDENT_LIMIT) },
     );
     const classOf = await classesNow(db, waiting.map((entry) => entry.data().studentId), { known: classIds });
-    const rows = waiting.map((entry) => ({ receiptId: entry.id, data: entry.data(), now: classOf.get(entry.data().studentId)?.classId }))
+    const here = waiting.map((entry) => ({ receiptId: entry.id, data: entry.data(), now: classOf.get(entry.data().studentId)?.classId }))
       .filter(({ now }) => (now === null ? noClass : classIds.includes(now)));
+    const elsewhere = await anotherDistricts(here.filter(({ now }) => now === null).map(({ receiptId, data }) => ({ id: receiptId, data })));
+    const rows = here.filter(({ receiptId }) => !elsewhere.has(receiptId));
     const titles = await assignmentTitles(db, rows.filter(({ data, now }) => (data.classId || null) !== now).map(({ data }) => data.assignmentId));
     return {
       truncated: truncated || named.length > LATE_ANSWERS_STUDENT_LIMIT || rows.length > LATE_ANSWERS_LIST_LIMIT,
@@ -4066,6 +4076,9 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
     throw new HttpsError("not-found", "An answer in this list is not from this class. Load the list again.");
   }
   if (!mine.every(isHere)) throw new HttpsError("permission-denied", "A student in this list is no longer in this class.");
+  if (!classId && (await anotherDistricts(mine.map((entry) => ({ id: entry.id, data: entry.data() })))).size) {
+    throw new HttpsError("not-found", "An answer in this list is not from this class. Load the list again.");
+  }
 
   const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const teacherReview = { classId, count, reviewedByEmail: email };
