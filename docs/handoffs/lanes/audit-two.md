@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Ruling, main `7205e19b49f0`: the same step, 4 of 193 red with UNCHANGED-QUESTION-KEEPS-WORK `a228a77881dc` | **Not the patch's.** My six runs, three with it and three without, are all green. The lane's runs are in: **my TAKE is met.** CI's own job on the merge must still be green |
 | Ruling, main `7205e19b49f0`: `newStudentViewSecureTest.mjs`, 2 of 193 red with ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f` | **Not the patch's.** The lane's jobs are in and its emulator suites are green: **my TAKE is met.** CI's own job on the merge must still be green |
 | **On the new main's order, after row 71:** question screen lane, row 70, DRAFT-SAVED-ONLY-WHEN-TYPED `ced062a11c09…`, tree `d9a3a09b335a` | **TAKE**, once the owner says yes and the lane's jobs are green. The matter I named is answered. Replaces `646d7d8bcc13` |
 | **Second, alone, on main `7205e19b49f0` and the patch below:** question screen lane, UNCHANGED-QUESTION-KEEPS-WORK `a228a77881dc…`, tree `321f75985c8e` | **TAKE**, once the lane's own suite and browser jobs are green on it |
@@ -347,6 +348,16 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 27 December, 09:15 UTC: ruling on the same red step beside UNCHANGED-QUESTION-KEEPS-WORK
+
+**COVERS** patch `a228a77881dcba5bb2f815ec71090d8ca62574636a6c1d1769d5582ef9bde6be` on main `7205e19b49f0` and `721e2925d01f`, tree `321f75985c8e`. The lane reports its whole suite, lint and both emulator suites green, and 131 of 132 browser steps green. The red step is `newStudentViewSecureTest.mjs`, 4 of 193: the two checks I had named, each at 390 and at 1366, on the course Test.
+
+**RULING: chance reds of the check, not the patch's. The condition on my TAKE is met.**
+
+- This patch does run inside a Test's tool questions, and all four reds lean one way, so I did not settle it by reading alone.
+- **My own runs,** every outside request blocked, the course Test half of that step at both sizes, turn about: main alone 84 of 84, three times; with both patches 84 of 84, three times.
+- **What this does not show:** the course half alone is a lighter load than the full step, and I saw neither red on either side. A steady fault of the patch would have shown in three runs; a rare one need not. The words and the count come from the Back notice and the integrity log, and the patch touches neither.
 
 ## 27 December, 04:10 UTC: ruling on one red step beside ANSWER-KEPT-FOR-ITS-QUESTION
 
