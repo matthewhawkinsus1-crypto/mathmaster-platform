@@ -48,6 +48,7 @@
 {"key":"8559b64ec0c2f9a8","at":"+742,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the assignment trigger calls it, and an error there stops nothing else (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 {"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"8b7d07df14fcbfcb","at":"+2946,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
 {"key":"8c2de76525c1b045","at":"+7","box":"c","what":"imports Timestamp for the read as of the close"},
 {"key":"8e03f6668bf30461","at":"+1517","box":"c","what":"the same, only on Start"},
 {"key":"90f6675992bea7d2","at":"+3640,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},

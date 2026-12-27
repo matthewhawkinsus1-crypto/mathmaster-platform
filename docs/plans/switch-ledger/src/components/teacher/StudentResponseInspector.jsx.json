@@ -4,5 +4,6 @@
 {"key":"445e5de967970fb3","at":"+45","box":"a","what":"The inspector names a teacher's result only when there is one, for the owner's yes (notes/inspector-says-who-graded.md)"},
 {"key":"5fd2d0eb0fa68388","at":"+6","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
 {"key":"aee7b6dfa7a12fdf","at":"+53,2","box":"a","what":"Two changes on one line, each approved by itself; the reasons are in the two notes"},
+{"key":"b826058fdbe58443","at":"+46","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
 {"key":"df2fa0ead85ed4ab","at":"+20","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"}
 ]
