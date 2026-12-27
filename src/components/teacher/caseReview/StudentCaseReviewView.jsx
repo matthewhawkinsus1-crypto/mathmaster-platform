@@ -221,6 +221,8 @@ export default function StudentCaseReviewView({
       caseEvidence: records.caseEvidence,
       caseEvidenceError: records.caseEvidenceError,
       extensionGrants: records.extensionGrants,
+      overrideEvents: records.overrideEvents,
+      rewardGrants: records.rewardGrants,
       attemptSignals: records.attemptSignals,
       attemptSignalsMeta: records.attemptSignalsMeta,
       conductEvidence: records.conductEvidence,
