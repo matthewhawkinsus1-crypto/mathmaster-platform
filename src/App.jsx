@@ -3624,9 +3624,12 @@ function App() {
   // assignment (platform/generation/dealtFamilyQuestion.js).
   const dealtFamilyQuestionsRef = useRef(new WeakMap());
 
+  // An answer is kept only for the question it was typed on, which the answer
+  // names itself (typedOn, QuestionEngine.jsx).
   const handleResponseCheckpoint = useCallback(async (answerState) => {
+    const [activeAssignmentId, currentQuestionIndex, variantIndex, activeQuestionRole] = answerState.typedOn;
     lastAcademicInteractionRef.current = Date.now();
-    if (!activeAssignmentId || user?.role !== 'student' || isTeacherPreview || !answerState) return;
+    if (user?.role !== 'student' || isTeacherPreview) return;
     const assignment = assignments.find((item) => item.id === activeAssignmentId);
     if (!assignment || isTestCycleAssignment(assignment)) return;
     // Eligibility is judged against the question the SERVER will grade: the
@@ -3635,9 +3638,9 @@ function App() {
     // never graded, so without the pin a family question could not be
     // finalized at a deadline at all.
     const storedQuestion = getStoredAssignmentQuestions(assignment)[currentQuestionIndex];
-    const currentRecord = normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]);
+    const currentRecord = { ...normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]), variantIndex };
     const familyDelivery = familyDeliveryForQuestion(assignment, currentQuestionIndex, currentRecord);
-    if (isFamilyBackedQuestion(storedQuestion) && !(familyDelivery?.pin && familyDelivery?.renderedQuestion)) return;
+    if (isFamilyBackedQuestion(storedQuestion) && !familyDelivery?.renderedQuestion) return;
     const gradingQuestion = familyDelivery?.renderedQuestion || storedQuestion;
     if (!checkpointEligibility({ question: gradingQuestion, activityRole: activeQuestionRole }).eligible) return;
 
@@ -3646,8 +3649,8 @@ function App() {
       assignmentId: activeAssignmentId,
       questionIndex: currentQuestionIndex,
       questionId: storedQuestion?.questionId || storedQuestion?.id || '',
-      variantIndex: currentRecord.variantIndex,
-      generationKey: `${activeAssignmentId}|${user.id}|${currentQuestionIndex}|variant:${currentRecord.variantIndex}`,
+      variantIndex,
+      generationKey: `${activeAssignmentId}|${user.id}|${currentQuestionIndex}|variant:${variantIndex}`,
     };
     const documentId = checkpointDocumentId(identity);
     // Coalesce: a student re-reading their own answer should not queue a write
@@ -3656,12 +3659,12 @@ function App() {
     if (checkpointFingerprintRef.current.get(documentId) === fingerprint) return;
 
     const now = Date.now();
+    const seatedIn = { classId: user.classId || null, classPeriod: user.classPeriod || null };
     const close = resolveAuthoritativeClose({
       assignment,
       activityRole: activeQuestionRole,
       schedule: classSchedule,
-      classId: user.classId || null,
-      classPeriod: user.classPeriod || null,
+      ...seatedIn,
       nowValue: now,
       // The student's Chromebook is in the school's timezone; the server
       // re-resolves this with the school zone regardless.
@@ -3681,7 +3684,7 @@ function App() {
       revision: now,
       finalizeAt: close.closesAtMs ? new Date(close.closesAtMs).toISOString() : null,
       finalizationReason: close.reason,
-      finalizationContext: { classId: user.classId || null, classPeriod: user.classPeriod || null },
+      finalizationContext: seatedIn,
       previousTotalAttempts: currentRecord.totalAttempts,
       supportUsage: buildSupportUsage(user?.profile, storedQuestion),
       timeSpentSeconds: activeTimeRef.current,
@@ -3706,7 +3709,7 @@ function App() {
       setStudentUnstoredAssignmentIds((ids) => withUnstoredWork(ids, activeAssignmentId));
       setStudentPersistenceStatus('volatile');
     }
-  }, [activeAssignmentId, user, isTeacherPreview, assignments, currentQuestionIndex, tracker, classSchedule, activeQuestionRole]);
+  }, [user, isTeacherPreview, assignments, tracker, classSchedule]);
 
   const [
     countedQuestionFor, countedQuestionKnownFor, terminalCountingFor, familyDeliveryForQuestion, handleGradeSubmit,

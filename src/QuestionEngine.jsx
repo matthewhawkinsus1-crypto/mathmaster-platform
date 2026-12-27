@@ -418,6 +418,8 @@ function QuestionEngineBody({
   // A closed or locked question still says so.
   showTriesCount = true,
   onResponseCheckpoint = null,
+  // The question's own section, for the answer handed over to be kept.
+  sectionRole = null,
   // Set when this mount only shows work a server copy restored after the
   // question had opened (App.jsx): { position } — where the student's cursor
   // was, from answerFocusPosition. Such a mount is not an opening.
@@ -1161,8 +1163,11 @@ function QuestionEngineBody({
     const { eligible, state } = checkpointPendingRef.current;
     if (!eligible || !state) return;
     checkpointWrittenRef.current = true;
-    onResponseCheckpoint?.(state, { reason });
-  }, [onResponseCheckpoint]);
+    // An answer is kept only for the question it was typed on: its assignment,
+    // its place and version (the end of generationKey) and its section go with it.
+    const [, questionIndex, variantIndex] = /\|(\d+)\|variant:(\d+)$/.exec(generationKey) || [];
+    onResponseCheckpoint?.({ ...state, typedOn: [assignmentId, Number(questionIndex), Number(variantIndex), sectionRole] }, { reason });
+  }, [onResponseCheckpoint, assignmentId, generationKey, sectionRole]);
 
   useEffect(() => {
     if (!checkpointPending) return undefined;
