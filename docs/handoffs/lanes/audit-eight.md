@@ -295,6 +295,39 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The course-level rule in My Math Path, and the planner from the teacher kit (`claude/lane-demo-school-administrator` at `b58f63789`): rule CHANGES, planner TAKE
+
+`ABOVE-LEVEL-IN-MY-MATH-PATH` (`d87db524deca`) and `WEEKLY-PLANNER-FROM-TEACHER-KIT` (`d36a689441d2`), after `ABOVE-LEVEL-NEEDS-COURSE-LEVEL`: trees `159d06794e1c` and `4575b3127eef`, and `a32d11456b09` after all nine, as stated. Ledger 0, lint 0. The rule has no switch: it is live once released.
+
+**Two changes to the rule**
+
+1. **A three-session week in a standard class loses its only retention check.** Such a week never asks for a Challenge, so there is none to replace. The rule still plans it as "Below Level", whose three sessions are current, current, foundation bridge. In 603 made-up three-session weeks the rule moved, 200 lost their only check: 175 got a bridge instead, 25 a review. It repeats each week while the student stays there. Students already "Below Level" get this mix today. Either leave three-session standard weeks as they are (tried: 0 lose the check, 340 tests pass, and the 175 get no bridge), or put it to the owner.
+2. **The Learning Profile tab can use the other rule for a day or more.** `StudentsRoster.jsx` calls the planner without the class's first day, so it assumes Monday. Class week from Sunday: on 10 January the student is on the new rule and the tab on the old. From Wednesday: on 11 and 12 January the reverse. Pass `weekStartsOn` there.
+
+**What was asked**
+
+| Question | Answer |
+| --- | --- |
+| A week begun before the date | Planned the old way, opened or not, for every first day of the week |
+| A stored week | Stays: the server returns it before any check (read, not run) |
+| A Challenge already given | Stays, as part of the stored week |
+| Student's page and teacher's view | The Weekly Path table and the read-only Path show the stored week. The student panel and the Learning Profile tab plan it again and never read the stored one, as on main |
+| Only just began | Not moved: no level yet (178 of 6,000) |
+| Honors, failing | No Challenge and no exam-transfer slot, as Honors "Below Level" today. Fewer than four answers: keeps both |
+| Foundation gaps | Can now get a foundation bridge; never more than half the week |
+| Number of sessions | Same in all 3,852 weeks the rule moved |
+| Challenge left for a student failing course level | 0 |
+
+The rule moves more than the Challenge: most of the weeks it changed had none, because Challenges are rare in my made-up students.
+
+**The planner.** Teacher, planner 12 seconds late: "Loading your MathMaster workspace…", then the screen. Not arriving: the "MathMaster was just updated" page with its button. Student at 1366: Home does not ask for it; My Math Path shows the same loading line, then the week, or the same page. Nothing drew empty or wrong. Weekly Path table and one student panel read the same before and after. First load: student Home 1,766 bytes less, teacher Home 603 more, inside the budget. It also applies without the rule.
+
+**Ran:** 1,435 platform tests in 139 files, 0 fail; five My Math Path browser jobs, exit 0, and the landmarks check passed at both widths. **Faults:** 10 planted, 6 caught. Not caught: the explainer's level; the guard and the dependency on the kit in `useTeacherLearningPaths.js`; the planner imported again by a teacher hook, which would undo the saving.
+
+**Not run:** the whole platform suite; late or missing planner on My Math Path at 390 (my script did not open the More menu); the freeze on an emulator.
+
+**On release:** the date, 10 January 2027, must still be ahead.
+
 ### Demo district patches 6 and 7 (`claude/lane-demo-district-rehearsal`): both TAKE
 
 On main `7205e19b49f0`: checksums `bbd0090cc461` and `2bf2fb147723`, trees `12d6cf4a2fe8` and `bc02eb0f62b9`, as stated. Ledger 0, lint 0.
