@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | Classroom: no automatic zero after a Recovery only, `b47446f37f02` (tree `0150719a8f46`) on `7205e19b49f0` with `a9d3c04de6ac` | **TAKE WITH CHANGES** | The rule works in Classroom, TEAMS and Grade Export. A Recovery held for the teacher is not covered. |
 | District R2 joined to main, second cut, `81b6da6fcdaa` (tree `e427746b67db`) on `7205e19b49f0` | **TAKE** | All four changes are made and the four cases work. The moment a second district becomes active holds. One small test to add, not a condition. |
 | District R2 joined to main, `5ae623dc732d` (tree `912d9c053879`) on `7205e19b49f0` | **CHANGES** | Lessons with no label work through every stage. Four everyday cases that work on main do not work with R2 on: see below. |
@@ -1324,6 +1325,35 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## District: a label settles a student with no teacher or no class (27 December): TAKE WITH CHANGES
+
+For before the demo district's record, not for R2. PIN sign-ins through the real functions, with a second district active:
+
+| Student | Rules' flag off or missing | Flag on |
+|---|---|---|
+| Class set to "No teacher yet" | Refused | Signs in |
+| In no class, district on the record | Refused | Signs in |
+| In no class, no district on the record | Refused | Refused |
+| In no class, naming a teacher of another district | Refused | Refused |
+
+Turning the flag on or off counts at the next PIN sign-in. A session already open can go on for up to a minute.
+
+**Can the label be trusted?** I tried new and changed roster rows against the promoted rules (blob `b6ea6906fde8`), as a teacher and as a district administrator. With the flag on, only a row of their own district was allowed. The lane's reasoning holds. With the flag on and today's rules still deployed it does not, so the order in step 6 matters: rules first, then the flag.
+
+**Owed.**
+
+1. **Readiness line 19.** The flag vouches only for rows written after it. Line 12 now counts older rows in no class for a person to look at. Rows in a class with no teacher are trusted in the same way, but line 19 reads NOTED and does not say which are older. It should count them as line 12 does. This matters most if the flag is ever turned back while two districts exist, and then on again.
+2. **The flag tool.** It asks for lines 1, 3 and 6 only. It should also refuse while any student record in no class names another district, because those labels are trusted from that moment. It should ask that count, not line 12's status: with a second district known and the flag off, line 12 is NOT READY for every student in no class, and the flag could never be turned on again.
+3. **When it lands.** Against main the ledger exits 0. Against R2's commit it exits 1, with 7 changes that have no box. Once R2 is on main, those boxes are needed.
+
+**The lane's limits.** Accepted: the database's own times, a restore needing a fresh look, and the demo's own report saying NOTED, since the real district's report says NOT READY for the same row.
+
+**Numbers.** Lint 0. Platform files on districts: 1,064 pass. Emulator: callables 154, rehearsal 28, readiness 12. None failed. Seven planted faults, seven red. One test renamed, none looser.
+
+**Not run.** The full suite, which the lane is running, and a browser walk.
+
+**R2's final commit.** I approved `81b6da6fcdaa`. The final `7aaf620ee9d1` adds the change that holds an administrator to their own district. I read it and its tests ran green here, but I have not audited it.
 
 ## Classroom sends no automatic zero after a Recovery only (27 December): TAKE WITH CHANGES
 
