@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| District R2 joined to main, second cut, `81b6da6fcdaa` (tree `e427746b67db`) on `7205e19b49f0` | **TAKE** | All four changes are made and the four cases work. The moment a second district becomes active holds. One small test to add, not a condition. |
 | District R2 joined to main, `5ae623dc732d` (tree `912d9c053879`) on `7205e19b49f0` | **CHANGES** | Lessons with no label work through every stage. Four everyday cases that work on main do not work with R2 on: see below. |
 | Case review, third version, `7fe3b150108e` (tree `382172bd6498`) on `7205e19b49f0` | **TAKE** | Both red tests answered. 663 pass, 0 fail; list-query rules 12/12; ledger 0; lint 0. |
 | Case review: a reason for a later last day only when one is on record, `c19229dbc880…` on `7205e19b49f0` | **CHANGES**. The rule is right; two existing checks go red and the switch ledger has 32 hunks with no box |
@@ -1321,6 +1322,32 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## District R2 joined to main, second cut (27 December): TAKE
+
+Read as the difference from `5ae623dc732d`. The four changes below are made, and all four cases now give main's result through the real functions.
+
+**A student with no class, or in a class with no teacher.** The integrator ruled on 27 December that they count as in the one listed district while no other district is active. I ran PIN sign-ins and sessions held open from before through each state of a second district's record:
+
+| Second district's record | Student in no class, or no teacher | Student in a class with a teacher | Demo student out of a demo class |
+|---|---|---|---|
+| None, or being set up | Served | Served | Refused |
+| Active | Refused within a minute | Served | Refused |
+| Suspended again | Served | Served | Refused |
+
+- A session held open with no label is refused in the same way. One that already carries its label goes on working, because the label comes first.
+- "Demo student" was tried labelled demo, unlabelled with a demo teacher, and labelled for the real district with a demo teacher. None was served as the real district's.
+- With R2 off again, everyone signs in as on main.
+
+**Before the demo district is made active:** a student of the real district with no class, or whose class has no teacher, loses sign-in then. After that, setting a class to "No teacher yet" locks its students out. That is the ruling, and the refusal says what to do. Readiness lines 12 and 19 must be read first.
+
+**Tests.** 3 names went and 7 came: the 3 are renamed for the new ruling. The edited tests assert both sides, served with one district and refused with two. None is looser. `classroomReconcileRuns.test.mjs` now runs with R2 on.
+
+**Faults planted:** nine, eight red. The ninth: a second district marked active whose record is incomplete must still count. The code does this, and my own run used such a record, but no test holds it. One should be added.
+
+**Numbers.** Ledger 0, lint 0. The 89 platform files on districts: 1,042 pass. Emulator: callables 154, two-district rehearsal 28, record triggers 15, readiness 12. The new browser journey: 17 checks, all ok. None failed.
+
+**Not run by me.** The full suite and the build, which the lane is running.
 
 ## District R2 joined to main (27 December): CHANGES
 
