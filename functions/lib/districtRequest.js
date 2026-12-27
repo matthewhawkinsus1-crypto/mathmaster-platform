@@ -561,7 +561,7 @@ async function anchorsOf(where, data) {
  * no class it is its OWN district, `own`, and only while the two-district rules are enforced (the owner's
  * choice (C), Q93, 2026-12-21; docs/plans/2026-12-21-assignment-district-without-a-class.md). Enforced, a
  * browser creates an assignment only with the caller's own district and updates one only when it already
- * carries the caller's district and keeps it (firestore.rules.district-draft recordInCallerDistrict), and the
+ * carries the caller's district and keeps it (firestore.rules recordInCallerDistrict), and the
  * server stamps its own writes (R1), so the field is proof. Not enforced, or carrying none: refused, as
  * before. The flag is read fresh each time (only for an assignment in no class with that switch on). Null
  * when refused.

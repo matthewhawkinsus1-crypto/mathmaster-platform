@@ -27,6 +27,7 @@ const HISTORY = Object.freeze({
   'docs/plans/2026-12-13-owner-tied-lists.md': 'the record of a change made to the draft on 2026-12-13',
   'docs/plans/2026-12-14-spine-to-main-pull-requests.md': 'the record of what each pull request carried, the draft among them',
   'docs/plans/2026-12-19-rules-promotion.md': 'the page of the promotion itself',
+  'docs/plans/2026-12-21-assignment-district-without-a-class.md': 'a design of 2026-12-21, with line numbers of the draft on that day',
   'tests/platform/testsAffected.test.mjs': 'past pull requests that changed the draft are read as changes to firestore.rules (SUCCEEDED_BY)',
   'tests/platform/rulesOneFile.test.mjs': 'this guard',
 });

@@ -28,7 +28,6 @@
 {"key":"8b93d607a65f2e23","at":"+620","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): each class is asked with classAnchorDistrict; reached only with an R2 switch on"},
 {"key":"94970a82e389fc85","at":"+155,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the decide step no longer reads; same answer off"},
 {"key":"96754f5edf355095","at":"+493,3","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): an anchor's teachers, whether its record exists, and whether it has no label; reached only with an R2 switch on"},
-{"key":"985438041213055f","at":"+559,9","box":"b","what":"Design (C), slice 1, joined: the comment on an assignment in no class"},
 {"key":"a353f2c7cfcf4688","at":"+758","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
 {"key":"a5e0fc1e5d51e918","at":"+500,4","box":"b","what":"R2: the anchor read is kept whole, for a class's teachers and whether the record exists; a class id no document can have is a class that is gone; reached only with an R2 switch on"},
 {"key":"b327fe4cb4f5217a","at":"+866","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the scheduled jobs' check asks that same reader; the same answer"},
@@ -40,5 +39,6 @@
 {"key":"dec0e29b728b2ad1","at":"+712","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
 {"key":"e7630b78c2462f24","at":"+596,16","box":"b","what":"Design (C), slice 1, joined: readRulesEnforced reads platformFlags/districtTenancy; called only with knownDistrictsFromRecords on"},
 {"key":"eff8e95f5332ba3c","at":"+581,7","box":"b","what":"Design (C), slice 1, joined: an assignment in no class is the one known district while knownDistrictsFromRecords is off (as R2 has it), and with it on its own district only while the rules are enforced"},
+{"key":"f63b79d8c7b20abc","at":"+559,9","box":"b","what":"Design (C), slice 1, joined: the comment on an assignment in no class"},
 {"key":"f74c9eab8a0a89d7","at":"+45,6","box":"b","what":"R2, a class that names no district: the one-known-district rule's imports, and the administrator's check beside it; asked only with an R2 switch on. Beside them the import for the run record; loading it reads and writes nothing."}
 ]
