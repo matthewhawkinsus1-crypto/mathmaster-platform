@@ -13,7 +13,7 @@ export const FRIENDLY_ERRORS = {
   'auth/popup-closed-by-user': 'The Google sign-in window closed before finishing.',
   'auth/network-request-failed': 'No connection. Check the network and try again.',
   'auth/unauthorized-domain': 'This web address is not authorized for Google sign-in yet.',
-  // PROPOSED WORDS, for the owner to approve. The sign-in SDK only says
+  // The owner's words (Q591, 27 December 2026). The sign-in SDK only says
   // "Firebase: Error (auth/...)" for these.
   'auth/internal-error': 'Google sign-in did not open. Check the Wi-Fi and try again. If it keeps happening, tell your teacher.',
   'auth/popup-blocked': 'The browser blocked the Google sign-in window. Allow pop-ups for this site, then try again.',

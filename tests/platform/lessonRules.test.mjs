@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { FakeFirestore } from './helpers/fakeFirestore.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { LESSON_RULES_LIST, TODAY_RULES, lessonRulesFor, lessonRulesInForce, storedLessonRules } from '../../functions/shared/lessonRules.mjs';
 import { classesGivenAndTaken, writeLessonRules } from '../../functions/shared/lessonRulesStore.mjs';
 import { LESSON_RULES, lessonRulesOn } from '../../functions/shared/teachingSettingsSwitch.mjs';
@@ -75,7 +76,7 @@ test('OFF as shipped: the switch is false, every lesson has the very object of t
   // No app is set up in this file: getFirestore() would throw.
   const { writeLessonRules: trigger } = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
   const snapshot = (data) => ({ exists: data !== null, data: () => data ?? undefined });
-  const event = { params: { assignmentId: 'a1' }, time: GIVEN, data: { before: snapshot(null), after: snapshot(lesson()) } };
+  const event = { params: { assignmentId: 'a1' }, time: GIVEN, data: { before: snapshot(null), after: snapshot(lesson({ district: resolveDistrictProfile().id })) } };
   assert.equal(await trigger.run(event), undefined);
   globalThis.__LESSON_RULES__ = true;
   await assert.rejects(trigger.run(event), /default Firebase app does not exist/, 'control: on, it does ask');
