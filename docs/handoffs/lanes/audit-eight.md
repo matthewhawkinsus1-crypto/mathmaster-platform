@@ -295,6 +295,21 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Demo district patch 8, a teacher's sentences (`claude/lane-demo-district-rehearsal` at `2d0e479c8`): TAKE, three sentences missed
+
+On main `7205e19b49f0` with 6 and 7: checksum `3579be1518d8` and tree `c0808a5c490d`, as stated. Ledger 0, lint 0.
+
+- **Off:** 779 built files compared with main's, 0 real differences. **On, patches 6 to 8 together:** sign-in +111 bytes, student Home +681, teacher Home +845, inside the budget.
+- **The lesson box** (`NotesOnlyBox`, `children.slice(2)`): I rendered it 16 ways (switch, district, notes needed, notes PDF on or off). For the current district it reads the same as the plain box every time. Without Google Classroom only the first two pieces are replaced; the notes line, the warning and the message stay. React reported nothing.
+- **Missed, each for a district without the tool:**
+  1. `StudentPersistenceRecoveryPanel.jsx:466`: "Only the safety hold on the final Google Classroom passback is released".
+  2. `CaseGradebookTab.jsx:39`: "Read as: MathMaster TEAMS upload file", for a file of two columns and no header.
+  3. `sisGradebookImport.js:362`: "This is a MathMaster grade export (a TEAMS upload file)", for the same file.
+- **Ran:** 2,197 platform tests in 203 files, 0 fail; the demo district's browser journey on the lane's branch, 47 checks, exit 0; patches 3 to 8 on R2 `2cac729c3`, no conflict, 34 tests, 0 fail.
+- **Faults:** 6 planted, 5 caught. Not caught: `teacherRecoveryAudit.js` swaps words inside a finished sentence with `.replace(...)`. If that sentence is reworded, the swap stops and Classroom is named again, with every test green.
+
+**Not run:** the whole platform suite (the lane's run is its own).
+
 ### The course-level rule in My Math Path, and the planner from the teacher kit (`claude/lane-demo-school-administrator` at `b58f63789`): rule CHANGES, planner TAKE
 
 `ABOVE-LEVEL-IN-MY-MATH-PATH` (`d87db524deca`) and `WEEKLY-PLANNER-FROM-TEACHER-KIT` (`d36a689441d2`), after `ABOVE-LEVEL-NEEDS-COURSE-LEVEL`: trees `159d06794e1c` and `4575b3127eef`, and `a32d11456b09` after all nine, as stated. Ledger 0, lint 0. The rule has no switch: it is live once released.
