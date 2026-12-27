@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| District: readiness line 6, an account with no label and no record, `193d1ffe5967` on `3e95be0f4b3d` (tree `8fe81678a998`) | **TAKE** | Nothing owed. For before the rules' switch goes on; see how to find the accounts it counts. |
 | District: a label settles a student with no teacher or no class, on the rules join, `4fa7e0c1b388` on `2559bd02e2ea` (tree `2301068be7b0`) | **TAKE** the code; one ledger file depends on when it lands | In R2's own pull request: as it is. After R2 is on main: six ledger entries back, two out. |
 | District: a label settles a student with no teacher or no class, remade, `6769bba802f8` on `4e2e566c76c4` (tree `166a728a6301`) | **TAKE** | All that was owed is in. For after R2, and before the demo district's record. |
 | Classroom: no automatic zero after a Recovery only, second version, `85d33365f601` (tree `a48374eb72d5`) on `7205e19b49f0` with `a9d3c04de6ac` | **TAKE** | All three changes made. Nothing owed. |
@@ -1376,6 +1377,22 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## District: readiness line 6, an account with no label and no record (27 December): TAKE
+
+The fault is real: such an account was counted and line 6 still read READY. It is now NOT READY with `--expect issueDistrictClaim=true`, staff and students apart, and the flag tool refuses an older report that says READY beside one. Counts only; the label tool writes what it wrote before.
+
+- **Disabled accounts not judged:** right. Nobody can sign in with one, a session still open has no label and so is refused by the rules, and once enabled again it is judged.
+- **Several districts:** such an account names none, so stopping every active district's report is the safe reading.
+- **The reversed expectation** (accounts with no record used to leave the line ready) is stricter. No test name removed, 2 added.
+
+**Raised, not owed:**
+
+- The line says to put the record back, or disable or delete the account, but gives no way to tell which account it is. `count-leftover-accounts.mjs` finds only those of a planned purge. A private list, as that tool writes, would do.
+- The README says it is not known whether real accounts are in this state. The 27 accounts an earlier purge left behind (below) have no roster row, so any with a student's role and no label will be counted. Do that clean-up before the readiness run for the switch.
+- "Nothing can label an account with no record" is not so for the root administrator, whose own sign-in labels the account and writes the record (read, not run).
+
+**Numbers.** 219 platform tests that touch these tools, 0 fail; with the "No teacher yet" patch as well, 230 in a slightly different set of files, 0 fail. Emulator: readiness 13 and the flag tool's 7, each alone and with both patches; the two-district rehearsal 28 with both. Six faults planted, five red; the sixth was my own mistyped edit and shows nothing. Ledger 0 and lint 0. No full suite, and not `test:rules` whole.
 
 ## District: a label settles a student with no teacher or no class, on the rules join (27 December): TAKE, but for one ledger file
 
