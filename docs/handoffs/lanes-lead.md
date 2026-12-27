@@ -121,6 +121,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 11:02 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
+- **The whole unit suite is green on every step of the order of 10:01:** row 30's own tree `75540ee679c3` 27,143 of 27,145; row 60's `dca25390fcb3` 27,163 of 27,165; the fourteen's `126546b38449` 27,303 of 27,305; 0 fail, 2 skipped as on `main`, each time.
+- **Browser jobs called now, once, for steps 4 to 6 together** (the eleven, row 30, row 60) on `dca25390fcb3`, sealed rig, by the student screens lane. Not called for step 7 (the fourteen): it waits for your word on the clash of 22:48, 26 December, since a change there would move its tree.
+- **Open with you, unchanged:** that clash; the chance red on `main`; row 22 and Q611; Q615's files.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 10:01 UTC, 27 December: sweep; the order of landing as it stands
 
 - **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
