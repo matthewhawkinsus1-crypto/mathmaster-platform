@@ -21,6 +21,7 @@ const { addDemoSchoolScenario } = await import(`${harness}/demoSchoolSeed.js`);
 const { addDemoDistrict, teachingDays } = await import(`${harness}/demoDistrictSeed.js`);
 const { demoDistrictData } = await import(`${harness}/demoDistrictLessons.mjs`);
 const { demoDistrictPlugin } = await import(`${harness}/demoDistrictPlugin.mjs`);
+const { OWN_LESSONS } = await import(`${harness}/demoOwnLessons.js`);
 const { DISTRICT_PROFILE_DATA } = await import('../../functions/shared/districtProfileData.mjs');
 const { buildStudentMasteryProfile } = await import('../../src/masteryEngine.js');
 const { teksDashboardAssignments } = await import('../../src/platform/mastery/teksDashboardAssignments.js');
@@ -117,6 +118,18 @@ test('eight weeks of lessons on school days, and nothing done after the page ope
   documents('pathSessions').forEach((session) => moments.push(Number(session.completedAt?.toMillis?.() ?? session.completedAt)));
   assert.ok(moments.filter(Number.isFinite).length > 10_000);
   assert.ok(Math.max(...moments.filter(Number.isFinite)) <= NOW);
+});
+
+test('only MathMaster\'s own lessons: nothing that rests on other people\'s material (the owner, Q359)', () => {
+  const titles = documents('assignments').map(({ title }) => title);
+  assert.ok(titles.length >= 16);
+  const own = new Set(OWN_LESSONS.map((lesson) => lesson.assignment.title));
+  titles.filter((title) => title !== 'Two-Step Equations on the Balance').forEach((title) => assert.ok(own.has(title.replace(/, Part [34]$/, ', Honors')) || own.has(title.replace(/, Part \d$/, '')), title));
+  const ids = new Set(documents('assignments').map(({ id }) => id));
+  students.forEach((student) => Object.keys(student.gradesByAssignment || {}).forEach((id) => assert.ok(ids.has(id), `${student.id} has work on ${id}`)));
+  const all = JSON.stringify(Object.fromEntries(Object.entries(fixture).filter(([key]) => !key.startsWith('pathCoverage/'))));
+  assert.doesNotMatch(all, /bluebonnet/i);
+  ['Remainder & Factor Theorems', 'Planes & Elimination', 'STAAR Review'].forEach((title) => assert.ok(!all.includes(title), title));
 });
 
 test('it opens on any day: a weekend, the winter break, the spring', () => {

@@ -32,18 +32,21 @@ const at = (name) => `${name}@demo.mathmasterlearning.org`;
 /** The invented administrator. They teach no class. */
 export const DEMO_ADMINISTRATOR = Object.freeze({ name: 'Renata Solis', email: at('rsolis'), uid: 'demo-administrator' });
 
-/** The invented schools, by the short name a class's name starts with. */
+/**
+ * The invented schools, by the short name a class's name starts with. Not the teacher's page's "Bluebonnet Ridge": a
+ * Texas coordinator reads "Bluebonnet · Algebra I" as the state's own lessons of that name.
+ */
 export const DEMO_SCHOOLS = Object.freeze({
-  Bluebonnet: 'Bluebonnet Ridge High School',
+  'Juniper Ridge': 'Juniper Ridge High School',
   'Cedar Hollow': 'Cedar Hollow High School',
   Stillwater: 'Stillwater Early College',
 });
 
 /** The teachers. `daysAgo`: their last sign-in; null, an account not used yet. */
 export const DEMO_STAFF = Object.freeze([
-  { ...DEMO_TEACHER, school: 'Bluebonnet', daysAgo: 0, repairer: true },
-  { name: 'Marcus Whitfield', email: at('mwhitfield'), school: 'Bluebonnet', daysAgo: 0 },
-  { name: 'Priya Raman', email: at('praman'), school: 'Bluebonnet', daysAgo: 1, repairer: true },
+  { ...DEMO_TEACHER, school: 'Juniper Ridge', daysAgo: 0, repairer: true },
+  { name: 'Marcus Whitfield', email: at('mwhitfield'), school: 'Juniper Ridge', daysAgo: 0 },
+  { name: 'Priya Raman', email: at('praman'), school: 'Juniper Ridge', daysAgo: 1, repairer: true },
   { name: 'Joaquin Estrada', email: at('jestrada'), school: 'Cedar Hollow', daysAgo: 0 },
   { name: 'Hannah Kowalczyk', email: at('hkowalczyk'), school: 'Cedar Hollow', daysAgo: 2 },
   { name: 'Tobias Lindqvist', email: at('tlindqvist'), school: 'Stillwater', daysAgo: 1 },
@@ -57,13 +60,13 @@ export const DEMO_STAFF = Object.freeze([
  * differ, as classes do, so no two rows of a report read the same.
  */
 export const DEMO_DISTRICT_CLASSES = Object.freeze([
-  { classId: 'c-whitfield-p2', school: 'Bluebonnet', period: 'Period 2', course: 'algebra1', teacher: at('mwhitfield'), size: 21, level: 0.1, effort: 0.9 },
-  { classId: 'c-whitfield-p6', school: 'Bluebonnet', period: 'Period 6', course: 'algebra1', teacher: at('mwhitfield'), size: 18, level: -0.55, effort: 0.78 },
-  { classId: 'c-raman-p1', school: 'Bluebonnet', period: 'Period 1', course: 'algebra2', honors: true, teacher: at('praman'), size: 20, level: 0.95, effort: 0.96 },
-  { classId: 'c-raman-p4', school: 'Bluebonnet', period: 'Period 4', course: 'algebra2', teacher: at('praman'), size: 19, level: 0.15, effort: 0.88 },
+  { classId: 'c-whitfield-p2', school: 'Juniper Ridge', period: 'Period 2', course: 'algebra1', teacher: at('mwhitfield'), size: 21, level: 0.1, effort: 0.9 },
+  { classId: 'c-whitfield-p6', school: 'Juniper Ridge', period: 'Period 6', course: 'algebra1', teacher: at('mwhitfield'), size: 18, level: -0.55, effort: 0.78 },
+  { classId: 'c-raman-p1', school: 'Juniper Ridge', period: 'Period 1', course: 'algebra2', honors: true, teacher: at('praman'), size: 20, level: 0.95, effort: 0.96 },
+  { classId: 'c-raman-p4', school: 'Juniper Ridge', period: 'Period 4', course: 'algebra2', teacher: at('praman'), size: 19, level: 0.15, effort: 0.88 },
   { classId: 'c-estrada-p2', school: 'Cedar Hollow', period: 'Period 2', course: 'algebra1', teacher: at('jestrada'), size: 22, level: 0.35, effort: 0.93 },
   { classId: 'c-estrada-p5', school: 'Cedar Hollow', period: 'Period 5', course: 'algebra1', teacher: at('jestrada'), size: 17, level: -0.25, effort: 0.84 },
-  { classId: 'c-kowalczyk-p3', school: 'Cedar Hollow', period: 'Period 3', course: 'algebra2', teacher: at('hkowalczyk'), size: 20, level: -0.4, effort: 0.8 },
+  { classId: 'c-kowalczyk-p4', school: 'Cedar Hollow', period: 'Period 4', course: 'algebra2', teacher: at('hkowalczyk'), size: 20, level: -0.4, effort: 0.8 },
   { classId: 'c-lindqvist-p1', school: 'Stillwater', period: 'Period 1', course: 'algebra1', honors: true, teacher: at('tlindqvist'), size: 19, level: 0.8, effort: 0.95 },
   { classId: 'c-okafor-p4', school: 'Stillwater', period: 'Period 4', course: 'algebra2', teacher: at('aokafor'), size: 18, level: 0.4, effort: 0.91 },
 ]);
@@ -74,11 +77,11 @@ export const districtClassName = ({ school, course, honors, period }) => `${scho
 
 /** Elena Navarro's four classes, with their school's name in front, and how each is doing. */
 export const DEMO_TEACHER_CLASSES = Object.freeze({
-  'c-alg2-p3': { name: 'Bluebonnet · Algebra II, Period 3', level: 0.25, effort: 0.9 },
+  'c-alg2-p3': { name: 'Juniper Ridge · Algebra II, Period 3', level: 0.25, effort: 0.9 },
   // The Lab shares Period 3 on the teacher's page, for a test. Here it has a period of its own.
-  'c-lab-p3': { name: 'Bluebonnet · Algebra II Lab, Period 7', period: 'Period 7', level: -0.7, effort: 0.85 },
-  'c-alg1-p1': { name: 'Bluebonnet · Algebra I, Period 1', level: 0.3, effort: 0.92 },
-  'c-alg1-p5': { name: 'Bluebonnet · Algebra I, Period 5', level: -0.1, effort: 0.86 },
+  'c-lab-p3': { name: 'Juniper Ridge · Algebra II Lab, Period 7', period: 'Period 7', level: -0.7, effort: 0.85 },
+  'c-alg1-p1': { name: 'Juniper Ridge · Algebra I, Period 1', level: 0.3, effort: 0.92 },
+  'c-alg1-p5': { name: 'Juniper Ridge · Algebra I, Period 5', level: -0.1, effort: 0.86 },
 });
 
 /** The bell times of the periods the teacher's page has no class in. */

@@ -71,6 +71,7 @@ const step = async (name, action, { says = [], never = [], shot = null, at = nul
     if (word) problems.push(`says "${word[0]}": …${text.slice(Math.max(0, word.index - 60), word.index + 60)}…`);
     if (REAL.some((real) => text.toLowerCase().includes(real))) problems.push('names a real district');
     if ((text.match(/[\w.+-]+@[\w.-]+\w/g) || []).some(isRootAdminEmail)) problems.push('names the platform administrator');
+    if (/bluebonnet/i.test(text)) problems.push('names the state\'s own lessons');
     says.forEach((wanted) => { if (!(wanted instanceof RegExp ? wanted.test(text) : text.includes(wanted))) problems.push(`does not say ${wanted}`); });
     never.forEach((unwanted) => { const found = text.match(unwanted); if (found) problems.push(`says "${found[0]}"`); });
     if (errors.length) problems.push(`errors: ${errors.join(' | ')}`);
@@ -97,18 +98,18 @@ const tab = (name) => page.getByRole('tab', { name, exact: true }).or(page.getBy
 
 // ------------------------------------------------------------- the ten minutes
 await step('Home', () => page.goto(PAGE, { waitUntil: 'load', timeout: 180000 }).then(() => page.getByRole('button', { name: 'Administration', exact: true }).first().waitFor({ timeout: 180000 })), {
-  says: ['13 classes today', 'IN SESSION NOW', 'Bluebonnet · Algebra II, Period 3'], shot: '01-home',
+  says: [/13 classes today/, 'IN SESSION NOW', /2\d of 30 present students working/, 'IN SESSION NOW', 'Juniper Ridge · Algebra II, Period 3'], shot: '01-home',
 });
-await step('Classes', () => rail('Classes'), { says: ['Cedar Hollow', 'Stillwater', 'Bluebonnet', CLASS], shot: '02-classes' });
+await step('Classes', () => rail('Classes'), { says: ['Cedar Hollow', 'Stillwater', 'Juniper Ridge', CLASS], shot: '02-classes' });
 const openClass = (name) => page.getByRole('main').getByText(name, { exact: true }).first().click({ timeout: 20000 });
-await step('The class that is meeting', () => openClass('Bluebonnet · Algebra II, Period 3'), { says: ['30 students', '3×3 Systems: Planes & Elimination'], never: [/STUDENTS ACTIVE NOW 0/], shot: '03-class' });
+await step('The class that is meeting', () => openClass('Juniper Ridge · Algebra II, Period 3'), { says: ['30 students', 'Three Equations, Three Unknowns, Part 2'], never: [/STUDENTS ACTIVE NOW 0/], shot: '03-class' });
 await step('Another class\'s gradebook', async () => { await page.getByText('All Classes').first().click({ timeout: 20000 }); await openClass(CLASS); await press(/View Full Gradebook/, false); }, { says: ['Gradebook and Evidence', 'IN PROGRESS'], shot: '04-grades' });
 await step('A lesson that is over', async () => {
-  const lessons = page.locator('select').filter({ has: page.locator('option', { hasText: 'Linear Inequalities' }) }).first();
-  await lessons.selectOption({ index: await lessons.locator('option').evaluateAll((options) => options.findIndex((option) => /Linear Inequalities/.test(option.textContent))) });
-}, { says: ['Linear Inequalities', /Average \d\d%/], shot: '05-grades-lesson' });
+  const lessons = page.locator('select').filter({ has: page.locator('option', { hasText: 'Multi-Step Equations, Part 2' }) }).first();
+  await lessons.selectOption({ index: await lessons.locator('option').evaluateAll((options) => options.findIndex((option) => /Multi-Step Equations, Part 2/.test(option.textContent))) });
+}, { says: ['Multi-Step Equations, Part 2', /Average \d\d%/], shot: '05-grades-lesson' });
 await step('Student Matrix', () => rail('TEKS & Mastery'), { says: ['22 students', 'Meets', 'Approaches', 'Masters'], shot: '06-teks-matrix', at: () => page.getByText('Slide the table sideways').first() });
-await step('Item Analysis', () => tab('Item Analysis'), { says: ['Linear Functions: Four Representations', 'DOK'], shot: '07-teks-items', at: () => page.getByRole('button', { name: 'Item Analysis', exact: true }).first() });
+await step('Item Analysis', () => tab('Item Analysis'), { says: ['Multi-Step Equations, Part 1', 'DOK'], shot: '07-teks-items', at: () => page.getByRole('button', { name: 'Item Analysis', exact: true }).first() });
 await step('Weekly Path', () => rail('Weekly Path'), { says: ['Weekly grade', 'Sessions per week'], shot: '08-weekly-path', at: () => page.getByText('This week', { exact: true }).first() });
 await step('Path content coverage', async () => { await press('Administration'); await tab('Path content coverage'); await settled(); await press('Algebra I'); }, {
   says: ['My Math Path content coverage', /49/], shot: '09-coverage', at: () => page.getByText(/49/).last(),

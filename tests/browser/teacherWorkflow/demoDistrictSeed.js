@@ -3,8 +3,10 @@
  * (`&demo=1&as=administrator`; demoDistrict.js says what the page is).
  *
  * It takes the demo school's fixture, filled in as the teacher's page has it,
- * and adds seven teachers, nine classes, their students, fourteen real lessons
- * (one a school week) and each student's work on them.
+ * and adds seven teachers, nine classes, their students, sixteen parts of
+ * MathMaster's own lessons (one a school week) and each student's work on them.
+ * The teacher's page's lessons are taken out, but for the one on the balance
+ * board: some rest on other people's material (demoDistrictLessons.mjs).
  *
  * WHAT IS THE PLATFORM'S AND WHAT IS MADE UP. Whether a student got a question
  * right, on which try and how long they took is made up here, by a fixed rule
@@ -34,6 +36,7 @@ import { recordAssignmentActivity } from '../../../src/assignmentLifecycle.js';
 import { weightedQuestionTotals } from '../../../src/platform/grading/questionWeights.js';
 import { schoolYearNonInstructionalRanges } from '../../../src/curriculum/calendars/schoolYear2026-2027.js';
 import { toCanonicalKey, toDisplayCode } from '../../../src/utils/teksUtils.js';
+import { DEMO_ASSIGNMENTS } from './demoSchool.js';
 import {
   DEMO_ADMINISTRATOR, DEMO_DISTRICT_CLASSES, DEMO_MORE_PERIODS, DEMO_STAFF, DEMO_TEACHER_CLASSES, DISTRICT_FIRST, DISTRICT_LAST, districtClassName,
 } from './demoDistrict.js';
@@ -101,7 +104,7 @@ const addStudents = ({ fixture, classId, classRecord, count, serial, names }) =>
 
 // --------------------------------------------------------------- one lesson
 /** Work on one lesson by one student, as the server and the student's page would have recorded it. */
-const doLesson = ({ grade, lesson, assignment, entries, id, ability, effort, day, now, next }) => {
+const doLesson = ({ grade, lesson, assignment, entries, id, ability, effort, day, start, now, next }) => {
   // Set and not done at all, now and then; more often where less gets done.
   if (next() > effort + 0.06) return;
   const roles = [...new Set(entries.map((entry) => entry.role))];
@@ -109,7 +112,7 @@ const doLesson = ({ grade, lesson, assignment, entries, id, ability, effort, day
   const late = next() > effort + 0.02;
   const tracker = {};
   let activity;
-  let when = clock(day, '09:05') + Math.floor(next() * 20) * MINUTE;
+  let when = start + Math.floor(next() * (lesson.today ? 4 : 20)) * MINUTE;
   let seconds = 0;
   let last = null;
   entries.forEach(({ question, role }, index) => {
@@ -238,14 +241,59 @@ const addAccounts = ({ fixture, now, Timestamp }) => {
   });
 };
 
+// --------------------------------------------------- the teacher's page's lessons
+/** Every lesson but `keep`, with all that was recorded on it. */
+const takeOutLessons = ({ fixture, keep }) => {
+  const gone = Object.keys(fixture).filter((path) => /^assignments\/[^/]+$/.test(path)).map((path) => path.slice(12)).filter((id) => !keep.includes(id));
+  const isGone = (text) => gone.some((id) => String(text).includes(id));
+  Object.entries(fixture).forEach(([path, data]) => {
+    if (/^presence\//.test(path)) return;
+    if (isGone(path) || (!/^grades\/[^/]+$/.test(path) && isGone(JSON.stringify(data)))) { delete fixture[path]; return; }
+    if (!/^grades\/[^/]+$/.test(path)) return;
+    fixture[path] = Object.fromEntries(Object.entries(data).map(([field, value]) => [field, /ByAssignment$|^assignmentActivity$/.test(field) && value
+      ? Object.fromEntries(Object.entries(value).filter(([id]) => !isGone(id))) : value]));
+  });
+};
+
+/** Elena Navarro's class is meeting as the page opens: whoever is present is a few questions into today's lesson. */
+const goLive = ({ fixture, now, lesson }) => {
+  const entries = lesson.sections.flatMap((section) => section.questions.map((question, index) => ({ role: section.role, index, count: section.questions.length, maximumAttempts: Number(question.maximumAttempts) || 3 })));
+  Object.entries(fixture).filter(([path]) => /^presence\//.test(path)).forEach(([path, data], place) => {
+    const id = path.slice(9);
+    const next = chanceFor(`live ${id}`);
+    const answered = place % 4;
+    const right = Array.from({ length: answered }, () => next() < 0.72);
+    const at = entries[answered];
+    fixture[path] = {
+      ...data, assignmentId: lesson.id, assignmentTitle: lesson.title, activityRole: at.role, questionIndex: answered, questionCount: entries.length,
+      sectionQuestionIndex: at.index, sectionQuestionCount: at.count, questionStates: entries.map((_, index) => (index < answered ? (right[index] ? 'c' : 'x') : '.')).join(''),
+      currentAttempts: 0, answeredCount: answered, correctCount: right.filter(Boolean).length, accuracy: answered ? Math.round(100 * right.filter(Boolean).length / answered) : null,
+    };
+    if (!answered) return;
+    const grade = fixture[`grades/${id}`];
+    let seconds = 0;
+    const tracker = Object.fromEntries(right.map((isCorrect, index) => {
+      let record = null;
+      for (let attempt = 0; attempt < (isCorrect ? 1 : entries[index].maximumAttempts); attempt += 1) {
+        seconds += 35;
+        record = recordQuestionAttempt({ record, isCorrect, timeSpent: 35, maximumAttempts: entries[index].maximumAttempts, occurredAt: now - (answered - index) * MINUTE, partialCreditPercent: null }).record;
+      }
+      return [index, { ...record, submissionOrigin: 'server-ingestion', gradedBy: 'server' }];
+    }));
+    grade.gradesByAssignment = { ...grade.gradesByAssignment, [lesson.id]: tracker };
+    const assignment = { ...fixture[`assignments/${lesson.id}`], id: lesson.id };
+    grade.assignmentActivity = { ...grade.assignmentActivity, [lesson.id]: recordAssignmentActivity({ activity: undefined, assignment, seconds, nowValue: now - MINUTE, studentId: id }) };
+  });
+};
+
 // ----------------------------------------------------------------- all of it
 /**
  * Widen a filled-in demo school into the administrator's. `lessons` and
  * `coverage` are demoDistrictLessons.mjs's; `Timestamp` the page's.
  */
 export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestamp }) => {
-  // A lesson with no class would head this page's lists with rows of no answers.
-  Object.entries(fixture).filter(([path, data]) => /^assignments\/[^/]+$/.test(path) && !data.assignedClassIds?.length).forEach(([path]) => { delete fixture[path]; });
+  const shape = fixture[`assignments/${DEMO_ASSIGNMENTS.threeBy3}`];
+  takeOutLessons({ fixture, keep: [DEMO_ASSIGNMENTS.balance] });
   // The classes, and who is in them.
   Object.entries(DEMO_TEACHER_CLASSES).forEach(([classId, { name, period }]) => {
     if (!fixture[`classes/${classId}`]) fail(`${classId} is not in the fixture (is this the demo school?)`);
@@ -283,10 +331,11 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
   });
 
   // The lessons, one a week, set for every class of the course.
-  const shape = Object.entries(fixture).find(([path, data]) => path.startsWith('assignments/') && data.assignedClassIds?.length)?.[1];
+  const today = fixture['settings/classSchedule'].modifiedSchedules?.[keyOf(now)];
   ['algebra1', 'algebra2'].forEach((course) => {
     const mine = lessons.filter((lesson) => lesson.course === course);
-    const days = teachingDays(now, mine.length).reverse();
+    // The newest is today's, whatever day the page is opened: the school is in session then.
+    const days = [now, ...teachingDays(now - 4 * DAY, mine.length - 1)].reverse();
     const classIds = Object.keys(plans).filter((classId) => fixture[`classes/${classId}`].course === course);
     const members = students.filter((student) => student.course === course);
     mine.forEach((lesson, week) => {
@@ -310,10 +359,13 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
       const entries = lesson.sections.flatMap((section) => section.questions.map((question) => ({ question, role: section.role })));
       members.forEach((student) => {
         const next = chanceFor(`${lesson.id} ${student.id}`);
-        doLesson({ grade: student.grade, id: student.id, lesson, assignment, entries, day, now, next, ability: student.ability + student.growth * week, effort: lesson.open ? student.effort * 0.75 : student.effort });
+        doLesson({ grade: student.grade, id: student.id, lesson, assignment, entries, day, now, next, ability: student.ability + student.growth * week, effort: student.effort,
+          start: clock(day, (lesson.today && today?.periods?.[student.grade.classPeriod]?.start) || '09:05') });
       });
     });
   });
+
+  goLive({ fixture, now, lesson: lessons.find((lesson) => lesson.today && lesson.course === 'algebra2') });
 
   // My Math Path: this week and the five school weeks before it.
   const weeks = [now, ...teachingDays(now - 5 * DAY, 5)].map((ms) => Date.parse(`${weekKeyFor(ms)}T12:00:00Z`));

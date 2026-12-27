@@ -1,7 +1,7 @@
 # The administrator's walk: ten minutes with a coordinator
 
 **For:** the owner, on a call with an instructional coordinator or a teacher from another district, from 15 January 2027.
-**What it is:** MathMaster's own administrator and teacher screens over a made-up district: 3 schools, 8 teachers, 13 classes, 240 students, eight weeks of lessons. It runs entirely in the browser. It cannot reach any MathMaster project, and nothing typed in it is sent anywhere. Every name is invented. The administrator is "Renata Solis".
+**What it is:** MathMaster's own administrator and teacher screens over a made-up district: 3 schools, 8 teachers, 13 classes, 240 students, eight weeks of MathMaster's own lessons. It runs entirely in the browser. It cannot reach any MathMaster project, and nothing typed in it is sent anywhere. Every name is invented. The administrator is "Renata Solis".
 
 > **Read this first.** Main has **one** administrator role, the *root administrator*, and the screen says so at the top. There is no coordinator role, no school administrator and no district administrator on main. **Analytics is empty** in this demo because it is empty on the live site too: see "What looked weak", number 1. The walk leaves it out.
 
@@ -60,11 +60,11 @@ Screenshots are in [`2026-12-27-administrator-walk-through/`](2026-12-27-adminis
 **0:30 Home** ([01](2026-12-27-administrator-walk-through/01-home.jpg)). Say: *"Thirteen classes at three schools today. This one is meeting now: the Warm-Up is open and closes by itself, and the exit ticket opens by itself before the bell."*
 Do not claim: that a coordinator can sign in to this. The account is the platform's own administrator.
 
-**1:30 Classes → Bluebonnet · Algebra II, Period 3** ([02](2026-12-27-administrator-walk-through/02-classes.jpg), [03](2026-12-27-administrator-walk-through/03-class.jpg)). Say: *"Who is working right now, and what today's lesson is."*
+**1:30 Classes → Juniper Ridge · Algebra II, Period 3** ([02](2026-12-27-administrator-walk-through/02-classes.jpg), [03](2026-12-27-administrator-walk-through/03-class.jpg)). Say: *"Who is working right now, and what today's lesson is."*
 Do not claim: that MathMaster knows which school a class is in. The school is only in the name someone typed. Nothing adds up by school.
 
-**2:30 All Classes → Cedar Hollow · Algebra I, Period 2 → View Full Gradebook** ([04](2026-12-27-administrator-walk-through/04-grades.jpg)). In **Assignment**, choose **Linear Inequalities** ([05](2026-12-27-administrator-walk-through/05-grades-lesson.jpg)). Say: *"One lesson from December: who finished, who did not start, and the class's average. Warm-Up, classwork, practice and exit ticket are separate columns, so a zero on the exit ticket does not hide behind good classwork."*
-Do not claim: a side-by-side of teachers. There is none, and none is planned as a ranking.
+**2:30 All Classes → Cedar Hollow · Algebra I, Period 2 → View Full Gradebook** ([04](2026-12-27-administrator-walk-through/04-grades.jpg)). In **Assignment**, choose **Multi-Step Equations, Part 2** ([05](2026-12-27-administrator-walk-through/05-grades-lesson.jpg)). Say: *"One lesson from November: who finished, who did not start, and the class's average. Warm-Up, classwork, practice and exit ticket are separate columns, so a zero on the exit ticket does not hide behind good classwork."*
+Do not claim: a side-by-side of teachers. There is none.
 
 **4:00 TEKS & Mastery** ([06](2026-12-27-administrator-walk-through/06-teks-matrix.jpg)). Say: *"The same class by state standard, from work already graded. No extra test was given. A dash means the student has not answered a question on that standard; it is not a zero."* Slide the table sideways. Click a student.
 Do not claim: that "Meets" or "Masters" predicts a STAAR score. The screen says "Estimates are not official STAAR scores"; read it aloud.
@@ -91,7 +91,7 @@ Do not claim: that an administrator sets it. Only the class's own teacher change
 
 ## What looked weak or wrong to a coordinator's eye, most serious first
 
-1. **Analytics says "Establishing baseline" for all 240 students, after eight weeks of work** ([14](2026-12-27-administrator-walk-through/14-analytics-left-out.jpg)). So do the Mastery column on Students and Weekly Path's "Academic profile". Demand & Complexity says "Never asked of this class" ([15](2026-12-27-administrator-walk-through/15-demand-left-out.jpg)), beside an Item Analysis full of DOK 2 and 3 questions. This is the live product, not the demo: only TEKS & Mastery's matrix and items read lessons in today's format (decision 69 (A)). The rest is decision 69 (B), which the owner had built behind an off switch; it is not on main. The demo was not made to hide it. It needs no new data when (B) lands: given the lessons in a form it can read, today's Analytics code puts the 238 students who are in a class into groups of about 87, 92 and 58, with one still at baseline. **This is the one thing worth fixing before 15 January.** A coordinator will click Analytics.
+1. **Analytics says "Establishing baseline" for all 240 students, after eight weeks of work** ([14](2026-12-27-administrator-walk-through/14-analytics-left-out.jpg)). So do the Mastery column on Students and Weekly Path's "Academic profile". Demand & Complexity says "Never asked of this class" ([15](2026-12-27-administrator-walk-through/15-demand-left-out.jpg)), beside an Item Analysis full of DOK 2 and 3 questions. This is the live product, not the demo: only TEKS & Mastery's matrix and items read lessons in today's format (decision 69 (A)). The rest is decision 69 (B), which the owner had built behind an off switch; it is not on main. The demo was not made to hide it. It needs no new data when (B) lands: given the lessons in a form it can read, today's Analytics code places 235 of the 238 students who are in a class, and leaves 3 at baseline. **This is the one thing worth fixing before 15 January.** A coordinator will click Analytics.
 2. **Administration opens on repair tools** ([12](2026-12-27-administrator-walk-through/12-classes-and-rosters.jpg)): "Failures, last 14 days", then yellow boxes offering "Run migration" and "Backfill record access". It reads as a system in trouble. Do not leave this tab on screen.
 3. **"ROOT ADMINISTRATOR" at the top**, over a screen shown to a school person.
 4. **Nothing by school.** With three schools the only sign of one is the class name.
@@ -111,9 +111,15 @@ Most of these were found before by the coordinator-walk lane, and several have p
 
 ## What is the platform's and what is made up
 
-- **Real:** every screen; the fourteen lessons added (files in the repository); the question bank's counts; how a grade, a completion, an exit ticket and a week's Path goal are worked out (the shipped functions do it).
-- **Made up:** who got which question right, on which try, and when. A fixed rule decides it, so the school is the same each time. What a student typed is not kept for the added lessons, so open one student's answers only for Elena Navarro's lesson *Two-Step Equations on the Balance* (Bluebonnet · Algebra I, Period 1).
+- **Real:** every screen; the lessons (below); the question bank's counts; how a grade, a completion, an exit ticket and a week's Path goal are worked out (the shipped functions do it).
+- **Made up:** who got which question right, on which try, and when. A fixed rule decides it, so the school is the same each time. What a student typed is not kept for the added lessons, so open one student's answers only for Elena Navarro's lesson *Two-Step Equations on the Balance* (Juniper Ridge · Algebra I, Period 1).
 - **Answered in the page, not by a server:** giving a teacher access, moving a student, changing a class, making an account. They follow the server's checks and its wording, and show on the next screen. Nobody is signed in or out by them. "Run AI connection check" says it is not connected.
+
+## The lessons shown
+
+Only MathMaster's own. On 24 December the owner ruled (Q359) that lessons resting on other people's material stay out of anything shown to another district. So this page uses the eight lessons written new for the demo school from the state standards (`demoOwnLessons.js`, from the demo lane's audited set, not yet on main), each in two parts, and the two-step balance lesson. The page takes out the video demo's other lessons.
+
+**The teacher's and student's demo (`npm run demo:school`) on main still shows three lessons on that list:** 3×3 Systems, Solving Linear Equations, and Remainder & Factor Theorems. The demo lane's swap is not merged. Do not show that demo to another district until it is. Its school is called "Bluebonnet Ridge", and Bluebonnet is the name of the state's own lessons, so here that school is Juniper Ridge.
 
 ## Checking it
 
