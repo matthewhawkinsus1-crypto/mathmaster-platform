@@ -1,0 +1,526 @@
+From 4815a5131673076372c4c5cf72710a37a76d7c24 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 03:42:27 +0000
+Subject: [PATCH] EV-2: one level for a student on every teacher screen (behind
+ LESSON_WORK_ON_TEACHER_SCREENS, off)
+
+Analytics, Weekly Path, the Gradebook, CCMR Readiness and the student panel are handed the levels Students and Demand & Complexity show. The shared reader, every plan, grade and stored record stay as they are.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../notes/lesson-work-one-level.md            |  27 ++++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   9 +-
+ .../src/app/teacher/levelsShown.js.json       |   3 +
+ .../src/app/teacher/teacherLevels.js.json     |   3 +
+ .../teacher/StudentProfileDrawer.jsx.json     |   1 +
+ .../teacher/WeeklyPathExplainer.jsx.json      |   3 +-
+ .../teacher/instructionalGroups.js.json       |   3 +-
+ src/app/teacher/TeacherWorkspace.jsx          |  19 ++-
+ src/app/teacher/levelsShown.js                |  24 ++++
+ src/app/teacher/teacherLevels.js              |  30 +++++
+ .../teacher/StudentProfileDrawer.jsx          |   3 +-
+ .../teacher/WeeklyPathExplainer.jsx           |   2 +-
+ src/platform/teacher/instructionalGroups.js   |   3 +-
+ tests/platform/appShellSplit.test.mjs         |   4 +-
+ .../lessonWorkLeavesPathAlone.test.mjs        |  11 +-
+ tests/platform/lessonWorkOneLevel.test.mjs    | 119 ++++++++++++++++++
+ 17 files changed, 249 insertions(+), 17 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/lesson-work-one-level.md
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/levelsShown.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherLevels.js.json
+ create mode 100644 src/app/teacher/levelsShown.js
+ create mode 100644 src/app/teacher/teacherLevels.js
+ create mode 100644 tests/platform/lessonWorkOneLevel.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 3018988ca..e68852c9b 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -162,7 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+-| `LESSON_WORK_ON_TEACHER_SCREENS` | `src/platform/mastery/lessonWorkSwitch.js` (the build defines `globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__` from it, `vite.config.js`; design `docs/plans/2026-12-22-evidence-read-from-sections-design.md` on `claude/lane-coordinator-reports-design`, the owner's EV1 to EV4) | off | Students and Demand & Complexity count finished lessons, as TEKS & Mastery already does; the SAT, ACT and TSIA2 cards on Analytics stay blank; no "Masters" beside a level. My Math Path, the skill wheel, grades and stored records do not change; browser only, no server function | `lessonWorkScreens.test.mjs`, `lessonWorkLeavesPathAlone.test.mjs`; off, the build is byte for byte `main`'s |
++| `LESSON_WORK_ON_TEACHER_SCREENS` | `src/platform/mastery/lessonWorkSwitch.js` (the build defines `globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__` from it, `vite.config.js`; design `docs/plans/2026-12-22-evidence-read-from-sections-design.md` on `claude/lane-coordinator-reports-design`, the owner's EV1 to EV4) | off | Students, Demand & Complexity, Analytics, Weekly Path, the Gradebook, CCMR Readiness and the student panel count finished lessons, as TEKS & Mastery already does, and show one level for a student; the SAT, ACT and TSIA2 cards on Analytics stay blank; no "Masters" beside a level. My Math Path, the skill wheel, grades and stored records do not change; browser only, no server function | `lessonWorkScreens.test.mjs`, `lessonWorkOneLevel.test.mjs`, `lessonWorkLeavesPathAlone.test.mjs`; off, the build is byte for byte `main`'s |
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+diff --git a/docs/plans/switch-ledger/notes/lesson-work-one-level.md b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
+new file mode 100644
+index 000000000..c21efafdb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
+@@ -0,0 +1,27 @@
++# One level for a student on every teacher screen: EV-2 (lane: demo school administrator)
++
++Every hunk is box **b**: behind `LESSON_WORK_ON_TEACHER_SCREENS` (`src/platform/mastery/lessonWorkSwitch.js`), **false**. It goes on top of EV-1 (`lesson-work-on-teacher-screens.md`), and the switch must not be turned on without it: with EV-1 alone a student can read "Above Level" on Students and "Not enough work yet" on the Gradebook.
++
++**For the owner, in one sentence:** when it is turned on, Analytics, Weekly Path, the Gradebook, CCMR Readiness and the student panel show the same level for a student that Students shows; nothing a student sees changes.
++
++| With the switch on | Before (EV-1 alone) | After |
++| --- | --- | --- |
++| Analytics: the strand figures and the suggested groups | Lessons not counted: nearly everyone "not placed" | The levels Students shows, and the figures under them |
++| Weekly Path, and its grade table in the Gradebook | "Not enough work yet" beside finished lessons | The level Students shows |
++| The Gradebook: the level beside a name, and on a student's scores | The same | The level Students shows |
++| The student panel, from any screen | The same | The level Students shows. Its "My Math Path" line still says what the Path is doing, which does not count lessons |
++| CCMR Readiness: "Course mastery" | A dash | A figure. This is what `EV-1C` did; with this patch it is not needed |
++| Analytics, a student in no group | "19 of 12 pieces of classifying evidence so far" | "19 answers counted, on 2 standards. A level needs answers on 3." |
++| The Path Simulator, a simulated student with no level | "19/12 events" | What is counted, then what is needed |
++
++**What does not change:** `src/masteryEngine.js`, the reader My Math Path's server functions share. Every plan, worksheet, grade and stored record is still built from the profiles App builds, which this never touches. The SAT, ACT and TSIA2 cards stay blank (EV-1).
++
++**No new read.** The levels come from the student records the screen has already loaded. Home and Classes load no records, so they show no level, as today.
++
++**One place it can still differ, as it can today:** the panel opened from Home reads one student's record without the detail stored apart from it (`responseDetail`). If the split storage is on and a teacher modified that student's questions, those answers are counted there and not on the other screens. Closing that needs one more read when a panel opens from Home: the documents of that student's `responseDetail`, one for each assignment stored that way. Not built.
++
++**First load:** switched off, the built files are EV-1's, byte for byte. Switched on, a student's is as with EV-1; a teacher's Home gains about 0.25 KB compressed.
++
++**With ON-TRACK-NOTHING-DONE-5** (this lane): both change `TeacherWorkspace.jsx`, in different places.
++
++Held by `lessonWorkOneLevel.test.mjs` and `lessonWorkLeavesPathAlone.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 7d6a112f3..5b20fe22e 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -22,6 +22,7 @@
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"40834356a72ac9f7","at":"+1350","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"42c43002152e8f20","at":"+1694,2","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
+ {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+@@ -30,6 +31,8 @@
+ {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"57c1e616cbc255ec","at":"+1231","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
++{"key":"57c1e616cbc255ec#2","at":"+1684","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
+ {"key":"5a6b1ebc24cba36d","at":"+605","box":"d","what":"Administration's Log Out goes through the same sign-out"},
+ {"key":"5eb5a17ce8cc5f92","at":"+1061","box":"d","what":"the new view's Log Out goes through the same sign-out"},
+ {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -37,6 +40,7 @@
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"71bb4ec1b4eeb0d5","at":"+46","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
+ {"key":"74eb92fe47113404","at":"+1324,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+@@ -72,6 +76,7 @@
+ {"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
+ {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b0b6dfac4cb03dae","at":"+1149","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
++{"key":"b1cc962a47482625","at":"+1622","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
+ {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -96,11 +101,13 @@
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"e84d57f838fd4f09","at":"+950","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
+ {"key":"e8e718e65c148c05","at":"+1530","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"},
+ {"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"},
+ {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"fa1b735a371c1356","at":"+44","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"},
+-{"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++{"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"fe7b8531aa9577c6","at":"+329,6","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/levelsShown.js.json b/docs/plans/switch-ledger/src/app/teacher/levelsShown.js.json
+new file mode 100644
+index 000000000..bd913d8d8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/levelsShown.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3125ac5fe68f3cbd","at":"+1,24 (added)","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherLevels.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherLevels.js.json
+new file mode 100644
+index 000000000..b997abe95
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherLevels.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"06f83af4efd22bff","at":"+1,30 (added)","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+index 29ac34236..1444b1ef3 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+@@ -2,5 +2,6 @@
+ {"key":"11f7d127297fed35","at":"+284","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"ce2b92d7f199b0cc","at":"+149,2","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"},
+ {"key":"d0703c1aa734b2fd","at":"+199,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
+index 3e13ac215..971ad5cbe 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"61406ccd212df433","at":"+148,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"}
++{"key":"61406ccd212df433","at":"+148,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
++{"key":"c425092f3bf6701d","at":"+135","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
+index 6ee1a3edd..bf6d1241d 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"a73b1538f1b9993c","at":"+52","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"}
++{"key":"a73b1538f1b9993c","at":"+52","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"},
++{"key":"f5d408516b2af1bf","at":"+88,2","box":"b","what":"for the owner, off: one level for a student on every teacher screen (notes/lesson-work-one-level.md)"}
+ ]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 2c9d8aa48..4ac927b6c 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -43,6 +43,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
+ import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
+ import AnsweredNotices, { answerNotices } from './AnsweredNotices.jsx';
+ import { useOnDemandCode } from './onDemandCode.js';
++import { useTeacherLevels } from './teacherLevels.js';
+ import { followStoredCopy, logOutAndDelete, prefetchTeacherPanels, visitHome } from './teacherPanelPrefetch.js';
+ import { teacherTabOn } from '../../platform/district/districtProfile.js';
+ import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
+@@ -325,6 +326,12 @@ export default function TeacherWorkspace({
+   useEffect(() => (onHome ? visitHome() : undefined), [onHome]);
+   const homeAtRest = onHome && teacherStudentDataMode === 'summary';
+   useEffect(() => (homeAtRest ? followStoredCopy({ uid: signedInUid, ids: allStudents.map((student) => student.id) }) : undefined), [homeAtRest, signedInUid, allStudents]);
++  // The levels its screens show, lessons counted. App's own profiles stay for what is planned from them (./teacherLevels.js).
++  // Marked pure for the build only: with the switch off nothing reads it, and the built file is what it was.
++  const counted = /* @__PURE__ */ useTeacherLevels({
++    teacherTab, teacherStudentDataMode, allStudents, assignments, classesById, courseProfiles, teacherLearningProfiles,
++    teacherMasteryProfilesByStudentId, profileDrawerStudent, profileDrawerLearningProfile,
++  });
+   // The gradebook's JSX (./gradebookTabView.jsx), asked for as Grades opens
+   // when the idle prefetch has not brought it yet. Code that cannot load
+   // reaches AppErrorBoundary, as a teacher screen's chunk does.
+@@ -940,7 +947,7 @@ export default function TeacherWorkspace({
+         open={Boolean(profileDrawerStudent)}
+         studentId={profileDrawerStudent?.id || null}
+         studentName={profileDrawerStudent ? formatStudentName(profileDrawerStudent) : ''}
+-        profile={profileDrawerLearningProfile}
++        profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? counted.panel : profileDrawerLearningProfile}
+         plan={profileDrawerPlan}
+         classRecord={profileDrawerStudent ? classesById[profileDrawerStudent.classId] || null : null}
+         courseContext={profileDrawerStudent
+@@ -1221,7 +1228,7 @@ export default function TeacherWorkspace({
+               studentsInClass={teacherWeeklyRoster}
+               goalsByStudentId={teacherWeeklyGoalsByStudent}
+               completionsByStudentId={weeklyPathCompletionsByStudent}
+-              learningProfilesByStudentId={teacherLearningProfiles}
++              learningProfilesByStudentId={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? counted.learning : teacherLearningProfiles}
+               progressLoading={weeklyPathProgressLoading}
+               progressTruncated={weeklyPathTruncated}
+               onChange={handleSaveWeeklyGoal}
+@@ -1612,7 +1619,7 @@ export default function TeacherWorkspace({
+                 setGradebookProgressFilter,
+                 setProfileDrawerStudentId,
+                 setResponseInspectorTarget,
+-                teacherLearningProfiles,
++                teacherLearningProfiles: globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? counted.learning : teacherLearningProfiles,
+                 teacherWeeklyGoalsByStudent,
+                 teacherWeeklyRoster,
+                 user,
+@@ -1674,7 +1681,7 @@ export default function TeacherWorkspace({
+               allStudents={activeClass.classId ? studentsInActiveClass : allStudents}
+               assignments={assignments}
+               classes={classes}
+-              learningProfilesByStudentId={teacherLearningProfiles}
++              learningProfilesByStudentId={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? counted.learning : teacherLearningProfiles}
+               courseLevelByStudentId={courseLevelByStudentId}
+               onOpenStudent={setProfileDrawerStudentId}
+               activeClassId={activeClass.classId}
+@@ -1684,8 +1691,8 @@ export default function TeacherWorkspace({
+           {teacherTab === 'analytics' && (
+             <TeacherAnalyticsDashboard
+               students={teacherAnalyticsStudents}
+-              masteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
+-              learningProfilesByStudentId={teacherLearningProfiles}
++              masteryProfilesByStudentId={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? counted.mastery : teacherMasteryProfilesByStudentId}
++              learningProfilesByStudentId={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? counted.learning : teacherLearningProfiles}
+               onOpenStudent={setProfileDrawerStudentId}
+             />
+           )}
+diff --git a/src/app/teacher/levelsShown.js b/src/app/teacher/levelsShown.js
+new file mode 100644
+index 000000000..54e52589a
+--- /dev/null
++++ b/src/app/teacher/levelsShown.js
+@@ -0,0 +1,24 @@
++/*
++ * WHAT THE TEACHER WORKSPACE'S SCREENS SHOW AS A STUDENT'S LEVEL, today's lessons counted (./teacherLevels.js asks for
++ * this as such a screen opens, and says why).
++ *
++ * { learning, mastery, panel }: `learning` and `mastery` are by student id, as teacherLearningProfiles and
++ * teacherMasteryProfilesByStudentId are; `panel` is the open student's profile. For display only.
++ */
++import { lessonEvidenceFor, lessonEvidenceProfiles } from '../../platform/mastery/lessonEvidenceProfiles.js';
++import { resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
++
++export const levelsShown = ({
++  teacherStudentDataMode, allStudents, assignments, classesById, courseProfiles, profileDrawerStudent, profileDrawerLearningProfile,
++}) => {
++  const courseIdOf = (student) => resolveStudentCourseContext({ student, classesById, courseProfiles }).courseId;
++  return {
++    // Short of 'full' these are the roster's summaries, which carry no grades: nothing is said of anyone, as today.
++    ...lessonEvidenceProfiles({ students: teacherStudentDataMode === 'full' ? allStudents : [], assignments, courseIdOf }),
++    // The panel's "My Math Path" line goes on reading the Path's own profile (components/teacher/StudentProfileDrawer.jsx).
++    panel: profileDrawerLearningProfile && {
++      ...lessonEvidenceFor({ student: profileDrawerStudent, assignments, courseId: courseIdOf(profileDrawerStudent) }).learning,
++      pathProfile: profileDrawerLearningProfile,
++    },
++  };
++};
+diff --git a/src/app/teacher/teacherLevels.js b/src/app/teacher/teacherLevels.js
+new file mode 100644
+index 000000000..b6fd053af
+--- /dev/null
++++ b/src/app/teacher/teacherLevels.js
+@@ -0,0 +1,30 @@
++/*
++ * ONE LEVEL FOR A STUDENT ON EVERY TEACHER SCREEN (EV-2).
++ *
++ * With LESSON_WORK_ON_TEACHER_SCREENS on (platform/mastery/lessonWorkSwitch.js), Students and Demand & Complexity count
++ * today's lessons in a level (EV-1). The workspace hands Analytics, Weekly Path, the Gradebook, CCMR Readiness and the
++ * student panel the same levels from here: the same reader (./levelsShown.js), of the students the screen has already
++ * loaded. Nothing is read from the server.
++ *
++ * FOR DISPLAY ONLY. App builds the week's plan, the worksheets and My Math Path's own words from the profiles it always
++ * did, which this leaves as they are.
++ *
++ * The reader is asked for as a screen that shows levels opens, beside its students' records. Until it is here no level is
++ * shown, rather than one that changes a moment later. If it cannot be fetched, the levels are the ones shown without it.
++ */
++import { useMemo } from 'react';
++import { TEACHER_FULL_STUDENT_DATA_TABS } from '../screenScopes.js';
++import { onDemandCode, useOnDemandCode } from './onDemandCode.js';
++
++const reader = /* @__PURE__ */ onDemandCode(() => import('./levelsShown.js').catch(() => ({
++  levelsShown: (read) => ({ learning: read.teacherLearningProfiles, mastery: read.teacherMasteryProfilesByStudentId, panel: read.profileDrawerLearningProfile }),
++})));
++
++const useCountedLevels = (read) => {
++  const { module } = useOnDemandCode(reader, TEACHER_FULL_STUDENT_DATA_TABS.has(read.teacherTab) || Boolean(read.profileDrawerStudent));
++  // `read` is written out in one place with the same names every time, so its values are as many on every render.
++  return useMemo(() => (module ? module.levelsShown(read) : { learning: {}, mastery: {}, panel: null }), [module, ...Object.values(read)]);
++};
++
++/** The workspace's levels, or null with the switch off. Chosen once, by the build: the same hooks run on every render. */
++export const useTeacherLevels = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? useCountedLevels : () => null;
+diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
+index 13425dd98..efd13b36c 100644
+--- a/src/components/teacher/StudentProfileDrawer.jsx
++++ b/src/components/teacher/StudentProfileDrawer.jsx
+@@ -146,7 +146,8 @@ export default function StudentProfileDrawer({
+   const district = describeStudentDistrictId({ ...studentRecord, id: studentId || studentRecord?.id });
+   const level = courseContext?.courseLevel || classRecord?.courseLevel || 'standard';
+   const course = courseContext?.courseId || classRecord?.course || 'algebra1';
+-  const posture = resolveAdaptiveRigorFromProfile({ courseLevel: level, profile });
++  // What My Math Path is doing: it does not count lessons, so with the switch on this reads the Path's own profile.
++  const posture = resolveAdaptiveRigorFromProfile({ courseLevel: level, profile: globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? profile?.pathProfile || profile : profile });
+ 
+   return (
+     <div
+diff --git a/src/components/teacher/WeeklyPathExplainer.jsx b/src/components/teacher/WeeklyPathExplainer.jsx
+index b64a43ca7..c7a371eba 100644
+--- a/src/components/teacher/WeeklyPathExplainer.jsx
++++ b/src/components/teacher/WeeklyPathExplainer.jsx
+@@ -132,7 +132,7 @@ export default function WeeklyPathExplainer({
+         />
+         <div style={{ marginBottom: 10 }}><StudentPerformanceBadge profile={profile} /></div>
+         {!profile.baseline.established ? (
+-          <div style={note}>
++          globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? <div style={note}>Baseline not established. Counted: {profile.baseline.events} events, {profile.baseline.distinctSkills} standards, {profile.baseline.distinctSources} kinds of work. Needed: {profile.baseline.requirement.events}, {profile.baseline.requirement.distinctSkills} and {profile.baseline.requirement.distinctSources}. The engine keeps recommending; it just will not classify the student yet.</div> : <div style={note}>
+             Baseline not established: {profile.baseline.events}/{profile.baseline.requirement.events} events,
+             {' '}{profile.baseline.distinctSkills}/{profile.baseline.requirement.distinctSkills} standards,
+             {' '}{profile.baseline.distinctSources}/{profile.baseline.requirement.distinctSources} kinds of work.
+diff --git a/src/platform/teacher/instructionalGroups.js b/src/platform/teacher/instructionalGroups.js
+index fc684e619..26b4413f8 100644
+--- a/src/platform/teacher/instructionalGroups.js
++++ b/src/platform/teacher/instructionalGroups.js
+@@ -85,7 +85,8 @@ export const groupForStudent = ({ studentId, studentName, profile, classId = nul
+       studentName,
+       classId,
+       group: GROUP.BASELINE,
+-      reason: `${events} of ${needed} pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.`,
++      // With lessons counted, "19 of 12" is common: what is there, then what is missing (whatALevelNeeds.js).
++      reason: globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && profile?.whatALevelNeeds ? `${profile.whatALevelNeeds} Not placed — MathMaster does not group a student it cannot yet describe.` : `${events} of ${needed} pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.`,
+       findings: [],
+     };
+   }
+diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
+index 793839116..32b4a35b0 100644
+--- a/tests/platform/appShellSplit.test.mjs
++++ b/tests/platform/appShellSplit.test.mjs
+@@ -245,7 +245,9 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
+   // connector code, off the first load), which the workspace draws on every screen.
+   // And a screen's opening (app/teacher/useScreenOpening.js: whether the code of a screen chosen in the
+   // navigation is still on its way, no state of App's), so the navigation stays while it loads.
+-  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useScreenOpening', 'useState'], 'no other hook in the workspace');
++  // And the levels its screens show (app/teacher/teacherLevels.js: the reader's code on demand, no state of App's; null with
++  // LESSON_WORK_ON_TEACHER_SCREENS off).
++  assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useScreenOpening', 'useState', 'useTeacherLevels'], 'no other hook in the workspace');
+   assert.match(teacherWorkspaceCode, /const assignmentsTab = teacherTab === 'assignments' \? \(assignmentsView\.loaded\(\) \|\| use\(assignmentsView\.load\(\)\)\) : null;/);
+   assert.match(teacherWorkspaceCode, /const gradebook = useOnDemandCode\(gradebookView, teacherTab === 'grades'\);/);
+   assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);
+diff --git a/tests/platform/lessonWorkLeavesPathAlone.test.mjs b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
+index 7fe055054..610d11a3a 100644
+--- a/tests/platform/lessonWorkLeavesPathAlone.test.mjs
++++ b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
+@@ -45,9 +45,14 @@ const filesUnder = (directory) => readdirSync(new URL(directory, root), { recurs
+   .filter((entry) => entry.isFile() && /\.(js|jsx|mjs|cjs)$/.test(entry.name) && !/node_modules|\/vendor\//.test(entry.parentPath))
+   .map((entry) => `${entry.parentPath}/${entry.name}`.slice(new URL('.', root).pathname.length));
+ 
+-// The screens a teacher reads, and no other file. EV-2 adds the teacher workspace, the gradebook and the student panel.
+-const MAY_READ = ['src/TexasStandardsDashboard.jsx', 'src/components/teacher/StudentsRoster.jsx'];
+-const MAY_ASK = [...MAY_READ, 'src/components/analytics/DistrictAnalyticsView.jsx', 'src/components/common/StudentPerformanceBadge.jsx',
++// The screens a teacher reads, and no other file. levelsShown.js reads for the teacher workspace, which hands the levels to
++// Analytics, Weekly Path, the Gradebook, CCMR Readiness and the student panel (EV-2).
++const SCREENS = ['src/TexasStandardsDashboard.jsx', 'src/components/teacher/StudentsRoster.jsx'];
++const MAY_READ = [...SCREENS, 'src/app/teacher/levelsShown.js'];
++const MAY_ASK = [...SCREENS, 'src/app/teacher/TeacherWorkspace.jsx', 'src/app/teacher/teacherLevels.js',
++  // The panel's "My Math Path" line keeps to the Path's own profile; the other two ask only which words to print.
++  'src/components/teacher/StudentProfileDrawer.jsx', 'src/components/teacher/WeeklyPathExplainer.jsx', 'src/platform/teacher/instructionalGroups.js',
++  'src/components/analytics/DistrictAnalyticsView.jsx', 'src/components/common/StudentPerformanceBadge.jsx',
+   // Asks only which words to print: why a student has no level yet, in place of "19 of 12".
+   'src/components/teacher/StudentLearningProfileView.jsx'];
+ test('only the teacher screens may read the counted lessons or ask the switch', () => {
+diff --git a/tests/platform/lessonWorkOneLevel.test.mjs b/tests/platform/lessonWorkOneLevel.test.mjs
+new file mode 100644
+index 000000000..42abbeae0
+--- /dev/null
++++ b/tests/platform/lessonWorkOneLevel.test.mjs
+@@ -0,0 +1,119 @@
++// ONE LEVEL FOR A STUDENT ON EVERY TEACHER SCREEN (EV-2, behind LESSON_WORK_ON_TEACHER_SCREENS, off as shipped).
++//
++// The workspace hands Analytics, Weekly Path, the Gradebook, CCMR Readiness and the student panel the levels Students and
++// Demand & Complexity show. What a student gets, and what the Path is said to be doing, stay on the profiles App builds.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { levelsShown } from '../../src/app/teacher/levelsShown.js';
++import { TEACHER_FULL_STUDENT_DATA_TABS } from '../../src/app/screenScopes.js';
++import { lessonEvidenceProfiles } from '../../src/platform/mastery/lessonEvidenceProfiles.js';
++import { GROUP, buildInstructionalGroups } from '../../src/platform/teacher/instructionalGroups.js';
++import { CLASS, LESSON, STUDENTS } from './helpers/lessonWorkClass.mjs';
++
++const SWITCH = '__LESSON_WORK_ON_TEACHER_SCREENS__';
++const ASKED = `globalThis.${SWITCH}`;
++const source = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++const assignments = [LESSON];
++// What App builds today, handed to the panel and to every plan: a lesson published today counts for nothing in it.
++const { buildStudentLearningProfile } = await import('../../src/platform/profile/studentLearningProfile.js');
++const TODAY = buildStudentLearningProfile({ courseId: 'algebra2' });
++const read = (more = {}) => ({
++  teacherTab: 'analytics', teacherStudentDataMode: 'full', allStudents: STUDENTS, assignments, classesById: { c1: CLASS }, courseProfiles: {},
++  teacherLearningProfiles: {}, teacherMasteryProfilesByStudentId: {}, profileDrawerStudent: null, profileDrawerLearningProfile: null, ...more,
++});
++const band = (profile) => profile.instructionalBand;
++
++test('every level handed out is the one Students shows, and the panel\'s is that one too', () => {
++  const students = lessonEvidenceProfiles({ students: STUDENTS, assignments, courseIdOf: () => 'algebra2' });
++  const shown = levelsShown(read());
++  assert.deepEqual(shown.learning, students.learning);
++  assert.deepEqual(shown.mastery, students.mastery);
++  assert.equal(shown.panel, null, 'nobody is open');
++  assert.deepEqual(STUDENTS.map(({ id }) => band(shown.learning[id])), ['on', 'below', 'establishingBaseline']);
++  for (const student of STUDENTS) {
++    // From a screen whose students are loaded, and from Home, where only the opened student's record is.
++    for (const mode of ['full', 'summary']) {
++      const { panel } = levelsShown(read({ teacherStudentDataMode: mode, profileDrawerStudent: student, profileDrawerLearningProfile: TODAY }));
++      const { pathProfile, ...counted } = panel;
++      assert.deepEqual(counted, students.learning[student.id]);
++      assert.equal(pathProfile, TODAY, 'the Path\'s own profile goes with it');
++    }
++  }
++});
++
++test('with only the roster\'s summaries, or the opened record still on its way, nothing is said of anyone', () => {
++  for (const mode of ['summary', 'loading-full']) assert.deepEqual(levelsShown(read({ teacherStudentDataMode: mode })).learning, {});
++  assert.equal(levelsShown(read({ profileDrawerStudent: STUDENTS[0] })).panel, null);
++});
++
++test('the workspace hands the counted levels to every screen that shows one, and the uncounted ones to what is planned from them', () => {
++  const workspace = source('src/app/teacher/TeacherWorkspace.jsx');
++  const screen = (name) => {
++    const start = workspace.indexOf(`<${name}\n`);
++    assert.ok(start > 0, name);
++    return workspace.slice(start, workspace.indexOf('\n            />', start) > 0 && name !== 'StudentProfileDrawer' ? workspace.indexOf('\n            />', start) : workspace.indexOf('\n      />', start));
++  };
++  const learning = `learningProfilesByStudentId={${ASKED} ? counted.learning : teacherLearningProfiles}`;
++  for (const name of ['WeeklyPathControls', 'TexasStandardsDashboard', 'TeacherAnalyticsDashboard']) assert.ok(screen(name).includes(learning), name);
++  assert.ok(screen('TeacherAnalyticsDashboard').includes(`masteryProfilesByStudentId={${ASKED} ? counted.mastery : teacherMasteryProfilesByStudentId}`));
++  assert.ok(screen('StudentProfileDrawer').includes(`profile={${ASKED} ? counted.panel : profileDrawerLearningProfile}`));
++  assert.ok(screen('StudentProfileDrawer').includes('plan={profileDrawerPlan}'), 'the plan is App\'s');
++  assert.ok(workspace.includes(`teacherLearningProfiles: ${ASKED} ? counted.learning : teacherLearningProfiles,`), 'the Gradebook');
++  // Students counts for itself (EV-1), and needs App's own for the plan and the Path's words.
++  assert.ok(screen('StudentsRoster').includes('masteryProfilesByStudentId={teacherMasteryProfilesByStudentId}'));
++});
++
++// What is left on App's own profiles shows no level: Home, Classes and the needs-attention list they draw open on the
++// roster's summaries, which make no profile at all. If one of them ever loads full records, it needs the counted levels.
++test('Home and Classes, which are handed App\'s own profiles, never load the records a level is made from', () => {
++  for (const tab of ['home', 'classesWorkspace']) assert.equal(TEACHER_FULL_STUDENT_DATA_TABS.has(tab), false, tab);
++  assert.match(source('src/app/teacher/useTeacherLearningPaths.js'), /if \(teacherStudentDataMode !== 'full'\) return \{\};/);
++});
++
++let server;
++let Drawer;
++let useTeacherLevels;
++before(async () => {
++  const { createServer } = await import('vite');
++  globalThis[SWITCH] = true;
++  server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  Drawer = (await server.ssrLoadModule('/src/components/teacher/StudentProfileDrawer.jsx')).default;
++  ({ useTeacherLevels } = await server.ssrLoadModule('/src/app/teacher/teacherLevels.js'));
++  delete globalThis[SWITCH];
++});
++after(async () => { await server?.close(); });
++const on = (run) => { globalThis[SWITCH] = true; try { return run(); } finally { delete globalThis[SWITCH]; } };
++const words = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
++
++test('the panel shows the counted level, and its "My Math Path" line says what the Path is doing, as it did', () => {
++  const page = (profile) => words(renderToStaticMarkup(React.createElement(Drawer, { open: true, studentId: '9002', studentName: 'Ben Okafor', profile })));
++  const path = (text) => text.match(/My Math Path (.*?) Standards worked on/)[1];
++  const { panel } = levelsShown(read({ profileDrawerStudent: STUDENTS[1], profileDrawerLearningProfile: TODAY }));
++  const off = page(TODAY);
++  const shown = on(() => page(panel));
++  assert.match(shown, /Below Level/);
++  assert.match(shown, /Pieces of work counted 18/);
++  assert.doesNotMatch(off, /Below Level/);
++  assert.equal(path(shown), path(off));
++  assert.equal(path(off), 'Not enough work yet');
++});
++
++test('Analytics: a student in no group is told what is counted and what is missing, never "19 of 12"', () => {
++  const profiles = levelsShown(read()).learning;
++  const reason = () => buildInstructionalGroups({ students: STUDENTS, profilesByStudentId: profiles }).find(({ group }) => group === GROUP.BASELINE).students[0].reason;
++  assert.equal(on(reason), 'No answers counted yet. A level needs 12 answers on 3 standards from 2 kinds of work, such as Practice and a DOL. Not placed — MathMaster does not group a student it cannot yet describe.');
++  assert.equal(reason(), '0 of 12 pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.');
++});
++
++test('until the reader is here no level is shown, and as shipped the workspace holds none of this', async () => {
++  let held;
++  const Holder = () => { held = useTeacherLevels(read({ teacherLearningProfiles: { 9001: TODAY } })); return null; };
++  renderToStaticMarkup(React.createElement(Holder));
++  assert.deepEqual(held, { learning: {}, mastery: {}, panel: null });
++  const shipped = await import('../../src/app/teacher/teacherLevels.js');
++  assert.equal(shipped.useTeacherLevels(), null);
++});
+-- 
+2.43.0
+
