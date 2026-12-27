@@ -4,14 +4,14 @@
 
 ## The answer
 
-**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 3 to 7, release R2 (which now holds patch 2), and the rules lane's rules and screens.** The owner answered every question on 27 December.
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 3 to 8, release R2 (which now holds patch 2), and the rules lane's rules and screens.** The owner answered every question on 27 December but the newest, Q617.
 
 - The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
 - Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 9).
 - Three faults were found that would have hurt on the day. Two have a patch and tests here; the rules lane closes the third.
 - The demo has its own bells, marking periods and folders. With the rules lane's screens a demo teacher saw them, changed a bell and saved it. District one's settings did not move.
 - **Visitors see the teacher's screens, and may sign in as a made-up student** (section 8). Nothing on `main` can give the demo an administrator, and the owner accepted that for 15 January.
-- **Tools that are off are now hidden** (patch 6), and no student's screen names them (patch 7). For district one the built site is the same, byte for byte.
+- **Tools that are off are now hidden** (patch 6), and neither a student's screen (patch 7) nor a teacher's (patch 8) names them. For district one the built site is the same, byte for byte.
 - **Emptying the demo between two visiting groups works** at the size chosen: 6 teachers, 6 classes, 60 students. The steps are in section 7.
 
 ## What was switched on, and how
@@ -32,13 +32,19 @@ To run it again:
 
 Each `node scripts/<name>.mjs` has a dry run that prints a plan number, then a run with `--execute` that must repeat it. `<p>` is the project id, `<first>` is district one's id, `<private>` is a new folder outside the repository, `<you>` is the operator's name. Times are from the emulators with a few hundred records; the count and the readiness report will take longer on the real database.
 
+**The safe order, before anything is written for the demo:**
+
+1. Readiness **line 3 must say none.** It counts district one's classes that carry no district label. Such a class works today and **stops working the moment the demo's record is written.** Label them first, then run readiness again. Never go on to step 4 while line 3 counts even one.
+2. District one's own copy of the shared settings (step 2), then the rules lane's order in gap 7.
+3. Only then the demo's record (step 4), and its people.
+
 ### 1. Before the demo exists
 
 | # | Command | What it printed | Time | By hand |
 |---|---|---|---|---|
 | 1 | `backfill-district --count-all --project <p> --district <first> --out <private>/count.json` | Every collection complete | 1.6 s | |
 | 2 | `copy-district-settings --project <p> --district <first>`, then `--execute --confirm-project <p> --plan <n> --operator "<you>" --out <private>/copy` | District one's shared settings copied under its own record | 0.7 + 0.8 s | The owner's yes. **Without it, readiness says NOT READY on line 4 as soon as real settings exist** |
-| 3 | `district-readiness --district <first> --project <p> --expect enforced=true` | READY | 1.6 s | Read each line |
+| 3 | `district-readiness --district <first> --project <p> --expect enforced=true` | READY | 1.6 s | Read each line. **Line 3 must say none** |
 
 ### 2. The profile file and the record
 
@@ -99,8 +105,7 @@ A demo teacher can neither read nor save district one's bell schedule, marking p
 | 13 | `export-district-data --district mathmaster-demo --execute --project <p> --out <private>/export --operator "<you>"` | 93 records, complete | 1.3 s |
 | 14 | `verify-district-export <private>/export` | Whole | 0.3 s |
 | 15 | `purge-district-data --district mathmaster-demo --export <private>/export --project <p>`, then with `--execute --i-understand-this-deletes --operator "<you>" --out <private>/purged` | "Deleted 93 records" | 0.7 + 1.7 s |
-| 16 | A demo student's My Rewards named TEAMS in two sentences, and more while using a Practice Pass; a grade's explanation and past weeks named Google Classroom | **Closed here** (patch 7), behind the same switch as patch 6 | Review: hours |
-| 17 | **A few teacher's sentences still name them.** Those for a Test (its Google Classroom grade), for an open integrity review and for a student's district ID (TEAMS), and in an evidence report. They are words only: no red notice, and nothing is asked of either tool | Another small patch, if the owner wants it | 2 hours |
+| 16 | `purge-district-accounts` with the same `--district`, `--export` and `--project`; then `--execute --bucket <bucket> --i-understand-this-deletes --delete-sign-in-accounts-and-files --operator "<you>" --out <private>/accounts`; then the same with `--plan <n>` | "Deleted 3 student and 3 teacher sign-in accounts and 0 stored files" | 0.9 + 0.8 + 0.8 s |
 | 17 | **An hour later:** steps 13, 14 and 15 again, into new folders | "Deleted 1 records" | 3 s |
 
 About 8 seconds of tools; allow 20 minutes to read each plan, and the hour before step 17.
@@ -131,7 +136,7 @@ One demo, at most two visiting districts a week. **Start at least two hours befo
 - **It cannot end the last hour.** A browser that is open keeps its present sign-in until that runs out. Hence step 3.
 - **It cannot stop a teacher signing in again** with a Google password they still know, once the same address is filled again.
 
-**My proposal for the second: two sets of six addresses, used in turn** (`one@…` and `one.b@…`). The terminal alone then locks the last group out, because their addresses have no place in the demo. Each set's passwords can be changed at any time before that set is used again, so nobody has to do it in the hour between two groups. It costs six more Google accounts.
+**My proposal for the second: two sets of six addresses, used in turn** (`one@…` and `one.b@…`). The terminal alone then locks the last group out, because their addresses have no place in the demo. Each set's passwords can be changed at any time before that set is used again, so nobody has to do it in the hour between two groups. It costs six more Google accounts. **The owner has this as Q617;** until it is answered, change the six passwords.
 
 **Proved on the emulators** (test 12 of the rehearsal), with 6 teachers, 6 classes and 60 students each time, filled three times:
 
@@ -190,7 +195,7 @@ The times are my estimates.
 | 14 | The Library is empty: no lesson and no sample work | The lessons are chosen (Q188) and the sample work is being designed (Q199). Someone must load them by hand | 1 hour by hand |
 | 15 | `write-district-record` does not look at the rules' flag. Written too early, the demo would stand under one-district rules | R4's branch closes it. Until then, step 3's `--expect enforced=true` | Done in R4 |
 | 16 | A demo student's My Rewards named TEAMS in two sentences, and more while using a Practice Pass; a grade's explanation and past weeks named Google Classroom | **Closed here** (patch 7), behind the same switch as patch 6 | Review: hours |
-| 17 | **A few teacher's sentences still name them.** Those for a Test (its Google Classroom grade), for an open integrity review and for a student's district ID (TEAMS), and in an evidence report. They are words only: no red notice, and nothing is asked of either tool | Another small patch, if the owner wants it | 2 hours |
+| 17 | About 25 teacher's sentences still named TEAMS or Google Classroom: a Test's grade, an integrity review, a student's district ID, Recovery, the lesson check, an evidence report | **Closed here** (patch 8), behind the same switch. Left as it is: the request a teacher copies to an outside AI for missing notes, which still names Google Classroom because the answer's format does | Review: hours |
 
 ### The larger ones
 
@@ -214,10 +219,11 @@ A class added later with `--add` starts at the built-in pacing, and its period k
 |---|---|
 | May the demo open on 15 January with no administrator? (Q592) | Yes: the teacher's screens, with no administrator |
 | May a visitor also sign in as a made-up student? (Q609) | Yes. How: section 8. Patch 7 goes with it |
-| Hide the tools that are off before any visitor signs in? (Q593) | Yes: patches 6 and 7 |
+| Hide the tools that are off before any visitor signs in? (Q593) | Yes: patches 6, 7 and 8 |
 | The owner's own administrator account cannot help a demo teacher or student (Q594) | Accepted. **The training guide should say:** "The MathMaster administrator cannot see or change anything in the demo. A demo teacher can reset a student's PIN. For anything else, ask the operator" |
 | May visiting districts share one demo? (Q595) | Yes: at most two a week, emptied between groups (section 7) |
 | How many people in the first run? (Q596) | 6 teachers, 6 classes, 60 students (`demo-people.first-run.json`) |
+| Two sets of teacher addresses in turn, or change six passwords between groups? (Q617) | Not answered yet (section 7) |
 | Does the demo use the real district's bells? (Q597) | Withdrawn. It has its own settings |
 
 None of these is a yes to write anything on the live project.
@@ -240,7 +246,7 @@ R2 now takes a class with no district label as district one's, while only one di
 - **Every demo class carries the demo's label.** The people tool writes it, and refuses to run before the demo's record is active.
 - A class with the demo's label was never on district one's list: before the demo's record, with it active, or with it ended.
 - A class with no label whose teacher's staff record says the demo was refused each time.
-- **One thing to know:** a class of district one with no label works until the demo's record is written, then stops. The readiness report (line 3 of what it prints) counts such classes. It must say none.
+- **One thing to know:** a class of district one with no label works until the demo's record is written, then stops. The readiness report (line 3 of what it prints) counts such classes. It must say none. This is point 1 of the safe order at the top of the steps.
 
 Patches 3 to 7 apply on it without a conflict, and their tests pass there.
 
@@ -256,6 +262,7 @@ In `slice-patches/demo-district/`, for audit eight. All that touches the server 
 | `patch-5-the-demos-own-settings.patch` | On patch 4 | Gaps 7 and 7b |
 | `patch-6-the-demos-own-screens.patch` | `main` `7205e19b49f0`, alone; also with patches 3 to 5, and on the R2 join with patch 2 | Gap 5. The browser half is behind `SCREENS_FOLLOW_DISTRICT`, off; the server half answers only a teacher of another district |
 | `patch-7-no-word-of-a-tool-the-demo-lacks.patch` | On patch 6 | Gap 16: the student's screens, and a pass's words on the teacher's. Behind `SCREENS_FOLLOW_DISTRICT` too |
+| `patch-8-no-word-of-them-on-a-teachers-screen.patch` | On patch 7 | Gap 17: the last teacher's sentences, only for a district without the tools. Browser only, behind the same switch |
 
 Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so the rehearsal runs on it.
 
@@ -265,8 +272,9 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 - **The browser journey** walks both teacher views, the addresses of the tools that are off, a lesson's own menu and setup screens, and the student's screens. It also uses a Practice Pass, saves a bell as a demo teacher, and signs a visitor in as a new student. It passed, with no red notice on the demo teacher's new view.
 - **Patch 6:** the site built from `main` with the patch is the same as `main`'s, file for file. With its switch on, first loads stay within the budget. Seven faults planted one at a time each turned a test red. The whole platform suite on `main` with patch 6: 24,708 passed, 2 failed. One was a fault in the patch: its switch had no row in the list of switches. The row is in the final cut, and that test passes. The other is `testsAffected.test.mjs`.
 - **Patch 7:** the built site is again the same as `main`'s, file for file. With the switch on, a student's first load grows by 0.7 KB and stays within the budget. Nine planted faults each turned a test red. The whole platform suite on `main` with patches 6 and 7: running.
+- **Patch 8:** the built site is the same as `main`'s, file for file, so district one reads every sentence word for word as today. With the switch on, first loads stay within the budget. 38 planted faults, one for each place the district is asked, each turned a test red. @@REL@@
 - **`main` with patches 3, 4 and 5:** the whole platform suite: 24,711 passed, 1 failed, `testsAffected.test.mjs` (below).
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
 - **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
 - **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
-- Audit eight accepted patches 2, 3, 4 and the new cut of 5. Patches 6 and 7 are with it now.
+- Audit eight accepted patches 2, 3, 4 and the new cut of 5. Patches 6, 7 and 8 are with it now.
