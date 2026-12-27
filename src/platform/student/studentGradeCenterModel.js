@@ -731,6 +731,8 @@ export const buildStudentGradeCenter = ({
     return {
       assignment,
       assignmentId: assignment.id,
+      // Whose copy of the lesson's rules this student reads (late points).
+      ...(globalThis.__LATE_POINTS__ ? { classId } : null),
       workloadReceipt: workloadReceiptForStudent({ student: { profile: supportProfile, gradesByAssignment: tracker }, assignment, hasPracticePass: practicePassRedeemed, nowValue }),
       title: assignment.title || 'MathMaster assignment',
       // This student's dates, read off the same lifecycle that decided the

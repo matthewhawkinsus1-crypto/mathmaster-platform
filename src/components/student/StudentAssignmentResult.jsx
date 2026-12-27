@@ -92,8 +92,6 @@ export default function StudentAssignmentResult({
   changes = [],
   // Why this student has more time on it (useMyExtensionReasons), or null.
   extensionWords = null,
-  // The student's class, for the rules the lesson was given with (late points).
-  classId = null,
   onViewAllGrades = null,
   onViewAllAssignments = null,
   onBackToHome = null,
@@ -337,7 +335,7 @@ export default function StudentAssignmentResult({
         )}
 
         <GradeSectionBreakdown sections={entry.sections} />
-        {globalThis.__LATE_POINTS__ && !entry.isTestCycle ? <Suspense fallback={null}><LateWords part="lesson" assignment={entry.assignment} classId={classId} /></Suspense> : <TestCycleGradeBreakdown entry={entry} />}
+        {globalThis.__LATE_POINTS__ && !entry.isTestCycle ? <Suspense fallback={null}><LateWords part="lesson" assignment={entry.assignment} classId={entry.classId} /></Suspense> : <TestCycleGradeBreakdown entry={entry} />}
         {recoveryPanel}
 
         {/* Feedback/release state, said plainly, because "no number yet" and

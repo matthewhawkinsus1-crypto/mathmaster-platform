@@ -69,7 +69,7 @@ export default function StudentNextAssignment({
   entry, sectionLabel = null, supportPresentation = {}, onReviewWork = null, onPractice = null, onPracticeSkill = null,
   notice = null, changes = [], extensionWords = null, onViewAllGrades = null, onViewAllAssignments = null, onBackToHome = null,
   onExportPdf = null, recoveryPanel = null, todayEntry = null, onContinue = null, upNext = null, onUpNext = null,
-  reviewPanel = null, nowValue = undefined, next = null, studentId = null, watchLateAnswers = undefined, classId = null,
+  reviewPanel = null, nowValue = undefined, next = null, studentId = null, watchLateAnswers = undefined,
 }) {
   const phone = useStudentFrameLayout() === STUDENT_LAYOUT.PHONE;
   const [mountedAt] = useState(() => Date.now());
@@ -230,7 +230,7 @@ export default function StudentNextAssignment({
       {entry.exclusionText && !late?.headline && <p className="svn-muted">{entry.exclusionText}</p>}
       <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={!hidden && !entry.feedbackHeld && entry.displayGrade !== null} />
       {showsClassroom && !hidden && <p data-classroom-receipt>Google Classroom shows <strong>{receipt.grade}%</strong> · {receipt.isFinal ? 'final' : 'not final'}</p>}
-      {globalThis.__LATE_POINTS__ && !entry.isTestCycle ? <Suspense fallback={null}><LateWords part="lesson" assignment={entry.assignment} classId={classId} /></Suspense> : !entry.feedbackHeld && <TestCycleGradeBreakdown entry={entry} hidden={hidden} />}
+      {globalThis.__LATE_POINTS__ && !entry.isTestCycle ? <Suspense fallback={null}><LateWords part="lesson" assignment={entry.assignment} classId={entry.classId} /></Suspense> : !entry.feedbackHeld && <TestCycleGradeBreakdown entry={entry} hidden={hidden} />}
       <button type="button" className="svn-button" onClick={() => onViewAllGrades?.()}>See it in Grades <span aria-hidden="true">→</span></button>
     </section>
   );
