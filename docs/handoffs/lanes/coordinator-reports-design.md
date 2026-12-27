@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 27 December 2026, 04:02 UTC: EV-1 is held until EV-2 lands with it
+
+**The lanes lead, 04:02, from the integrator's note of 03:30:**
+
+> 1. EV-2 is built on the integrator's side; no lane here builds it. 2. No new work in src/app/teacher/useTeacherAnalytics.js or src/app/teacher/useTeacherLearningPaths.js until EV-2 is READY there. 3. EV-1 (row 37) stays held and switched off until EV-2 lands with it. 4. Leave src/platform/profile/studentLearningProfile.js alone (its rule is with the owner). 5. CLASSES-BEFORE-REPAIRS and ON-TRACK-NOTHING-DONE were cut again on the fourth set on the integrator's side and are with an audit there: do not cut them again. If any file of yours that is not yet on main changes one of those three files, tell me in one line; otherwise no reply is needed.
+
+None of this lane's patches changes any of the three files.
+
 ## 26 December 2026, 23:03 UTC: re-based once on the rejoined fourth set; every file unchanged
 
 **Audit one, 23:06:**
