@@ -13,11 +13,11 @@ const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest } = require("./lib/districtSignIn");
 const { listingDistrictFor } = require("./lib/districtReads");
 const { inAnotherDistrictFor } = require("./lib/districtRead");
-const { screensOfAnotherDistrict } = require("./lib/districtScreens");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
+const { screensOfAnotherDistrict } = require("./lib/districtScreens");
 const authLib = require("./lib/auth");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 // Loaded only by a permanent deletion (the owner's deletion rule, group 1).
