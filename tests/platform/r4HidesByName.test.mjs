@@ -17,11 +17,11 @@ const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
 const perSite = (sites) => sites.reduce((counts, site) => ({ ...counts, [site]: (counts[site] ?? 0) + 1 }), {});
 
 test('every query in src/ that asks by district is named in the table, and nothing else is', () => {
-  // The helper itself is counted, not the switch's form: a query that asks in some other form is found too.
+  // The helper itself is counted, not the switch's form, and so is a district filter written by hand.
   const asking = {};
   for (const file of readdirSync(path.join(ROOT, 'src'), { recursive: true }).map((name) => `src/${name.split(path.sep).join('/')}`)) {
     if (!/\.(m?js|jsx)$/.test(file) || file === 'src/platform/district/browserCarriesDistrict.js') continue;
-    const count = executableSource(read(file)).split('callerDistrictWhere').length - 1;
+    const count = (executableSource(read(file)).match(/callerDistrictWhere|where\(\s*(?:['"`]district['"`]|DISTRICT_FIELD)/g) || []).length;
     if (count) asking[file] = count;
   }
   assert.deepEqual(asking, perSite(R4_HIDES.map(({ site }) => site)));
