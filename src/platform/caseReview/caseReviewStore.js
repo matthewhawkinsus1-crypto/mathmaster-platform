@@ -21,6 +21,7 @@
 import {
   collection, doc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, where,
 } from 'firebase/firestore';
+import { fetchStudentOverrideEvents } from '../teacher/studentOverrideHistory.js';
 import { httpsCallable } from 'firebase/functions';
 import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
 import {
@@ -107,6 +108,15 @@ export const fetchAttendanceExtensionGrants = async ({ db, studentId, max = 300 
   return snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
 };
 
+/** The student's reward grants that name this teacher, as other lists of one student's records are read. */
+export const fetchStudentRewardGrants = async ({ db, studentId, teacherEmail = '' } = {}) => {
+  const id = clean(studentId);
+  const viewer = clean(teacherEmail).toLowerCase();
+  if (!db || !id || !viewer) return undefined;
+  const snapshot = await getDocs(query(collection(db, 'rewardGrants'), where('studentId', '==', id), where('authorizedTeacherEmails', 'array-contains', viewer), limit(500)));
+  return snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+};
+
 /** Save one student's imported rows with their case file. Read-only analysis; changes no grade. */
 /**
  * The student's teacher signals (grades/{student}/attemptSignals), reviewed
@@ -175,6 +185,11 @@ export const loadStudentCaseRecords = async ({
   });
 
   // Optional: each degrades to "not loaded".
+  // Why a last day moved. Started here so it loads beside the rest.
+  const reasons = Promise.allSettled([
+    fetchStudentOverrideEvents({ db, studentId, teacherEmail }),
+    fetchStudentRewardGrants({ db, studentId, teacherEmail }),
+  ]);
   const [history, transfer, evidence, saved, grants, signals, conduct] = await Promise.allSettled([
     fetchStudentSupportHistory({ db, teacherEmail, studentId, supportLimit: 300, sessionLimit: 365 }),
     fullStudent.classId ? loadTeacherGradeTransferState({ classIds: [fullStudent.classId] }) : Promise.resolve(null),
@@ -188,6 +203,7 @@ export const loadStudentCaseRecords = async ({
       ? loadConductEvidence({ functions, studentId, fromDateKey: window.fromDateKey, toDateKey: window.toDateKey })
       : Promise.reject(new Error('not available')),
   ]);
+  const [changes, rewards] = await reasons;
   const historyValue = settledValue(history);
   const transferValue = settledValue(transfer);
   const caseEvidence = settledValue(evidence) || null;
@@ -210,6 +226,9 @@ export const loadStudentCaseRecords = async ({
     savedSnapshotsError: settledError(saved),
     // undefined = not loaded (the model then falls back to the shared stub).
     extensionGrants: grants.status === 'fulfilled' ? grants.value : undefined,
+    // Why a last day moved (laterDate.js); undefined = not loaded.
+    overrideEvents: changes.status === 'fulfilled' ? changes.value : undefined,
+    rewardGrants: rewards.status === 'fulfilled' ? rewards.value : undefined,
     // The student's teacher signals; undefined = not loaded.
     attemptSignals: signals.status === 'fulfilled' ? signals.value.signals : undefined,
     // The earliest signal on record and whether the window held more than was loaded.

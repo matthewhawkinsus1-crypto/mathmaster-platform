@@ -328,7 +328,7 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
   const receipt = receiptOf(out);
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents], ['incomplete', 1, 1]);
   // DEACT item 3, part-way: the second student's one account; the plan said 1 for them, 3 for all.
-  assert.match(failing.stdout, /^Sign-in accounts deleted: 1; the plan's dry run said 1 would be for the students finished, 3 for all\.$/m);
+  assert.match(failing.stdout, /^Sign-in accounts deleted: at least 1; 1 student\(s\) failed and are not finished: accounts the run deleted for them are not counted; the plan's dry run said 1 would be for the students finished, 3 for all\.$/m);
   assert.equal(Object.hasOwn((await everything()).found, `grades/${SECOND}`), false, 'the other student is done');
   const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
@@ -1096,6 +1096,151 @@ test('38. --verify reports the finished match records it keeps, and how many sti
   assert.match(verified.stdout, /1 result\(s\) and 1 room\(s\) STILL HOLD THE NAME/);
   assert.deepEqual(counted(), [resultsBefore + 2, roomsBefore + 1]);
   assert.doesNotMatch(verified.stdout, /Gone Name|Here Name|pk-gone|zz-kept/);
+});
+
+test('48. names a deletion left on finished matches: looked at without writing, rewritten only for the plan reviewed, another district\'s and unjudgeable ones left, a second run finds nothing, --verify line 3 then passes', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
+  // As a deletion made before the room scrub leaves a match: the player gone from the standings, the name kept.
+  const entry = (keys, aliases) => ({ id: 'steadiest', title: 'Steadiest', aliases, playerKeys: keys });
+  const match = async (id, stamp, result = { standings: [{ playerKey: 'pk-still-here', alias: 'Classmate Alias' }] }) => {
+    const recognitions = [entry(['pk-gone-1', 'pk-still-here'], ['Gone Name', 'Classmate Alias'])];
+    await db.doc(`liveChallengeMatchResults/${id}`).set({ ...stamp, ...result, recognitions });
+    await db.doc(`liveChallengeRooms/${id}`).set({ ...stamp, status: 'finished', recognitions });
+  };
+  await match('zz-repair-ours', { district: CURRENT_DISTRICT_ID });
+  await match('zz-repair-unstamped', {});
+  await match('zz-repair-theirs', { district: 'north-test' });
+  await match('zz-repair-unjudged', { district: CURRENT_DISTRICT_ID }, {});
+  const tool = (extra = []) => spawnSync(process.execPath, ['scripts/repair-match-recognitions.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT_DISTRICT_ID, ...extra], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  const holding = async (id) => Promise.all(['liveChallengeMatchResults', 'liveChallengeRooms'].map(async (collection) => JSON.stringify((await db.doc(`${collection}/${id}`).get()).data().recognitions).includes('Gone Name')));
+  let before = await everything();
+  const narrow = tool();
+  assert.equal(narrow.status, 0, narrow.stdout + narrow.stderr);
+  assert.match(narrow.stdout, /^2 name\(s\) of deleted students in the recognition lists of 1 match result\(s\) and 1 room\(s\)\./m);
+  assert.match(narrow.stdout, /2 more document\(s\) hold such a name and have no district stamp/);
+  assert.match(narrow.stdout, /2 document\(s\) of another district: not touched\./);
+  const labelled = tool(['--assume-current-district']);
+  assert.equal(labelled.status, 1, 'refused while a match is labelled for another district');
+  assert.match(labelled.stderr, /2 match record\(s\) are labelled for another district/);
+  for (const collection of ['liveChallengeMatchResults', 'liveChallengeRooms']) await db.doc(`${collection}/zz-repair-theirs`).delete(); // eslint-disable-line no-await-in-loop
+  before = await everything();
+  const look = tool(['--assume-current-district']);
+  assert.match(look.stdout, /4 name\(s\) of deleted students in the recognition lists of 2 match result\(s\) and 2 room\(s\)\./);
+  assert.match(look.stdout, /^2 document\(s\) have no result standings to judge by/m);
+  assert.doesNotMatch(look.stdout + look.stderr, /Gone Name|Classmate|pk-gone/);
+  assert.deepEqual(await everything(), before, 'looking writes nothing');
+  const plan37 = /--plan ([0-9a-f]{64})/.exec(look.stdout)[1];
+  const receiptDir = path.join(scratch(), 'repair');
+  const go = (planSha, dir) => tool(['--assume-current-district', '--execute', '--plan', planSha, '--operator', 'Made Up Operator', '--out', dir]);
+  // Without the project typed a second time, or with another typed there, the same run changes nothing.
+  for (const second of [[], ['--confirm-project', `${PROJECT}-other`]]) {
+    const unconfirmed = spawnSync(process.execPath, ['scripts/repair-match-recognitions.mjs', '--project', PROJECT, ...second, '--district', CURRENT_DISTRICT_ID, '--assume-current-district', '--execute', '--plan', plan37, '--operator', 'Made Up Operator', '--out', receiptDir], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+    assert.equal(unconfirmed.status, 2, unconfirmed.stdout + unconfirmed.stderr);
+    assert.match(unconfirmed.stderr, /--confirm-project <project-id> is needed/);
+  }
+  assert.deepEqual(await everything(), before);
+  const wrong = go('0'.repeat(64), receiptDir);
+  assert.equal(wrong.status, 1, wrong.stdout + wrong.stderr);
+  assert.deepEqual(await everything(), before);
+  const done = go(plan37, receiptDir);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.match(done.stdout, /Rewrote 4 name\(s\) in the recognition lists of 2 match result\(s\) and 2 room\(s\)\./);
+  assert.deepEqual([await holding('zz-repair-ours'), await holding('zz-repair-unstamped'), await holding('zz-repair-unjudged')], [[false, false], [false, false], [true, true]]);
+  const [result, room] = await Promise.all(['liveChallengeMatchResults', 'liveChallengeRooms'].map(async (collection) => (await db.doc(`${collection}/zz-repair-ours`).get()).data().recognitions[0]));
+  assert.deepEqual(result.aliases, ['A deleted student', 'Classmate Alias']);
+  assert.match(result.playerKeys[0], /^deleted-student:[0-9a-f]{16}$/);
+  assert.deepEqual([result.playerKeys[1], room.playerKeys], ['pk-still-here', result.playerKeys], 'the same placeholder on both');
+  const receipt = JSON.parse(fs.readFileSync(path.join(receiptDir, 'match-recognition-repair-receipt.json'), 'utf8'));
+  assert.deepEqual([receipt.rewritten, receipt.stillThere.names, receipt.unjudged], [{ results: 2, rooms: 2, names: 4 }, 0, 2]);
+  assert.doesNotMatch(JSON.stringify(receipt), /Gone Name|pk-gone/);
+  assert.match(tool(['--assume-current-district']).stdout, /^0 name\(s\)/m);
+  for (const id of ['zz-repair-unjudged']) {
+    await db.doc(`liveChallengeMatchResults/${id}`).delete(); // eslint-disable-line no-await-in-loop
+    await db.doc(`liveChallengeRooms/${id}`).delete(); // eslint-disable-line no-await-in-loop
+  }
+  assert.equal(verifyLines(run([...VERIFY(sha), '--out', out]).stdout)[3].status, 'PASS');
+  await db.collection('districts').doc('north-test').set({ name: 'Another' });
+  assert.equal(tool(['--assume-current-district']).status, 1);
+  await db.collection('districts').doc('north-test').delete();
+});
+
+/** Finished matches in which 'pk-gone-<id>' has no standing left and 'pk-here-<id>' has one. */
+const leftMatch = async (id, { result = {}, room = {} } = {}) => {
+  const recognitions = [{ id: 'steadiest', title: 'Steadiest', aliases: ['Gone Name', 'Classmate Alias'], playerKeys: [`pk-gone-${id}`, `pk-here-${id}`] }];
+  await db.doc(`liveChallengeMatchResults/${id}`).set({ district: CURRENT_DISTRICT_ID, standings: [{ playerKey: `pk-here-${id}` }], recognitions, ...result });
+  await db.doc(`liveChallengeRooms/${id}`).set({ district: CURRENT_DISTRICT_ID, status: 'finished', recognitions, ...room });
+};
+const REPAIR = ['scripts/repair-match-recognitions.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT_DISTRICT_ID];
+const repair = (args = [], { preload = null, env = {} } = {}) => spawnSync(process.execPath, [...(preload ? ['--import', path.join(repoRoot, preload)] : []), ...REPAIR, ...args], { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, ...env } });
+const lookForPlan = () => /--plan ([0-9a-f]{64})/.exec(repair().stdout)[1];
+const EXECUTING = (sha, dir) => ['--execute', '--plan', sha, '--operator', 'Made Up Operator', '--out', dir];
+const listsOf = async (id) => Promise.all(['liveChallengeMatchResults', 'liveChallengeRooms'].map(async (collection) => (await db.doc(`${collection}/${id}`).get()).data().recognitions));
+
+test('49. the name repair judges a result and its room together, and leaves a player who is still on the roster', async () => {
+  await clearEmulators();
+  await leftMatch('pair-theirs', { result: { district: 'north-test' } });
+  await leftMatch('pair-half-labelled', { result: { district: '' } });
+  await leftMatch('pair-still-here');
+  await db.doc('grades/zz-still-here').set({ name: 'Here', district: CURRENT_DISTRICT_ID });
+  await db.doc('liveChallengeRooms/pair-still-here/playerSummaries/zz-still-here').set({ playerKey: 'pk-gone-pair-still-here' });
+  const theirs = await listsOf('pair-theirs');
+  const stillHere = await listsOf('pair-still-here');
+  const look = repair();
+  assert.match(look.stdout, /^2 name\(s\) of deleted students in the recognition lists of 1 match result\(s\) and 1 room\(s\)\./m, look.stdout + look.stderr);
+  assert.match(look.stdout, /2 document\(s\) of another district: not touched\./);
+  assert.match(look.stdout, /2 name\(s\) are tied to a student still on the roster: not touched\./);
+  assert.match(look.stdout, /^Not looked at: the rounds and standings tables of old games\./m);
+  const done = repair(EXECUTING(/--plan ([0-9a-f]{64})/.exec(look.stdout)[1], path.join(scratch(), 'repair')));
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.deepEqual([await listsOf('pair-theirs'), await listsOf('pair-still-here')], [theirs, stillHere]);
+  const [result, room] = await listsOf('pair-half-labelled');
+  assert.equal(result[0].aliases[0], 'A deleted student');
+  assert.deepEqual(room, result);
+});
+
+test('50. the name repair records before it writes: no --out, nothing written; a run that stops says how far it got and leaves its record; the next run finishes', async () => {
+  await clearEmulators();
+  const ids = ['stop-1', 'stop-2', 'stop-3', 'stop-4'];
+  for (const id of ids) await leftMatch(id); // eslint-disable-line no-await-in-loop
+  const sha = lookForPlan();
+  const before = await everything();
+  const notADirectory = path.join(scratch(), 'a-file');
+  fs.writeFileSync(notADirectory, 'x');
+  const unwritable = repair(EXECUTING(sha, path.join(notADirectory, 'out')));
+  assert.equal(unwritable.status, 1, unwritable.stdout + unwritable.stderr);
+  assert.match(unwritable.stderr, /--out cannot be written \(ENOTDIR\)\. Nothing was written/);
+  assert.deepEqual(await everything(), before);
+
+  const stopped = (how, dir, planSha) => repair(EXECUTING(planSha, dir), { preload: 'tests/integration/studentPurge/stopTheNameRepair.preload.mjs', env: { MATCH_REPAIR_STOP: how, MATCH_REPAIR_STOP_AFTER: '1' } });
+  const record = (dir) => ({
+    started: JSON.parse(fs.readFileSync(path.join(dir, 'match-recognition-repair-started.json'), 'utf8')),
+    journal: fs.readFileSync(path.join(dir, 'match-recognition-repair-journal.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line)),
+    receipt: fs.existsSync(path.join(dir, 'match-recognition-repair-receipt.json')),
+  });
+  const lost = path.join(scratch(), 'lost');
+  const failed = stopped('fail', lost, sha);
+  assert.equal(failed.status, 1, failed.stdout + failed.stderr);
+  assert.match(failed.stderr, /^Stopped after 2 of 8 documents were rewritten .* run again with a new --out\./m);
+  const killed = path.join(scratch(), 'killed');
+  assert.equal(stopped('die', killed, lookForPlan()).status, 137);
+  for (const [dir, planned] of [[lost, 8], [killed, 6]]) {
+    const { started, journal, receipt } = record(dir);
+    assert.deepEqual([started.documents.length, started.operator.startsWith('Made Up Operator'), journal.length, receipt], [planned, true, 2, false]);
+    assert.ok(journal.every((line) => started.documents.includes(line.path) && line.names === 1));
+    assert.equal(fs.statSync(path.join(dir, 'match-recognition-repair-started.json')).mode & 0o777, 0o600);
+    assert.doesNotMatch(JSON.stringify([started, journal]), /Gone Name|pk-gone/);
+  }
+  const finished = repair(EXECUTING(lookForPlan(), path.join(scratch(), 'finished')));
+  assert.equal(finished.status, 0, finished.stdout + finished.stderr);
+  for (const id of ids) {
+    const [result, room] = await listsOf(id); // eslint-disable-line no-await-in-loop
+    assert.equal(result[0].aliases[0], 'A deleted student', id);
+    assert.deepEqual(room, result, `${id}: one placeholder on the result and the room`);
+  }
+  assert.match(repair().stdout, /^0 name\(s\)/m);
 });
 
 test('29. the real-shape sweep\'s D1: --assume-current-district is refused while another district has a record, and plans as before once it has none', async () => {

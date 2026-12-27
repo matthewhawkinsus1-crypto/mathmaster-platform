@@ -184,11 +184,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   assignments: {
-    holds: 'One assignment a teacher authored: its questions, sections, due dates, the classes it is assigned to and its Google Classroom links.',
+    holds: 'One assignment a teacher authored: its questions, sections, due dates, the classes it is assigned to, its Google Classroom links and, for each class, the grading rules it was given with (written only by the server, only while the LESSON_RULES switch is on; off as shipped).',
     keyedBy: 'random assignment id',
     studentData: ['ids', 'messages'],
     other: 'teacher identity; legacy per-student fields (deadlines, extensions, excusals, extra attempts, and a recovery audit with the teacher’s typed reason) may remain until the privacy migration strips them; answer keys until the key split completes',
-    readFrom: 'src/app/teacher/workspaceAssignmentActions.js, src/app/teacher/controls/*, functions/authoringFunctions.js, functions/gradingFunctions.js, functions/accountsFunctions.js, functions/shared/studentAssignmentOverrideStore.mjs',
+    readFrom: 'src/app/teacher/workspaceAssignmentActions.js, src/app/teacher/controls/*, functions/authoringFunctions.js, functions/gradingFunctions.js, functions/accountsFunctions.js, functions/shared/studentAssignmentOverrideStore.mjs, functions/shared/lessonRulesStore.mjs',
     confirmed: true,
   },
   authThrottle: {
