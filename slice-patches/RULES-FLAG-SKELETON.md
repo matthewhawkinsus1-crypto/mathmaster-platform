@@ -20,6 +20,8 @@ It comes after R4, the same day if R4's page allows it. **No date and no waiting
 |---|---|
 | Live | website `<R4_COMMIT>`, rules `<RULES_COMMIT>` (the last release that sent them), functions `<FUNCTIONS_COMMIT>` |
 | Notes folder of the release that sent the rules | `<RULES_NOTES>` (`mathmaster-r3`, or `mathmaster-r4` if R4 sent them again) |
+| The commit of this checkout | `<SWITCH_COMMIT>`: `main` with the mended readiness line 6. It may be newer than the website; then only tools, tests and notes may differ (step 1 looks) |
+| The accounts an earlier deletion left behind | on 27 December: 27, and 7 with no owner. Both must be 0 today (step 1): `<DATE AND RESULT OF THAT JOB>` |
 | The owner's yes | `<NUMBER>` |
 
 ---
@@ -41,7 +43,12 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: R4's page says yes to all its five points; nobody asked for something missing; no class is running.
+Ask me to confirm, and wait: R4's page says yes to all its five points; nobody asked for something missing; no class is running. **And these two, with their counts:**
+
+- **The 27 accounts an earlier deletion left behind are gone: 0 left.** That is a job of its own, with its own yes. It is not done here.
+- **The 7 accounts with no owner are settled, each one by me:** it is kept and has a record of its own, or it is disabled, or it is deleted. I say how many of each; together they make 7, and 0 are open.
+
+**STOP if either is not 0.** Such an account has no record to take a mark from. The check below then says NOT READY, and the switch tool refuses.
 
 ```
 mkdir -m 700 ~/mathmaster-flag
@@ -56,7 +63,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-flag"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='<R4_COMMIT>'
-export NEW='<R4_COMMIT>'
+export NEW='<SWITCH_COMMIT>'
 export RULES_NOTES="$HOME/<RULES_NOTES>"
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
@@ -74,7 +81,23 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-first.txt" ; grep -E '^[A-Z ]+ +(1|2|6|7|23|24)\.' "$NOTES/ready-first.txt"
 ```
 
-Expect: nothing from `status`; HEAD and Hosting are `<R4_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
+Expect: nothing from `status`; HEAD is `<SWITCH_COMMIT>`; Hosting `<R4_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 (both) READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
+
+```
+. ~/mathmaster-flag/names.sh && git diff --stat "$OLD" "$NEW" -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json ; echo "looked"
+. ~/mathmaster-flag/names.sh && grep -c "NO_RECORD: 'no-record', ALL_LABELLED" scripts/lib/districtReadiness.mjs
+```
+
+It must print only `looked`, then `1`. **STOP otherwise:** `0` means that this checkout has the old line 6, which says READY beside an account with no record.
+
+**What line 6 says, for staff and for students** (tried on 27 December with the mended tool and a made-up account, active and then disabled; the switch tool refused the first and took the second):
+
+| The line | It means |
+|---|---|
+| READY, `… 0 have no record to read` | right |
+| READY, `… have no record to read (… of them disabled, not judged)` | right if the number is what I disabled: nobody can sign in with those |
+| NOT READY, `… have no record to read. Nothing can label an account with no record: put its record back, or disable or delete the account` | **STOP.** Its code should be in `~/mathmaster-claims/claims/claims-backfill-report.md`, from the day the sign-ins were marked; if not, the integrator. I decide for each: record back, disabled, or deleted. If it is my own administrator's account, I sign out and in once, and look again |
+| NOT READY, `… belong to it by their record and do not`, with a number that is not 0 | **STOP.** A sign-in was made without the mark; the integrator says how it gets one |
 
 **The rules are live:** I open the Firebase console, Firestore, Rules. The newest version is from the release of `<RULES_COMMIT>`, and a search finds `function districtEnforced()`. **STOP if not: the switch would do nothing, and nobody would know.**
 
@@ -200,7 +223,7 @@ Show me this list, each with yes or no:
 2. Step 5: all four rows, today, under these rules.
 3. **Line 3: `0 not ready`**, counted now, less than one hour after `hour-start.txt`, with step 4 done before it.
 4. Lines 1, 2 and 6 (both) `ready`; line 7 not enforced.
-5. **The last line: `anotherDistrict` and `noRecord` are 0 for staff and for students**, or I know each one. Line 6 can say READY with such an account, and it is refused everything from then on. STOP if one is a real person who works or learns here.
+5. **The last line, for staff and for students: `anotherDistrict` is 0, and `noRecord` is the same number as `noRecordDisabled`.** Line 6 can still say READY with an account of another district, and that one is refused everything from then on: STOP if it is not 0.
 6. Step 3: nobody is on; I confirmed all three; nobody told me of a refused save since R3.
 7. `back.sh` stands ready in the second window.
 
@@ -229,7 +252,7 @@ STOP here. The report is good for 30 minutes from its time. PLAN is the code aft
 
 Expect `TURNED ON: platformFlags/districtTenancy …`, `Receipt: …`, exit 0. **Keep the folder `flag`: the way back needs it.**
 
-- `REFUSED. Nothing was written.` → STOP. (`more than 30 minutes ago`: step 6 again, then a new yes.)
+- `REFUSED. Nothing was written.` → STOP. (`more than 30 minutes ago`: step 6 again, then a new yes. `is READY, and … have neither a label nor a record`: the report was made by an old tool; the integrator.)
 - `OUTCOME UNKNOWN.` or `WRITTEN.` with an error → STOP. Run only the dry run of step 7: its `now` says what is there. Show me.
 
 ## 9. At once, within five minutes

@@ -86,10 +86,11 @@ Expect: nothing from `status`; HEAD is `<R2_COMMIT>`, and Hosting and Functions 
 | `noRole` | never finished signing up; left alone |
 | `noRecord` | a teacher without a staff record, or a student whose record is gone; left alone |
 | `couldNotBeClaimed` | **must be 0. STOP otherwise** |
+| `noRecordDisabled`, `recordNamesNone` | only the newer tool prints these two. The first is a part of `noRecord`: disabled, so nobody can sign in with it. The second is a part of `wouldClaim`: marked like the others |
 
 Exit 0. Line 1 is READY. In both lines 6, `0 carry another district's`. Line 7 is NOTED and not enforced. If line 23 or 24 is NOTED, read it to me: **my own account needs a staff record too**, before a later step (not before this one).
 
-STOP here. Tell me the seven numbers. If `noRecord` is more than a handful, wait for the integrator. Otherwise wait until I type exactly:
+STOP here. Tell me the numbers. If `noRecord` is more than a handful, wait for the integrator. Otherwise wait until I type exactly:
 
 `yes, mark these <the number at wouldClaim> sign-ins`
 
@@ -118,7 +119,12 @@ It is silent until the end. Expect `COMPLETE. seen …, claimed …, alreadyThis
 . ~/mathmaster-claims/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-after.txt" ; grep -E '^[A-Z ]+ +6\.' "$NOTES/ready-after.txt"
 ```
 
-Expect `0  wouldClaim`, and `alreadyThisDistrict` = both numbers of before added up. Line 6 reads READY for staff and for students, both with `0 carry another district's`. (New accounts made meanwhile have it by themselves.) STOP otherwise.
+Expect `0  wouldClaim`, and `alreadyThisDistrict` = both numbers of before added up. (New accounts made meanwhile have it by themselves.) Line 6, for staff and for students, says `0 belong to it by their record and do not` and `0 carry another district's`, and:
+
+- **READY.** The older tool says this also with accounts in `noRecord`; read me their number.
+- Or, from the newer tool, **NOT READY** and at the end `… have no record to read. Nothing can label an account with no record: put its record back, or disable or delete the account`. Right here, if the two numbers together are the count's `noRecord`. A disabled one is said, `(… of them disabled, not judged)`, and does not make it NOT READY.
+
+STOP on anything else.
 
 Then I do three things, and you write down what I see: I load the site again where I am still signed in: all my classes are there. I sign out and in again: the same. In the private window where made-up student one is still signed in, I answer a question: feedback, as always.
 
@@ -135,12 +141,12 @@ Expect `REFUSED FOR ITS DISTRICT`: `none`; no 403 that is not mine; no warning o
 The same day, when all of these are true. Show me the list, each with yes or no:
 
 1. The run said `COMPLETE`, or `NOT-COMPLETE` with only the `noRecord` accounts of the count.
-2. The count after says `0  wouldClaim`; line 6 is READY twice.
+2. The count after says `0  wouldClaim`; line 6 is READY twice, or NOT READY only for the `noRecord` accounts of the count.
 3. My three things were right.
 4. The log of the hour is right.
 5. The integrator has filled in R3's page and said it is ready.
 
-**The accounts in `noRecord` need not wait for that**, but none may be left that is a real person before the rules enforce the district: they would be refused everything. I look up each code with the integrator.
+**The accounts in `noRecord` need not be settled for that.** Before the rules' switch every one must be: its record put back, or the account disabled or deleted, each decided by me. The rules would refuse such an account everything. Some may be left over from an earlier deletion; those have a job of their own. I look up each code with the integrator.
 
 Report, then STOP:
 
