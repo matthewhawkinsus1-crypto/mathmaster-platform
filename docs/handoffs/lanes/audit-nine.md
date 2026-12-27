@@ -30,6 +30,39 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher settings, steps 4 and 5 cut again, and a class's own choices: CHANGES, CHANGES, TAKE
+
+On main `7205e19b49f0` with step 2. All three are off as shipped: the build with them differs from step 2's only in the time stamped into it.
+
+| Patch | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| Step 4, points off for late days | `87b0e6140fe5` | `cce0a13782c0` | CHANGES, one fix |
+| Step 5, what a Late Pass does | `240765445f28` | `4eca4d019389` | CHANGES, one fix |
+| A class's own choices, part 01 | `0aec3721751e` | `a4f3a88cb3e5` | TAKE, once steps 4 and 5 are cut again under it |
+
+**Step 4, owed**
+
+1. **An existing test fails:** `singleClassGuard.test.mjs`, "no new query of the student records filters by classId". The new `functions/shared/latePointsReturn.mjs` asks for a class's students directly. Use `.where(...studentsOfClassFilter(classId))` from `functions/shared/rosterMembership.mjs`. With that line the guard passes, and so do the six late points tests against the real server functions. It fails on every tree from step 4 up, so the full suite now running will show it.
+
+The six points below, and the integrator's ruling, are closed. Time given afterwards is counted again by all four roads, part or whole, and never takes more. The words are true for partly right work. Both operator scripts are right. A due date moved later runs through a server job that reads what is stored now, so a repeat or a late arrival ends the same.
+
+**Step 5, owed**
+
+1. **A second pass can take away what the first gave.** A class allows two passes on one lesson. The first was for Practice. The teacher then changes the choice to Classwork, and the student uses the second. Practice handed in on Friday, one day after the first pass ended, was 1 day late; after the second pass it is 5. The student's record keeps one date for "the other section", taken without asking which section. In `decideLatePassUse`, ask `onTimeUntil` for each section with its role, and keep the date for each. Add that case as a test.
+
+**Step 5, worth doing**
+
+- A student who is excused from a lesson can still spend a pass on it, and gets nothing for it. Main has this for closed lessons; the new full credit road adds it for open ones. Refuse it.
+- "Gives full credit" alone does nothing in a lesson with no late points, open or closed. The note under the choice says full credit "matters in lessons where late days cost points". Say plainly: "In other lessons a pass then does nothing."
+
+**Turn steps 4 and 5 on together.** With 4 alone, the settings page says a Late Pass never costs points, and an answer already marked late keeps its late points after a pass.
+
+**What I looked at in step 5:** a pass beside late points, extra time in a plan, an excusal, a teacher's extension, a second pass, ending early and undoing. A Test never takes a pass. A section left out keeps its own close on the server and on the screen, and its answers are judged by it. A class that chose nothing gets today's pass exactly. The changed line in `lateArrivals.test.mjs` is right: it names the section's close, and holds as much as before.
+
+**A class's own choices:** only the teacher of record saves, checked on the server; one class changes and no other; each district copy is changed from its own content. Part 02 stays held.
+
+**Ran:** the ledger over the whole set, 0; lint, 0; 3,907 related unit tests, one failure (above) and two skipped; the late points tests against the real server functions, 6 of 6; three browser walks twice each (28, 22 and 8 checks); 19 faults planted, 18 caught, and the other changes no result; and my own cases for each number above. First load with the three switches and step 2's on: 651 bytes more on a student's Home, 632 on a teacher's. **Not run:** the full suite and the other emulator groups.
+
 ## Teacher settings, step 4, points off for late days: CHANGES
 
 On step 2's end tree `9ca5d69e4a72`, off by `LATE_POINTS`. `01-late-points.patch`, sha256 `246678702106`, tree `4568681ec167`. All match.
