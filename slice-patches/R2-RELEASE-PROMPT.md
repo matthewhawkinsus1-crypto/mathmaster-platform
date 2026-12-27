@@ -11,6 +11,8 @@ It comes on a later day than the last release and its labels (`NEXT-RELEASE-PROM
 - When somebody signs in, their sign-in is marked with the district. What they ask of the server is answered for the district of their own record: a teacher's staff record, a student's class.
 - With one district, nobody should notice anything.
 - What could go wrong is a refusal: a record with no label, or a student whose record names another teacher than their class does, would be turned away. That is why everything is counted and labelled again just before, and tried with made-up people first.
+- **A student who is in no class cannot sign in any more**, and one who is signed in already is refused. That is somebody added to a Test on their own, or taken out of a class. Part one, step 5, counts them (line 12). Each needs a class before R2 goes out.
+- When a student leaves a question for their teacher, the server now marks that question with the district too. This was built earlier and starts to work with R2. Nobody sees a difference.
 - **No real student gets a class code until the made-up class has passed.**
 
 ## What the integrator fills in
@@ -19,15 +21,17 @@ It comes on a later day than the last release and its labels (`NEXT-RELEASE-PROM
 |---|---|
 | R2's commit and tree | `<R2_COMMIT>`, `<R2_TREE>` |
 | Pull requests since the live build, in order | `<R2_PULL_REQUESTS>` (without 880 and 840: the two-district rules must not be in it) |
-| Functions | `<FUNCTIONS_BEFORE>` live, `<FUNCTIONS_AFTER>` now; added: `<ADDED>` |
-| Groups, and the tool's own estimate | `<GROUPS>`, `<MINUTES>` |
-| Rules and index | `<RULES_AND_INDEX>`. R2's own change touches neither. If another pull request does, this page needs one more stage before it is pasted |
-| First load, before and after | `<FIRST_LOAD>` |
+| Functions | 286 live, 286 now. None added, none removed, every definition the same. Path admin has the same 4 |
+| Functions sent, and the tool's own estimate | **all 286**, in 39 groups, 88 minutes |
+| Rules and index | nothing changes, and no package list changes. If another pull request does, this page needs one more stage before it is pasted |
+| First load, before and after | student 650.1 KB, then 650.4 KB; teacher 765.8 KB, then 766.1 KB. Within the budget |
 | Path admin | its own yes, later: `<PATH_ADMIN_COMMIT>` is what it runs today. The tool names it as a target here too, and it is left out |
+
+The numbers were measured on 27 December, on R2's join `5ae623dc732d20267ab84ede633f364b86fa79d4` (tree `912d9c053879d25b2fc81ec94ec0591fe914939f`) against `7205e19b49f0`, the build that is live when this page is used. The release itself is the merge commit, so its commit and tree stay blank until then. **If anything besides R2 is merged first, they are measured again.**
 
 ## What was tried, and what was not
 
-Tried on R2's branch as it stood on 26 December (R2 on top of the live build, nothing else): the two switches read `true`; the functions' definitions are the same; the label commands, the settings copy with and without `--overwrite`, and the readiness report ran on the test emulators with made-up documents, and the lines quoted below are what they printed. `night.sh` ran against a stand-in for `gcloud`, with a good night and a bad one. The words to look for in the log were read out of the code of all 17 jobs.
+Tried on R2's branch as it stood on 26 December, at `6483ef3a5c78` (R2 on top of the live build, nothing else; since then one server rule about TEAMS student numbers, comments and tests were added): the two switches read `true`; the functions' definitions are the same; the label commands, the settings copy with and without `--overwrite`, and the readiness report ran on the test emulators with made-up documents, and the lines quoted below are what they printed. `night.sh` ran against a stand-in for `gcloud`, with a good night and a bad one. The words to look for in the log were read out of the code of all 17 jobs.
 
 Not tried: anything against the real project. So these are not known: the exact look of Google's own columns, and whether its log keeps a line for every run (step 3 of part three says what to do if not).
 
@@ -223,7 +227,7 @@ Expect `COPIED.`, where `overwritten` or `copied` stands beside the names of my 
 |---|---|
 | 1, 2, 4, 8, 9, 13, 20, 21 | READY |
 | 5, the four `switch …` lines | READY |
-| **12** grades in no class | READY. Every student is in a class |
+| **12** grades in no class | READY: every student is in a class. **NOT READY: STOP.** Each student it counts, once R2 is on, cannot sign in, and is refused if signed in already. Tell me the number. The integrator and I decide for each one, and none is changed here |
 | **19** roster rows not naming their class's teacher | READY. Each student it counts could not sign in |
 | 3 | NOT READY only for collections of the nine: **expected**, they wait for R3. STOP on any other, `classes`, `classJoinCodes` and `teacherDirectory` above all: a class would vanish, a class code be refused, or a teacher be refused |
 | **6** staff, students | staff NOT READY: **expected**. Existing accounts have no label yet, and R2 gives it at the next sign-in. But both lines must say **`0 carry another district's`** |
@@ -248,12 +252,13 @@ Two old, untracked files make the compare print every function as changed. Move 
 
 Expect:
 
-- Functions: `<FUNCTIONS_BEFORE>` and `<FUNCTIONS_AFTER>`, added `<ADDED>`, nothing removed. With nothing added: `Every function's definition is identical.`
+- Functions: 286 and 286, and `Every function's definition is identical.`
 - Rules and index: the `git diff` prints **nothing**. STOP if it prints a file.
 - `Contains main: yes`, `CI gate: passed`, `Provenance OK`, exit 0. If GitHub answers 401, run `export GH_TOKEN="$(gh auth token)"` and try again in the same shell. If the checks are still running, wait and tell me.
-- The plan, under `Steps, in order:`: functions in `<GROUPS>` groups, the two checks before the last group, `hosting` last. **No `path-admin`, no rules, no index, no `database`.** The `because` lines above may name `path-admin`: that is what changed, not what is sent. It ends `Plan only.`
+- `Functions: all 286, as --only functions asks, whatever the diff changed.`
+- The plan, under `Steps, in order:`: all 286 functions in 39 groups, the two checks before the last group, `hosting` last. **No `path-admin`, no rules, no index, no `database`.** The `because` lines above may name `path-admin`: that is what changed, not what is sent. It ends `Plan only.`
 
-STOP here. Tell me: the commit; the pull requests; how many functions; the two switches that turn on; the readiness lines that are not READY; the time now, and about how long it takes (`<MINUTES>` by the tool's estimate). Then wait until I type exactly:
+STOP here. Tell me: the commit; the pull requests; how many functions; the two switches that turn on; the readiness lines that are not READY; the time now, and about how long it takes (88 minutes by the tool's estimate). Then wait until I type exactly:
 
 `yes, release R2 (Q14)`
 
@@ -304,11 +309,11 @@ I do this; you write down what I see. **Made-up people only.** I need: my own te
 | 4 | **By PIN.** In another private window: student one's ID, `First time here?`, the class code, a PIN twice, `Set my PIN and sign in`. Then sign out, and in again with the ID and PIN alone | Student Home, both times |
 | 5 | **By Google.** In a third private window the second Google account signs in. It says the account is not connected yet and asks for student two's ID and the class code. Then sign out, and in again with Google alone | Student Home, both times. The second time it asks for nothing |
 | 6 | As the teacher I assign a small lesson to `R2 check` and post it to the TEST course. It is due **tonight at 11:59 PM, and I empty the box `Final late due date`**: it starts out filled with a day next week, and the app refuses the same minute as the due date. (If part two will not be done by 11 PM: another evening) | Both students see it |
-| 7 | Student two answers one question and submits it | Feedback, as always |
+| 7 | Student two answers one question and submits it. On another question, in the hints, they press `Leave a question for my teacher`, type a line and send it | Feedback, as always. `Your question is with your teacher.` |
 | 8 | The teacher looks at student two's grade, and at the TEST course a few minutes later | Student two's grade is in MathMaster, and in Classroom |
 | 9 | Student one, and student two on another question, **type a whole answer to a Classwork question and do not submit it**, wait until it is saved, and close the window | Nothing more. The night turns these in after 11:59 PM |
 
-Then I look in the Firebase console. `district` = `tx-desoto` must be on: `classes`, the new class; `grades`, both students; `assignments`, the new lesson. Then you run:
+Then I look in the Firebase console. `district` = `tx-desoto` must be on: `classes`, the new class; `grades`, both students; `assignments`, the new lesson; `askTeacherQuestions`, the new question (questions from before R2 have none yet: they wait for R3). Then you run:
 
 ```
 . ~/mathmaster-r2/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-after.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-after.txt"
@@ -324,7 +329,7 @@ P="$1"; START="$2"; END="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; cd "${NOTES:?}" || exi
 [ -n "$P" ] && [[ "$START" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || { echo "STOP: project or start time is missing"; exit 1; }
 [[ "$START" < "$END" ]] || { echo "STOP: the start is in the future"; exit 1; }
 JOBS="closeoverduelivechallengerounds deleteexpiredstudentspotlightframes drainclassroompushqueue expireaskteacherquestions expirestalestudentpresence finalizeabandonedsecureexams finalizestudentresponsecheckpoints finishaccessmoves pruneplatformhealth publishteamssynctargetsonschedule publishweeklypathgrades purgeexpiredlessonimports queueclassroomgradecheckpoints queueclassroomsectiongradecheckpoints reducestudentanswerhistory retrylivechallengeachievementjobs submitdisciplineformsonschedule"
-TRIGGERS="syncgradetoclassroom syncsectiongradetoclassroom queuereleasedassessmentgrades shadowassignmentkeys"
+TRIGGERS="syncgradetoclassroom syncsectiongradetoclassroom queuereleasedassessmentgrades shadowassignmentkeys stampcreatedaskteacherquestion"
 any() { printf 'resource.labels.service_name=('; printf '%s' "$(echo $* | sed 's/ / OR /g')"; printf ')'; }
 hide() { sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+/[address]/g; s#grades/[^ ),]+#grades/[id]#g; s/student [^ ,]+/student [id]/g; s/[0-9]{6,}/[n]/g'; }
 TIME="timestamp>=\"$START\" AND timestamp<=\"$END\""
@@ -400,7 +405,7 @@ Expect: `<R2_COMMIT>` live. 17 jobs, all `ENABLED`; the last column empty or 0; 
 | `submitDisciplineFormsOnSchedule`, every 10 minutes, 07:00 to 18:00 | 3 or 4 since 07:00 | **`Discipline forms on schedule`**, every run, if the tracker is on | `Discipline: the district form changed or could not be read; nothing was sent.` |
 | `publishWeeklyPathGrades`, Mondays 07:00 | 1 on a Monday; on another day `NO RUN` is right | On a Monday, **`Weekly Path grade publishing: no classes have it enabled`**, or `… starting` and then `Weekly Path grades published` | `Weekly Path grade publishing failed for one class` |
 
-**The four that run when a record is saved:**
+**The five that run when a record is saved:**
 
 | Function | Words when all is well | Words that mean trouble |
 |---|---|---|
@@ -408,6 +413,7 @@ Expect: `<R2_COMMIT>` live. 17 jobs, all `ENABLED`; the last column empty or 0; 
 | `syncSectionGradeToClassroom` | silent | `Section grade passback failed`; `Section grades saved in Classroom but not returned` |
 | `queueReleasedAssessmentGrades` | silent, or `Queued released assessment grade passback for …` | any error |
 | `shadowAssignmentKeys` | **`Assignment answer-key shadow copy changed`** for the new lesson: look for it in last evening's part | `Assignment answer keys could not be stored in shadow` |
+| `stampCreatedAskTeacherQuestion` | **`askTeacherQuestions: stamped from its student's class`**: student two's question, in last evening's part | `left unstamped`; `Overwritten` |
 
 **The words of a refused district.** `night.sh` looks for them in every function, not only in these. `NAME` is the function. Any one of them: STOP.
 
@@ -448,7 +454,7 @@ Settings copied again: which, or all equal:
 My yeses, word for word, and their times:
 Release: start, end UTC, last line:       Finish or resume needed (which, how often):
 --whats-live rows:                        verify:deployed-build exit:        Jobs the same:
-Made-up class, rows 1 to 9 and 3b:               The three labels in the console:
+Made-up class, rows 1 to 9 and 3b:               The four collections' labels in the console:
 Evening log: refused / 403 / errors:
 Morning: runs, job by job, with the answer:
 Morning: each bold word found (yes/no):   Refused / 403 / warnings and errors:
