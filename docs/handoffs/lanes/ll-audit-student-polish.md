@@ -4,6 +4,16 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 27 December 2026, 15:19 UTC: row 60 with the new B `00cce05e09a5`: TAKE
+
+The checks owed are green, all run by the lane, none by me. Order after row 30: A `b6ae5fd0eb64`, B `00cce05e09a5`, Bell `3fff83be75b5`, L `ee89545d6816`, Bar `18129a103fb5`; end tree `8575bec480e1`, rebuilt here. `88a72d299186` and `9247c2b076bc` must not land.
+
+- The ride at 844x390, sealed rig: 3 of 3 on B's `29b26edbf94b`, 3 of 3 on the end tree (30 checks each). The old B was red 3 of 3 on the same check.
+- On the end tree, once each: `pass3-student-screens-2` 22 of 22 steps (Gate Rider 829 checks, then 371 in the real app, 0 failed; this is the step that was red), polish-screens 28 of 28 and 31 of 31.
+- Whole unit suite on the end tree: 24,965 and 2,201, together 27,166, one more than before (the new case): 27,164 pass, 0 fail, 2 skipped, as before.
+
+**Not run on this end tree:** the other browser jobs that were green on the old end `dca25390fcb3`, which differs only in B's four files; and B's own `closedVerdictChip.mjs`, which CI runs on the pull request (it covers questions other than Gate Rider, where the new B's code does what the old one's did). Late answers `f9eabcce2147` (tree `49815227ff5c`) still waits for the owner.
+
 ### 27 December 2026, 13:27 UTC: row 60's B cut once more, `00cce05e09a5`: read right, checks owed
 
 In place of `9247c2b076bc` (below), so neither that one nor `88a72d299186` lands. Only words and records moved: the cost is now written in the comment and the note. The code that runs and the test are the same, so what is said below stands. Trees built here after row 30's `75540ee679c3`, each the lane's: A `79b900449b2e`, B `29b26edbf94b`, Bell `2fbcf4b81034`, L `fb10d1b188f1`, Bar `8575bec480e1` (row 60's end), late answers `49815227ff5c`. Ledger 0 at each step. The checks owed are those listed below, on these trees.
