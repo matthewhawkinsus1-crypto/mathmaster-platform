@@ -999,9 +999,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     // The individualized extra-time deadline is derived from the student's
     // pinned profile (functions/shared/supportDeadline.mjs) — same answer the
     // student's dashboard and the checkpoint finalizer give.
-    const finalCloseAtMs = assignment
-      ? cutoffForSection({ finalCloseAtMs: assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }), privateOverride, role: activityRole })
-      : null;
+    const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
+    // This section's own: a Late Pass may have opened only the other one.
+    const sectionCloseAtMs = cutoffForSection({ finalCloseAtMs, privateOverride, role: activityRole });
     // Whether this student had the solutions before this answer arrived
     // (solutionsOpened.mjs), from the server's own records. A teacher's draft
     // recovery is not a delivery: its time is the server's own save time. An
@@ -1020,9 +1020,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         : null,
       // Judged at the moment the student pressed Submit, not at the moment the
       // background queue happened to reach this function.
-      assignmentClosedAtCapture: finalCloseAtMs === null
+      assignmentClosedAtCapture: sectionCloseAtMs === null
         ? null
-        : Number(envelope.capturedAt || now) > Number(finalCloseAtMs),
+        : Number(envelope.capturedAt || now) > Number(sectionCloseAtMs),
       liveSectionAccess: assignment
         ? ingestion.resolveLiveSectionAccess({ assignment, activityRole, classId })
         : null,
@@ -1039,18 +1039,18 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       if (numbered) ordinaryDecision = decide(numbered);
     }
     const openedDecision = solutions.decideAfterSolutionsOpened({
-      decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs, activityRole,
+      decision: ordinaryDecision, openedAtMs: solutionsOpenedAtMs, finalCloseAtMs: sectionCloseAtMs, activityRole,
       warmupsWithheld: solutionsOpenedAtMs !== null && reviewMyWork.warmupReopenPending({ assignment, now: solutionsOpenedAtMs, deps: reviewDeps }),
     });
     // An answer that arrives after the close waits for the teacher, unless the
     // server held the same answer before it (lateArrivals.mjs).
     const late = historySource === "submission" && !teacherReview
-      && lateArrivals.arrivedAfterClose({ capturedAt: envelope.capturedAt, finalCloseAtMs, now });
+      && lateArrivals.arrivedAfterClose({ capturedAt: envelope.capturedAt, finalCloseAtMs: sectionCloseAtMs, now });
     const lateDecision = lateArrivals.decideLateArrival({
       decision: openedDecision,
       late,
       saved: late && await lateArrivals.answerSavedBeforeClose({
-        envelope, finalCloseAtMs, checkpointSnapshot,
+        envelope, finalCloseAtMs: sectionCloseAtMs, checkpointSnapshot,
         readDraft: () => savedWorkOnAssignment({ db, transaction, studentId, assignmentId: envelope.assignmentId }),
       }),
     });
@@ -1066,7 +1066,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         return { actionId: envelope.actionId, disposition: decision.disposition, reason: decision.reason };
       }
       const heldFields = decision.disposition === dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER
-        ? lateArrivals.heldReceiptFields({ envelope, classId, finalCloseAtMs })
+        ? lateArrivals.heldReceiptFields({ envelope, classId, finalCloseAtMs: sectionCloseAtMs })
         : {};
       if (!heldFields) {
         return { actionId: envelope.actionId, disposition: dispositions.SUBMISSION_DISPOSITION.NEEDS_REVIEW, reason: "late-answer-too-large" };
