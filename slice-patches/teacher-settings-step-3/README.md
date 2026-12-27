@@ -22,7 +22,7 @@ The page, with how each choice reads to a student: `docs/handoffs/lanes/teacher-
 | Related unit tests and every guard | 1,735 pass, 0 fail |
 | Full platform suite, in 16 shards | still running |
 | The real server functions: a fourth try; Recovery off, on and after an excused absence | 2 of 2 |
-| Emulator groups | still running |
+| Emulator groups | record-district 15, grade-authority 14, canonical-persistence 35, callable-boundaries 153, challenge-finish 867, push-drain 6, callable-isolation 5: all pass. The first callable-boundaries run had 4 failures from one setup hook (a made-up account was already there) while the machine was busy; the second had none. Only a page file and a test changed after these ran, except callable-boundaries, run again on this tree |
 | Browser walk, switched on: laptop and phone, axe and sideways scroll | 24 of 24, 41 seconds |
 | Broken on purpose | 13 of 13 caught, on the cut before |
 | Switch ledger; lint | 0; no error |

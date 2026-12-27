@@ -22,7 +22,7 @@ The code is what audit nine took; this cut puts it on the new steps 4 and 5.
 |---|---|
 | Related unit tests and every guard, on part 01's tree | 645 pass, 0 fail |
 | Full platform suite, and emulator groups, part 01 | the one full suite and the emulator groups ran on step 3's end tree, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
-| Emulator: rules, with part 02 | still running |
+| Emulator: rules, with part 02 | 497 pass, 0 fail |
 | Browser walk, switched on: laptop and phone | 8 of 8, 11 seconds |
 | Switch ledger; lint | 0; no error |
 | Build of part 01, switch off | byte for byte step 5's, 779 files |
