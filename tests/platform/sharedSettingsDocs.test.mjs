@@ -148,13 +148,14 @@ test('the CommonJS wrapper reaches the same documents the same way', async () =>
   }
 });
 
-test('the CommonJS wrapper, as shipped (dual write on): a write sets the district\'s own copy and the shared document in one batch, with the very value and options', async () => {
+test('the CommonJS wrapper, as shipped (both switches on): a read is of the district\'s own copy, and a write sets the district\'s own copy and the shared document in one batch, with the very value and options', async () => {
   const db = recordingDb();
   const own = `districts/${requestDistrict()}/status/familyMessaging`;
-  // Reads are today's: readDistrictSettings is off as shipped.
+  // readDistrictSettings is on as shipped: the current district's own copy, and nothing else, while it has one.
+  const ownCourses = `districts/${requestDistrict()}/settings/courseProfiles`;
   const snap = await getSharedSetting(db, 'courseProfiles');
-  assert.deepEqual(snap.data(), { from: 'settings/courseProfiles' });
-  assert.deepEqual(db.calls.at(-1), ['get', 'settings/courseProfiles', []]);
+  assert.deepEqual(snap.data(), { from: ownCourses });
+  assert.deepEqual(db.calls.filter(([op]) => op === 'get'), [['get', ownCourses, []]]);
   const value = { mode: 'live' };
   assert.equal(await setSharedSetting(db, 'familyMessaging', value), 'written');
   assert.deepEqual(db.calls.slice(-3), [

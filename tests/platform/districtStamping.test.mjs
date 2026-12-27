@@ -41,7 +41,7 @@ const STAMPING = { stampNewWrites: true };
 // Stamping off: the undo of release R1 (a release with the switch off), which must stay proven.
 const NOT_STAMPING = { stampNewWrites: false };
 
-test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), every other switch off, and nothing in the program can change them at run time', () => {
+test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), the server reads the district\'s own settings (the second settings release), every other switch off, and nothing in the program can change them at run time', () => {
   // Turning stamping on writes a new field on live records. Before it did:
   //   1. no rule refuses the browser's next save of a stamped document (held below, and in the emulator by
   //      tests/rules/districtStampRules.test.mjs: it needed no rules change);
@@ -52,7 +52,8 @@ test('as shipped stamping is on and the shared settings are written twice (R1), 
   // release R1, which turned it on.
   // `dualWriteDistrictSettings` (the server writes a shared settings document to the district's copy and the
   // shared one; the settings move, the connectors lane's) is on too, in the same release. `readDistrictSettings`
-  // is off.
+  // (the server reads the district's own copy) is on since the second settings release, with the screens' half
+  // (OWN_SETTINGS); its own test is tests/platform/sharedSettingsStep3.test.mjs.
   // `issueDistrictClaim` (the district on sign-in claims) is on since release R2: it writes to sign-in
   // accounts and has its own test, tests/platform/districtSignInClaims.test.mjs.
   // `requestDistrictFromAccount` (which district a request is in:
@@ -64,7 +65,7 @@ test('as shipped stamping is on and the shared settings are written twice (R1), 
   // tests/platform/districtJobWalksSwitch.test.mjs.
   const SHIPPED = {
     stampNewWrites: true, issueDistrictClaim: true, claimRequired: false, requestDistrictFromAccount: true, knownDistrictsFromRecords: false,
-    refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: true, scopeJobWalks: false,
+    refuseInactiveDistrict: false, readDistrictSettings: true, dualWriteDistrictSettings: true, scopeJobWalks: false,
   };
   assert.deepEqual(DISTRICT_TENANCY, SHIPPED);
   assert.ok(Object.isFrozen(DISTRICT_TENANCY));

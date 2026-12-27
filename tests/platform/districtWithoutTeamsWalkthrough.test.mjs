@@ -163,7 +163,7 @@ test('the server refuses what the district does not have, and "Message a family"
     const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
     const outreach = createRequire(path.join(repoRoot, 'functions/index.js'))('./lib/familyOutreach.js');
     const empty = { exists: false, data: () => undefined, docs: [], empty: true, size: 0, forEach: () => {} };
-    const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty }) };
+    const query = { where: () => query, orderBy: () => query, limit: () => query, select: () => query, get: async () => empty, doc: () => ({ get: async () => empty, collection: () => query }) };
     const opened = await outreach.openOutreach({ db: { collection: () => query, getAll: async () => [] }, teacherEmail: 'teacher@example.test', nowMs: Date.UTC(2026, 11, 10, 18) });
     assert.deepEqual(opened.district.channels.map((channel) => channel.id), ['email']);
   } finally {

@@ -48,10 +48,10 @@ const fakeDb = (documents) => {
   const all = (name) => Object.entries(documents)
     .filter(([key]) => key.startsWith(`${name}/`) && !key.slice(name.length + 1).includes('/'))
     .map(([key, data]) => ({ id: key.slice(name.length + 1), data: () => data }));
-  return {
-    reads,
-    collection: (name) => ({
+  const collection = (name) => ({
       doc: (id) => ({
+        // A document beneath a document (a district's own settings, districts/{id}/settings/{name}).
+        collection: (inner) => collection(`${name}/${id}/${inner}`),
         get: async () => {
           reads.push(`${name}/${id}`);
           const data = documents[`${name}/${id}`];
@@ -65,8 +65,8 @@ const fakeDb = (documents) => {
           return { docs: all(name).filter((entry) => (entry.data()?.[field] || []).includes(value)) };
         },
       }),
-    }),
-  };
+  });
+  return { reads, collection };
 };
 
 // A skill the server's evidence calls Secure, not Mastered.

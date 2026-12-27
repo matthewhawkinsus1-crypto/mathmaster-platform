@@ -96,7 +96,7 @@ So a second district's people would not see an error. They would see the built-i
 
 ## The screens read and save a district's own copy
 
-`OWN_SETTINGS` in `src/platform/district/ownSettingsSwitch.js`, **`saveBoth` as shipped** since the first settings release. Off, the build has none of it, and every request is the one made before.
+`OWN_SETTINGS` in `src/platform/district/ownSettingsSwitch.js`, **`readOwn` as shipped** since the second settings release (`saveBoth` in the first). Off, the build has none of it, and every request is the one made before.
 
 | | `off` | `saveBoth` | `readOwn` |
 | --- | --- | --- | --- |
@@ -119,7 +119,7 @@ So a second district's people would not see an error. They would see the built-i
 | R3 and R4 on, `saveBoth` | 651.8 KB | 767.6 KB |
 | R3 and R4 on, `readOwn` | 651.8 KB | 767.5 KB |
 
-**On the server** (`readDistrictSettings`, off): the fall-back to the shared document now serves the first district alone. Any other district with no copy gets the built-in values, and its own saves go to its own copy alone.
+**On the server** (`readDistrictSettings`, on since the second settings release): the fall-back to the shared document now serves the first district alone. Any other district with no copy gets the built-in values, and its own saves go to its own copy alone.
 
 **Readiness line 4** says READY only when the copies are equal and both the server and the screens save both. It compares nothing for another district once both read own copies: that district's settings are not a copy of anything.
 

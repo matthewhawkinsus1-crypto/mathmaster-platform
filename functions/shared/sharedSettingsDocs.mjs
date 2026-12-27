@@ -16,7 +16,7 @@
 // same writes and their options, and the same errors. Nothing a person sees
 // or saves changes.
 //
-// STEP 3, THE SERVER'S HALF (built, behind two switches that are OFF; see
+// STEP 3, THE SERVER'S HALF (behind two switches, both ON as shipped; see
 // STEP 3 below): a district's own copy at `districts/{id}/settings/{name}`
 // (and `districts/{id}/status/{name}` for the three status documents), read
 // first with a fallback to the shared document, and written to both.
@@ -109,8 +109,8 @@ export const districtSettingsPath = (district, name) => {
 };
 
 /**
- * STEP 3 OF THE SETTINGS MOVE, THE SERVER'S HALF (the design's migration steps 2 and 4), behind two switches
- * that are OFF: DISTRICT_TENANCY.readDistrictSettings and DISTRICT_TENANCY.dualWriteDistrictSettings
+ * STEP 3 OF THE SETTINGS MOVE, THE SERVER'S HALF (the design's migration steps 2 and 4), behind two switches,
+ * both ON as shipped: DISTRICT_TENANCY.readDistrictSettings and DISTRICT_TENANCY.dualWriteDistrictSettings
  * (functions/shared/districtTenancy.mjs). Who is asking, and whether the switches are on, is told to this
  * module by the server alone (functions/lib/sharedSettings.js binds it when it loads); the browser never binds
  * it. Unbound, or bound with both switches off, every operation below is exactly today's, call for call.

@@ -50,7 +50,7 @@ import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platfor
 
 export { DISTRICT_FIELD };
 
-/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); the rest are off: a caller needs no claim. */
+/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); the second settings release turns on readDistrictSettings; the rest are off: a caller needs no claim. */
 export const DISTRICT_TENANCY = Object.freeze({
   /** Add `district` to the records the wired writers create. */
   stampNewWrites: true,
@@ -94,8 +94,8 @@ export const DISTRICT_TENANCY = Object.freeze({
    * record checked active in the same release.
    */
   refuseInactiveDistrict: false,
-  /** Server: read a district's own copy of a shared settings document (districts/{id}/settings|status/{name}), falling back to the shared one (settings design, step 2). */
-  readDistrictSettings: false,
+  /** Server: read a district's own copy of a shared settings document (districts/{id}/settings|status/{name}); only the district the shared ones belong to falls back to them (settings design, step 2). On since the second settings release, with the screens' OWN_SETTINGS readOwn. */
+  readDistrictSettings: true,
   /** Server: write a shared settings document to the district's own copy and the shared one in one batch (settings design, step 4, the server's half). */
   dualWriteDistrictSettings: true,
   /**
