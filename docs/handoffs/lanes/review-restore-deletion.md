@@ -17,6 +17,24 @@
 2. **Would your scratch-copy rehearsal show it? Not on a commit without `verify-kept-matches.patch`.** No `--verify` line looks for it, and the purge plan's report does not list those records as kept. With that patch, `--verify` prints under line 3 how many are kept and how many still hold a deleted player's name; it is information and fails nothing.
 3. **The repair** is `scripts/repair-match-recognitions.mjs` (`slice-patches/repair-match-recognitions.patch`): it looks without writing, then rewrites those names to "A deleted student". Run it after the purge is verified.
 
+## 27 December: the set on `main` at `7205e19b4`. This section replaces the patch table below.
+
+**Apply:** `git am slice-patches/restore-deletion-set/*.patch`. End tree `7ecd0cccc873cceea0dac9feb45cda70ddaf10ba`.
+
+| Order | Patch in `slice-patches/restore-deletion-set/` | sha256 (first 12) |
+|---|---|---|
+| 1 | `0001-The-purge-receipt-never-calls-its-account-count-exac.patch` | `61d513ef8b94` |
+| 2 | `0002-A-repair-for-names-an-earlier-deletion-left-on-finis.patch` | `def17e1e65ea` |
+| 3 | `0003-The-account-deletion-certificate-counts-as-deleted-o.patch` | `58b3c909aa1d` |
+
+**Dropped, by name:** `purge-leftover-accounts` and `verify-kept-matches` (on `main`, #927); `district-google-accounts` (on `main`); `live-challenge-name-after-deletion` (superseded: the deletion on `main` now takes the name off finished results and rooms).
+
+**Since the audit's word:** `purge-receipt-exact` and `district-certificate-still-there` applied unchanged. `repair-match-recognitions` was adapted and **the audit has not seen the adapted cut**: the rule it shares moved to `functions/lib/studentLiveChallengeErasure.js` and takes other arguments; its test is now number 48.
+
+**Numbers, 0 fail:** platform 24705; tools 2165; student purge 50; student deletion 78; district export and purge 6; account merge 16; 14 more district, roster-link and outside-id emulator groups; all `tests/integration` on one emulator 859. Both builds, lint and switch ledger clean. No `test(` line removed. The CI plan's content audits were not run.
+
+**Collections new since 22 December** (`accessMoves`, `grades/heldEvidenceEvents`, `grades/questionRepairCopies`, class and teacher teaching settings with their changes, `secureTestQuestions`): no miss found. The first three are seeded in the deletion suite; the rest hold nothing about one student. The district export and purge walk them from the inventory. No scheduled job expires the two that hold answers; they go with the student or the district, as the data map says. `questionRepairs` is a field on the lesson, not a collection.
+
 ## Patches: what applies on what
 
 | Order | Patch in `slice-patches/` | Goes in | sha256 (first 12) | Tree with everything above it |
