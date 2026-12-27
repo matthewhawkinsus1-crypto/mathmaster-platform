@@ -109,10 +109,13 @@ Now it says `NOTHING TO TURN BACK: there is no receipt`. That is right. After th
 **What the terminal can and cannot know.** Nothing records which version of the site an open window runs. So the terminal cannot count old windows. It can see whether anybody used the server just now, and step 4 shows whether an old window saved something without a label. The rest I confirm.
 
 ```
-. ~/mathmaster-flag/names.sh && gcloud logging read "resource.type=\"cloud_run_revision\" AND log_id(\"run.googleapis.com/requests\") AND httpRequest.requestMethod=\"POST\" AND timestamp>=\"$(node -p 'new Date(Date.now()-9e5).toISOString()')\"" --project "$LIVE" --limit 5000 --format="value(resource.labels.service_name)" | sort | uniq -c
+. ~/mathmaster-flag/names.sh && gcloud logging read "resource.type=\"cloud_run_revision\" AND log_id(\"run.googleapis.com/requests\") AND httpRequest.userAgent:\"Mozilla\" AND timestamp>=\"$(node -p 'new Date(Date.now()-9e5).toISOString()')\"" --project "$LIVE" --limit 5000 --format="value(resource.labels.service_name)" | sort | uniq -c
 ```
 
-It lists the functions that ran in the last 15 minutes. The 17 jobs may be there (the list `JOBS` in `night.sh`). **Any other one means that somebody is on: wait 15 minutes and look again.** Two times in a row only jobs: go on.
+It lists what **browsers** asked of the server in the last 15 minutes. The jobs, and the functions that run when a record is saved, are not called by a browser and are not in it.
+
+- **First prove that it sees people:** I load the site and open my classes; two minutes later the command must list something. If it lists nothing, STOP: then it cannot tell, and an empty list later means nothing.
+- Then I close all my windows. 20 minutes later: nothing in the list → go on. Something is there → somebody is on. Look again 15 minutes later. **After three times, STOP** and show me the names of the functions; do not go on waiting.
 
 Then ask me to confirm, and wait for each:
 

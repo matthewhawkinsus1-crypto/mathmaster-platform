@@ -144,12 +144,13 @@ tmux kill-session -t labels4
 
 ```
 . ~/mathmaster-r4/names.sh && git diff --stat "$FUNCS" HEAD -- functions functions-path-admin
+. ~/mathmaster-r4/names.sh && git diff --stat "$OLD" HEAD -- firestore.rules firestore.indexes.json database.rules.json
 . ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --since "$FUNCS" | tee "$NOTES/targets.txt" | grep ' because '
 ```
 
 `FUNCS` is the commit the live functions run. **The difference on this day decides, not a note:**
 
-- The first prints **nothing**, and the second has no line that starts with `functions` → only the website goes:
+- The first two print **nothing**, and the last has no line that starts with `functions` → only the website goes:
 
 ```
 . ~/mathmaster-r4/names.sh && echo 'hosting' > "$NOTES/parts.txt" ; cat "$NOTES/parts.txt"
@@ -161,15 +162,14 @@ tmux kill-session -t labels4
 . ~/mathmaster-r4/names.sh && echo 'indexes,functions,path-admin,rules,hosting' > "$NOTES/parts.txt" ; cat "$NOTES/parts.txt"
 ```
 
-STOP if the second names `database`. If the plan could not be made, STOP: do not guess.
+STOP if any of them names `database`. If the plan could not be made, STOP: do not guess.
 
 ```
-. ~/mathmaster-r4/names.sh && git diff --stat "$OLD" HEAD -- firestore.rules firestore.indexes.json database.rules.json
 . ~/mathmaster-r4/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
 . ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --only "$(cat "$NOTES/parts.txt")" | tee "$NOTES/plan.txt"
 ```
 
-Expect: the first prints **nothing**. If it prints `firestore.rules` or `firestore.indexes.json`: the full order, and the integrator reads the difference first. `Provenance OK`, exit 0. The steps are the parts of `parts.txt`, `hosting` last. `Plan only.`
+**If the rules or the index changed, STOP before this:** the integrator reads the difference first. Expect: `Provenance OK`, exit 0. The steps are the parts of `parts.txt`, `hosting` last. `Plan only.`
 
 ## 5. The count that decides, and my yes
 

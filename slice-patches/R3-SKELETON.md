@@ -117,7 +117,7 @@ Lines 1, 2, 6 (both) and 8 are READY. **Line 7: `platformFlags/districtTenancy d
 
 `FUNCS` is the commit the live functions run. **The difference on this day decides, not a note:**
 
-- The first prints **nothing**, and the second has no line that starts with `functions` → only the rules and the website go, the rules first:
+- The first prints **nothing**, and the last has no line that starts with `functions` → only the rules and the website go, the rules first:
 
 ```
 . ~/mathmaster-r3/names.sh && echo 'rules,hosting' > "$NOTES/parts.txt" ; cat "$NOTES/parts.txt"
@@ -129,7 +129,7 @@ Lines 1, 2, 6 (both) and 8 are READY. **Line 7: `platformFlags/districtTenancy d
 . ~/mathmaster-r3/names.sh && echo 'indexes,functions,path-admin,rules,hosting' > "$NOTES/parts.txt" ; cat "$NOTES/parts.txt"
 ```
 
-STOP if the second names `database`. If the plan could not be made, STOP: do not guess.
+STOP if any of them names `database`. If the plan could not be made, STOP: do not guess.
 
 **b. The rules, and the plan.**
 
