@@ -296,12 +296,11 @@ Main `df50a21a8` with the made-up school's files from the preview branch (`9e240
 
 ## READY ON MAIN
 
-On main `c87620a6588f`, in this order, from `slice-patches/after-1013/` on this branch. The numbers are in its README. The four files of `after-997/` are on main (#1013).
+Nothing yet. Q531 and Q532 are on main (#1014, Q558).
 
-| Path | sha256 | Tree after it | Owner's yes | Audit nine |
-| --- | --- | --- | --- | --- |
-| `NOT-SENT-YET.patch` | `c05df88b6084a75b477368e0ab16c7f7cb0e98a7f4cb0b1621924e65f8508b53` | `544f092deccde073ea16c5c769585da115a33320` | Q531 for the words; none yet to merge | TAKE, nothing owed |
-| `PRACTICE-NOT-CHECKED.patch` | `8e473babdff87a0c60a8cf8c8cf8795a5780038e9328aac257aa72c0b800e998` | `cb1e949614a71f757ae859605b493cdebfa0fc43` | Q532 for the sentence; none yet for the label "Not checked" or to merge | TAKE, nothing owed |
+## Claim, 27 December 2026 (main `7205e19b49f0`)
+
+The approved work of #970, #971, #972, #947 and #987, cut again, as the integrator asked. Built; `slice-patches/december-24/README.md` has the numbers. The long checks are running; audit six reads it after them.
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
@@ -311,10 +310,8 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, on main (#1013, Q530).** The words are Q463's. It no longer waits for row 37: the two go together.
 3. **Row 241, REFUSED-SETTINGS-IN-WORDS, on main (#1013, Q530).** The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
 4. **BELL-SCHEDULE-SAYS-NOT-SAVED, on main (#1013, Q530).** A refused "Save A/B Schedule" said nothing, so the new times looked saved.
-5. **A save that waits for the internet says so (Q531, words approved), built, audit nine TAKE for the code: `after-1013/NOT-SENT-YET.patch`.** On main. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
-6. **My Math Path, when the check of what is published fails (Q532, sentence approved), built, audit nine TAKE: `after-1013/PRACTICE-NOT-CHECKED.patch`.** After file 5.
+5. **A save that waits for the internet says so (Q531, words approved), on main (#1014).** On main. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
+6. **My Math Path, when the check of what is published fails (Q532, sentence approved), on main (#1014).** After file 5.
 ## For the owner
 
-Q530, Q531 and Q532 were answered on 25 December. The merges of the last two are each a later yes. One new question, for the same yes as Q532's merge:
-
-- **The label "Not checked".** On My Math Path's map each skill has a short label. When MathMaster could not check which practice is ready, it said "Coming soon", which is untrue then. I recommend "Not checked". It is built that way.
+Nothing open.

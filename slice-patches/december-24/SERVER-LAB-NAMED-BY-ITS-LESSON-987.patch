@@ -1,0 +1,686 @@
+From 6c5e1efc79309dd64c3873818a1a0800b998c143 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 10:48:50 +0000
+Subject: [PATCH] A modeling lab is graded only for the lesson that names it
+
+From #987, on the main of 27 December. A server change. Approved by the owner: Q431; its functions release is a separate yes, after the read-only count.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../functions/mathPathFunctions.js.json       |   2 +
+ .../functions/shared/lessonNamesLab.mjs.json  |   3 +
+ ...-is-graded-for-the-lesson-that-names-it.md |  17 +++
+ functions/mathPathFunctions.js                |   5 +
+ functions/shared/lessonNamesLab.mjs           |  27 ++++
+ scripts/count-labs-not-named-by-lesson.mjs    |  57 +++++++++
+ scripts/lib/labsNotNamedByLesson.mjs          |  98 ++++++++++++++
+ .../callableIsolationCases.mjs                |   2 +-
+ .../callableIsolationWorld.mjs                |  14 +-
+ .../integration/modelingLabAttempts.test.mjs  |  77 ++++++++++-
+ .../platform/districtWrappedMathPath.test.mjs |   5 +-
+ tests/platform/labsNotNamedByLesson.test.mjs  | 120 ++++++++++++++++++
+ tests/platform/lessonNamesLab.test.mjs        |  65 ++++++++++
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ 14 files changed, 488 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/lessonNamesLab.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/a-lab-is-graded-for-the-lesson-that-names-it.md
+ create mode 100644 functions/shared/lessonNamesLab.mjs
+ create mode 100644 scripts/count-labs-not-named-by-lesson.mjs
+ create mode 100644 scripts/lib/labsNotNamedByLesson.mjs
+ create mode 100644 tests/platform/labsNotNamedByLesson.test.mjs
+ create mode 100644 tests/platform/lessonNamesLab.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index 18cfff19e..a216e79ee 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -17,6 +17,7 @@
+ {"key":"6c97959e4100454f","at":"+1150,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"},
+ {"key":"718716aee84c96f0","at":"+42","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
++{"key":"7bbbcd167d5edb2a","at":"+3537","box":"d","what":"A modeling lab is graded only for the lesson that names it (notes/a-lab-is-graded-for-the-lesson-that-names-it.md): the callable also asks that a question of the lesson carries the lab's id, after the audience check. A lab opened from its lesson is graded as before. Tests: tests/platform/lessonNamesLab.test.mjs, tests/integration/modelingLabAttempts.test.mjs."},
+ {"key":"858c6e81d1a8e49d","at":"+370,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"87960fcc507dcfc4","at":"+988,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"92f340791b34f2d6","at":"+3705,3","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
+@@ -26,6 +27,7 @@
+ {"key":"a28f5e131e1313ae","at":"+281,4","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"a398d5803f40f38f","at":"+16,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"a6c961f3d5c4662f","at":"+3072,0","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"a9856d6e7296b982","at":"+3563,4","box":"d","what":"A modeling lab is graded only for the lesson that names it (notes/a-lab-is-graded-for-the-lesson-that-names-it.md): the callable also asks that a question of the lesson carries the lab's id, after the audience check. A lab opened from its lesson is graded as before. Tests: tests/platform/lessonNamesLab.test.mjs, tests/integration/modelingLabAttempts.test.mjs."},
+ {"key":"aadad7b1b4fba36a","at":"+3713,3","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"acf38bd195f8e229","at":"+265,22","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"b647c5379e377766","at":"+1605","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonNamesLab.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonNamesLab.mjs.json
+new file mode 100644
+index 000000000..6cbbf45ea
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lessonNamesLab.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"32af80053e962535","at":"+1,27 (added)","box":"d","what":"A modeling lab is graded only for the lesson that names it (notes/a-lab-is-graded-for-the-lesson-that-names-it.md): the callable also asks that a question of the lesson carries the lab's id, after the audience check. A lab opened from its lesson is graded as before. Tests: tests/platform/lessonNamesLab.test.mjs, tests/integration/modelingLabAttempts.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/notes/a-lab-is-graded-for-the-lesson-that-names-it.md b/docs/plans/switch-ledger/notes/a-lab-is-graded-for-the-lesson-that-names-it.md
+new file mode 100644
+index 000000000..050272135
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/a-lab-is-graded-for-the-lesson-that-names-it.md
+@@ -0,0 +1,17 @@
++# A lab is graded only for the lesson that names it
++
++**What changed.** `submitModelingLab` already asked two things before grading a modeling lab: that the lab's private criteria name the lesson the student sent, and that the student is in that lesson's audience. It now asks a third: that a question of that lesson carries the lab's id. If none does, it refuses with "The modeling lab is not attached to this assignment." and grades and writes nothing.
++
++**Why.** A publish writes the lab's id in two places in one commit: on the lesson's lab question and on the criteria. The callable read only the second. The lesson is the record the teacher sees and edits, so it is the one that should decide which labs it has.
++
++**What a person sees.** Nothing, for a lab opened from its lesson: the browser sends the id it read from the lesson's own question (`src/QuestionEngine.jsx`, `src/services/modelingLabService.js`), which is the id the publish wrote on both records. The refusal is reached only by a request that names a lab the lesson does not carry.
++
++**Order.** The new question is asked after the audience check, so a student the lesson is not assigned to is told what they were always told (the isolation suite's tables are unchanged and pass as they are).
++
++**Where.** `functions/shared/lessonNamesLab.mjs` (the question, with its tests in `tests/platform/lessonNamesLab.test.mjs`), one line in `functions/mathPathFunctions.js`, and cases in `tests/integration/modelingLabAttempts.test.mjs` run on the emulator. Three fixtures gave a lesson a lab without naming it and now name it: `tests/platform/districtWrappedMathPath.test.mjs`, `tests/integration/modelingLabAttempts.test.mjs`, and the isolation world, where the lab now has a lesson of its own (`callableIsolationWorld.mjs`, `callableIsolationCases.mjs`).
++
++**A count the owner can take first.** `scripts/count-labs-not-named-by-lesson.mjs` reads the lessons and the criteria and prints numbers only: the lab questions that agree with their criteria (graded as before), the ones refused today already (no criteria on record, or criteria that name another lesson), and the criteria records no question of their lesson names, which are the only records the new refusal applies to. It has no write in it (`tests/platform/labsNotNamedByLesson.test.mjs` runs it against a store that throws on any write), reads only `assignmentId` from the criteria, and goes through the one opener like every operator tool:
++
++    node scripts/count-labs-not-named-by-lesson.mjs --project <project-id> --confirm-project <project-id> [--out <new-directory>]
++
++**Not run for this change.** The count has been run only against the local emulator with made-up lessons. Nothing was counted in any real project, so how the stored lessons stand is not known from here. A publish cannot produce a lesson and criteria that disagree; a hand edit could.
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index adfd0e0b6..e90b22468 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -3623,6 +3623,7 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
+     .doc(mathPath.opaqueId("labsub", studentId, assignmentId, labId, attemptSubmissionId));
+   const overrideRef = await studentOverrideRef(db, studentId, assignmentId);
+   const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
++  const { lessonNamesLab } = await import("./shared/lessonNamesLab.mjs");
+   const stamp = await districtStampFor(request.auth);
+ 
+   const result = await db.runTransaction(async (transaction) => {
+@@ -3649,6 +3650,10 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
+     if (!studentMatchesAssignmentAudience({ assignment, classId: authoritativeStudentClassId(studentData), gradeData: studentData, assignmentId })) {
+       throw new HttpsError("permission-denied", "This modeling lab is not assigned to your MathMaster class.");
+     }
++    // The criteria name the lesson; the lesson must name the criteria too. Criteria no question of the
++    // lesson carries were not published with it, and grade nothing. Asked after the audience, so a
++    // student the lesson is not assigned to is told what they were always told.
++    if (!lessonNamesLab(assignment, labId)) throw new HttpsError("failed-precondition", "The modeling lab is not attached to this assignment.");
+     const now = Date.now();
+     const finalCloseAtMs = assignmentFinalCloseAt(assignment, null, studentId, studentData.profile || null, { privateOverride: privateOverrideFrom(overrideSnapshot) });
+     if (finalCloseAtMs !== null && now > Number(finalCloseAtMs)) {
+diff --git a/functions/shared/lessonNamesLab.mjs b/functions/shared/lessonNamesLab.mjs
+new file mode 100644
+index 000000000..09ea2e77d
+--- /dev/null
++++ b/functions/shared/lessonNamesLab.mjs
+@@ -0,0 +1,27 @@
++// DOES A QUESTION OF THIS LESSON NAME THIS LAB?
++//
++// A modeling lab is graded from private criteria kept apart from the lesson
++// (modelingLabDefinitions). The criteria say which lesson they belong to, but
++// the lesson must say so too: a question of the lesson carries the lab's id.
++// The publish writes both in one commit. Criteria written some other way,
++// naming a lesson none of whose questions names them, are not that lesson's.
++//
++// A lesson keeps its questions in its sections (today's format) or in one
++// flat list (the older one); both are read. Pure: no clock, no storage.
++
++const text = (value) => (typeof value === 'string' ? value.trim() : '');
++const list = (value) => (Array.isArray(value) ? value : []);
++
++/** The lab a question names, or '' when it names none. */
++export const labIdOf = (question) => text(question?.labDefinition?.labId) || text(question?.labId);
++
++export const lessonQuestions = (lesson) => [
++  ...list(lesson?.sections).flatMap((section) => list(section?.questions)),
++  ...list(lesson?.questions),
++];
++
++export const lessonNamesLab = (lesson, labId) => {
++  const wanted = text(labId);
++  if (!wanted) return false;
++  return lessonQuestions(lesson).some((question) => labIdOf(question) === wanted);
++};
+diff --git a/scripts/count-labs-not-named-by-lesson.mjs b/scripts/count-labs-not-named-by-lesson.mjs
+new file mode 100644
+index 000000000..f8a5d506e
+--- /dev/null
++++ b/scripts/count-labs-not-named-by-lesson.mjs
+@@ -0,0 +1,57 @@
++#!/usr/bin/env node
++/*
++ * COUNT the modeling labs whose lesson and private criteria do not agree. READS ONLY: it changes nothing.
++ *
++ * A lab is graded only for the lesson that names it (docs/plans/switch-ledger/notes/a-lab-is-graded-for-the-lesson-that-names-it.md).
++ * This says, in numbers, how the stored lessons and criteria stand: which lab questions are graded as before, which
++ * are refused today already, and how many criteria records no question of their lesson names
++ * (scripts/lib/labsNotNamedByLesson.mjs says what is read and how each is counted).
++ *
++ *   node scripts/count-labs-not-named-by-lesson.mjs --project <project-id> --confirm-project <project-id> [--out <new-directory>]
++ *
++ * --out writes the ids behind each number to a private file there (0600). Without it, numbers only, and nothing is written.
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { decideBackend, keepOutputPrivate, openDatabase, outputPlaceProblem, readArguments } from './lib/districtDataCli.mjs';
++import { countLabsAndLessons, countLines } from './lib/labsNotNamedByLesson.mjs';
++
++const OUT_FILE = 'labs-not-named-by-lesson.json';
++const args = readArguments(process.argv.slice(2), { flags: [], values: ['--project', '--confirm-project', '--out'] });
++const project = args.values['--project'] ?? '';
++const out = args.values['--out'];
++const problems = [...args.problems];
++keepOutputPrivate();
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (out && outputPlaceProblem(out)) problems.push(outputPlaceProblem(out));
++if (out && fs.existsSync(out) && fs.readdirSync(out).length) problems.push('--out is not empty: give a new directory.');
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/count-labs-not-named-by-lesson.mjs.');
++  process.exit(2);
++}
++
++const decision = decideBackend({ project, services: ['firestore'] });
++if (decision.problems.length) {
++  decision.problems.forEach((problem) => console.error(problem));
++  process.exit(2);
++}
++
++try {
++  // The opener says which backend it is, before anything is read.
++  const { db } = openDatabase(project);
++  const found = await countLabsAndLessons({ db });
++  console.log('COUNT (read only: no lesson, criteria or student record was changed).');
++  countLines(found).forEach((line) => console.log(line));
++  if (out) {
++    fs.mkdirSync(out, { recursive: true, mode: 0o700 });
++    fs.writeFileSync(path.join(out, OUT_FILE), `${JSON.stringify(found, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
++    console.log(`The ids behind each number are in ${path.join(out, OUT_FILE)} (private).`);
++  }
++} catch (error) {
++  console.error(`Stopped: ${String(error?.message ?? error).split('\n')[0].slice(0, 300)}`);
++  process.exit(1);
++}
+diff --git a/scripts/lib/labsNotNamedByLesson.mjs b/scripts/lib/labsNotNamedByLesson.mjs
+new file mode 100644
+index 000000000..91c562954
+--- /dev/null
++++ b/scripts/lib/labsNotNamedByLesson.mjs
+@@ -0,0 +1,98 @@
++// LESSONS AND THEIR MODELING LABS: DO THE TWO RECORDS AGREE? Counting only.
++//
++// A publish writes a lab's id in two places: on the lesson's lab question and
++// on the lab's private criteria (modelingLabDefinitions/{labId}, which name
++// the lesson in `assignmentId`). submitModelingLab grades a lab only when the
++// two agree (functions/shared/lessonNamesLab.mjs). This reads both sides and
++// counts where they do not. It reads; it has no write anywhere.
++//
++// READS. `modelingLabDefinitions` (the field `assignmentId` only: never the
++// criteria themselves) and `assignments` (the fields in LESSON_FIELDS).
++// RETURNS numbers, and the ids behind each number for a private file.
++
++import { labIdOf, lessonQuestions } from '../../functions/shared/lessonNamesLab.mjs';
++
++export const LAB_FIELDS = Object.freeze(['assignmentId']);
++export const LESSON_FIELDS = Object.freeze(['schemaVersion', 'archived', 'sections', 'questions']);
++export const PAGE_SIZE = 200;
++
++async function* pagedDocuments(query, pageSize) {
++  let last = null;
++  for (;;) {
++    let page = query.limit(pageSize);
++    if (last) page = page.startAfter(last);
++    // eslint-disable-next-line no-await-in-loop
++    const snapshot = await page.get();
++    for (const doc of snapshot.docs) yield doc;
++    if (snapshot.docs.length < pageSize) return;
++    last = snapshot.docs[snapshot.docs.length - 1];
++  }
++}
++
++const text = (value) => (typeof value === 'string' ? value.trim() : '');
++
++export const countLabsAndLessons = async ({ db, pageSize = PAGE_SIZE, documentIdField = '__name__' } = {}) => {
++  // Which lesson each lab's criteria name.
++  const lessonOfLab = new Map();
++  for await (const doc of pagedDocuments(db.collection('modelingLabDefinitions').orderBy(documentIdField).select(...LAB_FIELDS), pageSize)) {
++    lessonOfLab.set(doc.id, text(doc.data()?.assignmentId));
++  }
++
++  const totals = {
++    criteriaRead: lessonOfLab.size,
++    lessonsRead: 0,
++    lessonsWithALabQuestion: 0,
++    labQuestions: 0,
++    // A lab question, by what its lab's criteria say.
++    labQuestionsGradedAsBefore: 0,
++    labQuestionsWithNoCriteria: 0,
++    labQuestionsWhoseCriteriaNameAnotherLesson: 0,
++    lessonsWithALabThatCannotBeGraded: 0,
++    // Criteria, by what their lesson says.
++    criteriaNamedByTheirLesson: 0,
++    criteriaNotNamedByTheirLesson: 0,
++    criteriaWhoseLessonIsMissing: 0,
++    criteriaNamingNoLesson: 0,
++  };
++  const ids = { lessonsWithALabThatCannotBeGraded: [], labQuestionsWithNoCriteria: [], labQuestionsWhoseCriteriaNameAnotherLesson: [], criteriaNotNamedByTheirLesson: [], criteriaWhoseLessonIsMissing: [], criteriaNamingNoLesson: [] };
++
++  const lessonsSeen = new Set();
++  const namedBy = new Map(); // labId -> the lessons a question of which names it
++  for await (const doc of pagedDocuments(db.collection('assignments').orderBy(documentIdField).select(...LESSON_FIELDS), pageSize)) {
++    totals.lessonsRead += 1;
++    lessonsSeen.add(doc.id);
++    const labIds = lessonQuestions(doc.data() || {}).map(labIdOf).filter(Boolean);
++    if (!labIds.length) continue;
++    totals.lessonsWithALabQuestion += 1;
++    let broken = false;
++    labIds.forEach((labId) => {
++      totals.labQuestions += 1;
++      if (!namedBy.has(labId)) namedBy.set(labId, new Set());
++      namedBy.get(labId).add(doc.id);
++      if (!lessonOfLab.has(labId)) {
++        totals.labQuestionsWithNoCriteria += 1; ids.labQuestionsWithNoCriteria.push({ lessonId: doc.id, labId }); broken = true;
++      } else if (lessonOfLab.get(labId) !== doc.id) {
++        totals.labQuestionsWhoseCriteriaNameAnotherLesson += 1; ids.labQuestionsWhoseCriteriaNameAnotherLesson.push({ lessonId: doc.id, labId, criteriaName: lessonOfLab.get(labId) }); broken = true;
++      } else totals.labQuestionsGradedAsBefore += 1;
++    });
++    if (broken) { totals.lessonsWithALabThatCannotBeGraded += 1; ids.lessonsWithALabThatCannotBeGraded.push(doc.id); }
++  }
++
++  [...lessonOfLab].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).forEach(([labId, lessonId]) => {
++    if (!lessonId) { totals.criteriaNamingNoLesson += 1; ids.criteriaNamingNoLesson.push(labId); return; }
++    if (!lessonsSeen.has(lessonId)) { totals.criteriaWhoseLessonIsMissing += 1; ids.criteriaWhoseLessonIsMissing.push({ labId, lessonId }); return; }
++    if (namedBy.get(labId)?.has(lessonId)) { totals.criteriaNamedByTheirLesson += 1; return; }
++    totals.criteriaNotNamedByTheirLesson += 1; ids.criteriaNotNamedByTheirLesson.push({ labId, lessonId });
++  });
++  return { tool: 'count-labs-not-named-by-lesson', readOnly: true, totals, ids };
++};
++
++/** The lines printed: numbers only, never an id. */
++export const countLines = ({ totals }) => [
++  `${totals.lessonsRead} lesson(s) read; ${totals.lessonsWithALabQuestion} have a modeling lab question (${totals.labQuestions} lab question(s) in all).`,
++  `${totals.labQuestionsGradedAsBefore} lab question(s) agree with their criteria: graded as before.`,
++  `${totals.labQuestionsWithNoCriteria} lab question(s) name a lab with no criteria on record, and ${totals.labQuestionsWhoseCriteriaNameAnotherLesson} name a lab whose criteria name another lesson: these are refused today already (${totals.lessonsWithALabThatCannotBeGraded} lesson(s)).`,
++  `${totals.criteriaRead} criteria record(s) read; ${totals.criteriaNamedByTheirLesson} are named by a question of their lesson.`,
++  `${totals.criteriaNotNamedByTheirLesson} criteria record(s) name a lesson none of whose questions names them: the only records the new refusal applies to. No lesson of its own sends a student to one.`,
++  `${totals.criteriaWhoseLessonIsMissing} criteria record(s) name a lesson that is not there, and ${totals.criteriaNamingNoLesson} name none: refused today already.`,
++];
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index f665af6a3..8106ab1ae 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -380,7 +380,7 @@ export const CALLABLES = Object.freeze({
+   submitModelingLab: { module: 'mathPathFunctions.js', ...drive({
+     takes: ['assignmentId', 'labId'],
+     data: (A) => ({
+-      assignmentId: A.assignment, labId: A.lab, submissionId: 'iso-lab-0001',
++      assignmentId: A.labLesson, labId: A.lab, submissionId: 'iso-lab-0001',
+       submission: { studentHypothesis: 'm is 2', trialHistory: [{ parameters: { m: 2 } }], finalParameterValues: { m: 2 }, studentJustification: 'The line rises 2 for each 1.' },
+     }),
+   }) },
+diff --git a/tests/integration/callableIsolation/callableIsolationWorld.mjs b/tests/integration/callableIsolation/callableIsolationWorld.mjs
+index 07065dd58..63830203c 100644
+--- a/tests/integration/callableIsolation/callableIsolationWorld.mjs
++++ b/tests/integration/callableIsolation/callableIsolationWorld.mjs
+@@ -61,6 +61,8 @@ export const A = Object.freeze({
+   // A's student's finished Math Path session, and a modeling lab of A's assignment.
+   pathSession: 'iso-a-path-session',
+   lab: 'iso-a-lab',
++  // The lesson the lab belongs to: its lab question names the lab, as a publish stores the two.
++  labLesson: 'iso-a-lab-lesson',
+   // A's second teacher (never signed in: no uid), a student to be deleted, a duplicate of A's student, and a join code.
+   secondTeacherEmail: 'teacher.beta@district-a.test',
+   doomedStudent: 'iso-a-doomed',
+@@ -259,8 +261,18 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(),
+     studentId: A.student, sessionId: A.pathSession, status: 'completed', target: { alignmentKey: 'texas:A.2A' },
+     summary: { completedQuestions: 2, correctQuestions: 1, independentSuccesses: 1 }, startedAt: at(nowMs - 7200000), completedAt: at(nowMs - 3600000),
+   })],
++  // A lab no question of its lesson names is graded for nobody (submitModelingLab), so the lab has a lesson
++  // of its own that names it. A's main lesson is left as it was: the content upgrade is driven on it.
++  [`assignments/${A.labLesson}`, stampA({
++    schemaVersion: 5, title: 'District A Fractions lab', assignment: { title: 'District A Fractions lab', courseId: 'algebra1' },
++    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail, assignedClassIds: [A.class], status: 'published', activityRole: 'lesson',
++    sections: [{ id: 'practice', role: 'practice', title: 'Practice', questions: [
++      { questionId: 'lab1', type: 'modelingLab', prompt: 'Find the slope the line needs.', labDefinition: { labId: A.lab, title: 'District A Fractions lab' } },
++    ] }],
++    createdAt: at(nowMs - 86400000), publishedAt: at(nowMs - 86400000),
++  })],
+   [`modelingLabDefinitions/${A.lab}`, stampA({
+-    assignmentId: A.assignment, title: 'District A Fractions lab', parameters: [{ id: 'm', label: 'm', min: 0, max: 10, step: 1 }],
++    assignmentId: A.labLesson, title: 'District A Fractions lab', parameters: [{ id: 'm', label: 'm', min: 0, max: 10, step: 1 }],
+     evaluation: { targetParameters: { m: 2 } }, teksAlignments: ['A.2A'], rubric: {},
+   })],
+   [`weeklyPathClassroomConfig/${A.class}`, stampA({ classId: A.class, enabled: true, maxPoints: 50 })],
+diff --git a/tests/integration/modelingLabAttempts.test.mjs b/tests/integration/modelingLabAttempts.test.mjs
+index b6de8ad39..c59ed5789 100644
+--- a/tests/integration/modelingLabAttempts.test.mjs
++++ b/tests/integration/modelingLabAttempts.test.mjs
+@@ -16,6 +16,9 @@
+ //     the one ingestion reads for the submissionId the callable returned;
+ //   * a closed assignment, and one not assigned to the student's class, are
+ //     refused before anything is written;
++//   * criteria that name a lesson none of whose questions names them are
++//     refused, and nothing is written (the lesson and the criteria must name
++//     each other, as one publish writes them);
+ //   * the model-accuracy rubric line is returned only on the final attempt or
+ //     a mastered one, while the marker always keeps the whole evaluation.
+ //
+@@ -49,7 +52,15 @@ const labDefinition = (assignmentId) => ({
+   teksAlignments: [],
+ });
+ 
+-async function seed(name, { classIds = [CLASS_ID], dueAt = iso(Date.now() + 7 * DAY) } = {}) {
++// The lesson as a publish stores it: its lab question, in a section, carries the id the private criteria
++// are stored under. `questions` builds the lesson's questions from that id, for the cases that store it
++// another way.
++const inASection = (labId) => ({ schemaVersion: 5, sections: [
++  { id: 'warmup', role: 'warmup', questions: [{ questionId: 'w1', type: 'literal' }] },
++  { id: 'classwork', role: 'classwork', questions: [{ questionId: 'c1', type: 'modelingLab', labDefinition: { labId, title: 'Spring constant' } }] },
++] });
++
++async function seed(name, { classIds = [CLASS_ID], dueAt = iso(Date.now() + 7 * DAY), questions = inASection } = {}) {
+   const assignmentId = `${P}${name}`;
+   const studentId = `${P}${name}-student`;
+   const labId = `${LAB_ID}-${name}`;
+@@ -58,6 +69,7 @@ async function seed(name, { classIds = [CLASS_ID], dueAt = iso(Date.now() + 7 *
+     assignedClassIds: classIds,
+     releaseAt: iso(Date.now() - DAY),
+     dueAt,
++    ...questions(labId),
+   });
+   await db.collection('modelingLabDefinitions').doc(labId).set({ ...labDefinition(assignmentId), labId });
+   await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: 'Lab Period' });
+@@ -157,3 +169,66 @@ test('an assignment not assigned to the student\'s class is refused', async () =
+   const outcome = await refusal(submit(ids, 'other-1'));
+   assert.equal(outcome?.code, 'permission-denied');
+ });
++
++const NOT_ATTACHED = /The modeling lab is not attached to this assignment\./;
++const nothingWrittenFor = async ({ studentId }) => {
++  const markers = await db.collection('modelingLabSubmissions').where('studentId', '==', studentId).get();
++  const events = await db.collection('grades').doc(studentId).collection('evidenceEvents').get();
++  assert.equal(markers.size, 0, 'no marker and no attempt ledger');
++  assert.equal(events.size, 0, 'no evidence');
++};
++
++test('criteria no question of the lesson names are refused, and nothing is written', async () => {
++  // The lesson's own lab grades; then criteria are stored beside it, naming the same lesson, under an
++  // id the lesson does not carry.
++  const ids = await seed('unnamed');
++  const unnamedLabId = `${LAB_ID}-not-in-the-lesson`;
++  await db.collection('modelingLabDefinitions').doc(unnamedLabId).set({ ...labDefinition(ids.assignmentId), labId: unnamedLabId, evaluation: { targetParameters: { k: 0 } } });
++  const outcome = await refusal(submit({ ...ids, labId: unnamedLabId }, 'unnamed-1', 0));
++  assert.equal(outcome?.code, 'failed-precondition');
++  assert.match(outcome.message, NOT_ATTACHED);
++  await nothingWrittenFor(ids);
++  // The lesson's own lab is untouched by the other.
++  assert.equal((await submit(ids, 'own-1', 5)).evaluation.isMastered, true);
++});
++
++for (const [what, questions] of [
++  ['no questions at all', () => ({})],
++  ['a lab question that carries another lab\'s id', (labId) => inASection(`${labId}-other`)],
++  ['a lab question with no id', () => ({ schemaVersion: 5, sections: [{ id: 'classwork', questions: [{ questionId: 'c1', type: 'modelingLab', labDefinition: { title: 'Spring constant' } }] }] })],
++  ['the id only in the lesson\'s title', (labId) => ({ description: labId, sections: [{ id: 'classwork', title: labId, questions: [{ questionId: labId, type: 'literal', prompt: labId }] }] })],
++  ['sections that are not a list', (labId) => ({ sections: { classwork: { questions: [{ labDefinition: { labId } }] } } })],
++]) {
++  test(`a lesson with ${what} does not grade the lab`, async () => {
++    const ids = await seed(`unnamed-${what.replace(/[^a-z]+/g, '-')}`, { questions });
++    const outcome = await refusal(submit(ids, 'unnamed-1', 5));
++    assert.equal(outcome?.code, 'failed-precondition');
++    assert.match(outcome.message, NOT_ATTACHED);
++    await nothingWrittenFor(ids);
++  });
++}
++
++for (const [what, questions] of [
++  ['in the older flat list', (labId) => ({ questions: [{ questionId: 'q1', type: 'literal' }, { questionId: 'q2', type: 'modelingLab', labDefinition: { labId } }] })],
++  ['by a bare labId on the question', (labId) => ({ schemaVersion: 5, sections: [{ id: 'practice', role: 'practice', questions: [{ questionId: 'p1', type: 'modelingLab', labId }] }] })],
++  ['in a later section, among other labs', (labId) => ({ schemaVersion: 5, sections: [
++    { id: 'classwork', questions: [{ questionId: 'c1', type: 'modelingLab', labDefinition: { labId: `${labId}-first` } }] },
++    { id: 'practice', questions: [{ questionId: 'p1', type: 'literal' }, { questionId: 'p2', type: 'modelingLab', labDefinition: { labId } }] },
++  ] })],
++]) {
++  test(`a lesson that names the lab ${what} grades it`, async () => {
++    const ids = await seed(`named-${what.replace(/[^a-z]+/g, '-')}`, { questions });
++    const result = await submit(ids, 'named-1', 5);
++    assert.equal(result.attemptNumber, 1);
++    assert.equal(result.evaluation.isMastered, true);
++  });
++}
++
++test('a student outside the lesson\'s classes is refused as before, whether or not the lesson names the lab', async () => {
++  for (const [name, questions] of [['outside-named', inASection], ['outside-unnamed', () => ({})]]) {
++    const ids = await seed(name, { classIds: [OTHER_CLASS_ID], questions });
++    const outcome = await refusal(submit(ids, 'outside-1'));
++    assert.equal(outcome?.code, 'permission-denied', name);
++    await nothingWrittenFor(ids);
++  }
++});
+diff --git a/tests/platform/districtWrappedMathPath.test.mjs b/tests/platform/districtWrappedMathPath.test.mjs
+index 73c70109c..51b46e843 100644
+--- a/tests/platform/districtWrappedMathPath.test.mjs
++++ b/tests/platform/districtWrappedMathPath.test.mjs
+@@ -190,10 +190,11 @@ test('mathPathFunctions: every writer, driven to a write, wrapped, behaves exact
+   const sessions = ['A.2A', 'A.2B', 'A.2C', 'A.3A'].map((teksCode) => ({ teksCode, purpose: 'practice' }));
+   await prove('resolveWeeklyPathGoalSnapshot', ADA, { goal: { weekKey: WEEK, dueAt: Date.parse('2026-12-05T05:59:00.000Z'), courseId: 'algebra1', sessions } }, BASE);
+   await prove('setMyCcmrPlan', ADA, { goals: ['tsia2'] }, BASE);
+-  // A modeling lab attached to an open assignment of the class, three distinct trials.
++  // A modeling lab attached to an open assignment of the class, three distinct trials. The lesson's lab
++  // question names the lab, as a publish stores it: the callable grades no lab a lesson does not name.
+   const withLab = {
+     ...BASE,
+-    'assignments/a1': { schemaVersion: 5, title: 'Lab', assignedClassIds: ['c1'], revision: 1, dueAt: new Date(NOW + 86_400_000).toISOString(), sections: [] },
++    'assignments/a1': { schemaVersion: 5, title: 'Lab', assignedClassIds: ['c1'], revision: 1, dueAt: new Date(NOW + 86_400_000).toISOString(), sections: [{ id: 'classwork', role: 'classwork', questions: [{ questionId: 'lab-q1', type: 'modelingLab', labDefinition: { labId: 'lab-1' } }] }] },
+     'modelingLabDefinitions/lab-1': { ...normalizeLabDefinition(LAB, { includeEvaluation: true }), assignmentId: 'a1' },
+   };
+   await prove('submitModelingLab', ADA, {
+diff --git a/tests/platform/labsNotNamedByLesson.test.mjs b/tests/platform/labsNotNamedByLesson.test.mjs
+new file mode 100644
+index 000000000..0566a1aaa
+--- /dev/null
++++ b/tests/platform/labsNotNamedByLesson.test.mjs
+@@ -0,0 +1,120 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { LAB_FIELDS, LESSON_FIELDS, countLabsAndLessons, countLines } from '../../scripts/lib/labsNotNamedByLesson.mjs';
++import { readOnlyStore } from './helpers/readOnlyFirestore.mjs';
++
++/*
++ * The read-only count of modeling labs whose lesson and criteria do not agree
++ * (scripts/count-labs-not-named-by-lesson.mjs). Proven here, against a store
++ * that throws on any write:
++ *   - each lab question and each criteria record lands in exactly one count;
++ *   - only `assignmentId` is read from the criteria (never the criteria
++ *     themselves), and only the masked fields from a lesson;
++ *   - nothing is written, and no id reaches the printed lines;
++ *   - the script has no write in it.
++ */
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const lab = (labId) => ({ questionId: `q-${labId}`, type: 'modelingLab', labDefinition: { labId } });
++
++const seeded = () => readOnlyStore(new Map([
++  // Agrees: a section's question names lab-a, whose criteria name L1.
++  ['assignments/L1', { schemaVersion: 5, title: 'SECRET TITLE', sections: [{ id: 's', questions: [lab('lab-a'), { questionId: 'plain' }] }], studentOverrides: { s1: {} } }],
++  // The older flat list: one that agrees (a bare labId on the question), one with no criteria.
++  ['assignments/L2', { questions: [{ questionId: 'q', labId: ' lab-b ' }, lab('lab-missing')] }],
++  // A copy: its question names lab-a, whose criteria name L1, not L3.
++  ['assignments/L3', { schemaVersion: 5, sections: [{ id: 's', questions: [lab('lab-a')] }] }],
++  // No lab question; criteria name it all the same.
++  ['assignments/L4', { schemaVersion: 5, sections: [{ id: 's', questions: [{ questionId: 'plain' }] }] }],
++  ['modelingLabDefinitions/lab-a', { assignmentId: 'L1', evaluation: { targetParameters: { m: 2 } } }],
++  ['modelingLabDefinitions/lab-b', { assignmentId: 'L2', rubric: { secret: true } }],
++  ['modelingLabDefinitions/lab-stray', { assignmentId: 'L4' }],
++  ['modelingLabDefinitions/lab-orphan', { assignmentId: 'gone' }],
++  ['modelingLabDefinitions/lab-none', { title: 'x' }],
++  ['grades/s1', { gradesByAssignment: { L1: {} } }],
++]));
++
++test('each lab question and each criteria record lands in exactly one count', async () => {
++  const { db } = seeded();
++  const { totals, ids, readOnly } = await countLabsAndLessons({ db, pageSize: 2 });
++  assert.equal(readOnly, true);
++  assert.deepEqual(totals, {
++    criteriaRead: 5,
++    lessonsRead: 4,
++    lessonsWithALabQuestion: 3,
++    labQuestions: 4,
++    labQuestionsGradedAsBefore: 2,
++    labQuestionsWithNoCriteria: 1,
++    labQuestionsWhoseCriteriaNameAnotherLesson: 1,
++    lessonsWithALabThatCannotBeGraded: 2,
++    criteriaNamedByTheirLesson: 2,
++    criteriaNotNamedByTheirLesson: 1,
++    criteriaWhoseLessonIsMissing: 1,
++    criteriaNamingNoLesson: 1,
++  });
++  assert.equal(totals.labQuestions, totals.labQuestionsGradedAsBefore + totals.labQuestionsWithNoCriteria + totals.labQuestionsWhoseCriteriaNameAnotherLesson);
++  assert.equal(totals.criteriaRead, totals.criteriaNamedByTheirLesson + totals.criteriaNotNamedByTheirLesson + totals.criteriaWhoseLessonIsMissing + totals.criteriaNamingNoLesson);
++  assert.deepEqual(ids, {
++    lessonsWithALabThatCannotBeGraded: ['L2', 'L3'],
++    labQuestionsWithNoCriteria: [{ lessonId: 'L2', labId: 'lab-missing' }],
++    labQuestionsWhoseCriteriaNameAnotherLesson: [{ lessonId: 'L3', labId: 'lab-a', criteriaName: 'L1' }],
++    criteriaNotNamedByTheirLesson: [{ labId: 'lab-stray', lessonId: 'L4' }],
++    criteriaWhoseLessonIsMissing: [{ labId: 'lab-orphan', lessonId: 'gone' }],
++    criteriaNamingNoLesson: ['lab-none'],
++  });
++});
++
++test('the page size does not change a count', async () => {
++  const one = await countLabsAndLessons({ db: seeded().db, pageSize: 1 });
++  const many = await countLabsAndLessons({ db: seeded().db, pageSize: 500 });
++  assert.deepEqual(one, many);
++});
++
++test('nothing is written, two collections are read, and only the masked fields', async () => {
++  const { db, attempts, reads, masks } = seeded();
++  const found = await countLabsAndLessons({ db });
++  assert.deepEqual(attempts, []);
++  assert.deepEqual([...new Set(reads)].sort(), ['assignments', 'modelingLabDefinitions']);
++  assert.ok(masks.length >= 2);
++  masks.forEach(([label, fields]) => assert.deepEqual(fields, label === 'modelingLabDefinitions' ? [...LAB_FIELDS] : [...LESSON_FIELDS], label));
++  assert.deepEqual([...LAB_FIELDS], ['assignmentId'], 'the criteria themselves are never read');
++  assert.ok(!LESSON_FIELDS.includes('studentOverrides') && !LESSON_FIELDS.includes('title'));
++  const everything = JSON.stringify(found);
++  assert.doesNotMatch(everything, /SECRET TITLE|targetParameters|rubric|secret/);
++});
++
++test('the printed lines are numbers: no lesson or lab id is in them', async () => {
++  const found = await countLabsAndLessons({ db: seeded().db });
++  const lines = countLines(found);
++  assert.equal(lines.length, 6);
++  const printed = lines.join('\n');
++  ['L1', 'L2', 'L3', 'L4', 'lab-a', 'lab-b', 'lab-missing', 'lab-stray', 'lab-orphan', 'lab-none', 'gone'].forEach((id) => assert.ok(!printed.includes(id), id));
++  assert.match(lines[0], /^4 lesson\(s\) read; 3 have a modeling lab question \(4 lab question\(s\) in all\)\.$/);
++  assert.match(lines[4], /^1 criteria record\(s\) name a lesson none of whose questions names them/);
++});
++
++test('a store that is empty counts nothing and does not throw', async () => {
++  const { totals } = await countLabsAndLessons({ db: readOnlyStore(new Map()).db });
++  assert.ok(Object.values(totals).every((value) => value === 0));
++});
++
++test('the script and its library have no write in them, and the script goes through the one opener', () => {
++  const tool = readFileSync(path.join(repo, 'scripts/count-labs-not-named-by-lesson.mjs'), 'utf8');
++  const library = readFileSync(path.join(repo, 'scripts/lib/labsNotNamedByLesson.mjs'), 'utf8');
++  // The database is asked for two collections and nothing else; no document is addressed, so none can be written.
++  // (`.set(` and `.add(` in the library are its own Map and Set.)
++  [tool, library].forEach((source) => assert.doesNotMatch(source, /\.(update|delete|create)\(|\.doc\(|batch\(|runTransaction|bulkWriter|recursiveDelete/));
++  assert.deepEqual([...new Set(library.match(/\bdb\.\w+/g))], ['db.collection']);
++  assert.deepEqual(library.match(/db\.collection\('[^']+'\)\.orderBy\(documentIdField\)\.select\(/g), ["db.collection('modelingLabDefinitions').orderBy(documentIdField).select(", "db.collection('assignments').orderBy(documentIdField).select("]);
++  assert.doesNotMatch(tool, /\bdb\.\w+/);
++  assert.match(tool, /^import '\.\/lib\/operatorLoadGuard\.mjs';$/m);
++  assert.match(tool, /openDatabase\(project\)/);
++  assert.match(tool, /--confirm-project/);
++  assert.doesNotMatch(tool, /firebase-admin/);
++  // The only file it writes is the private one, when --out is given.
++  assert.equal(tool.match(/writeFileSync\(/g).length, 1);
++  assert.match(tool, /flag: 'wx', mode: 0o600/);
++});
+diff --git a/tests/platform/lessonNamesLab.test.mjs b/tests/platform/lessonNamesLab.test.mjs
+new file mode 100644
+index 000000000..e0fe1c873
+--- /dev/null
++++ b/tests/platform/lessonNamesLab.test.mjs
+@@ -0,0 +1,65 @@
++// A LAB IS GRADED ONLY FOR A LESSON THAT NAMES IT.
++//
++// submitModelingLab grades from private criteria (modelingLabDefinitions). The
++// criteria name their lesson; functions/shared/lessonNamesLab.mjs is the other
++// half, the lesson naming the criteria. The callable itself is held against
++// real Firestore in tests/integration/modelingLabAttempts.test.mjs; this file
++// holds the reading of a lesson, and that the callable asks before it grades.
++
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++
++import { lessonNamesLab, lessonQuestions } from '../../functions/shared/lessonNamesLab.mjs';
++
++const lab = (labId) => ({ questionId: `q-${labId}`, type: 'modelingLab', labDefinition: { labId } });
++
++test('a lesson names a lab when one of its questions carries the id, in a section or in the flat list', () => {
++  assert.equal(lessonNamesLab({ sections: [{ questions: [{ type: 'literal' }] }, { questions: [lab('a'), lab('b')] }] }, 'b'), true);
++  assert.equal(lessonNamesLab({ questions: [lab('a')] }, 'a'), true);
++  assert.equal(lessonNamesLab({ sections: [{ questions: [{ type: 'modelingLab', labId: 'bare' }] }] }, 'bare'), true);
++  assert.equal(lessonNamesLab({ sections: [{ questions: [lab('a')] }], questions: [lab('c')] }, 'c'), true, 'both are read');
++});
++
++test('it does not when no question carries exactly that id', () => {
++  for (const lesson of [
++    undefined, null, {}, 'a', { sections: null, questions: null }, { sections: 'a', questions: 'a' },
++    { sections: [null, 7, {}, { questions: null }, { questions: [null, 7, 'a', {}] }] },
++    { sections: { classwork: { questions: [lab('a')] } } },
++    { questions: { 0: lab('a') } },
++    { sections: [{ id: 'a', title: 'a', questions: [{ questionId: 'a', prompt: 'a', labDefinition: { title: 'a' } }] }] },
++    { sections: [{ questions: [lab('a-longer'), lab('A'), lab('b')] }] },
++    { sections: [{ questions: [{ labDefinition: { labId: ['a'] } }, { labDefinition: { labId: { toString: () => 'a' } } }, { labId: 0 }] }] },
++    { labDefinition: { labId: 'a' }, labId: 'a' },
++  ]) assert.equal(lessonNamesLab(lesson, 'a'), false, JSON.stringify(lesson));
++});
++
++test('an empty or non-text lab id is named by no lesson', () => {
++  const lesson = { sections: [{ questions: [{ type: 'modelingLab' }, { labDefinition: { labId: '' } }, { labId: '   ' }, lab('a')] }] };
++  for (const labId of ['', '   ', undefined, null, 0, ['a'], { labId: 'a' }]) assert.equal(lessonNamesLab(lesson, labId), false, JSON.stringify(labId));
++});
++
++test('spaces round an id do not make two ids', () => {
++  assert.equal(lessonNamesLab({ questions: [lab(' a ')] }, 'a'), true);
++  assert.equal(lessonNamesLab({ questions: [lab('a')] }, ' a '), true);
++});
++
++test('the questions are the sections\' in order, then the flat list', () => {
++  assert.deepEqual(lessonQuestions({ sections: [{ questions: [1, 2] }, { questions: [3] }], questions: [4] }), [1, 2, 3, 4]);
++  assert.deepEqual(lessonQuestions(null), []);
++});
++
++test('the callable asks, inside its transaction, after the criteria name the lesson and the student is in its audience, and before anything is graded or written', () => {
++  const source = readFileSync(new URL('../../functions/mathPathFunctions.js', import.meta.url), 'utf8');
++  const start = source.indexOf('exports.submitModelingLab = ');
++  const body = source.slice(start, source.indexOf('\nexports.', start + 10));
++  const at = (text) => { const index = body.indexOf(text); assert.notEqual(index, -1, text); return index; };
++  const asks = at('if (!lessonNamesLab(assignment, labId)) throw new HttpsError("failed-precondition"');
++  assert.ok(at('await import("./shared/lessonNamesLab.mjs")') < at('db.runTransaction('));
++  assert.ok(at('db.runTransaction(') < asks);
++  assert.ok(at('String(labDefinition.assignmentId || "") !== assignmentId') < asks);
++  assert.ok(at('"This modeling lab is not assigned to your MathMaster class."') < asks, 'a student outside the lesson\'s classes is refused as before, first');
++  assert.ok(asks < at('labEvaluation.evaluateLabSubmission('));
++  assert.ok(asks < at('transaction.set('), 'before the first write');
++  assert.equal(body.split('lessonNamesLab(').length - 1, 1, 'asked once, of the lesson read in this transaction');
++});
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index c99cf590e..bbd7fde9d 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -52,6 +52,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/profile-live-challenge-standings.mjs': 'emulator',
+   'scripts/purge-district-accounts.mjs': 'refuses',
+   'scripts/purge-district-data.mjs': 'refuses',
++  'scripts/count-labs-not-named-by-lesson.mjs': 'refuses',
+   'scripts/count-leftover-accounts.mjs': 'refuses',
+   'scripts/purge-students.mjs': 'refuses',
+   // An offline dry run from the lesson file, which writes its report under
