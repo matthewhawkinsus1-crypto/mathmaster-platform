@@ -295,6 +295,42 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### One level on every screen, cut again (`claude/lane-demo-school-administrator` at `3c18623a6`): four TAKE, the My Math Path rule CHANGES
+
+Seven patches on the fourth set (tree `88e52fb3442d`). All seven trees match the page, ending at `8b657feb10e0`. `EV-1` and `EV-1-VITE` are the ones audited before. Ledger 0 after each patch from `EV-1` on and after the first; lint 0. Every hunk that is new since the last cut read.
+
+| Patch | Verdict |
+| --- | --- |
+| `TEACHER-RECORDS-READ-ONCE` (no switch) | TAKE |
+| `EV-2`, `ABOVE-LEVEL-NEEDS-COURSE-LEVEL` | TAKE while the switch is off; point 2 before it goes on |
+| `ABOVE-LEVEL-IN-MY-MATH-PATH` | CHANGES: point 1 |
+| `WEEKLY-PLANNER-FROM-TEACHER-KIT` | TAKE |
+
+**1. My Math Path: the points on `b58f63789` are still open.** A Standard week of three sessions still loses its only retention check in 200 of the 603 made-up weeks the rule changes, and `StudentsRoster.jsx` still does not pass `weekStartsOn`.
+
+**2. With the switch on, everyone is counted more often than "once each time the page is loaded".** Counts are kept for one list of lessons, and the app makes a new list when a teacher moves between a one-class and an all-classes screen. Production build of the made-up school, 240 students:
+
+| Opened, in order | Students counted | Page blocked, ms (longest stop) |
+| --- | --- | --- |
+| Students, first | 240, then 240 again | 1,284 (1,040) |
+| Analytics, first | 240 | 1,071 (964) |
+| Home, then Students | 240, then 240 again | 1,022 (838) |
+| Home, then Analytics | 240 | 940 (864) |
+
+The lane's four seconds, for 165 students of up to 60 lessons, would come back in the same way. I did not measure that school.
+
+**The records patch**
+- **Nothing changes a shared record.** With every record locked, I opened 13 screens and changed one student's scores on each. No error, and every screen's words were the same as without the patch.
+- **Blocked after one student's record is written,** ms, three tries, switch off, before and after: Weekly Path 489, 481, 465 and 242, 267, 271; Grades 620, 573, 674 and 422, 349, 421; Parent Contacts 387, 442, 335 and 104, 194, 114; Students 459, 358, 352 and 196, 100, 98; Analytics 349, 344, 335 and 104, 118, 152.
+- **With the switch on,** one answer counts one student (production build), and the times are like those with it off.
+- **Built files:** only `App` and the list of files differ. A student's Home +30 bytes, a teacher's +26 (the lane measured 42). With all seven, a student's Home is 1,720 fewer and a teacher's 648 more; inside the budget.
+
+**The level patches, off:** against the records patch alone, only `ToReview` and two lists of files differ, as the lane says.
+
+**Ran:** 2,251 platform tests in 223 files, 0 fail. **Faults:** 11 planted, 9 caught. Not caught: keeping a count without its course, and taking the date check's call out of `release-firebase.mjs`.
+
+**Not run:** the whole platform suite, the emulator suites, the release script itself, the new words at 390 wide or in dark.
+
 ### Demo district patch 11, the second student keeps the page (`claude/lane-demo-district-rehearsal` at `17ef13b42`): TAKE
 
 On main `7205e19b49f0` with 6 to 10: checksum `6b1c27f14ead` and tree `9c5a32029131`, as stated. Ledger 0, lint 0. One line and its test.
