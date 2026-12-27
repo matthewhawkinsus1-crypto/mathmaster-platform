@@ -27,3 +27,13 @@ district of their own, as no record under a parent does: they are their parent's
 
 Test: `tests/platform/teachingSettingsStore.test.mjs`, one case (another district's class is not in the way; a
 class naming the request's district, or none, is).
+
+## c. A class's rules written onto a lesson given to it (`writeLessonRules`)
+
+A class gives a lesson its rules only when the two are of one district. A lesson or a class that names no district
+is the one known district's (`accountDistrictId`, the same answer every request uses); once a second district is
+known it is no district's, and gives or gets no rules, where before a missing name on either side passed. If the
+districts cannot be read just then, the event fails and is tried again. With both named, nothing changes.
+
+Test: `tests/platform/lessonRules.test.mjs`, one case (one known district; the other side naming another; a second
+district known; the districts unreadable).
