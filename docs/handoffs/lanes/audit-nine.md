@@ -30,6 +30,28 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher settings, step 3, Recovery, tries, the weekly Path mix and a Test's retest: CHANGES
+
+On the class's own choices, tree `a4f3a88cb3e5`. Patch `a10574261146`, tree after it `05871094b1cd`. Off as shipped: the build differs from the one before it only in its time stamp.
+
+**Owed**
+
+1. **Two existing tests fail that pass on the tree before it.** `supportDeadlineParity.test.mjs` ("the student client injects its own dates…") wants `setAssignments(projectedAssignments)` at sign-in. `unlimitedAttemptsAssignment.test.mjs` ("every assignment surface resolves its policy with the assignment") wants the lesson itself handed to the policy in `liveQuestionCorrection.js`, and the same in `attemptAnalysis.js` and in the server's code. Change the code's shape and leave the tests: lay the class's rules on the lesson first, for a student inside `projectStudentAssignments`, so no road can miss them.
+2. **The teacher's Recovery table turns back on for the whole class** once one student has an absence extension. The class's rules are read for a student's own copy, which holds only their entry; the teacher's copy holds everyone's. The table then treats Recovery as offered to all, and the server refuses it. Use `withClassRules` there, and test it with one student away.
+3. **"Review before publishing" gives the wrong mix.** For a class with its own weekly mix, the Google Classroom review still says "80% completion and 20% quality". The grades are right; the words are not. Hand it the week's own mix.
+4. **"A retest is allowed below" is also the Test's passing score.** The same number decides who passed, who gets Corrections and which retests earn a reward. The setting must say so: "This is also the Test's passing score: a student below it gets Corrections."
+5. **The browser walk is in no workflow.** Steps 4 and 5 and the class's own choices each added theirs.
+
+**Worth doing**
+
+- A test for a Warm-Up limit in the lesson's own file. With the file's Warm-Up number ignored, every test in `classRules.test.mjs` still passes; only the exit ticket is held.
+- Any absence that gives more time shows Recovery to that student, and the server then refuses it if the absence was not excused. Say why in words when it does.
+- A Test file that says 70 itself is filled over, since 70 is also today's number. The review shows it, so the teacher can put it back.
+
+**Right as built:** a lesson keeps the rules it was given with; unlimited tries never reach a Warm-Up, an exit ticket, a quiz or a Test; an excused absence still earns up to 100; a Recovery already taken keeps its limit; a week keeps the mix it began with, on the student's screen and in the grade sent; a class's limits never reach another class.
+
+**Ran:** the ledger over the whole set, 0; lint, 0; 3,736 related unit tests, three failures (the two above, and step 4's); the real server functions, 2 of 2; the browser walk twice, 24 checks each; eight faults planted, seven caught; my own cases for points 2 and 3. **Not run:** the full suite and the other emulator groups.
+
 ## Teacher settings, steps 4 and 5 cut again, and a class's own choices: CHANGES, CHANGES, TAKE
 
 On main `7205e19b49f0` with step 2. All three are off as shipped: the build with them differs from step 2's only in the time stamped into it.
