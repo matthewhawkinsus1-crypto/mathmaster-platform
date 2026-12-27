@@ -108,6 +108,8 @@
     "budget:exact": "node scripts/first-load-exact.mjs",
     "ledger:switches": "node scripts/switch-ledger.mjs",
     "demo:school": "node scripts/demo-school.mjs",
+    "demo:administrator": "node scripts/demo-school.mjs --administrator",
+    "test:demo-administrator": "node tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs",
     "test:demo-school": "node tests/browser/teacherWorkflow/demoSchoolJourneys.mjs",
     "review:contrast": "node tests/browser/contrastReview.mjs"
   },

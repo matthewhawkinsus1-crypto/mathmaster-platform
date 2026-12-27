@@ -578,7 +578,7 @@ const handlers = {
       ? data.action
       : typeof data.sharedRetired === 'boolean' ? (data.sharedRetired ? 'retire' : 'mirror') : 'status';
     const nowMs = Date.now();
-    const hosting = { checked: false, reason: 'harness' };
+    const hosting = { checked: false, reason: DEMO_ADMINISTRATOR_PAGE ? 'demonstration school' : 'harness' };
     const read = () => ({ storage: harnessStore.get(FLAG_PATH) || null, migration: harnessStore.get(PROGRESS_PATH) || {} });
     const report = (changed) => {
       const { storage, migration } = read();

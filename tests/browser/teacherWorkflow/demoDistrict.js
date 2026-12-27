@@ -4,7 +4,7 @@
  *
  * The demo school (demoSchool.js) has one teacher. An administrator sees
  * every teacher, so this page's school is wider: Elena Navarro's classes as
- * the teacher's page has them, and six more teachers at three schools. The
+ * the teacher's page has them, and seven more teachers at three schools. The
  * names, schools, classes and numbers are all invented. demoDistrictSeed.js
  * gives the classes their weeks of work; fakeAdministrator.js answers what the
  * administrator's screens call.

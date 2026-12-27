@@ -78,11 +78,12 @@ const clock = (ms, time) => zonedTimeOnDate(ms, time, SCHOOL_TIME_ZONE);
 // ------------------------------------------------------------------- people
 const gradesOf = (fixture) => Object.entries(fixture).filter(([path]) => /^grades\/[^/]+$/.test(path)).map(([path, data]) => ({ id: path.slice(7), data }));
 
-const supportFor = (next) => {
-  const draw = next();
-  if (draw < 0.09) return { programEligibility: { sped: true }, inclusionStatus: true, accommodations: ['extra-time', 'text-to-speech'], modifications: [], translationLanguage: null };
-  if (draw < 0.15) return { programEligibility: { section504: true }, inclusionStatus: false, accommodations: ['extra-time'], modifications: [], translationLanguage: null };
-  if (draw < 0.27) return { programEligibility: { emergentBilingual: true }, inclusionStatus: false, accommodations: ['text-to-speech'], modifications: [], translationLanguage: 'es' };
+// Counted through a class, not drawn, so that no class happens to have none.
+const supportFor = (index) => {
+  const place = index % 12;
+  if (place === 4) return { programEligibility: { sped: true }, inclusionStatus: true, accommodations: ['extra-time', 'text-to-speech'], modifications: [], translationLanguage: null };
+  if (place === 9) return { programEligibility: { section504: true }, inclusionStatus: false, accommodations: ['extra-time'], modifications: [], translationLanguage: null };
+  if (place === 1 || place === 7) return { programEligibility: { emergentBilingual: true }, inclusionStatus: false, accommodations: ['text-to-speech'], modifications: [], translationLanguage: 'es' };
   return {};
 };
 
@@ -93,14 +94,14 @@ const addStudents = ({ fixture, classId, classRecord, count, serial, names }) =>
   fixture[`grades/${id}`] = {
     firstName, lastName, displayName: `${firstName} ${lastName}`, sisStudentId: id, classId, classPeriod: classRecord?.period || 'Unassigned',
     assignedTeacherEmail: classRecord?.teacherOfRecord || null, status: 'active',
-    profile: supportFor(chanceFor(`support ${classId} ${index}`)), gradesByAssignment: {}, assignmentActivity: {},
+    profile: supportFor(index + serial.next), gradesByAssignment: {}, assignmentActivity: {},
   };
   return id;
 });
 
 // --------------------------------------------------------------- one lesson
 /** Work on one lesson by one student, as the server and the student's page would have recorded it. */
-const doLesson = ({ grade, lesson, assignment, entries, id, ability, effort, day, next }) => {
+const doLesson = ({ grade, lesson, assignment, entries, id, ability, effort, day, now, next }) => {
   // Set and not done at all, now and then; more often where less gets done.
   if (next() > effort + 0.06) return;
   const roles = [...new Set(entries.map((entry) => entry.role))];
@@ -110,33 +111,38 @@ const doLesson = ({ grade, lesson, assignment, entries, id, ability, effort, day
   let activity;
   let when = clock(day, '09:05') + Math.floor(next() * 20) * MINUTE;
   let seconds = 0;
+  let last = null;
   entries.forEach(({ question, role }, index) => {
     const place = roles.indexOf(role);
     if (place >= stopsAfter) return;
     // Practice is homework: that evening, or after the due date.
     if (role === 'practice' && entries[index - 1]?.role !== 'practice') when = clock(late ? day + 4 * DAY : day + DAY, '17:10') + Math.floor(next() * 90) * MINUTE;
     if (role === 'practice' && next() > effort + 0.05) return;
+    // Nothing is done later than the moment the page opens.
+    if (when > now - 10 * MINUTE) return;
+    last = when;
     const dok = Number(question.dok ?? question.complexity?.level) || 2;
-    const chance = share(ability * 1.25 - lesson.hard - (dok - 2) * 0.55 + 0.75);
+    const chance = share(ability * 1.3 - lesson.hard - (dok - 2) * 0.4 + 0.1);
     const tries = role === 'dol' ? 1 : Math.max(1, Math.min(3, Number(question.maximumAttempts) || 3));
     let record = null;
     for (let attempt = 0; attempt < tries; attempt += 1) {
-      const isCorrect = next() < Math.min(0.97, chance + attempt * 0.1);
+      const isCorrect = next() < Math.min(0.97, chance * (attempt ? 0.5 : 1));
       const spent = 25 + Math.floor(next() * 80);
       when += spent * 1000;
       seconds += spent;
       record = recordQuestionAttempt({
-        record, isCorrect, timeSpent: spent, maximumAttempts: tries, occurredAt: when, partialCreditPercent: isCorrect || next() < 0.7 ? null : 50,
+        record, isCorrect, timeSpent: spent, maximumAttempts: tries, occurredAt: when, partialCreditPercent: isCorrect || next() < 0.75 ? null : 50,
       }).record;
       if (isCorrect) break;
     }
     tracker[index] = { ...record, submissionOrigin: 'server-ingestion', gradedBy: 'server' };
+    last = when;
     if (entries[index + 1]?.role !== role) {
       activity = recordAssignmentActivity({ activity, assignment, seconds, nowValue: when, studentId: id });
       seconds = 0;
     }
   });
-  if (seconds) activity = recordAssignmentActivity({ activity, assignment, seconds, nowValue: when, studentId: id });
+  if (seconds) activity = recordAssignmentActivity({ activity, assignment, seconds, nowValue: last, studentId: id });
   if (!Object.keys(tracker).length) return;
   const put = (field, value) => { grade[field] = { ...grade[field], [assignment.id]: value }; };
   put('gradesByAssignment', tracker);
@@ -146,7 +152,7 @@ const doLesson = ({ grade, lesson, assignment, entries, id, ability, effort, day
     completion: evaluateClassworkCompletionRule({
       classworkIndices: indicesOf('classwork'), assignmentTracker: tracker, totalTimeSeconds: activity.totalTimeSeconds, completionRule: assignment.completionRule || {},
     }),
-    recordedAt: new Date(when).toISOString(),
+    recordedAt: new Date(last).toISOString(),
   });
   if (classwork) put('classworkGradesByAssignment', classwork);
   const dol = indicesOf('dol');
@@ -238,6 +244,8 @@ const addAccounts = ({ fixture, now, Timestamp }) => {
  * `coverage` are demoDistrictLessons.mjs's; `Timestamp` the page's.
  */
 export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestamp }) => {
+  // A lesson with no class would head this page's lists with rows of no answers.
+  Object.entries(fixture).filter(([path, data]) => /^assignments\/[^/]+$/.test(path) && !data.assignedClassIds?.length).forEach(([path]) => { delete fixture[path]; });
   // The classes, and who is in them.
   Object.entries(DEMO_TEACHER_CLASSES).forEach(([classId, { name, period }]) => {
     if (!fixture[`classes/${classId}`]) fail(`${classId} is not in the fixture (is this the demo school?)`);
@@ -302,7 +310,7 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
       const entries = lesson.sections.flatMap((section) => section.questions.map((question) => ({ question, role: section.role })));
       members.forEach((student) => {
         const next = chanceFor(`${lesson.id} ${student.id}`);
-        doLesson({ grade: student.grade, id: student.id, lesson, assignment, entries, day, next, ability: student.ability + student.growth * week, effort: lesson.open ? student.effort * 0.75 : student.effort });
+        doLesson({ grade: student.grade, id: student.id, lesson, assignment, entries, day, now, next, ability: student.ability + student.growth * week, effort: lesson.open ? student.effort * 0.75 : student.effort });
       });
     });
   });
