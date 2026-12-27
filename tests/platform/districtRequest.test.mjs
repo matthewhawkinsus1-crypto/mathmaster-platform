@@ -36,7 +36,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const require = createRequire(import.meta.url);
 // The made-up districts the jobs below run for: a pass runs only for a district the server knows.
 standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
-const { currentDistrictRequest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest, standInProgramDistrictIdsForTest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
+const { currentDistrictRequest, standInActiveRecordIdsForTest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest, standInProgramDistrictIdsForTest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
+// No district's record says active, unless a test says so (asked for a record in no class).
+standInActiveRecordIdsForTest(async () => []);
 const logger = createRequire(path.join(repoRoot, 'functions/lib/districtRequest.js'))('firebase-functions/logger');
 const CURRENT = resolveDistrictProfile().id;
 /** Whose request it is, as currentDistrictRequest() gives it. */
@@ -480,16 +482,34 @@ test('withRecordDistrict, switch on: a grade or an assignment is decided by what
     assert.equal(await trigger(event('grades/s1', { classId: 'c1' })), 'district-a', 'no district of its own: its class\'s');
     let logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s1', { classId: 'c1', [DISTRICT_FIELD]: 'district-b' })), undefined));
     assert.deepEqual(logged, [['onRecord: the record names "district-b", but what the browser cannot write (classes/c1) says "district-a"; the trigger did not run.', { name: 'onRecord', district: 'district-b', anchor: 'classes/c1', anchorDistrict: 'district-a', path: 'grades/s1' }]]);
-    // Missing anchors refuse: no class record, a class with no district, no class and no teacher.
-    for (const [data, anchor] of [[{ classId: 'c-gone' }, 'classes/c-gone'], [{ classId: 'c-none' }, 'classes/c-none'], [{}, null]]) {
-      // eslint-disable-next-line no-await-in-loop
-      logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s2', data)), undefined));
-      assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [[`onRecord: nothing the browser cannot write gives this record's district (${anchor ?? 'no class'}); the trigger did not run.`, anchor]]);
-    }
     // No class is no anchor, whoever its teacher of record: never that teacher's staff record (the
-    // single-class guard: a grade's classes are asked of rosterMembership, as a list).
-    logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s3', { assignedTeacherEmail: 'T@example.test' })), undefined));
+    // single-class guard: a grade's classes are asked of rosterMembership, as a list). Two districts are known.
+    const restoreTwo = standInProgramDistrictIdsForTest(async () => ['district-a', 'district-b']);
+    try {
+      // Missing anchors refuse: no class record, a class with no district, no class and no teacher.
+      for (const [data, anchor] of [[{ classId: 'c-gone' }, 'classes/c-gone'], [{ classId: 'c-none' }, 'classes/c-none'], [{}, null]]) {
+        // eslint-disable-next-line no-await-in-loop
+        logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s2', data)), undefined));
+        assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [[`onRecord: nothing the browser cannot write gives this record's district (${anchor ?? 'no class'}); the trigger did not run.`, anchor]]);
+      }
+      logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s3', { assignedTeacherEmail: 'T@example.test' })), undefined));
+    } finally { restoreTwo(); }
     assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["onRecord: nothing the browser cannot write gives this record's district (no class); the trigger did not run.", null]]);
+    // While one district is known, a grade in no class is that district's (the integrator's ruling of 2026-12-27),
+    // unless it names another; refused as soon as a second district's record says active.
+    const restoreOne = standInProgramDistrictIdsForTest(async () => ['district-a']);
+    try {
+      assert.equal(await trigger(event('grades/s3', { assignedTeacherEmail: 'T@example.test' })), 'district-a', 'its teacher in the same district');
+      assert.equal(await trigger(event('grades/s3', {})), 'district-a');
+      assert.equal((await loggedErrors(async () => assert.equal(await trigger(event('grades/s3', { [DISTRICT_FIELD]: 'district-b' })), undefined))).length, 1);
+      const restoreSecond = standInActiveRecordIdsForTest(async () => ['district-a', 'district-b']);
+      try {
+        for (const place of ['grades/s3', 'assignments/a0']) {
+          // eslint-disable-next-line no-await-in-loop
+          assert.equal((await loggedErrors(async () => assert.equal(await trigger(event(place, {})), undefined, place))).length, 1);
+        }
+      } finally { restoreSecond(); }
+    } finally { restoreOne(); }
     // An assignment in no class (the lead's ruling of 2026-12-21): with knownDistrictsFromRecords off and one
     // district in the program's own list, it is that district; a teacher it names must not give another.
     const restorePrograms = standInProgramDistrictIdsForTest(async () => ['district-a']);

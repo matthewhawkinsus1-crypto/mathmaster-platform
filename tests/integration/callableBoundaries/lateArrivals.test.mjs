@@ -11,7 +11,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 const { changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
@@ -411,14 +411,8 @@ test('counting is judged by the class the answer was held in: an extra try given
 
 test('an answer held for a student added on their own, in no class, can be counted', async () => {
   await db.collection('grades').doc(idOf('individual')).update({ classId: null, testCycleGrades: { [CLOSED]: { individuallyAssigned: true } } });
-  // R2 refuses a student in no class (studentRecordFromClass), so the answer is one from before it: R2's two
-  // switches are off while it is sent.
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
-  try {
-    assert.deepEqual(await send('individual', answer('individual')), HELD);
-  } finally {
-    restore();
-  }
+  // With R2 on, a student in no class is in the one known district (functions/lib/districtRequest.js).
+  assert.deepEqual(await send('individual', answer('individual')), HELD);
   const seen = await listed('administrator', 'individual', [], { noClass: true });
   assert.deepEqual(seen.map((row) => [row.classId, row.fromAnotherClass]), [[null, false]]);
   await db.collection('grades').doc(idOf('individual')).update({ classId: OTHER_CLASS_ID, assignedTeacherEmail: 'late.arrivals.other@district-one.test' });

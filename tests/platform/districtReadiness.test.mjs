@@ -472,7 +472,7 @@ test('11. the standing count: records with no district, or an unknown one, older
   }
 });
 
-test('12. grades in no class: counted, and NOT READY once requestDistrictFromAccount is on or expected, since the grade triggers will refuse them; otherwise noted', () => {
+test('12. grades in no class: counted; NOTED while one district is known, and NOT READY with an R2 switch on or expected once a second is known or being made, or when one names another district', () => {
   const classless = (inNoClass, setup = () => {}) => {
     const facts = READY_FACTS();
     facts.gradesInNoClass = { grades: 20, inNoClass };
@@ -481,12 +481,23 @@ test('12. grades in no class: counted, and NOT READY once requestDistrictFromAcc
   };
   assert.deepEqual([classless(0).status, classless(0).why], [READINESS.READY, 'every student record is in a class, so the grade triggers can decide its district']);
   assert.equal(classless(2).status, READINESS.NOTED, 'the switch not to go on: reported');
-  assert.equal(classless(2).why, '2 student records are in no class: they will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class');
+  const UNTIL = 'Only one district is known, so they are taken as in it; as soon as a second is known they are refused, so none may be left before it is made';
+  const REFUSED = 'while issueDistrictClaim or requestDistrictFromAccount is on, such a student cannot sign in and the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) do not run for them. Put each in a class';
+  assert.equal(classless(2).why, `2 student records are in no class. ${UNTIL}`);
+  const on = (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, issueDistrictClaim: true, requestDistrictFromAccount: true }; };
+  assert.equal(classless(2, on).status, READINESS.NOTED, 'R2 on, one district: they sign in');
+  const other = (status) => (facts) => { facts.others = [{ id: 'district-b', found: true, status, problems: [] }]; };
+  for (const status of ['suspended', 'ended']) assert.equal(classless(2, (facts) => { on(facts); other(status)(facts); }).status, READINESS.NOTED, status);
+  for (const second of [other('active'), other('setup'), (facts) => { facts.expect = { ...facts.expect, knownDistrictsFromRecords: true }; }]) {
+    assert.equal(classless(2, second).status, READINESS.NOTED, 'neither switch to go on: reported');
+    const line = classless(2, (facts) => { on(facts); second(facts); });
+    assert.deepEqual([line.status, line.why], [READINESS.NOT_READY, `2 student records are in no class, and a second district is known or being made: ${REFUSED}`]);
+  }
+  const naming = classless(2, (facts) => { on(facts); facts.gradesInNoClass.namesAnother = 1; });
+  assert.deepEqual([naming.status, naming.why], [READINESS.NOT_READY, `2 student records are in no class, 1 of them naming another district: ${REFUSED}, or correct the district`]);
   for (const setup of [(facts) => { facts.expect = { requestDistrictFromAccount: true }; }, (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, requestDistrictFromAccount: true }; }]) {
-    const line = classless(1, setup);
-    assert.equal(line.status, READINESS.NOT_READY);
-    assert.equal(line.why, '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class');
     const facts = READY_FACTS();
+    other('setup')(facts);
     facts.gradesInNoClass = { grades: 20, inNoClass: 1 };
     setup(facts);
     assert.equal(readinessReport(facts).ready, false);
@@ -531,14 +542,14 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
       { classId: '   ' }, // in no class: line 12's
     ];
     assert.deepEqual(rowsNotNamingTheirClassTeacher(students, classes, 'district-a'),
-      { grades: 16, judged: 12, rows: 9, namesNoTeacher: 4, classHasNoTeacher: 3, teachersDiffer: 2 });
+      { grades: 16, judged: 12, rows: 9, namesNoTeacher: 4, classHasNoTeacher: 3, teachersDiffer: 2, neitherNamesOne: 1 });
     // The other district's report judges its own class, and the class with no district yet, and none of district-a's.
     assert.deepEqual(rowsNotNamingTheirClassTeacher(students, classes, 'district-b'),
-      { grades: 16, judged: 4, rows: 3, namesNoTeacher: 0, classHasNoTeacher: 1, teachersDiffer: 2 });
-    assert.deepEqual(rowsNotNamingTheirClassTeacher([], classes, 'district-a'), { grades: 0, judged: 0, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 });
+      { grades: 16, judged: 4, rows: 3, namesNoTeacher: 0, classHasNoTeacher: 1, teachersDiffer: 2, neitherNamesOne: 0 });
+    assert.deepEqual(rowsNotNamingTheirClassTeacher([], classes, 'district-a'), { grades: 0, judged: 0, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0, neitherNamesOne: 0 });
     // Fixed: the row names its class's teacher, in any letters and spacing.
     assert.deepEqual(rowsNotNamingTheirClassTeacher([{ classId: 'here', assignedTeacherEmail: 'Teacher.One@example.TEST  ' }], classes, 'district-a'),
-      { grades: 1, judged: 1, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 });
+      { grades: 1, judged: 1, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0, neitherNamesOne: 0 });
   });
   const standing = (counted, setup = () => {}) => {
     const facts = READY_FACTS();
@@ -565,6 +576,17 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
       '6 student records in a class of this district do not name their class\'s teacher of record (3 name no teacher; 2 are in a class with no teacher of record; 1 names a teacher other than its class\'s): while issueDistrictClaim or requestDistrictFromAccount is on, each such student\'s sign-in is refused "unavailable". Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s');
     assert.equal(standing({ grades: 20, judged: 20, rows: 1, namesNoTeacher: 0, classHasNoTeacher: 1, teachersDiffer: 0 }, off).line.why.split(': while')[0],
       '1 student record in a class of this district does not name its class\'s teacher of record (1 is in a class with no teacher of record)');
+  });
+  await t.test('in a class with no teacher yet, naming none: NOTED while one district is known; NOT READY once a second is known or being made', () => {
+    const on = (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, issueDistrictClaim: true, requestDistrictFromAccount: true }; };
+    const second = (facts) => { on(facts); facts.others = [{ id: 'district-b', found: true, status: 'setup', problems: [] }]; };
+    const WAITING = { grades: 20, judged: 20, rows: 2, namesNoTeacher: 2, classHasNoTeacher: 0, teachersDiffer: 0, neitherNamesOne: 2 };
+    const { line } = standing(WAITING, on);
+    assert.deepEqual([line.status, line.why], [READINESS.NOTED, '2 student records are in a class of this district with no teacher yet. Only one district is known, so they are taken as in it; as soon as a second is known they are refused, so none may be left before it is made']);
+    assert.equal(standing(WAITING, second).line.status, READINESS.NOT_READY);
+    const mixed = standing({ ...WAITING, rows: 3, teachersDiffer: 1 }, on).line;
+    assert.equal(mixed.status, READINESS.NOT_READY);
+    assert.match(mixed.why, /2 of them, in a class with no teacher yet and naming none, are not refused until a second district is known\./);
   });
   await t.test('above none, either switch on in this checkout or expected: NOT READY, and the report not ready', () => {
     for (const setup of [
