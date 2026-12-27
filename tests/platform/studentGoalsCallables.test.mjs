@@ -147,7 +147,9 @@ test('switch on, district not known: stamping off, no district on the sign-in, o
   for (const name of NAMES) {
     const stampingOff = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: { stampNewWrites: false } });
     assert.deepEqual([stampingOff.error?.code, stampingOff.error?.message, stampingOff.writes], ['failed-precondition', unavailable, 0], `${name}: stamping off`);
-    const noClaim = await call(name, student(null), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
+    // The goals' own check, with R2's two switches off: on, the request wrapper reads this student's own record first
+    // (tests/platform/studentDistrictFromClass.test.mjs).
+    const noClaim = await call(name, student(null), GOAL, { switches: GOALS_ON, tenancy: { ...KNOWN, issueDistrictClaim: false, requestDistrictFromAccount: false } });
     assert.deepEqual([noClaim.error?.code, noClaim.error?.message, noClaim.writes], ['failed-precondition', unavailable, 0], `${name}: no district on the sign-in`);
     seed({ classDistrict: null });
     const classUnstamped = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });

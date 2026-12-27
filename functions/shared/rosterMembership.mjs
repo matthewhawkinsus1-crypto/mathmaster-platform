@@ -16,6 +16,8 @@
 //
 // Pure and shared. No Firestore, no React, no Node built-ins.
 
+import { rosterTeacherEmailOf } from './classModel.mjs';
+
 const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
 
 /** The ids of the classes a student is in. Today: the one on the student's record, or none. */
@@ -27,6 +29,12 @@ export const classIdsOfStudent = (student) => {
 /** The teachers of a class, as [{ email, primary }]. Today: its teacher of record, marked primary, or none. */
 export const teachersOfClass = (classRecord) => {
   const email = text(classRecord?.teacherOfRecord).toLowerCase();
+  return email ? [{ email, primary: true }] : [];
+};
+
+/** The teachers a student's record names, as [{ email, primary }]. Today: the one teacher on the record, marked primary, or none. */
+export const teachersOfStudent = (student) => {
+  const email = rosterTeacherEmailOf(student);
   return email ? [{ email, primary: true }] : [];
 };
 

@@ -14,6 +14,8 @@
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const { db, fns, studentRequest } = await import('./canonicalPersistenceHarness.mjs');
 const { buildSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
@@ -39,7 +41,8 @@ const student = (classId, teacher) => ({
 });
 
 before(async () => {
-  const record = (teacher) => ({ name: 'Synthetic', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: teacher, status: 'active' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  const record = (teacher) => ({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Synthetic', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: teacher, status: 'active' });
   await db.collection('classes').doc(CLASS_A).set(record(TEACHER_A));
   await db.collection('classes').doc(CLASS_B).set(record(TEACHER_B));
   await db.collection('assignments').doc(ASSIGNMENT_ID).set({
@@ -144,7 +147,14 @@ test('a record already emptied names the teacher again at the student\'s next an
   const emptied = { classId: null, originClassId: null, originTeacherEmail: null, authorizedTeacherEmails: [] };
   await db.collection('studentMasteryProfiles').doc(studentId).set({ studentId, profiles: {}, ...emptied });
   await db.collection('studentMasteryHistory').doc(studentId).set({ studentId, weeks: {}, ...emptied });
-  await assignmentAnswer(studentId);
+  // R2 refuses an answer from a student whose row names no teacher (studentRecordFromClass), so the answer is one
+  // from before it: R2's two switches are off for this case.
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  try {
+    await assignmentAnswer(studentId);
+  } finally {
+    restore();
+  }
   assert.deepEqual(await lists(studentId), both({ emails: [TEACHER_A], classId: CLASS_A, originTeacherEmail: TEACHER_A }));
 });
 

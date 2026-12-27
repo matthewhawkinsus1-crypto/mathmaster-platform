@@ -14,6 +14,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { asStudent, db, emptyProject } from './journeyHarness.mjs';
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const { compilePathRecordForStorage } = createRequire(import.meta.url)(path.join(repo, 'functions/lib/pathFirestoreShape.js'));
@@ -51,7 +53,8 @@ const firstQuestion = async (skill, assessmentFramework) => {
   return { skill: from.alignmentKeys.includes(`texas:${skill}`), framework: from.assessmentContext?.framework || null };
 };
 
-await db.collection('classes').doc('whole-skill-class').set({ teacherOfRecord: 'whole-skill@example.test', status: 'active', course: 'algebra2', period: '1', name: 'Whole skill' });
+// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+await db.collection('classes').doc('whole-skill-class').set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: 'whole-skill@example.test', status: 'active', course: 'algebra2', period: '1', name: 'Whole skill' });
 
 for (const skill of ['6.2A', '7.7', '8.8C', 'A2.7G']) {
   test(`${skill}: ordinary practice gives one of the skill's own course questions`, async () => {

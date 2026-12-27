@@ -28,6 +28,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { certAssignment, db, fns, repo, teacherRequest } from './canonicalPersistenceHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const requireFromFunctions = createRequire(path.join(repo, 'functions/index.js'));
 // The harness put its Classroom stub in place of lib/classroom.js; both
@@ -114,7 +116,8 @@ const cleanup = async () => {
 
 before(async () => {
   await cleanup();
-  await db.collection('classes').doc(CLASS).set({ name: 'Pacing — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Pacing — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
   // Due yesterday, late work open until tomorrow: a manual retry posts now.
   await db.collection('assignments').doc(ASSIGNMENT).set({
     ...certAssignment(),

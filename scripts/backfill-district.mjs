@@ -54,7 +54,7 @@ import { firestoreValues, keepOutputPrivate, machineUser, openAccountsAndDatabas
 import {
   BACKFILL_REPORT_TEXT_FILE, COUNTERS, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
 } from './lib/districtBackfill.mjs';
-import { countAllCollections } from './lib/districtCompleteness.mjs';
+import { EXPECTED_WITHOUT_DISTRICT, countAllCollections } from './lib/districtCompleteness.mjs';
 import { anchorsDryRun, anchorsSummaryLines, backfillFromAnchors, parseExpectedDistricts } from './lib/districtBackfillAnchors.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -117,6 +117,8 @@ if (countAll && !problems.length) {
   console.log(`READ ONLY. Every collection the backfill plans, for "${report.district}" (project "${project}"), counted at ${report.countedAt}:`);
   report.collections.forEach((entry) => console.log(`  ${entry.collection.padEnd(36)} ${String(entry.records).padStart(7)} records, ${entry.none} without a district, ${entry.anotherDistrict} another district's`));
   console.log(report.withoutDistrict ? `\nNOT COMPLETE: ${report.withoutDistrict} records without a district.` : '\nCOMPLETE: no record without a district in any collection.');
+  // Counted apart, never making the count incomplete (districtCompleteness.mjs EXPECTED_WITHOUT_DISTRICT).
+  if (report.expectedWithoutDistrict) console.log(`Expected without a district, not counted against completeness: ${report.expectedWithoutDistrict} (${Object.keys(EXPECTED_WITHOUT_DISTRICT).join(', ')}).`);
   console.log(`Report: ${args.values['--out']} (fingerprint ${report.fingerprint})`);
   process.exit(report.withoutDistrict ? 1 : 0);
 }

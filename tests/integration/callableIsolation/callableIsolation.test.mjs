@@ -16,8 +16,9 @@ import { fileURLToPath } from 'node:url';
 // accepted, and whether the answer read a district A record or the call
 // wrote to one) to the checked-in table callableIsolation.expected.json.
 // It fails on any cell that differs, in either direction. It is measured with
-// stampNewWrites and dualWriteDistrictSettings off, every switch off as before
-// R1 (callableIsolationRunner.mjs SWITCHES_MEASURED). That state is the
+// stampNewWrites and dualWriteDistrictSettings (R1's) and issueDistrictClaim and
+// requestDistrictFromAccount (R2's) off, every switch off as before R1
+// (callableIsolationRunner.mjs SWITCHES_MEASURED). That state is the
 // measurement, not a failure: server enforcement
 // (docs/plans/2026-12-10-district-server-enforcement-design.md) will be
 // judged against it, and its counting mode compared with it.

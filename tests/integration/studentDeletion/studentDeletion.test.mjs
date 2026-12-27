@@ -22,6 +22,8 @@
 //
 // EMULATOR ONLY: a demo- project, and it stops at once without the emulators.
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+import { DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
+import { standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -590,6 +592,7 @@ for (const deleteKept of [false, true]) {
 const DEFAULT_DISTRICT = DISTRICT_RECORD.split('/')[1];
 const OTHER_DISTRICT = 'zz-district-b';
 const DISTRICT_NUMBER = '990077311';
+const { ANOTHER_DISTRICTS_RECORD } = require(path.join(repo, 'functions/lib/administratorDistrict.js'));
 for (const [label, rosterDistrict] of [['a row with no district: the default one', null], ['a row stamped for another district', OTHER_DISTRICT]]) {
   test(`the status copies are scrubbed in the student's own district only (${label})`, async () => {
     await seedWorld();
@@ -610,7 +613,18 @@ for (const [label, rosterDistrict] of [['a row with no district: the default one
     await db.doc(places.notADistrict).set({ testDistrictIds: [DISTRICT_NUMBER] });
     // A second copy of the student's own district that names nobody deleted: read, not scrubbed, not counted.
     await db.doc(`districts/${own}/status/teamsNotices`).set({ testDistrictIds: ['zz-keep-notices'] });
-    const result = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+    const request = rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` });
+    let restoreProfiles = () => {};
+    if (rosterDistrict) {
+      // An administrator is held to their own district (functions/lib/administratorDistrict.js): the default district's
+      // is refused with nothing changed, and the student is deleted by their own district's.
+      const before = await everything();
+      await assert.rejects(fns.permanentlyDeleteStudent.run(request), { code: 'permission-denied', message: ANOTHER_DISTRICTS_RECORD });
+      assert.deepEqual(await everything(), before, 'refused: nothing changed');
+      restoreProfiles = standInDistrictProfilesForTest({ [OTHER_DISTRICT]: { ...DISTRICT_PROFILE_DATA[DEFAULT_DISTRICT], name: 'District B', shortName: 'B' } });
+      request.auth = { ...request.auth, token: { ...request.auth.token, district: rosterDistrict } };
+    }
+    const result = await fns.permanentlyDeleteStudent.run(request).finally(restoreProfiles);
     const listOf = async (place) => (await db.doc(place).get()).data()?.testDistrictIds;
     assert.deepEqual(await listOf(places.own), ['zz-keep-own'], "the student's own district's copy: their number and id taken out");
     assert.deepEqual(await listOf(places.elsewhere), [DISTRICT_NUMBER, 'zz-keep-elsewhere'], "another district's copy keeps its own student's number");

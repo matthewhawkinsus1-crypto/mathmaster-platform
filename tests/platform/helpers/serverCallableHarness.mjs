@@ -27,12 +27,15 @@ export const authLib = require('../../../functions/lib/auth.js');
 const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
 const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 // The district request wrapper, as deployed: a wrapped callable runs through it here too.
-const { currentDistrictRequest, withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
+const { currentDistrictRequest, withCallerDistrict, standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = require('../../../functions/lib/districtRequest.js');
 // The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
+  studentRecordFromClass, studentDistrictFromClassOn,
 } = require('../../../functions/lib/districtSignIn.js');
 const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
+const { inAnotherDistrictFor } = require('../../../functions/lib/districtRead.js');
+const { standInDistrictsReaderForTest } = require('../../../functions/lib/administratorDistrict.js');
 const accessMoves = require('../../../functions/lib/accessMoves.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
@@ -389,7 +392,10 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     settleRequestDistrictFromRecord,
     settleFirstSignInFromRecord,
     recordOfAnotherDistrict,
+    studentRecordFromClass,
+    studentDistrictFromClassOn,
     listingDistrictFor,
+    inAnotherDistrictFor,
     HttpsError,
     authLib,
     districtStampFor,
@@ -436,6 +442,30 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     ...Object.keys(collaborators),
     `"use strict";\n${HELPERS.map(topLevelFunctionAsWritten).join('\n')}\nconst exports = {};\n${callableSourceAsWritten(name)}\nreturn exports.${name};`,
   );
+  // With requestDistrictFromAccount on (R2), the request wrapper reads a caller with no label's own record (their
+  // staff record or roster row) through firebase-admin, before the handler runs. Here it reads it from this database,
+  // as the real wrapper reads the real one. The read is the wrapper's, outside the handler: it is not counted in the
+  // handler's reads. With the switch off the wrapper reads nothing, and this reader is never asked.
+  const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => {
+    const [collection, id] = String(place).split('/');
+    const stored = db?.docsOf?.(collection)?.get(id);
+    return stored === undefined ? null : structuredClone(stored);
+  });
+  // A student's district is the one their class gives (studentRecordFromClass): with R2 on, it reads the class
+  // (classes/{classId}) through the anchor reader, kept a minute. Here it reads it from this database, the same way
+  // and for the same reason: the read is the district machinery's, not the handler's, and is not counted. Off, it is
+  // never asked.
+  const restoreAnchorReader = standInRecordAnchorReaderForTest(async (place) => {
+    const [collection, id] = String(place).split('/');
+    const stored = db?.docsOf?.(collection)?.get(id);
+    return stored === undefined ? null : structuredClone(stored);
+  });
+  // The district of each record an administrator's request names (functions/lib/administratorDistrict.js): with R2 on the
+  // wrapper reads it before the handler runs. From this database too, and not counted, for the same reason.
+  const restoreDistrictsReader = standInDistrictsReaderForTest(async (places) => places.map((place) => {
+    const [collection, id] = place.split('/');
+    return db?.docsOf?.(collection)?.get(id)?.district;
+  }));
   try {
     return await factory(...Object.values(collaborators))(request);
   } catch (error) {
@@ -443,6 +473,10 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
       throw new Error(`${name} now depends on something this harness does not supply (${error.message}). Add it to serverCallableHarness.mjs.`);
     }
     throw error;
+  } finally {
+    restoreDistrictsReader();
+    restoreAnchorReader();
+    restoreAccountReader();
   }
 };
 

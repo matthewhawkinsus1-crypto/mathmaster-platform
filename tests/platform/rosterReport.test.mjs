@@ -20,7 +20,7 @@ import { buildDistrictProfile } from '../../functions/shared/districtProfile.mjs
 import { outsideIdEntry } from '../../functions/shared/outsideIds.mjs';
 import { RosterContractError, buildRosterSnapshot } from '../../functions/shared/rosterContract.mjs';
 import { readRosterFiles } from '../../functions/shared/rosterFile.mjs';
-import { classIdsOfStudent, teachersOfClass } from '../../functions/shared/rosterMembership.mjs';
+import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { ROSTER_REPORT_SCOPES, describeRosterReport, planRosterReport, statedRoster } from '../../functions/shared/rosterReport.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { enrolled, northMiddleSchool, northMiddleSchoolRecords, oneRosterBundle, rosterClass, student, teacher, teaches } from './helpers/rosterFixtures.mjs';
@@ -86,7 +86,9 @@ test('it is a report: it says so, the same inputs give the same report, nothing 
     }
   };
   ['rosterReport.mjs', 'rosterFile.mjs', 'rosterContract.mjs', 'rosterMembership.mjs'].forEach(walk);
-  assert.deepEqual([...seen].sort(), ['csvText.mjs', 'outsideIds.mjs', 'rosterContract.mjs', 'rosterFile.mjs', 'rosterMembership.mjs', 'rosterReport.mjs', 'studentDistrictId.mjs']);
+  // classModel.mjs: rosterMembership asks it for the teacher a student's record names (teachersOfStudent); it is
+  // walked and held to the same rule as the others above.
+  assert.deepEqual([...seen].sort(), ['classModel.mjs', 'csvText.mjs', 'outsideIds.mjs', 'rosterContract.mjs', 'rosterFile.mjs', 'rosterMembership.mjs', 'rosterReport.mjs', 'studentDistrictId.mjs']);
 });
 
 test('a report is refused for anything that is not a snapshot, a district, a day or a known scope', () => {
@@ -309,6 +311,11 @@ test('MathMaster\'s side is read through two functions that answer with a list, 
   assert.deepEqual(teachersOfClass({ teacherOfRecord: 'Pat.Rivera@Example.Test' }), [{ email: 'pat.rivera@example.test', primary: true }]);
   assert.deepEqual(teachersOfClass({ teacherOfRecord: null }), []);
   assert.deepEqual(teachersOfClass(undefined), []);
+  // A student's own record's teacher, asked the same way (studentRecordFromClass trusts a class only when it is the row's).
+  assert.deepEqual(teachersOfStudent({ classId: 'mm-alg1-p3', assignedTeacherEmail: ' Pat.Rivera@Example.Test ' }), [{ email: 'pat.rivera@example.test', primary: true }]);
+  assert.deepEqual(teachersOfStudent({ classId: 'mm-alg1-p3', assignedTeacherEmail: null }), []);
+  assert.deepEqual(teachersOfStudent({ assignedTeacherEmail: '' }), []);
+  assert.deepEqual(teachersOfStudent(undefined), []);
 });
 
 test('a student the roster puts in two classes is told, and is not moved out of the class they are already in', () => {

@@ -18,6 +18,8 @@ import { certAssignment, certAssessmentPolicy } from '../fixtures/testCycleCerti
 import {
   db, fns, readGradeDoc, refusal, repo, teacherRequest, OTHER_TEACHER_EMAIL, TEACHER_EMAIL,
 } from './testCycleCertificationHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const { Timestamp } = createRequire(path.join(repo, 'functions/package.json'))('firebase-admin/firestore');
 const CLASS_A = 'otherteacher-class-a';
@@ -44,7 +46,8 @@ const record = (studentId, classId) => db.doc(recordOf(studentId)).set({ assignm
 
 beforeEach(async () => {
   for (const [id, teacherOfRecord] of Object.entries(CLASSES)) {
-    await db.doc(`classes/${id}`).set({ name: id, period: 'Period 1', course: 'algebra1', teacherOfRecord, status: 'active' });
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    await db.doc(`classes/${id}`).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: id, period: 'Period 1', course: 'algebra1', teacherOfRecord, status: 'active' });
   }
   await student(STUDENT, CLASS_A);
   await student(STUDENT_B, CLASS_B);

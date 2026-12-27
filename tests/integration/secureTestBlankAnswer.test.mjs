@@ -15,6 +15,8 @@ import { createRequire } from 'node:module';
 import { BANK_FAMILY_BY_TOOL, RICH_TOOL_ANSWERS, loadBankFamilies } from '../fixtures/secureRichToolAnswers.mjs';
 import { openToolDraftRenderer } from '../platform/helpers/toolDraftRender.mjs';
 import { db, fns, readRecord, readSession, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const { standInTestBlankAnswerSwitchesForTest } = createRequire(import.meta.url)('../../functions/lib/testBlankAnswer.js');
 const PREFIX = 'blanktest_';
@@ -33,7 +35,8 @@ before(async () => {
   renderer = await openToolDraftRenderer({ cacheName: 'secure-test-blank-emulator' });
   await Promise.all([
     ...families.map(({ id, fields }) => db.collection('pathQuestionBank').doc(id).set(fields)),
-    db.collection('classes').doc(CLASS_ID).set({ name: 'Blank', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active' }),
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Blank', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active' }),
     ...[OFF, ON].map((id) => db.collection('grades').doc(id).set({ displayName: id, classId: CLASS_ID, classPeriod: 'Period 1', assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: {} })),
     db.collection('assignments').doc(ASSIGNMENT_ID).set({
       id: ASSIGNMENT_ID, schemaVersion: 5, title: 'Blank', courseId: 'algebra1', assignedClassIds: [CLASS_ID], dueAt: '2099-01-01T00:00:00.000Z', assignment: { title: 'Blank', courseId: 'algebra1' },

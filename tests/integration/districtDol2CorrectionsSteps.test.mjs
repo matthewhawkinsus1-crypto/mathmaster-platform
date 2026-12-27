@@ -31,6 +31,8 @@ import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCerti
 import { db, fns, readCorrectionPlan, readRecord, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
 import { givenBeforeTheHold } from './support/testGivenBeforeTheHold.mjs';
 import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const secureItems = require('../../functions/lib/secureItems.js');
@@ -75,6 +77,8 @@ const wrongResponses = (questionInstance, answers) => Object.fromEntries(questio
 
 before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'CT02 Corrections', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 4', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });

@@ -15,6 +15,8 @@ import test, { after, afterEach, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const { db, fns, repo, studentRequest, teacherRequest } = await import('./canonicalPersistenceHarness.mjs');
 const { buildSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
@@ -129,7 +131,8 @@ const skillsShown = async (studentId, lessonIds) => {
 };
 
 before(async () => {
-  await db.collection('classes').doc(CLASS).set({ name: 'Synthetic', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Synthetic', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active' });
 });
 afterEach(switchOff);
 after(async () => {
