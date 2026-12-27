@@ -126,7 +126,7 @@ Expect `written: profile.json, people.json`; then two documents under `districts
 | Line | Must read |
 |---|---|
 | 1, 6 (both), 7, 9, 11, 13, 20, 21, 23, 24 | READY. Line 7 with `enforced is true, expected true` |
-| 2 | READY, `no other district has a record` |
+| 2 | READY, `no other district has a record`. **Line 6 matters most today:** the tool that marks sign-ins also refuses once a second record exists |
 | **3** | `0 not ready` |
 | **4** | **READY**, every settings document `is there and equal to its source`. `differs` or `not copied`: STOP. The copy cannot be made after the demo's record |
 | **12, 19, 22** | **READY, not NOTED.** They count students in no class, students whose record does not name their class's teacher, and lessons in no class. A number there means people or work that stop working today: STOP, the integrator |
@@ -270,7 +270,7 @@ END_PLAN is the code after `PLAN FINGERPRINT`. The plan changes only `status` an
 . ~/mathmaster-demo-district/names.sh && RUN="$(cat "$NOTES/run.txt")" && node scripts/purge-district-accounts.mjs --district "$DEMO" --export "$RUN/export" --execute --project "$LIVE" --bucket "$(cat "$NOTES/bucket.txt")" --i-understand-this-deletes --delete-sign-in-accounts-and-files --operator "MY FULL NAME" --out "$RUN/accounts" | tee "$RUN/accounts-plan.txt"
 ```
 
-Expect: the export `Complete`, then `Verified`, exit 0 twice; the third says what would be deleted and gives no reason to refuse; the fourth, although it says `--execute`, **writes a list and stops**: how many sign-in accounts and files, and a code. **STOP if:** a plan names another district; more than 60 students or 6 teachers (and those added with `--add`) would lose their sign-in; `unlabelled` is not 0; anything says `REFUSED`, `WOULD REFUSE` or `NOT COMPLETE`. With `NOT COMPLETE: authThrottle` the mend is missing: the integrator. The demo stays ended meanwhile, and nobody can use it.
+Expect: the export `Complete`, then `Verified`, exit 0 twice; the third says what would be deleted and gives no reason to refuse; the fourth, although it says `--execute`, **writes a list and stops**: how many sign-in accounts and files, and a code. **STOP if:** a plan names another district; more than 60 students or 6 teachers (and those added with `--add`) would lose their sign-in; `unlabelled` is not 0; anything says `REFUSED`, `WOULD REFUSE` or `NOT COMPLETE`. With `NOT COMPLETE: authThrottle` the mend is missing: the integrator. `NOT COMPLETE` with another collection: records there have no district, most likely the real district's. STOP; the integrator says whose they are, and they are labelled on a yes of their own, as on R4's page. Then a new export into another folder. The demo stays ended meanwhile, and nobody can use it.
 
 STOP here. Show me the numbers. Wait until I type exactly:
 
