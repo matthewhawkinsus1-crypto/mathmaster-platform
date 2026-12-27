@@ -69,7 +69,7 @@ import {
 } from './latePass.mjs';
 import {
   LATE_PASS_CHOICE_KEYS,
-  LATE_PASS_CLOSED_FOR_GOOD,
+  LATE_PASS_CLOSED_FOR_GOOD, LATE_PASS_EXCUSED,
   LATE_PASS_DOES,
   LATE_PASS_NOTHING_LOST,
   latePassChoiceAllowed,
@@ -80,7 +80,7 @@ import {
   latePassReopens,
   latePassSectionNames,
 } from './latePassChoices.mjs';
-import { onTimeUntil } from './latePoints.mjs';
+import { LATE_POINTS_ROLES, onTimeUntil } from './latePoints.mjs';
 import { lessonRulesFor } from './lessonRules.mjs';
 import { returnLatePoints } from './studentAssignmentOverrideStore.mjs';
 import { latePassChoicesOn, latePointsOn } from './teachingSettingsSwitch.mjs';
@@ -418,7 +418,9 @@ export const decideLatePassUse = ({
 
   // Late work on a lesson still open, where late points come off: what closed
   // for this student is full credit, so that is the close the rules read.
-  const { untilMs: onTimeUntilMs } = onTimeUntil({ assignment, studentId: student, profile: gradeData.profile, privateOverride: existingOverride });
+  // Each section has its own: an earlier pass may have been for one of them.
+  const onTimeByRole = Object.fromEntries(LATE_POINTS_ROLES.map((role) => [role, onTimeUntil({ assignment, studentId: student, profile: gradeData.profile, privateOverride: existingOverride, role }).untilMs]));
+  const onTimeUntilMs = onTimeByRole[chosenRoles[0]] === null ? null : Math.min(...chosenRoles.map((role) => onTimeByRole[role]));
   const closed = deadlines.finalCloseAtMs !== null && deadlines.finalCloseAtMs < nowMs;
   const forFullCredit = chosenOn && !closed && latePassGivesFullCredit(choices) && latePointsOn()
     && lessonRulesFor(assignment, text(gradeData.classId, 120)).latePointsEachDay > 0
@@ -451,6 +453,10 @@ export const decideLatePassUse = ({
   if (chosenOn && closed && decision.eligible && !latePassReopens(choices)) {
     decision = { ...decision, eligible: false, ...LATE_PASS_CLOSED_FOR_GOOD, reopens: [], staysClosed: [] };
   }
+  // An excused lesson counts for nothing, so the pass would be spent for nothing.
+  if (forFullCredit && decision.eligible && override?.excused) {
+    decision = { ...decision, eligible: false, ...LATE_PASS_EXCUSED, reopens: [], staysClosed: [] };
+  }
   if (forFullCredit && decision.code === LATE_PASS_INELIGIBLE.NOTHING_REOPENS) decision = { ...decision, message: LATE_PASS_NOTHING_LOST };
   const window = latePassWindow({ usedAtMs: nowMs, currentFinalCloseAtMs: deadlines.finalCloseAtMs, passExpiresAtMs, windowMs: choices.hours * HOUR_MS });
   const unopened = LATE_PASS_REOPENS.filter((role) => !chosenRoles.includes(role) && (indicesByRole[role] || []).length > 0);
@@ -478,7 +484,7 @@ export const decideLatePassUse = ({
     opens: forFullCredit ? decision.reopens : chosenRoles,
     reopened: !forFullCredit,
     onTimeUntil: new Date(window.windowEndsAtMs).toISOString(),
-    onTimeBefore: onTimeUntilMs === null ? null : new Date(onTimeUntilMs).toISOString(),
+    onTimeBefore: Object.fromEntries(Object.entries(onTimeByRole).filter(([, atMs]) => atMs !== null).map(([role, atMs]) => [role, new Date(atMs).toISOString()])),
   } : null;
   return {
     decision, window, answer, chosen, usable, deadlines, indicesByRole, tracker, marker,

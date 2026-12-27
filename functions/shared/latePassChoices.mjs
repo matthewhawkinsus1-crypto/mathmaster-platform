@@ -50,4 +50,8 @@ export const LATE_PASS_CLOSED_FOR_GOOD = Object.freeze({
   code: 'closed-not-reopened',
   message: 'This is closed. In your class, a Late Pass gives full credit on late work that is still open.',
 });
+export const LATE_PASS_EXCUSED = Object.freeze({
+  code: 'excused',
+  message: 'Your teacher excused you from this, so you do not need a pass.',
+});
 export const LATE_PASS_NOTHING_LOST = 'You lost no late points here, and nothing is left to do.';

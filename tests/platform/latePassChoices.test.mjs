@@ -81,6 +81,11 @@ const recordOf = (db, index) => db.store.get('grades/s1').gradesByAssignment.a1[
 const lostAt = (db, role, when, assignment = OPEN) => latePointsForAnswer({ assignment, role, classId: 'c1', studentId: 's1', profile: null, privateOverride: overrideOf(db), previous: null, answeredAtMs: when })?.days ?? 0;
 const refusedFor = (reason) => (error) => error.name === 'LatePassError' && error.detail?.reason === reason;
 
+test('late points are never on without what a Late Pass gives back', async () => {
+  const { LATE_POINTS } = await import('../../functions/shared/teachingSettingsSwitch.mjs');
+  assert.ok(!LATE_POINTS || LATE_PASS_CHOICES, 'turn LATE_POINTS and LATE_PASS_CHOICES on together');
+});
+
 test('OFF as shipped: a pass does what it does today, whatever the class stored', async () => {
   assert.equal(LATE_PASS_CHOICES, false);
   delete globalThis.__LATE_PASS_CHOICES__;
@@ -132,6 +137,29 @@ test('one section only: the other keeps its late points and its own count', asyn
   assert.ok(!('latePoints' in recordOf(db, 2)));
   assert.equal(lostAt(db, 'practice', NOW + HOUR), 0);
   assert.equal(lostAt(db, 'classwork', NOW + HOUR), 3, 'Friday, Tuesday, Wednesday');
+});
+
+test('a second pass never takes away what the first gave, whichever section came first', async () => {
+  const LONG = lesson('2027-01-29T23:59:00-06:00');
+  for (const [first, second] of [['practice', 'classwork'], ['classwork', 'practice']]) {
+    const db = world({ assignment: LONG, policy: { does: 'fullCredit', perAssignment: 2, opens: first } });
+    db.store.set('rewardGrants/lp2', { ...db.store.get('rewardGrants/lp1'), grantId: 'lp2' });
+    await spend(db);
+    const friday = NOW + 56 * HOUR; // the first pass ended Thursday
+    assert.equal(lostAt(db, first, friday, LONG), 1);
+    db.store.set('latePassClassPolicies/c1', { ...db.store.get('latePassClassPolicies/c1'), opens: second });
+    await spend(db, { nowMs: NOW + 30 * HOUR });
+    assert.equal(lostAt(db, first, friday, LONG), 1, `${first} keeps its first pass`);
+    assert.equal(lostAt(db, second, NOW + 53 * HOUR, LONG), 0);
+    assert.equal(lostAt(db, 'quiz', friday, LONG), 5, 'no pass was for this one');
+  }
+});
+
+test('an excused student keeps their pass', async () => {
+  const db = world({ assignment: { ...OPEN, excusedStudentIds: ['s1'] }, policy: { does: 'both' } });
+  assert.equal((await spend(db, { check: true })).message, choice.LATE_PASS_EXCUSED.message);
+  await assert.rejects(spend(db), refusedFor('excused'));
+  assert.equal(db.store.get('rewardGrants/lp1').status, 'available');
 });
 
 test('reopening one section leaves the other closed, on the server and on the student’s screen', async () => {

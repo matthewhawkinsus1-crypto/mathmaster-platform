@@ -29,13 +29,15 @@ A class's teacher chooses, under the class's other Late Pass settings:
 - **Full credit needs a lesson that takes late points** (step 4, so a lesson given after it). On any other open lesson the pass is refused and not spent: there is nothing to give back.
 - **A pass is full credit in its sections.** Late points on answers already given come off, and nothing done before it ends loses any. After that, days count from the end of the pass.
 - **A reopened lesson too.** A closed lesson whose answers were right but late can take a pass, for its points.
+- **A second pass on the same lesson never takes away what the first gave.** Each section keeps the best date any pass gave it, whichever section each pass was for.
+- **An excused student keeps their pass** on work still open: "Your teacher excused you from this, so you do not need a pass." On closed work, an excused student can spend one for nothing, as on main today; that is not changed here.
 - **It never moves a close earlier**, and one section left out keeps its own close and its own late points.
 - **An undo gives the pass back** and leaves the points where they are, as an undo leaves the work today.
 - **Skills, and a class that chose nothing:** unchanged.
 
 ## Order of release, and one way only
 
-The server first, then the site. Do not turn it off while a pass used under a choice is running. `LATE_POINTS` can be on without this: then a pass reopens work as today, and an answer already marked late keeps its late points unless it is done again.
+The server first, then the site. Do not turn it off while a pass used under a choice is running. **`LATE_POINTS` and this go on together** (the integrator, 27 December; a test holds that the first is never on alone). With `LATE_POINTS` alone, an answer already marked late would keep its late points after a pass, while the settings page says a pass never costs points.
 
 ## Not built
 

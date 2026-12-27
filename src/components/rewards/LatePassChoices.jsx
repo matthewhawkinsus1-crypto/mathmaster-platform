@@ -21,7 +21,7 @@ const FIELDS = [
       [LATE_PASS_DOES.FULL_CREDIT, 'Gives full credit on late work that is still open'],
       [LATE_PASS_DOES.BOTH, 'Both'],
     ],
-    note: 'Full credit on late work matters in lessons where late days cost points.',
+    note: 'Full credit on late work matters in lessons where late days cost points. In other lessons a pass then does nothing.',
   },
   { key: 'hours', label: 'How long it lasts', options: LATE_PASS_HOURS.map((hours) => [hours, `${hours} hours`]), note: 'It ends sooner if the marking period does.' },
   {

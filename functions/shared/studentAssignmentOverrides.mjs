@@ -721,8 +721,8 @@ export const overrideActorMarker = (value, fallback = 'teacher') => {
  *
  * A pass used under the class's own choices (latePassChoices.mjs) also says
  * which sections it was for (`opens`), whether it reopened a closed lesson, and
- * how far full credit goes in those (`onTimeUntil`) and the others
- * (`onTimeBefore`).
+ * how far full credit goes in those (`onTimeUntil`), and the best date each
+ * section had before it (`onTimeBefore`, by section).
  */
 export const latePassMarkerFor = (marker, lateDueAt) => {
   if (!isObject(marker)) return null;

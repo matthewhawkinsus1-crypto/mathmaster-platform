@@ -65,13 +65,16 @@ export const shareKept = ({ latePointsEachDay, lateLowestCredit }, days) => Math
 
 /**
  * Where a Late Pass says how far its full credit goes (latePassChoices.mjs):
- * to the end of its window in the sections it was used for, and as before it in
- * the others. Any other extension counts to its own end.
+ * to the end of its window in the sections it was used for. A section also
+ * keeps the best date it had before (`onTimeBefore`, by section), so a second
+ * pass never takes away what the first gave. Any other extension counts to its
+ * own end.
  */
 const latePassOnTimeUntil = ({ marker, role, extensionMs }) => {
   if (!marker?.onTimeUntil || extensionMs === null || Date.parse(marker.lateDueAt) !== extensionMs) return extensionMs;
-  const until = Date.parse((marker.opens || []).includes(role) ? marker.onTimeUntil : marker.onTimeBefore);
-  return Number.isFinite(until) ? until : null;
+  const dates = [(marker.opens || []).includes(role) ? marker.onTimeUntil : null, marker.onTimeBefore?.[role]]
+    .map((date) => Date.parse(date || '')).filter(Number.isFinite);
+  return dates.length ? Math.max(...dates) : null;
 };
 
 /** When this student was last on time, and when the lesson closes for them. */
