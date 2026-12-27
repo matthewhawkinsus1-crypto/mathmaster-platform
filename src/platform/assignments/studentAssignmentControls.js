@@ -137,6 +137,21 @@ export const controlsForStudent = (controls, studentId) => {
 };
 
 /**
+ * The controls with the student's class on them, for its rules (classRules.mjs).
+ * The same object for the same controls and class: App tells by identity that
+ * nothing changed, and that a lesson opened from a link has been read.
+ */
+const withClass = /* @__PURE__ */ new WeakMap();
+export const controlsWithClass = (controls, classId = null) => {
+  if (!classId) return controls;
+  const held = withClass.get(controls);
+  if (held?.classId === classId) return held;
+  const next = { ...controls, classId };
+  withClass.set(controls, next);
+  return next;
+};
+
+/**
  * What to hand the resolver for one assignment:
  *   a record — the student's private controls;
  *   null      — private storage was read and holds nothing for it;

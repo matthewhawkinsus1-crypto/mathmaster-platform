@@ -23,7 +23,7 @@ const { describeWeeklyGradeForStudent, gradeWeeklyGoal, publishedWeeklyGoal, wee
 const { freezeWeeklyPathGoalProposal } = await import('../../functions/shared/weeklyPathSlotAuthority.mjs');
 const settings = await import('../../functions/shared/teachingSettings.mjs');
 const { RETEST_TODAY, fillRetest, retestFilling } = await import('../../src/platform/assignments/startingValues.js');
-const { EMPTY_STUDENT_CONTROLS, projectStudentAssignments } = await import('../../src/platform/assignments/studentAssignmentControls.js');
+const { controlsWithClass, EMPTY_STUDENT_CONTROLS, projectStudentAssignments } = await import('../../src/platform/assignments/studentAssignmentControls.js');
 const { prepareClassroomSync } = await import('../../src/platform/path/weeklyPathGradebook.js');
 const { mergeWeeklyGoalSnapshot } = await import('../../src/platform/path/weeklyPathChoice.js');
 const { capsOfAssignment, loadTeamsCaps } = createRequire(import.meta.url)('../../functions/lib/myTeamsGrades.js');
@@ -125,6 +125,11 @@ test('a student’s screens get the lesson with their class’s rules on it, and
   const given = lesson({ classworkPracticeTries: 'unlimited' });
   const seen = (classId) => projectStudentAssignments({ assignments: [given], studentId: 's1', controls: { ...EMPTY_STUDENT_CONTROLS, classId } })[0].gradingPolicy.attemptPolicy;
   assert.deepEqual([seen('c1'), seen('c2'), seen(undefined)], ['classworkPracticeUnlimited', 'rolePolicy', 'rolePolicy']);
+  const held = controlsWithClass(EMPTY_STUDENT_CONTROLS, 'c1');
+  assert.equal(held.classId, 'c1');
+  assert.equal(controlsWithClass(EMPTY_STUDENT_CONTROLS, 'c1'), held, 'the same object, so the screens are not worked out again');
+  assert.notEqual(controlsWithClass(EMPTY_STUDENT_CONTROLS, 'c2'), held);
+  assert.equal(controlsWithClass(EMPTY_STUDENT_CONTROLS), EMPTY_STUDENT_CONTROLS);
   delete globalThis.__CLASS_RULES__;
   assert.equal(seen('c1'), 'rolePolicy');
 });

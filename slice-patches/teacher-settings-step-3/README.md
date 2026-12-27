@@ -32,4 +32,4 @@ Two existing tests changed: `lessonRules.test.mjs` and `recordDistrict.test.mjs`
 
 ## First load, gzip bytes
 
-Off: sign-in 137,451, student Home 665,676, teacher Home 784,157, the same as every step before it. On, with all of them: 137,489, 668,120 and 787,106.
+Off: sign-in 137,451, student Home 665,676, teacher Home 784,157, the same as every step before it. On, with all of them: 137,490, 668,139 and 787,104.
