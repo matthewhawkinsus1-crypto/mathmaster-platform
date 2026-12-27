@@ -23,6 +23,8 @@ const logger = require("firebase-functions/logger");
 
 let loaded = null;
 let tenancyModule = null;
+// The district the shared documents belong to: the first one (functions/shared/districtProfileData.mjs).
+let sharedDistrict = null;
 
 /**
  * What the shared module is told, per call: the switches in force, and how to ask the district, which it asks
@@ -37,16 +39,18 @@ function serverContext() {
     readDistrict: switches.readDistrictSettings === true,
     dualWrite: switches.dualWriteDistrictSettings === true,
     district: () => tenancyModule.requestDistrict(),
-    onFallback: ({ district, name }) => logger.info("shared settings: the district has no copy, the shared document was read", {
-      event: "sharedSettingsFallback", district, document: name,
+    sharedDistrict,
+    onFallback: ({ district, name, readShared }) => logger.info(`shared settings: the district has no copy, ${readShared ? "the shared document was read" : "its built-in values are used"}`, {
+      event: readShared ? "sharedSettingsFallback" : "districtSettingsMissing", district, document: name,
     }),
   };
 }
 
 async function sharedSettings() {
   if (!loaded) {
-    loaded = Promise.all([import("../shared/sharedSettingsDocs.mjs"), import("../shared/districtTenancy.mjs")]).then(([docs, tenancy]) => {
+    loaded = Promise.all([import("../shared/sharedSettingsDocs.mjs"), import("../shared/districtTenancy.mjs"), import("../shared/districtProfileData.mjs")]).then(([docs, tenancy, profiles]) => {
       tenancyModule = tenancy;
+      sharedDistrict = profiles.CURRENT_DISTRICT_ID;
       docs.bindSharedSettingsServer(serverContext);
       return docs;
     });

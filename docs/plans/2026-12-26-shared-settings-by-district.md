@@ -1,8 +1,23 @@
 # The shared settings documents, one district's
 
-**Date:** 2026-12-26. **What this is:** the rule that closes the last collection of a district's that the promoted rules left open with the district switch on, what the screens read there, and what must be in place before a second district's people sign in. **Changes nothing on a screen today:** the switch is off, and with it off every decision on these seven documents is the one made before. One thing opens whatever the switch says: a district's own copy, which no screen reads or saves yet, to that district's own people.
+**Date:** 2026-12-26. **What this is:** the rule that closes the last collection of a district's that the promoted rules left open with the district switch on, what the screens read there, and what must be in place before a second district's people sign in. **Changes nothing on a screen today:** the switch is off, and with it off every decision on these seven documents is the one made before. One thing opens whatever the switch says: a district's own copy, which no screen reads or saves while `OWN_SETTINGS` is off, to that district's own people.
 
 **Reads with:** [the rules promotion on December's main](2026-12-26-rules-promotion-on-december-main.md), [a district's own settings](2026-12-10-district-settings-per-district-design.md), [the January switch order](2026-12-14-january-switch-order.md).
+
+## The safe order
+
+Each step waits for the one before it. Nothing here is on today except the server's dual write.
+
+1. **Sign-ins carry their district:** `issueDistrictClaim` on, the existing accounts labelled (readiness line 6).
+2. **R3 released** (`BROWSER_CARRIES_DISTRICT`): the screens know whose district the person is.
+3. **The rules released, with their switch still off.** They open a district's own copy to its own people. This must be before step 4: a save of both is refused whole where one half is refused.
+4. **`OWN_SETTINGS` to `saveBoth`, released.** The first district reads the shared documents as today and saves both. Wait a full school day, so that no page opened before the release is still saving the shared one alone.
+5. **The one-time copy** (`scripts/copy-district-settings.mjs`): it copies, then compares. It must say "Nothing differs", then again the next day. Readiness line 4 then says READY.
+6. **`OWN_SETTINGS` to `readOwn`, and `readDistrictSettings` on, released together.** The screens and the server read the first district's own copy. Both documents are still saved, so turning either back loses nothing.
+7. **R4 released** (`QUERIES_ASK_BY_DISTRICT`), after the backfill says every record carries a district and the indexes are built.
+8. **The rules' switch on**, naming the district the shared documents belong to (`scripts/set-district-rules-flag.mjs`).
+9. **`requestDistrictFromAccount`, `claimRequired` and `knownDistrictsFromRecords` on:** the server works for the district of whoever asks.
+10. **The demo's record, then its own seven documents, then its people's first sign-in.** Never its record before step 8. With no documents of its own it shows the built-in ones.
 
 ## What the rule does
 
@@ -24,7 +39,7 @@ Held by `tests/rules/sharedSettingsByDistrict.test.mjs` and the two isolation ta
 
 ## Which screens read them
 
-Every browser read goes through `src/platform/district/districtSettings.js`, and always at the shared path.
+Every browser read and save goes through `src/platform/district/districtSettings.js`. The table is today's, with `OWN_SETTINGS` off: always the shared document. With it on, see the next section.
 
 | Document | Read by | Who | If the read is refused |
 | --- | --- | --- | --- |
@@ -42,25 +57,51 @@ All seven are also saved from a browser, and only from a browser: no server code
 
 So a second district's people would not see an error. They would see the built-in bell schedule, and the closing times worked out from it. That is why the next section comes before a second district's first sign-in, and not after.
 
-**A demo district is another district.** With the switch on its teachers can no longer change the first district's settings, and its screens no longer show them: they show the built-in ones until pieces 2, 3 and 5 below are in place. **Decided** (the integrator, 27 December): another district is refused, reads too, and the switch is not turned off to show a demo. Pieces 2 and 3 below come before the demo's record.
+**A demo district is another district.** With the switch on its teachers can no longer change the first district's settings, and its screens no longer show them: they show the built-in ones until it has its own (step 10 above). **Decided** (the integrator, 27 December): another district is refused, reads too, and the switch is not turned off to show a demo. Both pieces that need are built, and come before the demo's record.
 
-## What must come first
+## The screens read and save a district's own copy
 
-**For the first district alone, before the switch goes on:** nothing new. Its accounts carry their district already (readiness line 6), and the tool names it.
+`OWN_SETTINGS` in `src/platform/district/ownSettingsSwitch.js`, **off as shipped**. Off, the build has none of it, and every request is today's.
 
-**Before any second district's people sign in,** in this order:
+| | `off` | `saveBoth` | `readOwn` |
+| --- | --- | --- | --- |
+| The first district reads | the shared document | the shared document | its own copy; the shared one while it has none |
+| The first district saves | the shared document | both, or neither | both, or neither |
+| Any other district reads | the shared document | its own copy; the built-in settings while it has none | the same |
+| Any other district saves | the shared document | its own copy alone | the same |
 
-1. **The sign-ins carry the district** (`issueDistrictClaim`, and the existing accounts labelled). R3 (`claude/lane-district-r3-r4-join`) turns on the browser half: new records carry the district. **R3 does not touch these documents.** It changes neither `districtSettings.js` nor any of the reads above.
-2. **The rule that opens a district's own copy to its own people:** `districts/{id}/settings/{name}`, the seven names only, read by its signed-in people, saved by its teachers, only while the sign-in's district is the one in the path. **Built** (27 December).
-3. **The browser's half of the move,** not built: read the district's own copy; for the district the shared documents belong to, and for no other, fall back to the shared one; save to both in one batch for that district, and to its own copy alone for any other. A second district's save must not name the shared document: a batch holding one refused write is refused whole.
-4. **The first district's copy** (`scripts/copy-district-settings.mjs`), after step 3 is released, so that a teacher's save after the copy reaches both.
-5. **The second district's own seven documents,** written before its people sign in. With none, its screens show the built-in values.
-6. **`readDistrictSettings` on,** with `dualWriteDistrictSettings` (on already) and `requestDistrictFromAccount`. It moves the **server's** reads only: grading times, late passes, the exam window. Two things about it as it stands:
-   - It must not go on before step 3. `dualWriteDistrictSettings` covers what the server writes, and the server writes none of the seven, so a copy made earlier goes out of date at the next save from a screen, and the server would then grade by the old one. Readiness line 4 says READY when the copies are equal and the dual write is on; it does not know this.
-   - A district with no copy is given the shared document. For a second district that is the first district's bell schedule. The fall-back should serve only the district the shared documents belong to.
-7. **A read that is refused should say so.** The five reads above that stay silent would then show the one failure a person cannot see today.
+"The first district" is the one the shared documents belong to. A sign-in with no district is asked as today, in every position. `serverGrading` is the platform's and never moves.
 
-When step 3 has been out for a release, and the first district reads its own copy everywhere, the shared seven can be closed to every browser without a release of the rules: the switch's document stops naming a district.
+- **The live bell schedule** moves from the shared document to the district's own the moment the copy is made, with no reload.
+- **It needs R3 on.** A test fails if this switch leaves `off` while `BROWSER_CARRIES_DISTRICT` is off.
+- **What it adds to a first load**, measured with R3 and R4 on, compressed:
+
+| | Student's home | Teacher's home |
+| --- | --- | --- |
+| Before this change, all off | 650.6 KB | 766.3 KB |
+| As shipped, all off | 650.6 KB | 766.3 KB |
+| R3 and R4 on, this off | 651.1 KB | 766.9 KB |
+| R3 and R4 on, `saveBoth` | 651.8 KB | 767.6 KB |
+| R3 and R4 on, `readOwn` | 651.8 KB | 767.5 KB |
+
+**On the server** (`readDistrictSettings`, off): the fall-back to the shared document now serves the first district alone. Any other district with no copy gets the built-in values, and its own saves go to its own copy alone.
+
+**Readiness line 4** says READY only when the copies are equal and both the server and the screens save both. It compares nothing for another district once both read own copies: that district's settings are not a copy of anything.
+
+Held by `tests/platform/ownSettings.test.mjs`, `tests/rules/ownSettingsThroughRules.test.mjs` (the screens' own code through the real rules), `tests/platform/sharedSettingsStep3.test.mjs` and `tests/integration/districtSettingsRead/`.
+
+### For the owner: the words when a read fails
+
+Today a failed read is silent, and the built-in bell times look like the school's. While `OWN_SETTINGS` is on, a teacher is told once, in a notice that stays until it is closed:
+
+> **Your school's settings could not be read**
+> The bell times, marking periods and class settings on this screen may not be your school's. Reload the page. Do not save any of them until you see your own again.
+
+**Proposed, not decided.** A student is told nothing, as today. Should a student be told that the times shown may be wrong?
+
+### After it
+
+When the first district has read its own copy everywhere for a release, the shared seven can be closed to every browser without a release of the rules: the switch's document stops naming a district. The screens must stop saving the shared one first.
 
 ## For the R3 and R4 branch
 

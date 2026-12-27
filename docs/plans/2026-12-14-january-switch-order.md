@@ -27,7 +27,7 @@
 
 | When | Switches | Its check |
 |---|---|---|
-| F 22 | `stampNewWrites`, `dualWriteDistrictSettings`, and the creation-stamp trigger (`stampCreatedAskTeacherQuestion`) | readiness with `--expect dualWriteDistrictSettings=true`: line 4 READY after the settings copy (22a). Without the `--expect`, line 4 reads NOTED, not READY (KG16) |
+| F 22 | `stampNewWrites`, `dualWriteDistrictSettings`, and the creation-stamp trigger (`stampCreatedAskTeacherQuestion`) | readiness with `--expect dualWriteDistrictSettings=true`: line 4 READY after the settings copy (22a). Without the `--expect`, line 4 reads NOTED, not READY (KG16). Since 27 December it also reads NOTED while `OWN_SETTINGS` is off, because the screens then save the shared documents only |
 | G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | **Before the release** (A1): readiness with `--expect requestDistrictFromAccount=true` reads line 14 READY, so every class, class code and staff record carries a district (backfilled at F 23). Then the made-up class works end to end (G 27) |
 
 G 28 (`scopeJobWalks`) is no longer in the break: it is step 4a below (finding J1, the lead, 2026-12-16).
@@ -63,4 +63,4 @@ These ship off and stay off. Each needs its own go-ahead later:
 - sealing teachers' Google tokens;
 - the pilot report.
 
-No plan places them yet. Before `readDistrictSettings` goes on, readiness line 4 must be READY.
+No plan places them yet, except `readDistrictSettings`: [the shared settings page](2026-12-26-shared-settings-by-district.md) gives its place, with `OWN_SETTINGS` (the screens' half), in ten steps. Before either reads a district's own copy, readiness line 4 must be READY.
