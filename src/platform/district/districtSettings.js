@@ -86,17 +86,17 @@ const watchPlaces = (db, name, next, error) => {
   let stopOwn = null;
   let stopShared = null;
   const leaveShared = () => { stopShared?.(); stopShared = null; };
-  const watchShared = () => { stopShared ??= onSnapshot(sharedSettingRef(db, name), next, error); };
+  const openShared = () => { if (!stopShared) stopShared = onSnapshot(sharedSettingRef(db, name), next, error); };
   placesFor(db, name).then((places) => {
     if (left) return;
-    if (!readsOwn(places)) { watchShared(); return; }
+    if (!readsOwn(places)) { openShared(); return; }
     stopOwn = onSnapshot(places.own, (mine) => {
-      if (!mine.exists() && places.shares) { watchShared(); return; }
+      if (!mine.exists() && places.shares) { openShared(); return; }
       leaveShared();
       next(mine);
     }, error);
   }).catch((problem) => { if (!left) error?.(problem); });
-  return () => { left = true; stopOwn?.(); leaveShared(); };
+  return () => { left = true; stopOwn?.(); stopShared?.(); };
 };
 const writePlaces = async (db, name, value, options) => {
   const { own, shares } = await placesFor(db, name);
