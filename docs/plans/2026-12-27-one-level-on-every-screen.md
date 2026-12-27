@@ -60,11 +60,13 @@ They need **nothing from the fourth set**. Cut on the next main (`26c1c1a7f`) jo
 | `PATH-PURPOSE-ON-ITS-OWN-ON-NEXT-MAIN.patch` | `998d3ddf5852` | `e5ac6aa1784a` |
 | `COURSE-LEVEL-IN-MY-MATH-PATH-ON-NEXT-MAIN.patch` (Q613 and Q619 in one) | **`065a928c913c`** | `900bed5e0f3f` |
 
+**Then Q634,** on `54ecf00dc` with the pair (`ce78330ca70a`): `NEW-SKILLS-AT-COURSE-LEVEL-ON-NEXT-MAIN.patch`, sha256 `b1a3ef18f71b`, to tree **`c53c5e84909f`**. It goes before or after the four small patches; with them the tree is `18aff2f96c3d` either way.
+
 - **The first patch is new.** The rule alone added 428 bytes to a student's first Home, because Home loaded the whole file that chooses a week for three constants. They now have a file of their own, word for word, and nothing a person sees changes.
-- **First load with both,** against the same tree without them: a student's Home **5,153 bytes less**, a teacher's 262 more. For a teacher that is instead of the 0.4 KB asked in Q633.
+- **First load with both,** against the same tree without them: a student's Home **5,153 bytes less**, a teacher's 262 more. The owner said yes to about 1 KB in all for a teacher (Q633).
 - **The same weeks:** all 5,600 made-up weeks come out exactly as with the patches audit eight read.
 - **Release by Saturday 9 January.** From Sunday the build and the release refuse, until the date is moved to a later Sunday.
-- **One wording shows as soon as this is live,** with no switch: "course level, until that work holds" on a student's Learning Profile (Q632). It needs the owner's yes before this release.
+- **One wording shows as soon as this is live,** with no switch: "course level, until that work holds" on a student's Learning Profile (Q632). The owner said yes on 27 December.
 - **On a teacher's Learning Profile** such a student still reads "Above Level", beside a week that has no Challenge, until the "Above Level" rule for teacher screens (Q605) goes on with its switch.
 - **Two tests changed:** they listed the week-choosing files among what Home loads. They now fail if Home ever loads them again.
 - Checks: 2,451 related tests pass, none fail; the My Math Path emulator journey passes (54); the ledger is complete; lint has no errors. **The full platform run** on the newer tree `ce78330ca70a`: 24,950 tests, 24,948 pass, 2 skipped, none fail.
@@ -127,7 +129,7 @@ The long stop that is left is the page reading the records, and it is there with
 - **The limit is one student.** Counting one student with 60 lessons takes about 20 ms here, and that piece is not cut up further. A slow Chromebook will take longer over each.
 - **An answer does not send a screen back to "Counting".** Audit eight found that it did on a slow computer. Until a newer count is ready, a student's last level stands, so the one who answered can show the level from before that answer for a moment. With the computer slowed six times and 240 students, three answers on each screen: nobody on Students read "Counting" again and Analytics stayed. Without the fix, up to 227 did and Analytics went away each time.
 - **A record that cannot be counted holds up nobody.** That student reads "Could not be counted" and everyone after is counted. The screens that add everyone up put that student with those who have not enough work yet.
-- **For the owner: new wordings,** "Counting…" and "Counting this work: 40 of 165 students so far." (Q632), and now "Could not be counted" and "This student's lessons could not be counted."
+- **New wordings, the owner's yes to Q632:** "Counting…", "Counting this work: 40 of 165 students so far.", "Could not be counted" and "This student's lessons could not be counted."
 
 **2. "To review" makes its groups from the same levels.** Quillfen, Algebra I Period 2: 4 students "Below Level" on Students, and To review now says "Course-access support, 4 students". It said that no pattern was large enough.
 
@@ -140,7 +142,7 @@ The long stop that is left is the page reading the records, and it is there with
 | After it, when the level is "Below Level" by the new rule | "Harder questions: 6 of 8 right. Grade-level questions: 19 of 42 right." |
 | The same place, and Analytics' groups, for "On Level" from fewer than four course-level answers. It replaces "Grade-level work is holding. Nothing specific is in the way." | "Not enough grade-level work yet to say more." |
 
-**One thing about the first sentence.** "Not lessons" is true of every lesson published today. My Math Path still counts lessons stored in the older flat format, as audit eight found. This is true of both, and is before the owner as Q628: "The level counts work in every lesson. My Math Path does not, so the two can differ." Until the answer, the approved words stay.
+**The first sentence is now the owner's Q628:** "The level counts work in every lesson. My Math Path does not, so the two can differ." It is true also of lessons stored in the older flat format, which My Math Path does count. `EV-2` is cut again with it; the patches after `EV-2` are the same files, and only their trees move.
 
 **5.** Analytics handing its groups no levels now turns a test red.
 
@@ -155,14 +157,14 @@ Apply in this order on the fourth set's tree `88e52fb3442d`:
 | `TEACHER-RECORDS-READ-ONCE.patch` | `d6f499935833` | `4b0811314962` |
 | `EV-1.patch` (another lane's) | `1b5a364c4ed5` | |
 | `EV-1-VITE.patch` (another lane's) | `1d259b1e7706` | |
-| `EV-2.patch` | `acb65fecf147` | `d9143d27f870` |
-| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `d6f528206d0d` | `2a7e7f2fd60d` |
-| `ABOVE-LEVEL-IN-MY-MATH-PATH.patch` (Q613) | `27d405a664ba` | `5362912c6200` |
-| `REVIEW-AT-COURSE-LEVEL.patch` (Q619) | `bad27d71802d` | `8fb0a44f0885` |
-| `WEEKLY-PLANNER-FROM-TEACHER-KIT.patch` (Q618) | `d8f6d992a414` | `5c4e1589fea2` |
-| The [five small patches](2026-12-27-administrator-small-patches.md) | `644489e3df95` | |
-| `LEVELS-FILL-IN.patch` | `1a50fbb415dd` | `371d44f4b91b` |
-| `REVIEW-NEVER-REPEATS-A-SKILL-TEST.patch` (a test only, for Q613) | **`535e42c304af`** | `e00dd2c10143` |
+| `EV-2.patch` | `c23cf0c4e2e9` | `5b240b4e9a39` |
+| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `23f8dc7dae43` | `2a7e7f2fd60d` |
+| `ABOVE-LEVEL-IN-MY-MATH-PATH.patch` (Q613) | `0cb56004ab23` | `5362912c6200` |
+| `REVIEW-AT-COURSE-LEVEL.patch` (Q619) | `8821428e23c9` | `8fb0a44f0885` |
+| `WEEKLY-PLANNER-FROM-TEACHER-KIT.patch` (Q618) | `396465c36f72` | `5c4e1589fea2` |
+| The [five small patches](2026-12-27-administrator-small-patches.md) | `53ffdcfdf73a` | |
+| `LEVELS-FILL-IN.patch` | `5d0a795e1b80` | `371d44f4b91b` |
+| `REVIEW-NEVER-REPEATS-A-SKILL-TEST.patch` (a test only, for Q613) | **`ba39faf17684`** | `e00dd2c10143` |
 
 `WEEKLY-PLANNER-FROM-TEACHER-KIT` can also go second, straight after `TEACHER-RECORDS-READ-ONCE`; the last tree is the same. Without Q613 and Q619, the last small patch and `LEVELS-FILL-IN` refuse (their ledger rows sit beside Q613's), and I would cut them again.
 
@@ -221,18 +223,26 @@ The same student had review asked at difficulty 4, the hardest questions they ge
 
 - **Only** a student with four or more course-level answers under 70%, only their review sessions, and only in weeks from the same date. The review they can swap in follows too.
 - **No other student's difficulty moves.** Which skills are in the week is not changed, nor how deep the thinking asked for is. In the 5,600 weeks, 1,348 reviews that were there already moved from 4 to 3.
-- **Not changed, so you know:** the same student's current-learning sessions are still asked at difficulty 4.
-- A teacher's "Difficulty and depth" line says "course level, until that work holds". **These words are new, for the owner.**
+- A teacher's "Difficulty and depth" line says "course level, until that work holds". The owner said yes to these words (Q632).
 
-### Five made-up students, the week of 11 January, before and after both
+## New skills at that level too (Q634)
+
+The owner's yes of 27 December. Such a student's week asked new skills at difficulty 4 and review at 3, so new skills were the harder part. Now both are asked at 3 until course-level work holds at 70%.
+
+- **Same students, same date and same rule as Q619.** What the student can swap in follows.
+- **In 5,600 made-up weeks** 480 change. In them 1,256 current-learning sessions go from 4 to 3, and nothing else moves: not a skill, a kind of session, a number of sessions, or how deep the thinking asked for is.
+- **Still asked at 4 for such a student:** a retention check, and a Challenge the teacher pinned.
+- **Nothing is added** to anyone's first Home.
+
+### Five made-up students, the week of 11 January, before and after all three
 
 The number is the difficulty asked for.
 
 | Student | Before | After |
 | --- | --- | --- |
-| **Ada.** 12 of 39 at course level, 5 of 7 hard; two skills just mastered | A.9A and A.9B current learning (4), A.2E review (4), **A.2A Challenge (4)** | A.9A and A.9B current learning (4), A.2E review **(3)**, **A.12A review (3)** |
-| **Ben.** 10 of 20 at course level, 8 of 10 hard; nothing mastered | A.9A and A.9B current learning (4), A.12A and A.2A review (4) | The same skills, review at **(3)**: there was no Challenge to replace |
-| **Cam.** Honors. 9 of 20 at course level, 8 of 10 hard; three just mastered | A.9A and A.9B current learning (4), A.2E review (4), **A.2A Challenge (4)**, A.4C review (4) | A.9A and A.9B current learning (4), A.2E review **(3)**, **A.12A review (3)**, A.4C review **(3)** |
+| **Ada.** 12 of 39 at course level, 5 of 7 hard; two skills just mastered | A.9A and A.9B current learning (4), A.2E review (4), **A.2A Challenge (4)** | A.9A and A.9B current learning **(3)**, A.2E review **(3)**, **A.12A review (3)** |
+| **Ben.** 10 of 20 at course level, 8 of 10 hard; nothing mastered | A.9A and A.9B current learning (4), A.12A and A.2A review (4) | The same skills, all at **(3)**: there was no Challenge to replace |
+| **Cam.** Honors. 9 of 20 at course level, 8 of 10 hard; three just mastered | A.9A and A.9B current learning (4), A.2E review (4), **A.2A Challenge (4)**, A.4C review (4) | A.9A and A.9B current learning **(3)**, A.2E review **(3)**, **A.12A review (3)**, A.4C review **(3)** |
 | **Dee.** 2 of 3 at course level, 12 of 14 hard; three just mastered | A.9A and A.9B current learning (4), A.2E review (4), **A.2A Challenge (4)** | A.9A and A.9B current learning (4), A.2E review (4), **A.4C review (4)**: too few course-level answers to say they are failing |
 | **Eli.** 16 of 20 at course level, 8 of 10 hard; three just mastered | A.9A and A.9B current learning, A.2E review, A.2A Challenge (all 4) | The same: course-level work holds |
 
@@ -285,6 +295,9 @@ Compressed, with the switch off, against the fourth set alone. With every patch 
 **"Below Level" beside a high CCMR "Course mastery".** One in three of the made-up students who read "Below Level" with everything on (31 of 93) shows 70% or more there, and 5 show 80% or more. They are different measures: the level asks how a student does on questions of course-level difficulty, and mastery averages standards, with easier questions included. With both on teachers' screens, someone will ask. One line on the CCMR screen would answer it: **"Course mastery averages every standard a student has worked on. A level looks at how hard the questions were."** Not built.
 
 ## Checks
+
+- **Q634:** 1,740 related tests and the My Math Path emulator journey pass. The full platform run on `c53c5e84909f` is going.
+- **The full runs named below** were on the cut before Q628's sentence went into `EV-2`. After it, the 38 tests of the levels pass.
 
 - New tests: 1 for the records, 2 for the planner, 14 for `EV-2`, 7 for the rule, 15 for Q613 and Q619, 10 for the levels filling in. The switch ledger is complete after every patch.
 - **Every fault audit eight planted that no test caught** now has a test: the course left out of what a count is kept under, the release's refusal taken out, the explainer's level, and the planner's three.

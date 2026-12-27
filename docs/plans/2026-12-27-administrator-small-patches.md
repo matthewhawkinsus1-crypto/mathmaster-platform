@@ -49,13 +49,13 @@ All are cut on the fourth set (tree `88e52fb3442d`). Apply each with `git apply 
 | 2 | `CLASSES-BEFORE-REPAIRS-2` | the fourth set | `a79e6eebf731` | `5134aae40844` | yes (Q347) |
 | 2b | `MAINTENANCE-BOX` | patch 2 | `325ca0541f18` | `41ac4499631a` | yes (Q608) |
 | 5 | `ON-TRACK-NOTHING-DONE-5` | the fourth set, **without** `EV-1` | `7d65eda1f62d` | `4a1d15cf23f9` | yes (Q323, Q328, Q399, Q610) |
-| 5 | `ON-TRACK-NOTHING-DONE-5-AFTER-EV` | everything below, **with** `EV-1` | `644489e3df95` | `5b40d394e03d` | the same change |
+| 5 | `ON-TRACK-NOTHING-DONE-5-AFTER-EV` | everything below, **with** `EV-1` | `53ffdcfdf73a` | `5b40d394e03d` | the same change |
 | 7 | `DELETE-BEHIND-MORE` | the fourth set | `1ba1e79e36ba` | `8d1a2766a373` | yes (Q606) |
 | 10 | `COVERAGE-TABLE-PLAIN-WORDS` | the fourth set | `c5d354eb9721` | `ada78d781a56` | yes (Q607) |
 | 13 | `LIBRARY-VERSION-WHEN-TWO` | the fourth set | `f1368d609626` | `55df37e5b371` | left out |
 
 **2, 2b, 5, 7 and 10 without the level patches:** in that order, to tree `b0a8b1e28677`.
-**With them:** `TEACHER-RECORDS-READ-ONCE`, `EV-1`, `EV-1-VITE`, `EV-2`, `ABOVE-LEVEL-NEEDS-COURSE-LEVEL`, `ABOVE-LEVEL-IN-MY-MATH-PATH`, `REVIEW-AT-COURSE-LEVEL`, `WEEKLY-PLANNER-FROM-TEACHER-KIT`, 2, 2b, 7, 10 (tree `b56e28a8d556`), then `ON-TRACK-NOTHING-DONE-5-AFTER-EV`, to tree `644489e3df95`. Without the two My Math Path patches the last one refuses, and I would cut it again. `EV-1` and patch 5 change the same import line of the Students screen, so the first cut of 5 refuses there.
+**With them:** `TEACHER-RECORDS-READ-ONCE`, `EV-1`, `EV-1-VITE`, `EV-2`, `ABOVE-LEVEL-NEEDS-COURSE-LEVEL`, `ABOVE-LEVEL-IN-MY-MATH-PATH`, `REVIEW-AT-COURSE-LEVEL`, `WEEKLY-PLANNER-FROM-TEACHER-KIT`, 2, 2b, 7, 10 (tree `e4b3ba7dafab`), then `ON-TRACK-NOTHING-DONE-5-AFTER-EV`, to tree `53ffdcfdf73a`. Without the two My Math Path patches the last one refuses, and I would cut it again. `EV-1` and patch 5 change the same import line of the Students screen, so the first cut of 5 refuses there.
 
 **What changed after audit eight:** patches 2, 7 and 10 no longer say they wait for a yes. Patch 10 counts questions, not question families, with a test of three questions in one family; and it says the full rule for a finished standard.
 

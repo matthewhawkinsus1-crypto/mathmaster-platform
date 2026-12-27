@@ -1,0 +1,281 @@
+From 2a360c88bb1b790d7b6d758b6396d88f0399821c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 15:04:07 +0000
+Subject: [PATCH] My Math Path: new skills at course level too, for a student
+ failing there (Q634)
+
+For weeks that begin on Sunday 10 January 2027 or later.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/new-skills-at-course-level.md       | 16 +++++++
+ .../notes/review-at-course-level.md           |  2 +-
+ .../StudentLearningProfileView.jsx.json       |  2 +-
+ .../platform/mastery/aboveLevelRule.js.json   |  2 +-
+ .../platform/path/recommendationV2.js.json    |  4 +-
+ .../src/platform/path/weeklyPathPlan.js.json  |  6 +--
+ .../teacher/StudentLearningProfileView.jsx    |  2 +-
+ src/platform/mastery/aboveLevelRule.js        |  7 +--
+ src/platform/path/recommendationV2.js         |  9 ++--
+ src/platform/path/weeklyPathPlan.js           |  4 +-
+ tests/platform/aboveLevelRuleInPath.test.mjs  | 44 +++++++++++--------
+ 11 files changed, 62 insertions(+), 36 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/new-skills-at-course-level.md
+
+diff --git a/docs/plans/switch-ledger/notes/new-skills-at-course-level.md b/docs/plans/switch-ledger/notes/new-skills-at-course-level.md
+new file mode 100644
+index 000000000..d486f35e8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-skills-at-course-level.md
+@@ -0,0 +1,16 @@
++# New skills at the level a student is failing (Q634)
++
++The owner said yes on 27 December 2026. It goes on top of Q619 (`review-at-course-level.md`): the same students, the same
++date and the same rule, in `src/platform/mastery/aboveLevelRule.js`.
++
++- **What changes:** a student who gets some hard questions right (difficulty 4) but is under 70% on four or more answers at
++  course level (difficulty 3) has the week's current-learning sessions asked at difficulty 3 too. They were asked at 4, so
++  new skills were harder than the review. What the student can swap in follows.
++- **Until** course-level work reaches 70%: the first week planned after that is as it was, at 4.
++- **When:** weeks that begin on Sunday 10 January 2027 or later. A week already made does not change.
++- **What does not:** which skills are in the week, and how many; how deep the thinking asked for is; a retention check, which
++  is still asked at 4; a Challenge the teacher pinned; any other student.
++- **Words:** a teacher's "Difficulty and depth" line says "course level, until that work holds" for these sessions too.
++- **No switch:** it is the owner's yes.
++
++Held by `aboveLevelRuleInPath.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/review-at-course-level.md b/docs/plans/switch-ledger/notes/review-at-course-level.md
+index 6aedeb5c3..ae99fb0ed 100644
+--- a/docs/plans/switch-ledger/notes/review-at-course-level.md
++++ b/docs/plans/switch-ledger/notes/review-at-course-level.md
+@@ -7,7 +7,7 @@ and the same date, in `src/platform/mastery/aboveLevelRule.js`.
+   course level (difficulty 3) has every review session of the week asked at difficulty 3. It was asked at 4.
+ - **When:** weeks that begin on Sunday 10 January 2027 or later. A week already made does not change.
+ - **What does not:** which skills are in the week, and how many; how deep the thinking asked for is; any other session
+-  (current learning, retention checks, foundation bridges); a student with fewer than four course-level answers; any other
++  (retention checks, foundation bridges; current learning is the next patch's, `new-skills-at-course-level.md`); a student with fewer than four course-level answers; any other
+   student. My Math Path counts its own answers, so it is what a student did there that decides.
+ - **Words:** a teacher's "Difficulty and depth" line for such a session says "course level, until that work holds".
+ - **No switch:** it is the owner's yes.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index 6d58cabd1..23d886f8b 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -1,9 +1,9 @@
+ [
+ {"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+-{"key":"04dcdb803d9eb04d","at":"+106","box":"a","what":"the owner's yes to Q613 and Q619, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge, at course level, until course-level work holds (notes/above-level-in-my-math-path.md, notes/review-at-course-level.md)"},
+ {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+ {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"7c7757a265ec6d5b","at":"+106","box":"a","what":"the owner's yes to Q619 and Q634, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review and new skills at that level (notes/review-at-course-level.md, notes/new-skills-at-course-level.md)"},
+ {"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json b/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json
+index 63a3abc4c..83303f1e6 100644
+--- a/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json
++++ b/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"1edb9a7781b13b06","at":"+1,51 (added)","box":"a","what":"the owner's yes to Q613 and Q619, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge, at course level, until course-level work holds (notes/above-level-in-my-math-path.md, notes/review-at-course-level.md)"}
++{"key":"42dd69902ea3fa1e","at":"+1,52 (added)","box":"a","what":"the owner's yes to Q619 and Q634, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review and new skills at that level (notes/review-at-course-level.md, notes/new-skills-at-course-level.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+index 07888e233..dc4b40cc6 100644
+--- a/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+@@ -1,10 +1,10 @@
+ [
+-{"key":"0ccb1fa9be5f0ab5","at":"+569,7","box":"a","what":"the owner's yes to Q619, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review at that level (notes/review-at-course-level.md)"},
+ {"key":"17db58fcf4b4d61c","at":"+36","box":"a","what":"the owner's yes to Q613 and Q619, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge, at course level, until course-level work holds (notes/above-level-in-my-math-path.md, notes/review-at-course-level.md)"},
++{"key":"1d0e8b96ea8f2af9","at":"+518,5","box":"a","what":"the owner's yes to Q619 and Q634, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review and new skills at that level (notes/review-at-course-level.md, notes/new-skills-at-course-level.md)"},
+ {"key":"3826f37face6dc7e","at":"+612,2","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"3e8200e3afa5ef06","at":"+649","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
+-{"key":"4068f173ffc29816","at":"+550,4","box":"a","what":"the owner's yes to Q619, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review at that level (notes/review-at-course-level.md)"},
+ {"key":"4c686f87f417e86e","at":"+62","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
++{"key":"58d31d150e38c4d3","at":"+538,7","box":"a","what":"the owner's yes to Q619 and Q634, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review and new skills at that level (notes/review-at-course-level.md, notes/new-skills-at-course-level.md)"},
+ {"key":"5b56ba3fbc9ce494","at":"+38","box":"a","what":"the owner's yes to Q613 and Q619, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge, at course level, until course-level work holds (notes/above-level-in-my-math-path.md, notes/review-at-course-level.md)"},
+ {"key":"5e869d5e96b538f5","at":"+473","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
+ {"key":"6e38937d272a287d","at":"+608","box":"a","what":"the owner's yes to Q619, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review at that level (notes/review-at-course-level.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+index 74ae00cde..ac69929c8 100644
+--- a/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"4ea537e0492eac63","at":"+241,3","box":"a","what":"the owner's yes to Q619, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review at that level (notes/review-at-course-level.md)"},
+ {"key":"676266581b1d540b","at":"+230,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
+-{"key":"71577ea48b630e53","at":"+22,2","box":"a","what":"the owner's yes to Q619, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review at that level (notes/review-at-course-level.md)"},
+-{"key":"9286fbcfa9cc32a6","at":"+209,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"}
++{"key":"9286fbcfa9cc32a6","at":"+209,2","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path plans an extension only when course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"d9f1218710f6d2f3","at":"+22,2","box":"a","what":"the owner's yes to Q619 and Q634, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review and new skills at that level (notes/review-at-course-level.md, notes/new-skills-at-course-level.md)"},
++{"key":"fbe4845d7c49e36c","at":"+241,3","box":"a","what":"the owner's yes to Q619 and Q634, 27 December: in weeks that begin on 10 January 2027 or later, a student failing course-level work gets review and new skills at that level (notes/review-at-course-level.md, notes/new-skills-at-course-level.md)"}
+ ]
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 833c0eb09..e992a9212 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -103,7 +103,7 @@ const WHY_THIS_LEVEL = Object.freeze({
+   exam_style_application: 'asked the way an exam asks it',
+   reasoning_evidence_supports_more_demand: 'deeper thinking, because recent work supports it',
+   core_expectation_at_stable_band: 'the level the student is steady at now',
+-  review_at_course_level_until_it_holds: 'course level, until that work holds',
++  course_level_until_it_holds: 'course level, until that work holds',
+ });
+ 
+ function SessionRow({ session }) {
+diff --git a/src/platform/mastery/aboveLevelRule.js b/src/platform/mastery/aboveLevelRule.js
+index ed186b51c..e502e52e4 100644
+--- a/src/platform/mastery/aboveLevelRule.js
++++ b/src/platform/mastery/aboveLevelRule.js
+@@ -43,9 +43,10 @@ export const profileForWeek = (profile, weekKey) => (
+ );
+ 
+ /**
+- * The hardest a week's review is asked at: course level, for a student that rule finds failing there (Q619, the owner's yes,
+- * 27 December 2026); null for everyone else, whose review stays at the hardest questions they get right.
++ * The hardest a week's current learning and review are asked at: course level, for a student that rule finds failing there
++ * (Q634 and Q619, the owner's yes, 27 December 2026); null for everyone else, who are asked at the hardest questions they get
++ * right.
+  */
+-export const reviewNoHarderThan = (profile, ruled) => (
++export const askedNoHarderThan = (profile, ruled) => (
+   ruled !== profile && ruled.instructionalBand === INSTRUCTIONAL_BAND.BELOW ? COURSE_LEVEL.difficulty : null
+ );
+diff --git a/src/platform/path/recommendationV2.js b/src/platform/path/recommendationV2.js
+index 70932dedf..7931b817b 100644
+--- a/src/platform/path/recommendationV2.js
++++ b/src/platform/path/recommendationV2.js
+@@ -517,8 +517,9 @@ export const buildWeeklyRecommendations = ({
+   teacherFramework = null,
+   // The level the course-level rule moved this student to for this week (aboveLevelRule.js, Q613); null for everyone else.
+   movedToBand = null,
+-  // The hardest review is asked at, for a student failing course-level work (the same file, Q619); null for everyone else.
+-  reviewBandCap = null,
++  // The hardest current learning and review are asked at, for a student failing course-level work (the same file, Q634 and
++  // Q619); null for everyone else.
++  bandCap = null,
+   now = Date.now(),
+ } = {}) => {
+   const currentSet = new Set(currentInstructionSkills.map(String));
+@@ -536,8 +537,8 @@ export const buildWeeklyRecommendations = ({
+ 
+   const targetFor = (asked) => {
+     const target = resolveTarget({ profile, ...asked });
+-    return asked.purpose === PURPOSE.RESPONSIVE_REVIEW && reviewBandCap && target.difficultyBand > reviewBandCap
+-      ? { ...target, difficultyBand: reviewBandCap, reason: 'review_at_course_level_until_it_holds' }
++    return bandCap && target.difficultyBand > bandCap && [PURPOSE.CURRENT_LEARNING, PURPOSE.RESPONSIVE_REVIEW].includes(asked.purpose)
++      ? { ...target, difficultyBand: bandCap, reason: 'course_level_until_it_holds' }
+       : target;
+   };
+ 
+diff --git a/src/platform/path/weeklyPathPlan.js b/src/platform/path/weeklyPathPlan.js
+index b1662795a..4b4d5baca 100644
+--- a/src/platform/path/weeklyPathPlan.js
++++ b/src/platform/path/weeklyPathPlan.js
+@@ -19,7 +19,7 @@ import { REASON, STATUS } from './recommendationEngine.js';
+ import { TIMING } from './curriculumPacing.js';
+ import { buildStudentLearningProfile } from '../profile/studentLearningProfile.js';
+ import { buildWeeklyRecommendations } from './recommendationV2.js';
+-import { profileForWeek, reviewNoHarderThan } from '../mastery/aboveLevelRule.js';
++import { askedNoHarderThan, profileForWeek } from '../mastery/aboveLevelRule.js';
+ import { weekKeyFor } from '../../../functions/shared/weeklyPathGrade.mjs';
+ import { evaluateStudentRetentionSchedule } from '../retention/retentionScheduler.js';
+ import { toDisplayCode } from '../../utils/teksUtils.js';
+@@ -240,7 +240,7 @@ export const buildWeeklyPathPlan = ({
+     profile: learningProfile,
+     // "Above Level" gets a Challenge only when course-level work holds too (Q613, aboveLevelRule.js).
+     movedToBand: ruled === learningProfile ? null : ruled.instructionalBand,
+-    reviewBandCap: reviewNoHarderThan(learningProfile, ruled),
++    bandCap: askedNoHarderThan(learningProfile, ruled),
+     masteryProfilesByTeks,
+     retentionSchedules: schedules,
+     lastPracticedByTeks: buildLastPracticedIndex(evidenceEvents),
+diff --git a/tests/platform/aboveLevelRuleInPath.test.mjs b/tests/platform/aboveLevelRuleInPath.test.mjs
+index 52d149138..2dac29444 100644
+--- a/tests/platform/aboveLevelRuleInPath.test.mjs
++++ b/tests/platform/aboveLevelRuleInPath.test.mjs
+@@ -77,6 +77,10 @@ test('failing course-level work: review in place of the Challenge, and as many s
+   assert.equal(after.plan.profile.instructionalBand, 'above');
+ });
+ 
++// Current learning and review that were there already: the same session, asked at course level (Q634, Q619). Its key says so.
++const atCourseLevel = (session) => (['currentLearning', 'responsiveReview'].includes(session.purpose)
++  ? { ...session, difficultyBand: 3, ...('targetReason' in session ? { targetReason: 'course_level_until_it_holds' } : {}), ...(session.weeklySlotKey ? { weeklySlotKey: session.weeklySlotKey.replace(/\|4(?=\D*$)/, '|3') } : {}) } : session);
++
+ // The owner's yes is "review instead of an extension", and no more.
+ test('only the Challenge and the exam session become review: every other session, retention checks too, is the same', () => {
+   const MOVED = ['extension', 'transfer'];
+@@ -90,9 +94,7 @@ test('only the Challenge and the exam session become review: every other session
+     // The options a student may swap in follow what is seated, so they may differ.
+     const seated = ({ alternatives, ...session }) => session;
+     ruled.forEach((session, index) => {
+-      // A review that was there already is the same skill, asked at course level (Q619).
+-      const atLevel = today[index].purpose === 'responsiveReview' ? { difficultyBand: session.difficultyBand, targetReason: session.targetReason, weeklySlotKey: session.weeklySlotKey } : {};
+-      if (!MOVED.includes(today[index].purpose)) { assert.deepEqual(seated(session), seated({ ...today[index], ...atLevel }), label); return; }
++      if (!MOVED.includes(today[index].purpose)) { assert.deepEqual(seated(session), seated(atCourseLevel(today[index])), label); return; }
+       assert.deepEqual([session.purpose, session.context], ['responsiveReview', 'course'], label);
+       assert.match(session.purposeLabel, /^(Review|Extra practice)$/);
+       assert.match(session.studentExplanation, /Extra practice with a skill from your course/);
+@@ -106,10 +108,10 @@ test('only the Challenge and the exam session become review: every other session
+   for (const count of [moved, untouched, checks, exams]) assert.ok(count >= 8, JSON.stringify({ moved, untouched, checks, exams }));
+ });
+ 
+-test('a standard week of three sessions with a check due keeps the check, and is the week it was', () => {
++test('a standard week of three sessions with a check due keeps the check, and is the week it was, its new skills at course level', () => {
+   const week = (unruled) => weekOf({ now: AFTER, work: FAILING, config: { sessions: 3 }, due: true, unruled }).goal.sessions;
+   assert.deepEqual(week(false).map(({ purpose }) => purpose), ['currentLearning', 'currentLearning', 'retention']);
+-  assert.deepEqual(week(false), week(true));
++  assert.deepEqual(week(false), week(true).map((session) => ({ ...atCourseLevel(session), alternatives: session.alternatives.map(atCourseLevel) })));
+ });
+ 
+ test('a Challenge the teacher pinned stays; with no review left, the same skill is practised as review', () => {
+@@ -140,25 +142,31 @@ test('too few course-level answers to say: no Challenge in a standard class; Hon
+ });
+ 
+ // Q619: review at the level a student is failing, not at the hardest questions they get right.
+-test('failing course-level work: review is asked at course level, and nothing else in the week moves', () => {
++test('failing course-level work: new skills and review are asked at course level, and nothing else in the week moves', () => {
+   const bands = (week) => week.goal.sessions.map(({ purpose, difficultyBand }) => [purpose, difficultyBand]);
+   const failing = weekOf({ now: AFTER, work: FAILING });
+-  assert.deepEqual(bands(failing), [['currentLearning', 4], ['currentLearning', 4], ['responsiveReview', 3], ['responsiveReview', 3]]);
+-  for (const session of failing.goal.sessions.slice(2)) {
+-    assert.equal(session.targetReason, 'review_at_course_level_until_it_holds');
+-    assert.ok(session.alternatives.length > 0);
+-  }
+-  // Every review the week could offer, so the one a student swaps in as well.
+-  for (const { purpose, difficultyBand } of failing.plan.considered) assert.equal(difficultyBand, purpose === 'responsiveReview' ? 3 : 4, purpose);
++  assert.deepEqual(bands(failing), [['currentLearning', 3], ['currentLearning', 3], ['responsiveReview', 3], ['responsiveReview', 3]]);
++  for (const session of failing.goal.sessions) assert.equal(session.targetReason, 'course_level_until_it_holds');
++  for (const session of failing.goal.sessions.slice(2)) assert.ok(session.alternatives.length > 0);
++  // The same skills, for the same purposes, at the same depth.
++  const same = (week) => week.goal.sessions.map(({ skillId, purpose, dok }) => [skillId, purpose, dok]);
++  const at4 = weekOf({ now: AFTER, work: FEW });
++  assert.deepEqual(same(failing).slice(0, 2), same(at4).slice(0, 2));
++  // Every such session the week could offer, so the one a student swaps in as well; a retention check and a Challenge are not.
++  const offered = weekOf({ now: AFTER, work: FAILING, due: true }).plan.considered;
++  assert.deepEqual([...new Set(offered.map(({ purpose }) => purpose))].sort(), ['currentLearning', 'extension', 'responsiveReview', 'retention']);
++  for (const { purpose, difficultyBand } of offered) assert.equal(difficultyBand, ['currentLearning', 'responsiveReview'].includes(purpose) ? 3 : 4, purpose);
+   // Before the date, with too few course-level answers to say, and where course-level work holds: as it was.
+   for (const week of [weekOf({ now: BEFORE, work: FAILING }), weekOf({ now: AFTER, work: FEW }), weekOf({ now: AFTER, work: HOLDS })]) {
+-    const reviews = bands(week).filter(([purpose]) => purpose === 'responsiveReview');
+-    assert.ok(reviews.length > 0);
+-    for (const [, difficultyBand] of reviews) assert.equal(difficultyBand, 4);
++    for (const asked of ['currentLearning', 'responsiveReview']) {
++      const sessions = bands(week).filter(([purpose]) => purpose === asked);
++      assert.ok(sessions.length > 0);
++      for (const [, difficultyBand] of sessions) assert.equal(difficultyBand, 4);
++    }
+   }
+   // Easier than course level already: not raised.
+-  assert.ok(weekOf({ now: AFTER, work: [[2, 14, 15], [3, 12, 39]] }).plan.considered.filter(({ purpose }) => purpose === 'responsiveReview').every(({ difficultyBand }) => difficultyBand === 2));
+-  assert.match(readFileSync(new URL('../../src/components/teacher/StudentLearningProfileView.jsx', import.meta.url), 'utf8'), /review_at_course_level_until_it_holds: 'course level, until that work holds',/);
++  assert.ok(weekOf({ now: AFTER, work: [[2, 14, 15], [3, 12, 39]] }).plan.considered.filter(({ purpose }) => ['currentLearning', 'responsiveReview'].includes(purpose)).every(({ difficultyBand }) => difficultyBand === 2));
++  assert.match(readFileSync(new URL('../../src/components/teacher/StudentLearningProfileView.jsx', import.meta.url), 'utf8'), /course_level_until_it_holds: 'course level, until that work holds',/);
+ });
+ 
+ test('course-level work that holds keeps the Challenge', () => {
+-- 
+2.43.0
+
