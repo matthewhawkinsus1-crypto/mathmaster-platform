@@ -121,6 +121,21 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 10:01 UTC, 27 December: sweep; the order of landing as it stands
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
+- **The order, each its own pull request, rebuilt whole by audit two from the lanes' files:**
+  1. Row 65, the first answer repair: tree `821bbb2bceac`. READY.
+  2. Row 66, the second answer repair: tree `321f75985c8e`. READY.
+  3. Row 59, the fourth set, 82 files. READY on bare `main` (tree `88e52fb3442d`); after rows 65 and 66 the same files apply, and its browser jobs were run on the bare tree only.
+  4. Row 39, the eleven: tree `c925e7689171` after 1 to 3.
+  5. Row 30, student screens 11 to 20b: tree `75540ee679c3`. Audit: TAKE. Owes the whole unit suite and browser jobs.
+  6. Row 60, row 167's five: tree `dca25390fcb3`. Audit: TAKE. Owes the same; the suite is running on this tree in the audit.
+  7. Row 42 (with 43), the fourteen: tree `126546b38449`. Audit two: CONFIRMED. Owes the whole unit suite (running), emulator suites, browser jobs.
+  The other rows are not yet placed in this order; each is re-stated on bare `main` or on the fourth set, as its row says, and will be cut once when its turn is known. Say if you want a different order: every change of order costs one cut per lane.
+- **Open with you, unchanged:** the clash of 22:48, 26 December (it bears on step 7); the chance red on `main`; row 22 and Q611; Q615's files.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 09:01 UTC, 27 December: sweep
 
 - **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
