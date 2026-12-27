@@ -1,4 +1,4 @@
-From 4815a5131673076372c4c5cf72710a37a76d7c24 Mon Sep 17 00:00:00 2001
+From fa89e6c5e859272b042afa7635d8e7cca70c9992 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 03:42:27 +0000
 Subject: [PATCH] EV-2: one level for a student on every teacher screen (behind
@@ -48,7 +48,7 @@ index 3018988ca..e68852c9b 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
 diff --git a/docs/plans/switch-ledger/notes/lesson-work-one-level.md b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
 new file mode 100644
-index 000000000..c21efafdb
+index 000000000..a0e89d7fc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-work-one-level.md
 @@ -0,0 +1,27 @@
@@ -74,7 +74,7 @@ index 000000000..c21efafdb
 +
 +**One place it can still differ, as it can today:** the panel opened from Home reads one student's record without the detail stored apart from it (`responseDetail`). If the split storage is on and a teacher modified that student's questions, those answers are counted there and not on the other screens. Closing that needs one more read when a panel opens from Home: the documents of that student's `responseDetail`, one for each assignment stored that way. Not built.
 +
-+**First load:** switched off, the built files are EV-1's, byte for byte. Switched on, a student's is as with EV-1; a teacher's Home gains about 0.25 KB compressed.
++**First load:** switched off, the built files are EV-1's, byte for byte. Switched on, a student's Home gains 4 bytes on top of EV-1's 17, and a teacher's about 0.2 KB, compressed. Both are inside the budget.
 +
 +**With ON-TRACK-NOTHING-DONE-5** (this lane): both change `TeacherWorkspace.jsx`, in different places.
 +
