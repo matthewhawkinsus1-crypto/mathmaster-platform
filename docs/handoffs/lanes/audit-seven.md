@@ -428,6 +428,7 @@ Raised only; none of these holds a patch.
 | The same set, patch 12 (the Work View matrix waits for the step) | `5e0fc46ff826` | tree `e6153852a53b` on main `7205e19b49f0`; `753b996ec67b` after 11 | TAKE. Closing Work View mid-step loses and gains nothing. Found beside it on main: leaving the question within 0.6 s of keeping a step saves the step but not the device's draft, so the board comes back one step behind. |
 | The same set, patch 13 (the secure Test's driver reads settled pages) | `0a2e63bd9718` | tree `6f05dfb5db8b` on main after 12 | TAKE. The wording of the Back notice is not compared between the views, before or after; one line would add it. |
 | The same set, patch 14 (a step never committed is named) | `3ec653b1ab4b` | tree `e62d38a52a00` on main after 12 and 13; `f1d5f922407a` after 01 to 13 | TAKE. |
+| The same set, patch 15 (the Back notice's words compared) | `e0afbf760ca4` | tree `d07db177f440` on main after 12 to 14; `9ff64e9b6d70` after 01 to 14 | TAKE. It adds the comparison named in patch 13's row. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
