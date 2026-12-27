@@ -4,8 +4,8 @@ Made on main `7205e19b4`. Apply in order with `git am`.
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
-| `SCHEDULED-RUN-RECORD.patch` (4 commits) | `076dab41cf24df5b6a84518127ea9a2f54c2cd8bed857898d81fd3e3ab652332` | `4dc78fb174041400f369e351c82086950c8ad9ad` |
-| `SCHEDULED-RUN-RECORD-INDEX.patch` (1 commit, optional, needs the first) | `bbda63b8e5da5c3bccded4f22156260c4b228d7ff307aa616ac1e47593ee1053` | `701593c43b544ecf5d92903f3b5f64ad9aaf4c6a` |
+| `SCHEDULED-RUN-RECORD.patch` (6 commits) | `56a78693f12a1e158437c2a6e61618247d3deeb359d122cb79ea32922441747a` | `7a8786d9e988b9da93dcdd6b70eb8e6808e5070a` |
+| `SCHEDULED-RUN-RECORD-INDEX.patch` (1 commit, optional, needs the first) | `bbda63b8e5da5c3bccded4f22156260c4b228d7ff307aa616ac1e47593ee1053` | `f51ae8862560a6a5ae3585b86bac7f5a48e4ea4b` |
 
 - **What it does:** with the switch on, each scheduled job writes one record per
   run to `scheduledJobRuns` (times, outcome, numbers; no name or id of a
@@ -16,11 +16,14 @@ Made on main `7205e19b4`. Apply in order with `git am`.
 - **Index patch:** a time-to-live policy on `expireAt` (14 days) and `counts`
   left out of the indexes. Without it, records are kept until it is deployed.
   No rules change: the rules already refuse every browser.
-- **Size:** about 6,250 records a day for each district, about 87,500 kept.
-  One run of the report reads about 6,700 of them.
-- **Limits:** a write is waited for at most 2 seconds, then the job goes on and
-  logs a warning. A run killed part-way leaves nothing (it shows as TOO FEW).
-  No readiness line and no alert.
+- **Size:** about 6,250 records a day for each district (two writes each), about
+  87,500 kept. One run of the report reads about 6,700 of them.
+- **Limits:** the "started" write is not waited for and the end is waited for at
+  most 2 seconds; a failure is a warning only. A run killed part-way stays
+  "started" and reads FAILED once past its time limit. No readiness line and no
+  alert.
+- **Audit seven:** the first patch was recut for its four changes (the last two
+  commits). The index patch is unchanged.
 - **Design and what differs from it:**
   `docs/plans/2026-12-22-scheduled-run-record-design.md`, "As built" (in the patch).
 

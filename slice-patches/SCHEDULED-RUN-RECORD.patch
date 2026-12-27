@@ -1,7 +1,7 @@
 From 93b564ee1ebd885f45185f6d08310fe518bd2fac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 23:15:46 +0000
-Subject: [PATCH 1/4] Scheduled jobs: one small record per run, behind
+Subject: [PATCH 1/6] Scheduled jobs: one small record per run, behind
  recordScheduledRuns (off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
@@ -1149,7 +1149,7 @@ index b8196e089..489175842 100644
 From 4c77e2bb93283b775657398a0dc818e34dee2fd2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 23:16:19 +0000
-Subject: [PATCH 2/4] Scheduled run record: switch ledger boxes and the
+Subject: [PATCH 2/6] Scheduled run record: switch ledger boxes and the
  switch's row
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
@@ -1466,7 +1466,7 @@ index 000000000..ead5272a1
 From 07952c83702fb9f4fe22ed4840be8b9123da85e2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 23:18:14 +0000
-Subject: [PATCH 3/4] Scheduled run report: ask for the weekly job by name; the
+Subject: [PATCH 3/6] Scheduled run report: ask for the weekly job by name; the
  design as built
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
@@ -1604,7 +1604,7 @@ index ceec609f7..99230fc09 100644
 From 836cb2ced420725e9aa99665966492b69c0f4fdb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 01:07:43 +0000
-Subject: [PATCH 4/4] Scheduled run report: the operator load guard first;
+Subject: [PATCH 4/6] Scheduled run report: the operator load guard first;
  listed with the operator tools and the deletion coverage
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
@@ -1650,6 +1650,955 @@ index ddc067bed..a4f4e9fe2 100644
    "schools": "a district's school records: name, campus number, grades (no student)",
    "secureTestManifests": "a test blueprint",
    "settings": "shared settings",
+-- 
+2.43.0
+
+
+From 02fc7ef4f6d878d8720d06851115209be20e892b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 03:02:26 +0000
+Subject: [PATCH 5/6] Scheduled run record: audit seven's four changes
+
+The report: a daily or weekly job needs a run since it last came due in its
+own time zone; a repeating job fails on a gap over three intervals; a run past
+its time limit, or one that started and never finished, is FAILED. A run is
+recorded as started before its pass. Failures four jobs caught themselves are
+counted.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../2026-12-22-scheduled-run-record-design.md |  22 ++-
+ functions/accountsFunctions.js                |   2 +-
+ functions/gradingFunctions.js                 |   1 +
+ functions/lib/scheduledRunRecord.js           |  68 ++++++--
+ functions/liveChallengeFunctions.js           |  10 +-
+ scripts/lib/scheduledRunReport.mjs            | 152 +++++++++++++----
+ scripts/scheduled-runs-report.mjs             |   2 +-
+ .../scheduledRunFailures.test.mjs             | 120 ++++++++++++++
+ tests/platform/scheduledRunRecord.test.mjs    | 154 ++++++++++++++++--
+ 9 files changed, 452 insertions(+), 79 deletions(-)
+ create mode 100644 tests/integration/districtJobs/scheduledRunFailures.test.mjs
+
+diff --git a/docs/plans/2026-12-22-scheduled-run-record-design.md b/docs/plans/2026-12-22-scheduled-run-record-design.md
+index 922acfe53..7dc8426ad 100644
+--- a/docs/plans/2026-12-22-scheduled-run-record-design.md
++++ b/docs/plans/2026-12-22-scheduled-run-record-design.md
+@@ -63,18 +63,26 @@ A job that catches its own per-item errors and returns is recorded as finished.
+ Built as the integrator asked, which differs from the above:
+ 
+ - **A record for every run,** not one per job, so a job that ran too few times
+-  shows. About 6,000 writes a day a district, kept 14 days: about 84,000
+-  documents.
++  shows. About 6,250 records a day a district, kept 14 days: about 87,500
++  documents. Each takes two writes (about 12,500 a day a district).
+ - `scheduledJobRuns/{random id}`: `job`, `district`, `startedAt`, `endedAt`,
+-  `durationMs`, `outcome` (`ok`, `partial`, `failed`, `off`, `refused`),
+-  `counts`, `errorCode`, `expireAt`.
+-- The record is waited for at most 2 seconds and never fails the job.
++  `durationMs`, `outcome` (`started`, `ok`, `partial`, `failed`, `off`,
++  `refused`), `counts`, `errorCode`, `expireAt`.
++- Created as `started` when the pass begins (not waited for), then set over
++  when it ends (waited for at most 2 seconds). Neither ever fails the job. A
++  run killed part-way stays `started`.
+ - **Read by** `node scripts/scheduled-runs-report.mjs --project <id>
+   --district <id>`: MISSING, FAILED and TOO FEW by name. It costs about one read
+   per run of the last 26 hours.
++  - MISSING: a daily or weekly job has no run since it last came due in its own
++    time zone (called 15 minutes after).
++  - FAILED: a run failed, counted something failed or refused, ran past its
++    time limit, or is still `started` after it.
++  - TOO FEW: under 9 in 10 of the scheduled runs, or a repeating job went more
++    than 3 intervals without starting, inside its hours.
+ - **Not built:** the readiness line, the alert and the daily staleness job.
+-- **Not recorded:** a run killed part-way (it shows as TOO FEW), and a pass that
+-  never started because the list of districts could not be read (MISSING).
++- **Not recorded:** a pass that never started because the list of districts
++  could not be read (MISSING, or a gap).
+ - **Deploy apart from the code:** the time-to-live policy on `expireAt`
+   (`firestore.indexes.json`). Without it records are kept. No rules change: the
+   rules already refuse every browser.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index db0a582e8..0f3af3a1c 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -305,7 +305,7 @@ exports.finishAccessMoves = onSchedule({
+   const due = await accessMoves.dueAccessMoves(db, { walkDistrict: await jobWalkDistrict() });
+   if (!due.length) return;
+   const result = await moveStudentRecords(db, due, { budgetMs: 7 * 60 * 1000 });
+-  countRun(() => ({ examined: due.length, ...result }));
++  countRun(() => ({ examined: due.length, ...result.outcomes, waiting: result.waiting }));
+   logger.info("Student records moved to their current teachers", { due: due.length, ...result });
+ }));
+ 
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 7952acdd4..5453c0ca4 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -608,6 +608,7 @@ async function turnInDueSectionRecoveries({ db, now, walkDistrict, readSchedule
+     }
+   }, { budgetMs: RECOVERY_TURN_IN_BUDGET_MS, clock: Date.now });
+   logger.info("Recovery turn-in batch complete", { due: due.size, examined: done, ...outcomes });
++  countRun(() => ({ failed: outcomes.failed ?? 0 }));
+ }
+ 
+ exports.finalizeStudentResponseCheckpoints = onSchedule(
+diff --git a/functions/lib/scheduledRunRecord.js b/functions/lib/scheduledRunRecord.js
+index c1d4a87d3..5725acdb2 100644
+--- a/functions/lib/scheduledRunRecord.js
++++ b/functions/lib/scheduledRunRecord.js
+@@ -7,8 +7,10 @@
+  * nothing is read or written, and countRun() does not even work its numbers
+  * out.
+  *
+- * On, withEachDistrict (lib/districtRequest.js) writes, after each district's
+- * pass, `scheduledJobRuns/{id}`: the job, the district, when it started and
++ * On, withEachDistrict (lib/districtRequest.js) writes `scheduledJobRuns/{id}`
++ * for each district's pass: a "started" record as the pass begins (not waited
++ * for), set over with the whole record when it ends, so a run killed part-way
++ * leaves "started". The record is the job, the district, when it started and
+  * ended, how it ended, and the numbers the job handed to countRun(). Never a
+  * name, an id of a person or a record, an answer or an error's message: a
+  * count is a finite number under a plain word, and an error is its code.
+@@ -73,25 +75,54 @@ const errorCodeOf = (error) => {
+   return found ?? "unknown";
+ };
+ 
+-async function writeRun({ job, district, startedAtMs, outcome, counts = {}, errorCode = null }) {
+-  let timer = null;
+-  try {
+-    const { getFirestore, Timestamp } = require("firebase-admin/firestore");
+-    const { stampDistrict } = await import("../shared/districtTenancy.mjs");
+-    const endedAtMs = Date.now();
+-    const ref = getFirestore().collection(SCHEDULED_RUNS_COLLECTION).doc();
+-    const record = stampDistrict(ref, {
++/** The record of one run, to be written when and as the caller says. */
++async function runRecord({ job, district, startedAtMs, endedAtMs = null, outcome, counts = {}, errorCode = null }) {
++  const { getFirestore, Timestamp } = require("firebase-admin/firestore");
++  const { stampDistrict } = await import("../shared/districtTenancy.mjs");
++  return (ref = getFirestore().collection(SCHEDULED_RUNS_COLLECTION).doc()) => ({
++    ref,
++    record: stampDistrict(ref, {
+       job,
+       district,
+       startedAt: Timestamp.fromMillis(startedAtMs),
+-      endedAt: Timestamp.fromMillis(endedAtMs),
+-      durationMs: endedAtMs - startedAtMs,
++      endedAt: endedAtMs === null ? null : Timestamp.fromMillis(endedAtMs),
++      durationMs: endedAtMs === null ? null : endedAtMs - startedAtMs,
+       outcome,
+       counts,
+       errorCode,
+-      expireAt: Timestamp.fromMillis(endedAtMs + KEEP_DAYS * 24 * 60 * 60 * 1000),
+-    }, district);
+-    const written = ref.create(record);
++      expireAt: Timestamp.fromMillis((endedAtMs ?? startedAtMs) + KEEP_DAYS * 24 * 60 * 60 * 1000),
++    }, district),
++  });
++}
++
++const notWritten = ({ job, district }, error) => logger.warn("A scheduled run's record was not written.", { job, district, errorCode: errorCodeOf(error) });
++
++/**
++ * The "started" record, sent and not waited for. A create, so one that lands
++ * after the run's end has been set is refused and never covers it. Gives the
++ * place the run's end is to be written, or null when there is none.
++ */
++async function writeStarted({ job, district, startedAtMs }) {
++  try {
++    const { ref, record } = (await runRecord({ job, district, startedAtMs, outcome: "started" }))();
++    ref.create(record).catch((error) => {
++      // ALREADY_EXISTS: the end got there first, which is as it should be.
++      if (error?.code !== 6) notWritten({ job, district }, error);
++    });
++    return ref;
++  } catch (error) {
++    notWritten({ job, district }, error);
++    return null;
++  }
++}
++
++/** The run's whole record, over its "started" one when there is one. Waited for at most WRITE_WAIT_MS. */
++async function writeRun({ ref: place = null, ...run }) {
++  const { job, district } = run;
++  let timer = null;
++  try {
++    const { ref, record } = (await runRecord({ ...run, endedAtMs: Date.now() }))(place ?? undefined);
++    const written = ref.set(record);
+     // Left to fail on its own if the wait ends first.
+     written.catch(() => {});
+     await Promise.race([
+@@ -101,7 +132,7 @@ async function writeRun({ job, district, startedAtMs, outcome, counts = {}, erro
+       }),
+     ]);
+   } catch (error) {
+-    logger.warn("A scheduled run's record was not written.", { job, district, errorCode: errorCodeOf(error) });
++    notWritten({ job, district }, error);
+   } finally {
+     if (timer) clearTimeout(timer);
+   }
+@@ -116,15 +147,16 @@ function recordedPass({ job, district }, pass) {
+ async function recordPass({ job, district }, pass) {
+   const run = { counts: {}, off: false };
+   const startedAtMs = Date.now();
++  const ref = await writeStarted({ job, district, startedAtMs });
+   let result;
+   try {
+     result = await runs.run(run, pass);
+   } catch (error) {
+-    await writeRun({ job, district, startedAtMs, outcome: "failed", counts: run.counts, errorCode: errorCodeOf(error) });
++    await writeRun({ ref, job, district, startedAtMs, outcome: "failed", counts: run.counts, errorCode: errorCodeOf(error) });
+     throw error;
+   }
+   const short = (run.counts.failed ?? 0) > 0 || (run.counts.refused ?? 0) > 0;
+-  await writeRun({ job, district, startedAtMs, outcome: short ? "partial" : run.off ? "off" : "ok", counts: run.counts });
++  await writeRun({ ref, job, district, startedAtMs, outcome: short ? "partial" : run.off ? "off" : "ok", counts: run.counts });
+   return result;
+ }
+ 
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 6d166e087..72e2612ea 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -3428,7 +3428,8 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
+     nowMs,
+     walkDistrict: await jobWalkDistrict(),
+   });
+-  countRun(() => ({ examined: result.scanned, failed: result.outcomes.failed ?? 0 }));
++  // outcomes is keyed by room id: the failed ones are the values.
++  countRun(() => ({ examined: result.scanned, failed: Object.values(result.outcomes).filter((outcome) => outcome === "failed").length }));
+   if (result.scanned) logger.info("liveChallenge.serverSweep", result);
+   return result;
+ }));
+@@ -5083,13 +5084,15 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
+       const finalizedAtMs = Number(resultDoc.data()?.finalizedAtMs) || 0;
+       if (finalizedAtMs && Date.now() - finalizedAtMs < 2 * 60 * 1000) continue;
+       // eslint-disable-next-line no-await-in-loop
+-      await runLiveChallengeFinalizationEffects(db, resultDoc.id).catch((error) => {
++      const finished = await runLiveChallengeFinalizationEffects(db, resultDoc.id).catch((error) => {
+         logger.error(
+           "liveChallenge.finalization.sweep.failed",
+           { roomId: resultDoc.id, message: error?.message || String(error) },
+         );
+         countRun(() => ({ failed: 1 }));
+       });
++      // An effect that fails is caught there and only marked.
++      countRun(() => ({ failed: Object.values(finished?.effects ?? {}).filter((outcome) => outcome === "failed").length }));
+     }
+   } catch (error) {
+     logger.error("liveChallenge.finalization.sweep.queryFailed", { message: error?.message || String(error) });
+@@ -5097,7 +5100,8 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
+   }
+ 
+   try {
+-    await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
++    const retried = await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
++    countRun(() => ({ failed: retried.failed }));
+   } catch (error) {
+     logger.error("liveChallenge.classPoints.retryJobs.failed", {
+       message: error?.message || String(error),
+diff --git a/scripts/lib/scheduledRunReport.mjs b/scripts/lib/scheduledRunReport.mjs
+index ae3e4d9b9..c65c3e596 100644
+--- a/scripts/lib/scheduledRunReport.mjs
++++ b/scripts/lib/scheduledRunReport.mjs
+@@ -3,34 +3,45 @@
+ // tests/platform/scheduledRunRecord.test.mjs holds the table below equal to
+ // the jobs the code deploys, with their schedules.
+ 
+-const HOUR = 60 * 60 * 1000;
++const MINUTE = 60 * 1000;
++const HOUR = 60 * MINUTE;
+ export const NIGHT_HOURS = 26;
+ export const WEEK_HOURS = 8 * 24;
+ /** Below this share of the runs its schedule gives, a job ran too few times. */
+ export const ENOUGH = 0.9;
++/** A daily or weekly job is not called missing until it is this late. */
++export const GRACE_MINUTES = 15;
++/** A repeating job that went longer than this many intervals without starting ran too few times. */
++export const GAP_INTERVALS = 3;
++/** The platform's limit for a function that sets none. */
++const DEFAULT_TIMEOUT = 60;
++const CHICAGO = 'America/Chicago';
+ 
+ /**
+- * Each job: its schedule as deployed, the runs that schedule gives in `hours`,
+- * and how far back to look for them. A daytime job's runs are those of one day.
++ * Each job: its schedule, time zone and time limit as deployed, the runs that
++ * schedule gives in `hours`, and how far back to look for them. A daytime job's
++ * runs are those of one day.
+  */
++const job = (schedule, runs, { timeZone = null, timeoutSeconds = DEFAULT_TIMEOUT, hours = 24 } = {}) => Object.freeze({ schedule, timeZone, timeoutSeconds, runs, hours });
++const nightly = (schedule, timeoutSeconds) => job(schedule, 1, { timeZone: CHICAGO, timeoutSeconds, hours: NIGHT_HOURS });
+ export const SCHEDULED_JOBS = Object.freeze({
+-  closeOverdueLiveChallengeRounds: { schedule: 'every 1 minutes', runs: 1440, hours: 24 },
+-  deleteExpiredStudentSpotlightFrames: { schedule: 'every 5 minutes', runs: 288, hours: 24 },
+-  drainClassroomPushQueue: { schedule: 'every 1 minutes', runs: 1440, hours: 24 },
+-  expireAskTeacherQuestions: { schedule: '17 3 * * *', runs: 1, hours: NIGHT_HOURS },
+-  expireStaleStudentPresence: { schedule: 'every 5 minutes', runs: 288, hours: 24 },
+-  finalizeAbandonedSecureExams: { schedule: 'every 5 minutes', runs: 288, hours: 24 },
+-  finalizeStudentResponseCheckpoints: { schedule: 'every 1 minutes', runs: 1440, hours: 24 },
+-  finishAccessMoves: { schedule: 'every 5 minutes', runs: 288, hours: 24 },
+-  prunePlatformHealth: { schedule: '41 3 * * *', runs: 1, hours: NIGHT_HOURS },
+-  publishTeamsSyncTargetsOnSchedule: { schedule: 'every 30 minutes from 06:00 to 22:00', runs: 33, hours: 24 },
+-  publishWeeklyPathGrades: { schedule: '0 7 * * 1', runs: 1, hours: WEEK_HOURS },
+-  purgeExpiredLessonImports: { schedule: '17 3 * * *', runs: 1, hours: NIGHT_HOURS },
+-  queueClassroomGradeCheckpoints: { schedule: 'every 5 minutes', runs: 288, hours: 24 },
+-  queueClassroomSectionGradeCheckpoints: { schedule: 'every 5 minutes', runs: 288, hours: 24 },
+-  reduceStudentAnswerHistory: { schedule: '23 4 * * *', runs: 1, hours: NIGHT_HOURS },
+-  retryLiveChallengeAchievementJobs: { schedule: 'every 15 minutes', runs: 96, hours: 24 },
+-  submitDisciplineFormsOnSchedule: { schedule: 'every 10 minutes from 07:00 to 18:00', runs: 67, hours: 24 },
++  closeOverdueLiveChallengeRounds: job('every 1 minutes', 1440, { timeoutSeconds: 300 }),
++  deleteExpiredStudentSpotlightFrames: job('every 5 minutes', 288),
++  drainClassroomPushQueue: job('every 1 minutes', 1440, { timeoutSeconds: 120 }),
++  expireAskTeacherQuestions: nightly('17 3 * * *', 300),
++  expireStaleStudentPresence: job('every 5 minutes', 288),
++  finalizeAbandonedSecureExams: job('every 5 minutes', 288, { timeoutSeconds: 300 }),
++  finalizeStudentResponseCheckpoints: job('every 1 minutes', 1440, { timeZone: CHICAGO }),
++  finishAccessMoves: job('every 5 minutes', 288, { timeoutSeconds: 540 }),
++  prunePlatformHealth: nightly('41 3 * * *', 120),
++  publishTeamsSyncTargetsOnSchedule: job('every 30 minutes from 06:00 to 22:00', 33, { timeZone: CHICAGO, timeoutSeconds: 300 }),
++  publishWeeklyPathGrades: job('0 7 * * 1', 1, { timeZone: CHICAGO, timeoutSeconds: 540, hours: WEEK_HOURS }),
++  purgeExpiredLessonImports: nightly('17 3 * * *', 300),
++  queueClassroomGradeCheckpoints: job('every 5 minutes', 288),
++  queueClassroomSectionGradeCheckpoints: job('every 5 minutes', 288, { timeoutSeconds: 300 }),
++  reduceStudentAnswerHistory: nightly('23 4 * * *', 300),
++  retryLiveChallengeAchievementJobs: job('every 15 minutes', 96),
++  submitDisciplineFormsOnSchedule: job('every 10 minutes from 07:00 to 18:00', 67, { timeZone: CHICAGO, timeoutSeconds: 300 }),
+ });
+ 
+ /** The job that runs once for the platform, as the program's own district's pass only. */
+@@ -38,31 +49,108 @@ export const PLATFORM_JOBS = Object.freeze(['prunePlatformHealth']);
+ 
+ const millis = (value) => (typeof value?.toMillis === 'function' ? value.toMillis() : Number(value));
+ 
++/* ---- schedules, in their own time zone ---- */
++
++const clockIn = (ms, timeZone) => {
++  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
++    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
++  }).formatToParts(new Date(ms)).map((part) => [part.type, Number(part.value)]));
++  return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
++};
++/** The moment the zone's clock reads `wall` (a date and time written as if it were UTC). */
++const momentOf = (wall, timeZone) => {
++  const offset = (ms) => clockIn(ms, timeZone) - ms;
++  const first = wall - offset(wall);
++  return wall - offset(first);
++};
++/** Midnight, as a wall date, `back` days before the zone's day at `ms`. */
++const dayBefore = (ms, timeZone, back) => Math.floor(clockIn(ms, timeZone) / (24 * HOUR)) * 24 * HOUR - back * 24 * HOUR;
++
++/** The last time a daily or weekly schedule ('M H * * D') came due at or before `ms`. */
++export const lastDueAt = (schedule, timeZone, ms) => {
++  const [minute, hour, , , weekday] = schedule.split(' ');
++  for (let back = 0; back <= 8; back += 1) {
++    const day = dayBefore(ms, timeZone, back);
++    if (weekday !== '*' && new Date(day).getUTCDay() !== Number(weekday) % 7) continue;
++    const due = momentOf(day + Number(hour) * HOUR + Number(minute) * MINUTE, timeZone);
++    if (due <= ms) return due;
++  }
++  return null;
++};
++
++const REPEATING = /^every (\d+) minutes(?: from (\d\d):(\d\d) to (\d\d):(\d\d))?$/;
++
++/**
++ * The longest a repeating job went without starting between `since` and
++ * `nowMs`, inside the hours its schedule covers. `starts` are sorted.
++ */
++const longestGap = ({ schedule, timeZone }, starts, since, nowMs) => {
++  const [, , fromHour, fromMinute, toHour, toMinute] = schedule.match(REPEATING);
++  const spans = fromHour === undefined ? [[since, nowMs]] : [2, 1, 0].map((back) => {
++    const day = dayBefore(nowMs, timeZone, back);
++    const at = (hour, minute) => momentOf(day + Number(hour) * HOUR + Number(minute) * MINUTE, timeZone);
++    return [Math.max(since, at(fromHour, fromMinute)), Math.min(nowMs, at(toHour, toMinute))];
++  }).filter(([from, to]) => to > from);
++  let longest = 0;
++  for (const [from, to] of spans) {
++    let last = from;
++    for (const start of [...starts.filter((value) => value >= from && value <= to), to]) {
++      longest = Math.max(longest, start - last);
++      last = start;
++    }
++  }
++  return longest;
++};
++
++/** What went wrong with one run, or '' when nothing did. */
++const troubleWith = (record, timeoutSeconds, nowMs) => {
++  if (['failed', 'partial', 'refused'].includes(record.outcome)) return record.outcome;
++  if (record.outcome === 'started') return nowMs - millis(record.startedAt) > timeoutSeconds * 1000 + MINUTE ? 'started and did not finish' : '';
++  return record.durationMs > timeoutSeconds * 1000 ? 'ran past its limit' : '';
++};
++
++const gapText = (ms) => {
++  const minutes = Math.round(ms / MINUTE);
++  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
++};
++
+ /**
+  * One row per job for one district. `records` are the stored records (any
+  * district's; others are ignored). Status, the worst that applies:
+- *   MISSING  no record in the job's window
+- *   FAILED   a run failed, was refused, or counted something failed or refused
+- *   TOO FEW  fewer than ENOUGH of the runs the schedule gives
++ *   MISSING  no run in the job's window: a daily or weekly job's, since it
++ *            last came due (GRACE_MINUTES late before that counts)
++ *   FAILED   a run failed, was refused, counted something failed or refused,
++ *            ran past its time limit, or started and did not finish
++ *   TOO FEW  fewer than ENOUGH of the runs the schedule gives, or a repeating
++ *            job went GAP_INTERVALS intervals without starting
+  *   OK
+  */
+-export const scheduledRunRows = ({ records, district, nowMs, jobs = SCHEDULED_JOBS }) => Object.entries(jobs).map(([job, { runs, hours }]) => {
++export const scheduledRunRows = ({ records, district, nowMs, jobs = SCHEDULED_JOBS }) => Object.entries(jobs).map(([name, entry]) => {
++  const { schedule, timeZone, timeoutSeconds, runs, hours } = entry;
++  const interval = Number(schedule.match(REPEATING)?.[1] ?? 0) * MINUTE;
+   const since = nowMs - hours * HOUR;
+-  const found = records.filter((record) => record.job === job && record.district === district && millis(record.startedAt) >= since && millis(record.startedAt) <= nowMs);
+-  const bad = found.filter((record) => ['failed', 'partial', 'refused'].includes(record.outcome));
++  const found = records.filter((record) => record.job === name && record.district === district && millis(record.startedAt) >= since && millis(record.startedAt) <= nowMs);
++  const troubled = found.map((record) => ({ record, trouble: troubleWith(record, timeoutSeconds, nowMs) })).filter(({ trouble }) => trouble);
+   const counts = {};
+   for (const record of found) {
+-    for (const [name, value] of Object.entries(record.counts ?? {})) counts[name] = (counts[name] ?? 0) + value;
++    for (const [count, value] of Object.entries(record.counts ?? {})) counts[count] = (counts[count] ?? 0) + value;
+   }
+-  const status = !found.length ? 'MISSING' : bad.length ? 'FAILED' : found.length < Math.floor(runs * ENOUGH) ? 'TOO FEW' : 'OK';
++  // A daily or weekly job: has it run since it last came due?
++  const due = interval ? null : lastDueAt(schedule, timeZone, nowMs - GRACE_MINUTES * MINUTE);
++  const ranSinceDue = interval ? found.length > 0 : found.some((record) => millis(record.startedAt) >= due);
++  const gap = interval && found.length ? longestGap(entry, found.map((record) => millis(record.startedAt)).sort((a, b) => a - b), since, nowMs) : 0;
++  const stopped = gap > GAP_INTERVALS * interval;
++  const status = !ranSinceDue ? 'MISSING' : troubled.length ? 'FAILED' : found.length < Math.floor(runs * ENOUGH) || stopped ? 'TOO FEW' : 'OK';
+   return {
+-    job,
++    job: name,
+     status,
+     ran: found.length,
+     expected: runs,
+-    bad: bad.length,
++    bad: troubled.length,
+     off: found.filter((record) => record.outcome === 'off').length,
+-    errors: [...new Set(bad.map((record) => record.errorCode).filter(Boolean))],
++    gap: stopped ? gapText(gap) : '',
++    errors: [...new Set(troubled.map(({ record }) => record.errorCode).filter(Boolean))],
++    reasons: [...new Set(troubled.map(({ trouble }) => trouble).filter((trouble) => trouble.includes(' ')))],
+     counts,
+   };
+ });
+@@ -75,7 +163,9 @@ export const scheduledRunText = (district, rows) => {
+     `${row.ran}/${row.expected}`.padStart(10),
+     [
+       row.bad ? `${row.bad} bad run${row.bad === 1 ? '' : 's'}` : '',
++      row.reasons.join(', '),
+       row.errors.length ? `errors: ${row.errors.join(', ')}` : '',
++      row.gap ? `no run for ${row.gap}` : '',
+       row.off ? `${row.off} with the feature off` : '',
+       Object.entries(row.counts).filter(([, value]) => value).map(([name, value]) => `${name} ${value}`).join(', '),
+     ].filter(Boolean).join('; '),
+diff --git a/scripts/scheduled-runs-report.mjs b/scripts/scheduled-runs-report.mjs
+index d34b38129..e929a140f 100644
+--- a/scripts/scheduled-runs-report.mjs
++++ b/scripts/scheduled-runs-report.mjs
+@@ -29,7 +29,7 @@ if (!districts.length) refuse('--district <id> is needed: a district with no rec
+ 
+ const { db } = openDatabase(project);
+ const nowMs = Date.now();
+-const FIELDS = ['job', 'district', 'startedAt', 'outcome', 'counts', 'errorCode'];
++const FIELDS = ['job', 'district', 'startedAt', 'durationMs', 'outcome', 'counts', 'errorCode'];
+ const runs = db.collection('scheduledJobRuns');
+ const read = async (query) => (await query.select(...FIELDS).get()).docs.map((doc) => doc.data());
+ // The last 26 hours of every job; the weekly job's runs by name (14 days are kept, so there are one or two).
+diff --git a/tests/integration/districtJobs/scheduledRunFailures.test.mjs b/tests/integration/districtJobs/scheduledRunFailures.test.mjs
+new file mode 100644
+index 000000000..1ac34ef8d
+--- /dev/null
++++ b/tests/integration/districtJobs/scheduledRunFailures.test.mjs
+@@ -0,0 +1,120 @@
++// A FAILURE A SCHEDULED JOB CATCHES ITSELF IS COUNTED IN ITS RUN RECORD
++// (functions/lib/scheduledRunRecord.js, with recordScheduledRuns stood in).
++//
++// Each case runs a deployed job by its real code against the emulator, with one
++// item made to fail by a read (or a delete) that throws for that item alone.
++// The job carries on, as it should; its record must say "partial", not "ok".
++//
++//   npm run test:district-jobs:emulator
++
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-jobs';
++const HOST = process.env.FIRESTORE_EMULATOR_HOST;
++assert.ok(HOST, 'This test runs only inside the Firestore emulator (npm run test:district-jobs:emulator).');
++assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
++
++const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
++const jobs = functionsRequire('./index.js');
++const records = functionsRequire('./lib/scheduledRunRecord.js');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore();
++
++/** The id of the one item that fails. */
++const BOOM = 'boom';
++const past = () => new Date(Date.now() - 10 * 60 * 1000);
++const undo = [];
++let restoreSwitch = () => {};
++
++const standIn = (holder, name, make) => {
++  const real = holder[name];
++  holder[name] = make(real);
++  undo.push(() => { holder[name] = real; });
++};
++const refusing = (real) => function get(target, ...rest) {
++  const path_ = (target ?? this)?.path;
++  if (typeof path_ === 'string' && path_.endsWith(`/${BOOM}`)) return Promise.reject(new Error('made to fail'));
++  return real.call(this, target, ...rest);
++};
++/** Every read of the item fails: alone, and inside a transaction. */
++const breakTheItem = async () => {
++  standIn(Object.getPrototypeOf(db.doc('any/one')), 'get', (real) => function get() {
++    return this.path.endsWith(`/${BOOM}`) ? Promise.reject(new Error('made to fail')) : real.call(this);
++  });
++  const Transaction = await db.runTransaction(async (transaction) => transaction.constructor);
++  standIn(Transaction.prototype, 'get', refusing);
++};
++
++const clear = async () => {
++  const response = await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
++  assert.equal(response.ok, true, 'the emulator cleared');
++};
++
++const recordOf = async (job) => {
++  await jobs[job].run({ scheduleTime: new Date().toISOString() });
++  const found = (await db.collection(records.SCHEDULED_RUNS_COLLECTION).where('job', '==', job).get()).docs.map((doc) => doc.data());
++  assert.equal(found.length, 1, `one record for ${job}`);
++  return found[0];
++};
++
++before(() => { restoreSwitch = records.standInScheduledRunSwitchesForTest({ recordScheduledRuns: true }); });
++beforeEach(async () => {
++  while (undo.length) undo.pop()();
++  await clear();
++});
++after(async () => {
++  while (undo.length) undo.pop()();
++  restoreSwitch();
++  await clear();
++});
++
++test('closeOverdueLiveChallengeRounds: a room that fails is counted', async () => {
++  const sweep = await import('../../../functions/shared/liveChallengeServerSweep.mjs');
++  await db.collection(sweep.SWEEP_SETTINGS_COLLECTION).doc(sweep.SWEEP_SETTINGS_FLAG).set({ enabled: true });
++  await db.collection('liveChallengePrivate').doc(BOOM).set({ serverSweepDueAt: past() });
++  await breakTheItem();
++  const record = await recordOf('closeOverdueLiveChallengeRounds');
++  assert.deepEqual([record.outcome, record.counts.examined, record.counts.failed], ['partial', 1, 1]);
++});
++
++test('finishAccessMoves: a move that fails is counted, and still waiting', async () => {
++  const accessMoves = functionsRequire('./lib/accessMoves.js');
++  await db.collection(accessMoves.ACCESS_MOVES_COLLECTION).doc(BOOM).set({ nextAtMs: 1 });
++  await breakTheItem();
++  const record = await recordOf('finishAccessMoves');
++  assert.deepEqual([record.outcome, record.counts.failed, record.counts.waiting], ['partial', 1, 1]);
++});
++
++test('finalizeStudentResponseCheckpoints: a Recovery that fails to turn in is counted', async () => {
++  const { RECOVERY_TURN_IN_OPEN } = await import('../../../functions/shared/sectionRecoveryTurnIn.mjs');
++  await db.collection('studentResponseCheckpoints').doc(BOOM).set({ status: RECOVERY_TURN_IN_OPEN, candidateFinalizeAt: past() });
++  await breakTheItem();
++  const record = await recordOf('finalizeStudentResponseCheckpoints');
++  assert.deepEqual([record.outcome, record.counts.failed], ['partial', 1]);
++});
++
++test('retryLiveChallengeAchievementJobs: an award job that fails is counted', async () => {
++  const points = await import('../../../functions/shared/liveChallengeClassPoints.mjs');
++  await db.collection(points.JOBS_COLLECTION).doc(BOOM).set({ status: 'pending', awards: [] });
++  await breakTheItem();
++  const record = await recordOf('retryLiveChallengeAchievementJobs');
++  assert.deepEqual([record.outcome, record.counts.failed], ['partial', 1]);
++});
++
++test('retryLiveChallengeAchievementJobs: a finalization effect only marked "failed" is counted', async () => {
++  await db.collection('liveChallengeMatchResults').doc('room-1').set({
++    effectsPending: true,
++    finalizedAtMs: past().getTime(),
++    effects: { report: 'done', classMemory: 'done', invites: 'done', warmupCredit: 'done', evidence: 'done', rewards: 'done' },
++  });
++  standIn(Object.getPrototypeOf(db), 'recursiveDelete', () => async () => { throw new Error('made to fail'); });
++  const record = await recordOf('retryLiveChallengeAchievementJobs');
++  assert.deepEqual([record.outcome, record.counts.failed], ['partial', 1]);
++});
+diff --git a/tests/platform/scheduledRunRecord.test.mjs b/tests/platform/scheduledRunRecord.test.mjs
+index 9411df9d9..1c82836fc 100644
+--- a/tests/platform/scheduledRunRecord.test.mjs
++++ b/tests/platform/scheduledRunRecord.test.mjs
+@@ -4,6 +4,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import path from 'node:path';
++import { spawnSync } from 'node:child_process';
+ import { createRequire } from 'node:module';
+ import { fileURLToPath } from 'node:url';
+ 
+@@ -14,6 +15,7 @@ const requireFromFunctions = createRequire(path.join(repoRoot, 'functions/index.
+ 
+ // A Firestore that keeps what is created, or fails or hangs as the test says.
+ const written = [];
++const started = [];
+ let behaviour = 'keep';
+ let touched = 0;
+ const firestorePath = requireFromFunctions.resolve('firebase-admin/firestore');
+@@ -29,14 +31,18 @@ requireFromFunctions.cache[firestorePath] = {
+       collection: (name) => ({
+         doc: () => {
+           touched += 1;
++          const answer = (keep) => {
++            if (behaviour === 'fail') return Promise.reject(Object.assign(new Error('denied for Ada Lovelace'), { code: 7 }));
++            if (behaviour === 'hang') return new Promise(() => {});
++            keep();
++            return Promise.resolve();
++          };
++          const id = `${name}/id${touched}`;
+           return {
+-            path: `${name}/id${touched}`,
+-            create: (record) => {
+-              if (behaviour === 'fail') return Promise.reject(Object.assign(new Error('denied for Ada Lovelace'), { code: 7 }));
+-              if (behaviour === 'hang') return new Promise(() => {});
+-              written.push({ collection: name, record });
+-              return Promise.resolve();
+-            },
++            path: id,
++            // The "started" record, and the whole record set over it.
++            create: (record) => answer(() => started.push({ id, collection: name, record })),
++            set: (record) => answer(() => written.push({ id, collection: name, record })),
+           };
+         },
+       }),
+@@ -50,7 +56,7 @@ const warnings = [];
+ logger.warn = (...args) => warnings.push(args);
+ 
+ const on = () => records.standInScheduledRunSwitchesForTest({ recordScheduledRuns: true });
+-const reset = () => { written.length = 0; warnings.length = 0; touched = 0; behaviour = 'keep'; };
++const reset = () => { written.length = 0; started.length = 0; warnings.length = 0; touched = 0; behaviour = 'keep'; };
+ const pass = (body) => records.recordedPass({ job: 'aJob', district: 'd1' }, body);
+ 
+ test('shipped off: the handler\'s own promise comes back, no count is worked out and nothing is touched', async () => {
+@@ -66,7 +72,7 @@ test('shipped off: the handler\'s own promise comes back, no count is worked out
+   await records.recordRefusedPass({ job: 'aJob', district: 'd1' });
+   const failure = new Error('as it was');
+   await assert.rejects(pass(async () => { throw failure; }), (error) => error === failure);
+-  assert.deepEqual([asked, touched, written.length, warnings.length], [0, 0, 0, 0]);
++  assert.deepEqual([asked, touched, started.length, written.length, warnings.length], [0, 0, 0, 0, 0]);
+ });
+ 
+ test('on: one record a run, with the job, the district, the times, the outcome, numbers only, and an end date', async (t) => {
+@@ -87,6 +93,46 @@ test('on: one record a run, with the job, the district, the times, the outcome,
+   assert.equal(record.expireAt.toMillis() - record.endedAt.toMillis(), records.KEEP_DAYS * 86_400_000);
+ });
+ 
++test('on: a run is recorded "started" as it begins, and the end is set over the same record', async (t) => {
++  reset();
++  t.after(on());
++  await pass(async () => {
++    assert.deepEqual([started.length, written.length], [1, 0]);
++    assert.deepEqual([started[0].record.outcome, started[0].record.endedAt, started[0].record.durationMs], ['started', null, null]);
++    assert.equal(started[0].record.district, 'd1');
++  });
++  assert.equal(written[0].id, started[0].id);
++});
++
++test('on: a run killed part-way leaves its "started" record, which reads FAILED once past its limit', () => {
++  const child = `
++    const file = ${JSON.stringify(firestorePath)};
++    require.cache[file] = { id: file, filename: file, loaded: true, children: [], paths: [], exports: {
++      Timestamp: { fromMillis: (ms) => ms },
++      getFirestore: () => ({ collection: () => ({ doc: () => ({
++        path: 'scheduledJobRuns/one',
++        create: async (record) => { process.stdout.write('create ' + JSON.stringify(record) + String.fromCharCode(10)); },
++        set: async () => { process.stdout.write('set' + String.fromCharCode(10)); },
++      }) }) }),
++    } };
++    const records = require('./lib/scheduledRunRecord.js');
++    records.standInScheduledRunSwitchesForTest({ recordScheduledRuns: true });
++    records.recordedPass({ job: 'aJob', district: 'd1' }, () => new Promise(() => { setTimeout(() => process.kill(process.pid, 'SIGKILL'), 200); }));
++  `;
++  const run = spawnSync(process.execPath, ['-e', child], { cwd: path.join(repoRoot, 'functions'), encoding: 'utf8', timeout: 30_000 });
++  assert.equal(run.signal, 'SIGKILL', run.stderr);
++  const lines = run.stdout.trim().split('\n');
++  assert.equal(lines.length, 1, 'a start and no end');
++  const record = JSON.parse(lines[0].slice('create '.length));
++  assert.equal(record.outcome, 'started');
++  const jobs = { aJob: { schedule: 'every 5 minutes', timeZone: null, timeoutSeconds: 60, runs: 1, hours: 24 } };
++  const rowAt = (nowMs) => scheduledRunRows({ records: [record], district: 'd1', nowMs, jobs })[0];
++  assert.equal(rowAt(record.startedAt + 90_000).bad, 0, 'it may still be running');
++  const later = rowAt(record.startedAt + 10 * 60_000);
++  assert.equal(later.status, 'FAILED');
++  assert.match(scheduledRunText('d1', [later]), /started and did not finish/);
++});
++
+ test('on: a run says partial when it counted something failed or refused, off when its feature is off', async (t) => {
+   reset();
+   t.after(on());
+@@ -113,7 +159,7 @@ test('on: a record that cannot be written changes nothing the job does', async (
+   assert.equal(await pass(async () => 'done'), 'done');
+   const failure = new Error('the job\'s own');
+   await assert.rejects(pass(async () => { throw failure; }), (error) => error === failure);
+-  assert.equal(warnings.length, 2);
++  assert.equal(warnings.length, 4, 'each run: its start and its end');
+   assert.doesNotMatch(JSON.stringify(warnings), /Lovelace/);
+ });
+ 
+@@ -122,7 +168,7 @@ test('on: a write that does not answer is waited for no longer than WRITE_WAIT_M
+   t.after(on());
+   behaviour = 'hang';
+   const started = Date.now();
+-  assert.equal(await pass(async () => 'done'), 'done');
++  assert.equal(await pass(async () => 'done'), 'done', 'and the start is not waited for at all');
+   const waited = Date.now() - started;
+   assert.ok(waited >= records.WRITE_WAIT_MS - 50 && waited < records.WRITE_WAIT_MS + 3000, `waited ${waited} ms`);
+   assert.equal(warnings.length, 1);
+@@ -144,7 +190,7 @@ test('through withEachDistrict: each district\'s pass leaves its own record, a d
+ 
+ /* ---- the operator's table ---- */
+ 
+-// The deployed jobs and their schedules, read from the source.
++// The deployed jobs with their schedules, time zones and limits, read from the source.
+ const deployedJobs = () => {
+   const found = {};
+   for (const file of fs.readdirSync(path.join(repoRoot, 'functions')).filter((name) => name.endsWith('.js'))) {
+@@ -152,21 +198,26 @@ const deployedJobs = () => {
+     for (const match of source.matchAll(/withEachDistrict\("(\w+)"/g)) {
+       const before = source.slice(0, match.index);
+       const declared = before.slice(before.lastIndexOf('onSchedule('));
+-      found[match[1]] = declared.match(/schedule:\s*"([^"]+)"/)?.[1] ?? declared.match(/onSchedule\(\s*"([^"]+)"/)?.[1];
++      found[match[1]] = {
++        schedule: declared.match(/schedule:\s*"([^"]+)"/)?.[1] ?? declared.match(/onSchedule\(\s*"([^"]+)"/)?.[1],
++        timeZone: declared.match(/timeZone:\s*"([^"]+)"/)?.[1] ?? null,
++        timeoutSeconds: Number(declared.match(/timeoutSeconds:\s*(\d+)/)?.[1] ?? 60),
++      };
+     }
+   }
+   return found;
+ };
+ 
+-test('the table lists every scheduled job the code deploys, with its schedule', () => {
+-  const listed = Object.fromEntries(Object.entries(SCHEDULED_JOBS).map(([job, entry]) => [job, entry.schedule]));
++test('the table lists every scheduled job the code deploys, with its schedule, time zone and time limit', () => {
++  const listed = Object.fromEntries(Object.entries(SCHEDULED_JOBS).map(([job, { schedule, timeZone, timeoutSeconds }]) => [job, { schedule, timeZone, timeoutSeconds }]));
+   assert.deepEqual(listed, deployedJobs());
+ });
+ 
+ test('each job reads OK, MISSING, FAILED or TOO FEW by name', () => {
+   const nowMs = Date.parse('2027-01-05T12:00:00Z');
++  const every = (schedule, runs) => ({ schedule, timeZone: null, timeoutSeconds: 60, runs, hours: 24 });
+   const jobs = {
+-    fine: { runs: 10, hours: 24 }, gone: { runs: 1, hours: 26 }, broke: { runs: 1, hours: 26 }, rare: { runs: 10, hours: 24 },
++    fine: every('every 144 minutes', 10), gone: every('every 1440 minutes', 1), broke: every('every 1440 minutes', 1), rare: every('every 144 minutes', 10),
+   };
+   const run = (job, hoursAgo, extra = {}) => ({ job, district: 'd1', startedAt: nowMs - hoursAgo * 3_600_000, outcome: 'ok', counts: {}, ...extra });
+   const rows = scheduledRunRows({
+@@ -174,11 +225,11 @@ test('each job reads OK, MISSING, FAILED or TOO FEW by name', () => {
+     nowMs,
+     jobs,
+     records: [
+-      ...Array.from({ length: 9 }, (unused, index) => run('fine', index + 1, { counts: { examined: 2 } })),
++      ...Array.from({ length: 9 }, (unused, index) => run('fine', index * 2.4 + 1, { counts: { examined: 2 } })),
+       run('gone', 30),
+       { ...run('gone', 1), district: 'another' },
+       run('broke', 2, { outcome: 'failed', errorCode: '9' }),
+-      ...Array.from({ length: 8 }, (unused, index) => run('rare', index + 1)),
++      ...Array.from({ length: 8 }, (unused, index) => run('rare', index * 2.4 + 1)),
+     ],
+   });
+   assert.deepEqual(rows.map((row) => [row.job, row.status, row.ran]), [['fine', 'OK', 9], ['gone', 'MISSING', 0], ['broke', 'FAILED', 1], ['rare', 'TOO FEW', 8]]);
+@@ -190,6 +241,73 @@ test('each job reads OK, MISSING, FAILED or TOO FEW by name', () => {
+   assert.match(text, /errors: 9/);
+ });
+ 
++/* The real table, on made-up nights. Central time is UTC-6 in winter, UTC-5 in summer. */
++const oneRow = (job, nowMs, starts, extra = {}) => scheduledRunRows({
++  records: starts.map((startedAt) => ({ job, district: 'd1', startedAt, outcome: 'ok', counts: {}, durationMs: 100, ...extra })),
++  district: 'd1',
++  nowMs,
++  jobs: { [job]: SCHEDULED_JOBS[job] },
++})[0];
++const at = (iso) => Date.parse(iso);
++
++test('a daily job that missed tonight reads MISSING, not yesterday\'s OK', () => {
++  const yesterday = [at('2027-01-04T09:17:05Z')];
++  assert.equal(oneRow('expireAskTeacherQuestions', at('2027-01-05T11:00:00Z'), yesterday).status, 'MISSING', '03:17 missed, read at 05:00');
++  assert.equal(oneRow('reduceStudentAnswerHistory', at('2027-01-05T12:15:00Z'), [at('2027-01-04T10:23:05Z')]).status, 'MISSING', '04:23 missed, read at 06:15');
++  assert.equal(oneRow('expireAskTeacherQuestions', at('2027-01-05T09:25:00Z'), yesterday).status, 'OK', 'eight minutes after: not yet late');
++  assert.equal(oneRow('expireAskTeacherQuestions', at('2027-01-05T11:00:00Z'), [...yesterday, at('2027-01-05T09:17:05Z')]).status, 'OK');
++});
++
++test('the weekly job that missed on Monday reads MISSING', () => {
++  const lastMonday = [at('2027-01-04T13:00:05Z')];
++  assert.equal(oneRow('publishWeeklyPathGrades', at('2027-01-11T18:00:00Z'), lastMonday).status, 'MISSING', 'Monday noon');
++  assert.equal(oneRow('publishWeeklyPathGrades', at('2027-01-12T12:00:00Z'), lastMonday).status, 'MISSING', 'Tuesday 06:00');
++  assert.equal(oneRow('publishWeeklyPathGrades', at('2027-01-11T13:05:00Z'), lastMonday).status, 'OK', 'Monday 07:05: not yet late');
++  assert.equal(oneRow('publishWeeklyPathGrades', at('2027-01-10T18:00:00Z'), lastMonday).status, 'OK', 'the Sunday after');
++});
++
++test('both clock-change nights: the job is due at 03:17 by the Central clock', () => {
++  // Spring: 14 March 2027, 03:17 is 08:17Z (the day before it was 09:17Z).
++  const beforeSpring = [at('2027-03-13T09:17:05Z')];
++  assert.equal(oneRow('expireAskTeacherQuestions', at('2027-03-14T11:00:00Z'), beforeSpring).status, 'MISSING', 'missed, read at 06:00');
++  assert.equal(oneRow('expireAskTeacherQuestions', at('2027-03-14T11:00:00Z'), [at('2027-03-14T08:17:05Z')]).status, 'OK');
++  // Autumn: 7 November 2027, 03:17 is 09:17Z (the day before it was 08:17Z).
++  const beforeAutumn = [at('2027-11-06T08:17:05Z')];
++  assert.equal(oneRow('expireAskTeacherQuestions', at('2027-11-07T09:25:00Z'), beforeAutumn).status, 'OK', 'not yet late, 25 hours on');
++  assert.equal(oneRow('expireAskTeacherQuestions', at('2027-11-07T11:00:00Z'), beforeAutumn).status, 'MISSING');
++  assert.equal(oneRow('expireAskTeacherQuestions', at('2027-11-07T11:00:00Z'), [at('2027-11-07T09:17:05Z')]).status, 'OK');
++});
++
++test('a repeating job that stopped reads TOO FEW with the gap, though most of its runs are there', () => {
++  const nowMs = at('2027-01-05T12:00:00Z');
++  const startsEvery = (minutes, stoppedMinutesAgo) => Array.from({ length: 1440 / minutes }, (unused, index) => nowMs - index * minutes * 60_000 - 1000)
++    .filter((start) => nowMs - start >= stoppedMinutesAgo * 60_000);
++  for (const [job, minutes, ran] of [['closeOverdueLiveChallengeRounds', 1, 1300], ['expireStaleStudentPresence', 5, 260]]) {
++    const row = oneRow(job, nowMs, startsEvery(minutes, 140));
++    assert.deepEqual([row.status, row.ran], ['TOO FEW', ran], job);
++    assert.match(scheduledRunText('d1', [row]), /no run for 2 h 2\d min/);
++    assert.equal(oneRow(job, nowMs, startsEvery(minutes, 0)).status, 'OK', job);
++  }
++});
++
++test('a daytime job missing the end of its day reads TOO FEW; its night is not a gap', () => {
++  // Every 10 minutes from 07:00 to 18:00 Central: 13:00Z to 00:00Z.
++  const day = Array.from({ length: 67 }, (unused, index) => at('2027-01-04T13:00:05Z') + index * 600_000);
++  const nowMs = at('2027-01-05T12:00:00Z');
++  assert.equal(oneRow('submitDisciplineFormsOnSchedule', nowMs, day).status, 'OK');
++  const short = oneRow('submitDisciplineFormsOnSchedule', nowMs, day.slice(0, 60));
++  assert.deepEqual([short.status, short.ran], ['TOO FEW', 60]);
++  assert.equal(short.gap, '1 h 10 min');
++});
++
++test('a run longer than the job\'s limit reads FAILED, though it wrote "ok"', () => {
++  const nowMs = at('2027-01-05T12:00:00Z');
++  const starts = Array.from({ length: 288 }, (unused, index) => nowMs - index * 300_000 - 1000);
++  const row = oneRow('queueClassroomGradeCheckpoints', nowMs, starts, { durationMs: 20 * 60_000 });
++  assert.equal(row.status, 'FAILED');
++  assert.match(scheduledRunText('d1', [row]), /ran past its limit/);
++});
++
+ test('the operator tool only reads', () => {
+   const source = fs.readFileSync(path.join(repoRoot, 'scripts/scheduled-runs-report.mjs'), 'utf8');
+   assert.doesNotMatch(source, /\.(set|update|create|delete|add|commit|batch|runTransaction)\(/);
+-- 
+2.43.0
+
+
+From 75a7fd97c25e0e9e4636f6b4a28fdf18ee69c75e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 03:02:46 +0000
+Subject: [PATCH 6/6] Scheduled run record: ledger boxes for audit seven's
+ changes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ docs/plans/switch-ledger/functions/accountsFunctions.js.json | 2 +-
+ docs/plans/switch-ledger/functions/gradingFunctions.js.json  | 1 +
+ .../switch-ledger/functions/lib/scheduledRunRecord.js.json   | 2 +-
+ .../switch-ledger/functions/liveChallengeFunctions.js.json   | 5 +++--
+ docs/plans/switch-ledger/notes/scheduled-run-record.md       | 3 +++
+ 5 files changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 45dd3ee30..31d1735fb 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -73,7 +73,6 @@
+ {"key":"c3203bfacff58190","at":"+2232,3","box":"a","what":"a comment: what turning a teacher's access off does and when"},
+ {"key":"c3c3fcef85402753","at":"+2060","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"c8d0458faee9999f","at":"+2785","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+-{"key":"ca1136ef89aa6369","at":"+307","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
+ {"key":"caf25f1d88cf7950","at":"+3042","box":"d","what":"The answer says its counts in the order of their names, as the audit entry does."},
+ {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+@@ -81,6 +80,7 @@
+ {"key":"d5143fd788677823","at":"+164,13","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"d538d901fa98b22c","at":"+10","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
+ {"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
++{"key":"e3782470c0c7c28b","at":"+307","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 4acac1670..1592ac2f8 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -35,6 +35,7 @@
+ {"key":"50a7bcf8484744dc","at":"+3686,14","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"53ff33fd0cfbe71b","at":"+752,22","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+ {"key":"54d311903bd8a5dc","at":"+1513","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
++{"key":"55b73262bd64d930","at":"+607","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"56651d05c29be048","at":"+2230","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"664706b5d6f9ece9","at":"+1288,4","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+diff --git a/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json b/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
+index 9e2f62a42..15bf8c7b8 100644
+--- a/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
++++ b/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"45c2379247bb29f2","at":"+1,146 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."}
++{"key":"90493c425b84cd44","at":"+1,178 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index 7a7b48dcf..ac338be2d 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -1,6 +1,5 @@
+ [
+ {"key":"03788ec75372fb95","at":"+1442,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"085f96d8ad3f0825","at":"+5059,7","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"093e3424c7190588","at":"+1441,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"093e3424c7190588#2","at":"+4127,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try (the second of two places)"},
+ {"key":"0b6ef923a0f2f58d","at":"+4213","box":"c","what":"The open round's own length is scored through openedRoundSeconds, the same number for every round up to 120 seconds, and main opens none longer. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
+@@ -14,6 +13,8 @@
+ {"key":"2b82ab000d6abdde","at":"+4717","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"2da07e6cc75ee89b","at":"+1470,4","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"3232f2698bd9add5","at":"+690","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"38566237ce867970","at":"+5076,2","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
++{"key":"3c9e5c8f73c61972","at":"+3412,2","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"3d319a2a1f3e2157","at":"+4683,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"3dfd3560b1665fff","at":"+4674","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"40f24a9b025e4cde","at":"+15","box":"d","what":"Secure Test questions stay out of practice and live games"},
+@@ -31,7 +32,6 @@
+ {"key":"7d14d22d33ac94ff","at":"+5010","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"7fb5d43d8136374f","at":"+5091","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"8794bdd16f8850b9","at":"+1650,3","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
+-{"key":"8b19ca5585976c41","at":"+3412","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"8d704f216ac69c5d","at":"+668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"954247d2dbd3e2e0","at":"+4725,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+@@ -57,5 +57,6 @@
+ {"key":"e96078da0a86be7d","at":"+1393,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"e97e75c4b74a1f5e","at":"+4704,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"eed05af011bb350c","at":"+9","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
++{"key":"ef776aabb8dfe130","at":"+5060,9","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"f0a4dc11ef0572e8","at":"+5141","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/scheduled-run-record.md b/docs/plans/switch-ledger/notes/scheduled-run-record.md
+index ead5272a1..d16f7f308 100644
+--- a/docs/plans/switch-ledger/notes/scheduled-run-record.md
++++ b/docs/plans/switch-ledger/notes/scheduled-run-record.md
+@@ -9,4 +9,7 @@ design `docs/plans/2026-12-22-scheduled-run-record-design.md`).
+   and `runIsOff` does nothing.
+ - **(b)** Two `.catch` handlers became blocks so a swallowed failure can be
+   counted; what they log and return is unchanged.
++- **(b)** The counts audit seven asked for. `retryPendingLiveChallengeAchievementJobs`
++  and `runLiveChallengeFinalizationEffects` now have their results kept in a
++  name so they can be counted; nothing else reads it.
+ - **(c)** The imports.
 -- 
 2.43.0
 
