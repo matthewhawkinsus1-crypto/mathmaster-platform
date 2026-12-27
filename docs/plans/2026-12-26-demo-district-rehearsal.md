@@ -4,7 +4,7 @@
 
 ## The answer
 
-**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 3 to 8, release R2 (which now holds patch 2), and the rules lane's rules and screens.** The owner answered every question on 27 December but the newest, Q617.
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 3 to 8, release R2 (which now holds patch 2), and the rules lane's rules and screens.** The owner answered every question on 27 December.
 
 - The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
 - Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 9).
@@ -123,20 +123,20 @@ One demo, at most two visiting districts a week. **Start at least two hours befo
 | # | Do this | Why |
 |---|---|---|
 | 1 | Tell the group its time is over. Steps 12 to 16: end mark, export, verify, purge the data, purge the accounts | Everything the group made is deleted, with its students' PINs, class codes and sign-ins |
-| 2 | **Lock out the last group's teachers.** Either change the password of all six accounts in the demo domain's Google console, or fill the demo with the other set of addresses in step 6 (below) | Step 1 ends every sign-in, but whoever still knows a password can sign in again at the same address |
+| 2 | **By hand, once step 1 has finished: change the password of all six teacher accounts** in the demo domain's Google console, and sign each account out there. Write the six new passwords down for step 8 | Step 1 ends every sign-in, but whoever still knows a password can sign in again at the same address. The hour in step 3 counts from the end of this step |
 | 3 | **Wait one hour** | A browser left open can still read and save until then. If the demo were filled again sooner, it could read the next group's people |
 | 4 | Step 17: export, verify and purge once more | Clears anything saved in that hour |
 | 5 | `mark-district-ended --undo` with the receipt of step 1, dry run then `--execute` | Opens the empty demo |
 | 6 | Step 8 (readiness), then steps 9 and 10 with the same input file | The same 6 classes and 60 students, and the demo's own settings as new |
 | 7 | Load the sample lessons again (gap 14). Sign in as one teacher and look at the class and the lesson list | The purge took the lessons too |
-| 8 | Give the new group its passwords. Its teachers make new class codes | The old PINs and codes no longer work |
+| 8 | Give the new group the six passwords set in step 2. Its teachers make new class codes | The old passwords, PINs and codes no longer work |
 
 **Can the terminal end every open sign-in of the group? It already does, in step 1.** `purge-district-accounts` ends each sign-in of the demo, then deletes the account, teachers and students alike. No new command is needed. Two things it cannot do:
 
 - **It cannot end the last hour.** A browser that is open keeps its present sign-in until that runs out. Hence step 3.
-- **It cannot stop a teacher signing in again** with a Google password they still know, once the same address is filled again.
+- **It cannot stop a teacher signing in again** with a Google password they still know, once the same address is filled again. Hence step 2, by hand.
 
-**My proposal for the second: two sets of six addresses, used in turn** (`one@…` and `one.b@…`). The terminal alone then locks the last group out, because their addresses have no place in the demo. Each set's passwords can be changed at any time before that set is used again, so nobody has to do it in the hour between two groups. It costs six more Google accounts. **The owner has this as Q617;** until it is answered, change the six passwords.
+**Decided by the owner (Q617): one set of six Google accounts,** with their passwords changed by hand between groups. The order matters: sign-ins ended and accounts deleted, then the passwords, then the hour's wait, then the filling. **Never fill the demo while an old password still works.** The change itself could not be rehearsed: the emulator has no Google console.
 
 **Proved on the emulators** (test 12 of the rehearsal), with 6 teachers, 6 classes and 60 students each time, filled three times:
 
@@ -224,7 +224,7 @@ A class added later with `--add` starts at the built-in pacing, and its period k
 | The owner's own administrator account cannot help a demo teacher or student (Q594) | Accepted. **The training guide should say:** "The MathMaster administrator cannot see or change anything in the demo. A demo teacher can reset a student's PIN. For anything else, ask the operator" |
 | May visiting districts share one demo? (Q595) | Yes: at most two a week, emptied between groups (section 7) |
 | How many people in the first run? (Q596) | 6 teachers, 6 classes, 60 students (`demo-people.first-run.json`) |
-| Two sets of teacher addresses in turn, or change six passwords between groups? (Q617) | Not answered yet (section 7) |
+| Two sets of teacher addresses in turn, or change six passwords between groups? (Q617) | One set of six accounts; passwords changed by hand between groups (section 7, step 2) |
 | Does the demo use the real district's bells? (Q597) | Withdrawn. It has its own settings |
 
 None of these is a yes to write anything on the live project.
@@ -280,4 +280,4 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
 - **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
 - **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
-- Audit eight accepted patches 2, 3, 4 and the new cut of 5. It accepted patches 6 and 7 on 27 December (its record: `8d08227a53`). It accepted patch 8 too (`81f658bb1f`). Patch 9 is with it now.
+- Audit eight accepted patches 2, 3, 4 and the new cut of 5. It accepted patches 6 and 7 on 27 December (its record: `8d08227a53`). It accepted patch 8 too (`81f658bb1f`). It accepted patch 9 too (`a085459ce8`): every patch here is accepted.
