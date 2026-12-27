@@ -1,0 +1,729 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 18be770ff..ae5b6b1fd 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"03ea81a50b79fed7","at":"+424,2","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): resolveSignedInRole, a linked student: settled from the decided record; off, the record as read"},
+ {"key":"06f91abf40180218","at":"+2755","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"0778d8ca42369261","at":"+14","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"0c458398f120c08e","at":"+3063,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"101be48597d9bf6e","at":"+2996","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
+@@ -32,10 +33,12 @@
+ {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
+ {"key":"3a56555437e90062","at":"+2044,12","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
+ {"key":"3ccdecf25a30ea91","at":"+2782","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"405bc100bc934441","at":"+804,2","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"42a64b6f58b653b2","at":"+1224","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"43605141ea0446bb","at":"+433","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
++{"key":"452ea587178486b3","at":"+857,6","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"463a054f5423661d","at":"+133","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"48120cedc979f134","at":"+2655,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"4bc749c79039a2bb","at":"+2762,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+@@ -45,6 +48,8 @@
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+ {"key":"62be7e8899e32496","at":"+2059,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
+ {"key":"62cf4250438cd709","at":"+1137,3","box":"a","what":"giving a student another teacher moves their records too, and the job says who (tests/integration/accessMoves.test.mjs)"},
++{"key":"654fc161eba9bcba","at":"+815","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
++{"key":"674418e40b922fa8","at":"+868,6","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"67b5e0e95f7478e4","at":"+110,2","box":"c","what":"a change of teacher names the new collection, empty while HELD_RESULTS_WAIT is off"},
+ {"key":"69f64d670fa39d2d","at":"+1217","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+@@ -88,6 +93,7 @@
+ {"key":"cbad756ae6af47d7","at":"+4020,2","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
+ {"key":"d5143fd788677823","at":"+164,13","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"d538d901fa98b22c","at":"+10","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
++{"key":"dc07c9c9b420d291","at":"+807,2","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+@@ -104,6 +110,7 @@
+ {"key":"ec5d3b494813a161","at":"+3991,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"},
+ {"key":"ed8d6fda7edf8432","at":"+3112","box":"d","what":"Reads the standings rule the deletion is handed."},
+ {"key":"edbf2260bb3e4ab2","at":"+3074,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"effc90fbdb207402","at":"+2505","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"f0509971c2d3750c","at":"+2062,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
+ {"key":"f1729d2e0067b096","at":"+2635,8","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"f44f96466b6fe810","at":"+282,2","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): readStudentRosterPresence's comment and classId return, only with an R2 switch on"},
+@@ -111,6 +118,7 @@
+ {"key":"faae83c118295492","at":"+11","box":"a","what":"imports for the scheduled job that finishes a move"},
+ {"key":"fb201d0f290069fe","at":"+3022,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"fc281775beb1e6bd","at":"+290,2","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): readStudentRosterPresence takes the row's named teacher only with an R2 switch on; off, undefined and not returned"},
++{"key":"fcc7f3e3229dada6","at":"+2493,11","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"fdf7f1de57dfc1ac","at":"+1221,2","box":"a","what":"a class given to another teacher has its students' records moved (tests/integration/accessMoves.test.mjs)"},
+ {"key":"fe3bee7257958230","at":"+228,17","box":"a","what":"points, passes, grants and reward requests follow the student to their teacher now, and a Test they were added to by name notes who teaches them (tests/integration/accessMoves.test.mjs, studentMovedTest.test.mjs)"},
+ {"key":"fe656aa7d61c7f89","at":"+2644,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."}
+diff --git a/docs/plans/switch-ledger/functions/lib/administratorDistrict.js.json b/docs/plans/switch-ledger/functions/lib/administratorDistrict.js.json
+new file mode 100644
+index 000000000..1773a61c8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/administratorDistrict.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cfeeb2012cd71145","at":"+1,111 (added)","box":"b","what":"Asked only with requestDistrictFromAccount on (release R2, off): a request that names another district's record is refused before it runs (tests/platform/administratorDistrict.test.mjs)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+index 831a2ca12..1685cf7e3 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -10,6 +10,7 @@
+ {"key":"3de10f2be9e78115","at":"+486,4","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): a class's teachers from rosterMembership.teachersOfClass, trimmed and lower-cased; reached only with an R2 switch on"},
+ {"key":"77f3d7985b71d4fd","at":"+170","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
+ {"key":"7f10c4328a92bfcf","at":"+874,5","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): the refusals and helpers exported, STUDENT_CLASS_TAUGHT_BY_ANOTHER added; used only with an R2 switch on"},
++{"key":"7f5d17479da9cf1c","at":"+170,5","box":"b","what":"The wrapper asks functions/lib/administratorDistrict.js only with requestDistrictFromAccount on (release R2, off); off, no read and no await (tests/platform/administratorDistrict.test.mjs)."},
+ {"key":"8b36a586f04000af","at":"+754","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
+ {"key":"94970a82e389fc85","at":"+155,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the decide step no longer reads; same answer off"},
+ {"key":"a353f2c7cfcf4688","at":"+758","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
+@@ -18,5 +19,6 @@
+ {"key":"c3df759e4e68bfa4","at":"+483,2","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): the anchor read is kept whole so a class's teachers come from the same read; the district answer is unchanged; reached only with an R2 switch on"},
+ {"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"},
+ {"key":"e303e0d8c9937d91","at":"+541,87","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): studentRecordFromClass answers unavailable (STUDENT_CLASS_TAUGHT_BY_ANOTHER) when no teacher the row names (rosterMembership.teachersOfStudent) teaches its class, before the inactive and unknown-district checks; with both switches off it returns the record first, nothing read; studentDistrictFromClass.test.mjs"},
++{"key":"e7c4bf19a581fded","at":"+46,2","box":"b","what":"The wrapper asks functions/lib/administratorDistrict.js only with requestDistrictFromAccount on (release R2, off); off, no read and no await (tests/platform/administratorDistrict.test.mjs)."},
+ {"key":"f39854e34b816d44","at":"+468,6","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): anchorEntry keeps a class's teachers beside its district from the same one read; reached only through anchorsDistrict/studentRecordFromClass, i.e. with an R2 switch on"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/administrator-held-to-its-district.md b/docs/plans/switch-ledger/notes/administrator-held-to-its-district.md
+new file mode 100644
+index 000000000..d754240be
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/administrator-held-to-its-district.md
+@@ -0,0 +1,15 @@
++# The administrator is held to its own district
++
++Box **b**: behind `requestDistrictFromAccount`, which is off (release R2 turns it on). The owner's decision that an administrator sees one district: Q40.
++
++**With the switch off, nothing changes:** nothing more is read, and every answer is the same.
++
++**With it on:**
++
++- An administrator's request that names a class, student, lesson, staff account or other record of another district is refused before anything runs: "That record belongs to another district." The four callables that publish a lesson to Google Classroom, and the one that adds people to a Test, ask it of every teacher.
++- The sign-in list, the class codes and the administrators' log leave out another district's records.
++- With one district nothing is refused. A record that names no district is not refused, and is still in the lists, so no student disappears from their own teacher. Classes are the exception: they are asked for by district, as the class list already does.
++
++**What it costs:** one small read for each record an administrator's request names. Teachers and students: none.
++
++Held by `tests/platform/administratorDistrict.test.mjs` and `tests/platform/listingsHeldToTheDistrict.test.mjs`, and measured callable by callable by `tests/integration/demoDistrictRehearsal/callableSweep.test.mjs`.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index d9e5b7f8c..aa3599b78 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -15,6 +15,7 @@ const {
+   studentDistrictFromClassOn,
+ } = require("./lib/districtSignIn");
+ const { listingDistrictFor } = require("./lib/districtReads");
++const { inAnotherDistrictFor } = require("./lib/districtRead");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+ const { onSchedule } = require("firebase-functions/v2/scheduler");
+@@ -827,15 +828,18 @@ exports.listClassJoinCodes = onCall(withCallerDistrict("listClassJoinCodes", asy
+   const db = getFirestore();
+   const teacherEmail = callerEmail(request);
+   const isRoot = authLib.isRootAdminEmail(teacherEmail);
+-  const [snapshot, classes] = await Promise.all([
++  // With requestDistrictFromAccount on, this district's classes and codes only; off, every one, as before.
++  const [snapshot, classes, inAnotherDistrict] = await Promise.all([
+     db.collection(authLib.JOIN_CODE_COLLECTION).where("active", "==", true).get(),
+-    loadClasses(db),
++    listingDistrictFor(request.auth).then((district) => loadClasses(db, district)),
++    inAnotherDistrictFor(request.auth),
+   ]);
+   const visibleClassIds = new Set(classes
+     .filter((entry) => isRoot || String(entry.teacherOfRecord || "").trim().toLowerCase() === teacherEmail)
+     .map((entry) => String(entry.classId)));
+   return {
+     codes: snapshot.docs
++      .filter((codeDoc) => !inAnotherDistrict(codeDoc))
+       .map((codeDoc) => ({ code: codeDoc.id, ...(codeDoc.data() || {}) }))
+       .filter((entry) => entry.classId ? visibleClassIds.has(String(entry.classId)) : isRoot)
+       .map((entry) => ({
+@@ -858,17 +862,23 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+   const isRootAdmin = request.auth?.token?.rootAdmin === true
+     && authLib.isRootAdminEmail(callerEmail(request));
+   const identity = await studentIdentity();
++  // With requestDistrictFromAccount on, another district's records are left out; off, none is. A record that says no
++  // district (a roster row a browser wrote, a staff record first written at sign-in) is still listed: a where on
++  // the district would hide a student from their own teacher.
++  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
++  const districtField = inAnotherDistrict.active ? ["district"] : [];
++  const ours = (snapshot) => (inAnotherDistrict.active ? { docs: snapshot.docs.filter((entry) => !inAnotherDistrict(entry)) } : snapshot);
+   const [roster, credentials, directory, aliases, teachers, classes] = await Promise.all([
+     // Only the shared roster fields — names (every field the name resolver
+     // reads, googleName included), class membership, account state and the
+     // small support profile. The rest of a grades document is the student's
+     // entire attempt history and has no business in this payload.
+-    db.collection("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS).get(),
+-    db.collection(authLib.CREDENTIALS_COLLECTION).get(),
+-    db.collection(authLib.DIRECTORY_COLLECTION).get(),
+-    db.collection(authLib.ALIAS_COLLECTION).get(),
+-    db.collection(authLib.TEACHER_COLLECTION).get(),
+-    loadClasses(db),
++    db.collection("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS, ...districtField).get().then(ours),
++    db.collection(authLib.CREDENTIALS_COLLECTION).get().then(ours),
++    db.collection(authLib.DIRECTORY_COLLECTION).get().then(ours),
++    db.collection(authLib.ALIAS_COLLECTION).get().then(ours),
++    db.collection(authLib.TEACHER_COLLECTION).get().then(ours),
++    listingDistrictFor(request.auth).then((district) => loadClasses(db, district)),
+   ]);
+   const canonicalByKey = {};
+   aliases.docs.forEach((aliasDoc) => {
+@@ -2523,13 +2533,19 @@ async function clearPreproductionCollection(db, collectionName, deleted) {
+ exports.listAdminAuditLog = onCall(withCallerDistrict("listAdminAuditLog", async (request) => {
+   await requireRootAdmin(request);
+   const limit = Math.max(1, Math.min(100, Number(request.data?.limit) || 40));
+-  const snapshot = await getFirestore()
+-    .collection(authLib.ADMIN_AUDIT_COLLECTION)
+-    .orderBy("createdAt", "desc")
+-    .limit(limit)
+-    .get();
++  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
++  const newestFirst = getFirestore().collection(authLib.ADMIN_AUDIT_COLLECTION).orderBy("createdAt", "desc").limit(limit);
++  let page = await newestFirst.get();
++  const events = page.docs.filter((eventDoc) => !inAnotherDistrict(eventDoc));
++  // Another district's lines are left out, so ask for older ones until this district's list is full. With
++  // requestDistrictFromAccount off none is left out, and the first page is the whole answer, as before.
++  while (inAnotherDistrict.active && events.length < limit && page.size === limit) {
++    // eslint-disable-next-line no-await-in-loop
++    page = await newestFirst.startAfter(page.docs[page.docs.length - 1]).get();
++    events.push(...page.docs.filter((eventDoc) => !inAnotherDistrict(eventDoc)));
++  }
+   return {
+-    events: snapshot.docs.map((eventDoc) => {
++    events: events.slice(0, limit).map((eventDoc) => {
+       const data = eventDoc.data() || {};
+       return {
+         id: eventDoc.id,
+diff --git a/functions/lib/administratorDistrict.js b/functions/lib/administratorDistrict.js
+new file mode 100644
+index 000000000..c0db159a9
+--- /dev/null
++++ b/functions/lib/administratorDistrict.js
+@@ -0,0 +1,111 @@
++"use strict";
++
++/**
++ * THE ADMINISTRATOR IS HELD TO ITS OWN DISTRICT (owner decision Q40; the demo district rehearsal,
++ * docs/plans/2026-12-26-demo-district-rehearsal.md).
++ *
++ * A teacher or a student is kept to their own records by each callable's own check (the teacher of record, the
++ * student's own id). The root administrator passes every one of those, so with two districts it could change the
++ * other's: a passcode reset, a grade, a staff account. The request wrapper (functions/lib/districtRequest.js) asks
++ * this before an administrator's handler runs, so nothing is half done when it refuses.
++ *
++ * It reads the records the request NAMES, by the keys below, and refuses when one says another district. A record that
++ * says no district, or that does not exist, is left to the callable, as before. Only an administrator's request, or
++ * anyone's to the four callables of ASKED_OF_EVERYONE, and only with requestDistrictFromAccount on: off, nothing is read or awaited.
++ *
++ * What it does not see: a list (the callable asks by district, functions/lib/districtReads.js), and an id under a key
++ * not named here. tests/integration/demoDistrictRehearsal/callableSweep.test.mjs measures what is left, callable by callable.
++ */
++const { HttpsError } = require("firebase-functions/v2/https");
++
++const DISTRICT_FIELD = "district";
++/** The keys of a callable's request that name a record, and the collection it is in. */
++const NAMED_RECORDS = Object.freeze({
++  classId: "classes",
++  classIds: "classes",
++  targetClassId: "classes",
++  addClassIds: "classes",
++  sitsWithClassId: "classes",
++  studentId: "grades",
++  studentIds: "grades",
++  addStudentIds: "grades",
++  keepStudentId: "grades",
++  retireStudentId: "grades",
++  assignmentId: "assignments",
++  assignmentIds: "assignments",
++  targetAssignmentId: "assignments",
++  sourceAssignmentId: "assignments",
++  email: "teacherDirectory",
++  teacherEmail: "teacherDirectory",
++  incidentId: "disciplineIncidents",
++  incidentIds: "disciplineIncidents",
++  transferId: "gradeTransferSnapshots",
++  publicationId: "classroomLinks",
++  roomId: "liveChallengeRooms",
++});
++/**
++ * Callables whose own check lets any teacher name an assignment, and answer with its title; and the one whose answer
++ * to a teacher tells another district's student from one who does not exist: asked of everyone.
++ */
++const ASKED_OF_EVERYONE = Object.freeze([
++  "publishAssignmentToClassrooms", "forceRepublishAssignmentToClassrooms", "repairClassroomAssignmentPublications", "updateAssignmentClassroomPublications",
++  "updateTestCycleAudience",
++]);
++/** Every record named is read, this many at a time. */
++const READ_AT_ONCE = 300;
++const ANOTHER_DISTRICTS_RECORD = "That record belongs to another district.";
++
++const isAdministrator = (auth) => auth?.token?.rootAdmin === true || auth?.token?.admin === true;
++const isHeldToItsDistrict = (name, auth) => Boolean(auth) && (isAdministrator(auth) || ASKED_OF_EVERYONE.includes(name));
++const isRecord = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
++
++/** The records a request names: ["classes/abc", ...], each once. Its own keys, and those one level down (`snapshot.classId`). */
++function recordsNamed(data) {
++  const paths = new Set();
++  const take = (from, deeper) => Object.entries(from).forEach(([key, value]) => {
++    const collection = Object.hasOwn(NAMED_RECORDS, key) ? NAMED_RECORDS[key] : null;
++    if (collection) {
++      (Array.isArray(value) ? value : [value]).forEach((entry) => {
++        const id = typeof entry === "string" || typeof entry === "number" ? String(entry).trim() : "";
++        // An id that cannot be a document's is the callable's to refuse.
++        if (!id || id.includes("/") || id === "." || id === ".." || /^__.*__$/.test(id)) return;
++        paths.add(`${collection}/${collection === "teacherDirectory" ? id.toLowerCase() : id}`);
++      });
++    } else if (deeper && isRecord(value)) take(value, false);
++  });
++  if (isRecord(data)) take(data, true);
++  return [...paths];
++}
++
++/** The districts of the records at `paths`: read with nothing but the field. */
++let readDistricts = async (paths) => {
++  const { getFirestore } = require("firebase-admin/firestore");
++  const db = getFirestore();
++  const found = await db.getAll(...paths.map((path) => db.doc(path)), { fieldMask: [DISTRICT_FIELD] });
++  return found.map((snapshot) => (snapshot.exists ? snapshot.data()?.[DISTRICT_FIELD] : undefined));
++};
++
++/** Refuses a request that names another district's record. `district` is the request's. */
++async function refuseAnotherDistrictsRecords({ data, district }) {
++  if (typeof district !== "string" || !district) return;
++  const paths = recordsNamed(data);
++  if (!paths.length) return;
++  for (let start = 0; start < paths.length; start += READ_AT_ONCE) {
++    // eslint-disable-next-line no-await-in-loop
++    const districts = await readDistricts(paths.slice(start, start + READ_AT_ONCE));
++    if (districts.some((found) => found !== undefined && found !== null && found !== district)) {
++      throw new HttpsError("permission-denied", ANOTHER_DISTRICTS_RECORD);
++    }
++  }
++}
++
++/** TESTS ONLY: read the records' districts with `reader(paths)` until the returned function is called. */
++function standInDistrictsReaderForTest(reader) {
++  const original = readDistricts;
++  readDistricts = reader;
++  return () => { readDistricts = original; };
++}
++
++module.exports = {
++  ANOTHER_DISTRICTS_RECORD, ASKED_OF_EVERYONE, NAMED_RECORDS, isHeldToItsDistrict, recordsNamed, refuseAnotherDistrictsRecords, standInDistrictsReaderForTest,
++};
+diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
+index cea1fee97..03eed535a 100644
+--- a/functions/lib/districtRequest.js
++++ b/functions/lib/districtRequest.js
+@@ -43,6 +43,8 @@ const logger = require("firebase-functions/logger");
+ const { HttpsError } = require("firebase-functions/v2/https");
+ const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
+ 
++const { isHeldToItsDistrict, refuseAnotherDistrictsRecords } = require("./administratorDistrict");
++
+ const DISTRICT_FIELD = "district";
+ let platformRolesModule = null;
+ const loadPlatformRoles = async () => {
+@@ -165,6 +167,11 @@ function withCallerDistrict(name, handler) {
+     if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(district ?? labelOf(request?.auth))) {
+       throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
+     }
++    // The administrator (and anyone at the callables in ASKED_OF_EVERYONE) names records of its own district only (Q40; functions/lib/administratorDistrict.js). With
++    // requestDistrictFromAccount off, and for anyone else: no read, no await.
++    if (loaded.districtTenancy().requestDistrictFromAccount && district && isHeldToItsDistrict(name, request?.auth)) {
++      await refuseAnotherDistrictsRecords({ data: request.data, district });
++    }
+     // A district refusal from a writer that stamps without going through districtStampFor (the shared
+     // stores call districtStamper() themselves) reaches the browser as the refusal it is, not as a bare
+     // "INTERNAL". No such refusal arose with every tenancy switch off; every other error is the
+diff --git a/tests/platform/administratorDistrict.test.mjs b/tests/platform/administratorDistrict.test.mjs
+new file mode 100644
+index 000000000..41e4b569e
+--- /dev/null
++++ b/tests/platform/administratorDistrict.test.mjs
+@@ -0,0 +1,79 @@
++// THE ADMINISTRATOR IS HELD TO ITS OWN DISTRICT (owner decision Q40; functions/lib/administratorDistrict.js, asked by
++// the request wrapper). What each callable does with it is measured by tests/integration/demoDistrictRehearsal.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { CURRENT } from './helpers/wrappedFunctionsProof.mjs';
++
++const require = createRequire(import.meta.url);
++const { ANOTHER_DISTRICTS_RECORD, ASKED_OF_EVERYONE, recordsNamed, standInDistrictsReaderForTest } = require('../../functions/lib/administratorDistrict.js');
++const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
++
++const STORED = { 'classes/mine': CURRENT, 'classes/theirs': 'district-elsewhere', 'grades/900000001': 'district-elsewhere', 'grades/1001': CURRENT, 'teacherDirectory/them@example.org': 'district-elsewhere' };
++const ADMINISTRATOR = { rootAdmin: true, admin: true, role: 'teacher', email: 'administrator@example.com', district: CURRENT };
++/** One call through the wrapper: what it answered, whether its handler ran, and the records read. */
++const call = async (data, { token = ADMINISTRATOR, on = true, name = 'probe' } = {}) => {
++  const reads = [];
++  let ran = false;
++  const restoreSwitches = standInDistrictTenancyForTest({ requestDistrictFromAccount: on });
++  const restoreReader = standInDistrictsReaderForTest(async (paths) => { reads.push(...paths); return paths.map((path) => STORED[path]); });
++  try {
++    const answer = await withCallerDistrict(name, async () => { ran = true; return 'done'; })({ auth: token && { uid: 'u', token }, data })
++      .catch((error) => `${error.code}: ${error.message}`);
++    return { answer, ran, reads };
++  } finally {
++    restoreReader();
++    restoreSwitches();
++  }
++};
++const REFUSED = `permission-denied: ${ANOTHER_DISTRICTS_RECORD}`;
++
++test('a request that names another district\'s class, student or staff account is refused before the callable runs', async () => {
++  for (const data of [
++    { classId: 'theirs' }, { studentId: '900000001' }, { studentId: 900000001 }, { email: ' Them@Example.org ' },
++    { classId: 'mine', studentIds: ['1001', '900000001'] }, { snapshot: { classId: 'theirs' } },
++  ]) {
++    const { answer, ran } = await call(data);
++    assert.deepEqual([answer, ran], [REFUSED, false], JSON.stringify(data));
++  }
++});
++
++test('its own district\'s records, a record that says no district, one that does not exist and a request that names none go on', async () => {
++  for (const data of [{ classId: 'mine', studentId: '1001' }, { classId: 'unstamped' }, { studentId: 'nobody' }, {}, null, undefined]) {
++    const { answer, ran } = await call(data);
++    assert.deepEqual([answer, ran], ['done', true], JSON.stringify(data));
++  }
++});
++
++test('with the switch off, and for a teacher, a student or nobody signed in, nothing is read and nothing refused', async () => {
++  const theirs = { classId: 'theirs' };
++  assert.deepEqual(await call(theirs, { on: false }), { answer: 'done', ran: true, reads: [] });
++  for (const token of [{ role: 'teacher', email: 't@example.com', district: CURRENT }, { role: 'student', studentId: '1001', district: CURRENT }, null]) {
++    assert.deepEqual(await call(theirs, { token }), { answer: 'done', ran: true, reads: [] });
++  }
++});
++
++test('the four Classroom publishing callables and a Test\'s added people are asked of a teacher too', async () => {
++  const token = { role: 'teacher', email: 't@example.com', district: CURRENT };
++  assert.equal(ASKED_OF_EVERYONE.length, 5);
++  for (const data of [{ addStudentIds: ['1001', '900000001'] }, { addClassIds: ['theirs'] }, { sitsWithClassId: 'theirs' }]) {
++    assert.deepEqual([(await call(data, { token, name: 'updateTestCycleAudience' })).answer, (await call(data)).answer], [REFUSED, REFUSED], JSON.stringify(data));
++  }
++  for (const name of ASKED_OF_EVERYONE) {
++    assert.deepEqual(await call({ classId: 'theirs' }, { token, name }), { answer: REFUSED, ran: false, reads: ['classes/theirs'] });
++    assert.equal((await call({ classId: 'mine' }, { token, name })).answer, 'done');
++  }
++});
++
++test('an id that cannot be a document\'s is left to the callable, and each record is named once', () => {
++  assert.deepEqual(recordsNamed({ classId: 'a/b', studentId: '..', assignmentId: '', email: null, roomId: '__x__' }), []);
++  assert.deepEqual(recordsNamed({ classId: 'a', classIds: ['a', 'b'], deep: { classId: 'c', deeper: { classId: 'd' } } }), ['classes/a', 'classes/b', 'classes/c']);
++});
++
++test('a very long list is read to its end: the last student named is judged as the first is', async () => {
++  const own = Array.from({ length: 900 }, (_, index) => `s${index}`);
++  assert.equal((await call({ studentIds: own })).reads.length, 900);
++  assert.deepEqual(await call({ studentIds: [...own, '900000001'] }).then(({ answer, ran }) => [answer, ran]), [REFUSED, false]);
++});
+diff --git a/tests/platform/districtWrappedAccounts.test.mjs b/tests/platform/districtWrappedAccounts.test.mjs
+index ce200c373..a45239ca1 100644
+--- a/tests/platform/districtWrappedAccounts.test.mjs
++++ b/tests/platform/districtWrappedAccounts.test.mjs
+@@ -434,6 +434,16 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
+     'resolveSignedInRole resolve, root administrator': ['sign-in accounts', 'touches'],
+     'resolveSignedInRole resolve, the student, signed in': ['answer', 'requests', 'touches'],
+     'resolveSignedInRole, the teacher': ['sign-in accounts', 'requests'],
++    // The sign-in list, the class codes and the administrators' log ask by the caller's district as listClasses does
++    // (Q40): the records here carry none, and a caller whose label is unknown is refused.
++    'listSignInAccess access, teacher': ['answer'],
++    'listSignInAccess access, teacher, this district': ['answer'],
++    'listSignInAccess access, teacher, unknown district': ['answer', 'touches'],
++    'listSignInAccess access, root administrator': ['answer'],
++    'listSignInAccess access, root administrator, unknown district': ['answer', 'touches'],
++    'listClassJoinCodes codes, teacher, unknown district': ['answer', 'touches'],
++    'listClassJoinCodes codes, root administrator, unknown district': ['answer', 'touches'],
++    'listAdminAuditLog recent, root administrator, unknown district': ['answer', 'requests', 'touches'],
+     'listClasses all, teacher': ['answer'],
+     'listClasses all, teacher, unknown district': ['answer', 'touches'],
+     'listClasses all, teacher, this district': ['answer'],
+@@ -558,6 +568,24 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
+   assert.deepEqual(listedNow, listedBefore, 'a stamped class: listed as before');
+   assert.deepEqual(listedNow.answered.classes.map(({ classId }) => classId), ['c1']);
+ 
++  // The sign-in list, the class codes and the administrators' log, the same way: every record stamped, each answers
++  // as before; the records here carry none, so every student is still listed, and no class (a class list is asked by district).
++  const accessLists = differing.filter((where) => /^(listSignInAccess|listClassJoinCodes|listAdminAuditLog) /.test(where) && !STUDENT_REFUSED_AT_THE_WRAPPER.includes(where));
++  assert.equal(accessLists.length, 8);
++  accessLists.filter(isUnknownDistrictCase).forEach((where) => assert.equal(unknownDistrictCasesAsShipped()[where], REFUSED_WROTE_NOTHING, where));
++  accessLists.filter((where) => !isUnknownDistrictCase(where)).forEach((where) => {
++    const { shipped, before } = AS_SHIPPED_RUNS.get(where);
++    assert.deepEqual(shipped.outcome.answered, { ...before.outcome.answered, classes: [] }, where);
++  });
++  const allStamped = Object.fromEntries(Object.entries(BASE).map(([docPath, data]) => [docPath, { ...data, [DISTRICT_FIELD]: CURRENT }]));
++  for (const [name, auth] of [['listSignInAccess', CALLERS.teacher], ['listSignInAccess', CALLERS['root administrator']], ['listClassJoinCodes', CALLERS.teacher], ['listAdminAuditLog', CALLERS['root administrator']]]) {
++    const request = { data: {}, auth, rawRequest: { headers: {} } };
++    // eslint-disable-next-line no-await-in-loop
++    const [before, now] = [await beforeRun(name, request, { makeDb: at(allStamped) }), await runAsShipped(ACCOUNTS, name, request, { makeDb: at(allStamped) })];
++    assert.ok(before.outcome.answered, `${name} answers`);
++    assert.deepEqual(now.outcome, before.outcome, `${name}, every record stamped: as before`);
++  }
++
+   // A caller with a district the platform does not have: the class list is now refused with the district's
+   // refusal, writing nothing (before, it listed every class). The root administrator's migration is refused with
+   // the district's refusal up front (#839, refuseUnissuedDistrict), reading, recording and logging nothing: the one
+@@ -584,5 +612,5 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
+     }, where);
+   });
+   // Nothing else differs.
+-  assert.equal(signIns.length + 2 + STUDENT_REFUSED_AT_THE_WRAPPER.length + 4 + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
++  assert.equal(signIns.length + 2 + STUDENT_REFUSED_AT_THE_WRAPPER.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
+ });
+diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+index 3abed5759..7d6376b98 100644
+--- a/tests/platform/helpers/wrappedFunctionsHarness.mjs
++++ b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+@@ -159,6 +159,8 @@ const loadedWith = new WeakMap();
+ // lines (if it ever wrote one) are seen and compared too.
+ for (const file of SHARED) delete Module._cache[file];
+ const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest.js'), { wrapped: true });
++// The same instance the wrapper above loaded: its reader of a named record's district.
++const administratorDistrict = requireWithStandIns(path.join(functionsRoot, 'lib/administratorDistrict.js'), { wrapped: true });
+ 
+ /** Loads functions/<file> as written, wrapped or not (options: requireWithStandIns). Returns its exports. */
+ export function loadFunctionsModule(file, { wrapped, realFieldValue = false, standIns = {} }) {
+@@ -315,6 +317,8 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
+         if (!user || user.disabled) return null;
+         return typeof user.email === 'string' && user.email.trim() !== '' ? user.email : null;
+       }),
++      // The records an administrator's request names, each for its district alone (functions/lib/administratorDistrict.js).
++      administratorDistrict.standInDistrictsReaderForTest(async (places) => places.map((place) => peekAt(state.db, place)?.district)),
+     ];
+     restoreWrapperReaders = () => restoreReaders.reverse().forEach((restoreReader) => restoreReader());
+     // The database as the function finds it, to tell whether it wrote anything.
+diff --git a/tests/platform/listingsHeldToTheDistrict.test.mjs b/tests/platform/listingsHeldToTheDistrict.test.mjs
+new file mode 100644
+index 000000000..06b1da6b0
+--- /dev/null
++++ b/tests/platform/listingsHeldToTheDistrict.test.mjs
+@@ -0,0 +1,94 @@
++// THE SIGN-IN LIST, THE CLASS CODES AND THE ADMINISTRATORS' LOG HOLD ONE DISTRICT (functions/accountsFunctions.js; owner
++// decision Q40). With requestDistrictFromAccount on, another district's records are left out, and one that says no
++// district is still there; with it off, every record is listed as before. The real callables, on an in-memory database.
++import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
++import { CURRENT, TEACHER, modulesOf } from './helpers/wrappedFunctionsProof.mjs';
++
++const OTHER = 'district-elsewhere';
++const { wrapped } = modulesOf({ file: 'accountsFunctions.js', fresh: true });
++const AUTH = {
++  teacher: { uid: 't', token: { role: 'teacher', email: TEACHER, email_verified: true, district: CURRENT } },
++  administrator: { uid: 'a', token: { role: 'teacher', rootAdmin: true, admin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district: CURRENT } },
++};
++const answer = async (name, who, { on = true, data = {}, makeDb }) => {
++  standInDistrictTenancyForTest({ requestDistrictFromAccount: on });
++  try {
++    const { outcome } = await runOnce(wrapped, name, { data, auth: AUTH[who], rawRequest: { headers: {} } }, { makeDb, dump: () => [], nowMs: Date.parse('2026-12-27T12:00:00Z') });
++    assert.ok(outcome.answered, JSON.stringify(outcome.failed));
++    return outcome.answered;
++  } finally {
++    standInDistrictTenancyForTest(null);
++  }
++};
++
++/** One student, class, code and staff record of each: this district's, one that says none, and the other district's. */
++const SEED = Object.fromEntries([['ours', CURRENT], ['unsaid', null], ['theirs', OTHER]].flatMap(([word, district]) => {
++  const of = (data) => ({ ...data, ...(district ? { district } : {}) });
++  return [
++    [`classes/c-${word}`, of({ name: word, period: '1', teacherOfRecord: TEACHER })],
++    [`classJoinCodes/${word}`, of({ classId: 'c-ours', active: true })],
++    [`grades/s-${word}`, of({ firstName: word, lastName: 'Made Up', classId: `c-${word}`, assignedTeacherEmail: TEACHER })],
++    [`studentDirectory/${word}@mail.example`, of({ studentId: 's-ours' })],
++    [`teacherDirectory/${word}@staff.example`, of({ email: `${word}@staff.example`, active: true, accessLevel: 'teacher' })],
++  ];
++}));
++const seeded = (extra = {}) => () => documentDb({ ...SEED, [`teacherDirectory/${TEACHER}`]: { email: TEACHER, active: true, accessLevel: 'teacher', district: CURRENT }, ...extra });
++
++test('the sign-in list: this district\'s students and those that say no district, never another\'s; its classes only', async () => {
++  for (const who of ['teacher', 'administrator']) {
++    const { students, classes } = await answer('listSignInAccess', who, { makeDb: seeded() });
++    assert.deepEqual(students.map((entry) => entry.studentId ?? entry.id).sort(), ['s-ours', 's-unsaid'], who);
++    assert.deepEqual(classes.map(({ classId }) => classId), ['c-ours'], who);
++    assert.doesNotMatch(JSON.stringify([students, classes]), /theirs/, who);
++    const before = await answer('listSignInAccess', who, { on: false, makeDb: seeded() });
++    assert.deepEqual([before.students.length, before.classes.length], [3, 3], `${who}, as before`);
++  }
++});
++
++test('the sign-in list reads no other district\'s staff records, PIN records, linked emails or id keys', async () => {
++  const theirs = { [`studentAliases/S-X`]: { studentId: 's-ours', district: OTHER }, 'studentCredentials/S-X': { hash: 'x', district: OTHER } };
++  const shown = await answer('listSignInAccess', 'administrator', { makeDb: seeded(theirs) });
++  const without = await answer('listSignInAccess', 'administrator', { makeDb: () => documentDb(Object.fromEntries(Object.entries({ ...SEED, [`teacherDirectory/${TEACHER}`]: { email: TEACHER, active: true, accessLevel: 'teacher', district: CURRENT } }).filter(([, data]) => data.district !== OTHER))) });
++  assert.deepEqual(shown, without, 'as if the other district were not there');
++});
++
++test('the class codes: another district\'s code is not listed, even one naming a class of this district', async () => {
++  const codes = async (options) => (await answer('listClassJoinCodes', 'administrator', { makeDb: seeded(), ...options })).codes.map(({ code }) => code).sort();
++  assert.deepEqual(await codes(), ['ours', 'unsaid']);
++  assert.deepEqual(await codes({ on: false }), ['ours', 'theirs', 'unsaid']);
++  // A code of a class of the other district, whatever the code itself says.
++  const theirClass = seeded({ 'classJoinCodes/odd': { classId: 'c-theirs', active: true } });
++  assert.deepEqual(await codes({ makeDb: theirClass }), ['ours', 'unsaid']);
++});
++
++/** The log: newest first, `limit` and `startAfter`, as listAdminAuditLog asks; every page read is counted. */
++const logOf = (districts) => {
++  const pages = [];
++  const docs = districts.map((district, index) => ({ id: `e${index}`, data: () => ({ action: `a${index}`, district }) }));
++  const query = (limit = Infinity, from = 0) => ({
++    orderBy: (field, way) => { assert.deepEqual([field, way], ['createdAt', 'desc']); return query(limit, from); },
++    limit: (n) => query(n, from),
++    startAfter: (last) => query(limit, docs.indexOf(last) + 1),
++    get: async () => { const found = docs.slice(from, from + limit); pages.push(found.length); return { docs: found, size: found.length }; },
++  });
++  const db = seeded()();
++  return { pages, makeDb: () => ({ ...db, collection: (name) => (name === 'adminAuditLog' ? query() : db.collection(name)) }) };
++};
++const listed = async (log, options = {}) => (await answer('listAdminAuditLog', 'administrator', { makeDb: log.makeDb, data: { limit: 3 }, ...options })).events.map(({ id }) => id);
++
++test('the administrators\' log: another district\'s lines are left out, and older ones fill the list', async () => {
++  const mixed = logOf([OTHER, OTHER, OTHER, CURRENT, OTHER, undefined, CURRENT, CURRENT, CURRENT]);
++  assert.deepEqual(await listed(mixed), ['e3', 'e5', 'e6']);
++  assert.deepEqual(mixed.pages, [3, 3, 3], 'read on only until the list is full');
++  const short = logOf([OTHER, CURRENT, OTHER, OTHER]);
++  assert.deepEqual(await listed(short), ['e1'], 'and no further than the end');
++  assert.deepEqual(short.pages, [3, 1]);
++  const off = logOf([OTHER, CURRENT, OTHER, OTHER]);
++  assert.deepEqual(await listed(off, { on: false }), ['e0', 'e1', 'e2'], 'with the switch off, the newest, as before');
++  assert.deepEqual(off.pages, [3]);
++});
+diff --git a/tests/platform/studentIdentityContract.test.mjs b/tests/platform/studentIdentityContract.test.mjs
+index 20f7945ff..4e07804f8 100644
+--- a/tests/platform/studentIdentityContract.test.mjs
++++ b/tests/platform/studentIdentityContract.test.mjs
+@@ -58,12 +58,16 @@ import {
+   planIdentityRepair,
+   safeStudentIdKey,
+ } from '../../scripts/student-identity-repair.mjs';
++import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
++import { districtTenancy } from '../../functions/shared/districtTenancy.mjs';
+ import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const authLib = require('../../functions/lib/auth.js');
+ // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
+ const { districtStampFor } = require('../../functions/lib/districtStamp.js');
++const { listingDistrictFor } = require('../../functions/lib/districtReads.js');
++const { inAnotherDistrictFor } = require('../../functions/lib/districtRead.js');
+ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+ 
+ // ---------------------------------------------------------------------------
+@@ -89,12 +93,18 @@ class FakeDocRef {
+ }
+ 
+ class FakeQuery {
+-  constructor(db, collection, fields = null) {
+-    Object.assign(this, { db, collection, fields });
++  constructor(db, collection, fields = null, only = null) {
++    Object.assign(this, { db, collection, fields, only });
+   }
+ 
+   select(...fields) {
+-    return new FakeQuery(this.db, this.collection, fields);
++    return new FakeQuery(this.db, this.collection, fields, this.only);
++  }
++
++  where(field, op, value) {
++    assert.equal(op, '==', 'this database answers one equality');
++    assert.equal(this.only, null, 'this database answers one equality');
++    return new FakeQuery(this.db, this.collection, this.fields, [field, value]);
+   }
+ 
+   doc(id) {
+@@ -104,15 +114,17 @@ class FakeQuery {
+ 
+   async get() {
+     this.db.reads.push({ collection: this.collection, id: null, fields: this.fields, via: 'query.get' });
+-    return { docs: [...this.db.docsOf(this.collection).keys()].map((id) => this.db.snapshot(this.collection, id, this.fields)) };
++    const asked = ([, stored]) => !this.only || stored?.[this.only[0]] === this.only[1];
++    return { docs: [...this.db.docsOf(this.collection).entries()].filter(asked).map(([id]) => this.db.snapshot(this.collection, id, this.fields)) };
+   }
+ }
+ 
++// Every seeded record carries the one district, as every real record does before a listing asks by district (release R2).
+ class FakeFirestore {
+   constructor(seed = {}) {
+     this.collections = new Map(Object.entries(seed).map(([name, docs]) => [
+       name,
+-      new Map(Object.entries(docs).map(([id, data]) => [id, clone(data)])),
++      new Map(Object.entries(docs).map(([id, data]) => [id, clone({ district: CURRENT_DISTRICT_ID, ...data })])),
+     ]));
+     this.reads = [];
+     this.writes = [];
+@@ -216,6 +228,8 @@ const runServerCallable = async (name, { db, request }) => {
+     HttpsError,
+     authLib,
+     districtStampFor,
++    listingDistrictFor,
++    inAnotherDistrictFor,
+     FieldValue: FAKE_FIELD_VALUE,
+     getFirestore: () => db,
+     studentIdentity: async () => identity,
+@@ -329,7 +343,8 @@ test('Test A: a teacher sees the human name — server projection, client roster
+   const gradesReads = db.reads.filter((entry) => entry.collection === GRADES_COLLECTION);
+   assert.equal(gradesReads.length, 1, 'the teacher roster is one projected query');
+   assert.equal(gradesReads[0].id, null);
+-  assert.deepEqual(gradesReads[0].fields, [...identity.TEACHER_ROSTER_SELECT_FIELDS]);
++  // And, once requestDistrictFromAccount is on, the one field that says whose the record is.
++  assert.deepEqual(gradesReads[0].fields, [...identity.TEACHER_ROSTER_SELECT_FIELDS, ...(districtTenancy().requestDistrictFromAccount ? ['district'] : [])]);
+   HISTORY_FIELDS.forEach((field) => assert.ok(!gradesReads[0].fields.includes(field), `the roster must not select ${field}`));
+ 
+   assert.deepEqual(response.students.map((row) => row.studentId).sort(), ['730101', '730102'], 'teacher scoping is unchanged');
+diff --git a/tests/platform/studentIdentityServerContract.test.mjs b/tests/platform/studentIdentityServerContract.test.mjs
+index d49a0e3f4..13c513a79 100644
+--- a/tests/platform/studentIdentityServerContract.test.mjs
++++ b/tests/platform/studentIdentityServerContract.test.mjs
+@@ -41,7 +41,9 @@ const HISTORY_FIELDS = [
+ 
+ test('the teacher roster projection is the shared field list and the shared row builder', () => {
+   const roster = callable('listSignInAccess');
+-  assert.match(roster, /db\.collection\("grades"\)\.select\(\.\.\.identity\.TEACHER_ROSTER_SELECT_FIELDS\)\.get\(\)/);
++  // The shared list and, only once districts are kept apart, the one field that says whose the record is.
++  assert.match(roster, /db\.collection\("grades"\)\.select\(\.\.\.identity\.TEACHER_ROSTER_SELECT_FIELDS, \.\.\.districtField\)\.get\(\)/);
++  assert.ok(roster.includes('const districtField = inAnotherDistrict.active ? ["district"] : [];'));
+   assert.match(roster, /identity\.buildTeacherRosterSummaryRow\(rosterDoc\.id,/);
+   assert.match(roster, /\.sort\(identity\.compareStudentIdentities\)/);
+   assert.match(roster, /const identity = await studentIdentity\(\);/);
+diff --git a/tests/platform/teacherIdentityArchitecture.test.mjs b/tests/platform/teacherIdentityArchitecture.test.mjs
+index 8ebbcb02c..dca2dbf13 100644
+--- a/tests/platform/teacherIdentityArchitecture.test.mjs
++++ b/tests/platform/teacherIdentityArchitecture.test.mjs
+@@ -143,7 +143,7 @@ test('Test F: listSignInAccess selects exactly the shared roster fields — ever
+   assert.equal(gradesReads.length, 1, 'listSignInAccess reads the grades collection once');
+   const select = callable.match(/collection\("grades"\)\.select\(([^)]*)\)\.get\(\)/);
+   assert.ok(select, 'the grades read must be a projection');
+-  assert.equal(select[1].replace(/\s+/g, '').replace(/,$/, ''), '...identity.TEACHER_ROSTER_SELECT_FIELDS');
++  assert.equal(select[1].replace(/\s+/g, '').replace(/,$/, ''), '...identity.TEACHER_ROSTER_SELECT_FIELDS,...districtField');
+   assert.doesNotMatch(callable, /\.getAll\(|\.doc\([^)]*\)\.get\(\)/, 'no per-student document reads in the roster callable');
+ 
+   HISTORY_FIELDS.forEach((field) => assert.ok(!identity.TEACHER_ROSTER_SELECT_FIELDS.includes(field), `the roster must not select ${field}`));
+diff --git a/tests/platform/teacherMemoryFootprint.test.mjs b/tests/platform/teacherMemoryFootprint.test.mjs
+index 8e9650c16..b5b336d4f 100644
+--- a/tests/platform/teacherMemoryFootprint.test.mjs
++++ b/tests/platform/teacherMemoryFootprint.test.mjs
+@@ -115,11 +115,13 @@ test('compact roster callable explicitly excludes attempt history fields', () =>
+   const projection = between(
+     callable,
+     'db.collection("grades").select(',
+-    ').get(),',
++    ').get()',
+     'compact grades projection',
+   );
+-  // Exactly the shared list: nothing added beside it, nothing listed locally.
+-  const spread = projection.match(/^db\.collection\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS,?\s*$/);
++  // Exactly the shared list: nothing listed locally, and beside it only the field that says whose the record is,
++  // once districts are kept apart (`district`, a word; it is not sent to the browser).
++  const spread = projection.match(/^db\.collection\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS, \.\.\.districtField\s*$/);
++  assert.ok(callable.includes('const districtField = inAnotherDistrict.active ? ["district"] : [];'));
+   assert.ok(spread, 'listSignInAccess must select exactly ...TEACHER_ROSTER_SELECT_FIELDS and nothing else');
+   assert.match(callable, new RegExp(`const ${spread[1]} = await studentIdentity\\(\\);`));
+   assert.match(functions, /studentIdentityModule = await import\("\.\/shared\/studentIdentity\.mjs"\)/);

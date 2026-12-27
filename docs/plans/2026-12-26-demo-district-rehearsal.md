@@ -4,7 +4,7 @@
 
 ## The answer
 
-**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 1 to 3 on this branch and answers to questions 1 and 2 below.**
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 1 to 3 below and answers to questions 1 and 2 below.**
 
 - The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
 - Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 9).
@@ -79,7 +79,7 @@ In a real browser, the demo student saw only the demo lesson and opened it to a 
 - **Discipline Tracker** shows a red box: "Violations could not load: This is not turned on for your district."
 - **Grade Export** offers "Automatic TEAMS sync".
 
-With patch 1, saving the bell schedule, a marking period or a new Library folder is refused for a demo teacher. Publishing a lesson does not save any of these.
+Here a demo teacher could read the bell schedule, marking periods and Library folders, and saving any of them was refused. Publishing a lesson does not save any of these. **The rules lane's final text also refuses reading them** (gap 7); this rehearsal has not been run on it.
 
 ### 5. Neither district sees the other
 
@@ -112,9 +112,9 @@ The times are my estimates.
 
 | # | Gap | Who closes it | How long |
 |---|---|---|---|
-| 1 | **A demo teacher could change district one's bell schedule, marking periods, Library folders, course profiles, pacing, weekly goals and skill settings.** They are one shared copy, and the rules let any teacher save them | **Patched here** (`firestore.rules.district-draft`: a demo district's people read them and save none). The rules lane carries it into PR #880 | Review: 1 hour |
-| 2 | **District one's administrator could read and change the demo** through 83 callables, sometimes half-way: a refused "stop this teacher" had already locked the account | **Patched here** (`functions/lib/administratorDistrict.js`; the decision was Q40). Goes in with or after R2, before the demo's record | Review: half a day |
-| 3 | **The way back refused to run at all** once real shared settings exist: the export called itself incomplete, and the purge refuses an incomplete export | **Patched here** (`scripts/lib/districtExport.mjs`, for the demo only) | Review: 1 hour |
+| 1 | **A demo teacher could change district one's bell schedule, marking periods, Library folders, course profiles, pacing, weekly goals and skill settings.** They are one shared copy, and the rules let any teacher save them | **The rules lane holds the final text** (`claude/lane-rules-promotion-december-26`, `8cb46b1f4`), which replaces patch 1: only the one district named in the rules' flag document reads or saves them. Whoever turns the flag on by hand must also write `sharedSettingsDistrict`, district one's id; the tool then needs `--shared-settings-district <id>` | Review: 1 hour |
+| 2 | **District one's administrator could read and change the demo** through 83 callables, sometimes half-way: a refused "stop this teacher" had already locked the account | **Patched here** (`functions/lib/administratorDistrict.js`; the decision was Q40). Goes in with or after R2, before the demo's record. Also, the lists no longer lose a record that names no district (audit eight) | Review: half a day |
+| 3 | **The way back refused to run at all** once real shared settings exist: the export called itself incomplete, and the purge refuses an incomplete export | **Patched here** (`scripts/lib/districtExport.mjs`, for the demo only). It never takes a shared document, and stays incomplete beside one that names a district or holds records | Review: 1 hour |
 | 4 | **No administrator is possible in the demo.** An instructional coordinator can be shown only a teacher's screens | The roles lane | See below |
 | 5 | **Tools that are off are still in the menu,** and two open on a red error | The browser lane | See below: about 1 day |
 | 6 | People could be added once: a second run was refused | **Closed here** (patch 4: `write-demo-people --add` and `undo-demo-people`) | Review: half a day |
@@ -136,7 +136,7 @@ The times are my estimates.
 
 **6. Adding people later (closed).** With `--add` the input holds only what is new: a new teacher with a class, a class for a teacher already there, or `{ "addTo": "<class id>", "students": 3 }` for more students in a class. Class numbers, student ids and names go on from the last ones used. Nobody already there is changed. The limits (10 teachers, 10 classes, 200 students) count those already there. The undo removes exactly one such run, and refuses once anyone in it has signed in, changed or been named by another record. After that, the way back is the whole district's.
 
-**7. Settings of its own.** The server can already read a district's own copy (`readDistrictSettings`, which no release turns on), but the browser reads and saves the shared copy. Until both halves are done the demo runs on district one's bells and marking periods, read only since patch 1. For a demo that is acceptable. **For a second real district it is not, and it must be closed first.**
+**7. Settings of its own.** The server can already read a district's own copy (`readDistrictSettings`, which no release turns on), but the browser reads and saves the shared copy. Until both halves are done the demo runs on district one's bells and marking periods, read only. With the rules lane's text it would read none of them: the app would show its built-in bells and marking period, and no Library folders. Either is acceptable for a demo. **For a second real district it is not, and it must be closed first.**
 
 ## Questions for the owner
 
@@ -145,7 +145,7 @@ The times are my estimates.
 3. **After patch 2 your own administrator account can no longer help a demo teacher or student. Is that right?** Recommended: yes; it follows your earlier answer (Q40). The demo teacher can reset a student's PIN, and the operator's tools do the rest.
 4. **May visitors from different districts share one demo at the same time?** They would see each other's class names and lessons. Recommended: one demo, with at most two visiting districts a week, emptied between groups.
 5. **How many people should the first run create?** Recommended: 6 teachers, 6 classes and 60 made-up students, a comfortable start; more can be added later.
-6. **May the demo run on district one's bell schedule and marking periods for now?** Recommended: yes, for the demo only.
+6. **For now, should the demo show district one's bell schedule and marking periods (read only), or the app's built-in ones and no Library folders?** The rules lane's text gives the second. Recommended: the second, since it shows a visitor nothing of district one's. The rehearsal must then be run again on that text.
 
 ## What was not tried
 
@@ -157,6 +157,18 @@ The times are my estimates.
 - **Uploading a lesson file through the teacher's screens,** a phone or tablet, the new teacher view, and a Live Challenge played on screen. The game was played through its callables.
 - **Two demo groups at once,** or more than 3 students in a game.
 - `listClassTechniqueStages`, which is switched off.
+
+## The patches
+
+In `slice-patches/demo-district/`, for audit eight. All that touches the server is behind `requestDistrictFromAccount` (off until R2).
+
+| File | Applies on | What it does |
+|---|---|---|
+| `patch-2-administrator-held-to-its-district.patch` | The R2 join, `5ae623dc732d` | Gap 2 |
+| `patch-3-export-of-the-demo.patch` | `main` `7205e19b49f0`, alone | Gap 3 |
+| `patch-4-adding-demo-people.patch` | `main` `7205e19b49f0`, alone | Gap 6. Its undo deletes records, so it needs its own audit |
+
+Patch 1 is withdrawn: the rules lane's text replaces it. This branch keeps the older text only because the rehearsal here runs on it.
 
 ## Checks on this branch
 
