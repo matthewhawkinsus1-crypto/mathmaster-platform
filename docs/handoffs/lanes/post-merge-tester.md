@@ -10,6 +10,28 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 #929 was checked with the repository's own two tests on this commit, not by hand: `tests/platform/replacementRecordsNothingClaimed.test.mjs` 6 of 6, and `tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs` 3 of 3 against real functions on emulators. It needs a functions deploy to take effect. Network: nothing outside this machine was requested by the screen walk.
 
+## Patch for Q603: Classroom sends no automatic zero after a Recovery only (27 December, for after the release)
+
+`post-merge-tester/patches/classroom-no-zero-after-recovery-only.patch`, **applies after the Recovery patch** (sha256 `b47446f37f0243d97e888878f52890e191a91a616a6b4a4490456171e9c8af98`, tree `0150719a8f46bf3b3884463dc332af95a8e72269` with the two; `f5b5bc7053e438be407ef18c5d14d62b09761fc1` with all three). No stored record changes. **Site and functions go out together.**
+
+One rule (`isPartLeftBlankAfterRecovery`, in `functions/shared`) decides for Grade Export, the TEAMS publish and Classroom section columns: a completed Recovery, nothing else answered on the lesson, and no teacher grade on that part, means the part is blank.
+
+| Case | Google Classroom with the patch |
+|---|---|
+| Recovery only, after the final date | the recovered part is sent; nothing for the other parts; the row reads "Left blank: Recovery only" |
+| One question answered anywhere on the lesson | zeros after the final date, as today |
+| No work at all | zeros after the final date, as today |
+| A zero Classroom already holds | not taken back and not changed |
+| A teacher's grade on the part, or on the whole assignment | sent, as today |
+| Late Pass | the same rule, at the student's own final date (the rule does not read dates; not separately tested) |
+| Excused | unchanged: the rule only holds back a zero |
+| Test retest | unchanged: a Test Cycle has no lesson parts |
+| A whole-assignment column (one number) | **unchanged**: it is one grade, so untouched parts still count against it |
+
+What a teacher sees before sending: the Reconcile dialog says how many students have only a Recovery and that their other parts stay blank; Grade Export lists each with "Only a Recovery is on record: left blank, no zero sent". There is no other Classroom preview, and a final-date send happens without one.
+
+Two of the four new tests fail without the patch (the other two are the unchanged cases). 3624 tests in the 327 files that walk the source or name a touched file pass; the change ledger passes; the site builds. Not walked in a browser; no real Classroom course.
+
 ## Patch for fault 2: a reason for a later last day only when one is on record (27 December, for after the release)
 
 `post-merge-tester/patches/case-review-later-date-reason.patch`, on main `7205e19b49f0` (sha256 `7fe3b150108e919681576cad334244befa13c58a646bb741ba3bc98f70648baa`, tree `382172bd6498e38679f35fedbab568b577af25cf`). It applies with or without the Recovery patch.
