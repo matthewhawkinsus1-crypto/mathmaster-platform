@@ -47,6 +47,7 @@ import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './help
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInOver } from './helpers/claimNotRequired.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -65,7 +66,8 @@ const PIN = '2580';
 const JOIN = 'ALG1P2';
 // A class with no `district` (the default parameter would take an undefined for the current district).
 const NONE = Symbol('no district');
-const BOTH_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+// (claimRequired, on as shipped since release R5, is stood in as off with them: R5's undo comes before R2's.)
+const BOTH_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
 const CLASS_HAS_NONE = `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`;
 const IN_NO_CLASS = `permission-denied: ${STUDENT_IN_NO_CLASS}`;
 const NO_TEACHER = `unavailable: ${STUDENT_CLASS_HAS_NO_TEACHER}`;
@@ -325,16 +327,26 @@ test('the Google link (linkGoogleAccount), as shipped: linked in the class\'s di
     }
     // The row naming another district than its class: answered as an id not on the roster (the audit's SI2b: a
     // guess learns nothing of another district), or refused in the class's words; either way nothing is linked.
-    for (const [options, expected] of [[{ row: B, klass: HERE }, NOT_ON_ROSTER], [{ row: HERE, klass: B }, NOT_ON_ROSTER], [{ klass: NONE }, CLASS_HAS_NONE], [{ klass: NONE, row: HERE }, CLASS_HAS_NONE]]) {
-      const db = school(options);
-      const auth = fakeAdminAuth();
-      // eslint-disable-next-line no-await-in-loop
-      const answer = await refusal(link(db, auth));
-      if (expected instanceof RegExp) assert.match(answer ?? '', expected, JSON.stringify(options));
-      else assert.equal(answer, expected, JSON.stringify(options));
-      assert.equal(auth.claims.size, 0, 'no claims');
-      assert.deepEqual(writesBut(db, 'authThrottle'), [], 'nothing but the guess throttle is written');
-    }
+    // Since release R5 (claimRequired on as shipped) the last of these, a row that names this district in a class
+    // that names none, is answered as an id not on the roster too: under claimRequired the link is judged by the
+    // class, which names no district, before the row is looked at. Refused either way, with nothing linked; what
+    // changed is the words. With claimRequired stood in as off (R5's undo) it is the class's refusal, as R2 shipped.
+    const refusedLinks = async (expectedForStampedRowInUnstampedClass) => {
+      for (const [options, expected] of [[{ row: B, klass: HERE }, NOT_ON_ROSTER], [{ row: HERE, klass: B }, NOT_ON_ROSTER], [{ klass: NONE }, CLASS_HAS_NONE], [{ klass: NONE, row: HERE }, expectedForStampedRowInUnstampedClass]]) {
+        const db = school(options);
+        const auth = fakeAdminAuth();
+        // eslint-disable-next-line no-await-in-loop
+        const answer = await refusal(link(db, auth));
+        if (expected instanceof RegExp) assert.match(answer ?? '', expected, JSON.stringify(options));
+        else assert.equal(answer, expected, JSON.stringify(options));
+        assert.equal(auth.claims.size, 0, 'no claims');
+        assert.deepEqual(writesBut(db, 'authThrottle'), [], 'nothing but the guess throttle is written');
+      }
+    };
+    assert.equal(DISTRICT_TENANCY.claimRequired, true, 'R5 ships claimRequired on');
+    await refusedLinks(NOT_ON_ROSTER);
+    const restoreBeforeR5 = standInOver({ claimRequired: false });
+    try { await refusedLinks(CLASS_HAS_NONE); } finally { restoreBeforeR5(); }
   });
 });
 

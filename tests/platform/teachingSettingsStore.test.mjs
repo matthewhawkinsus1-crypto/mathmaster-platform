@@ -7,6 +7,13 @@ import { createRequire } from 'node:module';
 import { FakeFirestore } from './helpers/fakeFirestore.mjs';
 import { listTeachingSettingsChanges, openTeachingSettings, saveTeachingSettings, undoTeachingSettings } from '../../functions/shared/teachingSettingsStore.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { setOnlyKnownDistrict } from '../../functions/shared/districtTenancy.mjs';
+import { noDistrictRecords } from './helpers/knownDistricts.mjs';
+
+// The store is called directly here, and stamps with the request's district (districtStamper()); in production only
+// inside a request wrapper, which hands in the one known district (release R5). Handed in for this file as it does.
+test.before(() => setOnlyKnownDistrict(resolveDistrictProfile().id));
+test.after(() => setOnlyKnownDistrict(null));
 
 const ME = { email: 'Rowan.Teacher@example.test' };
 const OTHER = { email: 'other.teacher@example.test' };
@@ -170,7 +177,9 @@ test('a class that changed hands: the new teacher sees the changes, not whose th
   await assert.rejects(save(db, { dueDays: 2 }, { baseRevision: 1 }), refused('permission-denied', /Only this class's teacher/));
 });
 
-test('switched off, the callable refuses before it touches a record', async () => {
+test('switched off, the callable refuses before it touches a record', async (t) => {
+  // The wrapper asks which districts' records are active (claimRequired on): answered "none", with no database.
+  t.after(noDistrictRecords());
   const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
   assert.deepEqual(Object.keys(backend), ['teachingSettings']);
   // Every sign-in carries its district (release R2), so the wrapper reads no record either.

@@ -15,6 +15,7 @@
 {"key":"43dc5d66640dbd6d","at":"+858,0","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the reader of the program's own list moved to oneKnownDistrict.js, unchanged"},
 {"key":"4a64d042fb8406ab","at":"+335","box":"b","what":"R2: an empty text on a student's record names no district, as a missing one; asked only with an R2 switch on"},
 {"key":"4b80001085963e22","at":"+308","box":"b","what":"R2: an empty district on the caller's record is none (the integrator's ruling of 2026-12-27); reached only with requestDistrictFromAccount on"},
+{"key":"69cd05d3045622cc","at":"+68,14","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): with claimRequired on the wrapper asks release R2's helper for the one known district once per request and hands it in; off, nothing is read; docs/plans/switch-ledger/notes/r5-claim-required.md"},
 {"key":"6cdfd58d195d452e","at":"+475,5","box":"b","what":"R2: keptAnchor, the kept entry while fresh, so a teacher mismatch can tell a kept class from one just read (audit ten); reached only with an R2 switch on"},
 {"key":"77f3d7985b71d4fd","at":"+170","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
 {"key":"7ed652f5fd9b17ae","at":"+523,2","box":"b","what":"R2: the districts a set of teachers' staff records name; asked only with an R2 switch on"},

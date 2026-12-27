@@ -30,7 +30,9 @@ const migrate = (seed) => stateAfter(SPEC, 'migrateClassesFromPeriods', { data: 
 // Stamping is on as shipped (release R1); each case still names the switch it runs with, so the off case
 // (the undo: a release with stamping off) stays proven whatever ships.
 const withStampNewWrites = (stampNewWrites) => async (run) => {
-  const restore = standInDistrictTenancyForTest({ stampNewWrites });
+  // claimRequired (on as shipped since release R5) is stood in as off: the administrator here carries no district
+  // label and has no staff record in these databases, and the case is the stamp, not the claim.
+  const restore = standInDistrictTenancyForTest({ stampNewWrites, claimRequired: false });
   try {
     return await run();
   } finally {

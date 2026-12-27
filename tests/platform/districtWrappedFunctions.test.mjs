@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
 import { at, CLASS_ID, TEXT, queue, world } from './helpers/teamsNoticeWorld.mjs';
 // What a caller is told when the wrapper cannot read their own record (functions/lib/districtRequest.js, audit four).
@@ -30,6 +30,25 @@ const { ACCOUNT_RECORD_UNAVAILABLE } = createRequire(import.meta.url)('../../fun
 let restoreR2Switches = () => {};
 before(() => { restoreR2Switches = standInR2SwitchesOff(); });
 after(() => { restoreR2Switches(); });
+
+// RELEASE R5 (claimRequired on): the cases of this file that break the rule in wrappedFunctionsProof.mjs, all with
+// the database down. The wrapper's read of which districts' records are active (claimRequired on) fails too and is
+// logged, one more line; what each function answers, or fails with, is the same, and nothing is written.
+expectClaimRequiredFindings({
+  'archiveStudentPresenceSession, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'deleteExpiredStudentSpotlightFrames, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'expireStaleStudentPresence, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'prunePlatformHealth, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'reportClientCrashes a crash, the database down, no sign-in': 'Sign in before reporting. Wrote nothing. Differs: log, requests.',
+  'reportClientCrashes a crash, the database down, student': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'reportClientCrashes a crash, the database down, student, unknown district': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'reportClientCrashes a crash, the database down, teacher': "Your account's record could not be read just now. Try again. Wrote nothing. Differs: log, requests.",
+  'reportClientCrashes a crash, the database down, teacher, unknown district': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'reportClientCrashes a crash, the database down, teacher, this district': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'reportClientCrashes a crash, the database down, another teacher': "Your account's record could not be read just now. Try again. Wrote nothing. Differs: log, requests.",
+  'reportClientCrashes a crash, the database down, root administrator': "Your account's record could not be read just now. Try again. Wrote nothing. Differs: log, requests.",
+  'reportClientCrashes a crash, the database down, root administrator, unknown district': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+});
 
 const NOW = at('09:00');
 

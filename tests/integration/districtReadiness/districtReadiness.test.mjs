@@ -48,6 +48,15 @@ import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtRe
 import { districtRecordWrites, writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
 import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
+import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-readiness';
@@ -76,6 +85,8 @@ const PEOPLE = {
 const SECRETS_OF_PEOPLE = [PEOPLE.teacher.uid, PEOPLE.teacher.email, PEOPLE.teacher.email.toUpperCase(), PEOPLE.teacher.name, PEOPLE.otherTeacher.email,
   PEOPLE.student.uid, PEOPLE.student.studentId, PEOPLE.student.name];
 const LINE_19 = 'roster rows not naming their class\'s teacher';
+const LINE_23 = 'the root administrator\'s staff record exists and carries this district';
+const LINE_24 = 'every staff account\'s own staff record carries this district';
 
 // The report runs as its own process, so the made-up administrator is stood in there too (line 23 finds that record).
 const STAND_IN_ADMINISTRATOR = path.join(repoRoot, 'tests/support/standInAdministrator.mjs');
@@ -150,10 +161,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
   assert.equal(lines['switches (this checkout)'].status, 'noted');
   // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout; release R2: issueDistrictClaim and
-  // requestDistrictFromAccount on as well; release R6: scopeJobWalks on; the rest off. (The tool reads the checkout's
+  // requestDistrictFromAccount on as well; release R5: claimRequired on; release R6: scopeJobWalks on; the rest off. (The tool reads the checkout's
   // switches: no stand-in reaches it.)
   assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: stampNewWrites on, issueDistrictClaim on, .*requestDistrictFromAccount on, .*refuseInactiveDistrict off, readDistrictSettings off, dualWriteDistrictSettings on[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
-  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'requestDistrictFromAccount', 'dualWriteDistrictSettings', 'scopeJobWalks']);
+  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'claimRequired', 'requestDistrictFromAccount', 'dualWriteDistrictSettings', 'scopeJobWalks']);
   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
@@ -172,7 +183,19 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.ok(text.stdout.includes(`19. ${LINE_19}: ${LINE_19_WHY}\n`), text.stdout);
   // Another district's report does not count this district's rows (none of its classes, and no class without a district holds a row).
   assert.deepEqual([byTopic(json(['--profile', FIXTURE, '--project', PROJECT]).report)[LINE_19].status], ['ready']);
-  assert.match(text.stdout, /NOT READY: 2 lines not ready\.\n$/);
+  // 13: release R5 ships claimRequired on, so the class without a district is not ready with no --expect (before R5
+  // it was noted, while the switch was not to go on: tests/platform/districtReadiness.test.mjs holds that).
+  assert.deepEqual([lines['first links: classes and class codes'].status, lines['first links: classes and class codes'].why], ['not ready', 'classes: 1 record without a district. Under claimRequired a student\'s first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused']);
+  assert.match(text.stdout, /^NOT READY 13\. first links: classes and class codes: classes: 1 record without a district\. /m);
+  // 23 and 24: release R5 ships claimRequired on, so with no --expect the root administrator having no staff record,
+  // and the one teacher account whose email is not verified (the server finds no staff record by it), are not ready
+  // (before R5 both were noted: tests/platform/districtReadiness.test.mjs holds that).
+  assert.deepEqual([lines[LINE_23].number, lines[LINE_23].status], [23, 'not ready']);
+  assert.match(lines[LINE_23].why, /^the root administrator has no staff record: with claimRequired on, the root administrator's sign-in is refused\. /);
+  assert.deepEqual([lines[LINE_24].number, lines[LINE_24].status], [24, 'not ready']);
+  assert.match(lines[LINE_24].why, /^of 1 account labelled a teacher, 0 have a staff record carrying "tx-desoto"; 0 are another district's \(not judged here\); 1 have no verified email, so the server finds no staff record; 0 have no staff record; 0 have one with no district; 0 are labelled "tx-desoto" with a record naming another district: with claimRequired on, each of those 1 is refused at sign-in /);
+  // Five since release R5 (lines 13, 23 and 24); two before it (lines 12 and 19 are noted while one district is known).
+  assert.match(text.stdout, /NOT READY: 5 lines not ready\.\n$/);
   assertNoPerson(text.stdout + text.stderr);
   assertNoPerson(JSON.stringify(report));
 
@@ -181,8 +204,9 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.equal(expected.status, 1);
   const judged = byTopic(expected.report);
   // Since release R2, issueDistrictClaim is on in this checkout: its line is met.
+  // Since release R5, claimRequired is on in this checkout: lines 13, 23 and 24 are not ready (above).
   assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
-    ['backfill classes', 'settings copy', 'accounts: staff']);
+    ['backfill classes', 'settings copy', 'accounts: staff', 'first links: classes and class codes', LINE_23, LINE_24]);
   assert.deepEqual([judged['switch issueDistrictClaim (this checkout)'].status, judged['switch issueDistrictClaim (this checkout)'].why], ['ready', 'on in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
   // Expected off, it is not met: on in this checkout since release R2.
   assert.match(run(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=false']).stdout, /^NOT READY 5\. switch issueDistrictClaim \(this checkout\): on in this checkout's code, expected off\. This is the code in this checkout, NOT what is deployed\.$/m);
@@ -210,6 +234,11 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
     await db.doc(districtSettingsPath(CURRENT, name).join('/')).set({ made: `shared ${name}` });
   }
   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher', district: CURRENT });
+  // Lines 23 and 24, not ready since release R5 (claimRequired on in this checkout): the root administrator's staff
+  // record exists and carries the district, as the backfill leaves it; the teacher's email is verified, so the
+  // server finds their staff record (which carries the district since this file's setup).
+  await seedEmulator(db, { [`teacherDirectory/${ROOT_ADMIN_EMAIL}`]: { email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: CURRENT } }, { project: PROJECT });
+  await auth.updateUser(PEOPLE.teacher.uid, { emailVerified: true });
   await db.doc('platformFlags/districtTenancy').set({ enforced: false });
   const before = await everything();
   const { status, report, stdout } = json(['--district', CURRENT, '--project', PROJECT]);
@@ -412,7 +441,6 @@ test('10. line 20, one active district until the rules enforce (audit four\'s F1
 });
 
 test('11. line 23, the root administrator\'s staff record (the lead\'s order of 2026-12-21; LINE23B): only the district it names is judged. With claimRequired expected on, no record, one with no district, one naming a district with no record or one not active are NOT READY; one naming another active district is NOTED, not judged; this district\'s is READY; read from the record itself, the address never printed, nothing written', async () => {
-  const LINE_23 = 'the root administrator\'s staff record exists and carries this district';
   const record = db.doc(`teacherDirectory/${ROOT_ADMIN_EMAIL}`);
   const recordBefore = await record.get();
   const AFTER = ': with claimRequired on, the root administrator\'s sign-in is refused. Before claimRequired goes on, that record must exist '
@@ -464,7 +492,6 @@ test('11. line 23, the root administrator\'s staff record (the lead\'s order of 
 });
 
 test('12. line 24, every staff account\'s own staff record (audit four\'s R5 verdict): real Auth accounts labelled a teacher, each record found by the verified email; no record, no district, a record disagreeing with the label, and an unverified email are counted and NOT READY with claimRequired expected on; another district\'s are not judged; no person printed, nothing written', async () => {
-  const LINE_24 = 'every staff account\'s own staff record carries this district';
   const staffOf = async () => (await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT })).staffRecords;
   const baseline = await staffOf();
   const ACCOUNTS = [

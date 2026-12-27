@@ -28,6 +28,7 @@ import {
   COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, callerDistrictId, districtStamper, districtTenancy, placeIsStamped, stampDistrict,
   standInDistrictTenancyForTest,
 } from '../../functions/shared/districtTenancy.mjs';
+import { withActiveRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 import { TENANCY_COLLECTIONS, isDistrictCollection, tenancyScopeOf } from './tenancy/tenancyInventory.mjs';
 import { BROWSER_WRITES_WHOLE } from '../../scripts/lib/districtBackfill.mjs';
 
@@ -37,11 +38,14 @@ const withTenancy = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);
   try { return await run(); } finally { restore(); }
 };
-const STAMPING = { stampNewWrites: true };
+// claimRequired is on as shipped since release R5. The cases below are the stamp, and most of their callers carry
+// no district label (the stamp's fallback to the current district is what they hold), so both stand-ins name
+// claimRequired off: what shipped from R1 until R5. The cases that are about the claim name it on themselves.
+const STAMPING = { stampNewWrites: true, claimRequired: false };
 // Stamping off: the undo of release R1 (a release with the switch off), which must stay proven.
-const NOT_STAMPING = { stampNewWrites: false };
+const NOT_STAMPING = { stampNewWrites: false, claimRequired: false };
 
-test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), each scheduled pass walks only its own district (R6), every other switch off, and nothing in the program can change them at run time', () => {
+test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), the district claim is required (R5), each scheduled pass walks only its own district (R6), every other switch off, and nothing in the program can change them at run time', () => {
   // Turning stamping on writes a new field on live records. Before it did:
   //   1. no rule refuses the browser's next save of a stamped document (held below, and in the emulator by
   //      tests/rules/districtStampRules.test.mjs: it needed no rules change);
@@ -65,8 +69,13 @@ test('as shipped stamping is on and the shared settings are written twice (R1), 
   // it went on, the readiness report's jobs line read READY (every walked collection counted at zero records
   // without a district; functions/shared/districtTenancy.mjs jobWalksReadiness). Its own tests are
   // tests/platform/districtJobWalksSwitch.test.mjs and tests/platform/jobWalkScope.test.mjs.
+  // `claimRequired` (a caller whose sign-in and own record name no district is refused, not read as the current
+  // district's) is on since release R5. Before it went on: every staff record and roster row named its district
+  // and every sign-in account carried its label (the readiness report), because a sign-in over a record that
+  // names none is refused and nothing stamps it (tests/platform/signInUnderClaimRequired.test.mjs, as shipped;
+  // tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs in the emulators).
   const SHIPPED = {
-    stampNewWrites: true, issueDistrictClaim: true, claimRequired: false, requestDistrictFromAccount: true, knownDistrictsFromRecords: false,
+    stampNewWrites: true, issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, knownDistrictsFromRecords: false,
     refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: true, scopeJobWalks: true,
   };
   assert.deepEqual(DISTRICT_TENANCY, SHIPPED);
@@ -74,7 +83,7 @@ test('as shipped stamping is on and the shared settings are written twice (R1), 
   assert.equal(districtTenancy(), DISTRICT_TENANCY);
   // The stand-in turns stamping off (the undo), on top of the shipped switches.
   const restore = standInDistrictTenancyForTest(NOT_STAMPING);
-  assert.deepEqual(districtTenancy(), { ...SHIPPED, stampNewWrites: false });
+  assert.deepEqual(districtTenancy(), { ...SHIPPED, stampNewWrites: false, claimRequired: false });
   assert.deepEqual(DISTRICT_TENANCY, SHIPPED, 'the stand-in never changes the shipped switches');
   restore();
   assert.equal(districtTenancy(), DISTRICT_TENANCY);
@@ -166,9 +175,12 @@ test('the stamp decides from where a record is written: a district\'s top-level 
 });
 
 test('the district of a caller: their claim; with none, the current district until claims are required; an unknown one is refused', async () => {
-  assert.equal(callerDistrictId(), CURRENT);
-  assert.equal(callerDistrictId(null), CURRENT);
-  assert.equal(callerDistrictId({ uid: 'u', token: { role: 'teacher' } }), CURRENT);
+  // Until claims are required (release R5's undo, stood in): with no claim, the current district.
+  await withTenancy({ claimRequired: false }, () => {
+    assert.equal(callerDistrictId(), CURRENT);
+    assert.equal(callerDistrictId(null), CURRENT);
+    assert.equal(callerDistrictId({ uid: 'u', token: { role: 'teacher' } }), CURRENT);
+  });
   assert.equal(callerDistrictId({ token: { district: CURRENT } }), CURRENT);
   const refused = (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied' && !/north|south|unknown/i.test(error.message);
   // A claim for a district the platform does not have is never read as the current one.
@@ -176,11 +188,17 @@ test('the district of a caller: their claim; with none, the current district unt
   // A claim must be the id itself, as text: nothing that merely reads as it.
   [[CURRENT], { toString: () => CURRENT }].forEach((claim) => assert.throws(() => callerDistrictId({ token: { district: claim } }), refused));
   ['__proto__', 'constructor', 'toString'].forEach((claim) => assert.throws(() => callerDistrictId({ token: { district: claim } }), refused, claim));
-  await withTenancy({ claimRequired: true }, () => {
+  // Claims required: as shipped since release R5 (no stand-in), and the same with the switch named.
+  const required = () => {
     assert.throws(() => callerDistrictId(), refused);
+    assert.throws(() => callerDistrictId(null), refused);
     assert.throws(() => callerDistrictId({ token: { role: 'teacher' } }), refused);
+    assert.throws(() => callerDistrictId({ uid: 'u', token: { role: 'teacher' } }), (error) => error.message === 'This account is not assigned to a district.');
     assert.equal(callerDistrictId({ token: { district: CURRENT } }), CURRENT);
-  });
+    assert.throws(() => districtStamper(), refused, 'and nothing is stamped for a caller with no district');
+  };
+  required();
+  await withTenancy({ claimRequired: true }, required);
   await withTenancy(STAMPING, () => {
     assert.deepEqual(districtStamper({ token: { district: CURRENT } })('classes', { a: 1 }), { a: 1, district: CURRENT });
     assert.deepEqual(districtStamper()('classes', { a: 1 }), { a: 1, district: CURRENT });
@@ -411,12 +429,16 @@ test('a sign-in that names a district the platform does not have writes nothing 
     assert.equal(error.constructor.name, 'HttpsError');
     assert.deepEqual(recording.written, []);
   }
-  // And with claims required, a caller with none is refused the same way.
+  // And with claims required, once a second district is known, a caller with none is refused the same way.
   const recording = recordingDb();
   live.db = recording.db;
-  const error = await withTenancy({ ...STAMPING, claimRequired: true }, () => discipline.saveDisciplineSettings.run({ auth: teacher(), data: { teacherName: 'Ms. A' } }).then(() => null, (thrown) => thrown));
+  const save = () => withTenancy({ ...STAMPING, claimRequired: true }, () => discipline.saveDisciplineSettings.run({ auth: teacher(), data: { teacherName: 'Ms. A' } }).then(() => null, (thrown) => thrown));
+  const error = await withSecondDistrict(save);
   assert.equal(error?.code, 'permission-denied');
   assert.deepEqual(recording.written, []);
+  // While one district is known they are that district's: saved, and stamped as it.
+  assert.equal(await withActiveRecords([], save), null);
+  assert.deepEqual(recording.written.map((write) => [write.path, write.data.district]), [['disciplineSettings/teacher@example.org', CURRENT]]);
 });
 
 // THE RULES AND A STAMPED RECORD. A rule that lists exactly the keys a

@@ -270,6 +270,6 @@ test('REACHED ONLY WHERE IT IS WIRED: refuseInactiveDistrict lives with the tena
     ],
     // Whether a second district is active, asked for a record that names no district (the integrator's ruling of
     // 2026-12-27; tests/platform/studentDistrictFromClass.test.mjs). Reached with R2's switches on only.
-    'functions/lib/oneKnownDistrict.js': ['const records = require("./districtRecords");'],
+    'functions/lib/oneKnownDistrict.js': ['let readActiveRecordIds = async (records = require("./districtRecords")) => {'],
   }, 'wiring the reader in anywhere else is a step of its own, the lead\'s');
 });

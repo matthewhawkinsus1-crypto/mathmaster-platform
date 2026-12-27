@@ -28,6 +28,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
+// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../..');
@@ -45,7 +55,7 @@ const admin = require(path.join(repo, 'functions/node_modules', 'firebase-admin'
 const { FieldPath } = admin.firestore;
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
 const districtRequestLib = require(path.join(repo, 'functions/lib/districtRequest.js'));
-const { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
+const { DISTRICT_FIELD, DISTRICT_TENANCY } = await import('../../../functions/shared/districtTenancy.mjs');
 const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
 
 const { runClassroomRegradeReport } = await import('../../../scripts/report-classroom-regrade-candidates.mjs');
@@ -273,7 +283,7 @@ test('the count, then the step: only "raise" is raised, through the platform\'s 
       assert.equal(raisedPosts.at(-1).grade, teacherPosts.at(-1)?.grade, 'the same grade as the teacher\'s correction posts');
     };
     // R2's two switches off, as this was measured (off, nothing reads the class's district): then as shipped.
-    const restoreSwitches = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+    const restoreSwitches = standInOver({ issueDistrictClaim: false, requestDistrictFromAccount: false });
     try {
       await postsOf();
     } finally {

@@ -27,6 +27,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const host = process.env.FIRESTORE_EMULATOR_HOST ?? '';
 if (!/^(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(host) || !String(process.env.GCLOUD_PROJECT ?? '').startsWith('demo-')) {
@@ -159,12 +168,15 @@ test('the command line, with this checkout\'s switches as shipped, refuses and w
     '--operator-email', 'operator@example.org', '--readiness', readiness, '--out', path.join(work, 'out'),
   ], { cwd: repo, encoding: 'utf8', env: { ...process.env } });
   assert.equal(result.status, 1, result.stderr);
-  // claimRequired is still off in this checkout (release R5 is not on), so the tool names it. Release R6 turned
-  // scopeJobWalks on, so the scheduled jobs' rule for two districts no longer names that; what the rule still
-  // says is that the districts are not yet listed from their records (R7 is not on).
-  assert.match(result.stderr, /claimRequired is off in this checkout/);
+  // Release R5 turned claimRequired on, so the tool no longer names it (before R5 its first reason was
+  // "claimRequired is off in this checkout"; tests/platform/demoPeopleWriter.test.mjs holds that with the switch
+  // stood in as off). Release R6 turned scopeJobWalks on, so it no longer names that either. It still refuses,
+  // for the scheduled jobs' rule for two districts: the districts are not yet listed from their records (R7 is
+  // not on).
+  assert.doesNotMatch(result.stderr, /claimRequired is off in this checkout/);
   assert.doesNotMatch(result.stderr, /scopeJobWalks is off/);
-  assert.match(result.stderr, /2 districts are active, and knownDistrictsFromRecords is off/);
+  assert.match(result.stderr, /REFUSED\. Nothing was written:/);
+  assert.match(result.stderr, /The scheduled jobs' rule for two districts says: 2 districts are active, and knownDistrictsFromRecords is off/);
   assert.equal(fs.existsSync(path.join(work, 'out', 'demo-people-plan.json')), false, 'a refused dry run writes no plan');
   assert.deepEqual(await dump(), before);
 });

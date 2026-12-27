@@ -16,20 +16,34 @@
 //   - AS SHIPPED (release R2: the switch on), one district whose records name
 //     no district yet: every caller is answered as before.
 
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import {
-  DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, accountRecordPathFor, callerDistrictId, decideRequestDistrict, districtStamper, requestDistrict, stampDistrict, standInDistrictTenancyForTest,
+  DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, accountRecordPathFor, callerDistrictId, decideRequestDistrict, districtStamper, requestDistrict, setOnlyKnownDistrict, stampDistrict, standInDistrictTenancyForTest,
 } from '../../functions/shared/districtTenancy.mjs';
 import { CALLERS, CURRENT, TEACHER, UNKNOWN, studentAccount } from './helpers/wrappedFunctionsProof.mjs';
+import { SECOND_DISTRICT } from './helpers/knownDistricts.mjs';
 
 const require = createRequire(import.meta.url);
 const {
   ACCOUNT_RECORD_CACHE_LIMIT, STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_IN_NO_CLASS, STUDENT_ROSTER_DISAGREES, accountRecordsKeptForTest, standInAccountRecordReaderForTest, standInActiveRecordIdsForTest, standInRecordAnchorReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict,
 } = require('../../functions/lib/districtRequest.js');
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
+// claimRequired is on as shipped (release R5): the request wrapper asks which districts' records are active. None
+// is here (one district is known), and nothing reaches a database; a test that needs a second one stands it in.
+// (Stood in through districtRequest.js: the proofs' harness loads its own copy of oneKnownDistrict.js, which is the
+// one the wrapper reads, not the one helpers/knownDistricts.mjs holds.)
+after(standInActiveRecordIdsForTest(async () => []));
+const withSecondDistrict = async (run) => {
+  const restore = standInActiveRecordIdsForTest(async () => [CURRENT, SECOND_DISTRICT]);
+  try {
+    return await run();
+  } finally {
+    restore();
+  }
+};
 
 /** An answer or a refusal, comparable. */
 const outcome = (run) => {
@@ -72,7 +86,14 @@ const withReader = async (reader, run) => {
   }
 };
 /** requestDistrictFromAccount off, stood in: on as shipped since release R2. */
-const OFF = { requestDistrictFromAccount: false };
+// claimRequired (on as shipped since release R5) is stood in as off with it: R5's undo comes before R2's.
+const OFF = { requestDistrictFromAccount: false, claimRequired: false };
+/**
+ * The request's district on, with claimRequired (on as shipped since release R5) stood in as off: what shipped from
+ * R2 until R5. The cases under it hold that a caller, a record or a request that names no district is the current
+ * district's; as shipped since R5 each of those is refused instead (the test "AS SHIPPED (release R5)" below).
+ */
+const ON_BEFORE_R5 = { requestDistrictFromAccount: true, claimRequired: false };
 /** Callers' own records as they are before the backfill: none names a district (here, none is found). */
 const NO_RECORDS = () => recordsReader();
 /** What requestDistrict and callerDistrictId answer inside a callable wrapped for `auth`. */
@@ -103,9 +124,9 @@ test('OFF: for each of the nine callers, inside a wrapped callable and outside a
   assert.deepEqual(reader.reads, [], 'the wrapper read nothing');
 });
 
-test('AS SHIPPED (release R2), one district whose records name none yet: for each of the nine callers, requestDistrict is still callerDistrictId; the wrapper reads the records of those with no label', async () => {
+test('WITH R5 OFF (release R2), one district whose records name none yet: for each of the nine callers, requestDistrict is still callerDistrictId; the wrapper reads the records of those with no label', async () => {
   const reader = NO_RECORDS();
-  await withReader(reader, async () => {
+  await withSwitches({ claimRequired: false }, () => withReader(reader, async () => {
     for (const [kind, account] of Object.entries(CALLERS)) {
       const auth = account ? { uid: account.uid, token: account.token } : null;
       // eslint-disable-next-line no-await-in-loop
@@ -115,7 +136,7 @@ test('AS SHIPPED (release R2), one district whose records name none yet: for eac
     }
     const pin = studentAccount('1001');
     assert.deepEqual((await insideCallable(pin)).asked, { district: CURRENT });
-  });
+  }));
   // What R2 changes: the wrapper reads a teacher with no label's staff record (each once, then kept), and a PIN
   // student's roster row. A student account with no student id has no record to read.
   assert.deepEqual(reader.reads, [`teacherDirectory/${TEACHER}`, `teacherDirectory/${CALLERS['another teacher'].token.email}`, `teacherDirectory/${CALLERS['root administrator'].token.email}`, 'grades/1001']);
@@ -160,7 +181,7 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record 
   const classes = recordsReader({ 'classes/class-1001': { teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT }, 'classes/class-unstamped': { name: 'Period 4', teacherOfRecord: TEACHER } });
   const reader = recordsReader(records);
   const restoreClasses = standInRecordAnchorReaderForTest(classes.read);
-  await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+  await withSwitches(ON_BEFORE_R5, () => withReader(reader, async () => {
     assert.deepEqual((await insideCallable(CALLERS['teacher, this district'])).asked, { district: CURRENT });
     assert.deepEqual(reader.reads, [], 'a label: no read');
     assert.deepEqual((await insideCallable(CALLERS.teacher)).asked, { district: CURRENT });
@@ -191,7 +212,7 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record 
 });
 
 test('ON: a trigger is in its record\'s district, a job in the district it runs for', async () => {
-  await withSwitches({ requestDistrictFromAccount: true }, async () => {
+  await withSwitches(ON_BEFORE_R5, async () => {
     const trigger = await asKnownElsewhere(() => withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } }));
     assert.deepEqual(trigger, { district: 'district-elsewhere' });
     const seen = [];
@@ -200,16 +221,30 @@ test('ON: a trigger is in its record\'s district, a job in the district it runs 
   });
 });
 
-test('outside any wrapped request (a function not yet wrapped, a script): callerDistrictId; with claimRequired on, a caller with no label, and no caller, are REFUSED', async () => {
-  await withSwitches({ requestDistrictFromAccount: true }, () => {
+test('outside any wrapped request (a function not yet wrapped, a script): callerDistrictId; with claimRequired on and no one district handed in, a caller with no label, and no caller, are REFUSED', async () => {
+  await withSwitches(ON_BEFORE_R5, () => {
     assert.deepEqual(outcome(() => requestDistrict(CALLERS.teacher)), { district: CURRENT });
     assert.deepEqual(outcome(() => requestDistrict()), { district: CURRENT });
   });
-  await withSwitches({ requestDistrictFromAccount: true, claimRequired: true }, () => {
+  await withSwitches({ requestDistrictFromAccount: true, claimRequired: true }, async () => {
     const refused = { refused: 'permission-denied: This account is not assigned to a district.' };
-    assert.deepEqual(outcome(() => requestDistrict(CALLERS.teacher)), refused);
-    assert.deepEqual(outcome(() => requestDistrict()), refused);
-    assert.deepEqual(outcome(() => requestDistrict(CALLERS['teacher, this district'])), { district: CURRENT });
+    const refusals = () => {
+      assert.deepEqual(outcome(() => requestDistrict(CALLERS.teacher)), refused);
+      assert.deepEqual(outcome(() => requestDistrict()), refused);
+      assert.deepEqual(outcome(() => requestDistrict(CALLERS['teacher, this district'])), { district: CURRENT });
+    };
+    // Code that has run under no wrapper has been handed nothing.
+    setOnlyKnownDistrict(null);
+    refusals();
+    // While one district is known, a wrapped caller with no label is that district's.
+    await withReader(NO_RECORDS(), async () => {
+      assert.deepEqual((await insideCallable(CALLERS.teacher)).asked, { district: CURRENT });
+      // Once a second district is known, refused, inside a wrapped request and after it.
+      await withSecondDistrict(async () => {
+        assert.deepEqual((await insideCallable(CALLERS.teacher)).asked, refused);
+        refusals();
+      });
+    });
   });
 });
 
@@ -255,7 +290,7 @@ test('OFF (piece 2): for every caller, place and stamping state, inside a wrappe
 });
 
 test('AS SHIPPED (piece 2, release R2: stamping and the request\'s district on), one district whose records name none yet: the stamp is still exactly the old one', async () => {
-  await withReader(NO_RECORDS(), async () => {
+  const sameAsTheOldStamp = async () => {
     for (const [kind, account] of [...Object.entries(CALLERS), ['nobody (a helper, a trigger, a job)', null]]) {
       const auth = account ? { uid: account.uid, token: account.token } : null;
       const old = (place) => outcome(() => stampDistrict(place, { a: 1 }, callerDistrictId(auth)));
@@ -264,12 +299,23 @@ test('AS SHIPPED (piece 2, release R2: stamping and the request\'s district on),
       assert.deepEqual(inside, PLACES.map(old), `${kind}, inside: unchanged`);
       assert.deepEqual(stampsOf(() => districtStamper(auth)), PLACES.map(old), `${kind}, outside: unchanged`);
     }
+  };
+  const teacherStamps = () => withCallerDistrict('probe', () => stampsOf(() => districtStamper(CALLERS.teacher)))({ auth: CALLERS.teacher, data: {} });
+  await withReader(NO_RECORDS(), async () => {
+    await sameAsTheOldStamp();
+    // One district known: a teacher with no label is stamped, not refused.
+    assert.deepEqual(await teacherStamps(), PLACES.map((place) => outcome(() => stampDistrict(place, { a: 1 }, CURRENT))));
+    // Once a second district is known: the same as the old stamp still, which for that teacher is a refusal.
+    await withSecondDistrict(async () => {
+      await sameAsTheOldStamp();
+      assert.deepEqual(await teacherStamps(), PLACES.map(() => ({ refused: 'permission-denied: This account is not assigned to a district.' })));
+    });
   });
 });
 
 test('ON (piece 2): a writer handed no caller stamps the request\'s district: a trigger\'s record, a job\'s run, a callable\'s own record', async () => {
   const reader = recordsReader({ [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT } });
-  await withSwitches({ stampNewWrites: true, requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+  await withSwitches({ stampNewWrites: true, ...ON_BEFORE_R5 }, () => withReader(reader, async () => {
     const fromTrigger = await asKnownElsewhere(() => withRecordDistrict('probe', async () => [districtStamper()('grades/s1', {}), (await districtStampFor())('grades/s1', {})])(
       { data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } },
     ));
@@ -304,7 +350,7 @@ test('a district refusal from a writer that stamps for itself reaches the browse
 
 test('the callers\' records kept per instance have a ceiling: past it the oldest is dropped, and is read again when asked', async () => {
   const reader = recordsReader();
-  await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+  await withSwitches(ON_BEFORE_R5, () => withReader(reader, async () => {
     const teacherNumbered = (n) => ({ uid: `t${n}`, token: { role: 'teacher', email: `t${n}@example.test` } });
     for (let n = 0; n < ACCOUNT_RECORD_CACHE_LIMIT + 3; n += 1) {
       // eslint-disable-next-line no-await-in-loop
@@ -319,18 +365,21 @@ test('the callers\' records kept per instance have a ceiling: past it the oldest
   }));
 });
 
-test('"no record" is kept for the minute like any answer, on purpose: decided as no district (the current one; refused once claimRequired is on), and a record made in that minute is seen after it', async () => {
+test('"no record" is kept for the minute like any answer, on purpose: decided as no district (the one known district; refused once claimRequired is on and a second is known), and a record made in that minute is seen after it', async () => {
   const records = {};
   const reader = recordsReader(records);
   const newcomer = { uid: 'new', token: { role: 'teacher', email: 'new@example.test' } };
-  await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+  await withSwitches(ON_BEFORE_R5, () => withReader(reader, async () => {
     assert.deepEqual((await insideCallable(newcomer)).asked, { district: CURRENT }, 'no record: the current district while there is one');
     records['teacherDirectory/new@example.test'] = { [DISTRICT_FIELD]: UNKNOWN };
     assert.deepEqual((await insideCallable(newcomer)).asked, { district: CURRENT }, 'the record made a moment ago is not seen within the minute');
     assert.deepEqual(reader.reads, ['teacherDirectory/new@example.test'], 'one read in that minute');
   }));
   await withSwitches({ requestDistrictFromAccount: true, claimRequired: true }, () => withReader(recordsReader(), async () => {
-    assert.deepEqual((await insideCallable(newcomer)).asked, { refused: 'permission-denied: This account is not assigned to a district.' }, 'with claimRequired: refused, for at most the minute');
+    assert.deepEqual((await insideCallable(newcomer)).asked, { district: CURRENT }, 'with claimRequired, one district known: served as that district');
+    await withSecondDistrict(async () => {
+      assert.deepEqual((await insideCallable(newcomer)).asked, { refused: 'permission-denied: This account is not assigned to a district.' }, 'with claimRequired, a second district known: refused, for at most the minute');
+    });
   }));
 });
 
@@ -375,7 +424,17 @@ const piece3AnswersAsBefore = async () => {
 
 test('OFF (piece 3): the feature switches and family outreach\'s profile answer exactly as before, for the nine callers and no caller, inside a wrapped request and outside', () => withSwitches(OFF, piece3AnswersAsBefore));
 
-test('AS SHIPPED (piece 3, release R2), one district whose records name none yet: the same answers as before', () => withReader(NO_RECORDS(), piece3AnswersAsBefore));
+test('AS SHIPPED (piece 3, release R2), one district whose records name none yet: the same answers as before', () => withReader(NO_RECORDS(), async () => {
+  const teacherProfile = () => withCallerDistrict('probe', () => outreachProfileId(CALLERS.teacher, true))({ auth: CALLERS.teacher, data: {} });
+  await piece3AnswersAsBefore();
+  // One district known: a teacher with no label is answered for it, not refused.
+  assert.deepEqual(await teacherProfile(), { district: CURRENT });
+  // Once a second district is known: the same answers as callerDistrictId's still, which for that teacher is a refusal.
+  await withSecondDistrict(async () => {
+    await piece3AnswersAsBefore();
+    assert.deepEqual(await teacherProfile(), { refused: 'permission-denied: This account is not assigned to a district.' });
+  });
+}));
 
 test('two districts through the test hook: B\'s teacher is judged by B\'s features, not A\'s; without the hook B is not known and refused', async () => {
   const B = 'district-b';
@@ -403,7 +462,7 @@ test('two districts through the test hook: B\'s teacher is judged by B\'s featur
     assert.equal(await withCallerDistrict('probe', (request) => districtFeatureEnabled(feature, request.auth))({ auth: aTeacher, data: {} }), true, 'A\'s teacher, A\'s switch');
     // And with the request's district on, a B teacher with no label is judged by their own record: B's features.
     const reader = recordsReader({ 'teacherDirectory/teacher@b.example.test': { [DISTRICT_FIELD]: B } });
-    await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+    await withSwitches(ON_BEFORE_R5, () => withReader(reader, async () => {
       const unlabelled = { uid: 'b-teacher', token: { role: 'teacher', email: 'teacher@b.example.test' } };
       assert.equal(await withCallerDistrict('probe', (request) => districtFeatureEnabled(feature, request.auth))({ auth: unlabelled, data: {} }), false);
       assert.equal(districtFeatureEnabled(feature, unlabelled), true, 'outside any request, today\'s answer: the current district');
@@ -422,11 +481,13 @@ test('family outreach\'s own profile function: off, the same for every caller; w
       return { refused: `${error.code}: ${error.message}` };
     }
   };
-  const today = await profileOrRefusal(null);
+  // (Asked outside any request with claimRequired off: as shipped since release R5 there is no district there.)
+  const today = await withSwitches({ claimRequired: false }, () => profileOrRefusal(null));
   assert.equal(today.channels.text.enabled, true, 'today\'s district has text messages');
-  // Off (stood in: on as shipped since release R2), and as shipped with one district whose records name none yet:
-  // the same for every caller.
-  for (const [switches, reader] of [[OFF, recordsReader()], [{}, NO_RECORDS()]]) {
+  // Off (stood in: on as shipped since release R2), and with R5 off (as shipped from R2 until R5) with one
+  // district whose records name none yet: the same for every caller.
+  const BEFORE_R5 = { claimRequired: false };
+  for (const [switches, reader] of [[OFF, recordsReader()], [BEFORE_R5, NO_RECORDS()]]) {
     // eslint-disable-next-line no-await-in-loop
     await withSwitches(switches, () => withReader(reader, async () => {
       for (const [kind, account] of Object.entries(CALLERS)) {
@@ -434,17 +495,35 @@ test('family outreach\'s own profile function: off, the same for every caller; w
         // eslint-disable-next-line no-await-in-loop
         const inside = await withCallerDistrict('probe', () => profileOrRefusal(auth))({ auth, data: {} });
         const expected = auth.token?.[DISTRICT_FIELD] === UNKNOWN ? { refused: 'permission-denied: This account is not assigned to a district.' } : today;
-        assert.deepEqual(inside, expected, `${kind}, ${switches === OFF ? 'off' : 'as shipped'}`);
+        assert.deepEqual(inside, expected, `${kind}, ${switches === OFF ? 'off' : 'R5 off'}`);
       }
     }));
     if (switches === OFF) assert.deepEqual(reader.reads, [], 'off: nothing read');
-    else assert.ok(reader.reads.includes(`teacherDirectory/${TEACHER}`), 'as shipped: the teacher\'s staff record is read');
+    else assert.ok(reader.reads.includes(`teacherDirectory/${TEACHER}`), 'R5 off: the teacher\'s staff record is read');
   }
+  // As shipped since release R5 (no stand-in): a caller who carries this district's label, or whose own record
+  // names it, gets the same profile; one with neither gets it too while one district is known, and is refused once
+  // a second is known.
+  const notAssigned = { refused: 'permission-denied: This account is not assigned to a district.' };
+  const ask = (auth) => withCallerDistrict('probe', () => profileOrRefusal(auth))({ auth, data: {} });
+  await withReader(recordsReader({ [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT } }), async () => {
+    assert.deepEqual(await ask(CALLERS['teacher, this district']), today, 'labelled');
+    assert.deepEqual(await ask(CALLERS.teacher), today, 'no label, a staff record that names the district');
+  });
+  await withReader(NO_RECORDS(), async () => {
+    assert.deepEqual(await ask(CALLERS['teacher, this district']), today, 'labelled, no record');
+    assert.deepEqual(await ask(CALLERS.teacher), today, 'no label and no record, one district known');
+    assert.deepEqual(await ask(CALLERS['another teacher']), today, 'one district known');
+    await withSecondDistrict(async () => {
+      assert.deepEqual(await ask(CALLERS.teacher), notAssigned, 'no label and no record, a second district known');
+      assert.deepEqual(await ask(CALLERS['another teacher']), notAssigned);
+    });
+  });
   const B = 'district-b';
   const restore = standInDistrictProfilesForTest({ [B]: { name: 'District B', shortName: 'B', state: 'TX', settings: { timeZone: 'America/Denver' } } });
   try {
     const reader = recordsReader({ 'teacherDirectory/teacher@b.example.test': { [DISTRICT_FIELD]: B } });
-    await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+    await withSwitches(ON_BEFORE_R5, () => withReader(reader, async () => {
       const unlabelled = { uid: 'b-teacher', token: { role: 'teacher', email: 'teacher@b.example.test' } };
       const forB = await withCallerDistrict('probe', (request) => profileOrRefusal(request.auth))({ auth: unlabelled, data: {} });
       assert.equal(forB.channels.text.enabled, false, 'B\'s own switch: no text messages');
@@ -473,7 +552,9 @@ test('the stamp and the stored record: off, nothing is checked; on, another dist
     'not stored (a snapshot that does not exist)': [snapshotOf(null), { district: stamped }],
     'nothing held (null)': [null, { district: stamped }],
   };
-  await withSwitches({ stampNewWrites: true }, () => {
+  // (claimRequired, on as shipped since release R5, is stood in as off: districtStamper(null) below stamps for no
+  // caller, outside any request, and the case is the stored record's check.)
+  await withSwitches({ stampNewWrites: true, claimRequired: false }, () => {
     for (const [label, [stored, expected]] of Object.entries(cases)) {
       const got = outcome(() => stampDistrict(place, write, CURRENT, { stored }));
       assert.deepEqual('district' in got ? { district: got.district } : got, expected, label);
@@ -487,4 +568,90 @@ test('the stamp and the stored record: off, nothing is checked; on, another dist
       assert.equal(stampDistrict(place, write, CURRENT, { stored }), write, `${label}, switch off`);
     }
   });
+});
+
+// RELEASE R5: claimRequired on as shipped.
+
+test('AS SHIPPED (release R5): a caller with this district\'s label, or whose own record names it, is in it; one that names none is that district\'s while one district is known, and once a second is known is refused when its district is asked', async () => {
+  assert.equal(DISTRICT_TENANCY.claimRequired, true);
+  const refused = { refused: 'permission-denied: This account is not assigned to a district.' };
+  // Records as before the backfill (none names a district): only a label decides.
+  const bare = NO_RECORDS();
+  const answersOfAll = async () => {
+    const answers = {};
+    for (const [kind, account] of Object.entries(CALLERS)) {
+      const auth = account ? { uid: account.uid, token: account.token } : null;
+      // eslint-disable-next-line no-await-in-loop
+      answers[kind] = (await insideCallable(auth)).asked;
+    }
+    return answers;
+  };
+  await withSecondDistrict(() => withReader(bare, async () => {
+    assert.deepEqual(await answersOfAll(), {
+      'no sign-in': refused,
+      student: refused,
+      'student, unknown district': refused,
+      teacher: refused,
+      'teacher, unknown district': refused,
+      'teacher, this district': { district: CURRENT },
+      'another teacher': refused,
+      'root administrator': refused,
+      'root administrator, unknown district': refused,
+    });
+    assert.deepEqual((await insideCallable(studentAccount('1001'))).asked, refused, 'a PIN student with no roster row');
+  }));
+  // While one district is known, each caller with no label is served as that district's; an unknown one never is.
+  await withReader(NO_RECORDS(), async () => {
+    const served = { district: CURRENT };
+    const unknown = { refused: 'permission-denied: This account is not assigned to a district.' };
+    assert.deepEqual(await answersOfAll(), {
+      'no sign-in': served,
+      student: served,
+      'student, unknown district': unknown,
+      teacher: served,
+      'teacher, unknown district': unknown,
+      'teacher, this district': served,
+      'another teacher': served,
+      'root administrator': served,
+      'root administrator, unknown district': unknown,
+    });
+    assert.deepEqual((await insideCallable(studentAccount('1001'))).asked, served, 'a PIN student with no roster row');
+  });
+  // Records that name the district (after the backfill): a caller with no label is in their record's district. A
+  // student's is their class's (studentRecordFromClass, release R2): the class is stamped, and names the teacher
+  // the row names.
+  const stamped = recordsReader({
+    [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT },
+    [`teacherDirectory/${CALLERS['root administrator'].token.email}`]: { [DISTRICT_FIELD]: CURRENT },
+    'grades/1001': { classId: 'class-1001', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: CURRENT },
+    'grades/1004': { classId: 'class-unstamped', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: CURRENT },
+  });
+  const classes = recordsReader({ 'classes/class-1001': { teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT }, 'classes/class-unstamped': { teacherOfRecord: TEACHER } });
+  const restoreClasses = standInRecordAnchorReaderForTest(classes.read);
+  const unstampedStudent = () => insideCallable(studentAccount('1004')).then(({ asked }) => asked, (error) => ({ refused: `${error.code}: ${error.message}` }));
+  await withReader(stamped, () => withSecondDistrict(async () => {
+    assert.deepEqual((await insideCallable(CALLERS.teacher)).asked, { district: CURRENT });
+    assert.deepEqual((await insideCallable(CALLERS['root administrator'])).asked, { district: CURRENT });
+    assert.deepEqual((await insideCallable(studentAccount('1001'))).asked, { district: CURRENT });
+    assert.deepEqual((await insideCallable(CALLERS['another teacher'])).asked, refused, 'no record of their own');
+    // A student whose class names no district is refused by the wrapper itself, in the class's words, as R2 shipped.
+    assert.deepEqual(await unstampedStudent(), { refused: `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}` });
+  }));
+  // While one district is known, both of those are served.
+  await withReader(stamped, async () => {
+    assert.deepEqual((await insideCallable(CALLERS['another teacher'])).asked, { district: CURRENT });
+    assert.deepEqual(await unstampedStudent(), { district: CURRENT });
+  }).finally(restoreClasses);
+  // Outside any request, with no one district handed in (no wrapper has run): only a label.
+  setOnlyKnownDistrict(null);
+  assert.deepEqual(outcome(() => requestDistrict(CALLERS['teacher, this district'])), { district: CURRENT });
+  assert.deepEqual(outcome(() => requestDistrict(CALLERS.teacher)), refused);
+  assert.deepEqual(outcome(() => requestDistrict()), refused);
+  // A trigger's record and a job's pass are not callers: a record that names no district is still the current
+  // district's, and a job's pass is its district's.
+  const fromTrigger = await withRecordDistrict('probe', async () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ a: 1 }) } });
+  assert.deepEqual(fromTrigger, { district: CURRENT });
+  const fromJob = [];
+  await withEachDistrict('probe', undefined, () => { fromJob.push(outcome(() => requestDistrict())); })({});
+  assert.deepEqual(fromJob, [{ district: CURRENT }]);
 });

@@ -31,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
+import { withSecondDistrict } from './helpers/knownDistricts.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -72,8 +73,20 @@ const observing = (result = 'done') => async () => {
 test('withCallerDistrict: the caller\'s district; none before sign-in; an unknown one NOT refused: flagged, and the handler runs', async () => {
   const signedIn = await withCallerDistrict('loadThing', observing())({ auth: { uid: 't-1', token: { [DISTRICT_FIELD]: CURRENT } }, data: {} });
   assert.deepEqual(signedIn.seen, Array(3).fill(who(CURRENT, 'loadThing')), 'across an await and a timer');
-  // A sign-in with no district claim: the current district (until a claim is required).
+  // A sign-in with no district claim: the current district until a claim is required (release R5's undo, stood in).
+  const restoreBeforeR5 = standInDistrictTenancyForTest({ claimRequired: false });
+  try {
+    assert.deepEqual((await withCallerDistrict('x', observing())({ auth: { uid: 't-1', token: {} } })).seen[0], who(CURRENT, 'x'));
+  } finally {
+    restoreBeforeR5();
+  }
+  // As shipped since release R5 a claim is required. While one district is known, a sign-in with none is that
+  // district's. Once a second district is known it is NOT refused here either: the handler runs, with district null
+  // and the flag, and the refusal comes when it asks for its district.
   assert.deepEqual((await withCallerDistrict('x', observing())({ auth: { uid: 't-1', token: {} } })).seen[0], who(CURRENT, 'x'));
+  await withSecondDistrict(async () => {
+    assert.deepEqual((await withCallerDistrict('x', observing())({ auth: { uid: 't-1', token: {} } })).seen[0], who(null, 'x', true));
+  });
   // No sign-in at all: the district is null, and the handler still runs (its own checks decide).
   assert.deepEqual((await withCallerDistrict('beforeSignIn', observing())({ data: {} })).seen[0], who(null, 'beforeSignIn'));
   // A sign-in naming a district the platform does not have: NOT refused here.

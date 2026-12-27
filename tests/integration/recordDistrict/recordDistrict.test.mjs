@@ -26,7 +26,17 @@ import Module, { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
+// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
 import { seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
 import { A as ISO, B as ISO_B, isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
@@ -194,7 +204,7 @@ const runCase = async (name, value, switches) => {
   const was = await everyDocument();
   network.length = 0;
   observed = { ranAs: undefined };
-  const restore = standInDistrictTenancyForTest(switches);
+  const restore = standInOver(switches);
   let error = null;
   try {
     await TRIGGERS[name].fn().run(event);
@@ -430,7 +440,7 @@ test('as shipped (R2), each trigger answers exactly as with the request\'s distr
  */
 const ON = MODES.requestDistrictOn;
 const runWith = async (switches, fn, event) => {
-  const restore = standInDistrictTenancyForTest(switches);
+  const restore = standInOver(switches);
   observed = { ranAs: undefined };
   try {
     await fn.run(event);
@@ -493,7 +503,7 @@ for (const [name, path, eventOf, others] of [
  * the owner's staff record. With its classes in two districts, each is refused and nothing is stamped.
  */
 const ranAsWith = async (switches, fn, event) => {
-  const restore = standInDistrictTenancyForTest(switches);
+  const restore = standInOver(switches);
   observed = { ranAs: undefined };
   try {
     await fn.run(event).catch(() => {});
@@ -645,7 +655,7 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
         const created = await db.doc(`${collection}/${id}`).get();
         // A student in no class: the one known district's, until a second is known (functions/lib/oneKnownDistrict.js).
         const restoreActive = standInActiveRecordIdsForTest(async () => (mode === 'two known' ? [A, B] : []));
-        const restore = standInDistrictTenancyForTest(switches);
+        const restore = standInOver(switches);
         observed = { ranAs: undefined };
         try {
           await fns[name].run({ params: { [param]: id }, data: created });
@@ -677,7 +687,7 @@ test('why the stamp is on ask-teacher questions alone: it lasts through the app\
   }, { project: PROJECT });
   const where = 'askTeacherQuestions/stampCreatedAskTeacherQuestion-record';
   await db.doc(where).set(askTeacherQuestion('stamp-student'));
-  const restore = standInDistrictTenancyForTest(ON);
+  const restore = standInOver(ON);
   try {
     assert.equal(await fns.stampCreatedAskTeacherQuestion.run({ params: { questionId: 'stampCreatedAskTeacherQuestion-record' }, data: await db.doc(where).get() }), 'stamped');
   } finally {

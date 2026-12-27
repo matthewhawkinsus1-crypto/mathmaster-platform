@@ -65,6 +65,20 @@ const loadTenancy = async () => {
   }
   // Switch off: nothing is read, required or awaited here.
   if (tenancy.districtTenancy().knownDistrictsFromRecords) await refreshKnownDistricts(tenancy);
+  // claimRequired on (release R5): no label is the one known district's while exactly one is known (the integrator's
+  // ruling of 2026-12-27). Every wrapper comes through here before it decides anything, so callerDistrictId and
+  // accountDistrictId, which cannot wait, find the answer handed in. Read as R2 reads it (onlyKnownDistrict: the
+  // program's list and the active records, kept a minute). A read that fails is never "one": it is handed in as
+  // not known, and only a decision that needs it (no label) answers "try again"; a caller or a record that
+  // carries its label is served as before. Switch off: nothing is read here.
+  if (tenancy.districtTenancy().claimRequired) {
+    try {
+      tenancy.setOnlyKnownDistrict(await onlyKnownDistrict(tenancy));
+    } catch (error) {
+      if (!(error instanceof HttpsError)) throw error;
+      tenancy.setOnlyKnownDistrict(null, { unavailable: error.message });
+    }
+  }
   return tenancy;
 };
 

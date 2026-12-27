@@ -45,6 +45,7 @@ import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
 import { BACKFILL_REPORT_FILE, BACKFILL_STAMPED_LIST_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
 import { UNDO_REPORT_FILE } from '../../../scripts/lib/districtBackfillUndo.mjs';
 import { isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture } from '../../../scripts/lib/districtTestFixture.mjs';
+import { noDistrictRecords } from '../../platform/helpers/knownDistricts.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-backfill-undo';
@@ -184,11 +185,16 @@ const wake = async (name, before, after, params) => {
   touches.log = [];
   let error = null;
   const restoreSwitches = standInDistrictTenancyForTest(R2_OFF);
+  // One district known. claimRequired (on since R5) has the wrapper read the district records, and a trigger here
+  // has no database to read them from; the emulator's own holds the made-up "undo-test" record, which would count
+  // as a second district and refuse a trigger's write that names no caller.
+  const restoreRecords = noDistrictRecords();
   try {
     await backend[name].run({ data: { before, after }, params, id: 'event-1', time: '2026-12-10T12:00:00.000Z' });
   } catch (thrown) {
     error = thrown;
   } finally {
+    restoreRecords();
     restoreSwitches();
     globalThis.fetch = realFetch;
   }
