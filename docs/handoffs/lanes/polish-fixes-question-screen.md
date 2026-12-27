@@ -1,5 +1,20 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 27 Dec, 04:03 UTC: the first patch has run everything asked for; one red step, which main alone shows too
+
+- **`ANSWER-KEPT-FOR-ITS-QUESTION` `721e2925d01f`, tree `821bbb2bceac`, on main `7205e19b49f0`: all 17 browser jobs have run, 131 of 132 steps exit 0.** No outside address reached. With the entry of 00:03 UTC (whole suite, lint, first load, its browser case, both emulator suites) that is everything the ruling asks for.
+- **The one red step:** `pass3-student-screens-2`, step 21, `newStudentViewSecureTest.mjs`, 2 of 193 (entry of 02:04 UTC). Run six more times, turn about, nothing beside it:
+
+| Run | Main alone, `3e2cb4993522` | With the patch, `821bbb2bceac` |
+|---|---|---|
+| 1 | 193 of 193 | 1 red |
+| 2 | 2 red | 193 of 193 |
+| 3 | 2 red | 193 of 193 |
+
+- **What this shows:** every red in the six is "trying every way out is as many integrity events as today", in either direction, and main alone has it in 2 runs of 3. **What it does not show:** the other check red in the full job, "the saved words are today's", came up in none of the six, on either side. It was red on the base alone on 25 December, on an older main.
+- The runs were stopped twice, by the two-hour limit and by a restart of the machine. Each interrupted job was run again from its beginning.
+- **Second patch `a228a77881dc`, tree `321f75985c8e`:** lint, whole suite and the same 17 jobs started at about 04:03 UTC; the two emulator suites follow.
+
 ## 27 Dec, 02:04 UTC: audit two says TAKE for row 70; one red step on the first patch, the known chance failure, being measured again
 
 - **Audit two, 27 Dec, 00:58 UTC:** "row 70 ced062a11c09, my tree d9a3a09b335a, yours: TAKE, once the owner says yes and your jobs are green. You read both points right; I meant nothing more. I pressed the first on this tree: the line stands only under the question typed on, with Next at once and after a pause, on a plain and on a family question." Rows 70 and 71 are now both read and wait for the owner's yes.
