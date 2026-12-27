@@ -1,0 +1,1545 @@
+From c05a54675c3750b72e8c68c8db86e52b708ac087 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 10:48:43 +0000
+Subject: [PATCH] Lesson notes in a PDF can be read by a screen reader, and
+ four gaps of the accessibility report are closed
+
+From #947, on the main of 27 December, with its two test fixes. Approved by the owner: Q287.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/accessibility-certification.yml |  16 ++
+ .../notes/accessibility-lesson-notes-pdf.md   |  10 +
+ .../notes/accessibility-report-gaps.md        |  10 +
+ docs/plans/switch-ledger/src/App.css.json     |   2 +
+ .../switch-ledger/src/MathInput.jsx.json      |   1 +
+ .../switch-ledger/src/SignInAccess.jsx.json   |   1 +
+ .../GraphFeatureRushRound.jsx.json            |   1 +
+ .../liveChallenge/LineGraphRound.jsx.json     |   1 +
+ .../LiveChallengeArenaProjector.jsx.json      |   2 +
+ .../LiveChallengeStudent.jsx.json             |   1 +
+ .../platform/resources/lessonNotesPdf.js.json |  18 ++
+ .../src/platform/resources/taggedPdf.js.json  |   3 +
+ .../src/tools/graphing2/Graphing2.jsx.json    |   4 +-
+ .../PolynomialWorkshop.jsx.json               |   4 +-
+ .../SystemsWorkspace.jsx.json                 |   3 +
+ scripts/lib/outboundServices.mjs              |   2 +-
+ src/App.css                                   |   4 +-
+ src/MathInput.jsx                             |   2 +-
+ src/SignInAccess.jsx                          |   2 +-
+ .../liveChallenge/GraphFeatureRushRound.jsx   |   2 +-
+ .../liveChallenge/LineGraphRound.jsx          |   2 +-
+ .../LiveChallengeArenaProjector.jsx           |   4 +-
+ .../liveChallenge/LiveChallengeStudent.jsx    |   2 +-
+ src/platform/resources/lessonNotesPdf.js      |  86 ++-----
+ src/platform/resources/taggedPdf.js           | 233 ++++++++++++++++++
+ src/tools/graphing2/Graphing2.jsx             |   8 +-
+ .../polynomialWorkshop/PolynomialWorkshop.jsx |  10 +-
+ .../systemsWorkspace/SystemsWorkspace.jsx     |   6 +-
+ tests/browser/accessibility/scenes.mjs        |  21 +-
+ tests/browser/accessibilityCertification.mjs  |  55 ++++-
+ .../browser/accessibilityLessonNotesPdf.html  |  11 +
+ tests/browser/accessibilityLessonNotesPdf.mjs |  68 +++++
+ tests/browser/accessibilityReportGaps.mjs     | 106 ++++++++
+ tests/browser/studentShellLargeText.mjs       |   3 +-
+ .../combineSameNumberJourneys.mjs             |   2 +-
+ .../browser/teacherWorkflow/fakeFunctions.js  |   3 +
+ .../teacherWorkflow/staarModeJourneys.mjs     |   2 +
+ ...ccessibilityCertificationContract.test.mjs |  19 +-
+ tests/platform/helpers/pdfOutline.mjs         |  80 ++++++
+ tests/platform/marksStopBlinking.test.mjs     |  27 ++
+ tests/platform/taggedPdf.test.mjs             |  45 ++++
+ .../toolWordsNameNoColourAlone.test.mjs       |  27 ++
+ 42 files changed, 801 insertions(+), 108 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/accessibility-lesson-notes-pdf.md
+ create mode 100644 docs/plans/switch-ledger/notes/accessibility-report-gaps.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/resources/lessonNotesPdf.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json
+ create mode 100644 src/platform/resources/taggedPdf.js
+ create mode 100644 tests/browser/accessibilityLessonNotesPdf.html
+ create mode 100644 tests/browser/accessibilityLessonNotesPdf.mjs
+ create mode 100644 tests/browser/accessibilityReportGaps.mjs
+ create mode 100644 tests/platform/helpers/pdfOutline.mjs
+ create mode 100644 tests/platform/marksStopBlinking.test.mjs
+ create mode 100644 tests/platform/taggedPdf.test.mjs
+ create mode 100644 tests/platform/toolWordsNameNoColourAlone.test.mjs
+
+diff --git a/.github/workflows/accessibility-certification.yml b/.github/workflows/accessibility-certification.yml
+index e4537ace4b..b62d5d6483 100644
+--- a/.github/workflows/accessibility-certification.yml
++++ b/.github/workflows/accessibility-certification.yml
+@@ -58,6 +58,14 @@ jobs:
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
+         run: npm run certify:accessibility
++      # The lesson-notes PDF, made as the teacher's browser makes it and read back down its structure tree: its title,
++      # language, headings, lists and formulas in reading order (it was a picture of each page and nothing else).
++      - name: The lesson-notes PDF can be read, not only seen (WCAG 1.1.1, 1.3.1, 1.3.2)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5199"
++        run: node tests/browser/accessibilityLessonNotesPdf.mjs
+       # The Tab walk of the teacher screens counts nothing unless it can be seen
+       # finding something: thirteen pages, each wrong in one way, or right.
+       - name: The Tab walk finds each planted keyboard defect (TT27)
+@@ -75,6 +83,14 @@ jobs:
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
+         run: node tests/browser/accessibilityFixes.mjs
++      # Gaps the accessibility report named, or missed, each closed and held by what a person meets.
++      - name: Names as shown, marks that stop blinking, wrong cells in words (WCAG 2.5.3, 2.2.2, 1.4.1)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5199"
++          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
++        run: node tests/browser/accessibilityReportGaps.mjs
+       - name: Keep the report and screenshots
+         if: always()
+         uses: actions/upload-artifact@v4
+diff --git a/docs/plans/switch-ledger/notes/accessibility-lesson-notes-pdf.md b/docs/plans/switch-ledger/notes/accessibility-lesson-notes-pdf.md
+new file mode 100644
+index 0000000000..bf462a2da3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-lesson-notes-pdf.md
+@@ -0,0 +1,10 @@
++# Accessibility NP1: the lesson-notes PDF can be read
++
++Box (a) for every hunk: a spoken change (and the footer's grey). The owner's yes: Q287.
++
++The lesson-notes PDF was a picture of each page. The picture stays, with only its footer darker. The page's text now lies under it, invisible, in reading order: title, headings, paragraphs, lists, and each formula in the words the app's own screens say. It can be searched, selected and read aloud. Notes already made and stored stay pictures until they are made again. Nothing saved, sent or graded changes, and no library is added.
++
++- `src/platform/resources/lessonNotesPdf.js`
++- `src/platform/resources/taggedPdf.js`
++
++Held by `tests/browser/accessibilityLessonNotesPdf.mjs` (red on the code before it) and `tests/platform/taggedPdf.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/accessibility-report-gaps.md b/docs/plans/switch-ledger/notes/accessibility-report-gaps.md
+new file mode 100644
+index 0000000000..bad891f2d8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-report-gaps.md
+@@ -0,0 +1,10 @@
++# Accessibility RG: gaps the accessibility report named, or missed
++
++Box (a) for every hunk: a visible or spoken change. The owner's yes: Q287. Nothing saved, sent or graded changes.
++
++- RG1, Accounts: "Combine with another account…" is called what it shows, then the student (2.5.3).
++- RG2, marks that pulse on their own stop within five seconds and stay drawn: Live Challenge's dots and low clocks, the graph's endpoint mark, Step Algebra's chosen factor (2.2.2).
++- RG3, Graphing 2 and Systems Workspace: hints name the given points and the region, not their colour (1.3.3).
++- RG4, the area model: the message says which cells are wrong, where a red edge alone did; any math box marked wrong now says so to a screen reader (1.4.1, 1.3.3, 3.3.1, 4.1.2).
++
++Held by `tests/browser/accessibilityReportGaps.mjs` and `tests/platform/toolWordsNameNoColourAlone.test.mjs`, red on the code before them.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+index ddee8c4e24..9762d2b0f5 100644
+--- a/docs/plans/switch-ledger/src/App.css.json
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -2,10 +2,12 @@
+ {"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
+ {"key":"0af6b0345b33e6da","at":"+2053,2","box":"a","what":"A phone’s “Show progress” grows with its words (polish walk row 412); waits for the owner's yes; notes/show-progress-at-large-text.md"},
+ {"key":"3068db8a6c412ab1","at":"+1046,0","box":"c","what":"Styles of an old compact menu's parts, which no screen draws, are removed"},
++{"key":"48c92046bcccd409","at":"+318","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"643e06a65e1b9885","at":"+1970,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"6c0f40df297530e8","at":"+363,11","box":"a","what":"NEEDS THE OWNER'S YES. F39: the edges are the theme's strongest colour, not black in both themes (WCAG 1.4.11)"},
+ {"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
+ {"key":"84c6cd19f40ab083","at":"+2735","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"96a482bd283a2256","at":"+271","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"a13b5f86d2f948b3","at":"+1107,0","box":"c","what":"Styles of an old compact menu's parts, which no screen draws, are removed"},
+ {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
+ {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+index 0507240e93..f05fa36bff 100644
+--- a/docs/plans/switch-ledger/src/MathInput.jsx.json
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0ba4a6ae8fda1e7b","at":"+319,6","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
++{"key":"38393e7b6e91e8b9","at":"+917","box":"a","what":"NEEDS THE OWNER'S YES. RG4: a math box marked wrong says so to a screen reader (WCAG 3.3.1, 4.1.2)"},
+ {"key":"460a99187e46682d","at":"+590,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
+ {"key":"5a8716a82977e1d3","at":"+869,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
+ {"key":"8c1ef6b234f62e78","at":"+26,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index a06fc6b5e5..71c1368b23 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -22,6 +22,7 @@
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
++{"key":"ef0ec4c430f7c2c6","at":"+541","box":"a","what":"NEEDS THE OWNER'S YES. RG1: \"Combine with another account\" is said as it is shown, then the student (WCAG 2.5.3)"},
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+ {"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
+index aca32369d9..7782d70d6b 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushRound.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0239fa5f072532c5","at":"+304","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"1d92ab29544c5b36","at":"+113","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"9a076e01b401197e","at":"+946","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the page's half of the rule: tries, the wait, half on the second, the answer shown. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"a86cf427ad2e7554","at":"+9","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
+index 012ae1b763..54df2cad87 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphRound.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"153866f960db5561","at":"+111,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"2c617a1bfee3dac9","at":"+600","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"58450cb067ab1e2a","at":"+269","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"6b7a0dd802b3f884","at":"+576,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"a9a4ff385688b072","at":"+735","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"a9b5aaee3df68337","at":"+116","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+index 976fbc872d..cbbba8c73c 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -1,9 +1,11 @@
+ [
+ {"key":"030e02b5bc4ca9ba","at":"+501","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
++{"key":"057d1a210235c1a3","at":"+1081","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"12653972071fa70e","at":"+1054","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"200d21d68cf01e57","at":"+471","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"52b80fb64d403efb","at":"+734","box":"d","what":"Graph the Line projector: says what the round asks"},
+ {"key":"5ef32cfa12b3ac30","at":"+601,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"67dc6bdac5ede3b5","at":"+1094","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"6c6ef5c433e6de23","at":"+464,2","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"78984d433d5ef50c","at":"+439,5","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"79d1a11f0a856889","at":"+312,0","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index 7b1d530f9c..790f93a3ab 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
++{"key":"371ef2dd14f22cc8","at":"+653","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"3a0e153212ac8f23","at":"+791,6","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"4f9484fc4b440d33","at":"+736,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/lessonNotesPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/lessonNotesPdf.js.json
+new file mode 100644
+index 0000000000..481ef3681b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/lessonNotesPdf.js.json
+@@ -0,0 +1,18 @@
++[
++{"key":"0194f4aa1af378fd","at":"+121","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the notes' footer is 6:1 on the page, was 3.68:1 (WCAG 1.4.3)"},
++{"key":"3469d9fa0b05577a","at":"+69,3","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"43b832b3090e1794","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"44fdbf8872de529d","at":"+219","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"5251ca064ca8cc9b","at":"+216","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"849ece1301fd91ec","at":"+80","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"a5df15294b75973d","at":"+4","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"a9f20e075ef570e2","at":"+222","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"b27e4adf73364920","at":"+201","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"bf4c9e3f13215366","at":"+6","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"d1d013cd92f3228a","at":"+14,4","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the page's quiet grey, #5f6368, written once; the label and the line under the title keep the colour they had"},
++{"key":"d812a80252ce8fd6","at":"+35,2","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"e86ccbfb20d1c94e","at":"+212","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"},
++{"key":"ea40c5a7d23ae9d4","at":"+98","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the page's quiet grey, written once; the colour is the one it had"},
++{"key":"eaeb8c1f7a4f0a18","at":"+100","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the page's quiet grey, written once; the colour is the one it had"},
++{"key":"f1352c3218f184a2","at":"+196,0","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json
+new file mode 100644
+index 0000000000..28384dbfda
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/taggedPdf.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2f6560aafb044b8b","at":"+1,233 (added)","box":"a","what":"NEEDS THE OWNER'S YES. NP1: the lesson-notes PDF carries its text under the picture, in reading order, as headings, lists and formulas in words (WCAG 1.1.1, 1.3.1, 1.3.2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+index d92ebc6fd6..8e9e2e6095 100644
+--- a/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/graphing2/Graphing2.jsx.json
+@@ -5,5 +5,7 @@
+ {"key":"9966c811b45ed0ea","at":"+11","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"9f5d205b3f307daa","at":"+93,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+ {"key":"9f608673167b3e92","at":"+91","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
+-{"key":"af9e3a842a86b9bc","at":"+146,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
++{"key":"af9e3a842a86b9bc","at":"+146,8","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's hints and directions speak of the story and do not state the slope or the equation the question asks for. Every other question keeps the words it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."},
++{"key":"cea435a7f533f2d4","at":"+511","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the key names the student's own points, not blue ones (WCAG 1.3.3)"},
++{"key":"e7bde9297ff579b7","at":"+143,3","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the hint names the given points by their label, not by purple (WCAG 1.3.3)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json
+index fcfb1999b4..a49ff44904 100644
+--- a/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx.json
+@@ -2,5 +2,7 @@
+ {"key":"4c9f4b56790dc3ec","at":"+12,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"6551bdcd3b34ea7f","at":"+349","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"6b2b666cca0902f4","at":"+337,6","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+-{"key":"d98debf65e7ab285","at":"+1","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
++{"key":"7e6dacb6d00f3aac","at":"+228","box":"a","what":"NEEDS THE OWNER'S YES. RG4: the area model says which cells are wrong in words, not by a red edge alone (WCAG 1.4.1, 1.3.3, 3.3.1)"},
++{"key":"d98debf65e7ab285","at":"+1","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"f44cbb51121f695c","at":"+357,8","box":"a","what":"NEEDS THE OWNER'S YES. RG4: the area model says which cells are wrong in words, not by a red edge alone (WCAG 1.4.1, 1.3.3, 3.3.1)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+index 5ce0d148f1..0723a6aa1a 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+@@ -1,11 +1,14 @@
+ [
+ {"key":"13dd7c5cd56bc9af","at":"+69","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
++{"key":"2ba3d2e525e6876e","at":"+958","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the words name the point and the region, not purple and green (WCAG 1.3.3)"},
+ {"key":"30bd11a13fe7fae8","at":"+732","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
+ {"key":"3f0b5dadbcc5bf27","at":"+752","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"3f68a0dfeb4f2b3b","at":"+370","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
++{"key":"48661150150a9b6c","at":"+493","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the words name the point and the region, not purple and green (WCAG 1.3.3)"},
+ {"key":"4f3a331512c1412a","at":"+9","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"57823e95af92b0fc","at":"+166","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"57e3e70b1a5888a1","at":"+491","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
++{"key":"906adb51fdf9c3d7","at":"+504","box":"a","what":"NEEDS THE OWNER'S YES. RG3: the words name the point and the region, not purple and green (WCAG 1.3.3)"},
+ {"key":"b2e07f59544d426e","at":"+631","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
+ {"key":"bbf7f6819a19f6e8","at":"+682","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"c0dac8e032a89d8a","at":"+901","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+diff --git a/scripts/lib/outboundServices.mjs b/scripts/lib/outboundServices.mjs
+index 9ecdae07fe..f7a731573c 100644
+--- a/scripts/lib/outboundServices.mjs
++++ b/scripts/lib/outboundServices.mjs
+@@ -140,7 +140,7 @@ export const SERVICE_CATALOGUE = Object.freeze([
+     name: 'Names that are not contacted',
+     kind: 'reference',
+     purpose: 'XML namespaces, example addresses in messages, and links in comments.',
+-    hosts: ['www.w3.org', 'gradebook.example.org', '*.example.org', '*.example.com', 'github.com', 'mathjs.org', 'developer.chrome.com', 'developers.google.com', 'firebase.google.com', 'cloud.google.com', 'support.google.com'],
++    hosts: ['www.w3.org', 'purl.org', 'gradebook.example.org', '*.example.org', '*.example.com', 'github.com', 'mathjs.org', 'developer.chrome.com', 'developers.google.com', 'firebase.google.com', 'cloud.google.com', 'support.google.com'],
+     sdk: [],
+   },
+ ]);
+diff --git a/src/App.css b/src/App.css
+index 9e67f4874a..d6c579cdcf 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -268,7 +268,7 @@
+ .mathmaster-endpoint-pulse {
+   transform-box: fill-box;
+   transform-origin: center;
+-  animation: mathmasterEndpointPulse 1.15s ease-in-out infinite;
++  animation: mathmasterEndpointPulse 1.15s ease-in-out 4;
+ }
+ 
+ @keyframes scratchpadSlideUp {
+@@ -315,7 +315,7 @@
+   outline-offset: 4px;
+   border-radius: 10px;
+   padding: 4px 8px;
+-  animation: algebraTentativePulse 1.3s ease-in-out infinite;
++  animation: algebraTentativePulse 1.3s ease-in-out 3;
+ }
+ 
+ .algebra-factor-tentative.algebra-factor-armed {
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index 2dba4e5d0a..c4f9372014 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -960,7 +960,7 @@ export default function MathInput({
+         // Enter routing (QuestionEngine) never takes the key from it.
+         data-mm-enter-owner={onSubmit ? 'field' : undefined}
+         aria-label={fieldName}
+-        aria-invalid={ariaInvalid ? 'true' : undefined}
++        aria-invalid={ariaInvalid || inputStatus === 'incorrect' ? 'true' : undefined}
+         aria-describedby={ariaDescribedBy || undefined}
+         math-virtual-keyboard-policy="manual"
+         inputmode={shouldSuppressNativeKeyboard ? 'none' : undefined}
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index d389d17511..7bb633e5fb 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -561,7 +561,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                     </button>
+                   )}
+                   {adminMode && isRootAdmin && !student.mergedInto && (
+-                    <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine ${studentLabel} with another account`} style={quietButton}>Combine with another account…</button>
++                    <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine with another account: ${studentLabel}`} style={quietButton}>Combine with another account…</button>
+                   )}
+                   {adminMode && isRootAdmin && (
+                     <button type="button" onClick={() => { setDeleteTarget(student); setDeleteConfirmation(''); }} style={{ ...quietButton, borderColor: '#d93025', color: 'var(--mm-error-text)' }}>Permanently delete</button>
+diff --git a/src/components/liveChallenge/GraphFeatureRushRound.jsx b/src/components/liveChallenge/GraphFeatureRushRound.jsx
+index 77d884514e..91ec2b7d8a 100644
+--- a/src/components/liveChallenge/GraphFeatureRushRound.jsx
++++ b/src/components/liveChallenge/GraphFeatureRushRound.jsx
+@@ -302,7 +302,7 @@ ${arenaLayerCss('.mm-rush-shell')}
+ /* The clock redraws every second: crisp edges only (a blur here would be redrawn with it). */
+ .mm-rush-clock { display: inline-grid; align-items: center; justify-items: end; margin-left: auto; font-size: calc(30 * var(--mm-px)); font-weight: 1000; font-style: italic; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 2px 2px 0 rgba(53,227,255,.45); }
+ /* The last ten seconds: red, and a pulse (a transform: the compositor's). */
+-.mm-rush-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out infinite; }
++.mm-rush-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out 4; }
+ /* "Reconnecting…" sits on the bar's lower edge and takes no room in it. In the
+    bar's row it wrapped a phone's bar onto more rows (57 to 122 px high at 390 px
+    wide), so the graph jumped down under the student's finger as the connection
+diff --git a/src/components/liveChallenge/LineGraphRound.jsx b/src/components/liveChallenge/LineGraphRound.jsx
+index b2104d6f5b..15b7c256f9 100644
+--- a/src/components/liveChallenge/LineGraphRound.jsx
++++ b/src/components/liveChallenge/LineGraphRound.jsx
+@@ -267,7 +267,7 @@ ${arenaLayerCss('.mm-line-shell')}
+ /* The clock redraws every second: crisp edges only (a blur here would be redrawn with it). */
+ .mm-line-clock { display: inline-grid; align-items: center; justify-items: end; margin-left: auto; font-size: calc(30 * var(--mm-px)); font-weight: 1000; font-style: italic; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 2px 2px 0 rgba(53,227,255,.45); }
+ /* The last ten seconds: red, and a pulse (a transform: the compositor's). */
+-.mm-line-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out infinite; }
++.mm-line-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out 4; }
+ /* "Reconnecting…" sits on the bar's lower edge and takes no room in it, as in
+    Graph Feature Rush (.mm-rush-sync). In the bar's row it wrapped a phone's bar
+    onto three rows (57 to 122 px high at 390 and 360 px wide), so the grid jumped
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index 09753ec41e..759547793c 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -1108,7 +1108,7 @@ export default function LiveChallengeArenaProjector({
+           border-radius: 50%;
+           background: #72f1ff;
+           box-shadow: 0 0 0 0 rgba(114,241,255,.45);
+-          animation: mmArenaPulse 1.6s infinite;
++          animation: mmArenaPulse 1.6s 3;
+         }
+         .mm-arena-orb {
+           position: absolute;
+@@ -1121,7 +1121,7 @@ export default function LiveChallengeArenaProjector({
+         }
+         .mm-arena-orb-a { left: -90px; top: -100px; background: #536dfe; }
+         .mm-arena-orb-b { right: -80px; bottom: -110px; background: #8c52ff; }
+-        .mm-arena-timer-low { animation: mmArenaTimerPulse .85s ease-in-out infinite alternate; }
++        .mm-arena-timer-low { animation: mmArenaTimerPulse .85s ease-in-out 4 alternate; }
+         .mm-arena-podium-place {
+           opacity: 0;
+           transform: translateY(22px) scale(.98);
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index 35c0d16e49..2dfe539e74 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -686,7 +686,7 @@ export function ChallengeRound({
+               fontVariantNumeric: 'tabular-nums',
+               // Redrawn every second: crisp offsets only, no blur.
+               textShadow: urgent ? '2px 2px 0 rgba(255,63,209,.4)' : '2px 2px 0 rgba(53,227,255,.45)',
+-              animation: urgent ? 'challengePulse .9s ease-in-out infinite' : 'none',
++              animation: urgent ? 'challengePulse .9s ease-in-out 5' : 'none',
+             }}
+           >
+             {roundStarted ? (paceMode ? `Elapsed: ${formatClock(elapsedMs)}` : formatClock(remainingMs)) : `Starts in ${Math.ceil(startsInMs / 1000)}`}
+diff --git a/src/platform/resources/lessonNotesPdf.js b/src/platform/resources/lessonNotesPdf.js
+index 295e54486a..9fbec8d852 100644
+--- a/src/platform/resources/lessonNotesPdf.js
++++ b/src/platform/resources/lessonNotesPdf.js
+@@ -1,7 +1,9 @@
+ import html2canvas from 'html2canvas';
+ import { convertLatexToMarkup } from 'mathlive';
+ import 'mathlive/static.css';
++import { mathSpeechLabel } from '../language/mathSpeechLabel.js';
+ import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
++import { buildTaggedPdf, readPageText } from './taggedPdf.js';
+ 
+ const PAGE_WIDTH = 816;
+ const PAGE_HEIGHT = 1056;
+@@ -9,6 +11,10 @@ const PAGE_PADDING = 56;
+ const CONTENT_WIDTH = PAGE_WIDTH - PAGE_PADDING * 2;
+ const PAGE_CONTENT_HEIGHT = PAGE_HEIGHT - PAGE_PADDING * 2 - 46;
+ 
++// The quiet words on the page. Not a theme token: the page is a white sheet whatever theme the app is in, and on the dark
++// theme the token is a pale grey.
++const QUIET = { color: '#5f6368' };
++
+ const clean = (value) => String(value ?? '').trim();
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+ 
+@@ -30,6 +36,8 @@ const addMath = (parent, latex, block = true) => {
+   // \frac syntax; stack it the same as everywhere else so a teacher/answer
+   // key PDF never shows a raw slash fraction.
+   wrapper.innerHTML = convertLatexToMarkup(stackDivisions(clean(latex)));
++  // What the PDF's text says where the picture shows the formula: the words the app's own screens give a screen reader.
++  wrapper.dataset.pdfWords = mathSpeechLabel({ value: stackDivisions(clean(latex)) });
+   parent.appendChild(wrapper);
+   return wrapper;
+ };
+@@ -62,7 +70,9 @@ const sectionNode = (section) => {
+     const box = el('div', {
+       border: '1px solid #d7e3f6', background: '#fbfdff', borderRadius: '9px', padding: '10px 12px', marginTop: '8px',
+     });
+-    box.appendChild(el('div', { fontWeight: '800', fontSize: '13px', color: '#174ea6', marginBottom: '5px' }, section.workedExample.title || 'Worked Example'));
++    const title = el('div', { fontWeight: '800', fontSize: '13px', color: '#174ea6', marginBottom: '5px' }, section.workedExample.title || 'Worked Example');
++    title.dataset.pdfTag = 'H3';
++    box.appendChild(title);
+     if (section.workedExample.problem) box.appendChild(el('div', { fontSize: '13px', lineHeight: '1.4', marginBottom: '5px' }, section.workedExample.problem));
+     if (section.workedExample.steps?.length) {
+       const ol = el('ol', { margin: '4px 0 0', paddingLeft: '22px' });
+@@ -71,6 +81,7 @@ const sectionNode = (section) => {
+     }
+     if (section.workedExample.answerLatex) {
+       const answerRow = el('div', { marginTop: '7px', fontSize: '13px' });
++      answerRow.dataset.pdfTag = 'P';
+       answerRow.appendChild(el('strong', {}, 'Result: '));
+       addMath(answerRow, section.workedExample.answerLatex, false);
+       box.appendChild(answerRow);
+@@ -84,9 +95,9 @@ const sectionNode = (section) => {
+ 
+ const headerNode = ({ assignment, notes }) => {
+   const header = el('header', { marginBottom: '15px', paddingBottom: '12px', borderBottom: '2px solid #1a73e8' });
+-  header.appendChild(el('div', { fontSize: '11px', letterSpacing: '.09em', fontWeight: '800', color: '#5f6368', textTransform: 'uppercase' }, 'MathMaster Student Notes'));
++  header.appendChild(el('div', { fontSize: '11px', letterSpacing: '.09em', fontWeight: '800', ...QUIET, textTransform: 'uppercase' }, 'MathMaster Student Notes'));
+   header.appendChild(el('h1', { fontSize: '25px', lineHeight: '1.15', margin: '4px 0 4px', color: '#202124' }, notes.title || assignment?.title || 'Lesson Notes'));
+-  if (notes.subtitle) header.appendChild(el('div', { fontSize: '13px', color: '#5f6368', lineHeight: '1.35' }, notes.subtitle));
++  if (notes.subtitle) header.appendChild(el('div', { fontSize: '13px', ...QUIET, lineHeight: '1.35' }, notes.subtitle));
+   if (notes.learningGoal) {
+     const goal = el('div', { marginTop: '8px', padding: '8px 10px', background: '#e8f0fe', borderRadius: '7px', fontSize: '13px', lineHeight: '1.38' });
+     goal.appendChild(el('strong', {}, 'Learning goal: '));
+@@ -107,9 +118,10 @@ const pageNode = ({ assignment, notes, pageNumber, pageCount, firstPage }) => {
+   page.appendChild(content);
+   const footer = el('footer', {
+     position: 'absolute', left: `${PAGE_PADDING}px`, right: `${PAGE_PADDING}px`, bottom: '30px',
+-    display: 'flex', justifyContent: 'space-between', color: '#80868b', fontSize: '10px',
++    display: 'flex', justifyContent: 'space-between', ...QUIET, fontSize: '10px',
+     borderTop: '1px solid #e8eaed', paddingTop: '7px',
+   });
++  footer.dataset.pdfArtifact = '';
+   footer.appendChild(el('span', {}, notes.footer || 'MathMaster • Student Notes'));
+   footer.appendChild(el('span', {}, `Page ${pageNumber} of ${pageCount}`));
+   page.appendChild(footer);
+@@ -186,68 +198,11 @@ const dataUrlBytes = (dataUrl) => {
+   return out;
+ };
+ 
+-const asciiBytes = (value) => new TextEncoder().encode(value);
+-
+-const concatBytes = (chunks) => {
+-  const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+-  const out = new Uint8Array(total);
+-  let offset = 0;
+-  chunks.forEach((chunk) => { out.set(chunk, offset); offset += chunk.length; });
+-  return out;
+-};
+-
+-const buildImagePdf = (images) => {
+-  const chunks = [];
+-  const offsets = [0];
+-  let byteLength = 0;
+-  const push = (chunk) => {
+-    const bytes = typeof chunk === 'string' ? asciiBytes(chunk) : chunk;
+-    chunks.push(bytes);
+-    byteLength += bytes.length;
+-  };
+-  push('%PDF-1.4\n%MM\n');
+-
+-  const objectCount = 2 + images.length * 3;
+-  const addObject = (id, bodyParts) => {
+-    offsets[id] = byteLength;
+-    push(`${id} 0 obj\n`);
+-    bodyParts.forEach(push);
+-    push('\nendobj\n');
+-  };
+-
+-  addObject(1, [`<< /Type /Catalog /Pages 2 0 R >>`]);
+-  const pageObjectIds = images.map((_, index) => 3 + index * 3);
+-  addObject(2, [`<< /Type /Pages /Count ${images.length} /Kids [${pageObjectIds.map((id) => `${id} 0 R`).join(' ')}] >>`]);
+-
+-  images.forEach((image, index) => {
+-    const pageId = 3 + index * 3;
+-    const imageId = pageId + 1;
+-    const contentId = pageId + 2;
+-    addObject(pageId, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im${index + 1} ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`]);
+-    addObject(imageId, [
+-      `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>\nstream\n`,
+-      image.bytes,
+-      '\nendstream',
+-    ]);
+-    const command = `q\n612 0 0 792 0 0 cm\n/Im${index + 1} Do\nQ\n`;
+-    addObject(contentId, [`<< /Length ${asciiBytes(command).length} >>\nstream\n${command}endstream`]);
+-  });
+-
+-  const xrefOffset = byteLength;
+-  push(`xref\n0 ${objectCount + 1}\n`);
+-  push('0000000000 65535 f \n');
+-  for (let id = 1; id <= objectCount; id += 1) {
+-    push(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+-  }
+-  push(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+-  return concatBytes(chunks);
+-};
+-
+ export const generateLessonNotesPdfBlob = async ({ assignment = {}, notesPdf = {} } = {}) => {
+   if (typeof document === 'undefined') throw new Error('PDF notes can only be generated in the teacher browser.');
+   const { host, pages } = await buildRenderedPages({ assignment, notes: notesPdf });
+   try {
+-    const images = [];
++    const rendered = [];
+     for (const page of pages) {
+       // A 2x raster keeps equations/fractions crisp when Classroom opens the PDF.
+       const canvas = await html2canvas(page, {
+@@ -258,16 +213,17 @@ export const generateLessonNotesPdfBlob = async ({ assignment = {}, notesPdf = {
+         width: PAGE_WIDTH,
+         height: PAGE_HEIGHT,
+       });
+-      images.push({
++      rendered.push({
+         width: canvas.width,
+         height: canvas.height,
+         bytes: dataUrlBytes(canvas.toDataURL('image/jpeg', 0.96)),
++        text: readPageText(page),
+       });
+     }
+-    const pdfBytes = buildImagePdf(images);
++    const pdfBytes = buildTaggedPdf({ pages: rendered, title: clean(notesPdf.title) || clean(assignment.title) || 'Lesson Notes' });
+     return {
+       blob: new Blob([pdfBytes], { type: 'application/pdf' }),
+-      pageCount: images.length,
++      pageCount: rendered.length,
+       byteLength: pdfBytes.length,
+     };
+   } finally {
+diff --git a/src/platform/resources/taggedPdf.js b/src/platform/resources/taggedPdf.js
+new file mode 100644
+index 0000000000..b8e19e733d
+--- /dev/null
++++ b/src/platform/resources/taggedPdf.js
+@@ -0,0 +1,233 @@
++/*
++ * A PDF OF PAGE PICTURES THAT CAN BE READ (WCAG 2.1 1.1.1, 1.3.1, 1.3.2, 2.4.2, 3.1.1).
++ *
++ * The lesson-notes PDF is a picture of each page: what is drawn here is that picture, unchanged. Under it goes the
++ * page's text, invisible (text rendering mode 3) and where the picture shows it, so it can be searched, selected and read
++ * aloud, in a structure tree that says what each part is: headings, paragraphs, lists and formulas, in reading order.
++ *
++ * readPageText(page) reads the text off the page's own DOM, the one the picture is taken of, so the two cannot differ.
++ * An element says what it is by its tag name, or by `data-pdf-tag`; `data-pdf-words` are the words of an element that is
++ * drawn and not written (a formula); `data-pdf-artifact` marks what repeats on each page and is not read (its footer).
++ */
++const POINTS_PER_PX = 0.75;
++const PAGE_HEIGHT_POINTS = 792;
++const TAG_OF = { H1: 'H1', H2: 'H2', H3: 'H3', P: 'P', LI: 'LI', UL: 'L', OL: 'L' };
++
++/** The lines a block's own text is drawn on (a formula's marks are not its text): each line's words and its box, in the page's own px. */
++const linesOf = (block, origin) => {
++  const lines = [];
++  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
++  const range = document.createRange();
++  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
++    if (node.parentElement.closest('[data-pdf-words]')) continue;
++    for (const match of node.data.matchAll(/\S+\s*/g)) {
++      const word = match[0].replace(/\s+/g, ' ');
++      range.setStart(node, match.index);
++      range.setEnd(node, match.index + match[0].trimEnd().length);
++      const box = range.getClientRects()[0];
++      if (!box?.width) continue;
++      const line = lines[lines.length - 1];
++      if (line && Math.abs(line.bottom - (box.bottom - origin.top)) < box.height / 2) {
++        line.text += word;
++        line.right = box.right - origin.left;
++      } else lines.push({ text: word, left: box.left - origin.left, right: box.right - origin.left, bottom: box.bottom - origin.top, height: box.height });
++    }
++  }
++  return lines;
++};
++
++const boxLine = (element, origin, text) => {
++  const box = element.getBoundingClientRect();
++  return { text, left: box.left - origin.left, right: box.right - origin.left, bottom: box.bottom - origin.top, height: Math.min(box.height, 24) };
++};
++
++const hasOwnText = (element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim());
++
++/** A rendered page's text as a tree of { tag, lines, words, children }, in reading order. */
++export const readPageText = (page) => {
++  const origin = page.getBoundingClientRect();
++  const read = (element) => {
++    if (element.dataset.pdfArtifact != null) return [];
++    const words = element.dataset.pdfWords;
++    if (words) return [{ tag: 'Formula', words, lines: [boxLine(element.firstElementChild || element, origin, words)], children: [] }];
++    const tag = element.dataset.pdfTag || TAG_OF[element.tagName];
++    if (tag === 'LI') {
++      const list = element.parentElement;
++      const label = list.tagName === 'OL' ? `${[...list.children].indexOf(element) + 1}.` : '•';
++      const lines = linesOf(element, origin);
++      const first = lines[0] || boxLine(element, origin, '');
++      const mark = { ...first, text: `${label} `, left: Math.max(0, first.left - 16), right: Math.max(1, first.left - 4) };
++      return [{ tag, lines: [], children: [{ tag: 'Lbl', lines: [mark], children: [] }, { tag: 'LBody', lines, children: [] }] }];
++    }
++    if (tag === 'L') return [{ tag, lines: [], children: [...element.children].flatMap(read) }];
++    // A line that holds words and a formula ("Result: x = 4") is one paragraph with the formula in it.
++    if (tag || hasOwnText(element)) return [{ tag: tag || 'P', lines: linesOf(element, origin), children: [...element.querySelectorAll('[data-pdf-words]')].flatMap(read) }];
++    return [...element.children].flatMap(read);
++  };
++  return read(page);
++};
++
++const utf16Hex = (text) => {
++  let hex = '';
++  for (let index = 0; index < text.length; index += 1) hex += text.charCodeAt(index).toString(16).padStart(4, '0');
++  return hex;
++};
++const textString = (text) => `<feff${utf16Hex(text)}>`;
++const xmlText = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
++const fixed = (value) => String(Math.round(value * 100) / 100);
++
++// One line, invisible, as wide as the picture draws it. Every glyph of the font below is half an em wide.
++const drawLine = (line, codeOf) => {
++  const size = Math.max(1, line.height * POINTS_PER_PX * 0.8);
++  const natural = [...line.text.trimEnd()].length * size * 0.5;
++  const stretch = natural > 0 ? ((line.right - line.left) * POINTS_PER_PX * 100) / natural : 100;
++  const baseline = PAGE_HEIGHT_POINTS - (line.bottom * POINTS_PER_PX) + size * 0.25;
++  return `/F1 ${fixed(size)} Tf ${fixed(stretch)} Tz 1 0 0 1 ${fixed(line.left * POINTS_PER_PX)} ${fixed(baseline)} Tm <${[...line.text].map(codeOf).join('')}> Tj\n`;
++};
++
++/*
++ * The text's font. Nothing of it is ever drawn, but a font whose characters go by number must be in the file
++ * (ISO 32000-1, 9.7.5.2), so this is a TrueType font of blanks: one empty glyph, half an em wide, for each character the
++ * pages use. `toUnicode` says which character each one is.
++ */
++const hex4 = (value) => value.toString(16).padStart(4, '0');
++
++const blankFont = (glyphs) => {
++  const table = (length, fields) => {
++    const view = new DataView(new ArrayBuffer(length));
++    fields.forEach(([at, value]) => view.setUint16(at, value & 0xffff));
++    return view;
++  };
++  const tables = {
++    // Units 1000 to the em; ascent 750, descent -250.
++    glyf: table(4, []),
++    head: table(54, [[0, 1], [4, 1], [12, 0x5f0f], [14, 0x3cf5], [18, 1000], [40, 500], [42, 750], [46, 8], [48, 2]]),
++    hhea: table(36, [[0, 1], [4, 750], [6, -250], [10, 500], [16, 500], [18, 1], [34, 1]]),
++    hmtx: table(4 + (glyphs - 1) * 2, [[0, 500]]),
++    loca: table((glyphs + 1) * 2, []),
++    maxp: table(32, [[0, 1], [4, glyphs], [14, 1]]),
++  };
++  const names = Object.keys(tables);
++  const sum = (view) => { let total = 0; for (let at = 0; at < view.byteLength; at += 4) total += (at + 4 <= view.byteLength ? view.getUint32(at) : view.getUint16(at) * 65536); return total >>> 0; };
++  const start = 12 + names.length * 16;
++  const font = new DataView(new ArrayBuffer(names.reduce((size, name) => size + Math.ceil(tables[name].byteLength / 4) * 4, start)));
++  [[0, 1], [4, names.length], [6, 64], [8, 2], [10, names.length * 16 - 64]].forEach(([at, value]) => font.setUint16(at, value));
++  let offset = start;
++  names.forEach((name, index) => {
++    const record = 12 + index * 16;
++    [...name].forEach((letter, at) => font.setUint8(record + at, letter.charCodeAt(0)));
++    font.setUint32(record + 4, sum(tables[name]));
++    font.setUint32(record + 8, offset);
++    font.setUint32(record + 12, tables[name].byteLength);
++    new Uint8Array(font.buffer).set(new Uint8Array(tables[name].buffer), offset);
++    offset += Math.ceil(tables[name].byteLength / 4) * 4;
++  });
++  font.setUint32(names.slice(0, names.indexOf('head')).reduce((at, name) => at + Math.ceil(tables[name].byteLength / 4) * 4, start) + 8, (0xb1b0afba - sum(font)) >>> 0);
++  return new Uint8Array(font.buffer);
++};
++
++const toUnicode = (characters) => {
++  const rows = characters.map((character, index) => `<${hex4(index + 1)}> <${utf16Hex(character)}>\n`);
++  let blocks = '';
++  for (let at = 0; at < rows.length; at += 100) blocks += `${Math.min(100, rows.length - at)} beginbfchar\n${rows.slice(at, at + 100).join('')}endbfchar\n`;
++  return `/CIDInit /ProcSet findresource begin
++12 dict begin
++begincmap
++/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
++/CMapName /Adobe-Identity-UCS def
++/CMapType 2 def
++1 begincodespacerange
++<0000> <FFFF>
++endcodespacerange
++${blocks}endcmap
++CMapName currentdict /CMap defineresource pop
++end
++end
++`;
++};
++
++/**
++ * The PDF: `pages` are { width, height, bytes (a JPEG), text (readPageText) }. Returns its bytes.
++ */
++export const buildTaggedPdf = ({ pages, title, language = 'en-US' }) => {
++  const encoder = new TextEncoder();
++  const bytesOf = (part) => (typeof part === 'string' ? encoder.encode(part) : part);
++  const objects = [];
++  const reserve = () => objects.push(null);
++  const define = (id, ...parts) => { objects[id - 1] = parts.map(bytesOf); };
++  const stream = (id, dictionary, body) => {
++    const bytes = bytesOf(body);
++    define(id, `<< ${dictionary} /Length ${bytes.length} >>\nstream\n`, bytes, '\nendstream');
++  };
++
++  const characters = [];
++  const codes = new Map();
++  const codeOf = (character) => {
++    if (!codes.has(character)) codes.set(character, hex4(characters.push(character)));
++    return codes.get(character);
++  };
++
++  const catalog = reserve();
++  const pageTree = reserve();
++  const [info, metadata, font, fontFile, descendant, descriptor, unicode, structure, parentTree, root] = Array.from({ length: 10 }, reserve);
++  const pageIds = [];
++  const parents = [];
++  const rootKids = [];
++
++  pages.forEach((page, index) => {
++    const [pageId, imageId, contentId] = [reserve(), reserve(), reserve()];
++    pageIds.push(pageId);
++    const marked = [];
++    let content = `/Artifact BMC\nq\n612 0 0 792 0 0 cm\n/Im1 Do\nQ\nEMC\n`;
++    const element = (node, parent) => {
++      const id = reserve();
++      const kids = [];
++      if (node.lines.length) {
++        const mark = marked.push(id) - 1;
++        kids.push(String(mark));
++        content += `/${node.tag} << /MCID ${mark} >> BDC\nBT\n3 Tr\n${node.lines.map((line) => drawLine(line, codeOf)).join('')}ET\nEMC\n`;
++      }
++      node.children.forEach((child) => kids.push(`${element(child, id)} 0 R`));
++      const said = node.words ? ` /Alt ${textString(node.words)} /ActualText ${textString(node.words)}` : '';
++      define(id, `<< /Type /StructElem /S /${node.tag} /P ${parent} 0 R /Pg ${pageId} 0 R /K [${kids.join(' ')}]${said} >>`);
++      return id;
++    };
++    page.text.forEach((node) => rootKids.push(element(node, root)));
++    parents.push(marked);
++    define(pageId, `<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 612 792] /Tabs /S /StructParents ${index} /Resources << /XObject << /Im1 ${imageId} 0 R >> /Font << /F1 ${font} 0 R >> >> /Contents ${contentId} 0 R >>`);
++    stream(imageId, `/Type /XObject /Subtype /Image /Width ${page.width} /Height ${page.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, page.bytes);
++    stream(contentId, '', content);
++  });
++
++  define(catalog, `<< /Type /Catalog /Pages ${pageTree} 0 R /Lang (${language}) /MarkInfo << /Marked true >> /StructTreeRoot ${structure} 0 R /ViewerPreferences << /DisplayDocTitle true >> /Metadata ${metadata} 0 R >>`);
++  define(pageTree, `<< /Type /Pages /Count ${pages.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] >>`);
++  define(info, `<< /Title ${textString(title)} /Producer (MathMaster) >>`);
++  stream(metadata, '/Type /Metadata /Subtype /XML', `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xmlText(title)}</rdf:li></rdf:Alt></dc:title></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`);
++  define(font, `<< /Type /Font /Subtype /Type0 /BaseFont /AAAAAA+MathMasterText /Encoding /Identity-H /DescendantFonts [${descendant} 0 R] /ToUnicode ${unicode} 0 R >>`);
++  define(descendant, `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /AAAAAA+MathMasterText /CIDToGIDMap /Identity /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW 500 >>`);
++  define(descriptor, `<< /Type /FontDescriptor /FontName /AAAAAA+MathMasterText /Flags 4 /FontBBox [0 -250 500 750] /ItalicAngle 0 /Ascent 750 /Descent -250 /CapHeight 750 /StemV 80 /FontFile2 ${fontFile} 0 R >>`);
++  const fontBytes = blankFont(characters.length + 1);
++  stream(fontFile, `/Length1 ${fontBytes.length}`, fontBytes);
++  stream(unicode, '', toUnicode(characters));
++  define(structure, `<< /Type /StructTreeRoot /K ${root} 0 R /ParentTree ${parentTree} 0 R /ParentTreeNextKey ${pages.length} >>`);
++  define(root, `<< /Type /StructElem /S /Document /P ${structure} 0 R /K [${rootKids.map((id) => `${id} 0 R`).join(' ')}] >>`);
++  define(parentTree, `<< /Nums [${parents.map((ids, index) => `${index} [${ids.map((id) => `${id} 0 R`).join(' ')}]`).join(' ')}] >>`);
++
++  const chunks = [encoder.encode('%PDF-1.7\n%'), new Uint8Array([0xe2, 0xe3, 0xcf, 0xd3, 0x0a])];
++  let length = chunks[0].length + chunks[1].length;
++  const push = (part) => { const bytes = bytesOf(part); chunks.push(bytes); length += bytes.length; };
++  const offsets = objects.map((parts, index) => {
++    const offset = length;
++    push(`${index + 1} 0 obj\n`);
++    parts.forEach(push);
++    push('\nendobj\n');
++    return offset;
++  });
++  const xref = length;
++  push(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}`);
++  push(`trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF`);
++  const out = new Uint8Array(length);
++  let at = 0;
++  chunks.forEach((chunk) => { out.set(chunk, at); at += chunk.length; });
++  return out;
++};
+diff --git a/src/tools/graphing2/Graphing2.jsx b/src/tools/graphing2/Graphing2.jsx
+index 21029dbad5..d6fc69dfff 100644
+--- a/src/tools/graphing2/Graphing2.jsx
++++ b/src/tools/graphing2/Graphing2.jsx
+@@ -161,9 +161,9 @@ export const hintsForMode = (mode, target, questionData) => {
+   }
+   if (mode === 'throughPoints') {
+     return [
+-      'The two purple points are already on the line. You need to plot those same two locations yourself.',
+-      'Read each purple point carefully: go across for x first, then up or down for y.',
+-      'Plot your point exactly on top of each purple point, then check that the two readings match.',
++      'The two points labelled “given” are already on the line. You need to plot those same two locations yourself.',
++      'Read each given point carefully: go across for x first, then up or down for y.',
++      'Plot your point exactly on top of each given point, then check that the two readings match.',
+     ];
+   }
+   // A reference-line question assesses the slope itself, so no rung states it
+@@ -523,7 +523,7 @@ export default function Graphing2({ questionData = {}, onAction }) {
+               {givenThrough ? (
+                 <span><svg width="14" height="14" style={{ verticalAlign: 'middle', marginRight: 6 }} aria-hidden="true" data-mm-plane-key=""><circle cx="7" cy="7" r="5.5" fill="none" stroke="#8a3ffc" strokeWidth="2.5" /></svg>The purple ring is the given point {formatPoint([givenThrough.x, givenThrough.y])}: your line must pass through it.</span>
+               ) : null}
+-              <span><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#1a73e8', marginRight: 6, verticalAlign: 'middle' }} />Your line goes through your blue points.</span>
++              <span><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#1a73e8', marginRight: 6, verticalAlign: 'middle' }} />Your line goes through your own points.</span>
+             </p>
+           ) : null}
+         </Panel>
+diff --git a/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx b/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx
+index 1b94e74947..deab37fa36 100644
+--- a/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx
++++ b/src/tools/polynomialWorkshop/PolynomialWorkshop.jsx
+@@ -227,7 +227,7 @@ function MultiplyFactors({ questionData, feedback, submit, clearFeedback = () =>
+         <p style={{color:'var(--mm-text-muted)',marginTop:0}}>Add up the cells. Combine like terms so each kind of term appears once.</p>
+         <MathInput value={product} onChange={setProductText} inputStatus={statusOf(wrong, 'product')} toolProfile="expression" extraKeys={keys} maxWidth={540} placeholder="product" ariaLabel="Product in simplest form" />
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check area model</SubmitText></button>
+-        <Feedback feedback={feedback} success="Every cell and the product are correct." retry="Check each red cell: multiply the signs and the numbers, and add the exponents of the same letter. Then combine like terms."/>
++        <Feedback feedback={feedback} success="Every cell and the product are correct." retry={`${wrongCellsText(wrong, model.rows.length, width)} the signs and the numbers, and add the exponents of the same letter. Then combine like terms.`}/>
+         {/* Written for this item's factors (areaModelHints.js): the same fixed
+             hints on every item gave CW 10's first cell before the last. */}
+         <HintPanel hints={hints} onHintUsed={() => onAction?.("HINT_USED")} />
+@@ -362,6 +362,14 @@ function DivisionMode({ questionData, feedback, submit, onAction }) {
+ const wrongPartIds = (feedback) => new Set(feedback && !feedback.isCorrect
+   ? (feedback.metadata?.parts || []).filter((part) => !part.isCorrect).map((part) => part.id)
+   : []);
++// The area model's wrong cells in words, as they are named to a screen reader: a red edge alone does not say which.
++const wrongCellsText = (wrong, rows, columns) => {
++  const cells = Array.from({ length: rows * columns }, (_, index) => [Math.floor(index / columns) + 1, (index % columns) + 1])
++    .filter(([row, column]) => wrong.has(`term-${row}-${column}`));
++  if (!cells.length) return 'Multiply';
++  if (cells.length === rows * columns) return 'Check every cell: multiply';
++  return `Check ${cells.map(([row, column]) => `row ${row}, column ${column}`).join('; ')}: multiply`;
++};
+ const statusOf = (wrong, id) => (wrong.has(id) ? 'incorrect' : 'neutral');
+ const letterKeys = (letter) => keypadKeys([{ powers: { [letter]: 1 } }]);
+ const entriesOf = (coefficients) => coefficients.map((coefficient, index) => ({ coefficient, power: coefficients.length - 1 - index }));
+diff --git a/src/tools/systemsWorkspace/SystemsWorkspace.jsx b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+index f16efc4d2c..7dab5e0b29 100644
+--- a/src/tools/systemsWorkspace/SystemsWorkspace.jsx
++++ b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+@@ -492,7 +492,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
+       </div>
+       {!choicesMade ? <p className="mm-ineq-note">{[
+         constructionChoicesMade ? null : 'Choose a boundary style and a side to shade for every inequality.',
+-        testChoiceMade ? null : 'Decide whether the purple point is in the feasible region.',
++        testChoiceMade ? null : `Decide whether ${formatPoint(testPoint.x, testPoint.y)} is in the feasible region.`,
+       ].filter(Boolean).join(' ')}</p> : null}
+       {feedback ? <div><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill><StepFeedback>{message()}</StepFeedback></div> : null}
+       <HintPanel
+@@ -503,7 +503,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
+         ] : [
+           'To test a point, substitute its x and y into each inequality and see whether the statement is true.',
+           'A point has to satisfy every inequality. Failing even one puts it outside the feasible region.',
+-          'For your own point, pick coordinates well inside the green shaded area rather than on a boundary line.',
++          'For your own point, pick coordinates well inside the feasible region rather than on a boundary line.',
+         ]}
+         onHintUsed={() => onAction?.('HINT_USED')}
+       />
+@@ -959,7 +959,7 @@ const MODE_STEPS = {
+   // The process only: which points lie on each line, and what the two lines
+   // show, are the decisions being assessed.
+   linearConstruct: [`Use each equation to find two points on its line, and type them or plot them on the graph (click or tap it, or ${PLANE_KEYS}).`, 'Look at your two lines: decide how many solutions the system has.', 'If they cross, read the crossing point and enter it, then check your graph.'],
+-  inequalities: ['Substitute the purple point into every inequality.', 'Pick your own point from well inside the green overlap.', 'Enter both answers, then check.'],
++  inequalities: ['Substitute the point you are asked about into every inequality.', 'Pick your own point from well inside the overlap of the shading.', 'Enter both answers, then check.'],
+   // The process only. Which style a symbol needs and which side to shade are
+   // the decisions being assessed; they stay in the recorded hints.
+   inequalitiesConstruct: [`Find two points on each boundary line, and type them or plot them on the graph (click or tap it, or ${PLANE_KEYS}).`, 'Decide whether each boundary is solid or dashed.', 'Decide which side of each boundary to shade, then check your graph.'],
+diff --git a/tests/browser/accessibility/scenes.mjs b/tests/browser/accessibility/scenes.mjs
+index a67c27e173..6458933e43 100644
+--- a/tests/browser/accessibility/scenes.mjs
++++ b/tests/browser/accessibility/scenes.mjs
+@@ -19,7 +19,7 @@
+  *
+  * NOT COVERED lists what the sweep cannot open with synthetic data, and why.
+  */
+-import { SCREENS } from '../accessibilityCertification.mjs';
++import { SCREENS, SIGN_IN_SCREEN } from '../accessibilityCertification.mjs';
+ import { NEW_TEACHER_VIEW_SCREENS, openTeacherApp, TEACHER_SCREENS } from '../accessibilityTeacherScreens.mjs';
+ import { TOOL_CATALOG } from '../../../src/tools/toolCatalog.js';
+ 
+@@ -27,23 +27,8 @@ const STUDENT_ID = '910002';
+ const appPage = (origins, query) => `${origins.app}/tests/browser/teacherWorkflow/index.html?reset=1${query}`;
+ 
+ // ---------------------------------------------------------------- sign-in
+-const signIn = {
+-  id: 'sign-in',
+-  group: 'student',
+-  core: true,
+-  harness: 'app',
+-  open: async (page, origins) => {
+-    await page.goto(appPage(origins, '&signedOut=1'), { timeout: 180_000 });
+-    await page.getByRole('button', { name: /^Sign in$/ }).first().waitFor({ timeout: 180_000 });
+-  },
+-  scenes: [
+-    { id: 'student', run: async (page) => { await page.waitForTimeout(600); } },
+-    { id: 'teacher', run: async (page) => {
+-      await page.getByRole('button', { name: /I'm a teacher/ }).first().click();
+-      await page.waitForTimeout(800);
+-    } },
+-  ],
+-};
++// The certification's own screen (accessibilityCertification.mjs SIGN_IN_SCREEN), in the student group.
++const signIn = { ...SIGN_IN_SCREEN, group: 'student', core: true };
+ 
+ // ------------------------------------------------ the student's other pages
+ const openStudent = async (page, origins) => {
+diff --git a/tests/browser/accessibilityCertification.mjs b/tests/browser/accessibilityCertification.mjs
+index aa7b837aaa..34f133a79c 100644
+--- a/tests/browser/accessibilityCertification.mjs
++++ b/tests/browser/accessibilityCertification.mjs
+@@ -26,6 +26,8 @@
+  * THE SCREENS (SCREENS below; tests/platform/accessibilityCertificationContract
+  * pins all seven and both viewports):
+  *
++ *   sign-in
++ *       the same app, signed out: SIGN_IN_SCREEN below, in each state a person meets before they are in.
+  *   student-home, student-assignments, student-grades, my-math-path
+  *       the REAL App.jsx signed in as a synthetic student (the teacher-workflow
+  *       in-memory harness; firebase/* faked), opened from the student nav.
+@@ -375,10 +377,61 @@ export const EXAM_PRACTICE_CHIP_SCREEN = {
+   ],
+ };
+ 
++/*
++ * THE SIGN-IN SCREEN, where every student starts: the signed-out app, in each state a person meets before they are in.
++ * Audited by axe and walked by Tab, and replayed by the contrast review. Not one of SCREENS: the drivers that take that
++ * list (large text, names, landmarks) open a signed-in student. The hand-run sweep (accessibility/scenes.mjs) opens the
++ * same scenes. Not opened: the form that connects a Google account to a student, which needs an account the harness lacks.
++ */
++const signInAlert = async (page) => {
++  await page.getByRole('alert').first().waitFor({ timeout: 30_000 });
++  await page.waitForTimeout(600);
++};
++export const SIGN_IN_SCREEN = {
++  id: 'sign-in',
++  harness: 'app',
++  keyboard: true,
++  open: async (page, origins) => {
++    await page.goto(`${origins.app}/tests/browser/teacherWorkflow/index.html?reset=1&signedOut=1`, { timeout: 180_000 });
++    await page.getByRole('button', { name: /^Sign in$/ }).first().waitFor({ timeout: 180_000 });
++  },
++  scenes: [
++    { id: 'student', run: async (page) => { await page.waitForTimeout(600); } },
++    { id: 'refused', run: async (page) => {
++      await page.locator('input[name="studentId"]').fill('910002');
++      await page.locator('input[name="passcode"]').fill('1234');
++      await page.getByRole('button', { name: /^Sign in$/ }).first().click();
++      await signInAlert(page);
++    } },
++    { id: 'first-time', run: async (page) => {
++      await page.getByRole('button', { name: 'First time here?' }).click();
++      await page.locator('input[name="classCode"]').waitFor({ timeout: 30_000 });
++      await page.waitForTimeout(600);
++    } },
++    { id: 'pins-differ', run: async (page) => {
++      await page.locator('input[name="classCode"]').fill('K7M4QP');
++      await page.locator('input[name="passcode"]').fill('4821');
++      await page.locator('input[name="confirmPasscode"]').fill('4822');
++      await page.getByRole('button', { name: 'Set my PIN and sign in' }).click();
++      await signInAlert(page);
++    } },
++    { id: 'teacher', run: async (page) => {
++      await page.getByRole('button', { name: "I'm a teacher" }).click();
++      await page.getByRole('button', { name: 'Use email and password instead' }).waitFor({ timeout: 30_000 });
++      await page.waitForTimeout(600);
++    } },
++    { id: 'teacher-email', run: async (page) => {
++      await page.getByRole('button', { name: 'Use email and password instead' }).click();
++      await page.locator('input[name="email"]').waitFor({ timeout: 30_000 });
++      await page.waitForTimeout(600);
++    } },
++  ],
++};
++
+ // The Math Tools Lab's other 24 tools are certified too (accessibilityTeacherScreens.mjs MATH_TOOLS_LAB_SCREEN), and the
+ // Work Views its tools open (MATH_TOOLS_LAB_WORK_VIEW_SCREEN), in a CI job of their own: see screensToRun. So is the new
+ // teacher view (NEW_TEACHER_VIEW_SCREENS), its Home, every screen of its places and its chrome, in a job of its own too.
+-export const CERTIFIED_SCREENS = [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS];
++export const CERTIFIED_SCREENS = [SIGN_IN_SCREEN, ...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS];
+ 
+ /*
+  * The screens a run audits. ONLY=<id>[,<id>] names them. A run that names none audits every certified screen but those
+diff --git a/tests/browser/accessibilityLessonNotesPdf.html b/tests/browser/accessibilityLessonNotesPdf.html
+new file mode 100644
+index 0000000000..02864c7d20
+--- /dev/null
++++ b/tests/browser/accessibilityLessonNotesPdf.html
+@@ -0,0 +1,11 @@
++<!doctype html>
++<html lang="en">
++  <head><meta charset="utf-8" /><title>Lesson notes PDF</title></head>
++  <body>
++    <script type="module">
++      import { blobToBase64, generateLessonNotesPdfBlob } from '/src/platform/resources/lessonNotesPdf.js';
++
++      window.lessonNotesPdf = async (input) => blobToBase64((await generateLessonNotesPdfBlob(input)).blob);
++    </script>
++  </body>
++</html>
+diff --git a/tests/browser/accessibilityLessonNotesPdf.mjs b/tests/browser/accessibilityLessonNotesPdf.mjs
+new file mode 100644
+index 0000000000..0486da3aad
+--- /dev/null
++++ b/tests/browser/accessibilityLessonNotesPdf.mjs
+@@ -0,0 +1,68 @@
++/*
++ * THE LESSON-NOTES PDF CAN BE READ, AND NOT ONLY SEEN (WCAG 2.1 1.1.1, 1.3.1, 1.3.2, 2.4.2, 3.1.1, 1.4.3).
++ *
++ * It was a picture of each page: a screen reader opened it and found nothing. This makes the notes as the teacher's
++ * browser does, and reads the PDF back as a reader does, down its structure tree: its title and language, headings,
++ * paragraphs, lists and formulas, in the order the page shows them, across both pages. The footer, which repeats, is
++ * not in the tree; its text is 4.5:1 or more.
++ *
++ *   AUDIT_ORIGIN (default http://127.0.0.1:5199), PLAYWRIGHT_MODULE / CHROMIUM_PATH as the certification.
++ */
++import assert from 'node:assert/strict';
++import { outlineLines, pdfOutline } from '../platform/helpers/pdfOutline.mjs';
++
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = {};
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++
++const LONG = 'Graph each line by plotting the y-intercept, then use the slope to find a second point. '.repeat(2).trim();
++const NOTES = {
++  title: 'Slope & Intercept', subtitle: 'Algebra I', targetPages: 2, learningGoal: 'Write the equation of a line.',
++  sections: [
++    { heading: 'What slope tells you', content: ['Slope is “rise over run”.'], bullets: ['Positive: the line goes up.', 'x² ≤ 9'], equations: ['m=\\frac{y_2-y_1}{x_2-x_1}'], callout: 'Watch out for the sign.' },
++    { heading: 'From two points', content: [], workedExample: { problem: 'Through (2, 3) and (4, 7).', steps: ['Slope: 2.', 'So b = −1.'], answerLatex: 'y=2x-1' } },
++    { heading: 'Practice', content: Array(12).fill(LONG) },
++    { heading: 'On the second page', content: Array(6).fill(LONG) },
++  ],
++};
++const EXPECTED = [
++  'P MathMaster Student Notes', 'H1 Slope & Intercept', 'P Algebra I', 'P Learning goal: Write the equation of a line.',
++  'H2 What slope tells you', 'P Slope is “rise over run”.',
++  'L', '  LI', '    Lbl •', '    LBody Positive: the line goes up.', '  LI', '    Lbl •', '    LBody x² ≤ 9',
++  'Formula m equals the fraction y sub 2 minus y sub 1 over x sub 2 minus x sub 1 end fraction', 'P Watch out for the sign.',
++  'H2 From two points', 'H3 Worked Example', 'P Through (2, 3) and (4, 7).',
++  'L', '  LI', '    Lbl 1.', '    LBody Slope: 2.', '  LI', '    Lbl 2.', '    LBody So b = −1.',
++  'P Result:', '  Formula y equals 2x minus 1',
++  'H2 Practice', ...Array(12).fill(`P ${LONG}`), 'H2 On the second page', ...Array(6).fill(`P ${LONG}`),
++];
++
++const luminance = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
++  .reduce((sum, v, index) => sum + v * [0.2126, 0.7152, 0.0722][index], 0);
++
++const browser = await chromium.launch(launch);
++let failed = 0;
++const check = (name, run) => {
++  try { run(); console.log(`ok   ${name}`); } catch (error) { failed += 1; console.log(`FAIL ${name}\n     ${error.message.slice(0, 1200)}`); }
++};
++try {
++  const page = await browser.newPage();
++  await page.goto(`${origin}/tests/browser/accessibilityLessonNotesPdf.html`, { timeout: 180_000 });
++  await page.waitForFunction(() => window.lessonNotesPdf, null, { timeout: 180_000 });
++  await page.evaluate(() => {
++    // The footer's colour, read off the page the picture is taken of, which is gone once the PDF is made.
++    new MutationObserver(() => { const footer = document.querySelector('footer'); if (footer) window.footerColour = getComputedStyle(footer).color; })
++      .observe(document.body, { childList: true, subtree: true });
++  });
++  const pdf = Buffer.from(await page.evaluate((notesPdf) => window.lessonNotesPdf({ assignment: { title: 'Lesson 3' }, notesPdf }), NOTES), 'base64');
++  const read = pdfOutline(pdf);
++  check('the PDF names itself and its language (2.4.2, 3.1.1)', () => assert.deepEqual([read.title, read.language, read.marked], ['Slope & Intercept', 'en-US', true]));
++  check('its text is there, in reading order, each part as what it is (1.1.1, 1.3.1, 1.3.2)', () => assert.deepEqual(outlineLines(read.tree), EXPECTED));
++  const footer = (await page.evaluate(() => window.footerColour)).match(/\d+/g).slice(0, 3).map(Number);
++  check('its footer is 4.5:1 or more on the page (1.4.3)', () => assert.ok(1.05 / (luminance(footer) + 0.05) >= 4.5, `rgb(${footer}) is ${(1.05 / (luminance(footer) + 0.05)).toFixed(2)}:1`));
++} finally {
++  await browser.close();
++}
++if (failed) process.exitCode = 1;
++else console.log('accessibilityLessonNotesPdf: all checks passed');
+diff --git a/tests/browser/accessibilityReportGaps.mjs b/tests/browser/accessibilityReportGaps.mjs
+new file mode 100644
+index 0000000000..d09b32d34f
+--- /dev/null
++++ b/tests/browser/accessibilityReportGaps.mjs
+@@ -0,0 +1,106 @@
++/*
++ * GAPS OUR OWN ACCESSIBILITY REPORT NAMED, OR MISSED (docs/accessibility/VPAT_2.5_WCAG_MathMaster.md), closed and held.
++ *
++ *   2.5.3  a control's spoken name starts with the words it shows: "Combine with another account" (Accounts)
++ *   2.2.2  a mark that blinks on its own stops within five seconds: Live Challenge's status dot, read on the
++ *          teacher's round (the student's screens draw it by the same rule)
++ *   1.4.1, 1.3.3, 3.3.1  the area model says which cells are wrong in words, and to a screen reader, not by red alone
++ *
++ *   TEACHER_HARNESS_ORIGIN (default http://127.0.0.1:5188), AUDIT_ORIGIN (default http://127.0.0.1:5199),
++ *   PLAYWRIGHT_MODULE / CHROMIUM_PATH as the certification.
++ */
++import assert from 'node:assert/strict';
++import { newScreenContext } from './accessibilityCertification.mjs';
++import { TEACHER_SCREENS } from './accessibilityTeacherScreens.mjs';
++
++const origins = {
++  app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188',
++  audit: process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199',
++};
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = {};
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const onScene = async (screens, screenId, sceneIds, run) => {
++  const screen = screens.find((entry) => entry.id === screenId);
++  const context = await newScreenContext(browser, screen, { viewport: { width: 1366, height: 768 }, reducedMotion: 'no-preference' });
++  try {
++    const page = await context.newPage();
++    if (screen.open) await screen.open(page, origins);
++    let first = true;
++    for (const id of sceneIds) {
++      await screen.scenes.find((scene) => scene.id === id).run(page, origins, { first });
++      first = false;
++    }
++    return await run(page);
++  } finally {
++    await context.close();
++  }
++};
++
++const stillBlinking = async (page) => {
++  const blinking = () => page.evaluate(() => document.getAnimations()
++    .filter((animation) => animation.animationName === 'mmShellPulse' && animation.playState === 'running').length);
++  const drawn = await page.locator('.mm-shell-pulse').count();
++  await page.waitForTimeout(5000);
++  return { drawn, after5s: await blinking() };
++};
++const blinkStops = ({ drawn, after5s }) => {
++  assert.ok(drawn > 0, 'the screen draws the mark this reads');
++  assert.equal(after5s, 0, `${after5s} mark(s) still blink after five seconds`);
++};
++
++const CASES = {
++  'Accounts: "Combine with another account" is said as it is shown (2.5.3)': () => onScene(TEACHER_SCREENS, 'teacher-admin', ['accounts'], async (page) => {
++    await page.getByRole('button', { name: /^Combine/ }).first().waitFor({ timeout: 60_000 });
++    const names = await page.getByRole('button', { name: /^Combine/ }).evaluateAll((buttons) => buttons.map((button) => ({
++      shown: button.innerText.replace(/…$/, '').trim(), said: button.getAttribute('aria-label') || button.innerText,
++    })));
++    assert.ok(names.length > 1, 'the accounts are listed');
++    for (const { shown, said } of names) assert.ok(said.startsWith(shown), `it shows "${shown}" and is called "${said}"`);
++    assert.equal(new Set(names.map(({ said }) => said)).size, names.length, 'and each still names its student');
++  }),
++  'Live Challenge, the teacher\'s round: the status dot stops blinking (2.2.2)': () => onScene(TEACHER_SCREENS, 'teacher-live-challenge', ['setup', 'lobby', 'round'], async (page) => blinkStops(await stillBlinking(page))),
++  'The area model says which cells are wrong, in words and to a screen reader (1.4.1, 1.3.3, 3.3.1)': async () => {
++    const spec = { mode: 'multiplyArea', leftFactor: 'x + 2', rightFactor: 'x + 3', prompt: 'Multiply.' };
++    const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
++    try {
++      const page = await context.newPage();
++      await page.goto(`${origins.audit}/tests/browser/keyboardSweep.html?tool=polynomialWorkshop&spec=${encodeURIComponent(JSON.stringify(spec))}`, { timeout: 180_000 });
++      const box = (name) => page.locator(`math-field[aria-label^="${name}"]`).first();
++      await box('Row 1, column 1').waitFor({ timeout: 180_000 });
++      const typed = { 'Row 1, column 1': 'x^2', 'Row 1, column 2': '3', 'Row 2, column 1': '2x', 'Row 2, column 2': '5', 'Product in simplest form': 'x' };
++      const submit = async (values) => {
++        for (const [name, value] of Object.entries(values)) {
++          await box(name).evaluate((field, text) => { field.setValue(text); field.dispatchEvent(new Event('input', { bubbles: true })); }, value);
++        }
++        await page.getByRole('button', { name: /^Submit/ }).first().click();
++        await page.getByText(/multiply the signs and the numbers/).first().waitFor({ timeout: 30_000 });
++      };
++      await submit(Object.fromEntries(Object.keys(typed).map((name) => [name, '7'])));
++      assert.match(await page.locator('body').innerText(), /Check every cell: multiply/, 'four wrong cells of four are not listed one by one');
++      await submit(typed);
++      assert.match(await page.locator('body').innerText(), /Check row 1, column 2; row 2, column 2: multiply/);
++      const invalid = await page.locator('math-field[aria-invalid="true"]').evaluateAll((fields) => fields.map((field) => field.getAttribute('aria-label').split(':')[0]));
++      assert.deepEqual(invalid, ['Row 1, column 2', 'Row 2, column 2', 'Product in simplest form']);
++    } finally {
++      await context.close();
++    }
++  },
++};
++
++let failed = 0;
++for (const [name, run] of Object.entries(CASES)) {
++  try {
++    await run();
++    console.log(`ok   ${name}`);
++  } catch (error) {
++    failed += 1;
++    console.log(`FAIL ${name}\n     ${error.message.split('\n').slice(0, 6).join('\n     ')}`);
++  }
++}
++await browser.close();
++if (failed) process.exitCode = 1;
++else console.log('accessibilityReportGaps: all checks passed');
+diff --git a/tests/browser/studentShellLargeText.mjs b/tests/browser/studentShellLargeText.mjs
+index 250ce9db02..475ab72f4d 100644
+--- a/tests/browser/studentShellLargeText.mjs
++++ b/tests/browser/studentShellLargeText.mjs
+@@ -59,7 +59,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync } from 'node:fs';
+-import { LIVE_CHALLENGE_ROUND_SCREENS, SCREENS, sceneLabel, newScreenContext } from './accessibilityCertification.mjs';
++import { LIVE_CHALLENGE_ROUND_SCREENS, SCREENS, SIGN_IN_SCREEN, sceneLabel, newScreenContext } from './accessibilityCertification.mjs';
+ import { MATH_TOOLS_LAB_WORK_VIEW_TOOLS, TEACHER_SCREENS, openLabWorkView, openTeacherApp } from './accessibilityTeacherScreens.mjs';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ import { collectTargetBoxes, smallTargetsOf } from './support/targetSize.mjs';
+@@ -282,6 +282,7 @@ const REGISTRY_TOOLS = (() => {
+ const REGISTRY_QUESTION_IDS = { expressionMeaning: 'preview-expression-meaning', matrixLab: 'preview-matrix-lab' };
+ 
+ export const LARGE_TEXT_SCREENS = [
++  SIGN_IN_SCREEN,
+   ...SCREENS,
+   // A Graph Feature Rush round and a Graph the Line round, opened as the live-challenge screen opens, on the school's
+   // clock (accessibilityCertification.mjs LIVE_CHALLENGE_ROUND_SCREENS, which the forced-colours walk reads too).
+diff --git a/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
+index 7ec6fd66de..6a78746e1e 100644
+--- a/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
++++ b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
+@@ -47,7 +47,7 @@ for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]
+   await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
+   await page.getByRole('heading', { name: 'MathMaster Administration' }).waitFor({ timeout: 60000 });
+   await page.getByRole('button', { name: 'Accounts & sign-in' }).or(page.getByRole('tab', { name: 'Accounts & sign-in' })).first().click();
+-  const button = page.getByRole('button', { name: /^Combine .* with another account$/ }).first();
++  const button = page.getByRole('button', { name: /^Combine with another account: ./ }).first();
+   await button.waitFor({ timeout: 60000 });
+   await button.click();
+   const dialog = page.getByRole('dialog');
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 887ed83f50..4609e7d621 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -468,6 +468,9 @@ const handlers = {
+       replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
+     };
+   },
++  // Signed out (?signedOut=1): the school has no PINs, so every one typed is refused, in the server's own words
++  // (functions/accountsFunctions.js studentSignIn, the first miss).
++  studentSignIn: () => { throw callableError('permission-denied', 'That student ID and PIN do not match. 7 attempts left before a short lockout.'); },
+   // ?serverAdmin=1: the server names the administrator while the sign-in's labels do not show it yet.
+   resolveSignedInRole: () => ({
+     role: 'teacher',
+diff --git a/tests/browser/teacherWorkflow/staarModeJourneys.mjs b/tests/browser/teacherWorkflow/staarModeJourneys.mjs
+index 429dcb1b85..6b08683a39 100644
+--- a/tests/browser/teacherWorkflow/staarModeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/staarModeJourneys.mjs
+@@ -400,6 +400,8 @@ for (const device of DEVICES) {
+     for (const [number, name] of [[3, 'graph-line'], [4, 'graph-system'], [5, 'inequalities']]) {
+       await page.locator(`${SHELL} .staar-items-button`).click();
+       await page.locator(`${SHELL} .staar-items-strip [data-staar-item="${number}"]`).click();
++      // The question before it has a plane too: this question's is looked for once this question is on screen.
++      await page.locator(`${SHELL} .staar-badge`).filter({ hasText: new RegExp(`${number}$`) }).waitFor({ timeout: 60_000 });
+       const plane = page.locator(`${SHELL} svg[data-mm-plane]`).first();
+       await plane.waitFor({ timeout: 60_000 }).catch(() => {});
+       await page.waitForTimeout(700);
+diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
+index 6f603d4361..bc374d583a 100644
+--- a/tests/platform/accessibilityCertificationContract.test.mjs
++++ b/tests/platform/accessibilityCertificationContract.test.mjs
+@@ -9,12 +9,13 @@ import { region, executableSource } from './helpers/sourceContract.mjs';
+ 
+ const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
+ import {
+-  CERTIFIED_SCREENS, EXAM_PRACTICE_CHIP_SCREEN, SCREENS, STUBBED_PROBE, VIEWPORTS, newScreenContext, runScope, sceneLabel, sceneScope, screensToRun,
++  CERTIFIED_SCREENS, EXAM_PRACTICE_CHIP_SCREEN, SCREENS, SIGN_IN_SCREEN, STUBBED_PROBE, VIEWPORTS, newScreenContext, runScope, sceneLabel, sceneScope, screensToRun,
+   servesStubbedServices,
+ } from '../browser/accessibilityCertification.mjs';
+ import {
+   MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_TOOLS, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_TOOLS, NEW_TEACHER_VIEW_SCREENS, TEACHER_SCREENS,
+ } from '../browser/accessibilityTeacherScreens.mjs';
++import { SWEEP_SCREENS } from '../browser/accessibility/scenes.mjs';
+ import { TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
+ import { TOOL_CATALOG } from '../../src/tools/toolCatalog.js';
+ import { WORK_VIEW_INVENTORY } from '../../src/tools/workViewInventory.js';
+@@ -46,6 +47,19 @@ test('all seven student screens are certified, each with at least one driven sce
+   assert.ok(SCREENS.find((screen) => screen.id === 'secure-exam').scenes.some((scene) => scene.id === 'question'));
+ });
+ 
++// Every student starts at the sign-in screen, and only the hand-run sweep opened it (2026-12-23).
++test('the sign-in screen is certified in each of its states, by axe, by Tab, at large text, and in the hand-run sweep', () => {
++  assert.ok(screensToRun(new Set()).includes(SIGN_IN_SCREEN), 'a run that names no screen audits it');
++  assert.deepEqual(SIGN_IN_SCREEN.scenes.map((scene) => scene.id), ['student', 'refused', 'first-time', 'pins-differ', 'teacher', 'teacher-email']);
++  for (const scene of SIGN_IN_SCREEN.scenes) {
++    assert.equal(typeof scene.run, 'function', `${sceneLabel(SIGN_IN_SCREEN, scene)} has a driver`);
++    assert.equal(sceneScope(SIGN_IN_SCREEN, scene).keyboard, true, `${sceneLabel(SIGN_IN_SCREEN, scene)} is walked by Tab`);
++  }
++  // Read as text: importing that driver runs it.
++  assert.match(region(read('tests/browser/studentShellLargeText.mjs'), 'export const LARGE_TEXT_SCREENS = [', '\n];', 'the large-text screens'), /^  SIGN_IN_SCREEN,$/m, 'and measured at 200% text, at 320px and with text spacing');
++  assert.equal(SWEEP_SCREENS.find((screen) => screen.id === 'sign-in').scenes, SIGN_IN_SCREEN.scenes, 'the hand-run sweep opens the same scenes');
++});
++
+ // AX17: a math box's placeholder was 1.66:1 and no scene had a box that showed
+ // one. The scene must keep waiting for the placeholder it audits.
+ // THE EXAM-PRACTICE CHIP (student-a11y-2). On a phone held upright its white text was painted dark blue over
+@@ -147,7 +161,8 @@ test('the teacher screens are audited next to the student ones, each scene drive
+   // The run audits the student list, the exam-practice chip's screen (audited, but kept out of the large-text
+   // runs: see its own test), the teacher list, the Math Tools Lab's other tools and its Work Views (see theirs), the
+   // new teacher view (2026-12-10, the lead's decision: see its test), and nothing else.
+-  assert.deepEqual(CERTIFIED_SCREENS, [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS]);
++  // Before them all, the sign-in screen (its own test).
++  assert.deepEqual(CERTIFIED_SCREENS, [SIGN_IN_SCREEN, ...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS]);
+ });
+ 
+ // THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci). Axe and the contrast review saw only the Lab's first tool. Each
+diff --git a/tests/platform/helpers/pdfOutline.mjs b/tests/platform/helpers/pdfOutline.mjs
+new file mode 100644
+index 0000000000..36bb8b8ab3
+--- /dev/null
++++ b/tests/platform/helpers/pdfOutline.mjs
+@@ -0,0 +1,80 @@
++/*
++ * What a reader that follows a PDF's structure tree is given (src/platform/resources/taggedPdf.js): the tree walked
++ * from the catalog, each element with the text its marked content holds. Reads only that writer's PDFs (objects in the
++ * open, streams uncompressed), and through the cross-reference table, so a wrong offset is a failure here too.
++ */
++const latin = (bytes) => Buffer.from(bytes).toString('latin1');
++const utf16 = (hex) => hex.match(/.{4}/g).map((unit) => String.fromCharCode(parseInt(unit, 16))).join('');
++
++export const pdfOutline = (bytes) => {
++  const file = latin(bytes);
++  const start = Number(file.match(/startxref\n(\d+)\n%%EOF$/)?.[1]);
++  const table = file.slice(start).match(/^xref\n0 (\d+)\n([\s\S]*?)trailer\n<<([\s\S]*?)>>/);
++  if (!table) throw new Error('the PDF has no cross-reference table where it says');
++  const offsets = table[2].trim().split('\n').map((line) => Number(line.slice(0, 10)));
++  const object = (id) => {
++    const text = file.slice(offsets[id], file.indexOf('\nendobj', offsets[id]));
++    if (!text.startsWith(`${id} 0 obj\n`)) throw new Error(`object ${id} is not at its offset`);
++    return text;
++  };
++  const ref = (text, key) => Number(text.match(new RegExp(`/${key} (\\d+) 0 R`))?.[1]) || null;
++  const said = (text, key) => { const hex = text.match(new RegExp(`/${key} <feff([0-9a-f]*)>`))?.[1]; return hex ? utf16(hex) : null; };
++  const catalog = object(ref(table[3], 'Root'));
++  const infoId = ref(table[3], 'Info');
++  const result = {
++    title: infoId ? said(object(infoId), 'Title') : null,
++    language: catalog.match(/\/Lang \(([^)]*)\)/)?.[1] || null,
++    marked: /\/Marked true/.test(catalog),
++    tree: [],
++    artifacts: 0,
++  };
++  const structure = ref(catalog, 'StructTreeRoot');
++  if (!structure) return result;
++  // A character is read as a reader does: its code in the page, through the font's map to Unicode.
++  const letters = new Map();
++  const contents = new Map();
++  const contentOf = (pageId) => {
++    if (!contents.has(pageId)) {
++      const font = object(ref(object(pageId), 'F1'));
++      const drawn = object(ref(object(Number(font.match(/\/DescendantFonts \[(\d+) 0 R\]/)[1])), 'FontDescriptor'));
++      if (!object(ref(drawn, 'FontFile2')).includes('stream\n\x00\x01\x00\x00')) throw new Error('the font is not in the file');
++      for (const [, code, hex] of object(ref(font, 'ToUnicode')).matchAll(/^<([0-9a-f]{4})> <([0-9a-f]+)>$/gm)) letters.set(code, utf16(hex));
++      const content = object(ref(object(pageId), 'Contents'));
++      result.artifacts += (content.match(/\/Artifact BMC/g) || []).length;
++      const marks = new Map([...content.matchAll(/<< \/MCID (\d+) >> BDC\n([\s\S]*?)EMC/g)].map(([, mark, words]) => {
++        if (!/\n3 Tr\n/.test(words)) throw new Error(`mark ${mark} is drawn over the picture`);
++        return [mark, [...words.matchAll(/<([0-9a-f]*)> Tj/g)].map(([, hex]) => hex.match(/.{4}/g).map((code) => letters.get(code)).join('')).join('').trim()];
++      }));
++      contents.set(pageId, marks);
++    }
++    return contents.get(pageId);
++  };
++  // A page's mark leads back to its element through the parent tree: how a reader goes from a place on the page.
++  const parentTree = new Map([...object(ref(object(structure), 'ParentTree')).matchAll(/(\d+) \[([^\]]*)\]/g)]
++    .map(([, key, ids]) => [key, ids.split(' 0 R').map((id) => Number(id)).slice(0, -1)]));
++  const checkWayBack = (id, pageId, mark) => {
++    const back = parentTree.get(object(pageId).match(/\/StructParents (\d+)/)[1])?.[Number(mark)];
++    if (back !== id) throw new Error(`mark ${mark} of page object ${pageId} leads back to ${back}, not to its element ${id}`);
++  };
++  const read = (id) => {
++    const text = object(id);
++    const kids = text.match(/\/K \[([^\]]*)\]/)[1];
++    const node = { tag: text.match(/\/S \/(\w+)/)[1], text: '', children: [] };
++    if (said(text, 'Alt')) node.alt = said(text, 'Alt');
++    for (const [kid, target] of kids.matchAll(/(\d+)(?: 0 R)?/g)) {
++      if (kid.endsWith('R')) node.children.push(read(Number(target)));
++      else {
++        checkWayBack(id, ref(text, 'Pg'), target);
++        node.text += contentOf(ref(text, 'Pg')).get(target);
++      }
++    }
++    return node;
++  };
++  result.tree = read(Number(object(structure).match(/\/K (\d+) 0 R/)[1])).children;
++  return result;
++};
++
++/** The tree as one line per element, indented by depth: `H2 What slope tells you`. */
++export const outlineLines = (tree, depth = 0) => tree.flatMap((node) => [
++  `${'  '.repeat(depth)}${node.tag}${node.text ? ` ${node.text}` : ''}`, ...outlineLines(node.children, depth + 1),
++]);
+diff --git a/tests/platform/marksStopBlinking.test.mjs b/tests/platform/marksStopBlinking.test.mjs
+new file mode 100644
+index 0000000000..a86efc61d5
+--- /dev/null
++++ b/tests/platform/marksStopBlinking.test.mjs
+@@ -0,0 +1,27 @@
++// WCAG 2.1 2.2.2: what blinks or pulses on its own for more than five seconds needs a way to stop it. Nothing of ours
++// has one, so nothing of ours pulses without end (2026-12-23: eight marks did).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++
++const root = new URL('../../src/', import.meta.url);
++// Shown only while something loads, and the caret of a text box: neither is content beside other content.
++const ALLOWED = ['LoginScreen.css mm-auth-spin', 'components/calculator/graphing/graphingCalculator.css gc-blink'];
++const files = readdirSync(root, { recursive: true }).filter((file) => /\.(css|jsx?)$/.test(file));
++const animations = files.flatMap((file) => [...readFileSync(new URL(file, root), 'utf8')
++  .matchAll(/([\w-]+) (\d*\.?\d+)(m?s)\b([^;'"`\n]*)/g)]
++  .filter(([, name]) => /pulse|blink|spin|flash|bump/i.test(name))
++  .map(([, name, time, unit, rest]) => ({ at: `${file} ${name}`, seconds: Number(time) / (unit === 'ms' ? 1000 : 1), rest })));
++
++test('nothing pulses without end', () => {
++  assert.ok(animations.length >= 8, `${animations.length} read`);
++  assert.deepEqual(animations.filter(({ at, rest }) => /\binfinite\b/.test(rest) && !ALLOWED.includes(at)).map(({ at }) => at), []);
++  const endless = files.filter((file) => /animation[^;\n]*\binfinite\b|iterations:\s*Infinity/.test(readFileSync(new URL(file, root), 'utf8')));
++  assert.deepEqual(endless.sort(), ALLOWED.map((entry) => entry.split(' ')[0]).sort());
++});
++
++test('and each that repeats is done within five seconds', () => {
++  const long = animations.map(({ at, seconds, rest }) => ({ at, total: seconds * Number(rest.match(/(?:^|\s)(\d+)(?=\s|$)/)?.[1] || 1) }))
++    .filter(({ total }) => total > 5);
++  assert.deepEqual(long, []);
++});
+diff --git a/tests/platform/taggedPdf.test.mjs b/tests/platform/taggedPdf.test.mjs
+new file mode 100644
+index 0000000000..89af2da463
+--- /dev/null
++++ b/tests/platform/taggedPdf.test.mjs
+@@ -0,0 +1,45 @@
++// The lesson-notes PDF was a picture of each page and nothing else (WCAG 2.1 1.1.1, 1.3.1, 1.3.2). The writer that puts
++// the page's text under the picture, in a structure tree. tests/browser/accessibilityLessonNotesPdf.mjs makes the real notes.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { buildTaggedPdf } from '../../src/platform/resources/taggedPdf.js';
++import { outlineLines, pdfOutline } from './helpers/pdfOutline.mjs';
++
++const line = (text, bottom = 100) => ({ text, left: 56, right: 300, bottom, height: 20 });
++const leaf = (tag, text) => ({ tag, lines: [line(text)], children: [] });
++const picture = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x0a, 0x65, 0xff, 0xd9]);
++const page = (text) => ({ width: 1632, height: 2112, bytes: picture, text });
++
++test('a tagged PDF gives its text in reading order, across pages, each part as what it is', () => {
++  const pdf = buildTaggedPdf({
++    title: 'Líneas (y = mx + b) & “más”',
++    pages: [
++      page([leaf('H1', 'Slope'), leaf('P', 'A line with x² ≤ 9 \\ (so) 𝑥'), { tag: 'L', lines: [], children: [{ tag: 'LI', lines: [], children: [leaf('Lbl', '1. '), leaf('LBody', 'Subtract.')] }] }]),
++      page([leaf('H2', 'More'), { ...leaf('Formula', 'y equals 2x'), words: 'y equals 2x' }]),
++    ],
++  });
++  const read = pdfOutline(pdf);
++  assert.deepEqual(outlineLines(read.tree), ['H1 Slope', 'P A line with x² ≤ 9 \\ (so) 𝑥', 'L', '  LI', '    Lbl 1.', '    LBody Subtract.', 'H2 More', 'Formula y equals 2x']);
++  assert.equal(read.tree.at(-1).alt, 'y equals 2x');
++  assert.equal(read.title, 'Líneas (y = mx + b) & “más”');
++  assert.equal(read.language, 'en-US');
++  assert.equal(read.marked, true);
++  assert.equal(read.artifacts, 2, 'the picture of each page is marked as decoration, so it is not read beside its text');
++});
++
++test('the picture is kept as it was given, once a page', () => {
++  const pdf = Buffer.from(buildTaggedPdf({ title: 'Notes', pages: [page([]), page([])] }));
++  assert.equal(pdf.toString('latin1').split(Buffer.from(picture).toString('latin1')).length - 1, 2);
++  assert.deepEqual(pdfOutline(pdf).tree, []);
++});
++
++test('each line lies where the picture shows it: high on the page is high in the PDF', () => {
++  const pdf = Buffer.from(buildTaggedPdf({ title: 'Notes', pages: [page([{ tag: 'P', lines: [line('top', 100), line('bottom', 1000)], children: [] }])] })).toString('latin1');
++  const [top, bottom] = [...pdf.matchAll(/1 0 0 1 (\S+) (\S+) Tm/g)].map(([, x, y]) => [Number(x), Number(y)]);
++  // 1056 px of page are 792 points, counted from the foot; a baseline is a little above its line's lower edge.
++  for (const [[x, y], edge] of [[top, 100], [bottom, 1000]]) {
++    const foot = 792 - edge * 0.75;
++    assert.equal(x, 42);
++    assert.ok(y >= foot && y < foot + 15, `a line ending at ${edge}px has its baseline at ${y}, expected just above ${foot}`);
++  }
++});
+diff --git a/tests/platform/toolWordsNameNoColourAlone.test.mjs b/tests/platform/toolWordsNameNoColourAlone.test.mjs
+new file mode 100644
+index 0000000000..ad4ca5f8ab
+--- /dev/null
++++ b/tests/platform/toolWordsNameNoColourAlone.test.mjs
+@@ -0,0 +1,27 @@
++// WCAG 2.1 1.3.3: a tool's words do not send a student to a part of the figure by its colour alone. The accessibility
++// report said one tool did (Systems Workspace); Graphing 2 and the area model did too (2026-12-23).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readdirSync, readFileSync } from 'node:fs';
++
++const root = new URL('../../src/tools/', import.meta.url);
++const COLOUR_ALONE = /\b(?:red|green|blue|purple|orange|yellow|gr[ae]y)\s+(?:points?|cells?|overlap|region|area|shaded)\b/gi;
++// The point's coordinates follow at once, so the colour is not what names it.
++const ALSO_NAMED = /^purple point \$\{formatPoint\(/i;
++
++const spoken = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
++const found = (source) => [...spoken(source).matchAll(COLOUR_ALONE)]
++  .filter((match) => !ALSO_NAMED.test(spoken(source).slice(match.index)))
++  .map(([words]) => words);
++
++test('no tool names a point, a cell or a region by its colour alone', () => {
++  const files = readdirSync(root, { recursive: true }).filter((file) => /\.jsx?$/.test(file));
++  assert.ok(files.length > 100, `${files.length} tool files read`);
++  const named = files.flatMap((file) => found(readFileSync(new URL(file, root), 'utf8')).map((words) => `${file}: "${words}"`));
++  assert.deepEqual(named, []);
++});
++
++test('the check sees the words it is for', () => {
++  assert.deepEqual(found("'Check each red cell: multiply' // the green overlap"), ['red cell']);
++  assert.deepEqual(found('`Is the purple point ${formatPoint(x, y)} in it?`'), []);
++});

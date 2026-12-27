@@ -296,11 +296,13 @@ Main `df50a21a8` with the made-up school's files from the preview branch (`9e240
 
 ## READY ON MAIN
 
-Nothing yet. Q531 and Q532 are on main (#1014, Q558).
+Q531 and Q532 are on main (#1014, Q558).
+
+**The approved work of 23 and 24 December, five patches: READY.** Audit six: TAKE all five, 27 December, 17:06 UTC. Yeses: Q340 and Q400, Q353 and Q381, Q354 and Q393, Q287, Q431 (its functions release is a separate yes). Files, sha256 and trees for main `7205e19b49f0` and for the next main `54ecf00dcbd1`: `slice-patches/december-24/README.md`.
 
 ## Claim, 27 December 2026 (main `7205e19b49f0`)
 
-The approved work of #970, #971, #972, #947 and #987, cut again, as the integrator asked. Built; `slice-patches/december-24/README.md` has the numbers. The long checks are done; with audit six since 27 December.
+The approved work of #970, #971, #972, #947 and #987, cut again, as the integrator asked. Built; `slice-patches/december-24/README.md` has the numbers. The long checks are done; audit six: TAKE, 27 December.
 
 ## Claim, 27 December 2026 (next main `54ecf00dcb`)
 

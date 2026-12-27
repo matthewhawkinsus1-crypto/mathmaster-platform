@@ -41,3 +41,19 @@ Tried on rows 65, 66, 59, 39 and 30 in the lead's order (tree `75540ee679c3`): t
   - Review My Work: this machine's server refused two files from a linked package folder. With the folder allowed: clean.
   - The operand race, a nightly step: cut off by a 25-minute limit of the lane's own, no wrong result before it. Again in full, 200 runs: clean.
 - Not run: the other browser jobs.
+
+## Audit six, 27 December, 17:06 UTC: TAKE all five, nothing owed
+
+Its one condition, the operand race, was already clean.
+
+## On the next main, `54ecf00dcbd1`
+
+Files 1, 2 and 3 as they are; 4 and the server patch from `on-next-main/`. Each was cut again for one ledger record file, with both sides' records kept; no other added or removed line differs. Cut after the audit's reading.
+
+| Step | sha256 | Tree |
+| --- | --- | --- |
+| 1, 2, 3 | as above | `12ef87db035b`, `64a8448c3a0e`, `4182c1db6dc9` |
+| `on-next-main/4-ACCESSIBILITY-GAPS-947.patch` | `c301b4bbe203ffe9815d7c6294af40e42be230c3e6d574d0018e3abcc903355d` | `977187236621a38fe4ef119c7d867796d9c803fe` |
+| `on-next-main/SERVER-LAB-NAMED-BY-ITS-LESSON-987.patch` | `0f4fa1ed4df6b95b9727a757b010dbc8ea089684fdaf619e2856547b2a87bc89` | `df7571457e4d0f1e1938656d7e8bff3918fb90f5` by itself |
+
+Ledger 0 at each step. With all five and `after-release/STEP-KEPT-AS-THE-STUDENT-LEAVES.patch`: tree `6da5c28d6bd7`, ledger 0, 2,357 near tests, 0 fail. The whole unit suite and the browser jobs have not run on these trees.
