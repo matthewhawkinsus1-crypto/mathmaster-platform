@@ -77,6 +77,7 @@ standIn.exports = {
 };
 functionsRequire.cache[requestPath] = standIn;
 
+const { standInActiveRecordIdsForTest } = functionsRequire('./lib/oneKnownDistrict.js');
 const fns = functionsRequire('./index.js');
 const sectionEntry = functionsRequire('./classroomSectionEntry.js').cloudFunctions;
 const { initializeApp } = functionsRequire('firebase-admin/app');
@@ -630,7 +631,7 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
   for (const [name, { collection, param, record }] of Object.entries(STAMPS)) {
     // 'off': every switch off; 'as R1 shipped': stampNewWrites on alone of the two; 'one switch': the request's district
     // on alone; 'on': both; 'as shipped': R2, both on (with issueDistrictClaim and the settings dual write).
-    for (const [mode, switches] of [['off', SWITCHES_OFF], ['as R1 shipped', AS_R1_SHIPPED], ['one switch', { ...SWITCHES_OFF, requestDistrictFromAccount: true }], ['on', ON], ['as shipped', null]]) {
+    for (const [mode, switches] of [['off', SWITCHES_OFF], ['as R1 shipped', AS_R1_SHIPPED], ['one switch', { ...SWITCHES_OFF, requestDistrictFromAccount: true }], ['on', ON], ['as shipped', null], ['two known', null]]) {
       for (const [held, student] of [[undefined, 'stamp-student'], [B, 'stamp-student'], [UNKNOWN, 'stamp-student'], [undefined, 'stamp-student-no-class']]) {
         /* eslint-disable no-await-in-loop */
         await clearEmulator();
@@ -642,6 +643,8 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
         const id = collection === 'presence' ? student : `${name}-record`;
         await db.doc(`${collection}/${id}`).set({ ...record(student), ...(held === undefined ? {} : { [DISTRICT_FIELD]: held }) });
         const created = await db.doc(`${collection}/${id}`).get();
+        // A student in no class: the one known district's, until a second is known (functions/lib/oneKnownDistrict.js).
+        const restoreActive = standInActiveRecordIdsForTest(async () => (mode === 'two known' ? [A, B] : []));
         const restore = standInDistrictTenancyForTest(switches);
         observed = { ranAs: undefined };
         try {
@@ -649,6 +652,7 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
           assert.equal(observed.ranAs, undefined, `${name} ran under withRecordDistrict`);
         } finally {
           restore();
+          restoreActive();
           observed = null;
         }
         const after = await db.doc(`${collection}/${id}`).get();
@@ -660,7 +664,7 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
   const expected = {};
   for (const name of Object.keys(STAMPS)) {
     for (const mode of ['off', 'as R1 shipped', 'one switch']) Object.assign(expected, { [`${name} ${mode} none`]: 'none', [`${name} ${mode} B`]: 'B', [`${name} ${mode} unknown`]: 'unknown', [`${name} ${mode} none, no class`]: 'none' });
-    for (const mode of ['on', 'as shipped']) Object.assign(expected, { [`${name} ${mode} none`]: 'A', [`${name} ${mode} B`]: 'A', [`${name} ${mode} unknown`]: 'A', [`${name} ${mode} none, no class`]: 'none' });
+    for (const mode of ['on', 'as shipped', 'two known']) Object.assign(expected, { [`${name} ${mode} none`]: 'A', [`${name} ${mode} B`]: 'A', [`${name} ${mode} unknown`]: 'A', [`${name} ${mode} none, no class`]: mode === 'two known' ? 'none' : 'A' });
   }
   assert.deepEqual(outcomes, expected);
 });
