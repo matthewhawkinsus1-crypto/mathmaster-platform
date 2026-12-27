@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
-  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, onSnapshot, setDoc, setLogLevel, updateDoc, writeBatch,
+  collection, collectionGroup, deleteDoc, doc, documentId, getDoc, getDocs, onSnapshot, query, setDoc, setLogLevel, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../functions/shared/sharedSettingsDocs.mjs';
@@ -151,5 +151,11 @@ test('with the switch on, a copy that names a district inside it is refused, as 
 
 test('the copies are read one by one, never listed, even where nothing but the seven is there', async () => {
   await server(async (db) => { for (const name of ['policy', 'serverGrading', 'somethingElse']) await deleteDoc(doc(db, 'districts', DISTRICT_A, 'settings', name)); });
-  for (const make of [student, teacher, districtAdmin, root]) await assertFails(getDocs(collection(make(DISTRICT_A), 'districts', DISTRICT_A, 'settings')));
+  for (const make of [student, teacher, districtAdmin, root]) {
+    const settings = collection(make(DISTRICT_A), 'districts', DISTRICT_A, 'settings');
+    await assertFails(getDocs(settings));
+    // Asked for by their names in one query, as well.
+    await assertFails(getDocs(query(settings, where(documentId(), 'in', SEVEN))));
+    await assertFails(getDocs(query(settings, where(documentId(), '==', 'classSchedule'))));
+  }
 });
