@@ -4,6 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **Second, alone, on main `7205e19b49f0` and the patch below:** question screen lane, UNCHANGED-QUESTION-KEEPS-WORK `a228a77881dc…`, tree `321f75985c8e` | **TAKE**, once the lane's own suite and browser jobs are green on it |
+| **On the new main `7205e19b49f0`:** ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f…`, unchanged, tree `821bbb2bceac` | **My TAKE stands**, on the same terms |
+| **After both, the fourth set `88e52fb3442d` rejoined and the eleven `116dc19acbfa…`** (tree `c925e7689171`)**:** row 257 `2717bcda917d…`, tree `4e58ec431dfe`; SOLVER-SUPPORT-5C `2b6f77197ba5…`, the fourteen in one step `d7c47530670e` | **CONFIRMED**, all three: records only. Row 257 still waits for the owner |
 | **First, alone, on main `f92c3c2183ee`:** question screen lane, ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f…`, tree `131f2e8dae36`; the same bytes on the fourth set `a03ea60b50c3`, tree `6667355f7da7` | **TAKE**, once the lane's browser and emulator jobs are green on this cut. My whole unit suite is green on it. Replaces `73acb57870cf`, `86492909d063` and `beb4b85626e9`, all void |
 | **On the fourth set `a03ea60b50c3`, after the step words:** question screen, row 71, ONE-TRY-SAID-ONCE `5cdbed2b54bc…`, tree `f26c85cbecf2` | **TAKE**, once the owner says yes |
 | **After that one:** row 70, DRAFT-SAVED-ONLY-WHEN-TYPED `646d7d8bcc13…`, tree `55c51b26154d` | **NOT YET.** One matter went to the lane by message |
@@ -343,6 +346,24 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 27 December, 01:00 UTC: UNCHANGED-QUESTION-KEEPS-WORK (question screen lane), and what I took, on the new main
+
+**COVERS** branch `claude/lane-polish-fixes-question-screen` at `cb57ec4041`; patch sha256 `a228a77881dcba5bb2f815ec71090d8ca62574636a6c1d1769d5582ef9bde6be`; base main `7205e19b49f0` with ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f` on it, tree `821bbb2bceac`. My tree, applied from scratch, is `321f75985c8e`, the lane's. Ledger 0.
+
+**VERDICT: TAKE,** once the lane's own suite and browser jobs are green on it.
+
+What it enforces: a question made again with the same key and the same content is the same question, and what the student typed on it stays. A new version, or other content, still starts clean.
+
+- **Whole unit suite on this tree, mine:** 24,712 platform tests, 0 fail, 2 skipped by main's own files and not by this patch; 2,165 tool tests, 0 fail.
+- **In a browser,** at 1366 by 768 and on a phone, the real App with a made-up school, opened from the student's Home, every outside request blocked: the lane's case S, 11 of 11, and the rest of that file, case K included. Two scripts of my own: typed at once and waited; typed after 40 seconds; left and come back; Submit at once, and after a wait. The answer, Submit and the verdict stay each time, and one Submit records one try.
+- **My breaks,** five of five red: the key alone compared, the content alone compared, never kept, always kept, and the kept question not handed over.
+- **Questions from the repository's own files,** 1,873: each made twice with a changed student profile whose content came out the same. All were kept as the same question, and none was kept with different content.
+- **First load by content, names held still:** 0 bytes on top of the first patch (the two together 22 less on both Homes); sign-in 0.
+- **No word and no control changes.** Classic view and new view use the same lines.
+- **Not run by me:** the lane's other browser jobs; an open hint, the scratchpad and a composed question in the browser. By reading, the same line covers them.
+
+**What I took, on the new trees.** Fourth set rebuilt from its 82 files on main `7205e19b49f0`: tree `88e52fb3442d`, no added or removed line different from the old one. On it, each file unchanged and ledger 0: contacts `af8b744403bf`, then row 330 `a5351fa1918d`; the heights four `24dc2176a339`; goal lane's four and row 26 `b44eb54066d6`; TEST-NOTICE `1e2210f85f80`; D8 `a9486b75c375`; STORED-RECORDS `0c3a3f571682`; BLANK-SUBMIT `8d6fe149f480`; NUMBER-BOX CI `4f2b7f76f249`; rows 34 to 36 `4746678ade76`; ONE-WAY-TO-REVIEW `d7474e890025`. After both patches and the eleven: one-Submit, the heading, the step words, row 71 and row 70, tree `3f0036b84270`; row 70 is still NOT YET. The tests these files add or change are green; no browser job and no whole suite on those trees.
 
 ## 26 December, evening: ANSWER-KEPT-FOR-ITS-QUESTION, final cut (question screen lane)
 
