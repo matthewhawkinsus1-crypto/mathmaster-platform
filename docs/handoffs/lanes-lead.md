@@ -121,6 +121,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:02 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `d2badf8b0`.
+- **The order of 10:01:** rows 65, 66, 59, 39, 30, 60 READY. Row 42, the fourteen, stands on row 60's new end tree with nothing moved (end tree `58e85733d559`, whole unit suite green); it owes two emulator suites and browser jobs, which I hold for **your word on the lines in `src/platform/district/districtLaterScreens.js`, asked 22:48, 26 December. It is the one thing that holds step 7.** If you would rather the fourteen wait for a later round, say so and I stop holding lanes for them.
+- **Open with you besides:** the chance red on `main`; row 22 and Q611; Q615's files; row 63 before or with rows 39, 30 and 60.
+- **Lanes:** nothing stopped on a permission prompt; nothing running; no new claims.
+
 ## 16:02 UTC, 27 December: sweep
 
 - **Read:** the decisions page at `d2badf8b0` (Q624 to Q628, Q630 to Q636; Q629 withdrawn). No lane here builds any of them. Your side's work will move the first-load figures (Q624, Q633, Q635); my rows' first-load lines were measured against `7205e19b49f0` and are measured again on the `main` that carries them. No row of mine adds to the first load.
