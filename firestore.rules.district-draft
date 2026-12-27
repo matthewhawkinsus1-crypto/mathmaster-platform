@@ -237,9 +237,10 @@ service cloud.firestore {
     // district switch OFF, exactly as in firestore.rules: a write with no
     // `district` key is decided as before (even where it drops a stored
     // stamp), an update that keeps the stored one as before, and any other
-    // key must be the caller's own claim and agree with a stored one. With
-    // the switch ON, the strict form: a stamped record keeps its district
-    // (changed or removed, refused); otherwise a key must be the caller's.
+    // key must be the caller's own claim and agree with a stored one (a
+    // stored "" is no district, as a stored null is). With the switch ON,
+    // the strict form: a stamped record keeps its district (changed or
+    // removed, refused); otherwise a key must be the caller's.
     // Reads and deletes write nothing and pass.
     function browserDistrictKeyAllowed() {
       let written = request.resource.data.get('district', null);
@@ -251,7 +252,7 @@ service cloud.firestore {
             : districtKeyIsCallers(request.resource.data))
           : (!request.resource.data.keys().hasAny(['district'])
             || (request.method == 'update' && written == stored)
-            || (callerDistrict() != '' && written == callerDistrict() && (stored == null || stored == written))));
+            || (callerDistrict() != '' && written == callerDistrict() && (stored == null || stored == '' || stored == written))));
     }
 
     function ownsStudent(studentId) {
