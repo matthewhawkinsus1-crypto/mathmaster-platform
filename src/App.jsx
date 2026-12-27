@@ -2640,8 +2640,9 @@ function App() {
   // else), only on credit work (post-deadline practice is invisible to
   // reports, as with activity time), never in a teacher preview. "Available" and
   // "provided" records use one fixed id per assignment and profile revision;
-  // "used" is de-duplicated to once per question per minute. A failed write is
-  // dropped: evidence telemetry must never interrupt a student's work.
+  // "used" is de-duplicated to once per question per minute. A refused write is
+  // sent once more and logged (supportEvidenceStore.js), and asked again at the
+  // next opening: evidence telemetry must never interrupt a student's work.
   const supportEvidenceSeenRef = useRef(new Set());
   const recordStudentSupportEvidence = ({
     supportId, eventType, questionIndex = null, activityRole = null, details = null, variant = null, profileRevisionId = null,
@@ -2650,9 +2651,11 @@ function App() {
     if (!studentMayRecordSupport(user.profile, supportId)) return;
     const revisionId = profileRevisionId || user.profile?.supportRevisionId || 'legacy-unversioned';
     const deterministic = eventType !== 'used';
+    // The student first, here and in launchKey: App stays mounted when one signs out and the
+    // next signs in, and a profile from before versioning has no revision to tell them apart.
     const key = deterministic
-      ? `${activeAssignmentId}|${revisionId}|${supportId}|${eventType}|${variant || ''}`
-      : usedRecordKey({ assignmentId: activeAssignmentId, questionIndex, supportId });
+      ? `${user.id}|${activeAssignmentId}|${revisionId}|${supportId}|${eventType}|${variant || ''}`
+      : `${user.id}|${usedRecordKey({ assignmentId: activeAssignmentId, questionIndex, supportId })}`;
     if (supportEvidenceSeenRef.current.has(key)) return;
     supportEvidenceSeenRef.current.add(key);
     saveStudentSupportEvidence({
@@ -2671,12 +2674,16 @@ function App() {
         assignedTeacherEmail: user.assignedTeacherEmail,
         details,
       },
-    }).catch(() => { supportEvidenceSeenRef.current.delete(key); });
+    }).catch(() => ({ refused: true })).then(({ refused }) => {
+      if (!refused) return;
+      supportEvidenceSeenRef.current.delete(key);
+      if (deterministic) launchedSupportKeyRef.current = '';
+    });
   };
   const launchedSupportKeyRef = useRef('');
   useEffect(() => {
     if (!isStudentAssignment || !activeAssignmentData || isPracticeMode) return;
-    const launchKey = `${activeAssignmentId}|${user?.profile?.supportRevisionId || 'legacy'}`;
+    const launchKey = `${user.id}|${activeAssignmentId}|${user?.profile?.supportRevisionId || 'legacy'}`;
     if (launchedSupportKeyRef.current === launchKey) return;
     launchedSupportKeyRef.current = launchKey;
     // What this student actually received: their own required items, and the
@@ -2698,7 +2705,7 @@ function App() {
     const roles = presentedQuestions.map((question) => resolveQuestionActivityRole({ question, assignment: activeAssignmentData }));
     launchSupportRecords({ profile: user.profile, assignment: activeAssignmentData, roles, questions: presentedQuestions, workload: accommodation })
       .records.forEach((record) => recordStudentSupportEvidence(record));
-  }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.id, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
   // The bell schedule's time-zone arithmetic, once per tick of the clock.
   const activeDOLState = useMemo(() => getDOLState({ assignment: activeAssignmentData, schedule: classSchedule, classId: user?.classId || null, classPeriod: user?.classPeriod, nowValue: now }), [activeAssignmentData, classSchedule, user?.classId, user?.classPeriod, now]);
   const activeQuestionRole = resolveQuestionActivityRole({
