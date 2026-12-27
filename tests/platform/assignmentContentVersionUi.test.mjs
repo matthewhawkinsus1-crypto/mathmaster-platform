@@ -63,10 +63,16 @@ test('upgrade modal keeps success visible and shows actionable function errors a
 test('post-upgrade refresh cannot turn a successful server commit into a fake failure', async () => {
   // The upgrade modal is mounted by the teacher's screen (its own module since G2).
   const appSource = await readFile('src/app/teacher/TeacherWorkspace.jsx', 'utf8');
-  assert.ok(appSource.includes('onUpgraded={async (result) => {'), 'the modal\'s onUpgraded callback');
-  const start = appSource.indexOf('onUpgraded={async (result) => {');
+  assert.ok(appSource.includes('onUpgraded={async () => {'), 'the modal\'s onUpgraded callback');
+  const start = appSource.indexOf('onUpgraded={async () => {');
   const end = appSource.indexOf('}}', start);
   const callback = appSource.slice(start, end + 2);
   assert.match(callback, /Promise\.allSettled/);
   assert.doesNotMatch(callback, /setContentUpgradeRequest\(null\)/);
+  // The dialog says it saved before it refreshes, and a refresh that failed
+  // reaches the dialog's own catch, whose words say the save succeeded.
+  assert.match(callback, /if \(refreshFailure\) throw refreshFailure\.reason;/);
+  assert.doesNotMatch(callback, /toast\w+\(/);
+  const modal = await readFile('src/components/teacher/AssignmentContentUpgradeModal.jsx', 'utf8');
+  assert.match(modal, /setSuccess\([\s\S]*?try \{\s*await onUpgraded\?\.\(result\);\s*\} catch \(refreshError\) \{[\s\S]*?message: 'The Content V2 save succeeded, but/);
 });

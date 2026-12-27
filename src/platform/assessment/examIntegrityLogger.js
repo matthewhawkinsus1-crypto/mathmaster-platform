@@ -9,14 +9,27 @@ export const INTEGRITY_EVENT_TYPES = Object.freeze({
   SHORTCUT_ATTEMPT: 'shortcut_attempt',
 });
 
+/*
+ * ONE SLIP IS ONE EVENT. Opening one new tab makes the browser say up to three
+ * things within a few hundredths of a second (the window lost focus, full
+ * screen ended, the tab is hidden), and coming back can add a late "full
+ * screen ended" or a flicker of focus. Each was sent, the server counts each,
+ * and the Test paused at the first slip of three. So a leaving event this soon
+ * after a counted one, or after the return from it, is the same slip. Any
+ * other counts, and copy, paste and right-click always count by themselves.
+ */
+const SAME_SLIP_MS = 750;
+
 export class ExamIntegrityLogger {
   constructor({ examSessionId, onEvent }) {
     this.examSessionId = examSessionId;
     this.onEvent = onEvent;
     this.isListening = false;
-    this.lastVisibilityViolationAt = 0;
+    this.lastSlipAt = -Infinity;
+    this.away = false;
     this.boundVisibility = this.handleVisibilityChange.bind(this);
     this.boundBlur = this.handleBlur.bind(this);
+    this.boundReturn = this.handleReturn.bind(this);
     this.boundFullscreen = this.handleFullscreenChange.bind(this);
     this.boundClipboard = this.handleClipboard.bind(this);
     this.boundContextMenu = this.handleContextMenu.bind(this);
@@ -32,8 +45,11 @@ export class ExamIntegrityLogger {
   startListening() {
     if (this.isListening || typeof document === 'undefined') return;
     this.isListening = true;
+    // A teacher can resume the Test while the student is in another window: the way back from there is no new slip.
+    this.away = document.hidden || !document.hasFocus();
     document.addEventListener('visibilitychange', this.boundVisibility);
     window.addEventListener('blur', this.boundBlur);
+    window.addEventListener('focus', this.boundReturn);
     document.addEventListener('fullscreenchange', this.boundFullscreen);
     document.addEventListener('copy', this.boundClipboard);
     document.addEventListener('paste', this.boundClipboard);
@@ -47,6 +63,7 @@ export class ExamIntegrityLogger {
     this.isListening = false;
     document.removeEventListener('visibilitychange', this.boundVisibility);
     window.removeEventListener('blur', this.boundBlur);
+    window.removeEventListener('focus', this.boundReturn);
     document.removeEventListener('fullscreenchange', this.boundFullscreen);
     document.removeEventListener('copy', this.boundClipboard);
     document.removeEventListener('paste', this.boundClipboard);
@@ -55,17 +72,30 @@ export class ExamIntegrityLogger {
     document.removeEventListener('keydown', this.boundKeyDown);
   }
 
+  /** Sends a leaving event, unless it is part of the slip already sent. */
+  leave(type, message) {
+    const now = Date.now();
+    const sameSlip = now - this.lastSlipAt < SAME_SLIP_MS;
+    this.lastSlipAt = now;
+    if (!sameSlip) this.emit(type, { message });
+  }
+  /** Back from a slip: what the browser says just after it still belongs to it. */
+  handleReturn() {
+    if (!this.away) return;
+    this.away = false;
+    this.lastSlipAt = Date.now();
+  }
   handleVisibilityChange() {
-    if (!document.hidden) return;
-    this.lastVisibilityViolationAt = Date.now();
-    this.emit(INTEGRITY_EVENT_TYPES.TAB_SWITCH, { message: 'Exam tab became hidden.' });
+    if (!document.hidden) { this.handleReturn(); return; }
+    this.leave(INTEGRITY_EVENT_TYPES.TAB_SWITCH, 'Exam tab became hidden.');
+    this.away = true;
   }
   handleBlur() {
-    if (Date.now() - this.lastVisibilityViolationAt < 750) return;
-    this.emit(INTEGRITY_EVENT_TYPES.WINDOW_BLUR, { message: 'Exam window lost focus.' });
+    this.leave(INTEGRITY_EVENT_TYPES.WINDOW_BLUR, 'Exam window lost focus.');
+    this.away = true;
   }
   handleFullscreenChange() {
-    if (!document.fullscreenElement) this.emit(INTEGRITY_EVENT_TYPES.FULLSCREEN_EXIT, { message: 'Full-screen exam view was exited.' });
+    if (!document.fullscreenElement) this.leave(INTEGRITY_EVENT_TYPES.FULLSCREEN_EXIT, 'Full-screen exam view was exited.');
   }
   handleClipboard(event) {
     event.preventDefault();

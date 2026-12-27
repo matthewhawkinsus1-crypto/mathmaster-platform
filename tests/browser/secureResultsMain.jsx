@@ -3,7 +3,7 @@
 //
 //   ?scene=review&session=course-test|sat-practice|unreleased
 //   ?scene=card&stage=review|test|testInProgress|corrections|retest|retestAfterPass|retestClosed|passed|complete
-//   ?scene=teacher
+//   ?scene=teacher[&hold=1|more]
 //   &supports=full  the student's own plan grants Read aloud and Spanish on a
 //                test (the worked solutions offer both); speech is recorded
 //                on window.__spoken instead of spoken
@@ -69,9 +69,11 @@ const STUDENTS = [
   { id: 'stu-2', firstName: 'Jordan', lastName: 'Kim', classPeriod: '4th' },
 ];
 
+const HELD_TESTS = [{ id: 'held-test', title: 'Linear Functions Test', assignedClassIds: [] }];
+
 const Teacher = () => (
   <main style={{ padding: '24px 16px', maxWidth: 1100, margin: '0 auto', boxSizing: 'border-box', background: 'var(--mm-surface)', minHeight: '100vh' }}>
-    <TeacherSecureExamDashboard students={STUDENTS} />
+    <TeacherSecureExamDashboard students={STUDENTS} testCycleAssignments={params.get('hold') ? HELD_TESTS : undefined} />
   </main>
 );
 

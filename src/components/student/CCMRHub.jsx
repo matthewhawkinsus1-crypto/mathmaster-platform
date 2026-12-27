@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { PRACTICE_NOT_CHECKED } from '../../platform/path/pathMap.js';
 import {
   ASSESSMENT_FRAMEWORKS, FRAMEWORK_LABELS, READINESS,
   explainAssessmentRecommendation, getAssessmentRecommendations,
@@ -198,7 +199,7 @@ function SkillRow({ item, onPractise, showFramework = false, readOnly = false })
   return (
     <div
       style={{
-        display: 'block', width: '100%', textAlign: 'left', minHeight: 60,
+        display: 'block', width: '100%', boxSizing: 'border-box', textAlign: 'left', minHeight: 60,
         padding: '12px 14px', borderRadius: 12, marginBottom: 8,
         border: `2px solid ${style.border}`, background: style.background,
       }}
@@ -288,6 +289,8 @@ export default function CCMRHub({
   assessmentEvidence = {},
   directIndex = null,
   coverage = undefined,
+  // The check of what is published failed (MyMathPathApp).
+  notChecked = false,
   goals = [],
   // The student's saved CCMR plan (goals, test date) and where saving it
   // stands. Both optional: without them the hub still lists and ranks.
@@ -395,11 +398,11 @@ export default function CCMRHub({
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Try ACT F 502, recursive sequence, SAT nonlinear functions, TSIA2 Algebraic Reasoning, or ASVAB MK"
+          placeholder="Try ASVAB MK or equations"
           style={{ width: '100%', minHeight: TAP, boxSizing: 'border-box', padding: '9px 11px', border: '1px solid var(--mm-border)', borderRadius: 9, font: 'inherit' }}
         />
         <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.5 }}>
-          Type a skill, or the name the test itself uses: an ACT standard number (like F 502), a Digital SAT or TSIA2 skill name, or ASVAB AR or MK.
+          Type a skill, or the name the test itself uses: an ACT standard number (like A 601), a Digital SAT or TSIA2 skill name, or ASVAB AR or MK.
         </p>
       </div>
 
@@ -417,8 +420,7 @@ export default function CCMRHub({
 
       {!offered.length ? (
         <p style={{ padding: 16, borderRadius: 12, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', color: 'var(--mm-text-muted)', lineHeight: 1.6, margin: 0 }}>
-          None of the skills you are ready for are matched to these assessments yet. This will fill in
-          as your class moves through the year.
+          {notChecked ? PRACTICE_NOT_CHECKED : 'None of the skills you are ready for are matched to these assessments yet. This will fill in as your class moves through the year.'}
         </p>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10, marginBottom: 18 }}>

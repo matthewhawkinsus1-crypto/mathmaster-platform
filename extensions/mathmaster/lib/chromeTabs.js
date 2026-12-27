@@ -2,6 +2,7 @@
 // this file, background.js and panel.js touch chrome.*; the rest is plain
 // modules that node tests import.
 
+import { PLACES } from './mathmasterPlaces.js';
 import { teamsAttendancePage } from './teams/teamsAttendancePage.js';
 import { teamsPage } from './teams/teamsPage.js';
 import { schoolStatusPage } from './schoolstatus/schoolStatusPage.js';
@@ -103,8 +104,8 @@ export const callTeamsBridge = bridgeCall('mathmasterTeamsSync', 'Sign in to Mat
 export const callAttendanceBridge = bridgeCall('mathmasterTeamsAttendance', 'Open MathMaster in a tab, signed in as a teacher, and leave it open while attendance is read.', {
   version: 2, other: 'This MathMaster tab is from before attendance preview. Reload MathMaster and try again. Nothing was recorded.',
 });
-/** window.mathmasterFamilyMessages: the Discipline Tracker, while it is open. */
-export const callFamilyBridge = bridgeCall('mathmasterFamilyMessages', 'Open the Discipline Tracker in MathMaster (Teacher → Student Support → Discipline Tracker), or Parent Contact → Message a family, and leave it open while messages send.');
+/** window.mathmasterFamilyMessages: the Discipline Tracker or Message a family, while one is open. */
+export const callFamilyBridge = bridgeCall('mathmasterFamilyMessages', `Open the Discipline Tracker in MathMaster: ${PLACES.discipline}. Or open ${PLACES.message}. Leave it open while messages send.`);
 
 /** The Discipline Tracker bridge's five calls, for the SchoolStatus runner. */
 export const familyMessagesAdapter = (call) => ({

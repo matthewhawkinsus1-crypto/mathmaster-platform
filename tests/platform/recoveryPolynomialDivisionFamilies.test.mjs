@@ -1,16 +1,17 @@
 /*
- * RECOVERY V2 — THE FAMILIES BEHIND ALGEBRA II HONORS "DIVIDING POLYNOMIALS".
+ * RECOVERY V2 — THE FAMILIES BEHIND "DIVIDING POLYNOMIALS".
  *
- * The lesson's three Warm-Up and three DOL questions each stand on a platform
+ * The three Warm-Up and three DOL questions of our own test lesson
+ * (tests/fixtures/lessons/Polynomial_Division.json) each stand on a platform
  * family (functions/shared/questionFamiliesPolynomialDivision.mjs), so the
  * lesson is Recovery-ready from the day it is created:
  *
- *   dp-wu-1   polynomials.divideMonomials      18x⁵ ÷ 3x², −20m⁴n³ ÷ 5m²n
- *   dp-wu-2   polynomials.distributeMonomial   7w(2w² + 8w − 5), −3x(x + 3)
- *   dp-wu-3   polynomials.subtractForDivision  (10a² − 6ab + b²) − (5a² − 2b²), (−3x² − 4x) − (−3x² − 9x)
- *   dp-dol-1  polynomials.divideByMonomial     (12x⁴y² − 18x³y + 6x²y) ÷ 6x²y as a sum of quotients
- *   dp-dol-2  polynomials.longDivisionLinear   (2x³ − 5x² + 7) ÷ (x − 3), Workshop long division
- *   dp-dol-3  polynomials.syntheticDivision    (x⁴ − 5x² + 3x − 4) ÷ (x + 2), Workshop synthetic division
+ *   polydiv-wu-1   polynomials.divideMonomials      −9n⁴ ÷ 3n, −35x⁴y⁵ ÷ 7x³y²
+ *   polydiv-wu-2   polynomials.distributeMonomial   7w(4w² − w + 8), −3a²(a − 6)
+ *   polydiv-wu-3   polynomials.subtractForDivision  (6a² + 8ab + 2b²) − (7a² − 6b²), (−4x² − 5x) − (−4x² − 2x)
+ *   polydiv-dol-1  polynomials.divideByMonomial     (8x³y³ − 28x²y² − 4x²y) ÷ 4x²y as a sum of quotients
+ *   polydiv-dol-2  polynomials.longDivisionLinear   (2x³ + 6x − 5) ÷ (x + 2), Workshop long division
+ *   polydiv-dol-3  polynomials.syntheticDivision    (3n⁴ + 2n² − 7n − 1) ÷ (n − 2), Workshop synthetic division
  *
  * These tests hold each family to what a student is owed (every version is a
  * valid question its own key passes and a wrong answer fails, on the server;
@@ -36,17 +37,17 @@ import { divisionKeyWork } from '../../functions/shared/toolMath/polynomialWorks
 import { validateQuestionSemantics } from '../../src/platform/contract/semanticValidation.js';
 import { validateToolQuestion } from '../../src/tools/toolSchemas.js';
 
-const LESSON_FILE = 'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json';
+const LESSON_FILE = 'tests/fixtures/lessons/Polynomial_Division.json';
 const LESSON = compileTeacherImport(readFileSync(new URL(`../../${LESSON_FILE}`, import.meta.url), 'utf8'));
 const liveQuestion = (questionId) => LESSON.questions.find((question) => question.questionId === questionId);
 
 const BINDINGS = Object.freeze({
-  'dp-wu-1': 'polynomials.divideMonomials',
-  'dp-wu-2': 'polynomials.distributeMonomial',
-  'dp-wu-3': 'polynomials.subtractForDivision',
-  'dp-dol-1': 'polynomials.divideByMonomial',
-  'dp-dol-2': 'polynomials.longDivisionLinear',
-  'dp-dol-3': 'polynomials.syntheticDivision',
+  'polydiv-wu-1': 'polynomials.divideMonomials',
+  'polydiv-wu-2': 'polynomials.distributeMonomial',
+  'polydiv-wu-3': 'polynomials.subtractForDivision',
+  'polydiv-dol-1': 'polynomials.divideByMonomial',
+  'polydiv-dol-2': 'polynomials.longDivisionLinear',
+  'polydiv-dol-3': 'polynomials.syntheticDivision',
 });
 const NEW_FAMILIES = Object.values(BINDINGS);
 const WORKSHOP_FAMILIES = ['polynomials.longDivisionLinear', 'polynomials.syntheticDivision'];
@@ -197,16 +198,16 @@ for (const [questionId, familyId] of Object.entries(BINDINGS)) {
 test('a family recognizes only what it stands in for: the other Warm-Up and DOL questions, and unrelated mathematics, are refused', () => {
   const unrelated = [
     { questionId: 'num', type: 'multiAnswer', prompt: 'What is 3 + 4?', answerFields: [{ id: 'a', answer: '7' }] },
-    { questionId: 'quadratic-divisor', type: 'polynomialWorkshop', mode: 'longDivision', dividend: 'y^4-3y^3+2y^2-20', divisor: 'y^2+y-5' },
-    { questionId: 'scaled', type: 'polynomialWorkshop', mode: 'syntheticDivision', dividend: '4y^3-6y^2+4y-1', divisor: '2y-1' },
-    { questionId: 'full-cubic', type: 'polynomialWorkshop', mode: 'longDivision', dividend: 'x^3-4x^2+6x-4', divisor: 'x-2' },
+    { questionId: 'quadratic-divisor', type: 'polynomialWorkshop', mode: 'longDivision', dividend: '2y^4-3y^3+3y^2+13y-7', divisor: 'y^2-2y+4' },
+    { questionId: 'scaled', type: 'polynomialWorkshop', mode: 'syntheticDivision', dividend: '4k^3+10k^2-14k+4', divisor: '2k-1' },
+    { questionId: 'full-cubic', type: 'polynomialWorkshop', mode: 'longDivision', dividend: '2x^3-7x^2-10x+24', divisor: 'x-4' },
     { questionId: 'old-division', type: 'polynomialWorkshop', mode: 'division', dividend: [1, -4, -7, 10], divisor: [1, -2] },
-    { questionId: 'area', type: 'polynomialWorkshop', mode: 'multiplyArea', leftFactor: 'x^2-3x+4', rightFactor: 'x-5' },
+    { questionId: 'area', type: 'polynomialWorkshop', mode: 'multiplyArea', leftFactor: 't^2-9t+4', rightFactor: '3t+2' },
   ];
   NEW_FAMILIES.forEach((familyId) => {
     const family = getPlatformQuestionFamily(familyId);
     // A family recognizes only its own versions: a full cubic is not the
-    // missing-term family's, and x − r is not 2y − 1.
+    // missing-term family's, and x − r is not 2k − 1.
     unrelated.forEach((question) => assert.equal(family.recognize(question), null, `${familyId} does not recognize ${question.questionId}`));
     Object.entries(BINDINGS).forEach(([questionId, boundId]) => {
       if (boundId === familyId) return;
@@ -242,14 +243,14 @@ for (const variant of ['standard', 'honors']) {
       trackers: [],
       at: '2026-10-22T19:00:00.000Z',
     });
-    assert.equal(TITLE, 'Algebra II Honors — Dividing Polynomials');
+    assert.equal(TITLE, 'Algebra II Honors — Dividing Polynomials and Reading Remainders');
     assert.deepEqual(report.changes.map((change) => `${change.label}:${change.questionId}:${change.action}:${change.family.id}`), [
-      'Warm-Up Q1:dp-wu-1:add:polynomials.divideMonomials',
-      'Warm-Up Q2:dp-wu-2:add:polynomials.distributeMonomial',
-      'Warm-Up Q3:dp-wu-3:add:polynomials.subtractForDivision',
-      'DOL Q1:dp-dol-1:add:polynomials.divideByMonomial',
-      'DOL Q2:dp-dol-2:add:polynomials.longDivisionLinear',
-      'DOL Q3:dp-dol-3:add:polynomials.syntheticDivision',
+      'Warm-Up Q1:polydiv-wu-1:add:polynomials.divideMonomials',
+      'Warm-Up Q2:polydiv-wu-2:add:polynomials.distributeMonomial',
+      'Warm-Up Q3:polydiv-wu-3:add:polynomials.subtractForDivision',
+      'DOL Q1:polydiv-dol-1:add:polynomials.divideByMonomial',
+      'DOL Q2:polydiv-dol-2:add:polynomials.longDivisionLinear',
+      'DOL Q3:polydiv-dol-3:add:polynomials.syntheticDivision',
     ]);
     assert.deepEqual(report.readiness.warmup.after, 'ready');
     assert.deepEqual(report.readiness.dol.after, 'ready');

@@ -58,7 +58,7 @@ function SupportCell({ support }) {
     ? 'Not recorded'
     // Not using an on-demand support is the student's choice, not a gap.
     : (measurableUse && support.available && !support.used ? 'not used (optional)' : '');
-  return <span>{parts.join(' · ') || '—'}{note ? <em className="tw-muted"> · {note}</em> : null}</span>;
+  return <span>{parts.join(' · ') || '—'}{note ? <em className="tw-muted"> · {note}</em> : null}{support.providedWords && <div className="tw-small tw-muted" data-provided-words>{support.providedWords}</div>}</span>;
 }
 
 function AssignmentCard({ row, expanded }) {
@@ -322,7 +322,7 @@ export default function SupportEvidenceReportView({
                           <td>{support.label}</td>
                           <td><SupportClassificationTag supportId={support.supportId} classification={support.classification} /></td>
                           <td>{support.configured ? 'Yes' : 'No'}</td>
-                          <td>{supportHeadline(support)}</td>
+                          <td>{supportHeadline(support)}{support.providedNote && <div className="tw-small tw-muted" data-provided-words>{support.providedNote}</div>}</td>
                           <td>{support.tracksUse ? `${support.assignmentsUsed} assignment${support.assignmentsUsed === 1 ? '' : 's'} · ${support.uses} use${support.uses === 1 ? '' : 's'}` : 'n/a'}</td>
                           <td>{`${support.assignmentsNotApplicable || 0} · ${support.assignmentsUnavailable || 0}`}</td>
                           <td>{support.staffRecords}</td>

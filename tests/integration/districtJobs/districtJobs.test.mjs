@@ -18,15 +18,17 @@
 // status is `active`. The server's own lister reads them (functions/lib/districtRequest.js
 // currentDistrictOnly, with knownDistrictsFromRecords on; the Live Challenge series, LC1/LC2), and this
 // suite runs it: nothing of the wrapper is stood in, each pass is only observed as it starts and ends.
-// Every measured run has knownDistrictsFromRecords on; one more run per job has every switch as shipped
-// (the lister off), which runs the current district alone, asking exactly what the first pass asks.
+// Every measured run has knownDistrictsFromRecords on; one more run per job has every switch off as
+// before R1 (the lister off too), which runs the current district alone, asking exactly what the first
+// pass asks.
 //
 // THE SECOND DISTRICT is made up, as the two-district rehearsal makes it (standInDistrictProfilesForTest),
 // with the current district's own profile under another name (every feature it has on). Its records are district A's world from
 // the callable-isolation suite, copied under its own ids. A third district is suspended and a
 // fourth has ended: each has a record and nothing else.
 //
-// Each job runs with the switches as shipped but the districts listed from their records, and with
+// Each job runs with every switch off as before R1 (stampNewWrites and dualWriteDistrictSettings off
+// too: SWITCHES_OFF) but the districts listed from their records, and with
 // requestDistrictFromAccount and stampNewWrites on as well (what a second district needs: the request's district decides the stamp and
 // the feature switches). Google Classroom is a recording stub; any other network call is refused
 // and recorded.
@@ -43,7 +45,9 @@ import Module, { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import {
+  DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, jobWalksReadiness, placeIsStamped, standInDistrictProfilesForTest, standInDistrictTenancyForTest,
+} from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
 import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
@@ -307,7 +311,8 @@ const jobWork = (p, district, nowMs) => ({
 /** Yesterday's date in the district's zone, as the tracker keys a day. */
 const dayBefore = (nowMs) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs - DAY));
 
-const worldFor = async (nowMs) => {
+/** The world; with `oneDistrict`, A's alone: no B record and no record of B's (C and D stay, not active). */
+const worldFor = async (nowMs, { oneDistrict = false } = {}) => {
   const records = {};
   // A district's record and its settings, the two documents the server's reader checks (districtRecords.js).
   const recordOf = (district, profile, options) => {
@@ -317,6 +322,7 @@ const worldFor = async (nowMs) => {
   };
   for (const [where, data] of worldOf(nowMs)) {
     records[where] = inDistrict(data, A);
+    if (oneDistrict) continue;
     // A Classroom post's id is made from its assignment and course: B's is made from B's.
     if (where.startsWith('classroomLinks/pub_')) {
       const copy = mirrorValue(data);
@@ -327,9 +333,9 @@ const worldFor = async (nowMs) => {
     const shared = !where.includes('iso-a') && !/district-a\.test|ISOA23|a[1-4]a[1-4]/.test(where);
     if (!shared) records[mirrorText(where)] = inDistrict(mirrorValue(data), B);
   }
-  Object.assign(records, jobWork('iso-a', A, nowMs), jobWork('iso-bb', B, nowMs));
+  Object.assign(records, jobWork('iso-a', A, nowMs), ...(oneDistrict ? [] : [jobWork('iso-bb', B, nowMs)]));
   // The live game due a server sweep, and the finished match whose effects are pending, in both.
-  for (const [p, district] of [['iso-a', A], ['iso-bb', B]]) {
+  for (const [p, district] of [['iso-a', A], ...(oneDistrict ? [] : [['iso-bb', B]])]) {
     // (Stamped as createLiveChallenge's writers stamp it: the isolation fixture writes no district on it.)
     records[`liveChallengePrivate/${p}-room`] = { ...records[`liveChallengePrivate/${p}-room`], serverSweepDueAt: new Date(nowMs - MINUTE), hostHeardAt: new Date(nowMs - 10 * MINUTE), [DISTRICT_FIELD]: district };
     records[`liveChallengeMatchResults/${p}-room-finished`] = { ...records[`liveChallengeMatchResults/${p}-room-finished`], effectsPending: true, finalizedAtMs: nowMs - 10 * MINUTE };
@@ -356,20 +362,46 @@ const worldFor = async (nowMs) => {
 
 /* --- Running a job ------------------------------------------------------------------------------ */
 
-// Every measured run lists the districts from their records (the lister's switch); AS_SHIPPED is every switch off.
+// The two switches R1 turned on, and the two R2 turned on, off: the two-district pins below were measured
+// before R1, and stay that measurement. As shipped, R1 stamps new writes, and stamping with two or more active districts
+// while scopeJobWalks is off is not ready (jobWalksReadiness, the readiness rule for scopeJobWalks, R6):
+// every pass walks both districts' records and stamps what it writes as the current district's, so
+// records of B are left stamped A, and A's pass can find nothing left to do. The test of that rule,
+// and each job's one-district pass as shipped, are at the end of this file.
+// Since release R5 claimRequired is on as shipped. Every set below that is "before R5" names it off: the worlds
+// here hold records that name no district (as before the backfill), which R5 refuses, and with R2's switches
+// off a job's pass has no district to be asked for at all. What R5 ships is the last test of this file.
+// Since release R6 scopeJobWalks is on as shipped. Every set below that is "before R6" names it off too: SCOPED
+// turns it on by name over two districts, and what R6 ships over one district is the last test of this file.
+// Since release R7 knownDistrictsFromRecords is on as shipped. Every set below that is "before R7" names it off
+// too; every measured run turns it on by name (SWITCHES_OFF), as it always did. What R7 ships over one district
+// is the last test of this file.
+const R1_OFF = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
+// R2's two switches off, R1's on: the switches as R1 shipped them.
+const AS_R1_SHIPPED = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
+// R5's switch off, R1's and R2's on: the switches as R2 shipped them.
+const AS_R2_SHIPPED = Object.freeze({ claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
+// R6's switch off, the earlier releases' on: the switches as R5 shipped them.
+const AS_R5_SHIPPED = Object.freeze({ scopeJobWalks: false, knownDistrictsFromRecords: false });
+// R7's switch off, the earlier releases' on: the switches as R6 shipped them.
+const AS_R6_SHIPPED = Object.freeze({ knownDistrictsFromRecords: false });
+// Every measured run lists the districts from their records (the lister's switch); BEFORE_R1 is every switch off.
+const BEFORE_R1 = R1_OFF;
+const SWITCHES_OFF = { ...R1_OFF, knownDistrictsFromRecords: true };
+const TWO_DISTRICTS = { ...SWITCHES_OFF, requestDistrictFromAccount: true, stampNewWrites: true };
+// Every switch as shipped (R1: stampNewWrites and dualWriteDistrictSettings on; R2: issueDistrictClaim and
+// requestDistrictFromAccount on; R5: claimRequired on; R6: scopeJobWalks on; R7: knownDistrictsFromRecords on).
 const AS_SHIPPED = null;
-const SHIPPED = { knownDistrictsFromRecords: true };
-const TWO_DISTRICTS = { ...SHIPPED, requestDistrictFromAccount: true, stampNewWrites: true };
 // The lead's decision of 2026-12-11 (docs/plans/2026-12-11-jobs-walk-their-own-district.md): under
 // scopeJobWalks each walk takes only its own district's records. The key is the rehearsal lane's to add;
 // until a job is scoped it changes nothing, and the job's scoped row is pinned as still crossing.
 const SCOPED = { ...TWO_DISTRICTS, scopeJobWalks: true };
 
 /** One run of a job on a fresh world: the passes it made, and what the run itself answered. */
-const runJob = async (name, { switches = SHIPPED, failing = null, prepare = null } = {}) => {
+const runJob = async (name, { switches = SWITCHES_OFF, failing = null, prepare = null, oneDistrict = false } = {}) => {
   await clearEmulator();
   const nowMs = Date.now();
-  await seedEmulator(db, await worldFor(nowMs), { project: PROJECT });
+  await seedEmulator(db, await worldFor(nowMs, { oneDistrict }), { project: PROJECT });
   // Anything a case does to the world before the job runs (outside every request).
   if (prepare) await outsideAnyRequest(() => prepare(nowMs));
   passes.length = 0;
@@ -425,13 +457,13 @@ const RESULTS = {};
 before(async () => {
   for (const name of Object.keys(JOBS)) {
     RESULTS[name] = {
-      shipped: await runJob(name, { switches: SHIPPED }),
+      switchesOff: await runJob(name, { switches: SWITCHES_OFF }),
       twoDistricts: await runJob(name, { switches: TWO_DISTRICTS }),
-      bFails: await runJob(name, { switches: SHIPPED, failing: B }),
+      bFails: await runJob(name, { switches: SWITCHES_OFF, failing: B }),
       scoped: await runJob(name, { switches: SCOPED }),
-      asShipped: await runJob(name, { switches: AS_SHIPPED }),
+      beforeR1: await runJob(name, { switches: BEFORE_R1 }),
       // The current district's record gone while B's is active (the audit of 2026-12-14).
-      aMissing: await runJob(name, { switches: SHIPPED, prepare: () => db.doc(`districts/${A}`).delete() }),
+      aMissing: await runJob(name, { switches: SWITCHES_OFF, prepare: () => db.doc(`districts/${A}`).delete() }),
     };
   }
   if (process.env.PRINT_JOB_MEASURE) {
@@ -439,7 +471,7 @@ before(async () => {
       outcome: run.outcome, listing: run.listing, network: run.network, passes: run.passes.map(measured), pinned: run.passes.map(asPinned),
     }]))]));
     fs.writeFileSync(process.env.PRINT_JOB_MEASURE, JSON.stringify(printed, null, 2));
-  }  if (process.env.PRINT_OFF_PATH) fs.writeFileSync(process.env.PRINT_OFF_PATH, JSON.stringify(Object.fromEntries(Object.entries(RESULTS).map(([name, runs]) => [name, offPathOf(runs.shipped)])), null, 2));
+  }  if (process.env.PRINT_OFF_PATH) fs.writeFileSync(process.env.PRINT_OFF_PATH, JSON.stringify(Object.fromEntries(Object.entries(RESULTS).map(([name, runs]) => [name, offPathOf(runs.switchesOff)])), null, 2));
 });
 
 /*
@@ -450,7 +482,7 @@ before(async () => {
  * the section checkpoints' link read crossing unseen), the other district's records it wrote ({p} is that district's id prefix), the records it
  * left carrying the wrong district, how many calls it made outside the database, and its error.
  *
- * "shipped": the switches as they are today. "twoDistricts": requestDistrictFromAccount and
+ * "switchesOff": every switch off as before R1, the list aside. "twoDistricts": requestDistrictFromAccount and
  * stampNewWrites on, so the stamp and the feature switches follow the pass's district, and the stamp
  * refuses to write over a record stored in another district (piece 4).
  *
@@ -460,7 +492,7 @@ before(async () => {
  */
 const MEASURED = {
   finalizeStudentResponseCheckpoints: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['assignments','classes','grades','studentResponseCheckpoints'], unplaced: [], wroteOther: ['changed studentResponseCheckpoints/{p}-student__{p}-assignment__w1'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -470,7 +502,7 @@ const MEASURED = {
     ],
   },
   closeOverdueLiveChallengeRounds: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['liveChallengePrivate','liveChallengeRooms'], unplaced: ['liveChallengePrivate'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -480,7 +512,7 @@ const MEASURED = {
     ],
   },
   drainClassroomPushQueue: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['classroomPushQueue'], unplaced: ['classroomLinks','grades'], wroteOther: ['deleted classroomPushQueue/{p}-push','changed grades/{p}-student'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -490,7 +522,7 @@ const MEASURED = {
     ],
   },
   queueClassroomGradeCheckpoints: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomGradeCheckpointState/{p}-classroom-assignment','created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -500,7 +532,7 @@ const MEASURED = {
     ],
   },
   queueClassroomSectionGradeCheckpoints: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile','created classroomSectionGradeCheckpointState/{p}-classroom-assignment'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -510,7 +542,7 @@ const MEASURED = {
     ],
   },
   expireStaleStudentPresence: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['presence'], unplaced: [], wroteOther: ['deleted presence/{p}-student'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -520,7 +552,7 @@ const MEASURED = {
     ],
   },
   deleteExpiredStudentSpotlightFrames: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['liveSpotlightFrames'], unplaced: [], wroteOther: ['deleted liveSpotlightFrames/{p}-frame'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -530,7 +562,7 @@ const MEASURED = {
     ],
   },
   finalizeAbandonedSecureExams: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['examSessions'], unplaced: [], wroteOther: ['changed examSessions/{p}-exam'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: ['examSessions'], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -540,7 +572,7 @@ const MEASURED = {
     ],
   },
   submitDisciplineFormsOnSchedule: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['classes','disciplineIncidents'], unplaced: ['grades'], wroteOther: ['changed disciplineIncidents/{p}-class_{p}-tap-pending'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -550,7 +582,7 @@ const MEASURED = {
     ],
   },
   retryLiveChallengeAchievementJobs: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['classes','grades','liveChallengeInvites','liveChallengeMatchResults','liveChallengeRooms'], unplaced: [], wroteOther: ['created liveChallengeAchievementJobs/{p}-room-finished','changed liveChallengeMatchResults/{p}-room-finished','created liveChallengeReports/{p}-room-finished','changed liveChallengeRooms/{p}-room-finished'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -560,7 +592,7 @@ const MEASURED = {
     ],
   },
   publishTeamsSyncTargetsOnSchedule: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['assignments','classes','grades','teamsSyncClasses'], unplaced: ['grades'], wroteOther: ['changed teamsSyncClasses/{p}-class','created teamsSyncTargets/{p}-class~06c6f4746a79b635ef68501719fe931e550cfc92','created teamsSyncTargets/{p}-class~7f63d99ca1e3605ef8e2be6e87517a47db3efa5d'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: ['assignments','classes','grades','teamsSyncClasses'], unplaced: ['grades'], wroteOther: ['changed teamsSyncClasses/{p}-class'], stampedWrong: [], network: 0, error: null },
     ],
@@ -570,7 +602,7 @@ const MEASURED = {
     ],
   },
   expireAskTeacherQuestions: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['askTeacherQuestions'], unplaced: [], wroteOther: ['deleted askTeacherQuestions/{p}-question'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
@@ -581,7 +613,7 @@ const MEASURED = {
   },
   // Runs once, as the current district (its records are the platform's).
   prunePlatformHealth: {
-    shipped: [
+    switchesOff: [
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
@@ -592,7 +624,7 @@ const MEASURED = {
   // each class's closed week by the class's own week start, reading its period when its settings are kept by period
   // (none here), in the same loop over every enabled class that already reads the rest.
   publishWeeklyPathGrades: {
-    shipped: [
+    switchesOff: [
       { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
       { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
     ],
@@ -621,10 +653,10 @@ const asPinned = (pass) => {
   };
 };
 
-test('what each job\'s pass reads and writes of the other district, counted, as it is today', () => {
+test('what each job\'s pass reads and writes of the other district, counted, with R1\'s and R2\'s switches off', () => {
   assert.deepEqual(Object.keys(MEASURED).sort(), Object.keys(JOBS).sort(), 'all fourteen are measured');
   for (const [name, runs] of Object.entries(RESULTS)) {
-    assert.deepEqual(runs.shipped.passes.map(asPinned), MEASURED[name].shipped, `${name}, the switches as shipped`);
+    assert.deepEqual(runs.switchesOff.passes.map(asPinned), MEASURED[name].switchesOff, `${name}, with R1's and R2's switches off`);
     assert.deepEqual(runs.twoDistricts.passes.map(asPinned), MEASURED[name].twoDistricts, `${name}, with the request's district and stamping on`);
   }
 });
@@ -687,8 +719,8 @@ test('a job said to cross nothing reads no district\'s collection and writes onl
  * WITH scopeJobWalks OFF, EVERY READ AND WRITE IS PINNED (the audit of 2026-12-12, item 7). "Identical when
  * off" was held only to what crossed: a walk filtered by district with the switch off, or a limit dropped,
  * crossed nothing new and went unseen. Each pass's queries (their shape: offPathShapes.mjs) and every record
- * it changed are pinned as shipped, and the run with the request's district and stamping on asks
- * no kind of query it does not ask as shipped (only the stamp, and how much is left to do, may differ).
+ * it changed are pinned with R1's and R2's switches off, and the run with the request's district and stamping on asks
+ * no kind of query it does not ask with them off (only the stamp, and how much is left to do, may differ).
  */
 test('with scopeJobWalks off, each pass asks exactly the pinned queries and changes exactly the pinned records', () => {
   assert.deepEqual(Object.keys(OFF_PATH).sort(), Object.keys(JOBS).sort(), 'every job is pinned');
@@ -701,13 +733,13 @@ test('with scopeJobWalks off, each pass asks exactly the pinned queries and chan
     }
   }
   for (const [name, runs] of Object.entries(RESULTS)) {
-    assert.deepEqual(offPathOf(runs.shipped), OFF_PATH[name], `${name}, as shipped: its queries and writes`);
-    // No kind of query the job does not ask as shipped. (Which pass asks which, and how often, follows what is
+    assert.deepEqual(offPathOf(runs.switchesOff), OFF_PATH[name], `${name}, with R1's and R2's switches off: its queries and writes`);
+    // No kind of query the job does not ask with the switches off. (Which pass asks which, and how often, follows what is
     // left to do: with stamping on, B's pass is refused A's records, so A's pass still finds its own.)
     const shippedKinds = new Set(OFF_PATH[name].flatMap((pass) => pass.queries));
     const newKinds = [...new Set(runs.twoDistricts.passes.flatMap((pass) => pass.queries.map((query) => datesAsDistances(query, runs.twoDistricts.nowMs))))]
       .filter((shape) => !shippedKinds.has(shape));
-    assert.deepEqual(newKinds, [], `${name}, with the request's district and stamping on: no query it does not ask as shipped`);
+    assert.deepEqual(newKinds, [], `${name}, with the request's district and stamping on: no query it does not ask with the switches off`);
   }
 });
 
@@ -727,10 +759,10 @@ test('with scopeJobWalks on, the drain lease and the exam sweep cursor are each 
       assert.deepEqual(measured(pass).changedNoOwner, [own[pass.district]], `${name}: ${pass.district}'s pass keeps its own`);
     }
   }
-  // As shipped, one for the platform: the drain's first pass takes the one lease (the second pass finds
+  // With R1's and R2's switches off and scopeJobWalks off, one for the platform: the drain's first pass takes the one lease (the second pass finds
   // it held and drains nothing); both exam passes move the one cursor.
-  assert.deepEqual(RESULTS.drainClassroomPushQueue.shipped.passes.map((pass) => measured(pass).changedNoOwner), [['created classroomPushQueueState/drain'], []]);
-  assert.deepEqual(RESULTS.finalizeAbandonedSecureExams.shipped.passes.map((pass) => measured(pass).changedNoOwner),
+  assert.deepEqual(RESULTS.drainClassroomPushQueue.switchesOff.passes.map((pass) => measured(pass).changedNoOwner), [['created classroomPushQueueState/drain'], []]);
+  assert.deepEqual(RESULTS.finalizeAbandonedSecureExams.switchesOff.passes.map((pass) => measured(pass).changedNoOwner),
     [['created platformMigrations/secureExamAutoFinalizeDeadlines'], ['changed platformMigrations/secureExamAutoFinalizeDeadlines']]);
 });
 
@@ -741,7 +773,7 @@ const LISTING = 'districts where status EQUAL "active"';
 test('every job runs once per active district, A and B, listed by the server from the records; the suspended and the ended district are skipped (the platform\'s own job once)', () => {
   for (const [name, runs] of Object.entries(RESULTS)) {
     for (const [mode, run] of Object.entries(runs)) {
-      if (mode === 'asShipped' || mode === 'aMissing') continue;
+      if (mode === 'beforeR1' || mode === 'aMissing') continue;
       // The records are read once per run, before any pass, never inside one.
       assert.deepEqual(run.listing, [LISTING], `${name} (${mode}): the active records were asked for once, outside the passes`);
       run.passes.forEach((pass) => assert.ok(!pass.queries.some((query) => query.startsWith('districts ')), `${name} (${mode}): no pass asks for the district records`));
@@ -756,9 +788,9 @@ test('every job runs once per active district, A and B, listed by the server fro
   }
 });
 
-test('every switch as shipped (no district listed from the records): one pass, the current district\'s, asking and changing exactly what the first pass asks and changes with the list', () => {
+test('every switch off, as before R1 (no district listed from the records): one pass, the current district\'s, asking and changing exactly what the first pass asks and changes with the list', () => {
   for (const [name, runs] of Object.entries(RESULTS)) {
-    const run = runs.asShipped;
+    const run = runs.beforeR1;
     assert.equal(run.outcome, 'done', `${name}: done`);
     assert.deepEqual(run.listing, [], `${name}: the district records are not read`);
     assert.deepEqual(run.passes.map((entry) => entry.district), [A], `${name}: one pass, the current district's`);
@@ -798,7 +830,7 @@ test('a failure in district B\'s pass does not stop district A\'s: A still runs,
     assert.equal(run.passes[1].error, null, `${name}: and finished`);
     assert.match(run.outcome, new RegExp(`${name} failed for 1 of 2 district\\(s\\): ${B}`), `${name}: the job fails at the end, naming B`);
     // A's pass, after B's failed, did what it does when B's pass succeeds first.
-    assert.deepEqual(measured(run.passes[1]).readThisDistrict > 0 || measured(runs.shipped.passes[1]).readThisDistrict === 0, true, `${name}: A's pass did its work`);
+    assert.deepEqual(measured(run.passes[1]).readThisDistrict > 0 || measured(runs.switchesOff.passes[1]).readThisDistrict === 0, true, `${name}: A's pass did its work`);
   }
 });
 
@@ -810,7 +842,7 @@ test('no job leaves the emulator for the network but through the Classroom stub 
   }
 });
 
-test('the discipline form is the pass\'s own district\'s: with the request\'s district on, B\'s pass reads B\'s form; as shipped, both read the current district\'s (jobs design, decision 4)', async () => {
+test('the discipline form is the pass\'s own district\'s: with the request\'s district on, B\'s pass reads B\'s form; with it off, both read the current district\'s (jobs design, decision 4)', async () => {
   const batch = functionsRequire('./lib/disciplineFormBatch.js');
   const formOfB = { ...DISTRICT_PROFILE_DATA[A].settings.disciplineForm, formId: 'made-up-form-of-district-b', title: 'District B Tracker' };
   const restoreProfiles = standInDistrictProfilesForTest({
@@ -832,9 +864,9 @@ test('the discipline form is the pass\'s own district\'s: with the request\'s di
   try {
     const formOfA = DISTRICT_PROFILE_DATA[A].settings.disciplineForm.formId;
     assert.deepEqual(await formsSeen(TWO_DISTRICTS), [[A, formOfA], [B, 'made-up-form-of-district-b']], 'each pass, its own district\'s form');
-    assert.deepEqual(await formsSeen(SHIPPED), [[A, formOfA], [B, formOfA]], 'as shipped, nothing changes: the current district\'s form, as before');
+    assert.deepEqual(await formsSeen(SWITCHES_OFF), [[A, formOfA], [B, formOfA]], 'with the request\'s district off, nothing changes: the current district\'s form, as before');
     // The re-check of c64d500b: with the request's district on, a send OUTSIDE any request (no callable, no pass)
-    // is refused, never the current district's form; as shipped it is the current district's, as before.
+    // is refused, never the current district's form; with it off it is the current district's, as before.
     const outside = async (switches) => {
       const restore = standInDistrictTenancyForTest(switches);
       try {
@@ -844,7 +876,7 @@ test('the discipline form is the pass\'s own district\'s: with the request\'s di
       }
     };
     await assert.rejects(outside(TWO_DISTRICTS), /read only inside a district's request[\s\S]*Nothing was sent\./);
-    assert.equal(await outside(SHIPPED), formOfA);
+    assert.equal(await outside(SWITCHES_OFF), formOfA);
   } finally {
     restoreProfiles();
     standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
@@ -923,3 +955,176 @@ for (const [name, recordOf] of Object.entries(REWRITTEN_WHOLE)) {
     }
   });
 }
+
+/*
+ * AS SHIPPED (R1: stampNewWrites and dualWriteDistrictSettings on; R2: issueDistrictClaim and
+ * requestDistrictFromAccount on), the other runs' switches aside.
+ *
+ * Two active districts: not ready. The readiness rule for scopeJobWalks (jobWalksReadiness, the jobs
+ * design's decision 3; R6) says stamping with two or more active districts needs scopeJobWalks on, and
+ * the two-district world above is that case. With one active district the rule raises nothing.
+ */
+test('as R5 shipped it (R6\'s switch stood in as off), two active districts with scopeJobWalks off are not ready (jobWalksReadiness); one is', () => {
+  const asR5Shipped = { ...DISTRICT_TENANCY, ...AS_R5_SHIPPED };
+  assert.deepEqual([asR5Shipped.stampNewWrites, asR5Shipped.scopeJobWalks], [true, false], 'as R5 shipped: stamping on, scopeJobWalks off');
+  const two = jobWalksReadiness({ switches: asR5Shipped, activeDistricts: 2 });
+  assert.equal(two.ready, false);
+  assert.ok(two.problems.includes('Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records.'), 'the rule names it');
+  assert.deepEqual(jobWalksReadiness({ switches: asR5Shipped, activeDistricts: 1 }), { ready: true, problems: [] }, 'one active district: ready');
+});
+
+// As release R6 shipped (R7's switch stood in as off): the walks are scoped. The rule is the R6 guard: one district is ready only with the
+// browser carrying its district and every walked collection counted at zero records without a district; with
+// no count it is not ready. Two districts no longer cross, and still need the districts listed from their
+// records (knownDistrictsFromRecords, release R7).
+test('as R6 shipped it (R7\'s switch stood in as off), scopeJobWalks is on: one district is ready only with the browser\'s switch on and every walked collection counted at zero; two still need the districts listed from their records', () => {
+  const asR6Shipped = { ...DISTRICT_TENANCY, ...AS_R6_SHIPPED };
+  assert.deepEqual([asR6Shipped.stampNewWrites, asR6Shipped.requestDistrictFromAccount, asR6Shipped.scopeJobWalks, asR6Shipped.knownDistrictsFromRecords], [true, true, true, false], 'as R6 shipped: stamping, the request\'s district and scopeJobWalks on; the districts not yet listed from records');
+  const counted = Object.fromEntries(JOB_WALKED_COLLECTIONS.map((collection) => [collection, 0]));
+  const shipped = { ...asR6Shipped, BROWSER_CARRIES_DISTRICT: true };
+  assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts: 1, unstamped: counted }), { ready: true, problems: [] }, 'one district, every walked record stamped: ready');
+  const uncounted = jobWalksReadiness({ switches: shipped, activeDistricts: 1 });
+  assert.equal(uncounted.ready, false, 'no count of records without a district: not ready');
+  assert.match(uncounted.problems.join(' '), /these walked collections have no count of records without a district/);
+  const one = jobWalksReadiness({ switches: shipped, activeDistricts: 1, unstamped: { ...counted, presence: 1 } });
+  assert.equal(one.ready, false, 'one walked record without a district: not ready');
+  const browserOff = jobWalksReadiness({ switches: { ...shipped, BROWSER_CARRIES_DISTRICT: false }, activeDistricts: 1, unstamped: counted });
+  assert.match(browserOff.problems.join(' '), /scopeJobWalks is on, and BROWSER_CARRIES_DISTRICT is off/);
+  assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts: 2, unstamped: counted }).problems, ['2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.']);
+});
+
+// As shipped (release R7): the districts are listed from their records, so the rule's last reason is gone.
+test('as shipped (R7), knownDistrictsFromRecords is on: two active districts are ready with the browser\'s switch on and every walked collection counted at zero; one walked record without a district is still not ready', () => {
+  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.scopeJobWalks, DISTRICT_TENANCY.knownDistrictsFromRecords], [true, true, true, true], 'as shipped: stamping, the request\'s district, scopeJobWalks and the districts from their records');
+  const counted = Object.fromEntries(JOB_WALKED_COLLECTIONS.map((collection) => [collection, 0]));
+  const shipped = { ...DISTRICT_TENANCY, BROWSER_CARRIES_DISTRICT: true };
+  assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts: 1, unstamped: counted }), { ready: true, problems: [] }, 'one district: ready');
+  assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts: 2, unstamped: counted }), { ready: true, problems: [] }, 'two districts: ready');
+  assert.equal(jobWalksReadiness({ switches: shipped, activeDistricts: 2, unstamped: { ...counted, presence: 1 } }).ready, false, 'one walked record without a district: not ready');
+  assert.equal(jobWalksReadiness({ switches: shipped, activeDistricts: 2 }).ready, false, 'no count: not ready');
+});
+
+/*
+ * One active district, as production has it: A's records alone (some carry A, some no district), and
+ * no record of B. Every job, as R1 shipped it and as shipped (R2), runs one pass, the current district's, and
+ * does its work; what it creates or changes in a district's collection carries A; and it asks the same queries
+ * and changes the same records as with every switch off (only the stamp differs). With R2 on, a pass's request
+ * is the district the job passes it, A, so nothing changes in one district.
+ */
+const onlyA = (run) => ({
+  queries: run.passes.flatMap((pass) => pass.queries.map((query) => datesAsDistances(query, run.nowMs))).sort(),
+  writes: run.passes.flatMap((pass) => pass.changed.map((entry) => `${entry.how} ${named(entry.where)}`)).sort(),
+});
+
+const oneDistrictAsShipped = async (switches, { prepare = null } = {}) => {
+  // The records a pass created carrying A as shipped and no district with every switch off: the stamp at work.
+  const stampedOnlyAsShipped = [];
+  for (const name of Object.keys(JOBS)) {
+    // eslint-disable-next-line no-await-in-loop
+    const shipped = await runJob(name, { switches, oneDistrict: true, prepare });
+    // eslint-disable-next-line no-await-in-loop
+    const off = await runJob(name, { switches: BEFORE_R1, oneDistrict: true, prepare });
+    assert.equal(shipped.outcome, 'done', `${name}: done`);
+    assert.deepEqual(shipped.passes.map((pass) => [pass.district, pass.error]), [[A, null]], `${name}: one pass, the current district's, with no error`);
+    const [pass] = shipped.passes;
+    assert.ok(pass.changed.length > 0 || pass.network.length > 0, `${name}: the pass does its work`);
+    const unstampedWrites = pass.changed.filter((entry) => entry.how !== 'deleted' && placeIsStamped(entry.where) && entry.stampedAfter !== A);
+    assert.deepEqual(unstampedWrites.filter((entry) => entry.how === 'created').map((entry) => entry.where), [], `${name}: what it creates carries the current district`);
+    assert.deepEqual(pass.changed.filter((entry) => entry.stampedAfter !== null && entry.stampedAfter !== A).map((entry) => entry.where), [], `${name}: nothing is left carrying another district`);
+    assert.deepEqual(onlyA(shipped), onlyA(off), `${name}: the same queries and the same records changed as with every switch off`);
+    const offCreated = new Map(off.passes[0].changed.filter((entry) => entry.how === 'created').map((entry) => [entry.where, entry.stampedAfter]));
+    pass.changed.filter((entry) => entry.how === 'created' && entry.stampedAfter === A && offCreated.get(entry.where) === null)
+      .forEach((entry) => stampedOnlyAsShipped.push(`${name}: ${named(entry.where)}`));
+  }
+  assert.ok(stampedOnlyAsShipped.length > 0, 'the stamp is on: some pass created a record carrying A that it creates with no district with the switches off');
+};
+
+test('as R1 shipped it (R2\'s switches stood in as off), one active district: every job\'s one pass does its work, stamps what it writes as the current district\'s, and changes what it changes with every switch off', async () => {
+  await oneDistrictAsShipped(AS_R1_SHIPPED);
+});
+
+test('as R2 shipped it (R5\'s switch stood in as off), one active district: the same; every job\'s one pass does its work, stamps what it writes as the current district\'s, and changes what it changes with every switch off', async () => {
+  await oneDistrictAsShipped(AS_R2_SHIPPED);
+});
+
+/*
+ * AS SHIPPED (release R5: claimRequired on). A record that names no district is refused where the server asks
+ * whose it is, so R5 goes on only after the backfill has stamped every record (the readiness report's line 3).
+ * The world here is that one: one active district, and every record of a district's collections carries A
+ * before the job runs. Every job then does what it does with every switch off over the same world.
+ */
+const stampEveryRecord = async () => {
+  const documents = await everyDocument();
+  for (const [where, record] of documents) {
+    // eslint-disable-next-line no-await-in-loop
+    if (placeIsStamped(where) && record[DISTRICT_FIELD] === undefined) await db.doc(where).update({ [DISTRICT_FIELD]: A });
+  }
+};
+
+test('as R5 shipped it (R6\'s switch stood in as off), one active district, every record stamped as the backfill leaves it: every job\'s one pass does its work and changes what it changes with every switch off', async () => {
+  await oneDistrictAsShipped(AS_R5_SHIPPED, { prepare: stampEveryRecord });
+});
+
+/*
+ * AS RELEASE R6 SHIPPED (scopeJobWalks on; R7's switch stood in as off). The same world: one active district, every record stamped. Each
+ * job's one pass is the current district's, does its work with no error, and changes exactly the records it
+ * changes with the walks not scoped (as R5 shipped). Its queries are the same queries, each walk asking for its
+ * own district by a where and reading the district field with what it selects: with that taken out they are
+ * the unscoped run's, one for one.
+ */
+const withoutScope = (query) => query
+  .replace(/ where district EQUAL "A"/g, '')
+  // A read that selected no field (only the ids) selects the district alone when scoped.
+  .replace(/ select district$/, ' select __name__')
+  .replace(/( select [^ ]*?),district$/, '$1');
+const getAllOf = (query) => query.startsWith('getAll ');
+
+test('as R6 shipped it (R7\'s switch stood in as off), one active district, every record stamped: every job\'s one pass changes exactly what it changes with the walks not scoped, and asks the same queries with its own district added', async () => {
+  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.claimRequired, DISTRICT_TENANCY.scopeJobWalks], [true, true, true, true, true], 'as R6 shipped: stamping, R2, the claim and scopeJobWalks on');
+  const scopedSomewhere = [];
+  for (const name of Object.keys(JOBS)) {
+    // eslint-disable-next-line no-await-in-loop
+    const shipped = await runJob(name, { switches: AS_R6_SHIPPED, oneDistrict: true, prepare: stampEveryRecord });
+    // eslint-disable-next-line no-await-in-loop
+    const unscoped = await runJob(name, { switches: AS_R5_SHIPPED, oneDistrict: true, prepare: stampEveryRecord });
+    assert.equal(shipped.outcome, 'done', `${name}: done`);
+    assert.deepEqual(shipped.passes.map((pass) => [pass.district, pass.error]), [[A, null]], `${name}: one pass, the current district's, with no error`);
+    const [pass] = shipped.passes;
+    assert.ok(pass.changed.length > 0 || pass.network.length > 0, `${name}: the pass does its work`);
+    assert.deepEqual(onlyA(shipped).writes, onlyA(unscoped).writes, `${name}: the same records changed as with the walks not scoped`);
+    assert.deepEqual(pass.changed.filter((entry) => entry.stampedAfter !== null && entry.stampedAfter !== A).map((entry) => entry.where), [], `${name}: nothing is left carrying another district`);
+    assert.deepEqual(shipped.network, unscoped.network, `${name}: the same calls outside the database`);
+    const asked = onlyA(shipped).queries;
+    assert.deepEqual(asked.filter((query) => !getAllOf(query)).map(withoutScope).sort(), onlyA(unscoped).queries.filter((query) => !getAllOf(query)).sort(), `${name}: the same queries, its own district added`);
+    assert.deepEqual(asked.filter(getAllOf).length, onlyA(unscoped).queries.filter(getAllOf).length, `${name}: as many reads by id`);
+    if (asked.some((query) => / where district EQUAL "A"/.test(query))) scopedSomewhere.push(name);
+  }
+  assert.ok(scopedSomewhere.length > 0, 'the scope is on: some job asked for its own district\'s records by a where');
+  // eslint-disable-next-line no-console
+  console.log(`# jobs whose walk asked for its own district: ${scopedSomewhere.join(', ')}`);
+});
+
+/*
+ * AS SHIPPED (release R7: knownDistrictsFromRecords on, no switch stood in). The same world: one active
+ * district, its record active and valid, every record stamped. Before its pass each job asks the district
+ * records for the active ones, once, outside the pass; then its one pass, the current district's, asks the
+ * same queries, changes the same records and makes the same calls outside the database as R6 shipped. R6 asks
+ * the records for the active ones once too: with claimRequired on (release R5) the server reads them to learn
+ * whether one district is known (functions/lib/oneKnownDistrict.js), with this switch on or off.
+ */
+test('as shipped (R7), one active district, every record stamped: every job lists the districts from their records once, before its pass, and its one pass asks and changes exactly what it did as R6 shipped', async () => {
+  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.claimRequired, DISTRICT_TENANCY.scopeJobWalks, DISTRICT_TENANCY.knownDistrictsFromRecords], [true, true, true, true, true, true], 'as shipped: every switch of R1 to R7 on');
+  for (const name of Object.keys(JOBS)) {
+    // eslint-disable-next-line no-await-in-loop
+    const shipped = await runJob(name, { switches: AS_SHIPPED, oneDistrict: true, prepare: stampEveryRecord });
+    // eslint-disable-next-line no-await-in-loop
+    const fromTheList = await runJob(name, { switches: AS_R6_SHIPPED, oneDistrict: true, prepare: stampEveryRecord });
+    assert.equal(shipped.outcome, 'done', `${name}: done`);
+    assert.deepEqual(shipped.passes.map((pass) => [pass.district, pass.error]), [[A, null]], `${name}: one pass, the current district's, with no error`);
+    assert.deepEqual(shipped.listing, [LISTING], `${name}: the active records were asked for once, outside the pass`);
+    assert.deepEqual(fromTheList.listing, [LISTING], `${name}: as R6 shipped, the active records are asked for once, outside the pass, to learn whether one district is known`);
+    shipped.passes.forEach((pass) => assert.ok(!pass.queries.some((query) => query.startsWith('districts ')), `${name}: the pass does not ask for the district records`));
+    assert.deepEqual(onlyA(shipped), onlyA(fromTheList), `${name}: the same queries and the same records changed as R6 shipped`);
+    assert.deepEqual(shipped.network, fromTheList.network, `${name}: the same calls outside the database`);
+  }
+});

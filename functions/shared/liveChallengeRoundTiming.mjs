@@ -41,6 +41,7 @@
  * think and answer in. Pure: Cloud Functions, the browser and tests.
  */
 
+import { PACE_TIMES_CAREFUL, isClockPace } from './liveChallengePace.mjs';
 import {
   DEFAULT_ROUND_SECONDS,
   MAX_ROUND_COUNT,
@@ -50,7 +51,10 @@ import {
   complexityAdjustedRoundSeconds,
   liveChallengeResponseReadiness,
   normalizeChallengeTimingMode,
+  normalizeRoundSeconds,
+  pathToolIdOf,
 } from './liveChallenge.mjs';
+import { carefulClockOn } from './liveChallengeSwitches.mjs';
 import { DOK3_MIN_ROUND_SECONDS, fitsTimedRound, questionDok, timedRoundSecondsFor } from './liveChallengeDifficulty.mjs';
 
 export const READING_WORDS_PER_SECOND = 3;
@@ -116,6 +120,136 @@ export const wordsToRead = (question = {}) => {
   return countWords(prompt) + choices.reduce((total, choice) => total + countWords(choice), 0);
 };
 
+/*
+ * CAREFUL SECONDS: WHAT ONE QUESTION TAKES A STUDENT WHO DOES NOT RUSH
+ * (LC-2; used only while LIVE_CHALLENGE_CAREFUL_CLOCK is on).
+ *
+ * Reading, then working, then answering. Nobody types it in: it is worked out
+ * from the question as it is issued, so each version of a family gets its own.
+ * These are estimates, not a class's measured times.
+ *
+ *   Reading    everything shown, at READING_WORDS_PER_SECOND: the prompt, the
+ *              choices, and the table, steps or graph beside them.
+ *   Working    STEP_SECONDS for each step. The steps are the count the question
+ *              records; without one, the lines of its worked solution. A DOK 2
+ *              or deeper question's steps take a third as long again.
+ *   Answering  by the KIND of answer box, never by the answer itself: the clock
+ *              is on every screen, and must not say how long the answer is.
+ */
+export const STEP_SECONDS = 5;
+export const DEEPER_STEP_FACTOR = 1.3;
+export const STEPS_WHEN_UNKNOWN = 2;
+export const CHOICE_ENTRY_SECONDS = 3;
+export const TOOL_ENTRY_SECONDS = 12;
+export const TYPED_ENTRY_SECONDS = /* @__PURE__ */ Object.freeze({
+  number: 4, orderedPair: 5, inequality: 5, expression: 7, equation: 8, interval: 8, set: 8, text: 8,
+});
+const OTHER_TYPED_ENTRY_SECONDS = 7;
+// Reading a graph (its axes, its scale, what is drawn), as words.
+export const WORDS_PER_GRAPH = 15;
+// A race's equation is solved line by line in the algebra workspace: a glance at
+// the equation, then for each step the thinking and the typing of its line.
+export const RACE_READ_SECONDS = 5;
+export const RACE_STEP_SECONDS = 11;
+
+/** The clock is this many times the careful seconds at the usual setting, and at most. */
+export const CLOCK_TIMES_CAREFUL = 2;
+export const CLOCK_TIMES_CAREFUL_MOST = 3;
+export const CLOCK_ROUNDED_TO_SECONDS = 5;
+export const MIN_CAREFUL_CLOCK_SECONDS = 20;
+/*
+ * The longest any round runs, whatever its question and the teacher's setting:
+ * five minutes. No bank question needs more than 205 seconds at the usual setting,
+ * and one is held back, by 10 seconds, at the longest. A question that
+ * records 500 steps, or is a whole page long, stops here. The import check
+ * refuses one that needs more at the usual setting.
+ */
+export const MAX_CAREFUL_CLOCK_SECONDS = 300;
+
+const listOf = (value) => (Array.isArray(value) ? value : []);
+const cellsOf = (row) => (Array.isArray(row) ? row : listOf(row?.cells));
+
+/* The words beside the prompt: a table's cells, worked steps, points, a graph. */
+const stimulusWords = (stimulus, depth = 0) => {
+  if (!stimulus) return 0;
+  if (typeof stimulus !== 'object') return countWords(stimulus);
+  const table = stimulus.table && typeof stimulus.table === 'object' ? stimulus.table : stimulus;
+  const shown = [
+    stimulus.title,
+    stimulus.note,
+    ...listOf(table.headers ?? table.columns),
+    ...listOf(table.rows).flatMap(cellsOf),
+    ...listOf(stimulus.expressions),
+    ...listOf(stimulus.steps).flatMap((step) => [step?.label, step?.work]),
+  ];
+  return shown.reduce((total, part) => total + countWords(part && typeof part === 'object' ? part.text ?? part.value : part), 0)
+    + listOf(stimulus.orderedPairs).length * WORDS_PER_FORMULA
+    + (stimulus.graph ? WORDS_PER_GRAPH : 0)
+    + (depth < 2 ? listOf(stimulus.panels).reduce((total, panel) => total + stimulusWords(panel, depth + 1), 0) : 0);
+};
+
+const positive = (value) => (Number(value) > 0 ? Number(value) : null);
+
+/** The steps a question takes: the count it records, else its worked solution's lines. */
+export const stepsOf = (question = {}) => Math.max(1, Math.floor(
+  positive(question?.solutionDepth)
+  ?? positive(question?.expectedProductiveStepCount)
+  ?? positive(listOf(question?.solutionReview?.reasoning).filter((line) => text(line)).length)
+  ?? STEPS_WHEN_UNKNOWN,
+));
+
+const answeringSeconds = (question) => {
+  if (pathToolIdOf(question)) return TOOL_ENTRY_SECONDS;
+  return listOf(question?.responseFields).reduce((total, field) => {
+    const profile = text(field?.inputProfile);
+    const seconds = profile === 'choice' || (!profile && listOf(field?.choices).length)
+      ? CHOICE_ENTRY_SECONDS
+      : TYPED_ENTRY_SECONDS[profile] ?? OTHER_TYPED_ENTRY_SECONDS;
+    return total + seconds;
+  }, 0);
+};
+
+/** Seconds a careful student needs for this question, as issued. */
+export const carefulSecondsFor = (question = {}) => {
+  if (pathToolIdOf(question) === 'stepAlgebra') return RACE_READ_SECONDS + RACE_STEP_SECONDS * stepsOf(question);
+  const dok = questionDok(question);
+  return (wordsToRead(question) + stimulusWords(question?.stimulus)) / READING_WORDS_PER_SECOND
+    + stepsOf(question) * STEP_SECONDS * (dok !== null && dok >= 2 ? DEEPER_STEP_FACTOR : 1)
+    + answeringSeconds(question);
+};
+
+/**
+ * What the teacher's "Time per round" means while the clock comes from the
+ * question: 45 seconds or fewer is the usual clock, twice the careful seconds.
+ * Longer settings lengthen it in proportion (60 is a third more), to three
+ * times at most (90 and over). No setting makes a round shorter than the usual.
+ */
+export const clockTimesCarefulFor = (settingSeconds = DEFAULT_ROUND_SECONDS) => Math.min(
+  CLOCK_TIMES_CAREFUL_MOST,
+  Math.max(CLOCK_TIMES_CAREFUL, CLOCK_TIMES_CAREFUL * normalizeRoundSeconds(settingSeconds) / DEFAULT_ROUND_SECONDS),
+);
+
+/**
+ * The seconds a round runs for its question: twice the careful seconds (more
+ * for a longer setting), rounded up to the next 5, never under 20, and never
+ * under DOK3_MIN_ROUND_SECONDS for a multi-step question in a timed round.
+ * A race already had a clock from its steps, so it is never cut below that one:
+ * a one-step literal or absolute-value equation keeps its 55 seconds. And never
+ * over MAX_CAREFUL_CLOCK_SECONDS. A room with a pace (liveChallengePace.mjs) is
+ * timed by the pace, inside the same limits.
+ */
+export const carefulClockSecondsFor = ({ question = {}, settingSeconds = DEFAULT_ROUND_SECONDS, timingMode = 'timed', clockPace = null } = {}) => {
+  const wanted = Math.max(
+    carefulSecondsFor(question) * (isClockPace(clockPace) ? PACE_TIMES_CAREFUL[clockPace] : clockTimesCarefulFor(settingSeconds)),
+    pathToolIdOf(question) === 'stepAlgebra' ? complexityAdjustedRoundSeconds({ baselineSeconds: settingSeconds, question }) : 0,
+  );
+  // A thousandth is taken off first, so 45.0000001 is 45 and not 50.
+  const rounded = Math.ceil((wanted - 0.001) / CLOCK_ROUNDED_TO_SECONDS) * CLOCK_ROUNDED_TO_SECONDS;
+  return timedRoundSecondsFor({
+    question, timingMode, adjustedSeconds: Math.min(MAX_CAREFUL_CLOCK_SECONDS, Math.max(MIN_CAREFUL_CLOCK_SECONDS, rounded)),
+  });
+};
+
 const EXPLAIN = /\b(?:explain|justify|show (?:your )?work|in your own words|describe how)\b/i;
 
 const asksToExplain = (question = {}) => {
@@ -140,7 +274,10 @@ export const validateChallengeRound = ({ question = {}, roundSeconds = DEFAULT_R
   // Run the way the game runs it: the teacher's length is a baseline, the
   // question fits its own round (complexityAdjustedRoundSeconds), and a
   // multi-step question is never given less than DOK3_MIN_ROUND_SECONDS.
-  const adjusted = complexityAdjustedRoundSeconds({ baselineSeconds: roundSeconds, question });
+  // While LIVE_CHALLENGE_CAREFUL_CLOCK is on, the question's own clock instead.
+  const adjusted = carefulClockOn()
+    ? carefulClockSecondsFor({ question, settingSeconds: roundSeconds, timingMode })
+    : complexityAdjustedRoundSeconds({ baselineSeconds: roundSeconds, question });
   const seconds = timed ? timedRoundSecondsFor({ question, adjustedSeconds: adjusted, timingMode: 'timed' }) : null;
 
   const words = wordsToRead(question);
@@ -159,6 +296,15 @@ export const validateChallengeRound = ({ question = {}, roundSeconds = DEFAULT_R
       questionDok(question) >= 4
         ? 'It is an extended-thinking (DOK 4) question, which never fits a timed round. Use a Pace Race, or a shorter question.'
         : `It is a multi-step (DOK 3) question and needs a round of at least ${DOK3_MIN_ROUND_SECONDS} seconds; this game would give it ${adjusted}. Make it a one-step question, or use longer rounds.`,
+    );
+  }
+
+  // Only the clock that comes from the question can ask for more than a round may have.
+  if (carefulClockOn() && timed && CLOCK_TIMES_CAREFUL * carefulSecondsFor(question) > MAX_CAREFUL_CLOCK_SECONDS) {
+    add(
+      'tooLong',
+      SEVERITY.ERROR,
+      `It needs about ${Math.ceil((CLOCK_TIMES_CAREFUL * carefulSecondsFor(question)) / 60)} minutes, and a round never runs longer than ${MAX_CAREFUL_CLOCK_SECONDS / 60}. Give it fewer words or fewer steps.`,
     );
   }
 

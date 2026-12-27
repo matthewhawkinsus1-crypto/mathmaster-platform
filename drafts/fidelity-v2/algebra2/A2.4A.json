@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4A:v2-table-write-standard-form",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -61,7 +61,7 @@
           "Using x=1 and x=2 with that value determines a={{a}} and b={{b}}.",
           "Substitute all three coefficients into standard form."
         ],
-        "answerSummary": "$y={{a}}x^2{{b|signed}}x{{c|signed}}$"
+        "answerSummary": "$y={{a|coef}}x^2{{b|xterm}}{{c|term}}$"
       },
       "attemptFeedback": [
         "Do not guess from one or two rows; the function must fit all three points."
@@ -148,7 +148,7 @@
               "The x=-1 and x=2 rows then determine a={{a}} and b={{b}}.",
               "The resulting function fits all three points."
             ],
-            "answerSummary": "$y={{a}}x^2{{b|signed}}x{{c|signed}}$"
+            "answerSummary": "$y={{a|coef}}x^2{{b|xterm}}{{c|term}}$"
           },
           "attemptFeedback": [
             "Do not assume equal x-spacing is needed; substitute the actual x-values shown."
@@ -194,7 +194,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4A:v2-nonzero-x-coefficient-system",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -255,7 +255,7 @@
           "The resulting three linear equations determine a={{a}}, b={{b}}, and c={{c}}.",
           "Write those coefficients in the quadratic."
         ],
-        "answerSummary": "$y={{a}}x^2{{b|signed}}x{{c|signed}}$"
+        "answerSummary": "$y={{a|coef}}x^2{{b|xterm}}{{c|term}}$"
       },
       "attemptFeedback": [
         "Keep each point's x and y together when building the coefficient equations."
@@ -330,13 +330,13 @@
             }
           ],
           "solutionReview": {
-            "headline": "Harder coefficient arithmetic does not change the reasoning depth.",
+            "headline": "Each point gives one equation in a, b and c.",
             "reasoning": [
               "Substitute all three nonzero x-values into $y=ax^2+bx+c$.",
               "Solve the resulting three linear equations for a={{a}}, b={{b}}, c={{c}}.",
               "Write the complete quadratic in standard form."
             ],
-            "answerSummary": "$y={{a}}x^2{{b|signed}}x{{c|signed}}$"
+            "answerSummary": "$y={{a|coef}}x^2{{b|xterm}}{{c|term}}$"
           },
           "attemptFeedback": [
             "Because x=0 is absent, solve for c together with a and b."
@@ -382,7 +382,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4A:v2-graph-three-points-standard-form",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -433,10 +433,10 @@
         "headline": "Symmetric points reveal structure, but the final answer is still determined by all three points.",
         "reasoning": [
           "The two outside points have the same y-value, so their midpoint x={{h}} is the axis of symmetry.",
-          "The middle point is $({{h}},{{k}})$ and the generated scale is a={{a}}.",
+          "The middle point $({{h}},{{k}})$ is the vertex: $y=a{{h|xshift}}^2{{k|term}}$. Put in another plotted point to find $a={{a}}$.",
           "Expanding the resulting quadratic gives b={{b}} and c={{c}}."
         ],
-        "answerSummary": "$y={{a}}x^2{{b|signed}}x{{c|signed}}$"
+        "answerSummary": "$y={{a|coef}}x^2{{b|xterm}}{{c|term}}$"
       },
       "attemptFeedback": [
         "Use all three plotted coordinates; do not assume the parent parabola."
@@ -487,7 +487,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4A:v2-context-three-measurements",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -536,7 +536,7 @@
           "Substitute x=1,2,3 into $y=ax^2+bx+c$.",
           "Solve the three-equation coefficient system to obtain a={{a}}, b={{b}}, c={{c}}."
         ],
-        "answerSummary": "$y={{a}}x^2{{b|signed}}x{{c|signed}}$"
+        "answerSummary": "$y={{a|coef}}x^2{{b|xterm}}{{c|term}}$"
       },
       "attemptFeedback": [
         "The context does not change the algebra: each measurement is one ordered pair on the model."
@@ -581,7 +581,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4A:v2-error-repair-coefficient-system",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -686,10 +686,10 @@
           "The three corrected equations determine a={{a}}, b={{b}}, c={{c}}.",
           "The final function must fit all three specified points."
         ],
-        "answerSummary": "$y={{a}}x^2{{b|signed}}x{{c|signed}}$"
+        "answerSummary": "$y={{a|coef}}x^2{{b|xterm}}{{c|term}}$"
       },
       "attemptFeedback": [
-        "Do not stop after identifying the omitted c; the TEKS requires the complete quadratic function."
+        "Do not stop after identifying the omitted c; write the whole quadratic function."
       ],
       "supportHints": [
         "Substitute each point into all three terms of $ax^2+bx+c$."

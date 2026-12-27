@@ -13,6 +13,10 @@
 // only keeps it), and its records are answer keys: no client reads or writes
 // it, the root administrator included.
 //
+// secureTestQuestions holds the secure Tests' questions with their answers.
+// Only the server reads and writes it, so every client is refused, the root
+// administrator included.
+//
 // Measured in the Firestore emulator by every kind of person, against
 // today's firestore.rules and against the draft with its district switch off
 // and on; the isolation tables hold the same; and src/ is checked for any
@@ -32,6 +36,8 @@ import { emulatorAddress } from './helpers/districtIsolationRunner.mjs';
 const ROOT = new URL('../../', import.meta.url);
 const PATH_BANK = 'pathQuestionBank';
 const EXAM_BANK = 'examQuestionBank';
+const SECURE_TESTS = 'secureTestQuestions';
+const COLLECTIONS = [PATH_BANK, EXAM_BANK, SECURE_TESTS];
 const SIGNED_IN = PERSONS.filter(({ claims }) => claims);
 // The district administrator (slice R) reads the shared bank as a teacher does, by the teacher role, and writes it as a
 // teacher does (never): the bank is the platform's, so slice R gives it platformAdminHere(), never adminHere().
@@ -59,12 +65,13 @@ const measure = async ({ projectId, rulesText, enforced }) => {
       // The shared bank carries no district (a platform record); the exam bank's record is district A's where stamped.
       await setDoc(doc(db, `${PATH_BANK}/q-1`), { alignmentKeys: ['texas:A.5A'], active: true, grading: { answer: '4' } });
       await setDoc(doc(db, `${EXAM_BANK}/e-1`), { examTypes: ['digitalSAT'], responseFields: [{ id: 'x', expected: 4 }], ...(enforced === undefined ? {} : { district: DISTRICT_A }) });
+      await setDoc(doc(db, `${SECURE_TESTS}/s-1`), { alignmentKeys: ['texas:A.5A'], activityRole: 'test', grading: { answer: '4' } });
       if (enforced !== undefined) await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced });
     });
-    for (const name of [PATH_BANK, EXAM_BANK]) {
+    for (const name of COLLECTIONS) {
       table[name] = Object.fromEntries(OPERATIONS.map((op) => [op, {}]));
-      const id = name === PATH_BANK ? 'q-1' : 'e-1';
-      const stamp = enforced === undefined || name === PATH_BANK ? {} : { district: DISTRICT_A };
+      const id = { [PATH_BANK]: 'q-1', [EXAM_BANK]: 'e-1', [SECURE_TESTS]: 's-1' }[name];
+      const stamp = enforced === undefined || name !== EXAM_BANK ? {} : { district: DISTRICT_A };
       for (const person of SIGNED_IN) {
         const db = env.authenticatedContext(person.uid, claimsFor(person, DISTRICT_A)).firestore();
         const ref = doc(db, `${name}/${id}`);
@@ -87,11 +94,12 @@ const measure = async ({ projectId, rulesText, enforced }) => {
   return table;
 };
 
-/** What the fix decides: the shared bank, read by teachers and administrators only; the exam bank, by nobody. Nothing written. */
+/** What the fix decides: the shared bank, read by teachers and administrators only; the exam bank and the secure Test questions, by nobody. Nothing written. */
 const intended = () => ({
   [PATH_BANK]: Object.fromEntries(OPERATIONS.map((op) => [op, Object.fromEntries(SIGNED_IN.map(({ kind }) => [kind,
     ['get', 'list'].includes(op) && READERS_OF_THE_PATH_BANK.includes(kind) ? OUTCOMES.ALLOWED : OUTCOMES.REFUSED]))])),
-  [EXAM_BANK]: Object.fromEntries(OPERATIONS.map((op) => [op, Object.fromEntries(SIGNED_IN.map(({ kind }) => [kind, OUTCOMES.REFUSED]))])),
+  ...Object.fromEntries([EXAM_BANK, SECURE_TESTS].map((name) => [name,
+    Object.fromEntries(OPERATIONS.map((op) => [op, Object.fromEntries(SIGNED_IN.map(({ kind }) => [kind, OUTCOMES.REFUSED]))]))])),
 });
 
 let todaysRules;
@@ -109,13 +117,13 @@ before(async () => {
 
 after(() => {});
 
-test('today: a teacher, an administrator and the root administrator read the shared bank; nobody writes it; nobody reads or writes the exam bank', () => {
+test('today: a teacher, an administrator and the root administrator read the shared bank; nobody writes it; nobody reads or writes the exam bank or the secure Test questions', () => {
   assert.deepEqual(measured.today, intended());
 });
 
-test('the district administrator reads and writes both banks exactly as a teacher does', () => {
+test('the district administrator reads and writes all three exactly as a teacher does', () => {
   for (const run of ['today', 'draftOff', 'draftOn']) {
-    for (const name of [PATH_BANK, EXAM_BANK]) {
+    for (const name of COLLECTIONS) {
       for (const op of OPERATIONS) assert.equal(measured[run][name][op].districtAdministrator, measured[run][name][op].teacher, `${run} ${name} ${op}`);
     }
   }
@@ -144,11 +152,11 @@ test('the path simulator\'s read, the whole shared bank, is a teacher\'s still',
   }
 });
 
-test('the isolation tables say the same of both banks, in every column', async () => {
+test('the isolation tables say the same of all three, in every column', async () => {
   for (const file of ['districtIsolationMatrix.expected.json', 'districtIsolationMatrix.enforced.expected.json']) {
     const table = JSON.parse(await readFile(new URL(`tests/rules/${file}`, ROOT), 'utf8'));
     const open = [];
-    for (const name of [PATH_BANK, EXAM_BANK]) {
+    for (const name of COLLECTIONS) {
       for (const op of OPERATIONS) {
         for (const [kind, columns] of Object.entries(table.collections[name][op])) {
           for (const [column, outcome] of Object.entries(columns)) {
@@ -176,20 +184,21 @@ const sourceFiles = async (dir) => {
   return found;
 };
 
-test('src/ names either bank only to read the shared one and to label the reset screen', async () => {
+test('src/ names any of the three only to read the shared one and to label the reset screen', async () => {
   const srcDir = new URL('src/', ROOT).pathname;
   const naming = [];
   for (const file of await sourceFiles(srcDir)) {
     const code = withoutComments(await readFile(file, 'utf8'));
-    for (const name of [PATH_BANK, EXAM_BANK]) {
+    for (const name of COLLECTIONS) {
       if (new RegExp(`['"\`]${name}['"\`]|\\b${name}\\s*:`).test(code)) naming.push(`${file.slice(srcDir.length)} ${name}`);
     }
   }
   // pathBankSimulationService.js reads the whole bank (getDocs); PreproductionReset.jsx only labels the
-  // collections the server's reset keeps. Anything else naming either bank is a new reader or writer to review here.
+  // collections the server's reset keeps. Anything else naming one of them is a new reader or writer to review here.
   assert.deepEqual(naming.sort(), [
     'components/admin/PreproductionReset.jsx examQuestionBank',
     'components/admin/PreproductionReset.jsx pathQuestionBank',
+    'components/admin/PreproductionReset.jsx secureTestQuestions',
     'platform/path/pathBankSimulationService.js pathQuestionBank',
   ]);
   const simulator = withoutComments(await readFile(join(srcDir, 'platform/path/pathBankSimulationService.js'), 'utf8'));

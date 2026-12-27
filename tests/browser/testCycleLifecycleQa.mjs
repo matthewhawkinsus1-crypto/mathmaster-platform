@@ -50,13 +50,20 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pressUnlessGone } from './support/pressUnlessGone.mjs';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
+
+// R5 (claimRequired on as shipped): every caller this driver hands the server carries the district's label, as a
+// real sign-in does since R2, so the driver measures the server as R5 ships it.
+const QA_DISTRICT = (await import(path.join(repo, 'functions/shared/districtProfile.mjs'))).resolveDistrictProfile().id;
 const PROJECT = 'mathmaster-game-harness';
 const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8182';
 const VITE_PORT = Number(process.env.QA_VITE_PORT || 5196);
@@ -131,8 +138,8 @@ const db = admin.firestore();
 const fixture = await import(path.join(repo, 'tests/fixtures/testCycleCertificationFixture.mjs'));
 
 const authFor = (identity = {}) => (identity.as === 'teacher'
-  ? { uid: `${identity.email}-uid`, token: { role: 'teacher', email: identity.email, email_verified: true } }
-  : { uid: `${identity.studentId}-uid`, token: { role: 'student', studentId: identity.studentId } });
+  ? { uid: `${identity.email}-uid`, token: { district: QA_DISTRICT, role: 'teacher', email: identity.email, email_verified: true } }
+  : { uid: `${identity.studentId}-uid`, token: { district: QA_DISTRICT, role: 'student', studentId: identity.studentId } });
 
 const bridge = http.createServer(async (request, response) => {
   response.setHeader('access-control-allow-origin', '*');
@@ -164,7 +171,7 @@ if (!await waitForHttp(`${ORIGIN}/`)) { console.error('Vite did not start.'); ki
 /* -------------------------------- fixture -------------------------------- */
 
 const PREFIX = 'qa_';
-const TEACHER = 'qa.teacher@desotoisd.org';
+const TEACHER = 'qa.teacher@example.com';
 const CLASS_ID = 'qa-class-period-2';
 const ASSIGNMENT_ID = 'qa-unit-3-test-cycle';
 const STUDENTS = { failer: 'QA_FAILER', passer: 'QA_PASSER', skipper: 'QA_SKIPPER' };
@@ -180,7 +187,8 @@ const blueprint = (() => {
 
 const seed = async () => {
   await Promise.all(families.map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
-  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped as the backfill stamps every class: a student's district is read from their class.
+  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', [DISTRICT_FIELD]: resolveDistrictProfile().id });
   for (const [label, studentId] of Object.entries(STUDENTS)) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('grades').doc(studentId).set({
@@ -209,7 +217,8 @@ const stepFamilies = families.filter((family) => family.alignmentKeys[0] === 'te
 }));
 const seedStepCycle = async () => {
   await Promise.all(stepFamilies.map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
-  await db.collection('classes').doc(STEP.classId).set({ name: 'Algebra I — Period 5', period: 'Period 5', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped as the backfill stamps every class: a student's district is read from their class.
+  await db.collection('classes').doc(STEP.classId).set({ name: 'Algebra I — Period 5', period: 'Period 5', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', [DISTRICT_FIELD]: resolveDistrictProfile().id });
   await db.collection('grades').doc(STEP.studentId).set({
     displayName: 'QA stepper', classId: STEP.classId, classPeriod: 'Period 5', assignedTeacherEmail: TEACHER, status: 'active',
     // Review done, as ingestion records it.
@@ -570,9 +579,10 @@ try {
     // eslint-disable-next-line no-await-in-loop
     await wait(600);
     // eslint-disable-next-line no-await-in-loop
-    const next = student.getByRole('button', { name: 'Try a fresh question' });
+    // The page moves on by itself when the answer finished the skill or the corrections: the button may go between
+    // being seen and being pressed. Gone is fine; there and unpressable is a failure.
     // eslint-disable-next-line no-await-in-loop
-    if (await next.isVisible().catch(() => false)) await next.click();
+    await pressUnlessGone(student.getByRole('button', { name: 'Try a fresh question' }));
     // eslint-disable-next-line no-await-in-loop
     await wait(400);
   }

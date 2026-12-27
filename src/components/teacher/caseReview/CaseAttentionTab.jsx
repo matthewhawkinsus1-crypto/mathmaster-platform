@@ -131,6 +131,7 @@ export default function CaseAttentionTab({ model, onOpenAssignment, onOpenQuesti
               <li key={entry.supportId}>
                 <strong>{entry.label}</strong>
                 <span className="cr-note"> · available on {entry.available || 0} · provided on {entry.provided || 0} · {entry.uses || 0} recorded use{entry.uses === 1 ? '' : 's'} · {entry.staffRecords || 0} staff record{entry.staffRecords === 1 ? '' : 's'}</span>
+                {entry.providedNote && <div className="cr-note" data-provided-words>{entry.providedNote}</div>}
               </li>
             ))}
           </ul>

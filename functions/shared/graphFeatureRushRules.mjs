@@ -176,6 +176,22 @@ export const rushAutoSkipMisses = (question) => (
   isNumberLineQuestion(question) || isSystemSolutionQuestion(question) ? RUSH_SET_AUTO_SKIP_MISSES : RUSH_AUTO_SKIP_MISSES
 );
 
+/*
+ * A ROOM WHERE GUESSING DOES NOT PAY (liveChallengeFairGuessing.mjs): its items
+ * carry their tries. Two for a tap or a checked set, one for a press, whatever
+ * the item's answer turns out to be.
+ */
+export const RUSH_ITEM_TRIES = 2;
+export const isRushPress = (kind) => kind === RUSH_ATTEMPT_KIND.DOES_NOT_EXIST || kind === RUSH_ATTEMPT_KIND.OFF_SCREEN
+  || kind === RUSH_ATTEMPT_KIND.INFINITELY_MANY || kind === RUSH_ATTEMPT_KIND.CANNOT_DETERMINE;
+export const fairMissEnds = (question, misses, kind) => isRushPress(kind) || misses >= question.tries;
+
+/** How long the answer is held on screen when an item ends with a miss. */
+export const fairRevealMs = (question, kind) => (isRushPress(kind) ? Math.max(RUSH_REVEAL_PAUSE_MS, Number(question?.waitMs) || 0) : RUSH_REVEAL_PAUSE_MS);
+
+/** The points a second try earns: half, in whole numbers. */
+export const secondTryPoints = (points) => Math.floor(points / 2);
+
 /**
  * The cooldown after `consecutiveMisses` wrong taps (or wrong "Does Not
  * Exist" presses) in a row on one graph. A single mistake costs nothing; a

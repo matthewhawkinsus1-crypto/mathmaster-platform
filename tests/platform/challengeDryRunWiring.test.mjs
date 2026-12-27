@@ -130,12 +130,14 @@ test('the dry-run callables write nothing but the dry-run document', () => {
   // The whole safety claim of this feature — no room, no invite, no player, no
   // report, no mastery evidence, no grade — rests on this block touching one
   // collection. Reading the bank is expected; writing anywhere else is not.
-  // The block, by name: the owner check and the four dry-run callables, each
+  // The block, by name: the owner check, the round builder and the four dry-run callables, each
   // whole. A function added among them is a change to this claim, so it fails
   // here until it is named.
   const dryRun = topLevelDeclarationsBetween(functionsIndex, 'function requireOwnedDryRun', 'exports.discardChallengeDryRun');
   assert.deepEqual(dryRun.map(({ name }) => name), [
     'function requireOwnedDryRun',
+    // One round, read from the bank and returned: it writes nothing (LC-2).
+    'function buildDryRunRound',
     'exports.createChallengeDryRun',
     'exports.swapChallengeDryRunRound',
     'exports.gradeChallengeDryRunResponse',

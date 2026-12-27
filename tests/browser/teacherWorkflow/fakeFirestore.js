@@ -21,7 +21,7 @@
  * `?notify=every-write` restores the old stress mode (every listener re-emits
  * on any write), which the endurance journey uses on purpose.
  */
-import { buildTeacherWorkflowFixture } from './fixture.js';
+import { buildTeacherWorkflowFixture, stampFixtureDistrict } from './fixture.js';
 
 const STORAGE_KEY = 'mm-teacher-workflow-harness-db-v1';
 
@@ -249,7 +249,9 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
   : requestedLesson === 'runtime' ? await import('./studentRuntimeLesson.js')
     : requestedLesson === 'room' ? await import('./textRoomLesson.js')
       // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
-      : requestedLesson === 'staar' ? await import('./staarLesson.js') : null;
+      : requestedLesson === 'staar' ? await import('./staarLesson.js')
+        // `?questions=formats`: one question of every answer format (questionFormatsLesson.js).
+        : requestedLesson === 'formats' ? await import('./questionFormatsLesson.js') : null;
 const compiledSections = lessonFixtures ? () => lessonFixtures.lessonSectionsFor(requestedLesson) : null;
 // `&inspector=1`: today's lesson answered and graded, for the Response
 // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
@@ -268,7 +270,11 @@ const loadOrSeed = () => {
     return;
   }
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
-  if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+  if (inspectorScenario) {
+    inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+    // It replaces a record of the school: stamped again, as the rest is.
+    stampFixtureDistrict(fixture, params);
+  }
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   persist();
 };
@@ -459,7 +465,11 @@ const isStudentControlsQuery = (target) => target?.type === 'query' && target.co
 
 export const getDoc = async (ref) => {
   traceCall('getDoc', ref.path);
+  // `?pathCoverageFails=1`: the check of which practice is published fails (weeklyPathReadySkills.mjs).
+  if (harnessParams.get('pathCoverageFails') && ref.path.startsWith('pathCoverage/')) throw Object.assign(new Error('Failed to get document because the client is offline.'), { code: 'unavailable' });
   await draftNetwork(ref.path);
+  // `?weeklySettingsMs=N`: the class's weekly Path settings answer late (weeklyCountAsSetJourneys.mjs).
+  if (ref.path === 'settings/weeklyPathGoals') await new Promise((done) => { setTimeout(done, Number(harnessParams.get('weeklySettingsMs')) || 0); });
   bump(stats.reads, ref.path);
   if (servedByOpenListener(ref)) bump(stats.readsServedByListener, ref.path);
   else billDocuments(ref.path, [ref.path]);
@@ -602,9 +612,35 @@ const updatePayload = (args) => (args[0] instanceof FieldPath || typeof args[0] 
   ]))
   : args[0] || {});
 
-export const setDoc = async (ref, data, options) => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify(); };
-export const updateDoc = async (ref, ...args) => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify(); };
-export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
+// harnessStore.holdWrites(true): with no internet a write neither lands nor fails; it waits, and is sent when the
+// connection returns, holdWrites(false).
+let sendHeld = null;
+let held = null;
+const holdWrites = (on) => {
+  if (on) { held = held || new Promise((resolve) => { sendHeld = resolve; }); return; }
+  held = null;
+  sendHeld?.();
+};
+// harnessStore.refuseNextWrite('settings/'): the next setDoc or addDoc there is refused, as the rules refuse one.
+let refuseWrite = '';
+const refusedWrite = (path) => {
+  if (!refuseWrite || !path.startsWith(refuseWrite)) return;
+  refuseWrite = '';
+  throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' });
+};
+export const setDoc = async (ref, data, options) => {
+  await held;
+  refusedWrite(ref.path);
+  recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify();
+};
+// harnessStore.refuseNextUpdate: the next updateDoc is refused, as the rules refuse one.
+let refuseUpdate = false;
+export const updateDoc = async (ref, ...args) => {
+  await held;
+  if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' }); }
+  recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify();
+};
+export const addDoc = async (collectionRef, data) => { await held; const ref = doc(collectionRef); refusedWrite(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
 export const deleteDoc = async (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
 
 // harnessStore.failNextBatchCommit: the next batch commit is rejected, as
@@ -617,6 +653,7 @@ export const writeBatch = () => {
     update: (ref, ...args) => { ops.push(() => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }); },
     delete: (ref) => { ops.push(() => { recordClientWrite('delete', ref.path); remove(ref.path); }); },
     commit: async () => {
+      await held;
       if (failingBatchCommits.length) throw failingBatchCommits.shift();
       ops.forEach((op) => op());
       notify();
@@ -646,7 +683,9 @@ export const runTransaction = async (_db, fn) => {
 /* Driver/debug surface for scripted scenarios. */
 export const harnessStore = {
   get: (path) => clone(store.get(path)),
-  set: (path, data) => { put(path, clone(data)); notify(); },
+  // The server's write, or a scenario's: a record of a district carries it, as every server write stamps it and as
+  // the fixture is stamped (fixture.js), or a role-wide list would leave the record out. `&unstamped=` still wins.
+  set: (path, data) => { put(path, stampFixtureDistrict({ [path]: clone(data) }, harnessParams)[path]); notify(); },
   update: (path, patch) => { writeUpdate(new DocumentReference(path), [patch]); notify(); },
   remove: (path) => { remove(path); notify(); },
   paths: (prefix = '') => [...store.keys()].filter((path) => path.startsWith(prefix)),
@@ -681,8 +720,11 @@ export const harnessStore = {
     };
   },
   resetStats: () => { Object.values(stats).forEach((map) => map.clear()); clientWrites.length = 0; },
+  refuseNextUpdate: () => { refuseUpdate = true; },
+  holdWrites,
+  refuseNextWrite: (path) => { refuseWrite = path; },
   failNextBatchCommit: (message = 'The harness rejected this batch.', code = 'unavailable') => {
-    failingBatchCommits.push(Object.assign(new Error(message), { code }));
+    failingBatchCommits.push(Object.assign(new Error(message), { name: 'FirebaseError', code }));
     return failingBatchCommits.length;
   },
   // One document as stored, and back: how the draft journeys carry what one

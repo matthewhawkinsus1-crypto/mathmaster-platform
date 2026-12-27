@@ -368,7 +368,7 @@
             "reasoning": [
               "Move A: x = 2 becomes 0 = 0, a true statement for every x — the solutions changed from just 2 to every real number.",
               "Move B: 0² + 7(0) = 0 and 9(0) = 0, so 0 is now a solution too (and 2 still is).",
-              "Only adding, subtracting, multiplying or dividing both sides by the same NONZERO NUMBER is guaranteed to keep the solutions."
+              "Adding or subtracting is safe. Multiplying or dividing is safe only by a NONZERO NUMBER."
             ],
             "commonError": "Thinking any move done to both sides is safe — multiplying by 0 or by the variable can create solutions the original equation did not have."
           }
@@ -1367,7 +1367,7 @@
           "responses": [
             {
               "id": "never",
-              "label": "The width w for which the two areas can NEVER be equal",
+              "label": "The width w for which no number x, positive or negative, makes the two areas equal",
               "answer": "12"
             },
             {
@@ -2237,7 +2237,7 @@
           "responses": [
             {
               "id": "sum",
-              "label": "The sum of the three integers, in terms of n",
+              "label": "Add the expressions for the three integers. In terms of n, the sum is",
               "answer": "3n + 6",
               "inputProfile": "expression",
               "gradingMode": "equivalentExpression"

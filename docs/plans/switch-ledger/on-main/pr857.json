@@ -1,0 +1,220 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #857 changed (merged as 32db78572, its head 6273d5380), against the main it was merged into (f3156b0b3): its 33 entries still in the live records on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "6273d5380",
+ "base": "f3156b0b3",
+ "files": {
+  "functions/shared/pathToolContracts.mjs": [
+   {
+    "key": "bff696838c8dda17",
+    "at": "+943,14",
+    "box": "d",
+    "what": "stepAlgebra.sanitizePublicQuestion passes representSolution and verifyCandidates for a Solver Race question only (it alone has a solverGrader); every other payload byte-identical (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"
+   }
+  ],
+  "functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs": [
+   {
+    "key": "0bf72caab5a9b1cb",
+    "at": "+369,11",
+    "box": "d",
+    "what": "gradeRelationWorkspace (the screen's check) reads candidateChecksAsked: with verifyCandidates false a value that does not solve the original is not right; the flag absent, identical (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"
+   },
+   {
+    "key": "45b831c34ab0e980",
+    "at": "+72",
+    "box": "d",
+    "what": "import candidateChecksAsked (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"
+   },
+   {
+    "key": "63ea43771b3a7a93",
+    "at": "+383",
+    "box": "d",
+    "what": "no candidate stage where candidateChecksAsked is false; the flag absent, identical (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"
+   }
+  ],
+  "functions/shared/solverRace.mjs": [
+   {
+    "key": "12f8ad821a4d2576",
+    "at": "+210",
+    "box": "d",
+    "what": "linear both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "12f8ad821a4d2576#2",
+    "at": "+218",
+    "box": "d",
+    "what": "linear signed both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "2a31d2e0a5ae6fbb",
+    "at": "+185,3",
+    "box": "d",
+    "what": "the solution drawn as before; let, so Foundation divide alone can redraw it from its divisor and quotient (solver-race-fixes, SOLVER-RACE-VARIETY recut 2)"
+   },
+   {
+    "key": "39be6e70a55fc40d",
+    "at": "+437,22",
+    "box": "d",
+    "what": "bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another; round 1 never a fixed-answer item while the band has another structure (solver-race-fixes, SOLVER-RACE-VARIETY recut)"
+   },
+   {
+    "key": "584eb7f23937e03a",
+    "at": "+226,7",
+    "box": "d",
+    "what": "linear fraction: the right side one number in lowest terms, never the left pattern copied (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "5c4744fb39f7e231",
+    "at": "+246",
+    "box": "d",
+    "what": "distributed both-sides: (x+k) with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "630026b6b980a54b",
+    "at": "+137,19",
+    "box": "d",
+    "what": "times, gcdOf, lowestTerms: a coefficient as a student writes it; a number in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "6767bf3cd8716560",
+    "at": "+25,6",
+    "box": "d",
+    "what": "every Solver Race question carries representSolution: false and verifyCandidates: false: done at isolation (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"
+   },
+   {
+    "key": "7522c96d5bf9b466",
+    "at": "+311",
+    "box": "d",
+    "what": "absolute-value fraction: the right side in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "78b91f86adcc5794",
+    "at": "+240",
+    "box": "d",
+    "what": "multi-operation: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "7ff637f5d8445d0e",
+    "at": "+404,14",
+    "box": "d",
+    "what": "distinct-draw fallback: same-band structures re-drawn as often as the planned one, the round before's structure last within a band (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "80b2123d7afbc19d",
+    "at": "+463,3",
+    "box": "d",
+    "what": "single-family race: a chosen band in rotation; the ramp as before (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "8d873d7943b3d164",
+    "at": "+303",
+    "box": "d",
+    "what": "absolute-value no-solution: |x+9| with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "955e5fecc704b46a",
+    "at": "+279",
+    "box": "d",
+    "what": "linear inequality both-sides: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "9a2720912a8faaa8",
+    "at": "+199,11",
+    "box": "d",
+    "what": "linear divide (Foundation): d in 2..9 and k in ±2..9, x = d·k, right side k: a whole number, never x/d, never ±1 (solver-race-fixes, SOLVER-RACE-VARIETY recut 2)"
+   },
+   {
+    "key": "b9267ca386075b20",
+    "at": "+495,4",
+    "box": "d",
+    "what": "mixed race: a family's pick skips the round before's structure while the band has another (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "fd44354c00f6bfaa",
+    "at": "+468,8",
+    "box": "d",
+    "what": "single-family race: never the round before's structure while the band has another, another of the same band instead (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   }
+  ],
+  "functions/shared/solverRaceEquivalence.mjs": [
+   {
+    "key": "72feef9c85cf119d",
+    "at": "+376,16",
+    "box": "d",
+    "what": "readSentRelation: a Solver Race board is read from the LaTeX the equation workspace sends (latexToExpression) before the fold; plain relation text passes unchanged (solver-race-fixes, SOLVER-RACE-LATEX)"
+   },
+   {
+    "key": "a748bc3e0484c7bc",
+    "at": "+393",
+    "box": "d",
+    "what": "gradeSolverRaceRelation folds readSentRelation(submitted) for every family but literal equations, which are graded as before (solver-race-fixes, SOLVER-RACE-LATEX)"
+   },
+   {
+    "key": "f89f5c08ff1d16fd",
+    "at": "+4",
+    "box": "d",
+    "what": "import latexToExpression, the platform's one LaTeX boundary (solver-race-fixes, SOLVER-RACE-LATEX)"
+   }
+  ],
+  "functions/shared/solverRaceSolutions.mjs": [
+   {
+    "key": "423912f58584ff7d",
+    "at": "+139,3",
+    "box": "d",
+    "what": "worked solution, linear fraction: starts from the equation as dealt, and the next step in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY recut)"
+   },
+   {
+    "key": "525c6271f361a43b",
+    "at": "+109",
+    "box": "d",
+    "what": "worked solution, divide: the check written with the dealt right side (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   },
+   {
+    "key": "7d57293e8fbfc5f7",
+    "at": "+282,2",
+    "box": "d",
+    "what": "worked solution, absolute-value fraction: starts from the equation as dealt, and the split in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY recut)"
+   },
+   {
+    "key": "8e54ea35cadbd499",
+    "at": "+144",
+    "box": "d",
+    "what": "worked solution, linear fraction: the check written with the reduced value (solver-race-fixes, SOLVER-RACE-VARIETY recut)"
+   },
+   {
+    "key": "f6ae5007e8050ac3",
+    "at": "+106,2",
+    "box": "d",
+    "what": "worked solution, divide: starts from the equation as dealt (solver-race-fixes, SOLVER-RACE-VARIETY)"
+   }
+  ],
+  "functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs": [
+   {
+    "key": "ccc3e44a8a268951",
+    "at": "+69,13",
+    "box": "d",
+    "what": "candidateChecksAsked(question): the one read of verifyCandidates, for the grader and the relation workspace (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"
+   }
+  ],
+  "src/MultiRelationAlgebraCore.jsx": [
+   {
+    "key": "69c4ef1cae07b9cb",
+    "at": "+8",
+    "box": "d",
+    "what": "import candidateChecksAsked (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"
+   },
+   {
+    "key": "9571dde0f406d275",
+    "at": "+901",
+    "box": "d",
+    "what": "the candidate memo depends on the question (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"
+   },
+   {
+    "key": "c240f376a2749365",
+    "at": "+893,4",
+    "box": "d",
+    "what": "no candidate panel where the question asks for no candidate checks (Solver Race) (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"
+   }
+  ]
+ }
+}

@@ -24,8 +24,16 @@ import { readFileSync } from 'node:fs';
 
 import { arrivedStudentCheckpoints, studentClassroomDeadlines } from '../../functions/shared/classroomStudentDeadlines.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const require = createRequire(import.meta.url);
 const runtime = require('../../functions/lib/classroomGradeRuntime.js');
@@ -270,11 +278,22 @@ test('the scheduler wakes each recorded student at their own time; a final retir
 test('recording and waking, against a fake state document', async () => {
   const writes = [];
   const stateRef = {
+    // As a real DocumentReference: 'collection/id', which the district stamp reads.
+    path: 'classroomGradeCheckpointState/A1',
     set: async (data, options) => { writes.push(['set', data, options]); },
     update: async (...args) => { writes.push(['update', args]); },
   };
   assert.equal(await checkpoints.recordDeferredStudentCheckpoint({ stateRef, assignmentId: 'A1', studentId: 'S2', deferred: { kind: 'final', atMs: Date.parse('2026-10-04T23:00:00.000Z') } }), true);
-  assert.deepEqual(writes.shift(), ['set', { assignmentId: 'A1', pendingStudentFinalAt: { S2: '2026-10-04T23:00:00.000Z' } }, { merge: true }]);
+  // Stamping is on as shipped (R1): the state document is the current district's.
+  assert.deepEqual(writes.shift(), ['set', { assignmentId: 'A1', pendingStudentFinalAt: { S2: '2026-10-04T23:00:00.000Z' }, district: resolveDistrictProfile().id }, { merge: true }]);
+  // With stamping off (the undo): exactly the record, with no district.
+  const restore = standInOver({ stampNewWrites: false });
+  try {
+    assert.equal(await checkpoints.recordDeferredStudentCheckpoint({ stateRef, assignmentId: 'A1', studentId: 'S2', deferred: { kind: 'final', atMs: Date.parse('2026-10-04T23:00:00.000Z') } }), true);
+    assert.deepEqual(writes.shift(), ['set', { assignmentId: 'A1', pendingStudentFinalAt: { S2: '2026-10-04T23:00:00.000Z' } }, { merge: true }]);
+  } finally {
+    restore();
+  }
   assert.equal(await checkpoints.recordDeferredStudentCheckpoint({ stateRef, assignmentId: 'A1', studentId: 'S2', deferred: null }), false);
   assert.equal(writes.length, 0);
 

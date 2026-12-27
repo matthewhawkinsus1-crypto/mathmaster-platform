@@ -146,7 +146,7 @@ test('the district analytics table scrolls in a named, focusable region', async 
 
 const SCROLL_REGIONS = [
   ['src/components/assessment/ProctorLiveMonitor.jsx', 'Live proctor monitor sessions', "marginTop: 18"],
-  ['src/components/teacher/PathCoverageAudit.jsx', 'Accommodation delivery by tool', "overflowX: 'auto'"],
+  ['src/components/teacher/PathCoverageAudit.jsx', 'Supports each kind of question offers', "overflowX: 'auto'"],
   ['src/TexasStandardsDashboard.jsx', 'Question item analysis', "overflowX: 'auto'"],
   ['src/TexasStandardsDashboard.jsx', 'Prerequisite support levels', "overflowX: 'auto'"],
   // Found when Accounts & sign-in had its audit log to show (fakeAdminScreens.js): on a phone the table overflows.

@@ -1,0 +1,5 @@
+[
+{"key":"7a93795aa8a19271","at":"+21,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+{"key":"c5975bb4015ef67e","at":"+94","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+{"key":"df9398268bdd28fc","at":"+212,0","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"}
+]

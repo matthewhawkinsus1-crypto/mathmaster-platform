@@ -45,7 +45,9 @@ test('blank demo student has a fresh experience and at least one current live as
 test('demo uses the real question renderer and live client-only Path player instead of a hard-coded showcase equation', () => {
   assert.match(demoSource, /QuestionEngine/);
   assert.match(demoSource, /PathSessionPlayer/);
-  assert.match(demoSource, /CLIENT-ONLY DEMO PATH|CLIENT ONLY/);
+  // Said in a visitor's words, beside the button that starts the session. The programmer's labels are gone.
+  assert.match(demoSource, /Demo path sessions run entirely in this browser/);
+  assert.doesNotMatch(demoSource, /CLIENT[- ]ONLY|NO SERVER DATA|No server request/);
   assert.match(demoSource, /Start Guided Presentation/);
   assert.match(demoSource, /DEMO TEACHER ACCOUNT/);
   assert.doesNotMatch(demoSource, /pathSessionService|submitPathResponse|startMyMathPathSession/);
@@ -78,15 +80,13 @@ test('post-deadline assignments become uncredited in-memory practice instead of 
   assert.match(modelingServiceSource, /postDuePractice/);
 });
 
-test('root Administration remains discoverable to the protected email and server still authorizes every privileged mutation', () => {
-  // Discoverability is still keyed to the protected identity — but that identity
-  // is now imported from the module the callables enforce rather than repeated
-  // as a second literal here, so the browser cannot come to believe in an
-  // administrator the server would refuse. See tests/platform/adminAuthority.
+test('root Administration remains discoverable to the account the server names and the server still authorizes every privileged mutation', () => {
+  // Discoverability follows what the server answered at sign-in, so the browser
+  // cannot come to believe in an administrator the server would refuse. The
+  // answer itself is tested in tests/platform/administratorFromServer.
   // The Administration entry is the teacher's screen, its own module since G2.
   const teacherWorkspaceSource = readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8');
-  assert.match(teacherWorkspaceSource, /import \{ isRootAdminEmail \} from '\.\.\/\.\.\/\.\.\/functions\/shared\/rolePolicy\.mjs'/);
-  assert.match(teacherWorkspaceSource, /const rootAdminUiEligible = user\.isRootAdmin === true\s*\|\| isRootAdminEmail\(user\.email\);/);
+  assert.match(teacherWorkspaceSource, /const rootAdminUiEligible = user\.canAdminister === true;/);
   assert.match(teacherWorkspaceSource, /teacherWorkspaceMode === 'administration' && rootAdminUiEligible/);
   assert.match(adminUiSource, /Create Student Account/);
   assert.match(adminUiSource, /setStudentClass/);

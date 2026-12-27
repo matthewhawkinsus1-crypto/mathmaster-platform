@@ -28,7 +28,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:rational-exponent-value",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -100,7 +100,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "The bottom of the exponent is a root, and the top is a power. Do the root first."
       ],
       "solutionReview": {
         "headline": "Take the cube root, then square: {{answer}}.",
@@ -134,7 +134,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:identify-irrational",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -200,7 +200,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Look for a value you cannot write as a fraction. Which roots come out exactly?"
       ],
       "solutionReview": {
         "headline": "{{p}} is not a perfect square, so $\\sqrt{{{p}}}$ is irrational.",
@@ -234,7 +234,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:complex-addition",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -323,7 +323,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Add the parts without i. Then add the parts with i, and watch the signs."
       ],
       "solutionReview": {
         "headline": "Add the real parts and the imaginary parts separately.",
@@ -357,7 +357,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:matrix-product-entry",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -448,7 +448,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Use a row of A and a column of B. Which row and which column does the question name?"
       ],
       "solutionReview": {
         "headline": "Row 1 of $A$ times column 2 of $B$: {{answer}}.",
@@ -481,7 +481,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:vector-magnitude",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -550,7 +550,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "The two parts are the legs of a right triangle. The length is its longest side."
       ],
       "solutionReview": {
         "headline": "Magnitude is $\\sqrt{x^2+y^2}$: {{answer}}.",
@@ -584,7 +584,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:challenge-complex-conjugates",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -666,7 +666,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Multiply every part by every part. What happens to the terms with a single i?"
       ],
       "solutionReview": {
         "headline": "Conjugates multiply to $a^2+b^2$: {{answer}}.",
@@ -699,7 +699,7 @@
         "modeling": false
       },
       "familyId": "mathmaster:act:native:numberQuantity:challenge-matrix-vector-product",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -768,7 +768,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "The second entry uses the second row. Multiply it by the column, part by part."
       ],
       "solutionReview": {
         "headline": "Second row of the matrix times the vector: {{answer}}.",
@@ -801,7 +801,7 @@
         "modeling": true
       },
       "familyId": "mathmaster:act:native:numberQuantity:challenge-unit-conversion",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -868,7 +868,7 @@
         "Use the stated numerical relationships and operations to determine the requested quantity."
       ],
       "supportHints": [
-        "Track signs, exponents, units, and matrix or vector positions carefully."
+        "Change the miles to feet first. How many minutes share that distance?"
       ],
       "solutionReview": {
         "headline": "Miles to feet, then hours to minutes: {{answer}} feet.",

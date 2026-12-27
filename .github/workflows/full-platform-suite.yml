@@ -75,13 +75,22 @@ jobs:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',live-challenge-finish,') }}
     name: Live Challenge finish integration suite
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Setup (1), then the two steps at their limits (45 + 10).
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
       - run: npm --prefix functions ci
+      # 10 minutes for the suite (it takes about 7) and 35 for the wait: a run
+      # that starts near Chicago midnight waits, on the real clock, until its
+      # "today" is one school day (tests/integration/support/schoolDay.mjs).
+      # The longest wait is dolExtraTimeServer.test.mjs's, 34 minutes: its 10
+      # minute run must not cross midnight, and it starts 24 minutes into the
+      # day. The other suites wait less (at most 7), for the same midnight, so
+      # the waits overlap and do not add up. A longer wait there needs a longer
+      # limit here.
       - name: Run Live Challenge finish integration suite
-        timeout-minutes: 10
+        timeout-minutes: 45
         run: npm run test:challenge-finish
 
       # The demo people writer (scripts/write-demo-people.mjs; tests/integration/demoPeopleWriter/, run by
@@ -217,6 +226,13 @@ jobs:
         timeout-minutes: 10
         run: npm run test:unverified-teacher-sign-ins:emulator
 
+      # The empty-attempt count (read only) against Firestore: what is counted,
+      # by district and activity; no id, name or answer on the screen; nothing written.
+      - name: Certify the empty-attempt count against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:blank-attempts-count:emulator
+
   # About 7.5 minutes: one suite, the longest (main's run of 2026-12-19).
   firestore-certifications-isolation:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-isolation,') }}
@@ -294,6 +310,25 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-records:emulator
 
+      # Create from my lesson, first slice (functions/lessonImportFunctions.js,
+      # lib/lessonImportStore.js, lib/aiSpend.js) against Firestore: the AI
+      # budget under concurrency (reserve, then settle: many requests that each
+      # fit cannot together pass it), and one district never reading,
+      # discarding or purging another's import. Storage is stood in for; no
+      # model is called.
+      - name: Certify lesson imports and the AI budget against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:lesson-import:emulator
+
+      # The repository's storage.rules against the Storage emulator: no browser,
+      # signed in or not, reads, writes, lists or deletes anything in the bucket
+      # (a teacher's uploaded lesson included). Takes effect only when deployed.
+      - name: Certify the storage rules against the Storage emulator
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:storage-rules:emulator
+
   # About 7.5 minutes: Graph the Line 1.7, student deletion 1.8, grade boundaries 1.4, eleven more 2.6 (main's run of 2026-12-19).
   firestore-certifications-classes:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-classes,') }}
@@ -361,6 +396,15 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:student-deletion:emulator
+
+      # A student permanently deleted stays deleted when a teacher links the Classroom roster
+      # (tests/integration/rosterLinkDeletedStudent): every route by which a deleted student's id
+      # could reach linkClassroomRosterBatch, built by the real writers and the real deletion,
+      # including a link committed while the deletion runs. About 15 seconds.
+      - name: Certify that a Classroom roster link never writes back a deleted student
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:roster-link-deleted-student:emulator
 
       # Two runs of the every-minute Classroom push drain at once, against real
       # Firestore: the lease is taken before the queue is read and outlasts a

@@ -1,0 +1,10 @@
+[
+{"key":"0d08753234992072","at":"+19","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+{"key":"204ea8d2d22c44d1","at":"+133,2","box":"b","what":"The Path engine takes Mastered from the evidence only: only with both switches on (the import and comment lines do nothing by themselves). Off is main byte for byte: assignmentAverageSecureAtMost.test.mjs."},
+{"key":"2bf2ff9a791ffd34","at":"+142","box":"b","what":"The Path engine takes Mastered from the evidence only: only with both switches on (the import and comment lines do nothing by themselves). Off is main byte for byte: assignmentAverageSecureAtMost.test.mjs."},
+{"key":"2d4d3c0142a0c78c","at":"+146","box":"b","what":"The Path engine takes Mastered from the evidence only: only with both switches on (the import and comment lines do nothing by themselves). Off is main byte for byte: assignmentAverageSecureAtMost.test.mjs."},
+{"key":"397a5cabb596d1fd","at":"+161","box":"b","what":"The Path engine takes Mastered from the evidence only: only with both switches on (the import and comment lines do nothing by themselves). Off is main byte for byte: assignmentAverageSecureAtMost.test.mjs."},
+{"key":"5b25157ddfc0086b","at":"+87,5","box":"b","what":"The Path engine takes Mastered from the evidence only: only with both switches on (the import and comment lines do nothing by themselves). Off is main byte for byte: assignmentAverageSecureAtMost.test.mjs."},
+{"key":"8baa1348a36ade58","at":"+176","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+{"key":"8d843a9770876cd4","at":"+17","box":"b","what":"The Path engine takes Mastered from the evidence only: only with both switches on (the import and comment lines do nothing by themselves). Off is main byte for byte: assignmentAverageSecureAtMost.test.mjs."}
+]

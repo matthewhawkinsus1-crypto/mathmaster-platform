@@ -1,3 +1,4 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import {
   assertFails, assertSucceeds, initializeTestEnvironment,
@@ -24,7 +25,7 @@ import { doc, setDoc, updateDoc } from 'firebase/firestore';
 // parallel against one emulator.
 
 const PROJECT = 'mathmaster-recovery-content-rules';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const TEACHER = 'rc.teacher@example.org';
 const STUDENT = 'RC_STUDENT';
 

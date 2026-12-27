@@ -26,7 +26,7 @@ import { parseTable } from './helpers/districtIsolationMatrix.mjs';
 //   presence             a student's own record, whose rule lists its keys
 //                        (`district` only as the caller's own)
 //   grades/scratchpads   a record under a student's roster row
-//   assignments          open to every teacher by role
+//   assignments          read by role, changed by a teacher of its classes
 //   teamsSyncLedger      server only
 //
 // and each case says what today's rules decide, for a district A person, for
@@ -80,6 +80,7 @@ const seedWorld = () => asServer(async (db) => {
   });
   await setDoc(doc(db, 'presence/S_A'), { studentId: 'S_A', assignmentId: 'asg-a', updatedAt: 1, district: 'district-a' });
   await setDoc(doc(db, 'grades/S_A/scratchpads/asg-a'), { studentId: 'S_A', authorizedTeacherEmails: [TEACHER], strokes: [] });
+  await setDoc(doc(db, 'classes/class-a'), { teacherOfRecord: TEACHER, status: 'active', district: 'district-a' });
   await setDoc(doc(db, 'assignments/asg-a'), { title: 'Fractions', teacherEmail: TEACHER, assignedClassIds: ['class-a'], district: 'district-a' });
   await setDoc(doc(db, 'teamsSyncLedger/record-a'), { studentId: 'S_A', teacherEmail: TEACHER, district: 'district-a' });
 });
@@ -183,12 +184,14 @@ test('grades/scratchpads: the student and their teacher, under the student\'s ro
   });
 });
 
-test('assignments: every signed-in person reads it, every teacher writes it, only the root administrator deletes it', async () => {
+test('assignments: every signed-in person reads it, a teacher of one of its classes writes it, only the root administrator deletes it', async () => {
   const at = (db) => doc(db, 'assignments/asg-a');
   await check('assignments', 'get', 'student', 'allowed', (db) => getDoc(at(db)));
   await check('assignments', 'get', 'signedOut', 'refused', (db) => getDoc(at(db)));
   await check('assignments', 'list', 'student', 'allowed', (db) => getDocs(query(collection(db, 'assignments'), where('assignedClassIds', 'array-contains', 'class-a'))));
-  await check('assignments', 'update', 'administrator', 'allowed', (db) => updateDoc(at(db), { title: 'Fractions, edited' }));
+  await check('assignments', 'update', 'teacher', 'allowed', (db) => updateDoc(at(db), { title: 'Fractions, edited by its teacher' }));
+  // The plain `admin` label is no exception here, as in every other rule.
+  await check('assignments', 'update', 'administrator', 'refused', (db) => updateDoc(at(db), { title: 'Fractions, edited' }));
   await check('assignments', 'update', 'student', 'refused', (db) => updateDoc(at(db), { title: 'Fractions, edited' }));
   await check('assignments', 'delete', 'teacher', 'refused', (db) => deleteDoc(at(db)));
   await check('assignments', 'delete', 'rootAdministrator', 'allowed', (db) => deleteDoc(at(db)));
@@ -214,7 +217,7 @@ test('a different person of district B: refused where the record is tied to its 
   await checkOther('grades/scratchpads', 'update', 'teacher', 'refused', (db) => updateDoc(doc(db, 'grades/S_A/scratchpads/asg-a'), { strokes: [{ x: 1 }] }));
   // Open to every signed-in person and every teacher, whoever and wherever they are.
   await checkOther('assignments', 'get', 'student', 'allowed', (db) => getDoc(doc(db, 'assignments/asg-a')));
-  await checkOther('assignments', 'update', 'teacher', 'allowed', (db) => updateDoc(doc(db, 'assignments/asg-a'), { title: 'Fractions, edited' }));
+  await checkOther('assignments', 'update', 'teacher', 'refused', (db) => updateDoc(doc(db, 'assignments/asg-a'), { title: 'Fractions, edited' }));
   await checkOther('assignments', 'delete', 'administrator', 'refused', (db) => deleteDoc(doc(db, 'assignments/asg-a')));
   await checkOther('teamsSyncLedger', 'get', 'teacher', 'refused', (db) => getDoc(doc(db, 'teamsSyncLedger/record-a')));
 });

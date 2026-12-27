@@ -28,6 +28,17 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { certAssignment, db, fns, repo, teacherRequest } from './canonicalPersistenceHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const requireFromFunctions = createRequire(path.join(repo, 'functions/index.js'));
 // The harness put its Classroom stub in place of lib/classroom.js; both
@@ -40,7 +51,7 @@ const { GaxiosError } = requireFromFunctions('gaxios');
 const { FieldPath } = requireFromFunctions('firebase-admin/firestore');
 
 const P = 'pace';
-const TEACHER = 'pace.teacher@desotoisd.org';
+const TEACHER = 'pace.teacher@example.com';
 const TEACHER_UID = `uid-${TEACHER}`;
 const CLASS = `${P}-class`;
 const ASSIGNMENT = `${P}-assignment`;
@@ -114,7 +125,8 @@ const cleanup = async () => {
 
 before(async () => {
   await cleanup();
-  await db.collection('classes').doc(CLASS).set({ name: 'Pacing — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Pacing — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
   // Due yesterday, late work open until tomorrow: a manual retry posts now.
   await db.collection('assignments').doc(ASSIGNMENT).set({
     ...certAssignment(),
@@ -355,6 +367,6 @@ test('"Retry all" queues every failed push the teacher owns in one call, and the
   const updated = mine.map((row) => row.updatedAt);
   assert.deepEqual(updated, [...updated].sort().reverse(), 'newest first');
 
-  const otherTeacher = await fns.retryAllClassroomGradeSyncs.run(teacherRequest({}, 'someone.else@desotoisd.org'));
+  const otherTeacher = await fns.retryAllClassroomGradeSyncs.run(teacherRequest({}, 'someone.else@example.com'));
   assert.equal(otherTeacher.failedRows, 0, 'another teacher cannot retry these');
 });

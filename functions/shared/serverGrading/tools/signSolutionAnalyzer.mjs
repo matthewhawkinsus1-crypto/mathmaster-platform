@@ -11,10 +11,11 @@
  * any order. One part, score 0 or 1. (radicalSolve, the staged solver added
  * later, is the exception: one part per stage — see it below.)
  *
- * Completeness: at least one interval / candidate is selected. An empty
- * selection is still GRADED on an explicit Check — it is the right answer when
- * nothing qualifies, as on screen — but it cannot be told apart from a chart
- * nobody touched, so a deadline never auto-submits it.
+ * Completeness: at least one interval / candidate is selected, or the student
+ * chose that nothing qualifies (`noneSelected`). An empty selection without
+ * that choice is a chart nobody touched: it can no longer be submitted
+ * (blankWork.mjs), and a deadline never auto-submits it. Work from a client
+ * older than the choice is still marked right when nothing qualifies.
  *
  * ONE DELIBERATE DIFFERENCE FROM THE PRE-SHARED TOOL (radicalCheck): a
  * selected candidate is compared by its numeric value. The screen compared the
@@ -25,10 +26,10 @@
  * candidates grade exactly as before.
  */
 import declaration from '../declarations/signSolutionAnalyzer.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
-import { parsePolynomial, samePolynomial } from '../../algebraicForm.mjs';
-import { matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+import { parsePolynomial } from '../../algebraicForm.mjs';
+import { decimalTolerance, matchesNumericAnswer, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
 import {
   RADICAL_SOLVE_DEFAULT,
   buildSignIntervals,
@@ -66,13 +67,13 @@ const intervalLabel = (interval) => (interval
   ? `(${Number.isFinite(interval.left) ? interval.left : '−∞'}, ${Number.isFinite(interval.right) ? interval.right : '∞'})`
   : '?');
 
-const selectionResult = ({ id, label, selection, isCorrect, response }) => {
-  const complete = selection !== null && selection.length > 0;
+const selectionResult = ({ id, label, selection, none, isCorrect, response }) => {
+  const complete = selection !== null && (selection.length > 0 || none === true);
   return gradedResult({
     isComplete: complete,
     // Exactly the qualifying set — which may be empty — is correct.
     isCorrect,
-    parts: [{ id, label, isComplete: complete, isCorrect, response }],
+    parts: [{ id, label, isComplete: complete, isCorrect, response: response || (complete ? 'None' : '') }],
   });
 };
 
@@ -92,7 +93,7 @@ const signChart = (rational) => (question, work) => withKey(
     const response = selection
       ? [...selection].sort((a, b) => Number(a) - Number(b)).map((index) => intervalLabel(Number.isInteger(index) ? intervals[index] : null)).join(' ∪ ')
       : '';
-    return selectionResult({ id: 'intervals', label: 'Solution intervals', selection, isCorrect, response });
+    return selectionResult({ id: 'intervals', label: 'Solution intervals', selection, none: work.noneSelected, isCorrect, response });
   },
 );
 
@@ -115,7 +116,7 @@ const radicalCheck = (question, work) => withKey(
     const selection = Array.isArray(work.selected) ? work.selected : null;
     const isCorrect = selection !== null && sameValues(selection.map(candidateValue), expected);
     const response = selection ? selection.map((value) => `x = ${typeof value === 'string' || typeof value === 'number' ? value : '?'}`).join(', ') : '';
-    return selectionResult({ id: 'candidates', label: 'Genuine solutions', selection, isCorrect, response });
+    return selectionResult({ id: 'candidates', label: 'Genuine solutions', selection, none: work.noneSelected, isCorrect, response });
   },
 );
 
@@ -139,7 +140,8 @@ const radicalCheck = (question, work) => withKey(
  *   final       the solutions of the original equation, or no real solution
  *
  * Expressions are read as polynomials in the equation's variable
- * (algebraicForm.mjs), values as numbers or fractions within 0.01.
+ * (algebraicForm.mjs), values as numbers or fractions within 0.01, or a
+ * twentieth of the value where that is less.
  */
 const entry = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
 const filled = (value) => entry(value).trim() !== '';
@@ -152,13 +154,17 @@ const polynomialIn = (coefficients, variable) => new Map(coefficients
   })
   .filter(([, value]) => Math.abs(value) > 1e-12));
 
+// Two polynomials coefficient by coefficient, each within decimalTolerance of the key's.
+const sameTypedPolynomial = (typed, expected) => [...new Set([...typed.keys(), ...expected.keys()])]
+  .every((key) => nearlyEqual(typed.get(key) || 0, expected.get(key) || 0, decimalTolerance(expected.get(key) || 0)));
+
 const expressionPart = (id, label, value, expected, variable) => {
   const parsed = filled(value) ? parsePolynomial(entry(value)) : null;
   return {
     id,
     label,
     isComplete: filled(value),
-    isCorrect: Boolean(parsed) && samePolynomial(parsed, polynomialIn(expected, variable), 0.01),
+    isCorrect: Boolean(parsed) && sameTypedPolynomial(parsed, polynomialIn(expected, variable)),
     response: entry(value),
   };
 };
@@ -174,11 +180,18 @@ const radicalSolve = (question, work) => withKey(
     const checked = candidates.kind === 'values' ? candidates.values.map((value, index) => {
       const row = rows[index] && typeof rows[index] === 'object' && !Array.isArray(rows[index]) ? rows[index] : {};
       const sides = radicalSolveSides(key.equation, value);
-      const leftRight = sides.left === null ? isNotRealEntry(entry(row.left)) : matchesNumericAnswer(entry(row.left), sides.left, 0.01);
+      // A rounded candidate (0.667 for 2/3) moves a side off 0; the 0 the exact
+      // candidate gives is still right there.
+      const exact = key.candidates.filter((candidate) => sameRadicalValueSet([value], [candidate]))
+        .sort((a, b) => Math.abs(a - value) - Math.abs(b - value))[0];
+      const exactSides = exact === undefined ? sides : radicalSolveSides(key.equation, exact);
+      const sideMatches = (typed, side) => matchesNumericAnswer(entry(typed), sides[side], 0.01)
+        && [sides, exactSides].some((at) => at[side] !== null && matchesNumericAnswer(entry(typed), at[side], decimalTolerance(at[side])));
+      const leftRight = sides.left === null ? isNotRealEntry(entry(row.left)) : sideMatches(row.left, 'left');
       const decided = typeof row.decision === 'string' && DECISIONS.includes(row.decision) ? row.decision : '';
       return {
         complete: filled(row.left) && filled(row.right) && decided !== '',
-        correct: leftRight && matchesNumericAnswer(entry(row.right), sides.right, 0.01) && decided === (sides.holds ? 'solution' : 'extraneous'),
+        correct: leftRight && sideMatches(row.right, 'right') && decided === (sides.holds ? 'solution' : 'extraneous'),
         response: `${variable} = ${value}: ${entry(row.left) || '?'} vs ${entry(row.right) || '?'}, ${decided || '?'}`,
       };
     }) : [];

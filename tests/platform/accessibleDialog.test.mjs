@@ -177,8 +177,9 @@ test('a dialog holding a typed draft does not close on Escape', () => {
 test('three teacher dialogs close on Escape, and ask first when something has been typed', () => {
   const hook = executableSource(read('src/ui/escapeAsksFirst.js'));
   const ask = region(hook, 'export function useEscapeThatAsks(', '\n}\n', 'the hook');
-  assert.match(ask, /if \(typed && !\(await confirm\(ESCAPE_ASK\)\)\) return;\s*close\?\.\(\);/, 'typed: ask, and close only on yes; nothing typed: close');
+  assert.match(ask, /if \(typed && !\(await confirm\(ask\)\)\) return;\s*close\?\.\(\);/, 'typed: ask, and close only on yes; nothing typed: close');
   assert.match(hook, /import \{ useToast \} from '\.\/Toast\.jsx';/, 'the app\'s own confirm');
+  assert.match(hook, /export function useEscapeThatAsks\(typed, close, ask = ESCAPE_ASK\)/, 'in those words, unless a dialog has its own');
   assert.match(hook, /cancelLabel: 'Keep editing'/, 'and "Keep editing" leaves the dialog as it was');
   const DIALOGS = [
     ['src/components/teacher/StudentResponseInspector.jsx', 'aria-label="Student Response Inspector"', 'onEscape',
@@ -186,7 +187,7 @@ test('three teacher dialogs close on Escape, and ask first when something has be
     ['src/AssignmentLibraryBase.jsx', 'aria-labelledby={folderDialogTitleId}', 'onFolderEscape',
       /const onFolderEscape = useEscapeThatAsks\(folderTyped, closeDialog\);/, null],
     ['src/components/teacher/LessonPreflightModal.jsx', 'aria-label="Lesson pre-flight review"', 'onReviewEscape',
-      /const onReviewEscape = useEscapeThatAsks\(reviewTyped, onClose\);/, /closeOnEscape=\{!busy\}/],
+      /const onReviewEscape = useEscapeThatAsks\(keptNowhere \|\| reviewTyped, onClose, keptNowhere \? LEAVE_LESSON_ASK : ESCAPE_ASK\);/, /closeOnEscape=\{!busy\}/],
   ];
   for (const [file, marker, handler, wiring, whileBusy] of DIALOGS) {
     const code = executableSource(read(file));
@@ -206,6 +207,17 @@ test('three teacher dialogs close on Escape, and ask first when something has be
   assert.match(review, /const reviewTyped = JSON\.stringify\(draft\) !== openedDraftRef\.current \|\| workingAssignmentV5 !== assignmentV5 \|\| repairInstruction\.trim\(\) !== '';/,
     'a field of the draft, a repair applied, or a repair instruction');
   assert.match(review, /if \(openedDraftRef\.current === null\) openedDraftRef\.current = JSON\.stringify\(draft\);/, 'the draft as it opened, kept once');
+});
+
+// The owner's Q489 (24 December 2026): "Back to Creator" and the X lost a new lesson without a word.
+test('leaving the lesson review asks first while its lesson is kept nowhere, by every way out', () => {
+  const hook = executableSource(read('src/ui/escapeAsksFirst.js'));
+  const words = region(hook, 'export const LEAVE_LESSON_ASK', '});', 'the question');
+  assert.match(words, /title: 'This lesson is not saved yet\. Leave it\?',\s*confirmLabel: 'Leave without saving',\s*cancelLabel: 'Stay',/);
+  const review = executableSource(read('src/components/teacher/LessonPreflightModal.jsx'));
+  assert.match(review, /const leaveReview = useEscapeThatAsks\(keptNowhere, onClose, LEAVE_LESSON_ASK\);/);
+  assert.equal(review.match(/onClick=\{leaveReview\}/g).length, 3, 'the X, a phone\'s Cancel, and Back to Creator');
+  assert.doesNotMatch(review, /onClick=\{onClose\}/, 'no button closes it unasked');
 });
 
 // TL15 (owner decision; reverses PR #454 review S1 for math fields only):

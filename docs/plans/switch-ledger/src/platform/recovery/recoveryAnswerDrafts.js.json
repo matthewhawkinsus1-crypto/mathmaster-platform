@@ -1,0 +1,5 @@
+[
+{"key":"164ba27e7aaf9bb4","at":"+39,32","box":"c","what":"the moved reading half, imported and exported again under the same names (tests/platform/recoveryAnswerDrafts.test.mjs)"},
+{"key":"6320e347a92a65b1","at":"+37","box":"c","what":"the import of the moved half"},
+{"key":"fe6fc43d1ef0a32a","at":"+98,0","box":"c","what":"moved to functions/shared/recoveryAnswerDraft.mjs"}
+]

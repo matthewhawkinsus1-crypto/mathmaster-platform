@@ -249,7 +249,7 @@ const U2 = {
 
 const unit2 = unit(2, 'Parent functions and transformations', U2, [
   item('tgp-u2-1', {
-    standards: ['A2.2A'], dok: 1, band: 1, actions: ['analyzeDomain', 'analyzeRange', 'findVertex'],
+    standards: ['A.7A'], dok: 1, band: 1, actions: ['analyzeDomain', 'analyzeRange', 'findVertex'],
     prompt: 'Analyze the parent function $f(x) = x^2$. State its domain, its range and its vertex.',
     tool: {
       analysisRequests: [{ id: 'vertex', kind: 'point', feature: 'vertex', label: 'Vertex' }],
@@ -285,7 +285,7 @@ const unit2 = unit(2, 'Parent functions and transformations', U2, [
     ], 'Domain [0, ∞); range [0, ∞); increasing from x = 0 on', 'Writing the domain as (−∞, ∞): negative numbers have no real square root.'],
   }),
   item('tgp-u2-3', {
-    standards: ['A2.2A'], dok: 2, band: 2, actions: ['analyzeTransformations'],
+    standards: ['A.7C'], dok: 2, band: 2, actions: ['analyzeTransformations'],
     prompt: 'The graph shows $y = x^2$ after it was moved. Find $a$, $h$ and $k$ in $y = a(x - h)^2 + k$.',
     tool: { transformation: { mode: 'identify' }, function: { family: 'quadratic', a: 1, h: 3, k: -2 } },
     example: U2.identify,
@@ -303,7 +303,7 @@ const unit2 = unit(2, 'Parent functions and transformations', U2, [
     ], 'a = 1, h = 3, k = −2', 'Writing h = −3 because the equation shows x − 3: the form is x − h, so h is 3.'],
   }),
   item('tgp-u2-4', {
-    standards: ['A2.2A'], dok: 2, band: 2, actions: ['analyzeTransformations'],
+    standards: ['A2.4C'], dok: 2, band: 2, actions: ['analyzeTransformations'],
     prompt: 'Describe every transformation that takes $y = \\sqrt{x}$ to $g(x) = 2\\sqrt{x + 1} - 4$.',
     tool: { transformation: { mode: 'describe' }, function: { family: 'squareRoot', a: 2, h: -1, k: -4 } },
     example: U2.describe,
@@ -322,7 +322,7 @@ const unit2 = unit(2, 'Parent functions and transformations', U2, [
     ], 'Vertical stretch by 2, left 1, down 4, no reflection', 'Moving the graph right 1 because of the plus sign: inside the function, + moves left.'],
   }),
   item('tgp-u2-5', {
-    standards: ['A2.2A'], dok: 2, band: 3, actions: ['analyzeTransformations'],
+    standards: ['A.7C'], dok: 2, band: 3, actions: ['analyzeTransformations'],
     prompt: 'The point $(2, 4)$ is on $y = x^2$. Find where it lands on $y = -(x - 3)^2 + 2$.',
     tool: { transformation: { mode: 'pointMap' }, function: { family: 'quadratic', a: -1, h: 3, k: 2 }, parentPoint: [2, 4] },
     example: U2.map,
@@ -341,7 +341,7 @@ const unit2 = unit(2, 'Parent functions and transformations', U2, [
     ], '(5, −2)', 'Adding k before multiplying by a: multiply the y-value by a first, then add k.'],
   }),
   item('tgp-u2-6', {
-    standards: ['A2.2A'], dok: 3, band: 3, actions: ['analyzeTransformations'],
+    standards: ['A2.6A'], dok: 3, band: 3, actions: ['analyzeTransformations'],
     prompt: 'The dashed graph is $y = x^3$ after transformations. Change $a$, $h$ and $k$ until your graph matches it.',
     tool: { transformation: { mode: 'match' }, family: 'cubic', target: { a: -1, h: 2, k: 1 } },
     example: U2.match,
@@ -491,7 +491,7 @@ const unit3 = unit(3, 'Inverses, operations on functions and composition', U3, [
     ], 'f⁻¹(x) = −x/5 + 3', 'Losing a sign when dividing by −5: both x and −15 change sign.'],
   }),
   item('tgp-u3-4', {
-    standards: ['A2.2D'], dok: 1, band: 1, actions: ['addPolynomials'],
+    standards: ['A2.7B'], dok: 1, band: 1, actions: ['addPolynomials'],
     prompt: 'Let $f(x) = 2x^2 + 3x - 1$ and $g(x) = x^2 - 5x + 4$. Find $(f + g)(x)$ by adding like terms.',
     tool: { polynomial: { operation: 'add', firstPolynomial: '2x^2+3x-1', secondPolynomial: 'x^2-5x+4' } },
     example: U3.add,
@@ -510,7 +510,7 @@ const unit3 = unit(3, 'Inverses, operations on functions and composition', U3, [
     ], '3x² − 2x + 3', 'Adding the exponents: 2x² + x² is 3x², not 3x⁴.'],
   }),
   item('tgp-u3-5', {
-    standards: ['A2.2D'], dok: 2, band: 2, actions: ['multiplyPolynomials'],
+    standards: ['A2.7B'], dok: 2, band: 2, actions: ['multiplyPolynomials'],
     prompt: 'Let $f(x) = x + 3$ and $g(x) = 2x - 5$. Find $(f \\cdot g)(x)$ with the area model.',
     tool: { polynomial: { leftFactor: 'x+3', rightFactor: '2x-5' } },
     example: U3.multiply,
@@ -551,9 +551,9 @@ const unit3 = unit(3, 'Inverses, operations on functions and composition', U3, [
     prompt: 'Let $f(x) = 2x - 3$ and $g(x) = x^2 + 1$. Find the rules for $f(g(x))$ and $g(f(x))$, one step at a time.',
     tool: {
       responses: [
-        expression('inside', 'f(g(x)): put x² + 1 in place of x in 2x − 3. Before simplifying, 2(x² + 1) − 3 = 2x² + 2 − 3. Simplified, f(g(x)) =', '2x^2-1'),
-        expression('square', 'g(f(x)) = (2x − 3)² + 1. First expand (2x − 3)² =', '4x^2-12x+9'),
-        expression('outside', 'Then add 1. g(f(x)) =', '4x^2-12x+10', builtOn(['square'], '{square}+1')),
+        expression('inside', 'f(g(x)): put x² + 1 in place of x in 2x − 3. Before simplifying, 2(x² + 1) − 3 = 2x² + 2 − 3. Simplified, f(g(x)) =', '2x^2-1', { gradingMode: 'simplestRadicalForm' }),
+        expression('square', 'g(f(x)) = (2x − 3)² + 1. First expand (2x − 3)² =', '4x^2-12x+9', { gradingMode: 'simplestRadicalForm' }),
+        expression('outside', 'Then add 1. g(f(x)) =', '4x^2-12x+10', { ...builtOn(['square'], '{square}+1'), gradingMode: 'simplestRadicalForm' }),
       ],
     },
     example: U3.composeRule,
@@ -759,7 +759,7 @@ const unit4 = unit(4, 'Absolute value: graphs, equations and inequalities', U4, 
       responses: [
         number('center', 'The setting (the center)', 37),
         number('distance', 'How far from the setting, in degrees', 3),
-        { id: 'equation', label: 'An absolute value equation for the two temperatures T', answer: '|T-37|=3', acceptedAnswers: ['|37-T|=3', '|-T+37|=3'], inputProfile: 'equation', ...builtOn(['center', 'distance'], '|T-{center}|={distance}') },
+        { id: 'equation', label: 'An absolute value equation for the two temperatures T', answer: '|T-37|=3', acceptedAnswers: ['|37-T|=3', '|-T+37|=3', '|-37+T|=3'], inputProfile: 'equation', ...builtOn(['center', 'distance'], '|T-{center}|={distance}') },
         number('coldest', 'Coldest temperature (°F)', 34),
         number('warmest', 'Warmest temperature (°F)', 40),
       ],

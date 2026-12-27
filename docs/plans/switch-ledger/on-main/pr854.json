@@ -1,0 +1,128 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #854 changed (merged as fde9f025d, its head 218e37899), against the main it was merged into (cca5c605b): its 19 entries still in the live records on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "218e37899",
+ "base": "cca5c605b",
+ "files": {
+  "src/QuestionEngine.jsx": [
+   {
+    "key": "0d95a97bdfd1784a",
+    "at": "+2245",
+    "box": "d",
+    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   },
+   {
+    "key": "3d300ca36f8777f3",
+    "at": "+128,3",
+    "box": "d",
+    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   },
+   {
+    "key": "ae11800b7c324a04",
+    "at": "+2303",
+    "box": "d",
+    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   },
+   {
+    "key": "ae11800b7c324a04#2",
+    "at": "+2332",
+    "box": "d",
+    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   },
+   {
+    "key": "b1a777e9627b1580",
+    "at": "+2243",
+    "box": "d",
+    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   },
+   {
+    "key": "b355a929b27297a0",
+    "at": "+795,4",
+    "box": "d",
+    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   },
+   {
+    "key": "ee396c08c4a390fd",
+    "at": "+2207,28",
+    "box": "d",
+    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   }
+  ],
+  "src/platform/supports/workedExample/examplePlayer.js": [
+   {
+    "key": "85814eb199b0ad04",
+    "at": "+421,5",
+    "box": "d",
+    "what": "workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   },
+   {
+    "key": "caf1f2f5b4530cc8",
+    "at": "+427",
+    "box": "d",
+    "what": "workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   },
+   {
+    "key": "f1208e9233fd8cda",
+    "at": "+445",
+    "box": "d",
+    "what": "workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
+   }
+  ],
+  "src/platform/supports/workedExample/stepAlgebraReplay.js": [
+   {
+    "key": "0a933dd082a906c2",
+    "at": "+194,10",
+    "box": "d",
+    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
+   },
+   {
+    "key": "1efde8a2a81dcd40",
+    "at": "+190",
+    "box": "d",
+    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
+   },
+   {
+    "key": "4808b455c03f7a9b",
+    "at": "+236",
+    "box": "d",
+    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
+   },
+   {
+    "key": "8b4ab61b51f080e8",
+    "at": "+264",
+    "box": "d",
+    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
+   },
+   {
+    "key": "98630731637ed7c8",
+    "at": "+329",
+    "box": "d",
+    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
+   },
+   {
+    "key": "9a4676c519f072e3",
+    "at": "+277",
+    "box": "d",
+    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
+   },
+   {
+    "key": "b32e81d337dbcaf5",
+    "at": "+104,12",
+    "box": "d",
+    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
+   },
+   {
+    "key": "d380eeae68c369fa",
+    "at": "+280",
+    "box": "d",
+    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
+   },
+   {
+    "key": "ffeadc1279578e68",
+    "at": "+359",
+    "box": "d",
+    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
+   }
+  ]
+ }
+}

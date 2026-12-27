@@ -1,0 +1,1979 @@
+{
+ "about": "What the real answer box sent for each thing typed. before: main 870b3d781. now: this change. Written by tests/browser/numberBoxWords.mjs.",
+ "words": [
+  {
+   "typed": "40 feet",
+   "before": "40feet",
+   "now": "40feet"
+  },
+  {
+   "typed": "40 inches",
+   "before": "40\\operatorname{\\mathrm{inch}}es",
+   "now": "40inches"
+  },
+  {
+   "typed": "40 yards",
+   "before": "40yards",
+   "now": "40yards"
+  },
+  {
+   "typed": "40 miles",
+   "before": "40\\operatorname{\\mathrm{mi}}les",
+   "now": "40miles"
+  },
+  {
+   "typed": "40 meters",
+   "before": "40meters",
+   "now": "40meters"
+  },
+  {
+   "typed": "40 centimeters",
+   "before": "40centimeters",
+   "now": "40centimeters"
+  },
+  {
+   "typed": "40 millimeters",
+   "before": "40\\operatorname{\\mathrm{mi}}l\\lim_{eters\\to\\placeholder{}}",
+   "now": "40millimeters"
+  },
+  {
+   "typed": "40 kilometers",
+   "before": "40kilometers",
+   "now": "40kilometers"
+  },
+  {
+   "typed": "40 miles per hour",
+   "before": "40\\operatorname{\\mathrm{mi}}lesperhour",
+   "now": "40milesperhour"
+  },
+  {
+   "typed": "40 kilometers per hour",
+   "before": "40kilometersperhour",
+   "now": "40kilometersperhour"
+  },
+  {
+   "typed": "40 feet per second",
+   "before": "40feetper\\sec ond",
+   "now": "40feetpersecond"
+  },
+  {
+   "typed": "40 meters per second",
+   "before": "40metersper\\sec ond",
+   "now": "40meterspersecond"
+  },
+  {
+   "typed": "40 seconds",
+   "before": "40\\sec onds",
+   "now": "40seconds"
+  },
+  {
+   "typed": "40 minutes",
+   "before": "40\\operatorname{\\mathrm{mi}}\\nu tes",
+   "now": "40minutes"
+  },
+  {
+   "typed": "40 hours",
+   "before": "40hours",
+   "now": "40hours"
+  },
+  {
+   "typed": "40 days",
+   "before": "40days",
+   "now": "40days"
+  },
+  {
+   "typed": "40 weeks",
+   "before": "40weeks",
+   "now": "40weeks"
+  },
+  {
+   "typed": "40 months",
+   "before": "40mon\\operatorname{\\mathrm{th}}s",
+   "now": "40months"
+  },
+  {
+   "typed": "40 years",
+   "before": "40years",
+   "now": "40years"
+  },
+  {
+   "typed": "40 dollars",
+   "before": "40dollars",
+   "now": "40dollars"
+  },
+  {
+   "typed": "40 cents",
+   "before": "40cents",
+   "now": "40cents"
+  },
+  {
+   "typed": "40 degrees",
+   "before": "40\\degree rees",
+   "now": "40degrees"
+  },
+  {
+   "typed": "40 pounds",
+   "before": "40pounds",
+   "now": "40pounds"
+  },
+  {
+   "typed": "40 ounces",
+   "before": "40ounces",
+   "now": "40ounces"
+  },
+  {
+   "typed": "40 gallons",
+   "before": "40gallons",
+   "now": "40gallons"
+  },
+  {
+   "typed": "40 liters",
+   "before": "40liters",
+   "now": "40liters"
+  },
+  {
+   "typed": "40 grams",
+   "before": "40grams",
+   "now": "40grams"
+  },
+  {
+   "typed": "40 kilograms",
+   "before": "40ki\\log_{rams}",
+   "now": "40kilograms"
+  },
+  {
+   "typed": "40 units",
+   "before": "40units",
+   "now": "40units"
+  },
+  {
+   "typed": "40 joules",
+   "before": "40joules",
+   "now": "40joules"
+  },
+  {
+   "typed": "40 square units",
+   "before": "40\\square units",
+   "now": "40squareunits"
+  },
+  {
+   "typed": "40 cubic units",
+   "before": "40cubicunits",
+   "now": "40cubicunits"
+  },
+  {
+   "typed": "40 square feet",
+   "before": "40\\square feet",
+   "now": "40squarefeet"
+  },
+  {
+   "typed": "40 cubic feet",
+   "before": "40cubicfeet",
+   "now": "40cubicfeet"
+  },
+  {
+   "typed": "40 square meters",
+   "before": "40\\square meters",
+   "now": "40squaremeters"
+  },
+  {
+   "typed": "40 square inches",
+   "before": "40\\square in\\operatorname{\\mathrm{ch}}es",
+   "now": "40squareinches"
+  },
+  {
+   "typed": "40 cubic centimeters",
+   "before": "40cubiccentimeters",
+   "now": "40cubiccentimeters"
+  },
+  {
+   "typed": "40 boxes",
+   "before": "40boxes",
+   "now": "40boxes"
+  },
+  {
+   "typed": "40 items",
+   "before": "40items",
+   "now": "40items"
+  },
+  {
+   "typed": "40 apples",
+   "before": "40apples",
+   "now": "40apples"
+  },
+  {
+   "typed": "40 oranges",
+   "before": "40\\lor anges",
+   "now": "40oranges"
+  },
+  {
+   "typed": "40 bananas",
+   "before": "40bananas",
+   "now": "40bananas"
+  },
+  {
+   "typed": "40 cupcakes",
+   "before": "40cupcakes",
+   "now": "40cupcakes"
+  },
+  {
+   "typed": "40 sandwiches",
+   "before": "40s\\land wi\\operatorname{\\mathrm{ch}}es",
+   "now": "40sandwiches"
+  },
+  {
+   "typed": "40 pizzas",
+   "before": "40\\pi zzas",
+   "now": "40pizzas"
+  },
+  {
+   "typed": "40 candles",
+   "before": "40c\\land les",
+   "now": "40candles"
+  },
+  {
+   "typed": "40 bottles",
+   "before": "40bottles",
+   "now": "40bottles"
+  },
+  {
+   "typed": "40 bracelets",
+   "before": "40bracelets",
+   "now": "40bracelets"
+  },
+  {
+   "typed": "40 necklaces",
+   "before": "40necklaces",
+   "now": "40necklaces"
+  },
+  {
+   "typed": "40 floors",
+   "before": "40\\left\\lfloor s\\right\\rfloor",
+   "now": "40floors"
+  },
+  {
+   "typed": "40 doors",
+   "before": "40do\\lor s",
+   "now": "40doors"
+  },
+  {
+   "typed": "40 motors",
+   "before": "40mot\\lor s",
+   "now": "40motors"
+  },
+  {
+   "typed": "40 horses",
+   "before": "40h\\lor ses",
+   "now": "40horses"
+  },
+  {
+   "typed": "40 scores",
+   "before": "40sc\\lor es",
+   "now": "40scores"
+  },
+  {
+   "typed": "40 orders",
+   "before": "40\\lor ders",
+   "now": "40orders"
+  },
+  {
+   "typed": "40 colors",
+   "before": "40col\\lor s",
+   "now": "40colors"
+  },
+  {
+   "typed": "40 workers",
+   "before": "40w\\lor kers",
+   "now": "40workers"
+  },
+  {
+   "typed": "40 doctors",
+   "before": "40doct\\lor s",
+   "now": "40doctors"
+  },
+  {
+   "typed": "40 tutors",
+   "before": "40tut\\lor s",
+   "now": "40tutors"
+  },
+  {
+   "typed": "40 tractors",
+   "before": "40tract\\lor s",
+   "now": "40tractors"
+  },
+  {
+   "typed": "40 stores",
+   "before": "40st\\lor es",
+   "now": "40stores"
+  },
+  {
+   "typed": "40 corners",
+   "before": "40c\\lor ners",
+   "now": "40corners"
+  },
+  {
+   "typed": "40 forks",
+   "before": "40f\\lor ks",
+   "now": "40forks"
+  },
+  {
+   "typed": "40 cords",
+   "before": "40c\\lor ds",
+   "now": "40cords"
+  },
+  {
+   "typed": "40 candy",
+   "before": "40c\\land y",
+   "now": "40candy"
+  },
+  {
+   "typed": "40 candies",
+   "before": "40c\\land ies",
+   "now": "40candies"
+  },
+  {
+   "typed": "40 bands",
+   "before": "40b\\land s",
+   "now": "40bands"
+  },
+  {
+   "typed": "40 hands",
+   "before": "40h\\land s",
+   "now": "40hands"
+  },
+  {
+   "typed": "40 sands",
+   "before": "40s\\land s",
+   "now": "40sands"
+  },
+  {
+   "typed": "40 islands",
+   "before": "40isl\\land s",
+   "now": "40islands"
+  },
+  {
+   "typed": "40 stands",
+   "before": "40st\\land s",
+   "now": "40stands"
+  },
+  {
+   "typed": "40 grands",
+   "before": "40gr\\land s",
+   "now": "40grands"
+  },
+  {
+   "typed": "40 lands",
+   "before": "40l\\land s",
+   "now": "40lands"
+  },
+  {
+   "typed": "40 andirons",
+   "before": "40\\land irons",
+   "now": "40andirons"
+  },
+  {
+   "typed": "40 players",
+   "before": "40players",
+   "now": "40players"
+  },
+  {
+   "typed": "40 runners",
+   "before": "40ru\\cap ers",
+   "now": "40runners"
+  },
+  {
+   "typed": "40 lessons",
+   "before": "40lessons",
+   "now": "40lessons"
+  },
+  {
+   "typed": "40 points",
+   "before": "40po\\int_{\\placeholder{}}^{s}",
+   "now": "40points"
+  },
+  {
+   "typed": "40 markers",
+   "before": "40markers",
+   "now": "40markers"
+  },
+  {
+   "typed": "40 pencils",
+   "before": "40pencils",
+   "now": "40pencils"
+  },
+  {
+   "typed": "40 pens",
+   "before": "40pens",
+   "now": "40pens"
+  },
+  {
+   "typed": "40 notebooks",
+   "before": "40\\neg ebooks",
+   "now": "40notebooks"
+  },
+  {
+   "typed": "40 erasers",
+   "before": "40erasers",
+   "now": "40erasers"
+  },
+  {
+   "typed": "40 crayons",
+   "before": "40crayons",
+   "now": "40crayons"
+  },
+  {
+   "typed": "40 rolls",
+   "before": "40rolls",
+   "now": "40rolls"
+  },
+  {
+   "typed": "40 bags",
+   "before": "40bags",
+   "now": "40bags"
+  },
+  {
+   "typed": "40 cans",
+   "before": "40cans",
+   "now": "40cans"
+  },
+  {
+   "typed": "40 jars",
+   "before": "40jars",
+   "now": "40jars"
+  },
+  {
+   "typed": "40 cups",
+   "before": "40cups",
+   "now": "40cups"
+  },
+  {
+   "typed": "40 pints",
+   "before": "40p\\int_{\\placeholder{}}^{s}",
+   "now": "40pints"
+  },
+  {
+   "typed": "40 quarts",
+   "before": "40quarts",
+   "now": "40quarts"
+  },
+  {
+   "typed": "40 tons",
+   "before": "40tons",
+   "now": "40tons"
+  },
+  {
+   "typed": "40 rows",
+   "before": "40rows",
+   "now": "40rows"
+  },
+  {
+   "typed": "40 columns",
+   "before": "40columns",
+   "now": "40columns"
+  },
+  {
+   "typed": "40 sections",
+   "before": "40\\sec tions",
+   "now": "40sections"
+  },
+  {
+   "typed": "40 shelves",
+   "before": "40\\operatorname{\\mathrm{sh}}elves",
+   "now": "40shelves"
+  },
+  {
+   "typed": "40 logs",
+   "before": "40\\log_{s}",
+   "now": "40\\log_{s}"
+  },
+  {
+   "typed": "40 pins",
+   "before": "40p\\in s",
+   "now": "40pins"
+  },
+  {
+   "typed": "40 sines",
+   "before": "40\\sin es",
+   "now": "40sines"
+  },
+  {
+   "typed": "40 tans",
+   "before": "40\\tan s",
+   "now": "40tans"
+  },
+  {
+   "typed": "40 cots",
+   "before": "40\\cot s",
+   "now": "40cots"
+  },
+  {
+   "typed": "40 pies",
+   "before": "40\\pi es",
+   "now": "40pies"
+  },
+  {
+   "typed": "40 phones",
+   "before": "40phones",
+   "now": "40phones"
+  },
+  {
+   "typed": "40 piles",
+   "before": "40\\pi les",
+   "now": "40piles"
+  },
+  {
+   "typed": "40 episodes",
+   "before": "40e\\pi sodes",
+   "now": "40episodes"
+  },
+  {
+   "typed": "40 emails",
+   "before": "40emails",
+   "now": "40emails"
+  },
+  {
+   "typed": "40 messages",
+   "before": "40messages",
+   "now": "40messages"
+  },
+  {
+   "typed": "40 photos",
+   "before": "40photos",
+   "now": "40photos"
+  },
+  {
+   "typed": "40 posts",
+   "before": "40posts",
+   "now": "40posts"
+  },
+  {
+   "typed": "40 likes",
+   "before": "40likes",
+   "now": "40likes"
+  },
+  {
+   "typed": "40 calories",
+   "before": "40cal\\lor ies",
+   "now": "40calories"
+  },
+  {
+   "typed": "40 steps",
+   "before": "40steps",
+   "now": "40steps"
+  },
+  {
+   "typed": "40 laps",
+   "before": "40laps",
+   "now": "40laps"
+  },
+  {
+   "typed": "40 rides",
+   "before": "40rides",
+   "now": "40rides"
+  },
+  {
+   "typed": "40 rings",
+   "before": "40r\\in gs",
+   "now": "40rings"
+  },
+  {
+   "typed": "40 signs",
+   "before": "40signs",
+   "now": "40signs"
+  },
+  {
+   "typed": "40 lights",
+   "before": "40lights",
+   "now": "40lights"
+  },
+  {
+   "typed": "40 matches",
+   "before": "40mat\\operatorname{\\mathrm{ch}}es",
+   "now": "40matches"
+  },
+  {
+   "typed": "40 meals",
+   "before": "40meals",
+   "now": "40meals"
+  },
+  {
+   "typed": "40 dishes",
+   "before": "40di\\operatorname{\\mathrm{sh}}es",
+   "now": "40dishes"
+  },
+  {
+   "typed": "40 plates",
+   "before": "40plates",
+   "now": "40plates"
+  },
+  {
+   "typed": "40 spoons",
+   "before": "40spoons",
+   "now": "40spoons"
+  },
+  {
+   "typed": "40 guests",
+   "before": "40guests",
+   "now": "40guests"
+  },
+  {
+   "typed": "40 children",
+   "before": "40\\chi ldren",
+   "now": "40children"
+  },
+  {
+   "typed": "40 adults",
+   "before": "40adu<s",
+   "now": "40adults"
+  },
+  {
+   "typed": "40 women",
+   "before": "40women",
+   "now": "40women"
+  },
+  {
+   "typed": "40 families",
+   "before": "40families",
+   "now": "40families"
+  },
+  {
+   "typed": "40 teams",
+   "before": "40teams",
+   "now": "40teams"
+  },
+  {
+   "typed": "40 goals",
+   "before": "40goals",
+   "now": "40goals"
+  },
+  {
+   "typed": "40 wins",
+   "before": "40w\\in s",
+   "now": "40wins"
+  },
+  {
+   "typed": "40 losses",
+   "before": "40losses",
+   "now": "40losses"
+  },
+  {
+   "typed": "40 games",
+   "before": "40games",
+   "now": "40games"
+  },
+  {
+   "typed": "40 houses",
+   "before": "40houses",
+   "now": "40houses"
+  },
+  {
+   "typed": "40 rooms",
+   "before": "40rooms",
+   "now": "40rooms"
+  },
+  {
+   "typed": "40 windows",
+   "before": "40w\\in dows",
+   "now": "40windows"
+  },
+  {
+   "typed": "40 walls",
+   "before": "40walls",
+   "now": "40walls"
+  },
+  {
+   "typed": "40 gates",
+   "before": "40gates",
+   "now": "40gates"
+  },
+  {
+   "typed": "40 fences",
+   "before": "40fences",
+   "now": "40fences"
+  },
+  {
+   "typed": "40 trips",
+   "before": "40trips",
+   "now": "40trips"
+  },
+  {
+   "typed": "40 trains",
+   "before": "40tra\\in s",
+   "now": "40trains"
+  },
+  {
+   "typed": "40 cars",
+   "before": "40cars",
+   "now": "40cars"
+  },
+  {
+   "typed": "40 buses",
+   "before": "40buses",
+   "now": "40buses"
+  },
+  {
+   "typed": "40 planes",
+   "before": "40planes",
+   "now": "40planes"
+  },
+  {
+   "typed": "40 boats",
+   "before": "40boats",
+   "now": "40boats"
+  },
+  {
+   "typed": "40 bikes",
+   "before": "40bikes",
+   "now": "40bikes"
+  },
+  {
+   "typed": "40 exams",
+   "before": "40exams",
+   "now": "40exams"
+  },
+  {
+   "typed": "40 problems",
+   "before": "40problems",
+   "now": "40problems"
+  },
+  {
+   "typed": "40 questions",
+   "before": "40questions",
+   "now": "40questions"
+  },
+  {
+   "typed": "40 pages",
+   "before": "40pages",
+   "now": "40pages"
+  },
+  {
+   "typed": "40 chapters",
+   "before": "40\\operatorname{\\mathrm{ch}}apters",
+   "now": "40chapters"
+  },
+  {
+   "typed": "40 letters",
+   "before": "40letters",
+   "now": "40letters"
+  },
+  {
+   "typed": "40 words",
+   "before": "40w\\lor ds",
+   "now": "40words"
+  },
+  {
+   "typed": "40 stamps",
+   "before": "40stamps",
+   "now": "40stamps"
+  },
+  {
+   "typed": "40 envelopes",
+   "before": "40envelopes",
+   "now": "40envelopes"
+  },
+  {
+   "typed": "40 packages",
+   "before": "40packages",
+   "now": "40packages"
+  },
+  {
+   "typed": "40 maximums",
+   "before": "40\\max imums",
+   "now": "40maximums"
+  },
+  {
+   "typed": "40 minims",
+   "before": "40\\min ims",
+   "now": "40minims"
+  },
+  {
+   "typed": "40 dimes",
+   "before": "40dimes",
+   "now": "40dimes"
+  },
+  {
+   "typed": "40 nickels",
+   "before": "40nickels",
+   "now": "40nickels"
+  },
+  {
+   "typed": "40 quarters",
+   "before": "40quarters",
+   "now": "40quarters"
+  },
+  {
+   "typed": "40 pennies",
+   "before": "40pe\\cap ies",
+   "now": "40pennies"
+  },
+  {
+   "typed": "40 infants",
+   "before": "40infants",
+   "now": "40infants"
+  },
+  {
+   "typed": "40 deltas",
+   "before": "40\\delta s",
+   "now": "40deltas"
+  },
+  {
+   "typed": "40 thetas",
+   "before": "40\\theta s",
+   "now": "40thetas"
+  },
+  {
+   "typed": "40 supporters",
+   "before": "40\\supset p\\lor ters",
+   "now": "40supporters"
+  },
+  {
+   "typed": "40 explorers",
+   "before": "40\\exp l\\lor ers",
+   "now": "40explorers"
+  },
+  {
+   "typed": "40 integers",
+   "before": "40\\int_{\\placeholder{}}^{egers}",
+   "now": "40integers"
+  },
+  {
+   "typed": "40 mixes",
+   "before": "40\\operatorname{\\mathrm{mi}}xes",
+   "now": "40mixes"
+  },
+  {
+   "typed": "40 texts",
+   "before": "40texts",
+   "now": "40texts"
+  },
+  {
+   "typed": "40 sets",
+   "before": "40sets",
+   "now": "40sets"
+  },
+  {
+   "typed": "40 subsets",
+   "before": "40\\subset sets",
+   "now": "40subsets"
+  },
+  {
+   "typed": "40 unions",
+   "before": "40\\cup s",
+   "now": "40unions"
+  },
+  {
+   "typed": "40 visitors",
+   "before": "40visit\\lor s",
+   "now": "40visitors"
+  },
+  {
+   "typed": "40 coffees",
+   "before": "40c\\circ fees",
+   "now": "40coffees"
+  },
+  {
+   "typed": "40 offices",
+   "before": "40\\circ fices",
+   "now": "40offices"
+  },
+  {
+   "typed": "40 vacuums",
+   "before": "40vac\\cup ms",
+   "now": "40vacuums"
+  },
+  {
+   "typed": "40 grades",
+   "before": "40\\nabla es",
+   "now": "40grades"
+  },
+  {
+   "typed": "40 graduates",
+   "before": "40\\nabla uates",
+   "now": "40graduates"
+  },
+  {
+   "typed": "40 models",
+   "before": "40\\bmod els",
+   "now": "40models"
+  },
+  {
+   "typed": "40 modules",
+   "before": "40\\bmod ules",
+   "now": "40modules"
+  },
+  {
+   "typed": "40 deliveries",
+   "before": "40\\partial iveries",
+   "now": "40deliveries"
+  },
+  {
+   "typed": "40 supermarkets",
+   "before": "40\\supseteq rmarkets",
+   "now": "40supermarkets"
+  },
+  {
+   "typed": "40 dividends",
+   "before": "40\\div nds",
+   "now": "40dividends"
+  },
+  {
+   "typed": "40 propellers",
+   "before": "40\\propto ellers",
+   "now": "40propellers"
+  },
+  {
+   "typed": "40 consumers",
+   "before": "40con\\sum_{\\placeholder{}}^{ers}",
+   "now": "40consumers"
+  },
+  {
+   "typed": "40 coins",
+   "before": "40co\\in s",
+   "now": "40coins"
+  },
+  {
+   "typed": "40 cabins",
+   "before": "40cab\\in s",
+   "now": "40cabins"
+  },
+  {
+   "typed": "40 knots",
+   "before": "40k\\neg s",
+   "now": "40knots"
+  },
+  {
+   "typed": "40 notes",
+   "before": "40\\neg es",
+   "now": "40notes"
+  },
+  {
+   "typed": "40 minerals",
+   "before": "40\\min erals",
+   "now": "40minerals"
+  },
+  {
+   "typed": "40 machines",
+   "before": "40ma\\chi nes",
+   "now": "40machines"
+  },
+  {
+   "typed": "40 chairs",
+   "before": "40\\operatorname{\\mathrm{ch}}airs",
+   "now": "40chairs"
+  },
+  {
+   "typed": "40 shirts",
+   "before": "40\\operatorname{\\mathrm{sh}}irts",
+   "now": "40shirts"
+  },
+  {
+   "typed": "40 shoes",
+   "before": "40\\operatorname{\\mathrm{sh}}oes",
+   "now": "40shoes"
+  },
+  {
+   "typed": "40 fishes",
+   "before": "40fi\\operatorname{\\mathrm{sh}}es",
+   "now": "40fishes"
+  },
+  {
+   "typed": "40 teachers",
+   "before": "40tea\\operatorname{\\mathrm{ch}}ers",
+   "now": "40teachers"
+  },
+  {
+   "typed": "40 thirds",
+   "before": "40\\operatorname{\\mathrm{th}}irds",
+   "now": "40thirds"
+  },
+  {
+   "typed": "40 weights",
+   "before": "40weights",
+   "now": "40weights"
+  },
+  {
+   "typed": "40 lengths",
+   "before": "40leng\\operatorname{\\mathrm{th}}s",
+   "now": "40lengths"
+  },
+  {
+   "typed": "40 interns",
+   "before": "40\\int_{\\placeholder{}}^{erns}",
+   "now": "40interns"
+  },
+  {
+   "typed": "40 spins",
+   "before": "40sp\\in s",
+   "now": "40spins"
+  },
+  {
+   "typed": "40 singers",
+   "before": "40\\sin gers",
+   "now": "40singers"
+  },
+  {
+   "typed": "40 cosmetics",
+   "before": "40\\cos metics",
+   "now": "40cosmetics"
+  },
+  {
+   "typed": "40 tanks",
+   "before": "40\\tan ks",
+   "now": "40tanks"
+  },
+  {
+   "typed": "40 tangerines",
+   "before": "40\\tan ger\\in es",
+   "now": "40tangerines"
+  },
+  {
+   "typed": "40 exposures",
+   "before": "40\\exp osures",
+   "now": "40exposures"
+  },
+  {
+   "typed": "40 limits",
+   "before": "40\\lim_{its\\to\\placeholder{}}",
+   "now": "40limits"
+  },
+  {
+   "typed": "40 arguments",
+   "before": "40\\arg uments",
+   "now": "40arguments"
+  },
+  {
+   "typed": "40 maximum",
+   "before": "40\\max imum",
+   "now": "40maximum"
+  },
+  {
+   "typed": "40 minimum",
+   "before": "40\\min imum",
+   "now": "40minimum"
+  },
+  {
+   "typed": "40 betas",
+   "before": "40\\beta s",
+   "now": "40betas"
+  },
+  {
+   "typed": "40 details",
+   "before": "40\\det ails",
+   "now": "40details"
+  },
+  {
+   "typed": "40 roofs",
+   "before": "40ro\\circ s",
+   "now": "40roofs"
+  },
+  {
+   "typed": "40 watts",
+   "before": "40watts",
+   "now": "40watts"
+  },
+  {
+   "typed": "40 tenths",
+   "before": "40ten\\operatorname{\\mathrm{th}}s",
+   "now": "40tenths"
+  },
+  {
+   "typed": "40 timesheets",
+   "before": "40time\\operatorname{\\mathrm{sh}}\\exponentialE ts",
+   "now": "40timesheets"
+  },
+  {
+   "typed": "40 timestamps",
+   "before": "40\\times tamps",
+   "now": "40timestamps"
+  },
+  {
+   "typed": "40 timespans",
+   "before": "40\\times pans",
+   "now": "40timespans"
+  },
+  {
+   "typed": "40 sometimes",
+   "before": "40some\\times",
+   "now": "40sometimes"
+  },
+  {
+   "typed": "40 mealtimes",
+   "before": "40meal\\times",
+   "now": "40mealtimes"
+  }
+ ],
+ "numbers": [
+  {
+   "typed": "0",
+   "before": "0",
+   "now": "0"
+  },
+  {
+   "typed": "-3",
+   "before": "-3",
+   "now": "-3"
+  },
+  {
+   "typed": "13.2",
+   "before": "13.2",
+   "now": "13.2"
+  },
+  {
+   "typed": "15.4",
+   "before": "15.4",
+   "now": "15.4"
+  },
+  {
+   "typed": "5.4",
+   "before": "5.4",
+   "now": "5.4"
+  },
+  {
+   "typed": "7.8",
+   "before": "7.8",
+   "now": "7.8"
+  },
+  {
+   "typed": "64",
+   "before": "64",
+   "now": "64"
+  },
+  {
+   "typed": "21",
+   "before": "21",
+   "now": "21"
+  },
+  {
+   "typed": "66",
+   "before": "66",
+   "now": "66"
+  },
+  {
+   "typed": "44",
+   "before": "44",
+   "now": "44"
+  },
+  {
+   "typed": "480",
+   "before": "480",
+   "now": "480"
+  },
+  {
+   "typed": "154",
+   "before": "154",
+   "now": "154"
+  },
+  {
+   "typed": "83",
+   "before": "83",
+   "now": "83"
+  },
+  {
+   "typed": "96",
+   "before": "96",
+   "now": "96"
+  },
+  {
+   "typed": "89",
+   "before": "89",
+   "now": "89"
+  },
+  {
+   "typed": "70",
+   "before": "70",
+   "now": "70"
+  },
+  {
+   "typed": "19.4",
+   "before": "19.4",
+   "now": "19.4"
+  },
+  {
+   "typed": "75",
+   "before": "75",
+   "now": "75"
+  },
+  {
+   "typed": "77",
+   "before": "77",
+   "now": "77"
+  },
+  {
+   "typed": "136",
+   "before": "136",
+   "now": "136"
+  },
+  {
+   "typed": "-17",
+   "before": "-17",
+   "now": "-17"
+  },
+  {
+   "typed": "-154",
+   "before": "-154",
+   "now": "-154"
+  },
+  {
+   "typed": "-68",
+   "before": "-68",
+   "now": "-68"
+  },
+  {
+   "typed": "-44",
+   "before": "-44",
+   "now": "-44"
+  },
+  {
+   "typed": "125",
+   "before": "125",
+   "now": "125"
+  },
+  {
+   "typed": "1/2",
+   "before": "\\frac12",
+   "now": "\\frac12"
+  },
+  {
+   "typed": "256",
+   "before": "256",
+   "now": "256"
+  },
+  {
+   "typed": "-34",
+   "before": "-34",
+   "now": "-34"
+  },
+  {
+   "typed": "433",
+   "before": "433",
+   "now": "433"
+  },
+  {
+   "typed": "1024",
+   "before": "1024",
+   "now": "1024"
+  },
+  {
+   "typed": "4.71",
+   "before": "4.71",
+   "now": "4.71"
+  },
+  {
+   "typed": "11.9",
+   "before": "11.9",
+   "now": "11.9"
+  },
+  {
+   "typed": "2pi",
+   "before": "2\\pi",
+   "now": "2\\pi"
+  },
+  {
+   "typed": "pi/6",
+   "before": "\\frac{\\pi}{6}",
+   "now": "\\frac{\\pi}{6}"
+  },
+  {
+   "typed": "5pi/3",
+   "before": "\\frac{5\\pi}{3}",
+   "now": "\\frac{5\\pi}{3}"
+  },
+  {
+   "typed": "2pi/3",
+   "before": "\\frac{2\\pi}{3}",
+   "now": "\\frac{2\\pi}{3}"
+  },
+  {
+   "typed": "-pi",
+   "before": "-\\pi",
+   "now": "-\\pi"
+  },
+  {
+   "typed": "pi",
+   "before": "\\pi",
+   "now": "\\pi"
+  },
+  {
+   "typed": "4+pi",
+   "before": "4+\\pi",
+   "now": "4+\\pi"
+  },
+  {
+   "typed": "2sqrt3",
+   "before": "2\\sqrt3",
+   "now": "2\\sqrt3"
+  },
+  {
+   "typed": "sqrt(2)",
+   "before": "\\sqrt{\\left(2\\right)}",
+   "now": "\\sqrt{\\left(2\\right)}"
+  },
+  {
+   "typed": "3sqrt(5)/2",
+   "before": "\\frac{3\\sqrt{\\left(5\\right)}}{2}",
+   "now": "\\frac{3\\sqrt{\\left(5\\right)}}{2}"
+  },
+  {
+   "typed": "cbrt(8)",
+   "before": "\\sqrt[3]{\\left(8\\right)}",
+   "now": "\\sqrt[3]{\\left(8\\right)}"
+  },
+  {
+   "typed": "5sqrt(2)+1",
+   "before": "5\\sqrt{\\left(2\\right)}+1",
+   "now": "5\\sqrt{\\left(2\\right)}+1"
+  },
+  {
+   "typed": "2sqrtpi",
+   "before": "2\\sqrt{\\pi}",
+   "now": "2\\sqrt{\\pi}"
+  },
+  {
+   "typed": "ln5",
+   "before": "\\ln5",
+   "now": "\\ln5"
+  },
+  {
+   "typed": "ln(5)",
+   "before": "\\ln\\left(5\\right)",
+   "now": "\\ln\\left(5\\right)"
+  },
+  {
+   "typed": "log2",
+   "before": "\\log_2",
+   "now": "\\log_2"
+  },
+  {
+   "typed": "log(100)",
+   "before": "\\log\\left(100\\right)",
+   "now": "\\log\\left(100\\right)"
+  },
+  {
+   "typed": "sin30",
+   "before": "\\sin30",
+   "now": "\\sin30"
+  },
+  {
+   "typed": "sin(30)",
+   "before": "\\sin\\left(30\\right)",
+   "now": "\\sin\\left(30\\right)"
+  },
+  {
+   "typed": "cos(pi/3)",
+   "before": "\\cos\\left(\\frac{\\pi}{3}\\right)",
+   "now": "\\cos\\left(\\frac{\\pi}{3}\\right)"
+  },
+  {
+   "typed": "tan45",
+   "before": "\\tan45",
+   "now": "\\tan45"
+  },
+  {
+   "typed": "sinpi",
+   "before": "\\sin\\pi",
+   "now": "\\sin\\pi"
+  },
+  {
+   "typed": "sin(pi/6)",
+   "before": "\\sin\\left(\\frac{\\pi}{6}\\right)",
+   "now": "\\sin\\left(\\frac{\\pi}{6}\\right)"
+  },
+  {
+   "typed": "45deg",
+   "before": "45\\degree",
+   "now": "45\\degree"
+  },
+  {
+   "typed": "90 deg",
+   "before": "90\\degree",
+   "now": "90\\degree"
+  },
+  {
+   "typed": "e^2",
+   "before": "e^2",
+   "now": "e^2"
+  },
+  {
+   "typed": "2e",
+   "before": "2e",
+   "now": "2e"
+  },
+  {
+   "typed": "3x10^5",
+   "before": "3x10^5",
+   "now": "3x10^5"
+  },
+  {
+   "typed": "3*10^5",
+   "before": "3\\cdot10^5",
+   "now": "3\\cdot10^5"
+  },
+  {
+   "typed": "oo",
+   "before": "\\infty",
+   "now": "\\infty"
+  },
+  {
+   "typed": "-oo",
+   "before": "-\\infty",
+   "now": "-\\infty"
+  },
+  {
+   "typed": "infinity",
+   "before": "\\infty",
+   "now": "\\infty"
+  },
+  {
+   "typed": "5%",
+   "before": "5\\%",
+   "now": "5\\%"
+  },
+  {
+   "typed": "$5",
+   "before": "\\$5",
+   "now": "\\$5"
+  },
+  {
+   "typed": "5cm",
+   "before": "5\\operatorname{\\mathrm{cm}}",
+   "now": "5cm"
+  },
+  {
+   "typed": "5 cm",
+   "before": "5\\operatorname{\\mathrm{cm}}",
+   "now": "5cm"
+  },
+  {
+   "typed": "12mm",
+   "before": "12\\operatorname{\\mathrm{mm}}",
+   "now": "12mm"
+  },
+  {
+   "typed": "3km",
+   "before": "3\\operatorname{\\mathrm{km}}",
+   "now": "3km"
+  },
+  {
+   "typed": "2kg",
+   "before": "2\\operatorname{\\mathrm{kg}}",
+   "now": "2kg"
+  },
+  {
+   "typed": "6ft",
+   "before": "6\\operatorname{\\mathrm{ft}}",
+   "now": "6ft"
+  },
+  {
+   "typed": "4mi",
+   "before": "4\\operatorname{\\mathrm{mi}}",
+   "now": "4mi"
+  },
+  {
+   "typed": "-3/4",
+   "before": "-\\frac34",
+   "now": "-\\frac34"
+  },
+  {
+   "typed": "1 1/2",
+   "before": "1\\frac12",
+   "now": "1\\frac12"
+  },
+  {
+   "typed": "0.5",
+   "before": "0.5",
+   "now": "0.5"
+  },
+  {
+   "typed": "theta",
+   "before": "\\theta",
+   "now": "\\theta"
+  },
+  {
+   "typed": "30theta",
+   "before": "30\\theta",
+   "now": "30\\theta"
+  },
+  {
+   "typed": "max",
+   "before": "\\max",
+   "now": "max"
+  },
+  {
+   "typed": "min",
+   "before": "\\min",
+   "now": "min"
+  },
+  {
+   "typed": "gcd(4,6)",
+   "before": "\\gcd\\left(4,6\\right)",
+   "now": "gcd\\left(4,6\\right)"
+  },
+  {
+   "typed": "x<3 or x>5",
+   "before": "x<3\\lor x>5",
+   "now": "x<3orx>5"
+  },
+  {
+   "typed": "3orx>5",
+   "before": "3\\lor x>5",
+   "now": "3orx>5"
+  },
+  {
+   "typed": "3andx",
+   "before": "3\\land x",
+   "now": "3andx"
+  },
+  {
+   "typed": "x=3or5",
+   "before": "x=3\\lor5",
+   "now": "x=3or5"
+  },
+  {
+   "typed": "5or6",
+   "before": "5\\lor6",
+   "now": "5or6"
+  },
+  {
+   "typed": "5 and 6",
+   "before": "5\\land6",
+   "now": "5and6"
+  },
+  {
+   "typed": "not",
+   "before": "\\neg",
+   "now": "not"
+  },
+  {
+   "typed": "arcsin(1)",
+   "before": "\\arcsin\\left(1\\right)",
+   "now": "\\arcsin\\left(1\\right)"
+  },
+  {
+   "typed": "arctan1",
+   "before": "\\arctan1",
+   "now": "\\arctan1"
+  },
+  {
+   "typed": "sinh1",
+   "before": "\\sinh1",
+   "now": "\\sinh1"
+  },
+  {
+   "typed": "2pir",
+   "before": "2\\pi r",
+   "now": "2\\pi r"
+  },
+  {
+   "typed": "i",
+   "before": "i",
+   "now": "i"
+  },
+  {
+   "typed": "3i",
+   "before": "3i",
+   "now": "3i"
+  },
+  {
+   "typed": "2+3i",
+   "before": "2+3i",
+   "now": "2+3i"
+  },
+  {
+   "typed": "3!",
+   "before": "3!",
+   "now": "3!"
+  },
+  {
+   "typed": "alpha",
+   "before": "\\alpha",
+   "now": "alpha"
+  },
+  {
+   "typed": "mu",
+   "before": "\\mu",
+   "now": "mu"
+  },
+  {
+   "typed": "n(n+1)",
+   "before": "n\\left(n+1\\right)",
+   "now": "n\\left(n+1\\right)"
+  },
+  {
+   "typed": "pi r^2",
+   "before": "\\pi r^2",
+   "now": "\\pi r^2"
+  },
+  {
+   "typed": "3 times 4",
+   "before": "3\\times4",
+   "now": "3\\times4"
+  },
+  {
+   "typed": "3times4",
+   "before": "3\\times4",
+   "now": "3\\times4"
+  },
+  {
+   "typed": "1.5 times 10^3",
+   "before": "1.5\\times10^3",
+   "now": "1.5\\times10^3"
+  },
+  {
+   "typed": "9.6 times 10^5",
+   "before": "9.6\\times10^5",
+   "now": "9.6\\times10^5"
+  },
+  {
+   "typed": "2 times sqrt3",
+   "before": "2\\times\\sqrt3",
+   "now": "2\\times\\sqrt3"
+  },
+  {
+   "typed": "2timessqrt3",
+   "before": "2\\times\\sqrt3",
+   "now": "2\\times\\sqrt3"
+  },
+  {
+   "typed": "3 times pi",
+   "before": "3\\times\\pi",
+   "now": "3\\times\\pi"
+  },
+  {
+   "typed": "3timespi",
+   "before": "3\\times\\pi",
+   "now": "3\\times\\pi"
+  },
+  {
+   "typed": "3 times 1/2",
+   "before": "3\\times\\frac12",
+   "now": "3\\times\\frac12"
+  },
+  {
+   "typed": "(3) times (4)",
+   "before": "\\left(3\\right)\\times\\left(4\\right)",
+   "now": "\\left(3\\right)\\times\\left(4\\right)"
+  },
+  {
+   "typed": "-2 times 5",
+   "before": "-2\\times5",
+   "now": "-2\\times5"
+  },
+  {
+   "typed": "2 times 3 times 4",
+   "before": "2\\times3\\times4",
+   "now": "2\\times3\\times4"
+  },
+  {
+   "typed": "pi times 2",
+   "before": "\\pi\\times2",
+   "now": "\\pi\\times2"
+  },
+  {
+   "typed": "pitimes2",
+   "before": "\\pi\\times2",
+   "now": "\\pi\\times2"
+  },
+  {
+   "typed": "pi times 10^2",
+   "before": "\\pi\\times10^2",
+   "now": "\\pi\\times10^2"
+  },
+  {
+   "typed": "2 pi times sqrt3",
+   "before": "2\\pi\\times\\sqrt3",
+   "now": "2\\pi\\times\\sqrt3"
+  },
+  {
+   "typed": "theta times 2",
+   "before": "\\theta\\times2",
+   "now": "\\theta\\times2"
+  },
+  {
+   "typed": "40 times",
+   "before": "40\\times",
+   "now": "40\\times"
+  },
+  {
+   "typed": "2 times sin30",
+   "before": "2\\times\\sin30",
+   "now": "2\\times\\sin30"
+  },
+  {
+   "typed": "3 x 4",
+   "before": "3x4",
+   "now": "3x4"
+  },
+  {
+   "typed": "6 divide 2",
+   "before": "6\\div2",
+   "now": "6divide2"
+  },
+  {
+   "typed": "Theta",
+   "before": "\\Theta",
+   "now": "Theta"
+  }
+ ],
+ "otherBoxes": {
+  "basic": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{\\left(x\\right)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "\\left(1,2\\right)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  },
+  "expression": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{\\left(x\\right)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "\\left(1,2\\right)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  },
+  "equation": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{\\left(x\\right)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "\\left(1,2\\right)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  },
+  "inequality": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{\\left(x\\right)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "\\left(1,2\\right)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  },
+  "interval": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{(x)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "(1,2)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  },
+  "set": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{\\left(x\\right)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "\\left(1,2\\right)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  },
+  "orderedPair": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{(x)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "(1,2)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  },
+  "function": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{\\left(x\\right)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "\\left(1,2\\right)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  },
+  "algebra-operation": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{\\left(x\\right)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "\\left(1,2\\right)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  },
+  "basic+set": {
+   "40 visitors": "40visit\\lor s",
+   "40 candles": "40c\\land les",
+   "40 points": "40po\\int_{\\placeholder{}}^{s}",
+   "40 floors": "40\\left\\lfloor s\\right\\rfloor",
+   "40 adults": "40adu<s",
+   "40 notebooks": "40\\neg ebooks",
+   "40 seconds": "40\\sec onds",
+   "40 pies": "40\\pi es",
+   "x<3orx>5": "x<3\\lor x>5",
+   "x>1andx<5": "x>1\\land x<5",
+   "2pir": "2\\pi r",
+   "sinx": "\\sin x",
+   "3 or 5": "3\\lor5",
+   "5cm": "5\\operatorname{\\mathrm{cm}}",
+   "sqrt(x)": "\\sqrt{\\left(x\\right)}",
+   "2theta": "2\\theta",
+   "log2": "\\log_2",
+   "deg": "deg",
+   "alpha": "\\alpha",
+   "1/2": "\\frac12",
+   "x^2+3x": "x^2+3x",
+   "(1,2)": "\\left(1,2\\right)",
+   "x=3": "x=3",
+   "3 times x": "3\\times x"
+  }
+ }
+}

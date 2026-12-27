@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '../../firebase.js';
+import { formatStudentName } from '../../platform/studentName.js';
 import { reviewAttemptSignal, watchAttemptSignals } from '../../platform/teacher/attemptSignalsStore.js';
 import {
   NOT_CONCLUSIVE, REVIEW_NOTE_MAX, TEACHER_NOTE_HEADING, WORTH_A_CONVERSATION, WORTH_A_CONVERSATION_NOTE, describeAttemptSignals,
@@ -136,7 +137,7 @@ export default function WorthAConversation({
   const open = all.filter((signal) => !signal.reviewed);
   const reviewed = all.filter((signal) => signal.reviewed);
 
-  const who = studentName || 'this student';
+  const who = studentName ? formatStudentName({ name: studentName }, { lastFirst: false }) : 'this student';
   const card = (signal) => (
     <li key={signal.id} data-attempt-signal={signal.kind} style={cardStyle}>
       <SignalFacts signal={signal} />

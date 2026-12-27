@@ -262,7 +262,7 @@ test('release lifecycle: mixed Standard/Honors assignment creates distinct desti
   assert.ok(new Date(dates.dueAt) < new Date(dates.lateDueAt));
 });
 
-test('release lifecycle: student/teacher PDF models come from the same resolved questions without leaking answers', () => {
+test('release lifecycle: student/teacher PDF models come from the same resolved questions without leaking answers', async () => {
   const entries = compiled.sections.flatMap((section) => section.questions.map((question, index) => ({
     sourceIndex: index,
     sectionRole: section.role,
@@ -270,13 +270,13 @@ test('release lifecycle: student/teacher PDF models come from the same resolved 
     question,
   })));
 
-  const studentModel = buildAssignmentWorksheetModel({
+  const studentModel = await buildAssignmentWorksheetModel({
     assignment: { id: 'pdf-smoke', title: compiled.assignment.title },
     student: { displayName: 'Student Smoke', classPeriod: 'Period 1' },
     entries,
     outputMode: PRINT_OUTPUT_MODES.STUDENT,
   });
-  const teacherModel = buildAssignmentWorksheetModel({
+  const teacherModel = await buildAssignmentWorksheetModel({
     assignment: { id: 'pdf-smoke', title: compiled.assignment.title },
     student: { displayName: 'Student Smoke', classPeriod: 'Period 1' },
     entries,

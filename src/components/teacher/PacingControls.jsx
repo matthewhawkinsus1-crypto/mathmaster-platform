@@ -1,3 +1,5 @@
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import { useMemo, useState } from 'react';
 import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle';
 import { getSkillGraph, describeSkill } from '../../platform/path/skillGraph';
@@ -198,10 +200,10 @@ export default function PacingControls({
           where the class sits in the course. Pacing affects timing; prerequisites and mastery still decide readiness.
         </p>
         <div style={{ padding: '10px 12px', borderRadius: 8, background: storedPacing ? 'var(--mm-primary-subtle)' : 'var(--mm-success-bg)', color: storedPacing ? 'var(--mm-primary-text)' : 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
-          <strong>{storedPacing ? 'Manual pacing override is active.' : 'Automatic pacing is active.'}</strong>{' '}
+          <strong>{!storedPacing ? 'Automatic pacing is active.' : isProvisional ? 'Manual pacing override is active.' : 'Your own numbers are saved, but not in use.'}</strong>{' '}
           {storedPacing
-            ? 'Students still route autonomously from mastery and prerequisites; this class position only changes the timing window.'
-            : 'No setup is required. MathMaster uses the district calendar when available and otherwise anchors provisional pacing to open assignment TEKS.'}
+            ? (isProvisional ? 'Students still get work that fits what they know. The part you choose changes only the timing.' : 'The district calendar sets the timing for this class.')
+            : 'No setup is required. MathMaster follows the district calendar when there is one, and otherwise the lessons you have open.'}
           {storedPacing && normalizePacingByClass(pacingByClass)[classId] && (
             <button type="button" disabled={busy} onClick={() => {
               const next = { ...pacingByClass };
@@ -214,16 +216,16 @@ export default function PacingControls({
         </div>
         {isProvisional ? (
           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
-            <strong>Provisional pacing.</strong> No district scope-and-sequence is loaded for this
-            course, so windows are spread evenly as a placeholder. Positions you set here are real;
-            the skill-to-window map underneath is not.
+            <strong>No district calendar is in use for this course right now.</strong> MathMaster has
+            split its skills evenly into parts. The part you choose here counts; which skills fall in
+            it is an estimate until a calendar is in use.
           </div>
         ) : (
           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
             <strong>2026-27 district calendar is active.</strong>
             {calendarToday?.current?.length
               ? ` Today your classes are on ${calendarToday.current.filter((w) => w.curriculumType === 'module' || w.curriculumType === 'review').map((w) => w.title).join(', ') || 'scheduled work'}.`
-              : ' No instructional window is scheduled for today.'}
+              : ' No teaching is scheduled for today.'}
             {calendarToday?.upcoming?.length
               ? ` Opening early: ${calendarToday.upcoming.map((w) => w.title).join(', ')}.`
               : ''}
@@ -250,14 +252,14 @@ export default function PacingControls({
                 : 'No course set for this class, so Algebra I is assumed.'}
             </span>
           </label>
-          <label style={{ fontWeight: 800 }}>Windows in the course
+          <label style={{ fontWeight: 800 }}>Parts in the course
             <input
               type="number" min="1" max="40" value={pacing.windowCount} disabled={busy}
               onChange={(event) => setPacingField('windowCount', Number(event.target.value))}
               style={{ ...control, width: '100%', marginTop: 6 }}
             />
           </label>
-          <label style={{ fontWeight: 800 }}>Acceleration radius
+          <label style={{ fontWeight: 800 }}>How far ahead, in parts
             <input
               type="number" min="0" max="6" value={pacing.accelerationRadius} disabled={busy}
               onChange={(event) => setPacingField('accelerationRadius', Number(event.target.value))}
@@ -268,7 +270,7 @@ export default function PacingControls({
 
         {isProvisional && <div style={{ marginTop: 16 }}>
           <div style={{ fontWeight: 800, marginBottom: 8 }}>
-            Current position — window {pacing.currentWindow} of {pacing.windowCount}
+            Current position — part {pacing.currentWindow} of {pacing.windowCount}
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
             {Array.from({ length: pacing.windowCount }, (_, index) => index + 1).map((window) => (
@@ -289,9 +291,9 @@ export default function PacingControls({
         </div>}
         {!isProvisional && (
           <p style={{ ...note, margin: '14px 0 0' }}>
-            Position comes from the district calendar and today&apos;s date, so there is no window to
-            set by hand. Use the overrides below to open, delay or prioritise individual skills for
-            this class.
+            The district calendar and today&apos;s date say where this class is, so there is nothing to
+            set by hand. The two numbers above count only when no calendar is in use. Use the overrides
+            below to open, delay or prioritise individual skills for this class.
           </p>
         )}
       </div>
@@ -367,7 +369,7 @@ export default function PacingControls({
         {previewOpen && (
           <div style={{ marginTop: 14, display: 'grid', gap: 12 }}>
             <div style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
-              Confidence: <strong>{preview.confidence.level}</strong> — {preview.confidence.message}
+              {preview.confidence.message}
             </div>
             {PREVIEW_ORDER.map((key) => {
               const rows = preview[key] || [];
@@ -382,7 +384,7 @@ export default function PacingControls({
                     {rows.slice(0, 6).map((row) => (
                       <li key={row.skillId}>
                         <strong>{describeSkill(row.skillId).shortLabel}</strong> — {explainForStudent(row)}
-                        <span style={{ color: 'var(--mm-text-subtle)' }}> (score {row.score.toFixed(2)}{row.pacingIsProvisional ? ', provisional pacing' : ''})</span>
+                        {row.pacingIsProvisional && <span style={{ color: 'var(--mm-text-subtle)' }}> (no calendar in use)</span>}
                       </li>
                     ))}
                     {rows.length > 6 && <li style={{ color: 'var(--mm-text-subtle)' }}>…and {rows.length - 6} more</li>}

@@ -36,11 +36,13 @@ import {
 import SimplifyPanel from './platform/algebra/simplify/SimplifyPanel.jsx';
 import { highlightedTermIndices, partsForTerm } from './platform/algebra/simplify/simplifyEngine.js';
 import { pointerTravelledPastTap } from './platform/interaction/dragIntent.js';
+import { refusalShakes } from './platform/algebra/refusalShake.js';
 import { boardTerms, committedCancellationModel, equationIsSolved, simplifyPartsFor, strategicHintReadings, strategicMoveIsReadable } from './platform/algebra/committedEquationFacts.js';
 import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platform/math/idleMathSteps.js';
 import { equationLatexOrText, expressionLatexOrText } from './platform/math/typedMathLatex.js';
 import { typedSideReadable, unreadableSidesMessage } from './platform/algebra/typedSide.js';
 import { simplificationSlipMessage } from './platform/algebra/simplificationSlipMessage.js';
+import { solvedBoardWords } from './platform/algebra/solvedBoardWords.js';
 import {
   chooseSimplifyPart,
   openSimplify,
@@ -63,6 +65,7 @@ import {
   equationRewriteLabel,
   equationRewriteStepGrade,
   equationStatePatch,
+  equationStepWithProgress,
   equationStepWork,
   prefilledFirstStep,
   rejectedMoveStatePatch,
@@ -121,6 +124,9 @@ const CANCEL_KEYS = 'Tab to one and press Enter';
 
 // Simplify's parts while Simplify is closed: none are shown.
 const NO_SIMPLIFY_PARTS = Object.freeze([]);
+
+// Never "not alone yet" over a closed question: it may have been finished before that rule, and nothing more can be done on it.
+const unlessClosed = (issue, closed) => (closed && issue?.kind === 'notAlone' ? null : issue);
 
 // A record that holds the student's saved equation (both sides).
 const recordHoldsEquation = (record) => {
@@ -1111,13 +1117,29 @@ export default function StepByStepAlgebra({
     return true;
   };
 
-  const triggerShake = () => {
+  // A REFUSED STEP IS TWO THINGS. The refusal note (onSlip) is sent for every
+  // refusal, a mistake or not: Show the Step counts it, and two open "Answer
+  // without this step" (ShowTheStep.jsx), so a student who cannot yet type
+  // readable mathematics is still offered the way out. The visual shake says
+  // "that was wrong", so it is only for a mistake (refusalShake.js).
+  const noteRefusal = () => {
     onSlip?.();
+  };
+  const shakeBoard = () => {
     setShake(false);
     window.requestAnimationFrame(() => {
       setShake(true);
       window.setTimeout(() => setShake(false), 480);
     });
+  };
+  const triggerShake = () => {
+    noteRefusal();
+    shakeBoard();
+  };
+  // A refusal for this reason: always noted, shaken only for a mistake.
+  const refuseStep = (reason) => {
+    noteRefusal();
+    if (refusalShakes(reason)) shakeBoard();
   };
 
   // A balanced move's step: committed (BALANCED_MOVE), or a rejected
@@ -1130,12 +1152,16 @@ export default function StepByStepAlgebra({
     setSavingStep(true);
     try {
       const stepGrade = equationMoveStepGrade({ action, move, supportLevel, before: equation, after: equationAfter, question });
-      return await onStepGrade({
+      const progressed = equationStepWithProgress({
         stepGrade,
-        countsAttempt: stepActionCountsAttempt(action, { attemptsDoNotExpire }),
         statePatch: stepGrade.accepted
           ? equationStatePatch({ equation: equationAfter, supportLevel, stepNumber: Number(normalizedRecord.algebraState?.stepNumber || 0) + 1 })
           : rejectedMoveStatePatch(move),
+      }, { record: normalizedRecord, move, before: equation, after: equationAfter, start: pristineEquation });
+      return await onStepGrade({
+        stepGrade: progressed.stepGrade,
+        statePatch: progressed.statePatch,
+        countsAttempt: stepActionCountsAttempt(action, { attemptsDoNotExpire }),
         stepWork: equationStepWork({
           action,
           before: equation,
@@ -1233,7 +1259,7 @@ export default function StepByStepAlgebra({
         setMessage({
           tone: 'neutral',
           text: nextSolved
-            ? 'The variable is isolated. Record your answer when you are ready.'
+            ? solvedBoardWords(nextEquation, { verdictsShown: false })
             : nextFinalFormIssue
               ? finalFormIssueMessage(nextFinalFormIssue)
               : 'Move applied. Continue from the equation shown.',
@@ -1243,7 +1269,7 @@ export default function StepByStepAlgebra({
       setMessage({
         tone: nextSolved ? 'success' : nextFinalFormIssue ? 'growth' : move.productive ? 'success' : 'growth',
         text: nextSolved
-          ? (equation.objective?.requireSimplifiedFinalForm ? 'The requested variable is isolated in simplified final form.' : 'The requested variable is isolated. The equation is solved; further simplification is optional.')
+          ? solvedBoardWords(nextEquation)
           : nextFinalFormIssue
             ? finalFormIssueMessage(nextFinalFormIssue)
             : resolution === 'keep'
@@ -1324,13 +1350,15 @@ export default function StepByStepAlgebra({
   // earns the shared rewrite credit, and carries the two equations as its raw
   // work so the server can check the rewrite and derive the same credit.
   const rewriteStepPayload = (beforeEquation, nextEquation, { kind, label }) => ({
-    stepGrade: equationRewriteStepGrade({ kind, label, supportLevel, before: beforeEquation, after: nextEquation, question }),
+    ...equationStepWithProgress({
+      stepGrade: equationRewriteStepGrade({ kind, label, supportLevel, before: beforeEquation, after: nextEquation, question }),
+      statePatch: equationStatePatch({
+        equation: nextEquation,
+        supportLevel,
+        stepNumber: Number(normalizedRecord.algebraState?.stepNumber || 0) + 1,
+      }),
+    }, { record: normalizedRecord, before: beforeEquation, after: nextEquation, start: pristineEquation }),
     countsAttempt: stepActionCountsAttempt(STEP_ACTIONS.REWRITE),
-    statePatch: equationStatePatch({
-      equation: nextEquation,
-      supportLevel,
-      stepNumber: Number(normalizedRecord.algebraState?.stepNumber || 0) + 1,
-    }),
     stepWork: equationStepWork({
       action: STEP_ACTIONS.REWRITE,
       kind,
@@ -1537,7 +1565,10 @@ export default function StepByStepAlgebra({
       : structureTool;
     const result = commitStructureTool(tool, equation);
     if (!result.ok) {
-      triggerShake();
+      // Every refusal is noted; a wrong result (notEquivalent, quotients) also
+      // shakes. A tool not finished, closed or overtaken by a change to the
+      // equation is not a mistake and does not shake (refusalShake.js).
+      refuseStep(result.reason);
       setMessage({
         tone: 'growth',
         text: result.reason === 'stale'
@@ -1894,7 +1925,9 @@ export default function StepByStepAlgebra({
     // only inside "(typed) - (expected)", where "4)+(4" is 8.
     const unreadable = targets.filter((target) => !typedSideReadable(simplificationAnswers[target.side]));
     if (unreadable.length) {
-      triggerShake();
+      // Not yet readable is not a mistake: the refusal is noted, with its
+      // message, and the board does not shake (refusalShake.js).
+      noteRefusal();
       setMessage({ tone: 'growth', text: unreadableSidesMessage(unreadable.map((target) => target.label.toLowerCase())) });
       return;
     }
@@ -2331,7 +2364,7 @@ export default function StepByStepAlgebra({
   }, [publishHints, strategicHint]);
   // An isolated variable whose side is not yet the final form this step
   // requires (finalFormIssue): what the board says in place of the idle rail.
-  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? finalFormIssue(equation) : null), [equation]);
+  const finalFormProblem = useMemo(() => (equation?.left && equation?.right ? unlessClosed(finalFormIssue(equation), disabled) : null), [equation, disabled]);
   // Placed after the last hook, so hook order stays identical whether or not
   // the blueprint parsed, and before anything below reads the equation. A
   // student can't repair the JSON, so this states what happened and points at
@@ -2712,14 +2745,14 @@ export default function StepByStepAlgebra({
           PQ-025) — it sat on "Reset work" at 1366x768. */}
       <div className={embedded ? 'algebra-embedded-toolbar' : 'algebra-toolbar'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: embedded ? '8px 12px' : '12px', flexWrap: 'wrap', marginBottom: embedded ? '8px' : '16px' }}>
         {embedded ? (
-          <div className="algebra-embedded-heading">
+          <div className="algebra-embedded-heading" role="heading" aria-level={2} data-work-heading="">
             {embeddedTitle ? <strong>{embeddedTitle}</strong> : null}
             <span>{objectiveLabel}</span>
           </div>
         ) : (
           <>
             {teacherView ? <div data-support-badge="" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 12px', borderRadius: '999px', background: supportPolicy.level >= 4 ? 'var(--mm-primary-soft)' : 'var(--mm-accent-soft)', color: supportPolicy.level >= 4 ? 'var(--mm-primary-text)' : 'var(--mm-accent-text)', fontWeight: 'bold' }}>{`Support ${supportPolicy.level} · ${supportPolicy.label}`}</div> : null}
-            <div style={{ padding: '8px 12px', borderRadius: '999px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontWeight: 'bold' }}>{objectiveLabel}</div>
+            <div role="heading" aria-level={2} data-work-heading="" style={{ padding: '8px 12px', borderRadius: '999px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontWeight: 'bold' }}>{objectiveLabel}</div>
           </>
         )}
         {stepCreditPercent > 0 && (
@@ -2938,7 +2971,7 @@ export default function StepByStepAlgebra({
           state={simplifyTool}
           update={(change) => setSimplifyTool((current) => (current ? (change(current) ?? current) : current))}
           onCommit={commitSimplifyResult}
-          notify={(next) => { triggerShake(); setMessage(next); }}
+          notify={(next, { shake = true } = {}) => { noteRefusal(); if (shake) shakeBoard(); setMessage(next); }}
           onClose={() => { closeSimplifyTool({ returnFocus: true }); setMessage(null); }}
           disabled={disabled || cancelAnimating}
           busy={savingStep}
@@ -3135,7 +3168,8 @@ export default function StepByStepAlgebra({
                           : (cancellationModel.pairs.length > 1
                             ? `Cancel ${cancellationModel.pairs.length} matching factor pairs. Click, tap or slash one factor from each pair, or ${CANCEL_KEYS}; its matching factor is crossed out with it.`
                             : `Click, tap or slash either matching factor once, or ${CANCEL_KEYS}. MathMaster crosses out its partner with it.`))
-                        : 'Cancellation is active directly on the equation.'}
+                        // Hints are off: how to cross out, not what cancels.
+                        : `You can cross out parts of the equation that cancel. Click, tap or slash one, or ${CANCEL_KEYS}.`}
                     </div>
                   </div>
                 )}

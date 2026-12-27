@@ -74,7 +74,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2H:v2-table-boundary-to-inequality",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -118,10 +118,10 @@
       "solutionReview": {
         "headline": "Find the boundary equation, then use the shading information.",
         "reasoning": [
-          "The table has constant slope {{m}}, so its boundary is $y={{m}}x{{b|signed}}$.",
+          "The table has constant slope {{m}}, so its boundary is $y={{m|coef}}x{{b|term}}$.",
           "Below means $y$ is less than the boundary, and includes the boundary means $\\le$."
         ],
-        "answerSummary": "$y \\le {{m}}x{{b|signed}}$"
+        "answerSummary": "$y \\le {{m|coef}}x{{b|term}}$"
       },
       "attemptFeedback": [
         "First write the equation of the boundary line. Then decide whether equality is included."
@@ -172,7 +172,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2H:v2-boundary-points-shading-to-inequality",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -226,10 +226,10 @@
       "solutionReview": {
         "headline": "A graph communicates the boundary equation, inclusion, and shaded side.",
         "reasoning": [
-          "The boundary line has slope {{m}} and $y$-intercept {{b}}, so its equation is $y={{m}}x{{b|signed}}$.",
-          "The boundary is dashed, so equality is excluded; the region above the line gives $y>{{m}}x{{b|signed}}$."
+          "The boundary line has slope {{m}} and $y$-intercept {{b}}, so its equation is $y={{m|coef}}x{{b|term}}$.",
+          "The boundary is dashed, so equality is excluded; the region above the line gives $y>{{m|coef}}x{{b|term}}$."
         ],
-        "answerSummary": "$y>{{m}}x{{b|signed}}$"
+        "answerSummary": "$y>{{m|coef}}x{{b|term}}$"
       },
       "attemptFeedback": [
         "Read three separate features: boundary slope/intercept, dashed versus solid, and which side is shaded."
@@ -371,9 +371,9 @@
             "reasoning": [
               "The two boundary points give slope {{m}} and intercept {{b}}.",
               "A dashed boundary means equality is excluded.",
-              "The test point is above the boundary, so the inequality is y>{{m}}x{{b|signed}}."
+              "The test point is above the boundary, so the inequality is y>{{m|coef}}x{{b|term}}."
             ],
-            "answerSummary": "$y>{{m}}x{{b|signed}}$"
+            "answerSummary": "$y>{{m|coef}}x{{b|term}}$"
           },
           "attemptFeedback": [
             "Separate the work into boundary equation, boundary style, and shaded side."
@@ -392,7 +392,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2H:v2-error-analysis-symbol-and-boundary",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -401,7 +401,7 @@
       "assessedConstruct": "A.2H",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A graph has a SOLID boundary $y={{m}}x{{b|signed}}$ and the region ABOVE the line is shaded. A student writes $y>{{m}}x{{b|signed}}$. Correct the student's inequality.",
+      "prompt": "A graph has a SOLID boundary $y={{m|coef}}x{{b|term}}$ and the region ABOVE the line is shaded. A student writes $y>{{m|coef}}x{{b|term}}$. Correct the student's inequality.",
       "responseFields": [
         {
           "id": "answer",
@@ -416,7 +416,7 @@
           "Above the line means $y$ is greater than the boundary value.",
           "A solid line includes points on the boundary, so equality must be included."
         ],
-        "answerSummary": "$y \\ge {{m}}x{{b|signed}}$"
+        "answerSummary": "$y \\ge {{m|coef}}x{{b|term}}$"
       },
       "attemptFeedback": [
         "Check both the direction of shading and whether the boundary itself is part of the solution."
@@ -451,7 +451,7 @@
           "coverageKey": "adaptive-d3b3-test-point-boundary-audit",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "A graph has a SOLID boundary $y={{m}}x{{b|signed}}$ and includes the test point $({{tx}},{{ty}})$ above the line. Student A writes $y>{{m}}x{{b|signed}}$. Student B writes $y\\ge{{m}}x{{b|signed}}$. Use both the boundary style and the test point to decide which inequality matches the graph.",
+          "prompt": "A graph has a SOLID boundary $y={{m|coef}}x{{b|term}}$ and includes the test point $({{tx}},{{ty}})$ above the line. Student A writes $y>{{m|coef}}x{{b|term}}$. Student B writes $y\\ge {{m|coef}}x{{b|term}}$. Use both the boundary style and the test point to decide which inequality matches the graph.",
           "responseFields": [
             {
               "id": "boundary-value",

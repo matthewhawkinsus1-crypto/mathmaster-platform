@@ -9,13 +9,22 @@
 // answered, closed, advanced, finished; a dry run; a Graph Feature Rush room
 // and a Graph the Line room, each running. No room is built by hand.
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+// The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
+const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const require = createRequire(import.meta.url);
 const algebra1 = require('../../functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json');
@@ -30,7 +39,9 @@ const STUDENTS = {
   'student of the class, unknown district': studentAccount('u-ada', { [DISTRICT_FIELD]: UNKNOWN }),
 };
 const BASE = Object.freeze({
-  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1' },
+  // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
+  // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', assignedTeacherEmail: TEACHER },
   'grades/u-ben': { classId: 'c1', firstName: 'Ben', lastName: 'Ortiz', assignedTeacherEmail: TEACHER },
   ...Object.fromEntries(algebra1.documents.map((question) => [`pathQuestionBank/${question.id}`, question])),
@@ -71,7 +82,7 @@ const states = async () => {
   await match.step('startLiveChallenge', { roomId }, CALLERS.teacher);
   const running = match.state();
   const round = roundOf(running, roomId);
-  await match.step('submitLiveChallengeResponse', { roomId, roundIndex: round.roundIndex, roundVersion: round.roundVersion, roundToken: round.roundToken, submissionId: 'submission-1', responsePayload: { answer: '0' } }, ADA, round.afterGo);
+  await match.step('submitLiveChallengeResponse', { roomId, roundIndex: round.roundIndex, roundVersion: round.roundVersion, roundToken: round.roundToken, submissionId: 'submission-1', responsePayload: { responses: { answer: '0' } } }, ADA, round.afterGo);
   const answered = match.state();
   await match.step('closeLiveChallengeRound', { roomId, force: true }, CALLERS.teacher);
   const closed = match.state();
@@ -97,6 +108,23 @@ const states = async () => {
   return built;
 };
 
+// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
+// is logged; the job's own failure is the same.
+expectClaimRequiredFindings({
+  'closeOverdueLiveChallengeRounds, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'retryLiveChallengeAchievementJobs, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+});
+
+// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
+// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
+// district records first: that read fails, so the run fails there ("the list of districts could not be read;
+// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
+// as before; what differs is where it stopped, so what it logged and which reads it reached.
+expectFromRecordsFindings({
+  'closeOverdueLiveChallengeRounds, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'retryLiveChallengeAchievementJobs, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests, reads (-1 more).',
+});
+
 test('liveChallengeFunctions: the twenty-seven callables, wrapped, behave exactly as before', async () => {
   const s = await states();
   const from = (seed) => () => documentDb(seed);
@@ -114,8 +142,8 @@ test('liveChallengeFunctions: the twenty-seven callables, wrapped, behave exactl
     ['getLiveChallengeHostRoster', { 'the room': { roomId }, 'no room': {} }, from(s.running), LIVE],
     ['updateLiveChallengePacing', { 'a threshold': { roomId, roundClosingThreshold: 2 }, 'no room': {} }, from(s.running), LIVE],
     ['calibrateLiveChallengeClock', { 'the room': { roomId, quality: 'good' }, 'no room': {} }, from(s.running), LIVE],
-    ['submitLiveChallengeResponse', { 'an answer after GO': { ...roundData, submissionId: 'submission-2', responsePayload: { answer: '0' } }, 'no room': {} }, from(s.running), at(round.afterGo)],
-    ['reportLiveChallengeProgress', { 'progress after GO': { ...roundData, responsePayload: { answer: '0' }, provisionalPoints: 0 }, 'no room': {} }, from(s.running), at(round.afterGo)],
+    ['submitLiveChallengeResponse', { 'an answer after GO': { ...roundData, submissionId: 'submission-2', responsePayload: { responses: { answer: '0' } } }, 'no room': {} }, from(s.running), at(round.afterGo)],
+    ['reportLiveChallengeProgress', { 'progress after GO': { ...roundData, responsePayload: { responses: { answer: '0' } }, provisionalPoints: 0 }, 'no room': {} }, from(s.running), at(round.afterGo)],
     ['closeLiveChallengeRound', { 'the round, forced': { roomId, force: true }, 'no room': {} }, from(s.answered), LIVE],
     ['advanceLiveChallenge', { 'the room': { roomId }, 'no room': {} }, from(s.closed), LIVE],
     ['finishLiveChallenge', { 'the room': { roomId }, 'no room': {} }, from(s.closed), LIVE],
@@ -124,7 +152,7 @@ test('liveChallengeFunctions: the twenty-seven callables, wrapped, behave exactl
     ['getLiveChallengeMatchRecap', { 'the room': { roomId }, 'no room': {} }, from(s.finished), LIVE],
     ['createChallengeDryRun', { algebra1: { courseId: 'algebra1', standardCode: 'mixed', roundCount: 3, roundSeconds: 45 }, 'no course': {} }, from(BASE), LIVE],
     ['swapChallengeDryRunRound', { 'round one': { dryRunId: s.dryRunId, roundIndex: 0 }, 'no dry run': {} }, from(s.dry), LIVE],
-    ['gradeChallengeDryRunResponse', { 'an answer': { dryRunId: s.dryRunId, roundIndex: 0, responsePayload: { answer: '0' } }, 'no dry run': {} }, from(s.dry), LIVE],
+    ['gradeChallengeDryRunResponse', { 'an answer': { dryRunId: s.dryRunId, roundIndex: 0, responsePayload: { responses: { answer: '0' } } }, 'no dry run': {} }, from(s.dry), LIVE],
     ['discardChallengeDryRun', { 'the dry run': { dryRunId: s.dryRunId }, 'no dry run': {} }, from(s.dry), LIVE],
     ['previewGraphFeatureRush', { 'a preset': { graphFeatureRush: RUSH.graphFeatureRush, count: 2 }, 'no settings': {} }, from(BASE), LIVE],
     ['previewInequalityRush', { 'a preset': { inequalityRush: RUSH.inequalityRush, count: 2 }, 'no settings': {} }, from(BASE), LIVE],
@@ -198,7 +226,7 @@ test('liveChallengeFunctions: the two scheduled jobs, wrapped, behave exactly as
   await game.step('joinLiveChallenge', { roomId }, ADA);
   await game.step('startLiveChallenge', { roomId }, CALLERS.teacher);
   const round = roundOf(game.state(), roomId);
-  await game.step('submitLiveChallengeResponse', { roomId, roundIndex: round.roundIndex, roundVersion: round.roundVersion, roundToken: round.roundToken, submissionId: 'submission-1', responsePayload: { answer: '0' } }, ADA, round.afterGo);
+  await game.step('submitLiveChallengeResponse', { roomId, roundIndex: round.roundIndex, roundVersion: round.roundVersion, roundToken: round.roundToken, submissionId: 'submission-1', responsePayload: { responses: { answer: '0' } } }, ADA, round.afterGo);
   await game.step('closeLiveChallengeRound', { roomId, force: true }, CALLERS.teacher);
   const brokenEvidence = { ...LIVE, load: { standIns: { './lib/mathPath': (real) => ({ ...real, opaqueId: () => { throw new Error('evidence store unavailable'); } }) } } };
   const finished = await stateAfter(brokenEvidence, 'finishLiveChallenge', { data: { roomId }, auth: CALLERS.teacher }, game.state());
@@ -257,4 +285,59 @@ test('liveChallengeFunctions: which functions reached a write in this proof, and
   // builds lacks them: it answers "ensured, existing", as in its table.
   const CANNOT = ['ensureLiveChallengeFinalStandings'];
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...CANNOT].sort());
+});
+
+test('liveChallengeFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
+  // A student is a caller of the district because their class is stamped (as the backfill stamps every class
+  // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
+  // the answer is the same while one district is known (functions/lib/oneKnownDistrict.js); once a second is,
+  // the same student is refused, in the class's words, before anything is written.
+  const s = await states();
+  assert.deepEqual(await asShippedWithClassUnstamped(LIVE, 'joinLiveChallenge', { roomId: s.roomId }, ADA, s.lobby, 'classes/c1'), { oneKnown: { answer: 'answered', wrote: false }, secondKnown: { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false } });
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
+  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district the
+  // answer, database, log and requests are the same. What differs: a caller whose sign-in names a district the
+  // platform does not have is now refused with the district's refusal, writing nothing; and a teacher's launch
+  // reads one thing more.
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'createLiveChallenge the class, teacher': ['touches'],
+    'createLiveChallenge the class, teacher, unknown district': ['touches'],
+    'createLiveChallenge the class, teacher, this district': ['touches'],
+    'createLiveChallenge the class, root administrator, unknown district': ['answer', 'touches'],
+    'startLiveChallenge the room, teacher, unknown district': ['touches'],
+    'startLiveChallenge the room, root administrator, unknown district': ['touches'],
+    'cancelLiveChallenge the room, teacher, unknown district': ['answer', 'database', 'touches'],
+    'cancelLiveChallenge the room, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'getLiveChallengeHostRoster the room, teacher, unknown district': ['answer', 'touches'],
+    'getLiveChallengeHostRoster the room, root administrator, unknown district': ['answer', 'touches'],
+    'calibrateLiveChallengeClock the room, teacher, unknown district': ['database', 'log', 'requests', 'touches'],
+    'calibrateLiveChallengeClock the room, root administrator, unknown district': ['database', 'log', 'requests', 'touches'],
+    'closeLiveChallengeRound the round, forced, teacher, unknown district': ['answer', 'database', 'touches'],
+    'closeLiveChallengeRound the round, forced, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'advanceLiveChallenge the room, teacher, unknown district': ['touches'],
+    'advanceLiveChallenge the room, root administrator, unknown district': ['touches'],
+    'finishLiveChallenge the room, teacher, unknown district': ['answer', 'database', 'touches'],
+    'finishLiveChallenge the room, root administrator, unknown district': ['answer', 'database', 'touches'],
+    'ensureLiveChallengeFinalStandings the room, teacher, unknown district': ['answer', 'touches'],
+    'ensureLiveChallengeFinalStandings the room, root administrator, unknown district': ['answer', 'touches'],
+    'publishLiveChallengeStandings the room, teacher, unknown district': ['answer'],
+    'publishLiveChallengeStandings the room, root administrator, unknown district': ['answer'],
+    'swapChallengeDryRunRound round one, teacher, unknown district': ['touches'],
+    'swapChallengeDryRunRound round one, root administrator, unknown district': ['touches'],
+    'gradeChallengeDryRunResponse an answer, teacher, unknown district': ['answer', 'touches'],
+    'gradeChallengeDryRunResponse an answer, root administrator, unknown district': ['answer', 'touches'],
+    'discardChallengeDryRun the dry run, teacher, unknown district': ['answer', 'database', 'touches'],
+    'discardChallengeDryRun the dry run, root administrator, unknown district': ['answer', 'database', 'touches'],
+  });
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {}, `each is refused with "${NOT_IN_A_DISTRICT}" and writes nothing`);
+  // The launch, as shipped: one read more, of the class's students' invitations (liveChallengeInvites, one
+  // getAll), so that an invitation of another district is never written over (liveChallengeFunctions.js,
+  // createLiveChallenge). The same room, the same invitations written.
+  const launches = Object.keys(Object.fromEntries(AS_SHIPPED_DIFFERENCES)).filter((where) => !isUnknownDistrictCase(where));
+  assert.deepEqual(launches, ['createLiveChallenge the class, teacher', 'createLiveChallenge the class, teacher, this district']);
+  launches.forEach((where) => {
+    const { before, shipped } = AS_SHIPPED_RUNS.get(where);
+    assert.deepEqual(shipped.touched, { ...before.touched, reads: before.touched.reads + 1 }, where);
+  });
+  assert.equal(Object.keys(unknownDistrictCasesAsShipped()).length, AS_SHIPPED_DIFFERENCES.size - 2);
 });

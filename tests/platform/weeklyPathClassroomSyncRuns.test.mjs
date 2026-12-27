@@ -22,6 +22,24 @@ import assert from 'node:assert/strict';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
 import { CALLERS, CURRENT, callerRequest, compareCase, stateAfter, uidOf } from './helpers/wrappedFunctionsProof.mjs';
 import { scheduledPublishAt } from '../../functions/shared/weeklyPathGrade.mjs';
+import { standInJobWalksNotScopedAndClaimNotRequired } from './helpers/jobWalksNotScoped.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+
+// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
+// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
+// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
+// measured).
+test.after(standInDistrictsFromTheList());
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// R6 (scopeJobWalks on as shipped): these cases measure a job's walk as it was before R6 (its queries, fields
+// and pages, over records that name no district, the job's body often called outside any district's pass), not
+// the scope: scopeJobWalks is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured).
+test.after(standInJobWalksNotScopedAndClaimNotRequired());
 
 // Monday 2026-11-30, 07:00 in Chicago: the week of 2026-11-23 has just closed;
 // the week of 2026-11-30 is open; 2026-11-16 is an earlier week.
@@ -29,7 +47,7 @@ const MONDAY = Date.parse('2026-11-30T13:00:00.000Z');
 const CLOSED = '2026-11-23';
 const EARLIER = '2026-11-16';
 const OPEN = '2026-11-30';
-const TEACHER = 'teacher@desotoisd.org';
+const TEACHER = 'teacher@example.com';
 const googleCalls = [];
 /** Google's API, any call: recorded, answered with an id and the student's submission. */
 const google = (path = []) => new Proxy(function stub() {}, {

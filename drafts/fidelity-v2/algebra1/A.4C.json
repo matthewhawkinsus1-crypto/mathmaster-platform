@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-clean",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.4C",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "The generated data include $(0,{{y0}})$. Use linear-regression technology to WRITE the fitted function $y=mx+b$, then predict $y$ when $x=6$.",
+      "prompt": "The data include $(0,{{y0}})$. Use linear-regression technology to WRITE the fitted function $y=mx+b$, then predict $y$ when $x=6$.",
       "type": "dataModelingLab",
       "mode": "linearFitPrediction",
       "points": [
@@ -47,17 +47,19 @@
       ],
       "predictionX": 6,
       "solutionReview": {
-        "headline": "Regression produces the equation before the prediction.",
+        "headline": "Find the regression equation first. Then use it to predict.",
         "reasoning": [
-          "Use linear regression on all five points and record both the slope and intercept in $y=mx+b$.",
-          "Substitute the requested input into that fitted equation, then decide whether the prediction is interpolation or extrapolation."
-        ]
+          "Run linear regression on all five points. The slope is about {{sl}} and the intercept is about {{ic}}, so $y\\approx {{sl|coef}}x{{ic|term}}$.",
+          "Put $x=6$ into the model: $y\\approx {{sl}}(6){{ic|signed}}\\approx {{pr}}$.",
+          "$x=6$ is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y\\approx {{sl|coef}}x{{ic|term}}$; when $x=6$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Enter every point from the table before you run linear regression. Then use your equation for the prediction."
       ],
       "generator": {
         "parameters": {
@@ -77,7 +79,10 @@
           "y1": "b+m",
           "y2": "b+2*m",
           "y3": "b+3*m",
-          "y4": "b+4*m"
+          "y4": "b+4*m",
+          "sl": "round(100*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)/100",
+          "ic": "round(100*((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100",
+          "pr": "round(100*(((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)+6*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100"
         }
       }
     },
@@ -89,7 +94,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-noisy",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -125,17 +130,19 @@
       ],
       "predictionX": 7,
       "solutionReview": {
-        "headline": "Regression produces the equation before the prediction.",
+        "headline": "Find the regression equation first. Then use it to predict.",
         "reasoning": [
-          "Use linear regression on all five points and record both the slope and intercept in $y=mx+b$.",
-          "Substitute the requested input into that fitted equation, then decide whether the prediction is interpolation or extrapolation."
-        ]
+          "Run linear regression on all five points. The slope is about {{sl}} and the intercept is about {{ic}}, so $y\\approx {{sl|coef}}x{{ic|term}}$.",
+          "Put $x=7$ into the model: $y\\approx {{sl}}(7){{ic|signed}}\\approx {{pr}}$.",
+          "$x=7$ is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y\\approx {{sl|coef}}x{{ic|term}}$; when $x=7$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "The points do not sit on one line. Enter them all, and let the technology find m and b."
       ],
       "generator": {
         "parameters": {
@@ -155,7 +162,10 @@
           "y1": "b+m+1",
           "y2": "b+2*m-1",
           "y3": "b+3*m+2",
-          "y4": "b+4*m-1"
+          "y4": "b+4*m-1",
+          "sl": "round(100*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)/100",
+          "ic": "round(100*((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100",
+          "pr": "round(100*(((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)+7*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100"
         }
       },
       "variants": [
@@ -208,13 +218,13 @@
             "note": "The target x=10 is outside the observed range 0 through 6."
           },
           "solutionReview": {
-            "headline": "More observations and a farther target increase computational/structural difficulty without changing the reasoning level.",
+            "headline": "Find the regression equation first. Then use it to predict.",
             "reasoning": [
-              "Run linear regression on all seven observations and record both fitted coefficients.",
-              "Use the fitted equation—not a two-point line—to evaluate the model at x=10.",
-              "Because x=10 lies beyond the observed range, the numerical result is an extrapolation."
+              "Run linear regression on all seven points. The slope is about {{sl}} and the intercept is about {{ic}}, so $y\\approx {{sl|coef}}x{{ic|term}}$.",
+              "Put $x=10$ into the model: $y\\approx {{sl}}(10){{ic|signed}}\\approx {{pr}}$.",
+              "$x=10$ is past the last data point (extrapolation)."
             ],
-            "answerSummary": "Write the regression line and its x=10 prediction."
+            "answerSummary": "$y\\approx {{sl|coef}}x{{ic|term}}$; when $x=10$, $y\\approx {{pr}}$."
           },
           "attemptFeedback": [
             "Use all seven pairs in the regression list before evaluating x=10."
@@ -242,7 +252,10 @@
               "y3": "b+3*m-2",
               "y4": "b+4*m+1",
               "y5": "b+5*m-1",
-              "y6": "b+6*m"
+              "y6": "b+6*m",
+              "sl": "round(100*((-3)*y0+(-2)*y1+(-1)*y2+(0)*y3+(1)*y4+(2)*y5+(3)*y6)/28)/100",
+              "ic": "round(100*((y0+y1+y2+y3+y4+y5+y6)/7-3*((-3)*y0+(-2)*y1+(-1)*y2+(0)*y3+(1)*y4+(2)*y5+(3)*y6)/28))/100",
+              "pr": "round(100*(((y0+y1+y2+y3+y4+y5+y6)/7-3*((-3)*y0+(-2)*y1+(-1)*y2+(0)*y3+(1)*y4+(2)*y5+(3)*y6)/28)+10*((-3)*y0+(-2)*y1+(-1)*y2+(0)*y3+(1)*y4+(2)*y5+(3)*y6)/28))/100"
             }
           }
         }
@@ -256,7 +269,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-interpolation",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -295,17 +308,19 @@
         "title": "Calibration data"
       },
       "solutionReview": {
-        "headline": "Regression produces the equation before the prediction.",
+        "headline": "Find the regression equation first. Then use it to predict.",
         "reasoning": [
-          "Use linear regression on all five points and record both the slope and intercept in $y=mx+b$.",
-          "Substitute the requested input into that fitted equation, then decide whether the prediction is interpolation or extrapolation."
-        ]
+          "Run linear regression on all five points. The slope is about {{sl}} and the intercept is about {{ic}}, so $y\\approx {{sl|coef}}x{{ic|term}}$.",
+          "Put $x=2.5$ into the model: $y\\approx {{sl}}(2.5){{ic|signed}}\\approx {{pr}}$.",
+          "$x=2.5$ is inside the data range (interpolation)."
+        ],
+        "answerSummary": "$y\\approx {{sl|coef}}x{{ic|term}}$; when $x=2.5$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Run linear regression on the whole table first. Then put 2.5 in for x in your equation."
       ],
       "generator": {
         "parameters": {
@@ -325,7 +340,10 @@
           "y1": "b+m-1",
           "y2": "b+2*m+1",
           "y3": "b+3*m",
-          "y4": "b+4*m-1"
+          "y4": "b+4*m-1",
+          "sl": "round(100*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)/100",
+          "ic": "round(100*((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100",
+          "pr": "round(100*(((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)+2.5*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100"
         }
       }
     },
@@ -337,7 +355,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-context-extrapolation",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -346,7 +364,7 @@
       "assessedConstruct": "A.4C",
       "taskType": "modeling",
       "representation": "context",
-      "prompt": "A school tracks an input $x$ and an outcome $y$; the generated set starts at $(0,{{y0}})$. Use technology to WRITE the linear regression model and predict the outcome at $x=8$.",
+      "prompt": "A school tracks an input $x$ and an outcome $y$; the data start at $(0,{{y0}})$. Use technology to WRITE the linear regression model and predict the outcome at $x=8$.",
       "type": "dataModelingLab",
       "mode": "linearFitPrediction",
       "points": [
@@ -376,17 +394,19 @@
         "title": "School trend data"
       },
       "solutionReview": {
-        "headline": "Regression produces the equation before the prediction.",
+        "headline": "Find the regression equation first. Then use it to predict.",
         "reasoning": [
-          "Use linear regression on all five points and record both the slope and intercept in $y=mx+b$.",
-          "Substitute the requested input into that fitted equation, then decide whether the prediction is interpolation or extrapolation."
-        ]
+          "Run linear regression on all five points. The slope is about {{sl}} and the intercept is about {{ic}}, so $y\\approx {{sl|coef}}x{{ic|term}}$.",
+          "Put $x=8$ into the model: $y\\approx {{sl}}(8){{ic|signed}}\\approx {{pr}}$.",
+          "$x=8$ is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y\\approx {{sl|coef}}x{{ic|term}}$; when $x=8$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Which column holds the inputs, and which the outcomes? Enter both before you run the regression."
       ],
       "generator": {
         "parameters": {
@@ -406,7 +426,10 @@
           "y1": "b+m+2",
           "y2": "b+2*m-1",
           "y3": "b+3*m+1",
-          "y4": "b+4*m"
+          "y4": "b+4*m",
+          "sl": "round(100*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)/100",
+          "ic": "round(100*((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100",
+          "pr": "round(100*(((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)+8*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100"
         }
       }
     },
@@ -418,7 +441,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.4C:v2-linear-regression-error-two-points",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -454,17 +477,19 @@
       ],
       "predictionX": 6,
       "solutionReview": {
-        "headline": "Regression produces the equation before the prediction.",
+        "headline": "Find the regression equation first. Then use it to predict.",
         "reasoning": [
-          "Use linear regression on all five points and record both the slope and intercept in $y=mx+b$.",
-          "Substitute the requested input into that fitted equation, then decide whether the prediction is interpolation or extrapolation."
-        ]
+          "Run linear regression on all five points. The slope is about {{sl}} and the intercept is about {{ic}}, so $y\\approx {{sl|coef}}x{{ic|term}}$.",
+          "Put $x=6$ into the model: $y\\approx {{sl}}(6){{ic|signed}}\\approx {{pr}}$.",
+          "$x=6$ is past the last data point (extrapolation)."
+        ],
+        "answerSummary": "$y\\approx {{sl|coef}}x{{ic|term}}$; when $x=6$, $y\\approx {{pr}}$."
       },
       "attemptFeedback": [
         "Do not predict until you have written both regression coefficients."
       ],
       "supportHints": [
-        "Use all data points in the regression; a line through only two selected points is not the requested fitted model."
+        "Two points ignore the rest of the data. Which rows did the student leave out?"
       ],
       "generator": {
         "parameters": {
@@ -484,7 +509,10 @@
           "y1": "b+m+3",
           "y2": "b+2*m-2",
           "y3": "b+3*m+1",
-          "y4": "b+4*m"
+          "y4": "b+4*m",
+          "sl": "round(100*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)/100",
+          "ic": "round(100*((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100",
+          "pr": "round(100*(((y0+y1+y2+y3+y4)/5-2*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10)+6*((-2)*y0+(-1)*y1+(0)*y2+(1)*y3+(2)*y4)/10))/100"
         }
       }
     }

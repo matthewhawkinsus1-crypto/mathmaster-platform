@@ -1,0 +1,10 @@
+[
+{"key":"611c3a0e9faeedf0","at":"+519","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the history says the answers were turned in as time ended; the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+{"key":"629eea348e13d299","at":"+561","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the history says so (tests/integration/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+{"key":"80d6a01675ebbedf","at":"+57,6","box":"c","what":"the five minutes the student's and the teacher's pages both wait, named once"},
+{"key":"9e0e297c062bfc40","at":"+489,5","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: turnedInAtClose is kept on the record; a Submit writes nothing new (tests/platform/sectionRecoveryTurnIn.test.mjs)"},
+{"key":"a614a3cb4b221f44","at":"+525","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: kept on a Recovery held at the close"},
+{"key":"ab640b4acf2501d5","at":"+567","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: kept on a Recovery completed at the close (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+{"key":"d8b6d70340558112","at":"+473,3","box":"c","what":"a new argument, null for every existing caller"},
+{"key":"e5bdbb79a09ad8c0","at":"+563","box":"c","what":"the closing bracket of the line above"}
+]

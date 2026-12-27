@@ -25,13 +25,17 @@
 // in the instance itself (`pathToolId` present or not) so nobody has to guess
 // which kind of verdict they are looking at.
 
+// The standards' official wording, which this shows (platform/path/standardsText.js).
+import '../../texasStandards.js';
 import {
   buildPrivateToolGrading, buildPublicToolPayload, gradePathResponse,
 } from '../../../functions/shared/pathToolContracts.mjs';
+import { pathResponseIsBlank } from '../../../functions/shared/pathBlankResponse.mjs';
+import { BLANK_RESPONSE_REASON } from '../../../functions/shared/serverGrading/blankWork.mjs';
 import { buildFieldGradingDefinition, hasFieldGradableDefinition } from '../../../functions/shared/legacyFieldGrading.mjs';
 import { followThroughKeys, publicFollowThrough } from '../../../functions/shared/followThrough.mjs';
 import { withLineFormGrading } from '../../../functions/shared/lineFormPolicy.mjs';
-import { answerWithoutFieldUnit, withFieldUnitGrading } from '../../../functions/shared/fieldUnits.mjs';
+import { answerWithoutFieldUnit, withFieldUnitGrading } from '../../../functions/shared/fieldUnitReading.mjs';
 import { refusesMixedNumber, withImproperFractionGrading } from '../../../functions/shared/improperFractionPolicy.mjs';
 import { buildAttemptSupportPayload, buildPrivateSupport } from '../../../functions/shared/pathSolutionSupport.mjs';
 import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
@@ -807,6 +811,18 @@ export const createTeacherPathRuntime = ({
     } else if (session.privateGradingMode === 'fields') {
       graded = gradeFieldResponse(session.privateGrading, responsePayload);
       isCorrect = graded.isCorrect;
+    }
+    // As the server does: nothing entered, nothing counted.
+    if (typeof forcedVerdict !== 'boolean' && graded && !isCorrect
+      && pathResponseIsBlank({ privateGrading: session.privateGrading, payload: responsePayload || {} })) {
+      return remember({
+        success: false,
+        rejected: true,
+        reason: BLANK_RESPONSE_REASON,
+        grading: { isCorrect: false, attemptNumber: instance.attemptsUsed || 0, attemptsRemaining: instance.attemptsAllowed - (instance.attemptsUsed || 0), questionFinalized: false, rejected: true, reason: BLANK_RESPONSE_REASON },
+        session: publicSession(session),
+        needsNextQuestion: false,
+      });
     }
 
     // Same reconciliation the server performs, so what a teacher sees recorded

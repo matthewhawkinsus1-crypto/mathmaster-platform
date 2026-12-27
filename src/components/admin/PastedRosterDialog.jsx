@@ -190,7 +190,7 @@ export default function PastedRosterDialog({ classes = [], students = [], checkN
               </select>
             </label>
             <label style={field}>Rows
-              <textarea value={text} onChange={(event) => setText(event.target.value)} rows={10} spellCheck={false} data-field="rows" placeholder={'1500123\tJordan\tWilliams\n1500124\tAvery\tLee'} style={{ ...input, minHeight: 180, padding: 10, fontFamily: 'ui-monospace, Menlo, Consolas, monospace' }} />
+              <textarea value={text} onChange={(event) => setText(event.target.value)} rows={10} spellCheck={false} data-field="rows" placeholder={'1500123\tMarlowe\tExampleton\n1500124\tBriar\tSamplewood'} style={{ ...input, minHeight: 180, padding: 10, fontFamily: 'ui-monospace, Menlo, Consolas, monospace' }} />
             </label>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 16 }}>
               <button type="button" onClick={requestClose} style={button} data-action="close">Cancel</button>

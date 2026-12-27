@@ -148,7 +148,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
 
   // PH02: the three faults seen in the phone screenshot of this scene. The
   // "Open Work View" button covered the stimulus title ("Graph of the
-  // boundaries"), the example in the answer box was cut off ("for example 0 ≤
+  // boundaries"), the example, then in the answer box, was cut off ("for example 0 ≤
   // x ≤ 4" ended at the second ≤), and the "0" at the origin was drawn through
   // the "-1" under it.
   if (phone) {
@@ -169,13 +169,24 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
         return box ? { top: box.top, bottom: box.bottom } : null;
       });
       assert.ok(title, 'the stimulus title is on the page');
-      // The example, whole: MathLive draws it in a part of the box that clips.
+      // The example, whole, on its line above the box; the box itself is empty
+      // (patch EMPTY-BOX-IS-EMPTY: inside, it read as an answer already typed).
       const example = await page.locator('math-field').first().evaluate((field) => {
-        const content = field.shadowRoot.querySelector('.ML__content');
-        const placeholder = field.shadowRoot.querySelector('.ML__content-placeholder');
-        return { text: placeholder.textContent.trim(), needs: placeholder.getBoundingClientRect().width, has: content.getBoundingClientRect().width };
+        const line = [...document.querySelectorAll('p')].filter((p) => /^For example /.test(p.textContent.trim())
+          && (p.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
+        const range = document.createRange();
+        if (line) range.selectNodeContents(line);
+        const words = range.getBoundingClientRect();
+        const frame = line?.getBoundingClientRect();
+        return {
+          inTheBox: field.shadowRoot.querySelector('.ML__content-placeholder')?.textContent.trim() || '',
+          text: line?.textContent.trim() || '', left: words.left, right: words.right, from: frame?.left, to: Math.min(frame?.right ?? 0, window.innerWidth), bottom: words.bottom, box: field.getBoundingClientRect().top,
+        };
       });
-      assert.ok(example.needs <= example.has + 0.5, `"${example.text}" needs ${Math.round(example.needs)}px and the box has ${Math.round(example.has)}px`);
+      assert.equal(example.inTheBox, '', 'nothing is drawn in the empty box');
+      assert.match(example.text, /^For example \S.* ≤ .*\.$/, 'the example is above the box');
+      assert.ok(example.right - example.left > 1, 'the example is drawn');
+      assert.ok(example.left >= example.from - 0.5 && example.right <= example.to + 0.5 && example.bottom <= example.box + 0.5, `"${example.text}" is cut: ${JSON.stringify(example)}`);
       // Every number on the plane is whole: no two labels' boxes cross.
       const crossing = await page.evaluate((selector) => {
         const boxes = [...document.querySelector(selector).querySelectorAll('text')].map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() }));

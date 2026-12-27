@@ -11,6 +11,12 @@
  * corner on Enter, always inside the viewport. A mouse press on ↕ still drags
  * (it never jumps to a corner). Escape with the calculator open over Work View
  * closes the calculator only.
+ *
+ * Focus goes into the calculator one frame after it opens, later on a slow
+ * device. An Escape in that moment lands on the button that opened it, and
+ * closes the calculator all the same (WCAG 2.1.1, 2.1.2): shown with the frame
+ * held back, over a question and over Work View, and with Escape pressed 0 to
+ * 900 ms after opening on a page slowed 12 times.
  */
 import assert from 'node:assert/strict';
 
@@ -250,6 +256,99 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
     throw new Error('graphing2 has no Open Work View button');
   }
   await page.close();
+}
+
+// An Escape before focus is in the calculator closes it, and nothing behind it.
+// `holdFrames` keeps the frame that moves focus from coming, for as long as the check needs.
+const holdFrames = (page) => page.evaluate(() => {
+  const { requestAnimationFrame: request, cancelAnimationFrame: cancel } = window;
+  const held = new Map();
+  let id = 1e9;
+  window.requestAnimationFrame = (callback) => { id += 1; held.set(id, callback); return id; };
+  window.cancelAnimationFrame = (frame) => { if (!held.delete(frame)) cancel.call(window, frame); };
+  window.__releaseFrames = () => {
+    window.requestAnimationFrame = request; window.cancelAnimationFrame = cancel;
+    held.forEach((callback) => request.call(window, callback)); held.clear();
+  };
+});
+const settle = (page) => page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+{
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  await page.goto(`${origin}/tests/browser/keyboardSweep.html?tool=graphing2`, { waitUntil: 'networkidle' });
+  await page.waitForSelector(OPENER);
+  // What the page itself hears of each Escape, after every control above it.
+  await page.evaluate(() => { window.__heard = 0; document.addEventListener('keydown', (event) => { if (event.key === 'Escape') window.__heard += 1; }); });
+  const heard = () => page.evaluate(() => window.__heard);
+  const modals = () => page.locator('[aria-modal="true"]').count();
+  const escapeEarly = async (opener, where) => {
+    await opener.focus();
+    await holdFrames(page);
+    await page.keyboard.press('Enter');
+    await page.locator(PANEL).waitFor({ state: 'attached' });
+    assert.ok(await opener.evaluate((button) => button === document.activeElement), `${where}: focus is still on the button`);
+    const [before, open] = [await heard(), await modals()];
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator(PANEL).count(), 0, `${where}: an Escape before focus is in the calculator closes it`);
+    await page.evaluate(() => window.__releaseFrames());
+    await settle(page);
+    assert.ok(await opener.evaluate((button) => button === document.activeElement), `${where}: focus stays on the button that opened it`);
+    assert.equal(await modals(), open, `${where}: nothing behind it closes`);
+    assert.equal(await heard(), before, `${where}: nothing else on the page hears that Escape`);
+  };
+  await escapeEarly(page.locator(OPENER), 'on a question');
+
+  // With the calculator closed the button leaves Escape alone.
+  const quiet = await heard();
+  await page.keyboard.press('Escape');
+  assert.equal(await heard(), quiet + 1, 'with the calculator closed, Escape on its button is the page\'s');
+
+  // From another control, Escape is not the calculator's.
+  await page.locator(OPENER).focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement?.matches?.('[data-calculator-expression]'));
+  const other = page.locator('button:has-text("Open Work View")').first();
+  await other.focus();
+  await page.keyboard.press('Escape');
+  await settle(page);
+  assert.equal(await page.locator(PANEL).count(), 1, 'Escape on another button leaves the calculator open');
+  // Back on its own button, it is.
+  await page.locator(OPENER).focus();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((s) => !document.querySelector(s), PANEL);
+
+  const none = await modals();
+  await other.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction((n) => document.querySelectorAll('[aria-modal="true"]').length > n, none);
+  await settle(page);
+  await escapeEarly(page.locator('[aria-modal="true"] button:visible', { hasText: /^\s*\S*\s*Calculator\s*$/ }).first(), 'over Work View');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((n) => document.querySelectorAll('[aria-modal="true"]').length === n, none);
+  await page.close();
+  console.log('calculator Escape before focus: ok');
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+  await page.goto(`${origin}/tests/browser/keyboardSweep.html?tool=linearTableWorkbench`, { waitUntil: 'networkidle' });
+  await page.waitForSelector(OPENER);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 12 });
+  const stayedOpen = [];
+  for (const after of [0, 30, 60, 90, 120, 250, 450, 900]) {
+    await page.locator(OPENER).focus();
+    await page.keyboard.press('Enter');
+    if (after) await page.waitForTimeout(after);
+    await page.keyboard.press('Escape');
+    await settle(page);
+    if (await page.locator(PANEL).count()) {
+      stayedOpen.push(after);
+      await page.locator(`${PANEL} [aria-label="Close calculator"]`).click();
+      await page.waitForFunction((s) => !document.querySelector(s), PANEL);
+    } else assert.ok(await activeIs(page, OPENER), `Escape ${after} ms after opening: focus is on the Calculator button`);
+  }
+  assert.deepEqual(stayedOpen, [], 'ms after opening at which one Escape left the calculator open, page slowed 12 times');
+  await page.close();
+  console.log('calculator Escape 0 to 900 ms after opening, slowed 12 times: ok');
 }
 await browser.close();
 console.log('calculatorKeyboard: all checks passed');

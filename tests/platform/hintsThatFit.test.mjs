@@ -39,6 +39,7 @@ import { executableSource, region } from './helpers/sourceContract.mjs';
 import { TRANSLATION_COVERAGE, loadLanguagePack, translateWithPack } from '../../src/platform/language/translationProviders.js';
 import { hintRelease } from '../../src/platform/supports/hints/questionHints.js';
 import { publishableHints } from '../../src/tools/shared/toolHintChannel.js';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -54,6 +55,7 @@ const LESSON_FILES = (() => {
   walk(join(ROOT, 'teacher-import-jsons'));
   walk(join(ROOT, 'docs/assignments'));
   files.push(join(ROOT, 'SAMPLE_AUTHORING_INTENT_V5.json'));
+  testLessonFiles().forEach((file) => files.push(join(ROOT, file)));
   return files;
 })();
 let lessons = null;
@@ -215,8 +217,8 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
         .forEach((value) => assert.ok(!hintRevealsAnswer(hint, [value]), `${question.questionId} shows "${hint}", which contains the answer ${value}`));
     });
   });
-  // 200 on the base; Operations on Polynomials (Algebra II Honors, module 2)
-  // added 87, Dividing Polynomials 90, the Algebra I DOL #3 Review 39 (three
+  // 200 on the base; our own Polynomial Operations test lesson added 87
+  // and Polynomial Division 90 (three on each of 29 and 30 questions), the Algebra I DOL #3 Review 39 (three
   // on each of its 13 questions), the Algebra II Honors DOL #2 review 66, the
   // Algebra I Honors DOL #3 Review 44 (the same 39, three on its Honors
   // extension and one on each audited TSIA2 item), the Module 3 lessons 417
@@ -246,8 +248,9 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
   // Answer Formats sample's 30 (three on each of its 10 questions,
   // docs/assignments/staar-answer-formats/), and the Algebra I DOL
   // #5 STAAR Format Practice 96 (three on each of the 14 questions of the
-  // regular file and the 18 of its Honors file), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
-  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96);
+  // regular file and the 18 of its Honors file), and the 3×3 systems Day 1 lesson 8 (one on
+  // each Classwork and Practice question but the first), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
+  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96 + 8);
   assert.equal(BASE_DROPPED.length, 32);
   // The Lesson 3 Honors file repeats the Regular lesson's questions (and their
   // ids), so each hint that is shown now is listed once, not once per file.
@@ -343,8 +346,9 @@ test('the fallback fits the kind of question, and names no method step the item 
   // the Regular lesson's three graph-choice items with no hint of their own.
   // Seven have their own hints since the 2026-11-06 walkthrough: the District
   // DOL 1 review's three sorts, its vertex choice and its two sequences, and the
-  // transformations bridge's |x| item.
-  assert.equal(genericOnly.length, 50 + 3 - 7, 'the report counted 50, the Lesson 3 Honors file repeats 3, and 7 have their own hints now');
+  // transformations bridge's |x| item. Seven more since 2026-12-22: the 3×3
+  // systems Day 1 lesson's elimination and plane questions.
+  assert.equal(genericOnly.length, 50 + 3 - 7 - 7, 'the report counted 50, the Lesson 3 Honors file repeats 3, and 14 have their own hints now');
   const kinds = {};
   genericOnly.forEach((question) => {
     const kind = fallbackKind(question);
@@ -354,9 +358,9 @@ test('the fallback fits the kind of question, and names no method step the item 
   // No systems, matrix, sort, graph or build item gets "keep the two sides equal" now.
   // Less the walkthrough's seven: sorts 3, graph choice 1, general 2 (the
   // sequences), choice 1 (the |x| item).
-  assert.deepEqual(kinds, { sort: 7 - 3, graphChoice: 4 + 3 - 1, choice: 10 - 1, graph: 2, build: 5, systems: 20 });
+  assert.deepEqual(kinds, { sort: 7 - 3, graphChoice: 4 + 3 - 1, choice: 10 - 1, graph: 2, build: 5, systems: 20 - 7 });
   const systems = genericOnly.filter((question) => question.type === 'systemsWorkspace');
-  assert.equal(systems.length, 20);
+  assert.equal(systems.length, 20 - 7);
   systems.forEach((question) => assert.equal(fallbackKind(question), 'systems'));
   assert.equal(fallbackKind({ type: 'matrixLab' }), 'matrix');
   assert.equal(fallbackKind({ type: 'graphing2' }), 'graph');

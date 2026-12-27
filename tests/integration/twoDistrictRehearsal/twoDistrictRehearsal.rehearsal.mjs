@@ -24,12 +24,17 @@
 // tests/integration/callableBoundaries/callableHost.mjs. Switches are turned
 // on ONLY through their test hooks: standInDistrictTenancyForTest in this
 // process, and the tools' emulator-only environment variables, which they
-// refuse anywhere but the emulators with a demo- project.
+// refuse anywhere but the emulators with a demo- project. "Today" is every
+// switch off: release R1 ships stampNewWrites and dualWriteDistrictSettings
+// on, and release R2 issueDistrictClaim and requestDistrictFromAccount, so
+// this process stands all four in as off until a step turns one on, and the
+// backfill and its undo are told stamping is off where a step says so.
 //
 //   npm run test:two-district-rehearsal:emulator
 //
 // Made-up people on reserved domains. Nothing here can reach a real project.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -44,7 +49,7 @@ import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/fi
 import {
   adminAuth, browser, db, refusalOf, repo, shutdown, signedIn,
 } from '../callableBoundaries/callableHost.mjs';
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
@@ -53,11 +58,20 @@ import { districtRecordFromProfile } from '../../../functions/shared/districtRec
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { gatherReadiness, readinessReport } from '../../../scripts/lib/districtReadiness.mjs';
 import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
+// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const { districtRecordsFor, clearDistrictRecordCache } = requireFunctions('./lib/districtRecords.js');
 const { INACTIVE_DISTRICT_REFUSAL } = requireFunctions('./lib/districtRequest.js');
-const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
 const authLib = requireFunctions('./lib/auth.js');
 
 const PROJECT = process.env.GCLOUD_PROJECT;
@@ -117,14 +131,15 @@ const newOut = (name) => path.join(work, `${name}-${outCount += 1}`);
 
 /** A tool run as an operator types it. `env` adds the emulator-only switch variables. */
 const tool = (script, args, env = {}) => spawnSync(process.execPath, [script, ...args], {
-  cwd: repo, encoding: 'utf8', env: { ...process.env, ...env },
+  // The tools know the same made-up administrator as this rehearsal.
+  cwd: repo, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `--import ${path.join(repo, 'tests/support/standInAdministrator.mjs')}`, ...env },
 });
 const backfill = (collection, { stamping = true, district = A } = {}) => {
   const out = newOut(`backfill-${collection}`);
   const run = tool('scripts/backfill-district.mjs', [
     '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', district, '--collection', collection, '--operator', 'Rehearsal Operator',
     '--out', out, '--i-understand-this-writes', '--batch-size', '50', '--pause-ms', '0',
-  ], stamping ? { [EMULATOR_STAMPING_VARIABLE]: 'on' } : {});
+  ], { [EMULATOR_STAMPING_VARIABLE]: stamping ? 'on' : 'off' });
   const reportFile = path.join(out, BACKFILL_REPORT_FILE);
   return { ...run, out, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
 };
@@ -229,9 +244,17 @@ const browserRead = async (firestore, docPath) => {
   }
 };
 
-/** The switches in force in this process, through the only door that exists for that: the test hook. */
+/**
+ * The switches in force in this process, through the only door that exists for that: the test hook. Each set is
+ * laid over today's switches, every one off (null: today's), not over the checkout's: releases R1 and R2 ship
+ * four on.
+ */
+// (scopeJobWalks, on as shipped since release R6, is one of them: off today.)
+// Release R7 turned knownDistrictsFromRecords on as shipped: "today" names it off too, and the step that turns it
+// on does so by name, as it always did.
+const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
 let restoreSwitches = () => {};
-const switches = (set) => { restoreSwitches(); restoreSwitches = standInDistrictTenancyForTest(set); };
+const switches = (set) => { restoreSwitches(); restoreSwitches = standInOver({ ...TODAY_SWITCHES, ...set }); };
 
 /** The record of a district the checked-in profile file does not have: the record shape, from a profile built for it. */
 const recordOfB = () => buildDistrictProfile(B, { name: 'Rehearsal District B', shortName: 'Rehearsal B', state: 'TX' });
@@ -253,6 +276,12 @@ after(async () => {
 /* ---- 1. today ----------------------------------------------------------- */
 
 test('1. today: one district, no district field anywhere; a teacher and a student sign in as they do now', async () => {
+  // Today: every switch off, whatever this checkout ships (release R1: stampNewWrites and dualWriteDistrictSettings
+  // on; release R2: issueDistrictClaim and requestDistrictFromAccount on).
+  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.dualWriteDistrictSettings], [true, true]);
+  assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true]);
+  switches(null);
+  assert.deepEqual(Object.entries(districtTenancy()).filter(([, value]) => value === true), [], 'every switch off in this process');
   assert.equal((await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
   assert.equal((await fetch(`http://${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })).status, 200);
   // Today's rules, the file that is deployed, loaded the way the rules suite loads them.
@@ -388,7 +417,9 @@ test('2c. the backfill: refused with stamping off; then each collection with the
   const planned = [...plan.stdout.matchAll(/^ {2}(\w+) +batches of/gm)].map((match) => match[1]);
   const at = (name) => planned.indexOf(name);
   assert.ok(at('classes') < at('assignments') && at('assignments') < at('grades') && at('grades') < at('presence'), planned.join(' '));
-  assert.match(plan.stdout, /Stamping of new records is OFF/, 'the plan reads the checkout\'s switch, not the test hook');
+  // Stamping is off in this process (2b turned it on through the test hook; the tools are told so by their variable)
+  // and on in the checkout since release R1: the plan says on.
+  assert.match(plan.stdout, /Stamping of new records is ON\./, 'the plan reads the checkout\'s switch, not the test hook');
   const count = tool('scripts/backfill-district.mjs', ['--count', '--project', PROJECT, '--collection', 'grades', '--district', A]);
   assert.equal(count.status, 0, count.stderr);
   assert.match(count.stdout, /grades: 4 records; 1 already carry the district, 3 carry none, 0 carry another district/);
@@ -418,7 +449,10 @@ test('2c. the backfill: refused with stamping off; then each collection with the
 });
 
 test('2d. the sign-in claim: switch on; a new sign-in receives it; the claims tool gives it to an open session, which sees it at its next refresh', async () => {
-  switches({ stampNewWrites: true, issueDistrictClaim: true });
+  // Release R2: the sign-in claim and the request's district, on together, as this checkout ships them; the
+  // switches after R2 stay off.
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  assert.deepEqual([districtTenancy().issueDistrictClaim, districtTenancy().requestDistrictFromAccount], [DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], 'R2\'s two switches as shipped');
   // The student's session from step 1 stays open and does not sign in again.
   assert.equal((await tokenClaims(S.studentA.auth.currentUser))[DISTRICT_FIELD], undefined);
   // A new sign-in, through resolveSignedInRole as the app does after every sign-in.
@@ -439,6 +473,13 @@ test('2d. the sign-in claim: switch on; a new sign-in receives it; the claims to
   assert.equal((await tokenClaims(S.pinA.user))[DISTRICT_FIELD], A, 'an open PIN session carries the district after its next refresh');
   const adminClaims = (await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL)).customClaims;
   S.adminDistrict = adminClaims[DISTRICT_FIELD] ?? null;
+  // One district, R2 on: the teacher's class list is the one they get with the request's district off.
+  const listedWithR2 = visibleClasses(await S.teacherA3.call('listClasses', {}));
+  switches({ stampNewWrites: true, issueDistrictClaim: true });
+  const listedWithoutRequest = visibleClasses(await S.teacherA3.call('listClasses', {}));
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  assert.ok(listedWithR2.some((entry) => (entry.id ?? entry.classId) === A_CLASS), 'the teacher\'s own class is listed');
+  assert.deepEqual(listedWithR2, listedWithoutRequest, 'the same class list as with the request\'s district off');
   saw('2d claims', { newSignIn: A, claimsToolCounters: counters, openSessionAfterRefresh: A, openPinSessionAfterRefresh: A, administratorGiven: S.adminDistrict });
 });
 
@@ -468,6 +509,10 @@ test('2e. the reader: the district\'s record read back, listed as active, and al
 /* ---- 3. a second district ----------------------------------------------- */
 
 test('3a. district B\'s record, by the real script from a profile file (gap 4, closed): refused while A is not complete (gap 8), then written', async () => {
+  // Steps 3 to 5 (a second district, and the undo) were measured with stamping and the claim on and the request's
+  // district off, which each step that needs it turns on itself (3d, 4d, piece 3): they stay that measurement. A
+  // second active district is after every release so far.
+  switches({ stampNewWrites: true, issueDistrictClaim: true });
   // The program's own list does not have B, and the built-in route still says so.
   const builtIn = tool('scripts/write-district-record.mjs', ['--district', B]);
   assert.notEqual(builtIn.status, 0);
@@ -505,6 +550,19 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   const complete = countAll();
   assert.equal(complete.status, 0, complete.stdout);
   assert.equal(complete.report.withoutDistrict, 0);
+  // Audit four's F1, closed where it starts: with A complete, B is still refused while the rules' flag
+  // (platformFlags/districtTenancy) is not enforced, since the browser rules let a teacher of A name B's class on a
+  // roster row until then (scripts/lib/districtSecondActive.mjs). Nothing is written.
+  assert.equal((await db.doc('platformFlags/districtTenancy').get()).exists, false);
+  const noFlag = writeB(['--completeness', complete.file]);
+  assert.equal(noFlag.status, 1, noFlag.stdout);
+  assert.match(noFlag.stderr, new RegExp(`A second active district is refused while the rules do not keep districts apart: ${A} already has an active record, and platformFlags/districtTenancy does not exist\\.`));
+  assert.equal((await db.doc(`districts/${B}`).get()).exists, false, 'B not written');
+  // The January order's step 6 before a second district: the rules' flag enforced, as the flag tool writes it
+  // (scripts/set-district-rules-flag.mjs; written directly here, since its readiness reports are not this step's).
+  // The rules this rehearsal loads are today's deployed file, which does not read the flag: no rule decision below
+  // changes. It stays on: the steps after this one measure a second district with the flag on, as January has it.
+  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
   // With A complete, counted in this project in the last 30 minutes: written, by the script, as the profile file says.
   const written = writeB(['--completeness', complete.file]);
   assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
@@ -513,7 +571,7 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   const records = reader();
   assert.deepEqual(await records.listActiveDistrictIds(), [B, A].sort());
   assert.equal((await records.districtAllowsSignIn(B)).allowed, true);
-  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then written by the script (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
+  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then refused while the rules\' flag is not enforced (F1 closed), then written by the script with the flag enforced (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
 });
 
 test('3b. once B has a record, A\'s typed backfill is refused, naming the anchors mode (gap 16: with two districts the backfill runs from anchors); the claims tool still refuses', async () => {
@@ -528,31 +586,54 @@ test('3b. once B has a record, A\'s typed backfill is refused, naming the anchor
   saw('3b tools for A after B', { backfill: 'refused: names --district-from-anchors', claims: 'refused' });
 });
 
-test('3b2. the readiness report (read only): A ready after its backfill; B not ready, and exactly why', async () => {
+test('3b2. the readiness report (read only): A ready after its backfill; B ready since release R7 (known from its record); with the districts from the list only, B not ready, and exactly why', async () => {
   const readiness = (district) => {
     const run = tool('scripts/district-readiness.mjs', ['--district', district, '--project', PROJECT, '--json']);
     return { status: run.status, report: JSON.parse(run.stdout), stderr: run.stderr };
   };
   const before = await everything();
+  // The report judges this checkout's switches (line 9 included), not the test hook. From release R1 the checkout
+  // stamped new records, so with two active districts line 9 (the scheduled jobs) was not ready, for A and for B:
+  // until R6 because every pass walked every district's records, and from R6 until R7 because the jobs did not
+  // list their districts from the records ('2 districts are active, and knownDistrictsFromRecords is off: ...').
+  // Since release R7 the checkout learns the districts from their records (knownDistrictsFromRecords on), so the
+  // switches' rule for the scheduled jobs holds with two active districts, and line 9 reads ready. Every line of
+  // A's is ready or noted.
+  assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+  assert.equal(DISTRICT_TENANCY.scopeJobWalks, true);
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
+  const notReady = (report) => report.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]);
   const forA = readiness(A);
-  assert.equal(forA.status, 0, JSON.stringify(forA.report.lines.filter((entry) => entry.status === 'not ready'), null, 1));
+  assert.equal(forA.status, 0, forA.stderr);
   assert.equal(forA.report.ready, true);
+  assert.deepEqual(notReady(forA.report), []);
+  assert.deepEqual([9].map((number) => { const line = forA.report.lines.find((entry) => entry.number === number); return [line.topic, line.status, line.why]; }), [['scheduled jobs', 'ready', 'the switches\' rule for the scheduled jobs holds (2 active districts)']]);
+  // B has a sound, active record, and nothing of its own yet. Since release R7 the server knows it from that
+  // record (line 8), and the scheduled jobs run for it: nothing stops it.
   const forB = readiness(B);
-  assert.equal(forB.status, 1);
-  const notReadyB = forB.report.lines.filter((entry) => entry.status === 'not ready');
-  // B has a sound, active record, and nothing of its own yet: what stops it is that the server does not know it.
-  assert.deepEqual(notReadyB.map((entry) => [entry.topic, entry.why]), [[
-    'known to the server',
-    'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
-      + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)',
-  ]]);
+  assert.equal(forB.status, 0, forB.stderr);
+  assert.equal(forB.report.ready, true);
+  assert.deepEqual(notReady(forB.report), []);
+  const line8B = forB.report.lines.find((entry) => entry.number === 8);
+  assert.deepEqual([line8B.topic, line8B.status], ['known to the server', 'ready'], line8B.why);
   assert.equal(forB.report.lines.find((entry) => entry.topic === 'record').status, 'ready');
   assert.equal(forB.report.lines.find((entry) => entry.topic === `other record ${A}`).status, 'ready');
   assert.deepEqual(await everything(), before, 'the report wrote nothing');
 
-  // A second run, with knownDistrictsFromRecords on (the rehearsal lane's piece 5, through the test hook): the
-  // report's own library in this process, since the tool's process cannot be given a test switch. B's record is
-  // active, so the server knows B, and line 8 reads READY. The run above is unchanged.
+  // A second run, with knownDistrictsFromRecords OFF by name (release R7's undo; every release before R7), through
+  // the test hook: the report's own library in this process, since the tool's process cannot be given a test
+  // switch. The server then knows only the program's own list, and line 8 says so for B. Line 9 still judges this
+  // checkout's switches, as above.
+  switches({ stampNewWrites: true, issueDistrictClaim: true });
+  const listOnlyB = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: B, project: PROJECT }));
+  assert.deepEqual(notReady(listOnlyB), [[
+    'known to the server',
+    'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
+      + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)',
+  ]], 'with the districts from the list only, B is not known to the server');
+  assert.equal(listOnlyB.ready, false);
+  // And on, by name (as shipped since R7; the rehearsal lane's piece 5): B's record is active, so the server knows
+  // B, and line 8 reads READY.
   switches({ stampNewWrites: true, issueDistrictClaim: true, knownDistrictsFromRecords: true });
   let knownB;
   try {
@@ -562,10 +643,31 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
   }
   const line8 = knownB.lines.find((entry) => entry.number === 8);
   assert.deepEqual([line8.topic, line8.status], ['known to the server', 'ready'], line8.why);
-  assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready'), [], 'with B known, nothing else stops it');
+  assert.deepEqual(notReady(knownB), [], 'with B known, nothing stops it');
   assert.equal(knownB.ready, true);
+  // Line 23 for B (LINE23B, the switches lane's finding): the root administrator's staff record carries A, their
+  // own, a sound active district. For B it is not judged: NOTED, never READY, and with claimRequired on as well
+  // (before LINE23B it read NOT READY there, and could never clear: one administrator, one record). For A, READY.
+  const ADMIN_TOPIC = 'the root administrator\'s staff record exists and carries this district';
+  const ELSEWHERE = `not judged here: the root administrator's staff record carries the district "${A}", their own, and their sign-in is judged by readiness for that district. `
+    + 'It does not depend on this one. In this district they have no standing access (decision Q4): they come in only through a staff entry, which is not built';
+  const line23 = (report) => { const entry = report.lines.find((each) => each.number === 23); return [entry.topic, entry.status, entry.why]; };
+  assert.deepEqual(line23(knownB), [ADMIN_TOPIC, 'noted', ELSEWHERE]);
+  assert.deepEqual(line23(forB.report), [ADMIN_TOPIC, 'noted', ELSEWHERE]);
+  assert.deepEqual(line23(forA.report).slice(0, 2), [ADMIN_TOPIC, 'ready']);
+  switches({ stampNewWrites: true, issueDistrictClaim: true, knownDistrictsFromRecords: true, requestDistrictFromAccount: true, claimRequired: true });
+  let requiredB;
+  let requiredA;
+  try {
+    requiredB = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: B, project: PROJECT }));
+    requiredA = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: A, project: PROJECT }));
+  } finally {
+    switches({ stampNewWrites: true, issueDistrictClaim: true });
+  }
+  assert.deepEqual(line23(requiredB), [ADMIN_TOPIC, 'noted', ELSEWHERE], 'claimRequired on: B does not judge the administrator');
+  assert.deepEqual(line23(requiredA).slice(0, 2), [ADMIN_TOPIC, 'ready'], 'claimRequired on: A does, and it is ready');
   assert.deepEqual(await everything(), before, 'the second run wrote nothing either');
-  saw('3b2 readiness', { A: 'ready', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'ready (line 8 ready)' });
+  saw('3b2 readiness', { A: 'ready', B: 'ready (line 8 ready: known from its record since release R7)', BWithTheDistrictsFromTheListOnly: `not ready: ${notReady(listOnlyB).map(([topic]) => topic).join(', ')}` });
 });
 
 test('3c. onboarding B through the administrator\'s own tools: the teacher, the class and a student all land in district A', async () => {
@@ -610,9 +712,13 @@ test('3d. B\'s teacher and student sign in, with every switch of the chain on: r
   const after = await everything();
   const written = Object.keys(after).filter((docPath) => TOP_LEVEL(docPath) && JSON.stringify(after[docPath]) !== JSON.stringify(before[docPath]));
   const account = await adminAuth.getUser(`student:${B_STUDENTS[1]}`).then((user) => user.customClaims ?? {}, () => null);
-  // MEASURED: before the refusal the server wrote B's student's alias into district A, and made a sign-in account with no claims.
+  // MEASURED: before the refusal the server wrote B's student's alias into district A. It makes no sign-in account: a
+  // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass, the lead's ruling
+  // on R2, on with the claim), decided from B's class before the account is looked up, and B's class names a district
+  // the server has no profile for. (Before the ruling the roster row reached the claims, which refused it only after
+  // the account was made: an account with no claims.)
   assert.deepEqual(written.map((docPath) => [docPath, after[docPath]?.[DISTRICT_FIELD] ?? null]), [[`studentAliases/${B_STUDENTS[1]}`, A]]);
-  assert.deepEqual(account, {});
+  assert.equal(account, null, 'no sign-in account is made');
   // With the request's district on (piece 3, through the test hook), the PIN sign-in reads the roster record first and
   // refuses B before writing anything: gap 15 closed behind the switch.
   switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
@@ -852,13 +958,20 @@ test('5a. undo B: delete its two records; A\'s tools no longer refuse, but the b
 
 // B's end, with the real tools, shared by 5a2 to 5a4.
 const endedAt = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
-const markEnded = () => {
-  const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
+const markEnded = async () => {
+  // A real district is marked with today's UTC date only (Q138): the earlier day is refused.
+  const earlier = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
+  assert.equal(earlier.status, 1, earlier.stdout);
+  assert.match(earlier.stderr, /is earlier than today/);
+  const today = new Date().toISOString().slice(0, 10);
+  const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', today]);
   assert.equal(dryMark.status, 0, dryMark.stderr);
   const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dryMark.stdout)[1];
-  const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt,
+  const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', today,
     '--execute', '--confirm-project', PROJECT, '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('end-mark-b'), '--i-understand-this-writes']);
   assert.equal(mark.status, 0, `${mark.stdout}\n${mark.stderr}`);
+  // THE FIXTURE: 60 days pass (a rehearsal cannot wait them), written straight to the record, not through a tool.
+  await db.doc(`districts/${B}`).update({ endedAt });
 };
 const exportB = () => {
   const dir = newOut('export-b');
@@ -883,7 +996,7 @@ test('5a2. B\'s record again, to end it: refused while A is not complete (gap 8)
   assert.equal(complete.status, 0, `${JSON.stringify(backfilled)}\n${complete.stdout}`);
   assert.equal(complete.report.withoutDistrict, 0);
   assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: complete.report })).outcome, 'written');
-  markEnded();
+  await markEnded();
   assert.deepEqual([(await data(`districts/${B}`)).status, (await data(`districts/${B}`)).endedAt], ['ended', endedAt]);
   saw('5a2 B again, to end it', { refused: left.length ? 'no completeness report, then a report with records left (gap 8)' : 'no completeness report (gap 8); A was already complete since 3a', leftInA: left, backfilled, written: 'with A counted complete', markedEndedWith: 'scripts/mark-district-ended.mjs' });
 });
@@ -945,16 +1058,18 @@ test('5a4. ending B: exported, checked, purged; then its record deleted; A\'s ba
   assert.deepEqual(goneUids, [...plannedList.accounts].sort(), 'exactly the reviewed list is deleted');
   assert.ok(goneUids.every((uid) => bBefore.includes(uid)), 'only B\'s accounts');
   const accountsLeft = usersAfter.filter(isB).map((user) => user.uid).sort();
-  // MEASURED: the purge proves none of B's five accounts, so it deletes none. B's people were written by hand here,
+  // MEASURED: the purge proves none of B's four accounts, so it deletes none. B's people were written by hand here,
   // as no server path makes another district's people (gap 6): B's staff record carries no uid, so its teacher's
-  // account is no one's it can prove; an account with an email is never a provable student account; and the PIN
-  // student's account, whose sign-ins were refused (3d, 4c), has no claims naming the student, so it is listed as
-  // unproven, with the session account of 4a that names the student in its claims. The certificate says why.
+  // account is no one's it can prove; an account with an email is never a provable student account; and the session
+  // account of 4b, which names the student in its claims, is listed as unproven. The certificate says why. (The PIN
+  // student has no sign-in account: its sign-ins were refused from its class before one was made, 3d and 4c, the
+  // lead's ruling on R2. Before the ruling one was made with no claims, and listed as unproven too: "Its claims do
+  // not say it is the student".)
   assert.deepEqual([plannedList.accounts, plannedList.files], [[], []], 'nothing of B\'s is provable from its export');
-  assert.deepEqual(accountsLeft, bBefore, 'all five of B\'s sign-in accounts stay');
+  assert.deepEqual(accountsLeft, bBefore, 'all four of B\'s sign-in accounts stay');
+  assert.equal(bBefore.includes(`student:${B_STUDENTS[1]}`), false, 'the refused PIN sign-ins made no account');
   const certificate = JSON.parse(fs.readFileSync(path.join(accountsOut, 'account-deletion-certificate.json'), 'utf8'));
   assert.deepEqual(certificate.notDeleted.unproven.map((entry) => entry.why).sort(), [
-    'Its claims do not say it is the student "2002".',
     `Its claims name the district's student "2002", but it is not that student's sign-in account (student:<ID>).`,
   ]);
   // The record goes last (the record's own undo), and A's backfill now runs to the end.
@@ -998,11 +1113,18 @@ test('5d. undo the backfill with its own tool, after stamping is off as its runb
   assert.equal(report.stampedList?.lines >= 1, true, `the report names its list of stamped records: ${JSON.stringify(report.stampedList)}`);
   const args = ['--from', S.classesBackfillOut, '--project', PROJECT, '--district', A, '--collection', 'classes'];
   const before = await everything();
-  const dry = tool('scripts/undo-district-backfill.mjs', args);
+  // Stamping is off in this process since 5c; the tool is told so by its variable. As shipped (release R1: stamping
+  // on in the checkout) the undo refuses, writing nothing.
+  const stampingOff = { [EMULATOR_STAMPING_VARIABLE]: 'off' };
+  const executeArgs = ['--execute', ...args, '--confirm-project', PROJECT, '--operator', 'Rehearsal Operator', '--i-understand-this-writes', '--pause-ms', '0'];
+  const asShipped = tool('scripts/undo-district-backfill.mjs', [...executeArgs, '--out', newOut('undo-classes-as-shipped')]);
+  assert.equal(asShipped.status, 2, asShipped.stdout);
+  assert.match(asShipped.stderr, /Stamping of new records is on\. Undoing now would be undone by the next save of each record: the field would come straight back\. Turn stamping off first\./);
+  assert.deepEqual(await everything(), before, 'refused, it wrote nothing');
+  const dry = tool('scripts/undo-district-backfill.mjs', args, stampingOff);
   assert.equal(dry.status, 0, `${dry.stdout}\n${dry.stderr}`);
   assert.deepEqual(await everything(), before, 'the dry run wrote nothing');
-  const run = tool('scripts/undo-district-backfill.mjs', ['--execute', ...args, '--confirm-project', PROJECT, '--operator', 'Rehearsal Operator',
-    '--out', newOut('undo-classes'), '--i-understand-this-writes', '--pause-ms', '0']);
+  const run = tool('scripts/undo-district-backfill.mjs', [...executeArgs, '--out', newOut('undo-classes')], stampingOff);
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
   const after = await everything();
   const changed = Object.keys(after).filter((docPath) => JSON.stringify(after[docPath]) !== JSON.stringify(before[docPath]));

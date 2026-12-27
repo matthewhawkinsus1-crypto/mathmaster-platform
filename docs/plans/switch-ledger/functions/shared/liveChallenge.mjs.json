@@ -1,0 +1,3 @@
+[
+{"key":"09141efde322346c","at":"+136,13","box":"c","what":"openedRoundSeconds: normalizeRoundSeconds as before for every round up to 120 seconds; only a longer opened round, which main never opens, keeps its own length. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
+]

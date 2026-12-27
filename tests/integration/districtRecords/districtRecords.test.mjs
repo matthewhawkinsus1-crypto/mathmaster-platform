@@ -14,6 +14,10 @@
 // the write needs its fingerprint, a file changed since is refused, and the documents are the ones its profile
 // makes; the reader then lists it (the server itself does not know it until knownDistrictsFromRecords).
 //
+// And audit four's F1: with the rules' flag not enforced, the real script refuses to make a second district active
+// (REFUSED, the receipt "not written", nothing written); a record not active is written; with the flag enforced the
+// same command writes it.
+//
 //   npm run test:district-records:emulator
 //
 // EMULATOR ONLY: a demo- project with FIRESTORE_EMULATOR_HOST set.
@@ -63,7 +67,13 @@ const DISTRICTS = {
   'records-ended': { status: 'ended', endedAt: '2026-06-30' },
 };
 
+// THE RULES' FLAG, ENFORCED, for the suite's fixture: the reader is tested over two active districts (and more), and
+// the writer makes a second active district only once platformFlags/districtTenancy says `enforced: true` (audit
+// four's F1, scripts/lib/districtSecondActive.mjs). The reader never reads the flag. The last test takes it away.
+const RULES_FLAG = 'platformFlags/districtTenancy';
+
 test.before(async () => {
+  await db.doc(RULES_FLAG).set({ enforced: true });
   for (const [id, options] of Object.entries(DISTRICTS)) assert.equal((await write(id, options)).outcome, 'written');
   // A record that fails its own checks, written around the writer (which would refuse it).
   await db.doc('districts/records-malformed').set({ id: 'records-malformed', status: 'active', version: 1 });
@@ -319,4 +329,56 @@ test('a record write leaves a receipt: pending before the write, then its outcom
   assert.equal(read(refusedOut).decidedBy, undefined, 'a refusal is certain: nothing was read again');
   await db.doc('districts/receipt-sixth-isd').delete();
   fs.rmSync(work, { recursive: true, force: true });
+});
+
+test('F1: with the rules\' flag not enforced, the real script refuses a second ACTIVE district (nothing written, the receipt "not written"); with it enforced, the same command writes it', async () => {
+  const fixture = path.join(repoRoot, 'tests/platform/fixtures/madeUpDistrictProfile.json');
+  const sound = { ...JSON.parse(fs.readFileSync(fixture, 'utf8')), id: 'records-f1-isd', name: 'Records F1 ISD' };
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'district-record-f1-'));
+  const profileFile = path.join(work, 'profile.json');
+  fs.writeFileSync(profileFile, JSON.stringify(sound));
+  const script = (args) => spawnSync(process.execPath, ['scripts/write-district-record.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  const completenessFile = path.join(work, 'completeness.json');
+  fs.writeFileSync(completenessFile, JSON.stringify(await countAllCollections({ db, district: resolveDistrictProfile().id, project: PROJECT })));
+  const dry = script(['--profile', profileFile, '--project', PROJECT]);
+  assert.equal(dry.status, 0, dry.stderr);
+  const fingerprint = new RegExp(`PLAN FINGERPRINT for project ${PROJECT}: ([0-9a-f]{16})`).exec(dry.stdout)[1];
+  let receipts = 0;
+  const execute = () => {
+    const out = path.join(work, `receipt-${receipts += 1}`);
+    return { ...script(['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', fingerprint, '--completeness', completenessFile,
+      '--operator', 'Test Operator', '--out', out]), out };
+  };
+  const exists = async () => [(await db.doc(`districts/${sound.id}`).get()).exists, (await db.doc(`districts/${sound.id}/settings/policy`).get()).exists];
+  try {
+    for (const flag of [null, { enforced: false }, { enforced: 'true' }]) {
+      if (flag === null) await db.doc(RULES_FLAG).delete(); // eslint-disable-line no-await-in-loop
+      else await db.doc(RULES_FLAG).set(flag); // eslint-disable-line no-await-in-loop
+      const refused = execute();
+      assert.equal(refused.status, 1, `${JSON.stringify(flag)}: ${refused.stdout}`);
+      assert.match(refused.stderr, /^REFUSED\. A second active district is refused while the rules do not keep districts apart: [^\n]*records-active-a, records-malformed already have active records, and /m);
+      // records-active-b is suspended by the test above; a record marked active that fails its checks counts as active here.
+      assert.doesNotMatch(refused.stderr, /records-active-b|records-setup|records-suspended|records-ended/);
+      assert.match(refused.stderr, flag === null ? /platformFlags\/districtTenancy does not exist\./ : new RegExp(`platformFlags/districtTenancy\\.enforced is ${JSON.stringify(JSON.stringify(flag.enforced)).slice(1, -1)}\\.`));
+      assert.match(refused.stderr, /The record of "records-f1-isd" is made active only once the rules' flag reads enforced \(scripts\/set-district-rules-flag\.mjs, step 6 of the January switch order\)\. Nothing was written\./);
+      const receipt = JSON.parse(fs.readFileSync(path.join(refused.out, RECORD_RECEIPT_FILE), 'utf8'));
+      assert.equal(receipt.status, 'not written');
+      assert.deepEqual(await exists(), [false, false], 'nothing written'); // eslint-disable-line no-await-in-loop
+    }
+    // A record that is not active is written with the flag off (through the writer: the script writes active only).
+    const setup = await writeDistrictRecord({
+      db, profile: profileOf('records-f1-setup'), options: { status: 'setup' }, execute: true, project: PROJECT,
+      completeness: await countAllCollections({ db, district: resolveDistrictProfile().id, project: PROJECT }),
+    });
+    assert.equal(setup.outcome, 'written');
+    // The flag enforced: the same command writes it.
+    await db.doc(RULES_FLAG).set({ enforced: true });
+    const written = execute();
+    assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(written.out, RECORD_RECEIPT_FILE), 'utf8')).status, 'written');
+    assert.deepEqual(await exists(), [true, true]);
+  } finally {
+    await db.doc(RULES_FLAG).set({ enforced: true });
+    fs.rmSync(work, { recursive: true, force: true });
+  }
 });

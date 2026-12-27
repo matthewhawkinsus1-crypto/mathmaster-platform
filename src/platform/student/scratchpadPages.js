@@ -126,4 +126,15 @@ export const buildScratchpadWrites = ({
   return { writes, deletes };
 };
 
+/**
+ * What a page the student removed holds from now on: no image. The rules let a
+ * student save over their own page but not delete it, and the page's delete was
+ * refused and ignored, so the image stayed stored after they dropped it. A
+ * loader reads only as many pages as page one declares, so this one is never
+ * read; if the student adds a page here again, it is written over.
+ */
+export const emptiedScratchpadPage = ({ assignmentId = null, questionIndex = null, updatedAt = null } = {}) => ({
+  assignmentId, questionIndex, updatedAt, dataUrl: '', removed: true,
+});
+
 export default normalizeScratchpadPages;

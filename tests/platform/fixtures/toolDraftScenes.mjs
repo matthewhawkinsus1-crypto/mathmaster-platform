@@ -17,8 +17,8 @@ import { DRAFT_SCENES } from '../../browser/draftPersistenceScenes.mjs';
 export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
   { id: 'systemsWorkspace-algebraic', type: 'systemsWorkspace', mode: 'algebraic' },
   { id: 'systemsWorkspace-inequalities', type: 'systemsWorkspace', mode: 'inequalities', inequalities: [{ orientation: 'vertical', x: 1, relation: '>=' }, { orientation: 'horizontal', y: 3, relation: '<' }], studentBuild: { boundary: true, lineStyle: true, shading: true }, reasoning: { classifyRegion: true }, graph: { xMin: -6, xMax: 8, yMin: -4, yMax: 10 } },
-  { id: 'polynomialWorkshop-longDivision', type: 'polynomialWorkshop', mode: 'longDivision', dividend: 'y^4-3y^3+2y^2-20', divisor: 'y^2+y-5' },
-  { id: 'polynomialWorkshop-syntheticDivision', type: 'polynomialWorkshop', mode: 'syntheticDivision', dividend: '4y^3-6y^2+4y-1', divisor: '2y-1' },
+  { id: 'polynomialWorkshop-longDivision', type: 'polynomialWorkshop', mode: 'longDivision', dividend: 'y^4-2y^3+5y^2-12', divisor: 'y^2+y-4' },
+  { id: 'polynomialWorkshop-syntheticDivision', type: 'polynomialWorkshop', mode: 'syntheticDivision', dividend: '4y^3+2y^2-6y+3', divisor: '2y-1' },
   { id: 'polynomialWorkshop-multiplyArea', type: 'polynomialWorkshop', mode: 'multiplyArea', leftFactor: 'x^2-3x+4', rightFactor: 'x-5' },
   { id: 'signSolutionAnalyzer-radicalSolve', type: 'signSolutionAnalyzer', mode: 'radicalSolve', radicalEquation: { variable: 'm', index: 6, coefficient: 7, radicand: { m: 5, b: 4 }, outside: -4, rhs: { m: 0, b: 10 } } },
   { id: 'sequenceExplorer-fullBridge', type: 'sequenceExplorer', mode: 'fullBridge', sequence: { kind: 'arithmetic', first: 3, difference: 2 }, displayCount: 5, targetN: 8 },
@@ -70,6 +70,28 @@ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
   { id: 'journey-elim-2x2', type: 'systemsWorkspace', mode: 'algebraic', method: 'elimination', equations: ['3x + 2y = 12', 'x - 2y = -4'], variables: ['x', 'y'], requireVerification: true },
   { id: 'journey-choice-2x2', type: 'systemsWorkspace', mode: 'algebraic', method: 'studentChoice', equations: ['x + y = 5', 'x - y = 1'], variables: ['x', 'y'], requireVerification: true },
   { id: 'journey-special-2x2', type: 'systemsWorkspace', mode: 'algebraic', method: 'substitution', equations: ['y = 2x + 1', '2y - 4x = 2'], variables: ['x', 'y'] },
+].map((question) => Object.freeze(question)));
+
+/*
+ * QUESTIONS FOR A REGISTRY TOOL THAT IS BEHIND A BUILD SWITCH.
+ *
+ * A tool registered only while its switch is on is in no registry of a build
+ * with the switch off, so no scene above could open it, yet its fields are
+ * declared in src/tools all the same. Each of these names its switch
+ * (`switchOn`): toolDraftRender.mjs opens it in a second server built with
+ * that one switch on, so its fields are rendered and swept whatever the
+ * switch is in the build. Kept apart from the scenes above, which other
+ * renderers open with the switches as built (toolUndoRender.mjs).
+ */
+export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+  // The calculator technique item (CALCULATOR_TECHNIQUES, functions/shared/learningDesignSwitches.mjs): its answer box and its record.
+  { id: 'calculatorTechnique-solveByGraphing-learn', switchOn: 'CALCULATOR_TECHNIQUES', type: 'calculatorTechnique', calculatorTechnique: { id: 'solveByGraphingEachSide', mode: 'learn', equation: '0.4x + 15 = 55', units: 'GB' } },
+  // Plane Space (PLANE_SPACE): Build it keeps its three planes.
+  { id: 'planeSpace-build', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] } },
+  // Plane Space, Turn the planes: its list of moves.
+  { id: 'planeSpace-turn', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'turn', system: { A: [2, 3, -1, 9], B: [3, -2, 2, -3], C: [1, 4, 3, 6] } },
+  // Number Line and Intervals' place-a-point mode (PLACE_A_POINT, functions/shared/placePointSwitch.mjs): the points put on the line.
+  { id: 'intervalNumberLine-placePoint', switchOn: 'PLACE_A_POINT', type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at $-3\\frac{3}{4}$ and point B at $1.75$.', min: -4, max: 4, labelStep: 1, snapStep: 0.25, pointTolerance: 0, points: [{ label: 'A' }, { label: 'B' }] },
 ].map((question) => Object.freeze(question)));
 
 /*

@@ -2,10 +2,11 @@ import React, { useMemo } from 'react';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
 import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
-import { round } from '../shared/toolMath';
+import { screenNumberText } from '../shared/toolMath';
 import useToolSubmission from '../shared/useToolSubmission';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+import NumberFormsLine from '../shared/NumberFormsLine.jsx';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import exponentialLogGrader from '../../../functions/shared/serverGrading/tools/exponentialLogBridge.mjs';
 import {
@@ -20,7 +21,7 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
 
 const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
 const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
-const displayNumber = (value) => Number.isFinite(Number(value)) ? round(value, 4) : 'undefined';
+const displayNumber = (value) => Number.isFinite(Number(value)) ? screenNumberText(value) : 'undefined';
 
 const expSpecFromQuestion = (questionData = {}) => normalizeExponentialSpec(questionData.function || questionData.exponential || {
   a: questionData.a ?? 1,
@@ -89,6 +90,7 @@ function EquivalentForms({ questionData, feedback, submit, onAction }) {
       <Panel title="One relationship, two statements">
         <p style={{ fontSize: 'calc(21 * var(--mm-px))', fontWeight: 900 }}>{values.base}<sup>{values.exponent}</sup> = {displayNumber(values.value)}</p>
         <p style={{ color: 'var(--mm-text-muted)' }}>A logarithm answers the inverse question: “what exponent on this base produces the value?”</p>
+        <NumberFormsLine />
         <label>log<sub>{values.base}</sub>({displayNumber(values.value)}) =<input value={logAnswer} onChange={(event) => setLogAnswer(event.target.value)} style={inputStyle} /></label>
         <label style={{ display: 'block', marginTop: 10 }}>{values.base}<sup>{values.exponent}</sup> =<input value={expAnswer} onChange={(event) => setExpAnswer(event.target.value)} style={inputStyle} /></label>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check inverse forms</SubmitText></button>
@@ -124,6 +126,7 @@ function SolveExponential({ questionData, feedback, submit, onAction }) {
         <p style={{ color: 'var(--mm-text-muted)' }}>The logarithm converts the exponential statement into an equation for the exponent.</p>
       </Panel>
       <Panel title="Solve and verify">
+        <NumberFormsLine />
         <label>Exponent value log<sub>{equation.base}</sub>({equation.rhs})<input value={exponentAnswer} onChange={(event) => setExponentAnswer(event.target.value)} style={inputStyle} /></label>
         <label style={{ display: 'block', marginTop: 10 }}>x<input value={xAnswer} onChange={(event) => setXAnswer(event.target.value)} style={inputStyle} /></label>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check exponential solution</SubmitText></button>
@@ -159,6 +162,7 @@ function SolveLogarithmic({ questionData, feedback, submit, onAction }) {
         <p style={{ color: 'var(--mm-text-muted)' }}>The logarithm’s argument must stay positive. The exponential rewrite makes that required value explicit.</p>
       </Panel>
       <Panel title="Solve and check the domain">
+        <NumberFormsLine />
         <label>Required argument value {equation.base}<sup>{equation.result}</sup><input value={argumentAnswer} onChange={(event) => setArgumentAnswer(event.target.value)} style={inputStyle} /></label>
         <label style={{ display: 'block', marginTop: 10 }}>x<input value={xAnswer} onChange={(event) => setXAnswer(event.target.value)} style={inputStyle} /></label>
         <button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check logarithmic solution</SubmitText></button>
@@ -189,6 +193,7 @@ function InverseMode({ questionData, feedback, submit, onAction }) {
       <InversePairGraph spec={spec} sampleX={sampleX} />
       <Panel title="Read the inverse structure">
         <p><strong>f({sampleX}) = {displayNumber(pair.exponential[1])}</strong>, so f⁻¹({displayNumber(pair.exponential[1])}) should return the original input.</p>
+        <NumberFormsLine />
         <label>f⁻¹({displayNumber(pair.exponential[1])})<input value={inverseAnswer} onChange={(event) => setInverseAnswer(event.target.value)} style={inputStyle} /></label>
         <label style={{ display: 'block', marginTop: 10 }}>Inverse vertical asymptote x =<input value={asymptote} onChange={(event) => setAsymptote(event.target.value)} style={inputStyle} /></label>
         <label style={{ display: 'block', marginTop: 10 }}>Inverse domain relative to x = {features.logarithmDomainBoundary}<select value={domainSide} onChange={(event) => setDomainSide(event.target.value)} style={inputStyle}><option value="">Choose…</option><option value="greater">x &gt; {features.logarithmDomainBoundary}</option><option value="less">x &lt; {features.logarithmDomainBoundary}</option></select></label>
@@ -220,6 +225,7 @@ function CompositionMode({ questionData, feedback, submit, onAction }) {
       <InversePairGraph spec={spec} sampleX={x} />
       <Panel title="Test both compositions">
         <p><strong>f({x}) = {displayNumber(forwardAtX)}</strong></p>
+        <NumberFormsLine />
         <label>f⁻¹(f({x})) =<input value={inverseAfterForward} onChange={(event) => setInverseAfterForward(event.target.value)} style={inputStyle} /></label>
         <p style={{ marginTop: 16 }}><strong>Use inverse-domain input y = {displayNumber(y)}</strong></p>
         <label>f(f⁻¹({displayNumber(y)})) =<input value={forwardAfterInverse} onChange={(event) => setForwardAfterInverse(event.target.value)} style={inputStyle} /></label>

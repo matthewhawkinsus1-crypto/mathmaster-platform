@@ -67,27 +67,6 @@ const destinationHref = (destination) => studentPathFor({ dashboardMode: STUDENT
 // same place, rather than reaching past it into the navigation model.
 export { STUDENT_DESTINATION, STUDENT_DESTINATION_LABEL, STUDENT_DESTINATION_ORDER };
 
-const TONE = Object.freeze({
-  [STUDENT_DESTINATION.HOME]: '#174ea6',
-  [STUDENT_DESTINATION.ASSIGNMENTS]: '#1a73e8',
-  [STUDENT_DESTINATION.GRADES]: '#12633a',
-  [STUDENT_DESTINATION.REWARDS]: '#6a1b9a',
-  [STUDENT_DESTINATION.MATH_PATH]: '#5b21b6',
-  [STUDENT_DESTINATION.SECURE_EXAMS]: '#3c4043',
-});
-
-// The CURRENT destination is drawn as text on the surface, so it needs the
-// themed text color of the same hue — the saturated TONE above (a fill behind
-// white text) is too dark to read on a dark surface.
-const ACTIVE_TEXT = Object.freeze({
-  [STUDENT_DESTINATION.HOME]: 'var(--mm-primary-text)',
-  [STUDENT_DESTINATION.ASSIGNMENTS]: 'var(--mm-primary)',
-  [STUDENT_DESTINATION.GRADES]: 'var(--mm-success-text)',
-  [STUDENT_DESTINATION.REWARDS]: 'var(--mm-accent-text)',
-  [STUDENT_DESTINATION.MATH_PATH]: 'var(--mm-accent-text)',
-  [STUDENT_DESTINATION.SECURE_EXAMS]: 'var(--mm-text)',
-});
-
 export default function StudentGlobalNav({
   current = null,
   onNavigate = null,
@@ -123,7 +102,6 @@ export default function StudentGlobalNav({
     >
       {STUDENT_DESTINATION_ORDER.map((destination) => {
         const active = current === destination;
-        const tone = TONE[destination];
         const folded = groups.folded.includes(destination);
         return (
           <a
@@ -150,9 +128,12 @@ export default function StudentGlobalNav({
               minHeight: MIN_TOUCH_TARGET_PX,
               padding: dense ? '9px 12px' : '10px 15px',
               borderRadius: 9,
-              border: active ? `2px solid ${tone}` : '2px solid transparent',
-              background: active ? 'var(--mm-surface)' : tone,
-              color: active ? ACTIVE_TEXT[destination] : '#fff',
+              // One look for every place, the "More" button's own. Six solid
+              // colors meant nothing, and outshone the page's one main button.
+              // Blue marks where the student is, and nothing else.
+              border: active ? '2px solid var(--mm-primary-text)' : '2px solid var(--mm-border)',
+              background: active ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
+              color: active ? 'var(--mm-primary-text)' : 'var(--mm-text)',
               fontWeight: 900, fontSize: dense ? 'calc(13 * var(--mm-px))' : 'calc(14 * var(--mm-px))',
               cursor: active ? 'default' : 'pointer',
               overflowWrap: 'anywhere',

@@ -1,5 +1,7 @@
 # Algebra II Honors — Operations on Polynomials (claude/a2h-operations-on-polynomials-20261022 @ 2589df75, PR #514)
 
+*Shortened on 24 December 2026. The lesson it describes was replaced with our own.*
+
 **Fix status, 2026-11-06:** each finding below has a row in the main log's [table of findings](../2026-10-22-student-walkthroughs.md#every-p1p3-finding-in-the-detail-files): fixed in which commit, kept by which decision, or still open.
 
 Environment: same harness, 1366×768 and 390×844. 32 questions: WU 3 · CW 11 · PR 15 · DOL 3.
@@ -8,20 +10,20 @@ Screen of all 32: no unresolved templates, raw LaTeX, undefined/NaN or page erro
 - Note: PR 14's task begins with a literal "[College-Readiness — SAT style]" tag.
 
 
-## CW 3 — polynomialWorkshop/addSubtract ((2a³ + 5a − 7) − (a³ − 3a + 2))
-- OK (strong): negating only the first term → "Check the sign of EVERY opposite, then combine each column." with the exact cells named; first column kept; the right result written as 8a + a³ − 9 (not descending) accepted as simplest form; "✓ Every step and the result are correct."
-- F-CELLS-NOT-MARKED (P3): the wrong cells (Opposite of −3a, Opposite of 2, two Combined cells) are not marked on the board; every cell keeps its blue border, so the student maps names from the "Focus on" text.
-- F-SPEECH-HYPHEN (P3): the spoken equation reads "plus 5a-7" (hyphen) instead of "5a minus 7".
+## CW 3 — polynomialWorkshop/addSubtract
+- OK (strong): negating only the first term → "Check the sign of EVERY opposite, then combine each column." with the exact cells named; first column kept; the right result written out of descending order accepted as simplest form; "✓ Every step and the result are correct."
+- F-CELLS-NOT-MARKED (P3): the wrong cells are not marked on the board; every cell keeps its blue border, so the student maps names from the "Focus on" text.
+- F-SPEECH-HYPHEN (P3): the spoken equation reads a hyphen where "minus" belongs.
 
 
 ## CW 5 / PR 1 — typed "simplest form" differences
-- OK: an uncombined answer (3x² + 2x − 3 − 4x² − x + 5) → "Equal, but not simplified: multiply out every product and combine like terms."; the other part kept (50% partial credit shown). Term order does not matter: 3 − 6x − 2x², 6b + 3b² − 5 and (Workshop) 8a + a³ − 9 are all accepted.
-- F-ONE-COEFF (P1, grading/feedback): −1x² + x + 2 is refused with "Equal, but not simplified: multiply out every product and combine like terms." The student did combine like terms; the only issue is the written coefficient 1. The reason is wrong, and it costs a try (here the second of three). Either accept a written 1, or say "Don't write a coefficient of 1: write −x²".
+- OK: an uncombined answer → "Equal, but not simplified: multiply out every product and combine like terms."; the other part kept (50% partial credit shown). Term order does not matter, in a typed box or in the Workshop.
+- F-ONE-COEFF (P1, grading/feedback): an answer that begins with −1x² is refused with "Equal, but not simplified: multiply out every product and combine like terms." The student did combine like terms; the only issue is the written coefficient 1. The reason is wrong, and it costs a try (here the second of three). Either accept a written 1, or say "Don't write a coefficient of 1: write −x²".
 - Note: the "multiply out every product" part of that message appears on subtraction items with no products.
 
-## CW 10 — polynomialWorkshop/multiplyArea ((a² + 3a − 4)(a + 2))
-- OK (strong): cell labels speak the product ("Row 3, column 1: −4 times a"); a sign slip in one cell → "Focus on: Row 3 × column 1 (−4 · a), Product in simplest form" with the other five cells kept; fixed on try 2.
-- F-CELLS-NOT-MARKED repeats: the wrong cell (4a) is not marked on the grid.
+## CW 10 — polynomialWorkshop/multiplyArea
+- OK (strong): cell labels speak the product; a sign slip in one cell → "Focus on: the cell, Product in simplest form" with the other five cells kept; fixed on try 2.
+- F-CELLS-NOT-MARKED repeats: the wrong cell is not marked on the grid.
 - F-CELL-MSG (P3): the cell message is "multiply the numbers, add the exponents of the same letter. Then combine like terms." — nothing about signs, which was the error.
 - F-DUP-FEEDBACK (P3): the same message shows twice (red bullet box, then "Not quite… Focus on…").
 

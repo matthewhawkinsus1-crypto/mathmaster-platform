@@ -97,6 +97,20 @@ export const STUDENT_RUNTIME_LESSON = Object.freeze({
           responses: [{ id: 'm', label: 'Slope', answer: '2' }],
           hints: ['How much does y change, and how much does x change?'],
         },
+        {
+          // A Step Algebra question whose example does not open by itself: on
+          // Practice the example is offered on request ("Try a similar one"),
+          // as it is on most Step Algebra questions a student meets (all but
+          // the first two on a skill in Classwork). studentRuntimePerformance's
+          // next-to-practice-tool step measures arriving on it.
+          questionId: 'rt-practice-tool',
+          ...teks('A.5A'),
+          prompt: 'Solve 4x + 7 = 23.',
+          studentActions: ['solveStepByStep'],
+          equation: '4x + 7 = 23',
+          answer: 4,
+          hints: ['Which operation is applied to x last?', 'Undo the addition first, then the multiplication.'],
+        },
       ],
     },
     {

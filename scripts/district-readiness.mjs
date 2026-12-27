@@ -5,6 +5,8 @@
  *   node scripts/district-readiness.mjs --district <id> --project <project-id>
  *   node scripts/district-readiness.mjs --profile <file> --project <project-id>      # a district named by its profile file (gap 4)
  *   ... --completeness <file>     # judge a completeness report handed in (its age included) instead of counting now
+ *   ... --indexes <file>          # judge the project's own index list handed in (line 25): the JSON that
+ *                                 # `gcloud firestore indexes composite list --format=json` prints
  *   ... --json                    # the report as JSON
  *   ... --expect <name>=<true|false>   # repeatable: judge a switch of this checkout, or `enforced` (the
  *                                      # rules' flag), against what the runbook step expects; without it
@@ -72,7 +74,17 @@ if (completenessFile) {
   }
 }
 
-const { db, auth } = openAccountsAndDatabase(project);
-const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems, expect }));
+let indexes;
+const indexesFile = valuesOf('--indexes')[0] ?? null;
+if (indexesFile) {
+  try {
+    indexes = JSON.parse(fs.readFileSync(indexesFile, 'utf8'));
+  } catch {
+    refuse(`--indexes ${indexesFile} cannot be read as JSON.`);
+  }
+}
+
+const { db, auth, readFirestoreField } = openAccountsAndDatabase(project);
+const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems, expect, readField: readFirestoreField, indexes }));
 process.stdout.write(args.includes('--json') ? `${JSON.stringify(report, null, 2)}\n` : readinessText(report));
 process.exit(report.ready ? 0 : 1);

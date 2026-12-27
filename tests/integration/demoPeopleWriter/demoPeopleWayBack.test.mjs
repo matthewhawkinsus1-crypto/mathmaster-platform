@@ -17,6 +17,9 @@
 // byte for byte as it was (counted collection by collection, before and after); each sign-in account is compared
 // whole, all but its last sign-in and last refresh times.
 //
+// The demo district's record waits 0 days (Q121), so the whole way back is done the day its contract ends. A district
+// shaped like a real one (written from a profile file, not marked demo) stands beside them and still waits 30.
+//
 // The switches are the demo's world (R1 to R7 on), turned on only through the test hook in this process. The
 // tools run as separate programs with this checkout's switches. Made-up people on reserved domains only.
 
@@ -52,6 +55,8 @@ assert.ok(process.env.FIREBASE_STORAGE_EMULATOR_HOST || process.env.STORAGE_EMUL
 const FIRST = resolveDistrictProfile().id;
 const DEMO = DEMO_DISTRICT_ID;
 const DOMAIN = 'demo.example.org';
+/** A made-up district shaped like a real one: written from a profile file, not a demo. */
+const OTHER = 'example-isd';
 const TRAINEE_PIN = '4826';
 /** The demo's world: R1 to R7 on (the critical-path page, steps 7 to 17). */
 const SWITCHES = Object.freeze({
@@ -160,6 +165,10 @@ test('0. two districts: the first, with its people signed in, and the made-up de
   }));
   assert.deepEqual(demoProfile.problems, []);
   for (const write of districtRecordWrites(demoProfile.profile, { demo: demoProfile.demo })) batch.set(db.doc(write.path), write.data);
+  const otherProfile = readDistrictProfileFile(JSON.stringify({ id: OTHER, name: 'Example ISD', shortName: 'Example', state: 'Texas' }));
+  assert.deepEqual(otherProfile.problems, []);
+  for (const write of districtRecordWrites(otherProfile.profile, {})) batch.set(db.doc(write.path), write.data);
+  batch.set(db.doc('classes/example-class-1'), { name: 'Algebra I', period: '1', status: 'active', [DISTRICT_FIELD]: OTHER });
   batch.set(db.doc('platformFlags/districtTenancy'), { enforced: true });
   const at = new Date('2026-12-01T12:00:00Z');
   batch.set(db.doc(`teacherDirectory/${REAL.teacher}`), { email: REAL.teacher, active: true, accessLevel: 'teacher', updatedAt: at, updatedBy: 'admin', [DISTRICT_FIELD]: FIRST });
@@ -230,69 +239,96 @@ test('1. the writer puts the demo people in; a training teacher and a trainee us
 });
 
 const endedAt = (daysAgo) => new Date(Date.now() - daysAgo * 86400000).toISOString().slice(0, 10);
-const mark = (day, extra = []) => {
-  const dry = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', DEMO, ...extra, ...(day ? ['--ended-at', day] : [])]);
+const mark = (day, extra = [], district = DEMO) => {
+  const dry = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', district, ...extra, ...(day ? ['--ended-at', day] : [])]);
   assert.equal(dry.status, 0, printed(dry));
   const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dry.stdout)[1];
   const out = newOut('end-mark');
-  const run = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', DEMO, ...extra, ...(day ? ['--ended-at', day] : []),
+  const run = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', district, ...extra, ...(day ? ['--ended-at', day] : []),
     '--execute', '--confirm-project', PROJECT, '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', out, '--i-understand-this-writes']);
   assert.equal(run.status, 0, printed(run));
   return { dry, run, out };
 };
+const receiptOf = (out) => path.join(out, fs.readdirSync(out).find((name) => name.endsWith('.json')));
+const exportOf = (district) => {
+  const dir = newOut('export');
+  const exported = tool('scripts/export-district-data.mjs', ['--district', district, '--execute', '--project', PROJECT, '--out', dir, '--operator', 'Rehearsal Operator']);
+  assert.equal(exported.status, 0, printed(exported));
+  return dir;
+};
+const recordOf = async (district) => (await db.doc(`districts/${district}`).get()).data();
 
-test('2. mark the demo district ended: dry run, then --execute; its people are refused from then on', async () => {
+test('2. mark the demo district ended today: its people are refused from then on, and both purges would run the same day', async () => {
   const today = endedAt(0);
+  // The demo district, and only it, may be given an earlier day (Q138): the dry run plans it, and writes nothing.
+  const earlier = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', DEMO, '--ended-at', endedAt(31)]);
+  assert.equal(earlier.status, 0, printed(earlier));
+  const real = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', OTHER, '--ended-at', endedAt(1)]);
+  assert.equal(real.status, 1, printed(real));
+  assert.match(real.stderr, /is earlier than today/);
   const marked = mark(today);
   assert.match(marked.dry.stdout, /status {3}active -> ended/);
   assert.match(marked.run.stdout, new RegExp(`MARKED ENDED: "${DEMO}"\\. status active -> ended; endedAt \\(none\\) -> ${today}\\.`));
-  const receipts = fs.readdirSync(marked.out);
-  assert.ok(receipts.length >= 1, 'a receipt is written');
-  const record = (await db.doc(`districts/${DEMO}`).get()).data();
-  assert.deepEqual([record.status, record.endedAt, record.retention.purgeAfterEndDays], ['ended', today, 30]);
+  const record = await recordOf(DEMO);
+  assert.deepEqual([record.status, record.endedAt, record.retention.purgeAfterEndDays], ['ended', today, 0]);
   clearDistrictRecordCache();
   // refuseInactiveDistrict on: the training teacher's next call is refused.
   const refused = await S.demoTeacher.call('listClasses', {}).then(() => null, (error) => String(error?.message || error));
   assert.ok(refused, 'an ended district\'s teacher is refused');
-  // MEASURED: with today's end, the purge refuses until the record's 30 days have passed (a profile file cannot set
-  // the retention; the demo design's 0 days is not reachable with today's tools).
-  const firstExport = newOut('export');
-  const exported = tool('scripts/export-district-data.mjs', ['--district', DEMO, '--execute', '--project', PROJECT, '--out', firstExport, '--operator', 'Rehearsal Operator']);
-  assert.equal(exported.status, 0, printed(exported));
+  // The mark's own undo puts the record back as it was, its 0-day wait untouched; then it is marked again, today.
+  const undone = mark(null, ['--undo', '--receipt', receiptOf(marked.out)]);
+  assert.match(undone.run.stdout, /UNDONE/);
+  const back = await recordOf(DEMO);
+  assert.deepEqual([back.status, back.endedAt ?? null, back.retention.purgeAfterEndDays], ['active', null, 0]);
+  S.endedAt = today;
+  const again = mark(today);
+  S.markOut = again.out;
+  S.markLine = again.run.stdout.trim().split('\n')[0];
+  // The record's 0 days: with today's end, neither purge's dry run refuses.
+  const exportDir = exportOf(DEMO);
+  const dry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', exportDir, '--project', PROJECT]);
+  assert.equal(dry.status, 0, printed(dry));
+  assert.doesNotMatch(dry.stdout, /AS THINGS STAND IT WOULD REFUSE/);
+  const accountsBefore = await accounts();
+  const accountsDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', exportDir, '--project', PROJECT]);
+  assert.equal(accountsDry.status, 0, printed(accountsDry));
+  assert.doesNotMatch(accountsDry.stdout, /AS THINGS STAND IT WOULD REFUSE/);
+  assert.deepEqual(await accounts(), accountsBefore, 'the accounts dry run changed no sign-in account');
+  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, retentionDays: 0, undo: 'record back to active', endedAt: S.endedAt });
+});
+
+test('2b. a district shaped like a real one, ended today, is still refused by both purges for 30 days', async () => {
+  const today = endedAt(0);
+  const marked = mark(today, [], OTHER);
+  assert.deepEqual([(await recordOf(OTHER)).status, (await recordOf(OTHER)).retention.purgeAfterEndDays], ['ended', 30]);
+  const exportDir = exportOf(OTHER);
+  const before = await everything();
+  const accountsBefore = await accounts();
   // The dry run with --project reads the district's record and refuses as the real run does; without it, it says the
   // record was not read.
-  const beforeTooSoon = await everything();
-  const blindDry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport]);
+  const blindDry = tool('scripts/purge-district-data.mjs', ['--district', OTHER, '--export', exportDir]);
   assert.equal(blindDry.status, 0, printed(blindDry));
   assert.match(blindDry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
-  const tooSoonDry = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport, '--project', PROJECT]);
+  const tooSoonDry = tool('scripts/purge-district-data.mjs', ['--district', OTHER, '--export', exportDir, '--project', PROJECT]);
   assert.equal(tooSoonDry.status, 1, printed(tooSoonDry));
   assert.match(tooSoonDry.stdout, /AS THINGS STAND IT WOULD REFUSE:[\s\S]*The retention period has not passed/);
   assert.match(tooSoonDry.stdout, /only the district's record was read from the database; nothing was written or deleted/);
   // The accounts purge's dry run does the same: with --project it reads the record and refuses; without it, it says so.
-  const accountsBefore = await accounts();
-  const accountsBlindDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', firstExport]);
+  const accountsBlindDry = tool('scripts/purge-district-accounts.mjs', ['--district', OTHER, '--export', exportDir]);
   assert.equal(accountsBlindDry.status, 0, printed(accountsBlindDry));
   assert.match(accountsBlindDry.stdout, /THE DISTRICT'S RECORD WAS NOT READ \(no --project\)/);
-  const accountsTooSoonDry = tool('scripts/purge-district-accounts.mjs', ['--district', DEMO, '--export', firstExport, '--project', PROJECT]);
+  const accountsTooSoonDry = tool('scripts/purge-district-accounts.mjs', ['--district', OTHER, '--export', exportDir, '--project', PROJECT]);
   assert.equal(accountsTooSoonDry.status, 1, printed(accountsTooSoonDry));
   assert.match(accountsTooSoonDry.stdout, /AS THINGS STAND IT WOULD REFUSE:[\s\S]*The retention period has not passed/);
   assert.match(accountsTooSoonDry.stdout, /only the district's record was read from the project; nothing was written or deleted/);
-  assert.deepEqual(await accounts(), accountsBefore, 'the accounts dry runs changed no sign-in account');
-  const tooSoon = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', firstExport, '--execute', '--project', PROJECT,
+  const tooSoon = tool('scripts/purge-district-data.mjs', ['--district', OTHER, '--export', exportDir, '--execute', '--project', PROJECT,
     '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate-too-soon')]);
   assert.equal(tooSoon.status, 1, printed(tooSoon));
   assert.match(tooSoon.stderr, /REFUSED\. Nothing was deleted\.[\s\S]*The retention period has not passed/);
-  assert.deepEqual(Object.keys(await everything()), Object.keys(beforeTooSoon), 'the refused purge deleted nothing');
-  // The mark's own undo puts the record back as it was; then it is marked with an end day past the retention.
-  const receiptFile = path.join(marked.out, receipts.find((name) => name.endsWith('.json')));
-  const undone = mark(null, ['--undo', '--receipt', receiptFile]);
-  assert.match(undone.run.stdout, /UNDONE/);
-  assert.deepEqual([(await db.doc(`districts/${DEMO}`).get()).data().status, (await db.doc(`districts/${DEMO}`).get()).data().endedAt ?? null], ['active', null]);
-  S.endedAt = endedAt(31);
-  const again = mark(S.endedAt);
-  S.markLine = again.run.stdout.trim().split('\n')[0];
-  saw('2 end mark', { markLine: S.markLine, refusedAfterMark: refused, purgeWithTodaysEnd: 'refused by both dry runs with --project and by the real run (retention 30 days)', undo: 'record back to active', endedAt: S.endedAt });
+  assert.deepEqual(Object.keys(await everything()), Object.keys(before), 'the refused purge deleted nothing');
+  assert.deepEqual(await accounts(), accountsBefore, 'and no sign-in account changed');
+  mark(null, ['--undo', '--receipt', receiptOf(marked.out)], OTHER);
+  saw('2b a real-shaped district', { retentionDays: 30, purgeWithTodaysEnd: 'refused by both dry runs with --project and by the real run' });
 });
 
 test('3. export the demo district, then check the export', async () => {
@@ -357,4 +393,52 @@ test('5. after the way back: nothing of the demo district is left but its ended 
   assert.deepEqual(countsOf(firstNow), countsOf(S.firstBefore), 'every collection of the first district holds what it held');
   assert.deepEqual(firstNow, S.firstBefore, 'every record of the first district is byte for byte as it was');
   saw('5 after', { demoLeft, firstDistrictCounts: countsOf(firstNow), accountsLeft: Object.keys(accountsNow).length });
+});
+
+test('6. the district is used again: the end mark undone AFTER the purge, the writer run again, and a teacher and a trainee use it', async () => {
+  const undone = mark(null, ['--undo', '--receipt', receiptOf(S.markOut)]);
+  assert.match(undone.run.stdout, /UNDONE/);
+  const record = await recordOf(DEMO);
+  assert.deepEqual([record.status, record.endedAt ?? null, record.demo, record.retention.purgeAfterEndDays], ['active', null, true, 0]);
+  clearDistrictRecordCache();
+  const written = await runDemoPeople({
+    db, plan: S.plan, report: report(), switches: SWITCHES, browserCarriesDistrict: true, firstDistrict: FIRST,
+    serverTime: FieldValue.serverTimestamp(), operator: 'Rehearsal Operator', tool: { name: 'rehearsal' }, outDir: newDirectory('writer'), execute: true,
+  });
+  assert.equal(written.written, true);
+  clearDistrictRecordCache();
+  const classId = S.plan.batches[0].docs.find((doc) => doc.kind === 'class').path.split('/')[1];
+  const teacher = await signedIn({ label: 'demo-teacher-again', email: `one@${DOMAIN}` });
+  assert.deepEqual([teacher.role?.role, teacher.claims[DISTRICT_FIELD]], ['teacher', DEMO], JSON.stringify(teacher.role));
+  const { code } = await teacher.call('issueClassJoinCode', { classId });
+  // The same spare id as before, with a new PIN: nothing of the old one is left to refuse it.
+  const trainee = browser('trainee-again');
+  const answer = await trainee.call('studentSignIn', { studentId: S.spare, passcode: '7351', classCode: code });
+  await signInWithCustomToken(trainee.auth, answer.token);
+  const accountsNow = await accounts();
+  S.demoAccounts = Object.keys(accountsNow).filter((uid) => !Object.hasOwn(S.accountsBefore, uid)).sort();
+  assert.equal(S.demoAccounts.length, 2, `the training teacher's account and the trainee's: ${S.demoAccounts}`);
+  const firstNow = Object.fromEntries(Object.entries(await everything()).filter(([docPath, entry]) => !isDemoDoc(docPath, entry)).map(([docPath, entry]) => [docPath, entry.text]));
+  assert.deepEqual(firstNow, S.firstBefore, 'and nothing of the first district changed');
+  saw('6 used again', { demoAccounts: S.demoAccounts.length });
+});
+
+test('7. the way back a second time: as complete as the first', async () => {
+  mark(endedAt(0));
+  const exportDir = exportOf(DEMO);
+  const purged = tool('scripts/purge-district-data.mjs', ['--district', DEMO, '--export', exportDir, '--execute', '--project', PROJECT,
+    '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate-again')]);
+  assert.equal(purged.status, 0, printed(purged));
+  const accountArgs = ['--district', DEMO, '--export', exportDir, '--execute', '--project', PROJECT, '--bucket', `${PROJECT}.appspot.com`,
+    '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Rehearsal Operator', '--out', newOut('accounts-again')];
+  const planning = tool('scripts/purge-district-accounts.mjs', accountArgs);
+  assert.equal(planning.status, 0, printed(planning));
+  const accountsPurged = tool('scripts/purge-district-accounts.mjs', [...accountArgs, '--plan', /--plan ([0-9a-f]{64})/.exec(planning.stdout)[1]]);
+  assert.equal(accountsPurged.status, 0, printed(accountsPurged));
+  const all = await everything();
+  assert.deepEqual(Object.keys(all).filter((docPath) => isDemoDoc(docPath, all[docPath]) && !docPath.startsWith(`districts/${DEMO}`)), []);
+  assert.deepEqual(await accounts(), S.accountsBefore, 'every sign-in account of the first district is exactly as it was, and no other is left');
+  const firstNow = Object.fromEntries(Object.entries(all).filter(([docPath, entry]) => !isDemoDoc(docPath, entry)).map(([docPath, entry]) => [docPath, entry.text]));
+  assert.deepEqual(firstNow, S.firstBefore, 'every record of the first district is byte for byte as it was');
+  saw('7 way back again', { purgeLine: purged.stdout.trim().split('\n')[0], accountsLine: accountsPurged.stdout.trim().split('\n')[0] });
 });

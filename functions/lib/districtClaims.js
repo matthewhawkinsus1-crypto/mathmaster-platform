@@ -7,7 +7,7 @@
  *   await getAuth().setCustomUserClaims(uid, await signInClaimsFor(claims, record));
  *
  * `record` is the account's own staff or roster record (its data), or
- * nothing. With the switch `issueDistrictClaim` off (as shipped) this answers
+ * nothing. With the switch `issueDistrictClaim` off (as shipped before R2) this answers
  * the very claims it was given. On, it answers a copy with the account's
  * district; claims being cleared (an empty object) stay empty. Only
  * functionsCommon.js assignClaims and mintSignInToken reach the sign-in

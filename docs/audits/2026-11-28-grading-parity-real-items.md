@@ -1,5 +1,7 @@
 # Grading parity on real lesson items — audit of 2026-11-28
 
+*Shortened on 24 December 2026. Operations on Polynomials and Dividing Polynomials were replaced with our own.*
+
 **What was asked.** A grade must be the same whether the browser or the server
 computes it, and it must be right. The grader fuzz harness
 (`docs/architecture/GRADER_FUZZ.md`) types generated input into bank and
@@ -224,66 +226,8 @@ bug to change in an audit, so it is **not changed**. It is listed in
 `scripts/grading-parity-real-items-review.json`, so the audit stays green on it
 and goes red on anything new.
 
-| Item | Box | Input | Expected | Screen | Server | Status |
-| --- | --- | --- | --- | --- | --- | --- |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#warmup/opp-wu-1 | single | `(-12x^7)` | right (key `-12x^7`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#warmup/opp-wu-1 | double | `(-10a^4b^3)` | right (key `-10a^4b^3`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#warmup/opp-wu-2 | opposite | `(-a^3+3a-2)` | right (key `-a^3+3a-2`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#warmup/opp-wu-2 | opposite | `-a^3+3a+(-2)` | right (key `-a^3+3a-2`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#warmup/opp-wu-2 | combine | `(3a^2-2a)` | right (key `3a^2-2a`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#classwork/opp-cw-5 | cypA | `(-x^2+x+2)` | right (key `-x^2+x+2`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#classwork/opp-cw-5 | cypB | `(-7x^2-5x+6)` | right (key `-7x^2-5x+6`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#classwork/opp-cw-6 | fixed | `(3y^2+4y+3)` | right (key `3y^2+4y+3`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#classwork/opp-cw-8 | cyp | `(-3x^4+2x^2-5x)` | right (key `-3x^4+2x^2-5x`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#classwork/opp-cw-8 | twoLetters | `(6x^3y-9x^3y^2+12x^4y^3)` | right (key `6x^3y-9x^3y^2+12x^4y^3`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#classwork/opp-cw-9 | profit | `(-0.001x^2+5x-500)` | right (key `-0.001x^2+5x-500`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#classwork/opp-cw-9 | profit | `-0.001x^2+5x+(-500)` | right (key `-0.001x^2+5x-500`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#classwork/opp-cw-11 | product | `(x^3+7x^2+10x-8)` | right (key `x^3+7x^2+10x-8`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#classwork/opp-cw-11 | product | `x^3+7x^2+10x+(-8)` | right (key `x^3+7x^2+10x-8`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-1 | p9 | `(-2x^2-6x+3)` | right (key `-2x^2-6x+3`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-1 | p29 | `(3b^2+6b-5)` | right (key `3b^2+6b-5`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-1 | p29 | `3b^2+6b+(-5)` | right (key `3b^2+6b-5`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-2 | p34 | `(-6a^3+4a^2+8a-9)` | right (key `-6a^3+4a^2+8a-9`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-2 | p34 | `-6a^3+4a^2+8a+(-9)` | right (key `-6a^3+4a^2+8a-9`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-3 | p13 | `(n^2-2n-63)` | right (key `n^2-2n-63`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-3 | p13 | `n^2-2n+(-63)` | right (key `n^2-2n-63`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-3 | p11 | `(8ab+10a)` | right (key `8ab+10a`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-3 | p30 | `(3np^2-3pz)` | right (key `3np^2-3pz`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-4 | p35 | `(10c^3-c^2+4c)` | right (key `10c^3-c^2+4c`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-8 | first | `(x+165)` | right (key `x+165`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-8 | second | `(180-y)` | right (key `180-y`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-9 | interest | `(0.003x+24.7)` | right (key `0.003x+24.7`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-10 | total | `(0.155x^2+8.818x+835.8)` | right (key `0.155x^2+8.818x+835.8`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-10 | difference | `(0.061x^2-10.57x+112.4)` | right (key `0.061x^2-10.57x+112.4`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-12 | square | `(16n^2-40n+25)` | right (key `16n^2-40n+25`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-12 | cube | `(64n^3-240n^2+300n-125)` | right (key `64n^3-240n^2+300n-125`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#practice/opp-pr-12 | cube | `64n^3-240n^2+300n+(-125)` | right (key `64n^3-240n^2+300n-125`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#dol/opp-dol-3 | profit | `(-0.002x^2+8x-350)` | right (key `-0.002x^2+8x-350`) | wrong | wrong | firm |
-| algebra2-honors-module2/L1_Operations_on_Polynomials.json#dol/opp-dol-3 | profit | `-0.002x^2+8x+(-350)` | right (key `-0.002x^2+8x-350`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#warmup/dp-wu-1 | single | `(6x^3)` | right (key `6x^3`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#warmup/dp-wu-1 | double | `(-4m^2n^2)` | right (key `-4m^2n^2`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#warmup/dp-wu-2 | trinomial | `(14w^3+56w^2-35w)` | right (key `14w^3+56w^2-35w`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#warmup/dp-wu-2 | binomial | `(-3x^2-9x)` | right (key `-3x^2-9x`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#warmup/dp-wu-3 | general | `(5a^2-6ab+3b^2)` | right (key `5a^2-6ab+3b^2`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#warmup/dp-wu-3 | division | `(5x)` | right (key `5x`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#classwork/dp-cw-1 | t2 | `(-3b^2)` | right (key `-3b^2`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#classwork/dp-cw-1 | t3 | `(2a^2b^3)` | right (key `2a^2b^3`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#classwork/dp-cw-1 | quotient | `(a-3b^2+2a^2b^3)` | right (key `a-3b^2+2a^2b^3`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#classwork/dp-cw-2 | quotient | `(1+2x^3y-3x^5y^2)` | right (key `1+2x^3y-3x^5y^2`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-1 | p12 | `(3a^2b-2ab^2)` | right (key `3a^2b-2ab^2`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-1 | p15 | `(2a^2-3+b)` | right (key `2a^2-3+b`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-1 | p15 | `2a^2+(-3)+b` | right (key `2a^2-3+b`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-2 | energy | `(-b-600)` | right (key `-b-600`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-2 | energy | `-b+(-600)` | right (key `-b-600`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-2 | polynomialPart | `(-w+16)` | right (key `-w+16`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-8 | base | `(6x^2+19x+15)` | right (key `6x^2+19x+15`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-8 | other | `(3x+5)` | right (key `3x+5`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-10 | expression | `(8x+40)` | right (key `8x+40`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-16 | p36 | `(x^3+x^2y+xy^2+y^3)` | right (key `x^3+x^2y+xy^2+y^3`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#practice/dp-pr-16 | p41quotient | `(3z^4-z^3+2z^2-4z+9)` | right (key `3z^4-z^3+2z^2-4z+9`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#dol/dp-dol-1 | t1 | `(2x^2y)` | right (key `2x^2y`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#dol/dp-dol-1 | t2 | `(-3x)` | right (key `-3x`) | wrong | wrong | firm |
-| algebra2-honors-module2/L2_Dividing_Polynomials.json#dol/dp-dol-1 | quotient | `(2x^2y-3x+1)` | right (key `2x^2y-3x+1`) | wrong | wrong | firm |
+All 58 were in two Algebra II Honors lessons: each was a right polynomial, in brackets or with a negative
+constant written `+(-n)`, and the screen and the server both refused it by the rule above.
 
 ### Needs review (the independent reading could not confirm the answer, 5)
 

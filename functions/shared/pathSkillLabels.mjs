@@ -16,11 +16,13 @@
 //   1. A curated phrase wins. It is written for a fourteen-year-old, in the
 //      vocabulary their teacher actually uses.
 //   2. Anything uncurated still gets something readable, derived from the
-//      standard's own description rather than falling back to the code. A new
-//      standard added to the registry tomorrow should not put "8.3C" on a
-//      student's screen.
+//      standard's own description (DERIVED, below) rather than falling back to
+//      the code. A new standard added to the registry tomorrow should not put
+//      "8.3C" on a student's screen.
 
-import { getTexasStandard, normalizeTeksCode } from './texasStandards.mjs';
+import { normalizeTeksCode } from './texasStandardFacts.mjs';
+
+export { deriveStudentLabel } from './pathSkillLabelDerivation.mjs';
 
 // --- Curated student-facing names ---------------------------------------------
 
@@ -223,60 +225,100 @@ const CURATED = Object.freeze({
   'A2.8C': 'Making decisions from a model',
 });
 
-// --- Fallback derivation -------------------------------------------------------
+// --- Names for the rest --------------------------------------------------------
 
-// Verb phrases the TEKS use to open almost every description. Stripping them
-// leaves the mathematics, which is the part a student recognises.
-const LEADING_VERBS = [
-  'determine whether', 'determine possible', 'determine the', 'determine',
-  'analyze and compare', 'analyze data to select', 'analyze', 'apply and extend previous understandings of',
-  'apply', 'approximate', 'calculate and compare', 'calculate and interpret', 'calculate',
-  'compare and contrast', 'compare', 'construct and organize', 'construct',
-  'convert between', 'convert', 'create and use', 'create and organize', 'create',
-  'describe and analyze', 'describe', 'differentiate between', 'distinguish between',
-  'estimate graphically', 'estimate', 'evaluate', 'explain how', 'explain verbally and symbolically',
-  'explain', 'extend previous knowledge of', 'find the probabilities of', 'find',
-  'formulate and solve', 'formulate', 'generalize that', 'generalize the', 'generalize',
-  'generate equivalent', 'generate', 'graph and write', 'graph', 'identify and explain',
-  'identify and verify', 'identify examples of', 'identify', 'interpret', 'locate',
-  'make predictions and determine solutions using', 'make predictions', 'model and solve',
-  'model the relationship between', 'model', 'multiply', 'order a set of', 'order',
-  'predict', 'recognize and factor', 'represent solutions for', 'represent', 'rewrite',
-  'select and use', 'select', 'simplify', 'simulate', 'solve algebraically', 'solve',
-  'transform', 'use a', 'use data from', 'use informal arguments to', 'use models and diagrams to',
-  'use models to', 'use previous knowledge of', 'use similar right triangles to develop an understanding that',
-  'use', 'write a corresponding', 'write and solve', 'write the equation of', 'write the domain and range of',
-  'write formulas for', 'write', 'add, subtract, and multiply', 'add, subtract, multiply, and divide',
-  'add and subtract',
-];
-
-const CLAUSE_BREAK = /\s*(?:,\s*including\b|,\s*and\s+connect\b|\s+\(|,\s*such as\b|\s+using technology\b|\s+in mathematical and real-world\b|\s+within mathematical and real-world\b|,\s*and\s+determine\b)/i;
-
-const titleCaseFirst = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
-
-/**
- * A readable name for a standard nobody has curated yet.
- *
- * Never returns the code: a code on a student screen is the thing this module
- * exists to remove.
- */
-export const deriveStudentLabel = (description, code = '') => {
-  let text = String(description || '').trim().replace(/\.$/, '');
-  // A standard with no description gets a generic phrase, NOT "Skill A.5A".
-  // The `code` parameter is kept because callers pass it, but it is used only
-  // to decide that there is nothing to derive from — never rendered. The
-  // previous fallback contradicted this function's own contract and was the
-  // one code leak that reached the wheel, the modal and the retention banner.
-  if (!text) return 'This skill';
-  const lower = text.toLowerCase();
-  const verb = LEADING_VERBS.find((candidate) => lower.startsWith(`${candidate} `));
-  if (verb) text = text.slice(verb.length).trim();
-  const [head] = text.split(CLAUSE_BREAK);
-  text = (head || text).trim().replace(/[,;:]$/, '');
-  const words = text.split(/\s+/);
-  if (words.length > 9) text = `${words.slice(0, 9).join(' ')}…`;
-  return titleCaseFirst(text) || 'This skill';
-};
+// Every other standard in the registry. Not written by hand: each is what
+// deriveStudentLabel (pathSkillLabelDerivation.mjs) makes of the standard's
+// official wording. They are listed, not worked out here, so a name is on a
+// student's screen from the first paint without that wording. A new standard
+// needs its line, or a phrase of its own above; a test says so.
+const DERIVED = Object.freeze({
+  '6.1A': 'Mathematics to problems arising in everyday life, society, and…',
+  '6.1B': 'Problem-solving model that incorporates analyzing given information, formulating a…',
+  '6.1C': 'Tools',
+  '6.1D': 'Communicate mathematical ideas, reasoning, and their implications using multiple…',
+  '6.1E': 'Representations to organize, record, and communicate mathematical ideas',
+  '6.1F': 'Mathematical relationships to connect and communicate mathematical ideas',
+  '6.1G': 'Display, explain, and justify mathematical ideas and arguments using…',
+  '6.2A': 'Classify whole numbers, integers, and rational numbers using a…',
+  '6.2B': 'A number, its opposite, and its absolute value',
+  '6.2C': 'Locate, compare, and order integers and rational numbers using…',
+  '6.2D': 'Rational numbers arising from mathematical and real-world contexts',
+  '6.2E': 'Extend representations for division to include fraction notation such…',
+  '6.3A': 'Recognize that dividing by a rational number and multiplying…',
+  '6.3B': 'Determine, with and without computation, whether a quantity is…',
+  '6.3C': 'Integer operations with concrete models and connect the actions…',
+  '6.3D': 'Integers fluently',
+  '6.3E': 'And divide positive rational numbers fluently',
+  '6.4A': 'Two rules verbally, numerically, graphically, and symbolically in the…',
+  '6.4B': 'Qualitative and quantitative reasoning to solve prediction and comparison…',
+  '6.4C': 'Give examples of ratios as multiplicative comparisons of two…',
+  '6.4D': 'Give examples of rates as the comparison by division…',
+  '6.4E': 'Ratios and percents with concrete models, fractions, and decimals',
+  '6.4F': 'Benchmark fractions and percents such as 1%, 10%, 25%,…',
+  '6.4G': 'Forms of fractions, decimals, and percents using real-world problems',
+  '6.4H': 'Units within a measurement system',
+  '6.5A': 'Mathematical and real-world problems involving ratios and rates using…',
+  '6.5B': 'Real-world problems to find the whole given a part…',
+  '6.5C': 'Equivalent fractions, decimals, and percents to show equal parts…',
+  '6.6A': 'Independent and dependent quantities from tables and graphs',
+  '6.6B': 'An equation that represents the relationship between independent and…',
+  '6.6C': 'A given situation using verbal descriptions, tables, graphs, and…',
+  '6.7B': 'Expressions and equations verbally, numerically, and algebraically',
+  '6.7C': 'If two expressions are equivalent using concrete models, pictorial…',
+  '6.8A': 'Triangles and their properties to include the sum of…',
+  '6.8B': 'Area formulas for parallelograms, trapezoids, and triangles by decomposing…',
+  '6.8C': 'Equations that represent problems related to the area of…',
+  '6.8D': 'Solutions for problems involving the area of rectangles, parallelograms,…',
+  '6.9A': 'One-variable, one-step equations and inequalities to represent constraints or…',
+  '6.9B': 'One-variable, one-step equations and inequalities on number lines',
+  '6.9C': 'Corresponding real-world problems given one-variable, one-step equations or inequalities',
+  '6.10A': 'One-variable, one-step equations and inequalities that represent problems',
+  '6.10B': 'If the given value(s) make(s) one-variable, one-step equations or…',
+  '6.11': 'Points in all four quadrants using ordered pairs of…',
+  '6.12A': 'Numeric data graphically',
+  '6.12B': 'The graphical representation of numeric data to describe the…',
+  '6.12C': 'Summarize numeric data with numerical summaries',
+  '6.12D': 'Summarize categorical data with numerical and graphical summaries',
+  '6.13A': 'Numeric data summarized in dot plots, stem-and-leaf plots, histograms,…',
+  '6.13B': 'Situations that yield data with and without variability',
+  '6.14A': 'The features and costs of a checking account and…',
+  '6.14B': 'Debit cards and credit cards',
+  '6.14C': 'Balance a check register that includes deposits, withdrawals, and…',
+  '6.14D': 'Why it is important to establish a positive credit…',
+  '6.14E': 'The information in a credit report and how long…',
+  '6.14F': 'The value of credit reports to borrowers and to…',
+  '6.14G': 'Various methods to pay for college',
+  '6.14H': 'The annual salary of several occupations requiring various levels…',
+  '7.1A': 'Mathematics to problems arising in everyday life, society, and…',
+  '7.1B': 'Problem-solving model that incorporates analyzing given information, formulating a…',
+  '7.1C': 'Tools',
+  '7.1D': 'Communicate mathematical ideas, reasoning, and their implications using multiple…',
+  '7.1E': 'Representations to organize, record, and communicate mathematical ideas',
+  '7.1F': 'Mathematical relationships to connect and communicate mathematical ideas',
+  '7.1G': 'Display, explain, and justify mathematical ideas and arguments using…',
+  '8.1A': 'Mathematics to problems arising in everyday life, society, and…',
+  '8.1B': 'Problem-solving model that incorporates analyzing given information, formulating a…',
+  '8.1C': 'Tools',
+  '8.1D': 'Communicate mathematical ideas, reasoning, and their implications using multiple…',
+  '8.1E': 'Representations to organize, record, and communicate mathematical ideas',
+  '8.1F': 'Mathematical relationships to connect and communicate mathematical ideas',
+  '8.1G': 'Display, explain, and justify mathematical ideas and arguments using…',
+  'A.1A': 'Mathematics to problems arising in everyday life, society, and…',
+  'A.1B': 'Problem-solving model to analyze information, plan, solve, justify, and…',
+  'A.1C': 'Appropriate tools and techniques',
+  'A.1D': 'Communicate mathematical ideas and reasoning using symbols, diagrams, graphs,…',
+  'A.1E': 'Representations to organize, record, and communicate mathematical ideas',
+  'A.1F': 'Mathematical relationships to connect and communicate mathematical ideas',
+  'A.1G': 'Display, explain, and justify mathematical ideas and arguments using…',
+  'A2.1A': 'Mathematics to problems arising in everyday life, society, and…',
+  'A2.1B': 'Problem-solving model to analyze information, formulate a plan or…',
+  'A2.1C': 'Appropriate tools and techniques',
+  'A2.1D': 'Communicate mathematical ideas, reasoning, and implications using multiple representations',
+  'A2.1E': 'Representations to organize, record, and communicate mathematical ideas',
+  'A2.1F': 'Mathematical relationships to connect and communicate mathematical ideas',
+  'A2.1G': 'Display, explain, and justify mathematical ideas and arguments using…',
+});
 
 /**
  * The student-facing name of a TEKS code.
@@ -287,9 +329,7 @@ export const deriveStudentLabel = (description, code = '') => {
 export const studentLabelForTeks = (code) => {
   const normalized = normalizeTeksCode(code);
   if (!normalized) return 'This skill';
-  if (CURATED[normalized]) return CURATED[normalized];
-  const standard = getTexasStandard(normalized);
-  return deriveStudentLabel(standard?.description, normalized);
+  return CURATED[normalized] || DERIVED[normalized] || 'This skill';
 };
 
 /** Whether a code has a hand-written student name (used by content QA). */

@@ -164,7 +164,9 @@ name: Student Runtime Browser Gates
 #     myMathPathProgress; they ran by hand only): the grade so far, the next
 #     weekly session and the weeks hit. functions/shared works each of them
 #     out, and this workflow's area reaches it; the accessibility
-#     certification's does not. After them, myPathFreezeFailure: the real
+#     certification's does not. Then ccmrPlanHub (it ran by hand only):
+#     College and Career's plan, and its search box, whose example words fit a
+#     phone and each find something. After them, myPathFreezeFailure: the real
 #     MyMathPathExperience asks for a week freeze that fails once in six
 #     seconds, not on every render, with its parent still and re-rendering
 #   pass3-secure-screens (each starts its own stubbed Vite; nothing reaches
@@ -544,6 +546,16 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/day2NonuniqueJourneys.mjs
+      - name: The new student view's question frame, by keyboard (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewQuestion.mjs
+      - name: The new student view's frame, its top bar, full screen, notices and More (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewFrame.mjs
 
   # Student pass 3's drivers, continued (see pass3-student-screens).
   pass3-student-screens-2:
@@ -593,6 +605,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/myMathPathProgress.mjs
+      - name: College and Career, a saved plan and the search box
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5199"
+        run: node tests/browser/ccmrPlanHub.mjs
       - name: My Math Path — a week freeze that fails is asked for once, not on every render
         if: ${{ !cancelled() }}
         env:
@@ -659,6 +677,22 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/toolChoiceGroups.mjs
+      - name: The new student view's phone bar at 100 to 200 percent text (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewBarText.mjs
+      - name: A secure Test in the new student view, with today's ways out and no other (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewSecureTest.mjs
+
+      - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/blankSubmit.mjs
 
   # The secure screens (results, navigation, access parity, the tools' Tab
   # round) against stubbed services. secureResults and secureExamNavigation
@@ -681,6 +715,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/secureExamNavigation.mjs
+      - name: A Test answer whose save failed is tried again
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/secureSaveRetry.mjs
       - name: Start the stubbed harness server
         if: ${{ !cancelled() }}
         run: |

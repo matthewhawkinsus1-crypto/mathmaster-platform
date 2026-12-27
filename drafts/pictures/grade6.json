@@ -1,0 +1,1419 @@
+{
+  "courseId": "grade6",
+  "documents": [
+    {
+      "id": "mm_gen_6_6_2A_whole-number",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2A:gen-whole-number",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2A",
+      "taskType": "conceptual",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Which region of the diagram does ${{n}}$ belong in?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "setDiagram",
+          "axisLabel": "Sets of numbers",
+          "rings": [
+            {
+              "label": "Whole numbers",
+              "region": "Q"
+            },
+            {
+              "label": "Integers",
+              "region": "R"
+            },
+            {
+              "label": "Rational numbers",
+              "region": "P"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "regionP",
+          "label": "Region P"
+        },
+        {
+          "id": "regionQ",
+          "label": "Region Q"
+        },
+        {
+          "id": "regionR",
+          "label": "Region R"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Region",
+          "inputProfile": "choice",
+          "expected": "regionQ"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A whole number goes in the innermost box.",
+        "reasoning": [
+          "${{n}}$ is a whole number. It has no part left over and no minus sign.",
+          "That is region Q."
+        ],
+        "answerSummary": "Region Q"
+      },
+      "attemptFeedback": [
+        "It is an integer too. Choose the smallest set that holds it."
+      ],
+      "supportHints": [
+        "Is ${{n}}$ a whole number? Then use the smallest box that fits."
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": 0,
+            "max": 60
+          }
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Integers",
+                  "region": "R"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "P"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionQ"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A whole number goes in the innermost box.",
+            "reasoning": [
+              "${{n}}$ is a whole number. It has no part left over and no minus sign.",
+              "That is region Q."
+            ],
+            "answerSummary": "Region Q"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "R"
+                },
+                {
+                  "label": "Integers",
+                  "region": "P"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "Q"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionR"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A whole number goes in the innermost box.",
+            "reasoning": [
+              "${{n}}$ is a whole number. It has no part left over and no minus sign.",
+              "That is region R."
+            ],
+            "answerSummary": "Region R"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "P"
+                },
+                {
+                  "label": "Integers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A whole number goes in the innermost box.",
+            "reasoning": [
+              "${{n}}$ is a whole number. It has no part left over and no minus sign.",
+              "That is region P."
+            ],
+            "answerSummary": "Region P"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_2A_negative-integer",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2A:gen-negative-integer",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2A",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Which region of the diagram does ${{n}}$ belong in?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "setDiagram",
+          "axisLabel": "Sets of numbers",
+          "rings": [
+            {
+              "label": "Whole numbers",
+              "region": "Q"
+            },
+            {
+              "label": "Integers",
+              "region": "R"
+            },
+            {
+              "label": "Rational numbers",
+              "region": "P"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "regionP",
+          "label": "Region P"
+        },
+        {
+          "id": "regionQ",
+          "label": "Region Q"
+        },
+        {
+          "id": "regionR",
+          "label": "Region R"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Region",
+          "inputProfile": "choice",
+          "expected": "regionR"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A negative integer is not a whole number.",
+        "reasoning": [
+          "${{n}}$ is an integer, but whole numbers are never below $0$.",
+          "That is region R."
+        ],
+        "answerSummary": "Region R"
+      },
+      "attemptFeedback": [
+        "Whole numbers start at $0$ and go up."
+      ],
+      "supportHints": [
+        "Start inside the smallest box. If the number does not fit there, move out one box."
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": -60,
+            "max": -1
+          }
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Integers",
+                  "region": "R"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "P"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionR"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A negative integer is not a whole number.",
+            "reasoning": [
+              "${{n}}$ is an integer, but whole numbers are never below $0$.",
+              "That is region R."
+            ],
+            "answerSummary": "Region R"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "R"
+                },
+                {
+                  "label": "Integers",
+                  "region": "P"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "Q"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A negative integer is not a whole number.",
+            "reasoning": [
+              "${{n}}$ is an integer, but whole numbers are never below $0$.",
+              "That is region P."
+            ],
+            "answerSummary": "Region P"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "P"
+                },
+                {
+                  "label": "Integers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionQ"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A negative integer is not a whole number.",
+            "reasoning": [
+              "${{n}}$ is an integer, but whole numbers are never below $0$.",
+              "That is region Q."
+            ],
+            "answerSummary": "Region Q"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_2A_proper-fraction",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2A:gen-proper-fraction",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2A",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Which region of the diagram does $\\frac{ {{a}} }{ {{b}} }$ belong in?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "setDiagram",
+          "axisLabel": "Sets of numbers",
+          "rings": [
+            {
+              "label": "Whole numbers",
+              "region": "Q"
+            },
+            {
+              "label": "Integers",
+              "region": "R"
+            },
+            {
+              "label": "Rational numbers",
+              "region": "P"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "regionP",
+          "label": "Region P"
+        },
+        {
+          "id": "regionQ",
+          "label": "Region Q"
+        },
+        {
+          "id": "regionR",
+          "label": "Region R"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Region",
+          "inputProfile": "choice",
+          "expected": "regionP"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A fraction between $0$ and $1$ is not an integer.",
+        "reasoning": [
+          "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
+          "That is region P."
+        ],
+        "answerSummary": "Region P"
+      },
+      "attemptFeedback": [
+        "It is between $0$ and $1$. Is there an integer there?"
+      ],
+      "supportHints": [
+        "Start inside the smallest box. If the number does not fit there, move out one box."
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": 1,
+            "max": 8
+          },
+          "b": {
+            "type": "int",
+            "min": 9,
+            "max": 15
+          }
+        }
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Integers",
+                  "region": "R"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "P"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionP"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A fraction between $0$ and $1$ is not an integer.",
+            "reasoning": [
+              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
+              "That is region P."
+            ],
+            "answerSummary": "Region P"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "R"
+                },
+                {
+                  "label": "Integers",
+                  "region": "P"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "Q"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionQ"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A fraction between $0$ and $1$ is not an integer.",
+            "reasoning": [
+              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
+              "That is region Q."
+            ],
+            "answerSummary": "Region Q"
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "display",
+            "display": {
+              "kind": "setDiagram",
+              "axisLabel": "Sets of numbers",
+              "rings": [
+                {
+                  "label": "Whole numbers",
+                  "region": "P"
+                },
+                {
+                  "label": "Integers",
+                  "region": "Q"
+                },
+                {
+                  "label": "Rational numbers",
+                  "region": "R"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Region",
+              "inputProfile": "choice",
+              "expected": "regionR"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A fraction between $0$ and $1$ is not an integer.",
+            "reasoning": [
+              "$\\frac{ {{a}} }{ {{b}} }$ is a ratio of two integers, so it is rational.",
+              "That is region R."
+            ],
+            "answerSummary": "Region R"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_6_6_2C_compare-integers",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2C:gen-compare-integers",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2C",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Two numbers are marked on the number line. What is the greater number?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "numberLine",
+          "min": -10,
+          "max": 10,
+          "step": 1,
+          "points": [
+            {
+              "value": "{{a}}"
+            },
+            {
+              "value": "{{b}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Greater number",
+          "inputProfile": "number",
+          "expected": "{{g}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "On a number line, the number farther right is greater.",
+        "reasoning": [
+          "The points are at ${{l}}$ and ${{g}}$.",
+          "${{g}}$ is farther right."
+        ],
+        "answerSummary": "${{g}}$"
+      },
+      "attemptFeedback": [
+        "Being farther from $0$ does not make a negative number greater."
+      ],
+      "supportHints": [
+        "Which point is farther to the right?"
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": -10,
+            "max": 2
+          },
+          "b": {
+            "type": "int",
+            "min": -10,
+            "max": 2
+          }
+        },
+        "derived": {
+          "g": "max(a,b)",
+          "l": "min(a,b)"
+        },
+        "constraints": [
+          "a != b",
+          "a+b != 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_2C_distance-between",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.2C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.2C:gen-distance-between",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.2C",
+      "taskType": "application",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "What is the distance between the two points on the number line?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "numberLine",
+          "min": -10,
+          "max": 10,
+          "step": 1,
+          "points": [
+            {
+              "value": "{{a}}"
+            },
+            {
+              "value": "{{b}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Distance",
+          "inputProfile": "number",
+          "expected": "{{dist}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Add how far each point is from $0$.",
+        "reasoning": [
+          "The points are at ${{a}}$ and ${{b}}$.",
+          "${{m}}+{{b}}={{dist}}$."
+        ],
+        "answerSummary": "${{dist}}$"
+      },
+      "attemptFeedback": [
+        "A distance is never negative. Count the spaces, not the marks."
+      ],
+      "supportHints": [
+        "How far is it from the left point to $0$? Then how far to the right point?"
+      ],
+      "generator": {
+        "parameters": {
+          "m": {
+            "type": "int",
+            "min": 2,
+            "max": 10
+          },
+          "b": {
+            "type": "int",
+            "min": 1,
+            "max": 10
+          }
+        },
+        "derived": {
+          "a": "-m",
+          "dist": "m+b"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_3D_add-integers",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.3D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.3D:gen-add-integers",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.3D",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Start at the point on the number line and add ${{b|paren}}$. What number do you land on?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "numberLine",
+          "min": -10,
+          "max": 10,
+          "step": 1,
+          "points": [
+            {
+              "value": "{{a}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Number",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Add a positive to go right. Add a negative to go left.",
+        "reasoning": [
+          "The point is at ${{a}}$.",
+          "${{a}}+{{b|paren}}={{ans}}$."
+        ],
+        "answerSummary": "${{ans}}$"
+      },
+      "attemptFeedback": [
+        "Start at the point, not at $0$."
+      ],
+      "supportHints": [
+        "Read where the point is. Which way do you move to add ${{b}}$?"
+      ],
+      "generator": {
+        "parameters": {
+          "a": {
+            "type": "int",
+            "min": -9,
+            "max": 9,
+            "exclude": [
+              0
+            ]
+          },
+          "b": {
+            "type": "int",
+            "min": -12,
+            "max": 12,
+            "exclude": [
+              0
+            ]
+          }
+        },
+        "derived": {
+          "ans": "a+b"
+        },
+        "constraints": [
+          "abs(ans) <= 10"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_4F_ten-percent",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.4F"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.4F:gen-ten-percent",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.4F",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "What percent of the way from $0$ to $1$ is the point?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "numberLine",
+          "min": 0,
+          "max": 1,
+          "step": "{{step}}",
+          "endsOnly": true,
+          "points": [
+            {
+              "value": "{{v}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent",
+          "inputProfile": "number",
+          "expected": "{{pct}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Find what percent one part is.",
+        "reasoning": [
+          "There are ${{den}}$ equal parts, and $100\\div{{den}}={{one}}$.",
+          "From $0$ to the point is ${{n}}\\times{{one}}={{pct}}$ percent."
+        ],
+        "answerSummary": "${{pct}}$ percent"
+      },
+      "attemptFeedback": [
+        "Count the equal parts, not the marks."
+      ],
+      "supportHints": [
+        "How many equal parts are there from $0$ to $1$? What percent is each one?"
+      ],
+      "generator": {
+        "parameters": {
+          "den": {
+            "type": "choice",
+            "values": [
+              4,
+              5,
+              10,
+              20
+            ]
+          },
+          "n": {
+            "type": "int",
+            "min": 1,
+            "max": 19
+          }
+        },
+        "derived": {
+          "step": "1/den",
+          "v": "n/den",
+          "one": "100/den",
+          "pct": "n*100/den"
+        },
+        "constraints": [
+          "n < den",
+          "n != pct"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_4E_ratio-to-percent",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.4E"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.4E:gen-ratio-to-percent",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.4E",
+      "taskType": "application",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The large square is cut into $100$ equal squares. What percent is shaded?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "shadedGrid",
+          "across": 10,
+          "down": 10,
+          "shaded": "{{p}}"
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent",
+          "inputProfile": "number",
+          "expected": "{{p}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Percent means how many out of $100$.",
+        "reasoning": [
+          "Each full row is $10$ squares. ${{p}}$ squares are shaded.",
+          "${{p}}$ out of $100$ is ${{p}}$ percent."
+        ],
+        "answerSummary": "${{p}}$ percent"
+      },
+      "attemptFeedback": [
+        "Count the shaded squares, not the white ones."
+      ],
+      "supportHints": [
+        "A full row is $10$ squares. How many are shaded in all?"
+      ],
+      "generator": {
+        "parameters": {
+          "p": {
+            "type": "int",
+            "min": 2,
+            "max": 99,
+            "exclude": [
+              10,
+              50
+            ]
+          }
+        },
+        "derived": {
+          "dec": "p/100",
+          "rest": "100-p"
+        },
+        "constraints": [
+          "p%10 != 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_4E_ratio-to-decimal",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.4E"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.4E:gen-ratio-to-decimal",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.4E",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The large square is cut into $100$ equal squares. What decimal shows how much is shaded?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "shadedGrid",
+          "across": 10,
+          "down": 10,
+          "shaded": "{{p}}"
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Decimal",
+          "inputProfile": "number",
+          "expected": "{{dec}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Each small square is one hundredth.",
+        "reasoning": [
+          "Each full row is $10$ squares. ${{p}}$ squares are shaded.",
+          "${{p}}\\div100={{dec}}$."
+        ],
+        "answerSummary": "${{dec}}$"
+      },
+      "attemptFeedback": [
+        "The large square is $1$, so the decimal is less than $1$."
+      ],
+      "supportHints": [
+        "How many hundredths are shaded?"
+      ],
+      "generator": {
+        "parameters": {
+          "p": {
+            "type": "int",
+            "min": 2,
+            "max": 99,
+            "exclude": [
+              10,
+              50
+            ]
+          }
+        },
+        "derived": {
+          "dec": "p/100",
+          "rest": "100-p"
+        },
+        "constraints": [
+          "p%10 != 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_4F_one-percent",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.4F"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.4F:gen-one-percent",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.4F",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each small square is $1$ percent of the large square. What percent is shaded?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "shadedGrid",
+          "across": 10,
+          "down": 10,
+          "shaded": "{{p}}"
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent",
+          "inputProfile": "number",
+          "expected": "{{p}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Count one percent for each shaded square.",
+        "reasoning": [
+          "Each full row is $10$ squares. ${{p}}$ squares are shaded.",
+          "Each one is $1$ percent, so ${{p}}$ percent is shaded."
+        ],
+        "answerSummary": "${{p}}$ percent"
+      },
+      "attemptFeedback": [
+        "Count the shaded squares, not the white ones."
+      ],
+      "supportHints": [
+        "A full row is $10$ squares, so what percent is a full row?"
+      ],
+      "generator": {
+        "parameters": {
+          "p": {
+            "type": "int",
+            "min": 2,
+            "max": 99,
+            "exclude": [
+              10,
+              50
+            ]
+          }
+        },
+        "derived": {
+          "dec": "p/100",
+          "rest": "100-p"
+        },
+        "constraints": [
+          "p%10 != 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_5C_equal-part-count",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.5C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.5C:gen-equal-part-count",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.5C",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The large square is $1$ whole. Write the shaded part as a decimal.",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "shadedGrid",
+          "across": 10,
+          "down": 10,
+          "shaded": "{{p}}"
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Decimal",
+          "inputProfile": "number",
+          "expected": "{{dec}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The whole has $100$ equal parts, so each one is a hundredth.",
+        "reasoning": [
+          "Each full row is $10$ squares. ${{p}}$ squares are shaded.",
+          "${{p}}\\div100={{dec}}$."
+        ],
+        "answerSummary": "${{dec}}$"
+      },
+      "attemptFeedback": [
+        "Count hundredths, not tenths. There are $100$ small squares."
+      ],
+      "supportHints": [
+        "How many small squares make the whole? How many of them are shaded?"
+      ],
+      "generator": {
+        "parameters": {
+          "p": {
+            "type": "int",
+            "min": 2,
+            "max": 99,
+            "exclude": [
+              10,
+              50
+            ]
+          }
+        },
+        "derived": {
+          "dec": "p/100",
+          "rest": "100-p"
+        },
+        "constraints": [
+          "p%10 != 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_4F_seventy-five-percent",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.4F"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.4F:gen-seventy-five-percent",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.4F",
+      "taskType": "comparison",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The strip is cut into equal parts. What percent of the strip is shaded?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "shadedGrid",
+          "across": "{{parts}}",
+          "down": 1,
+          "shaded": "{{shaded}}"
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent",
+          "inputProfile": "number",
+          "expected": "{{pct}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Find what percent one part is.",
+        "reasoning": [
+          "There are ${{parts}}$ equal parts, and $100\\div{{parts}}={{one}}$.",
+          "The shaded part is ${{shaded}}\\times{{one}}={{pct}}$ percent."
+        ],
+        "answerSummary": "${{pct}}$ percent"
+      },
+      "attemptFeedback": [
+        "The number of shaded parts is not the percent."
+      ],
+      "supportHints": [
+        "How many equal parts are there? What percent is each one?"
+      ],
+      "generator": {
+        "parameters": {
+          "parts": {
+            "type": "choice",
+            "values": [
+              2,
+              4,
+              5,
+              10
+            ]
+          },
+          "shaded": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          }
+        },
+        "derived": {
+          "one": "100/parts",
+          "pct": "shaded*100/parts"
+        },
+        "constraints": [
+          "shaded < parts"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_3C_zero-pairs",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.3C"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.3C:gen-zero-pairs",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.3C",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each $+$ chip is $1$ and each $-$ chip is $-1$. What integer do the chips show?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "chips",
+          "positive": "{{pos}}",
+          "negative": "{{neg}}"
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Integer",
+          "inputProfile": "number",
+          "expected": "{{net}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "One $+$ chip and one $-$ chip make $0$.",
+        "reasoning": [
+          "There are ${{pos}}$ of $+$ and ${{neg}}$ of $-$.",
+          "${{pos}}-{{neg}}={{net}}$."
+        ],
+        "answerSummary": "${{net}}$"
+      },
+      "attemptFeedback": [
+        "Do not count all the chips. Take away the pairs that make $0$ first."
+      ],
+      "supportHints": [
+        "Cross out one $+$ with one $-$. What is left?"
+      ],
+      "generator": {
+        "parameters": {
+          "pos": {
+            "type": "int",
+            "min": 1,
+            "max": 10
+          },
+          "neg": {
+            "type": "int",
+            "min": 1,
+            "max": 10
+          }
+        },
+        "derived": {
+          "net": "pos-neg"
+        },
+        "constraints": [
+          "pos != neg"
+        ]
+      }
+    }
+  ]
+}

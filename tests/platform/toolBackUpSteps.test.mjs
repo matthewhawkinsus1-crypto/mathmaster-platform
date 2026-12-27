@@ -4,8 +4,8 @@
  * W7-5 decision 1). HELP-19 stopped showing the generic Yes/No step and no
  * question family reads these tools, so their inclusion students had no step.
  *
- * Over the real lessons (teacher-import-jsons and docs/assignments, each item
- * once): every Matrix Lab item and every 3D or three-variable Systems
+ * Over the real lessons (teacher-import-jsons, docs/assignments and our own
+ * test lessons, each item once): every Matrix Lab item and every 3D or three-variable Systems
  * Workspace item in a Warm-Up, Classwork or Practice now has a step written
  * for it; no step offers the item's own answer; and the right choice is not
  * always first.
@@ -33,6 +33,7 @@ import { backUpStepFor, backUpStepWritten } from '../../src/platform/supports/fe
 import { toolBackUpStep } from '../../src/platform/supports/feedback/toolBackUpSteps.js';
 import { DESCRIBE_VERDICTS } from '../../src/platform/supports/families/transformations.js';
 import { TRANSLATION_COVERAGE, loadLanguagePack, translateWithPack } from '../../src/platform/language/translationProviders.js';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -44,6 +45,7 @@ const realItems = () => {
   const imports = join(ROOT, 'teacher-import-jsons');
   readdirSync(imports).forEach((folder) => readdirSync(join(imports, folder)).filter((name) => name.endsWith('.json')).forEach((name) => files.push(join(imports, folder, name))));
   readdirSync(join(ROOT, 'docs/assignments')).filter((name) => name.endsWith('.json')).forEach((name) => files.push(join(ROOT, 'docs/assignments', name)));
+  testLessonFiles().forEach((file) => files.push(join(ROOT, file)));
   const seen = new Set();
   files.forEach((file) => {
     let compiled;

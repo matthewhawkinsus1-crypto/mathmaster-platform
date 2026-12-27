@@ -1,0 +1,40 @@
+/*
+ * The `teachingSettings` callable for the harness: the server's own store
+ * (functions/shared/teachingSettingsStore.mjs) over the harness's documents.
+ * Refusals carry the codes the deployed callable gives.
+ */
+import { listTeachingSettingsChanges, openTeachingSettings, saveTeachingSettings, undoTeachingSettings } from '../../../functions/shared/teachingSettingsStore.mjs';
+import { harnessStore } from './fakeFirestore.js';
+import { TEACHER_EMAIL } from './fixture.js';
+
+const snapshot = (path) => { const data = harnessStore.get(path); return { id: path.split('/').pop(), exists: Boolean(data), data: () => data }; };
+const documentAt = (path) => ({ id: path.split('/').pop(), path, get: async () => snapshot(path), collection: (name) => collectionAt(`${path}/${name}`) });
+// Only what the store asks of a list: one equality, or the newest first, so many.
+const collectionAt = (path) => ({
+  doc: (id) => documentAt(`${path}/${id}`),
+  where: (field, _is, value) => ({ get: async () => ({ docs: harnessStore.paths(`${path}/`).filter((at) => at.split('/').length === 2).map(snapshot).filter((entry) => entry.data()[field] === value) }) }),
+  orderBy: (field) => ({
+    limit: (count) => ({
+      get: async () => ({
+        docs: harnessStore.paths(`${path}/`).map(snapshot).sort((a, b) => b.data()[field] - a.data()[field]).slice(0, count),
+      }),
+    }),
+  }),
+});
+const db = {
+  collection: collectionAt,
+  runTransaction: (work) => work({
+    get: (ref) => ref.get(),
+    set: (ref, data) => harnessStore.set(ref.path, data),
+    update: (ref, data) => harnessStore.update(ref.path, data),
+  }),
+};
+
+export const teachingSettings = async ({ action, ...given } = {}) => {
+  const act = { open: openTeachingSettings, changes: listTeachingSettingsChanges, save: saveTeachingSettings, undo: undoTeachingSettings }[action];
+  try {
+    return await act(db, { ...given, teacher: { email: TEACHER_EMAIL } });
+  } catch (error) {
+    throw error?.name === 'TeachingSettingsError' ? Object.assign(new Error(error.message), { code: `functions/${error.code}` }) : error;
+  }
+};

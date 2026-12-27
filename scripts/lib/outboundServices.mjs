@@ -72,6 +72,14 @@ export const SERVICE_CATALOGUE = Object.freeze([
     sdk: [],
   },
   {
+    id: 'anthropic',
+    name: 'Anthropic API (Claude)',
+    kind: 'receivesData',
+    purpose: 'NOT IN USE: built, and switched off by two locks. Switched on, it answers every AI request a teacher makes, in place of OpenAI and Gemini.',
+    hosts: ['api.anthropic.com'],
+    sdk: ['@anthropic-ai/sdk'],
+  },
+  {
     id: 'openai',
     name: 'OpenAI API',
     kind: 'receivesData',

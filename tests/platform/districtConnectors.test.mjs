@@ -163,8 +163,8 @@ test('a feature\'s screens exist only when its switch is on AND the district\'s 
   assert.match(registry.districtProblems(madeUp).join(' '), /features\.attendanceMirror is on, but the gradebook connector "made-up-sis" does not support it/);
   for (const feature of DISTRICT_FEATURE_IDS) {
     assert.equal(registry.featureAvailable(feature, districtWith({})), false, `${feature} is hidden for a district with nothing`);
-    // recommendations is off for every district until the owner turns it on (districtProfile.test.mjs pins it).
-    assert.equal(registry.featureAvailable(feature, teams), feature !== 'recommendations', `${feature} stays for the current district`);
+    // recommendations and studentGoals are off for every district until the owner turns them on (districtProfile.test.mjs pins it).
+    assert.equal(registry.featureAvailable(feature, teams), !['recommendations', 'studentGoals'].includes(feature), `${feature} stays for the current district`);
   }
   assert.throws(() => registry.featureAvailable('gradebookSink', teams), /Unknown feature switch/);
 });

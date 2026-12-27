@@ -74,7 +74,7 @@ test('on the live screens the hub loads this class\'s progress on request instea
   assert.match(hub, /hasGradeRecords\s*\?\s*classGradeProgress\(\{ assignment, roster, hasGradeRecords, nameOf(, hasPracticePass)? \}\)\s*:\s*fetched\?\.students\s*\?\s*classGradeProgress\(\{ assignment, roster: fetched\.students, hasGradeRecords: true, nameOf(, hasPracticePass)? \}\)\s*:\s*null/);
   // …it offers to load them, and says how fresh they are once loaded.
   assert.match(hub, /onClick=\{loadGrades\}/);
-  assert.match(hub, /const students = await onLoadClassGrades\(key\);/);
+  assert.match(hub, /const \{ students, notOpened \} = await onLoadClassGrades\(key\);/);
   assert.match(hub, /As of \{clock\(fetched\.at\)\}/);
 });
 

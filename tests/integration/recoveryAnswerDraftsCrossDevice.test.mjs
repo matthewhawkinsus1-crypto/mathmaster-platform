@@ -41,12 +41,14 @@ import {
   recoveryAnswerKey,
   recoveryDraftDocumentId,
 } from '../../src/platform/recovery/recoveryAnswerDrafts.js';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 
 const P = 'rad-';
-const TEACHER = 'rad.teacher@desotoisd.org';
+const TEACHER = 'rad.teacher@example.com';
 const CLASS = `${P}class`;
 const DAY = 86_400_000;
 const NOW = Date.now();
@@ -191,7 +193,8 @@ const cleanup = async () => {
 
 before(async () => {
   await cleanup();
-  await db.collection('classes').doc(CLASS).set({ name: 'Recovery drafts — Period 3', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Recovery drafts — Period 3', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
   await db.collection('assignments').doc(ASSIGNMENT.id).set(assignmentDoc(ASSIGNMENT));
   for (const studentId of STUDENTS) {
     // eslint-disable-next-line no-await-in-loop

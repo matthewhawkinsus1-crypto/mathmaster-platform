@@ -4,9 +4,10 @@ import {
   storedAssignmentToV5,
 } from '../contract/storedAssignmentV5.js';
 import { buildAssignmentV5PreflightModel } from '../preflight/assignmentV5PreflightModel.js';
+// The test of a collapsed question is the server's own: the repair runs there (repairCollapsedQuestions).
+import { isCollapsedWorkflowCopy } from '../../../functions/shared/collapsedQuestionRepair.mjs';
 
 const clean = (value) => String(value ?? '').trim();
-const isObject = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 
 const sameJson = (left, right) => JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
 
@@ -18,28 +19,6 @@ const isUnassignedLibraryRecord = (assignment = {}) => (
 const orderedQuestionIds = (assignment = {}) => (
   getStoredAssignmentQuestions(assignment).map((question) => clean(question?.questionId))
 );
-
-const isCollapsedWorkflowCopy = (targetQuestion = {}, sourceQuestion = {}) => {
-  const targetId = clean(targetQuestion.questionId);
-  const sourceId = clean(sourceQuestion.questionId);
-  if (!targetId || targetId !== sourceId) return false;
-  if (!Array.isArray(sourceQuestion.workflow) || sourceQuestion.workflow.length < 2) return false;
-  if (Array.isArray(targetQuestion.workflow) && targetQuestion.workflow.length > 0) return false;
-  if (!sameJson(targetQuestion.studentActions || [], sourceQuestion.studentActions || [])) return false;
-  if (clean(targetQuestion.prompt) !== clean(sourceQuestion.prompt)) return false;
-
-  // This is the exact V5 self-round-trip failure that used to collapse a
-  // composed function workflow into the legacy free-plot renderer. Keep the
-  // detector narrow so a deliberate teacher rewrite can never be "repaired"
-  // merely because another library question happens to share an id.
-  return targetQuestion.type === 'functionGraph'
-    && sourceQuestion.type === 'functionGraph'
-    && targetQuestion.studentChoosesX === true
-    && isObject(targetQuestion.functionSpec)
-    && clean(targetQuestion.functionSpec.type).toLowerCase() === 'linear'
-    && Number(targetQuestion.functionSpec.m) === 1
-    && Number(targetQuestion.functionSpec.b) === 0;
-};
 
 export const prepareStoredAssignmentForReuse = (assignment, { resetAssignmentKey = true } = {}) => {
   const canonicalV5 = storedAssignmentToV5(assignment, { resetAssignmentKey });

@@ -13,6 +13,12 @@ const MAX_OUTPUT_TOKENS = 30000;
 // platform killing the whole invocation before any error can be recorded.
 const DEFAULT_PROVIDER_TIMEOUT_MS = 280000;
 
+// What a teacher reads when the AI cannot run. How to set a key is for the
+// administrator: `details.secret` names the key in the log, and the AI self-test says how
+// (src/components/admin/AssignmentAiHealth.jsx).
+const AI_NOT_SET_UP_MESSAGE = "MathMaster's built-in AI is not set up yet. Ask your MathMaster administrator to set it up.";
+const AI_KEY_REFUSED_MESSAGE = "MathMaster's built-in AI could not sign in to its provider and needs administrator attention.";
+
 class AssignmentAiError extends Error {
   constructor(code, message, { status = null, details = null } = {}) {
     super(message);
@@ -107,6 +113,20 @@ function supportsReasoningEffort(model) {
   return /^(gpt-5|o[1-4])/i.test(String(model || "").trim());
 }
 
+/** The two texts every request is made of, whichever company it goes to: MathMaster's instructions and the checked prompt. */
+function assignmentRequestText({ prompt, mode = "assignment" }) {
+  return {
+    prompt: cleanPrompt(prompt),
+    instructions: [
+      "You are MathMaster's internal assignment-authoring model.",
+      "Follow the supplied MathMaster contract exactly.",
+      responseMode(mode).instruction,
+      "Do not include Markdown fences, commentary, or alternative versions.",
+      "MathMaster will independently validate instructional scope, grading, interactions, supports, differentiation, PDF fidelity, and assessment fidelity before publication.",
+    ].join(" "),
+  };
+}
+
 function buildOpenAiAssignmentRequest({
   prompt,
   model = DEFAULT_ASSIGNMENT_MODEL,
@@ -114,7 +134,7 @@ function buildOpenAiAssignmentRequest({
   reasoningEffort = "medium",
   maxOutputTokens = MAX_OUTPUT_TOKENS,
 } = {}) {
-  const clean = cleanPrompt(prompt);
+  const { prompt: clean, instructions } = assignmentRequestText({ prompt, mode });
   const selectedModel = String(model || DEFAULT_ASSIGNMENT_MODEL).trim() || DEFAULT_ASSIGNMENT_MODEL;
   const selectedMode = responseMode(mode);
 
@@ -126,13 +146,7 @@ function buildOpenAiAssignmentRequest({
         content: [
           {
             type: "input_text",
-            text: [
-              "You are MathMaster's internal assignment-authoring model.",
-              "Follow the supplied MathMaster contract exactly.",
-              selectedMode.instruction,
-              "Do not include Markdown fences, commentary, or alternative versions.",
-              "MathMaster will independently validate instructional scope, grading, interactions, supports, differentiation, PDF fidelity, and assessment fidelity before publication.",
-            ].join(" "),
+            text: instructions,
           },
         ],
       },
@@ -316,7 +330,7 @@ async function requestOpenAi({
   httpsImpl = https,
 } = {}) {
   if (!String(apiKey || "").trim()) {
-    throw new AssignmentAiError("failed-precondition", "MathMaster AI authoring is not configured yet.");
+    throw new AssignmentAiError("failed-precondition", AI_NOT_SET_UP_MESSAGE, { details: { secret: "OPENAI_API_KEY" } });
   }
 
   const serializedBody = JSON.stringify(requestBody);
@@ -384,8 +398,8 @@ async function requestOpenAi({
     if (response.status === 401 || response.status === 403) {
       throw new AssignmentAiError(
         "failed-precondition",
-        "MathMaster's AI service credential was rejected by OpenAI. The OPENAI_API_KEY secret needs administrator attention.",
-        { status: response.status, details },
+        AI_KEY_REFUSED_MESSAGE,
+        { status: response.status, details: { ...details, secret: "OPENAI_API_KEY" } },
       );
     }
     if (response.status === 404 || /does not exist|do not have access/i.test(message)) {
@@ -477,15 +491,6 @@ async function callOpenAiAssignmentAuthor({
     );
   }
 
-  const parsed = parseFirstJsonObject(responseText);
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new AssignmentAiError(
-      "internal",
-      "The AI returned malformed JSON. MathMaster did not accept it.",
-      { details: { ...diagnostics, responseCharacters: responseText.length } },
-    );
-  }
-
   const common = {
     model: String(payload.model || model || DEFAULT_ASSIGNMENT_MODEL),
     responseId: payload.id || null,
@@ -498,6 +503,22 @@ async function callOpenAiAssignmentAuthor({
       : null,
     diagnostics,
   };
+
+  return acceptAssignmentAnswer({ responseText, common, mode, prompt, ccmrEnrichment });
+}
+
+// What MathMaster accepts as an answer, whichever company's AI wrote it: one question, or one whole assignment with the
+// notes that were asked for. Anything else is refused and nothing is saved.
+function acceptAssignmentAnswer({ responseText, common, mode, prompt, ccmrEnrichment = false }) {
+  const { diagnostics } = common;
+  const parsed = parseFirstJsonObject(responseText);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new AssignmentAiError(
+      "internal",
+      "The AI returned malformed JSON. MathMaster did not accept it.",
+      { details: { ...diagnostics, responseCharacters: responseText.length } },
+    );
+  }
 
   if (mode === "question") {
     const question = parsed.replacementQuestion && typeof parsed.replacementQuestion === "object" && !Array.isArray(parsed.replacementQuestion)
@@ -583,7 +604,11 @@ async function probeAssignmentAiProvider({
 }
 
 module.exports = {
+  AI_KEY_REFUSED_MESSAGE,
+  AI_NOT_SET_UP_MESSAGE,
   AssignmentAiError,
+  acceptAssignmentAnswer,
+  assignmentRequestText,
   DEFAULT_ASSIGNMENT_MODEL,
   DEFAULT_PROVIDER_TIMEOUT_MS,
   MAX_PROMPT_CHARS,
@@ -600,4 +625,5 @@ module.exports = {
   postJsonWithNativeHttps,
   callOpenAiAssignmentAuthor,
   probeAssignmentAiProvider,
+  requestOpenAi,
 };

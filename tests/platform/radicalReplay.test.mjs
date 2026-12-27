@@ -527,7 +527,7 @@ test('the player draws a radical move, a rejected candidate and Show how', async
     assert.match(source, /setPosition\(shownHowSlideIndex\(example, slide\.subSkill\?\.skill\)\)/);
     // Still only React and its slides: the replay runs in the question's chunk.
     const imports = [...source.matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
-    assert.deepEqual(imports, ['react', './exampleSlides.js']);
+    assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
     assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
   } finally {
     await server.close();

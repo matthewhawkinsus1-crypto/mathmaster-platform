@@ -87,6 +87,8 @@ import { sameSet as sameRelationSet } from './toolMath/relationMapping/relationS
 // Which tool a question names is answered by the names alone (pathToolIds.mjs),
 // so a screen that only needs the answer does not load these graders.
 import { PATH_TOOL_ALIASES, resolvePathToolId } from './pathToolIds.mjs';
+import { PLACE_A_POINT } from './placePointSwitch.mjs';
+import { gradePlacedPoints, placePointFault, placePointKey, publicPlacePoint } from './toolMath/intervalNumberLine/placePoint.mjs';
 
 export { resolvePathToolId };
 
@@ -320,6 +322,9 @@ const listedIntervalsAsUnion = (value) => {
   const joined = text.replace(INTERVAL_LIST_JOIN, '$1∪');
   return joined === text ? value : joined;
 };
+
+/** What a typed analysis answer is compared at: the typed boxes' own 1e-6 (Q30e). */
+export const TYPED_ANALYSIS_TOLERANCE = 1e-6;
 
 export const pathAnalysisTextMatches = (
   studentText,
@@ -886,10 +891,14 @@ const CONTRACTS = {
     // ("Solve 4x − 1 > 15 and graph the solution") it is the solved form —
     // `x > 4`, the graph and the interval both. The tool never renders it; a
     // relation the student must read is in the prompt.
-    sanitizePublicQuestion: (question) => pick(question, [
+    sanitizePublicQuestion: (question) => ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question.mode === 'placePoint' ? {
+      ...pick(question, ['prompt', 'context']), ...publicPlacePoint(question),
+    } : pick(question, [
       'prompt', 'min', 'max', 'step', 'ask', 'variable', 'context',
-    ]),
-    buildPrivateGradingDefinition: (question) => ({
+    ])),
+    buildPrivateGradingDefinition: (question) => ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question.mode === 'placePoint' ? {
+      mode: 'placePoint', fault: placePointFault(question), ...placePointKey(question),
+    } : {
       intervals: normalizePathIntervals(question.expectedIntervals ?? question.intervals),
       notation: question.expectedNotation ?? question.answer ?? null,
       inequality: question.expectedInequality ?? null,
@@ -897,11 +906,17 @@ const CONTRACTS = {
       tolerance: Number(question.numericTolerance ?? 1e-6),
     }),
     validateStudentResponse: (raw) => (
-      raw && (Array.isArray(raw.intervals) || typeof raw.notation === 'string')
+      (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && Array.isArray(raw?.points)
+        ? valid()
+        : raw && (Array.isArray(raw.intervals) || typeof raw.notation === 'string')
         ? valid()
         : invalid('A number-line response needs the intervals the student graphed and the notation the question asked for.')
     ),
     gradeStudentResponse: (definition, raw) => {
+      if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && definition.mode === 'placePoint') {
+        const points = gradePlacedPoints(definition, raw).map(({ label, isCorrect }) => ({ id: `point-${label}`, isCorrect }));
+        return graded(points.length > 0 && points.every((part) => part.isCorrect), points);
+      }
       const parts = [];
       if (definition.ask.includes('graph')) {
         // An empty key cannot mark anything correct: with nothing to compare
@@ -940,11 +955,20 @@ const CONTRACTS = {
   stepAlgebra: {
     serverGradingVersion: 2,
     responseShape: 'finalEquationOrRelation',
-    sanitizePublicQuestion: (question) => pick(question, [
-      'prompt', 'equationLatex', 'equation', 'variable', 'objective', 'targetForm',
-      'workspaceDifficulty', 'supportLevel', 'allowedOperations', 'context', 'graph',
-      'challengeFamily', 'difficultyBand', 'solutionDepth', 'operationTags', 'complexityTags',
-    ]),
+    sanitizePublicQuestion: (question) => ({
+      ...pick(question, [
+        'prompt', 'equationLatex', 'equation', 'variable', 'objective', 'targetForm',
+        'workspaceDifficulty', 'supportLevel', 'allowedOperations', 'context', 'graph',
+        'challengeFamily', 'difficultyBand', 'solutionDepth', 'operationTags', 'complexityTags',
+      ]),
+      // A Solver Race round is finished the moment the variable is isolated and
+      // right (Live Challenge sends it by itself then), so its question tells
+      // the relation workspace to ask for no graph, interval notation or
+      // candidate check: stages the round's grade never reads. Only a Solver
+      // Race question (the only one with a `solverGrader`, solverRace.mjs) passes
+      // these two fields; every other question's payload is exactly as before.
+      ...(question?.solverGrader ? pick(question, ['representSolution', 'verifyCandidates']) : {}),
+    }),
     buildPrivateGradingDefinition: (question) => ({
       expected: question.answer ?? question.solution ?? question.expected ?? null,
       accepted: list(question.acceptedAnswers),
@@ -1121,10 +1145,16 @@ const CONTRACTS = {
         const candidates = part.accepted.length ? part.accepted : part.expected;
         parts.push({
           id: part.id,
+          // A TYPED answer (a slope, an axis, an intercept, a domain) is
+          // compared as every typed box is, not at the plotting tolerance:
+          // 0.28 is how near a dragged point must land, and it let 4.25 pass
+          // for a slope of 4 on 24 Path questions (Q30e; the owner,
+          // 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md B8).
+          // Plotted points and point selections keep definition.tolerance.
           isCorrect: pathAnalysisTextMatches(given, candidates, {
             kind: part.kind,
             notation: part.notation,
-            tolerance: definition.tolerance,
+            tolerance: TYPED_ANALYSIS_TOLERANCE,
           }),
         });
       });
@@ -1408,6 +1438,7 @@ export const hasGradableDefinition = (toolId, definition) => {
     case 'relationMapping':
       return definition.arrows.length > 0;
     case 'intervalNumberLine':
+      if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && definition.mode === 'placePoint') return definition.fault === null;
       return definition.intervals.length > 0 || definition.notation != null;
     case 'stepAlgebra':
       // Symbolic prompts need marking this server cannot do fairly.

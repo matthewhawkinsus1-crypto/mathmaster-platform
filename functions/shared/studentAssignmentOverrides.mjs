@@ -63,6 +63,7 @@
  * Pure: no Firestore, no clock. The callables, the migration, the absorber
  * trigger, the browser and the tests all read this one definition.
  */
+import { currentTeacherEmail } from './authorizationContext.mjs';
 import { parseInstant } from './instructionalCalendar.mjs';
 
 export const STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION = 'studentAssignmentOverrides';
@@ -658,12 +659,12 @@ const uniqueEmails = (values) => [...new Set(list(values).map(cleanEmail).filter
 
 /**
  * The authorization context for a record (authorizationContext.mjs fields):
- * the student's class and teacher of record now, plus the teacher who was
- * accountable when the record was first written.
+ * the student's class and their current teacher, who alone may read it. The
+ * teacher when the record was first written is kept as history.
  */
 export const overrideAuthorizationContext = ({ existing = null, studentId, classRecord = null, student = null } = {}) => {
   const classId = clean(classRecord?.classId ?? student?.classId) || null;
-  const teacher = cleanEmail(classRecord?.teacherOfRecord ?? student?.assignedTeacherEmail) || null;
+  const teacher = currentTeacherEmail({ student, classRecord });
   const originTeacherEmail = existing?.originTeacherEmail !== undefined ? (existing.originTeacherEmail || null) : teacher;
   const originClassId = existing?.originClassId !== undefined ? (existing.originClassId || null) : classId;
   return {
@@ -671,7 +672,7 @@ export const overrideAuthorizationContext = ({ existing = null, studentId, class
     classId,
     originClassId,
     originTeacherEmail,
-    authorizedTeacherEmails: uniqueEmails([originTeacherEmail, teacher]),
+    authorizedTeacherEmails: uniqueEmails([teacher]),
   };
 };
 

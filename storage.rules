@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// CLOUD STORAGE: NO BROWSER READS OR WRITES ANYTHING.
+//
+// Patch C of the AI lesson import (docs/plans/2026-12-19-lesson-import-storage-rules.md). MathMaster's own code
+// reaches Cloud Storage only from the server (the Admin SDK, which these rules do not govern) and through signed URLs
+// the server hands out (which they do not govern either: lessonImports/{district}/{import id}/lesson.pdf, one PUT,
+// ten minutes). No page of the app uses the browser's Storage SDK. So a browser, signed in or not, any role, any
+// district, may not read, write, list or delete any object in the bucket. A rule that said "allow" for anything, for
+// any path, for anyone, would be a way into a teacher's uploaded lesson from outside the district's own functions.
+//
+// THIS FILE TAKES EFFECT ONLY WHEN THE OWNER DEPLOYS IT (`firebase deploy --only storage`), and it REPLACES the
+// bucket's current rules, which this repository does not hold. The switch aiLessonImport must not go on in any district
+// until this is deployed.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

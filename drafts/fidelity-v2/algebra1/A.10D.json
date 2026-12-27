@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10D:v2-distribute-monomial",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.10D",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Use the distributive property to rewrite ${{k}}x({{a}}x^2{{b|signed}}x{{c|signed}})$ as a fully expanded polynomial.",
+      "prompt": "Use the distributive property to rewrite ${{k|coef}}x({{a|coef}}x^2{{b|xterm}}{{c|term}})$ as a fully expanded polynomial.",
       "responseFields": [
         {
           "id": "answer",
@@ -32,10 +32,10 @@
       "solutionReview": {
         "headline": "Distribute to every term inside the parentheses.",
         "reasoning": [
-          "Multiply ${{k}}x$ by each of the three terms.",
+          "Multiply ${{k|coef}}x$ by each of the three terms.",
           "Combine the coefficient products and add one to each power of $x$."
         ],
-        "answerSummary": "${{A}}x^3{{B|signed}}x^2{{C|signed}}x$"
+        "answerSummary": "${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$"
       },
       "attemptFeedback": [
         "The outside factor must multiply all three terms."
@@ -76,7 +76,10 @@
           "A": "k*a",
           "B": "k*b",
           "C": "k*c"
-        }
+        },
+        "constraints": [
+          "B!=0"
+        ]
       }
     },
     {
@@ -87,7 +90,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10D:v2-factor-gcf",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -96,7 +99,7 @@
       "assessedConstruct": "A.10D",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "Rewrite ${{A}}x^3{{B|signed}}x^2{{C|signed}}x$ by factoring out the common monomial ${{g}}x$.",
+      "prompt": "Rewrite ${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$ by factoring out the common monomial ${{g|coef}}x$.",
       "responseFields": [
         {
           "id": "answer",
@@ -108,10 +111,10 @@
       "solutionReview": {
         "headline": "Factoring reverses distribution.",
         "reasoning": [
-          "Every term contains ${{g}}x$.",
-          "Divide each term by ${{g}}x$ to form the polynomial inside the parentheses."
+          "Every term contains ${{g|coef}}x$.",
+          "Divide each term by ${{g|coef}}x$ to form the polynomial inside the parentheses."
         ],
-        "answerSummary": "${{g}}x({{a}}x^2{{b|signed}}x{{c|signed}})$"
+        "answerSummary": "${{g|coef}}x({{a|coef}}x^2{{b|xterm}}{{c|term}})$"
       },
       "attemptFeedback": [
         "Factor the specified common coefficient and common power of $x$ from every term."
@@ -152,7 +155,10 @@
           "A": "g*a",
           "B": "g*b",
           "C": "g*c"
-        }
+        },
+        "constraints": [
+          "B!=0"
+        ]
       }
     },
     {
@@ -163,7 +169,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10D:v2-area-distribute",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -172,7 +178,7 @@
       "assessedConstruct": "A.10D",
       "taskType": "application",
       "representation": "context",
-      "prompt": "A rectangle has width ${{k}}x$ and length ${{a}}x{{b|signed}}$. Use distribution to write its area as a fully expanded polynomial.",
+      "prompt": "A rectangle has width ${{k|coef}}x$ and length ${{a|coef}}x{{b|term}}$. Use distribution to write its area as a fully expanded polynomial.",
       "responseFields": [
         {
           "id": "answer",
@@ -184,10 +190,10 @@
       "solutionReview": {
         "headline": "Area multiplies the two side expressions.",
         "reasoning": [
-          "Compute $({{k}}x)({{a}}x{{b|signed}})$.",
-          "Distribute ${{k}}x$ to both terms to obtain the full area polynomial."
+          "Compute $({{k|coef}}x)({{a|coef}}x{{b|term}})$.",
+          "Distribute ${{k|coef}}x$ to both terms to obtain the full area polynomial."
         ],
-        "answerSummary": "${{A}}x^2{{B|signed}}x$"
+        "answerSummary": "${{A|coef}}x^2{{B|xterm}}$"
       },
       "attemptFeedback": [
         "Write width × length, then distribute to every term in the length."
@@ -227,7 +233,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10D:v2-error-missed-term",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -236,7 +242,7 @@
       "assessedConstruct": "A.10D",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student rewrites ${{k}}x({{a}}x^2{{b|signed}}x{{c|signed}})$ as ${{A}}x^3{{B|signed}}x^2{{c|signed}}$. Correct the student's rewrite by giving the complete expanded polynomial.",
+      "prompt": "A student rewrites ${{k|coef}}x({{a|coef}}x^2{{b|xterm}}{{c|term}})$ as ${{A|coef}}x^3{{B|xterm}}^2{{c|term}}$. Correct the student's rewrite by giving the complete expanded polynomial.",
       "responseFields": [
         {
           "id": "answer",
@@ -248,10 +254,10 @@
       "solutionReview": {
         "headline": "The student failed to distribute to the constant term.",
         "reasoning": [
-          "The first two products are shown, but {{c}} must also be multiplied by ${{k}}x$.",
-          "That last product is ${{C}}x$, so it belongs in the expanded polynomial."
+          "The first two products are shown, but {{c}} must also be multiplied by ${{k|coef}}x$.",
+          "That last product is ${{C|coef}}x$, so it belongs in the expanded polynomial."
         ],
-        "answerSummary": "${{A}}x^3{{B|signed}}x^2{{C|signed}}x$"
+        "answerSummary": "${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$"
       },
       "attemptFeedback": [
         "Find the term inside the parentheses that was not multiplied by the outside factor."
@@ -289,7 +295,10 @@
           "A": "k*a",
           "B": "k*b",
           "C": "k*c"
-        }
+        },
+        "constraints": [
+          "B!=0"
+        ]
       }
     },
     {
@@ -300,7 +309,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.10D:v2-reverse-factor-from-expanded",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -309,7 +318,7 @@
       "assessedConstruct": "A.10D",
       "taskType": "reverseReasoning",
       "representation": "verbal",
-      "prompt": "Rewrite ${{A}}x^3{{B|signed}}x^2{{C|signed}}x$ in the form ${{g}}x(ax^2+bx+c)$ by factoring out ${{g}}x$. Write the complete factored expression.",
+      "prompt": "Rewrite ${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$ in the form ${{g|coef}}x(ax^2+bx+c)$ by factoring out ${{g|coef}}x$. Write the complete factored expression.",
       "responseFields": [
         {
           "id": "answer",
@@ -324,13 +333,13 @@
       "solutionReview": {
         "headline": "Reverse distribution by identifying the shared monomial.",
         "reasoning": [
-          "Each term shares the exact factor ${{g}}x$.",
+          "Each term shares the exact factor ${{g|coef}}x$.",
           "Dividing the three terms by that factor gives the three terms inside the parentheses."
         ],
-        "answerSummary": "${{g}}x({{a}}x^2{{b|signed}}x{{c|signed}})$"
+        "answerSummary": "${{g|coef}}x({{a|coef}}x^2{{b|xterm}}{{c|term}})$"
       },
       "attemptFeedback": [
-        "Treat factoring as division of every term by the requested common factor."
+        "Multiply {{g}}x by every term inside. You should get every original term back."
       ],
       "supportHints": [
         "Your factored answer should distribute back to all three original terms."
@@ -368,7 +377,10 @@
           "A": "g*a",
           "B": "g*b",
           "C": "g*c"
-        }
+        },
+        "constraints": [
+          "B!=0"
+        ]
       },
       "variants": [
         {
@@ -382,7 +394,7 @@
           "difficultyBand": 2,
           "taskType": "representationTranslation",
           "representation": "symbolic",
-          "prompt": "Factor the common monomial {{g}}x from ${{A}}x^2+{{B}}x$ and write the complete equivalent factored expression.",
+          "prompt": "Factor the common monomial {{g|coef}}x from ${{A|coef}}x^2{{B|xterm}}$ and write the complete equivalent factored expression.",
           "responseFields": [
             {
               "id": "inside-x",
@@ -409,13 +421,13 @@
           "solutionReview": {
             "headline": "Divide each term by the common monomial to build the inside polynomial.",
             "reasoning": [
-              "${{A}}x^2/({{g}}x)={{a}}x$.",
-              "${{B}}x/({{g}}x)={{b}}$."
+              "${{A|coef}}x^2/({{g|coef}}x)={{a|coef}}x$.",
+              "${{B|coef}}x/({{g|coef}}x)={{b}}$."
             ],
-            "answerSummary": "${{g}}x({{a}}x+{{b}})$"
+            "answerSummary": "${{g|coef}}x({{a|coef}}x{{b|term}})$"
           },
           "attemptFeedback": [
-            "The GCF is removed from every term, not just the leading term."
+            "Multiply {{g}}x by every term inside. You should get every original term back."
           ],
           "supportHints": [
             "Divide coefficients and subtract one power of x."
@@ -444,7 +456,10 @@
             "derived": {
               "A": "g*a",
               "B": "g*b"
-            }
+            },
+            "constraints": [
+              "B!=0"
+            ]
           }
         },
         {
@@ -453,7 +468,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student claims ${{A}}x^3+{{B}}x^2+{{C}}x={{g}}x({{a}}x^2+{{b}}x+{{wrongC}})$. Check the claim by redistributing the proposed factorization, identify the incorrect inside constant, and write the correct factorization.",
+          "prompt": "A student claims ${{A|coef}}x^3+{{B|coef}}x^2{{C|xterm}}={{g|coef}}x({{a|coef}}x^2{{b|xterm}}{{wrongC|term}})$. Check the claim by redistributing the proposed factorization, identify the incorrect inside constant, and write the correct factorization.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -462,7 +477,7 @@
               "choices": [
                 {
                   "id": "wrong",
-                  "label": "No. The constant inside must be the original x-term coefficient divided by g."
+                  "label": "No. Divide the original x-term coefficient by {{g}} to get the constant inside."
                 },
                 {
                   "id": "correct",
@@ -497,15 +512,15 @@
             "headline": "Redistribution is a direct test of a proposed GCF factorization.",
             "reasoning": [
               "The inside constant must be {{C}}/{{g}}={{c}}.",
-              "Redistributing {{g}}x·{{c}} recovers the original x-term coefficient {{C}}."
+              "Redistributing {{g|coef}}x·{{c}} recovers the original x-term coefficient {{C}}."
             ],
             "answerSummary": "Correct factorization verified by redistribution."
           },
           "attemptFeedback": [
-            "Test the proposed factorization by multiplying the GCF back into every inside term."
+            "Multiply {{g}}x by every term inside. You should get every original term back."
           ],
           "supportHints": [
-            "The inside constant is C/g, not C."
+            "Multiply the outside factor by the last term inside. Do you get the original last term back?"
           ],
           "generator": {
             "parameters": {
@@ -538,7 +553,10 @@
               "B": "g*b",
               "C": "g*c",
               "wrongC": "C"
-            }
+            },
+            "constraints": [
+              "B!=0"
+            ]
           }
         },
         {
@@ -547,7 +565,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student factors ${{A}}x^3{{B|signed}}x^2{{C|signed}}x$ by ${{g}}x$ but writes ${{g}}x({{a}}x^2{{b|signed}}x{{C|signed}})$, leaving the original x-term coefficient inside instead of dividing it by the GCF. Diagnose the error, repair the inside constant, and verify the x-term coefficient after redistributing.",
+          "prompt": "A student factors ${{A|coef}}x^3{{B|xterm}}^2{{C|xterm}}$ by ${{g|coef}}x$ but writes ${{g|coef}}x({{a|coef}}x^2{{b|xterm}}{{C|term}})$, leaving the original x-term coefficient inside instead of dividing it by {{g}}x. Diagnose the error, repair the inside constant, and verify the x-term coefficient after redistributing.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -556,7 +574,7 @@
               "choices": [
                 {
                   "id": "divide-every-term",
-                  "label": "Divide every original term, including the x-term, by the common factor {{g}}x."
+                  "label": "Divide every original term, including the x-term, by the common factor {{g|coef}}x."
                 },
                 {
                   "id": "keep-last",
@@ -577,7 +595,7 @@
             },
             {
               "id": "redistributed-x-coefficient",
-              "label": "x-term coefficient after redistributing {{g}}x",
+              "label": "x-term coefficient after redistributing {{g|coef}}x",
               "inputProfile": "number",
               "expected": "{{C}}"
             },
@@ -594,14 +612,14 @@
           "solutionReview": {
             "headline": "Factoring reverses distribution for every term, not only the leading terms.",
             "reasoning": [
-              "Divide {{A}}x³, {{B}}x², and {{C}}x by the same factor {{g}}x.",
+              "Divide {{A|coef}}x³, {{B|coef}}x², and {{C|coef}}x by the same factor {{g|coef}}x.",
               "The final inside constant is {{C}}/{{g}}={{c}}.",
-              "Redistributing {{g}}x·{{c}} gives {{C}}x, so the repaired factorization recovers the original polynomial."
+              "Redistributing {{g|coef}}x·{{c}} gives {{C|coef}}x, so the repaired factorization recovers the original polynomial."
             ],
-            "answerSummary": "${{g}}x({{a}}x^2{{b|signed}}x{{c|signed}})$."
+            "answerSummary": "${{g|coef}}x({{a|coef}}x^2{{b|xterm}}{{c|term}})$."
           },
           "attemptFeedback": [
-            "A proposed GCF factorization is valid only if distributing it reproduces every original term."
+            "Multiply {{g}}x by every term inside. You should get every original term back."
           ],
           "supportHints": [
             "Divide each coefficient and subtract one x-power from each term."
@@ -639,7 +657,10 @@
               "A": "g*a",
               "B": "g*b",
               "C": "g*c"
-            }
+            },
+            "constraints": [
+              "B!=0"
+            ]
           }
         }
       ]

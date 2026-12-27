@@ -150,12 +150,15 @@ test('review: Live Challenge cannot lock in an unfinished or over-long entry, an
   assert.equal(liveChallengeEntryProblem('choice', 'B+'), '');
 
   const source = read('src/components/liveChallenge/LiveChallengeFieldQuestion.jsx');
-  assert.match(source, /const complete = readiness\.eligible\s+&& liveChallengeResponseComplete\(fields\.map\(\(field\) => \(\{ id: field\.id, kind: fieldKind\(field\) \}\)\), responses\);/);
+  // Each field also carries its form setting (answerForm; the owner's Q51 and
+  // Q52), so an entry not in the form is not locked in either.
+  assert.match(source, /const complete = readiness\.eligible\s+&& liveChallengeResponseComplete\(fields\.map\(\(field\) => \(\{ id: field\.id, kind: fieldKind\(field\), answerForm: field\.answerForm \}\)\), responses\);/);
   // Lock In and Enter both go through `complete`.
   assert.match(region(source, 'const submit = async () => {', 'setLockPressed(true)', 'the lock-in'), /if \(!complete \|\| disabled \|\| busy\) return;/);
   assert.match(source, /disabled=\{!complete \|\| disabled \|\| busy\} onClick=\{submit\}/);
-  for (const [box, kind] of [['function MathField(', 'math'], ['function TextField(', 'text']]) {
-    assert.ok(region(source, box, '\n}\n', box).includes(`<TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('${kind}', value)}`), `${box} draws the notice`);
+  // The math box passes its field, for its form setting (answerForm).
+  for (const [box, call] of [['function MathField(', "liveChallengeEntryProblem('math', value, field)"], ['function TextField(', "liveChallengeEntryProblem('text', value)"]]) {
+    assert.ok(region(source, box, '\n}\n', box).includes(`<TypedEntryNotice message={disabled ? '' : ${call}}`), `${box} draws the notice`);
   }
 });
 

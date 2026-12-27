@@ -17,6 +17,7 @@ import { getAssignmentLifecycle, getDOLState, getSectionVariantMode } from '../.
 import { buildSupportUsage } from '../../studentSupport';
 import { startPerformanceSpan } from '../../platform/performance/performanceTelemetry.js';
 import { createDurableAction, enqueueDurableAction } from '../../platform/performance/durableActionOutbox.js';
+import { deviceEntryForSkills } from '../../../functions/shared/heldResults.mjs';
 import { captureSectionAccessProof, normalizeStepWork } from '../../../functions/shared/submissionEnvelope.mjs';
 import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
 import { buildAttemptEvidenceEvent } from '../../platform/history/evidenceEvent.js';
@@ -173,6 +174,10 @@ export function createGradingControls(
     const gradingSpan = startPerformanceSpan('grading_ms', { flow: 'ordinary_assignment' });
     const currentAssignmentGrades = tracker[activeAssignmentId] || {};
     const outcome = applyAttempt(currentAssignmentGrades[currentQuestionIndex]);
+    // A held Quiz or Test answer says in its entry that it waits, so the skills on this page wait too.
+    if (globalThis.__HELD_RESULTS_WAIT__) {
+      outcome.record = deviceEntryForSkills({ assignment, questionIndex: currentQuestionIndex, record: outcome.record, previous: currentAssignmentGrades[currentQuestionIndex] });
+    }
     gradingSpan.finish({ status: 'graded' });
     const updatedTracker = {
       ...tracker,
@@ -437,6 +442,9 @@ export function createGradingControls(
     const currentAssignmentGrades = tracker[activeAssignmentId] || {};
     const priorRecord = normalizeQuestionRecord(currentAssignmentGrades[currentQuestionIndex]);
     const outcome = applyStep(priorRecord, stepCapturedAt);
+    if (globalThis.__HELD_RESULTS_WAIT__) {
+      outcome.record = deviceEntryForSkills({ assignment, questionIndex: currentQuestionIndex, record: outcome.record, previous: priorRecord });
+    }
     const updatedTracker = { ...tracker, [activeAssignmentId]: { ...currentAssignmentGrades, [currentQuestionIndex]: outcome.record } };
     const previousSupport = supportUsageByAssignment[activeAssignmentId] || { modified: false, accommodations: [], modifications: [] };
     const assignmentSupportUsage = {
@@ -551,10 +559,13 @@ export function createGradingControls(
       return;
     }
     const currentAssignmentGrades = tracker[activeAssignmentId] || {};
-    const replacement = requestReplacementQuestion(
+    let replacement = requestReplacementQuestion(
       currentAssignmentGrades[currentQuestionIndex],
       options,
     );
+    if (globalThis.__HELD_RESULTS_WAIT__) {
+      replacement = deviceEntryForSkills({ assignment: localAssignment, questionIndex: currentQuestionIndex, record: replacement, previous: currentAssignmentGrades[currentQuestionIndex] });
+    }
     const updatedTracker = {
       ...tracker,
       [activeAssignmentId]: {

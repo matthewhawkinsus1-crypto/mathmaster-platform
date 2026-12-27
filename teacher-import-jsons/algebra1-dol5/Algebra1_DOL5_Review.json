@@ -201,8 +201,7 @@
                 "f(x) = {{m|coef}}x {{b|signed}}",
                 "y = {{m|coef}}x {{b|signed}}"
               ],
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             }
           ],
           "hints": [
@@ -335,15 +334,13 @@
               "id": "line1",
               "label": "Line 1",
               "answer": "y = {{m1|coef}}x {{b1|term}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             },
             {
               "id": "line2",
               "label": "Line 2",
               "answer": "y = {{m2|coef}}x {{b2|term}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             }
           ],
           "hints": [
@@ -1018,7 +1015,8 @@
               "id": "x",
               "label": "x =",
               "answer": "{{xn}}/{{xd}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "answerForm": "fraction"
             }
           ],
           "hints": [
@@ -1099,7 +1097,8 @@
               "id": "slope",
               "label": "Slope",
               "answer": "{{sn}}/{{sd}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "answerForm": "fraction"
             }
           ],
           "hints": [
@@ -1646,15 +1645,13 @@
               "id": "line1",
               "label": "Line 1 (rises)",
               "answer": "y = {{m1|coef}}x {{b1|term}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             },
             {
               "id": "line2",
               "label": "Line 2 (falls)",
               "answer": "y = {{m2|coef}}x {{b2|term}}",
-              "inputProfile": "equation",
-              "equivalence": "polynomialRelation"
+              "inputProfile": "equation"
             }
           ],
           "hints": [
@@ -2016,7 +2013,8 @@
               "id": "x",
               "label": "x =",
               "answer": "{{xn}}/{{xd}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "answerForm": "fraction"
             }
           ],
           "hints": [
@@ -2463,7 +2461,8 @@
               "id": "slope",
               "label": "Slope",
               "answer": "{{sp}}/{{q}}",
-              "inputProfile": "number"
+              "inputProfile": "number",
+              "answerForm": "fraction"
             }
           ],
           "hints": [

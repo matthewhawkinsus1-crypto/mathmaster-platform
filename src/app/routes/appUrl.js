@@ -62,7 +62,7 @@ export const TEACHER_TABS = Object.freeze([
   // off the workspace shows Home for one of these (app/teacher/useNewTeacherView.js NEW_VIEW_ONLY_TEACHER_TABS).
   'rewards',
 ]);
-export const TEACHER_ADMIN_TABS = Object.freeze(['classes', 'accounts', 'ai', 'coverage', 'reset']);
+export const TEACHER_ADMIN_TABS = Object.freeze([...(globalThis.__YOUR_SCHOOL__ ? ['school'] : []), 'classes', 'accounts', 'ai', 'coverage', 'reset']);
 
 // A section of an assignment, as the workspace names it (activityRole).
 const SECTION_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;

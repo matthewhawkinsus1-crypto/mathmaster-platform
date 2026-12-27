@@ -3,9 +3,9 @@
  *
  * Moved verbatim from App.jsx. These are plain functions: no state, no effects, no hooks. App builds them on every render, as it did when they were written inline, and passes what they read by position (tests/platform/appSplitAssignmentRuntime.test.mjs holds the two sides to the same names in the same order). App owns the state and the refs they read and fill.
  */
-import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
-import { buildScratchpadWrites, normalizeScratchpadPages, scratchpadPageCount, scratchpadPageDocId } from '../../platform/student/scratchpadPages.js';
+import { buildScratchpadWrites, emptiedScratchpadPage, normalizeScratchpadPages, scratchpadPageCount, scratchpadPageDocId } from '../../platform/student/scratchpadPages.js';
 import { readCachedScratchpadPage, storeCachedScratchpad, touchCachedScratchpad } from '../../platform/student/practiceScratchpadCache.js';
 import { normalizeQuestionRecord } from '../../attemptPolicy';
 import { getAssignmentLifecycle } from '../../assignmentLifecycle';
@@ -150,10 +150,12 @@ export function createScratchpadControls(
         doc(db, 'grades', user.id, 'scratchpads', entry.docId),
         entry.data,
       )));
-      // A page that will not delete is a stale extra page, not lost work, so it
-      // must never fail the save the student is waiting on.
-      await Promise.all(deletes.map((id) => deleteDoc(
+      // A removed page is emptied, not deleted: a student may not delete one
+      // (emptiedScratchpadPage). One that will not empty is a stale extra page,
+      // not lost work, so it must never fail the save the student is waiting on.
+      await Promise.all(deletes.map((id) => setDoc(
         doc(db, 'grades', user.id, 'scratchpads', id),
+        emptiedScratchpadPage(compactRecord),
       ).catch(() => {})));
     } catch (error) {
       console.error('Could not save the student scratchpad:', error);

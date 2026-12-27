@@ -79,7 +79,7 @@ function RecoveryActionButton({ opportunity, onOpen }) {
  * Home: every open Recovery, above the assignment lists, each with its next
  * step. Shown only while there is something to act on.
  */
-export function RecoveryHomeSection({ opportunities = [], studentId = null, onOpen = null }) {
+export function RecoveryHomeSection({ opportunities = [], shownAbove = 0, studentId = null, onOpen = null }) {
   const open = list(opportunities);
   if (!open.length || !onOpen) return null;
   return (
@@ -101,7 +101,10 @@ export function RecoveryHomeSection({ opportunities = [], studentId = null, onOp
       <div>
         <div style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', color: 'var(--mm-success-text)' }}>🔁 Second chance</div>
         <h2 id="recovery-home-heading" style={{ margin: '4px 0', color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
-          {open.length === 1 ? 'You have a Recovery open' : `You have ${open.length} Recoveries open`}
+          {/* One already offered as "Do this next" is not counted out of sight. */}
+          {shownAbove > 0
+            ? `You have ${open.length} more ${open.length === 1 ? 'Recovery' : 'Recoveries'} open`
+            : open.length === 1 ? 'You have a Recovery open' : `You have ${open.length} Recoveries open`}
         </h2>
         <p style={{ margin: 0, fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5 }}>
           A Warm-Up or exit ticket has closed, and you can earn a second try with new questions. A Recovery can only raise your score.

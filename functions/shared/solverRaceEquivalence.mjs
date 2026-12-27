@@ -1,6 +1,7 @@
 import { normalizeAlgebraicText, parsePolynomial, splitEquationSides } from './algebraicForm.mjs';
 import { sameLinearInequality } from './linearInequalityEquivalence.mjs';
 import { sameSimpleInequality, asNumber } from './answerEquivalence.mjs';
+import { latexToExpression } from './algebra/latexToExpression.mjs';
 
 const clean = (value) => String(value ?? '').trim()
   .replace(/\s+(?:or|OR)\s+/g, ' OR ')
@@ -372,8 +373,24 @@ const foldNumericArithmetic = (relation) => String(relation ?? '').split(/(\s+(?
   .join('')
   .replace(/\s+/g, ' ').trim();
 
+/*
+ * READ WHAT THE WORKSPACE REALLY SENDS BEFORE FOLDING IT. The equation
+ * workspace (linear equations) reports its board as LaTeX from mathjs's toTex
+ * (StepByStepAlgebraCore `equationLatex`): " x = \frac{20-5}{3}",
+ * " x = 3\left(4\right)", " x = -\left(-5\right)". The fold above reads plain
+ * text only, so those correct answers, which the student's own screen calls
+ * solved and correct (and auto-submit sends), were marked wrong. The platform's
+ * one LaTeX boundary (latexToExpression) turns them into the plain text the
+ * fold reads; text that is already plain, which is all the relation workspace
+ * ever sends (relationStateToText: ASCII relations and " OR "), passes through
+ * it unchanged. Only a reading: a wrong value is still wrong, a division by
+ * zero is still no value, and an unisolated board is still not an answer.
+ * Literal equations are not read or folded here, as before.
+ */
+const readSentRelation = (value) => latexToExpression(value);
+
 export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actual: submitted }) => {
-  const actual = family === 'literalEquation' ? submitted : foldNumericArithmetic(submitted);
+  const actual = family === 'literalEquation' ? submitted : foldNumericArithmetic(readSentRelation(submitted));
   if (family === 'linearEquation') {
     return sameNumericSet(equationSolutions(actual, variable), equationSolutions(expected, variable));
   }
@@ -413,10 +430,31 @@ export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actu
   return false;
 };
 
+/*
+ * One spelling for one written relation. A question is stored as `3*x = -18`
+ * and `|x-6| = 5`; the workspaces send the same line back as `3x = -18` and
+ * `abs(x - 6) = 5`. Multiplication signs, brackets, spacing and the ways to
+ * write a fraction or an absolute value are notation, not work.
+ */
+const asWritten = (value) => {
+  const plain = String(value ?? '')
+    .replace(/\\left|\\right/g, '')
+    .replace(/\\leq?(?![A-Za-z])|≤/g, '<=')
+    .replace(/\\geq?(?![A-Za-z])|≥/g, '>=')
+    .replace(/\\[lr]vert(?![A-Za-z])/g, '|');
+  let text = normalizeAlgebraicText(plain) ?? plain.replace(/\s+/g, '');
+  for (let next = text; ; text = next) {
+    next = text.replace(/(abs)?\(([^()]*)\)/g, (match, absolute, inside) => (absolute ? `|${inside}|` : inside));
+    if (next === text) break;
+  }
+  return text.replace(/\*/g, '');
+};
+
+/** Whether the student's line differs from the problem as given, by more than how it is written. */
 export const solverRaceRelationChanged = (actual, initial) => {
   const current = String(actual ?? '').trim();
   const starting = String(initial ?? '').trim();
-  return Boolean(current && starting && normalizeAlgebraicText(current) !== normalizeAlgebraicText(starting));
+  return Boolean(current && starting && asWritten(current) !== asWritten(starting));
 };
 
 /**

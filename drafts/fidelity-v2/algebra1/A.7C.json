@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-transform-graph",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.7C",
       "taskType": "representationTranslation",
       "representation": "graph",
-      "prompt": "Graph $y={{a}}(x-{{h}})^2 {{k|signed}}$ and identify its vertex.",
+      "prompt": "Graph $y={{a|coef}}{{h|xshift}}^2 {{k|term}}$ and identify its vertex.",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -33,7 +33,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "Find the x that makes the squared part zero. The vertex is at that x."
       ],
       "generator": {
         "parameters": {
@@ -78,7 +78,8 @@
           "expected": [
             "{{h}}",
             "{{k}}"
-          ]
+          ],
+          "role": "key"
         }
       ],
       "analysisRequests": [
@@ -101,7 +102,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-horizontal-shift",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -117,13 +118,13 @@
           "Inside the function, subtracting {{h}} shifts the graph right by {{h}}.",
           "The vertex moves from $(0,0)$ to $({{h}},0)$."
         ],
-        "answerSummary": "The shift is {{h}} units right."
+        "answerSummary": "The shift is {{h}} unit{{h|plural}} right."
       },
       "attemptFeedback": [
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "The parent has its vertex where x is 0. Which x makes this squared part 0?"
       ],
       "generator": {
         "parameters": {
@@ -182,7 +183,7 @@
           "solutionReview": {
             "headline": "Vertex form displays the two translations directly.",
             "reasoning": [
-              "The inside subtraction x-{{h}} moves the parent right {{h}} units.",
+              "The inside subtraction x-{{h}} moves the parent right {{h}} unit{{h|plural}}.",
               "The outside change {{k}} moves the graph vertically by {{k}}.",
               "The vertex is therefore ({{h}},{{k}})."
             ],
@@ -222,7 +223,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-vertical-context",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -231,7 +232,7 @@
       "assessedConstruct": "A.7C",
       "taskType": "application",
       "representation": "context",
-      "prompt": "A quadratic model is increased by {{k}} units at every input. By how much does the vertex $y$-coordinate change?",
+      "prompt": "A quadratic model is increased by {{k}} unit{{k|plural}} at every input. By how much does the vertex $y$-coordinate change?",
       "solutionReview": {
         "headline": "Connect the representation to the mathematics.",
         "reasoning": [
@@ -244,7 +245,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "Every point on the graph moves by the same amount. The vertex is one of those points."
       ],
       "generator": {
         "parameters": {
@@ -272,7 +273,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-reflection",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -281,7 +282,7 @@
       "assessedConstruct": "A.7C",
       "taskType": "errorAnalysis",
       "representation": "symbolic",
-      "prompt": "A student claims reflecting $y={{a}}(x-{{h}})^2{{k|signed}}$ across the x-axis changes only the vertical shift and leaves the leading multiplier unchanged. What is the correct new leading multiplier?",
+      "prompt": "A student claims reflecting $y={{a|coef}}{{h|xshift}}^2{{k|term}}$ across the x-axis changes only the vertical shift and leaves the leading multiplier unchanged. What is the correct new leading multiplier?",
       "solutionReview": {
         "headline": "An x-axis reflection negates the whole function output.",
         "reasoning": [
@@ -294,7 +295,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "A reflection across the x-axis changes the sign of every output. Apply that to the whole right side."
       ],
       "generator": {
         "parameters": {
@@ -339,7 +340,7 @@
           "coverageKey": "adaptive-d3b3-reflect-entire-parabola-audit",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "The parabola $y={{a}}(x-({{h}}))^2{{k|signed}}$ is reflected across the x-axis. Student A changes only a to {{newa}} and leaves the vertex y-coordinate {{k}} unchanged. Student B says EVERY output must be negated. Determine whose reasoning is correct, give the reflected vertex, and write the complete reflected equation.",
+          "prompt": "The parabola $y={{a|coef}}{{h|xshift}}^2{{k|term}}$ is reflected across the x-axis. Student A changes only a to {{newa}} and leaves the vertex y-coordinate {{k}} unchanged. Student B says EVERY output must be negated. Determine whose reasoning is correct, give the reflected vertex, and write the complete reflected equation.",
           "responseFields": [
             {
               "id": "student",
@@ -387,7 +388,7 @@
             "reasoning": [
               "The multiplier changes from {{a}} to {{newa}}.",
               "The vertex ({{h}},{{k}}) reflects to ({{h}},{{newk}}).",
-              "The reflected equation is y={{newa}}(x-({{h}}))^2+({{newk}})."
+              "The reflected equation is $y={{newa|coef}}{{h|xshift}}^2{{newk|term}}$."
             ],
             "answerSummary": "Student B is correct; reflected vertex ({{h}},{{newk}})."
           },
@@ -438,7 +439,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7C:v2-recover-shift",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -460,7 +461,7 @@
         "Use vertex form to separate horizontal shift, vertical shift, reflection, and vertical stretch/compression."
       ],
       "supportHints": [
-        "In y=a(x-h)^2+k, (h,k) is the vertex and the sign/magnitude of a controls opening and vertical scale."
+        "Where is the parent's vertex? Compare only how high the two vertices are."
       ],
       "generator": {
         "parameters": {
@@ -550,7 +551,7 @@
               "At x={{x1}}=h+1, the squared factor is 1, so y-k=a and therefore a={{a}}.",
               "Because a is negative, the parent parabola was reflected across the x-axis. The complete model reproduces y={{y1}} at the supplied point."
             ],
-            "answerSummary": "$y={{a}}(x-({{h}}))^2+({{k}})$"
+            "answerSummary": "$y={{a|coef}}{{h|xshift}}^2{{k|term}}$"
           },
           "attemptFeedback": [
             "Use the vertex first, then substitute the extra point to solve for a."

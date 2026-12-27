@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { courseLabel, courseLevelLabel, studentsInClass, unplaceableStudents } from '../../../functions/shared/classModel.mjs';
 import { usePopupMenu } from '../../platform/interaction/popupMenu.js';
+import { NO_CLASS_OF_YOUR_OWN } from '../../platform/teacher/teacherScreenClasses.js';
 
 /*
  * THE CLASS THE TEACHER IS WORKING IN, STATED ONCE.
@@ -54,6 +55,12 @@ const chip = (background, color) => ({
 
 export default function ClassContextBar({
   classes = [],
+  // Every class of the school: a student no roster can claim is told by all of them.
+  allClasses = classes,
+  // The school has classes, and this teacher teaches none of them.
+  noClassOfTheirs = false,
+  // Only the root administrator has an Administration screen: anyone else is told whom to ask.
+  isRootAdmin = false,
   students = [],
   activeClassId = null,
   onSelectClass = null,
@@ -87,8 +94,8 @@ export default function ClassContextBar({
   // their own. They belong to no roster, so without this they would simply stop
   // appearing and read as having left the school.
   const unplaceable = useMemo(
-    () => unplaceableStudents({ students, classes: active }),
-    [students, active],
+    () => unplaceableStudents({ students, classes: allClasses }),
+    [students, allClasses],
   );
 
   // A teacher with one class should never be asked which class. The bar still
@@ -105,7 +112,7 @@ export default function ClassContextBar({
     return (
       <div style={{ ...surface, color: 'var(--mm-text-muted)' }}>
         <span style={{ fontWeight: 800 }}>No classes yet.</span>
-        <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>Create a class in Administration so rosters, pacing and grades have somewhere to live.</span>
+        {noClassOfTheirs ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{NO_CLASS_OF_YOUR_OWN}</span> : <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{isRootAdmin ? 'Create a class in Administration' : 'Ask your administrator to create a class'} so rosters, pacing and grades have somewhere to live.</span>}
       </div>
     );
   }
@@ -223,8 +230,8 @@ export default function ClassContextBar({
       {unplaceable.length > 0 && (
         <div style={{ flexBasis: '100%', marginTop: 2, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
           <strong>{unplaceable.length} student{unplaceable.length === 1 ? ' is' : 's are'} not on any class roster.</strong>{' '}
-          Their class period is used by more than one class, so MathMaster cannot tell which one they belong to.
-          Give them a class in Administration and they will appear again.
+          Their class period is used by more than one class, so MathMaster cannot tell which one they belong to.{' '}
+          {isRootAdmin ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and they will appear again.
         </div>
       )}
     </div>

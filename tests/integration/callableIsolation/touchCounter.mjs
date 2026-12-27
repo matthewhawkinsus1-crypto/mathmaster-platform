@@ -41,6 +41,17 @@
  * id or email is ever kept. A query is named by its collection and filters,
  * with each value `{caller}` or `{value}`.
  *
+ * A made-up id is `{id}` whatever its letters. Every id the functions' database
+ * library makes up (CollectionReference.prototype.doc() with no path: a new
+ * room, a new attempt) is noted for the rest of the process, so a later call
+ * that reads it names it `{id}`. Before this, a made-up id was told from a
+ * fixed one by its shape alone, and about 2 in 10,000 made-up ids (20 letters
+ * and digits, no digit, a lower-case start, each capital followed by a
+ * lower-case letter) look like a fixed camelCase id: one was kept by name
+ * (liveChallengeRooms/spoPryqVxhhxahmEtqKs) and the run failed by chance. A
+ * fixed id (settings/gradingPeriods) is never made up, so it is still kept by
+ * name.
+ *
  * One call at a time: the harness calls serially, and only what happens
  * between start() and stop() is kept.
  */
@@ -52,10 +63,13 @@ const READ_METHODS = new Set(['batchGetDocuments', 'runQuery', 'runAggregationQu
 const WRITE_METHODS = new Set(['commit', 'batchWrite']);
 
 let window = null;
+// Every id the functions' database library made up in this process, lower-cased (see above).
+const madeUp = new Set();
 
 /**
  * A word that is safe to keep in a name: a fixed document id written in camelCase (settings/gradingPeriods), never
- * an id or email of a person. A generated id (20 letters and digits, mixed case) is not camelCase.
+ * an id or email of a person. A generated id (20 letters and digits, mixed case) is almost never camelCase; the
+ * few that are (about 2 in 10,000) are known by having been made up (madeUp), not by their shape.
  */
 const plainWord = (segment) => /^[a-z]+(?:[A-Z][a-z]+)*$/.test(segment) && segment.length <= 48;
 
@@ -63,7 +77,7 @@ const nameOf = (segment, index) => {
   if (index % 2 === 0) return segment; // a collection
   const value = String(segment).toLowerCase();
   if (window.caller.has(value)) return '{caller}';
-  if (window.others.has(value) || !plainWord(segment)) return '{id}';
+  if (window.others.has(value) || madeUp.has(value) || !plainWord(segment)) return '{id}';
   return segment;
 };
 const pathName = (resourceName) => String(resourceName ?? '').replace(DOCUMENTS_PREFIX, '').split('/').filter(Boolean).map(nameOf).join('/');
@@ -132,8 +146,15 @@ export const installTouchCounter = (repo) => {
   if (installed) return;
   installed = true;
   const requireFromFunctions = createRequire(`${repo}/functions/package.json`);
-  const { Firestore } = requireFromFunctions('firebase-admin/firestore');
+  const { Firestore, CollectionReference } = requireFromFunctions('firebase-admin/firestore');
   const { BaseAuth } = requireFromFunctions('firebase-admin/auth');
+  const makeUp = CollectionReference?.prototype?.doc;
+  if (typeof makeUp !== 'function') throw new Error('The database library has no CollectionReference.prototype.doc: the touch counter cannot note made-up ids.');
+  CollectionReference.prototype.doc = function notedDoc(...args) {
+    const reference = makeUp.apply(this, args);
+    if (args[0] === undefined) madeUp.add(String(reference.id).toLowerCase());
+    return reference;
+  };
   for (const method of ['request', 'requestStream']) {
     const original = Firestore.prototype[method];
     if (typeof original !== 'function') throw new Error(`The database library has no Firestore.prototype.${method}: the touch counter cannot attach.`);

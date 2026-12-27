@@ -61,6 +61,7 @@ const HAND_READ = Object.freeze([
   ['src/App.jsx', 'presence', 'whole'],
   ['src/App.jsx', 'walkthroughSessions', 'whole'],
   ['src/app/student/scratchpadControls.js', 'grades/*/scratchpads', 'subcollection'],
+  ['src/app/student/scratchpadControls.js', 'grades/*/scratchpads', 'subcollection'],
   ['src/app/student/studentOutbox.js', 'studentResponseCheckpoints', 'whole'],
   ['src/app/student/useStudentSpotlight.js', 'liveSpotlightFrames', 'whole'],
   ['src/app/teacher/controls/assignmentLibraryControls.js', 'settings', 'not a district\'s'],

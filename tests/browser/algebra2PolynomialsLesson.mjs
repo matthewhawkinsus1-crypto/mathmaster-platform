@@ -1,4 +1,4 @@
-// ALGEBRA II HONORS · M2 · L1 OPERATIONS ON POLYNOMIALS — EVERY QUESTION, OPENED AS A STUDENT SEES IT.
+// OUR OWN POLYNOMIAL OPERATIONS TEST LESSON — EVERY QUESTION, OPENED AS A STUDENT SEES IT.
 //
 //   npx vite --host 127.0.0.1 --port 5197 --strictPort &
 //   AUDIT_ORIGIN=http://127.0.0.1:5197 node tests/browser/algebra2PolynomialsLesson.mjs [journey ...]

@@ -129,7 +129,8 @@ test('migration: every key that leaves the shared document lands in the private 
     assert.deepEqual(entry.grantRecord.legacyExtension[key], assignment.studentOverrides.S_A.extension[key], key);
   });
   assert.equal(entry.grantRecord.lateDueAt, '2026-10-09T04:59:59.999Z');
-  assert.deepEqual(entry.grantRecord.authorizedTeacherEmails, ['teacher.a@example.test', 'teacher.b@example.test']);
+  assert.deepEqual(entry.grantRecord.authorizedTeacherEmails, ['teacher.b@example.test'], 'the student\'s teacher now, not the one who granted it');
+  assert.equal(entry.grantRecord.grantedByEmail, 'teacher.a@example.test', 'who granted it is still on the record');
 });
 
 test('migration is idempotent: an already-stubbed document plans nothing; an existing record is never rewritten', () => {

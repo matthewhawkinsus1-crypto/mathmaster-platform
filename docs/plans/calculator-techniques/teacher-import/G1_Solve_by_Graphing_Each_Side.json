@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Algebra I — Calculator technique: Solve an equation by graphing each side",
+    "courseId": "algebra1",
+    "folder": "Algebra I/STAAR calculator techniques",
+    "instructionalPurpose": "lesson",
+    "gradingPurpose": "classwork"
+  },
+  "toolPolicy": {
+    "calculator": "graphing"
+  },
+  "variantPolicy": {
+    "mode": "shared"
+  },
+  "sections": [
+    {
+      "id": "classwork-1",
+      "role": "classwork",
+      "title": "Classwork: learn the routine",
+      "questions": [
+        {
+          "questionId": "g1-01",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "A phone plan charges $15 a month plus $0.40 for each GB of data. One month the bill was $55. Solve 0.4x + 15 = 55 to find how many GB were used.",
+          "dok": 2,
+          "difficultyBand": 2,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "learn",
+            "equation": "0.4x + 15 = 55",
+            "units": "GB"
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "g1-02",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "Bowling Plan A costs $20 plus $3 a game. Plan B costs $5 a game, with a $14 coupon taken off the total. Solve 3x + 20 = 5x − 14 to find the number of games x where the two plans cost the same.",
+          "dok": 2,
+          "difficultyBand": 2,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "learn",
+            "equation": "3x + 20 = 5x - 14",
+            "units": "games"
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "g1-03",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "Maya earns $25 for the evening plus $12 an hour babysitting. She earned $97. Solve 25 + 12x = 97 to find how many hours she babysat.",
+          "dok": 2,
+          "difficultyBand": 2,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "learn",
+            "equation": "25 + 12x = 97",
+            "units": "hours"
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "g1-04",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "Fair A charges $40 to enter plus $2.50 a ride. Fair B charges $10 to enter plus $4 a ride. Solve 2.5x + 40 = 4x + 10 to find the number of rides x where the two fairs cost the same.",
+          "dok": 2,
+          "difficultyBand": 2,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "learn",
+            "equation": "2.5x + 40 = 4x + 10",
+            "units": "rides"
+          },
+          "questionWeight": 1
+        }
+      ]
+    },
+    {
+      "id": "practice-1",
+      "role": "practice",
+      "title": "Practice",
+      "questions": [
+        {
+          "questionId": "g1-05",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "Jordan has $150 saved and spends $8 a week. After some weeks Jordan has $54 left. Solve 150 − 8x = 54 to find how many weeks have passed.",
+          "dok": 2,
+          "difficultyBand": 2,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "learn",
+            "equation": "150 - 8x = 54",
+            "units": "weeks"
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "g1-06",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "A club pays $50 for a screen plus $18 for each shirt it prints, and sells each shirt for $23. Solve 18x + 50 = 23x to find how many shirts it must sell to break even.",
+          "dok": 2,
+          "difficultyBand": 2,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "learn",
+            "equation": "18x + 50 = 23x",
+            "units": "shirts"
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "g1-07",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "Taxi A charges $2 plus $0.75 a mile. Taxi B charges $7 plus $0.50 a mile. Solve 0.75x + 2 = 0.5x + 7 to find the trip length x in miles where they cost the same.",
+          "dok": 2,
+          "difficultyBand": 2,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "learn",
+            "equation": "0.75x + 2 = 0.5x + 7",
+            "units": "miles"
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "g1-08",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "A streaming service charged a $45 sign-up fee plus $3.50 a month. The total paid so far is $80. Solve 45 + 3.5x = 80 to find how many months have been paid.",
+          "dok": 2,
+          "difficultyBand": 3,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "show",
+            "equation": "45 + 3.5x = 80",
+            "units": "months"
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "g1-09",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "A water tank holds 1,200 gallons and drains 35 gallons a day. A second tank holds 500 gallons and fills 15 gallons a day. Solve 1200 − 35x = 500 + 15x to find the day x when they hold the same amount.",
+          "dok": 2,
+          "difficultyBand": 3,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "show",
+            "equation": "1200 - 35x = 500 + 15x",
+            "units": "days"
+          },
+          "questionWeight": 1
+        },
+        {
+          "questionId": "g1-10",
+          "studentActions": [
+            "solveByGraphingEachSide"
+          ],
+          "calculatorPolicy": "graphing",
+          "standard": "A.5A",
+          "prompt": "Solve 6x − 9 = 2x + 23 by graphing each side.",
+          "dok": 2,
+          "difficultyBand": 3,
+          "calculatorTechnique": {
+            "id": "solveByGraphingEachSide",
+            "mode": "show",
+            "equation": "6x - 9 = 2x + 23"
+          },
+          "questionWeight": 1
+        }
+      ]
+    }
+  ]
+}

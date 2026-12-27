@@ -222,7 +222,7 @@ function ClassCatalogEditorBody({ classId, className, ownerUid }) {
 
   return (
     <section aria-labelledby="class-reward-editor-heading" className="rw-card" data-qa="class-reward-editor">
-      <h2 id="class-reward-editor-heading">🎁 Class rewards{className ? ` — ${className}` : ''}</h2>
+      <h2 id="class-reward-editor-heading"><span className="mm-classic-only">🎁 </span>Class rewards{className ? ` — ${className}` : ''}</h2>
       <p className="rw-text">
         Things you hand out in class that students buy with Class Points. They never change a grade or required work —
         a reward that mentions homework, extra credit, a quiz or a test is refused. MathMaster checks the words you type,

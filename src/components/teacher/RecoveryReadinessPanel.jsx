@@ -12,7 +12,7 @@
  * Live Challenge Warm-Up (the result is the grade), Recovery turned off, a
  * secure assessment with its own retest process.
  */
-import { recoveryReadinessLabel, recoveryRowLabel, recoveryVerdict } from '../../platform/recovery/recoveryReadinessCopy.js';
+import { closedRecoverySections, recoveryReadinessLabel, recoveryRowLabel, recoveryVerdict } from '../../platform/recovery/recoveryReadinessCopy.js';
 
 const SECTION_NAME = Object.freeze({ warmup: 'Warm-Up', dol: 'DOL' });
 
@@ -29,7 +29,7 @@ const chipStyle = (tone) => ({
 
 // The legitimate exceptions: the section's chip and message say it all, and
 // its questions are not listed (a turned-off section is not "not ready").
-const EXCEPTIONS = new Set(['off', 'liveChallenge', 'secure', 'notPresent']);
+const EXCEPTIONS = new Set(['off', 'liveChallenge', 'secure', 'notPresent', 'closed']);
 
 // What a "not ready" question costs: a DOL Recovery needs every question; a
 // Warm-Up Recovery draws its fresh questions from the ready ones and skips
@@ -42,18 +42,21 @@ const notReadyConsequence = (section, status) => {
 };
 
 export default function RecoveryReadinessPanel({
-  sections = {},
+  sections: planned = {},
   title = 'Warm-Up and DOL Recovery',
   intro = null,
   fullyReady = null,
   // 'authoring' (Pre-Flight) or 'live' (an assignment students already have):
   // whether a planned Recovery is ready on creation or awaits approval.
   context = 'authoring',
+  // Past the lesson's final submission date: a prepared Recovery reads "Closed", never "Ready".
+  closed = false,
   onRepair = null,
   renderRepairControls = null,
   repairTargetIndex = null,
   children = null,
 }) {
+  const sections = closed ? closedRecoverySections(planned) : planned;
   const entries = ['warmup', 'dol'].filter((section) => sections?.[section] && sections[section].status !== 'notPresent');
   if (!entries.length) return null;
   return (
@@ -61,7 +64,7 @@ export default function RecoveryReadinessPanel({
       <strong>{title}</strong>
       {intro && <p style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>{intro}</p>}
       {fullyReady !== null && (
-        <div data-recovery-verdict="true" style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: fullyReady ? 'var(--mm-success-text)' : 'var(--mm-warning-text)' }}>
+        <div data-recovery-verdict="true" style={{ fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: !fullyReady ? 'var(--mm-warning-text)' : closed ? 'var(--mm-text-muted)' : 'var(--mm-success-text)' }}>
           {recoveryVerdict(sections, Boolean(fullyReady))}
         </div>
       )}

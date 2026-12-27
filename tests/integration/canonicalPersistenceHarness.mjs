@@ -16,6 +16,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repo = path.resolve(here, '../..');
 const require = createRequire(import.meta.url);
@@ -81,7 +84,7 @@ assert.equal(
 /* --- identities and ids --------------------------------------------------- */
 
 export const PREFIX = 'canonpersist';
-export const TEACHER_EMAIL = 'canon.teacher@desotoisd.org';
+export const TEACHER_EMAIL = 'canon.teacher@example.com';
 export const CLASS_ID = `${PREFIX}-class-a`;
 export const OTHER_CLASS_ID = `${PREFIX}-class-b`;
 export const ASSIGNMENT_ID = `${PREFIX}-assignment`;
@@ -94,8 +97,10 @@ export const STUDENT_C = `${PREFIX}-student-c`;
 const COURSE_ID = `${PREFIX}-course`;
 const COURSEWORK_ID = `${PREFIX}-coursework`;
 
+// The teacher's own district on their sign-in, as every sign-in carries it once claimRequired is on (release R5):
+// a caller with none is refused before the callable runs, whatever the test is about.
 export const teacherRequest = (data, email = TEACHER_EMAIL) => ({
-  auth: { uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true } },
+  auth: { uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true, [DISTRICT_FIELD]: resolveDistrictProfile().id } },
   data,
   rawRequest: { headers: {} },
 });
@@ -163,10 +168,13 @@ export const seedFixture = async () => {
   await db.collection('classes').doc(CLASS_ID).set({
     name: 'Canonical Persistence — Period 1', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+    // Stamped as the backfill stamps every class; the rows below name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
   });
   await db.collection('classes').doc(OTHER_CLASS_ID).set({
     name: 'Canonical Persistence — Period 2', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
   });
   for (const studentId of [STUDENT_A, STUDENT_B, STUDENT_C]) {
     // eslint-disable-next-line no-await-in-loop

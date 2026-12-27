@@ -79,4 +79,6 @@ Object.assign(
   require("./platformFunctions"),
   require("./disciplineFunctions"),
   require("./parentNoticeFunctions"),
+  require("./lessonImportFunctions"),
+  require("./teachingSettingsFunctions"),
 );

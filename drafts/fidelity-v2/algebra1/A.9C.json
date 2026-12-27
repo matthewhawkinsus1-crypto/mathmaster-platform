@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9C:v2-context-growth-model",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -26,7 +26,14 @@
           "id": "answer",
           "label": "Exponential equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}({{base}})^t"
+          "expected": "y={{a}}({{base}})^t",
+          "accepted": [
+            "y={{a}}(1+{{rate}})^t",
+            "y={{a}}(1+{{rateNum}}/{{rateDen}})^t",
+            "y={{a}}(1+0.{{rateTens}}{{rateOnes}})^t",
+            "y={{a}}({{num}}/{{den}})^t",
+            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+          ]
         }
       ],
       "solutionReview": {
@@ -62,7 +69,17 @@
           }
         },
         "derived": {
-          "pct": "round((base-1)*100)"
+          "pct": "round((base-1)*100)",
+          "rate": "pct/100",
+          "whole": "floor(round(100*base)/100)",
+          "tens": "floor((round(100*base)-100*whole)/10)",
+          "ones": "round(100*base)-100*whole-10*tens",
+          "rateTens": "floor(pct/10)",
+          "rateOnes": "pct-10*rateTens",
+          "num": "round(100*base)/gcd(round(100*base),100)",
+          "den": "100/gcd(round(100*base),100)",
+          "rateNum": "pct/gcd(pct,100)",
+          "rateDen": "100/gcd(pct,100)"
         }
       }
     },
@@ -74,7 +91,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9C:v2-context-decay-model",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -89,7 +106,14 @@
           "id": "answer",
           "label": "Exponential equation",
           "inputProfile": "equation",
-          "expected": "y={{a}}({{base}})^t"
+          "expected": "y={{a}}({{base}})^t",
+          "accepted": [
+            "y={{a}}(1-{{rate}})^t",
+            "y={{a}}(1-{{rateNum}}/{{rateDen}})^t",
+            "y={{a}}(1-0.{{rateTens}}{{rateOnes}})^t",
+            "y={{a}}({{num}}/{{den}})^t",
+            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
+          ]
         }
       ],
       "solutionReview": {
@@ -126,7 +150,17 @@
           }
         },
         "derived": {
-          "pct": "round((1-base)*100)"
+          "pct": "round((1-base)*100)",
+          "rate": "pct/100",
+          "whole": "floor(round(100*base)/100)",
+          "tens": "floor((round(100*base)-100*whole)/10)",
+          "ones": "round(100*base)-100*whole-10*tens",
+          "rateTens": "floor(pct/10)",
+          "rateOnes": "pct-10*rateTens",
+          "num": "round(100*base)/gcd(round(100*base),100)",
+          "den": "100/gcd(round(100*base),100)",
+          "rateNum": "pct/gcd(pct,100)",
+          "rateDen": "100/gcd(pct,100)"
         }
       }
     },

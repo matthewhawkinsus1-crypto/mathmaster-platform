@@ -67,6 +67,19 @@ export const inequalitySolutionRepresentationStages = (question = {}) => {
 };
 
 /*
+ * WHETHER A SOLVED ABSOLUTE-VALUE EQUATION ASKS THE STUDENT TO CHECK EACH
+ * CANDIDATE in the original equation. It does, unless the question says
+ * `verifyCandidates: false`, which only Solver Race questions carry
+ * (functions/shared/solverRace.mjs; Live Challenge, where the work is sent the
+ * moment the variable is isolated and right). Such a question grades the
+ * relation itself as the answer: a value that does not solve the original is
+ * not right (stepAlgebraWorkspaceGrading.mjs gradeRelationWorkspace), so a
+ * round with no solution is finished by concluding "No solution".
+ * Any other question, the flag absent, checks its candidates exactly as before.
+ */
+export const candidateChecksAsked = (question = {}) => question.verifyCandidates !== false;
+
+/*
  * WHEN THE "GRAPH YOUR SOLUTION" STAGE IS DONE, AND WHAT IT IS GRADED AS.
  *
  * Once a student has solved an inequality, the relation solver asks them to

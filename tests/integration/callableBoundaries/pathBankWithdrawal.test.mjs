@@ -13,13 +13,22 @@
  * withdrawal writes an administrator audit entry. Signed in for real, called
  * over the real protocol. Synthetic identities only.
  */
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const { NOTHING_CHANGED, adminAuth, changesBetween, db, projectSnapshot, refusalOf, shutdown, signedIn } = await import('./callableHost.mjs');
 const requireHere = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = requireHere('../../../functions/shared/rolePolicyIdentity.cjs');
 const { compilePathRecordForStorage } = requireHere('../../../functions/lib/pathFirestoreShape.js');
 
 // A question no skill depends on, and the five A.2A families a session needs (stored as seedPathQuestionBank stores them).

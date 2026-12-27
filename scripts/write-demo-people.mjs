@@ -24,8 +24,9 @@
  * the deployed functions run, with nothing uncommitted (the purge tool's check: guard 7 judges this checkout's switches).
  * The input file and --out must be private and outside the repository.
  *
- * Its way back is the existing tools': purge-students --district mathmaster-demo for the students; the end
- * mark, export and purge-district-data for classes and staff records. It has no undo of its own.
+ * Its way back is the existing tools': the end mark, export and purge-district-data for the students, classes and
+ * staff records, then purge-district-accounts for the sign-in accounts (not purge-students, which refuses a district
+ * outside the program's list). The demo record waits 0 days. The writer has no undo of its own.
  */
 import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';

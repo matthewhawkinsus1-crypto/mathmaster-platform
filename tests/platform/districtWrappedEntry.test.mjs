@@ -11,13 +11,21 @@
 // and the two scheduled jobs. resolveClassroomSectionLaunchToken is an http
 // function and is not wrapped.
 
-import test from 'node:test';
+import { SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CURRENT, RAN, TEACHER, WROTE, compareCase, proveIdentical, stateAfter, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CURRENT, RAN, TEACHER, WROTE, asShippedSummaryOf, compareCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, tableOf, uidOf, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 import { fakeGoogle, passbackFirestore, requireFromFunctions } from './helpers/sectionPassbackHarness.mjs';
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const DAY = 86_400_000;
@@ -55,17 +63,30 @@ const liveChallengeDb = () => documentDb({
   'grades/u-ada': { firstName: 'Ada', lastName: 'Lovelace', classId: 'c1' },
 });
 const PROMPT = '# MathMaster Honors-depth repair\n\nRepair the depth of this assignment.';
+// The builder ships off (honorsAiBuilderOff.test.mjs); these cases are about what it does when an operator has turned it on.
+const HONORS_ON = { 'platformSettings/honorsAiBuilder': { allowed: true } };
 
-test('entry.js: the Honors repair names the teacher on its audit rows only by a verified email (the audit, callerEmail)', async () => {
+// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
+// is logged; the job's own failure is the same.
+expectClaimRequiredFindings({
+  'drainClassroomPushQueue, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'shadowAssignmentKeys, the database down (logged, not thrown)': 'Answered. Wrote nothing. Differs: log, requests.',
+});
+
+test('entry.js: the Honors repair names the teacher on its audit rows by account id only: no email is written, verified or not (the audit, 2026-12-19)', async () => {
   const run = async (token) => {
-    const { outcome, seed } = await stateAfter(ENTRY, 'authorHonorsAssignmentWithGemini', { auth: { uid: 'u-teacher', token: { role: 'teacher', ...token } }, data: { prompt: PROMPT } }, {});
+    const { outcome, seed } = await stateAfter(ENTRY, 'authorHonorsAssignmentWithGemini', { auth: { uid: 'u-teacher', token: { role: 'teacher', ...token } }, data: { prompt: PROMPT } }, HONORS_ON);
     assert.equal(outcome.ok ?? !outcome.error, true, JSON.stringify(outcome));
-    const audits = Object.entries(seed).filter(([path]) => path.startsWith('assignmentAiAudit/')).map(([, data]) => data.teacherEmail);
+    const audits = Object.entries(seed).filter(([path]) => path.startsWith('assignmentAiAudit/')).map(([, data]) => data);
     assert.ok(audits.length > 0, 'an audit row is written');
-    return [...new Set(audits)];
+    return audits;
   };
-  assert.deepEqual(await run({ email: TEACHER, email_verified: true }), [TEACHER]);
-  assert.deepEqual(await run({ email: 'Mallory@Example.org', email_verified: false }), [null], 'an unverified email is not stored as the teacher\'s');
+  for (const token of [{ email: TEACHER, email_verified: true }, { email: 'Mallory@Example.org', email_verified: false }]) {
+    // eslint-disable-next-line no-await-in-loop
+    const audits = await run(token);
+    assert.ok(audits.every((row) => row.teacherUid === 'u-teacher' && !Object.keys(row).some((key) => /email/i.test(key))), 'the account id is there and no email field is');
+    assert.doesNotMatch(JSON.stringify(audits), /@/);
+  }
 });
 
 test('entry.js: the three callables, wrapped, behave exactly as before', async () => {
@@ -82,9 +103,9 @@ test('entry.js: the three callables, wrapped, behave exactly as before', async (
       { 'their room': 'U P P A A A P P P', 'no room': 'U P P I I I I I I', 'a missing room': 'U P P N N N N N N' }],
     ['configureLiveChallengeExperience', { 'real names': { roomId: 'r1', speedInfluencePercent: 40, playerDisplayMode: 'realName' }, 'a finished game': { roomId: 'r-done', speedInfluencePercent: 40 } }, liveChallengeDb,
       { 'real names': 'U P P A P A P P P', 'a finished game': 'U P P F F F P P P' }],
-    ['authorHonorsAssignmentWithGemini', { 'a repair': { prompt: PROMPT }, 'Gemini fails': { prompt: `${PROMPT} FAIL` }, 'another prompt': { prompt: 'Write me an essay.' } }, () => documentDb(),
+    ['authorHonorsAssignmentWithGemini', { 'a repair': { prompt: PROMPT }, 'Gemini fails': { prompt: `${PROMPT} FAIL` }, 'another prompt': { prompt: 'Write me an essay.' } }, () => documentDb(HONORS_ON),
       { 'a repair': 'U P P A P A A A P', 'Gemini fails': 'U P P X P X X X P', 'another prompt': 'U P P I P I I I P' }],
-    ['authorHonorsAssignmentWithGemini', { 'too soon after the last': { prompt: PROMPT } }, () => documentDb({ [`assignmentAiUsage/${uidOf('teacher')}`]: { dayKey: '2026-12-04', dayCount: 1, lastStartedAt: NOW - 1000 } }),
+    ['authorHonorsAssignmentWithGemini', { 'too soon after the last': { prompt: PROMPT } }, () => documentDb({ ...HONORS_ON, [`assignmentAiUsage/${uidOf('teacher')}`]: { dayKey: '2026-12-04', dayCount: 1, lastStartedAt: NOW - 1000 } }),
       { 'too soon after the last': 'U P P R P R A A P' }],
   ];
   for (const [name, inputs, setup, expected] of cases) {
@@ -182,23 +203,24 @@ test('classroomSectionEntry.js: the reconcile callable, wrapped, behaves exactly
   assert.deepEqual(tableOf(inputs, outcomes), { 'the assignment': 'U P P A P A F F P', 'no assignment': 'U P P I P I I I P', 'a missing assignment': 'U P P N P N N N P' });
 });
 
+const warmupDone = (grades) => ({ ...grades, gradesByAssignment: { a1: { 0: { status: 'correct', totalAttempts: 1 } } } });
+// The write Firestore delivers: the grade document before and after, the after with its reference into this run's database.
+const delivered = (change) => (db) => {
+  const before = db.data(`grades/${STUDENT}`);
+  const after = change(structuredClone(before));
+  db.store.set(`grades/${STUDENT}`, structuredClone(after));
+  return {
+    params: { studentId: STUDENT },
+    data: {
+      before: { exists: true, data: () => structuredClone(before) },
+      after: { exists: true, ref: db.doc(`grades/${STUDENT}`), data: () => structuredClone(after) },
+    },
+  };
+};
+const stamped = (district) => (grades) => ({ ...warmupDone(grades), [DISTRICT_FIELD]: district });
+
 test('classroomSectionEntry.js: the section grade trigger, wrapped, behaves exactly as before, as the student\'s own district', async () => {
   const name = 'syncSectionGradeToClassroom';
-  const warmupDone = (grades) => ({ ...grades, gradesByAssignment: { a1: { 0: { status: 'correct', totalAttempts: 1 } } } });
-  // The write Firestore delivers: the grade document before and after, the after with its reference into this run's database.
-  const delivered = (change) => (db) => {
-    const before = db.data(`grades/${STUDENT}`);
-    const after = change(structuredClone(before));
-    db.store.set(`grades/${STUDENT}`, structuredClone(after));
-    return {
-      params: { studentId: STUDENT },
-      data: {
-        before: { exists: true, data: () => structuredClone(before) },
-        after: { exists: true, ref: db.doc(`grades/${STUDENT}`), data: () => structuredClone(after) },
-      },
-    };
-  };
-  const stamped = (district) => (grades) => ({ ...warmupDone(grades), [DISTRICT_FIELD]: district });
   const cases = [
     ['a finished warm-up: its column sent', delivered(warmupDone), () => classroomDb(), CURRENT],
     // The warm-up was already finished before this write: only the before record says so.
@@ -260,4 +282,60 @@ test('classroomSectionEntry.js: the two scheduled jobs, wrapped, behave exactly 
 test('which functions reached a write in this proof, and why the others do not write (the lead, 2026-12-10)', () => {
   // A read by design: reading a room's experience settings answers, which its table shows.
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), ['getLiveChallengeExperience']);
+});
+
+test('as shipped (R2 on), one district: every case above answers the same, but for records naming a district the platform does not have', async () => {
+  const UNLABELLED = ['a finished warm-up: its column sent', 'nothing that counts changed', 'a student of this district', 'Google refuses the return'];
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
+  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). The callables and the two jobs: nothing
+  // differs. The two triggers, as shipped, run only as a district a record only the server writes gives:
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
+    'shadowAssignmentKeys, an assignment of another district': ['database', 'log', 'requests', 'touches'],
+    'shadowAssignmentKeys, deleted (the district from before)': ['database', 'log', 'requests', 'touches'],
+    ...Object.fromEntries(UNLABELLED.map((label) => [`syncSectionGradeToClassroom, ${label}`, ['log', 'requests']])),
+    'syncSectionGradeToClassroom, a student of another district': ['database', 'log', 'outside calls', 'requests', 'touches'],
+  });
+  // An assignment stamped with a district the platform does not have: refused and logged, its keys left as they were.
+  ['shadowAssignmentKeys, an assignment of another district', 'shadowAssignmentKeys, deleted (the district from before)'].forEach((where) => {
+    assert.deepEqual(asShippedSummaryOf(where), {
+      answer: 'answered',
+      wrote: false,
+      logged: [['error', 'shadowAssignmentKeys: the record names "north-district", which is not a known active district; the trigger did not run.']],
+      districts: [null],
+    }, where);
+  });
+  // A grade whose class (classes/c1) names no district: while one district is known, that district's (functions/lib/
+  // oneKnownDistrict.js, the integrator's ruling of 2026-12-27): the same database, the same Classroom calls, the same
+  // log but for the class, named once.
+  UNLABELLED.forEach((label) => {
+    const where = `syncSectionGradeToClassroom, ${label}`;
+    const { before, shipped } = AS_SHIPPED_RUNS.get(where);
+    assert.deepEqual([shipped.after, shipped.extra, shipped.touched], [before.after, before.extra, before.touched], where);
+    assert.deepEqual(asShippedSummaryOf(where).logged[0], ['warn', `classes/c1 names no district: taken as ${CURRENT}'s, the only district known. Give it its district (the backfill) before a second district is known.`], where);
+    assert.deepEqual(shipped.logged.slice(1).map(([level, message]) => [level, message]), before.logged.map(([level, message]) => [level, message]), where);
+  });
+  // Once a second district is known: refused and logged, no Classroom call, nothing written.
+  const besideASecond = () => { const db = classroomDb(); Object.entries(SECOND_DISTRICT_ACTIVE).forEach(([place, record]) => db.store.set(place, record)); return db; };
+  classroomCalls();
+  const refused = await runAsShipped(SECTION, 'syncSectionGradeToClassroom', delivered(warmupDone), { makeDb: besideASecond, dump: passbackDump, nowMs: NOW });
+  assert.deepEqual([refused.touched.writes, refused.logged.map(([level, message]) => [level, message])], [0, [['error', 'syncSectionGradeToClassroom: nothing the browser cannot write gives this record\'s district (classes/c1); the trigger did not run.']]]);
+  assert.deepEqual(refused.requests, [null], 'the handler never ran, so no Classroom call: only the refusal\'s own log line');
+  assert.deepEqual(asShippedSummaryOf('syncSectionGradeToClassroom, a student of another district').logged, [['error', 'syncSectionGradeToClassroom: the record names "north-district", which is not a known active district; the trigger did not run.']]);
+  // The class stamped with the district, as the backfill leaves it: as shipped, the same as before. The column is
+  // sent, the same database after, the same Classroom calls, as a request of the student's district.
+  const name = 'syncSectionGradeToClassroom';
+  const stampedClass = () => { const db = classroomDb(); db.store.set('classes/c1', { name: 'Period 1', [DISTRICT_FIELD]: CURRENT }); return db; };
+  for (const [label, change] of [['a finished warm-up', warmupDone], ['a student of this district', stamped(CURRENT)]]) {
+    const options = { makeDb: stampedClass, dump: passbackDump, nowMs: NOW };
+    // eslint-disable-next-line no-await-in-loop
+    const wasRun = await runOnce(modulesOf(SECTION).wrapped, name, delivered(change), options);
+    const was = { ...wasRun, extra: classroomCalls() };
+    // eslint-disable-next-line no-await-in-loop
+    const nowRun = await runAsShipped(SECTION, name, delivered(change), options);
+    const now = { ...nowRun, extra: classroomCalls() };
+    assert.deepEqual(now.extra.calls.map(({ step, courseWorkId }) => `${step} ${courseWorkId}`), ['list a1-warmup', 'patch a1-warmup', 'return a1-warmup'], `${label}: its column sent`);
+    assert.deepEqual([now.outcome, now.after, now.logged, now.extra], [was.outcome, was.after, was.logged, was.extra], `${label}: the same as before`);
+    assert.ok(now.requests.length > 0);
+    now.requests.forEach((seen) => assert.deepEqual(seen, { district: CURRENT, name, unknownDistrict: false }, label));
+  }
 });

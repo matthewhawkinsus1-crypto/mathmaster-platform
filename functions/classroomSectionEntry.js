@@ -54,6 +54,7 @@ const {
 const { noWorkIsMissingNotZero, noWorkRetryRow, noWorkRetryRowIsDue } = require("./lib/classroomMissingWork");
 const { trackerChangedBeyondTimeOnTask } = require("./lib/classroomTrackerChange");
 const { assignmentFeedbackIsHeld } = require("./lib/activityFeedback");
+const { publicationsForStudent } = require("./lib/classroomGradeAudience");
 const sectionRecoveryGrades = require("./lib/sectionRecoveryGrades");
 const { CLASSROOM_GRADE_TRIGGER_CAPACITY } = require("./lib/classroomGradeTriggerCapacity");
 const {
@@ -842,13 +843,19 @@ const syncSectionGradeToClassroom = onDocumentWritten(
         .where("assignmentId", "==", assignmentId)
         .select(...SECTION_PASSBACK_LINK_FIELDS)
         .get();
-      const publications = publicationSnapshot.docs.filter((doc) => {
-        const publication = doc.data() || {};
-        return publication.publicationKind === "section"
-          && publication.status === "published"
-          && Boolean(publication.courseworkId)
-          && publication.sectionGradePassbackEnabled !== false
-          && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, publication);
+      // Only to a course of the student's teacher now (lib/classroomGradeAudience.js).
+      // eslint-disable-next-line no-await-in-loop
+      const publications = await publicationsForStudent(db, {
+        studentId: event.params.studentId,
+        isRootAdminEmail: authLib.isRootAdminEmail,
+        publications: publicationSnapshot.docs.filter((doc) => {
+          const publication = doc.data() || {};
+          return publication.publicationKind === "section"
+            && publication.status === "published"
+            && Boolean(publication.courseworkId)
+            && publication.sectionGradePassbackEnabled !== false
+            && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, publication);
+        }),
       });
       // eslint-disable-next-line no-await-in-loop
       if (!publications.length) { await reportRun(); continue; }

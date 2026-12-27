@@ -1275,6 +1275,14 @@ export default function WorkflowRunner({
     if (!stageNavigationRequestedRef.current) return;
     stageNavigationRequestedRef.current = false;
     bringActiveStageIntoView(focusRootRef.current);
+    // On the last step "Next step" goes dead under the keyboard (and "Previous step" on the first): it goes to the
+    // step's heading, above the work, instead of to nowhere. A button that still works keeps it.
+    const at = document.activeElement;
+    if (at && at !== document.body && !at.matches(':disabled')) return;
+    const heading = focusRootRef.current?.querySelector('.workflow-focus__workspace-heading h4');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
   }, [activeStageIndex]);
   // In Work View: whether the step has the height to be bounded, and how tall
   // its plane may be, as the step is laid out (stepRoom.js, WorkViewShell.css).

@@ -54,7 +54,12 @@ export const TENANCY_SCOPES = Object.freeze({
 /** Collection path (`name` or `parent/name`) -> scope. */
 export const TENANCY_COLLECTIONS = Object.freeze({
   // district (143)
+  accessMoves: 'district',
   activePathLocks: 'district',
+  aiLessonImports: 'district',
+  aiUsageBudgets: 'district',
+  aiUsageLedger: 'district',
+  aiUsageMonths: 'district',
   adminAuditLog: 'district',
   askTeacherQuestions: 'district',
   assignmentAiAudit: 'district',
@@ -113,11 +118,15 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   'grades/engagementMinutes': 'district',
   'grades/evidenceEvents': 'district',
   'grades/gradeOverrideAudits': 'district',
+  // Not in 2.5 (added by the owner's Q482): evidenceEvents waiting for a Quiz's or Test's release.
+  'grades/heldEvidenceEvents': 'district',
   // Not in 2.5 (added by the closed-work Late Pass): one student's unlock of one assignment's solutions.
   'grades/latePassSolutionUnlocks': 'district',
   'grades/misconceptionEvidence': 'district',
   'grades/responseDetail': 'district',
   'grades/responseInspectionEvidence': 'district',
+  // One student's records on a repaired question, as they were before the repair emptied them (server only).
+  'grades/questionRepairCopies': 'district',
   'grades/reviewMyWorkOpens': 'district',
   'grades/scratchpads': 'district',
   'grades/sisGradebookSnapshots': 'district',
@@ -169,6 +178,11 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   studentAnswerHistory: 'district',
   studentAssignmentOverrides: 'district',
   studentCcmrPlans: 'district',
+  // A student's goal, its weekly look-backs and their own words on it: written only by the studentGoals functions,
+  // stamped at the first write (the goal-setting design, 5.1; behind studentGoals, off).
+  studentGoalCheckIns: 'district',
+  studentGoalWords: 'district',
+  studentGoals: 'district',
   studentCredentials: 'district',
   studentDevicePersistenceReports: 'district',
   studentDirectory: 'district',
@@ -186,6 +200,12 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   teacherDirectory: 'district',
   teacherIntegrations: 'district',
   teacherPreferences: 'district',
+  // How a teacher's new lessons start, for one class and for all of their classes, each with its record of changes
+  // (the callable teachingSettings, behind TEACHING_SETTINGS, off).
+  classTeachingSettings: 'district',
+  'classTeachingSettings/changes': 'district',
+  teacherTeachingSettings: 'district',
+  'teacherTeachingSettings/changes': 'district',
   teamsNoticeJobs: 'district',
   teamsNoticeSettings: 'district',
   teamsSyncClasses: 'district',
@@ -211,7 +231,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   'districts/settings': 'districtRecord',
   'districts/status': 'districtRecord',
 
-  // platform (14)
+  // platform (15)
   adminControl: 'platform',
   classroomPushQueueState: 'platform',
   pathBankReleases: 'platform',
@@ -226,6 +246,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   platformHealthDaily: 'platform',
   platformHealthReporters: 'platform',
   platformMigrations: 'platform',
+  secureTestQuestions: 'platform',
 });
 
 /** Why no district owns each platform collection (top-level names). */
@@ -242,6 +263,7 @@ export const PLATFORM_COLLECTION_REASONS = Object.freeze({
   platformHealthDaily: 'Crash and health counters for the whole deployment.',
   platformHealthReporters: 'Who may report platform health.',
   platformMigrations: 'Markers of one-time data migrations of the whole deployment.',
+  secureTestQuestions: 'The secure Test questions: content, the same for every district, as the shared question bank is.',
 });
 
 /** Which open question each undecided collection waits on. */
@@ -256,7 +278,7 @@ export const UNDECIDED_COLLECTION_QUESTIONS = Object.freeze({
 export const DISTRICT_SETTINGS_DOCS = Object.freeze([
   'assignmentFolders', 'classPacing', 'classSchedule', 'courseProfiles', 'gradingPeriods', 'skillOverrides', 'weeklyPathGoals',
 ]);
-export const PLATFORM_SETTINGS_DOCS = Object.freeze(['serverGrading']);
+export const PLATFORM_SETTINGS_DOCS = Object.freeze(['aiKillSwitch', 'serverGrading']);
 
 /**
  * Every deployed Cloud Function of the main codebase (`functions/`), by whose
@@ -280,6 +302,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     refreshReleasedAsvabPathBank: 'Refreshes the shared question bank.',
     refreshReleasedCcmrPathBanks: 'Refreshes the shared question bank.',
     reportClientCrashes: 'Counts crashes into the platform health counters.',
+    removeTestQuestionsFromPathBank: 'Takes secure Test questions out of the shared question bank.',
     seedPathQuestionBank: 'Fills the shared question bank.',
     setStudentDataCaptureSwitch: 'The student data capture switches: a platform setting, and its admin audit entry.',
   }),
@@ -297,19 +320,19 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     authorAssignmentWithAI authorHonorsAssignmentWithGemini awardClassPoints awardRewardGrant
     backfillRecordAuthorization calibrateLiveChallengeClock cancelLiveChallenge checkLatePassUse
     checkPracticePassUse closeLiveChallengeRound closeOverdueLiveChallengeRounds combineStudentAccounts
-    commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade
+    commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade countReleasedResults
     commitTeacherQuestionRepair configureLiveChallengeExperience confirmGradeTransferUploaded
     createAssignmentContentVersion createChallengeDryRun createLiveChallenge createSecureExamSession
-    createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun
+    createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun discardLessonImport draftAssignmentFromLesson
     drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
     expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
-    familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam
+    familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam finishAccessMoves
     finalizeStudentResponseCheckpoints finishLatePass finishLiveChallenge forceRepublishAssignmentToClassrooms
     getAssignmentByLaunchId getAssignmentEvidenceSummary getClassTeamsOutlook
     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
-    getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
+    getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
     getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation getTestItemAnalysis
@@ -317,7 +340,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     hydrateAssignmentCcmr ingestStudentSubmissions inspectClassroomPublication inspectStudentResponse
     issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
     joinLiveChallenge linkClassroomRosterBatch linkGoogleAccount linkStudentToClassroom
-    listAdminAuditLog listClassJoinCodes listClasses listClassroomCourseMappings listClassroomGradeSyncs
+    listAdminAuditLog listClassJoinCodes listClassTechniqueStages listClasses listClassroomCourseMappings listClassroomGradeSyncs
     listClassroomRosterLinks listClassroomStudents listDisciplineIncidents listGoogleCourses
     listGradeTransferState listProctorExamSessions listPublishedAssignments listSignInAccess
     listStudentSecureExamSessions listTeacherTestCycleRecords listTeamsNotices loadMyExtensionReasons
@@ -330,34 +353,34 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     previewRecoveryContentUpgrade previewSystemsRush previewTeacherQuestionRepair
     previewTestCycleSecureItems proctorExamAction promoteQuestionToPathBank publishAssignmentToClassroom
     publishAssignmentToClassrooms publishClassroomMaterial publishLiveChallengeStandings
-    publishTeamsSyncTargets publishTeamsSyncTargetsOnSchedule publishWeeklyPathGrades
+    publishTeamsSyncTargets publishTeamsSyncTargetsOnSchedule publishWeeklyPathGrades purgeExpiredLessonImports
     queueClassroomGradeCheckpoints queueClassroomSectionGradeCheckpoints queueFamilyMessages
     queueReleasedAssessmentGrades queueTeamsNotices reconcileAssignmentActivityProjection
     reconcileClassroomSectionGrades recordClosedPractice recordDisciplineIncident recordPrincipalReportSent
     recordSecureExamIntegrityEvent redeemClassReward redeemPracticePass reduceStudentAnswerHistory releaseTestCycleAnswers
-    releaseTestCycleResults removeAssignmentClassroomPackage repairAssignmentQuestionWithAI
+    releaseTestCycleResults removeAssignmentClassroomPackage repairAssignmentQuestionWithAI repairCollapsedQuestions
     repairClassroomAssignmentPublications reportLiveChallengeProgress reportStudentDeviceQueue
     requestMyTeamsSend resetPreproductionTestData resetStudentPasscode resolveClassRewardRequest
     resolveDisciplineFormState resolveFamilyMessage resolveHeldSectionRecovery
     resolveStudentPersistenceHold resolveTeamsNotice resolveWeeklyPathGoalSnapshot
     retryAllClassroomGradeSyncs retryClassroomGradeSync retryLiveChallengeAchievementJobs
-    reverseClassPointAward reviewRetroactiveAccommodation revokeRewardGrant runTestCycleBulkAction
+    reverseClassPointAward reviewLateAnswers reviewRetroactiveAccommodation revokeRewardGrant runTestCycleBulkAction
     runWeeklyPathClassroomSyncNow saveClass saveClassRewardCatalog saveClassroomCourseMapping
     saveDisciplineSettings saveSecureExamDraft saveTeamsNoticeDefault setAssignmentOverrideStorage
     setAssignmentReadScope setAssignmentRepairerAccess setClassStatus setDisciplineIncidentDetail
-    setFamilyMessagingMode setLatePassClassPolicy setMyCcmrPlan setStudentAccountStatus
+    setFamilyMessagingMode setLatePassClassPolicy setMyCcmrPlan setMyGoal setStudentAccountStatus
     setStudentAssignmentControls setStudentClass setStudentName setStudentPathIntervention
     setStudentSisId setTeacherAccess setTeamsLongGameNotices setTeamsNoticeSwitch setTeamsSyncCategory
     setTeamsSyncMakeup setTeamsSyncMakeupRule setTeamsSyncMatches setTeamsSyncPracticePass
     setTeamsSyncRemoval setTeamsSyncRoute setTeamsSyncSections setTeamsSyncSelection
     setTestCycleReducedItems setWeeklyPathClassroomSync shadowAssignmentKeys
-    stampCreatedAskTeacherQuestion startLiveChallenge
+    stampCreatedAskTeacherQuestion startLessonImport startLiveChallenge
     startMyMathPathSession startSecureExamSession storeLessonNotesPdf submitDisciplineFormsNow
     submitDisciplineFormsOnSchedule submitGraphFeatureRushAttempts submitLineGraphAttempts
     submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse
-    submitTestCycleCorrectionResponse swapChallengeDryRunRound sweepStudentResponseCheckpoints
+    submitTestCycleCorrectionResponse suggestMyGoals swapChallengeDryRunRound sweepStudentResponseCheckpoints
     syncGradeToClassroom syncSectionGradeToClassroom syncStudentGrowthRewards teacherTestCycleAction
-    teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
+    teachingSettings teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
     updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
     updateTestCycleAudience updateTestCycleAvailability updateTestCyclePolicy useLatePass
     voidDisciplineIncident withdrawQuestionFromPathBank

@@ -61,7 +61,8 @@ const { storableItem } = require('../../functions/lib/secureItemStorage.js');
  *             compileAuthoringIntentV5 -> generateQuestion);
  *   drafts    drafts/** Path documents NOT already in a seed bank (same id is
  *             the same family; the shipped copy is swept above), same path;
- *   v5        teacher-import-jsons/** through parseAssignmentBlueprintText
+ *   v5        teacher-import-jsons/** and our own test lessons
+ *             (tests/fixtures/lessons) through parseAssignmentBlueprintText
  *             (compileAuthoringIntentV5), each item resolved as seat 0 sees
  *             it; drafts/district-dol2, stored already compiled, every variant;
  *   secure    functions/seeds/secureAssessments/** variants, each issued as
@@ -213,7 +214,7 @@ for (const path of draftPathFiles) {
 inventory.sampled['drafts documents already in a seed bank (skipped)'] = draftDuplicates;
 
 /* ----------------------------------------------------- V5 assignments -- */
-const V5_FILES = jsonFilesUnder('teacher-import-jsons');
+const V5_FILES = [...jsonFilesUnder('teacher-import-jsons'), ...jsonFilesUnder('tests/fixtures/lessons')];
 for (const path of V5_FILES) {
   const questions = parseAssignmentBlueprintText(read(path)).questions;
   questions.forEach((template, index) => {
@@ -335,7 +336,7 @@ const STEPS_FLOOR = Object.freeze({
   'v5:algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json': 28,
   // CT02 slice 4: its two sorts carry their own worked solutions; its exit-ticket
   // DOL item stays answer-only by the lesson's design (kSteps_lessonWorkedSteps).
-  'v5:algebra2-honors-module2/L1_Operations_on_Polynomials.json': 31,
+  'v5:lessons/Polynomial_Operations.json': 31,
   // CT02: all 336 District DOL #2 review variants (7 tasks × 48), from
   // functions/shared/districtDol2WorkedSolution.mjs; there were none.
   'v5:district-dol2/assignment.json': 336,

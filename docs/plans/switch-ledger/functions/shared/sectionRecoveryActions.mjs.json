@@ -1,0 +1,9 @@
+[
+{"key":"691f8455b65b6957","at":"+478,0","box":"c","what":"the end of the Submit code moved into submitRecoveryAnswers (tests/platform/sectionRecovery.test.mjs)"},
+{"key":"6eeb0d625ba93048","at":"+48,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank Recovery Practice press does not use the item"},
+{"key":"8460e486db9d076f","at":"+473,4","box":"c","what":"Submit calls the same code from its new place (tests/platform/sectionRecovery.test.mjs, tests/integration/sectionRecoveryPlatformFailure.test.mjs)"},
+{"key":"c4ff08a53440696f","at":"+237,90","box":"a","what":"Q196: time ended, so the saved answers are turned in through the same grading as Submit, (Q196 ends here) and the record says which unanswered questions had their tries used up: this lane's own addition (cut 1C), named in no decision; no score or screen changes (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+{"key":"c73317a0cbd7f499","at":"+281,4","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank Recovery Practice press does not use the item"},
+{"key":"c956ab3bd4be3ac7","at":"+460,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a Recovery started from now on carries savedAnswersTurnIn; none stored before does (tests/integration/sectionRecoveryTurnIn.test.mjs, the byte-for-byte test)"},
+{"key":"caa851c82fd1ea35","at":"+42","box":"c","what":"imports the mark"}
+]

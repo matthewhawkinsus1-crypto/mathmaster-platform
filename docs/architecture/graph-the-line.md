@@ -37,7 +37,7 @@ Settled with the product owner (2026-10-16):
 | The "x- and y-intercept" format | **Standard form**, `Ax + By = C`: students find both intercepts and connect them. Challenge adds intercepts between grid lines and lines through the origin. |
 | A wrong line | **Hint, fix, 3 tries** by default: a specific hint; drag a point to fix it; after the third miss the line is shown and the student moves on. Teachers may choose 1, 2, 3 or "until right" (auto-skip after 8, the rush's rule). |
 | Answering "Name it" | **Teacher picks per game**: choose one of four (one try; the wrong options are common mistakes) or build it in the boxes of the form (checked on Enter). |
-| Winning a Sprint | **The rush's ranking**: work completed, then accuracy, then the time of the last correct completion. Careful beats sloppy-fast. |
+| Winning a Sprint | **The rush's ranking**: work completed, then accuracy. Equal on both is a tie. Careful beats sloppy-fast. |
 
 ---
 

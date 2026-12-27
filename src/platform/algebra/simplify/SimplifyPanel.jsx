@@ -44,6 +44,7 @@ import {
 } from './simplifyState.js';
 import { spokenMathLabel } from '../../language/mathSpeechLabel.js';
 import { useToolRuntimeContext } from '../../../tools/shared/ToolRuntimeContext';
+import { refusalShakes } from '../refusalShake.js';
 import './SimplifyPanel.css';
 
 const chipStyle = (active) => ({
@@ -189,7 +190,9 @@ export default function SimplifyPanel({
     };
     const result = commitSimplifyPart(regions, part.id, work, { host });
     if (!result.ok) {
-      notify?.({ tone: 'growth', text: simplifyMessage(simplifyReasonShown(result.reason, { verdictsWithheld })) });
+      // The host shakes only for a mistake (refusalShake.js): an empty box or
+      // an unreadable entry keeps its message and does not shake.
+      notify?.({ tone: 'growth', text: simplifyMessage(simplifyReasonShown(result.reason, { verdictsWithheld })) }, { shake: refusalShakes(result.reason) });
       if (partNeedsAnswer(part) && !partNeedsSigns(part)) setAnswerFocus((signal) => signal + 1);
       return;
     }
@@ -208,7 +211,7 @@ export default function SimplifyPanel({
       const slip = nameSlips && !regionCheck && result.reason === 'notEquivalentSide'
         ? regionRewriteSlip(regions, region.key, answer)
         : null;
-      notify?.({ tone: 'growth', text: simplifyMessage(slip || result.reason) });
+      notify?.({ tone: 'growth', text: simplifyMessage(slip || result.reason) }, { shake: refusalShakes(result.reason) });
       setRegionFocus((signal) => signal + 1);
       return;
     }

@@ -93,6 +93,9 @@ export const snapInsideWindow = (value, step, low, high) => {
   return tidy((first <= last ? clamp(nearest, first, last) : nearest) * size);
 };
 
+/** A grid step as [across, up]: one number is both. */
+const axisSteps = (step) => (Array.isArray(step) ? step : [step, step]);
+
 /*
  * WHERE THE KEYBOARD'S CROSSHAIR STANDS (found by N60, on laptops too).
  *
@@ -106,8 +109,8 @@ export const snapInsideWindow = (value, step, low, high) => {
  * on the authored edge (CoordinatePlane.jsx).
  */
 export const keyboardGridPoint = ([x, y], step, view, domain = view) => [
-  snapInsideWindow(x, step, Math.max(view.xMin, domain.xMin), Math.min(view.xMax, domain.xMax)),
-  snapInsideWindow(y, step, Math.max(view.yMin, domain.yMin), Math.min(view.yMax, domain.yMax)),
+  snapInsideWindow(x, axisSteps(step)[0], Math.max(view.xMin, domain.xMin), Math.min(view.xMax, domain.xMax)),
+  snapInsideWindow(y, axisSteps(step)[1], Math.max(view.yMin, domain.yMin), Math.min(view.yMax, domain.yMax)),
 ];
 
 /*
@@ -129,7 +132,9 @@ export const keyboardGridPoint = ([x, y], step, view, domain = view) => [
  * snap, where a press is not snapped either).
  */
 export const pressPicksUpPoint = ([pressX, pressY], [pointX, pointY], step) => {
-  const size = Number(step) > 0 ? Number(step) : 1;
-  const half = size / 2 + size * 1e-6;
-  return Math.abs(pressX - pointX) <= half && Math.abs(pressY - pointY) <= half;
+  const [halfX, halfY] = axisSteps(step).map((given) => {
+    const size = Number(given) > 0 ? Number(given) : 1;
+    return size / 2 + size * 1e-6;
+  });
+  return Math.abs(pressX - pointX) <= halfX && Math.abs(pressY - pointY) <= halfY;
 };

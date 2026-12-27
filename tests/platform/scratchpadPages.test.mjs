@@ -220,6 +220,13 @@ test('the teacher sees every page, not the first third of an answer', () => {
   assert.match(source, /Page \{index \+ 1\} of \{all\.length\}/);
 });
 
+test('work that could not be opened is never called work that was not saved', () => {
+  const opener = teacherControlsSource('createTeacherScratchpadControls');
+  assert.match(opener.slice(opener.indexOf('catch (error)')), /error: error\.message/, 'a failed read is told apart from an empty one');
+  const source = codeOf(teacherControlsSeam('createTeacherDialogViews').path);
+  assert.match(source, /\{teacherScratchpadDialog\.error\s*\? 'This work could not be opened, [^']*'\s*: 'No saved scratchpad is available for this question\.'\}/);
+});
+
 test('a page that will not delete never fails the save', () => {
   // A stale extra page is a nuisance; a save that reports failure after the
   // work is already written tells a student to redo work that is safe.
@@ -233,4 +240,7 @@ test('a page that will not delete never fails the save', () => {
   assert.notEqual(saver.indexOf('deletes.map'), -1, 'the save deletes the pages that were removed');
   const deletes = saver.slice(saver.indexOf('deletes.map'));
   assert.match(deletes.slice(0, 260), /catch\(\(\) => \{\}\)/);
+  // Emptied, not deleted: the rules refuse a student's delete, so the image stayed stored
+  // (tests/rules/scratchpadRemovedPage.test.mjs runs both).
+  assert.match(deletes.slice(0, 260), /setDoc\(\s*doc\(db, 'grades', user\.id, 'scratchpads', id\),\s*emptiedScratchpadPage\(compactRecord\)/);
 });

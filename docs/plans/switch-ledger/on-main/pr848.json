@@ -1,0 +1,16 @@
+{
+ "about": "ON MAIN SINCE 2026-12-20. The box of every hunk pull request #848 changed (merged as 48dc73cc1, its head 3cfb33fb3), against the main it was merged into (0d9823305): its 1 entry still in the live record on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "3cfb33fb3",
+ "base": "0d9823305",
+ "files": {
+  "functions/shared/typedEntryGuard.mjs": [
+   {
+    "key": "fbdede6fca3b0aaa",
+    "at": "+70,4",
+    "box": "d",
+    "what": "#841: a backslash with nothing after it is dropped like a backslash-space, so spaces round an entry change no verdict; typedEntryGuard.test.mjs (#841), grader fuzz replay and seed 2026-12-19"
+   }
+  ]
+ }
+}

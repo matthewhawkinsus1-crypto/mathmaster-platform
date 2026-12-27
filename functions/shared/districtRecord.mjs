@@ -32,6 +32,8 @@
 import {
   DISTRICT_FEATURE_IDS, DISTRICT_SLOT_IDS, PLATFORM_DEFAULT_PROFILE, buildDistrictProfile,
 } from './districtProfile.mjs';
+// The switches only the server reads (districtServerFeatures.mjs): a record may carry them, as a profile does.
+import { SERVER_ONLY_FEATURE_IDS } from './districtServerFeatures.mjs';
 // The connectors: a switch that rides on a connector's capability is refused
 // when the district's connector cannot carry it. Scripts read this module, the
 // browser does not.
@@ -100,8 +102,13 @@ export const districtRecordFromProfile = (profile, {
     status,
     aliases: [...aliases],
     connectors: Object.fromEntries(DISTRICT_SLOT_IDS.map((slot) => [slot, overridesOf(profile[slot], PLATFORM_DEFAULT_PROFILE[slot])])),
-    // Every switch is written out, on or off: a record never leaves one to a default.
-    features: Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, profile.features[id] === true])),
+    // Every switch is written out, on or off: a record never leaves one to a default. A switch only the server reads
+    // is written only when it is on (a record that names none reads them off, and an off district's record stays as
+    // it was before the switch existed), so that turning one on in a profile is not lost on its way into a record.
+    features: {
+      ...Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, profile.features[id] === true])),
+      ...Object.fromEntries(SERVER_ONLY_FEATURE_IDS.filter((id) => profile.features[id] === true).map((id) => [id, true])),
+    },
     staffAccess: { mode: staffAccessMode },
     retention: { purgeAfterEndDays },
     // The day the district's contract ended (or will): the retention period
@@ -148,11 +155,11 @@ export const districtRecordProblems = ({ record, settings } = {}) => {
   }
   if (!isRecord(record.features)) say('features must be an object.');
   else {
-    Object.keys(record.features).filter((id) => !DISTRICT_FEATURE_IDS.includes(id)).forEach((id) => say(`Unknown feature switch "${id}".`));
+    Object.keys(record.features).filter((id) => !DISTRICT_FEATURE_IDS.includes(id) && !SERVER_ONLY_FEATURE_IDS.includes(id)).forEach((id) => say(`Unknown feature switch "${id}".`));
     // A feature the record does not store reads as off (the profile's default), and the record stays valid:
     // adding a feature to DISTRICT_FEATURES must not invalidate every record written before it. A stored
     // value must still be true or false.
-    DISTRICT_FEATURE_IDS.filter((id) => Object.hasOwn(record.features, id) && typeof record.features[id] !== 'boolean')
+    [...DISTRICT_FEATURE_IDS, ...SERVER_ONLY_FEATURE_IDS].filter((id) => Object.hasOwn(record.features, id) && typeof record.features[id] !== 'boolean')
       .forEach((id) => say(`features.${id} must be true or false.`));
   }
   if (!STAFF_ACCESS_MODES.includes(record.staffAccess?.mode)) say(`staffAccess.mode must be one of ${STAFF_ACCESS_MODES.join(', ')}.`);

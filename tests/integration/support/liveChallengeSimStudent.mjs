@@ -15,7 +15,13 @@
  *     "is this round's answer on the server?"), studentConnectionState (the
  *     connection pill);
  *   - every server call: the real callables, under this student's identity,
- *     against the emulator (the caller supplies `call`).
+ *     against the emulator (the caller supplies `call`);
+ *   - a finished room whose screen has no final standings: the screen's own
+ *     repair (challengeFinalRepair.js: ensureLiveChallengeFinalStandings after
+ *     2.5 s, then one read of the final from the server 5 s after it answers,
+ *     challengeFinalStandingsRead.js) on this device's own connection, from
+ *     the screen's own condition (finished, both listeners heard since they
+ *     were attached, and no final).
  *
  * What is MIRRORED from LiveChallengeStudent.jsx, because a React component
  * cannot run in node: when it joins, when it calibrates (five samples, then a
@@ -45,8 +51,10 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
 import { timestampToMillis } from '../../../functions/shared/liveChallengeTimer.mjs';
 import { studentConnectionState } from '../../../src/platform/liveChallenge/challengePresenceModel.js';
 import { projectionBoardRows, standingsRows, standingsWindow } from '../../../src/platform/liveChallenge/challengeStandingsModel.js';
-import { standingsFromProjection } from '../../../functions/shared/liveChallengeStandingsProjection.mjs';
+import { PROJECTION_KIND, standingsFromProjection } from '../../../functions/shared/liveChallengeStandingsProjection.mjs';
 import { summaryFinal } from '../../../functions/shared/liveChallengePlayerSummary.mjs';
+import { createFinalStandingsRepair } from '../../../src/platform/liveChallenge/challengeFinalRepair.js';
+import { readFinalStandingsFromServer } from '../../../src/platform/liveChallenge/challengeFinalStandingsRead.js';
 import { documentWireBytes, SNAPSHOT_OVERHEAD_BYTES } from './firestoreWireBytes.mjs';
 import { importClientService } from './registerClientFirebase.mjs';
 import { createSimLineRound } from './liveChallengeSimLineRound.mjs';
@@ -80,13 +88,25 @@ const bytesOfVersion = (documentPath, signature, data) => {
 export const openListeners = { room: 0, standings: 0, self: 0, summary: 0, players: 0, invite: 0 };
 export const listenerTotal = () => Object.values(openListeners).reduce((sum, count) => sum + count, 0);
 
-const counted = (kind, stop) => {
+// Which listeners are open, each by its device and what it listens to, so a
+// leak can be named: when it was opened, and whether its device had already
+// been shut down at that moment (an open that landed after the page closed).
+const openListenerEntries = new Map();
+let listenerSequence = 0;
+/** Every open listener: { kind, studentId, path, openedAtMs, openedAfterShutdown }. */
+export const openListenerList = () => [...openListenerEntries.values()].map((entry) => ({ ...entry }));
+
+const countListener = (kind, stop, where = {}) => {
   openListeners[kind] += 1;
+  listenerSequence += 1;
+  const id = listenerSequence;
+  openListenerEntries.set(id, { kind, ...where, openedAtMs: Date.now() });
   let stopped = false;
   return () => {
     if (stopped) return;
     stopped = true;
     openListeners[kind] -= 1;
+    openListenerEntries.delete(id);
     stop?.();
   };
 };
@@ -147,6 +167,10 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
   tally.standings ||= { callbacks: 0, docs: 0, bytes: 0, rankMs: 0, renderMs: 0, instrumentationMs: 0 };
   // With `trace`: one entry per standings callback, per changed row, and per answer.
   tally.trace ||= { callbacks: [], rows: [], answers: [], roomSnapshots: [], projections: [] };
+  // The final standings repair: how often it asked the server, read the final
+  // from the server and handed one to the screen, and how many final
+  // snapshots a `loseFinalStandings` profile kept from the screen.
+  tally.finalRepair ||= { asked: 0, read: 0, applied: 0, lostFinals: 0 };
   const device = {
     studentId,
     profile,
@@ -173,6 +197,12 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     joinRefusedFor: null,
     clock: { offsetMs: 0, rttMs: 0, jitterMs: 0, quality: 'reconnecting', sampleCount: 0 },
     errors: [],
+    // When each listener last delivered here (epoch ms, on arrival, before any
+    // simulated delay), for a failure message: a listener that went quiet.
+    heardAt: {},
+    // When each listener was last attached (epoch ms): with heardAt, whether a
+    // listener has delivered anything since it was (re)opened.
+    openedAt: {},
     // Per room: rounds this device had on screen as roundActive, with when.
     seen: {},
     stops: { room: null, standings: null, self: null, summary: null, players: null, invite: null },
@@ -195,6 +225,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     pageId: 0,
     lineRound: null,
   };
+  // This device's listeners, counted and named: what each listens to, and
+  // whether it opened after this page was shut down.
+  const counted = (kind, path, stop) => countListener(kind, stop, { studentId, path, openedAfterShutdown: device.closed === true });
 
   const later = (fn, ms) => {
     const timer = setTimeout(() => {
@@ -333,6 +366,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
   const clockReady = () => device.clock.sampleCount > 0 || device.clock.quality === 'degraded';
 
   const onRoom = (next, { fromCache = false } = {}) => {
+    device.heardAt.room = Date.now();
     tally.snapshots += 1;
     if (profile.trace) tally.trace.roomSnapshots.push(Date.now());
     // How long after the server wrote the room this device heard it.
@@ -386,7 +420,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     // A listener that starts again is delivered every row again.
     rowSignatures.clear();
     if (!wanted) return;
-    device.stops.players = counted('players', device.service.watchLiveChallengePlayers(wanted, (rows) => {
+    device.stops.players = counted('players', `liveChallengeRooms/${wanted}/players`, device.service.watchLiveChallengePlayers(wanted, (rows) => {
       if (device.closed || wanted !== device.roomId) return;
       const receivedAt = Date.now();
       const started = performance.now();
@@ -437,6 +471,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
   };
   const delivered = (kind, documentPath, data, extra = null) => {
     const receivedAt = Date.now();
+    device.heardAt[kind] = receivedAt;
     const bytes = SNAPSHOT_OVERHEAD_BYTES + (data ? documentWireBytes(documentPath, data) : 0);
     const ranking = performance.now();
     deriveStandings();
@@ -471,7 +506,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       device.stops.standings = null;
       standingsFor = wantedRoom;
       if (wantedRoom) {
-        device.stops.standings = counted('standings', device.service.watchLiveChallengeStandings(wantedRoom, (snapshot) => {
+        device.openedAt.standings = Date.now();
+        device.stops.standings = counted('standings', `liveChallengeRooms/${wantedRoom}/standings/current`, device.service.watchLiveChallengeStandings(wantedRoom, (snapshot) => {
           if (device.closed || wantedRoom !== device.roomId) return;
           device.projection = snapshot;
           delivered('standings', `liveChallengeRooms/${wantedRoom}/standings/current`, snapshot, snapshot ? [Number(snapshot.sourceReadMs) || 0, snapshot.kind, snapshot.phase, Number(snapshot.roundVersion) || 0] : null);
@@ -484,7 +520,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       selfFor = wantedSelf;
       if (wantedSelf) {
         const key = myKey();
-        device.stops.self = counted('self', device.service.watchLiveChallengePlayer(wantedRoom, key, (row) => {
+        device.openedAt.self = Date.now();
+        device.stops.self = counted('self', `liveChallengeRooms/${wantedRoom}/players/${key}`, device.service.watchLiveChallengePlayer(wantedRoom, key, (row) => {
           if (device.closed || wantedRoom !== device.roomId) return;
           device.selfRow = row;
           delivered('self', `liveChallengeRooms/${wantedRoom}/players/${key}`, row, row ? [key, Number(row.answeredRound), millisOf(row.updatedAt), Number(row.score) || 0] : null);
@@ -498,7 +535,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       summaryFor = wantedSummary;
       if (wantedSummary) {
         const summaryRoom = device.roomId;
-        device.stops.summary = counted('summary', device.service.watchLiveChallengePlayerSummary(summaryRoom, studentId, (summary) => {
+        device.openedAt.summary = Date.now();
+        device.stops.summary = counted('summary', `liveChallengeRooms/${summaryRoom}/playerSummaries/${studentId}`, device.service.watchLiveChallengePlayerSummary(summaryRoom, studentId, (summary) => {
           if (device.closed || summaryRoom !== device.roomId) return;
           device.summary = summary;
           delivered('summary', `liveChallengeRooms/${summaryRoom}/playerSummaries/${studentId}`, summary);
@@ -697,6 +735,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
 
   const render = () => {
     if (device.closed || device.frozen || !device.room || device.room.roomId !== device.roomId) return;
+    syncFinalRepair();
     const { room } = device;
     maybeJoin();
     const current = stage();
@@ -728,14 +767,77 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     tickTimer = later(tick, profile.tickMs);
   };
 
+  /* ------------------------ the final standings repair ------------------------ */
+
+  // Whether the standings and summary listeners have delivered since they were
+  // (re)attached: projectionFresh and summaryFresh in LiveChallengeStudent.jsx.
+  // A `loseFinalStandings` profile keeps every final standings snapshot from
+  // the screen, as a lost delivery would: the screen that heard the room
+  // finish and never heard its final (the Graph the Line launch, #867).
+  const listenerFresh = { standings: false, summary: false };
+  const withScreenListeners = (service) => ({
+    ...service,
+    watchLiveChallengeStandings: (roomId, onValue, onError) => {
+      listenerFresh.standings = false;
+      return service.watchLiveChallengeStandings(roomId, (snapshot) => {
+        if (profile.loseFinalStandings && snapshot?.kind === PROJECTION_KIND.FINAL) {
+          tally.finalRepair.lostFinals += 1;
+          return;
+        }
+        listenerFresh.standings = true;
+        onValue?.(snapshot);
+      }, onError);
+    },
+    watchLiveChallengePlayerSummary: (roomId, ownStudentId, onValue, onError) => {
+      listenerFresh.summary = false;
+      return service.watchLiveChallengePlayerSummary(roomId, ownStudentId, (summary) => {
+        listenerFresh.summary = true;
+        onValue?.(summary);
+      }, onError);
+    },
+  });
+  // One repair per page, as the screen makes one when it mounts; its timers
+  // are the page's (a refresh or close clears them, a frozen tab runs them
+  // when it wakes).
+  let finalRepair = null;
+  const startFinalRepair = () => {
+    finalRepair?.dispose();
+    finalRepair = createFinalStandingsRepair({
+      ensure: (payload) => {
+        tally.finalRepair.asked += 1;
+        return request('ensureLiveChallengeFinalStandings', payload);
+      },
+      readFinal: (forRoom) => {
+        tally.finalRepair.read += 1;
+        return readFinalStandingsFromServer(device.firebase.db, forRoom);
+      },
+      onFinal: (forRoom, snapshot) => {
+        if (device.closed || forRoom !== device.roomId) return;
+        tally.finalRepair.applied += 1;
+        device.projection = snapshot;
+        deriveStandings();
+        render();
+      },
+      setTimer: (callback, milliseconds) => later(callback, milliseconds),
+      clearTimer: (timer) => { clearTimeout(timer); device.timers.delete(timer); },
+    });
+  };
+  // The screen's condition, as finalMissing in LiveChallengeStudent.jsx.
+  const syncFinalRepair = () => {
+    const missing = device.room?.status === 'finished' && listenerFresh.standings && listenerFresh.summary
+      && (device.standingsView?.kind !== PROJECTION_KIND.FINAL || (device.selfRow?.joined === true && !device.ownFinal));
+    finalRepair?.update({ roomId: device.roomId, missing });
+  };
+
   /* ----------------------------- the lifecycle ----------------------------- */
 
   const loadDevice = async () => {
     deviceSeq += 1;
     device.deviceId = `${studentId}-${deviceSeq}`;
     const client = await importClientService(device.deviceId, `simulated device ${device.deviceId}`);
-    device.service = client.service;
+    device.service = withScreenListeners(client.service);
     device.firebase = client.firebase;
+    startFinalRepair();
     if (!storage.has('mm-live-challenge-session')) storage.set('mm-live-challenge-session', globalThis.crypto.randomUUID());
     device.sessionId = storage.get('mm-live-challenge-session');
   };
@@ -772,7 +874,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     device.stops.summary = null;
     if (!roomId) return;
     collectLaunchEvent('listener_attached', null);
-    device.stops.room = counted('room', device.service.watchLiveChallengeRoom(roomId, onRoom, (error) => {
+    device.openedAt.room = Date.now();
+    device.stops.room = counted('room', `liveChallengeRooms/${roomId}`, device.service.watchLiveChallengeRoom(roomId, onRoom, (error) => {
       collectLaunchEvent('listener_error');
       later(() => { sendLaunchDiagnostics().catch(() => {}); }, 1_000);
       device.errors.push(`room: ${error?.message}`);
@@ -794,7 +897,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       if (!device.service) await loadDevice();
       device.stops.invite?.();
       device.inviteHeard = { snapshots: 0, roomId: null, attachedAtMs: Date.now(), lastAtMs: null };
-      device.stops.invite = counted('invite', device.service.watchLiveChallengeInvite(studentId, (invite) => {
+      device.stops.invite = counted('invite', `liveChallengeInvites/${studentId}`, device.service.watchLiveChallengeInvite(studentId, (invite) => {
         device.inviteHeard = { ...device.inviteHeard, snapshots: device.inviteHeard.snapshots + 1, roomId: invite?.roomId || null, lastAtMs: Date.now() };
         if (device.closed || !invite?.roomId || invite.roomId === device.roomId) return;
         device.invite = invite;
@@ -846,6 +949,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
         seenBeforeRefresh: plainSeen(device.seenBeforeRefresh),
         // The trace is fetched once, at the end (traceData): a view is polled.
         stats: { ...tally, trace: undefined },
+        heardAt: { ...device.heardAt },
+        openedAt: { ...device.openedAt },
         errors: device.errors.slice(-5),
       };
     },
@@ -896,6 +1001,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     },
     async shutdown() {
       device.closed = true;
+      finalRepair?.dispose();
+      finalRepair = null;
       // This page is gone: its Graph the Line round with it (its queue stays stored).
       device.pageId += 1;
       device.lineRound = null;

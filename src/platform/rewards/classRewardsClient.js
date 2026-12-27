@@ -1,6 +1,6 @@
 import { httpsCallable } from 'firebase/functions';
 import {
-  collection, doc, onSnapshot, query, where,
+  collection, doc, getDoc, onSnapshot, query, where,
 } from 'firebase/firestore';
 import { functions } from '../../firebase.js';
 import {
@@ -17,8 +17,9 @@ import {
  *
  *   catalog            one document, the student's or teacher's class
  *   student requests   this student, this class (theirs only)
- *   teacher pending    this class's PENDING requests, through the same
- *                      authorizedTeacherEmails field the ledger uses
+ *   teacher pending    their students' PENDING requests, from any class,
+ *                      through the same authorizedTeacherEmails field the
+ *                      ledger uses
  *
  * Every write is a callable (functions/lib/classRewardStore.js). The rules
  * forbid any client write to either collection, so a hidden button is never
@@ -57,14 +58,14 @@ export const subscribeToStudentClassRewardRequests = ({ db, studentId, classId, 
 };
 
 /**
- * The class's pending requests, for its teacher. Equality filters only (no
- * orderBy), so it needs no composite index; the panel sorts them.
+ * The pending requests of a teacher's students. A student who changed class
+ * keeps a request made in the earlier one, so the class is not a filter here:
+ * the panel shows each request with the class its student is in now.
  */
-export const subscribeToPendingClassRewardRequests = ({ db, classId, teacherEmail, onRequests, onError = () => {} }) => {
-  const cls = clean(classId, 120);
+export const subscribeToPendingClassRewardRequests = ({ db, teacherEmail, onRequests, onError = () => {} }) => {
   // As the token carries it: the rules compare this value to the token's email.
   const email = clean(teacherEmail, 320);
-  if (!db || !cls || !email) {
+  if (!db || !email) {
     onRequests?.([]);
     return () => {};
   }
@@ -72,12 +73,19 @@ export const subscribeToPendingClassRewardRequests = ({ db, classId, teacherEmai
     query(
       collection(db, CLASS_REWARD_REQUESTS_COLLECTION),
       where('authorizedTeacherEmails', 'array-contains', email),
-      where('classId', '==', cls),
       where('status', '==', 'pending'),
     ),
     (snapshot) => onRequests(snapshot.docs.map(withId)),
     onError,
   );
+};
+
+/** A class's name, for a request that came from another class. '' when it has none. */
+export const classNameOf = async ({ db, classId }) => {
+  const cls = clean(classId, 120);
+  if (!db || !cls) return '';
+  const data = (await getDoc(doc(db, 'classes', cls))).data() || {};
+  return clean(data.name || data.period, 120);
 };
 
 const call = (name) => {

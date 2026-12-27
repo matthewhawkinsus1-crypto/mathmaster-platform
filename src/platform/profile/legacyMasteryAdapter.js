@@ -10,8 +10,10 @@
 // Nothing here reads or writes anything. `masteryStateService` imports it and
 // keeps doing the fetching, which is the only thing it should have owned.
 
+import { harderRightCount } from '../../../functions/shared/masteryRule.mjs';
 import { toDisplayCode } from '../../utils/teksUtils.js';
 import { isFiniteNumber } from '../utils/numeric.js';
+import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from '../../../functions/shared/learningDesignSwitches.mjs';
 
 const phase5StatusForLegacyLevel = (levelKey) => ({
   masters: 'Mastered',
@@ -21,6 +23,15 @@ const phase5StatusForLegacyLevel = (levelKey) => ({
   insufficient: 'Not Enough Evidence',
 }[levelKey] || 'Not Enough Evidence');
 
+/*
+ * With MASTERED_NEEDS_HARDER_RIGHT on, assignment answers read by themselves
+ * (a teacher's synchronous view, a simulated learner, a skill the server has no
+ * record of) meet the same rule as the evidence: Mastered needs a DOK-3
+ * question RIGHT among them. How many are right at each DOK:
+ */
+export const rightByDokOfRows = (rows = []) => rows.filter((row) => row.eventuallyCorrect && Number(row.dok) > 0)
+  .reduce((counts, row) => ({ ...counts, [row.dok]: (counts[row.dok] || 0) + 1 }), {});
+
 export const retentionSignal = (schedule = {}) => {
   if (schedule.status === 'confirmedLoss') return 'confirmedLoss';
   if (['concern', 'overdue'].includes(schedule.status)) return 'concern';
@@ -28,6 +39,8 @@ export const retentionSignal = (schedule = {}) => {
 };
 
 export const adaptLegacyMasteryToPhase5 = ({ legacyProfile = {}, evidenceRows = [], retentionSchedulesByTEKS = {} } = {}) => {
+  const needsHarderRight = (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
+    && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true;
   const result = {};
   Object.entries(legacyProfile.teks || {}).forEach(([rawCode, summary]) => {
     const code = toDisplayCode(rawCode);
@@ -43,7 +56,8 @@ export const adaptLegacyMasteryToPhase5 = ({ legacyProfile = {}, evidenceRows = 
       teksCode: code,
       mastery: {
         estimate: isFiniteNumber(summary.score) ? Math.round(Number(summary.score)) : null,
-        status: phase5StatusForLegacyLevel(summary.performance?.key),
+        status: needsHarderRight && summary.performance?.key === 'masters' && harderRightCount(rightByDokOfRows(rows)) < 1
+          ? 'Secure' : phase5StatusForLegacyLevel(summary.performance?.key),
         confidence: summary.confidence || 'Low',
         observedPerformance: isFiniteNumber(summary.eventualCorrectRate)
           ? Math.round(Number(summary.eventualCorrectRate))

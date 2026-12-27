@@ -5,10 +5,9 @@
  *   areaModelHints(model)            → [first, second, last]   model: areaModelKey(question)
  *   coefficientAreaHints(left, right) → [first, second, last]  two binomials in x, as coefficient lists
  *
- * The area model showed the same fixed hints on every item. The second, "a² ·
- * 3a = 3a³, because a² · a = a³", filled in Operations on Polynomials CW 10's
- * first cell, (a² + 3a − 4)(a + 2), before the last hint, and spoke of a on
- * items in x, y and m; the binomial view opened with "An area model is just
+ * The area model showed the same fixed hints on every item. The second worked
+ * one product of two terms in a, which could be an item's own first cell,
+ * given before the last hint, and spoke of a on items in other letters; the binomial view opened with "An area model is just
  * organised distribution" on Algebra II Honors L4 CW 3, which has no hints of
  * its own. The hints are now built from the item's own factors, as the Add &
  * Subtract hints are:

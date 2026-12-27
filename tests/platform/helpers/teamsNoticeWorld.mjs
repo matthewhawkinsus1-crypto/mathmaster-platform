@@ -12,8 +12,8 @@ const require = createRequire(import.meta.url);
 export const outbox = require('../../../functions/lib/teamsNoticeOutbox.js');
 
 export const at = (hhmm, day = '2026-12-04') => Date.parse(`${day}T${hhmm}:00-06:00`);
-export const TEACHER = 'teacher@desotoisd.org';
-export const OTHER = 'other@desotoisd.org';
+export const TEACHER = 'teacher@example.com';
+export const OTHER = 'other@example.com';
 export const serverTimestamp = () => 'SERVER_TIME';
 export const CLASS_ID = 'alg1-p3';
 export const SECTION = '15001/03';
@@ -63,6 +63,18 @@ export const fakeDb = (seed) => {
     touches,
     collection,
     getAll: async (...refs) => refs.filter((entry) => entry?.path).map((entry) => snapshot(entry.path)),
+    // A batch, as real Firestore's: its writes are applied together at commit (each a document written), one
+    // result each.
+    batch: () => {
+      const writes = [];
+      return {
+        set(entry, data, options) { writes.push([entry.path, structuredClone(data), options]); return this; },
+        commit: async () => {
+          writes.forEach(([path, data, options]) => store.set(path, options?.merge ? { ...store.get(path), ...data } : data));
+          return writes.map(() => ({}));
+        },
+      };
+    },
     runTransaction: (fn) => {
       const run = queue.then(async () => {
         const writes = [];

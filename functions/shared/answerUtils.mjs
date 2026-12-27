@@ -15,16 +15,19 @@ import {
   sameFormPreservingExpression,
   sameNumericPair,
   samePolynomialEquationRelation,
+  sameText,
   sameValue,
   splitTopLevelCommaList,
   typedAsEditorSpelling,
   withoutStaleSetStamp,
 } from './answerEquivalence.mjs';
+import { countingCapitals } from './capitalLetters.mjs';
 import { sameEquivalentExpression } from './equivalentExpression.mjs';
 import { exactConstantValue } from './exactConstantValue.mjs';
 import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
-import { refusesTypedEntry } from './typedEntryGuard.mjs';
+import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 import { answerWithoutFieldUnit } from './fieldUnits.mjs';
+import { pairKeyReader } from './pairKeyReader.mjs';
 
 export const normalizeMathAnswer = normalizeAnswer;
 export const parseNumericAnswer = asNumber;
@@ -289,10 +292,10 @@ export const formSpecificComparatorLoaded = (mode) => FORM_SPECIFIC_COMPARATORS.
 // ordinary grader would accept 5·10a for 50a, which no "simplify" key means,
 // and its terms and factors in another order are the comparator's to take
 // (grader spellings, 2026-11), not this fallback's.
-const sameWrittenForm = (studentAnswer, acceptedAnswer) => (
+const sameWrittenForm = countingCapitals((studentAnswer, acceptedAnswer) => (
   sameFormPreservingExpression(studentAnswer, acceptedAnswer, { reorder: false })
   || (normalizeMathAnswer(studentAnswer) !== '' && normalizeMathAnswer(studentAnswer) === normalizeMathAnswer(acceptedAnswer))
-);
+));
 
 /*
  * A CHOICE IS THE OPTION PICKED, NOT ITS VALUE (GR06). Read as a value, an
@@ -332,13 +335,16 @@ const pickedChoiceVerdict = (studentAnswer, field, acceptedAnswers, options) => 
   return keyed.size ? keyed.has(picked) : null;
 };
 
-export const matchesFieldAnswer = (studentAnswer, field = {}) => {
+export const matchesFieldAnswer = (typedAnswer, field = {}) => {
   const acceptedAnswers = answerCandidatesForField(field);
   const authored = authoredTolerance(field);
   const tolerance = (usual) => (authored === null ? usual : Math.max(usual, authored));
 
-  const choice = pickedChoiceVerdict(studentAnswer, field, acceptedAnswers, fieldValueOptions(field));
+  const choice = pickedChoiceVerdict(typedAnswer, field, acceptedAnswers, fieldValueOptions(field));
   if (choice !== null) return choice;
+
+  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
+  const studentAnswer = withoutTrailingFullStop(typedAnswer, acceptedAnswers);
 
   // An entry that is not graded: over the length an answer may be, or left
   // unfinished (typedEntryGuard.mjs; #557, #558). Before any reading below,
@@ -358,7 +364,7 @@ export const matchesFieldAnswer = (studentAnswer, field = {}) => {
 
   // A field that asks for a polynomial in simplest form (answerForm:
   // 'simplifiedPolynomial') takes only an answer with nothing left to do:
-  // 2a^3+5a-7-a^3+3a-2 has a^3+8a-9's value, and is still not simplified.
+  // 7k^2-3k+4-2k^2+9k-10 has 5k^2+6k-6's value, and is still not simplified.
   // The value is then compared as for any other field.
   if (fieldRequiresSimplifiedPolynomial(field) && !isSimplifiedPolynomial(studentAnswer)) return false;
 
@@ -383,7 +389,7 @@ export const matchesFieldAnswer = (studentAnswer, field = {}) => {
       if (typeof acceptedAnswer !== 'string') return false;
       const key = normalizeAnswer(acceptedAnswer);
       return sameNumericPair(studentAnswer, acceptedAnswer, tolerance(1e-6), { mixedNumbers: true })
-        || (/^\(.*,.*\)$/.test(key) && normalizeAnswer(studentAnswer) === key);
+        || (/^\(.*,.*\)$/.test(key) && sameText(studentAnswer, acceptedAnswer));
     });
   }
 
@@ -521,6 +527,7 @@ export const orderedPairKey = (value) => {
   const coordinates = parts.map(readableCoordinate);
   return coordinates.every((coordinate) => coordinate !== null) ? coordinates : null;
 };
+pairKeyReader.read = orderedPairKey;
 
 /** Is a student's response written as two coordinates in brackets? (Not whether they are right.) */
 export const looksLikeOrderedPair = (value) => {

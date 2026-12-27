@@ -111,7 +111,7 @@ test('each inequality asks for its value, then Yes / No — for the marked point
 });
 
 test('where outcomes are shown a missing or wrong value is named first; where withheld it is only part of "finished"', () => {
-  const report = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point)) => {', 'const vertexIncludedExpected', 'test point report');
+  const report = region(mode, 'const pointReport = (point, response, probeIndex = onBoundaryIndex(point), mustSolve = false, ownStep = false) => {', 'const vertexIncludedExpected', 'test point report');
   const withheld = report.indexOf('if (!buildGate.verdictsShown) {');
   const valueCheck = report.indexOf('const worked = substitutions.map(');
   assert.ok(withheld > -1 && valueCheck > withheld, 'no value is judged before the withheld return');

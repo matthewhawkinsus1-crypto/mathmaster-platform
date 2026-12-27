@@ -1,0 +1,1698 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Algebra II Honors — Dividing Polynomials and Reading Remainders",
+    "courseId": "algebra2",
+    "folder": "Algebra II Honors/Polynomials",
+    "instructionalPurpose": "lesson",
+    "gradingPurpose": "classwork"
+  },
+  "variantPolicy": {
+    "mode": "shared"
+  },
+  "sections": [
+    {
+      "id": "warmup",
+      "role": "warmup",
+      "title": "Warm-Up",
+      "recommendedMinutes": 8,
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "variantPolicy": {
+        "mode": "shared"
+      },
+      "questions": [
+        {
+          "questionId": "polydiv-wu-1",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Divide. No letter is zero.",
+          "responses": [
+            {
+              "id": "single",
+              "label": "Divide −9n⁴ ÷ 3n",
+              "answer": "-3n^3",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "n",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "double",
+              "label": "Divide −35x⁴y⁵ ÷ 7x³y²",
+              "answer": "-5xy^3",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "y",
+                "xⁿ"
+              ]
+            }
+          ],
+          "hints": [
+            "What do you do with the numbers, and what with the exponents?",
+            "Divide the numbers with their signs. Then subtract exponents, one letter at a time.",
+            "For the first box, −9 ÷ 3 is −3, and n⁴ ÷ n = n³."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is k⁸ ÷ k²?",
+            "options": [
+              "k⁶",
+              "k⁴"
+            ],
+            "correct": "k⁶"
+          },
+          "solutionReview": {
+            "headline": "Divide the numbers. Subtract the exponents of each letter.",
+            "reasoning": [
+              "First box: −9 ÷ 3 = −3; n⁴ ÷ n = n³.",
+              "So −9n⁴ ÷ (3n) = −3n³.",
+              "Second box: −35 ÷ 7 = −5; x⁴ ÷ x³ = x; y⁵ ÷ y² = y³.",
+              "So −35x⁴y⁵ ÷ (7x³y²) = −5xy³."
+            ],
+            "commonError": "Dividing the exponents. When you divide powers, the exponents subtract."
+          }
+        },
+        {
+          "questionId": "polydiv-wu-2",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Multiply. You will do this step again and again in long division.",
+          "responses": [
+            {
+              "id": "trinomial",
+              "label": "Multiply 7w(4w² − w + 8)",
+              "answer": "28w^3-7w^2+56w",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "w",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "binomial",
+              "label": "Multiply −3a²(a − 6)",
+              "answer": "-3a^3+18a^2",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "a",
+                "xⁿ"
+              ]
+            }
+          ],
+          "hints": [
+            "Which terms inside the parentheses does the outside term multiply?",
+            "Take one inside term at a time. Keep the sign in front of it.",
+            "In the second box, −3a² times −6 is positive, so that term is 18a²."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is the sign of −5 times −2?",
+            "options": [
+              "Negative",
+              "Positive"
+            ],
+            "correct": "Positive"
+          },
+          "solutionReview": {
+            "headline": "The outside term multiplies every inside term.",
+            "reasoning": [
+              "First box: 7w · 4w² = 28w³; 7w · (−w) = −7w²; 7w · 8 = 56w.",
+              "So 7w(4w² − w + 8) = 28w³ − 7w² + 56w.",
+              "Second box: −3a² · a = −3a³; −3a² · (−6) = 18a².",
+              "So −3a²(a − 6) = −3a³ + 18a²."
+            ],
+            "commonError": "Losing a sign on the last product. A negative times a negative is positive."
+          }
+        },
+        {
+          "questionId": "polydiv-wu-3",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 1,
+          "prompt": "Subtract. Watch for terms that disappear.",
+          "responses": [
+            {
+              "id": "general",
+              "label": "Subtract (6a² + 8ab + 2b²) − (7a² − 6b²)",
+              "answer": "-a^2+8ab+8b^2",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "a",
+                "b",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "division",
+              "label": "Subtract (−4x² − 5x) − (−4x² − 2x)",
+              "answer": "-3x",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "xⁿ"
+              ]
+            }
+          ],
+          "hints": [
+            "What happens to each sign in the group you subtract?",
+            "Change the signs in the second group first. Then pair up like terms.",
+            "In the second box, −4x² + 4x² = 0. Only the x terms are left."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which is the same as c − (−2c)?",
+            "options": [
+              "c + 2c",
+              "c − 2c"
+            ],
+            "correct": "c + 2c"
+          },
+          "solutionReview": {
+            "headline": "Subtracting a group changes every sign in it.",
+            "reasoning": [
+              "First box: −(7a² − 6b²) = −7a² + 6b².",
+              "Combine: 6a² − 7a² = −a²; 2b² + 6b² = 8b². The term 8ab stays.",
+              "Second box: −(−4x² − 2x) = 4x² + 2x.",
+              "Combine: −4x² + 4x² = 0; −5x + 2x = −3x."
+            ],
+            "commonError": "Subtracting a negative term as if it were positive."
+          }
+        }
+      ]
+    },
+    {
+      "id": "classwork",
+      "role": "classwork",
+      "title": "Classwork",
+      "recommendedMinutes": 38,
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "variantPolicy": {
+        "mode": "shared"
+      },
+      "questions": [
+        {
+          "questionId": "polydiv-cw-1",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Divide $\\frac{15a^4-10a^3+35a^2}{5a^2}$ one term at a time. Then write the whole quotient. Here $a\\neq 0$.",
+          "responses": [
+            {
+              "id": "t1",
+              "label": "15a⁴ ÷ 5a²",
+              "answer": "3a^2",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "a",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "t2",
+              "label": "−10a³ ÷ 5a²",
+              "answer": "-2a",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "a",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "t3",
+              "label": "35a² ÷ 5a²",
+              "answer": "7",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "a",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "whole",
+              "label": "The quotient in simplest form",
+              "answer": "3a^2-2a+7",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "How many small divisions does this one big division make?",
+            "Divide the numbers and subtract the exponents. Keep the sign of each term.",
+            "For the first term, 15 ÷ 5 is 3 and a⁴ ÷ a² = a², so write 3a²."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is w³ ÷ w³ when w is not 0?",
+            "options": [
+              "0",
+              "1"
+            ],
+            "correct": "1"
+          },
+          "solutionReview": {
+            "headline": "Divide each term by 5a². Then join the results.",
+            "reasoning": [
+              "First term: 15a⁴ ÷ (5a²) = 3a².",
+              "Second term: −10a³ ÷ (5a²) = −2a.",
+              "Third term: 35a² ÷ (5a²) = 7. The letters divide to 1.",
+              "Join them with their signs: 3a² − 2a + 7."
+            ],
+            "commonError": "Leaving a² on the last term. The a² on top and bottom divide to 1."
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Split it up",
+                "instruction": "Divide every term on top by the one term below."
+              },
+              {
+                "title": "Same power",
+                "instruction": "A power divided by itself is 1, so only the number is left."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polydiv-cw-2",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Divide $(24m^5-40m^3+8m^2)\\div 8m^2$. Here $m\\neq 0$.",
+          "responses": [
+            {
+              "id": "quotient",
+              "label": "The quotient in simplest form",
+              "answer": "3m^3-5m+1",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "How many terms should the quotient have?",
+            "Divide each of the three terms. Do not skip the one that matches the divisor.",
+            "The last division is 8m² ÷ 8m². Anything except 0 divided by itself is 1."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is 6c ÷ 6c when c is not 0?",
+            "options": [
+              "1",
+              "0"
+            ],
+            "correct": "1"
+          },
+          "solutionReview": {
+            "headline": "Three terms on top give three terms in the quotient.",
+            "reasoning": [
+              "First term: 24m⁵ ÷ (8m²) = 3m³.",
+              "Second term: −40m³ ÷ (8m²) = −5m.",
+              "Third term: 8m² ÷ (8m²) = 1.",
+              "The quotient is 3m³ − 5m + 1."
+            ],
+            "commonError": "Dropping the last term. It divides to 1, not to 0."
+          }
+        },
+        {
+          "questionId": "polydiv-cw-3",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "longDivision"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Divide with long division. $(x^2-3x-28)\\div(x-7)$",
+          "polynomial": {
+            "dividend": "x^2-3x-28",
+            "divisor": "x-7"
+          },
+          "hints": [
+            "What do you multiply x by to get x²?",
+            "Multiply your first quotient term by the whole divisor. Then subtract both terms.",
+            "The first term is x. Subtracting x² − 7x leaves 4x − 28."
+          ],
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Divide",
+                "instruction": "Divide the first term on top by the first term of the divisor."
+              },
+              {
+                "title": "Multiply",
+                "instruction": "Multiply that answer by the whole divisor."
+              },
+              {
+                "title": "Subtract",
+                "instruction": "Change both signs and add. Then bring down the next term."
+              },
+              {
+                "title": "Repeat",
+                "instruction": "Start again with the new first term."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polydiv-cw-4",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "longDivision"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Divide with long division. $(3w^2+14w-5)\\div(w+5)$",
+          "polynomial": {
+            "dividend": "3w^2+14w-5",
+            "divisor": "w+5"
+          },
+          "hints": [
+            "Which two terms do you divide first?",
+            "After you subtract, compare what is left with the first term of the divisor.",
+            "The first term is 3w. Subtracting 3w² + 15w leaves −w − 5."
+          ]
+        },
+        {
+          "questionId": "polydiv-cw-5",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "longDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Divide with long division. One power of $n$ is missing. $(n^3+4n^2-10)\\div(n+3)$",
+          "polynomial": {
+            "dividend": "n^3+4n^2-10",
+            "divisor": "n+3"
+          },
+          "hints": [
+            "Which power of n has no term in n³ + 4n² − 10?",
+            "Hold the empty place with a zero term. Then every column stays lined up.",
+            "Write n³ + 4n² + 0n − 10. The first quotient term is n²."
+          ],
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Missing power",
+                "instruction": "Write a term with coefficient 0 for each power that is missing."
+              },
+              {
+                "title": "Remainder",
+                "instruction": "Stop when what is left has a lower degree than the divisor."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polydiv-cw-6",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "When $x^2+5x+1$ is divided by $x+3$, the quotient is $x+2$ and the remainder is $-5$. Find a test value. Then choose the form that matches it.",
+          "responses": [
+            {
+              "id": "test",
+              "label": "The value of (x² + 5x + 1) ÷ (x + 3) when x is −4",
+              "answer": "3"
+            },
+            {
+              "id": "form",
+              "label": "Which expression equals (x² + 5x + 1) ÷ (x + 3)?",
+              "type": "choice",
+              "options": [
+                "x + 2 + 5/(x + 3)",
+                "x + 2 − 5",
+                "x + 2 − 5/(x + 3)",
+                "x + 2 − (x + 3)/5"
+              ],
+              "answer": "x + 2 − 5/(x + 3)",
+              "optionRationales": {
+                "x + 2 + 5/(x + 3)": "The remainder is −5, so its fraction is subtracted.",
+                "x + 2 − 5": "The remainder must still be divided by x + 3.",
+                "x + 2 − 5/(x + 3)": "Yes. The remainder −5 is written over the divisor.",
+                "x + 2 − (x + 3)/5": "The fraction is upside down. The divisor goes below."
+              }
+            }
+          ],
+          "hints": [
+            "What was the remainder not yet divided by?",
+            "Think of 17 ÷ 5. The part left over is written over the 5.",
+            "Write the remainder over the divisor. A negative remainder makes a minus sign."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which is 17 ÷ 5 as a mixed number?",
+            "options": [
+              "3 + 2/5",
+              "3 + 5/2"
+            ],
+            "correct": "3 + 2/5"
+          },
+          "solutionReview": {
+            "headline": "Quotient, plus the remainder over the divisor.",
+            "reasoning": [
+              "Write the remainder over the divisor: −5/(x + 3).",
+              "Add it to the quotient: x + 2 − 5/(x + 3).",
+              "With x = −4, (x² + 5x + 1)/(x + 3) = −3/(−1) = 3.",
+              "With x = −4, x + 2 − 5/(x + 3) = −2 + 5 = 3. The values match."
+            ],
+            "commonError": "Adding the remainder as a plain number. It still has to be divided."
+          },
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Remainder form",
+                "instruction": "Write the quotient, then add the remainder over the divisor."
+              },
+              {
+                "title": "Check",
+                "instruction": "Multiply the quotient by the divisor. Then add the remainder."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polydiv-cw-7",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "longDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Divide with long division. Watch the sign of the first term in the divisor. $(-2r^2+11r-9)\\div(-r+4)$",
+          "polynomial": {
+            "dividend": "-2r^2+11r-9",
+            "divisor": "-r+4"
+          },
+          "hints": [
+            "What is the sign when a negative term is divided by a negative term?",
+            "Use −r for every divide step. Use both terms of −r + 4 to multiply.",
+            "The first quotient term is 2r. Subtracting −2r² + 8r leaves 3r − 9."
+          ]
+        },
+        {
+          "questionId": "polydiv-cw-8",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "syntheticDivision"
+          ],
+          "dok": 1,
+          "difficultyBand": 2,
+          "prompt": "Divide with synthetic division. $(5y^2+13y-6)\\div(y+3)$",
+          "polynomial": {
+            "dividend": "5y^2+13y-6",
+            "divisor": "y+3"
+          },
+          "hints": [
+            "What value of y makes y + 3 equal to zero?",
+            "That value is r. Write the coefficients in a row and bring down the first.",
+            "Here r is −3. Bring down 5, multiply to get −15, and add it to 13."
+          ],
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Find r",
+                "instruction": "The number r makes the divisor equal to zero."
+              },
+              {
+                "title": "Bring down, multiply, add",
+                "instruction": "Multiply each bottom number by r. Add the result to the next column."
+              },
+              {
+                "title": "Read the row",
+                "instruction": "The last number is the remainder. The others are the quotient’s coefficients."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polydiv-cw-9",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "syntheticDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Divide with synthetic division. $(2x^3-7x^2-10x+24)\\div(x-4)$",
+          "polynomial": {
+            "dividend": "2x^3-7x^2-10x+24",
+            "divisor": "x-4"
+          },
+          "hints": [
+            "Is r positive or negative for the divisor x − 4?",
+            "Multiply by r, then add down the column. Repeat until the last column.",
+            "Here r is 4. Bring down 2, and the next sum is −7 + 8 = 1."
+          ]
+        },
+        {
+          "questionId": "polydiv-cw-10",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "syntheticDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Divide with synthetic division. The divisor does not start with a coefficient of 1. $(4k^3+10k^2-14k+4)\\div(2k-1)$",
+          "polynomial": {
+            "dividend": "4k^3+10k^2-14k+4",
+            "divisor": "2k-1"
+          },
+          "hints": [
+            "What must you do to 2k − 1 so that it starts with k?",
+            "Divide the divisor and every coefficient by the same number. Then find r.",
+            "Dividing by 2 gives k − 1/2 and the row 2, 5, −7, 2."
+          ],
+          "guidedNotes": {
+            "steps": [
+              {
+                "title": "Make it start with 1",
+                "instruction": "Divide the divisor and the dividend by the divisor’s first coefficient."
+              },
+              {
+                "title": "Why it works",
+                "instruction": "Dividing both by the same number does not change the quotient."
+              }
+            ]
+          }
+        },
+        {
+          "questionId": "polydiv-cw-11",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Divide $3b^2-10b+12$ by $b-2$.",
+          "responses": [
+            {
+              "id": "remainder",
+              "label": "The remainder",
+              "answer": "4"
+            },
+            {
+              "id": "form",
+              "label": "Which expression equals (3b² − 10b + 12) ÷ (b − 2)?",
+              "type": "choice",
+              "options": [
+                "3b − 4 + 4/(b − 2)",
+                "3b − 4 − 4/(b − 2)",
+                "3b − 4 + 4/(3b² − 10b + 12)",
+                "(3b − 4 + 4)/(b − 2)"
+              ],
+              "answer": "3b − 4 + 4/(b − 2)",
+              "optionRationales": {
+                "3b − 4 + 4/(b − 2)": "Yes. The remainder is over the divisor, with its own sign.",
+                "3b − 4 − 4/(b − 2)": "The remainder is positive, so its fraction is added.",
+                "3b − 4 + 4/(3b² − 10b + 12)": "The remainder goes over the divisor, not the dividend.",
+                "(3b − 4 + 4)/(b − 2)": "Only the remainder goes over b − 2. The rest is already divided."
+              }
+            }
+          ],
+          "hints": [
+            "Will you use long division or synthetic division here?",
+            "Do the division first. Then compare the sign and place of the remainder.",
+            "For synthetic division, r is 2. The bottom row starts 3, then −10 + 6."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What goes under the remainder?",
+            "options": [
+              "The dividend",
+              "The divisor"
+            ],
+            "correct": "The divisor"
+          },
+          "solutionReview": {
+            "headline": "Divide, then write the remainder over b − 2.",
+            "reasoning": [
+              "With synthetic division, r is 2. Bring down 3.",
+              "Add down each column: −10 + 2 · 3 = −4; 12 + 2 · (−4) = 4.",
+              "The polynomial part is 3b − 4, and the remainder is 4.",
+              "Check: (b − 2)(3b − 4) + 4 = 3b² − 10b + 8 + 4 = 3b² − 10b + 12."
+            ],
+            "commonError": "Putting the remainder over the dividend. It is still waiting to be divided by b − 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "role": "practice",
+      "title": "Practice",
+      "recommendedMinutes": 34,
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "variantPolicy": {
+        "mode": "shared"
+      },
+      "questions": [
+        {
+          "questionId": "polydiv-pr-1",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Divide. No letter is zero.",
+          "responses": [
+            {
+              "id": "first",
+              "label": "(18a³b² − 27a²b³) ÷ 9a²b",
+              "answer": "2ab-3b^2",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "second",
+              "label": "(−14x⁴y + 7x³y² − 21x²y²) ÷ (−7x²y)",
+              "answer": "2x^2-xy+3y",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "Which letters divide out completely in each small division?",
+            "Work on the number, then on each letter. A negative divisor changes every sign.",
+            "In the second box, 7x³y² ÷ (−7x²y) = −xy."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is p³k² ÷ (p³k)?",
+            "options": [
+              "k",
+              "pk"
+            ],
+            "correct": "k"
+          },
+          "solutionReview": {
+            "headline": "Divide each term. Subtract exponents letter by letter.",
+            "reasoning": [
+              "First box: 18a³b² ÷ (9a²b) = 2ab; −27a²b³ ÷ (9a²b) = −3b².",
+              "Second box, first term: −14x⁴y ÷ (−7x²y) = 2x².",
+              "Second term: 7x³y² ÷ (−7x²y) = −xy.",
+              "Third term: −21x²y² ÷ (−7x²y) = 3y.",
+              "The second quotient is 2x² − xy + 3y."
+            ],
+            "commonError": "Forgetting that a negative divisor changes the sign of every term."
+          }
+        },
+        {
+          "questionId": "polydiv-pr-2",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "longDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Divide with long division. $(4m^2-9m-1)\\div(m-3)$",
+          "polynomial": {
+            "dividend": "4m^2-9m-1",
+            "divisor": "m-3"
+          },
+          "hints": [
+            "What do you multiply m by to get 4m²?",
+            "Take care when you subtract. The second term of the product is negative.",
+            "The first term is 4m. Subtracting 4m² − 12m leaves 3m − 1."
+          ]
+        },
+        {
+          "questionId": "polydiv-pr-3",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "longDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Divide with long division. $(6t^2+7t-8)\\div(3t-1)$",
+          "polynomial": {
+            "dividend": "6t^2+7t-8",
+            "divisor": "3t-1"
+          },
+          "hints": [
+            "What do you multiply 3t by to get 6t²?",
+            "Divide by 3t each time, not by t. Multiply back with the whole divisor.",
+            "The first term is 2t. Subtracting 6t² − 2t leaves 9t − 8."
+          ]
+        },
+        {
+          "questionId": "polydiv-pr-4",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "syntheticDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Divide with synthetic division. $(3c^3+14c^2+4c-16)\\div(c+4)$",
+          "polynomial": {
+            "dividend": "3c^3+14c^2+4c-16",
+            "divisor": "c+4"
+          },
+          "hints": [
+            "What number makes c + 4 equal to zero?",
+            "Use that number as r. Each new product goes under the next coefficient.",
+            "Here r is −4. Bring down 3, and the next sum is 14 − 12 = 2."
+          ]
+        },
+        {
+          "questionId": "polydiv-pr-5",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "syntheticDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Divide with synthetic division. $(2a^4-5a^3+6a-1)\\div(a-2)$",
+          "polynomial": {
+            "dividend": "2a^4-5a^3+6a-1",
+            "divisor": "a-2"
+          },
+          "hints": [
+            "How many coefficients should a polynomial of degree 4 have in its row?",
+            "Look for the power that is missing. Give it a coefficient of 0.",
+            "The row is 2, −5, 0, 6, −1, and r is 2."
+          ]
+        },
+        {
+          "questionId": "polydiv-pr-6",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "syntheticDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Divide with synthetic division. $(g^4-12g^2+20)\\div(g+3)$",
+          "polynomial": {
+            "dividend": "g^4-12g^2+20",
+            "divisor": "g+3"
+          },
+          "hints": [
+            "Which powers of g are missing from g⁴ − 12g² + 20?",
+            "Count down from the highest power to the plain number. Fill each gap with 0.",
+            "The row is 1, 0, −12, 0, 20, and r is −3."
+          ]
+        },
+        {
+          "questionId": "polydiv-pr-7",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Omar divides $x^3+2x^2-5x+4$ by $x+3$ with synthetic division. Omar uses $r=3$ and gets a remainder of 34. Omar’s friend says that $r$ should be $-3$. Decide who is right and explain why. Then give the right remainder.",
+          "responses": [
+            {
+              "id": "who",
+              "label": "Who is right, and why?",
+              "type": "choice",
+              "options": [
+                "Omar: the divisor shows a 3, so r is 3.",
+                "The friend: x + 3 is zero when x is −3.",
+                "Both: the sign of r does not change the remainder."
+              ],
+              "answer": "The friend: x + 3 is zero when x is −3.",
+              "optionRationales": {
+                "Omar: the divisor shows a 3, so r is 3.": "The divisor shows +3, but r is the number that makes it zero.",
+                "The friend: x + 3 is zero when x is −3.": "Yes. The number r always makes the divisor equal to zero.",
+                "Both: the sign of r does not change the remainder.": "It does. Omar’s sums change when r changes sign."
+              }
+            },
+            {
+              "id": "remainder",
+              "label": "The right remainder",
+              "answer": "10"
+            }
+          ],
+          "hints": [
+            "What number makes the divisor x + 3 equal to zero?",
+            "Test both values of r in x + 3. Then redo the table with the right one.",
+            "With the right r, the bottom row starts 1, then 2 − 3 = −1."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which divisor goes with r = 5?",
+            "options": [
+              "k + 5",
+              "k − 5"
+            ],
+            "correct": "k − 5"
+          },
+          "solutionReview": {
+            "headline": "The value r must make the divisor zero.",
+            "reasoning": [
+              "Test the friend’s value: −3 + 3 = 0. Omar’s value fails: 3 + 3 = 6.",
+              "So r is −3. Bring down 1.",
+              "Next columns: 2 + (−3) · 1 = −1; −5 + (−3) · (−1) = −2.",
+              "Last column: 4 + (−3) · (−2) = 10. The remainder is 10.",
+              "Check: (x + 3)(x² − x − 2) + 10 = x³ + 2x² − 5x + 4."
+            ],
+            "commonError": "Copying the number from the divisor with its sign. For a plus sign, r is negative."
+          }
+        },
+        {
+          "questionId": "polydiv-pr-8",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "prompt": "Find $(9w^3-3w^2+12w+27)\\div(3w+2)$ with synthetic division. The method needs a divisor that starts with $w$ alone. So divide both polynomials by 3 before you begin.",
+          "responses": [
+            {
+              "id": "r",
+              "label": "The value of r",
+              "answer": "-2/3"
+            },
+            {
+              "id": "tableRemainder",
+              "label": "The last number in the table",
+              "answer": "5"
+            },
+            {
+              "id": "remainder",
+              "label": "The remainder when you divide by 3w + 2 itself",
+              "answer": "15",
+              "acceptedAnswers": [
+                "15",
+                "15/(3w+2)"
+              ]
+            },
+            {
+              "id": "answer",
+              "label": "Which expression equals the full quotient?",
+              "type": "choice",
+              "options": [
+                "3w² − 3w + 6 + 5/(3w + 2)",
+                "3w² − 3w + 6 + 15/(3w + 2)",
+                "9w² − 9w + 18 + 15/(3w + 2)",
+                "3w² − 3w + 6 + 15/(w + 2/3)"
+              ],
+              "answer": "3w² − 3w + 6 + 15/(3w + 2)",
+              "optionRationales": {
+                "3w² − 3w + 6 + 5/(3w + 2)": "This puts the table’s last number over 3w + 2. It belongs over w + 2/3.",
+                "3w² − 3w + 6 + 15/(3w + 2)": "Yes. The remainder and the divisor go back together.",
+                "9w² − 9w + 18 + 15/(3w + 2)": "The polynomial part was tripled. Only the last number needs that.",
+                "3w² − 3w + 6 + 15/(w + 2/3)": "This triples the remainder but keeps the smaller divisor."
+              }
+            }
+          ],
+          "hints": [
+            "What value of w makes 3w + 2 equal to zero?",
+            "Divide all four coefficients to get the top row. This does not change the quotient.",
+            "The table’s last number goes over one third of the divisor. Triple both to finish."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which fraction equals 4/(k + 1/3)?",
+            "options": [
+              "4/(3k + 1)",
+              "12/(3k + 1)"
+            ],
+            "correct": "12/(3k + 1)"
+          },
+          "solutionReview": {
+            "headline": "Divide everything by 3 first. Triple the last number at the end.",
+            "reasoning": [
+              "The divisor 3w + 2 is zero when w is −2/3, so r is −2/3.",
+              "The top row is 3, −1, 4, 9. Bring down 3.",
+              "Add: −1 + (−2/3) · 3 = −3; 4 + (−2/3) · (−3) = 6; 9 + (−2/3) · 6 = 5.",
+              "Triple top and bottom: 5/(w + 2/3) = 15/(3w + 2).",
+              "Check: (3w + 2)(3w² − 3w + 6) + 15 = 9w³ − 3w² + 12w + 27."
+            ],
+            "commonError": "Writing the table’s last number over 3w + 2. It was made with the smaller divisor."
+          }
+        },
+        {
+          "questionId": "polydiv-pr-9",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "longDivision"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "prompt": "Divide with long division. The divisor has three terms. $(y^4-3y^3+8y^2-5y+7)\\div(y^2-y+2)$",
+          "polynomial": {
+            "dividend": "y^4-3y^3+8y^2-5y+7",
+            "divisor": "y^2-y+2"
+          },
+          "hints": [
+            "How low must the degree go before you can stop?",
+            "Divide by y² each time. Multiply back with all three terms of the divisor.",
+            "The first term is y². Its product with the divisor is y⁴ − y³ + 2y²."
+          ]
+        },
+        {
+          "questionId": "polydiv-pr-10",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "prompt": "First divide $a^4-3a^2b^2-4b^4$ by $a-2b$. Then divide $a^4+3$ by $a-1$. Neither divisor is zero.",
+          "responses": [
+            {
+              "id": "powers",
+              "label": "(a⁴ − 3a²b² − 4b⁴) ÷ (a − 2b)",
+              "answer": "a^3+2a^2b+ab^2+2b^3",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "quotient",
+              "label": "The quotient of a⁴ + 3 and a − 1, without the remainder",
+              "answer": "a^3+a^2+a+1",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "remainder",
+              "label": "The remainder when a⁴ + 3 is divided by a − 1",
+              "answer": "4"
+            }
+          ],
+          "hints": [
+            "Which powers of a are missing from a⁴ − 3a²b² − 4b⁴?",
+            "Write 0 for each missing power of a. Treat b like a number.",
+            "In the first division, a³ comes first. Subtracting a⁴ − 2a³b leaves 2a³b − 3a²b² − 4b⁴."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. How many zero terms does k⁴ − 6k² + 5 need as a dividend?",
+            "options": [
+              "1",
+              "2"
+            ],
+            "correct": "2"
+          },
+          "solutionReview": {
+            "headline": "Fill in the missing powers. Then divide as usual.",
+            "reasoning": [
+              "Subtract the first product: a⁴ − 3a²b² − 4b⁴ − a³(a − 2b) = 2a³b − 3a²b² − 4b⁴.",
+              "Later rounds: 2a³b ÷ a = 2a²b; a²b² ÷ a = ab²; 2ab³ ÷ a = 2b³.",
+              "Check: (a − 2b)(a³ + 2a²b + ab² + 2b³) = a⁴ − 3a²b² − 4b⁴.",
+              "Next, r is 1. The bottom row is 1, 1, 1, 1, 4.",
+              "Check: (a − 1)(a³ + a² + a + 1) + 4 = a⁴ + 3."
+            ],
+            "commonError": "Leaving no space for a³ and a. Terms land in the wrong columns, and the quotient comes out wrong."
+          }
+        },
+        {
+          "questionId": "polydiv-pr-11",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "A choir records $t$ songs. The studio bill is $4t^2+30t+120$ dollars. Divide by $t$ to find the average cost of one song.",
+          "responses": [
+            {
+              "id": "polynomialPart",
+              "label": "The part of the answer that is a polynomial",
+              "answer": "4t+30",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "lastTerm",
+              "label": "The last term, which is not a polynomial",
+              "answer": "120/t"
+            },
+            {
+              "id": "ten",
+              "label": "The average cost of one song, in dollars, for 10 songs",
+              "answer": "82"
+            }
+          ],
+          "hints": [
+            "Which term of the bill has no t to divide out?",
+            "Divide each of the three terms by t. One of them keeps t below.",
+            "The first two terms give 4t + 30. The number 120 has no t to divide out."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Is 9/w a polynomial in w?",
+            "options": [
+              "Yes",
+              "No"
+            ],
+            "correct": "No"
+          },
+          "solutionReview": {
+            "headline": "Divide each term by t. The last one stays a fraction.",
+            "reasoning": [
+              "First two terms: 4t² ÷ t = 4t; 30t ÷ t = 30.",
+              "The last term is 120/t. Its letter is in the denominator.",
+              "With t = 10, 4t + 30 + 120/t = 40 + 30 + 12 = 82."
+            ],
+            "commonError": "Leaving 120 as it is. The set part of the bill is shared by the songs too."
+          }
+        },
+        {
+          "questionId": "polydiv-pr-12",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "prompt": "Two crews clean up a beach. One crew fills $5p^2+13p$ bags. The other crew fills $3p^2-p$ bags. All the bags are shared equally by $4p$ vans.",
+          "responses": [
+            {
+              "id": "total",
+              "label": "The total number of bags",
+              "answer": "8p^2+12p",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "each",
+              "label": "The number of bags in each van",
+              "answer": "2p+3",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "What must you find before you can share the bags?",
+            "Add the like terms from both crews. Then divide each term by 4p.",
+            "The p² terms add to 8p². The p terms are 13p − p."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is 10k² ÷ (5k)?",
+            "options": [
+              "2k",
+              "2k²"
+            ],
+            "correct": "2k"
+          },
+          "solutionReview": {
+            "headline": "Add first. Then divide each term by 4p.",
+            "reasoning": [
+              "Add: 5p² + 3p² = 8p²; 13p − p = 12p.",
+              "Divide the first term: 8p² ÷ (4p) = 2p.",
+              "Divide the second term: 12p ÷ (4p) = 3.",
+              "Each van carries 2p + 3 bags."
+            ],
+            "commonError": "Dividing only one crew’s bags. The vans carry the bags from both."
+          }
+        },
+        {
+          "questionId": "polydiv-pr-13",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "prompt": "A lab stores ice cores in a locker shaped like a box. Its volume is $2x^3+9x^2-2x-24$ cubic feet. The locker is $x+4$ feet long and $x+2$ feet wide, with $x>2$. Find the missing measurements.",
+          "taskType": "modeling",
+          "responses": [
+            {
+              "id": "endArea",
+              "label": "Volume divided by length: the area of one end, in square feet",
+              "answer": "2x^2+x-6",
+              "answerForm": "simplifiedPolynomial"
+            },
+            {
+              "id": "remainder",
+              "label": "The remainder of that division",
+              "answer": "0"
+            },
+            {
+              "id": "height",
+              "label": "The height of the locker, in feet",
+              "answer": "2x-3",
+              "answerForm": "simplifiedPolynomial"
+            }
+          ],
+          "hints": [
+            "How do you undo a multiplication by the length?",
+            "Divide the volume by x + 4 first. Then use the width on your answer.",
+            "For the first division, r is −4. The bottom row starts 2, then 9 − 8 = 1."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. An area is 12 and the width is c. What is the length?",
+            "options": [
+              "12 · c",
+              "12 ÷ c"
+            ],
+            "correct": "12 ÷ c"
+          },
+          "solutionReview": {
+            "headline": "Divide by the length. Then divide by the width.",
+            "reasoning": [
+              "For x + 4, r is −4. Bring down 2.",
+              "Add: 9 + (−4) · 2 = 1; −2 + (−4) · 1 = −6; −24 + (−4) · (−6) = 0.",
+              "The end has area 2x² + x − 6, with nothing left over.",
+              "Divide by the width: (2x² + x − 6)/(x + 2) = 2x − 3.",
+              "Check: (x + 4)(x + 2)(2x − 3) = 2x³ + 9x² − 2x − 24."
+            ],
+            "commonError": "Stopping after one division. That gives an area, not a height."
+          }
+        },
+        {
+          "questionId": "polydiv-pr-14",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "prompt": "Answer both parts. You do not need to finish a long division for the first one.",
+          "responses": [
+            {
+              "id": "degree",
+              "label": "The degree of the quotient (3x⁸ − 2x + 1) ÷ (x² + 4)",
+              "answer": "6"
+            },
+            {
+              "id": "k",
+              "label": "When x³ − 4x² + kx + 3 is divided by x − 2, the remainder is 9. The value of k",
+              "answer": "7"
+            }
+          ],
+          "hints": [
+            "Which two terms give the first term of a quotient?",
+            "For k, work through a synthetic table. Keep k as a letter in the sums.",
+            "The last number in the table is 2k − 5. Set it equal to the remainder."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is the first term of (w⁶ + 1) ÷ (w² + 1)?",
+            "options": [
+              "w⁴",
+              "w³"
+            ],
+            "correct": "w⁴"
+          },
+          "solutionReview": {
+            "headline": "First terms give the degree. The remainder gives an equation for k.",
+            "reasoning": [
+              "Divide the first terms: 3x⁸ ÷ x² = 3x⁶. The degree is 6.",
+              "For k, use 2 as the value of r. Bring down 1.",
+              "Add: −4 + 2 · 1 = −2; k + 2 · (−2) = k − 4; 3 + 2(k − 4) = 2k − 5.",
+              "The remainder is 9, so 2k − 5 must equal 9.",
+              "With k = 7, 2k − 5 = 14 − 5 = 9. So k is 7."
+            ],
+            "commonError": "Dividing the exponents, 8 by 2. The exponents subtract."
+          }
+        },
+        {
+          "questionId": "polydiv-pr-15",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Three of these quotients are polynomials. One does not belong, because it has a term with an exponent that polynomials do not allow. Here $x\\neq 0$.",
+          "responses": [
+            {
+              "id": "odd",
+              "label": "Which one does not belong?",
+              "type": "choice",
+              "options": [
+                "(8x⁵ + 6x³) ÷ 2x³",
+                "(x⁶ − 5x⁴) ÷ x²",
+                "(3x⁴ + 7x) ÷ x³",
+                "(10x³ − 5x²) ÷ 5x²"
+              ],
+              "answer": "(3x⁴ + 7x) ÷ x³",
+              "optionRationales": {
+                "(8x⁵ + 6x³) ÷ 2x³": "This is 4x² + 3, a polynomial.",
+                "(x⁶ − 5x⁴) ÷ x²": "This is x⁴ − 5x², a polynomial.",
+                "(3x⁴ + 7x) ÷ x³": "Yes. Its second term has x left in the denominator.",
+                "(10x³ − 5x²) ÷ 5x²": "This is 2x − 1, a polynomial."
+              }
+            },
+            {
+              "id": "exponent",
+              "label": "The exponent that is not allowed",
+              "answer": "-2"
+            }
+          ],
+          "hints": [
+            "In which one does the divisor have a higher power than a term on top?",
+            "Divide each term and subtract the exponents. Look at every result, not only the first.",
+            "Look at the third one. Its second term needs the exponent 1 − 3."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. Which exponents can a polynomial have?",
+            "options": [
+              "0, 1, 2, 3, …",
+              "Any number"
+            ],
+            "correct": "0, 1, 2, 3, …"
+          },
+          "solutionReview": {
+            "headline": "Subtract exponents in each term. A negative result breaks the rule.",
+            "reasoning": [
+              "Two are polynomials: (8x⁵ + 6x³)/(2x³) = 4x² + 3; (x⁶ − 5x⁴)/x² = x⁴ − 5x².",
+              "Another is a polynomial: (10x³ − 5x²)/(5x²) = 2x − 1.",
+              "The third one is different: (3x⁴ + 7x)/x³ = 3x + 7/x².",
+              "Its second exponent is 1 − 3 = −2, and 7/x² = 7x⁻²."
+            ],
+            "commonError": "Checking only the first term. The first term of every quotient here is fine."
+          }
+        },
+        {
+          "questionId": "polydiv-pr-16",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 3,
+          "prompt": "Answer each part. No divisor is zero.",
+          "responses": [
+            {
+              "id": "left",
+              "label": "The remainder when 2x² − 5x + 4 is divided by x − 3",
+              "answer": "7"
+            },
+            {
+              "id": "single",
+              "label": "(9x³ − 6x²) ÷ 3x² equals",
+              "type": "choice",
+              "options": [
+                "3x − 6",
+                "3x − 2",
+                "3x² − 2x",
+                "6x − 3"
+              ],
+              "answer": "3x − 2",
+              "optionRationales": {
+                "3x − 6": "The 6 must also be divided by 3.",
+                "3x − 2": "Yes. Both terms are divided by 3x².",
+                "3x² − 2x": "The exponents went down by 1. They should go down by 2.",
+                "6x − 3": "The numbers were subtracted. They should be divided."
+              }
+            },
+            {
+              "id": "fraction",
+              "label": "(x² + 2x − 1) ÷ (x + 1) equals",
+              "type": "choice",
+              "options": [
+                "x + 1 − 2/(x + 1)",
+                "x + 3 + 2/(x + 1)",
+                "x + 1 + 2/(x + 1)",
+                "x + 1 − 2"
+              ],
+              "answer": "x + 1 − 2/(x + 1)",
+              "optionRationales": {
+                "x + 1 − 2/(x + 1)": "Yes. The remainder is −2, over x + 1.",
+                "x + 3 + 2/(x + 1)": "This comes from r = 1. The divisor x + 1 needs −1.",
+                "x + 1 + 2/(x + 1)": "The remainder is −2, so its fraction is subtracted.",
+                "x + 1 − 2": "The remainder must be written over x + 1."
+              }
+            }
+          ],
+          "hints": [
+            "Which part has a divisor with only one term?",
+            "For the other two parts, find r first. A short synthetic table is enough.",
+            "In the first part, r is 3. The bottom row starts 2, then −5 + 6."
+          ],
+          "scaffold": {
+            "prompt": "Let’s back up. What is r for the divisor p + 8?",
+            "options": [
+              "8",
+              "−8"
+            ],
+            "correct": "−8"
+          },
+          "solutionReview": {
+            "headline": "Choose the short method for each divisor.",
+            "reasoning": [
+              "First part, r is 3: −5 + 3 · 2 = 1; 4 + 3 · 1 = 7.",
+              "Second part: 9x³ ÷ (3x²) = 3x; −6x² ÷ (3x²) = −2.",
+              "Third part, r is −1: 2 + (−1) · 1 = 1; −1 + (−1) · 1 = −2.",
+              "So the third answer is x + 1 − 2/(x + 1)."
+            ],
+            "commonError": "Using the sign you see in the divisor for r. Use the number that makes it zero."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dol",
+      "role": "dol",
+      "title": "Exit Ticket",
+      "recommendedMinutes": 10,
+      "feedbackMode": "afterAssignmentSubmit",
+      "hintsAllowed": false,
+      "attemptsAllowed": 1,
+      "variantPolicy": {
+        "mode": "shared"
+      },
+      "questions": [
+        {
+          "questionId": "polydiv-dol-1",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Divide $(8x^3y^3-28x^2y^2-4x^2y)\\div 4x^2y$ one term at a time. Then write the whole quotient. No letter is zero.",
+          "responses": [
+            {
+              "id": "t1",
+              "label": "8x³y³ ÷ 4x²y",
+              "answer": "2xy^2",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "y",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "t2",
+              "label": "−28x²y² ÷ 4x²y",
+              "answer": "-7y",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "y",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "t3",
+              "label": "−4x²y ÷ 4x²y",
+              "answer": "-1",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "y",
+                "xⁿ"
+              ]
+            },
+            {
+              "id": "quotient",
+              "label": "The quotient in simplest form",
+              "answer": "2xy^2-7y-1",
+              "answerForm": "simplifiedPolynomial",
+              "inputProfile": "expression",
+              "requiredSymbols": [
+                "x",
+                "y",
+                "xⁿ"
+              ]
+            }
+          ],
+          "solutionReview": {
+            "headline": "Divide each term by 4x²y. Then join the results.",
+            "answerSummary": "8x³y³ ÷ 4x²y is 2xy², −28x²y² ÷ 4x²y is −7y, and −4x²y ÷ 4x²y is −1. The quotient is 2xy² − 7y − 1.",
+            "reasoning": [
+              "First term: 8x³y³ ÷ (4x²y) = 2xy².",
+              "Second term: −28x²y² ÷ (4x²y) = −7y.",
+              "Third term: −4x²y ÷ (4x²y) = −1.",
+              "Join them with their signs: 2xy² − 7y − 1."
+            ],
+            "commonError": "Leaving off the −1. A term divided by its opposite is −1, not 0."
+          }
+        },
+        {
+          "questionId": "polydiv-dol-2",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "longDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Divide with long division. $(2x^3+6x-5)\\div(x+2)$",
+          "polynomial": {
+            "dividend": "2x^3+6x-5",
+            "divisor": "x+2"
+          }
+        },
+        {
+          "questionId": "polydiv-dol-3",
+          "standard": "A2.7C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A2.7C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "syntheticDivision"
+          ],
+          "dok": 2,
+          "difficultyBand": 2,
+          "prompt": "Divide with synthetic division. $(3n^4+2n^2-7n-1)\\div(n-2)$",
+          "polynomial": {
+            "dividend": "3n^4+2n^2-7n-1",
+            "divisor": "n-2"
+          }
+        }
+      ]
+    }
+  ]
+}

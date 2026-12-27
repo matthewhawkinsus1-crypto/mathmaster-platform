@@ -26,11 +26,17 @@
  *   ... the same command as the plan ... --verify --plan <sha256> [--dry-run-sha256 <sha256>]
  *       # READS ONLY. Whether the purge is complete, from the database: every planned student
  *       # finished or off the roster; the plan's scope empty and the rule's dry run touching
- *       # nothing; no document naming a planned id (the deletion's own search); no collection the
- *       # plan deletes nothing from smaller than at the plan. PASS or FAIL per line; exit 1 on a FAIL.
+ *       # nothing; no document naming a planned student by id, address, district number or game player
+ *       # key (the deletion's own search); no collection the
+ *       # plan deletes nothing from smaller than at the plan. No sign-in account the rule does not reach left
+ *       # (scripts/lib/studentPurgeLeftovers.mjs). PASS or FAIL per line; exit 1 on a FAIL.
+ *       # [--acknowledge-leftover-accounts <n>]  passes over exactly n accounts left, and says so. Deletes none.
+ *       # [--reviewed-name-matches <n>]  a document with only a planned student's NAME may be somebody else's: it is
+ *       # listed in student-purge-names-to-review.json in --out, and the line says REVIEW, exit 1, until each has
+ *       # been looked at and their exact number is typed here. The receipt records that.
  *
- * Kept records (contact logs, family messages, discipline incidents, account merges and the
- * audit entries' mention of the student) are KEPT unless --delete-kept-records, which the plan
+ * The audit entries are always kept, without the student. The other kept records (contact logs,
+ * family messages, discipline incidents and account merges) are KEPT unless --delete-kept-records, which the plan
  * records and the run must repeat, with the batch confirmation typed exactly.
  *
  * The backend (emulator or live) is decided and printed before anything opens. Against a live
@@ -53,15 +59,17 @@ import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase,
 import { readCheckout } from './lib/deploymentVouches.mjs';
 import { knownLiveProjects, liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
 import {
-  MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, checkedAgainstLine, planSignInAccountsLine, runSignInAccountsLine, runStudentPurge, verifyStudentPurge,
+  MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, achievementJobsLine, checkedAgainstLine, planSignInAccountsLine, runSignInAccountsLine, runStudentPurge, verifyStudentPurge,
 } from './lib/studentPurge.mjs';
+import { capitalPairsLine, combinedElsewhereLine, idsThatAreNumbersLine, numbersAlsoElsewhereLine, untiedRowsLine } from './lib/studentPurgeSearch.mjs';
+import { LEFTOVER_ACCOUNTS_FILE, leftoverAccountsLine } from './lib/studentPurgeLeftovers.mjs';
 
 /** Who the audit entries name as having deleted: this tool, with the operator's email. */
 export const ACTOR_UID = 'operator-tool:purge-students';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--verify', '--resume', '--assume-current-district', '--delete-kept-records', '--i-understand-this-deletes'],
-  values: ['--project', '--confirm-project', '--checkout-vouched-by', '--district', '--class', '--students-file', '--out', '--plan', '--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', '--dry-run-sha256'],
+  values: ['--project', '--confirm-project', '--checkout-vouched-by', '--district', '--class', '--students-file', '--out', '--plan', '--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', '--dry-run-sha256', '--acknowledge-leftover-accounts', '--reviewed-name-matches'],
 });
 const execute = args.flags.has('--execute');
 const verify = args.flags.has('--verify');
@@ -84,6 +92,12 @@ if (execute && verify) problems.push('--execute deletes and --verify only reads:
 if (verify && !args.values['--plan']) problems.push('--verify needs --plan <sha256>, the plan\'s, typed back.');
 if (verify && args.flags.has('--delete-kept-records')) problems.push('--delete-kept-records means nothing with --verify: the plan says whether its kept records were deleted, and the check follows it.');
 if (args.values['--dry-run-sha256'] && !/^[0-9a-f]{64}$/.test(args.values['--dry-run-sha256'])) problems.push('--dry-run-sha256 is the dry-run file\'s sha256 the planning run printed: 64 lowercase hex characters.');
+const acknowledged = args.values['--acknowledge-leftover-accounts'];
+if (acknowledged !== undefined && !verify) problems.push('--acknowledge-leftover-accounts means nothing without --verify.');
+if (acknowledged !== undefined && !/^[1-9][0-9]*$/.test(acknowledged)) problems.push('--acknowledge-leftover-accounts is the number of accounts --verify said remain.');
+const reviewedNames = args.values['--reviewed-name-matches'];
+if (reviewedNames !== undefined && !verify) problems.push('--reviewed-name-matches means nothing without --verify.');
+if (reviewedNames !== undefined && !/^[1-9][0-9]*$/.test(reviewedNames)) problems.push('--reviewed-name-matches is the number of documents --verify asked to review, once each has been looked at.');
 const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', ...(verify ? [] : ['--plan', '--dry-run-sha256'])].filter((flag) => Object.hasOwn(args.values, flag));
 const flagsOnlyWithExecute = ['--resume', '--i-understand-this-deletes'].filter((flag) => args.flags.has(flag));
 if (!execute && (onlyWithExecute.length || flagsOnlyWithExecute.length)) problems.push(`${[...onlyWithExecute, ...flagsOnlyWithExecute].join(', ')} mean nothing without --execute.`);
@@ -139,6 +153,7 @@ try {
   // checkout, loaded only once the backend is decided (each loads the Admin SDK's Firestore values on load).
   const load = createRequire(import.meta.url);
   const { permanentlyDeleteStudents } = load('../functions/lib/studentDeletionBatch.js');
+  const { rowsTiedToNobody } = load('../functions/lib/studentLiveChallengeErasure.js');
   const { withEachDistrict } = load('../functions/lib/districtRequest.js');
   const runInDistrict = (district, work) => withEachDistrict('purge-students', async () => [district], () => work())();
   if (verify) {
@@ -150,18 +165,22 @@ try {
       district: args.values['--district'], assumeCurrent: args.flags.has('--assume-current-district'),
       classId: args.values['--class'] ?? null, studentIds, outDir: args.values['--out'], plan: args.values['--plan'],
       dryRunSha256Typed: args.values['--dry-run-sha256'] ?? null,
+      acknowledgedLeftovers: acknowledged === undefined ? null : Number(acknowledged),
+      reviewedNameMatches: reviewedNames === undefined ? null : Number(reviewedNames), rowsTiedToNobody,
     });
-    console.log('VERIFY (read only: nothing was written or deleted).');
+    console.log('VERIFY (read only: nothing in the database was written or deleted).');
     console.log(checkedAgainstLine(checked.dryRunSha256, Boolean(args.values['--dry-run-sha256'])));
     checked.lines.forEach((entry) => {
       console.log(`${entry.status} ${entry.number}. ${entry.check}: ${entry.why}`);
       (entry.info ?? []).forEach((line) => console.log(`     information: ${line}`));
     });
-    console.log(checked.pass ? '\nPASS: the plan\'s purge is complete.' : '\nFAIL: the plan\'s purge is not complete. See the lines above.');
+    console.log(checked.pass ? `\nPASS: the plan\'s purge is complete${checked.acknowledged ? `, EXCEPT ${checked.acknowledged} sign-in account(s) left and acknowledged` : ''}.`
+      : checked.lines.every((entry) => entry.status !== 'FAIL') ? '\nREVIEW: not passed yet. Look at the documents line 6 lists, then check again with their exact number.'
+        : '\nFAIL: the plan\'s purge is not complete. See the lines above.');
     process.exit(checked.pass ? 0 : 1);
   }
   const result = await runStudentPurge({
-    db, auth, permanentlyDeleteStudents, runInDistrict, project,
+    db, auth, permanentlyDeleteStudents, rowsTiedToNobody, runInDistrict, project,
     actor: { uid: ACTOR_UID, email: args.values['--operator-email'] ?? 'not given (planning only)' },
     district: args.values['--district'], assumeCurrent: args.flags.has('--assume-current-district'),
     classId: args.values['--class'] ?? null, studentIds, outDir: args.values['--out'], execute,
@@ -182,7 +201,18 @@ try {
     console.log(`Kept records: ${args.flags.has('--delete-kept-records') ? 'DELETED TOO (--delete-kept-records)' : 'kept'}.`);
     console.log('\nThe rule\'s dry run (nothing was written):');
     console.log(JSON.stringify(result.dryRun, null, 2));
+    console.log('Those are each student\'s own counts added up: a record two of them share is in both. For all of them together, each document once (what the run is checked against):');
+    console.log(JSON.stringify(result.byCollection, null, 2));
+    console.log(achievementJobsLine(result.achievementJobs));
+    console.log(combinedElsewhereLine(result.combinedAccounts));
+    console.log(numbersAlsoElsewhereLine(result.sharedNumbers));
+    console.log(result.formerNumbers);
+    console.log(idsThatAreNumbersLine(result.idsAsNumbers));
+    console.log(capitalPairsLine(result.pairsInCapitals));
+    console.log(untiedRowsLine(result.untiedRows));
     console.log(planSignInAccountsLine(result.signInAccounts));
+    console.log(leftoverAccountsLine(result.leftovers));
+    console.log(`Their uids are in ${args.values['--out']}/${LEFTOVER_ACCOUNTS_FILE} (private).`);
     console.log(`\nThe list, naming each student, is in ${args.values['--out']}/student-purge-plan.json (private to you: keep it that way). Review it.`);
     console.log(`To delete exactly that list, run the same command with --execute and: --plan ${result.planSha256} --dry-run-sha256 ${result.dryRunSha256}`);
     console.log(`Keep both in the ticket: the plan's sha256 ${result.planSha256}, and its dry-run file's sha256 ${result.dryRunSha256}.`);
@@ -195,6 +225,8 @@ try {
   console.log(`Actually deleted and rewritten, by collection (${result.resumed ? `${result.resumed + 1} runs` : 'one run'}): ${JSON.stringify(result.actual)}`);
   // The sign-in accounts deleted, added up over every student finished across the runs, beside the plan's (DEACT item 3).
   console.log(runSignInAccountsLine(result.signInAccounts, { finishedAll: result.finishedAll }));
+  // The shared records deleted, and whether anyone outside the plan had a place in them: counts only.
+  Object.entries(result.sharedRecords).forEach(([collection, { deleted, withSomebodyOutsideThePlan, notKnown }]) => console.log(`Shared records deleted, ${collection}: ${deleted}, of which ${withSomebodyOutsideThePlan} held a place of somebody outside the plan${notKnown ? ` (${notKnown} could not be read)` : ''}.`));
   result.notes.forEach((note) => console.log(`NOTE: ${note}.`));
   let notAsPlanned = false;
   if (result.actualEqualsPlanned) {
@@ -214,6 +246,10 @@ try {
     process.exit(1);
   }
   console.log(`Then check it, reading only: the same command as the plan, with --verify --plan ${args.values['--plan']} (and without --delete-kept-records).`);
+  if (result.awardsOfOthers) {
+    console.error('FAIL: a rewards job that held an award of a student outside the plan was deleted. Stop here, and keep the receipt.');
+    process.exit(1);
+  }
   if (notAsPlanned) {
     console.error('FAIL: what the run deleted is not what the plan\'s dry run said, in the collections above. Run --verify, and keep the receipt.');
     process.exit(1);

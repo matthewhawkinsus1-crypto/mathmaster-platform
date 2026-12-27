@@ -153,8 +153,8 @@ test('nothing changes for the current district: its gradebook can do all it coul
   assert.equal(teams.id, 'frontline-teams');
   assert.deepEqual(teams.capabilities, { gradeFiles: true, gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' });
   assert.deepEqual([...teams.supports].sort(), ['attendanceMirror', 'failureNotices', 'gradebookSync', 'studentGradebookView']);
-  // recommendations is new and off for every district until the owner turns it on (districtProfile.test.mjs).
-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), feature !== 'recommendations', `${feature} is still there`);
+  // recommendations and studentGoals are new and off for every district until the owner turns them on (districtProfile.test.mjs).
+  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), !['recommendations', 'studentGoals'].includes(feature), `${feature} is still there`);
   assert.deepEqual(districtConnectors.districtProblems(resolveDistrictProfile()), []);
   assert.equal(teams.operations.gradeFile(ROWS).text, teamsImportCsv(ROWS));
   assert.equal(teams.operations.gradeFile(ROWS).text, '1500123,92\r\n1500456,100\r\n', 'two columns, no header row');

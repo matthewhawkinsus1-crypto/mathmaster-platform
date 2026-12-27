@@ -18,6 +18,13 @@ import { redeemPracticePass } from '../../functions/shared/rewardActionStore.mjs
 import { practicePassRedemptionId } from '../../functions/shared/classPointRewards.mjs';
 import { resolveStudentDeadlines, resolveStudentOverride, studentAssignmentOverrideId } from '../../functions/shared/studentAssignmentOverrides.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const HOUR = 3_600_000;
 const NOW = Date.parse('2026-12-09T16:00:00Z'); // Wed 10:00 am Chicago
@@ -411,7 +418,8 @@ test('Review My Work records the first open, and re-checks the cutoff in the sam
 test('the callables are wired to the store, the student\'s callable takes the student from the token, and undo needs a teacher', () => {
   const source = executableSource(readFileSync(new URL('../../functions/rewardsFunctions.js', import.meta.url), 'utf8'));
   // Each handler runs under the district request wrapper (functions/lib/districtRequest.js), given its own name.
-  assert.match(source, /exports\.checkLatePassUse = onCall\(withCallerDistrict\("checkLatePassUse", \(request\) => runLatePass\(request, \{ check: true \}\)\)\)/);
+  assert.match(source, /exports\.checkLatePassUse = onCall\(withCallerDistrict\("checkLatePassUse", checkLatePass\)\)/);
+  assert.match(source, /async function checkLatePass\(request\) \{\s*const \{ studentId \} = requireStudent\(request\);\s*const \[answer, lateAnswersWaiting\] = await Promise\.all\(\[\s*runLatePass\(request, \{ check: true \}\),/);
   assert.match(source, /exports\.useLatePass = onCall\(withCallerDistrict\("useLatePass", \(request\) => runLatePass\(request, \{ check: false \}\)\)\)/);
   assert.match(source, /async function runLatePass\(request, \{ check \}\) \{\s*const \{ studentId \} = requireStudent\(request\);/);
   assert.match(source, /exports\.undoLatePassUse = onCall\(withCallerDistrict\("undoLatePassUse", async \(request\) => \{\s*const teacher = await rewardTeacher\(request\);/);

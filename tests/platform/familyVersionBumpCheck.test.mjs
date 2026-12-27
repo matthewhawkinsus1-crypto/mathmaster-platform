@@ -30,6 +30,16 @@ test('a field re-asked as another kind of answer at the same version is refused'
   }
 });
 
+test('a box that gains, drops or changes the form it asks for (answerForm) at the same version is refused (Q51, Q52)', () => {
+  const plain = field({ expected: '3/25', inputProfile: 'expression' });
+  const asked = field({ expected: '3/25', inputProfile: 'expression', answerForm: 'fraction' });
+  assert.equal(check(item({ fields: [plain] }), item({ fields: [asked] })).length, 1, 'gains');
+  assert.equal(check(item({ fields: [asked] }), item({ fields: [plain] })).length, 1, 'drops');
+  assert.equal(check(item({ fields: [asked] }), item({ fields: [{ ...asked, answerForm: 'complexStandardForm' }] })).length, 1, 'changes');
+  assert.deepEqual(check(item({ fields: [plain] }), item({ familyVersion: 4, fields: [asked] })), [], 'with a version move');
+  assert.deepEqual(check(item({ fields: [asked] }), item({ fields: [{ ...asked, expected: '12/100' }] })), [], 'a key spelled anew');
+});
+
 test('the same change with a version move, a key spelled anew, a new item or field, and a removed field pass', () => {
   assert.deepEqual(check(item({ fields: [field()] }), item({ familyVersion: 4, fields: [field({ inputProfile: 'inequality' })] })), []);
   assert.deepEqual(check(item({ fields: [field()] }), item({ fields: [field({ expected: '[2,5]' })] })), []);

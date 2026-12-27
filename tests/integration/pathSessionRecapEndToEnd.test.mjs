@@ -36,6 +36,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -116,6 +118,8 @@ const seedSession = async ({ studentId, sessionId, item, sessionKind = 'practice
   await db.collection('pathSessions').doc(sessionId).delete().catch(() => {});
   const prior = await db.collection('pathSubmissions').where('sessionId', '==', sessionId).get();
   await Promise.all(prior.docs.map((entry) => entry.ref.delete()));
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: 'recap-harness@example.com', period: '2', status: 'active' });
   await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: '2', assignedTeacherEmail: 'recap-harness@example.com' });
   const now = Date.now();
   await db.collection('pathSessions').doc(sessionId).set({

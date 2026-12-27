@@ -1,0 +1,199 @@
+{
+  "previewTeacherQuestionRepair": {
+    "answer": {
+      "assignmentId": "answer-form-unchanged-repair",
+      "baseRevision": 1,
+      "planHash": "cee69a5dcca246e8fa54e69e0e2ec3f1f45e09945cb3e283d8424855f225434b",
+      "affectedStudentCount": 0,
+      "hasStudentHistory": false,
+      "canApply": true,
+      "counts": {
+        "unchanged": 0,
+        "safeResponseControl": 0,
+        "graphViewportRepair": 0,
+        "gradingExpansion": 0,
+        "clarificationOnly": 1,
+        "fundamental": 0
+      },
+      "changes": [
+        {
+          "questionId": "a2r1-p-14",
+          "flatIndex": 30,
+          "sectionRole": "practice",
+          "classification": "clarificationOnly",
+          "commitBehavior": "directReplaceSameId",
+          "reason": "This repair changes wording only (prompt or guided notes); the scored meaning is unchanged.",
+          "safe": true,
+          "affectedFieldIds": [],
+          "gradingKeys": [],
+          "beforePrompt": "For $x>0$, which expression is equivalent to $\\sqrt{{{radCoef}}x^2}$?",
+          "afterPrompt": "For $x>0$, which expression is equivalent to $\\sqrt{{{radCoef}}x^2}$? (Reworded.)"
+        }
+      ]
+    },
+    "changes": {
+      "added": [],
+      "removed": [],
+      "changed": []
+    },
+    "written": {},
+    "reads": 1,
+    "writes": 0,
+    "touched": [
+      "get assignments/{id}"
+    ]
+  },
+  "commitTeacherQuestionRepair": {
+    "answer": {
+      "applied": true,
+      "assignmentId": "answer-form-unchanged-repair",
+      "baseRevision": 1,
+      "assignmentRevision": 2,
+      "counts": {
+        "unchanged": 0,
+        "safeResponseControl": 0,
+        "graphViewportRepair": 0,
+        "gradingExpansion": 0,
+        "clarificationOnly": 1,
+        "fundamental": 0
+      },
+      "replacementQuestionIds": {},
+      "affectedStudentCount": 0,
+      "migratedStudentCount": 0,
+      "gradeReconciliationRequested": false
+    },
+    "changes": {
+      "added": [
+        "assignmentVersionEvents/{id}"
+      ],
+      "removed": [],
+      "changed": [
+        "assignments/answer-form-unchanged-repair"
+      ]
+    },
+    "written": {
+      "assignmentVersionEvents/{id}": "29f0547b8e270ea385e7e45eb2489166be862dbbddd4c25d9cd4faa191870d11",
+      "assignments/answer-form-unchanged-repair": "1e7a102a5753072760f5b3c5767986f0195be2201f48e243651ee8fbd4cd498e"
+    },
+    "reads": 3,
+    "writes": 2,
+    "touched": [
+      "get assignments/{id}",
+      "get settings/serverGrading",
+      "write assignmentVersionEvents/{id}",
+      "write assignments/{id}"
+    ]
+  },
+  "commitFullAssignmentRepair": {
+    "answer": {
+      "assignmentId": "answer-form-unchanged-audit",
+      "revision": 2,
+      "changedQuestionIds": [
+        "a2r1-p-14"
+      ],
+      "auditId": "{id}"
+    },
+    "changes": {
+      "added": [
+        "assignmentRepairAudits/{id}",
+        "assignmentRepairHistory/{id}"
+      ],
+      "removed": [],
+      "changed": [
+        "assignments/answer-form-unchanged-audit"
+      ]
+    },
+    "written": {
+      "assignmentRepairAudits/{id}": "dd35ad97f0975221cecb951da196640b6a7fcfe946954b1789e595a288431160",
+      "assignmentRepairHistory/{id}": "4fbec20badd8e627771ac6b54b8827eb55a4e8e80ec1ee26e69f89a0ca8bb721",
+      "assignments/answer-form-unchanged-audit": "0fcc79d45743819edf296d532bec354c693e7438caf0a57c061462c0805ab362"
+    },
+    "reads": 1,
+    "writes": 3,
+    "touched": [
+      "get assignments/{id}",
+      "write assignmentRepairAudits/{id}",
+      "write assignmentRepairHistory/{id}",
+      "write assignments/{id}"
+    ]
+  },
+  "createAssignmentContentVersion": {
+    "answer": {
+      "assignmentId": "{id}",
+      "sourceAssignmentId": "answer-form-unchanged-release",
+      "familyId": "{uuid}",
+      "contentVersion": 2,
+      "auditId": "{id}",
+      "changedQuestionIds": [
+        "a2r1-p-14"
+      ]
+    },
+    "changes": {
+      "added": [
+        "assignmentRepairAudits/{id}",
+        "assignmentVersionEvents/{id}",
+        "assignments/{id}"
+      ],
+      "removed": [],
+      "changed": [
+        "assignments/answer-form-unchanged-release"
+      ]
+    },
+    "written": {
+      "assignmentRepairAudits/{id}": "324a658095d6cf5d3df31270c5a457042087ccf73a056b772ed1b0932c79e428",
+      "assignmentVersionEvents/{id}": "051779c2d91c78f0f26af6bd33c28e781a3ca89bd0f324ade91ec00046a72689",
+      "assignments/{id}": "06f2cb0f6d64d638498d404af1191702303c59359526e07f494864d10d0b7247",
+      "assignments/answer-form-unchanged-release": "ddd2d15c87bc18fe366d7164c667e4d29f902c7c5e3abe6d00c50c894265fce2"
+    },
+    "reads": 1,
+    "writes": 4,
+    "touched": [
+      "get assignments/{id}",
+      "write assignmentRepairAudits/{id}",
+      "write assignmentVersionEvents/{id}",
+      "write assignments/{id}"
+    ]
+  },
+  "seedPathQuestionBank": {
+    "answer": {
+      "dryRun": false,
+      "imported": true,
+      "phase": "write",
+      "received": 2,
+      "accepted": 2,
+      "wouldAccept": 2,
+      "rejected": [],
+      "rejectionSummary": {
+        "total": 0,
+        "byReason": {},
+        "byQuestionType": {},
+        "byTool": {},
+        "byCourse": {},
+        "byFramework": {}
+      },
+      "standards": [
+        "6.2A"
+      ]
+    },
+    "changes": {
+      "added": [
+        "adminAuditLog/{id}",
+        "pathQuestionBank/mm_gen_6_6_2A_negative-integer",
+        "pathQuestionBank/mm_gen_6_6_2A_whole-number"
+      ],
+      "removed": [],
+      "changed": []
+    },
+    "written": {
+      "adminAuditLog/{id}": "8e112cb86d11d78c462545f46a27053c8c0892e419b10a031dc6754894bf991f",
+      "pathQuestionBank/mm_gen_6_6_2A_negative-integer": "ba67e1df8219aa723f9a9ad503d566e336be22bcb4b7dc30f6116e51f305ebe2",
+      "pathQuestionBank/mm_gen_6_6_2A_whole-number": "11a8ab8a242751b8725887b78758d5868214e0817e772cf060c6998dc6af0e48"
+    },
+    "reads": 0,
+    "writes": 3,
+    "touched": [
+      "write adminAuditLog/{id}",
+      "write pathQuestionBank/{id}"
+    ]
+  }
+}

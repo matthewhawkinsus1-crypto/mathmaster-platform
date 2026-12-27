@@ -767,7 +767,7 @@ test('19. a held Recovery holds Classroom passback — and waking on it is what 
 test('20. a held Recovery holds Grade Transfer: no TEAMS row, a named problem the teacher can act on', () => {
   const { assignment, student } = heldFixture();
   const closed = { ...assignment, lateDueAt: '2026-09-20T23:00:00Z', dueAt: '2026-09-20T20:00:00Z' };
-  const classRecord = { classId: CLASS, period: '1', name: 'Period 1', teacherOfRecord: 'teacher@desotoisd.org' };
+  const classRecord = { classId: CLASS, period: '1', name: 'Period 1', teacherOfRecord: 'teacher@example.com' };
   const unit = buildTransferUnit({
     classRecord,
     assignment: closed,
@@ -784,7 +784,7 @@ test('20. a held Recovery holds Grade Transfer: no TEAMS row, a named problem th
     classes: [classRecord],
     assignments: [{ ...closed, assignedClassIds: [CLASS], sections: [...closed.sections, { id: 'classwork', role: 'classwork', title: 'Classwork', questions: [twoStep('c1', 1)] }] }],
     students: [{ ...student, classPeriod: '1', status: 'active' }],
-    teacherEmail: 'teacher@desotoisd.org',
+    teacherEmail: 'teacher@example.com',
     now: NOW,
   });
   const sections = projection.units[0]?.sectionUnits || [];
@@ -804,7 +804,7 @@ test('21. teacher overrides still win and are audited: an assignment override re
 
   const { applyHeldRecoveryResolution, HELD_RECOVERY_ACTION } = await resolutionModule();
   assert.equal(typeof applyHeldRecoveryResolution, 'function');
-  const actor = { uid: 'uid-teacher', email: 'teacher@desotoisd.org', name: 'Ms. Teacher' };
+  const actor = { uid: 'uid-teacher', email: 'teacher@example.com', name: 'Ms. Teacher' };
   const finalized = applyHeldRecoveryResolution({
     record,
     section: 'dol',
@@ -820,7 +820,7 @@ test('21. teacher overrides still win and are audited: an assignment override re
   assert.equal(finalized.record.hold.resolution.actor.email, actor.email);
   const audit = finalized.record.history.at(-1);
   assert.equal(audit.event, 'teacherOverride');
-  assert.match(audit.detail, /teacher@desotoisd\.org/);
+  assert.match(audit.detail, /teacher@example\.com/);
   assert.equal(JSON.stringify(finalized.record.plan), JSON.stringify(record.plan), 'resolving moves no pin');
   assert.equal(JSON.stringify(finalized.record.results.r3), JSON.stringify(record.results.r3), 'resolving rewrites no result');
 
@@ -1014,7 +1014,7 @@ test('a teacher-issued replacement is a new question with a new identity; the ol
   assert.ok(!reproduceFamilyQuestionFromPin({ question: context.questionsByIndex[replacement.storageIndex], assignmentId: assignment.id, storageIndex: replacement.storageIndex, pin: replacement.pin }).error);
 
   const repaired = applyHeldRecoveryResolution({
-    record, section: 'dol', action: HELD_RECOVERY_ACTION.ISSUE_REPLACEMENT, actor: { email: 'teacher@desotoisd.org' },
+    record, section: 'dol', action: HELD_RECOVERY_ACTION.ISSUE_REPLACEMENT, actor: { email: 'teacher@example.com' },
     replacements: built.items, originalScore: 30, at: NOW + 60_000,
   });
   // Still HELD while the student answers: the grade, Classroom and Grade
@@ -1065,7 +1065,7 @@ test('a replacement left unanswered at the final submission date waits for the t
     questionsByIndex: context.questionsByIndex, seatInfo: context.seatInfo, seenFingerprints: context.seenFingerprints,
   });
   const repaired = applyHeldRecoveryResolution({
-    record, section: 'dol', action: HELD_RECOVERY_ACTION.ISSUE_REPLACEMENT, actor: { email: 'teacher@desotoisd.org' },
+    record, section: 'dol', action: HELD_RECOVERY_ACTION.ISSUE_REPLACEMENT, actor: { email: 'teacher@example.com' },
     replacements: built.items, originalScore: 30, at: NOW + 60_000,
   });
   const [replacement] = built.items;
@@ -1088,7 +1088,7 @@ test('a replacement left unanswered at the final submission date waits for the t
 
   // The teacher can still release it from what MathMaster graded.
   const finalized = applyHeldRecoveryResolution({
-    record: repaired.record, section: 'dol', action: HELD_RECOVERY_ACTION.FINALIZE_GRADED, actor: { email: 'teacher@desotoisd.org' },
+    record: repaired.record, section: 'dol', action: HELD_RECOVERY_ACTION.FINALIZE_GRADED, actor: { email: 'teacher@example.com' },
     originalScore: 30, at: late,
   });
   assert.equal(finalized.record.status, 'completed');
@@ -1134,7 +1134,7 @@ test('a Recovery completed under the old rule — a platform failure scored as 0
   assert.equal(row.actionLabels.finalizeGraded, teacherAuditModule.LEGACY_CORRECTION_LABEL);
 
   const corrected = applyHeldRecoveryResolution({
-    record: legacy, section: 'dol', action: HELD_RECOVERY_ACTION.FINALIZE_GRADED, actor: { email: 'teacher@desotoisd.org' },
+    record: legacy, section: 'dol', action: HELD_RECOVERY_ACTION.FINALIZE_GRADED, actor: { email: 'teacher@example.com' },
     note: 'Q3 was re-tuned after the Recovery started.', originalScore: 30, at: NOW + 90_000,
   });
   assert.equal(corrected.record.status, 'completed');
@@ -1153,7 +1153,7 @@ test('a Recovery completed under the old rule — a platform failure scored as 0
     student: { ...student, sectionRecoveryByAssignment: { [broken.id]: { dol: corrected.record } } }, assignment: broken, nowValue: NOW,
   });
   assert.equal(after.legacyNotice, null);
-  assert.match(after.resolution, /Re-scored without the questions MathMaster could not reproduce by teacher@desotoisd\.org/);
+  assert.match(after.resolution, /Re-scored without the questions MathMaster could not reproduce by teacher@example\.com/);
   // An ordinary completed Recovery offers nothing.
   assert.deepEqual(heldRecoveryActionsFor({ ...legacy, results: { ...legacy.results, r3: { ...legacy.results.r3, graded: true, reason: null } } }, 'dol'), []);
 });

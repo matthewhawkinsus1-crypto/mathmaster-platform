@@ -1,16 +1,14 @@
 /*
- * ALGEBRA II HONORS · OPERATIONS ON POLYNOMIALS: HINTS THAT ASK BEFORE THEY TELL
- * (2026-11-06 walkthrough of module 2, "hints that hand over a step"; the rule
- * the radicals and Algebra I M3 lessons follow: algebra2HonorsRadicalsHints.test.mjs,
+ * OPERATIONS ON POLYNOMIALS: HINTS THAT ASK BEFORE THEY TELL (the rule the
+ * radicals and Algebra I M3 lessons follow: algebra2HonorsRadicalsHints.test.mjs,
  * algebra1Module3InequalityHints.test.mjs).
  *
- * The lesson's hints often did the step they were meant to prompt: CW 11's hint 2
- * listed all six products, PR 2's and PR 4's hint 2 gave the first distribution,
- * CW 5's hint 2 the opposite both parts subtract. Now, on every Warm-Up,
- * Classwork and Practice question:
+ * A hint must not do the step it is meant to prompt. On every Warm-Up, Classwork
+ * and Practice question of our own lesson
+ * (tests/fixtures/lessons/Polynomial_Operations.json):
  *   - hint 1 asks a question about the step;
  *   - no hint but the last states a box's answer: a polynomial box by its value
- *     ("12x + 11(15 − x)" is x + 165), a number box as the leak guard reads it,
+ *     ("7p + 4(90 − p)" is 3p + 360), a number box as the leak guard reads it,
  *     a choice by its right option (polynomialStepsStated.mjs);
  *   - no hint but the last does the step: it writes none of the step's results
  *     that the problem does not show (an opposite, a product distributed, a
@@ -32,7 +30,7 @@ import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
 import { parsePolynomial, samePolynomial } from '../../functions/shared/algebraicForm.mjs';
 import { answersStated, stepsDone, writesMathematics } from './helpers/polynomialStepsStated.mjs';
 
-const FILE = 'teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json';
+const FILE = 'tests/fixtures/lessons/Polynomial_Operations.json';
 const TEXT = readFileSync(new URL(`../../${FILE}`, import.meta.url), 'utf8');
 const RAW = JSON.parse(TEXT);
 const LESSON = compileTeacherImport(TEXT);
@@ -44,31 +42,31 @@ const cardsOf = (id) => (RAW.sections.flatMap((section) => section.questions).fi
 const sentencesOf = (hint) => hint.split(/(?<=[.?!])\s+/).filter(Boolean);
 
 /*
- * The work each item asks for, written out from the problem (the slide or the
- * textbook), never from a key. A Workshop item's work is its own polynomials.
+ * The work each item asks for, written out from the problem, never from a
+ * key. A Workshop item's work is its own polynomials.
  * The like-terms pairs, the sorts and the degrees have no polynomial to work.
  */
 const WORK = Object.freeze({
-  'opp-wu-1': ['(3x^2)(-4x^5)', '(-2a^3b)(5ab^2)'],
-  'opp-wu-2': ['-(a^3-3a+2)', '4a^2+3a-a^2-5a'],
-  'opp-cw-5': ['(3x^2+2x-3)-(4x^2+x-5)', '(-3x^2-4x+1)-(4x^2+x-5)'],
-  'opp-cw-6': ['(5y^2-2y+4)-(2y^2-6y+1)'],
-  'opp-cw-8': ['-x(3x^3-2x+5)', '3x^2(2xy-3xy^2+4x^2y^3)'],
-  'opp-cw-9': ['10x-(0.001x^2+5x+500)'],
-  'opp-cw-11': ['(x^2+3x-2)(x+4)'],
-  'opp-pr-1': ['(x^2-5x+2)-(3x^2+x-1)', '(7b^2+6b-7)-(4b^2-2)'],
-  'opp-pr-2': ['4(a^2+5a-6)-3(2a^3+4a-5)'],
-  'opp-pr-3': ['(n-9)(n+7)', '2a(4b+5)', '3p(np-z)'],
-  'opp-pr-4': ['5c(2c^2-3c+4)+2c(7c-8)'],
-  // The difference, and the mistake the second box asks about.
-  'opp-pr-5': ['(2y^3-5y^2-4)-(4y^3+11y^2-3y+5)', '(2y^3-5y^2-4)-4y^3+11y^2-3y+5'],
-  'opp-pr-8': ['12x+11(15-x)', '11y+12(15-y)'],
-  'opp-pr-9': ['0.022x+0.019(1300-x)'],
-  'opp-pr-10': ['(0.108x^2-0.876x+474.1)+(0.047x^2+9.694x+361.7)', '(0.108x^2-0.876x+474.1)-(0.047x^2+9.694x+361.7)'],
-  // Step 1 squares; step 2 multiplies the square by 4n − 5 again.
-  'opp-pr-12': ['(4n-5)^2', '(4n-5)^3'],
-  'opp-pr-13': ['7p(3p-4)(2p^2)'],
-  'opp-pr-14-ccmr': ['(2x+k)(x-3)', '(3x^2-5x+2)-(x^2-2x-4)'],
+  'polyops-wu-1': ['(-3m^3)(-4m^2)', '(6x^2y^2)(-2x^3y)'],
+  'polyops-wu-2': ['-(4x^3+2x-9)', '5x^2+9x-4x^2-7x'],
+  'polyops-cw-5': ['(8x^3+3x^2-6)-(x^3+6x^2-4)', '(9-4x^2)-(3x-x^2+2)'],
+  'polyops-cw-6': ['(4t^2-3t+6)-(2t^2-8t+1)'],
+  'polyops-cw-8': ['4g^2(3g^2-2g+5)', '-2ab^2(a^2+3ab-7b)'],
+  // The expression, and the mistake the last box asks about.
+  'polyops-cw-9': ['(2m^2-5m+3)-4(m^2-2m-1)', '(2m^2-5m+3)-4m^2-8m-4'],
+  'polyops-cw-11': ['(2y^2-y+6)(y+3)'],
+  'polyops-pr-2': ['(-2c^3+6c)-(5c^3+6c-c^2)', '(z^4-3z^2-8)-(-z^4+z^2-8z)'],
+  'polyops-pr-4': ['3(2b^2-b+4)-5(b^3+b^2-2)'],
+  'polyops-pr-5': ['-3x^3(2x^2-7)', '(5x-2)(3x+4)', 'xy(4x-y^2+6)'],
+  'polyops-pr-8': ['2a(3x+b)+b(5a-x)'],
+  // The cube multiplies the square by 2w − 3 again.
+  'polyops-pr-9': ['(2w-3)^2', '(2w-3)^3'],
+  'polyops-pr-10': ['(0.4t^2+1.5t+12)+(-0.1t^2+2.7t+9)', '(0.4t^2+1.5t+12)-(-0.1t^2+2.7t+9)'],
+  'polyops-pr-11': ['7p+4(90-p)', '4n+7(90-n)'],
+  'polyops-pr-12': ['3.25x+1.5(16-x)'],
+  'polyops-pr-13': ['(18n-0.05n^2)-(6n+0.01n^2+90)'],
+  'polyops-pr-14': ['x(x+2)(2x-1)'],
+  'polyops-pr-15': ['(kx+5)(2x-3)', '(6x^3-x+2)-(2x^3-7x^2+5x)'],
 });
 const workOf = (question) => {
   if (question.type !== 'polynomialWorkshop') return WORK[question.questionId] || [];
@@ -78,7 +76,7 @@ const workOf = (question) => {
 const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const PLAIN = (text) => String(text).replace(/[−–]/g, '-')
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((digit) => SUPERSCRIPTS.indexOf(digit)).join('')}`);
-// A choice whose option is a polynomial ("42p⁴ − 56p³"), not a sentence.
+// A choice whose option is a polynomial ("2x³ + 3x² − 2x"), not a sentence.
 const polynomialChoice = (field) => field.type === 'choice' && /[a-z]/.test(field.answer) && !/[A-Za-z]{3}/.test(field.answer)
   && Boolean(parsePolynomial(PLAIN(field.answer)));
 
@@ -91,7 +89,7 @@ test('the work table covers every item with a polynomial to work, and each typed
     assert.ok(values(question).some((value) => samePolynomial(value, parsePolynomial(PLAIN(field.answer)))), `${question.questionId} ${field.id}: ${field.answer} is the value of its work`);
   }));
   // A key that is not a work expression's value is found: a typo in the table fails here.
-  assert.equal(values(byId('opp-pr-2')).some((value) => samePolynomial(value, parsePolynomial('-6a^3+4a^2+8a-8'))), false);
+  assert.equal(values(byId('polyops-pr-4')).some((value) => samePolynomial(value, parsePolynomial('-5b^3+b^2-3b+21'))), false);
 });
 
 /* ------------------------------------------------------------- the rules */
@@ -127,7 +125,7 @@ test('no hint but the last does the step: it writes none of the step\'s results'
 
 test('before the last hint, a sort names a card or an example only in a question', () => {
   const sorts = hinted().filter((question) => question.type === 'figureMatch');
-  assert.deepEqual(sorts.map((question) => question.questionId), ['opp-cw-1', 'opp-pr-15']);
+  assert.deepEqual(sorts.map((question) => question.questionId), ['polyops-cw-1', 'polyops-pr-3']);
   const problems = [];
   sorts.forEach((question) => authoredHintTexts(question).slice(0, -1).forEach((hint, index) => {
     sentencesOf(hint).filter((sentence) => writesMathematics(sentence, cardsOf(question.questionId)) && !sentence.trim().endsWith('?'))
@@ -138,7 +136,7 @@ test('before the last hint, a sort names a card or an example only in a question
 
 /*
  * Each item's hint count, in the order the file lists them (Warm-Up,
- * Classwork, Practice): the rewrite changed words, never a count.
+ * Classwork, Practice).
  */
 test('each item keeps its hint count', () => {
   const counts = ['warmup', 'classwork', 'practice']
@@ -168,57 +166,62 @@ test('no "Let\'s back up" option is an answer a typed box takes, read by the box
 
 /* ---------------------------------------------------- what counts as telling */
 
-test('what counts as doing the step: the walkthrough\'s own hints, and questions that quote the problem', () => {
+test('what counts as doing the step, and questions that quote the problem', () => {
   const done = (id, hint) => stepsDone(hint, byId(id), workOf(byId(id)));
-  // The four hints the walkthrough named.
-  assert.deepEqual(done('opp-cw-11', 'The products are x³, 4x², 3x², 12x, −2x, −8.'), ['4x^2', '3x^2', '12x', '-2x']);
-  assert.deepEqual(done('opp-pr-2', '−3(2a³ + 4a − 5) = −6a³ − 12a + 15.'), ['-6a^3-12a+15']);
-  assert.deepEqual(done('opp-pr-4', '5c(2c² − 3c + 4) = 10c³ − 15c² + 20c.'), ['10c^3-15c^2+20c']);
-  assert.deepEqual(done('opp-cw-5', 'The opposite of 4x² + x − 5 is −4x² − x + 5.'), ['-4x^2-x+5']);
+  // A list of products, a product distributed, and an opposite.
+  assert.deepEqual(done('polyops-cw-11', 'The products are 2y³, 6y², −y², −3y, 6y, 18.'), ['2y^3', '6y^2', '-y^2', '-3y', '6y']);
+  assert.deepEqual(done('polyops-pr-4', '−5(b³ + b² − 2) = −5b³ − 5b² + 10.'), ['-5b^3-5b^2+10']);
+  assert.deepEqual(done('polyops-pr-8', '2a(3x + b) = 6ax + 2ab.'), ['6ax+2ab']);
+  assert.deepEqual(done('polyops-cw-5', 'The opposite of x³ + 6x² − 4 is −x³ − 6x² + 4.'), ['-x^3-6x^2+4']);
   // Two products left uncombined are each worked out; one cell, or its letters, after "=".
-  assert.deepEqual(done('opp-pr-3', 'In (n − 9)(n + 7) the two n terms are like terms: 7n − 9n.'), ['7n', '-9n']);
-  assert.deepEqual(done('opp-cw-7', 'Multiply the coefficients and add the exponents of y: −y · 4y² = −4y³.'), ['-4y^3']);
-  assert.deepEqual(done('opp-wu-1', 'A letter written with no exponent has exponent 1: a³ · a = a⁴.'), ['a^4']);
-  // A sign is part of what is quoted: −3a is in the problem, its opposite 3a is not.
-  assert.deepEqual(done('opp-cw-3', 'The opposite of −3a is +3a, and the opposite of +2 is −2.'), ['3a']);
-  assert.deepEqual(done('opp-cw-3', 'What is the opposite of −3a? Of 2?'), []);
-  // A word between two numbers or letters is not a product: "3 a" is not 3a.
-  assert.deepEqual(done('opp-cw-3', 'Is 3 a coefficient of the second polynomial?'), []);
+  assert.deepEqual(done('polyops-pr-5', 'In (5x − 2)(3x + 4) the two x terms are like terms: 20x − 6x.'), ['20x', '-6x']);
+  assert.deepEqual(done('polyops-cw-7', 'Multiply the coefficients and add the exponents of r: −r² · r² = −r⁴.'), ['-r^4']);
+  assert.deepEqual(done('polyops-wu-1', 'A letter written with no exponent has exponent 1: y² · y = y³.'), ['y^3']);
+  // A sign is part of what is quoted: −9k is in the problem, its opposite 9k is not.
+  assert.deepEqual(done('polyops-cw-4', 'The opposite of −9k is +9k, and the opposite of +10 is −10.'), ['9k']);
+  assert.deepEqual(done('polyops-cw-4', 'What is the opposite of −9k? Of 10?'), []);
+  // A word between two numbers or letters is not a product: "7 a" is not 7a.
+  const inA = { ...byId('polyops-cw-4'), prompt: 'Subtract. $(3a^2+4)-(a^2-7a+2)$', firstPolynomial: '3a^2+4', secondPolynomial: 'a^2-7a+2' };
+  assert.deepEqual(stepsDone('The opposite of −7a is 7a.', inA, workOf(inA)), ['7a']);
+  assert.deepEqual(stepsDone('Is 7 a coefficient of the second polynomial?', inA, workOf(inA)), []);
   // Asking for a product, quoting the problem, or naming a kind of term tells nothing.
-  assert.deepEqual(done('opp-pr-2', 'What is −3 · (−5): positive or negative?'), []);
-  assert.deepEqual(done('opp-pr-4', 'What is 5c · 2c²? Combine the c² terms and the c terms.'), []);
-  assert.deepEqual(done('opp-cw-5', 'Both differences subtract 4x² + x − 5. What is its opposite?'), []);
-  assert.deepEqual(done('opp-cw-11', 'Multiply each term of x² + 3x − 2 by x, then by 4.'), []);
+  assert.deepEqual(done('polyops-pr-4', 'What is −5 · (−2): positive or negative?'), []);
+  assert.deepEqual(done('polyops-pr-8', 'What is 2a · 3x? Combine the ab terms.'), []);
+  assert.deepEqual(done('polyops-cw-5', 'The first difference subtracts x³ + 6x² − 4. What is its opposite?'), []);
+  assert.deepEqual(done('polyops-cw-11', 'Multiply each term of 2y² − y + 6 by y, then by 3.'), []);
   // An expression with other numbers is not a result of this item's step.
-  assert.deepEqual(done('opp-pr-8', 'The first painter works x hours and the second works 15 − x.'), []);
+  assert.deepEqual(done('polyops-pr-11', 'The old press makes p posters and the new press makes 90 − p.'), []);
 });
 
 test('what counts as stating a box\'s answer: a polynomial by its value, a number by the leak guard, a choice by its right option', () => {
   const stated = (id, hint) => answersStated(hint, byId(id));
   // The model, unsimplified, is the box's answer; the problem's own expression is not.
-  assert.deepEqual(stated('opp-pr-8', 'Cost = 12x + 11(15 − x). Distribute, then combine like terms.'), ['first (x+165)']);
-  assert.deepEqual(stated('opp-pr-12', '(4n − 5)² = (4n − 5)(4n − 5): four products.'), ['square (16n^2-40n+25)']);
-  assert.deepEqual(stated('opp-pr-12', 'What does (4n − 5)² mean: which two factors do you multiply?'), []);
-  assert.deepEqual(stated('opp-cw-5', 'Simplify (3x² + 2x − 3) − (4x² + x − 5) one sign at a time.'), []);
+  assert.deepEqual(stated('polyops-pr-11', 'Ink = 7p + 4(90 − p). Distribute, then combine like terms.'), ['old (3p+360)']);
+  assert.deepEqual(stated('polyops-pr-9', '(2w − 3)² = (2w − 3)(2w − 3): four products.'), ['square (4w^2-12w+9)']);
+  assert.deepEqual(stated('polyops-pr-9', 'What does (2w − 3)² mean: which two factors do you multiply?'), []);
+  assert.deepEqual(stated('polyops-cw-5', 'Simplify (8x³ + 3x² − 6) − (x³ + 6x² − 4) one sign at a time.'), []);
   // A choice: by value when it is mathematics, by the leak guard when it is a number, else by its words.
-  assert.deepEqual(stated('opp-pr-13', 'Multiply all three: 7p(3p − 4)(2p²).'), ['volume (42p⁴ − 56p³)']);
-  assert.deepEqual(stated('opp-cw-11', '3 rows × 2 columns is 6 products.'), ['count (6)']);
-  assert.deepEqual(stated('opp-cw-6', 'He changed the sign of only the first term of the second polynomial.'), ['mistake (He changed the sign of only the first term of the second polynomial.)']);
-  assert.deepEqual(stated('opp-cw-6', 'Did he change the sign of every term?'), []);
-  // A number box, as the leak guard reads it: 5 is the degree of −4x²y³. The
-  // guard reads "5xy" as the term the box "Degree of 5xy" shows, not as the
-  // number 5 (hintGuardTerms.test.mjs), so a hint may name that term; a term
+  assert.deepEqual(stated('polyops-pr-14', 'Multiply all three: x(x + 2)(2x − 1).'), ['volume (2x³ + 3x² − 2x)']);
+  assert.deepEqual(stated('polyops-cw-11', '3 rows × 2 columns is 6 products.'), ['count (6 products)']);
+  const counted = byId('polyops-cw-11');
+  const numbers = { ...counted, answerFields: counted.answerFields.map((field) => (field.id === 'count' ? { ...field, options: ['5', '6', '4'], answer: '6' } : field)) };
+  assert.deepEqual(answersStated('3 rows × 2 columns is 6 products.', numbers), ['count (6)']);
+  assert.deepEqual(stated('polyops-cw-6', 'The +1 should have become −1.'), ['mistake (The +1 should have become −1.)']);
+  assert.deepEqual(stated('polyops-cw-6', 'Did Nadia change the sign of every term?'), []);
+  // A number box, as the leak guard reads it: 7 is the degree of 2m − m⁷ + 3m⁴.
+  // The guard reads "7x²y³" as the term the box "Degree of 7x²y³" shows, not as
+  // the number 7 (hintGuardTerms.test.mjs), so a hint may name that term; a term
   // the item does not show still names its number.
-  assert.deepEqual(stated('opp-cw-2', 'Add the exponents: the degree is 5.'), ['d2 (5)']);
-  assert.deepEqual(stated('opp-cw-2', 'What is the degree of 5xy?'), []);
-  assert.deepEqual(stated('opp-cw-2', 'What is the degree of 5ab?'), ['d2 (5)']);
-  assert.deepEqual(stated('opp-cw-2', 'What exponent does each letter of xy have?'), []);
+  assert.deepEqual(stated('polyops-cw-2', 'Add the exponents: the degree is 5.'), ['d1 (5)']);
+  assert.deepEqual(stated('polyops-cw-2', 'What is the degree of 7x²y³?'), []);
+  assert.deepEqual(stated('polyops-cw-2', 'What is the degree of 7xy?'), ['d2 (7)']);
+  assert.deepEqual(stated('polyops-cw-2', 'What exponent does each letter of xy have?'), []);
 });
 
 test('what counts as a sort naming its mathematics', () => {
-  const cards = cardsOf('opp-cw-1');
-  assert.equal(writesMathematics('A product such as 5xy or −4x²y³ is ONE term, however many letters it has.', cards), true);
-  assert.equal(writesMathematics('Is √(m − 7) one term?', cards), true, 'a card the reader cannot parse is still found');
-  assert.equal(writesMathematics('Is a product of a number and letters one term or several?', cards), false);
-  assert.equal(writesMathematics('(x + 1)(x² − x + 1) = x³ + 1: like terms can cancel.', cardsOf('opp-pr-15')), true);
+  const cards = cardsOf('polyops-cw-1');
+  assert.equal(writesMathematics('A card such as g/4 − 9g² is a polynomial, because only a number is below the bar.', cards), true);
+  assert.equal(writesMathematics('Is √(g + 6) a polynomial?', cards), true, 'a card the reader cannot parse is still found');
+  assert.equal(writesMathematics('Is a root of a number allowed in a polynomial?', cards), false);
+  assert.equal(writesMathematics('(x + 2)(x − 2) = x² − 4: like terms can cancel.', cardsOf('polyops-pr-3')), true);
 });

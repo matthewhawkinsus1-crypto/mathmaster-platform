@@ -1506,7 +1506,7 @@
         {
           "questionId": "l3-honors-pr-9",
           "familyId": "mathmaster:sat:A.2F:ccmr-challenge-perpendicular-standard-parameter",
-          "familyVersion": 1,
+          "familyVersion": 2,
           "standard": "A.2F",
           "prompt": "The lines ${{A}}x+{{B}}y={{C1}}$ and $px {{q|signed}}y={{C2}}$ are perpendicular, where $p$ is a constant. What is the value of $p$?",
           "studentActions": [
@@ -1556,7 +1556,9 @@
               "p": "-B*k",
               "dNoNegative": "B*k",
               "dWrongCoefficient": "-A*k",
-              "dParallel": "A*k"
+              "dParallel": "A*k",
+              "Bq": "B*q",
+              "nBq": "-B*q"
             },
             "constraints": [
               "A!=B",
@@ -1618,8 +1620,9 @@
           "solutionReview": {
             "headline": "Use the product of the slopes.",
             "reasoning": [
-              "The first line has slope -{{A}}/{{B}}; the second has slope -p/{{q}}.",
-              "For perpendicular lines their product is -1, which gives p={{p}}."
+              "The first line has slope -{{A}}/{{B}}. The second has slope -p/{{q}}.",
+              "Perpendicular slopes multiply to -1: {{A}}p/{{Bq}}=-1.",
+              "So {{A}}p={{nBq}}, and p={{p}}."
             ],
             "answerSummary": "p={{p}}",
             "commonError": "Getting the right size but the wrong sign: with the sign wrong the slopes multiply to 1, not −1, and the lines are not perpendicular."
@@ -1637,7 +1640,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_2F_6_perpendicular_standard_parameter_v21",
             "familyId": "mathmaster:sat:A.2F:ccmr-challenge-perpendicular-standard-parameter",
-            "familyVersion": 1
+            "familyVersion": 2
           },
           "scaffold": {
             "prompt": "Let’s back up. When two lines are perpendicular, the product of their slopes is…",
@@ -1888,7 +1891,7 @@
         {
           "questionId": "l3-honors-pr-12",
           "familyId": "mathmaster:sat:A.2F:perpendicular-standard-form",
-          "familyVersion": 2,
+          "familyVersion": 3,
           "standard": "A.2F",
           "prompt": "Line $\\ell$ is represented by ${{A}}x+{{B}}y={{C}}$. Which equation represents a line perpendicular to $\\ell$ that passes through $({{x1}},{{y1}})$?",
           "studentActions": [
@@ -1986,7 +1989,7 @@
             "stemProfile": "perpendicular-standard-form"
           },
           "solutionReview": {
-            "headline": "Rotate the coefficient relationship for a perpendicular slope.",
+            "headline": "Flip the slope and change its sign, then use the point.",
             "reasoning": [
               "The given line has slope -{{A}}/{{B}}.",
               "A perpendicular line has slope {{B}}/{{A}}, which is represented by {{B}}x-{{A}}y=D.",
@@ -2008,7 +2011,7 @@
             "domainId": "algebra",
             "documentId": "mm_sat_A_2F_2_perpendicular_standard_form_v21",
             "familyId": "mathmaster:sat:A.2F:perpendicular-standard-form",
-            "familyVersion": 2
+            "familyVersion": 3
           },
           "scaffold": {
             "prompt": "Let’s back up. To be perpendicular to a line, a line’s slope must be the original slope…",

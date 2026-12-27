@@ -8,6 +8,7 @@ import {
 } from '../../platform/authoring/lessonPublishingIntent.js';
 import { defaultAssignmentDateInputs } from '../../platform/assignments/assignmentDateDefaults.js';
 import { advisoryCountsText, advisoryTotalText, buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
+import { asksForAnswerForms, preflightAnswerFormGate, preflightAnswerFormsLoaded, preflightReadyLine, settlePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
 import { preflightClassSizeFor } from '../../platform/preflight/questionPreflightFindings.js';
 import { findAssignmentKeyConflict } from '../../assignmentDestinations.js';
 import { applySafeToolContractRepairs } from '../../platform/contract/questionToolContract.js';
@@ -41,6 +42,7 @@ import {
   assignmentAiFailureMessage,
   assignmentAiFallbackRecommended,
   AI_BUILD_OFFERED,
+  HONORS_AI_BUILD_OFFERED,
   AI_REPAIR_OFFERED,
   buildAssignmentWithAI,
   repairQuestionWithAI,
@@ -66,21 +68,26 @@ import {
   unavailableTestCycleFamilies,
 } from '../../platform/teacher/testCycleFamilyRegistration.js';
 import Dialog from '../../ui/Dialog.jsx';
-import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
+import { noticesAboveFooter } from '../../ui/noticesAboveFooter.js';
+import { ESCAPE_ASK, LEAVE_LESSON_ASK, useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import RepresentationAudit from './RepresentationAudit';
 import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
 import ClassworkExampleCoveragePanel from './ClassworkExampleCoveragePanel.jsx';
 import NewAssignmentRulesPanel from './NewAssignmentRulesPanel.jsx';
 import { newAssignmentRulesApply } from '../../platform/preflight/newAssignmentRulesPreflight.js';
+import { LESSON_LINK_CHECK, collectLessonLinks, lessonLinksBlocker, linksToReview, removeLessonLink } from '../../platform/preflight/lessonLinksPreflight.js';
+import LessonLinksPanel from './LessonLinksPanel.jsx';
 import { classworkExampleCoverage } from '../../platform/supports/workedExample/classworkCoverage.js';
 import { RECOVERY_REPAIR_INSTRUCTION } from '../../platform/recovery/recoveryReadinessCopy.js';
 import SectionBalanceRigorAudit from './SectionBalanceRigorAudit.jsx';
 import {
-  PREFLIGHT_STEPS, blockersForStep, collectReviewBlockers,
+  PREFLIGHT_STEPS, blockersForStep, blockersFromThisReview, collectReviewBlockers,
   describePreflightAction, stepIndex, summarizePreflightReadiness,
 } from './preflightSteps';
 import AdaptivePreview from './AdaptivePreview.jsx';
+import { NO_TEKS, lessonTeks, questionTeksLine } from '../../platform/teacher/nextView/lessonTeksModel.js';
+import { QUESTION_LOCK_WORDS } from './questionLockWords.js';
 import { calculatorRuleLineFor } from './calculatorRuleLine.js';
 import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
 import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
@@ -96,6 +103,12 @@ import {
   replaceQuestionAtFlatIndex,
 } from '../../platform/preflight/preflightQuestionRepair.js';
 import { scrollMotion } from '../../motionPreference.js';
+import { lessonClassesAfterPick } from '../../platform/teacher/lessonClassSave.js';
+import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
+import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
+
+const ReviewStartingValues = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/ReviewStartingValues.jsx')) : null;
+const WarmupCloseMinutes = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/WarmupCloseMinutes.jsx')) : null;
 
 // The full student preview of a Test Cycle mounts the secure question player
 // and every Rich Tool, so it loads only when a teacher opens it.
@@ -236,13 +249,20 @@ const HONORS_TONE_MARKS = Object.freeze({ done: '✓', busy: '↻', note: 'i', a
 
 // A blocker list scoped to one step, shown at the top of that step so the
 // reason is next to the control that fixes it rather than eight screens down.
+// The line about one box, where its reasons are listed (here on a phone, under Check on a laptop), and what that box
+// says for itself: that it is wrong, and that line.
+const problemId = (field) => (field ? `preflight-problem-${field}` : undefined);
+const boxProblem = (readiness, field) => (readiness.all.some((entry) => entry.field === field)
+  ? { 'aria-invalid': true, 'aria-describedby': problemId(field) }
+  : {});
+
 const StepBlockers = ({ blockers }) => {
   if (!blockers.length) return null;
   return (
     <div role="alert" style={{ padding: 13, marginBottom: 16, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 9 }}>
       <strong>{blockers.length === 1 ? 'One thing to fix here' : `${blockers.length} things to fix here`}</strong>
       <ul style={{ margin: '8px 0 0', paddingLeft: 20, lineHeight: 1.55 }}>
-        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}
+        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}
       </ul>
     </div>
   );
@@ -256,6 +276,9 @@ export const LessonPreflightModal = ({
   initialDraft = {},
   classPeriods = [],
   classes = [],
+  // Every class of the school: only to name, and keep, the ones other teachers teach.
+  allClasses = classes,
+  isRootAdmin = false,
   courseProfiles = {},
   sourceLabel = '',
   sourceQuestions = [],
@@ -265,7 +288,14 @@ export const LessonPreflightModal = ({
   busy = false,
   reviewMode = 'create',
   authoredNow = false,
+  // A new lesson that is kept nowhere yet, neither in the Library nor in Incomplete Assignments: leaving loses it.
+  keptNowhere = false,
   allowQuestionRepair = true,
+  // Why repairs are locked, while they are: 'work' (students have some), or the
+  // answer is not in yet ('checking') or could not be had ('unknown').
+  questionLock = 'work',
+  // { title, message } when the last save was refused or failed; null otherwise.
+  saveProblem = null,
   // The saved assignments, so a reused assignmentKey is caught here and not at
   // Create (findAssignmentKeyConflict; TT10).
   existingAssignments = [],
@@ -278,6 +308,7 @@ export const LessonPreflightModal = ({
   canManageSecureBank = false,
 }) => {
   const isNarrow = useIsNarrow();
+  const whyLocked = (words) => QUESTION_LOCK_WORDS[questionLock] || words;
   const [draft, setDraft] = useState(() => initialReviewDraft(initialDraft));
   const [activeStep, setActiveStep] = useState('details');
   const [demoActivityIndex, setDemoActivityIndex] = useState(0);
@@ -310,7 +341,8 @@ export const LessonPreflightModal = ({
   const openedDraftRef = useRef(null);
   if (openedDraftRef.current === null) openedDraftRef.current = JSON.stringify(draft);
   const reviewTyped = JSON.stringify(draft) !== openedDraftRef.current || workingAssignmentV5 !== assignmentV5 || repairInstruction.trim() !== '';
-  const onReviewEscape = useEscapeThatAsks(reviewTyped, onClose);
+  const onReviewEscape = useEscapeThatAsks(keptNowhere || reviewTyped, onClose, keptNowhere ? LEAVE_LESSON_ASK : ESCAPE_ASK);
+  const leaveReview = useEscapeThatAsks(keptNowhere, onClose, LEAVE_LESSON_ASK);
   const [repairBusy, setRepairBusy] = useState(false);
   const [repairMessage, setRepairMessage] = useState('');
   // THE HONORS VERSION (canonicalCcmrHydration.js): the server's ranked plan of
@@ -326,9 +358,29 @@ export const LessonPreflightModal = ({
   // Teacher review controls edit canonical Assignment V5 directly. The exact
   // reviewed V5 object is revalidated before it
   // powers preview, Classroom planning, and final publishing.
+  // The form rule (answerForm, Q51/Q52), loaded when Pre-Flight opens on an
+  // assignment with a box that asks for a form, so every key is read against
+  // its form (gradingContract.js). When it comes in, the reviewed assignment
+  // is built again, and with it the model below. Until then Create waits; if
+  // it fails to load, Create stays blocked and the teacher may try again. An
+  // assignment with no such box loads nothing and never waits.
+  const asksForForms = useMemo(() => asksForAnswerForms(workingAssignmentV5), [workingAssignmentV5]);
+  const [answerFormsStatus, setAnswerFormsStatus] = useState(() => (preflightAnswerFormsLoaded() ? 'ready' : 'loading'));
+  const [answerFormsAttempt, setAnswerFormsAttempt] = useState(0);
+  useEffect(() => {
+    if (!asksForForms || answerFormsStatus === 'ready') return undefined;
+    let live = true;
+    // 'ready' only once the rule is really in (settlePreflightAnswerForms).
+    settlePreflightAnswerForms().then((status) => { if (live) setAnswerFormsStatus(status); });
+    return () => { live = false; };
+  }, [asksForForms, answerFormsAttempt]);
+  const retryAnswerForms = () => { setAnswerFormsStatus('loading'); setAnswerFormsAttempt((count) => count + 1); };
+  const answerFormGate = preflightAnswerFormGate({ asks: asksForForms, status: answerFormsStatus });
+  const answerFormsReady = answerFormsStatus === 'ready';
   const reviewedAssignmentV5 = useMemo(
     () => buildPreflightReviewedAssignmentV5(workingAssignmentV5, draft),
-    [workingAssignmentV5, draft],
+    // answerFormsReady: a new reviewed assignment once the form rule is in.
+    [workingAssignmentV5, draft, answerFormsReady],
   );
   // The largest class this assignment will be given to: uniqueness is per
   // class. The Question Editor counts against the same class
@@ -351,6 +403,27 @@ export const LessonPreflightModal = ({
     [reviewedAssignmentV5, preflightClassSize, newAssignmentRules],
   );
   const effectiveAssignmentV5 = preflightModel.assignmentV5;
+  // WEB LINKS NOBODY HAS LOOKED AT (lessonLinksPreflight.js; off as shipped). A new lesson is asked about every link; an
+  // existing one only about a link that was not in it when this review opened (an AI's notes can bring one).
+  const [keptLinks, setKeptLinks] = useState([]);
+  const knownLinks = useMemo(
+    () => (LESSON_LINK_CHECK && !newAssignmentRules ? collectLessonLinks(assignmentV5).map(({ url }) => url) : []),
+    [assignmentV5, newAssignmentRules],
+  );
+  const openLinks = useMemo(
+    () => (LESSON_LINK_CHECK ? linksToReview(effectiveAssignmentV5, { known: knownLinks, kept: keptLinks, honorsQuestion: honorsEnrichmentQuestion }) : []),
+    [effectiveAssignmentV5, knownLinks, keptLinks, honorsEnrichmentQuestion],
+  );
+  // Both layers, as applyPublishingRepairCandidate does: the draft is laid over the working assignment.
+  const removeLinkFromLesson = (url) => {
+    const without = (current) => ({
+      ...current,
+      ...(current?.classroomIntegration ? { classroomIntegration: removeLessonLink(current.classroomIntegration, url) } : {}),
+      ...(current?.outputProfiles?.lessonNotesPdf ? { outputProfiles: { ...current.outputProfiles, lessonNotesPdf: removeLessonLink(current.outputProfiles.lessonNotesPdf, url) } } : {}),
+    });
+    setWorkingAssignmentV5(without);
+    setDraft(without);
+  };
   // WORKED EXAMPLES (WE-B): how many Classwork questions an example covers,
   // judged on the runtime view students are given. Information for the Check
   // step only, never a readiness finding; each question's built-in check is
@@ -369,6 +442,9 @@ export const LessonPreflightModal = ({
   const hasAuthoredWarmup = activityRoles.includes('warmup');
   const hasAuthoredDOL = activityRoles.includes('dol');
   const previewQuestions = preflightModel.questions;
+  // The new teacher view only (<html data-teacher-view="new">): the TEKS of each question, read-only.
+  const showsTeks = typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new';
+  const teks = useMemo(() => (showsTeks ? lessonTeks(previewQuestions) : null), [showsTeks, previewQuestions]);
   const testCyclePreview = useMemo(() => {
     if (!isTestCycleAssignment(effectiveAssignmentV5)) return null;
     const record = { review: { required: true }, test: { examSessionId: 'teacher-preview-secure-test', state: 'assigned' } };
@@ -507,8 +583,9 @@ export const LessonPreflightModal = ({
 
   const activeClassChoices = useMemo(() => (Array.isArray(classes) ? classes : []).filter((entry) => entry?.status !== 'archived' && entry?.classId), [classes]);
   const selectedClassChoices = useMemo(
-    () => activeClassChoices.filter((entry) => (draft.assignedClassIds || []).includes(entry.classId)),
-    [activeClassChoices, draft.assignedClassIds],
+    // From every class: another teacher's Honors class on this lesson is still Honors here.
+    () => (Array.isArray(allClasses) ? allClasses : []).filter((entry) => entry?.status !== 'archived' && entry?.classId && (draft.assignedClassIds || []).includes(entry.classId)),
+    [allClasses, draft.assignedClassIds],
   );
   const rigorDestinations = useMemo(() => ({
     standard: selectedClassChoices.filter((entry) => entry.courseLevel !== 'honors').map((entry) => entry.name || entry.period),
@@ -659,11 +736,24 @@ export const LessonPreflightModal = ({
     const key = String(effectiveAssignmentV5.assignment?.assignmentKey ?? '').trim();
     return key && findAssignmentKeyConflict({ assignments: existingAssignments, assignmentKey: key }) ? key : '';
   }, [reviewMode, existingAssignments, effectiveAssignmentV5]);
-  const readiness = useMemo(() => summarizePreflightReadiness({
-    blockers: collectReviewBlockers({ draft, classPeriods, honorsSelected, honorsReport: readinessHonorsReport, honorsCcmr: honorsCcmrState, duplicateAssignmentKey }),
-    validationErrors,
-    bundleIsValid: preflightModel.isValid,
-  }), [draft, classPeriods, honorsSelected, readinessHonorsReport, honorsCcmrState, duplicateAssignmentKey, validationErrors, preflightModel.isValid]);
+  // A review of an existing lesson as it opened, before its teacher touched it.
+  // It is held only by what they change (blockersFromThisReview); the save
+  // checks the questions again itself. Kept up to date until the first change,
+  // because the class list and the answer forms can arrive after the review.
+  const openedReview = useRef(null);
+  if (isUpdateMode && (!openedReview.current || (openedReview.current.draft === draft && openedReview.current.source === workingAssignmentV5))) {
+    openedReview.current = { draft, source: workingAssignmentV5, honorsReport, validationErrors };
+  }
+  const readiness = useMemo(() => {
+    const blockers = collectReviewBlockers({ draft, classPeriods, honorsSelected, honorsReport: readinessHonorsReport, honorsCcmr: honorsCcmrState, duplicateAssignmentKey, lessonLinks: lessonLinksBlocker(openLinks) });
+    if (!isUpdateMode) return summarizePreflightReadiness({ blockers, validationErrors, bundleIsValid: preflightModel.isValid });
+    const opened = openedReview.current;
+    const newErrors = newlyIntroducedPreflightErrors(opened.validationErrors, validationErrors);
+    return summarizePreflightReadiness({
+      blockers: blockersFromThisReview({ blockers, opened, now: { draft, honorsReport: readinessHonorsReport } }),
+      validationErrors: newErrors,
+    });
+  }, [isUpdateMode, draft, classPeriods, honorsSelected, readinessHonorsReport, honorsCcmrState, duplicateAssignmentKey, openLinks, validationErrors, preflightModel.isValid]);
 
   // The student preview shows either version, from the same object Create
   // publishes for it: the reviewed assignment, or the final Honors one.
@@ -704,7 +794,7 @@ export const LessonPreflightModal = ({
 
   const beginQuestionRepair = (questionIndex, purpose = 'blocker') => {
     if (!allowQuestionRepair) {
-      setRepairMessage('Student records already exist for this assignment. Duplicate the assignment before rewriting question content so historical responses stay attached to what students actually saw.');
+      setRepairMessage(whyLocked('Student records already exist for this assignment. Duplicate the assignment before rewriting question content so historical responses stay attached to what students actually saw.'));
       return;
     }
     setRepairPurpose(purpose);
@@ -756,7 +846,7 @@ export const LessonPreflightModal = ({
       repairTargetIndex,
       replacement,
     );
-    const candidateModel = buildAssignmentV5PreflightModel(candidate);
+    const candidateModel = buildAssignmentV5PreflightModel(candidate, { modelNamesRequired: newAssignmentRules });
     const afterGroups = groupQuestionPreflightIssues(candidateModel.errors, candidateModel.questions);
     const afterTarget = afterGroups.find((entry) => entry.questionIndex === repairTargetIndex);
     if (afterTarget?.errors?.length) {
@@ -834,7 +924,7 @@ export const LessonPreflightModal = ({
 
   const acceptHonorsDepthCandidate = (returned, sourceLabel = 'AI') => {
     if (!allowQuestionRepair) {
-      throw new Error('Student records already exist for this assignment. Duplicate it before rewriting Honors content so historical evidence stays attached to what students actually saw.');
+      throw new Error(whyLocked('Student records already exist for this assignment. Duplicate it before rewriting Honors content so historical evidence stays attached to what students actually saw.'));
     }
     const guardedCandidate = applyHonorsDepthAiSections(effectiveAssignmentV5, returned);
     const candidateModel = buildAssignmentV5PreflightModel(guardedCandidate);
@@ -871,7 +961,7 @@ export const LessonPreflightModal = ({
 
   const buildHonorsDepthWithAi = async () => {
     if (!allowQuestionRepair) {
-      setHonorsAiMessage('Student records already exist for this assignment. Duplicate it before using AI to rewrite Honors content so historical evidence stays attached to what students actually saw.');
+      setHonorsAiMessage(whyLocked('Student records already exist for this assignment. Duplicate it before using AI to rewrite Honors content so historical evidence stays attached to what students actually saw.'));
       return;
     }
     setHonorsAiBusy(true);
@@ -909,7 +999,7 @@ export const LessonPreflightModal = ({
 
   const importHonorsDepthRaw = async (raw, sourceLabel = 'Outside AI') => {
     if (!allowQuestionRepair) {
-      setHonorsAiMessage('Student records already exist for this assignment. Duplicate it before importing Honors content.');
+      setHonorsAiMessage(whyLocked('Student records already exist for this assignment. Duplicate it before importing Honors content.'));
       return;
     }
     setHonorsAiBusy(true);
@@ -949,7 +1039,7 @@ export const LessonPreflightModal = ({
   // teacher is told so and nothing is added.
   const addLocalHonorsDepth = () => {
     if (!allowQuestionRepair) {
-      setHonorsAiMessage('Student records already exist for this assignment. Duplicate it before adding an Honors extension.');
+      setHonorsAiMessage(whyLocked('Student records already exist for this assignment. Duplicate it before adding an Honors extension.'));
       return;
     }
     try {
@@ -1086,6 +1176,8 @@ export const LessonPreflightModal = ({
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   })();
+  // As it is saved: an empty box is the usual 7.
+  const warmupLead = Number(String(draft.warmupMinutesBeforeStart ?? '').trim() || 7);
   const resolvedWarmupInstructionDate = draft.warmupInstructionDate
     || String(draft.releaseAt || '').slice(0, 10)
     || localToday;
@@ -1115,8 +1207,11 @@ export const LessonPreflightModal = ({
     else delete next[period];
     return { ...current, dolInstructionDatesByClassPeriod: next };
   });
-  const setSelectedClassIds = (ids) => setDraft((current) => {
-    const selected = activeClassChoices.filter((entry) => ids.includes(entry.classId));
+  // Classes other teachers teach stay on the assignment whatever is ticked here ("Clear" included).
+  const otherTeachersHere = otherTeachersClasses({ assignedClassIds: draft.assignedClassIds, classes, allClasses });
+  const setSelectedClassIds = (chosen) => setDraft((current) => {
+    const ids = lessonClassesAfterPick({ lessonClassIds: initialDraft?.assignedClassIds, assignedClassIds: current.assignedClassIds, chosen, classes, allClasses });
+    const selected = allClasses.filter((entry) => entry?.status !== 'archived' && ids.includes(entry?.classId));
     return {
       ...current,
       assignedClassIds: ids,
@@ -1132,7 +1227,9 @@ export const LessonPreflightModal = ({
 
   const canCreate = readiness.canCreate
     && !busy
-    && (!testCyclePreview || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true));
+    && (!testCyclePreview || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true))
+    // A box that asks for a form: its keys are read once the rule is in.
+    && !answerFormGate.blocked;
   // The button says which of the two actions it performs. A teacher who has
   // selected no class is saving to the library, and the label should not
   // promise them an assignment their students will receive.
@@ -1326,11 +1423,16 @@ export const LessonPreflightModal = ({
   const renderDetails = () => (
     <section aria-label="Details">
       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'details')} />}
-      <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} />
-      <SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />
+      <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14, marginBottom: 16 }}>
+        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} {...boxProblem(readiness, 'title')} style={inputStyle} /></label>
+        <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
+        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} {...boxProblem(readiness, 'dueAt')} style={inputStyle} /></label>
+        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} {...boxProblem(readiness, 'lateDueAt')} style={inputStyle} /></label>
+        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} {...boxProblem(readiness, 'releaseAt')} style={inputStyle} /></label>
+      </div>
 
       <div style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
-        <strong>AI-prepared Classroom and notes package.</strong> MathMaster carries the AI-written topic, post text, grade-passback settings, and two-page student-notes plan into the saved lesson. The teacher still chooses classes and dates here before anything is published.
+        <strong>Google Classroom post and student notes.</strong> MathMaster saves the topic, post, grade settings and notes plan with this lesson. You still choose the classes and dates before anything is published.
         {(publishingIntent.classroomPackage || publishingIntent.lessonResources?.notesPdf) && (
           <div style={{ marginTop: 9, padding: '9px 10px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-text)' }}>
             <div><strong>Classroom topic:</strong> {publishingIntent.classroomPackage?.topic?.name || 'MathMaster will infer this from the folder.'}</div>
@@ -1380,14 +1482,6 @@ export const LessonPreflightModal = ({
             {publishingAiMessage}
           </div>
         )}
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
-        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
-        <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
-        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
-        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
-        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
       </div>
     </section>
   );
@@ -1542,7 +1636,9 @@ export const LessonPreflightModal = ({
         </div>
         {!activeClassChoices.length && (
           <div style={{ marginBottom: 10, padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))' }}>
-            No active MathMaster classes are available. Save this assignment to the Library, then create or restore a class before assigning it.
+            {isRootAdmin
+              ? 'No active MathMaster classes are available. Save this assignment to the Library, then create or restore a class before assigning it.'
+              : 'You have no active class to assign this to. Save this assignment to the Library, then ask your administrator to give you a class.'}
           </div>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -1551,11 +1647,12 @@ export const LessonPreflightModal = ({
             return (
               <label key={classRecord.classId || classRecord.period} style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 7, padding: '0 14px', background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)', borderRadius: 999, fontWeight: 800, cursor: 'pointer' }}>
                 <input type="checkbox" style={checkboxStyle} checked={selected} onChange={() => toggleClassChoice(classRecord)} />
-                {classRecord.name || classRecord.period}{classRecord.name && classRecord.name !== classRecord.period ? ` · ${classRecord.period}` : ''}
+                {classRecord.name || classRecord.period}{classRecord.name && !classRecord.name.includes(classRecord.period) ? ` · ${classRecord.period}` : ''}
               </label>
             );
           })}
         </div>
+        {otherTeachersHere.length > 0 && <p style={{ margin: '9px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{otherTeachersClassesSentence(otherTeachersHere)}</p>}
         <div style={{ marginTop: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Assignments are targeted by MathMaster class ID. Period is derived from the selected class only for bell-schedule timing.</div>
       </fieldset>
 
@@ -1585,30 +1682,37 @@ export const LessonPreflightModal = ({
           <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
             {honorsReport.checks.coreTeks && (
               <div style={{ padding: '10px 11px', borderRadius: 9, background: 'var(--mm-surface-tint)', border: '1px solid var(--mm-tint-border)' }}>
-                <strong style={{ color: 'var(--mm-primary-text)' }}>Fastest option — no AI required</strong>
+                <strong style={{ color: 'var(--mm-primary-text)' }}>{localHonorsRecipe.status === 'ready' ? 'Fastest option — no AI required' : 'No ready-made Honors question'}</strong>
                 <div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
                   {localHonorsRecipe.status === 'ready'
                     ? describeHonorsRecipeForTeacher(localHonorsRecipe)
                     : localHonorsRecipe.teacherMessage}
                 </div>
-                <button
-                  type="button"
-                  disabled={!allowQuestionRepair || honorsAiBusy || localHonorsRecipe.status !== 'ready'}
-                  onClick={addLocalHonorsDepth}
-                  style={{ marginTop: 8, minHeight: 44, padding: '8px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900, cursor: !allowQuestionRepair || honorsAiBusy || localHonorsRecipe.status !== 'ready' ? 'not-allowed' : 'pointer' }}
-                >
-                  Add built-in Honors extension (no AI)
-                </button>
+                {localHonorsRecipe.status === 'ready' && (
+                  <button
+                    type="button"
+                    disabled={!allowQuestionRepair || honorsAiBusy}
+                    onClick={addLocalHonorsDepth}
+                    style={{ marginTop: 8, minHeight: 44, padding: '8px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900, cursor: !allowQuestionRepair || honorsAiBusy ? 'not-allowed' : 'pointer' }}
+                  >
+                    Add built-in Honors extension (no AI)
+                  </button>
+                )}
               </div>
             )}
 
+            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && (
+              <div data-honors-ai-builder="off" style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+                You can write the Honors questions yourself. Or copy the request below into an AI tool you use, then paste or upload what it gives you.
+              </div>
+            )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {AI_BUILD_OFFERED && (
+              {HONORS_AI_BUILD_OFFERED && (
                 <button
                   type="button"
                   onClick={buildHonorsDepthWithAi}
                   disabled={honorsAiBusy || !allowQuestionRepair}
-                  title={!allowQuestionRepair ? 'Duplicate the assignment before rewriting Honors content because student records already exist.' : 'Use MathMaster’s embedded AI to repair the missing Honors depth requirements, then rerun Preflight.'}
+                  title={!allowQuestionRepair ? whyLocked('Duplicate the assignment before rewriting Honors content because student records already exist.') : 'Use MathMaster’s embedded AI to repair the missing Honors depth requirements, then rerun Preflight.'}
                   style={{ minHeight: 44, padding: '9px 15px', border: 0, borderRadius: 8, background: honorsAiBusy || !allowQuestionRepair ? '#c9b5df' : '#6f2da8', color: '#fff', fontWeight: 900, cursor: honorsAiBusy || !allowQuestionRepair ? 'not-allowed' : 'pointer' }}
                 >
                   {honorsAiBusy ? '✨ Repairing Honors depth…' : '✨ Build Honors Depth with MathMaster AI'}
@@ -1769,19 +1873,31 @@ export const LessonPreflightModal = ({
         </div>
       </fieldset>
 
+      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? (
+        <ClassworkNotesSetup
+          value={draft.classworkNotes}
+          onChange={(classworkNotes) => setDraft((current) => ({ ...current, classworkNotes }))}
+          questions={(workingAssignmentV5?.sections || []).filter((section) => section.role === 'classwork').flatMap((section) => section.questions || [])}
+          legendStyle={legendStyle}
+          fieldsetStyle={fieldsetStyle}
+          inputStyle={inputStyle}
+          buttonStyle={{ minHeight: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' }}
+        />
+      ) : null}
+
       {activityRoles.some((role) => ['classwork', 'practice'].includes(role)) && (
         <fieldset style={fieldsetStyle}>
-          <legend style={legendStyle}>Guided Notes by section</legend>
+          <legend style={legendStyle}>Tips by section</legend>
           <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
-            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise builds tool/workflow-aware guidance. Authored only hides the panel unless the assignment includes meaningful notes. Off removes the panel entirely.
+            Tips should teach the mathematics, not narrate the interface. Automatic uses authored tips when present and otherwise builds tool/workflow-aware tips. Authored only hides the panel unless the assignment includes meaningful tips. Off removes the panel entirely.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: 12 }}>
             {activityRoles.filter((role) => ['classwork', 'practice'].includes(role)).map((role) => (
               <label key={role} style={labelStyle}>
-                {humanRole(role)} Guided Notes
+                {humanRole(role)} Tips
                 <select value={guidedNotesMode(role)} onChange={(event) => setGuidedNotesMode(role, event.target.value)} style={inputStyle}>
                   <option value="automatic">Automatic — authored or MathMaster-derived</option>
-                  <option value="authoredOnly">Only when meaningful notes are authored</option>
+                  <option value="authoredOnly">Only when meaningful tips are authored</option>
                   <option value="off">Off</option>
                 </select>
               </label>
@@ -1875,7 +1991,7 @@ export const LessonPreflightModal = ({
                 <label style={labelStyle}>Open before class (minutes)<input type="number" min="0" max="30" value={draft.warmupMinutesBeforeStart ?? 7} onChange={(event) => setField('warmupMinutesBeforeStart', event.target.value)} style={inputStyle} /></label>
               </div>
             )}
-            {draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
+            {globalThis.__TEACHING_SETTINGS__ ? <Suspense fallback={null}><WarmupCloseMinutes draft={draft} setDraft={setDraft} labelStyle={labelStyle} inputStyle={inputStyle} /></Suspense> : draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {warmupLead > 0 ? `${warmupLead} minutes before that class begins` : 'as class starts'}, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
             {draft.warmupEnabled !== false && draft.assignedClassPeriods.length > 0 && (
               <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
                 <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different Warm-Up date for a specific class (optional)</summary>
@@ -1956,8 +2072,8 @@ export const LessonPreflightModal = ({
 
   const demoControls = (
     <>
-      <label style={{ display: 'block', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, marginBottom: 4 }}>Section</label>
-      <select value={demoActivityIndex} onChange={(event) => { setDemoActivityIndex(Number(event.target.value)); setDemoQuestionIndex(0); }} style={{ ...inputStyle, marginBottom: 14 }}>
+      <label style={{ display: 'block', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, marginBottom: 4 }} htmlFor="preview-section">Section</label>
+      <select id="preview-section" value={demoActivityIndex} onChange={(event) => { setDemoActivityIndex(Number(event.target.value)); setDemoQuestionIndex(0); }} style={{ ...inputStyle, marginBottom: 14 }}>
         {previewActivities.map((activity, index) => <option key={activity.id || activity.sectionId} value={index}>{activity.title} ({activity.role.toUpperCase()})</option>)}
       </select>
       {currentPolicy && (
@@ -2008,7 +2124,7 @@ export const LessonPreflightModal = ({
               <span style={{ fontSize: 'calc(11 * var(--mm-px))', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '3px 8px', borderRadius: 12, fontWeight: 800 }}>{currentActivity.role.toUpperCase()} MODE</span>
               <h3 style={{ margin: '4px 0 0', fontSize: 'calc(17 * var(--mm-px))' }}>{currentActivity.title}</h3>
             </div>
-            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}</div>
+            <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Question {demoQuestionIndex + 1} of {questions.length}{showsTeks && questionTeksLine(currentQuestion)}</div>
           </div>
           {honorsOnlyLabel && (
             <div data-preview-honors-only="true" style={{ marginBottom: 12, padding: '7px 10px', borderRadius: 8, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, lineHeight: 1.45, overflowWrap: 'anywhere', ...HONORS_TONES.note }}>
@@ -2093,6 +2209,26 @@ export const LessonPreflightModal = ({
   const renderCheck = () => (
     <section aria-label="Check">
       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
+      {/* Advice on the lesson itself: after what a teacher must choose (title, dates, classes), before the preview. */}
+      <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} headingLevel={isNarrow ? 3 : 4} />
+      <SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />
+
+      <LessonLinksPanel links={openLinks} onKeep={(url) => setKeptLinks((kept) => [...kept, url])} onRemove={removeLinkFromLesson} onRemoveHonorsQuestion={() => { setHonorsEnrichmentQuestion(null); setHonorsAiMessage(''); }} headingLevel={isNarrow ? 3 : 4} />
+
+      {teks && (
+        <details data-lesson-teks="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)' }}>
+          <summary style={{ cursor: 'pointer', minHeight: 24 }}><strong>TEKS, question by question</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{teks.line}</span></summary>
+          <ul style={{ margin: '9px 0 0', paddingLeft: 18, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+            {teks.rows.map((row) => (
+              <li key={row.number} style={{ marginBottom: 6 }}>
+                <strong>Question {row.number}</strong> <span style={{ color: 'var(--mm-text-muted)' }}>{row.section}</span>
+                {row.teks.length === 0 && <div>{NO_TEKS}</div>}
+                {row.teks.map((entry) => <div key={entry.code}><strong>{entry.code}</strong>{entry.words && ` ${entry.words}`}</div>)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {(preflightModel.questionGeneration?.notes?.length > 0 || preflightModel.questionGeneration?.warnings?.length > 0) && (
         <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
@@ -2422,7 +2558,7 @@ export const LessonPreflightModal = ({
           </p>
           {!allowQuestionRepair && (
             <div style={{ margin: '0 0 11px', padding: '9px 10px', borderRadius: 8, background: 'var(--mm-warning-bg)', border: '1px solid var(--mm-warning-border-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
-              Student records already exist, so question content is locked to preserve historical evidence. Duplicate the assignment to repair or rewrite its questions.
+              {whyLocked('Student records already exist, so question content is locked to preserve historical evidence. Duplicate the assignment to repair or rewrite its questions.')}
             </div>
           )}
           <div style={{ display: 'grid', gap: 9 }}>
@@ -2442,7 +2578,7 @@ export const LessonPreflightModal = ({
                     type="button"
                     onClick={() => beginQuestionRepair(issue.questionIndex)}
                     disabled={!allowQuestionRepair}
-                    title={!allowQuestionRepair ? 'Duplicate the assignment before rewriting question content because student records already exist.' : 'Repair this question with MathMaster AI, or build a request for an outside AI.'}
+                    title={!allowQuestionRepair ? whyLocked('Duplicate the assignment before rewriting question content because student records already exist.') : 'Repair this question with MathMaster AI, or build a request for an outside AI.'}
                     style={{ minHeight: 40, padding: '8px 12px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: allowQuestionRepair ? 'var(--mm-primary-text)' : 'var(--mm-text-subtle)', fontWeight: 800, cursor: allowQuestionRepair ? 'pointer' : 'not-allowed' }}
                   >
                     Repair with AI
@@ -2613,13 +2749,16 @@ export const LessonPreflightModal = ({
       {!isNarrow && readiness.total > 0 && (
         <div role="alert" style={{ padding: 14, marginTop: 18, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8 }}>
           <strong>Fix before creating:</strong>
-          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}</ul>
+          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}</ul>
         </div>
       )}
     </section>
   );
 
   const RENDERERS = { details: renderDetails, classes: renderClasses, delivery: renderDelivery, check: renderCheck };
+  if (globalThis.__TEACHING_SETTINGS__ && !isUpdateMode) {
+    RENDERERS.classes = () => <>{renderClasses()}<Suspense fallback={null}><ReviewStartingValues classes={activeClassChoices} draft={draft} setDraft={setDraft} roles={activityRoles} hasTest={activityRoles.includes('test') || isTestCycleAssignment(effectiveAssignmentV5)} /></Suspense></>;
+  }
 
   return (
     <div className="preflight-modal-backdrop" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.64)', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: isNarrow ? 0 : 12 }}>
@@ -2652,7 +2791,7 @@ export const LessonPreflightModal = ({
               {draft.title || 'Untitled assignment'}{sourceLabel ? ` · ${sourceLabel}` : ''}
             </span>
           </div>
-          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
+          <button type="button" aria-label="Close pre-flight" onClick={leaveReview} disabled={busy} style={{ '--mm-focus': '#fff', background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
         </header>
 
         {/* The step rail doubles as the blocker summary: a step with an unresolved
@@ -2711,22 +2850,33 @@ export const LessonPreflightModal = ({
           ))}
         </div>
 
-        <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
-          <span style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+        {saveProblem && (
+          <div role="alert" data-preflight-save-problem ref={noticesAboveFooter} style={{ padding: isNarrow ? '10px 14px' : '12px 18px', borderTop: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', textAlign: 'left', lineHeight: 1.5, whiteSpace: 'pre-line', maxHeight: '30vh', overflowY: 'auto', flexShrink: 0 }}>
+            <strong>{saveProblem.title}</strong>
+            <div>{saveProblem.message}</div>
+          </div>
+        )}
+        <footer ref={saveProblem ? null : noticesAboveFooter} style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
+          {/* On a phone "Ready to create" waits for the step that creates: on every step it made the bar a fifth of the screen. */}
+          {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
             {readiness.total === 0
-              ? (isUpdateMode ? 'Ready to save. These reviewed choices will update this assignment.' : 'Ready to create. These reviewed choices are what MathMaster will publish.')
+              // While the form gate holds Create back, its line, never "Ready to create".
+              ? preflightReadyLine({ isUpdateMode, gate: answerFormGate })
               : `${readiness.total} thing${readiness.total === 1 ? '' : 's'} still to fix${readiness.firstBlockedStep && readiness.firstBlockedStep !== activeStep ? ` — see step ${stepIndex(readiness.firstBlockedStep) + 1}` : ''}.`}
-          </span>
+            {readiness.total === 0 && answerFormGate.retry && (
+              <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
+            )}
+          </span>}
 
           <div style={{ display: 'flex', gap: 10 }}>
             {isNarrow && currentIndex > 0 && (
               <button type="button" onClick={() => goToStep(PREFLIGHT_STEPS[currentIndex - 1].id)} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Back</button>
             )}
             {isNarrow && currentIndex === 0 && (
-              <button type="button" onClick={onClose} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Cancel</button>
+              <button type="button" onClick={leaveReview} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Cancel</button>
             )}
             {!isNarrow && (
-              <button type="button" onClick={onClose} disabled={busy} style={{ minHeight: 44, padding: '9px 16px' }}>{isUpdateMode ? 'Cancel' : 'Back to Creator'}</button>
+              <button type="button" onClick={leaveReview} disabled={busy} style={{ minHeight: 44, padding: '9px 16px' }}>{isUpdateMode ? 'Cancel' : 'Back to Creator'}</button>
             )}
 
             {isNarrow && !isLastStep ? (
@@ -2776,6 +2926,17 @@ export const LessonPreflightModal = ({
               </button>
             )}
           </div>
+
+          {/* The answer keys of a box that asks for a form are still being
+              read, or could not be: Create waits (preflightAnswerFormGate). */}
+          {answerFormGate.message && readiness.total > 0 && (
+            <p role={answerFormGate.retry ? 'alert' : 'status'} style={{ margin: '8px 0 0', color: answerFormGate.retry ? 'var(--mm-error-text)' : 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, textAlign: isNarrow ? 'center' : 'right' }}>
+              {answerFormGate.message}
+              {answerFormGate.retry && (
+                <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
+              )}
+            </p>
+          )}
 
           {/* Why the button says what it says. Without this a teacher who
               forgot to tick a class reads "Save to Library" as a bug. */}

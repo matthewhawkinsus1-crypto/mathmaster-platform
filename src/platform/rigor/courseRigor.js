@@ -96,12 +96,11 @@ const hasAnyToken = (value, tokens) => tokens.some((token) => value.includes(tok
  *
  * Modeling / application used to be found only by searching the wording for
  * "model", "real-world", "scenario" or "application". Algebra II Honors —
- * Dividing Polynomials had four real-world problems under the textbook's
- * headings ("APPLY MATH", "PHYSICS", ...) and was blocked for an Honors class
- * because none of them used one of those words. An author can now say so
- * instead: V5 carries `taskType` (the vocabulary is TASK_TYPES in
- * functions/shared/pathQuestionQuality.mjs; these are its two modeling
- * values), compared exactly as that audit compares it.
+ * Dividing Polynomials had four real-world problems under headings of its
+ * own and was blocked for an Honors class because none of them used one of
+ * those words. An author can now say so instead: V5 carries `taskType` (the
+ * vocabulary is TASK_TYPES in functions/shared/pathQuestionQuality.mjs; these
+ * are its two modeling values), compared exactly as that audit compares it.
  *
  * The label adds credit; it never removes it. `taskType` names a question's
  * main task, so an error-analysis item about "two real-world models" is

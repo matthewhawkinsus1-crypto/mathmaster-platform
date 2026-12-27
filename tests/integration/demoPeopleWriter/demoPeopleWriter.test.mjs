@@ -27,6 +27,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const host = process.env.FIRESTORE_EMULATOR_HOST ?? '';
 if (!/^(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(host) || !String(process.env.GCLOUD_PROJECT ?? '').startsWith('demo-')) {
@@ -147,7 +156,7 @@ test.before(async () => {
   firstDistrictAtStart = await firstDistrictDocs();
 });
 
-test('the command line, with this checkout\'s switches as shipped, refuses and writes nothing', async () => {
+test('the command line, with this checkout\'s switches as shipped (release R7: every switch the tool asks for is on), is not refused for a switch, and its dry run writes nothing to the database', async () => {
   const before = await dump();
   const work = tmp('cli');
   const input = path.join(work, 'input.json');
@@ -158,9 +167,15 @@ test('the command line, with this checkout\'s switches as shipped, refuses and w
     'scripts/write-demo-people.mjs', '--input', input, '--project', PROJECT, '--confirm-project', PROJECT,
     '--operator-email', 'operator@example.org', '--readiness', readiness, '--out', path.join(work, 'out'),
   ], { cwd: repo, encoding: 'utf8', env: { ...process.env } });
-  assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /claimRequired is off in this checkout/);
-  assert.equal(fs.existsSync(path.join(work, 'out', 'demo-people-plan.json')), false, 'a refused dry run writes no plan');
+  // Release R5 turned claimRequired on, R6 scopeJobWalks and R7 knownDistrictsFromRecords: the tool's own rule
+  // (scripts/lib/demoPeopleWriter.mjs switchProblems) names none of them any more, and the scheduled jobs' rule
+  // for two districts is met. Before R7 this run was refused, "2 districts are active, and
+  // knownDistrictsFromRecords is off"; tests/platform/demoPeopleWriter.test.mjs holds each refusal with its
+  // switch stood in as off. The dry run still writes nothing to the database.
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stderr, /REFUSED/);
+  assert.doesNotMatch(result.stderr, /is off in this checkout|knownDistrictsFromRecords is off|scopeJobWalks is off/);
+  assert.equal(fs.existsSync(path.join(work, 'out', 'demo-people-plan.json')), true, 'the dry run writes its plan');
   assert.deepEqual(await dump(), before);
 });
 

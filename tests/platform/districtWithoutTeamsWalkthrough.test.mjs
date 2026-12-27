@@ -36,6 +36,13 @@ import { DISTRICT_SCREENS, districtScreenOn, teacherTabOn } from '../../src/plat
 import { districtWords } from '../../src/platform/teacher/nextView/districtWords.js';
 import { buildHomeJobs } from '../../src/platform/teacher/nextView/homeModel.js';
 import { ALL_TEACHER_PLACES, PHONE_BAR_PLACES, findScreens, hasScreen, landingTabFor, teacherPlacesFor } from '../../src/platform/teacher/nextView/teacherPlaces.js';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 /** The made-up district. Everything it does not say is the platform default. */
 const DISTRICT = buildDistrictProfile('made-up-district', {
@@ -189,6 +196,6 @@ test('the current district is not this district: it keeps every place and every 
   const current = resolveDistrictProfile();
   assert.deepEqual(teacherPlacesFor(current.features), ALL_TEACHER_PLACES);
   assert.equal(districtConnectorId('gradebook', current), 'frontline-teams');
-  // Every switch, but recommendations: off for every district until the owner turns it on (districtProfile.test.mjs).
-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], feature !== 'recommendations', feature);
+  // Every switch, but recommendations and studentGoals: off for every district until the owner turns them on (districtProfile.test.mjs).
+  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], !['recommendations', 'studentGoals'].includes(feature), feature);
 });

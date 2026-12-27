@@ -245,7 +245,8 @@ test('the hook runs once as the editor opens, then only when the questions have 
   // The worker in the one form Vite bundles as a worker, answering with the page's own function.
   assert.match(hook, /new Worker\(new URL\('\.\.\/\.\.\/platform\/preflight\/editorPreflightWorker\.js', import\.meta\.url\), \{ type: 'module'/);
   const worker = executableSource(readFileSync(new URL('../../src/platform/preflight/editorPreflightWorker.js', import.meta.url), 'utf8'));
-  assert.match(worker, /self\.addEventListener\('message', \(event\) => \{\s*self\.postMessage\(answerEditorPreflightRequest\(event\.data\)\);\s*\}\);/);
+  // (A request for a printed key's answers is the one other thing it answers: answerKeyAnswersEveryQuestion.test.mjs.)
+  assert.match(worker, /self\.addEventListener\('message', \(event\) => \{\s*const \{ answerKeyFor \} = event\.data \?\? \{\};\s*self\.postMessage\(answerKeyFor\s*\? \{ lines: answerKeyFor\.map\(\(question\) => answerKeyLines\(question\)\) \}\s*: answerEditorPreflightRequest\(event\.data\)\);\s*\}\);/);
 });
 
 test('the store hands each region its question\'s findings, the same object while they do not change', () => {
@@ -305,12 +306,14 @@ test('it stays off the student\'s first load: only lazy teacher screens import i
   assert.deepEqual(importers('questionPreflightFindings.js'), ['src/AssignmentQuestionEditorBase.jsx', 'src/components/teacher/LessonPreflightModal.jsx']);
   assert.deepEqual(importers('PreflightFindings.jsx'), ['src/AssignmentQuestionEditorBase.jsx']);
   assert.deepEqual(importers('useQuestionPreflightFindings.js'), ['src/AssignmentQuestionEditorBase.jsx']);
-  // The worker (the model's whole graph again, about 0.9 MB gzip) is started
-  // by the hook alone, so only a teacher who opens the editor ever fetches it.
+  // The worker (the model's whole graph again, about 1 MB gzip) is started by
+  // the hook and by a teacher's copy with answers, so only a teacher who opens
+  // the editor or asks for such a copy ever fetches it
+  // (answerKeyAnswersEveryQuestion.test.mjs traces the second to its screen).
   const walk = (dir) => readdirSync(new URL(`../../${dir}`, import.meta.url), { withFileTypes: true })
     .flatMap((entry) => (entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]));
   const startsWorker = walk('src').filter((file) => /\.(?:js|jsx)$/.test(file) && executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')).includes('editorPreflightWorker.js'));
-  assert.deepEqual(startsWorker, ['src/components/teacher/useQuestionPreflightFindings.js']);
+  assert.deepEqual(startsWorker.sort(), ['src/components/teacher/useQuestionPreflightFindings.js', 'src/platform/resources/answerKeyRequest.js']);
   const lazy = readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8');
   assert.match(lazy, /export const AssignmentQuestionEditor = lazy\(\(\) => import\('\.\.\/AssignmentQuestionEditor\.jsx'\)\);/);
   assert.match(lazy, /export const LessonPreflightModal = lazy\(\(\) => import\('\.\.\/components\/teacher\/LessonPreflightModal\.jsx'\)\);/);

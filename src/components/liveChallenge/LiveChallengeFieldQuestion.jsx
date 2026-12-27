@@ -1,12 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import MathInput from '../../MathInput.jsx';
 import MathText from '../common/MathText.jsx';
+import { PathQuestionStimulus } from '../student/PathQuestionStimulus.jsx';
 import { liveChallengeResponseReadiness } from '../../../functions/shared/liveChallenge.mjs';
 import { radioGroupKeyAction, radioTabStopIndex } from '../../platform/interaction/radioGroupKeys.js';
 import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
 import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../platform/liveChallenge/liveChallengeEntry.js';
 import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
 import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
+import { useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
 
 const CHOICE_PROFILES = new Set([
   'choice', 'multiplechoice', 'multiple-choice', 'singlechoice', 'single-choice', 'select',
@@ -167,7 +169,7 @@ function MathField({ field, value, disabled, onChange, onSubmit }) {
           maxWidth={820}
         />
       </div>
-      <TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('math', value)} entry={value ?? ''} />
+      <TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('math', value, field)} entry={value ?? ''} />
     </div>
   );
 }
@@ -213,6 +215,9 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
   // that read the value load only for such a question; the round's server
   // grades the answer.
   const followThrough = useFollowThroughRules(authoredFields);
+  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
+  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
+  useAnswerFormRules(authoredFields);
   const fields = useMemo(
     () => withFollowThroughLabels(authoredFields, responses, { value: followThrough.rules?.followThroughValue }),
     [authoredFields, responses, followThrough.rules],
@@ -246,7 +251,7 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
   // over-long entry cannot be locked in, and its box says why
   // (liveChallengeEntry.js; #557, #558).
   const complete = readiness.eligible
-    && liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field) })), responses);
+    && liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field), answerForm: field.answerForm })), responses);
 
   const submit = async () => {
     if (!complete || disabled || busy) return;
@@ -282,6 +287,9 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
       <MathText as="h2" style={{ margin: '8px 0 18px', whiteSpace: 'pre-wrap', lineHeight: 1.45, fontSize: 'calc(22 * var(--mm-px))' }}>
         {question?.prompt}
       </MathText>
+      {/* The table, graph, pairs or steps the question is about: My Math Path draws
+          the same card for the same question (PathSessionPlayer.jsx). */}
+      <PathQuestionStimulus stimulus={question?.stimulus} headingLevel={3} />
       <div style={{ display: 'grid', gap: 15 }}>
         {fields.map((field, fieldIndex) => {
           const locked = disabled || busy;

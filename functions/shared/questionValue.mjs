@@ -55,6 +55,7 @@
  * Pure and light: no Firestore, no clock, no mathjs.
  */
 
+import { PLACE_A_POINT } from './placePointSwitch.mjs';
 import { GRADING_MANIFEST, resolveGradingSurfaceId, COMPOSED_WORKFLOW_SURFACE } from './serverGrading/gradingManifest.mjs';
 import { GRADING_AUTHORITY } from './serverGrading/gradingAuthority.mjs';
 import { resolveToolMode } from './serverGrading/toolGraderDefinition.mjs';
@@ -69,6 +70,7 @@ import {
 import { isProcessModeQuestion, lmrFactWorkKind } from './toolMath/representationBridge/lmrProcessModel.mjs';
 import { isFamilyBackedQuestion, resolveFamilyPreviewInstance } from './questionFamilyInstance.mjs';
 import { MIN_QUESTION_VALUE, MAX_QUESTION_VALUE, explicitQuestionValue } from './questionValueLimits.mjs';
+import { PLANE_SPACE } from './learningDesignSwitches.mjs';
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -129,11 +131,11 @@ const work = (kind, label, count = 1) => {
   const times = Math.max(0, Math.floor(Number(count) || 0));
   return Array.from({ length: times }, () => Object.freeze({ kind, label }));
 };
-// The terms in a polynomial written as text ("a^2+3a-4" has 3): a sign that
+// The terms in a polynomial written as text ("n^2+3n-5" has 3): a sign that
 // opens a term, not one in an exponent or after a bracket. A count for the
 // workload, never a reading of the mathematics.
 const writtenTermCount = (value) => String(value ?? '').trim().replace(/^[+-]/, '').split(/(?<=[^^(*/])[+-]/).length;
-// The degree of a one-letter polynomial written as text ("x^3-4x+2" is 3): its
+// The degree of a one-letter polynomial written as text ("n^3-6n+5" is 3): its
 // largest exponent, 1 for a bare letter, 0 for a number. A count for the
 // workload, never a reading of the mathematics.
 // Capped: the workload lays out an item per round, and x^100000000 from a
@@ -672,6 +674,7 @@ const SURFACE_WORK = Object.freeze({
   graphing2: () => construct('Graph the line'),
   stepAlgebra2: (question, mode) => (mode === 'linearIntercepts' ? respond('Intercept', 2) : construct('Rewrite step by step')),
   intervalNumberLine: (question) => {
+    if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question?.mode === 'placePoint') return construct('Point placed', Math.max(1, list(question?.points).length));
     const ask = list(question?.ask).length ? question.ask : ['graph', 'interval'];
     return [
       ...(ask.includes('graph') ? construct('Number line graph') : []),
@@ -723,6 +726,8 @@ const SURFACE_WORK = Object.freeze({
     if (mode === 'matchTable') return select('Table row', Math.max(1, list(question?.rows).length));
     return select('Selection', Math.max(2, list(question?.correctChoices).length));
   },
+  // Plane Space (only while its switch is on): one thing built, or one system turned to its solved form.
+  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: (question, mode) => construct(mode === 'turn' ? 'Turn the planes to the solved form' : 'Build the three planes') } : null),
 });
 
 /** Surfaces the profiles cover, for the coverage test. */

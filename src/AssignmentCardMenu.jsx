@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import useMobileInteractionMode from './platform/mobile/useMobileInteractionMode.js';
 import { getViewportSafePopoverLayout } from './platform/mobile/mobileInteractionFoundation.js';
+import { cardMenuPlacement } from './platform/interaction/cardMenuPlacement.js';
 import { usePopupMenu } from './platform/interaction/popupMenu.js';
 import './platform/mobile/MobileInteractionFoundation.css';
+
+// The popover's padding and border, top and bottom (and left and right) together.
+const POPOVER_EDGES = 14;
 
 // A small "⋯" action menu. On desktop it remains a compact popover. On a
 // phone it becomes a bottom action sheet so a card near the left/right edge can
@@ -27,6 +31,9 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
       const anchorRect = containerRef.current?.getBoundingClientRect?.() || null;
       const viewportHeight = Number(visual?.height || window.innerHeight || 1);
       const preferredHeight = Math.min(420, 54 + items.length * 48);
+      // The menu as it is drawn, at this teacher's text size; before its first drawing, its items' least height.
+      const list = containerRef.current?.querySelector('[role="menu"]');
+      const menuHeight = (list ? list.offsetHeight : items.length * 40) + POPOVER_EDGES;
       const next = getViewportSafePopoverLayout({
         viewportWidth: Number(visual?.width || window.innerWidth || 1),
         viewportHeight,
@@ -34,24 +41,25 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
         preferredWidth: 220,
         preferredHeight,
       });
-      const roomBelow = anchorRect ? viewportHeight - Number(anchorRect.bottom || 0) : viewportHeight;
-      const roomAbove = anchorRect ? Number(anchorRect.top || 0) : 0;
       setLayout({
         ...next,
         // Desktop popovers stay in the same local coordinate system as their
         // three-dot button. Portaling a fixed-position popover to <body> can be
         // displaced by browser zoom / visualViewport panning, which is exactly
         // how a menu beside a card ended up hundreds of pixels away from it.
-        openUp: next.mode === 'popover' && roomBelow < Math.min(preferredHeight, 260) && roomAbove > roomBelow,
+        ...(next.mode === 'popover' && anchorRect && cardMenuPlacement({ anchor: anchorRect, menuHeight, menuWidth: next.width + POPOVER_EDGES, viewportHeight })),
       });
     };
 
     updateLayout();
+    // Once more when it is drawn: larger text makes its items taller than their least height.
+    const drawn = window.requestAnimationFrame(updateLayout);
     window.addEventListener('resize', updateLayout);
     window.addEventListener('orientationchange', updateLayout);
     window.visualViewport?.addEventListener('resize', updateLayout);
     window.visualViewport?.addEventListener('scroll', updateLayout);
     return () => {
+      window.cancelAnimationFrame(drawn);
       window.removeEventListener('resize', updateLayout);
       window.removeEventListener('orientationchange', updateLayout);
       window.visualViewport?.removeEventListener('resize', updateLayout);
@@ -79,9 +87,10 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
         position: 'absolute',
         width: `${layout.width}px`,
         right: 0,
-        top: layout.openUp ? 'auto' : 'calc(100% + 4px)',
-        bottom: layout.openUp ? 'calc(100% + 4px)' : 'auto',
-        maxHeight: `${layout.maxHeight}px`,
+        ...(layout.right !== undefined && { right: `${layout.right}px` }),
+        top: layout.side === 'above' ? 'auto' : `${layout.top}px`,
+        bottom: layout.side === 'above' ? `${layout.bottom}px` : 'auto',
+        maxHeight: `${layout.maxHeight - POPOVER_EDGES}px`,
         padding: '6px',
       } : undefined}
     >
@@ -93,7 +102,6 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
       )}
       <div role="menu" aria-label={ariaLabel}>
         {items.map((item) => {
-          const label = item.key === 'edit-questions' ? 'Repair Center / Edit Questions' : item.label;
           return (
             <button
               key={item.key}
@@ -118,7 +126,7 @@ export default function AssignmentCardMenu({ items, ariaLabel = 'More actions' }
               onMouseEnter={(event) => { if (!item.disabled) event.currentTarget.style.background = 'var(--mm-surface-hover)'; }}
               onMouseLeave={(event) => { event.currentTarget.style.background = 'transparent'; }}
             >
-              {label}
+              {item.label}
             </button>
           );
         })}

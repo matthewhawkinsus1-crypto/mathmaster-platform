@@ -6,7 +6,7 @@
 // the district named by requestDistrict() (functions/shared/districtTenancy.mjs), against the real database
 // software (the Firestore emulator) through the real Admin SDK:
 //
-//   1. the switches off (as shipped): district-a and district-b, each with its own copy, both read the shared
+//   1. the switches off (as before R1): district-a and district-b, each with its own copy, both read the shared
 //      document; a write reaches the shared document only;
 //   2. the read switch on (through the test hook, with the dual write and requestDistrictFromAccount on): district-a and
 //      district-b, with different values, each read their own, in a plain read and inside a transaction;
@@ -17,7 +17,11 @@
 //      BOTH as they were;
 //   5. the three writes keep their merge or replace on each path: disciplineForm and familyMessaging merge
 //      (a field the write does not name is kept, in both places), teamsNotices replaces (it is not, in both);
-//   6. serverGrading is the platform's: never a district's, whatever the switches.
+//   6. serverGrading is the platform's: never a district's, whatever the switches;
+//   7. as R1 shipped it (dualWriteDistrictSettings on, readDistrictSettings off; R2's two switches stood in as
+//      off), one district, the current one: a write reaches the current district's copy and the shared document,
+//      value for value, and every read stays on the shared document, a district copy that differs notwithstanding;
+//   8. as shipped (R2: issueDistrictClaim and requestDistrictFromAccount on as well), one district: the same.
 //
 //   npm run test:district-settings-read:emulator
 //
@@ -29,8 +33,19 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
+// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-settings-read';
@@ -48,8 +63,13 @@ const { setTeamsNoticeSwitch } = functionsRequire('./lib/teamsNoticeOutbox.js');
 
 // requestDistrictFromAccount on: requestDistrict() names the request's district (off, it names the one current
 // district for every request, and two districts cannot be told apart).
+// Every switch off, as before R1: R1 ships dualWriteDistrictSettings (and stampNewWrites) on, and R2 ships
+// issueDistrictClaim and requestDistrictFromAccount on, so "off" is said here.
+const OFF = { stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false };
+// R2's two switches off: the switches as R1 shipped them.
+const R2_OFF = { issueDistrictClaim: false, requestDistrictFromAccount: false };
 // The read switch alone counts as off (a district's copy that writes do not reach would go stale).
-const READ = { readDistrictSettings: true, requestDistrictFromAccount: true };
+const READ = { ...OFF, readDistrictSettings: true, requestDistrictFromAccount: true };
 const BOTH = { readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
 
 /**
@@ -71,7 +91,7 @@ const refusingDb = (refusedPath) => ({
 standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b', 'district-c'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
 const asDistrict = (district, run) => withRecordDistrict('districtSettingsReadTest', run)({ data: { exists: true, data: () => ({ [DISTRICT_FIELD]: district }) } });
 const withSwitches = async (switches, run) => {
-  const restore = standInDistrictTenancyForTest(switches);
+  const restore = standInOver(switches);
   try {
     return await run();
   } finally {
@@ -102,14 +122,15 @@ test.before(async () => {
 });
 
 test('1. switches off: every district reads the shared document; a write reaches the shared document only', async () => {
-  assert.deepEqual(await readAll(), [
+  assert.deepEqual(await withSwitches(OFF, readAll), [
     ['shared', 'shared', 'off', 'platform'],
     ['shared', 'shared', 'off', 'platform'],
     ['shared', 'shared', 'off', 'platform'],
   ]);
-  await asDistrict('district-a', () => setTeamsNoticeSwitch({ db, mode: 'on', byEmail: 'root@example.test', nowMs: 1000 }));
+  await withSwitches(OFF, () => asDistrict('district-a', () => setTeamsNoticeSwitch({ db, mode: 'on', byEmail: 'root@example.test', nowMs: 1000 })));
   assert.equal((await valueAt('disciplineStatus/teamsNotices')).mode, 'on');
   assert.equal(await valueAt('districts/district-a/status/teamsNotices'), undefined, 'no district copy written');
+  assert.equal(await valueAt(`districts/${CURRENT_DISTRICT_ID}/status/teamsNotices`), undefined, 'not the current district\'s either');
   await db.doc('disciplineStatus/teamsNotices').set({ mode: 'off' });
 });
 
@@ -177,9 +198,9 @@ test('5. each write merges or replaces as today, on both paths', async () => {
     await setTeamsNoticeSwitch({ db, mode: 'off', byEmail: 'root@example.test', nowMs: 3000 });
   });
   const kept = async (where) => (await valueAt(where))?.untouched ?? null;
-  // Switches off: today's semantics on the shared document; the district's copies not written.
+  // Switches off: the semantics before R1 on the shared document; the district's copies not written.
   await seed();
-  await write();
+  await withSwitches(OFF, write);
   assert.deepEqual(await Promise.all(Object.values(places).map(([, shared]) => kept(shared))), ['kept?', 'kept?', null], 'today: merge, merge, replace');
   assert.deepEqual(await Promise.all(Object.values(places).map(([own]) => kept(own))), ['kept?', 'kept?', 'kept?'], 'the district\'s copies untouched');
   // Dual write on: the same, on both paths.
@@ -201,4 +222,45 @@ test('6. serverGrading is never a district\'s', async () => {
   assert.deepEqual(await valueAt('districts/district-a/settings/serverGrading'), { v: 'never' }, 'not written');
   const read = await withSwitches(BOTH, () => asDistrict('district-a', async () => (await getSharedSetting(db, 'serverGrading')).data().v));
   assert.equal(read, 'platform-2', 'not read');
+});
+
+// One district, the current one, under the switches in force: a write reaches the current district's copy and the
+// shared document, value for value, and no other district's; every read stays on the shared document.
+const oneDistrictWriteAndRead = async () => {
+  const own = `districts/${CURRENT_DISTRICT_ID}/status/teamsNotices`;
+  const shared = 'disciplineStatus/teamsNotices';
+  await db.doc(shared).set({ mode: 'off' });
+  await db.doc(own).delete();
+  // A copy of the current district's that differs from the shared document: no read may take it.
+  await db.doc(`districts/${CURRENT_DISTRICT_ID}/settings/classSchedule`).set({ v: 'current-copy' });
+  const othersOf = () => Promise.all(['district-a', 'district-b', 'district-c'].map((other) => valueAt(`districts/${other}/status/teamsNotices`)));
+  const othersBefore = await othersOf();
+  await asDistrict(CURRENT_DISTRICT_ID, () => setTeamsNoticeSwitch({ db, mode: 'on', byEmail: 'root@example.test', nowMs: 4000 }));
+  const [ownNow, sharedNow] = [await valueAt(own), await valueAt(shared)];
+  assert.equal(sharedNow.mode, 'on', 'the shared document is written');
+  assert.deepEqual(ownNow, sharedNow, 'and the current district\'s copy, value for value');
+  assert.deepEqual(await othersOf(), othersBefore, 'no other district\'s copy is touched');
+  await db.doc(own).set({ mode: 'own-only' });
+  const read = await asDistrict(CURRENT_DISTRICT_ID, async () => [
+    (await getSharedSetting(db, 'classSchedule')).data()?.v,
+    await db.runTransaction(async (transaction) => (await txGetSharedSetting(db, transaction, 'classSchedule')).data()?.v),
+    (await getSharedSetting(db, 'teamsNotices')).data()?.mode,
+  ]);
+  assert.deepEqual(read, ['shared', 'shared', 'on'], 'reads stay on the shared document');
+};
+
+test('7. as R1 shipped it, one district: a write reaches the current district\'s copy and the shared document; reads stay on the shared one', async () => {
+  // R2's two switches stood in as off: the request is the current district's, as every request is with
+  // requestDistrictFromAccount off.
+  await withSwitches(R2_OFF, async () => {
+    assert.deepEqual([districtTenancy().dualWriteDistrictSettings, districtTenancy().readDistrictSettings, districtTenancy().requestDistrictFromAccount], [true, false, false], 'as R1 shipped it: dual write on, read off');
+    await oneDistrictWriteAndRead();
+  });
+});
+
+test('8. as shipped (R2), one district: the same; the request is the record\'s district, the current one', async () => {
+  // No stand-in: the switches as shipped. requestDistrictFromAccount is on, so the request is the triggering
+  // record's district; in one district that is the current one, and nothing changes.
+  assert.deepEqual([DISTRICT_TENANCY.dualWriteDistrictSettings, DISTRICT_TENANCY.readDistrictSettings, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.issueDistrictClaim], [true, false, true, true], 'as shipped: dual write on, read off, R2 on');
+  await oneDistrictWriteAndRead();
 });

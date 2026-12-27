@@ -6,11 +6,18 @@
 // the network: nothing leaves the test, and every request made to it is
 // compared side by side.
 
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, runAsShipped, standInR2SwitchesOff, standInSwitches, stateAfter, tableOf, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+
+// "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+// stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+// shipped; the last test pins what that changes (wrappedFunctionsProof.mjs AS_SHIPPED_DIFFERENCES).
+let restoreR2Switches = () => {};
+before(() => { restoreR2Switches = standInR2SwitchesOff(); });
+after(() => { restoreR2Switches(); });
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const TODAY = '2026-12-04';
@@ -36,8 +43,14 @@ const disciplineDb = () => documentDb({
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101' },
   'disciplineIncidents/i1': incident(),
   'disciplineIncidents/i2': incident({ type: 'dressCode', form: { state: 'pending' } }),
-  [`disciplineSettings/${TEACHER}`]: { teacherName: 'Mr. Hawkins', principalEmail: 'principal@desotoisd.org' },
+  [`disciplineSettings/${TEACHER}`]: { teacherName: 'Mr. Hawkins', principalEmail: 'principal@example.com' },
   'disciplineStatus/familyMessaging': { mode: 'on' },
+});
+
+// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
+// is logged; the job's own failure is the same.
+expectClaimRequiredFindings({
+  'submitDisciplineFormsOnSchedule, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
 });
 
 test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as before', async () => {
@@ -49,7 +62,7 @@ test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as be
     ['loadStudentConductEvidence', { 'the student, today': { studentId: 'u-ada', fromDateKey: TODAY, toDateKey: TODAY }, 'nothing asked': {} }],
     ['getDisciplineSettings', { settings: {} }],
     ['recordPrincipalReportSent', { 'one student': { students: [{ studentId: 'u-ada', coveredThroughMs: NOW - 1000 }] }, 'no students': {} }],
-    ['saveDisciplineSettings', { 'a principal': { principalEmail: 'principal@desotoisd.org', teacherName: 'Mr. Hawkins' }, 'no principal': {} }],
+    ['saveDisciplineSettings', { 'a principal': { principalEmail: 'principal@example.com', teacherName: 'Mr. Hawkins' }, 'no principal': {} }],
     ['submitDisciplineFormsNow', { 'the class today': { classId: 'c1', dateKey: TODAY }, 'a bad date': { dateKey: 'Friday' } }],
     ['resolveDisciplineFormState', { resubmit: { action: 'resubmit', incidentIds: ['i1'] }, 'an unknown action': { action: 'explode', incidentIds: ['i1'] } }],
     ['queueFamilyMessages', { today: { classId: 'c1', dateKey: TODAY }, 'no date': { classId: 'c1' } }],
@@ -87,6 +100,43 @@ test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as be
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual(tableOf(inputs, await proveIdentical(DISCIPLINE, name, inputs, disciplineDb, { extra: () => network.splice(0) })), expected[name], name);
   }
+  // The dual write, as shipped (dualWriteDistrictSettings on; R2's switches stood in as off, as in every test here):
+  // written to the district's own copy too, the same.
+  const seedOf = (db) => Object.fromEntries(db.dump());
+  const setMode = async () => (await stateAfter(DISCIPLINE, 'setFamilyMessagingMode', { data: { mode: 'off' }, auth: CALLERS['root administrator'], rawRequest: { headers: {} } }, seedOf(disciplineDb()))).seed;
+  const shipped = await setMode();
+  assert.equal(shipped['disciplineStatus/familyMessaging'].mode, 'off', 'the shared document is written');
+  assert.deepEqual(shipped[`districts/${CURRENT}/status/familyMessaging`], shipped['disciplineStatus/familyMessaging'], 'and the district\'s own copy, the same');
+  // With the dual write off (a release with it off is the undo): the same proof, and only the shared document.
+  const restore = standInSwitches({ dualWriteDistrictSettings: false });
+  try {
+    const [name, inputs] = cases.find(([entry]) => entry === 'setFamilyMessagingMode');
+    network.length = 0;
+    assert.deepEqual(tableOf(inputs, await proveIdentical(DISCIPLINE, name, inputs, disciplineDb, { extra: () => network.splice(0) })), expected[name], `${name}, the dual write off`);
+    const undone = await setMode();
+    assert.equal(undone['disciplineStatus/familyMessaging'].mode, 'off', 'the shared document is written');
+    assert.ok(!Object.keys(undone).some((docPath) => docPath.startsWith('districts/')), 'no district\'s copy');
+  } finally {
+    restore();
+  }
+});
+
+test('Send now: a teacher sends for the students they teach now, an administrator for the class; the schedule for everyone', async () => {
+  const asked = [];
+  const spec = { ...DISCIPLINE, modules: undefined, load: { standIns: { './lib/disciplineFormBatch': (real) => ({ ...real, submitDisciplineForms: async ({ scope, force }) => { asked.push({ scope, force }); return { submitted: [], unknown: [], failed: [] }; } }) } } };
+  const press = async (caller, data) => {
+    asked.length = 0;
+    const ran = await stateAfter(spec, 'submitDisciplineFormsNow', { data, auth: CALLERS[caller] }, Object.fromEntries(disciplineDb().dump()));
+    assert.ok(ran.outcome.answered, JSON.stringify(ran.outcome.failed));
+    return asked[0];
+  };
+  assert.deepEqual(await press('teacher', { classId: 'c1' }), { force: true, scope: { teacherEmail: TEACHER, taughtBy: TEACHER, classIds: ['c1'] } });
+  assert.deepEqual(await press('teacher', {}), { force: true, scope: { teacherEmail: TEACHER, taughtBy: TEACHER } });
+  assert.deepEqual(await press('root administrator', { classId: 'c1' }), { force: true, scope: { teacherEmail: TEACHER, classIds: ['c1'] } });
+  assert.equal('taughtBy' in (await press('root administrator', {})).scope, false);
+  asked.length = 0;
+  await stateAfter(spec, 'submitDisciplineFormsOnSchedule', { scheduleTime: '2026-12-04T15:00:00.000Z' }, {});
+  assert.deepEqual(asked, [{ scope: undefined, force: undefined }]);
 });
 
 test('disciplineFunctions: the scheduled form submission, wrapped, behaves exactly as before', async () => {
@@ -145,4 +195,18 @@ test('disciplineFunctions: which functions reached a write in this proof, and wh
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [
     'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'submitDisciplineFormsNow', 'submitDisciplineFormsOnSchedule',
   ]);
+});
+
+test('disciplineFunctions as shipped (R2 on), one district: every case above answers the same for every caller; outside a request the form is refused', async () => {
+  // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
+  // its wrapped run as before (wrappedFunctionsProof.mjs compareCase): nothing differs, for any caller.
+  assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {});
+  // As shipped, the discipline form is read only inside a district's request (functions/lib/disciplineFormBatch.js):
+  // the module as it was before the wrapper, run outside any request, is refused and writes nothing. Wrapped
+  // (above), the same call is a request of the teacher's district, and answers.
+  const outside = await runAsShipped(DISCIPLINE, 'recordDisciplineIncident', { data: { classId: 'c1', studentId: 'u-ada', tapId: 'tap-000001', type: 'tardy' }, auth: CALLERS.teacher, rawRequest: { headers: {} } }, { makeDb: disciplineDb }, { unwrapped: true });
+  assert.equal(outside.outcome.failed?.message, 'The discipline form is read only inside a district\'s request (a callable, or one district\'s pass of a job). Nothing was sent.');
+  assert.equal(outside.wrote, false);
+  assert.deepEqual(outside.requests.filter(Boolean), [], 'outside any request');
+  network.length = 0;
 });

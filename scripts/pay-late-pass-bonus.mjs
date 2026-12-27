@@ -17,6 +17,10 @@
  *   node scripts/pay-late-pass-bonus.mjs --project mathmaster-aleks              # DRY RUN (the default): reads, prints counts, writes nothing
  *   node scripts/pay-late-pass-bonus.mjs --project mathmaster-aleks --execute    # pays (asks for the project id again)
  *
+ * --district <id> names the district the run is for: only its students are paid, and each credit carries it. Left
+ * out, the run is the current district's, as before; once claimRequired is on (release R5) it is needed, and a
+ * run without it is refused before anything is read (scripts/lib/latePassBonus.mjs parseBonusArgs).
+ *
  * WHAT IT READS. Every Late Pass grant (one equality query on rewardGrants),
  * the grades/{id} record of each student with a pass to pay, and their
  * classes. A run on 500 students reads about 2,000 passes and 500 records.
@@ -44,7 +48,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
-import { BONUS_USAGE, parseBonusArgs, studentsByPassCount } from './lib/latePassBonus.mjs';
+import { BONUS_USAGE, parseBonusArgs, startBonusRun, studentsByPassCount } from './lib/latePassBonus.mjs';
 import { runLatePassBonus } from '../functions/shared/latePassBonus.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,6 +77,7 @@ const main = async () => {
   const app = admin.initializeApp({ projectId: options.project }, 'pay-late-pass-bonus');
   console.log(`Unused Late Pass bonus: ${options.execute ? 'EXECUTE' : 'DRY RUN (nothing is written)'}`);
   console.log(`  project: ${options.project}${emulator ? `  (Firestore emulator ${emulator})` : ''}`);
+  if (options.district) console.log(`  district: ${options.district} (its students only)`);
   console.log(`  campaign ${options.campaign}: 25 Class Points for each unused pass that has ended`);
   const confirm = options.execute && !options.yes
     ? async (totals) => {
@@ -84,7 +89,9 @@ const main = async () => {
   const startedAt = new Date();
   let report;
   try {
-    report = await runLatePassBonus(app.firestore(), { campaign: options.campaign, execute: options.execute, confirm, nowMs: startedAt.getTime() });
+    const run = () => runLatePassBonus(app.firestore(), { campaign: options.campaign, district: options.district, execute: options.execute, confirm, nowMs: startedAt.getTime() });
+    // A run for a district is started inside that district's pass; a run that names none, as before.
+    report = await startBonusRun({ district: options.district, loadWithEachDistrict: () => functionsRequire('./lib/districtRequest.js').withEachDistrict }, run);
   } finally {
     await app.delete().catch(() => {});
   }

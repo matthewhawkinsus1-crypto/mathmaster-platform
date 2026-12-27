@@ -21,7 +21,7 @@
  *     family the student could never have selected is not their work.
  */
 import declaration from '../declarations/constraintFunctionBuilder.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import {
   builderEquation,

@@ -25,7 +25,7 @@
  * answer anything the screen could not.
  */
 import declaration from '../declarations/representationMatch.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import {
   LINEAR_EQUATION_KINDS,

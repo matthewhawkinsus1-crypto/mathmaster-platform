@@ -30,6 +30,14 @@ import { stableStringify } from '../../functions/shared/idUtils.mjs';
 import {
   ASSIGNMENT_KEYS_COLLECTION, ASSIGNMENT_KEYS_SCHEMA_VERSION, SPLIT_VERSION, mergeAssignment, splitAssignment,
 } from '../../functions/shared/assignmentKeySplit.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const require = createRequire(import.meta.url);
 const shadow = require('../../functions/lib/assignmentKeyShadow.js');
@@ -113,7 +121,9 @@ test('the key document holds every keyed question\'s private part, and gives bac
   const document = db.documents.get(KEYS_PATH);
   assert.deepEqual(result, { outcome: SHADOW_OUTCOME.CREATED, reason: null, keyedQuestions: Object.keys(document.keysByQuestionId).length });
   assert.ok(result.keyedQuestions > 20, `${result.keyedQuestions} questions carried keys`);
-  assert.deepEqual(Object.keys(document).sort(), ['keysByQuestionId', 'schemaVersion', 'sourceContentHash', 'splitVersion', 'status', 'updatedAt']);
+  // `district`: stamping is on as shipped (R1), and the key document is the current district's record.
+  assert.deepEqual(Object.keys(document).sort(), ['district', 'keysByQuestionId', 'schemaVersion', 'sourceContentHash', 'splitVersion', 'status', 'updatedAt']);
+  assert.equal(document.district, resolveDistrictProfile().id);
   assert.equal(document.schemaVersion, ASSIGNMENT_KEYS_SCHEMA_VERSION);
   assert.equal(document.splitVersion, SPLIT_VERSION);
   assert.equal(document.status, 'split');

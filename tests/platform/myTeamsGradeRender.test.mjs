@@ -284,13 +284,19 @@ test('Grades: My TEAMS grade is first on the screen, from one prop — and nothi
 
     const shown = text(render(ready));
     assert.match(shown, /My Grades Algebra I — Period 1 — Marking period 3 My TEAMS grade 68 /, 'right under the screen\'s heading');
-    assert.ok(shown.indexOf('My TEAMS grade') < shown.indexOf('Current MathMaster grade'), 'above the MathMaster grade');
+    assert.ok(shown.indexOf('My TEAMS grade') < shown.indexOf('MathMaster work only.'), 'above the MathMaster grade');
+    // Two grades on one screen: the second says which one counts, and its
+    // "0 missing" says missing where (polish walk, row 234).
+    assert.ok(shown.includes('MathMaster work only. The grade on your report card is your TEAMS grade, above.'));
+    assert.ok(shown.includes('0 missing in MathMaster'));
+    assert.doesNotMatch(shown, /Current MathMaster grade/);
     assert.ok(shown.includes('What is lowering your grade, biggest first'));
     assert.ok(shown.includes('Check again'));
 
     // No answer and no sentence from the server: the screen is exactly what it was.
     const none = render({ status: 'none', grades: null, reason: null, reload: () => {}, whatIf: async () => null });
-    assert.doesNotMatch(none, /TEAMS/);
+    assert.doesNotMatch(none, /TEAMS|in MathMaster/);
+    assert.match(none, /Current MathMaster grade/);
     // Nothing to show, and the server says why: its sentence, word for word,
     // under the card's name, and nothing else of the card.
     const why = render({ status: 'none', grades: null, reason: TEAMS_FIXTURE_NOT_LINKED, reload: () => {}, whatIf: async () => null });

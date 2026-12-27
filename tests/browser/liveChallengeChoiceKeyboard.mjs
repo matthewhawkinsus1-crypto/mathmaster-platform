@@ -26,7 +26,9 @@
 import { SCREENS, VIEWPORTS } from './accessibilityCertification.mjs';
 
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
-const PENDING_KEY = 'live-challenge-pending-a11y-room-0-1';
+// The room's part of the key names the student too (challengeDeviceKeys.js);
+// 910002 is the student the live-challenge screen signs in.
+const PENDING_KEY = 'live-challenge-pending-a11y-room~910002-0-1';
 
 const screen = SCREENS.find((entry) => entry.id === 'live-challenge');
 if (!screen) throw new Error('accessibilityCertification no longer has the live-challenge screen.');
@@ -53,6 +55,9 @@ const snapshot = async (page, pendingKey) => { await page.waitForTimeout(300); r
   const lockButton = [...document.querySelectorAll('button')].find((button) => /Lock In Answer|Checking/.test(button.textContent || ''));
   let pending = null;
   try { pending = JSON.parse(window.localStorage.getItem(key) || 'null'); } catch { pending = null; }
+  // A pending answer under any name: "nothing is locked in" must not pass
+  // because the key above was renamed.
+  const pendingKeys = Object.keys(window.localStorage).filter((name) => name.startsWith('live-challenge-pending-'));
   const labelId = group?.getAttribute('aria-labelledby');
   return {
     groupName: (group?.getAttribute('aria-label') || (labelId && document.getElementById(labelId)?.textContent) || '').trim(),
@@ -74,6 +79,7 @@ const snapshot = async (page, pendingKey) => { await page.waitForTimeout(300); r
     lockButtonText: (lockButton?.textContent || '').trim(),
     lockButtonDisabled: lockButton ? lockButton.disabled : null,
     pending,
+    pendingKeys,
   };
 }, pendingKey); };
 
@@ -101,25 +107,25 @@ for (const viewport of VIEWPORTS) {
     let state = await snapshot(page, PENDING_KEY);
     check(vp, 'the round shows at least three choices', state.ids.length >= 3, JSON.stringify(state.ids));
     check(vp, 'the radiogroup has an accessible name', state.groupName.length > 0, 'empty name');
-    check(vp, 'nothing is checked or pending at the start', state.checked.every((value) => value === 'false') && !state.pending, JSON.stringify(state));
+    check(vp, 'nothing is checked or pending at the start', state.checked.every((value) => value === 'false') && state.pendingKeys.length === 0, JSON.stringify(state));
     check(vp, 'one tab stop, on the first option', state.tabIndexes.filter((value) => value === 0).length === 1 && state.tabIndexes[0] === 0, JSON.stringify(state.tabIndexes));
 
     const radios = page.locator('[role="radiogroup"] [role="radio"]');
     await radios.first().focus();
     const last = state.ids.length - 1;
-    const notLocked = (s) => !s.pending && s.lockButtonText === 'Lock In Answer' && s.lockButtonDisabled === false;
+    const notLocked = (s) => s.pendingKeys.length === 0 && s.lockButtonText === 'Lock In Answer' && s.lockButtonDisabled === false;
 
     await page.keyboard.press('ArrowDown');
     state = await snapshot(page, PENDING_KEY);
     check(vp, 'ArrowDown moves focus to choice 2', state.focusedIndex === 1, `focused ${state.focusedIndex}`);
     check(vp, 'ArrowDown checks choice 2 (and only choice 2)', state.checked[1] === 'true' && state.checked.filter((v) => v === 'true').length === 1, JSON.stringify(state.checked));
-    check(vp, 'ArrowDown does not lock an answer in', notLocked(state), JSON.stringify({ pending: state.pending, button: state.lockButtonText, disabled: state.lockButtonDisabled }));
+    check(vp, 'ArrowDown does not lock an answer in', notLocked(state), JSON.stringify({ pending: state.pendingKeys, button: state.lockButtonText, disabled: state.lockButtonDisabled }));
     check(vp, 'the tab stop follows the checked option', state.tabIndexes[1] === 0 && state.tabIndexes.filter((v) => v === 0).length === 1, JSON.stringify(state.tabIndexes));
 
     await page.keyboard.press('Space');
     state = await snapshot(page, PENDING_KEY);
     check(vp, 'Space keeps choice 2 checked and focused', state.checked[1] === 'true' && state.focusedIndex === 1, JSON.stringify(state));
-    check(vp, 'Space does not lock an answer in', notLocked(state), JSON.stringify({ pending: state.pending, button: state.lockButtonText }));
+    check(vp, 'Space does not lock an answer in', notLocked(state), JSON.stringify({ pending: state.pendingKeys, button: state.lockButtonText }));
 
     // Wrap both ways, then come back to choice 2. Never a lock on the way.
     await page.keyboard.press('ArrowUp');
@@ -135,7 +141,7 @@ for (const viewport of VIEWPORTS) {
     await page.keyboard.press('Enter');
     state = await snapshot(page, PENDING_KEY);
     check(vp, 'back on choice 2 after Left, Down, Down', state.focusedIndex === 1 && state.checked[1] === 'true', JSON.stringify(state));
-    check(vp, 'no arrow or Enter on the group locked anything in', notLocked(state), JSON.stringify({ pending: state.pending, button: state.lockButtonText }));
+    check(vp, 'no arrow or Enter on the group locked anything in', notLocked(state), JSON.stringify({ pending: state.pendingKeys, button: state.lockButtonText }));
 
     // The explicit Lock In press, from the keyboard.
     await page.getByRole('button', { name: 'Lock In Answer' }).focus();
@@ -144,7 +150,7 @@ for (const viewport of VIEWPORTS) {
     await page.waitForTimeout(800);
     state = await snapshot(page, PENDING_KEY);
     const submitted = state.pending?.responsePayload?.responses ? Object.values(state.pending.responsePayload.responses) : [];
-    check(vp, 'Lock In submitted choice 2', submitted.length === 1 && submitted[0] === state.ids[1], JSON.stringify({ submitted, choice2: state.ids[1], choice1: state.ids[0] }));
+    check(vp, 'Lock In submitted choice 2', submitted.length === 1 && submitted[0] === state.ids[1], JSON.stringify({ submitted, pendingKeys: state.pendingKeys, choice2: state.ids[1], choice1: state.ids[0] }));
     check(vp, 'focus after Lock In is not <body>', !state.activeIsBody, `active ${state.activeTag}`);
     check(vp, 'focus after Lock In is the "locked in" note', state.activeIsLockStatus, `active ${state.activeTag} "${state.activeText}"`);
     check(vp, 'the choices are locked after Lock In, choice 2 still checked', state.allDisabled && state.checked[1] === 'true', JSON.stringify({ disabled: state.allDisabled, checked: state.checked }));

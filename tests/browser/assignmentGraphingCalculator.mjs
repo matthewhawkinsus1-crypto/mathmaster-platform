@@ -10,7 +10,7 @@
  * calculator" (what the prompt names), opens a calculator a student can type
  * f(x) into, which graphs it and gives the zeros, minimum and maximum and a
  * trace; Enter there never submits the question; Escape closes it and gives
- * focus back; on a wide screen the question moves clear of the drawer; the
+ * focus back, also when it is pressed before focus is in the calculator; on a wide screen the question moves clear of the drawer; the
  * submission records calculatorUsed. Over Work View it is on top and Escape
  * closes only it. Without the setting the keypad drawer opens as before, and
  * the graphing code is never downloaded. Inside an assessment context (a
@@ -213,6 +213,85 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   assert.deepEqual(errors, [], `${at}: no page errors`);
   await page.close();
   console.log(`assignment graphing calculator ${at}: ok`);
+}
+
+/*
+ * CLOSED AND OPENED AGAIN, THE GRAPH IS STILL DRAWN, AND IS WHAT IT SAYS IT IS.
+ *
+ * The rows are kept when the panel closes; the board is freed and made again.
+ * Reopened, it came back with its axes, its gray points and a description
+ * naming every line, and no line until a row was edited (chromebook-day
+ * review, finding 20). A line, a vertical line and a shaded inequality: each
+ * drawn again where it was, and the description names what is drawn, no more
+ * and no less. Twice, by the close button and by Escape.
+ */
+for (const [width, height] of [[1366, 768], [390, 844]]) {
+  const at = `${width}x${height}`;
+  const { page, errors } = await open({ width, height }, 'calc=graphing');
+  const opener = page.locator(`${BAR}[aria-label="Graphing calculator"]`);
+  await opener.click();
+  await page.locator(PANEL).waitFor();
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Line 1');
+  await page.keyboard.type('y=2x+1');
+  for (const [number, text] of [[2, 'x=4'], [3, 'y<-x+3']]) {
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((n) => document.activeElement?.getAttribute('aria-label') === `Line ${n}`, number);
+    await page.keyboard.type(text);
+  }
+  await page.waitForSelector('[data-graphing-board="ready"]');
+  // What is drawn (each line's colour and place, the shaded sides) and what the graph says is drawn.
+  const picture = () => page.evaluate(() => {
+    const board = document.querySelector('[data-graphing-board]');
+    const box = board.getBoundingClientRect();
+    const shown = (part) => [...board.querySelectorAll(`[data-mm-plane-part="${part}"]`)].filter((element) => {
+      const rect = element.getBoundingClientRect();
+      return getComputedStyle(element).display !== 'none' && rect.width + rect.height > 0;
+    });
+    const place = (element) => {
+      const rect = element.getBoundingClientRect();
+      return [rect.left - box.left, rect.top - box.top, rect.width, rect.height].map(Math.round);
+    };
+    const said = board.getAttribute('aria-label');
+    return {
+      lines: shown('line').map((element) => ({ colour: getComputedStyle(element).stroke, place: place(element) })),
+      shaded: shown('shade').length,
+      named: [...said.matchAll(/line (\d+), .*?, in (\w+)/g)].map((match) => `${match[1]} ${match[2]}`),
+    };
+  });
+  // Drawn and still: the same twice, a moment apart.
+  const settled = async () => {
+    let last = await picture();
+    for (let tries = 0; tries < 20; tries += 1) {
+      await page.waitForTimeout(200);
+      const now = await picture();
+      if (JSON.stringify(now) === JSON.stringify(last)) return now;
+      last = now;
+    }
+    return last;
+  };
+  const agrees = (seen, when) => {
+    assert.deepEqual(seen.named.map((entry) => entry.split(' ')[0]), ['1', '2', '3'], `${at}, ${when}: the description names the three lines`);
+    assert.equal(seen.lines.length, seen.named.length, `${at}, ${when}: every line the description names is drawn, and no other`);
+    assert.equal(new Set(seen.lines.map((line) => line.colour)).size, new Set(seen.named.map((entry) => entry.split(' ')[1])).size, `${at}, ${when}: in as many colours as it says`);
+    assert.equal(seen.shaded, 1, `${at}, ${when}: the inequality's side is shaded`);
+  };
+  const before = await settled();
+  agrees(before, 'first opened');
+  for (const [when, close] of [
+    ['reopened after the close button', () => page.locator(PANEL).getByRole('button', { name: /^Close/ }).first().click()],
+    ['reopened after Escape', async () => { await page.getByRole('textbox', { name: 'Line 1', exact: true }).focus(); await page.keyboard.press('Escape'); }],
+  ]) {
+    await close();
+    await page.locator(PANEL).waitFor({ state: 'detached' });
+    await opener.click();
+    await page.waitForSelector('[data-graphing-board="ready"]');
+    const again = await settled();
+    agrees(again, when);
+    assert.deepEqual(again.lines, before.lines, `${at}, ${when}: each line where it was`);
+  }
+  assert.deepEqual(errors, [], `${at}: no page error`);
+  await page.close();
+  console.log(`closed and opened again, ${at}: the graph is drawn, ok`);
 }
 
 // A slow connection: the calculator's code arrives after the student pressed
@@ -466,6 +545,66 @@ for (const query of ['calc=off', 'calc=inherit', 'calc=scientific']) {
   assert.match(await authored.page.locator(KEYPAD).textContent(), /BASIC CALCULATOR/);
   await authored.page.close();
   console.log('exit ticket: assignment setting with the stricter rule, ok');
+}
+
+// AN ESCAPE BEFORE FOCUS IS IN THE CALCULATOR (WCAG 2.1.1). Focus goes into Line 1 a frame after it opens; an
+// Escape before that lands on the button that opened it, and closes the calculator, nothing behind it. Shown with
+// that frame held back, on a question and over Work View.
+{
+  const { page, errors } = await open({ width: 1366, height: 768 }, 'calc=graphing&tool=graphing2');
+  const modals = () => page.locator('[aria-modal="true"]').count();
+  await page.evaluate(() => { window.__heard = 0; document.addEventListener('keydown', (event) => { if (event.key === 'Escape') window.__heard += 1; }); });
+  const escapeEarly = async (opener, where) => {
+    await opener.focus();
+    await page.evaluate(() => {
+      const request = window.requestAnimationFrame;
+      const held = [];
+      window.requestAnimationFrame = (callback) => held.push(callback);
+      window.__releaseFrames = () => { window.requestAnimationFrame = request; held.forEach((callback) => request.call(window, callback)); };
+    });
+    await page.keyboard.press('Enter');
+    await page.locator(PANEL).waitFor({ state: 'attached' });
+    assert.ok(await opener.evaluate((button) => button === document.activeElement), `${where}: focus is still on the button`);
+    const before = [await modals(), await page.evaluate(() => window.__heard)];
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator(PANEL).count(), 0, `${where}: an Escape before focus is in the calculator closes it`);
+    await page.evaluate(() => window.__releaseFrames());
+    await page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+    assert.ok(await opener.evaluate((button) => button === document.activeElement), `${where}: focus stays on the button that opened it`);
+    assert.deepEqual([await modals(), await page.evaluate(() => window.__heard)], before, `${where}: nothing behind it closes or hears that Escape`);
+  };
+  await escapeEarly(page.locator(`${BAR}[aria-label="Graphing calculator"]`), 'on a question');
+  const none = await modals();
+  await page.locator('button:has-text("Open Work View")').first().focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction((n) => document.querySelectorAll('[aria-modal="true"]').length > n, none);
+  await page.waitForTimeout(200);
+  await escapeEarly(page.locator('[aria-modal="true"] button:visible', { hasText: /calculator/i }).first(), 'over Work View');
+  // The calculator closed, Escape is Work View's again.
+  await page.keyboard.press('Escape');
+  await page.waitForFunction((n) => document.querySelectorAll('[aria-modal="true"]').length === n, none);
+  // With nothing held back and nothing waited for: Enter, then Escape 0 to 900 ms later, the page slowed 12 times.
+  // (The calculator once opened a moment after its button was pressed: an Escape between the two was lost.)
+  await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 12 });
+  const opener = page.locator(`${BAR}[aria-label="Graphing calculator"]`);
+  const stayedOpen = [];
+  for (const after of [0, 0, 0, 10, 20, 40, 80, 150, 450, 900]) {
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    if (after) await page.waitForTimeout(after);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(1500);
+    if (await page.locator(PANEL).count()) {
+      stayedOpen.push(after);
+      await page.locator(PANEL).getByRole('button', { name: 'Close graphing calculator' }).click();
+      await page.waitForFunction((s) => !document.querySelector(s), PANEL);
+    } else assert.ok(await opener.evaluate((button) => button === document.activeElement), `Escape ${after} ms after opening: focus is on the button`);
+    await page.waitForTimeout(300);
+  }
+  assert.deepEqual(stayedOpen, [], 'ms after opening at which one Escape left the calculator open, page slowed 12 times');
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log('Escape before focus is in the calculator: ok');
 }
 
 await browser.close();

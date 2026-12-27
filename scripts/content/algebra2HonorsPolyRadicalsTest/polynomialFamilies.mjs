@@ -217,7 +217,7 @@ const SYNTHETIC_FEEDBACK = [
   'Check the quotient degree: it is one less than the degree of P(x). Then recheck each multiply-and-add.',
 ];
 
-const syntheticFamily = (id, label, versionsFor) => family({ id, standard: 'A2.7D', secondary: ['A2.7C'], label, versions: versionsFor() });
+const syntheticFamily = (id, label, versionsFor, familyVersion = 1) => family({ id, familyVersion, standard: 'A2.7D', secondary: ['A2.7C'], label, versions: versionsFor() });
 
 const syntheticVersion = (coefficients, r, { askValue }) => {
   const { row, quotient, remainder } = synthetic(coefficients, r);
@@ -264,7 +264,7 @@ const syntheticQuartic = () => syntheticFamily('a2h_pr_synthetic_quartic', 'Synt
     versions.push(syntheticVersion(coefficients, r, { askValue: false }));
   }
   return versions;
-});
+}, 2);
 
 const syntheticCubic = () => syntheticFamily('a2h_pr_synthetic_cubic', 'Synthetic division and the Remainder Theorem', () => {
   const versions = [];

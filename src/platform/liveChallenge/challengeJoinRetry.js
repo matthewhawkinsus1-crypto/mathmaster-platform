@@ -29,6 +29,14 @@ export const joinRetryDelayMs = (failures, random = Math.random) => {
 export const isFinalJoinRefusal = (error) => /permission-denied|failed-precondition|not-found|invalid-argument/.test(String(error?.code || ''));
 
 /**
+ * A room the host's screen has not been able to read even once, and is refused:
+ * to its host, that is a room that no longer exists (the rules read the room's
+ * teacher, so a missing room is refused, not absent), or another teacher's left
+ * in this tab. A room already on screen is never dropped for a refusal.
+ */
+export const hostedRoomIsGone = (error, { everRead = false } = {}) => !everRead && /permission-denied/.test(String(error?.code || ''));
+
+/**
  * The wait between tries, apart from the screen: `failed()` starts a pause
  * (`waiting` is true until it ends, then `onWake` is called once), `succeeded()`
  * starts the count over, and `dispose()` ends the pause and its timer, as

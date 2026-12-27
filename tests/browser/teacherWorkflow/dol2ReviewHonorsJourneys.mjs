@@ -19,6 +19,9 @@
 //     Review is ready to create;
 //   - the student preview shows the Standard and the Honors version, with no
 //     Honors-only question in either;
+//   - the preview under "Different versions, same difficulty" says the
+//     versions differ, not that every student would receive identical
+//     questions;
 //   - Create writes one Standard and one Honors assignment, each with every
 //     question of the review and the same three audited items, the Honors
 //     copy recording that its CCMR is ready.
@@ -119,6 +122,15 @@ const goToStep = async (page, label) => {
   await reviewDialog(page).getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: new RegExp(label) }).click();
   await page.waitForTimeout(250);
 };
+// On a phone the bar says "Ready to create" on the last step only, the step that
+// creates: go there to read it, then back to the classes.
+const readyText = async (page, device) => {
+  if (device.name !== 'phone') return footerText(page);
+  await goToStep(page, 'Check');
+  const said = await footerText(page);
+  await goToStep(page, 'Classes');
+  return said;
+};
 
 const checkLayout = async (page, label) => {
   const seen = await page.evaluate((minTap) => {
@@ -189,9 +201,21 @@ const journey = async (page, device, server, label) => {
   expect(label, /Honors version checked\./.test(panel) && /already contains audited CCMR Practice that passes MathMaster’s checks/.test(panel), `Review says the review already carries its audited CCMR (${panel.slice(0, 240)})`);
   expect(label, (await honorsPanel(page).locator('[data-honors-ccmr-item]').count()) === 0, 'no Practice question is replaced for Honors');
   expect(label, server.state.requests.some((request) => request.includeCandidates && request.ensurePracticeTarget), 'the audited bank was asked for the Honors version');
-  expect(label, /Ready to create/.test(await footerText(page)), `Review is ready to create (${(await footerText(page)).slice(0, 160)})`);
+  expect(label, /Ready to create/.test(await readyText(page, device)), `Review is ready to create (${(await readyText(page, device)).slice(0, 160)})`);
   await checkLayout(page, `${label} Honors panel`);
   await page.screenshot({ path: path.join(ARTIFACTS, `${label}-1-honors-ready.png`), fullPage: false });
+
+  // WHAT "DIFFERENT VERSIONS, SAME DIFFICULTY" SAYS IT DID.
+  await goToStep(page, 'Delivery');
+  const versionsBySection = reviewDialog(page).locator('fieldset', { hasText: 'Question versions by section' });
+  const sectionModes = versionsBySection.locator('select');
+  const authoredModes = await sectionModes.evaluateAll((selects) => selects.map((select) => select.value));
+  const versionsSaid = await textOf(versionsBySection.getByRole('heading', { name: 'Adaptive preview' }).locator('xpath=following-sibling::p[1]'));
+  expect(label, authoredModes.includes('personalized') && !authoredModes.includes('adaptive'), `this review varies versions and nothing else (${authoredModes.join(', ')})`);
+  expect(label, /would come in different versions, at the same difficulty for every student/.test(versionsSaid) && !/identical/.test(versionsSaid), `"Different versions, same difficulty" is previewed as different versions (${versionsSaid})`);
+  expect(label, (await versionsBySection.getByText('DIFFERENT VERSIONS', { exact: true }).count()) > 0, 'and each question that varies is marked so');
+  await versionsBySection.getByRole('heading', { name: 'Adaptive preview' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(ARTIFACTS, `${label}-versions.png`), fullPage: false });
 
   // THE PREVIEW: both versions, neither with an Honors-only question.
   await goToStep(page, 'Check');

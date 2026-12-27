@@ -146,7 +146,6 @@ const q02 = {
       // A correct y = mx + b names the same line; the owner accepts it (review of #706, 2026-12-05).
       acceptedAnswers: ['f(x) = {{m|coef}}x {{b|signed}}', 'y = {{m|coef}}x {{b|signed}}'],
       inputProfile: 'equation',
-      equivalence: 'polynomialRelation',
     },
   ],
   hints: [
@@ -203,8 +202,8 @@ const q03 = {
     ],
   },
   responses: [
-    { id: 'line1', label: 'Line 1', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
-    { id: 'line2', label: 'Line 2', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line1', label: 'Line 1', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation' },
+    { id: 'line2', label: 'Line 2', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation' },
   ],
   hints: [
     'Work on one line at a time. For each line, find the slope from two of its rows: change in y ÷ change in x.',
@@ -556,7 +555,7 @@ const q10 = {
   questionWeight: 1,
   prompt: 'Look at this system of equations: {{p}}x + {{q}}y = 0 and y = x − {{k}}. What is the value of x in the solution of the system? Write it as a fraction.',
   responses: [
-    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number' },
+    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number', answerForm: 'fraction' },
   ],
   hints: [
     'The second equation is already solved for y. Substitute x − {{k}} for y in the first equation.',
@@ -605,7 +604,7 @@ const q11 = {
   questionWeight: 1,
   prompt: 'What is the slope of the line {{A}}x {{B|signed}}y = {{C}}? Write it as a fraction in simplest form.',
   responses: [
-    { id: 'slope', label: 'Slope', answer: '{{sn}}/{{sd}}', inputProfile: 'number' },
+    { id: 'slope', label: 'Slope', answer: '{{sn}}/{{sd}}', inputProfile: 'number', answerForm: 'fraction' },
   ],
   hints: [
     'Solve the equation for y, so it is in the form y = mx + b.',
@@ -956,8 +955,8 @@ const q16 = {
     ],
   },
   responses: [
-    { id: 'line1', label: 'Line 1 (rises)', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
-    { id: 'line2', label: 'Line 2 (falls)', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line1', label: 'Line 1 (rises)', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation' },
+    { id: 'line2', label: 'Line 2 (falls)', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation' },
   ],
   hints: [
     'Work on one line at a time. Its y-intercept is where it crosses the y-axis.',
@@ -1143,7 +1142,7 @@ const q20 = {
   questionWeight: 1,
   prompt: 'What value of x makes the equation ({{p}}/{{q}})x + {{r}} = {{s}} − x true? Write it as a fraction in simplest form.',
   responses: [
-    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number' },
+    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number', answerForm: 'fraction' },
   ],
   hints: [
     'Get the x-terms on one side: add x to both sides.',
@@ -1358,7 +1357,7 @@ const q24 = {
     ],
   },
   responses: [
-    { id: 'slope', label: 'Slope', answer: '{{sp}}/{{q}}', inputProfile: 'number' },
+    { id: 'slope', label: 'Slope', answer: '{{sp}}/{{q}}', inputProfile: 'number', answerForm: 'fraction' },
   ],
   hints: [
     'Slope is the change in y divided by the change in x. Use any two rows.',
@@ -1571,7 +1570,7 @@ const h29 = {
     functions: [{ type: 'line', m: '{{m}}', b: '{{b}}' }],
   },
   responses: [
-    { id: 'line', label: 'Equation of the line', answer: 'y = ({{sp}}/{{q}})x {{b|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line', label: 'Equation of the line', answer: 'y = ({{sp}}/{{q}})x {{b|signed}}', inputProfile: 'equation' },
   ],
   hints: [
     'Read the y-intercept where the line crosses the y-axis. That is b.',
@@ -1618,7 +1617,7 @@ const h30 = {
   questionWeight: 1,
   prompt: 'A line has a slope of −{{p}}/{{q}} and passes through the point ({{x1}}, {{y1}}). Write an equation of the line in standard form, Ax + By = C, where A, B and C are integers and A is positive.',
   responses: [
-    { id: 'line', label: 'Equation in standard form', answer: '{{p|coef}}x + {{q}}y = {{C}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line', label: 'Equation in standard form', answer: '{{p|coef}}x + {{q}}y = {{C}}', inputProfile: 'equation' },
   ],
   hints: [
     'Start with point-slope form: y − y₁ = m(x − x₁), using the point and the slope.',

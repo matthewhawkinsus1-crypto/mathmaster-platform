@@ -21,6 +21,7 @@ import { formatProblemForResponse } from './platform/interaction/answerShapeGuar
 import { typedEntryNotice } from '../functions/shared/typedEntryGuard.mjs';
 import { withFollowThroughLabels } from '../functions/shared/followThroughNames.mjs';
 import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
+import { useAnswerFormRules, withAnswerFormsApplied } from './platform/interaction/useAnswerFormRules.js';
 import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
 import useUndoHistory from './useUndoHistory';
 import { draftNormalizer, draftShape } from './tools/shared/toolDraftShape.js';
@@ -121,6 +122,8 @@ const renderChoiceText = (value, { dimensions = false } = {}) => {
 
 // A choice field: one radio group (choiceGroup.js) — one tab stop, arrows
 // move and select, and the chosen option carries a ✓ as well as its colour.
+// Once graded, only the chosen option takes the mark's colour: an option the
+// student did not choose was not marked, right or wrong.
 function ChoiceFieldOptions({ label, options, value, grade, markId, onSelect, dimensions = false }) {
   const raws = options.map((option) => String(option));
   const optionProps = useChoiceGroup({ ids: raws, value, onSelect });
@@ -141,7 +144,7 @@ function ChoiceFieldOptions({ label, options, value, grade, markId, onSelect, di
               minHeight: '46px',
               padding: '10px 12px',
               borderRadius: '8px',
-              border: `2px solid ${selected ? '#1a73e8' : grade ? (grade.isCorrect ? '#188038' : '#d93025') : 'var(--mm-border)'}`,
+              border: `2px solid ${!selected ? 'var(--mm-border)' : grade ? (grade.isCorrect ? '#188038' : '#d93025') : '#1a73e8'}`,
               background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
               color: 'var(--mm-text-strong)',
               fontSize: 'calc(16 * var(--mm-px))',
@@ -208,7 +211,7 @@ const ANSWERS_DRAFT = draftNormalizer(draftShape.map(draftShape.nullable(draftSh
 // drawn. Read aloud reads only those (SP-1c).
 // `stepsOptional`: the student's See every part at once support. A part's
 // step (SHOW THE STEP, above) never holds its answer box shut for them.
-function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey, verdictsWithheld = false, partByPart = false, onShownPartsChange = null, stepsOptional = false, StepComponent = null }) {
+function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey, verdictsWithheld = false, partByPart = false, onShownPartsChange = null, stepsOptional = false, StepComponent = null, savesFirst = false }) {
   const { prompt, answerFields = NO_FIELDS } = question;
   // Read as the box its key says it is: an older import stamped some number
   // boxes as set boxes (RT02), and the grader reads them the same way.
@@ -239,6 +242,9 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
   // all parts and what a screen reader says. With no followThrough these are
   // the fields themselves, and nothing is loaded.
   const followThrough = useFollowThroughRules(safeFields);
+  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
+  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
+  const answerForms = useAnswerFormRules(safeFields);
   const followThroughRules = followThrough.rules;
   const labelledFields = useMemo(
     () => withFollowThroughLabels(safeFields, answers, {
@@ -257,9 +263,17 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
   // whole question, as the server does: whether a line field takes any form
   // of its line is read from the question's words (GR03, lineFormPolicy.mjs).
   // Once per change of the answers, not once per render.
+  // A part not written in the form its box asks for (answerForm, Q51/Q52) is
+  // not right, as on the server (answerFormGrading.mjs); until the rule is in,
+  // such a part is held back by its box, so nothing is checked without it.
   const graded = useMemo(
-    () => gradeMultiAnswerResponse({ ...question, answerFields: safeFields }, answers, { followThrough: followThroughRules }),
-    [question, safeFields, answers, followThroughRules],
+    // The form step reads only the fields, so the question is not copied again
+    // (tests/platform/multiAnswerKeystrokeWork.test.mjs counts the copies).
+    () => withAnswerFormsApplied(
+      { answerFields: safeFields },
+      gradeMultiAnswerResponse({ ...question, answerFields: safeFields }, answers, { followThrough: followThroughRules }),
+    ),
+    [question, safeFields, answers, followThroughRules, answerForms.rules],
   );
   const { parts, isCorrect } = graded;
   // A response that breaks its field's stated shape is not ready to submit:
@@ -267,7 +281,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
   const formatProblems = useMemo(() => Object.fromEntries(safeFields.map((field) => [
     field.id,
     formatProblemForResponse(field, answers[field.id]),
-  ])), [safeFields, answers]);
+    // Again once the form rule is in (useAnswerFormRules.js).
+  ])), [safeFields, answers, answerForms.rules]);
   // …nor is an entry left unfinished (`12 +`, `4*`) or longer than an answer
   // may be (typedEntryGuard.mjs; #557, #558). A box of words, or of choices,
   // is read for its length only.
@@ -332,8 +347,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
     // so is the whole fix: an x-intercept box and a zero box look
     // identical and reject each other's answers.
     const answerShape = describeAnswerFormat(field);
-    // The box keeps the example alone and the words sit above it, where
-    // they wrap ("for exampl…" was all a 127px box could show). An
+    // The words and the example sit above the box, where they wrap, and
+    // the box is empty: an example in it looked like a typed answer. An
     // inequality's example is in x and y when the prompt and the label
     // name both (answerFormatHints.js readsXAndY). A number box's example
     // is never one this box's grader would mark right (the 2026-11-06
@@ -386,7 +401,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
   const lineGrades = Array.isArray(feedback?.partGrades) ? feedback.partGrades : null;
   // A part emptied since it was passed (Undo, a restored draft) opens again.
   const openPartId = (safeFields.some((field) => field.id === walk.open) ? walk.open : null) ?? firstOpenPart();
-  const reviewHeading = verdictsWithheld ? 'Review all parts, then submit' : 'Review all parts';
+  // `savesFirst`: a Recovery's question is saved here and turned in later, so "submit" would name the wrong button.
+  const reviewHeading = !verdictsWithheld ? 'Review all parts' : savesFirst ? 'Review all parts, then save your answer' : 'Review all parts, then submit';
   const partName = (id) => `Part ${safeFields.findIndex((field) => field.id === id) + 1} of ${safeFields.length}`;
   const partState = (field) => {
     if (afterGrading) return afterMiss.includes(field.id) || !partDone.get(field.id) ? 'open' : 'answered';

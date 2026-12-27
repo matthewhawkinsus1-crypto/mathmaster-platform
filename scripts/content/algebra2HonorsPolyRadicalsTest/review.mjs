@@ -202,7 +202,7 @@ export const REVIEW_TASKS = [
     prompt: 'Let $P(x) = 2x^{3} - 5x^{2} - 4x + 3$. List the possible rational zeros, show that $x = 3$ is a zero, then factor $P(x)$ completely and list all of its zeros.',
     responses: [
       set('candidates', 'Possible rational zeros p/q, as a set', '{±1, ±3, ±1/2, ±3/2}'),
-      expression('quotient', 'Quotient after dividing by x − 3', '2x^2+x-1'),
+      expression('quotient', 'Quotient after dividing by x − 3', '2x^2+x-1', { gradingMode: 'equivalentExpression' }),
       factored('complete', 'P(x) factored completely', '(x-3)(2x-1)(x+1)'),
       set('zeros', 'All zeros of P(x), as a set', '{-1, 1/2, 3}'),
     ],
@@ -282,7 +282,7 @@ export const REVIEW_TASKS = [
     ],
     hints: [
       'Split the radicand into the largest perfect square (or cube) and what is left.',
-      'An even root of a variable to an odd power, such as √(x⁶) = |x³|, needs an absolute value; an odd root never does.',
+      '√(x⁶) = |x³|. When an even root leaves an odd power outside, use absolute value. An odd root never needs it.',
       'The cube root of a negative number is negative.',
     ],
     scaffold: backUp('For any real x, √(x⁶) equals…', ['|x³|', 'x³'], '|x³|'),
@@ -309,7 +309,7 @@ export const REVIEW_TASKS = [
       simplest('cube', '(b) Simplest form', '3∛2'),
     ],
     hints: [
-      'The conjugate of a − √b is a + √b, and a conjugate pair multiplies to a − b with the radical gone.',
+      'The conjugate of a − √b is a + √b. The pair multiplies to a² − b, with no radical.',
       'For a cube root in the denominator, multiply by the cube root that completes a perfect cube.',
       'Reduce at the end: a factor common to every term of the numerator and the denominator cancels.',
     ],
@@ -329,7 +329,7 @@ export const REVIEW_TASKS = [
   task({
     id: 11,
     standard: 'A2.7G',
-    prompt: 'Simplify. (a) $(2\\sqrt{3} - \\sqrt{5})(\\sqrt{3} + 4\\sqrt{5})$ (b) $(3 - 2\\sqrt{2})^{2}$',
+    prompt: 'Multiply and simplify. (a) $(2\\sqrt{3} - \\sqrt{5})(\\sqrt{3} + 4\\sqrt{5})$ (b) $(3 - 2\\sqrt{2})^{2}$',
     responses: [
       simplest('product', '(a) Simplest form', '7√15-14'),
       simplest('square', '(b) Simplest form', '17-12√2'),
@@ -532,8 +532,8 @@ export const REVIEW_TASKS = [
   }),
   task({
     id: 18,
-    standard: 'A2.7H',
-    secondary: ['A2.7G'],
+    standard: 'A2.4F',
+    secondary: ['A2.7H'],
     prompt: 'Model a real-world scenario. Accident investigators estimate a car’s speed from its skid marks with the model $s = \\sqrt{24d}$, where $s$ is the speed in miles per hour and $d$ is the length of the skid in feet. (a) A car left a 150-foot skid. How fast was it going? (b) A driver says they were going 36 mph. How long a skid does the model predict? (c) To double the speed, how many times as long is the skid?',
     responses: [
       number('speed', '(a) Speed, in miles per hour', 60),

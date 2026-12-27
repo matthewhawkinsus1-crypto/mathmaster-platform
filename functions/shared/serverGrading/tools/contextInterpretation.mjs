@@ -29,7 +29,7 @@
  * authoring fix (target + quantities) makes such an item gradeable.
  */
 import declaration from '../declarations/contextInterpretation.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { buildContextInterpretationParts } from '../../toolMath/scenario/contextInterpretationUtils.mjs';
 import { creditCompleteParts, readPointMeaningWork } from '../../toolMath/scenario/scenarioWork.mjs';

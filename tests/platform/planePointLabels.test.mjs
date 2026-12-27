@@ -145,7 +145,6 @@ test('the plane draws each name where placePointLabels put it, and lets the orig
   assert.match(plane, /originVisible && originSpot && !originUnderLabel/);
 });
 
-test('the Correct watermark is not drawn over a math tool', () => {
-  assert.match(engine, /\{isCorrect && showOutcomeFeedback && !isToolQuestion && \(/);
-  assert.match(engine, /aria-hidden="true" data-correct-watermark=""/, 'a form of answers still gets it');
+test('nothing is drawn over a right answer, on a math tool or a form of answers', () => {
+  assert.doesNotMatch(engine, /watermark=""|rotate\(-8deg\)/);
 });

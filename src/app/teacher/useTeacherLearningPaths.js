@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo } from 'react';
 import { assignmentIsForStudent } from '../../assignmentLifecycle';
-import { TEXAS_MATH_ACTIVE_COURSES, getTexasStandardsForCourse } from '../../texasStandards.js';
+import { TEXAS_MATH_ACTIVE_COURSES, getTexasStandardsForCourse } from '../../../functions/shared/texasStandardFacts.mjs';
 import { collectStudentEvidence } from '../../masteryEngine.js';
 import { buildStudentPathOptions } from '../../platform/path/studentPathOptions.js';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';

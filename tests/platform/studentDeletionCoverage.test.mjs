@@ -22,6 +22,10 @@ const SEED = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tests/integration/s
 /** District collections that hold nothing about one student, each with why (read from its writer). */
 export const HOLDS_NO_ONE_STUDENT = Object.freeze({
   "assignmentAiAudit": "teacher authoring audit; teacher ids only",
+  "aiLessonImports": "a teacher's lesson import: the teacher's account id, course, kind and note; no student record (a teacher is told not to upload a file with student information, and the file is deleted in 30 days)",
+  "aiUsageBudgets": "a district's monthly AI budget",
+  "aiUsageLedger": "one line per AI request: district, part, tokens, cost and the teacher's account id; no student and no text",
+  "aiUsageMonths": "what a district reserved and spent on AI in a month; counts only",
   "assignmentAiUsage": "a teacher's rate-limit counters",
   "assignmentAuthoringDrafts": "a teacher's draft assignment",
   "assignmentCcmrHydrationAudit": "a teacher's audit; counts only",
@@ -36,6 +40,8 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
   "classJoinCodes": "a class code",
   "classPointIdempotencyKeys": "a hashed key with no id in it, deleted through the student's own transactions",
   "classRewardCatalogs": "a teacher's reward list",
+  "classTeachingSettings": "how a class's new lessons start",
+  "classTeachingSettings/changes": "what a teacher changed in it, and when",
   "classes": "class metadata",
   "classroomCourseMappings": "a class-to-course mapping",
   "classroomLinks": "a publication to Classroom",
@@ -61,6 +67,8 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
   "teacherDirectory": "a teacher's directory entry",
   "teacherIntegrations": "a teacher's integrations",
   "teacherPreferences": "a teacher's preferences",
+  "teacherTeachingSettings": "how a teacher's new lessons start",
+  "teacherTeachingSettings/changes": "what the teacher changed in it, and when",
   "teamsNoticeSettings": "a teacher's notice text",
   "testCycleClassSittings": "a class sitting's times",
   "walkthroughSessions": "a teacher's walkthrough pace",

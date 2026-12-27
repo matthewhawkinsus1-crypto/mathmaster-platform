@@ -1,4 +1,5 @@
 import { TOOL_CATALOG_IDS } from '../../tools/toolCatalog.js';
+import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
 
 // Mobile is not a smaller desktop. Every interactive tool declares how its
 // primary action survives when source and destination cannot share one screen.
@@ -33,6 +34,8 @@ export const MOBILE_TOOL_PROFILES = Object.freeze({
   radicalWorkshop: { interaction: 'form', overflow: 'stack', dragWithTapFallback: false },
   // Tiles drag, and tap-a-tile-then-tap-a-box does the same on a phone.
   responseFormats: { interaction: 'tap-select', overflow: 'stack', dragWithTapFallback: true },
+  // Plane Space (only while its switch is on): a plane can be dragged, and every move is also a button.
+  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { interaction: 'tap-canvas', overflow: 'stack', dragWithTapFallback: true } } : null),
 });
 
 export const MOBILE_WORKFLOW_SURFACES = Object.freeze({

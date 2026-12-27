@@ -489,7 +489,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 0,
@@ -1051,7 +1052,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 2,
@@ -1201,7 +1203,7 @@
             "headline": "On both solid lines: a solution, but not a sensible one.",
             "reasoning": [
               "200(10) + 100(−12) = 800 ≤ 800 and 75(10) + 50(−12) = 150 ≥ 150, so (10, −12) solves the system — but −12 children is impossible.",
-              "Two inequalities either share no points or share a whole region, so a system has no solution or infinitely many.",
+              "Shared points can be none, a region, or a line: no solution or infinitely many.",
               "3 adults and 3 children weigh 900 pounds, more than 800."
             ],
             "answerSummary": "yes, but not for Noah; none or infinitely many; 3 adults and 3 children",
@@ -1340,7 +1342,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": true,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "allowStudentTestPoint": true,
           "askClassification": true,
@@ -1575,7 +1578,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 10,
@@ -2317,7 +2321,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": true,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": -4,
@@ -2391,17 +2396,15 @@
           "responses": [
             {
               "id": "c1",
-              "label": "System c, first inequality with y alone",
+              "label": "System c, first inequality with y alone, in terms of x",
               "answer": "y > -3x + 12",
-              "inputProfile": "inequality",
-              "placeholder": "y ≥ mx + b"
+              "inputProfile": "inequality"
             },
             {
               "id": "c2",
-              "label": "System c, second inequality with y alone",
+              "label": "System c, second inequality with y alone, in terms of x",
               "answer": "y < -3x + 10",
-              "inputProfile": "inequality",
-              "placeholder": "y ≥ mx + b"
+              "inputProfile": "inequality"
             },
             {
               "id": "a",
@@ -2566,7 +2569,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": true,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "allowStudentTestPoint": true,
           "askClassification": true,
@@ -2685,7 +2689,7 @@
             "headline": "Two half-planes, one overlap.",
             "reasoning": [
               "Boundary 1: y = {{m1|coef}}x {{b1|signed}}, dashed, shaded above. Boundary 2: y = {{m2|coef}}x {{b2|signed}}, solid, shaded below.",
-              "The lines meet at ({{h}}, {{k}}); the solution set is the region shaded by both."
+              "The corner ({{h}}, {{k}}) is on the dashed line, so it is not a solution."
             ],
             "commonError": "Shading only one inequality: the solutions are where both shadings overlap."
           },
@@ -2951,7 +2955,7 @@
             "headline": "Parallel boundaries: compare the y-intercepts.",
             "reasoning": [
               "Both boundaries have slope {{m}}. The system shades above y = {{m|coef}}x {{b1|signed}} and below y = {{m|coef}}x {{b2|signed}}.",
-              "The shadings overlap only when the line shaded above is the lower one; otherwise there is no solution."
+              "The shadings overlap only if {{b1}} is less than {{b2}}. If not: no solution."
             ],
             "commonError": "Assuming parallel boundaries always mean no solution: they can also bound a strip."
           },
@@ -3508,7 +3512,8 @@
           "reasoning": {
             "testPoint": true,
             "classifyRegion": false,
-            "vertices": false
+            "vertices": false,
+            "ownPointIsSolution": true
           },
           "testPoint": {
             "x": 6,
@@ -3664,7 +3669,7 @@
           ],
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "Write the system the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.",
+          "prompt": "Write the system in x and y that the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.",
           "graph": {
             "xMin": -10,
             "xMax": 10,
@@ -3708,15 +3713,13 @@
               "id": "solid",
               "label": "Inequality for the solid boundary",
               "answer": "y >= x + 2",
-              "inputProfile": "inequality",
-              "placeholder": "y ≥ mx + b"
+              "inputProfile": "inequality"
             },
             {
               "id": "dashed",
               "label": "Inequality for the dashed boundary",
               "answer": "y < -x + 5",
-              "inputProfile": "inequality",
-              "placeholder": "y ≥ mx + b"
+              "inputProfile": "inequality"
             },
             {
               "id": "corner",
@@ -3877,7 +3880,7 @@
             "headline": "Two half-planes, one overlap.",
             "reasoning": [
               "Boundary 1: y = {{m1|coef}}x {{b1|signed}}, solid, shaded above. Boundary 2: y = {{m2|coef}}x {{b2|signed}}, dashed, shaded below.",
-              "The lines meet at ({{h}}, {{k}}); the solution set is the region shaded by both."
+              "The corner ({{h}}, {{k}}) is on the dashed line, so it is not a solution."
             ],
             "commonError": "Shading only one inequality: the solutions are where both shadings overlap."
           },

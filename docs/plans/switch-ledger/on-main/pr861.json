@@ -1,0 +1,60 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #861 changed (merged as f3156b0b3, its head 83b59e900), against the main it was merged into (f53dc01f6): its 7 entries still in the live records on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "83b59e900",
+ "base": "f53dc01f6",
+ "files": {
+  "src/app/student/next/StudentFrameChrome.js": [
+   {
+    "key": "2e334199be16b6bf",
+    "at": "+1,21 (added)",
+    "box": "b",
+    "what": "New later file, fetched only by studentFrameSlot.js's folded lazy() on a device opted in while NEW_STUDENT_VIEW is on: off, it is not emitted (two exact builds, diff -r: identical). tests/platform/studentFrameSlot.test.mjs"
+   }
+  ],
+  "src/app/student/next/studentFrameSlot.js": [
+   {
+    "key": "1ef85b3fc5410a7c",
+    "at": "+1,94 (added)",
+    "box": "b",
+    "what": "New file, called only from the shell's folded return (NEW_STUDENT_VIEW false): with the switch off nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewFold.test.mjs, studentFrameSlot.test.mjs"
+   }
+  ],
+  "src/app/student/studentShellViews.jsx": [
+   {
+    "key": "149d65664a8e50ce",
+    "at": "+29",
+    "box": "b",
+    "what": "The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"
+   },
+   {
+    "key": "52324e4d093aa443",
+    "at": "+380,3",
+    "box": "b",
+    "what": "The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"
+   },
+   {
+    "key": "87856c8981506c37",
+    "at": "+321",
+    "box": "b",
+    "what": "The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"
+   }
+  ],
+  "src/platform/student/newStudentViewSwitch.js": [
+   {
+    "key": "cbdc74329d4c69e0",
+    "at": "+1,18 (added)",
+    "box": "b",
+    "what": "The switch itself, NEW_STUDENT_VIEW = false; read only by vite.config.js's define. tests/platform/newStudentViewFold.test.mjs ('NEW_STUDENT_VIEW is off as shipped')"
+   }
+  ],
+  "src/platform/student/nextView/studentViewPreference.js": [
+   {
+    "key": "c618094b6bcd6e7d",
+    "at": "+1,108 (added)",
+    "box": "b",
+    "what": "New file, reached only through studentFrameSlot.js from the shell's folded call (NEW_STUDENT_VIEW false): off, nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewOptIn.test.mjs"
+   }
+  ]
+ }
+}

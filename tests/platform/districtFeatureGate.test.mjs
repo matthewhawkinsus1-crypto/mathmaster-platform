@@ -34,10 +34,18 @@ import {
   standInDistrictFeaturesForTest,
 } from '../../functions/shared/districtFeatureGate.mjs';
 import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
+import { SERVER_ONLY_FEATURES } from '../../functions/shared/districtServerFeatures.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { DISTRICT_FIELD, DistrictTenancyError } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DistrictTenancyError, districtTenancy } from '../../functions/shared/districtTenancy.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { serverSources } from './helpers/serverCollections.mjs';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -69,19 +77,49 @@ Module._load = function load(request, ...rest) {
 // entry files define or replace included.
 const backend = functionsRequire('./platformEntry.js');
 Module._load = loadModule;
+// With requestDistrictFromAccount on (release R2), the request wrapper reads a caller with no label's own record
+// (a teacher's staff record, a student's roster row) before the handler runs. It reads through firebase-admin,
+// which it loads only then, after the stand-in above is gone. Here it reads through this reader instead: it finds
+// no record, so the caller is the current district's (claimRequired is off), as for a record with no district. It is
+// the wrapper's read, outside the handler, so it is not counted in `touches`.
+const { standInAccountRecordReaderForTest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest } = functionsRequire('./lib/districtRequest.js');
+const accountRecordReads = [];
+const restoreAccountRecordReader = standInAccountRecordReaderForTest(async (place) => { accountRecordReads.push(place); return null; });
+test.after(() => restoreAccountRecordReader());
+// And, for an administrator and for anyone at the callables asked of everyone, the district of each record the request
+// names, and that field alone (functions/lib/administratorDistrict.js; tests/platform/administratorDistrict.test.mjs
+// holds the field). The wrapper's read too, before the switch is looked at: every one is recorded, and the test of the
+// switched-off callables says exactly which there are.
+const { ASKED_OF_EVERYONE, recordsNamed, standInDistrictsReaderForTest } = functionsRequire('./lib/administratorDistrict.js');
+const districtsAsked = [];
+const restoreDistrictsReader = standInDistrictsReaderForTest(async (places) => { districtsAsked.push(places); return places.map(() => undefined); });
+test.after(() => restoreDistrictsReader());
+// With knownDistrictsFromRecords on (release R7, as shipped; no switch is stood in for it here), the wrapper reads
+// the active district records before each wrapped request, and a scheduled job told no list takes its districts
+// from them. They are the wrapper's reads too, through firebase-admin, outside the handler: here they go through
+// these readers instead, counted on their own and not in `touches`. The records name the one current district as
+// active and valid, which is what R7's release requires first (the readiness report).
+const districtRecordReads = { count: 0 };
+const restoreRecordProfiles = standInDistrictRecordProfilesForTest(async () => { districtRecordReads.count += 1; return { [resolveDistrictProfile().id]: {} }; });
+const restoreRecordProblems = standInDistrictRecordProblemsForTest(async () => []);
+test.after(() => { restoreRecordProblems(); restoreRecordProfiles(); });
 
 const TEACHER = 'teacher@example.org';
 const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
 const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
-const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend']);
+// The goal callables (studentGoals) are a student's own too.
+const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend', 'getMyGoal', 'setMyGoal', 'suggestMyGoals']);
 const REPORTS_INSTEAD_OF_FAILING = new Set(['getGoogleClassroomDiagnostics']);
 const authFor = (name) => (STUDENT_CALLABLES.has(name) ? studentAuth : teacherAuth);
 const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1', noticeId: 'n1', messageId: 'm1', on: true };
 
 const deployed = new Map(listDeployableFunctions().functions.map((entry) => [entry.name, entry.trigger]));
 const listed = Object.entries(DISTRICT_FEATURE_FUNCTIONS).flatMap(([feature, names]) => names.map((name) => ({ feature, name })));
-const callables = listed.filter(({ name }) => deployed.get(name) === 'callable');
-const scheduled = listed.filter(({ name }) => deployed.get(name) === 'schedule');
+// A switch only the server reads is off for the current district (it is the owner's to turn on per district), so
+// its callables are held by a test of their own, below; the others are on for it.
+const callables = listed.filter(({ feature, name }) => !SERVER_ONLY_FEATURES[feature] && deployed.get(name) === 'callable');
+const serverOnlyCallables = listed.filter(({ feature, name }) => SERVER_ONLY_FEATURES[feature] && deployed.get(name) === 'callable');
+const scheduled = listed.filter(({ feature, name }) => !SERVER_ONLY_FEATURES[feature] && deployed.get(name) === 'schedule');
 
 const outcome = async (run) => {
   touches.count = 0;
@@ -190,11 +228,18 @@ test('with the district\'s own switches, every callable behind one gets past it 
     // (Two are for the root administrator alone, and say so to this teacher.)
     assert.ok(result.touches > 0 || ['invalid-argument', 'permission-denied'].includes(result.error.code), `${name} went on to its own work (${result.error.message})`);
   }
+  // The wrapper asked for the callers' own records (switch on as shipped), through the reader above.
+  assert.ok(accountRecordReads.includes(`teacherDirectory/${TEACHER}`), 'the teacher\'s staff record');
+  assert.ok(accountRecordReads.includes('grades/u-ada'), 'the student\'s roster row');
 });
 
 test('with its switch off, every callable refuses a signed-in caller before the database is touched', async () => {
   for (const { feature, name } of callables) {
+    districtsAsked.length = 0;
     const result = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
+    // One read of the named records' districts at the callables asked of everyone (R2 on); not one anywhere else.
+    const asked = districtTenancy().requestDistrictFromAccount && ASKED_OF_EVERYONE.includes(name) ? [recordsNamed(DATA)] : [];
+    assert.deepEqual(districtsAsked, asked, `${name}: the districts asked for before its switch`);
     assert.equal(result.error?.code, 'failed-precondition', `${name} (${feature}): ${result.error?.message}`);
     assert.equal(result.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
     assert.equal(result.error.constructor.name, 'HttpsError', `${name} answers as a callable does`);
@@ -234,6 +279,24 @@ test('a scheduled job behind a switch does nothing when it is off, and its work 
     assert.ok(on.touches > 0, `${name} does its work for the current district`);
     assert.equal(on.error?.message, REACHED, name);
   }
+  // What release R7 changed here, measured: a job told no list asks the district records which districts to run
+  // for BEFORE its pass, so before its feature switch is asked. With its switch off it still ends quietly and its
+  // own work touches nothing; the wrapper's read of the records is made all the same.
+  for (const { feature, name } of scheduled) {
+    districtRecordReads.count = 0;
+    const off = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() })));
+    assert.deepEqual([off.error, off.touches], [null, 0], name);
+    assert.ok(districtRecordReads.count >= 1, `${name}: as shipped (R7) the district records are read before the pass`);
+    // R7's undo (the switch stood in as off, by name): no read of the records at all, as before R7.
+    const restore = standInOver({ knownDistrictsFromRecords: false });
+    try {
+      districtRecordReads.count = 0;
+      const before = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() })));
+      assert.deepEqual([before.error, before.touches, districtRecordReads.count], [null, 0, 0], `${name}, with R7 off`);
+    } finally {
+      restore();
+    }
+  }
 });
 
 // WHOSE SWITCHES: THE CALLER'S DISTRICT'S (priorities item 29).
@@ -258,6 +321,21 @@ test('the check answers a caller of the current district the same with the claim
   }
 });
 
+test('as shipped (release R5, claimRequired on): the check answers a caller who carries the claim as before, and refuses one with no claim outside any request', () => {
+  const restore = standInOver({ claimRequired: true });
+  try {
+    for (const feature of DISTRICT_FEATURE_IDS) {
+      const expected = currentDistrictFeatures()[feature] === true;
+      assert.equal(districtFeatureEnabled(feature, withClaim(teacherAuth, CURRENT)), expected, `${feature}, claimed`);
+      // No claim, and no request to say the district (a callable's wrapper reads the caller's own record; a job runs
+      // inside its district's pass): there is nothing to decide from.
+      for (const auth of [teacherAuth, null]) {
+        assert.throws(() => districtFeatureEnabled(feature, auth), (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied' && error.message === NOT_ASSIGNED, feature);
+      }
+    }
+  } finally { restore(); }
+});
+
 test('a sign-in that names a district the platform does not have is refused, and never read as the current district', async () => {
   for (const claim of ['tx-nowhere', '', 7, {}, ['x'], `${CURRENT} `, CURRENT.toUpperCase()]) {
     const refusedAs = (run) => assert.throws(run, (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied' && error.message === NOT_ASSIGNED, `claim ${JSON.stringify(claim)}`);
@@ -268,6 +346,33 @@ test('a sign-in that names a district the platform does not have is refused, and
   }
   // An unknown feature is still a programming error, whoever asks.
   assert.throws(() => districtFeatureEnabled('gradbookSync', withClaim(teacherAuth, CURRENT)), /Unknown feature switch/);
+});
+
+test('a switch only the server reads is off for the current district; its callables refuse until the district\'s profile turns it on, and ask whose district it is first', async () => {
+  assert.ok(serverOnlyCallables.length >= 1, 'startLessonImport is behind aiLessonImport');
+  assert.equal(resolveDistrictProfile().features.aiLessonImport, false, 'the current district (tx-desoto) has it off');
+  for (const { feature, name } of serverOnlyCallables) {
+    assert.equal(districtFeatureEnabled(feature), false, `${feature} is off for the current district`);
+    // Off (the district's own switches): refused with the district's words, before the database is touched.
+    const off = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
+    assert.equal(off.error?.code, 'failed-precondition', `${name}: ${off.error?.message}`);
+    assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+    assert.deepEqual(off.error.details, { districtFeatureOff: feature }, name);
+    assert.equal(off.touches, 0, `${name} read or wrote before it checked its switch`);
+    // On (a profile that says true): the callable goes on to its own work, which the refusing database then stops.
+    const on = await withSwitches({ [feature]: true }, () => outcome(() => backend[name].run({ auth: authFor(name), data: { ...DATA, course: 'algebra1', kind: 'classwork', contentType: 'application/pdf', sizeBytes: 1000, fileName: 'a.pdf' } })));
+    assert.notEqual(on.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+    assert.ok(on.touches > 0, `${name} went on to its own work (${on.error?.message})`);
+    // Who you are comes first: a stranger's sign-in is refused as not assigned, switch on or off.
+    for (const switches of [null, { [feature]: true }]) {
+      const stranger = await withSwitches(switches, () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), 'tx-nowhere'), data: DATA })));
+      assert.equal(stranger.error?.message, NOT_ASSIGNED, name);
+      assert.equal(stranger.touches, 0, name);
+    }
+    // Not signed in is told to sign in; a student is the wrong role: both before the switch.
+    assert.equal((await outcome(() => backend[name].run({ auth: null, data: DATA }))).error?.code, 'unauthenticated', name);
+    assert.equal((await outcome(() => backend[name].run({ auth: studentAuth, data: DATA }))).error?.code, 'permission-denied', name);
+  }
 });
 
 test('every callable behind a switch asks for its caller\'s district: a stranger\'s sign-in is refused before the database is touched, a claimed one goes on', async () => {

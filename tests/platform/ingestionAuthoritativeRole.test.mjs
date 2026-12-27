@@ -45,7 +45,7 @@ const envelopeFor = (question, { activityRole, value = '3', actionId = 'act-1', 
     capturedAt: CAPTURED_AT,
     previousTotalAttempts,
     record: { status: 'incorrect', attemptCount: 1, totalAttempts: 1, partialCredit: 0 },
-    response: { kind: 'multiAnswer', fields: [{ id: 'x', value }] },
+    response: { kind: 'fields', type: 'multiAnswer', value: '', fields: [{ id: 'x', value }] },
     capturedSectionAccess,
   }))
 );

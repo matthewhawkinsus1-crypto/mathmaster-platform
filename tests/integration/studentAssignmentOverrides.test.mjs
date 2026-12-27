@@ -36,6 +36,7 @@
 // with its absence details (that suite counts those); that path reuses the
 // #415 planner and is pinned in the unit suite.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -75,16 +76,26 @@ import {
   planStudentDolGrant,
   runStudentControlsCalls,
 } from '../../src/platform/assessment/dolAttemptGrantClient.js';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const require = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
 const { ADMIN_AUDIT_COLLECTION } = require(path.join(repo, 'functions/lib/auth.js'));
 const { FieldValue } = require(path.join(repo, 'functions/node_modules/firebase-admin')).firestore;
 
 const P = 'sao-';
-const TEACHER_A = 'sao.teacher.a@desotoisd.org';
-const TEACHER_B = 'sao.teacher.b@desotoisd.org';
+const TEACHER_A = 'sao.teacher.a@example.com';
+const TEACHER_B = 'sao.teacher.b@example.com';
 const CLASS_A = `${P}class-a`;
 const CLASS_B = `${P}class-b`;
 const S1 = `${P}s1`; // gets an attendance extension
@@ -216,8 +227,9 @@ const teardown = async () => {
 
 before(async () => {
   await teardown();
-  await db.collection('classes').doc(CLASS_A).set({ name: 'SAO Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
-  await db.collection('classes').doc(CLASS_B).set({ name: 'SAO Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS_A).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(CLASS_B).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
   for (const [id, classId, teacher] of [[S1, CLASS_A, TEACHER_A], [S2, CLASS_A, TEACHER_A], [S3, CLASS_B, TEACHER_B]]) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('grades').doc(id).set({
@@ -229,8 +241,9 @@ before(async () => {
   await db.collection('assignments').doc(CLOSED).set(closedAssignment());
   await db.collection('assignments').doc(OPEN).set(openAssignment());
   const roster = db.batch();
-  roster.set(db.collection('classes').doc(CLASS_DOL), { name: 'SAO DOL', period: 'Period 3', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
-  roster.set(db.collection('classes').doc(CLASS_DOL_2), { name: 'SAO DOL 2', period: 'Period 4', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  roster.set(db.collection('classes').doc(CLASS_DOL), { [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO DOL', period: 'Period 3', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+  roster.set(db.collection('classes').doc(CLASS_DOL_2), { [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO DOL 2', period: 'Period 4', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
   [...DOL_ROSTER, ...DOL_ROSTER_2].forEach(({ id, classId }) => roster.set(db.collection('grades').doc(id), {
     displayName: id, classId, classPeriod: classId === CLASS_DOL ? 'Period 3' : 'Period 4',
     assignedTeacherEmail: TEACHER_A, status: 'active', gradesByAssignment: {},
@@ -415,11 +428,17 @@ test('9. a forged payload cannot claim a later deadline, a reopen, an excusal, e
   assert.equal(legacy.disposition, 'permanently-invalid');
 });
 
-test('11. work captured before the class closed and delivered late still counts', async () => {
+test('11. work captured before the class closed and delivered late still counts, once the teacher says so', async () => {
   // Captured in the late window (between due and the class final), delivered now.
   const capturedAt = NOW - 1.5 * DAY;
   const [receipt] = await ingest(S2, [envelope({ actionId: `${P}s2-offline`, assignmentId: CLOSED, questionIndex: 1, value: 'x+5', capturedAt })]);
-  assert.equal(receipt.disposition, 'accepted', JSON.stringify(receipt));
+  assert.equal(receipt.disposition, 'held-for-teacher', JSON.stringify(receipt));
+  assert.equal((await readRecord(S2, CLOSED, 1)).status, undefined, 'nothing is recorded until the teacher decides');
+  const review = (data) => fns.reviewLateAnswers.run(teacherRequest({ classIds: [CLASS_A], ...data }, TEACHER_A));
+  const waiting = (await review({ action: 'list' })).answers;
+  assert.deepEqual(waiting.map((entry) => entry.studentId), [S2]);
+  const decided = await review({ action: 'decide', receiptIds: [waiting[0].receiptId], count: true });
+  assert.equal(decided.results?.[0]?.disposition, 'accepted', JSON.stringify(decided));
   assert.equal((await readRecord(S2, CLOSED, 1)).status, 'correct');
 });
 
@@ -1309,7 +1328,7 @@ test('a class move re-authorizes the record for the new teacher and keeps the or
   await fns.setStudentClass.run(rootRequest({ studentId: moved, classId: CLASS_A }));
   const record = await readOverride(moved, CLOSED);
   assert.equal(record.classId, CLASS_A);
-  assert.deepEqual([...record.authorizedTeacherEmails].sort(), [TEACHER_A, TEACHER_B].sort());
+  assert.deepEqual(record.authorizedTeacherEmails, [TEACHER_A], 'the teacher they have now, not the one they left');
   assert.equal(record.originTeacherEmail, TEACHER_B);
 });
 

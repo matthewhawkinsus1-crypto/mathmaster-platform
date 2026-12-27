@@ -18,6 +18,13 @@ import { MASTERY_HISTORY_COLLECTION, buildMasteryHistoryDocument } from '../../f
 import { classifyMasteryStatus } from '../../functions/shared/masteryRule.mjs';
 import { accountId } from '../../functions/shared/classPoints.mjs';
 import { region } from './helpers/sourceContract.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 /*
  * "A skill reached Mastered" is paid from Job D's mastered-at data:
@@ -54,6 +61,11 @@ const weekAt = (index) => GROWTH_REWARDS_START_MS + DAY + index * 7 * DAY;
 class Ref {
   constructor(db, collection, id) { Object.assign(this, { db, collection, id }); }
 
+  // As a real DocumentReference: 'collection/id', which the district stamp reads.
+  get path() { return `${this.collection}/${this.id}`; }
+
+  get parent() { return this.db.collection(this.collection); }
+
   async get() { return this.db.read(this.collection, this.id); }
 }
 
@@ -61,6 +73,11 @@ class Query {
   constructor(db, collection, { filters = [], limitCount = null, after = null } = {}) {
     Object.assign(this, { db, collection, filters, limitCount, after });
   }
+
+  // As a real CollectionReference: its name is its path.
+  get id() { return this.collection; }
+
+  get path() { return this.collection; }
 
   with(changes) { return new Query(this.db, this.collection, { ...this, ...changes }); }
 
