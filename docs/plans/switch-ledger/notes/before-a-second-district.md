@@ -16,3 +16,14 @@ answer that is not in the list, with nothing written. The list reads one more fi
 
 Tests: `tests/integration/callableBoundaries/lateArrivals.test.mjs`, two cases (the name on the roster row; the name
 on the receipt), each ending with the label put back and the administrator deciding as before.
+
+## b. A save for all of a teacher's classes (`teachingSettings`)
+
+A save "for all my classes" is judged against each class the teacher is the teacher of record of, so that none is
+left with no sections. A class that names another district than the request's is not among them
+(`functions/shared/teachingSettingsStore.mjs` `classOfAnotherDistrict`); one that names none, or the request's, is
+judged as before. No query changes and no index is needed. The lines under a settings record (`changes`) carry no
+district of their own, as no record under a parent does: they are their parent's.
+
+Test: `tests/platform/teachingSettingsStore.test.mjs`, one case (another district's class is not in the way; a
+class naming the request's district, or none, is).

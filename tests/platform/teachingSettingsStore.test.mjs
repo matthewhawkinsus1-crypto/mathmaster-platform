@@ -160,6 +160,21 @@ test('a save that would leave any class with no sections is refused, and names t
   await assert.rejects(undoTeachingSettings(db, { level: 'class', classId: 'c1', changeId: quiz.changeId, teacher: ME, nowMs: NOW }), refused('failed-precondition', /^Algebra, Period 2 would have no sections/));
 });
 
+test('a class of the teacher\'s that names another district is not in the way of a save for all classes; one that names the request\'s, or none, is', async () => {
+  const OTHERS_OFF = { warmupOn: false, practiceOn: false, dolOn: false };
+  const forAll = (db) => saveTeachingSettings(db, { level: 'teacher', values: OTHERS_OFF, baseRevision: 0, teacher: ME, nowMs: NOW });
+  const withClass = async (district) => {
+    const db = await world();
+    await db.doc('classes/far').set({ teacherOfRecord: 'rowan.teacher@example.test', status: 'active', name: 'Geometry, Period 5', ...(district === undefined ? {} : { district }) });
+    await db.doc('classTeachingSettings/far').set({ values: { classworkOn: false }, revision: 1 });
+    return db;
+  };
+  assert.equal((await forAll(await withClass('another-district-entirely'))).outcome, 'saved');
+  for (const district of [undefined, resolveDistrictProfile().id]) {
+    await assert.rejects(forAll(await withClass(district)), refused('failed-precondition', /^Geometry, Period 5 would have no sections in a new lesson/));
+  }
+});
+
 test('a class that came with no section left can still be changed, and does not stop its new teacher', async () => {
   const db = await world();
   await db.doc('classTeachingSettings/c1').set({ values: { warmupOn: false, classworkOn: false, practiceOn: false, dolOn: false }, revision: 1 });
