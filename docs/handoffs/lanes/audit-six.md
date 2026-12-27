@@ -21,6 +21,32 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## Approved work of 23 and 24 December, cut again (polish fixes lane, 27 December)
+
+`claude/lane-polish-fixes` at `2b60f7cd266f`, `slice-patches/december-24/`, on main `7205e19b49f0`. **TAKE all five. Nothing owed.**
+
+| Patch | sha256, tree | Owner's yes | Verdict |
+|---|---|---|---|
+| Typed sets and bars, #970 | `105c3b8b5235`, `e7658d15ccbc` | Q340, Q400 | **TAKE** |
+| State test words, #971 | `77c68f029824`, `9fc7725e7a2d` | Q353, Q381 | **TAKE** |
+| Shorter hints, #972 | `6c269775ed64`, `1a1161e35ba5` | Q354, Q393 | **TAKE** |
+| Accessibility gaps, #947 | `fc7289bc4e92`, `14f1e5c1881e` | Q287 | **TAKE** |
+| Server: a lab is named by its lesson, #987, alone on main | `622cde434684`, `286330690c03` | Q431 | **TAKE.** Its functions release is a separate yes, after the count script has run |
+
+- **Same as approved:** every hash and tree is as stated. Outside the ledger, each patch has the lines of its pull request, but for the four points below. I read each yes in the owner's decisions.
+- **The combining test (a):** it asks for the button's new spoken name, "Combine with another account: " and the student. It still needs a name after the colon, so it is no looser.
+- **The two state test sentences (b):** word for word the same; main had moved them to `texasStandardFacts.mjs`.
+- **The saved hints (c):** 75 lines differ and every one is a hint. The test that compares them with what the site deals passes.
+- **The left-out line of #947 (d):** main already stops that mark, and `marksStopBlinking` finds no other that pulses without end.
+- **Tests:** on the four, 13,064 near tests; on #987, 6,417. In each, 1 fails, only because my install lacks one AI package. The lab emulator tests pass, 16 of 16, and the isolation suite, 5 of 5. Ledger is clean at every step.
+- **Browser checks on the four, all clean:** combining accounts, the accessibility gaps, the notes PDF, typing on a real keyboard, the test-style screen.
+- **Faults planted:** six, all caught. One in the set typing (`{x|x|, 2}`) is caught only by the real keyboard check, not by a unit test.
+- **On the joined merges (`26c1c1a7f`):** two ledger record files clash, no code (`SignInAccess.jsx.json` and `mathPathFunctions.js.json`): keep both sides' records. The ledger is then clean, and none of 2,990 near tests fails.
+
+**Raised:** no test holds #971's new words.
+
+**Not run:** the full suites, the nightly operand race, and the other browser jobs.
+
 ## The next merges, joined: #1019, #1020, #1018, R2 and #1021 (27 December)
 
 `claude/lane-after-release-set` at `26c1c1a7f` (tree `9b2c49740650`), on main `7205e19b49f0`; R2 at `4e2e566c7`. Only the hand-mended lines and the joined behaviour were read.
