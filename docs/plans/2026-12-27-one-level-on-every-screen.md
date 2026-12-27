@@ -296,7 +296,7 @@ Compressed, with the switch off, against the fourth set alone. With every patch 
 
 ## Checks
 
-- **Q634:** 1,740 related tests and the My Math Path emulator journey pass. The full platform run on `c53c5e84909f` is going.
+- **Q634:** 1,740 related tests and the My Math Path emulator journey pass. **The full platform run** on `c53c5e84909f`: 24,950 tests, 24,948 pass, 2 skipped, none fail. Audit eight has read it: TAKE. Release it by Saturday 9 January, with the pair.
 - **The full runs named below** were on the cut before Q628's sentence went into `EV-2`. After it, the 38 tests of the levels pass.
 
 - New tests: 1 for the records, 2 for the planner, 14 for `EV-2`, 7 for the rule, 15 for Q613 and Q619, 10 for the levels filling in. The switch ledger is complete after every patch.
