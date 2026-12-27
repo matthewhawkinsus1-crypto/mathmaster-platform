@@ -30,6 +30,30 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## District R3 and R4, joined on next main: TAKE both
+
+Branch `claude/lane-district-r3-r4-join`, on `3e95be0f4`. This replaces the R4 verdict further down: what it owed is done.
+
+**R3, the browser writes its district, `6a4b21a32`: TAKE.**
+
+- **Whoever saves the day before still can.** The lane's test saves into all 17 collections with R3 off and on, over every kind of label: 216 saves were accepted before, and all still are. It fails when I take the new empty-label condition out of the rules.
+- **That condition is written once,** in `browserDistrictKeyAllowed`, and holds only while the rules do not yet check districts. R3 and R4 change no rule and no server code themselves.
+- **The browser sends only the district on the person's own sign-in,** or none. The one save now refused is over a record that already names some other district, or whose label is not text.
+- **One line to add to its release step:** on the day, readiness line 3 shows no record of those two kinds. The server's own stamp never writes one, so the answer should be none, but nobody has to assume it.
+
+**R4, the lists ask by district, `6506abec7`: TAKE.** Merge it only when it is about to be released, because from then on every release from main turns it on.
+
+- **What it hides is exactly the named list:** in seven lists, a record with no label or an empty one. A sign-in with no district loses nothing.
+- **The count that holds the release sees all of it:** no label, an empty one, one that is not text, and a district with no record each make line 3 NOT READY.
+- **My two earlier points are done.** The browser journey passes with R2 underneath, 64 checks, and now runs in CI. The release steps ask for the count on the day, after the release, and the next day.
+- **The sweep test has one gap, to mend when convenient.** A list that starts using the shared helper is caught, and so is a brand-new list. An existing list with `where('district', '==', …)` written in by hand is not: both checks stay green. No list does that today. In `r4HidesByName.test.mjs`, count that form as well as `callerDistrictWhere`.
+
+**Tabs left open from before each release** keep working. The older browser code, with both switches off, passes the student's lesson journey on R4's rules and server.
+
+**Before R4's release:** both indexes finished building. Without them a student's sign-in read fails, not only a list.
+
+**Ran:** the ledger for R3 and R4, from main and one on the other, 0; lint on both, 0; 2,391 related unit tests and 76 rules tests, no failure; four journeys with real rules and server functions, one of them again with both switches off; three journeys on the fake school; nine faults planted, eight caught (the ninth is the gap above); three builds. First load, compressed: R3 adds 543 bytes to a student's Home and 606 to a teacher's; R4 adds 193 and 174. **Not run:** the full suites, which the lane is running, and the other two real-rules journeys. The indexes were read, not tried: the emulator does not check them.
+
 ## Teacher settings, one series for the pull request, on the joined next main: TAKE
 
 Folder `teacher-settings-on-next-main`, 01 to 06, on `26c1c1a7f`. All six sha256 values match its README, and the tree at the end is `a0937ba79950`. Nothing owed.
