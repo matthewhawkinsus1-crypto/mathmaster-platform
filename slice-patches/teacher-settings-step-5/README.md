@@ -21,7 +21,7 @@ The page: `docs/handoffs/lanes/teacher-settings-step-5.md`. Everything is behind
 | Full platform suite, in 16 shards | not in yet (SUITE5) |
 | Emulator: Live Challenge finish, grade authority, stored grade records | 859, 14 and 35 pass, 0 fail |
 | Emulator: the record's district, callable boundaries, Classroom returns | 15, 153 and 6 pass, 0 fail |
-| Emulator: callable isolation, student deletion | not in yet (EMU5) |
+| Emulator: callable isolation, student deletion | 5 and 78 pass, 0 fail |
 | Browser walk, switched on: laptop and phone, axe and sideways scroll | 22 of 22 (run before the last recut, and before one heading was reworded and the boxes lined up) |
 | Broken on purpose | 5 of 5 caught |
 | Switch ledger; lint | 0; no error |

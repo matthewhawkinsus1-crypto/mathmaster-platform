@@ -19,9 +19,9 @@ With both live, a co-teacher who is not the class's teacher of record can no lon
 | Check | Result |
 |---|---|
 | Full platform suite, in 16 shards | not in yet (SUITE15) |
-| Emulator: rules | not in yet (RULES15) |
-| Emulator: district settings read, and settings copy | not in yet (SET15) |
-| Emulator: callable isolation, callable boundaries | not in yet (CALL15) |
+| Emulator: rules | 497 pass, 0 fail |
+| Emulator: district settings read, and settings copy | 9 and 9 pass, 0 fail |
+| Emulator: callable isolation, callable boundaries | 5 and 153 pass, 0 fail |
 | Browser walk, switched on: laptop and phone | 8 of 8 (the last recut changed only step 2's own files) |
 | Broken on purpose | 5 of 5 caught |
 | Switch ledger; lint | 0; no error |
