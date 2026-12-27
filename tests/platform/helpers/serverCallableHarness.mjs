@@ -34,6 +34,8 @@ const {
   studentRecordFromClass, studentDistrictFromClassOn,
 } = require('../../../functions/lib/districtSignIn.js');
 const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
+const { inAnotherDistrictFor } = require('../../../functions/lib/districtRead.js');
+const { standInDistrictsReaderForTest } = require('../../../functions/lib/administratorDistrict.js');
 const accessMoves = require('../../../functions/lib/accessMoves.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
@@ -393,6 +395,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     studentRecordFromClass,
     studentDistrictFromClassOn,
     listingDistrictFor,
+    inAnotherDistrictFor,
     HttpsError,
     authLib,
     districtStampFor,
@@ -457,6 +460,12 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     const stored = db?.docsOf?.(collection)?.get(id);
     return stored === undefined ? null : structuredClone(stored);
   });
+  // The district of each record an administrator's request names (functions/lib/administratorDistrict.js): with R2 on the
+  // wrapper reads it before the handler runs. From this database too, and not counted, for the same reason.
+  const restoreDistrictsReader = standInDistrictsReaderForTest(async (places) => places.map((place) => {
+    const [collection, id] = place.split('/');
+    return db?.docsOf?.(collection)?.get(id)?.district;
+  }));
   try {
     return await factory(...Object.values(collaborators))(request);
   } catch (error) {
@@ -465,6 +474,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     }
     throw error;
   } finally {
+    restoreDistrictsReader();
     restoreAnchorReader();
     restoreAccountReader();
   }

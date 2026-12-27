@@ -43,6 +43,8 @@ const logger = require("firebase-functions/logger");
 const { HttpsError } = require("firebase-functions/v2/https");
 const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
 
+const { isHeldToItsDistrict, refuseAnotherDistrictsRecords } = require("./administratorDistrict");
+
 const DISTRICT_FIELD = "district";
 let platformRolesModule = null;
 const loadPlatformRoles = async () => {
@@ -164,6 +166,11 @@ function withCallerDistrict(name, handler) {
     // its label names when the platform does not know it, refused when its record says it is not active.
     if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(district ?? labelOf(request?.auth))) {
       throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
+    }
+    // The administrator (and anyone at the callables in ASKED_OF_EVERYONE) names records of its own district only (Q40; functions/lib/administratorDistrict.js). With
+    // requestDistrictFromAccount off, and for anyone else: no read, no await.
+    if (loaded.districtTenancy().requestDistrictFromAccount && district && isHeldToItsDistrict(name, request?.auth)) {
+      await refuseAnotherDistrictsRecords({ data: request.data, district });
     }
     // A district refusal from a writer that stamps without going through districtStampFor (the shared
     // stores call districtStamper() themselves) reaches the browser as the refusal it is, not as a bare

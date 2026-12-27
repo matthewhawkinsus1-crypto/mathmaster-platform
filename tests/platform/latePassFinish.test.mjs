@@ -39,6 +39,7 @@ import { finishLatePassErrorMessage } from '../../src/platform/rewards/latePassC
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { districtTenancy } from '../../functions/shared/districtTenancy.mjs';
 
 const require = createRequire(import.meta.url);
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -121,6 +122,11 @@ test('off: the callable refuses every caller before anything is read: student, t
   // rather than failing (a failed read is refused 'unavailable' at the wrapper). The handler itself reads nothing.
   const { standInAccountRecordReaderForTest } = require('../../functions/lib/districtRequest.js');
   const restore = standInAccountRecordReaderForTest(async () => null);
+  // R2 on, and an administrator: the wrapper asks the district of the assignment named, that field alone, and nothing
+  // more. Of everyone else it asks nothing.
+  const { standInDistrictsReaderForTest } = require('../../functions/lib/administratorDistrict.js');
+  const asked = [];
+  const restoreDistricts = standInDistrictsReaderForTest(async (places) => { asked.push(places); return places.map(() => undefined); });
   try {
     const callers = [
       { auth: { uid: 'u1', token: { role: 'student', studentId: 's1', email: 's1@school.org', email_verified: true } } },
@@ -129,11 +135,14 @@ test('off: the callable refuses every caller before anything is read: student, t
       {},
     ];
     for (const caller of callers) {
+      asked.length = 0;
       // eslint-disable-next-line no-await-in-loop
       await assert.rejects(functions.finishLatePass.run({ ...caller, data: { assignmentId: 'a1' } }),
         (error) => error.code === 'failed-precondition' && error.details?.reason === 'switched-off');
+      assert.deepEqual(asked, districtTenancy().requestDistrictFromAccount && caller.auth?.token.admin ? [['assignments/a1']] : [], caller.auth?.uid ?? 'nobody');
     }
   } finally {
+    restoreDistricts();
     restore();
   }
 });
