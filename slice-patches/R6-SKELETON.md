@@ -1,0 +1,191 @@
+# R6, each nightly job stays in its own district: the prompt for the owner's terminal
+
+> **SKELETON, not a page to paste.** Written on 27 December from the last-three-switches lane's branch (its commit `4fceb776818a` with the three patches after it, up to `30b90c2212a5`; audit four: take). Every `<…>` is a blank, filled in when the commit is on `main`. A line that starts with **CHECK** is for the integrator or this lane and goes out before the owner sees the page. The lines that say STOP stay.
+
+> **Tried on 27 December** on that commit, on the test emulators with made-up records and a made-up administrator: step 2's report, READY with everything in order; NOT READY with one record without a label. The functions' definitions were compared with R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+
+**This page is not a yes.** It releases R6, the switch `scopeJobWalks`, on its own typed yes. It writes no record. Not run by anybody yet.
+
+The order of the last three is **R6, then R5, then R7**. **CHECK, the integrator:** before or after the rules' switch, `<WHICH>`.
+
+## For the owner: what changes
+
+- Some work is done by jobs that nobody starts: turning in typed answers at the due time, closing live rounds, sending grades to Classroom again. From now on each job looks only at records with your district's label.
+- With every record labelled, nobody sees a difference.
+- **What goes wrong if something was missed:** a record with no label is found by no job. A typed answer would not be turned in by itself. Nothing is deleted.
+
+## What the integrator fills in
+
+| | |
+|---|---|
+| Live before it | `<COMMIT_BEFORE_R6>`: the release before it (R4, or `main` as it is then) |
+| The commit to release | `<R6_COMMIT>` |
+| Its tree | in the lane it starts `5322817728c4`. **CHECK:** on `main` it will be another one if anything else was merged before it (the mended readiness line 6 will be); then this page is measured again |
+| Pull requests, in order | `<R6_PULL_REQUESTS>` |
+| Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), and `functions/lib/districtRequest.js`, which changes only what R7 turns on later |
+| Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
+| What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
+| The owner's yes | `<NUMBER>` |
+
+---
+
+You are helping me, the owner of MathMaster, in my own terminal, on the LIVE project.
+
+## Rules
+
+- One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
+- Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
+- Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`. **The rules never go out alone by hand.**
+- **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
+- No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
+- **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
+- Not in this prompt, each its own yes: every other release, the switch of the two-district rules, a second district, `refuseInactiveDistrict`, `OWN_SETTINGS`, any other switch.
+- The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
+- Never print a student's or a teacher's name, an account's address or the project's id in a public place.
+- My computer stays on, awake and online.
+
+## 1. Look (reads only)
+
+Ask me to confirm, and wait: the page before this one says yes to all its points; no class is running; nobody merges to `main`.
+
+```
+mkdir -m 700 ~/mathmaster-r6
+command -v gcloud ; command -v node ; node --version
+env | grep -E 'EMULATOR|MATHMASTER_|FIREBASE_'
+```
+
+Expect a path for each, Node 22, and **nothing** from `env`. Write `~/mathmaster-r6/names.sh`; GCLOUD_DIR is the folder of the path `gcloud` printed. Do not add a `umask`.
+
+```
+export PATH="GCLOUD_DIR:$PATH"
+export NOTES="$HOME/mathmaster-r6"
+export CHECKOUT="$HOME/mathmaster-platform"
+export OLD='<COMMIT_BEFORE_R6>'
+export NEW='<R6_COMMIT>'
+export DISTRICT=tx-desoto
+cd "$CHECKOUT" || return 1
+export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
+[ "${#OLD}" = 40 ] && [ "${#NEW}" = 40 ] && [ -n "$LIVE" ] || { echo "STOP: a name is missing"; return 1; }
+command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
+[ -z "$(env | grep -E '^MATHMASTER_|EMULATOR|^FIREBASE_')" ] || { echo "STOP: a variable is set that must not be"; return 1; }
+```
+
+**Every command below starts with `. ~/mathmaster-r6/names.sh &&`.** If it says STOP, stop.
+
+```
+. ~/mathmaster-r6/names.sh && git status --porcelain --untracked-files=no && git fetch origin && git checkout main && git pull --ff-only origin main
+. ~/mathmaster-r6/names.sh && git rev-parse HEAD origin/main 'HEAD^{tree}' && echo "$NEW"
+. ~/mathmaster-r6/names.sh && git log --first-parent --reverse --format='%h %s' "$OLD..HEAD"
+. ~/mathmaster-r6/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
+. ~/mathmaster-r6/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|OWN_SETTINGS|LESSON_RULES|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
+. ~/mathmaster-r6/names.sh && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
+. ~/mathmaster-r6/names.sh && npx firebase login:list
+. ~/mathmaster-r6/names.sh && node scripts/release-firebase.mjs --whats-live
+. ~/mathmaster-r6/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
+```
+
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `5322817728c4`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<COMMIT_BEFORE_R6>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+
+## 2. Is everything ready? (reads only)
+
+```
+. ~/mathmaster-r6/names.sh && gcloud firestore indexes composite list --database='(default)' --project "$LIVE" --format=json > "$NOTES/indexes.json"
+. ~/mathmaster-r6/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect scopeJobWalks=true --json > "$NOTES/ready.json" ; echo "exit $?"
+. ~/mathmaster-r6/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));for(const l of r.lines.filter((l)=>l.status==="not ready"||[1,2,6,7,8,9,10,11,21,23,24,25].includes(l.number)))console.log(l.number,l.status.toUpperCase(),l.topic,"|",l.why);console.log(r.checkedAt,r.ready?"READY":"NOT READY")'
+```
+
+| Line | Must read |
+|---|---|
+| 1, 2, 6 (both), 8, 21 | READY |
+| **3**, every kind | **READY.** One record without a label: STOP, label it first as on R4's page |
+| **9** | **READY** |
+| **10** | NOTED, with the words `every record in the collections the scheduled jobs walk carries an active district, exactly, or none`. This line never says READY. **NOT READY, or other words: STOP.** "Or none" is why line 3 counts too |
+| **11** | **READY** |
+| **25** | **READY**, `all 7 are in the project's list and built`. `not read`, missing or still being built: STOP; without its index a job fails at its first run |
+| 7 | as the integrator wrote: `<RULES SWITCH ON OR OFF>` |
+
+**STOP on anything else, and on any line that says NOT READY.** The report is good for today only.
+
+## 3. The plan, and my yes (reads only)
+
+```
+. ~/mathmaster-r6/names.sh && mv functions/deploy-provenance.json "$NOTES/old-functions.json"
+. ~/mathmaster-r6/names.sh && mv functions-path-admin/deploy-provenance.json "$NOTES/old-path-admin.json"
+```
+
+("No such file" is fine.)
+
+```
+. ~/mathmaster-r6/names.sh && git diff --stat "$OLD" HEAD -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json
+. ~/mathmaster-r6/names.sh && node scripts/functions-manifest.mjs --compare "$OLD"
+. ~/mathmaster-r6/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
+. ~/mathmaster-r6/names.sh && node scripts/release-firebase.mjs --only indexes,functions,path-admin,rules,hosting | tee "$NOTES/plan.txt"
+```
+
+Expect: only the changed files of the table; `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `indexes,functions,path-admin,rules,hosting`; at the end `Plan only.` **STOP on any difference, and if `database` is named.**
+
+STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
+
+`yes, release R6 (<NUMBER>), with every record labelled and the seven indexes READY`
+
+## 4. The release (this changes the live site)
+
+```
+. ~/mathmaster-r6/names.sh && tmux new-session -d -s release6 -c "$CHECKOUT" && tmux pipe-pane -t release6 "cat >> $NOTES/release.log"
+. ~/mathmaster-r6/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-start.txt"
+tmux send-keys -t release6 '. ~/mathmaster-r6/names.sh && node scripts/release-firebase.mjs --execute --only indexes,functions,path-admin,rules,hosting' Enter
+```
+
+It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts, and `Live site started cleanly.` or `Live-site check skipped: …` (then the private window below is that check). **STOP on `Live site did NOT start cleanly`.** Then:
+
+```
+. ~/mathmaster-r6/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-end.txt"
+. ~/mathmaster-r6/names.sh && node scripts/release-firebase.mjs --whats-live
+. ~/mathmaster-r6/names.sh && npm run verify:deployed-build ; echo "exit $?"
+. ~/mathmaster-r6/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | diff "$NOTES/jobs-before.txt" - && echo "JOBS SAME"
+```
+
+Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions verified` and `Browser access verified` above; exit 0; `JOBS SAME`. **If it stops part-way:**
+
+- It printed `Finish with:` → that command exactly, once, in the same session.
+- `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `indexes,functions,path-admin,rules,hosting`: for the rules `rules,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions and rules.
+- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
+- It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
+- `Provenance` refused because `main` moved → STOP. The integrator decides.
+
+## 5. The made-up class (`R2 check`)
+
+| | What I do | What I should see |
+|---|---|---|
+| 1 | I sign in with Google as the main administrator; a teacher signs in with Google; made-up student one by PIN; made-up student two with Google | Home, four times |
+| 2 | I assign a small lesson to `R2 check`, three questions answered by typing a number, due one hour from now, the box `Final late due date` empty. Write the minute down as DUE | Both students see it |
+| 3 | Before DUE each student types a number on one question, does **not** submit, waits until it is saved, and closes the window | Nothing more |
+| 4 | **Fifteen minutes after DUE** I look at both grades | Both answers were turned in by themselves and are graded. **This is the proof that the jobs still find their records** |
+
+**STOP on anything refused or missing.** Write the words and the time down.
+
+Then step 2's three commands once more, with `ready-after.json` in the place of `ready.json`. The same answers.
+
+**The way back:** on a new yes, a release of `<COMMIT_BEFORE_R6>` through the integrator. The jobs then look at every record again. No record was changed, so there is nothing to undo in the records.
+
+## When may the next R5 start?
+
+Show me the list, each with yes or no:
+
+1. The release is complete, and Hosting and Functions run the same commit.
+2. Step 5: every row is right, and the report after it too.
+3. `. ~/mathmaster-r6/names.sh && cp ~/mathmaster-r2/night.sh "$NOTES/" && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")"`, at least one hour after the release's end and fifteen minutes after DUE, shows no refusal and no error with words.
+4. Nobody reported that they cannot sign in, or that something is missing.
+5. The integrator has filled in the next page and said it is ready.
+
+The same day, when all five say yes.
+
+Report, then STOP:
+
+```
+Commit, tree, pull requests:              Switches as printed:
+Report before / after (READY, time):      Lines that were not READY:
+My yes, word for word, and its time:      Release: start, end UTC, last line:
+Rows of the made-up class:                The hour's log: refused / 403 / errors:
+When may the next start, 1 to 5:          Report files' names:
+```
