@@ -100,17 +100,18 @@ await step('Home', () => page.goto(PAGE, { waitUntil: 'load', timeout: 180000 })
   says: ['13 classes today', 'IN SESSION NOW', 'Bluebonnet · Algebra II, Period 3'], shot: '01-home',
 });
 await step('Classes', () => rail('Classes'), { says: ['Cedar Hollow', 'Stillwater', 'Bluebonnet', CLASS], shot: '02-classes' });
-await step('One class', () => page.getByText(CLASS, { exact: true }).first().click({ timeout: 20000 }), { says: ['22 students', 'Rewriting Square Roots'], shot: '03-class' });
-await step('Its gradebook', () => press(/View Full Gradebook/, false), { says: ['Gradebook and Evidence', 'IN PROGRESS'], shot: '04-grades' });
+const openClass = (name) => page.getByRole('main').getByText(name, { exact: true }).first().click({ timeout: 20000 });
+await step('The class that is meeting', () => openClass('Bluebonnet · Algebra II, Period 3'), { says: ['30 students', '3×3 Systems: Planes & Elimination'], never: [/STUDENTS ACTIVE NOW 0/], shot: '03-class' });
+await step('Another class\'s gradebook', async () => { await page.getByText('All Classes').first().click({ timeout: 20000 }); await openClass(CLASS); await press(/View Full Gradebook/, false); }, { says: ['Gradebook and Evidence', 'IN PROGRESS'], shot: '04-grades' });
 await step('A lesson that is over', async () => {
   const lessons = page.locator('select').filter({ has: page.locator('option', { hasText: 'Linear Inequalities' }) }).first();
   await lessons.selectOption({ index: await lessons.locator('option').evaluateAll((options) => options.findIndex((option) => /Linear Inequalities/.test(option.textContent))) });
 }, { says: ['Linear Inequalities', /Average \d\d%/], shot: '05-grades-lesson' });
-await step('Student Matrix', () => rail('TEKS & Mastery'), { says: ['22 students', 'Meets', 'Approaches', 'Masters'], shot: '06-teks-matrix' });
-await step('Item Analysis', () => tab('Item Analysis'), { says: ['Linear Functions: Four Representations', 'DOK'], shot: '07-teks-items' });
+await step('Student Matrix', () => rail('TEKS & Mastery'), { says: ['22 students', 'Meets', 'Approaches', 'Masters'], shot: '06-teks-matrix', at: () => page.getByText('Slide the table sideways').first() });
+await step('Item Analysis', () => tab('Item Analysis'), { says: ['Linear Functions: Four Representations', 'DOK'], shot: '07-teks-items', at: () => page.getByRole('button', { name: 'Item Analysis', exact: true }).first() });
 await step('Weekly Path', () => rail('Weekly Path'), { says: ['Weekly grade', 'Sessions per week'], shot: '08-weekly-path', at: () => page.getByText('This week', { exact: true }).first() });
 await step('Path content coverage', async () => { await press('Administration'); await tab('Path content coverage'); await settled(); await press('Algebra I'); }, {
-  says: ['My Math Path content coverage', /49/], shot: '09-coverage', at: () => page.getByText('My Math Path content coverage').first(),
+  says: ['My Math Path content coverage', /49/], shot: '09-coverage', at: () => page.getByText(/49/).last(),
 });
 await step('Accounts: teachers', async () => { await tab('Accounts & sign-in'); await page.getByText(DEMO_ADMINISTRATOR.email).nth(1).waitFor({ timeout: 30000 }); }, {
   says: ['240 students on the roster', ...DEMO_STAFF.map(({ email }) => email), /Not signed in|not signed in|never|Never/], shot: '10-teachers',
