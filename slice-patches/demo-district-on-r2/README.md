@@ -1,0 +1,16 @@
+# The demo's screens, on R2's final commit
+
+Six patches, applied in number order with `git apply --index` on `4e2e566c76c4888c1f1ff2a2b5dc40e14f474a95` (tree `f599d35b223c`). The tree afterwards is `701c998225a1580885a5fb12f4b2c0e4940b1489`.
+
+They are patches 6 to 11 of `slice-patches/demo-district/`, whose code did not change: only the ledger records around them moved. Patches 3, 4 and 5 are in the after-release set, so they are not repeated here.
+
+| File | Was patch | sha256 |
+|---|---|---|
+| `01-the-demos-own-screens.patch` | 6 | `177417b202d8a32e53a6fe5430f8230228881229784fe9afc2c431bd18653c45` |
+| `02-no-word-of-a-tool-the-demo-lacks.patch` | 7 | `d7ef9fa8afafe09c3728faba247cd3782810293dd8a16d34a6963cc45754795f` |
+| `03-no-word-of-them-on-a-teachers-screen.patch` | 8 | `3579be1518d806fa3828b50367a2ccb54439d10a527a53821e21b828e7733a7b` |
+| `04-the-last-three-sentences.patch` | 9 | `d6db132b3ee0694ad113f9f03505ec21d3d9af65ad8fb65109525bbf749eca2a` |
+| `05-a-limit-on-the-students-wait.patch` | 10 | `fb6319ff4061ec22a2f5fc5a82c097776d954714f8b447c9d53ed846b7b10e81` |
+| `06-the-second-student-keeps-the-page.patch` | 11 | `6b1c27f14eadac53e9274eb4f28678e94b5401fabcc84f247e565208e4ea5faa` |
+
+**With the after-release set** (`claude/lane-after-release-set`, `30a30e5c8`) merged on top, one file clashes, and it clashes with R2 alone too: `tests/platform/teachingSettingsStore.test.mjs`. Take R2's side, with the callables listed as `['teachingSettings', 'writeLessonRules']`. The tree is then `03773a7f516a0c7648ef3232283994938e64d641`.
