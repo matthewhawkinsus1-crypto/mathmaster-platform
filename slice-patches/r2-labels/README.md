@@ -1,10 +1,10 @@
 # A student with no teacher or no class, once a second district exists
 
-**For before the demo district's record. Not part of R2.** The patch applies on the R2 join, `7aaf620ee9d1`, and is not yet audited.
+**For before the demo district's record. Not part of R2.** The patch applies on the R2 join, `83efa68ee8c0`, and is not yet audited.
 
 | File | sha256 |
 |---|---|
-| `patch-1-a-label-settles-a-student-with-no-teacher.patch` | `3150fde561db58bbce943767b6edec59f1c0164bccdde88fbeff84b9da6f87d5` |
+| `patch-1-a-label-settles-a-student-with-no-teacher.patch` | `1f0416736b97e8cfe44e6af999d6fb57b79737885d08ff4a0453d89cf35e0a55` |
 
 ## Why
 
