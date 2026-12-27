@@ -295,6 +295,23 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The teacher's records read once, with the planner from the teacher kit, alone on main (`claude/lane-demo-school-administrator` at `e69e6ac5d`): TAKE, after one small recut
+
+Asked for by name. On main `7205e19b49f0`: `TEACHER-RECORDS-READ-ONCE` applies. `WEEKLY-PLANNER-FROM-TEACHER-KIT` stops on one file, the ledger's record of `teacherKit.js`: its patch carries a row that belongs to another patch of the fourth set (To review's own retests). With that row left out and the planner's own row kept, the tree is `bd73887123cb`, ledger 0, lint 0. No code is in question.
+
+**Does a teacher's screen ever show an old record? I found no case.** I ran the page's own roster code with the real Firestore library and the app's own kind of cache, shared between tabs, against the Firestore emulator. After every reading I compared what it handed the screens with the whole snapshot read afresh, as today's code does. After each reconnection, and at intervals, I also compared it with what the server held.
+
+- **Tried, in random order, from a second client and from the page itself:** answers, a changed class, a student moved to another teacher and back, removed and added again, fields deleted, six records at once, server times, writes the server refuses, the network lost and back, tabs opened and closed (the first one too), leaving the screens and returning. Both as an administrator (every record) and as a teacher (their own).
+- **Three runs of 170 steps for each of the two:** 970 readings compared, 0 differ; 175 comparisons with the server, 0 differ. 160 of the readings came from the cache and 400 held writes not yet confirmed.
+- **The check can fail:** with a fault planted (a change not yet confirmed is skipped), a run of 40 steps found 18 wrong readings and 3 screens left on old records.
+- **While the network is lost, a teacher sees the last records that arrived, as today.**
+
+**On the screens:** 13 teacher screens, with one student's scores changed and one student's class changed on each: the same words as main's.
+
+**Built files:** a student's Home 1,729 bytes fewer, a teacher's 411 more; inside the budget. **Ran:** 309 platform tests in 35 files, 0 fail.
+
+**Not run:** the whole platform suite, the real rules (mine let everything through but one marked write), detail records stored apart from the grades record (that code is unchanged), a real school's Wi-Fi.
+
 ### One level on every screen, cut again (`claude/lane-demo-school-administrator` at `3c18623a6`): four TAKE, the My Math Path rule CHANGES
 
 Seven patches on the fourth set (tree `88e52fb3442d`). All seven trees match the page, ending at `8b657feb10e0`. `EV-1` and `EV-1-VITE` are the ones audited before. Ledger 0 after each patch from `EV-1` on and after the first; lint 0. Every hunk that is new since the last cut read.
