@@ -13,7 +13,7 @@
 //     otherwise exactly as before;
 //   - nothing is written.
 
-import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
+import { noDistrictRecords, withSecondDistrict, withStaffDistricts } from './helpers/knownDistricts.mjs';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -234,7 +234,7 @@ test('with the district switch on: a stranger\'s sign-in is refused, and another
   // A class naming no district is hers while one district is known (another's still is not), and not once a second is.
   const { [DISTRICT_FIELD]: _label, ...unlabelled } = store.get('classes/ruiz-p1');
   store.set('classes/ruiz-p1', unlabelled);
-  const alone = await analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy });
+  const alone = await withStaffDistricts({ [RUIZ]: CURRENT }, () => analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy }));
   assert.deepEqual(alone.result?.classes.map(({ classId, students }) => [classId, students]), [['ruiz-p1', 4]]);
   const beside = await withSecondDistrict(() => analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy }));
   assert.equal(beside.error?.code, 'permission-denied');

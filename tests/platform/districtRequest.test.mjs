@@ -412,7 +412,9 @@ const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoring
   // (docs/plans/2026-12-11-jobs-walk-their-own-district.md).
   'functions/lib/jobWalkScope.js',
   // Wraps nothing: it asks the wrapper's rule for a student in no class, to stamp their question.
-  'functions/lib/creationStamp.js'];
+  'functions/lib/creationStamp.js',
+  // Wraps nothing: it asks the wrapper's kept staff records whose teacher a class with no district has.
+  'functions/lib/oneKnownDistrict.js'];
 
 test('APPLIED ONLY WHERE NAMED: the modules that require the wrapper are the named ones, and it installs no guard', () => {
   const found = [];

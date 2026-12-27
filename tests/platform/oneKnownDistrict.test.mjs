@@ -12,8 +12,12 @@ import { oneKnownDistrict, SECOND_DISTRICT, withActiveRecords, withSecondDistric
 
 const functionsRequire = createRequire(new URL('../../functions/package.json', import.meta.url));
 const logger = functionsRequire('firebase-functions/logger');
-const { classDocsOf, forgetUnlabelledClassesForTest, onlyKnownDistrict, standInProgramDistrictIdsForTest, unlabelledClassDistrict, unlabelledIsOf } = oneKnownDistrict;
+const { classDocsOf, forgetUnlabelledClassesForTest, onlyKnownDistrict, standInProgramDistrictIdsForTest, unlabelledClassDistrict, unlabelledClassIsOf } = oneKnownDistrict;
+const { standInRecordAnchorReaderForTest } = functionsRequire('./lib/districtRequest.js');
 const HERE = CURRENT_DISTRICT_ID;
+// The staff records: one teacher here, one of the second district.
+const STAFF = { 'teacherDirectory/teacher@school.example': { district: HERE }, 'teacherDirectory/okafor@elsewhere.example': { district: SECOND_DISTRICT } };
+standInRecordAnchorReaderForTest(async (place) => STAFF[place] ?? null);
 const WHERE = 'classes/c1';
 const switches = (extra = {}) => ({ ...tenancy, districtTenancy: () => ({ ...tenancy.districtTenancy(), ...extra }) });
 const alone = (run) => withActiveRecords([HERE], run);
@@ -29,8 +33,8 @@ const loggedBy = async (run) => {
   return lines;
 };
 /** A classes query over these labels, keeping what it was asked. */
-const query = (labels, asked = []) => {
-  const docs = Object.entries(labels).map(([id, district]) => ({ id, data: () => ({ name: `Period of ${id}`, teacherOfRecord: 'teacher@school.example', ...(district === undefined ? {} : { district }) }) }));
+const query = (labels, asked = [], teacherOfRecord = 'teacher@school.example') => {
+  const docs = Object.entries(labels).map(([id, district]) => ({ id, data: () => ({ name: `Period of ${id}`, teacherOfRecord, ...(district === undefined ? {} : { district }) }) }));
   const over = (kept) => ({ get: async () => ({ docs: kept }), where: (field, op, value) => { asked.push([field, op, value]); return over(kept.filter((doc) => doc.data()[field] === value)); } });
   return over(docs);
 };
@@ -88,10 +92,15 @@ test('a list: with one district known the classes naming none are on it, one nam
     assert.deepEqual(asked, [['district', '==', HERE]]);
     // Another district's caller never gains them.
     assert.deepEqual(idsOf(await alone(() => classDocsOf(query(LABELS), SECOND_DISTRICT))), ['other']);
-    assert.equal(await alone(() => unlabelledIsOf(HERE)), true);
-    for (const claimed of [SECOND_DISTRICT, '', null, undefined]) {
+    // A class of another district's teacher is on no list, as its students are refused at sign-in.
+    assert.deepEqual(idsOf(await alone(() => classDocsOf(query(LABELS, [], 'okafor@elsewhere.example'), HERE))), ['here']);
+    // One class, asked about by a check (goals).
+    const taughtBy = (teacherOfRecord, extra = {}) => ({ teacherOfRecord, ...extra });
+    assert.equal(await alone(() => unlabelledClassIsOf('c1', taughtBy('teacher@school.example'), HERE)), true);
+    assert.equal(await withSecondDistrict(() => unlabelledClassIsOf('c1', taughtBy('teacher@school.example'), HERE)), false);
+    for (const [record, claimed] of [[taughtBy('okafor@elsewhere.example'), HERE], [taughtBy(null, { district: HERE }), HERE], [taughtBy(null, { district: 42 }), HERE], [null, HERE], [{}, SECOND_DISTRICT], [{}, ''], [{}, undefined]]) {
       // eslint-disable-next-line no-await-in-loop
-      assert.equal(await alone(() => unlabelledIsOf(claimed)), false, String(claimed));
+      assert.equal(await alone(() => unlabelledClassIsOf('c1', record, claimed)), false, JSON.stringify([record, claimed]));
     }
   });
 });

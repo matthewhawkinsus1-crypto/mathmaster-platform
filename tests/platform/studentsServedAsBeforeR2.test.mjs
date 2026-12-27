@@ -1,0 +1,153 @@
+// A STUDENT WHO CAN SIGN IN AND WORK BEFORE R2 STILL CAN THE DAY IT IS LIVE, WHILE ONE DISTRICT IS KNOWN (the
+// integrator's measure of 2026-12-27). Every shape of roster row, class and teacher below is run through every way in,
+// as written (helpers/serverCallableHarness.mjs), once with R2's two switches off and once as shipped, and must be
+// answered the same, but for the district label R2 adds. What R2 still refuses is in the second test, by name: each has
+// something that names another district.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, requestDistrict, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
+import { SECOND_DISTRICT, withSecondDistrict } from './helpers/knownDistricts.mjs';
+
+const { standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest, withCallerDistrict } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+
+const HERE = CURRENT_DISTRICT_ID;
+const STUDENT = '555202';
+const EMAIL = 'bo.class@students.example';
+const PIN = '2580';
+const CODE = 'ALG1P3';
+const RIVERA = 'rivera@school.example';
+const OKAFOR = 'okafor@school.example';
+const BEFORE_R2 = Object.freeze({ ...DISTRICT_TENANCY, issueDistrictClaim: false, requestDistrictFromAccount: false });
+
+const ABSENT = undefined;
+const GONE = Symbol('the class was deleted');
+const NO_CLASS = Symbol('in no class');
+const label = (value) => (value === ABSENT ? {} : { [DISTRICT_FIELD]: value });
+const credential = authLib.hashPasscode(PIN, 'fixed-test-salt');
+
+/** One student: `row`, `klass`, `code`: the labels on the roster row, class and class code; the teachers each names. */
+const school = ({ row, klass, code = klass, classTeacher, rowTeacher, staff = {}, pin = true }) => new FakeFirestore({
+  classes: klass === GONE || klass === NO_CLASS ? {} : { c1: { name: 'Algebra 1', period: '3', status: 'active', ...(classTeacher ? { teacherOfRecord: classTeacher } : {}), ...label(klass) } },
+  classJoinCodes: { [CODE]: { classId: 'c1', classPeriod: '3', active: true, ...(typeof code === 'string' ? label(code) : {}) } },
+  teacherDirectory: staff,
+  grades: { [STUDENT]: { firstName: 'Bo', lastName: 'Classen', classPeriod: '3', status: 'active', ...(klass === NO_CLASS ? {} : { classId: 'c1' }), ...(rowTeacher ? { assignedTeacherEmail: rowTeacher } : {}), ...label(row) } },
+  studentCredentials: pin ? { [STUDENT]: { studentIdKey: STUDENT, ...credential, resetRequired: false } } : {},
+});
+const linked = (options) => {
+  const db = school(options);
+  db.docsOf('grades').get(STUDENT).linkedEmail = EMAIL;
+  db.docsOf('studentDirectory').set(EMAIL, { email: EMAIL, studentId: STUDENT, uid: 'google-bo' });
+  return db;
+};
+const google = (extra = {}) => ({ uid: 'google-bo', token: { email: EMAIL, email_verified: true, ...extra } });
+// A session from before R2: a student's account whose sign-in carries no district.
+const OLD_SESSION = { uid: `student:${STUDENT}`, token: { role: 'student', studentId: STUDENT } };
+const heldSession = async (db) => {
+  const read = async (place) => { const [collection, id] = place.split('/'); return db.docsOf(collection).get(id) ?? null; };
+  const restore = [standInAccountRecordReaderForTest(read), standInRecordAnchorReaderForTest(read)];
+  try { return await withCallerDistrict('anyCallable', async (request) => ({ served: request.auth.uid, district: requestDistrict(request.auth) }))({ auth: OLD_SESSION, data: {} }); } finally { restore.forEach((undo) => undo()); }
+};
+const WAYS_IN = {
+  'the student ID and PIN': (shape, auth) => runServerCallable('studentSignIn', { db: school(shape), auth, request: { data: { studentId: STUDENT, passcode: PIN } } }),
+  'a first sign-in with the class code': (shape, auth) => runServerCallable('studentSignIn', { db: school({ ...shape, pin: false }), auth, request: { data: { studentId: STUDENT, classCode: CODE, passcode: PIN } } }),
+  'Google, already linked': (shape, auth) => runServerCallable('resolveSignedInRole', { db: linked(shape), auth, request: { auth: google(), data: {} } }),
+  'Google, linked before R2 and labelled a student': (shape, auth) => runServerCallable('resolveSignedInRole', { db: linked(shape), auth, request: { auth: google({ role: 'student', studentId: STUDENT }), data: {} } }),
+  'linking Google with the class code': (shape, auth) => runServerCallable('linkGoogleAccount', { db: school(shape), auth, request: { auth: google(), data: { studentId: STUDENT, classCode: CODE } } }),
+  'a session from before R2': (shape) => heldSession(school(shape)),
+};
+const unlabelled = (value) => JSON.parse(JSON.stringify(value).replaceAll(`,\\"${DISTRICT_FIELD}\\":\\"${HERE}\\"`, '').replaceAll(`,"${DISTRICT_FIELD}":"${HERE}"`, ''));
+const answerOf = async (way, shape) => {
+  const auth = fakeAdminAuth();
+  try {
+    return unlabelled({ answered: await WAYS_IN[way](shape, auth), claims: [...auth.claims] });
+  } catch (error) {
+    return { refused: `${error.code}: ${error.message}`, claims: unlabelled([...auth.claims]) };
+  }
+};
+const beforeR2 = async (run) => { const restore = standInDistrictTenancyForTest(BEFORE_R2); try { return await run(); } finally { restore(); } };
+const said = (shape) => Object.entries(shape).map(([key, value]) => `${key}=${typeof value === 'symbol' ? value.description : JSON.stringify(value)}`).join(' ');
+
+// Rivera's staff record, as each could stand: labelled, not yet, switched off, or gone (a retired teacher).
+const STAFF = {
+  labelled: { [RIVERA]: { active: true, [DISTRICT_FIELD]: HERE }, [OKAFOR]: { active: true, [DISTRICT_FIELD]: HERE } },
+  'not labelled': { [RIVERA]: { active: true }, [OKAFOR]: { active: true } },
+  retired: { [RIVERA]: { active: false, [DISTRICT_FIELD]: HERE } },
+  gone: {},
+};
+
+test('one district known: every shape of row, class and teacher is answered as before R2, by every way in', async (t) => {
+  assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true], 'R2 as shipped');
+  let compared = 0;
+  let served = 0;
+  const differ = [];
+  for (const way of Object.keys(WAYS_IN)) {
+    for (const klass of [ABSENT, '', null, HERE, GONE, NO_CLASS]) {
+      for (const row of [ABSENT, '', null, HERE]) {
+        for (const [classTeacher, rowTeacher] of [[RIVERA, RIVERA], [RIVERA, null], [null, RIVERA], [null, null], [RIVERA, OKAFOR]]) {
+          // The staff records matter only where a teacher is named and asked about: all four there, one otherwise.
+          for (const staff of (classTeacher || rowTeacher) && row === ABSENT ? Object.keys(STAFF) : ['labelled']) {
+            const shape = { row, klass, classTeacher, rowTeacher, staff: STAFF[staff] };
+            /* eslint-disable no-await-in-loop */
+            const before = await beforeR2(() => answerOf(way, shape));
+            const now = await answerOf(way, shape);
+            /* eslint-enable no-await-in-loop */
+            compared += 1;
+            if (before.answered) served += 1;
+            if (JSON.stringify(before) !== JSON.stringify(now)) differ.push(`${way}: ${said({ ...shape, staff })}: ${before.refused ?? 'served'} -> ${now.refused ?? JSON.stringify(now)}`);
+          }
+        }
+      }
+    }
+  }
+  t.diagnostic(`${compared} compared, ${served} of them served before R2`);
+  assert.deepEqual(differ, []);
+  assert.ok(served > 500, `most are students who sign in today (${served} of ${compared})`);
+});
+
+test('one district known: what R2 refuses that was served before, each because something names another district; and beside a second district a missing label or teacher refuses', async () => {
+  const taught = { klass: HERE, classTeacher: RIVERA, rowTeacher: RIVERA, staff: STAFF.labelled };
+  const elsewhere = { [RIVERA]: { active: true, [DISTRICT_FIELD]: SECOND_DISTRICT }, [OKAFOR]: { active: true, [DISTRICT_FIELD]: HERE } };
+  const REFUSED = {
+    'the row names another district': { ...taught, row: SECOND_DISTRICT },
+    'the class names another district': { ...taught, klass: SECOND_DISTRICT },
+    'the class\'s label is no text': { ...taught, klass: 42 },
+    'an unlabelled class of another district\'s teacher': { ...taught, klass: ABSENT, staff: elsewhere },
+    'the class names another district\'s teacher, the row none': { ...taught, rowTeacher: null, staff: elsewhere },
+    'the row names another district\'s teacher, the class none': { ...taught, classTeacher: null, staff: elsewhere },
+    'the row names another district\'s teacher than the class': { ...taught, classTeacher: OKAFOR, staff: elsewhere },
+    'in no class, the row naming another district\'s teacher': { ...taught, klass: NO_CLASS, staff: elsewhere },
+    'the class deleted, the row naming another district\'s teacher': { ...taught, klass: GONE, staff: elsewhere },
+  };
+  const BESIDE_A_SECOND = {
+    'an unlabelled class': { ...taught, klass: ABSENT },
+    'a deleted class': { ...taught, klass: GONE },
+    'no class': { ...taught, klass: NO_CLASS },
+    'the row names no teacher': { ...taught, rowTeacher: null },
+    'the class names no teacher': { ...taught, classTeacher: null },
+    'neither names a teacher': { ...taught, classTeacher: null, rowTeacher: null },
+    'they name different teachers': { ...taught, rowTeacher: OKAFOR },
+  };
+  for (const way of ['the student ID and PIN', 'Google, already linked', 'a session from before R2']) {
+    for (const [name, shape] of Object.entries(REFUSED)) {
+      /* eslint-disable no-await-in-loop */
+      assert.ok((await beforeR2(() => answerOf(way, shape))).answered, `${way}, ${name}: served before R2`);
+      const now = await answerOf(way, shape);
+      assert.match(now.refused ?? 'served', /^(permission-denied|unavailable): /, `${way}, ${name}`);
+      assert.deepEqual(now.claims, [], `${way}, ${name}: no claims given`);
+    }
+    for (const [name, shape] of Object.entries(BESIDE_A_SECOND)) {
+      assert.ok((await answerOf(way, shape)).answered, `${way}, ${name}: served while one district is known`);
+      const beside = await withSecondDistrict(() => answerOf(way, shape));
+      assert.match(beside.refused ?? 'served', /^(permission-denied|unavailable): /, `${way}, ${name}, two known`);
+      assert.deepEqual(beside.claims, [], `${way}, ${name}, two known: no claims given`);
+      /* eslint-enable no-await-in-loop */
+    }
+    // The student whose row, class and teacher agree is served beside a second too.
+    // eslint-disable-next-line no-await-in-loop
+    assert.ok((await withSecondDistrict(() => answerOf(way, taught))).answered, way);
+  }
+});

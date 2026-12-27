@@ -214,8 +214,6 @@ test('the colleague may run it as well, and so may the root administrator', asyn
 
 test('refused, and nothing written: who', async () => {
   const world = await seed('who');
-  // As the server puts a student in a class: the row names the class's teacher.
-  await db.collection('grades').doc(world.id('s-a')).update({ assignedTeacherEmail: T1 });
   await refusedAndNothingWritten(world, teacherRequest(data(world), T3), 'permission-denied', /Only a teacher of one of this assignment's classes/);
   await refusedAndNothingWritten(world, studentRequest(world.id('s-a'), data(world)), 'permission-denied');
   await refusedAndNothingWritten(world, { data: data(world), rawRequest: { headers: {} } }, 'unauthenticated');

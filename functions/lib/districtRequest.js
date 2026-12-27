@@ -332,14 +332,14 @@ async function settleFirstSignInFromRecord(record) {
 async function recordOfAnotherDistrict(record, { awaitingJudgedBy } = {}) {
   const loaded = await loadTenancy();
   if (!loaded.districtTenancy().requestDistrictFromAccount) return false;
-  const named = record?.[DISTRICT_FIELD];
-  if (named === undefined || named === null) return false;
+  if (namesNone(record?.[DISTRICT_FIELD])) return false;
   const current = currentRequestIdentity();
   try {
     let district = current && typeof current.district === "string" ? current.district : null;
     if (district === null) {
       if (awaitingJudgedBy === undefined || !loaded.requestAwaitsDistrict()) return false;
-      district = loaded.accountDistrictId(awaitingJudgedBy);
+      // (A class whose label is empty names none, as a missing one does.)
+      district = loaded.accountDistrictId(namesNone(awaitingJudgedBy?.[DISTRICT_FIELD]) ? null : awaitingJudgedBy);
     }
     return loaded.accountDistrictId(record) !== district;
   } catch (error) {
@@ -520,6 +520,8 @@ const staffRecordPath = (email) => {
   const clean = typeof email === "string" ? email.trim().toLowerCase() : "";
   return clean ? `teacherDirectory/${clean}` : null;
 };
+/** The districts these teachers' staff records name (one with no staff record, or naming none, left out). Kept a minute. */
+const staffDistrictsOf = async (emails) => (await Promise.all(emails.map(staffRecordPath).filter(Boolean).map(anchorDistrict))).filter(Boolean);
 let rosterMembership = null;
 let assignmentAnchors = null;
 /**
@@ -587,14 +589,10 @@ async function rowInNoClassDistrict(record, tenancy) {
   const only = await onlyKnownDistrict(tenancy);
   if (!only) return null;
   const own = record?.[DISTRICT_FIELD];
-  if (own !== undefined && own !== null && own !== "" && own !== only) return null;
+  if (!namesNone(own) && own !== only) return null;
   if (!rosterMembership) rosterMembership = await import("../shared/rosterMembership.mjs");
-  for (const { email } of rosterMembership.teachersOfStudent(record)) {
-    // eslint-disable-next-line no-await-in-loop -- one teacher today; a cached read
-    const given = await anchorDistrict(staffRecordPath(email));
-    if (given && given !== only) return null;
-  }
-  return only;
+  const given = await staffDistrictsOf(rosterMembership.teachersOfStudent(record).map((teacher) => teacher.email));
+  return given.every((district) => district === only) ? only : null;
 }
 /**
  * What a class gives: the district it names; or, naming none (or no longer there), the one known district's, unless its
@@ -608,7 +606,7 @@ async function classAnchorDistrict(anchor, tenancy) {
   return unlabelledClassDistrict({
     where: anchor,
     tenancy,
-    staffDistricts: async () => (await Promise.all(teachers.map((email) => anchorDistrict(staffRecordPath(email))))).filter(Boolean),
+    staffDistricts: () => staffDistrictsOf(teachers),
   });
 }
 /** The one district every class gives, or null when there is none, one gives none, or they disagree. */
@@ -661,9 +659,11 @@ const STUDENT_ROSTER_DISAGREES = "This student's roster record and class name di
  * Emails are compared trimmed and lower-cased, as the server compares them
  * elsewhere (classPoints, attendanceExtensionAuthorization).
  * A row naming no teacher, or a class with no teacher, does not agree either
- * (STUDENT_CLASS_HAS_NO_TEACHER), but for one case: neither names one ("No
- * teacher yet"), and the class's district is the one known district
- * (onlyKnownDistrict). And a class that no longer exists is as no class, so its missing teacher refuses nobody then.
+ * (STUDENT_CLASS_HAS_NO_TEACHER).
+ * WHILE ONE DISTRICT IS KNOWN (onlyKnownDistrict) none of this refuses: there
+ * is no other district's class to name, and a student who signs in today must
+ * still sign in (the integrator's rulings of 2026-12-27). Unless a teacher the
+ * row or the class names has a staff record naming another district.
  * Answered "unavailable": nothing about the class's district is said, and a
  * campus administrator can act on it. A row naming no class is not this case
  * (STUDENT_IN_NO_CLASS).
@@ -679,14 +679,11 @@ async function rowTeacherRefusal(record, anchors, anchored, tenancy) {
   const named = rosterMembership.teachersOfStudent(record).map((teacher) => teacher.email);
   for (const anchor of anchors) {
     // eslint-disable-next-line no-await-in-loop -- a class or two at most; each already read and kept
-    const { teachers, exists } = await anchorEntry(anchor);
-    // A class that is no longer there has no teacher to agree with: while one district is known, as in no class.
-    // eslint-disable-next-line no-await-in-loop -- kept a minute
-    if (!exists && await rowInNoClassDistrict(record, tenancy) === anchored) continue;
+    const { teachers } = await anchorEntry(anchor);
     if (named.some((email) => teachers.includes(email))) continue;
-    if (named.length && teachers.length) return STUDENT_CLASS_TAUGHT_BY_ANOTHER;
     // eslint-disable-next-line no-await-in-loop -- kept a minute
-    if (named.length || teachers.length || await onlyKnownDistrict(tenancy) !== anchored) return STUDENT_CLASS_HAS_NO_TEACHER;
+    if (await onlyKnownDistrict(tenancy) === anchored && (await staffDistrictsOf([...named, ...teachers])).every((given) => given === anchored)) continue;
+    return named.length && teachers.length ? STUDENT_CLASS_TAUGHT_BY_ANOTHER : STUDENT_CLASS_HAS_NO_TEACHER;
   }
   return null;
 }
@@ -732,7 +729,7 @@ async function studentRecordFromClass(record) {
     throw error;
   }
   const own = record[DISTRICT_FIELD];
-  if (own !== undefined && own !== null && own !== anchored) throw new HttpsError("permission-denied", STUDENT_ROSTER_DISAGREES);
+  if (!namesNone(own) && own !== anchored) throw new HttpsError("permission-denied", STUDENT_ROSTER_DISAGREES);
   return { ...record, [DISTRICT_FIELD]: anchored };
 }
 
@@ -971,6 +968,7 @@ module.exports = {
   settleFirstSignInFromRecord,
   settleRequestDistrictFromRecord,
   standInAccountRecordReaderForTest,
+  staffDistrictsOf,
   standInActiveRecordIdsForTest,
   standInDistrictAnswerReaderForTest,
   standInDistrictRecordProfilesForTest,

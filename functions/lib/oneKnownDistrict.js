@@ -6,7 +6,8 @@
  *
  *   onlyKnownDistrict(tenancy)              the one known district's id, or null
  *   unlabelledClassDistrict(...)            the district of a class that names none: that one, or null
- *   unlabelledIsOf(district)                whether a record naming none is `district`'s
+ *   unlabelledClassIsOf(id, record, d)      whether a class that names none is district `d`'s
+ *   classDocsOf(query, district)            a list's classes: `district`'s, and those naming none that are its
  *
  * There is no other district it could belong to, and refusing it locks a real class out, or leaves it off a list, for
  * one record the backfill missed. Only for a record with no `district`: one naming an unknown or inactive district is
@@ -23,6 +24,7 @@ const RECORDS_UNAVAILABLE = "MathMaster could not check your district just now. 
 
 let profiles = null;
 let tenancyModule = null;
+let membership = null;
 let readProgramDistrictIds = async () => {
   if (!profiles) profiles = await import("../shared/districtProfile.mjs");
   return profiles.programDistrictIds();
@@ -78,27 +80,38 @@ async function unlabelledClassDistrict({ where, tenancy, staffDistricts }) {
 }
 
 /**
- * Whether a record that names no district is `district`'s: only while it is the one known district. For a listing or a
- * check that asks by district: false, and nothing read, with requestDistrictFromAccount off (nothing asks by district then).
+ * Whether `district` is the one known district, for a listing or a check that asks by district: false, and nothing
+ * read, with requestDistrictFromAccount off (nothing asks by district then).
  */
-async function unlabelledIsOf(district) {
+async function isTheOnlyOne(district) {
   if (typeof district !== "string" || district === "") return false;
   if (!tenancyModule) tenancyModule = await import("../shared/districtTenancy.mjs");
   if (tenancyModule.districtTenancy().requestDistrictFromAccount !== true) return false;
   return await onlyKnownDistrict(tenancyModule, RECORDS_UNAVAILABLE) === district;
 }
 
+/** Whether the class `record`, read by the caller, names no district and is `district`'s (unlabelledClassDistrict). */
+async function unlabelledClassIsOf(id, record, district) {
+  if (!record || !namesNone(record.district) || !await isTheOnlyOne(district)) return false;
+  if (!membership) membership = await import("../shared/rosterMembership.mjs");
+  const { staffDistrictsOf } = require("./districtRequest");
+  return await unlabelledClassDistrict({
+    where: `classes/${id}`,
+    tenancy: tenancyModule,
+    staffDistricts: () => staffDistrictsOf(membership.teachersOfClass(record).map((teacher) => teacher.email)),
+  }) === district;
+}
+
 /**
  * The documents of `query` that are `district`'s: asked by district, as a listing is, once a second district is known.
- * While one is known, the whole query is read and a class naming none is kept (and logged); one naming another is not.
+ * While one is known, the whole query is read and a class naming none is kept (and logged) unless its teacher's staff
+ * record names another; one naming another is not.
  */
 async function classDocsOf(query, district) {
-  if (!await unlabelledIsOf(district)) return (await query.where("district", "==", district).get()).docs;
-  return (await query.get()).docs.filter((doc) => {
-    const named = doc.data()?.district;
-    if (namesNone(named)) noteUnlabelledClass(`classes/${doc.id}`, district);
-    return namesNone(named) || named === district;
-  });
+  if (!await isTheOnlyOne(district)) return (await query.where("district", "==", district).get()).docs;
+  const { docs } = await query.get();
+  const kept = await Promise.all(docs.map((doc) => doc.data()?.district === district || unlabelledClassIsOf(doc.id, doc.data(), district)));
+  return docs.filter((doc, index) => kept[index]);
 }
 
 /** TESTS ONLY: answer the ids of the records marked active with `reader()` until the returned function is called. */
@@ -121,5 +134,5 @@ const forgetUnlabelledClassesForTest = () => logged.clear();
 module.exports = {
   DISTRICTS_UNAVAILABLE, RECORDS_UNAVAILABLE, classDocsOf, forgetUnlabelledClassesForTest, namesNone, noteUnlabelledClass, onlyKnownDistrict,
   programDistrictIds: () => readProgramDistrictIds(), standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest,
-  unlabelledClassDistrict, unlabelledIsOf,
+  unlabelledClassDistrict, unlabelledClassIsOf,
 };
