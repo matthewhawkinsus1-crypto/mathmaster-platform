@@ -1,23 +1,43 @@
+From c64886dc8b3cad994853892b300e6752a787116e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 04:13:27 +0000
+Subject: [PATCH] Path content coverage: the counts and the table in plain
+ words (Q607)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/path-coverage-table-plain-words.md  | 32 ++++++++
+ .../teacher/PathCoverageAudit.jsx.json        | 18 +++++
+ .../ccmr/assessmentCoverageAudit.js.json      |  3 +
+ src/components/teacher/PathCoverageAudit.jsx  | 81 +++++++++++--------
+ src/platform/ccmr/assessmentCoverageAudit.js  |  3 +
+ .../platform/assessmentCoverageAudit.test.mjs | 15 ++++
+ .../pathCoverageTablePlainWords.test.mjs      | 38 +++++++++
+ 7 files changed, 155 insertions(+), 35 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/path-coverage-table-plain-words.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/ccmr/assessmentCoverageAudit.js.json
+ create mode 100644 tests/platform/pathCoverageTablePlainWords.test.mjs
+
 diff --git a/docs/plans/switch-ledger/notes/path-coverage-table-plain-words.md b/docs/plans/switch-ledger/notes/path-coverage-table-plain-words.md
 new file mode 100644
-index 000000000..592f38dc8
+index 000000000..ee1d7e07f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/path-coverage-table-plain-words.md
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,32 @@
 +# Path content coverage: the counts and the table in plain words (lane: demo school administrator)
 +
-+Box **a**, a visible change with no switch. **NEEDS THE OWNER'S YES.** The part of the page that `ADMINISTRATION-READS-LEFT` (row 692) leaves as it was.
++Box **a**, a visible change with no switch. **The owner said yes on 27 December 2026 (Q607).** The part of the page that `ADMINISTRATION-READS-LEFT` (row 692) leaves as it was.
 +
 +**Where:** Administration, Path content coverage.
 +
 +| Today | Proposed |
 +| --- | --- |
 +| Wheel standards | Standards in this course |
-+| Students can practise | Students can practice |
++| Students can practise; cannot be practised yet | Students can practice; cannot be practiced yet |
 +| Production quality (the count) | Finished |
 +| Every canonical course standard has launchable practice content. | Students can practice every standard in this course. |
 +| 32 production · 17 candidate · 0 operational placeholders · 0 unusable · 0 empty | 32 finished · 17 in progress · 0 placeholders only · 0 cannot be given · 0 no questions |
-+| A standard is not finished because five text boxes exist for it. | A standard is finished when it has five good questions that differ in form, in kind of thinking and in level. |
++| A standard is not finished because five text boxes exist for it. | A standard is finished when it has at least five good questions, in at least three forms and three kinds of thinking, at more than one level. |
 +| Table heads: Issuable, Production, Representations, Thinking, Bands / DOK, Reviews · Tools, Can run, Content quality, Diagnose | Can be given, Finished, Forms, Kinds of thinking, Difficulty / DOK, Worked solutions · Tools, Practice, Questions, Check |
 +| PRODUCTION QUALITY, CANDIDATE CONTENT, OPERATIONAL PLACEHOLDERS, AUTHORED BUT NOT ISSUABLE | FINISHED, IN PROGRESS, PLACEHOLDERS ONLY, CANNOT BE GIVEN |
 +| orderedPairs, errorAnalysis | ordered pairs, error analysis |
@@ -31,58 +51,69 @@ index 000000000..592f38dc8
 +
 +The table broke words in half on a laptop ("Prod / uctio / n"). It now keeps them whole, and scrolls in its own box when the window is narrow.
 +
-+**What does not change:** every number, every button, what counts as covered. The yellow lines under a standard ("Every item sits at one DOK level.") come from the server's stored report and are as they were.
++The number of questions published for a test now counts the questions. It counted their families, and several questions can share one, so it could be too low.
 +
-+Held by `tests/platform/pathCoverageTablePlainWords.test.mjs`.
++**What does not change:** every other number, every button, what counts as covered. The yellow lines under a standard ("Every item sits at one DOK level.") come from the server's stored report and are as they were.
++
++Held by `tests/platform/pathCoverageTablePlainWords.test.mjs` and `assessmentCoverageAudit.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
-index 05e46feb9..d121d0336 100644
+index 05e46feb9..627948fbf 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
-@@ -1,25 +1,42 @@
+@@ -1,24 +1,42 @@
  [
  {"key":"1209a80800fe07b5","at":"+128","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
-+{"key":"12bda781fd2859bd","at":"+925","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"12bda781fd2859bd","at":"+925","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"12d0e119620fa2ec","at":"+380","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
  {"key":"134e9da1977928bd","at":"+369","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
  {"key":"147b5a71e36a5662","at":"+582","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
  {"key":"19e26bf049aae2e8","at":"+603,19","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
  {"key":"1d015b74067ec9d8","at":"+571","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-+{"key":"25e1889becabf06a","at":"+530","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"25e1889becabf06a","at":"+530","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"2ec6f52c578e40a1","at":"+869,6","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"321246d832ea819c","at":"+412","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"40932377c93714ac","at":"+520,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"440b723b4c4b62d3","at":"+79,6","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
-+{"key":"469a324145b0852c","at":"+864,2","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"469a324145b0852c","at":"+864,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"4d1aafdeddccfd7e","at":"+397","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-+{"key":"4d3c5d5de5da6b03","at":"+900,8","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"4d3c5d5de5da6b03","at":"+900,8","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"5101d54aa0da7903","at":"+113,17","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-+{"key":"56594481d441343a","at":"+854","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
-+{"key":"5666d4eb4cb85f56","at":"+931,2","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"56594481d441343a","at":"+854","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"5666d4eb4cb85f56","at":"+931,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"603627ed43470186","at":"+392","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-+{"key":"70e3f127207961aa","at":"+507","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"70e3f127207961aa","at":"+507","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"750deeac0aea6d6c","at":"+422","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-+{"key":"7d52961aaafa92a2","at":"+928,2","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"7d52961aaafa92a2","at":"+928,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"810ae28f99bd6f6a","at":"+69","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
-+{"key":"8282d10cadf7869a","at":"+869,6","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
-+{"key":"8d822a476a4928b7","at":"+502","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
-+{"key":"926815974fe4f785","at":"+895,2","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"8d822a476a4928b7","at":"+502","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"926815974fe4f785","at":"+895,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"9a375feb58198629","at":"+217,15","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
  {"key":"a30154011dc270f3","at":"+3","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
-+{"key":"a4e466cd7a06e0ed","at":"+923","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
-+{"key":"a6d58b8a92f9cad6","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"a4e466cd7a06e0ed","at":"+923","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"a6d58b8a92f9cad6","at":"+9","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"a97fb23ac86fbb59","at":"+377,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-+{"key":"b0284e8b9f61b656","at":"+916","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"b0284e8b9f61b656","at":"+916","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"b05f80ecd1889856","at":"+17","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"b3c24357d8bc4d17","at":"+416","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
  {"key":"b5eca26d04d3782e","at":"+108","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"c8dd0ccc9f111ac6","at":"+432,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
  {"key":"cf4a9632d0b83a50","at":"+555,2","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
-+{"key":"dd26481ea407eedb","at":"+845,2","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
-+{"key":"e0dcb375fc885a93","at":"+64,11","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
++{"key":"dd26481ea407eedb","at":"+845,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"e0dcb375fc885a93","at":"+64,11","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
  {"key":"e864d2eb1b3b3108","at":"+401","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
-+{"key":"eacc912ff07e721e","at":"+520,2","box":"a","what":"NEEDS THE OWNER'S YES: Path content coverage's counts and table in plain words, whole words (notes/path-coverage-table-plain-words.md)"},
  {"key":"f2b3d50db0fe330d","at":"+16,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"fc314056e898b9c0","at":"+542,3","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
- {"key":"fe51895252b754e4","at":"+371,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"}
+diff --git a/docs/plans/switch-ledger/src/platform/ccmr/assessmentCoverageAudit.js.json b/docs/plans/switch-ledger/src/platform/ccmr/assessmentCoverageAudit.js.json
+new file mode 100644
+index 000000000..d2a2e75b2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/ccmr/assessmentCoverageAudit.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3339e7f504f2008b","at":"+144,3","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"}
++]
 diff --git a/src/components/teacher/PathCoverageAudit.jsx b/src/components/teacher/PathCoverageAudit.jsx
-index 4a2e45c16..b2190ae83 100644
+index 4a2e45c16..cee9fb69f 100644
 --- a/src/components/teacher/PathCoverageAudit.jsx
 +++ b/src/components/teacher/PathCoverageAudit.jsx
 @@ -6,7 +6,7 @@ import {
@@ -94,6 +125,15 @@ index 4a2e45c16..b2190ae83 100644
  } from '../../../functions/shared/pathStandardQuality.mjs';
  import { getExecutionModeDiagnostics } from '../../config/executionMode.js';
  import { COURSES } from '../../../functions/shared/classModel.mjs';
+@@ -14,7 +14,7 @@ import { PATH_WEB_RELEASE } from '../../platform/path/pathRelease.js';
+ import { COMPAT, COMPAT_LABEL, buildToolSupportMatrix } from '../../platform/supports/toolSupportMatrix.js';
+ import { PATH_TOOL_IDS } from '../../../functions/shared/pathToolContracts.mjs';
+ import { SUPPORT } from '../../../functions/shared/supportEntitlements.mjs';
+-import { buildAssessmentCoverageAudit, ASSESSMENT_COVERAGE_MISMATCH } from '../../platform/ccmr/assessmentCoverageAudit.js';
++import { buildAssessmentCoverageAudit, ASSESSMENT_COVERAGE_MISMATCH, publishedNotMatchedWords } from '../../platform/ccmr/assessmentCoverageAudit.js';
+ import { toneTextColor } from '../../theme/themeColorRoles.js';
+ 
+ // Which standards My Math Path can actually teach.
 @@ -61,7 +61,17 @@ const contentPill = (state) => ({
    ...(CONTENT_STATE_STYLE[state] || CONTENT_STATE_STYLE[CONTENT_STATE.NONE]),
  });
@@ -135,7 +175,7 @@ index 4a2e45c16..b2190ae83 100644
 -                          ? `The bank contains ${row.authoredCount} authored item(s) for this pair, but none are currently publishable.`
 -                          : `The active secure bank has ${row.familyCount} published family/families, but the authored crosswalk says this assessment does not apply.`}
 +                          ? `The standard is matched to this test, and ${row.authoredCount === 1 ? '1 question is' : `${row.authoredCount} questions are`} written for it, but none can be given to a student yet.`
-+                          : `The bank has ${row.familyCount === 1 ? '1 question' : `${row.familyCount} questions`} published for this test, but the standard is not matched to it.`}
++                          : publishedNotMatchedWords(row)}
                        </div>
                      </div>
                    ))}
@@ -190,7 +230,7 @@ index 4a2e45c16..b2190ae83 100644
 +              <strong>{summary.quality.minimumOperational}</strong> placeholders only ·{' '}
 +              <strong>{summary.quality.authoredUnusable}</strong> cannot be given ·{' '}
 +              <strong>{summary.quality.none}</strong> no questions.
-+              {' '}A standard is finished when it has five good questions that differ in form, in kind of thinking and in level.
++              {' '}A standard is finished when it has at least five good questions, in at least three forms and three kinds of thinking, at more than one level.
              </p>
            )}
            {index?.generatedAt && (
@@ -254,6 +294,47 @@ index 4a2e45c16..b2190ae83 100644
                          <td style={{ padding: 9 }}><button type="button" style={{ ...quiet, minHeight: 32, padding: '0 9px', fontSize: 'calc(11 * var(--mm-px))' }} onClick={() => { setDiagnosticTarget(row.displayCode); setDiagnosticFramework(''); runDiagnostic(row.displayCode, ''); }} disabled={diagnosticBusy}>Check</button></td>
                        </tr>
                        {(quality?.blockers?.length || quality?.warnings?.length) ? (
+diff --git a/src/platform/ccmr/assessmentCoverageAudit.js b/src/platform/ccmr/assessmentCoverageAudit.js
+index 51ec412da..f29b78d1d 100644
+--- a/src/platform/ccmr/assessmentCoverageAudit.js
++++ b/src/platform/ccmr/assessmentCoverageAudit.js
+@@ -141,3 +141,6 @@ export const buildAssessmentCoverageAudit = (index) => {
+ };
+ 
+ export default buildAssessmentCoverageAudit;
++
++/** Questions are published for a test the standard is not matched to. The questions are counted, not their families, which several can share. */
++export const publishedNotMatchedWords = ({ issuableCount = 0 } = {}) => `The bank has ${issuableCount === 1 ? '1 question' : `${issuableCount} questions`} published for this test, but the standard is not matched to it.`;
+diff --git a/tests/platform/assessmentCoverageAudit.test.mjs b/tests/platform/assessmentCoverageAudit.test.mjs
+index d038f4c15..73180e9bc 100644
+--- a/tests/platform/assessmentCoverageAudit.test.mjs
++++ b/tests/platform/assessmentCoverageAudit.test.mjs
+@@ -6,6 +6,7 @@ import {
+   ASSESSMENT_COVERAGE_MISMATCH,
+   buildAssessmentCoverageAudit,
+   classifyAssessmentCoverage,
++  publishedNotMatchedWords,
+ } from '../../src/platform/ccmr/assessmentCoverageAudit.js';
+ 
+ const record = (published, authoredCount = published ? 1 : 0) => ({
+@@ -86,3 +87,17 @@ test('the observed A.12C Digital SAT crosswalk with no authored bank content is
+   assert.equal(satMismatch, undefined);
+   assert.equal(satGap?.gap, ASSESSMENT_COVERAGE_GAP.CROSSWALK_ONLY);
+ });
++
++test('the number of questions said is the questions, not their families', () => {
++  // A standard matched to no test: three questions of one family are published for the ASVAB all the same.
++  const index = {
++    schemaVersion: 2,
++    skills: { 'Z.1A': { studentReady: true } },
++    frameworks: frameworks({ code: 'Z.1A', overrides: { asvab: { ...record(true, 3), activeCount: 3, familyCount: 1, issuableCount: 3 } } }),
++  };
++  const [row, ...others] = buildAssessmentCoverageAudit(index).rows;
++  assert.equal(others.length, 0);
++  assert.equal(row.mismatch, ASSESSMENT_COVERAGE_MISMATCH.PUBLISHED_WITHOUT_CROSSWALK);
++  assert.equal(publishedNotMatchedWords(row), 'The bank has 3 questions published for this test, but the standard is not matched to it.');
++  assert.match(publishedNotMatchedWords({ issuableCount: 1 }), /has 1 question published/);
++});
 diff --git a/tests/platform/pathCoverageTablePlainWords.test.mjs b/tests/platform/pathCoverageTablePlainWords.test.mjs
 new file mode 100644
 index 000000000..69e5ba94d
@@ -298,3 +379,6 @@ index 000000000..69e5ba94d
 +  assert.match(table, /overflowX: 'auto'/);
 +  assert.match(table, /overflowWrap: 'normal'/);
 +});
+-- 
+2.43.0
+

@@ -1,12 +1,32 @@
+From c1b00a6e2dc3ab26b704b241769fd8f134202ac8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 04:13:01 +0000
+Subject: [PATCH] =?UTF-8?q?A=20student's=20permanent=20deletion=20is=20beh?=
+ =?UTF-8?q?ind=20More=E2=80=A6=20(Q606)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../switch-ledger/notes/delete-behind-more.md | 16 +++++
+ .../switch-ledger/src/SignInAccess.jsx.json   |  3 +
+ src/SignInAccess.jsx                          | 13 +++-
+ .../adminAnswerInSightJourneys.mjs            |  3 +
+ tests/platform/deleteBehindMore.test.mjs      | 71 +++++++++++++++++++
+ 5 files changed, 105 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/delete-behind-more.md
+ create mode 100644 tests/platform/deleteBehindMore.test.mjs
+
 diff --git a/docs/plans/switch-ledger/notes/delete-behind-more.md b/docs/plans/switch-ledger/notes/delete-behind-more.md
 new file mode 100644
-index 000000000..f743c894d
+index 000000000..cdaf1002a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/delete-behind-more.md
 @@ -0,0 +1,16 @@
 +# A student's permanent deletion is behind "More…" (lane: demo school administrator)
 +
-+Box **a**, a visible change with no switch. **NEEDS THE OWNER'S YES.** From polish walk row 205.
++Box **a**, a visible change with no switch. **The owner said yes on 27 December 2026 (Q606).** From polish walk row 205.
 +
 +**Where:** Administration, Accounts & sign-in, every student's row. Only the root administrator sees either button.
 +
@@ -21,16 +41,16 @@ index 000000000..f743c894d
 +
 +Held by `tests/platform/deleteBehindMore.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 3d916d18d..3b79db05e 100644
+index 3d916d18d..02ec13f8f 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 @@ -12,6 +12,9 @@
  {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
  {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
-+{"key":"9a75a5c0ca3fb929","at":"+119,2","box":"a","what":"NEEDS THE OWNER'S YES: a student's permanent deletion is behind More… (notes/delete-behind-more.md)"},
-+{"key":"9eb31bb099ced60b","at":"+562","box":"a","what":"NEEDS THE OWNER'S YES: a student's permanent deletion is behind More… (notes/delete-behind-more.md)"},
-+{"key":"ac7a883813c25902","at":"+566,9","box":"a","what":"NEEDS THE OWNER'S YES: a student's permanent deletion is behind More… (notes/delete-behind-more.md)"},
++{"key":"9a75a5c0ca3fb929","at":"+119,2","box":"a","what":"a student's permanent deletion is behind More…; the owner's yes: Q606 (notes/delete-behind-more.md)"},
++{"key":"9eb31bb099ced60b","at":"+562","box":"a","what":"a student's permanent deletion is behind More…; the owner's yes: Q606 (notes/delete-behind-more.md)"},
++{"key":"ac7a883813c25902","at":"+566,9","box":"a","what":"a student's permanent deletion is behind More…; the owner's yes: Q606 (notes/delete-behind-more.md)"},
  {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
  {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
@@ -159,3 +179,6 @@ index 000000000..2130df082
 +    assert.equal(deletions(view).length, 0, JSON.stringify(who));
 +  }
 +});
+-- 
+2.43.0
+

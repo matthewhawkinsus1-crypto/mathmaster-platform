@@ -1,49 +1,35 @@
-From 475c508a8b445e5ab61c13a5b61c90581eb625bc Mon Sep 17 00:00:00 2001
+From 37e95b0267cabad9ce9576f93f76959688a77ca9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 03:50:44 +0000
-Subject: [PATCH] Above Level only when course-level work holds too (Q605;
- ABOVE_LEVEL_NEEDS_COURSE_LEVEL, off)
+Subject: [PATCH] Above Level only when course-level work holds too (Q605)
 
-On teachers' screens only, on top of EV-2: difficulty 3, four answers or more, 70% right. The rule My Math Path plans from is not touched.
+On teachers' screens only, behind LESSON_WORK_ON_TEACHER_SCREENS, on top of EV-2: difficulty 3, four answers or more, 70% right. The rule My Math Path plans from is not touched.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
 ---
- ...2-11-what-changes-with-every-switch-off.md |  1 +
  .../notes/above-level-needs-course-level.md   | 21 +++++++
  .../platform/mastery/aboveLevelRule.js.json   |  3 +
  .../mastery/lessonEvidenceProfiles.js.json    |  2 +-
- src/platform/mastery/aboveLevelRule.js        | 33 +++++++++++
+ src/platform/mastery/aboveLevelRule.js        | 31 ++++++++++
  .../mastery/lessonEvidenceProfiles.js         |  4 +-
- tests/platform/aboveLevelRule.test.mjs        | 59 +++++++++++++++++++
- 7 files changed, 121 insertions(+), 2 deletions(-)
+ tests/platform/aboveLevelRule.test.mjs        | 60 +++++++++++++++++++
+ 6 files changed, 119 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/above-level-needs-course-level.md
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json
  create mode 100644 src/platform/mastery/aboveLevelRule.js
  create mode 100644 tests/platform/aboveLevelRule.test.mjs
 
-diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index e68852c9b..319b42448 100644
---- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-+++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -163,6 +163,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
- | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
- | `LESSON_WORK_ON_TEACHER_SCREENS` | `src/platform/mastery/lessonWorkSwitch.js` (the build defines `globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__` from it, `vite.config.js`; design `docs/plans/2026-12-22-evidence-read-from-sections-design.md` on `claude/lane-coordinator-reports-design`, the owner's EV1 to EV4) | off | Students, Demand & Complexity, Analytics, Weekly Path, the Gradebook, CCMR Readiness and the student panel count finished lessons, as TEKS & Mastery already does, and show one level for a student; the SAT, ACT and TSIA2 cards on Analytics stay blank; no "Masters" beside a level. My Math Path, the skill wheel, grades and stored records do not change; browser only, no server function | `lessonWorkScreens.test.mjs`, `lessonWorkOneLevel.test.mjs`, `lessonWorkLeavesPathAlone.test.mjs`; off, the build is byte for byte `main`'s |
-+| `ABOVE_LEVEL_NEEDS_COURSE_LEVEL` | `src/platform/mastery/aboveLevelRule.js` (Q605) | off | On teachers' screens, and only with `LESSON_WORK_ON_TEACHER_SCREENS` on: a student reads "Above Level" only when their course-level work holds too (difficulty 3, four answers or more, 70% right). Under 70% there reads "Below Level"; fewer than four answers there, "On Level". My Math Path, the week's plan, grades and stored records do not change; browser only | `aboveLevelRule.test.mjs`; off, no file of the build holds it |
- | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
- | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
- | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
 diff --git a/docs/plans/switch-ledger/notes/above-level-needs-course-level.md b/docs/plans/switch-ledger/notes/above-level-needs-course-level.md
 new file mode 100644
-index 000000000..2f85b9d21
+index 000000000..7827eb8b6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/above-level-needs-course-level.md
 @@ -0,0 +1,21 @@
 +# "Above Level" only when course-level work holds too: Q605 (lane: demo school administrator)
 +
-+Every hunk is box **b**: behind `ABOVE_LEVEL_NEEDS_COURSE_LEVEL` (`src/platform/mastery/aboveLevelRule.js`), **false**. It goes on top of EV-1 and EV-2, and does nothing unless `LESSON_WORK_ON_TEACHER_SCREENS` is on as well.
++**The owner said yes on 27 December 2026 (Q605).** It has no switch of its own. Every hunk is box **b**: only the levels behind `LESSON_WORK_ON_TEACHER_SCREENS` ask it, and that is **false**, so nothing changes until the owner turns that one on. It goes on top of EV-1 and EV-2.
 +
-+**For the owner, in one sentence:** when it is turned on, a teacher no longer reads "Above Level" for a student who gets a few hard questions right but is under 70% on course-level work.
++**In one sentence:** a teacher no longer reads "Above Level" for a student who gets a few hard questions right but is under 70% on course-level work.
 +
 +**The rule.** "Above Level" also needs course-level work that holds: difficulty 3 (in the made-up lessons that is the same questions as DOK 2), **four answers or more**, **70%** right.
 +
@@ -57,33 +43,33 @@ index 000000000..2f85b9d21
 +
 +**If the owner would rather not say "Below Level"** to those students, the other choice is "On Level" for both rows: one word in `courseLevelHoldsToo`.
 +
-+**What does not change:** the profile's own rule (`deriveInstructionalBand`). It also plans a student's week in My Math Path: "Above Level" gets an extension session in place of a review. Changing it there would change what students are given.
++**What does not change:** the profile's own rule (`deriveInstructionalBand`). It also plans a student's week in My Math Path: "Above Level" gets an extension session in place of a review. Changing it there would change what students are given, so it needs its own yes.
 +
 +Held by `aboveLevelRule.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json b/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json
 new file mode 100644
-index 000000000..4f26d7233
+index 000000000..062573e55
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/mastery/aboveLevelRule.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"272ac56d741e361c","at":"+1,33 (added)","box":"b","what":"for the owner (Q605), off: Above Level only when course-level work holds too (notes/above-level-needs-course-level.md)"}
++{"key":"f5852d56f4289a99","at":"+1,31 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: Above Level only when course-level work holds too (Q605, yes; notes/above-level-needs-course-level.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
-index 7a7c02f0a..681b70c3d 100644
+index 7a7c02f0a..a38edacb7 100644
 --- a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 +++ b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"67a65487200e9d0a","at":"+1,67 (added)","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
-+{"key":"b51ed22db2e90f9c","at":"+1,69 (added)","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md); and, off as well, Q605 (notes/above-level-needs-course-level.md)"}
++{"key":"f05516feea6a993c","at":"+1,69 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: Above Level only when course-level work holds too (Q605, yes; notes/above-level-needs-course-level.md)"}
  ]
 diff --git a/src/platform/mastery/aboveLevelRule.js b/src/platform/mastery/aboveLevelRule.js
 new file mode 100644
-index 000000000..56c0ccb63
+index 000000000..9c0897248
 --- /dev/null
 +++ b/src/platform/mastery/aboveLevelRule.js
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,31 @@
 +/*
 + * "ABOVE LEVEL" ONLY WHEN COURSE-LEVEL WORK HOLDS TOO (Q605).
 + *
@@ -91,7 +77,7 @@ index 000000000..56c0ccb63
 + * (studentLearningProfile.js). What they did at course level is not looked at: in the made-up school a student with 5 of 7
 + * hard questions right, and 12 of 39 at course level, reads "Above Level".
 + *
-+ * With this on, "Above Level" needs course-level work that holds as well: difficulty 3 ("the normal independent course
++ * Here "Above Level" needs course-level work that holds as well: difficulty 3 ("the normal independent course
 + * expectation"), four answers or more, 70% right. Four is what the profile already asks before it trusts a figure.
 + *   - under 70% at course level: "Below Level", which is what the same work gives today without the harder answers;
 + *   - fewer than four answers there: "On Level", because nothing says the course level is out of reach.
@@ -100,12 +86,10 @@ index 000000000..56c0ccb63
 + * For the levels a teacher reads, and nothing else. The profile's own rule also plans a student's week in My Math Path
 + * ("Above Level" gets an extension session in place of a review), so it is left as it is.
 + *
-+ * OFF as shipped. Asked only by lessonEvidenceProfiles.js, so it does nothing unless LESSON_WORK_ON_TEACHER_SCREENS is on
-+ * too. Turning it on is the owner's decision. tests/platform/aboveLevelRule.test.mjs holds it false.
++ * The owner said yes on 27 December 2026 (Q605). Asked only by lessonEvidenceProfiles.js, so it shows with
++ * LESSON_WORK_ON_TEACHER_SCREENS and does nothing while that is off.
 + */
 +import { BAND_LABEL, INSTRUCTIONAL_BAND } from '../profile/studentLearningProfile.js';
-+
-+export const ABOVE_LEVEL_NEEDS_COURSE_LEVEL = false;
 +
 +export const COURSE_LEVEL = Object.freeze({ difficulty: 3, answers: 4, right: 0.7 });
 +
@@ -118,14 +102,14 @@ index 000000000..56c0ccb63
 +  return { ...profile, instructionalBand: band, instructionalBandLabel: BAND_LABEL[band], bandStability: { ...profile.bandStability, band } };
 +};
 diff --git a/src/platform/mastery/lessonEvidenceProfiles.js b/src/platform/mastery/lessonEvidenceProfiles.js
-index 0f65c7e63..19b09bbbd 100644
+index 0f65c7e63..70094fa14 100644
 --- a/src/platform/mastery/lessonEvidenceProfiles.js
 +++ b/src/platform/mastery/lessonEvidenceProfiles.js
 @@ -20,6 +20,7 @@ import { buildStudentMasteryProfile, collectStudentEvidence } from '../../master
  import { evidenceRowsToEvents } from '../profile/legacyEvidenceAdapter.js';
  import { adaptLegacyMasteryToPhase5 } from '../profile/legacyMasteryAdapter.js';
  import { buildStudentLearningProfile } from '../profile/studentLearningProfile.js';
-+import { ABOVE_LEVEL_NEEDS_COURSE_LEVEL, courseLevelHoldsToo } from './aboveLevelRule.js';
++import { courseLevelHoldsToo } from './aboveLevelRule.js';
  import { teksDashboardAssignments } from './teksDashboardAssignments.js';
  import { whatALevelNeeds } from './whatALevelNeeds.js';
  // FOR THE BUILD ONLY: nothing from it is used. This file is fetched on its own, and the build cuts up files the first load
@@ -139,21 +123,21 @@ index 0f65c7e63..19b09bbbd 100644
      evidenceEvents: evidenceRowsToEvents(evidenceRows).events,
      masteryProfilesByTeks: adaptLegacyMasteryToPhase5({ legacyProfile: mastery, evidenceRows }),
    });
-+  const learning = ABOVE_LEVEL_NEEDS_COURSE_LEVEL ? courseLevelHoldsToo(profile) : profile;
++  const learning = courseLevelHoldsToo(profile);
    if (!learning.baseline.established) learning.whatALevelNeeds = whatALevelNeeds(learning.baseline);
    const entry = { courseId, learning, mastery };
    students.set(student, entry);
 diff --git a/tests/platform/aboveLevelRule.test.mjs b/tests/platform/aboveLevelRule.test.mjs
 new file mode 100644
-index 000000000..44b39bbe8
+index 000000000..c95e87200
 --- /dev/null
 +++ b/tests/platform/aboveLevelRule.test.mjs
-@@ -0,0 +1,59 @@
-+// "ABOVE LEVEL" ONLY WHEN COURSE-LEVEL WORK HOLDS TOO (Q605), off as shipped.
+@@ -0,0 +1,60 @@
++// "ABOVE LEVEL" ONLY WHEN COURSE-LEVEL WORK HOLDS TOO (Q605).
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync, readdirSync } from 'node:fs';
-+import { ABOVE_LEVEL_NEEDS_COURSE_LEVEL, courseLevelHoldsToo } from '../../src/platform/mastery/aboveLevelRule.js';
++import { courseLevelHoldsToo } from '../../src/platform/mastery/aboveLevelRule.js';
 +import { buildStudentLearningProfile } from '../../src/platform/profile/studentLearningProfile.js';
 +
 +// `[difficulty, right, answers]`: a finished answer each, over three standards and two kinds of work.
@@ -167,11 +151,7 @@ index 000000000..44b39bbe8
 +});
 +const both = (...work) => [profileOf(...work), courseLevelHoldsToo(profileOf(...work))].map((profile) => profile.instructionalBandLabel);
 +
-+test('it ships off', () => {
-+  assert.equal(ABOVE_LEVEL_NEEDS_COURSE_LEVEL, false, 'turning it on is the owner\'s decision, asked by number (Q605)');
-+});
-+
-+test('today and with the rule: hard questions alone no longer read "Above Level"', () => {
++test('without the rule and with it: hard questions alone no longer read "Above Level"', () => {
 +  // 15 easy, 39 at course level, 7 hard, as one student of the made-up school has them.
 +  assert.deepEqual(both([2, 7, 15], [3, 12, 39], [4, 5, 7]), ['Above Level', 'Below Level']);
 +  // At 70% course-level work holds; one answer under, it does not.
@@ -207,6 +187,11 @@ index 000000000..44b39bbe8
 +    .filter((file) => readFileSync(file, 'utf8').includes('aboveLevelRule.js\''))
 +    .map((file) => file.slice(root.pathname.length)));
 +  assert.deepEqual(asks, ['src/platform/mastery/lessonEvidenceProfiles.js']);
++});
++
++test('the teacher\'s levels follow it', () => {
++  const source = readFileSync(new URL('../../src/platform/mastery/lessonEvidenceProfiles.js', import.meta.url), 'utf8');
++  assert.match(source, /const learning = courseLevelHoldsToo\(profile\);/);
 +});
 -- 
 2.43.0

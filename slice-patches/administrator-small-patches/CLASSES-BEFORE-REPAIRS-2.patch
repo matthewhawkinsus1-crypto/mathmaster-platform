@@ -1,18 +1,40 @@
+From 640e74eeaf914d465eea4d073235fb115bc33192 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 04:12:42 +0000
+Subject: [PATCH] Administration opens on classes, then the repairs, then crash
+ reporting (Q347)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ ...olish-top-twenty-classes-before-repairs.md |  18 +
+ .../app/teacher/administrationView.jsx.json   |   1 +
+ .../components/admin/ClassesAdmin.jsx.json    |   2 +
+ .../components/admin/PlatformHealth.jsx.json  |  10 +
+ src/app/teacher/administrationView.jsx        |   2 +-
+ src/components/admin/ClassesAdmin.jsx         | 323 +++++++++---------
+ src/components/admin/PlatformHealth.jsx       |  38 ++-
+ .../adminAnswerInSightJourneys.mjs            |   2 +-
+ .../adminClassesBeforeRepairs.test.mjs        |  47 +++
+ 9 files changed, 263 insertions(+), 180 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json
+ create mode 100644 tests/platform/adminClassesBeforeRepairs.test.mjs
+
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md b/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md
 new file mode 100644
-index 000000000..18401aa5d
+index 000000000..6ba58f731
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-classes-before-repairs.md
 @@ -0,0 +1,18 @@
 +# Administration opens on classes (lane: polish top twenty)
 +
-+Box **a**, a visible change with no switch. **Waits for the owner's yes.** From row 159.
++Box **a**, a visible change with no switch. **The owner said yes (Q347).** From row 159.
 +
 +**Where:** Administration, Classes & rosters.
 +
 +**What was wrong:** The first screen was one-off repairs; "Create a class" was far below.
 +
-+| Today | Proposed |
++| Before | Now |
 +| --- | --- |
 +| Order: failures and crash reporting, four repair boxes, then classes | Order: classes, then the four repair boxes, then failures and crash reporting. A crash that needs a look today is said first, above the classes |
 +| If the crash counts cannot be read: the reason alone, in the Crash reporting box, and "No failures have been reported." beside it | "Crash counts could not be read:" and the reason, above the classes, once; "No failures have been reported." is not said |
@@ -23,47 +45,47 @@ index 000000000..18401aa5d
 +
 +**Cut again for the fourth set** (lane: demo school administrator, `CLASSES-BEFORE-REPAIRS-2`): the same change, joined to "Your school" and to the page's newer words ("Accounts & sign-in"). One browser check, `tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs`, scrolled to the roster check to reach the top of the page; it now scrolls to "Create a class", which is there instead.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
-index d09980ee3..3b4cbc371 100644
+index d09980ee3..f3bc8e200 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
 @@ -1,4 +1,5 @@
  [
  {"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
-+{"key":"631a7b4764ed2dbc","at":"+110","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"631a7b4764ed2dbc","at":"+110","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
  {"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-index fb238fc3b..baafdfda8 100644
+index fb238fc3b..ae1e5a45c 100644
 --- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 @@ -1,10 +1,12 @@
  [
  {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
-+{"key":"1fdb74d9d894d7ee","at":"+526,0","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"1fdb74d9d894d7ee","at":"+526,0","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
  {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
  {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
-+{"key":"81ca73e5d6f4729e","at":"+160,162","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
++{"key":"81ca73e5d6f4729e","at":"+160,162","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
  {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
  {"key":"a57140446ded0c34","at":"+38,13","box":"a","what":"The administrator's answer is seen where they are, approved in batch eight; main does not load the notice here yet, so the join loads it (notes/admin-answer-in-sight.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json b/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json
 new file mode 100644
-index 000000000..49686b8b5
+index 000000000..4d49e7dcf
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/admin/PlatformHealth.jsx.json
 @@ -0,0 +1,10 @@
 +[
-+{"key":"25fe3f9c585cafbb","at":"+66","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
-+{"key":"3b7fc38aa9e18dd1","at":"+152","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
-+{"key":"4862c581930ded60","at":"+221","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
-+{"key":"511454f37d071dd2","at":"+132,13","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
-+{"key":"7d11a99f7bd7e943","at":"+235","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
-+{"key":"a2191261b7ccfc0b","at":"+63","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
-+{"key":"c2b982e78a5e554e","at":"+209,2","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"},
-+{"key":"d4fa87cf46786be5","at":"+198","box":"a","what":"NEEDS THE OWNER'S YES: Administration opens on classes (row 159)"}
++{"key":"25fe3f9c585cafbb","at":"+66","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
++{"key":"3b7fc38aa9e18dd1","at":"+152","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
++{"key":"4862c581930ded60","at":"+221","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
++{"key":"511454f37d071dd2","at":"+132,13","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
++{"key":"7d11a99f7bd7e943","at":"+235","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
++{"key":"a2191261b7ccfc0b","at":"+63","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
++{"key":"c2b982e78a5e554e","at":"+209,2","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
++{"key":"d4fa87cf46786be5","at":"+198","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"}
 +]
 diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
 index 6b6d4b527..df9153749 100644
@@ -578,3 +600,6 @@ index 000000000..3259b0454
 +  assert.match(health, /onToggle=\{\(event\) => \{ if \(event\.target === event\.currentTarget\) setChanging\(event\.currentTarget\.open\); \}\}/);
 +  assert.match(health, /\{changing \? <details[^]*?Exactly what is sent/);
 +});
+-- 
+2.43.0
+
