@@ -2,9 +2,20 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
-## Row 60 is held, 27 December, 12:35 UTC
+## Row 60: B moved Gate Rider's ride, and B is cut again, 27 December
 
-`gateRiderApp.mjs` went red once at 844 by 390 on `dca25390fcb3`: after a last miss 25% of the ride's picture was in view. Whether B moves it is not known. The student screens lane runs the comparison, three times each with and without B. Until then the audit's word on B is held and nothing of row 60 is to be taken. A cure is drafted and **held, not to be landed:** `slice-patches/drafts/DRAFT-HELD-VERDICT-STEPS-ASIDE-FOR-GATE-RIDER.patch`.
+**The fault was B's.** `gateRiderApp.mjs`, `ONLY=RIDING SIZE=844x390`, three rounds each by the student screens lane: green 9 of 9 on the three trees before B, red 3 of 3 on B. After a last miss on a phone held sideways, B put the page at the verdict and left 25% of the ride's picture in view. **`88a72d299186` must not land.** The cure is inside the new B: beside Gate Rider, which places the page itself, the closed card is revealed as before B. Everywhere else B is as it was. The files after B apply unchanged.
+
+| # | Patch in `slice-patches/` | sha256 | Tree after it, on row 30's `75540ee679c3` |
+| --- | --- | --- | --- |
+| 1 | A, `VERDICT-READABLE-IN-DARK-AFTER-THE-ELEVEN` | `b6ae5fd0eb64` | `79b900449b2e` |
+| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE-NOT-BESIDE-GATE-RIDER`, **new** | `9247c2b076bc79fdee0174927bd82689fe9d20c1e45010f77632ab28b5338f05` | `7f194799db7a` |
+| 3 | `BELL-SCHEDULE-PHONE-AFTER-SET-4-3` | `3fff83be75b5` | `6c562dcfd48d` |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-ROW-30` | `ee89545d6816` | `22a28b8c3bb4` |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`0ed16419ec8952acec4646f927f205c5a5962361`** |
+| 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | `05bff73bd717` |
+
+Ledger 0 at each step. The new unit check in `closedVerdictInSight.test.mjs` goes red four ways: not stepping aside, a wrong name, the rule turned round, the tool renamed. In CI `gateRider.mjs` runs the ride itself. **Running since 13:25 UTC:** the ride three times on the new B and on the new end tree, `gateRider.mjs` whole, then the whole unit suite.
 
 ## After row 30: the order in force, 27 December
 
