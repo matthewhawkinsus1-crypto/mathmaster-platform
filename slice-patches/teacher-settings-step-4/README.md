@@ -19,7 +19,7 @@ The page: `docs/handoffs/lanes/teacher-settings-step-4.md`. Everything is behind
 
 | Check | Result |
 |---|---|
-| Full platform suite, in 16 shards | not in yet (SUITE4) |
+| Full platform suite, in 16 shards | exit 0: 24,742 tests, 24,740 pass, 2 skipped, 0 fail |
 | Emulator: Live Challenge finish, grade authority, stored grade records | 859, 14 and 35 pass, 0 fail |
 | Emulator: the record's district, callable boundaries, Classroom returns | 15, 153 and 6 pass, 0 fail |
 | Browser walk, switched on: laptop and phone, axe and sideways scroll | 28 of 28 (run before the last recut, which changed only step 2's own files) |
