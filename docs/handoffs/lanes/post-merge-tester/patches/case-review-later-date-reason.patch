@@ -1,6 +1,6 @@
-From 2b0091d9d470bf23a39a307eb4e2c806853aeb18 Mon Sep 17 00:00:00 2001
+From 720e156e70a887292b046b27948eda0f9ee198cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 27 Dec 2026 00:32:52 +0000
+Date: Sun, 27 Dec 2026 00:53:54 +0000
 Subject: [PATCH] Case review: name a reason for a later last day only when one
  is on record
 
@@ -23,21 +23,25 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnfumM77Ztu4X4jEz3
  .../caseReview/narrativeFacts.js.json         |  7 +-
  .../caseReview/studentCaseReview.js.json      |  3 +
  .../evidenceAggregation.js.json               |  3 +
+ .../teacher/studentOverrideHistory.js.json    |  4 +
  .../teacher/AssignmentSupportLayer.jsx        |  6 +-
  .../teacher/SupportEvidenceReportView.jsx     |  2 +-
  .../teacher/caseReview/CaseCompletionTab.jsx  |  3 +-
  .../teacher/caseReview/CaseGradesTab.jsx      |  3 +-
  .../teacher/caseReview/CasePrintView.jsx      |  3 +-
  .../caseReview/StudentCaseReviewView.jsx      |  2 +
- src/platform/caseReview/caseReviewStore.js    | 41 ++++++++
+ src/platform/caseReview/caseReviewStore.js    | 19 ++++
  src/platform/caseReview/completionAnalysis.js | 20 +++-
  src/platform/caseReview/laterDate.js          | 96 ++++++++++++++++++
  src/platform/caseReview/narrativeFacts.js     | 33 ++++++-
  src/platform/caseReview/studentCaseReview.js  |  7 ++
  .../supportEvidence/evidenceAggregation.js    |  1 +
+ .../teacher/studentOverrideHistory.js         | 24 ++++-
  tests/platform/caseReviewLaterDate.test.mjs   | 98 +++++++++++++++++++
  tests/platform/helpers/caseReviewFixture.mjs  |  3 +
- 27 files changed, 361 insertions(+), 16 deletions(-)
+ .../studentControlsCutoverWiring.test.mjs     |  3 +-
+ tests/rules/helpers/districtListQueries.mjs   |  3 +
+ 31 files changed, 371 insertions(+), 18 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/later-date-reason.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseCompletionTab.jsx.json
@@ -46,12 +50,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnfumM77Ztu4X4jEz3
  create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/laterDate.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supportEvidence/evidenceAggregation.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/studentOverrideHistory.js.json
  create mode 100644 src/platform/caseReview/laterDate.js
  create mode 100644 tests/platform/caseReviewLaterDate.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/later-date-reason.md b/docs/plans/switch-ledger/notes/later-date-reason.md
 new file mode 100644
-index 000000000..bb00d1b0e
+index 000000000..f92cd775e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/later-date-reason.md
 @@ -0,0 +1,7 @@
@@ -59,7 +64,7 @@ index 000000000..bb00d1b0e
 +
 +Box **d**: a fix. A student's own last day was reported as an attendance extension whatever set it, a Late Pass included.
 +
-+A case review now reads the change history of the student's controls and their reward grants (two reads when it is built). A recorded extension or grant is still an attendance extension; a Late Pass is named, with when it was received and used; with neither, a later last day was set and no reason is given. The support report and the accommodation panel no longer call every own date an attendance extension. No stored record changes and no generated sentence is stored.
++A case review now reads the change history of the student's controls and their reward grants (two reads when it is built; the grants are those that name the teacher looking, district list row 46). A recorded extension or grant is still an attendance extension; a Late Pass is named, with when it was received and used; with neither, a later last day was set and no reason is given. The support report and the accommodation panel no longer call every own date an attendance extension. No stored record changes and no generated sentence is stored.
 +
 +Held by `tests/platform/caseReviewLaterDate.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json
@@ -129,16 +134,16 @@ index 9029862d2..e117be836 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/caseReviewStore.js.json b/docs/plans/switch-ledger/src/platform/caseReview/caseReviewStore.js.json
 new file mode 100644
-index 000000000..60bd59e23
+index 000000000..eb242345b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/caseReviewStore.js.json
 @@ -0,0 +1,7 @@
 +[
 +{"key":"016ee63c24bef832","at":"+210,5","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"0b0f3e5635946c5e","at":"+24","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"149148e049da1752","at":"+111,9","box":"d","what":"A report names a reason for a later last day only when one is on record."},
 +{"key":"21142faed913a4f4","at":"+228","box":"d","what":"A report names a reason for a later last day only when one is on record."},
-+{"key":"36133052a2ba27b2","at":"+24","box":"d","what":"A report names a reason for a later last day only when one is on record."},
-+{"key":"93e048929493a971","at":"+251,3","box":"d","what":"A report names a reason for a later last day only when one is on record."},
-+{"key":"d5ba9dab6aa6cdb3","at":"+111,31","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++{"key":"93e048929493a971","at":"+251,3","box":"d","what":"A report names a reason for a later last day only when one is on record."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
 new file mode 100644
@@ -156,12 +161,12 @@ index 000000000..643256b5f
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/laterDate.js.json b/docs/plans/switch-ledger/src/platform/caseReview/laterDate.js.json
 new file mode 100644
-index 000000000..d70ee670f
+index 000000000..9178db6bb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/laterDate.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"aa26b8f0f78187f6","at":"+1,96 (added)","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++{"key":"0d149819a71a2da3","at":"+1,96 (added)","box":"d","what":"A report names a reason for a later last day only when one is on record."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
 index e7138a069..93b4b0874 100644
@@ -198,6 +203,16 @@ index 000000000..24a0b7474
 @@ -0,0 +1,3 @@
 +[
 +{"key":"6597c635b6035ef4","at":"+583","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/studentOverrideHistory.js.json b/docs/plans/switch-ledger/src/platform/teacher/studentOverrideHistory.js.json
+new file mode 100644
+index 000000000..2dd49a3c6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/studentOverrideHistory.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"25e06493c50eadb1","at":"+115,22","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"5e8ae8685d569f70","at":"+1","box":"d","what":"A report names a reason for a later last day only when one is on record."}
 +]
 diff --git a/src/components/teacher/AssignmentSupportLayer.jsx b/src/components/teacher/AssignmentSupportLayer.jsx
 index fe92f34a9..7e99f7c68 100644
@@ -313,56 +328,34 @@ index 09bec7efd..844b711e2 100644
        attemptSignalsMeta: records.attemptSignalsMeta,
        conductEvidence: records.conductEvidence,
 diff --git a/src/platform/caseReview/caseReviewStore.js b/src/platform/caseReview/caseReviewStore.js
-index 4b4182257..195ad1ec2 100644
+index 4b4182257..211a03531 100644
 --- a/src/platform/caseReview/caseReviewStore.js
 +++ b/src/platform/caseReview/caseReviewStore.js
 @@ -21,6 +21,7 @@
  import {
    collection, doc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, where,
  } from 'firebase/firestore';
-+import { ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION } from '../../../functions/shared/studentAssignmentOverrides.mjs';
++import { fetchStudentOverrideEvents } from '../teacher/studentOverrideHistory.js';
  import { httpsCallable } from 'firebase/functions';
  import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
  import {
-@@ -107,6 +108,37 @@ export const fetchAttendanceExtensionGrants = async ({ db, studentId, max = 300
+@@ -107,6 +108,15 @@ export const fetchAttendanceExtensionGrants = async ({ db, studentId, max = 300
    return snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
  };
  
-+/**
-+ * A student's own history, or grants: the whole of it where the rules allow
-+ * (their current teacher, the root administrator), else what names this
-+ * teacher (an origin teacher).
-+ */
-+const readOwnOr = async (db, whole, mine, teacherEmail) => {
-+  let snapshot;
-+  try {
-+    snapshot = await getDocs(query(...whole, limit(500)));
-+  } catch (error) {
-+    const viewer = clean(teacherEmail).toLowerCase();
-+    if (error?.code !== 'permission-denied' || !viewer) throw error;
-+    snapshot = await getDocs(query(...mine, where('authorizedTeacherEmails', 'array-contains', viewer), limit(500)));
-+  }
-+  return snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
-+};
-+
-+export const fetchStudentOverrideEvents = async ({ db, studentId, teacherEmail = '' } = {}) => {
-+  const id = clean(studentId);
-+  if (!db || !id) return [];
-+  const events = collection(db, 'grades', id, ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION);
-+  return readOwnOr(db, [events], [events], teacherEmail);
-+};
-+
++/** The student's reward grants that name this teacher, as other lists of one student's records are read. */
 +export const fetchStudentRewardGrants = async ({ db, studentId, teacherEmail = '' } = {}) => {
 +  const id = clean(studentId);
-+  if (!db || !id) return [];
-+  const own = [collection(db, 'rewardGrants'), where('studentId', '==', id)];
-+  return readOwnOr(db, own, own, teacherEmail);
++  const viewer = clean(teacherEmail).toLowerCase();
++  if (!db || !id || !viewer) return undefined;
++  const snapshot = await getDocs(query(collection(db, 'rewardGrants'), where('studentId', '==', id), where('authorizedTeacherEmails', 'array-contains', viewer), limit(500)));
++  return snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
 +};
 +
  /** Save one student's imported rows with their case file. Read-only analysis; changes no grade. */
  /**
   * The student's teacher signals (grades/{student}/attemptSignals), reviewed
-@@ -175,6 +207,11 @@ export const loadStudentCaseRecords = async ({
+@@ -175,6 +185,11 @@ export const loadStudentCaseRecords = async ({
    });
  
    // Optional: each degrades to "not loaded".
@@ -374,7 +367,7 @@ index 4b4182257..195ad1ec2 100644
    const [history, transfer, evidence, saved, grants, signals, conduct] = await Promise.allSettled([
      fetchStudentSupportHistory({ db, teacherEmail, studentId, supportLimit: 300, sessionLimit: 365 }),
      fullStudent.classId ? loadTeacherGradeTransferState({ classIds: [fullStudent.classId] }) : Promise.resolve(null),
-@@ -188,6 +225,7 @@ export const loadStudentCaseRecords = async ({
+@@ -188,6 +203,7 @@ export const loadStudentCaseRecords = async ({
        ? loadConductEvidence({ functions, studentId, fromDateKey: window.fromDateKey, toDateKey: window.toDateKey })
        : Promise.reject(new Error('not available')),
    ]);
@@ -382,7 +375,7 @@ index 4b4182257..195ad1ec2 100644
    const historyValue = settledValue(history);
    const transferValue = settledValue(transfer);
    const caseEvidence = settledValue(evidence) || null;
-@@ -210,6 +248,9 @@ export const loadStudentCaseRecords = async ({
+@@ -210,6 +226,9 @@ export const loadStudentCaseRecords = async ({
      savedSnapshotsError: settledError(saved),
      // undefined = not loaded (the model then falls back to the shared stub).
      extensionGrants: grants.status === 'fulfilled' ? grants.value : undefined,
@@ -448,7 +441,7 @@ index 1e0ded87c..f2df5748b 100644
      practiceModeLoaded: rows.every((row) => row.practiceMode.loaded !== false),
 diff --git a/src/platform/caseReview/laterDate.js b/src/platform/caseReview/laterDate.js
 new file mode 100644
-index 000000000..7496a43cd
+index 000000000..42fe6c8fd
 --- /dev/null
 +++ b/src/platform/caseReview/laterDate.js
 @@ -0,0 +1,96 @@
@@ -523,8 +516,8 @@ index 000000000..7496a43cd
 +    if (event) reason = REASON_OF_KIND[event.kind];
 +    else if (latestGrantFinal !== null) reason = latestGrantFinal === stored ? LATER_DATE_REASON.ATTENDANCE : LATER_DATE_REASON.NOT_RECORDED;
 +    // An extension from before the grant history: only its stub. It is the
-+    // reason only while the history was read and no Late Pass is on record.
-+    else if (studentOverride.extension && events !== undefined && !pass) reason = LATER_DATE_REASON.ATTENDANCE;
++    // reason only while the history and grants were read and show no Late Pass.
++    else if (studentOverride.extension && events !== undefined && rewardGrants !== undefined && !pass) reason = LATER_DATE_REASON.ATTENDANCE;
 +    else reason = LATER_DATE_REASON.NOT_RECORDED;
 +  }
 +
@@ -659,6 +652,42 @@ index e87887195..0cfe341c9 100644
      individualizedDue: supportDeadline
        ? {
          dueAtMs: supportDeadline.supportDueAtMs,
+diff --git a/src/platform/teacher/studentOverrideHistory.js b/src/platform/teacher/studentOverrideHistory.js
+index f76b9d58a..f68ca9c58 100644
+--- a/src/platform/teacher/studentOverrideHistory.js
++++ b/src/platform/teacher/studentOverrideHistory.js
+@@ -1,4 +1,4 @@
+-import { collection, getDocs, query, where } from 'firebase/firestore';
++import { collection, getDocs, limit, query, where } from 'firebase/firestore';
+ import { ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION, OVERRIDE_EVENT_KIND, TEACHER_EXTENSION_CHANGE } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+ 
+ /*
+@@ -112,3 +112,25 @@ export const fetchStudentOverrideHistory = async ({ db, studentId, assignmentId,
+   const snapshot = await read(overrideHistoryQuery(db, { studentId, assignmentId, email, isRootAdmin }));
+   return describeOverrideHistory(snapshot.docs, { assignmentId });
+ };
++
++// The whole history where the rules allow it (the current teacher, the root
++// administrator), else what names this teacher (an origin teacher).
++const readOwnOr = async (db, whole, mine, teacherEmail) => {
++  let snapshot;
++  try {
++    snapshot = await getDocs(query(...whole, limit(500)));
++  } catch (error) {
++    const viewer = clean(teacherEmail).toLowerCase();
++    if (error?.code !== 'permission-denied' || !viewer) throw error;
++    snapshot = await getDocs(query(...mine, where('authorizedTeacherEmails', 'array-contains', viewer), limit(500)));
++  }
++  return snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
++};
++
++/** Every change to one student's controls, all assignments: why a last day moved. */
++export const fetchStudentOverrideEvents = async ({ db, studentId, teacherEmail = '' } = {}) => {
++  const sid = clean(studentId);
++  if (!db || !sid) return [];
++  const events = collection(db, 'grades', sid, ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION);
++  return readOwnOr(db, [events], [events], teacherEmail);
++};
 diff --git a/tests/platform/caseReviewLaterDate.test.mjs b/tests/platform/caseReviewLaterDate.test.mjs
 new file mode 100644
 index 000000000..ed7c73c16
@@ -777,6 +806,34 @@ index 9281031a5..2d36ac6e1 100644
    caseEvidence: caseEvidenceA,
    sisSnapshot: sisSnapshotA,
    nowValue: NOW,
+diff --git a/tests/platform/studentControlsCutoverWiring.test.mjs b/tests/platform/studentControlsCutoverWiring.test.mjs
+index ae19c28cc..a6abf73e4 100644
+--- a/tests/platform/studentControlsCutoverWiring.test.mjs
++++ b/tests/platform/studentControlsCutoverWiring.test.mjs
+@@ -156,7 +156,8 @@ test('5. the staff-only override history is read by staff screens only — never
+   const readers = sourceFiles(srcRoot)
+     .filter((file) => /ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION|assignmentOverrideEvents/.test(executableSource(readFileSync(file, 'utf8'))))
+     .map((file) => path.relative(srcRoot, file).replaceAll('\\', '/'));
+-  assert.deepEqual(readers, ['platform/teacher/studentOverrideHistory.js']);
++  // narrativeFacts.js reads nothing: it names the collection as a fact's source.
++  assert.deepEqual(readers, ['platform/caseReview/narrativeFacts.js', 'platform/teacher/studentOverrideHistory.js']);
+   const studentSide = ['platform/assignments/studentAssignmentControls.js', 'platform/assignments/useStudentAssignmentControls.js', 'platform/assignments/studentAssignmentScope.js']
+     .map((file) => readFileSync(path.join(srcRoot, file), 'utf8')).join('\n');
+   assert.doesNotMatch(studentSide, /studentOverrideHistory|assignmentOverrideArchives|platformMigrations/);
+diff --git a/tests/rules/helpers/districtListQueries.mjs b/tests/rules/helpers/districtListQueries.mjs
+index 08b705987..a284e3fc9 100644
+--- a/tests/rules/helpers/districtListQueries.mjs
++++ b/tests/rules/helpers/districtListQueries.mjs
+@@ -102,6 +102,9 @@ export const LIST_QUERIES = Object.freeze([
+ 
+   // ---- added with LATE-ANSWERS-ON-RESULTS: no browser can write a receipt ----
+   q({ row: 45, site: 'src/platform/student/myLateAnswersStore.js', what: 'a student\'s own answers waiting for the teacher', collection: 'studentSubmissionReceipts', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['disposition', '==', 'held-for-teacher']] }),
++
++  // ---- the case review: why a last day moved
++  q({ row: 46, site: 'src/platform/caseReview/caseReviewStore.js', what: 'one student\'s reward grants', collection: 'rewardGrants', asker: 'teacher', asksByDistrict: false, where: (who) => [['studentId', '==', S_A], ['authorizedTeacherEmails', 'array-contains', who.email]] }),
+ ]);
+ 
+ /**
 -- 
 2.43.0
 
