@@ -295,6 +295,31 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The demo administrator (`bfcce7edf`): patches 2, 5 and 7 TAKE, patch 10 and the guide CHANGES
+
+Patches from `slice-patches/administrator-small-patches/`, on the fourth set's tree `88e52fb3442d`. Each sha256 and each tree alone matches the lane's page. The four without patch 13 give tree `95725a7853293e78d3a6089d003a70e6f02ff469`. The switch ledger exits 0 alone and together; lint exits 0.
+
+| Patch | Verdict | What is owed |
+| --- | --- | --- |
+| 2 CLASSES-BEFORE-REPAIRS-2 (`f025ed3adaeb`) | TAKE | Records only: its note and 11 ledger lines still say the owner's yes is awaited; Q347 gave it. |
+| 5 ON-TRACK-NOTHING-DONE-5 (`479e060da257`) | TAKE | Nothing. One sentence is not in the owner's answers: the one shown when the week's progress could not be loaded. |
+| 7 DELETE-BEHIND-MORE (`7e3c8443df4e`) | TAKE, with the owner's yes | Nothing. |
+| 10 COVERAGE-TABLE-PLAIN-WORDS (`238c372cb054`) | **CHANGES**, then the owner's yes | "N questions published" prints a count of question families. Several questions can share a family, so it can be too low. |
+| 13 LIBRARY-VERSION-WHEN-TWO | Left out, as asked | Not audited. |
+| The demo and its guide | Demo TAKE, guide **CHANGES** | One untrue sentence, one to soften, and some that do not belong on a public page. Sent to the lane. |
+
+**What I ran**
+- Patch 5's fingerprint is honest: with the old label put back in the code, the digest is `d05b4b69c197...`, the value before the patch, to the last digit.
+- Patch 5 changes no stored week: the server's frozen week (`freezeWeeklyPathGoalProposal`) keeps no profile and no engagement label. The files that show the label are teacher screens.
+- 276 platform test files that read the changed code, on the four together: 3,220 tests, 3,214 pass, 6 fail. The same 6 fail without the patches: my container lacks one package they need.
+- `adminAnswerInSightJourneys` (1366, 820, 390 wide) and `weeklyPathUnknownJourneys`: exit 0. The changed presses are no looser: one check is added, that no row offers a deletion at once.
+- "More..." by keyboard, 1366 light and 390 dark: Enter opens it, Tab reaches the deletion, Space closes it, the focus ring shows, nothing scrolls sideways, and it is announced with the student's name and as open or closed. The deletion stays disabled for a bare ID and for another student's, and opens only for `DELETE <ID>`. After Escape the focus is lost to the page; it is so without the patch too.
+- 7 faults planted in patches 2, 5 and 7: all 7 caught.
+- On the bare main `7205e19b4`, patches 2, 7 and 10 apply; 5 needs the fourth set.
+- The demo, development server: 1,263 requests over Home and three Administration tabs, all to 127.0.0.1. Its four Firebase imports are replaced, and `src` imports no other. Nothing under `src`, `functions` or `public` differs from main, so none of it enters the product's build. Its browser walk passes all 18 steps and its 22 platform tests pass. The coverage counts in the guide are right for all five courses.
+
+**What I did not run:** the full platform suite, a comparison of built files, faults in patch 10, a real screen reader, the demo's `--production` and `--your-school` forms, patch 13.
+
 ### The demo district's recuts (`9f8a19c47`): patches 2, 3, 4 and 5 all TAKE
 
 These replace the verdicts below. Every sha256 and tree matches; ledger 0 and lint 0 on each. Order on main: 3, 4, 5. Patch 2 goes on the R2 join (`5ae623dc732d`).
