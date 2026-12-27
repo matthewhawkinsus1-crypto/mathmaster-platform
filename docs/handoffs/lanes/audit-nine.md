@@ -30,6 +30,34 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## The browser's two district switches: R3 TAKE, R4 CHANGES
+
+On main `7205e19b49f0`, branch `claude/lane-district-r3-r4-join`, read as commits. The three trees match.
+
+| Part | Commit | Tree | Verdict |
+| --- | --- | --- | --- |
+| R3, the browser writes its district on what it makes | `d06db5e02` | `79b7c9b19997` | TAKE |
+| R4, the role-wide lists ask by district | `e8d89870d` | `f50e862681a9` | CHANGES |
+| The five commits after them | `1f0032324` | `8fadafe0c73c` | CHANGES, with R4 |
+
+**Owed, before R4 merges**
+
+1. **The new browser journey fails once R2 is under it.** Alone, the branch passes. Joined with R2 at `84bce4e4e` (the merge is clean), `test:district-switches-browser:emulator` ends with 2 failures out of 64 checks. R2 now keeps another district's people off the administrator's lists, and the journey still expects them there. In `tests/browser/realRules/districtSwitchesJourney.mjs`, make `KNOWN_FROM_THE_SERVER` empty (`{}`), and correct the header comment and the closing line. In the R4 note, correct the paragraph "What it found and does not mend". With `{}`, all 64 pass here.
+2. **Merge R4 apart from R3, and only when the records are ready.** Once R4 is on main, every release from main turns it on. A lesson with no district then leaves the student's list and the teacher's list with no message, and it can still come due. So first: R2 released, the backfill done, readiness line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, and both indexes built. R3 has no such condition.
+
+**Worth doing, not owed:** no workflow runs that journey, so nothing in CI would have shown point 1. The test for new writes misses one that names its collection as plain text where the code has a constant for it; main has the same gap.
+
+**What I looked for**
+
+- **Writes and lists.** I listed every one again and opened those that do not ask the switch. The writes without a district are records under a roster row or shared settings. No new role-wide list.
+- **A sign-in with no district.** It sees every lesson, as today, and nothing waits. When the label arrives, later lists and writes use it. A lesson it creates has no district for a moment; with R2 on, the server adds it.
+- **A slow or cut network.** A refused read of the sign-in leaves nothing waiting. A read that hangs holds the page at loading, as main does, since main reads the same sign-in first.
+- **A record with no district.** The lesson leaves both lists. Work already started on it is still read by its id.
+- **The harness that stamps the fake school.** It stamps only records the harness puts in. The app's own writes are not stamped, so a miss still shows.
+- **The way back.** With both switches off, and with R3 alone, the real app's lesson journey passes. No browser save removes the district from a lesson, class, roster row or student control. Before R4 goes on again, read line 3 again.
+
+**Ran:** the ledger over the whole set, alone and joined with R2, 0; lint, 0; the first-load budget, within its baseline; 204 related unit tests; 20 rules tests, and the list and write inventories; three journeys three times each; the switches journey alone, joined, and joined with the fix; 12 faults planted, 11 caught (the twelfth is the plain-text name above). With both switches off, the build differs from main's by 113 bytes in one file, before compression. **Not run:** the full suite and the whole rules group.
+
 ## Teacher settings, step 2, cut again: TAKE both
 
 On main `7205e19b49f0`, off by `LESSON_RULES`. They take the place of the cut below.
