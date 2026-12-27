@@ -107,6 +107,15 @@ test('a due date moved later counts the days again for the whole class; moved ba
   assert.deepEqual(await daysOf(), { 0: null, 1: '1:90' }, 'an event that comes late reads the lesson as it is now');
 });
 
+test('a due date taken off gives every point back', async () => {
+  await seed(lesson(DUE, CLOSE), TRACKER);
+  const ref = db.collection('assignments').doc(LESSON);
+  const was = await ref.get();
+  await ref.update({ dueAt: null, dueDate: null });
+  await fns.writeLessonRules.run({ params: { assignmentId: LESSON }, time: iso(NOW), data: { before: was, after: await ref.get() } });
+  assert.deepEqual([await daysOf(), await daysOf(MATE)], [{ 0: null, 1: null }, { 0: null, 1: null }]);
+});
+
 test('more time in a student’s plan gives back what it covers', async () => {
   await seed(lesson(DUE, CLOSE), TRACKER);
   const revision = { id: 'r1', revisionId: 'r1', revision: 1, status: 'active', effectiveStart: '2026-08-17', effectiveEnd: null, inclusionStatus: false, accommodations: [{ id: 'extra-time', params: { dueDateExtension: { mode: 'school-days', value: 2 } }, appliesTo: [] }], modifications: [] };
