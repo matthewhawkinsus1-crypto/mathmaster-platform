@@ -33,3 +33,7 @@ On tree `41066dfec`:
 - Switch ledger: every hunk has a box, against main and against `54ecf00dc`.
 - Lint: no errors.
 - The eleven test files these patches change or add: 141 pass, 0 fail.
+- Real-browser journeys, all green: shared-device sign-out (its three endings), shared-device supports, late sign-in answer, the student lesson, stored copies.
+- Full platform suite: 24,946 tests, 24,931 pass, 13 fail, 2 skipped. The 13 (in `ciWorkflow`, `deploymentVouches` and `switchLedger`) make commits of their own, and the sandbox the run was in hid the machine's commit signing program from them. Run again outside it, those three files pass whole.
+
+Not run on this tree: the CI browser jobs, all 22 clean on `ffcd9a6d9`, and the emulator and server jobs. The patches change no server code.
