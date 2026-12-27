@@ -2,6 +2,21 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## After row 30: the order in force, 27 December
+
+The lead ruled that row 30 (student screens) lands before these. Base: `c925e7689171` below, then row 30's eleven files: tree `75540ee679c3`, rebuilt here and the same. **L is cut once more, for the ledger record of `QuestionEngine.jsx` only;** the other five apply unchanged. Ledger 0 at each step from that base; own tests 56 of 56.
+
+| # | Patch in `slice-patches/` | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| 1 | A, `VERDICT-READABLE-IN-DARK-AFTER-THE-ELEVEN` | `b6ae5fd0eb64` | `79b900449b2e` |
+| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE-AFTER-SET-4` | `88a72d299186` | `07d5a90a79cb` |
+| 3 | `BELL-SCHEDULE-PHONE-AFTER-SET-4-3` | `3fff83be75b5` | `98fc89f86510` |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-ROW-30`, **cut again** | `ee89545d6816b9889ec50e07492b24d107d1e9a71d9021d0547756b5a43fb011` | `5a1b5a4dcd5a` |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`dca25390fcb350c5e9dd5a4dd49850095f8b7f46`** |
+| 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | **`22096ca92f4a49034deb23e33a255166c1034ce1`** |
+
+The student-polish audit runs the whole unit suite on `dca25390fcb3`; it is not repeated here. No browser job yet, by the lead's order.
+
 ## In the lead's final landing order: 27 December, morning
 
 Base, by the lanes lead: main `7205e19b49f0`, `721e2925d01f`, `a228a77881dc`, the fourth set (82 files), the eleven `116dc19acbfa`: tree `c925e7689171`, rebuilt here and the same. **A and L are cut again, for the ledger record of `QuestionEngine.jsx` only:** both sides' entries kept, in key order; every other line is the same. The other four apply unchanged.
