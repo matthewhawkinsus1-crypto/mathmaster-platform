@@ -1,0 +1,91 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/latePass.mjs.json b/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c8c66a5ae4cf2736b67a383e203c23f9ea250f0
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"cba396e385bcc22c","at":"+393,2","box":"d","what":"An excused student keeps their Late Pass: refused before it is spent; a fix, no switch, waits for the owner's yes; notes/late-pass-excused.md"},
++{"key":"f2f527f44aa7065b","at":"+357","box":"d","what":"An excused student keeps their Late Pass: refused before it is spent; a fix, no switch, waits for the owner's yes; notes/late-pass-excused.md"},
++{"key":"fa1e6a277fbc0a60","at":"+145","box":"d","what":"An excused student keeps their Late Pass: refused before it is spent; a fix, no switch, waits for the owner's yes; notes/late-pass-excused.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+index 2d042f1641e43c7f8eb1c5fa857136c2df6ec818..bbd592be4072b412237dbd9b702d986c36f5e068 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+@@ -2,6 +2,7 @@
+ {"key":"29a1c712406e7978","at":"+574","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"47da9ef7eb9463ad","at":"+729","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"bda489cba4228e53","at":"+1161","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"},
++{"key":"c93deafffe16b6fd","at":"+396","box":"d","what":"An excused student keeps their Late Pass: refused before it is spent; a fix, no switch, waits for the owner's yes; notes/late-pass-excused.md"},
+ {"key":"e9256e9043be3995","at":"+37","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/late-pass-excused.md b/docs/plans/switch-ledger/notes/late-pass-excused.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..898ce76238a1f5a43cf2814592331d5b6b84f2bc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/late-pass-excused.md
+@@ -0,0 +1,9 @@
++# An excused student keeps their Late Pass
++
++Box **d**: a fix with no switch. It waits for the owner's yes.
++
++**Today** a student the teacher excused from a lesson can still use a Late Pass on it once it has closed. The lesson counts for nothing, so the pass is spent for nothing. My Rewards already leaves an excused lesson off its list; this closes the other way in.
++
++**With it** the server refuses before a pass is spent: "Your teacher excused you from this, so you do not need a pass." Nothing already used changes, and no grade does.
++
++Held by `tests/platform/latePassStore.test.mjs` ("every refusal the server can see spends nothing and writes nothing").
+diff --git a/functions/shared/latePass.mjs b/functions/shared/latePass.mjs
+index 32793e32bc131dc83b6775bac2d138b393edd02c..07a0f5500e7d0a7594f90c91574acd54647e8f80 100644
+--- a/functions/shared/latePass.mjs
++++ b/functions/shared/latePass.mjs
+@@ -142,6 +142,7 @@ export const LATE_PASS_INELIGIBLE = Object.freeze({
+   CLASS_DISABLED: 'class-disabled',
+   ALREADY_USED: 'already-used',
+   TEST: 'test-assignment',
++  EXCUSED: 'excused',
+   MAKEUP: 'makeup-assignment',
+   POLICY_DISABLED: 'reward-policy-disabled',
+   INTEGRITY_ZERO: 'integrity-zero',
+@@ -353,6 +354,7 @@ export const evaluateLatePassEligibility = ({
+   usesOnAssignment = null,
+   isAssessment = false,
+   isMakeup = false,
++  excused = false,
+   integrityZero = false,
+   integrityReview = false,
+   teacherSetGrade = false,
+@@ -388,6 +390,8 @@ export const evaluateLatePassEligibility = ({
+   }
+   // Absolute, like the Practice Pass: no teacher switch reaches past a test.
+   if (isAssessment) return fail(codes.TEST, 'This is a test. Use the retest instead.');
++  // Excused work counts for nothing: the pass would be spent for nothing.
++  if (excused) return fail(codes.EXCUSED, 'Your teacher excused you from this, so you do not need a pass.');
+   if (!latePassAssignmentAllowed(assignment, { isMakeup })) {
+     return isMakeup && typeof assignment?.rewardPolicy?.latePassEligible !== 'boolean'
+       ? fail(codes.MAKEUP, 'This is a make-up. Use your Late Pass on the original work instead.')
+diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
+index 264ae71375d1452393d78e0d1b2fa23150270bf5..1b2c12d4b9e727295b8d9da7baef3b49f2bc7f0f 100644
+--- a/functions/shared/latePassStore.mjs
++++ b/functions/shared/latePassStore.mjs
+@@ -394,6 +394,7 @@ export const decideLatePassUse = ({
+     usesOnAssignment: latePassUsesStanding(existingUse),
+     isAssessment: Boolean(facts.isAssessment),
+     isMakeup: isTeamsMakeupAssignment(syncState, assignmentKey),
++    excused: override?.excused === true,
+     integrityZero: hasConfirmedIntegrityVerdict(gradeData, assignmentKey),
+     integrityReview: integrityReview === true,
+     teacherSetGrade: teacherSetAssignmentGrade(gradeData, assignmentKey),
+diff --git a/tests/platform/latePassStore.test.mjs b/tests/platform/latePassStore.test.mjs
+index 79433fab75e01fce20e8c3eab2f59d50b0141a25..b1e7c63e263c34bea49b858eca5fa0757ce78b15 100644
+--- a/tests/platform/latePassStore.test.mjs
++++ b/tests/platform/latePassStore.test.mjs
+@@ -185,6 +185,7 @@ test('every refusal the server can see spends nothing and writes nothing', async
+     ['still open', { 'assignments/a1': { ...LESSON, dueAt: later } }, 'still-open'],
+     ['the class turned passes off', { 'latePassClassPolicies/c1': { enabled: false } }, 'class-disabled'],
+     ['the teacher switched it off', { 'assignments/a1': { ...LESSON, rewardPolicy: { latePassEligible: false } } }, 'reward-policy-disabled'],
++    ['the teacher excused this student', { 'assignments/a1': { ...LESSON, excusedStudentIds: ['s1'] } }, 'excused'],
+     ['a make-up', { 'teamsSyncClasses/c1': { makeupRules: { 'sec|col': { options: [{ assignmentId: 'a1', section: '', title: 'MU' }], need: 1, cap: 70, effect: 'raise' } } } }, 'makeup-assignment'],
+     ['an integrity zero', { 'grades/s1': { classId: 'c1', assignedTeacherEmail: TEACHER, teacherGradeOverridesByAssignment: { a1: { __assignment: { active: true, source: 'teacher-assignment-zero', score: 0 } } } } }, 'integrity-zero'],
+     ['a grade the teacher set', { 'grades/s1': { classId: 'c1', assignedTeacherEmail: TEACHER, teacherGradeOverridesByAssignment: { a1: { __assignment: { active: true, source: 'teacher', score: 85 } } } } }, 'teacher-set-grade'],
