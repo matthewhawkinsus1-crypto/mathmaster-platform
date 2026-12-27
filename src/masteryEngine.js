@@ -1,4 +1,4 @@
-import { getQuestionCreditShown, normalizeQuestionRecord } from './attemptPolicy.js';
+import { beforeLatePoints, getQuestionCredit, normalizeQuestionRecord } from './attemptPolicy.js';
 import {
   getQuestionPrimaryTeksCodes,
   normalizeQuestionInstructionalMetadata,
@@ -200,10 +200,10 @@ export const collectStudentEvidence = ({ student, assignments = [] } = {}) => {
           activityEvidenceType: weights.activityEvidenceType,
           gradeLevelWeight: weights.gradeLevelWeight,
           modifiedWeight: weights.modifiedWeight,
-          credit: getQuestionCreditShown(record) * (weights.creditFactor ?? 1),
+          credit: getQuestionCredit(globalThis.__LATE_POINTS__ === false ? record : beforeLatePoints(record)) * (weights.creditFactor ?? 1),
           supported: Boolean(weights.supported),
-          independentSuccess: getQuestionCreditShown(record) >= 1 && !weights.supported,
-          percentCredit: Math.round(getQuestionCreditShown(record) * 100),
+          independentSuccess: getQuestionCredit(globalThis.__LATE_POINTS__ === false ? record : beforeLatePoints(record)) >= 1 && !weights.supported,
+          percentCredit: Math.round(getQuestionCredit(globalThis.__LATE_POINTS__ === false ? record : beforeLatePoints(record)) * 100),
           totalAttempts: record.totalAttempts,
           firstAttemptCorrect: record.status === 'correct' && record.totalAttempts === 1,
           eventuallyCorrect: record.status === 'correct',
@@ -416,7 +416,7 @@ export const buildItemAnalytics = ({ students = [], assignments = [] } = {}) => 
         ? records.reduce((sum, { record }) => sum + Number(record.totalAttempts || 0), 0) / responseCount
         : 0;
       const averageCredit = responseCount
-        ? records.reduce((sum, { record }) => sum + getQuestionCreditShown(record), 0) / responseCount * 100
+        ? records.reduce((sum, { record }) => sum + getQuestionCredit(globalThis.__LATE_POINTS__ === false ? record : beforeLatePoints(record)), 0) / responseCount * 100
         : 0;
       const modifiedResponses = records.filter(({ record }) => record.supportUsage?.modified).length;
 

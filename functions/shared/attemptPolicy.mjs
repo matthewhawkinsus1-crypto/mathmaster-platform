@@ -711,8 +711,8 @@ export const getQuestionCredit = (record) => {
   return globalThis.__LATE_POINTS__ === false ? credit : creditAfterLate(credit, normalized);
 };
 
-/** What the answer showed the student knows: its credit before late points. For skills, never for a grade. */
-export const getQuestionCreditShown = (record) => getQuestionCredit(globalThis.__LATE_POINTS__ !== false && record?.latePoints ? { ...record, latePoints: null } : record);
+/** The record with its late points left out: what the answer shows the student knows. For skills and replays, never for a grade. */
+export const beforeLatePoints = (record) => (record?.latePoints ? { ...record, latePoints: null } : record);
 
 export const getQuestionCardState = (record, maximumAttempts = MAX_ATTEMPTS_PER_QUESTION) => {
   const normalized = normalizeQuestionRecord(record);

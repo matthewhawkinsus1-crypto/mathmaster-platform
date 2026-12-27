@@ -56,8 +56,8 @@ import { attemptInputsFromGrading } from './serverGrading/gradingResult.mjs';
 import { gradeModelingLabEvaluation } from './serverGrading/modelingLabGrading.mjs';
 import {
   getAttemptsRemaining,
+  beforeLatePoints,
   getQuestionCredit,
-  getQuestionCreditShown,
   normalizeQuestionRecord,
   recordQuestionAttempt,
   recordQuestionStep,
@@ -918,7 +918,7 @@ export const buildIngestedAttempt = ({
       gradingAuthority: gradedBy === 'server' ? 'server' : 'client-record-sanitized',
       graderVersion: gradedBy === 'server' ? (serverGrading?.graderVersion || 'ordinary-response-v3') : 'client-attempt-record-v1',
       // What the answer is worth, before late points: what a replay of it is compared with.
-      automaticScore: Math.round(getQuestionCreditShown(cleanRecord) * 100),
+      automaticScore: Math.round(getQuestionCredit(beforeLatePoints(cleanRecord)) * 100),
     })
     : null;
 

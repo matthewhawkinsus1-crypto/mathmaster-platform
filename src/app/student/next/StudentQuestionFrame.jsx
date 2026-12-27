@@ -162,7 +162,6 @@ function HeaderLines({ host }) {
     <div className="mathmaster-assignment-status-line" data-question-header-lines="">
       {dates?.dueLine && <span>{dates.dueLine}</span>}
       {dates?.finalLine && <span>{dates.finalLine}</span>}
-      {globalThis.__LATE_POINTS__ && host.lateRule ? <span>{host.lateRule}</span> : null}
       {classroomGrade && <span>Google Classroom shows {classroomGrade.grade}%{classroomGrade.final ? ' (final)' : ' (not final yet)'}{!classroomGrade.final && !classroomGrade.current ? '. Classroom will catch up with your newer grade.' : ''}</span>}
       {dailyClasswork && <span>Daily classwork: {dailyClasswork.score === 100 ? 'Done — 100%' : 'In progress'}</span>}
     </div>

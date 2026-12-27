@@ -21,7 +21,7 @@ const { trackerForStorage } = await import('../../functions/shared/gradeEntrySto
 const { canonicalPresentedAssignmentGrade } = await import('../../src/platform/grading/canonicalGradeProjection.js');
 const { buildSupportProjection } = await import('../../functions/shared/supportProfileModel.mjs');
 const inspector = await import('../../functions/shared/responseInspector.mjs');
-const { getQuestionCreditShown } = await import('../../functions/shared/attemptPolicy.mjs');
+const { beforeLatePoints } = await import('../../functions/shared/attemptPolicy.mjs');
 const require = createRequire(import.meta.url);
 const common = require('../../functions/functionsCommon.js');
 const runtime = require('../../functions/lib/classroomGradeRuntime.js');
@@ -202,19 +202,18 @@ test('correcting a grade by replaying it keeps its late points, and the teacher 
 
 test('late is not a gap in what a student knows: skills read the answer at full credit', () => {
   const record = answer('2027-01-19T10:00:00');
-  assert.equal(getQuestionCreditShown(record), 1);
-  assert.equal(getQuestionCreditShown({ status: 'attempted', bestPartialCredit: 40 }), 0.4);
-  for (const file of ['src/masteryEngine.js', 'src/platform/ccmr/assessmentEvidence.js']) assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /getQuestionCredit\b/, file);
+  assert.equal(getQuestionCredit(beforeLatePoints(record)), 1);
+  assert.equal(getQuestionCredit(beforeLatePoints({ status: 'attempted', bestPartialCredit: 40 })), 0.4);
+  for (const file of ['src/masteryEngine.js', 'src/platform/ccmr/assessmentEvidence.js']) assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /getQuestionCredit\((record|normalized)\)/, file);
 });
 
-test('the words on the lesson: after the last day, and none on a lesson that takes no late work', () => {
-  const dates = { dueLine: 'Due: Jan 14, 11:59 PM', finalLine: 'Late work accepted until: Jan 21, 11:59 PM' };
-  const RULE = 'Each school day late takes 10 points off a late answer. It never goes below 50.';
-  assert.equal(late.lateRuleUnderDates(dates, lesson(), 'c1'), RULE);
-  assert.equal(late.lateRuleUnderDates({ ...dates, finalLine: '' }, lesson(), 'c1'), '');
-  assert.equal(late.lateRuleUnderDates(dates, lesson('classwork', null), 'c1'), '');
-  assert.equal(late.lateRuleUnderDates(dates, lesson(), 'c2'), '');
+test('the words on the lesson: its rule and when it was given, and nothing on a lesson with today’s rules', () => {
+  assert.equal(late.lessonLateRuleWords(lesson(), 'c1'), 'Each school day late takes 10 points off a late answer. It never goes below 50.');
+  assert.equal(late.lessonLateRuleWords(lesson('classwork', null), 'c1'), '');
+  assert.equal(late.lessonLateRuleWords(lesson(), 'c2'), '');
   assert.equal(late.lessonRulesGivenWords(lesson(), 'c1'), 'Your teacher’s rules when this lesson was given on Jan 11.');
+  delete globalThis.__LATE_POINTS__;
+  assert.equal(late.lessonLateRuleWords(lesson(), 'c1'), '');
 });
 
 test('the choices: three, at today’s value, with the ids and limits the lesson copies by', () => {

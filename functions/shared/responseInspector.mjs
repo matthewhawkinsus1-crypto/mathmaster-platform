@@ -10,7 +10,7 @@ import { answerCandidatesForField, matchesFieldAnswer, normalizeMathAnswer, pars
 import './formSpecificFieldGrading.mjs';
 import { withLineFormPolicy } from './lineFormPolicy.mjs';
 import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
-import { creditAfterLate, getQuestionCredit, getQuestionCreditShown, normalizeQuestionRecord } from './attemptPolicy.mjs';
+import { beforeLatePoints, creditAfterLate, getQuestionCredit, normalizeQuestionRecord } from './attemptPolicy.mjs';
 import { dolSectionProjection } from './assignmentProjections.mjs';
 import { readWorkspaceDraftEntries } from './workspaceDraftSchema.mjs';
 import { STUDENT_NAME_UNAVAILABLE, studentIdLabel, studentNameForStorage } from './studentIdentity.mjs';
@@ -842,7 +842,7 @@ export const buildInspectorModel = ({
       idLabel: studentIdLabel(student?.id) || null,
     },
     attemptNumber: Number(record?.totalAttempts || record?.attemptCount) || null,
-    automaticScore: evidence?.automaticScore ?? (record?.latePoints ? Math.round(getQuestionCreditShown(record) * 100) : automaticQuestionScore(record)),
+    automaticScore: evidence?.automaticScore ?? (record?.latePoints ? Math.round(getQuestionCredit(beforeLatePoints(record)) * 100) : automaticQuestionScore(record)),
     ...(record?.latePoints ? { latePoints: record.latePoints, scoreAfterLate: automaticQuestionScore(record) } : {}),
     assignedScore: effectiveQuestionScore(record, override),
     effectiveStatus: effectiveGradeStatus(record, override),

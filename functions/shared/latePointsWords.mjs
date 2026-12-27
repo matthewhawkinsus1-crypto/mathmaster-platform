@@ -36,6 +36,3 @@ export const latePointsAnswerWords = (record) => {
   if (!credit && record.status !== 'correct' && !Number(record.bestPartialCredit)) return '';
   return late.floor && credit <= Math.round(late.floor) ? `${days}. You keep the ${credit}% you had already earned.` : `${days}: ${credit}% credit.`;
 };
-
-/** The rule under the lesson's dates (assignmentLifecycle.js studentDueDateLines). A lesson that takes no late work names no rule. */
-export const lateRuleUnderDates = (dates, assignment, classId) => (dates?.finalLine ? lessonLateRuleWords(assignment, classId) : '');
