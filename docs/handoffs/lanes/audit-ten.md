@@ -90,6 +90,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| District R2 joined to main, `5ae623dc732d` (tree `912d9c053879`) on `7205e19b49f0` | **CHANGES** | Lessons with no label work through every stage. Four everyday cases that work on main do not work with R2 on: see below. |
+| Case review, third version, `7fe3b150108e` (tree `382172bd6498`) on `7205e19b49f0` | **TAKE** | Both red tests answered. 663 pass, 0 fail; list-query rules 12/12; ledger 0; lint 0. |
 | Case review: a reason for a later last day only when one is on record, `c19229dbc880…` on `7205e19b49f0` | **CHANGES**. The rule is right; two existing checks go red and the switch ledger has 32 hunks with no box |
 | A completed Recovery counts with no other answer, `a9d3c04de6ac…` on `7205e19b49f0` | **TAKE**. Site and functions go out together |
 | The one-off for the 27 left-behind sign-in accounts, `8362db3fe8e2…`, and its prompt `d0d96869ee7e…`, at `e52901e61bb3` | **TAKE**, once somebody other than me has read the fixes, which I wrote |
@@ -176,6 +178,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
+- District R2: a student already signed in keeps an unlabelled sign-in until they sign in again or the claims backfill runs. Only student goals need the label, and they are off.
 - **`functions-path-admin/lib/releaseService.js:48`** adds to `adminAuditLog` with no district label. Older than `d9b7ad8b57e4`; the stamping test does not read that folder.
 - **`scripts/lib/ciAreas.mjs` after #1016:** `newStudentViewHarness.mjs` is listed twice in one area (lines 317 and 329). Harmless.
 - **`blankSubmitSpendsNoTry.test.mjs`:** it asks that each tool has a closed Submit on some screen, not on every mode's screen. A mode whose button has plain words (I tried `Check` on Place a Point) stays green. Nothing in the series does this today.
@@ -1318,6 +1321,44 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## District R2 joined to main (27 December): CHANGES
+
+Read as the join: main `7205e19b49f0` against `5ae623dc732d`, every hunk under `functions/` and `scripts/`.
+
+**What came onto main since `d9b7ad8b57e4`.** Seven callables, one trigger, one scheduled job and the Recovery turn-in stage, as the lane says. Each is wrapped, and none reads "no label" as another district. The change to `teamsMirrorAudience.js` is right.
+
+**Lessons with no label.** The tests for answer, Submit, grade, late answers, Late Pass, Recovery, Live Challenge and Classroom all save their lessons with no district, and pass with R2 on. In my own run, an unlabelled quiz was released, queued for Classroom and given its label.
+
+**Owed.** Each was run through the real functions with R2 on, then with both switches off.
+
+| What an administrator does | R2 on | Both off |
+|---|---|---|
+| Deletes an empty class that a lesson still names | No trigger runs for that lesson, for its other classes either: releasing a quiz queues no grades for Classroom | Works |
+| Gives a class to another teacher | A PIN sign-in can be refused for up to a minute, on a server that had just read the class | Works |
+| Sets a class to "No teacher yet" | Every PIN sign-in in that class is refused until a teacher is named | Works |
+| Takes a student out of a class | That student's PIN sign-in is refused | Works |
+
+1. A class id that names no class should be no evidence, as a teacher who gives no district already is.
+2. When the row and the class disagree about the teacher, read the class again before refusing.
+3. While one district is listed and `knownDistrictsFromRecords` is off, a student in no class, or in a class with no teacher whose row names none, should be in that district. The ruling of 21 December already says this for lessons. It changes the ruling of 19 December for students, so it is the lead's to decide. If the refusal stays, its words need changing: they tell the student the class is taught by a different teacher when it has none.
+4. `classroomReconcileRuns.test.mjs` turns R2 off for the whole file. With its classes labelled and its rows naming their teachers, it passes 10/10 with R2 on, so it should run that way.
+
+I tried 1 to 3 in a scratch copy: all four cases then work. Six tests that hold today's refusals go red and would need the new answers.
+
+**Sessions open from before R2.** An unlabelled teacher and an unlabelled student both reach their functions.
+
+**The way back.** With both switches off again, a labelled session, a PIN sign-in, an unlabelled teacher and a labelled teacher's next start all work.
+
+**Tests.** 20 names went and 106 came; those that went are renamed for the new state. 71 assertion lines went and 712 came. I read the edits that turn R2 off or drop an assertion in the lesson, grading and Classroom tests; item 4 is the only one that loses its case. I did not read every line of all 149 edited files.
+
+**Numbers.** Ledger 0, lint 0. Platform: 236 files, 2,717 pass. Emulator: lesson stages 121, record triggers 15, callables 154, jobs 18, warm-up 1, readiness 12, district rules 59; none failed. Five planted faults, five red.
+
+**Not run.** The full suite, the build, the browser journeys, and TEAMS beyond its unit tests. Nothing touched a live project.
+
+## Case review, third version (27 December): TAKE
+
+Both red tests are answered, and the ledger exits 0. One thing to raise, not owed: the grants list now holds only grants that name the viewer, so an empty list does not prove there is no Late Pass. It matters only for an old extension with no history entry.
 
 ## Case review, a later last day (27 December): CHANGES
 
