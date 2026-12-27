@@ -19,16 +19,16 @@ The page, with how each choice reads to a student: `docs/handoffs/lanes/teacher-
 
 | Check | Result |
 |---|---|
-| Related unit tests and every guard | 1,735 pass, 0 fail |
-| Full platform suite, in 16 shards | still running |
+| Related unit tests and every guard | 2,862 pass, 0 fail |
+| Full platform suite, in 16 shards | 24,782 pass, 0 fail, 2 skipped (they need an emulator and skip on main too) |
 | The real server functions: a fourth try; Recovery off, on and after an excused absence | 2 of 2 |
-| Emulator groups | record-district 15, grade-authority 14, canonical-persistence 35, callable-boundaries 153, challenge-finish 867, push-drain 6, callable-isolation 5: all pass. The first callable-boundaries run had 4 failures from one setup hook (a made-up account was already there) while the machine was busy; the second had none. Only a page file and a test changed after these ran, except callable-boundaries, run again on this tree |
+| Emulator groups | record-district 15, grade-authority 14, canonical-persistence 35, callable-boundaries 153, challenge-finish 867, push-drain 6, callable-isolation 5: all pass. The first callable-boundaries run had 4 failures from one setup hook (a made-up account was already there) while the machine was busy; the second had none. After these ran, only a page file and tests changed |
 | Browser walk, switched on: laptop and phone, axe and sideways scroll | 24 of 24, 41 seconds |
 | Broken on purpose | 13 of 13 caught, on the cut before |
 | Switch ledger; lint | 0; no error |
 | Build, switch off | byte for byte step 2's, 779 files |
 
-Two existing tests changed: `lessonRules.test.mjs` and `recordDistrict.test.mjs` name every rule on a lesson, and now name these four too, each at today's value. No other test changed.
+Two existing tests changed: `lessonRules.test.mjs` and `recordDistrict.test.mjs` name every rule on a lesson, and now name these four too, each at today's value. No other test that existed was changed for step 3.
 
 ## First load, gzip bytes
 

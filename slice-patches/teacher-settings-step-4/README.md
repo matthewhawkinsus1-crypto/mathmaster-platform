@@ -22,8 +22,8 @@ Cut again after audit nine: a class's students are found by the one filter the p
 
 | Check | Result |
 |---|---|
-| Related unit tests and every guard, on this tree | 622 pass, 0 fail |
-| Full platform suite, and emulator groups | the emulator groups ran on step 3's tree; the one full suite is still running there, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
+| Late points and Late Pass tests, and every test that reads the whole code, on this tree | 3,153 pass, 0 fail |
+| Full platform suite, and emulator groups | both ran on step 3's tree, which holds all of this, and passed (`slice-patches/teacher-settings-step-3/README.md`) |
 | Late points against the real server functions | 6 of 6 |
 | Browser walk, switched on: laptop and phone, axe and sideways scroll | 28 of 28, 37 seconds |
 | Broken on purpose | 20 of 20 caught |

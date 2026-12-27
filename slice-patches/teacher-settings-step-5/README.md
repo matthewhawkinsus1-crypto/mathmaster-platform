@@ -20,8 +20,8 @@ Cut again after audit nine: each section keeps the best date any pass gave it, w
 
 | Check | Result |
 |---|---|
-| Related unit tests and every guard, on this tree | 639 pass, 0 fail |
-| Full platform suite, and emulator groups | the emulator groups ran on step 3's tree; the one full suite is still running there, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
+| Late points and Late Pass tests, and every test that reads the whole code, on this tree | 3,170 pass, 0 fail |
+| Full platform suite, and emulator groups | both ran on step 3's tree, which holds all of this, and passed (`slice-patches/teacher-settings-step-3/README.md`) |
 | Browser walk, switched on: laptop and phone, axe and sideways scroll | 22 of 22, 20 seconds |
 | Switch ledger; lint | 0; no error |
 | Build, switch off | byte for byte step 4's, 779 files |
