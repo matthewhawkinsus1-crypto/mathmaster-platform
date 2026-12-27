@@ -274,3 +274,5 @@ script; lint 0; ledger 0 over all eleven. The whole suite not run again.
 On the next main all eleven end at `a50f34838cc9c8abd9675f94fc36bbb2c2f64335`
 (its file 8 of 8 there); on the R3/R4 branch, with the recut 05, at
 `2fdbf603aac68663295c3995296c2ae07246d7e9` (applies only).
+
+Audit seven on 11: TAKE, nothing owed (its file run 40 times, 40 passed; three faults planted on the next main, each red). 09, 10 and 11 go to the integrator together.
