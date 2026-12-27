@@ -423,3 +423,15 @@ audited TAKE) renames the board's 620 ms timer from `window.setTimeout` to
 Whichever lands second changes `window\.setTimeout\(` to `settleStep\(` in
 that one line. Audit seven tried it: the file then passes 5 of 5 and the whole
 Work View matrix passes on main with 12 to 15 and that patch.
+
+**16, for that join, by the integrator's word (the test set lands first, the
+step-kept patch second).** `16-after-step-kept-the-timer-by-its-new-name.patch`,
+sha256 `663371e6521ed5088975be3b9883e1e72bdeb57f2f5548d869355a670f107ab4`. One line of
+`tests/platform/workViewMatrixFindings.test.mjs`. It applies only AFTER
+`STEP-KEPT-AS-THE-STUDENT-LEAVES.patch` (sha256 c674d882aba7…, on
+claude/lane-polish-fixes at 67c68aaad2ec) on a tree holding 12 to 15, and is
+required with that patch: without it the file is 4 of 5, with it 5 of 5. Not
+part of the test pull request.
+Trees after 16: main `7205e19b49f0` with 12 to 15 and the step-kept patch,
+`d862c7c662421d74f7b69658b78e5f73d7d1e7e6` (before 16: `7eb6510f09dd`); with
+01 to 15 and the step-kept patch, `f51b2a72335ad1637bbe470a43ed39955170e891`.
