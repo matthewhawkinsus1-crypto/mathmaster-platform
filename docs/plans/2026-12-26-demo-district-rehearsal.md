@@ -183,8 +183,10 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 
 ## Checks on this branch
 
-- On the rules lane's final rules, with the demo's own settings: rehearsal 12 of 12, people writer 27 of 27, and the browser journey passed. The full suites on this merged tree are still running (27 December, 01:35 UTC).
-- Before that merge: rehearsal 12 of 12. Sweep passed twice with the same result. Browser journey passed for a demo student and both teachers.
-- All 498 rules tests pass. The existing callable isolation suite passes with its recorded results unchanged.
-- The whole platform suite ran in six parts. Nine tests failed because they pinned the old text of the roster read in `listSignInAccess` (patch 2). They now pin the new text, as strictly as before, and pass.
-- One failure is left, `testsAffected.test.mjs`. It fails the same way on plain `main` in this copy, which holds only part of the history.
+- **On this branch, with the rules lane's rules:** rehearsal 12 of 12, rules 534 of 534, people writer 27 of 27, and the browser journey passed. The whole platform suite: 24,724 passed, 2 failed.
+- **One of the two was a fault in patch 5.** A new entry in the administrators' log was not on the list that says whether an entry is about a student. It is fixed, and patch 5 is cut again.
+- **The other is `testsAffected.test.mjs`.** It needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
+- **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
+- **`main` with patches 3, 4 and 5:** the whole platform suite is running (27 December, 03:45 UTC).
+- **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
+- Audit eight accepted patches 2, 3 and 4. It accepted patch 5 before the fault above was found, so it has the new cut to look at.

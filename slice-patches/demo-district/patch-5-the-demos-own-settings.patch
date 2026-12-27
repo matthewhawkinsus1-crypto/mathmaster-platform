@@ -12,7 +12,7 @@ index 7af81a64d..827f64ef8 100644
  **How it writes:**
  - **Create only.** Every document is written with `create()`, never `set()` or a merge. A document already there is refused before anything is written (guard 11). A rerun can never change a record.
 diff --git a/scripts/lib/demoPeopleWriter.mjs b/scripts/lib/demoPeopleWriter.mjs
-index e7316487b..270248259 100644
+index e7316487b..bd4394d6d 100644
 --- a/scripts/lib/demoPeopleWriter.mjs
 +++ b/scripts/lib/demoPeopleWriter.mjs
 @@ -17,6 +17,8 @@
@@ -63,7 +63,7 @@ index e7316487b..270248259 100644
 +  if (!add) {
 +    const classes = input.classes.map((entry, index) => ({ classId: demoClassId(district, index), period: entry.period, course: entry.course, courseLevel: entry.courseLevel }));
 +    const docs = demoSettingsDocuments(district, classes).map((entry) => ({ path: entry.path, kind: 'setting', data: entry.data }));
-+    batches.push({ index: batches.length, classId: null, docs, audit: [{ action: 'demo_settings_written', target: district, details: { settings: docs.length } }] });
++    batches.push({ index: batches.length, classId: null, docs, audit: [{ action: 'school_settings_written', target: district, details: { settings: docs.length } }] });
 +  }
    // The fingerprint is over everything but the audit entries' own copy of it.
    const body = { tool: TOOL_NAME, project, district, operatorEmail, ...(add ? { add: { undone: add.undone } } : {}), batches: batches.map(({ classId, docs, audit }) => ({ classId, docs, audit })) };

@@ -258,7 +258,7 @@ export const buildPlan = ({ input, project, operatorEmail = null, add = null }) 
   if (!add) {
     const classes = input.classes.map((entry, index) => ({ classId: demoClassId(district, index), period: entry.period, course: entry.course, courseLevel: entry.courseLevel }));
     const docs = demoSettingsDocuments(district, classes).map((entry) => ({ path: entry.path, kind: 'setting', data: entry.data }));
-    batches.push({ index: batches.length, classId: null, docs, audit: [{ action: 'demo_settings_written', target: district, details: { settings: docs.length } }] });
+    batches.push({ index: batches.length, classId: null, docs, audit: [{ action: 'school_settings_written', target: district, details: { settings: docs.length } }] });
   }
   // The fingerprint is over everything but the audit entries' own copy of it.
   const body = { tool: TOOL_NAME, project, district, operatorEmail, ...(add ? { add: { undone: add.undone } } : {}), batches: batches.map(({ classId, docs, audit }) => ({ classId, docs, audit })) };
