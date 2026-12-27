@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/library-version-when-two.md b/docs/plans/switch-ledger/notes/library-version-when-two.md
 new file mode 100644
-index 000000000..bf3d34f21
+index 000000000..fc70c5352
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/library-version-when-two.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# The Library names a version once there are two (lane: demo school administrator)
 +
 +Box **a**, a visible change with no switch. **NEEDS THE OWNER'S YES.** The Library's half of polish walk row 25; `ASSIGNMENT-ROWS` (audited, the owner said yes) does the same on Assignments.
@@ -15,6 +15,8 @@ index 000000000..bf3d34f21
 +**What changes:** "Content V2" and "CURRENT" show only on a lesson that has more than one version, beside its "Version History" button.
 +
 +Held by `tests/platform/libraryVersionWhenTwo.test.mjs`.
++
++It edits one check, in `tests/platform/newTeacherViewPlan.test.mjs`, which held that the classic Library shows "Content V" on a lesson with one version. It now holds that it does not, and that it does on a lesson with two. **That line kept the classic view as it was on purpose, so a yes here is a yes to changing the classic view.**
 diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
 index 13e4d4911..7d04d0e60 100644
 --- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
@@ -89,3 +91,18 @@ index 000000000..0c7b5d12a
 +  assert.match(html, /CURRENT/);
 +  assert.match(html, /Version History/i);
 +});
+diff --git a/tests/platform/newTeacherViewPlan.test.mjs b/tests/platform/newTeacherViewPlan.test.mjs
+index cec48a2dd..c6e678586 100644
+--- a/tests/platform/newTeacherViewPlan.test.mjs
++++ b/tests/platform/newTeacherViewPlan.test.mjs
+@@ -65,7 +65,9 @@ test('the Library: its choice is the Assignments filter, both ways; the classic
+ 
+   const classic = mount(Base, given);
+   assert.match(text(classic.output), /View 1 in Assignments/);
+-  assert.match(text(classic.output), /Content V/);
++  assert.doesNotMatch(text(classic.output), /Content V/, 'one version: nothing to tell apart');
++  const twoVersions = [1, 2].map((version) => ({ ...LESSON, id: `v${version}`, contentLineage: { familyId: 'pair', version, releaseStatus: version === 2 ? 'current' : 'superseded' } }));
++  assert.match(text(mount(Base, { ...given, assignments: twoVersions }).output), /Content V2/);
+ });
+ 
+ test('the Repair Center is a button in the new view, and the first panel in the classic one', async (t) => {

@@ -544,6 +544,21 @@ index 000000000..d309057be
 +  process.exit(1);
 +}
 +console.log(`Weekly Path says nothing of a student from sessions it has not loaded: W1 to W3 passed (${loadedRows.length} students).`);
+diff --git a/tests/platform/assignmentAverageSecureAtMost.test.mjs b/tests/platform/assignmentAverageSecureAtMost.test.mjs
+index f4281db92..064c0cfa7 100644
+--- a/tests/platform/assignmentAverageSecureAtMost.test.mjs
++++ b/tests/platform/assignmentAverageSecureAtMost.test.mjs
+@@ -21,7 +21,9 @@ import { teksSkillId } from '../../src/platform/path/skillGraph.js';
+ // Made again when a profile's "Establishing Baseline" became "Not enough work yet" (the owner's yes, Q347, row 47, and
+ // O25). Those words, in each student's performanceProjectionLabel and instructionalBandLabel, are all that differs:
+ // with the old ones put back, what the readers say is byte for byte what it was (85063411808c...). No score or level moves.
+-const MAIN = 'd05b4b69c197a0703b23ff8a48295ed07112d2ee0d7f392bce0750d4a7d08ad8';
++// Made again when a profile given no completion figures stopped saying "On Track" (the owner's yes, Q323). `engagement` and
++// `engagementLabel`, null for each of the 600, are all that differs: with "On Track" put back it is what it was (d05b4b69c197...).
++const MAIN = 'd3370921dc72e320d32eaae5dabe0ae09edcd57d2dc8552d556c4b92bf758154';
+ const readers = await loadTwoRecordReaders((path) => import(`../../${path}`));
+ const STUDENTS = twoRecordStudents();
+ 
 diff --git a/tests/platform/onTrackNeverWithNothingDone.test.mjs b/tests/platform/onTrackNeverWithNothingDone.test.mjs
 new file mode 100644
 index 000000000..25bc8eb10

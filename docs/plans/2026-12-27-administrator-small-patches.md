@@ -26,15 +26,15 @@ The weak points are the ones listed at the end of [the administrator's walk-thro
 
 ## The five patches
 
-All are cut on the fourth set (tree `88e52fb3442d`). They join in either order, all five to tree `f5851f54339a`. Apply each with `git apply --index`.
+All are cut on the fourth set (tree `88e52fb3442d`). They join in either order, all five to tree `71c06b4d4dba`. Apply each with `git apply --index`.
 
 | # | Patch | Tree, alone | sha256 | The owner |
 | --- | --- | --- | --- | --- |
 | 2 | `CLASSES-BEFORE-REPAIRS-2` | `8512be458530` | `f025ed3adaeb394986f0bb6e42bcf96f20e08c1c5ee86e5a7f90cba70439eb01` | said yes (Q347) |
-| 5 | `ON-TRACK-NOTHING-DONE-5` | `9e6b2635894f` | `7470af11b8f020bbedef8d0e97eef5035f9cfc76c8c55a549ffa79fab1c6e14b` | said yes (Q323, Q328, Q399) |
+| 5 | `ON-TRACK-NOTHING-DONE-5` | `6778d8d239a0` | `479e060da257124cd8e68caf1eb9fd3467e691393d5fd915074d113bcf04774c` | said yes (Q323, Q328, Q399) |
 | 7 | `DELETE-BEHIND-MORE` | `69849915b805` | `7e3c8443df4e670953b8b301d733e379957a01e70fab27b20e62436197bee9a4` | **question 1** |
 | 10 | `COVERAGE-TABLE-PLAIN-WORDS` | `fbdbb71145ed` | `238c372cb054bddf090b8bb8fd0b4b0674335db26f5736a7cf8f773300fe626c` | **question 2** |
-| 13 | `LIBRARY-VERSION-WHEN-TWO` | `cdee54c84043` | `07443b88c83b5b93af4ea901bd2c2f35a437204286cb4692f6480c32c8d64e10` | **question 3** |
+| 13 | `LIBRARY-VERSION-WHEN-TWO` | `f1368d609626` | `55df37e5b371ee7044ff43fe25f4f560a7eb81e53b3c2d67a06d16bc4dc090a9` | **question 3** |
 
 ### 2. Administration opens on classes
 
@@ -73,7 +73,7 @@ No word breaks in half, and no number changes. Every word is in the patch's note
 | --- | --- |
 | ![](2026-12-27-administrator-small-patches/13-library-before.jpg) | ![](2026-12-27-administrator-small-patches/13-library-after.jpg) |
 
-Classic view only; the new view does this already. By the rule for old screens it may be left.
+Classic view only; the new view does this already. Another lane kept the classic view as it was on purpose, and it is to be replaced, so **I would leave this one out**.
 
 ## Questions for the owner
 
@@ -88,7 +88,13 @@ Classic view only; the new view does this already. By the rule for old screens i
 - **In a browser,** with all five applied: `adminAnswerInSightJourneys` (laptop, tablet, phone), `weeklyPathUnknownJourneys` and the 18-step administrator's walk pass. At 390 and 820 pixels wide the page does not scroll sideways; the coverage table scrolls in its own box.
 - **First load:** 134.3, 650.1 and 764.0 KB for sign-in, student and teacher, the same with and without the five.
 - **The switch ledger** passes for each patch and for the five together. Lint has no error.
-- **The full platform test run is still going** as this is written; its result will be added here.
+- **The full platform run, all five applied:** 24,947 tests, 24,943 pass, 2 skipped, 2 fail. Both failures came from these patches (below). Both tests are updated and pass; since that run only tests and a note have changed, so the whole run was not repeated.
+- **Not run:** the emulator suites, and the other browser checks.
+
+**Two platform tests were changed. Please look at both:**
+
+- `assignmentAverageSecureAtMost` (patch 5) holds a fingerprint of 600 made-up students, and the fingerprint included the label "On Track". With that label put back, it is main's to the byte, so nothing else moved. The fingerprint was made again, as was done for "Not enough work yet".
+- `newTeacherViewPlan` (patch 13) held on purpose that the classic Library stays as it was, "Content V1" included. It now holds the new behaviour, for one version and for two.
 
 **Two browser checks were edited.** `adminAnswerInSightJourneys` presses "More…" before the deletion (patch 7), and scrolls to "Create a class" to reach the top of the page, where the roster check used to be (patch 2). What each checks is unchanged.
 
