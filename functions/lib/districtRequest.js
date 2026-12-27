@@ -43,6 +43,9 @@ const logger = require("firebase-functions/logger");
 const { HttpsError } = require("firebase-functions/v2/https");
 const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
 
+const {
+  DISTRICTS_UNAVAILABLE, isDocumentPath, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
+} = require("./oneKnownDistrict");
 const { isHeldToItsDistrict, refuseAnotherDistrictsRecords } = require("./administratorDistrict");
 
 const DISTRICT_FIELD = "district";
@@ -302,7 +305,7 @@ async function settleFirstSignInFromRecord(record) {
     return settled;
   }
   const named = record?.[DISTRICT_FIELD];
-  if (typeof current.district !== "string" || named === undefined || named === null) return null;
+  if (typeof current.district !== "string" || namesNone(named)) return null;
   let district;
   try {
     district = loaded.accountDistrictId(record);
@@ -329,8 +332,7 @@ async function settleFirstSignInFromRecord(record) {
 async function recordOfAnotherDistrict(record, { awaitingJudgedBy } = {}) {
   const loaded = await loadTenancy();
   if (!loaded.districtTenancy().requestDistrictFromAccount) return false;
-  const named = record?.[DISTRICT_FIELD];
-  if (named === undefined || named === null) return false;
+  if (namesNone(record?.[DISTRICT_FIELD])) return false;
   const current = currentRequestIdentity();
   try {
     let district = current && typeof current.district === "string" ? current.district : null;
@@ -447,7 +449,8 @@ const districtOn = (snapshot) => {
  *                              refused.)
  * The record's own value must agree with them; with none, it takes theirs. A
  * missing anchor (no such record, or one with no district) refuses, and so do
- * anchors that disagree: it never falls back to the record's own value. One
+ * anchors that disagree: it never falls back to the record's own value. But a class with no district is the one known
+ * district's while no second is known (classAnchorDistrict). One
  * read per anchor at most: an answer is kept a minute per instance, so a class
  * or a teacher moved to another district is seen within that minute (a class's
  * district does not move in normal use).
@@ -488,22 +491,25 @@ async function anchorEntry(where) {
   let district;
   let teachers = [];
   let exists = true;
+  let unlabelled = false;
   if (where.startsWith(ACCOUNT_ANCHOR)) {
     // A uid: its account's email's staff record, itself an anchor kept a minute.
     const staff = staffRecordPath(await readAccountEmail(where.slice(ACCOUNT_ANCHOR.length)));
     district = staff ? await anchorDistrict(staff) : null;
   } else {
-    const read = await readRecordAnchor(where);
+    // (An id no document can have, "Period 1/A" say, is a record that is not there.)
+    const read = isDocumentPath(where) ? await readRecordAnchor(where) : null;
     exists = Boolean(read);
     const value = read?.[DISTRICT_FIELD];
     district = typeof value === "string" && value !== "" ? value : null;
+    unlabelled = namesNone(value);
     if (read && where.startsWith("classes/")) {
       if (!rosterMembership) rosterMembership = await import("../shared/rosterMembership.mjs");
       teachers = rosterMembership.teachersOfClass(read).map((teacher) => teacher.email);
     }
   }
   while (recordAnchors.size >= RECORD_ANCHOR_CACHE_LIMIT) recordAnchors.delete(recordAnchors.keys().next().value);
-  const entry = { district, teachers, exists, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS };
+  const entry = { district, teachers, exists, unlabelled, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS };
   recordAnchors.set(where, entry);
   return entry;
 }
@@ -514,6 +520,8 @@ const staffRecordPath = (email) => {
   const clean = typeof email === "string" ? email.trim().toLowerCase() : "";
   return clean ? `teacherDirectory/${clean}` : null;
 };
+/** The districts these teachers' staff records name (one with no staff record, or naming none, left out). Kept a minute. */
+const staffDistrictsOf = async (emails) => (await Promise.all(emails.map(staffRecordPath).filter(Boolean).map(anchorDistrict))).filter(Boolean);
 let rosterMembership = null;
 let assignmentAnchors = null;
 /**
@@ -560,7 +568,7 @@ async function assignmentAnchorsDistrict(anchors, tenancy) {
   const teachers = anchors.filter((anchor) => !anchor.startsWith("classes/"));
   let district;
   if (classes.length) {
-    district = await anchorsDistrict(classes);
+    district = await anchorsDistrict(classes, tenancy);
     if (!district) return null;
   } else {
     district = await onlyKnownDistrict(tenancy);
@@ -574,33 +582,6 @@ async function assignmentAnchorsDistrict(anchors, tenancy) {
   return district;
 }
 /**
- * THE ONE KNOWN DISTRICT, for a record that nothing places in one (an assignment in no class, the lead's ruling
- * of 2026-12-21; a student in no class, or in a class with no teacher, the integrator's of 2026-12-27, in place
- * of 2026-12-19's refusal of both). Its id while exactly one district is known: knownDistrictsFromRecords is
- * off, the program's own list has one, and no other district's record says active. Else null, and such a record
- * is refused. The records are read only here, for such a record, and kept a minute (functions/lib/districtRecords.js).
- * A record marked active but not valid counts: it is a second district all the same. A read that fails refuses
- * for now ("unavailable"): with a second district not ruled out, none is assumed.
- */
-let readActiveRecordIds = async () => {
-  const records = require("./districtRecords");
-  return [...await records.listActiveDistrictIds(), ...(await records.listDistrictRecordProblems()).map(({ id }) => id)];
-};
-async function onlyKnownDistrict(tenancy) {
-  if (tenancy.districtTenancy().knownDistrictsFromRecords) return null;
-  const listed = await readProgramDistrictIds();
-  if (listed.length !== 1) return null;
-  let active;
-  try {
-    active = await readActiveRecordIds();
-  } catch (error) {
-    logger.error("The district records could not be read, so a record in no class was given no district.", { message: String(error?.message ?? error).slice(0, 300) });
-    throw new HttpsError("unavailable", DISTRICTS_UNAVAILABLE);
-  }
-  return active.every((id) => id === listed[0]) ? listed[0] : null;
-}
-const DISTRICTS_UNAVAILABLE = "MathMaster could not check this student's district just now. Try again.";
-/**
  * The district of a roster row in no class: the one known district, unless something about the row names another:
  * its own `district`, or the staff record of the teacher it names. Null when there is none.
  */
@@ -608,22 +589,34 @@ async function rowInNoClassDistrict(record, tenancy) {
   const only = await onlyKnownDistrict(tenancy);
   if (!only) return null;
   const own = record?.[DISTRICT_FIELD];
-  if (own !== undefined && own !== null && own !== "" && own !== only) return null;
+  if (!namesNone(own) && own !== only) return null;
   if (!rosterMembership) rosterMembership = await import("../shared/rosterMembership.mjs");
-  for (const { email } of rosterMembership.teachersOfStudent(record)) {
-    // eslint-disable-next-line no-await-in-loop -- one teacher today; a cached read
-    const given = await anchorDistrict(staffRecordPath(email));
-    if (given && given !== only) return null;
-  }
-  return only;
+  const given = await staffDistrictsOf(rosterMembership.teachersOfStudent(record).map((teacher) => teacher.email));
+  return given.every((district) => district === only) ? only : null;
 }
-/** The one district every anchor gives, or null when there is none, one is missing, or they disagree. */
-async function anchorsDistrict(anchors) {
+/**
+ * What a class gives: the district it names; or, naming none (or no longer there), the one known district's, unless its
+ * teachers' staff records name another (functions/lib/oneKnownDistrict.js, the integrator's ruling of 2026-12-27).
+ * Null once a second district is known.
+ */
+async function classAnchorDistrict(anchor, tenancy) {
+  const { district, teachers, unlabelled, exists } = await anchorEntry(anchor);
+  // A label that is no text is not a missing one: it is refused, as one naming an unknown district is.
+  if (district || !unlabelled) return district;
+  return unlabelledClassDistrict({
+    where: anchor,
+    tenancy,
+    gone: !exists,
+    staffDistricts: () => staffDistrictsOf(teachers),
+  });
+}
+/** The one district every class gives, or null when there is none, one gives none, or they disagree. */
+async function anchorsDistrict(anchors, tenancy) {
   if (anchors.length === 0) return null;
   const districts = new Set();
   for (const anchor of anchors) {
     // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
-    const district = await anchorDistrict(anchor);
+    const district = await classAnchorDistrict(anchor, tenancy);
     if (!district) return null;
     districts.add(district);
   }
@@ -640,8 +633,8 @@ async function anchorsDistrict(anchors) {
  * own record, the PIN sign-in, the linked Google sign-in, the Google link),
  * it is the roster row as its classes say: the same anchors and the same kept
  * reads as a grade's trigger. Refused, never guessed: a student in no class
- * once a second district is known (until then the one known district,
- * rowInNoClassDistrict), a class missing or with no district, or classes that disagree
+ * or in a class missing or with no district once a second district is known (until then the one known district,
+ * rowInNoClassDistrict and classAnchorDistrict), or classes that disagree
  * (STUDENT_CLASS_HAS_NO_DISTRICT); a class naming no known district, as any
  * record naming one is ("not assigned to a district", accountDistrictId); or
  * a roster row naming another district than its class. And a class whose
@@ -667,9 +660,11 @@ const STUDENT_ROSTER_DISAGREES = "This student's roster record and class name di
  * Emails are compared trimmed and lower-cased, as the server compares them
  * elsewhere (classPoints, attendanceExtensionAuthorization).
  * A row naming no teacher, or a class with no teacher, does not agree either
- * (STUDENT_CLASS_HAS_NO_TEACHER), but for one case: neither names one ("No
- * teacher yet"), and the class's district is the one known district
- * (onlyKnownDistrict).
+ * (STUDENT_CLASS_HAS_NO_TEACHER).
+ * WHILE ONE DISTRICT IS KNOWN (onlyKnownDistrict) none of this refuses: there
+ * is no other district's class to name, and a student who signs in today must
+ * still sign in (the integrator's rulings of 2026-12-27). Unless a teacher the
+ * row or the class names has a staff record naming another district.
  * Answered "unavailable": nothing about the class's district is said, and a
  * campus administrator can act on it. A row naming no class is not this case
  * (STUDENT_IN_NO_CLASS).
@@ -687,9 +682,9 @@ async function rowTeacherRefusal(record, anchors, anchored, tenancy) {
     // eslint-disable-next-line no-await-in-loop -- a class or two at most; each already read and kept
     const { teachers } = await anchorEntry(anchor);
     if (named.some((email) => teachers.includes(email))) continue;
-    if (named.length && teachers.length) return STUDENT_CLASS_TAUGHT_BY_ANOTHER;
     // eslint-disable-next-line no-await-in-loop -- kept a minute
-    if (named.length || teachers.length || await onlyKnownDistrict(tenancy) !== anchored) return STUDENT_CLASS_HAS_NO_TEACHER;
+    if (await onlyKnownDistrict(tenancy) === anchored && (await staffDistrictsOf([...named, ...teachers])).every((given) => given === anchored)) continue;
+    return named.length && teachers.length ? STUDENT_CLASS_TAUGHT_BY_ANOTHER : STUDENT_CLASS_HAS_NO_TEACHER;
   }
   return null;
 }
@@ -707,14 +702,14 @@ async function studentRecordFromClass(record) {
   if (record === null || record === undefined) return record;
   const anchors = await anchorsOf("grades/student", record);
   const kept = anchors.filter(keptAnchor);
-  let anchored = anchors.length ? await anchorsDistrict(anchors) : await rowInNoClassDistrict(record, loaded);
+  let anchored = anchors.length ? await anchorsDistrict(anchors, loaded) : await rowInNoClassDistrict(record, loaded);
   if (!anchored && !anchors.length) throw new HttpsError("permission-denied", STUDENT_IN_NO_CLASS);
   let teacherRefusal = anchored ? await rowTeacherRefusal(record, anchors, anchored, loaded) : null;
   // A class given to another teacher: the row, read just now, names the new one, and a class kept from up to a
   // minute ago the old one. What was kept is read once more before the student is refused.
   if (teacherRefusal && kept.length) {
     kept.forEach((anchor) => recordAnchors.delete(anchor));
-    anchored = await anchorsDistrict(anchors);
+    anchored = await anchorsDistrict(anchors, loaded);
     teacherRefusal = anchored ? await rowTeacherRefusal(record, anchors, anchored, loaded) : null;
   }
   if (!anchored) throw new HttpsError("permission-denied", STUDENT_CLASS_HAS_NO_DISTRICT);
@@ -735,7 +730,7 @@ async function studentRecordFromClass(record) {
     throw error;
   }
   const own = record[DISTRICT_FIELD];
-  if (own !== undefined && own !== null && own !== anchored) throw new HttpsError("permission-denied", STUDENT_ROSTER_DISAGREES);
+  if (!namesNone(own) && own !== anchored) throw new HttpsError("permission-denied", STUDENT_ROSTER_DISAGREES);
   return { ...record, [DISTRICT_FIELD]: anchored };
 }
 
@@ -824,7 +819,7 @@ function withRecordDistrict(name, handler) {
       if (anchors !== undefined) {
         const anchor = anchors.length ? anchors.join(", ") : null;
         const anchored = String(where).startsWith("assignments/") ? await assignmentAnchorsDistrict(anchors, loaded)
-          : await (anchors.length ? anchorsDistrict(anchors) : rowInNoClassDistrict(record, loaded));
+          : await (anchors.length ? anchorsDistrict(anchors, loaded) : rowInNoClassDistrict(record, loaded));
         if (!anchored) {
           const none = "no class";
           logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? none}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
@@ -862,7 +857,6 @@ function withRecordDistrict(name, handler) {
  * one current district, as before.
  */
 let readDistrictRecordProblems = async () => require("./districtRecords").listDistrictRecordProblems();
-let readProgramDistrictIds = async () => (await loadProfiles()).programDistrictIds();
 async function currentDistrictOnly() {
   if (!(await loadTenancy()).districtTenancy().knownDistrictsFromRecords) return [(await loadProfiles()).resolveDistrictProfile().id];
   const listed = Object.keys(await readActiveDistrictProfiles()).sort();
@@ -870,16 +864,9 @@ async function currentDistrictOnly() {
   if (problems.length) {
     logger.error("District records marked active are left out of the scheduled jobs' districts.", { problems: problems.map(({ id, code, reason }) => ({ id, code, reason })) });
   }
-  const missing = (await readProgramDistrictIds()).filter((id) => !listed.includes(id));
+  const missing = (await programDistrictIds()).filter((id) => !listed.includes(id));
   if (missing.length) throw new Error(`No active, valid district record for ${missing.join(", ")}, of the program's own list; no district's pass was run.`);
   return listed;
-}
-
-/** TESTS ONLY: answer the ids of the records marked active with `reader()` until the returned function is called. */
-function standInActiveRecordIdsForTest(reader) {
-  const original = readActiveRecordIds;
-  readActiveRecordIds = reader;
-  return () => { readActiveRecordIds = original; };
 }
 
 /** TESTS ONLY: read the active records' problems with `reader()` until the returned function is called. */
@@ -887,13 +874,6 @@ function standInDistrictRecordProblemsForTest(reader) {
   const original = readDistrictRecordProblems;
   readDistrictRecordProblems = reader;
   return () => { readDistrictRecordProblems = original; };
-}
-
-/** TESTS ONLY: take the program's own list of districts from `reader()` until the returned function is called. */
-function standInProgramDistrictIdsForTest(reader) {
-  const original = readProgramDistrictIds;
-  readProgramDistrictIds = reader;
-  return () => { readProgramDistrictIds = original; };
 }
 
 /**
@@ -989,6 +969,7 @@ module.exports = {
   settleFirstSignInFromRecord,
   settleRequestDistrictFromRecord,
   standInAccountRecordReaderForTest,
+  staffDistrictsOf,
   standInActiveRecordIdsForTest,
   standInDistrictAnswerReaderForTest,
   standInDistrictRecordProfilesForTest,
@@ -1003,6 +984,7 @@ module.exports = {
   STUDENT_IN_NO_CLASS,
   STUDENT_ROSTER_DISAGREES,
   studentDistrictFromClassOn,
+  rowInNoClassDistrict,
   studentRecordFromClass,
   STUDENT_CLASS_TAUGHT_BY_ANOTHER,
   withCallerDistrict,

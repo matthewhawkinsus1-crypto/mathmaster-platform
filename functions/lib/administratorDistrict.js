@@ -93,7 +93,7 @@ async function refuseAnotherDistrictsRecords({ data, district }) {
   for (let start = 0; start < paths.length; start += READ_AT_ONCE) {
     // eslint-disable-next-line no-await-in-loop
     const districts = await readDistricts(paths.slice(start, start + READ_AT_ONCE));
-    if (districts.some((found) => found !== undefined && found !== null && found !== district)) {
+    if (districts.some((found) => found !== undefined && found !== null && found !== "" && found !== district)) {
       throw new HttpsError("permission-denied", ANOTHER_DISTRICTS_RECORD);
     }
   }

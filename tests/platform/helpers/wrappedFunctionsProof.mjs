@@ -15,6 +15,7 @@
 //   firstDraw where each run's "random" ids start: a number, or a function of
 //             its database (a chain whose steps make ids: so none overwrites another's)
 
+import { SECOND_DISTRICT_ACTIVE } from './knownDistricts.mjs';
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
@@ -184,14 +185,24 @@ export const runAsShipped = async (spec, name, request, options, { unwrapped = f
  * class gives, functions/lib/districtRequest.js studentRecordFromClass). The proofs' databases stamp the
  * student's class with the current district, as the backfill has stamped every class before R2 ships
  * (readiness lines 3, 12 and 14); this runs one case as shipped from `seed` with that class's `district`
- * taken off, and gives back what it answered (the error's message, or "answered") and whether it wrote.
+ * taken off, and gives back what it answered (the error's message, or "answered") and whether it wrote: while one
+ * district is known (such a class is that district's, functions/lib/oneKnownDistrict.js), and beside a second.
  */
 export const asShippedWithClassUnstamped = async (spec, name, data, auth, seed, classPath) => {
   assert.equal(seed[classPath]?.[DISTRICT_FIELD], CURRENT, `${classPath}: the proof's class is stamped`);
   const { [DISTRICT_FIELD]: _stamped, ...unstampedClass } = seed[classPath];
   const unstamped = { ...seed, [classPath]: unstampedClass };
-  const ran = await runAsShipped(spec, name, { data, ...(auth ? { auth } : {}), rawRequest: { headers: {} } }, { makeDb: () => documentDb(unstamped) });
-  return { answer: ran.outcome.failed ? ran.outcome.failed.message : 'answered', wrote: ran.wrote };
+  const run = async (records) => {
+    const ran = await runAsShipped(spec, name, { data, ...(auth ? { auth } : {}), rawRequest: { headers: {} } }, { makeDb: () => documentDb(records) });
+    return { ran, short: { answer: ran.outcome.failed ? ran.outcome.failed.message : 'answered', wrote: ran.wrote } };
+  };
+  const one = await run(unstamped);
+  const two = await run({ ...unstamped, ...SECOND_DISTRICT_ACTIVE });
+  // The unlabelled class changes nothing the caller sees while one district is known.
+  const labelled = await run(seed);
+  assert.deepEqual(one.ran.outcome, labelled.ran.outcome, `${name}: the same answer as with the class stamped`);
+  assert.equal(one.ran.wrote, labelled.ran.wrote, name);
+  return { oneKnown: one.short, secondKnown: two.short };
 };
 
 /**

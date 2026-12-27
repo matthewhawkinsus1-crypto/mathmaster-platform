@@ -1,7 +1,7 @@
 // ADDING THE DISTRICT TO RECORDS THAT ALREADY EXIST (priorities item 9, first
 // half; design: docs/plans/2026-12-10-district-backfill-design.md).
 //
-// It adds one field, `district` (DISTRICT_FIELD), to records that have none.
+// It adds one field, `district` (DISTRICT_FIELD), to records that have none (null or an empty text is none).
 // Nothing else on a record changes. One collection per run (B1).
 //
 //   backfillPlan()                 the plan, from the inventory: no database (B2)
@@ -45,7 +45,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
-import { COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD, placeIsStamped } from '../../functions/shared/districtTenancy.mjs';
+import { COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD, namesNoDistrict, placeIsStamped } from '../../functions/shared/districtTenancy.mjs';
 import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../../tests/platform/tenancy/tenancyInventory.mjs';
 
 export const DISTRICT_RECORDS_COLLECTION = 'districts';
@@ -110,7 +110,9 @@ export const committedDespiteError = async (doc, district) => {
   }
   if (!again?.exists || again.data()?.[DISTRICT_FIELD] !== district) return null;
   const { [DISTRICT_FIELD]: _stamped, ...rest } = again.data();
-  if (!sameStoredValue(rest, doc.data() ?? {})) return null;
+  // (The district it had is left out of both: none, or an empty one the write replaced.)
+  const { [DISTRICT_FIELD]: _before, ...asRead } = doc.data() ?? {};
+  if (!sameStoredValue(rest, asRead)) return null;
   const after = again.updateTime;
   if (!after || !Number.isInteger(after.seconds) || !Number.isInteger(after.nanoseconds)) return null;
   const newer = after.seconds > before.seconds || (after.seconds === before.seconds && after.nanoseconds > before.nanoseconds);
@@ -204,11 +206,15 @@ const pageOf = async (db, collection, { cursor, limit, documentId }) => {
   return (await query.get()).docs;
 };
 
-/** Reads only (B2): how many records, how many already carry this district, how many another. */
+/**
+ * Reads only (B2): how many records, how many already carry this district, how many none, how many another. Of those
+ * with none, how many have the field, null or an empty text (`emptyDistrict`); of the others, how many are no text
+ * (`notText`), and each district named (`named`: id to records).
+ */
 export const countCollection = async ({ db, collection, district, browserCarriesDistrict = true, documentId = '__name__', pageSize = 500 } = {}) => {
   const problem = collectionProblem(collection, { browserCarriesDistrict });
   if (problem) throw new DistrictBackfillRefused([problem]);
-  const counts = { collection, records: 0, alreadyThisDistrict: 0, anotherDistrict: 0, none: 0, ...(collection === 'assignments' ? { legacyAssignments: 0 } : {}) };
+  const counts = { collection, records: 0, alreadyThisDistrict: 0, anotherDistrict: 0, none: 0, emptyDistrict: 0, notText: 0, named: {}, ...(collection === 'assignments' ? { legacyAssignments: 0 } : {}) };
   let cursor = null;
   for (;;) {
     // eslint-disable-next-line no-await-in-loop
@@ -216,15 +222,29 @@ export const countCollection = async ({ db, collection, district, browserCarries
     for (const doc of docs) {
       const value = doc.data()?.[DISTRICT_FIELD];
       counts.records += 1;
-      if (value === undefined) counts.none += 1;
+      if (namesNoDistrict(value)) {
+        counts.none += 1;
+        if (value !== undefined) counts.emptyDistrict += 1;
+      }
       else if (value === district) counts.alreadyThisDistrict += 1;
-      else counts.anotherDistrict += 1;
+      else {
+        counts.anotherDistrict += 1;
+        if (typeof value === 'string') counts.named[value] = (counts.named[value] ?? 0) + 1;
+        else counts.notText += 1;
+      }
       // eslint-disable-next-line no-await-in-loop
       if (collection === 'assignments' && await isLegacyAssignment(doc.data())) counts.legacyAssignments += 1;
     }
     if (docs.length < pageSize) return counts;
     cursor = docs.at(-1).id;
   }
+};
+
+/** Each district with a record, and the status it says (null: none): a Map. */
+export const districtStatusById = async (db) => {
+  const refs = await db.collection(DISTRICT_RECORDS_COLLECTION).listDocuments();
+  const found = await Promise.all(refs.map((ref) => ref.get()));
+  return new Map(refs.flatMap((ref, index) => (found[index].exists ? [[ref.id, found[index].data()?.status ?? null]] : [])));
 };
 
 /** The ids of the districts other than this one that have a record. */
@@ -404,11 +424,12 @@ export const backfillCollection = async ({
       else counters.alreadyStamped += 1;
       return;
     }
-    if (value !== undefined && recordedDistricts.has(value)) {
+    if (recordedDistricts.has(value)) {
       otherDistricts[value] = (otherDistricts[value] ?? 0) + 1;
       return;
     }
-    if (value !== undefined) throw new DistrictBackfillStopped(doc.ref.path, value);
+    // Null or an empty text names no district: stamped. A text naming another, or a value that is no text, stops the run.
+    if (!namesNoDistrict(value)) throw new DistrictBackfillStopped(doc.ref.path, value);
     try {
       const written = await doc.ref.update({ [DISTRICT_FIELD]: district }, { lastUpdateTime: doc.updateTime });
       counters.stamped += 1;
@@ -451,7 +472,7 @@ export const backfillCollection = async ({
     for (;;) {
       // eslint-disable-next-line no-await-in-loop
       const docs = await pageOf(db, collection, { cursor, limit: pacing.batchSize, documentId });
-      list(docs.filter((doc) => doc.data()?.[DISTRICT_FIELD] === undefined).map((doc) => ({ path: doc.ref.path, intent: true })));
+      list(docs.filter((doc) => namesNoDistrict(doc.data()?.[DISTRICT_FIELD])).map((doc) => ({ path: doc.ref.path, intent: true })));
       for (const doc of docs) {
         counters.seen += 1;
         // eslint-disable-next-line no-await-in-loop

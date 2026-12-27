@@ -1,0 +1,10 @@
+[
+{"key":"37b0950ff0a9e307","at":"+45,3","box":"b","what":"R2, a class that names no district: the imports; used only with requestDistrictFromAccount and stampNewWrites on"},
+{"key":"601e98bbb038f3a0","at":"+75","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the question stamp asks with the tenancy"},
+{"key":"8bbde95bdb545ecb","at":"+111","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the question stamp asks with the tenancy"},
+{"key":"9400c7b51dbe63cb","at":"+65","box":"b","what":"R2: a class id no document can have is a class that is gone; used only with requestDistrictFromAccount and stampNewWrites on"},
+{"key":"abdc10a55f8ef1a1","at":"+34,3","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the question stamp's comment; a comment only"},
+{"key":"d2c6ee2109de064d","at":"+56","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the question stamp's roster module, loaded with the switches on"},
+{"key":"d9c51fabcdaa09f1","at":"+78,17","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): a question of a student in such a class, or in none, is stamped with the one known district unless the row or a teacher names another; reached only with requestDistrictFromAccount and stampNewWrites on"},
+{"key":"f355b1e6f5fbd540","at":"+103","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the roster module, after the switches are asked"}
+]

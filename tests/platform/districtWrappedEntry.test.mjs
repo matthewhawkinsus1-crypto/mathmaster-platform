@@ -11,6 +11,7 @@
 // and the two scheduled jobs. resolveClassroomSectionLaunchToken is an http
 // function and is not wrapped.
 
+import { SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -276,18 +277,16 @@ test('which functions reached a write in this proof, and why the others do not w
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), ['getLiveChallengeExperience']);
 });
 
-test('as shipped (R2 on), one district: every case above answers the same, but for records the backfill stamps', async () => {
+test('as shipped (R2 on), one district: every case above answers the same, but for records naming a district the platform does not have', async () => {
+  const UNLABELLED = ['a finished warm-up: its column sent', 'nothing that counts changed', 'a student of this district', 'Google refuses the return'];
   // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
   // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). The callables and the two jobs: nothing
   // differs. The two triggers, as shipped, run only as a district a record only the server writes gives:
   assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
     'shadowAssignmentKeys, an assignment of another district': ['database', 'log', 'requests', 'touches'],
     'shadowAssignmentKeys, deleted (the district from before)': ['database', 'log', 'requests', 'touches'],
-    'syncSectionGradeToClassroom, a finished warm-up: its column sent': ['database', 'log', 'outside calls', 'requests', 'touches'],
-    'syncSectionGradeToClassroom, nothing that counts changed': ['log', 'requests'],
-    'syncSectionGradeToClassroom, a student of this district': ['database', 'log', 'outside calls', 'requests', 'touches'],
+    ...Object.fromEntries(UNLABELLED.map((label) => [`syncSectionGradeToClassroom, ${label}`, ['log', 'requests']])),
     'syncSectionGradeToClassroom, a student of another district': ['database', 'log', 'outside calls', 'requests', 'touches'],
-    'syncSectionGradeToClassroom, Google refuses the return': ['database', 'log', 'outside calls', 'requests', 'touches'],
   });
   // An assignment stamped with a district the platform does not have: refused and logged, its keys left as they were.
   ['shadowAssignmentKeys, an assignment of another district', 'shadowAssignmentKeys, deleted (the district from before)'].forEach((where) => {
@@ -298,16 +297,22 @@ test('as shipped (R2 on), one district: every case above answers the same, but f
       districts: [null],
     }, where);
   });
-  // A grade whose class (classes/c1) carries no district: refused and logged, no Classroom call, nothing written.
-  // The class here is not stamped; by the time R2 is on the backfill has stamped every class (readiness line 3),
-  // which the case below shows.
-  ['a finished warm-up: its column sent', 'nothing that counts changed', 'a student of this district', 'Google refuses the return'].forEach((label) => {
+  // A grade whose class (classes/c1) names no district: while one district is known, that district's (functions/lib/
+  // oneKnownDistrict.js, the integrator's ruling of 2026-12-27): the same database, the same Classroom calls, the same
+  // log but for the class, named once.
+  UNLABELLED.forEach((label) => {
     const where = `syncSectionGradeToClassroom, ${label}`;
-    const summary = asShippedSummaryOf(where);
-    // (Not summary.wrote: the event itself writes the grade it delivers. The trigger's own writes are counted.)
-    assert.deepEqual([summary.answer, AS_SHIPPED_RUNS.get(where).shipped.touched.writes, summary.logged], ['answered', 0, [['error', 'syncSectionGradeToClassroom: nothing the browser cannot write gives this record\'s district (classes/c1); the trigger did not run.']]], where);
-    assert.deepEqual(AS_SHIPPED_RUNS.get(where).shipped.extra.calls, [], `${where}: no Classroom call`);
+    const { before, shipped } = AS_SHIPPED_RUNS.get(where);
+    assert.deepEqual([shipped.after, shipped.extra, shipped.touched], [before.after, before.extra, before.touched], where);
+    assert.deepEqual(asShippedSummaryOf(where).logged[0], ['warn', `classes/c1 names no district: taken as ${CURRENT}'s, the only district known. Give it its district (the backfill) before a second district is known.`], where);
+    assert.deepEqual(shipped.logged.slice(1).map(([level, message]) => [level, message]), before.logged.map(([level, message]) => [level, message]), where);
   });
+  // Once a second district is known: refused and logged, no Classroom call, nothing written.
+  const besideASecond = () => { const db = classroomDb(); Object.entries(SECOND_DISTRICT_ACTIVE).forEach(([place, record]) => db.store.set(place, record)); return db; };
+  classroomCalls();
+  const refused = await runAsShipped(SECTION, 'syncSectionGradeToClassroom', delivered(warmupDone), { makeDb: besideASecond, dump: passbackDump, nowMs: NOW });
+  assert.deepEqual([refused.touched.writes, refused.logged.map(([level, message]) => [level, message])], [0, [['error', 'syncSectionGradeToClassroom: nothing the browser cannot write gives this record\'s district (classes/c1); the trigger did not run.']]]);
+  assert.deepEqual(refused.requests, [null], 'the handler never ran, so no Classroom call: only the refusal\'s own log line');
   assert.deepEqual(asShippedSummaryOf('syncSectionGradeToClassroom, a student of another district').logged, [['error', 'syncSectionGradeToClassroom: the record names "north-district", which is not a known active district; the trigger did not run.']]);
   // The class stamped with the district, as the backfill leaves it: as shipped, the same as before. The column is
   // sent, the same database after, the same Classroom calls, as a request of the student's district.

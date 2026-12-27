@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, REFUSED_WROTE_NOTHING, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 
@@ -324,7 +325,8 @@ const withDistrictLabel = (calls) => calls.map((call) => {
  * handler runs (studentRecordFromClass, through withCallerDistrict: audit four). Before, each was refused for the
  * caller's role. Pinned by name.
  */
-const STUDENT_REFUSED_AT_THE_WRAPPER = Object.freeze([
+const SIGN_IN_CALLERS = Object.freeze([...Object.keys(CALLERS), ...Object.keys(STUDENTS)]);
+const STUDENT_AT_A_STAFF_CALLABLE = Object.freeze([
     'resetStudentPasscode the student, the student, signed in',
     'resetStudentPasscode no student, the student, signed in',
     'unlinkStudentAccount the student, the student, signed in',
@@ -380,81 +382,41 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
   // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). What differs is pinned here, each with what
   // it does now; every other case is the same.
   assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
-    ...Object.fromEntries(STUDENT_REFUSED_AT_THE_WRAPPER.map((where) => [where, ['answer']])),
-    // A student's district is their class's (the lead's ruling on R2, studentRecordFromClass), and the class here
-    // carries none (it is stamped below): every PIN sign-in of this student, whoever calls it, is now refused, and
-    // a signed-in student with no label is a request in no district.
-    'studentSignIn first time, with the class code, no sign-in': ['answer', 'database', 'sign-in accounts', 'touches'],
-    'studentSignIn first time, with the class code, student': ['answer', 'database', 'sign-in accounts', 'touches'],
-    'studentSignIn first time, with the class code, student, unknown district': ['answer', 'touches'],
-    'studentSignIn first time, with the class code, teacher': ['answer', 'database', 'sign-in accounts', 'touches'],
-    'studentSignIn first time, with the class code, teacher, unknown district': ['answer', 'touches'],
-    'studentSignIn first time, with the class code, teacher, this district': ['answer', 'database', 'sign-in accounts', 'touches'],
-    'studentSignIn first time, with the class code, another teacher': ['answer', 'database', 'sign-in accounts', 'touches'],
-    'studentSignIn first time, with the class code, root administrator': ['answer', 'database', 'sign-in accounts', 'touches'],
-    'studentSignIn first time, with the class code, root administrator, unknown district': ['answer', 'touches'],
-    'studentSignIn first time, with the class code, the student, signed in': ['answer', 'database', 'sign-in accounts', 'requests', 'touches'],
-    'studentSignIn first time, with the class code, the student, unknown district': ['answer', 'touches'],
-    'studentSignIn first time, a wrong class code, no sign-in': ['answer', 'database', 'touches'],
-    'studentSignIn first time, a wrong class code, student': ['answer', 'database', 'touches'],
-    'studentSignIn first time, a wrong class code, student, unknown district': ['answer', 'touches'],
-    'studentSignIn first time, a wrong class code, teacher': ['answer', 'database', 'touches'],
-    'studentSignIn first time, a wrong class code, teacher, unknown district': ['answer', 'touches'],
-    'studentSignIn first time, a wrong class code, teacher, this district': ['answer', 'database', 'touches'],
-    'studentSignIn first time, a wrong class code, another teacher': ['answer', 'database', 'touches'],
-    'studentSignIn first time, a wrong class code, root administrator': ['answer', 'database', 'touches'],
-    'studentSignIn first time, a wrong class code, root administrator, unknown district': ['answer', 'touches'],
-    'studentSignIn first time, a wrong class code, the student, signed in': ['answer', 'database', 'requests', 'touches'],
-    'studentSignIn first time, a wrong class code, the student, unknown district': ['answer', 'touches'],
-    'studentSignIn again, with the PIN, no sign-in': ['answer', 'sign-in accounts', 'touches'],
-    'studentSignIn again, with the PIN, student': ['answer', 'sign-in accounts', 'touches'],
-    'studentSignIn again, with the PIN, student, unknown district': ['answer'],
-    'studentSignIn again, with the PIN, teacher': ['answer', 'sign-in accounts', 'touches'],
-    'studentSignIn again, with the PIN, teacher, unknown district': ['answer'],
-    'studentSignIn again, with the PIN, teacher, this district': ['answer', 'sign-in accounts', 'touches'],
-    'studentSignIn again, with the PIN, another teacher': ['answer', 'sign-in accounts', 'touches'],
-    'studentSignIn again, with the PIN, root administrator': ['answer', 'sign-in accounts', 'touches'],
-    'studentSignIn again, with the PIN, root administrator, unknown district': ['answer'],
-    'studentSignIn again, with the PIN, the student, signed in': ['answer', 'sign-in accounts', 'requests', 'touches'],
-    'studentSignIn again, with the PIN, the student, unknown district': ['answer'],
-    'studentSignIn again, a wrong PIN, no sign-in': ['answer', 'database', 'touches'],
-    'studentSignIn again, a wrong PIN, student': ['answer', 'database', 'touches'],
-    'studentSignIn again, a wrong PIN, student, unknown district': ['answer'],
-    'studentSignIn again, a wrong PIN, teacher': ['answer', 'database', 'touches'],
-    'studentSignIn again, a wrong PIN, teacher, unknown district': ['answer'],
-    'studentSignIn again, a wrong PIN, teacher, this district': ['answer', 'database', 'touches'],
-    'studentSignIn again, a wrong PIN, another teacher': ['answer', 'database', 'touches'],
-    'studentSignIn again, a wrong PIN, root administrator': ['answer', 'database', 'touches'],
-    'studentSignIn again, a wrong PIN, root administrator, unknown district': ['answer'],
-    'studentSignIn again, a wrong PIN, the student, signed in': ['answer', 'database', 'requests', 'touches'],
-    'studentSignIn again, a wrong PIN, the student, unknown district': ['answer'],
-    'studentSignIn no student ID, the student, signed in': ['answer', 'requests'],
+    ...Object.fromEntries(STUDENT_AT_A_STAFF_CALLABLE.map((where) => [where, ['log', 'requests']])),
+    // A student's district is their class's (the lead's ruling on R2, studentRecordFromClass). The class here names
+    // none (it is stamped below), and one district is known, so the class is that district's (functions/lib/
+    // oneKnownDistrict.js, the integrator's ruling of 2026-12-27): each sign-in answers as before, its token now
+    // carrying the label, the roster record read first, and the class logged once.
+    ...Object.fromEntries(['first time, with the class code', 'first time, a wrong class code', 'again, with the PIN', 'again, a wrong PIN'].flatMap((label) => SIGN_IN_CALLERS
+      .map((caller) => [`studentSignIn ${label}, ${caller}`, !label.includes('wrong') && !caller.endsWith('unknown district') ? ['answer', 'log', 'sign-in accounts', 'requests', 'touches'] : ['log', 'requests', 'touches']]))),
+    'studentSignIn no student ID, the student, signed in': ['log', 'requests'],
     'resolveSignedInRole resolve, student': ['requests'],
     'resolveSignedInRole resolve, teacher': ['sign-in accounts', 'touches'],
     'resolveSignedInRole resolve, root administrator': ['sign-in accounts', 'touches'],
-    'resolveSignedInRole resolve, the student, signed in': ['answer', 'requests', 'touches'],
+    'resolveSignedInRole resolve, the student, signed in': ['log', 'requests'],
     'resolveSignedInRole, the teacher': ['sign-in accounts', 'requests'],
     // The sign-in list, the class codes and the administrators' log ask by the caller's district as listClasses does
-    // (Q40): the records here carry none, and a caller whose label is unknown is refused.
-    'listSignInAccess access, teacher': ['answer'],
-    'listSignInAccess access, teacher, this district': ['answer'],
+    // (Q40): the class here names none, so it is listed, and logged; and a caller whose label is unknown is refused.
+    'listSignInAccess access, teacher': ['log', 'requests'],
+    'listSignInAccess access, teacher, this district': ['log', 'requests'],
     'listSignInAccess access, teacher, unknown district': ['answer', 'touches'],
-    'listSignInAccess access, root administrator': ['answer'],
+    'listSignInAccess access, root administrator': ['log', 'requests'],
     'listSignInAccess access, root administrator, unknown district': ['answer', 'touches'],
+    ...Object.fromEntries(['listSignInAccess access, another teacher', 'listClassJoinCodes codes, teacher', 'listClassJoinCodes codes, teacher, this district', 'listClassJoinCodes codes, another teacher', 'listClassJoinCodes codes, root administrator'].map((where) => [where, ['log', 'requests']])),
     'listClassJoinCodes codes, teacher, unknown district': ['answer', 'touches'],
     'listClassJoinCodes codes, root administrator, unknown district': ['answer', 'touches'],
     'listAdminAuditLog recent, root administrator, unknown district': ['answer', 'requests', 'touches'],
-    'listClasses all, teacher': ['answer'],
+    'listClasses all, teacher': ['log', 'requests'],
     'listClasses all, teacher, unknown district': ['answer', 'touches'],
-    'listClasses all, teacher, this district': ['answer'],
-    'listClasses all, another teacher': ['answer'],
-    'listClasses all, root administrator': ['answer'],
+    'listClasses all, teacher, this district': ['log', 'requests'],
+    'listClasses all, another teacher': ['log', 'requests'],
+    'listClasses all, root administrator': ['log', 'requests'],
     'listClasses all, root administrator, unknown district': ['answer', 'touches'],
-    'listClasses one class, teacher': ['answer'],
+    'listClasses one class, teacher': ['log', 'requests'],
     'listClasses one class, teacher, unknown district': ['answer', 'touches'],
-    'listClasses one class, teacher, this district': ['answer'],
-    'listClasses one class, another teacher': ['answer'],
-    'listClasses one class, root administrator': ['answer'],
+    'listClasses one class, teacher, this district': ['log', 'requests'],
+    'listClasses one class, another teacher': ['log', 'requests'],
+    'listClasses one class, root administrator': ['log', 'requests'],
     'listClasses one class, root administrator, unknown district': ['answer', 'touches'],
     // #839 (refuseUnissuedDistrict, accountsFunctions.js, right after requireRootAdmin): with request districts on, a
     // district the platform never issued is refused up front, before anything is read, written or logged. The dry
@@ -467,36 +429,58 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
   });
   const differing = [...AS_SHIPPED_DIFFERENCES.keys()];
 
-  // The student's sign-in, as shipped, with the class carrying no district (R2's precondition is every class stamped,
-  // readiness lines 3, 12 and 14): refused for every caller, in the class's words, before anything is written or any
-  // sign-in account is touched. It reads the student's roster record first (studentAliases, the roster, grades/<id>:
-  // three reads on a first sign-in, two with the PIN), then the class through the district's own anchor reader (not
-  // counted: it is the district machinery's read, outside the handler), and stops there.
-  // (Before the ruling: the same answers as before, the district label added, the roster row naming none.)
-  const signIns = differing.filter((where) => where.startsWith('studentSignIn ') && !where.startsWith('studentSignIn no student ID'));
-  assert.equal(signIns.length, 44);
-  signIns.forEach((where) => {
-    const { shipped } = AS_SHIPPED_RUNS.get(where);
-    assert.deepEqual(shipped.outcome.failed && [shipped.outcome.failed.code, shipped.outcome.failed.message], ['permission-denied', STUDENT_CLASS_HAS_NO_DISTRICT], where);
-    assert.equal(shipped.wrote, false, where);
-    assert.deepEqual(shipped.auth.calls, [], where);
-    // The student signed in with no label is refused by the wrapper, before the handler reads anything (audit four).
-    const reads = where.endsWith(', the student, signed in') ? 0 : (where.startsWith('studentSignIn first time') ? 3 : 2);
-    assert.deepEqual(shipped.touched, { reads, writes: 0, auth: 0, network: 0 }, where);
-  });
-  // The student signed in with no label: their own roster row decides their request's district, as its class says;
-  // the class names none, so the wrapper refuses the request in the class's words before the handler runs (audit
-  // four: the refusal reaches the caller as it is), whatever the callable.
-  ['resolveSignedInRole resolve, the student, signed in', 'studentSignIn no student ID, the student, signed in', ...STUDENT_REFUSED_AT_THE_WRAPPER].forEach((where) => {
+  // While one district is known, the class naming none is logged, once, and by nothing but its id.
+  const TAKEN = [['warn', `classes/c1 names no district: taken as ${CURRENT}'s, the only district known. Give it its district (the backfill) before a second district is known.`]];
+  const unlabelledClass = differing.filter((where) => AS_SHIPPED_DIFFERENCES.get(where).includes('log') && !where.startsWith('absorbSharedStudentControls'));
+  assert.equal(unlabelledClass.length, 44 + 2 + STUDENT_AT_A_STAFF_CALLABLE.length + 16);
+  unlabelledClass.forEach((where) => assert.deepEqual(asShippedSummaryOf(where).logged, TAKEN, where));
+  // And changes no caller's answer: the same for each, but for the label in a token given.
+  const plain = (outcome) => (outcome.answered?.token ? { answered: { ...outcome.answered, token: outcome.answered.token.replace(`,"${DISTRICT_FIELD}":"${CURRENT}"`, '') } } : outcome);
+  unlabelledClass.forEach((where) => {
     const { before, shipped } = AS_SHIPPED_RUNS.get(where);
-    assert.deepEqual([shipped.outcome.failed?.code, shipped.outcome.failed?.message], ['permission-denied', STUDENT_CLASS_HAS_NO_DISTRICT], where);
-    assert.equal(shipped.wrote, false, where);
-    assert.deepEqual(shipped.requests, [], `${where}: the handler never ran`);
-    assert.deepEqual(shipped.auth.calls, [], where);
-    if (where.startsWith('resolveSignedInRole') || where.startsWith('studentSignIn')) return;
-    assert.ok(before.outcome.failed, `${where}: refused before too, for the caller's role`);
-    assert.deepEqual(shipped.touched, before.touched, `${where}: it touched nothing, as before`);
+    assert.deepEqual(plain(shipped.outcome), before.outcome, where);
+    assert.deepEqual(shipped.after, before.after, `${where}: the same database after`);
+    assert.deepEqual({ ...shipped.touched, reads: 0 }, { ...before.touched, reads: 0 }, where);
+    // The sign-in reads the roster record first: three reads on a first sign-in, two with the PIN.
+    const more = !where.startsWith('studentSignIn ') || where.startsWith('studentSignIn no student ID') ? 0 : (where.startsWith('studentSignIn first time') ? 3 : 2);
+    assert.equal(shipped.touched.reads - before.touched.reads, more, where);
   });
+  const signIns = unlabelledClass.filter((where) => where.startsWith('studentSignIn ') && !where.startsWith('studentSignIn no student ID'));
+  assert.equal(signIns.length, 44);
+  signIns.filter((where) => AS_SHIPPED_DIFFERENCES.get(where).includes('answer')).forEach((where) => {
+    assert.ok(AS_SHIPPED_RUNS.get(where).shipped.outcome.answered.token.includes(`"${DISTRICT_FIELD}":"${CURRENT}"`), where);
+  });
+
+  // Once a second district is known, the class naming none is nobody's: every sign-in of its student is refused in the
+  // class's words, whoever calls it, before anything is written or any sign-in account is touched; and a student
+  // signed in with no label is refused by the wrapper, before the handler runs, whatever the callable (audit four).
+  const issued = await stateAfter(ACCOUNTS, 'issueClassJoinCode', { data: { classId: 'c1' }, auth: CALLERS.teacher }, BASE);
+  const code = issued.outcome.answered.code;
+  const hasPin = await stateAfter(ACCOUNTS, 'studentSignIn', { data: { studentId: STUDENT_ID, classCode: code, passcode: '4826' } }, issued.seed);
+  const beside = async (name, data, auth, seed) => runAsShipped(ACCOUNTS, name, { data, ...(auth ? { auth } : {}), rawRequest: { headers: {} } }, { makeDb: at({ ...seed, ...SECOND_DISTRICT_ACTIVE }) });
+  const refusedInTheClasssWords = (ran, where) => {
+    assert.deepEqual([ran.outcome.failed?.code, ran.outcome.failed?.message], ['permission-denied', STUDENT_CLASS_HAS_NO_DISTRICT], where);
+    assert.deepEqual([ran.wrote, ran.auth.calls, ran.logged], [false, [], []], where);
+  };
+  for (const [data, seed, reads] of [
+    [{ studentId: STUDENT_ID, classCode: code, passcode: '4826' }, issued.seed, 3], [{ studentId: STUDENT_ID, classCode: 'NOTTHEONE', passcode: '4826' }, issued.seed, 3],
+    [{ studentId: STUDENT_ID, passcode: '4826' }, hasPin.seed, 2], [{ studentId: STUDENT_ID, passcode: '9999' }, hasPin.seed, 2],
+  ]) {
+    for (const auth of [...Object.values(CALLERS), ...Object.values(STUDENTS)]) {
+      // eslint-disable-next-line no-await-in-loop
+      const ran = await beside('studentSignIn', data, auth, seed);
+      const where = `${JSON.stringify(data)}, ${auth?.uid ?? 'no sign-in'}, two districts known`;
+      refusedInTheClasssWords(ran, where);
+      const atTheWrapper = auth === STUDENTS['the student, signed in'];
+      assert.deepEqual(ran.touched, { reads: atTheWrapper ? 0 : reads, writes: 0, auth: 0, network: 0 }, where);
+    }
+  }
+  for (const name of [...new Set(STUDENT_AT_A_STAFF_CALLABLE.map((where) => where.split(' ')[0])), 'resolveSignedInRole', 'studentSignIn']) {
+    // eslint-disable-next-line no-await-in-loop
+    const ran = await beside(name, {}, STUDENTS['the student, signed in'], BASE);
+    refusedInTheClasssWords(ran, name);
+    assert.deepEqual([ran.requests, ran.touched], [[], { reads: 0, writes: 0, auth: 0, network: 0 }], `${name}: the handler never ran`);
+  }
 
   // The class stamped with the current district, as the backfill leaves it: the student's sign-in answers as before,
   // for the same callers, with the district label (the class's), as R2 shipped before the ruling: the same token and
@@ -555,12 +539,16 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
     assert.deepEqual(new Set(AS_SHIPPED_RUNS.get(where).shipped.requests.map((seen) => seen?.awaitingDistrict)), new Set([true]), where);
   });
 
-  // The class list, as shipped, is scoped to the request's district by a where on `district`
-  // (tests/platform/listClassesInCallerDistrict.test.mjs): the class here carries no district, so it is not listed.
-  // By the time R2 is on the backfill has stamped every class (readiness line 3); stamped, it is listed, as before.
-  const lists = differing.filter((where) => where.startsWith('listClasses ') && !isUnknownDistrictCase(where) && !STUDENT_REFUSED_AT_THE_WRAPPER.includes(where));
+  // The class list, as shipped, is the request's district's (tests/platform/listClassesInCallerDistrict.test.mjs): the
+  // class here names none, so it is listed while one district is known (above), and not once a second is; stamped, it is
+  // listed as before.
+  const lists = differing.filter((where) => where.startsWith('listClasses ') && !isUnknownDistrictCase(where) && !STUDENT_AT_A_STAFF_CALLABLE.includes(where));
   assert.equal(lists.length, 8);
-  lists.forEach((where) => assert.deepEqual(AS_SHIPPED_RUNS.get(where).shipped.outcome, { answered: { classes: [] } }, where));
+  lists.forEach((where) => assert.deepEqual(AS_SHIPPED_RUNS.get(where).shipped.outcome.answered.classes.map(({ classId }) => classId), ['c1'], where));
+  for (const auth of [CALLERS.teacher, CALLERS['root administrator']]) {
+    // eslint-disable-next-line no-await-in-loop
+    assert.deepEqual((await beside('listClasses', {}, auth, BASE)).outcome, { answered: { classes: [] } });
+  }
   const listed = async (run, seed) => (await run('listClasses', { data: {}, auth: CALLERS.teacher, rawRequest: { headers: {} } }, { makeDb: at(seed) })).outcome;
   const stamped = { ...BASE, 'classes/c1': { ...BASE['classes/c1'], [DISTRICT_FIELD]: CURRENT } };
   const listedBefore = await listed((name, request, options) => runOnce(modulesOf(ACCOUNTS).wrapped, name, request, { dump: (db) => db.dump(), nowMs: NOW, users: USERS, ...options }), stamped);
@@ -569,14 +557,10 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
   assert.deepEqual(listedNow.answered.classes.map(({ classId }) => classId), ['c1']);
 
   // The sign-in list, the class codes and the administrators' log, the same way: every record stamped, each answers
-  // as before; the records here carry none, so every student is still listed, and no class (a class list is asked by district).
-  const accessLists = differing.filter((where) => /^(listSignInAccess|listClassJoinCodes|listAdminAuditLog) /.test(where) && !STUDENT_REFUSED_AT_THE_WRAPPER.includes(where));
-  assert.equal(accessLists.length, 8);
+  // as before. (Naming none, they answer as before too while one district is known: above.)
+  const accessLists = differing.filter((where) => /^(listSignInAccess|listClassJoinCodes|listAdminAuditLog) /.test(where) && !STUDENT_AT_A_STAFF_CALLABLE.includes(where));
+  assert.equal(accessLists.length, 13);
   accessLists.filter(isUnknownDistrictCase).forEach((where) => assert.equal(unknownDistrictCasesAsShipped()[where], REFUSED_WROTE_NOTHING, where));
-  accessLists.filter((where) => !isUnknownDistrictCase(where)).forEach((where) => {
-    const { shipped, before } = AS_SHIPPED_RUNS.get(where);
-    assert.deepEqual(shipped.outcome.answered, { ...before.outcome.answered, classes: [] }, where);
-  });
   const allStamped = Object.fromEntries(Object.entries(BASE).map(([docPath, data]) => [docPath, { ...data, [DISTRICT_FIELD]: CURRENT }]));
   for (const [name, auth] of [['listSignInAccess', CALLERS.teacher], ['listSignInAccess', CALLERS['root administrator']], ['listClassJoinCodes', CALLERS.teacher], ['listAdminAuditLog', CALLERS['root administrator']]]) {
     const request = { data: {}, auth, rawRequest: { headers: {} } };
@@ -590,11 +574,8 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
   // refusal, writing nothing (before, it listed every class). The root administrator's migration is refused with
   // the district's refusal up front (#839, refuseUnissuedDistrict), reading, recording and logging nothing: the one
   // that answered and recorded its run before, and the one refused for its mode before.
-  // A student's sign-in for such a caller is refused, writing nothing, as before; with this class (no district) the
-  // class's refusal comes first (with the class stamped, below, it is the district's refusal as before).
-  const classRefusals = Object.fromEntries(signIns.filter(isUnknownDistrictCase).map((where) => [where, `${STUDENT_CLASS_HAS_NO_DISTRICT} Wrote nothing.`]));
-  assert.equal(Object.keys(classRefusals).length, 16);
-  assert.deepEqual(unknownDistrictCasesNotRefused(), classRefusals);
+  // A student's sign-in for such a caller is refused, writing nothing, as before.
+  assert.deepEqual(unknownDistrictCasesNotRefused(), {});
   ['migrateStudentAssignmentOverrides a dry run, root administrator, unknown district', 'migrateStudentAssignmentOverrides no mode, root administrator, unknown district'].forEach((where) => {
     assert.deepEqual(asShippedSummaryOf(where), { answer: NOT_IN_A_DISTRICT, wrote: false, logged: [], districts: [] }, where);
     assert.equal(AS_SHIPPED_RUNS.get(where).shipped.outcome.failed.code, 'permission-denied', where);
@@ -612,5 +593,5 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
     }, where);
   });
   // Nothing else differs.
-  assert.equal(signIns.length + 2 + STUDENT_REFUSED_AT_THE_WRAPPER.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
+  assert.equal(signIns.length + 2 + STUDENT_AT_A_STAFF_CALLABLE.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
 });
