@@ -30,6 +30,27 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher settings, step 4, points off for late days: CHANGES
+
+On step 2's end tree `9ca5d69e4a72`, off by `LATE_POINTS`. `01-late-points.patch`, sha256 `246678702106`, tree `4568681ec167`. All match.
+
+**Off, it is today's:** the builds with and without the patch differ only in the time stamped into them. **On,** the marking is sound: a day is a school date, holidays never count, nothing earned on time is lowered, and a lesson given before the switch never changes. The faults are around it.
+
+**Owed**
+
+1. **Time given afterwards is all or nothing, and two kinds are missed.** Three days late, then an extension covering two of them: the answer still loses three days. Given beforehand, it would lose one. An answer sent in by itself at the close is compared by the close, not by when the student worked, so its points can stay when they should come off. A class due date moved later, and extra time added to a student's plan later, return nothing at all, though the setting says extra time never costs points. Fix: keep the time the lateness was counted from in `latePoints`; when time is given, count the days again from the new date, write the smaller number, and take the field off at 0, never more than before. Call it for an extension, an absence, a class due date moved later and a plan's extra time.
+2. **The words do not match the number.** A student reads "takes 10 points off a late answer. It never goes below 50." The rule takes a percent of what the answer earned: an answer worth 60, five days late, gets 30. Say: "Each school day late, an answer keeps 10% less of the credit it earned. It always keeps at least 50% of that credit." The same in the setting's own help line ("loses this many points").
+3. **The operator's re-grade script passes over late answers.** An old key marked an answer wrong and it is right now: on time, it is raised to 100; late, the script says "not right now". In `scripts/lib/upwardRegrade.mjs`, compare the new score with what a right answer keeps after late points, not with 100. In `scripts/lib/classroomRegradePlan.mjs`, put the old score through `scoreAfterLate` too: today every late right answer is listed as "lower", 100 to 80, with no key changed. With both lines changed, the late answer is raised to 80 and the unchanged one reads "same"; the 95 tests of the two scripts pass.
+4. **Nothing tests that giving time returns the points.** I took the call out of the teacher's extension and out of the absence extension, and the patch's tests stayed green. Add an emulator case for each.
+5. **Four files of another piece of work are in the patch,** 620 lines and a picture under `slice-patches/warmup-opens-at-zero/`. Take them out.
+6. **First load: yes, most of it can load later.** This step adds 977 bytes to each Home. The rest of the 1.9 and 2.4 KB is step 1's settings page. 820 of the 977 are `AssignmentNotice`, split into a file of its own because `LateWords.jsx` imports it. Pass it in instead (`Notice={AssignmentNotice}` from `assignmentWorkspaceView.jsx`) and the 977 becomes 475. Built and measured here, not walked in a browser.
+
+**For the owner, before the switch is turned on:** should a late answer be dated by the student's device? Today it is, and only a time in the future is refused. A device set back to before the due date loses nothing: 100 instead of 70 in my run. I recommend the rule main already has for answers that arrive after the close: believe the device when the answer arrives within ten minutes, or when the server already held the same answer; otherwise count to when it arrived, and the teacher can give time.
+
+**Worth knowing, not owed:** "60% partial credit so far" stands beside "1 day late: 54% credit" on a partly right answer. School days, holidays and the time zone are the one calendar the platform has, so another district would be counted by ours. The lane's rule stands: once an answer is marked late, the switch is not turned off, since the page would show 100 and the server 80. Step 5 is built on point 1's code and will need cutting again.
+
+**Ran:** the ledger over the whole set, 0; lint, 0; 3,197 related unit tests; the late points walk three times, laptop and phone; builds with the switches off and on; ten faults planted, eight caught (the other two are point 4); and my own cases for each number above. **Not run:** the full suite and the emulator groups; I read the lane's results for those.
+
 ## The browser's two district switches: R3 TAKE, R4 CHANGES
 
 On main `7205e19b49f0`, branch `claude/lane-district-r3-r4-join`, read as commits. The three trees match.
