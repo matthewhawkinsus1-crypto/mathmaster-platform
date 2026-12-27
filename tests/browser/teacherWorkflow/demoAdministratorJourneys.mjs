@@ -7,8 +7,8 @@
 //   SHOTS=<folder>   also takes the walk-through's screenshots, 1366 wide
 //   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE and CHROMIUM_PATH as demoSchoolJourneys.mjs has them.)
 //
-// The page's clock reads 11:00 on Wednesday 20 January 2027 in Chicago (AT=<ISO time> for another moment): the
-// school is built around the moment it opens. On each screen: no error on the page or in the console, none of the
+// The page is on the school clock (schoolClock.mjs), the most recent school Wednesday at 11:00; the screenshots are at
+// 11:00 on Wednesday 20 January 2027, a day the calls are on (AT=<ISO time> for another moment). On each screen: no error on the page or in the console, none of the
 // demo school's forbidden words, not the real district's name or the platform administrator's address, no call the
 // page could not answer, and what the screen is shown for is there. Then the changes an administrator might be
 // asked to make on a call are made, and read back from the next screen.
@@ -16,6 +16,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
+import { newSchoolContext, schoolNow } from './schoolClock.mjs';
 import { DEMO_FORBIDDEN_WORDS } from './demoSchool.js';
 import { DEMO_ADMINISTRATOR, DEMO_DISTRICT_CLASSES, DEMO_STAFF, districtClassName } from './demoDistrict.js';
 
@@ -32,8 +33,10 @@ const launchOptions = { args: ['--no-sandbox'] };
 if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
 else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
 const browser = await chromium.launch(launchOptions);
-const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, timezoneId: 'America/Chicago', deviceScaleFactor: SHOTS ? 2 : 1 });
-await context.addInitScript((shift) => {
+const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 });
+const AT = process.env.AT || (SHOTS ? '2027-01-20T17:00:00Z' : null);
+// Another moment: the school clock, moved on.
+if (AT) await context.addInitScript((shift) => {
   const RealDate = Date;
   const now = () => RealDate.now() + shift;
   globalThis.Date = new Proxy(RealDate, {
@@ -41,7 +44,7 @@ await context.addInitScript((shift) => {
     apply: () => new RealDate(now()).toString(),
     get: (target, key) => (key === 'now' ? now : Reflect.get(target, key)),
   });
-}, Date.parse(process.env.AT || '2027-01-20T17:00:00Z') - Date.now());
+}, Date.parse(AT) - schoolNow());
 
 const failures = [];
 const passed = [];
@@ -98,7 +101,7 @@ const tab = (name) => page.getByRole('tab', { name, exact: true }).or(page.getBy
 
 // ------------------------------------------------------------- the ten minutes
 await step('Home', () => page.goto(PAGE, { waitUntil: 'load', timeout: 180000 }).then(() => page.getByRole('button', { name: 'Administration', exact: true }).first().waitFor({ timeout: 180000 })), {
-  says: [/13 classes today/, 'IN SESSION NOW', /2\d of 30 present students working/, 'IN SESSION NOW', 'Juniper Ridge · Algebra II, Period 3'], shot: '01-home',
+  says: ['13 classes today', /2\d of 30 present students working/, 'IN SESSION NOW', 'Juniper Ridge · Algebra II, Period 3'], shot: '01-home',
 });
 await step('Classes', () => rail('Classes'), { says: ['Cedar Hollow', 'Stillwater', 'Juniper Ridge', CLASS], shot: '02-classes' });
 const openClass = (name) => page.getByRole('main').getByText(name, { exact: true }).first().click({ timeout: 20000 });

@@ -17,7 +17,7 @@ Open the address it prints. In Cloud Shell: Web Preview → Preview on port 8080
 
 - **Open it within five minutes of the call.** The school is built around the moment it opens: one class starts then and runs 50 minutes, with its Warm-Up open for the first ten.
 - Opening the address again puts everything back. Nothing is kept between openings.
-- `npm run demo:administrator -- --production` is quicker to click through. It takes a few minutes to build first.
+- `npm run demo:administrator -- --production` opens in about 10 seconds and is quicker to click through. It takes a few minutes to build first.
 - `npm run demo:administrator -- --your-school` adds the "Your school" tab. That tab is **switched off in what is shipped**. If you show it, say so.
 
 ## The screens an administrator has on main
