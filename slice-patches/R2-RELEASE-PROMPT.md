@@ -2,6 +2,8 @@
 
 **This page is not a yes.** It labels the records made since the last labels, brings the district's copy of the settings up to date, releases R2, tries it with a made-up class, and reads the log the next morning. Each writing step asks for its own typed yes. Not run by anybody yet.
 
+**This page is for R2 alone.** If `main` holds the seven waiting pull requests too, use `R2-WITH-THE-SEVEN-RELEASE-PROMPT.md`. Never run both.
+
 **It is not ready to paste.** The integrator fills in every `<…>` below once R2 is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
 It comes on a later day than the last release and its labels (`NEXT-RELEASE-PROMPT.md`, both parts done), and before R3, which is again another day. **Two days are needed:** an evening, and the next morning after 07:35.
@@ -431,7 +433,7 @@ Expect: `<R2_COMMIT>` live. 17 jobs, all `ENABLED`; the last column empty or 0; 
 | `NAME: the record names "…", but what the browser cannot write (…) says "…"; the trigger did not run.` | The record and its class name two different districts |
 | `NAME: the record names "…", which is not a known active district; …` or `NAME: what the browser cannot write (…) names "…", which is not a known active district; …` | A label is misspelt, or the district is not active |
 | `NAME: the list of districts could not be read; nothing was done.`, `NAME: the list of districts is not a list of district ids.`, `NAME: no district to run for; nothing was done.` | That job did nothing at all in that run |
-| `The district records could not be read, so a record naming no district was given none.` | A read failed for a moment, and that one request was refused |
+| `The district records could not be read, so a record naming no district was given none.` | A read failed for a moment, and that one request or trigger did not finish |
 | `NAME: … is not a known district; its pass was not run` | The same, for one district |
 | `NAME failed for one district; the others still run.`, `NAME failed for … of … district(s)` | Cannot appear with one district. If it does, there are two |
 | `District records marked active are left out of the scheduled jobs' districts.`, `District records could not be read; …`, `A district's record could not be read; …` | The district's own record is wrong, or could not be read for a moment |

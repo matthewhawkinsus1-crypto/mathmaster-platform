@@ -1,0 +1,230 @@
+# R4, the lists ask by district, with the same-day count: the prompt for the owner's terminal
+
+> **SKELETON, not a page to paste.** Written on 27 December from the R3 and R4 lane's tree of 27 December (commit `12bd13d15`) and its note `r4-lists-ask-by-district.md`. Every `<…>` is a blank. A line that starts with **CHECK** is for the integrator or this lane when the commit has its name; it goes out before the owner sees the page. The lines that say STOP stay.
+>
+> **Tried on 27 December**, on the test emulators with made-up records: the four counts at zero (`4`) and with one record left (`3`), labelling that one, and the index check on made-up answers, on the tree R2 will have. **Not tried:** the release steps, and anything against the real project. The step orders are read out of the release tool's code.
+
+**This page is not a yes.** It labels and counts four kinds of records, releases R4 the same day, and counts again. Each writing step has its own typed yes. Not run by anybody yet.
+
+It comes after R3 with both its parts, the same day if that page allows it, and before the rules that enforce the district. **R4 must be live before any second district is made active.**
+
+## For the owner: what changes
+
+- Seven lists (all lessons, all classes, all students, students' controls) now ask only for records with your district's label.
+- With every record labelled, nobody sees a difference.
+- **A record without the label drops out of the list, with no error and no message.** Nothing is deleted; it comes back when it is labelled and the page is loaded again. This is why it is counted on the same day, straight before, and why one record left stops the release.
+- If a student's list cannot be read, they now read your sentence: "We couldn't load your work. Check your connection and try again. If it keeps happening, tell your teacher."
+
+**How it shows if something was missed:** a teacher misses a lesson or a class though its students are on the roster; a whole class misses a lesson; in Administration a student is on the sign-in list and missing elsewhere.
+
+**What to answer then:** "Is a class, a lesson or a student missing since the update? Nothing is deleted. Tell us which one, and reload the page after we write back."
+
+## What the integrator fills in
+
+| | |
+|---|---|
+| Live before it | website and rules `<R3_COMMIT>`, functions `<FUNCTIONS_COMMIT>` (`<R2_COMMIT>`, if R3 sent none) |
+| R4's commit and tree | `<R4_COMMIT>`, `<R4_TREE>` |
+| Pull requests since R3, in order | `<R4_PULL_REQUESTS>` (without 880 and 840) |
+| Functions, rules, index | expected: nothing changes. **CHECK** on R4's commit |
+| What is sent | `hosting` alone. **CHECK:** if anything else was merged that changes functions or rules, they are added before it |
+| The two indexes | on `main` since an earlier release: `assignments` (`assignedClassIds`, `district`) and `studentAssignmentOverrides` (`classId`, `district`) |
+| First load | the lane measured, on the build before R2, 0.2 KB more than R3 for a student and for a teacher. **CHECK:** before `<…>`, after `<…>` |
+| The owner's yes | R4 has no G number yet: `<NUMBER>` |
+
+---
+
+You are helping me, the owner of MathMaster, in my own terminal, on the LIVE project.
+
+## Rules
+
+- One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
+- Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
+- Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`. **The rules never go out alone by hand.**
+- **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
+- No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
+- **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
+- Not in this prompt, each its own yes: the rules that enforce the district and their switch, a second district, the My Math Path publish, any other switch.
+- The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
+- Never print a student's or a teacher's name, an account's address or the project's id in a public place.
+- My computer stays on, awake and online.
+
+# The day of the release
+
+**All of steps 1 to 5 on one day.** If the day ends before step 5, the count is worth nothing tomorrow: begin again at step 2.
+
+## 1. Look (reads only)
+
+Ask me to confirm, and wait: R3's page says yes to all its five points; **no class is running until step 6 is done**; nobody merges to `main`.
+
+```
+mkdir -m 700 ~/mathmaster-r4
+command -v gcloud ; command -v node ; node --version
+env | grep -E 'EMULATOR|MATHMASTER_|FIREBASE_'
+```
+
+Expect a path for each, Node 22, and **nothing** from `env`. Write `~/mathmaster-r4/names.sh`; GCLOUD_DIR is the folder of the path `gcloud` printed. Do not add a `umask`.
+
+```
+export PATH="GCLOUD_DIR:$PATH"
+export NOTES="$HOME/mathmaster-r4"
+export CHECKOUT="$HOME/mathmaster-platform"
+export OLD='<R3_COMMIT>'
+export NEW='<R4_COMMIT>'
+export DISTRICT=tx-desoto
+cd "$CHECKOUT" || return 1
+export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
+[ "${#OLD}" = 40 ] && [ "${#NEW}" = 40 ] && [ -n "$LIVE" ] || { echo "STOP: a name is missing"; return 1; }
+command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
+[ -z "$(env | grep -E '^MATHMASTER_|EMULATOR|^FIREBASE_')" ] || { echo "STOP: a variable is set that must not be"; return 1; }
+```
+
+**Every command below starts with `. ~/mathmaster-r4/names.sh &&`.** If it says STOP, stop.
+
+```
+. ~/mathmaster-r4/names.sh && git status --porcelain --untracked-files=no && git fetch origin && git checkout main && git pull --ff-only origin main
+. ~/mathmaster-r4/names.sh && git rev-parse HEAD origin/main 'HEAD^{tree}' && echo "$NEW"
+. ~/mathmaster-r4/names.sh && git log --first-parent --reverse --format='%h %s' "$OLD..HEAD"
+. ~/mathmaster-r4/names.sh && git log --format='%s' "$OLD..HEAD" | grep -E '#(880|840)([^0-9]|$)'
+. ~/mathmaster-r4/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
+. ~/mathmaster-r4/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|LESSON_RULES|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
+. ~/mathmaster-r4/names.sh && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
+. ~/mathmaster-r4/names.sh && npx firebase login:list
+. ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --whats-live
+. ~/mathmaster-r4/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
+```
+
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R4_TREE>`; the log shows exactly `<R4_PULL_REQUESTS>`, and the last log prints **nothing**: no 880, no 840. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and **`QUERIES_ASK_BY_DISTRICT`** are `true`, the other three `false`. Hosting runs `<R3_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+
+**The two indexes must be ready:**
+
+```
+. ~/mathmaster-r4/names.sh && gcloud firestore indexes composite list --database='(default)' --project "$LIVE" --format=json > "$NOTES/indexes.json"
+. ~/mathmaster-r4/names.sh && node -e 'const d=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/indexes.json","utf8"));for(const [g,a] of [["assignments","assignedClassIds"],["studentAssignmentOverrides","classId"]]){const h=d.filter((i)=>i.name.includes("/collectionGroups/"+g+"/")&&i.fields.filter((x)=>x.fieldPath!=="__name__").map((x)=>x.fieldPath).join()===a+",district");console.log(g,h.length?h.map((i)=>i.state).join():"MISSING")}'
+```
+
+Expect `assignments READY` and `studentAssignmentOverrides READY`. **STOP on `CREATING`, `NEEDS_REPAIR` or `MISSING`:** students would read "We couldn't load your work".
+
+**What there is today, to compare with.** I write down, as a teacher: how many classes, how many lessons in Assignments. As the main administrator: how many students. In the private window, made-up student one: which lessons.
+
+## 2. Count (reads only)
+
+```
+. ~/mathmaster-r4/names.sh && for N in classes studentAssignmentOverrides assignments grades; do node scripts/backfill-district.mjs --count --project "$LIVE" --collection "$N" --district "$DISTRICT" ; done | tee "$NOTES/count-1.txt"
+. ~/mathmaster-r4/names.sh && grep -c ' already carry the district, 0 carry none, 0 carry another district' "$NOTES/count-1.txt"
+```
+
+**STOP if a line says anything but `0 carry another district`.** The second prints `4`: nothing to label, go to step 4. Fewer: step 3.
+
+## 3. Label what is left (this writes, on its own yes)
+
+Put the names of those with a number before `carry none` in `labels.txt`, `assignments` and `grades` last. Show me how many of each, ask for my full name, and wait until I type exactly:
+
+`yes, label these <number of lines in labels.txt> collections before R4`
+
+`labels.sh` is R3's own: `. ~/mathmaster-r4/names.sh && cp ~/mathmaster-r3/labels.sh "$NOTES/"`. **CHECK:** or print it here whole.
+
+```
+. ~/mathmaster-r4/names.sh && tmux new-session -d -s labels4
+tmux send-keys -t labels4 '. ~/mathmaster-r4/names.sh && cd "$NOTES" && bash labels.sh "$LIVE" "MY FULL NAME"' Enter
+```
+
+It ends `ALL LABELLED: … collections`. STOP on `STOP at …`.
+
+## 4. The plan (reads only)
+
+```
+. ~/mathmaster-r4/names.sh && git diff --stat "$OLD" HEAD -- functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json
+. ~/mathmaster-r4/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
+. ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --only hosting | tee "$NOTES/plan.txt"
+```
+
+Expect: the first prints **nothing**. STOP otherwise: another part must go too. `Provenance OK`, exit 0. One step: `hosting`. `Plan only.`
+
+## 5. The count that decides, and my yes
+
+**From here until step 6 is done nobody saves anything in the app.**
+
+```
+. ~/mathmaster-r4/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/count-time.txt"
+. ~/mathmaster-r4/names.sh && for N in classes studentAssignmentOverrides assignments grades; do node scripts/backfill-district.mjs --count --project "$LIVE" --collection "$N" --district "$DISTRICT" ; done | tee "$NOTES/count-2.txt"
+. ~/mathmaster-r4/names.sh && grep -c ' already carry the district, 0 carry none, 0 carry another district' "$NOTES/count-2.txt"
+. ~/mathmaster-r4/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-before.txt" ; grep -E '^[A-Z ]+ +(1|3|6|7)\.' "$NOTES/ready-before.txt" | grep -v '^READY'
+```
+
+**The third prints `4`. ONE RECORD LEFT IN ANY OF THE FOUR: STOP. No release today** until it is labelled and this step is done again. The last shows no line 1, 3 or 6 of the four, and line 7 not enforced.
+
+STOP here. Tell me the four numbers, the commit and the time. Then, within 30 minutes of `count-time.txt`, I type exactly:
+
+`yes, release R4 (<NUMBER>): website, all four counts at zero`
+
+Later than 30 minutes: count again first.
+
+## 6. The release, and the count straight after
+
+```
+. ~/mathmaster-r4/names.sh && tmux new-session -d -s release4 -c "$CHECKOUT" && tmux pipe-pane -t release4 "cat >> $NOTES/release.log"
+. ~/mathmaster-r4/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-start.txt"
+tmux send-keys -t release4 '. ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --execute --only hosting' Enter
+```
+
+It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts, and `Live site started cleanly.` or `Live-site check skipped: …` (then the private window below is that check). **STOP on `Live site did NOT start cleanly`.** Then:
+
+```
+. ~/mathmaster-r4/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-end.txt"
+. ~/mathmaster-r4/names.sh && node scripts/release-firebase.mjs --whats-live
+. ~/mathmaster-r4/names.sh && npm run verify:deployed-build ; echo "exit $?"
+. ~/mathmaster-r4/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | diff "$NOTES/jobs-before.txt" - && echo "JOBS SAME"
+```
+
+Expect: Hosting the new commit, `= local HEAD`; Functions as before; exit 0; `JOBS SAME`. If the website failed: STOP; after my word, once, the same command again.
+- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
+- It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
+- `Provenance` refused because `main` moved → STOP. The integrator decides.
+
+**At once:**
+
+```
+. ~/mathmaster-r4/names.sh && for N in classes studentAssignmentOverrides assignments grades; do node scripts/backfill-district.mjs --count --project "$LIVE" --collection "$N" --district "$DISTRICT" ; done | tee "$NOTES/count-3.txt"
+. ~/mathmaster-r4/names.sh && grep -c ' already carry the district, 0 carry none, 0 carry another district' "$NOTES/count-3.txt"
+```
+
+`4`, or: a tab from before R3 still saved. Then step 3 once more, with a new yes. That brings the record back.
+
+## 7. The same lists as before
+
+I load the site again, and compare with step 1: as a teacher the same classes and the same lessons; as the administrator the same number of students; made-up student one the same lessons; student one's My Math Path opens. I make a lesson for `R2 check`: it is in my list, and student one sees it.
+
+**STOP if anything is missing, or if anybody reads "We couldn't load your work".** Write down who and what. Then step 2's count for that kind: not zero → label, load again. Zero → the integrator.
+
+**The way back:** on a new yes, a release of the website of `<R3_COMMIT>` through the integrator. The lists then ask as before, at once. Labels stay.
+
+## 8. The next day, and every school day until the rules enforce the district
+
+```
+. ~/mathmaster-r4/names.sh && for N in classes studentAssignmentOverrides assignments grades; do node scripts/backfill-district.mjs --count --project "$LIVE" --collection "$N" --district "$DISTRICT" ; done
+```
+
+Not zero → label again the same day, on a yes. Tell the integrator each time: something still saves without a label.
+
+## When may the next step (the two-district rules) start?
+
+Show me the list, each with yes or no:
+
+1. The release is complete, and the count straight after is `4`.
+2. Step 7: nothing is missing, for all of us.
+3. `night.sh` from this release's end over at least one hour shows no refusal and no error with words.
+4. Nobody asked for something missing.
+5. The integrator has filled in the next page and said it is ready.
+
+The **release** of those rules may follow the same day. **Their switch may not** before the count of the next day is zero as well.
+
+Report, then STOP:
+
+```
+Commit, tree, pull requests:              Switches as printed; both indexes READY:
+Counts 1, 2, 3 of the four, with times:   Labelled again: collections, records:
+My yeses, word for word, and their times: Release: start, end UTC, last line:
+Lists before / after (numbers only):      Next day's count:
+When may the next start, 1 to 5:          Report files' names:
+```
