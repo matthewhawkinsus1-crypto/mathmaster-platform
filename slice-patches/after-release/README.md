@@ -12,4 +12,6 @@ A step taken in step-by-step algebra as the student leaves the question is saved
 - **Ledger** 0, box d. **Lint** 0. **First-load budget** passes. The first-load growth needs the owner's yes by number.
 - **Browser, the whole App:** `leftsaving` in `stepAlgebraOperandDraftJourneys.mjs`, 18 checks: left 0, 150, 400 and 600 ms after "Keep as written" by Next, 150 ms by Back, and back at once. All pass; without the mend it fails. No workflow change: that driver is in CI already.
 - **Near tests:** 1,788, 0 fail. One existing test's name for the timer line follows the code, as strict as before.
-- **Running:** the whole unit suite and the browser jobs near it.
+- **Whole unit suite** on this tree: 24,931 platform tests (0 fail, 2 skipped) and 2,165 tools tests (0 fail).
+- **Browser jobs near it** on this tree: every operand journey (93 checks), student-replays, student, student-runtime and radical-step-algebra. All pass. radical-step-algebra was first red here because this machine's test server refused MathLive's font files (403, linked `node_modules`); run again whole with those files allowed, all nine parts pass with no findings.
+- **Not run:** CI itself, and the case where the next question is also step-by-step algebra.

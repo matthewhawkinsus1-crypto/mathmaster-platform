@@ -306,7 +306,7 @@ The approved work of #970, #971, #972, #947 and #987, cut again, as the integrat
 
 ## Claim, 27 December 2026 (next main `54ecf00dcb`)
 
-A step taken as the student leaves the question, in step-by-step algebra, from audit seven by the integrator. Built: `slice-patches/after-release/`. For audit seven once the long checks are done.
+A step taken as the student leaves the question, in step-by-step algebra, from audit seven by the integrator. Built: `slice-patches/after-release/`. The long checks are done; with audit seven to read.
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
