@@ -52,6 +52,7 @@ import {
   prepareAssignmentWeightReviewPack,
 } from './platform/grading/weightReviewPack.js';
 import { scrollMotion } from './motionPreference.js';
+import { lacksClassroom } from './platform/rewards/practicePassWords.js';
 
 const newQuestionId = () => {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
@@ -642,7 +643,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
     if (hasLiveProtection && changedWeights.length > 0) {
       const proceed = await confirmAction({
         title: `Recalculate live grades using ${changedWeights.length} new question weight${changedWeights.length === 1 ? '' : 's'}?`,
-        message: 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Transfer will mark anything already exported whose grades change as Changed since export.',
+        message: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. Grade Export will mark anything already exported whose grades change as Changed since export.' : 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Transfer will mark anything already exported whose grades change as Changed since export.',
         confirmLabel: 'Recalculate Grades',
       });
       if (!proceed) return;

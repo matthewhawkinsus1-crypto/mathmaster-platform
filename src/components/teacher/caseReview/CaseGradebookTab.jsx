@@ -6,6 +6,7 @@ import {
 import { RECONCILIATION_STATUS } from '../../../platform/caseReview/sisReconciliation.js';
 import { CASE_PROVENANCE } from '../../../platform/caseReview/caseProvenance.js';
 import { EmptyNote, Prov, day, when } from './CaseReviewParts.jsx';
+import { lacksGradebook } from '../../../platform/rewards/practicePassWords.js';
 
 /*
  * OFFICIAL GRADE RECONCILIATION — import a current gradebook snapshot,
@@ -58,8 +59,7 @@ function ImportPanel({ student, onUse, onSave, saving, saveError }) {
       <div className="cr-card" data-case-sis-import>
         <h3>Import current gradebook snapshot</h3>
         <p className="cr-note" style={{ margin: 0 }}>
-          A CSV exported from the official gradebook (TEAMS, Skyward or similar). Read-only: nothing changes a grade. The file is read in this browser
-          and only this student&apos;s row is kept.
+          {globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? 'A CSV exported from the official gradebook. Read-only: nothing changes a grade. The file is read in this browser and only this student\'s row is kept.' : 'A CSV exported from the official gradebook (TEAMS, Skyward or similar). Read-only: nothing changes a grade. The file is read in this browser and only this student\'s row is kept.'}
         </p>
         <label className="cr-field"><span>Gradebook file (.csv, .tsv, .txt)</span>
           <input className="cr-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label="Gradebook file" onChange={(event) => readFile(event.target.files?.[0])} />

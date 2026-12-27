@@ -5,6 +5,7 @@ import { recoveryReadinessLabel } from '../../platform/recovery/recoveryReadines
 import {
   canApproveRecoveryUpgrade, countOf, recoveryChangeDetail, recoveryUpgradeAlert, studentRecordsSentence,
 } from '../../platform/recovery/recoveryUpgradeCopy.js';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 /*
  * PREPARE RECOVERY — THE DRY RUN A TEACHER APPROVES.
@@ -138,7 +139,7 @@ export default function RecoveryUpgradeModal({ assignment, onClose, onUpgraded }
             <strong>{result.alreadyCurrent ? 'Recovery was already prepared.' : 'Recovery added.'}</strong>{' '}
             {result.alreadyCurrent
               ? 'Nothing needed to change.'
-              : `Recovery version ${result.recoveryContentVersion} is saved beside the questions. No question, student record, grade, due date or Classroom post changed.`}
+              : globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? `Recovery version ${result.recoveryContentVersion} is saved beside the questions. No question, student record, grade or due date changed.` : `Recovery version ${result.recoveryContentVersion} is saved beside the questions. No question, student record, grade, due date or Classroom post changed.`}
             {refreshWarning && <div style={{ marginTop: 6 }}>{refreshWarning}</div>}
           </div>
         )}

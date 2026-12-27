@@ -17,6 +17,7 @@ import {
   supportSessionKey,
 } from '../../platform/teacher/studentSupportSignals.js';
 import { closeIntegrityReviewEvent, openIntegrityReviewList } from '../../platform/teacher/openIntegrityReviewList.js';
+import { lacksGradebook } from '../../platform/rewards/practicePassWords.js';
 
 const cardStyle = {
   border: '1px solid var(--mm-border)',
@@ -399,7 +400,7 @@ export default function StudentSupportDashboard({
             <div data-open-integrity-reviews style={{ borderTop: '1px solid var(--mm-border)', marginTop: 8, paddingTop: 8 }}>
               <div style={{ fontWeight: 800, fontSize: 'calc(12.5 * var(--mm-px))' }}>Open integrity reviews</div>
               <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', margin: '2px 0 4px' }}>
-                While a review is open, TEAMS Sync does not raise a lower grade typed into TEAMS for that assignment. A review is not a finding.
+                {globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? 'A review is not a finding.' : 'While a review is open, TEAMS Sync does not raise a lower grade typed into TEAMS for that assignment. A review is not a finding.'}
               </div>
               {openReviews.map((review) => (
                 <div key={review.key} style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: '5px 0' }}>

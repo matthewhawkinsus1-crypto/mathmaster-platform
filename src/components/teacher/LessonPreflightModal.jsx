@@ -94,7 +94,7 @@ import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPo
 import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
 import LatePassAssignmentSwitch from './LatePassAssignmentSwitch.jsx';
 import { REWARD_DEFINITIONS } from '../../../functions/shared/rewardGrants.mjs';
-import { inDistrictWords } from '../../platform/rewards/practicePassWords.js';
+import { inDistrictWords, lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 import { buildQuestionRepairRequest, parseQuestionRepairResponse } from '../../platform/contract/questionRepairRequest.js';
 import { CONTRACT_SLICES, buildContractSlice } from '../../platform/contract/authoringContract.js';
 import { parseExternalAiJson } from '../../platform/contract/externalAiJson.js';
@@ -1359,7 +1359,7 @@ export const LessonPreflightModal = ({
       classroomIntegration: mergedClassroom,
     }));
 
-    setPublishingAiMessage(`${sourceLabel} notes and Google Classroom publishing details are ready. The assignment questions were not changed.`);
+    setPublishingAiMessage(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? `${sourceLabel} notes are ready. The assignment questions were not changed.` : `${sourceLabel} notes and Google Classroom publishing details are ready. The assignment questions were not changed.`);
   };
 
   const buildMissingPublishingPackageWithAi = async () => {
@@ -1433,13 +1433,13 @@ export const LessonPreflightModal = ({
       </div>
 
       <div style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
-        <strong>Google Classroom post and student notes.</strong> MathMaster saves the topic, post, grade settings and notes plan with this lesson. You still choose the classes and dates before anything is published.
-        {(publishingIntent.classroomPackage || publishingIntent.lessonResources?.notesPdf) && (
+        <strong>{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Student notes.' : 'Google Classroom post and student notes.'}</strong>{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? ' MathMaster saves the notes plan with this lesson. You still choose the classes and dates before anything is published.' : ' MathMaster saves the topic, post, grade settings and notes plan with this lesson. You still choose the classes and dates before anything is published.'}
+        {(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? publishingIntent.lessonResources?.notesPdf?.enabled : publishingIntent.classroomPackage || publishingIntent.lessonResources?.notesPdf) && (
           <div style={{ marginTop: 9, padding: '9px 10px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-text)' }}>
-            <div><strong>Classroom topic:</strong> {publishingIntent.classroomPackage?.topic?.name || 'MathMaster will infer this from the folder.'}</div>
-            <div><strong>Assignment post:</strong> {publishingIntent.classroomPackage?.assignmentPost?.title || draft.title || 'Prepared from the lesson title'}</div>
+            {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && <div><strong>Classroom topic:</strong> {publishingIntent.classroomPackage?.topic?.name || 'MathMaster will infer this from the folder.'}</div>}
+            {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && <div><strong>Assignment post:</strong> {publishingIntent.classroomPackage?.assignmentPost?.title || draft.title || 'Prepared from the lesson title'}</div>}
             {publishingIntent.lessonResources?.notesPdf?.enabled && <div><strong>Student notes PDF:</strong> {publishingIntent.lessonResources.notesPdf.title || 'Student Notes'} · {Number(publishingIntent.lessonResources.notesPdf.targetPages) === 1 ? 1 : 2} page target · {(publishingIntent.lessonResources.notesPdf.sections || []).length} authored section{(publishingIntent.lessonResources.notesPdf.sections || []).length === 1 ? '' : 's'}</div>}
-            {publishingIntent.classroomPackage?.resourcesPost?.enabled !== false && <div><strong>Resources post:</strong> {publishingIntent.classroomPackage?.resourcesPost?.postingMode === 'attachToAssignment' ? 'attach resources to the graded assignment' : 'separate Notes & Resources material post'}</div>}
+            {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && publishingIntent.classroomPackage?.resourcesPost?.enabled !== false && <div><strong>Resources post:</strong> {publishingIntent.classroomPackage?.resourcesPost?.postingMode === 'attachToAssignment' ? 'attach resources to the graded assignment' : 'separate Notes & Resources material post'}</div>}
           </div>
         )}
         {notesNeedAuthoring && (
@@ -2051,6 +2051,7 @@ export const LessonPreflightModal = ({
       </fieldset>
       )}
 
+      {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && (
       <details style={{ ...fieldsetStyle, padding: 0 }}>
         <summary style={{ ...legendStyle, padding: 15, cursor: 'pointer', minHeight: 44, boxSizing: 'border-box' }}>
           Google Classroom preview ({posts.length} {posts.length === 1 ? 'post' : 'posts'})
@@ -2068,6 +2069,7 @@ export const LessonPreflightModal = ({
           ))}
         </div>
       </details>
+      )}
     </section>
   );
 
