@@ -276,3 +276,57 @@ On the next main all eleven end at `a50f34838cc9c8abd9675f94fc36bbb2c2f64335`
 `2fdbf603aac68663295c3995296c2ae07246d7e9` (applies only).
 
 Audit seven on 11: TAKE, nothing owed (its file run 40 times, 40 passed; three faults planted on the next main, each red). 09, 10 and 11 go to the integrator together.
+
+## Two load-sensitive reds on plain main (27 December, evening)
+
+By the integrator's word: find the cause before touching the test.
+
+**12, the Work View matrix: the check read too early. Not a fault in the product.**
+`12-work-view-matrix-waits-for-the-step.patch`, sha256
+`5e0fc46ff82605ce86675b2b3c4ec8caf7fc6cab7b89c3fd4bd573456061a9d0`. It touches
+no file of 01 to 11. Trees: on main `7205e19b49f0` by itself
+`e6153852a53ba19d3885dbd3f2a933c737e76f89`, after 01 to 11
+`753b996ec67ba68b658dd7887211ba6387c379a3`; on the next main `54ecf00dc` by
+itself `d09797189059b8ffb83ec53919dd7a6e3f7210e9`, after 01 to 11
+`fd1243a52e357f7dda26680b982c8df17a7653e4`.
+
+The cause, measured. The algebra board plays a balanced step for 620 ms and
+only then writes the new equation (`StepByStepAlgebraCore.jsx`, `commitMove`).
+The driver waited 350 ms after "Keep as written" and 300 ms more, then read
+"the mathematics before Work View closes": 30 ms to spare. Under load (six
+runs at once, six processes burning a core each) the first reading was the
+step still being played, `2x+5 = 19` with the simplification box up, and the
+reading after closing was the committed `2x+1+5 = 1+19`. 12 of 12 runs red on
+main that way. With Work View left open and nothing pressed, the same board
+reached the same equation by itself (3 of 3 of the runs that read early): so
+closing changes nothing, and a student who closes Work View mid-step still
+gets the step.
+
+The mend: the balance scene's edit is finished when the board says so (the
+stated equation has moved on from the one before the edit, and the step's own
+box is gone), up to 20 s; after that the rules judge what is on the screen as
+before. Nothing is compared less: the reading before the close, the close and
+the reading after are untouched, and a platform test holds that order.
+
+Proof. The balance scene, all five devices, 30 runs under that load: 30 green
+(before: 12 of 12 red). The whole matrix six at once under the load: 6 of 6.
+Planted in the product (the tool remounted when Work View closes, so the
+student's step is lost): red on all four devices that open Work View, "closing
+Work View changed the mathematics". Planted in the driver, against the new
+platform test, 4 of 4 red: the wait taken out; the wait ending with the box
+still up; the wait not asking that the equation moved; the first reading moved
+to after the close. Lint 0, ledger 0. Not run: the workflow on GitHub, the
+whole platform suite (one driver and one test file changed; that test file 5
+of 5).
+
+**13, the secure Test's count of integrity events: cause NOT found yet.** I
+cannot make it red: 56 comparisons at 390 wide, at load up to 17, with a warm
+shared page server and with a cold one for each driver, all 0 against 0, and
+no page emitted any integrity event. The reporting lane's three reds have the
+higher count in today's view once and in the new view twice, and the later
+counts in the same runs agree. That reads as one event in both views, counted
+before the reading in one and after it in the other; but I have not seen the
+event, so I do not know what it is, and will not mend a check on a guess.
+`diag/newStudentViewSecureTestDiag.mjs.txt` is the driver with a recorder (what
+the window saw, and every event the product's logger emits, with times): the
+lane that can make it red is asked to run it.
