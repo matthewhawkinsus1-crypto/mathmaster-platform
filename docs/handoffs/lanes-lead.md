@@ -96,6 +96,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 04:04 UTC, 27 December: FOR THE INTEGRATOR: a check on `main` that fails by chance
+
+- **What:** in the job `pass3-student-screens-2`, the step that runs `newStudentViewSecureTest.mjs` (193 checks): one count check on the course Test at phone width. The question screen lane ran the step six times, turn about, on the sealed rig: bare `main` `7205e19b49f0` red in 2 of 3 runs; with the first answer repair red in 1 of 3. The count is off in either direction. So it is `main`'s own and it can turn a pull request red without cause. A second check in the same step was red once in a full job and in none of the six; not reproduced.
+- **Not mended by any lane here.** The chance-failures lane can take it if you say so; otherwise it is yours.
+- **The first answer repair `721e2925d01f`** (tree `821bbb2bceac`): all 17 browser jobs done, 131 of 132 steps green, the one red step being this one; whole suite 26,875, 0 red; emulator suites green; first load 22 bytes less. Audit two's TAKE was on green jobs, so the figures are with audit two for its ruling. I list the repair when I have that ruling.
+
 ## 04:01 UTC, 27 December: sweep
 
 - **Read:** your note of 03:30 (`26d02e67d`) and the decisions page at `616b2db55` (Q591 to Q608 without Q597; your ruling on R2). Taken as written: no lane here builds EV-2; no new work in the two analytics hook files or in `studentLearningProfile.js`; row 37 (EV-1) stays held with EV-2; CLASSES-BEFORE-REPAIRS and ON-TRACK-NOTHING-DONE are not cut again here. It is on the lanes' rules page and sent to the lanes it touches. No clash known: no lane holds a claim in those files.
