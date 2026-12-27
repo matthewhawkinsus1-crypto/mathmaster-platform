@@ -158,6 +158,19 @@ const pinSignIn = async (label, studentId, passcode, classCode = null) => {
   const { claims } = await credential.user.getIdTokenResult();
   return { ...client, user: credential.user, claims, studentId };
 };
+/**
+ * Somebody types a student ID nobody has, with a class code nobody gave out. The server counts the guess with no district,
+ * on purpose: no district's record, so from here on it must stay as it is, beside district one's.
+ */
+const mistypedId = async (label, studentId) => {
+  const place = `authThrottle/student_${studentId}`;
+  assert.match(await outcomeOf(pinSignIn(label, studentId, '4826', 'ZZZZZZ')), /^refused/);
+  const counter = (await everything())[place];
+  assert.ok(counter, 'the guess is counted');
+  assert.equal(Object.hasOwn(counter.data, 'district'), false, 'with no district');
+  S.oneBefore[place] = counter.text;
+  return place;
+};
 const signInAgain = async (label, email) => {
   const client = browser(label);
   const credential = await signInWithEmailAndPassword(client.auth, email, PASSWORD);
@@ -398,6 +411,7 @@ test('4. sign-in: a teacher, a student with a class code and PIN, and an adminis
     onTheDomainWithNoRecord: stranger.role,
   });
   assert.deepEqual(changed(S.oneBefore, notDemo(await everything())), []);
+  await mistypedId('demo-mistyped', '900099999');
 });
 
 test('5. an administrator of the demo district: what is there today', async () => {
@@ -727,6 +741,7 @@ test('12. two groups in one week, 6 teachers, 6 classes and 60 students: emptied
   assert.equal(await outcomeOf(setDoc(doc(files, 'assignments/group-one-lesson'), lesson)), 'done');
   await kid.call('ingestStudentSubmissions', { submissions: [envelope(kidId, 'group-one-lesson', 0, '2x+1')] });
   await db.doc(`districts/${DEMO}/settings/classSchedule`).set({ changedBy: 'group one' });
+  await mistypedId('group-one-mistyped', '900088888');
 
   // Emptied. A browser still open saves one more lesson; the hour later run clears it.
   const { markOut } = await wayBack(today);

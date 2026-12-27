@@ -197,6 +197,7 @@ The times are my estimates.
 | 16 | A demo student's My Rewards named TEAMS in two sentences, and more while using a Practice Pass; a grade's explanation and past weeks named Google Classroom | **Closed here** (patch 7), behind the same switch as patch 6 | Review: hours |
 | 17 | About 25 teacher's sentences still named TEAMS or Google Classroom: a Test's grade, an integrity review, a student's district ID, Recovery, the lesson check, an evidence report | **Closed here** (patches 8 and 9), behind the same switch. Left as it is: the request a teacher copies to an outside AI for missing notes, which still names Google Classroom because the answer's format does | Review: hours |
 | 18 | A demo student's sign-in waited for one more answer from the server, with no time limit, and a failed answer left district one's words | **Closed here** (patch 10): five seconds at most, then they go in with every connected tool hidden. District one's students ask nothing and wait for nothing | Review: 1 hour |
+| 19 | **One mistyped student ID stopped the emptying.** The server counts a wrong guess at an ID nobody has with no district, on purpose. One such record made the demo's export NOT COMPLETE, and both deletions refused. The release page's author found it; this rehearsal had never mistyped an ID | **Closed by patch 07 of the folder.** Needed before the first visitors, not before the record | Review: 1 hour |
 
 ### The larger ones
 
@@ -290,6 +291,17 @@ In `slice-patches/demo-district/`, for audit eight. All that touches the server 
 | `patch-11-the-second-student-keeps-the-page.patch` | On patch 10; needed before the switch goes on | A second student who signs in on the same page during the first one's wait was put out by the first one's late answer. Found by audit eight. One line and its test |
 
 Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so the rehearsal runs on it.
+
+## A mistyped student ID, 28 December (gap 19)
+
+- **Seen first:** with one ID mistyped on the sign-in screen, the rehearsal failed at steps 10, 11 and 12, at the export.
+- **The mend:** the export and the counting tools now read one list of the records that carry no district by design, `scripts/lib/recordsWithoutDistrict.mjs`. It holds two kinds, both counts of wrong guesses: at a typed student ID, and by a Google account not linked yet.
+- **Such a count is left where it is** and no longer stops anything. The export says how many it left.
+- **Unless it names one of the district's own people.** Then it is theirs, and is exported and deleted with them.
+- **Anything else without a district still stops the export:** another kind of count, a count with any other field, or any other collection.
+- **A test fails when the server gains a new kind** that is not on the list.
+- **Rehearsed again: 13 of 13,** with an ID mistyped at step 4 and another by group one in step 12. Both counts were still there at the end, unchanged, after every emptying.
+- 16 planted faults each turned a test red. 827 related tests and the export's own emulator test (6 of 6) pass. The whole platform suite and the browser journey were not run again: only the operator's scripts changed.
 
 ## Checks on this branch
 
