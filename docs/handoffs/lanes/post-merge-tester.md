@@ -38,9 +38,9 @@ The reason comes from two records, read when a case review is built: the change 
 
 ## Patch for fault 1: a Recovery counts without any other answer (27 December, for after the release)
 
-`post-merge-tester/patches/recovery-grade-without-own-answers.patch`, on main `7205e19b49f0` (sha256 `8b968302d7fc9ba013bfa8a791aedb3fecd17e28b989c7490ef8d931a5ea6ff0`, tree `180731d3e41b77c001c1dd1bf11d8d3ee7f1f24d`). One source file and one test. No stored record changes.
+`post-merge-tester/patches/recovery-grade-without-own-answers.patch`, on main `7205e19b49f0` (sha256 `a9d3c04de6ac213f7a7449bd9330f572c4a8488a0a0dbbfeb36c3e09e782d254`, tree `e510810448c1e78064d50c00717438a0278d995a`). Second version, with audit ten's changes. No stored record changes. **Site and functions go out together** (the scheduled TEAMS publish uses a copy of the site's grading code).
 
-Tests: the four counting cases fail without the fix (only Warm-Up, only DOL, both, both with fewer questions) and pass with it, browser equal to Classroom in each; a Recovery not yet turned in still counts for nothing. 2609 grade, Recovery and Classroom tests pass.
+Tests: the counting cases and the TEAMS case fail without the fix and pass with it, browser equal to Classroom in each; a Recovery not yet turned in still counts for nothing. 3437 grade, Recovery, TEAMS, Classroom and report tests pass; the change ledger passes; the site builds. With both patches the tree is `6526a4e99a47d9ce3a427dcd6ca5ec79129e48fb`.
 
 What a teacher and student see for the absent student (made-up lesson, DOL Recovery 60, nothing else answered):
 
@@ -51,7 +51,12 @@ What a teacher and student see for the absent student (made-up lesson, DOL Recov
 | Teacher gradebook and progress | blank, Not started | 13%, In progress |
 | Progress brief for a family | lesson left out | 13%, incomplete |
 | Sections with no answer | not started | not started (no change) |
+| Grade Export and TEAMS publish, after the final date | all parts blank, "No finalized canonical grade" | the recovered part is sent; the other parts stay blank and listed the same way |
 | Case review, question list | not attempted | not attempted (no change); the Recovery credit shows as graded credit |
+
+**What Classroom does today in the same case (read from the code, not run):** after the final date it sends each part with no answer as 0, as for a student with no work at all; before that date it sends nothing for those parts. Whether TEAMS should do the same is Q598.
+
+**Not changed (audit ten's other notes):** the case review says "0 of 4, not started" beside DOL 60 without saying "by Recovery"; the family brief counts the lesson as completed, on time and missing at once.
 
 **For the owner to know:** a period average can go down, because a lesson that was left out now counts. Classroom already counts it this way. Recommendation: take the fix, so both places show one figure.
 

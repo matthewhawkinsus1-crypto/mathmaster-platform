@@ -1,20 +1,101 @@
-From 6d14d1133ff6e32e790cc68aa12625a52f49e537 Mon Sep 17 00:00:00 2001
+From bbec5fcd3d4e26df3e1364cbf9d9f0136b90b9e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 27 Dec 2026 00:17:02 +0000
+Date: Sun, 27 Dec 2026 00:32:11 +0000
 Subject: [PATCH] A completed Recovery counts for a student who answered
  nothing else on the lesson
 
 The browser started from no tracker unless there was a Live Challenge result,
-while Classroom passback starts from an empty one. The student's and teacher's
-grade stayed Missing for the excused-absence make-up.
+while Classroom passback starts from an empty one. Grade Export and the TEAMS
+publish send the recovered part only: a part with no answer stays blank.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnfumM77Ztu4X4jEz3
 ---
- src/platform/grading/sectionRecoveryGrades.js |  14 ++-
- .../recoveryWithoutOwnAnswers.test.mjs        | 112 ++++++++++++++++++
- 2 files changed, 121 insertions(+), 5 deletions(-)
+ .../notes/recovery-without-own-answers.md     |   9 ++
+ .../grading/canonicalGradeProjection.js.json  |   5 +
+ .../grading/sectionRecoveryGrades.js.json     |   5 +
+ .../grading/canonicalGradeProjection.js       |  12 +-
+ src/platform/grading/sectionRecoveryGrades.js |  14 +-
+ .../recoveryWithoutOwnAnswers.test.mjs        | 145 ++++++++++++++++++
+ 6 files changed, 184 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/recovery-without-own-answers.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/grading/sectionRecoveryGrades.js.json
  create mode 100644 tests/platform/recoveryWithoutOwnAnswers.test.mjs
 
+diff --git a/docs/plans/switch-ledger/notes/recovery-without-own-answers.md b/docs/plans/switch-ledger/notes/recovery-without-own-answers.md
+new file mode 100644
+index 000000000..df524bf1d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-without-own-answers.md
+@@ -0,0 +1,9 @@
++# A completed Recovery with no other answer on the lesson
++
++Box **d**: a fix. The student's and teacher's screens now count the Recovery, as Classroom passback already did.
++
++Grade Export and the TEAMS publish send the recovered part only. A part with no answer stays blank there and is listed for the teacher; no zero is sent by itself. Whether zeros should be sent is the owner's question (Q598).
++
++**Site and functions go out together:** the scheduled TEAMS publish uses a copy of the site's grading code, made when the functions are deployed.
++
++Held by `tests/platform/recoveryWithoutOwnAnswers.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json b/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
+new file mode 100644
+index 000000000..53fe65294
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/grading/canonicalGradeProjection.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"01d27a8fc3c30ff8","at":"+4","box":"d","what":"A Recovery-only record sends no zero for a part with no answer to Grade Export or TEAMS."},
++{"key":"c292cba6a3fc0bf4","at":"+211,4","box":"d","what":"A Recovery-only record sends no zero for a part with no answer to Grade Export or TEAMS."},
++{"key":"d915c4d2f29497b0","at":"+125,6","box":"d","what":"A Recovery-only record sends no zero for a part with no answer to Grade Export or TEAMS."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/grading/sectionRecoveryGrades.js.json b/docs/plans/switch-ledger/src/platform/grading/sectionRecoveryGrades.js.json
+new file mode 100644
+index 000000000..17cbc88e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/grading/sectionRecoveryGrades.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"5fa3a07f9a9f7ca3","at":"+58","box":"d","what":"A completed Recovery counts for a student with no answer of their own, as Classroom passback counts it."},
++{"key":"b05ec4525f520f60","at":"+45,4","box":"d","what":"A completed Recovery counts for a student with no answer of their own, as Classroom passback counts it."},
++{"key":"ff6372510bfcab30","at":"+66,4","box":"d","what":"A completed Recovery counts for a student with no answer of their own, as Classroom passback counts it."}
++]
+diff --git a/src/platform/grading/canonicalGradeProjection.js b/src/platform/grading/canonicalGradeProjection.js
+index b83f00e8a..127982a40 100644
+--- a/src/platform/grading/canonicalGradeProjection.js
++++ b/src/platform/grading/canonicalGradeProjection.js
+@@ -1,7 +1,7 @@
+ import { buildTestCycleGradeState, isTestCycleAssignment } from '../assessment/testCycle.js';
+ import { splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
+ import { projectSectionRecoveryForAssignment } from './sectionRecoveryGrades.js';
+-import { heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
++import { completedSectionRecoveries, heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
+ 
+ export const ASSIGNMENT_GRADE_OVERRIDE_KEY = '__assignment';
+ 
+@@ -122,6 +122,12 @@ export const recoveryHoldFor = ({ student = null, assignment = null, sectionKey
+   return held.includes(key) ? { sections: [key] } : null;
+ };
+ 
++const onlyRecordIsRecovery = (student, assignmentId) => (
++  Object.keys(completedSectionRecoveries(student?.sectionRecoveryByAssignment?.[assignmentId])).length > 0
++  && !Object.keys(student?.gradesByAssignment?.[assignmentId] || {}).length
++  && !student?.warmupChallengeByAssignment?.[assignmentId]
++);
++
+ /**
+  * Canonical grade presentation shared by the teacher gradebook and TEAMS.
+  * Test Cycles read their released secure scores from testCycleGrades; ordinary
+@@ -202,6 +208,10 @@ export const canonicalPresentedSectionGrade = ({
+   // assignment override may create a canonical score without student evidence.
+   if (!tracker) return null;
+   if (section.excused === true) return null;
++  // Where a completed Recovery is the student's only record, a part with no
++  // answer stays blank: Grade Export and the TEAMS publish send no zero for it
++  // by themselves. The teacher sees it as missing a grade and decides.
++  if (!(Number(section.attempted) > 0) && onlyRecordIsRecovery(student, assignment?.id)) return null;
+   return section.score ?? null;
+ };
+ 
 diff --git a/src/platform/grading/sectionRecoveryGrades.js b/src/platform/grading/sectionRecoveryGrades.js
 index 5e7337351..a86cb441a 100644
 --- a/src/platform/grading/sectionRecoveryGrades.js
@@ -56,10 +137,10 @@ index 5e7337351..a86cb441a 100644
  /** The same projection over every assignment tracker a student has. */
 diff --git a/tests/platform/recoveryWithoutOwnAnswers.test.mjs b/tests/platform/recoveryWithoutOwnAnswers.test.mjs
 new file mode 100644
-index 000000000..b912d89c6
+index 000000000..30ea9f821
 --- /dev/null
 +++ b/tests/platform/recoveryWithoutOwnAnswers.test.mjs
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,145 @@
 +// A completed Recovery counts for a student who answered nothing else on the
 +// lesson (the excused-absence make-up), with the figure Classroom passback
 +// records for the same records.
@@ -72,6 +153,8 @@ index 000000000..b912d89c6
 +import { normalizeStudentProfile } from '../../src/studentSupport.js';
 +import { canonicalPresentedAssignmentGrade, canonicalPresentedSectionGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
 +import { projectSectionRecoveriesForDisplay, projectSectionRecoveryForAssignment } from '../../src/platform/grading/sectionRecoveryGrades.js';
++import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/gradeTransferProjection.js';
++import { buildTeamsSyncTargets } from '../../src/platform/gradeTransfer/teamsSync.js';
 +import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
 +import { PROGRESS_STATE, studentAssignmentProgress } from '../../src/platform/teacher/assignmentProgress.js';
 +
@@ -151,8 +234,10 @@ index 000000000..b912d89c6
 +    assert.equal(progress.state, PROGRESS_STATE.IN_PROGRESS);
 +    assert.equal(progress.score, server.grade);
 +
-+    assert.equal(canonicalPresentedSectionGrade({ student, assignment, sectionKey: 'warmup' }), recoveries.warmup ? 80 : 0);
-+    assert.equal(canonicalPresentedSectionGrade({ student, assignment, sectionKey: 'dol' }), recoveries.dol ? 60 : 0);
++    // A part with no answer is blank, not a zero, for Grade Export and TEAMS.
++    assert.equal(canonicalPresentedSectionGrade({ student, assignment, sectionKey: 'warmup' }), recoveries.warmup ? 80 : null);
++    assert.equal(canonicalPresentedSectionGrade({ student, assignment, sectionKey: 'classwork' }), null);
++    assert.equal(canonicalPresentedSectionGrade({ student, assignment, sectionKey: 'dol' }), recoveries.dol ? 60 : null);
 +    assert.equal(row.sections.classwork.shape, 'notStarted');
 +  });
 +}
@@ -171,6 +256,35 @@ index 000000000..b912d89c6
 +  const without = { ...assignment, sections: assignment.sections.filter((section) => section.role !== 'dol') };
 +  const { tracker } = projectSectionRecoveryForAssignment({ assignment: without, recoveryByAssignment: { [assignment.id]: { dol } } });
 +  assert.equal(tracker, null);
++});
++
++// Grade Export's own list and the TEAMS publish (buildTeamsSyncTargets), after
++// the final date: the recovered part goes out, the unanswered parts do not.
++const klass = { classId: 'C1', name: 'Algebra I', period: '5', teacherOfRecord: 'teacher@school.org' };
++const rosterRow = (extra) => ({ id: 'u1', sisStudentId: '1500101', classId: 'C1', ...extra });
++const published = (student) => Object.fromEntries(buildTeamsSyncTargets({
++  classId: 'C1', classes: [klass], assignments: [assignment], students: [student], teacherEmail: klass.teacherOfRecord,
++  now: Date.parse('2026-10-25T12:00:00Z'),
++}).map((target) => [target.name.split(' - ').at(-1), target.rows.map((row) => row.grade)]));
++
++test('TEAMS publish and Grade Export: only the recovered part, no zeros sent by themselves', () => {
++  const student = rosterRow({ sectionRecoveryByAssignment: { [assignment.id]: { dol } } });
++  assert.deepEqual(published(student), { 'Warm-Up': [], Classwork: [], DOL: [60] });
++  const { units } = projectGradeTransferUnits({
++    classes: [klass], assignments: [assignment], students: [student], teacherEmail: klass.teacherOfRecord, now: Date.parse('2026-10-25T12:00:00Z'),
++  });
++  const parts = units.flatMap((unit) => unit.sectionUnits || [unit]);
++  assert.equal(parts.length, 3);
++  // The blank parts name the student for the teacher to look at.
++  const toLookAt = parts.filter((part) => part.problems.length);
++  assert.deepEqual(toLookAt.map((part) => part.sectionKey).sort(), ['classwork', 'warmup']);
++  toLookAt.forEach((part) => assert.equal(part.problems[0].reason, 'No finalized canonical grade'));
++});
++
++test('a student with an answer of their own is sent as before, zeros included', () => {
++  const answered = { status: 'correct', partialCredit: 100, totalAttempts: 1, variantIndex: 0, lastSubmissionId: 's1' };
++  const student = rosterRow({ gradesByAssignment: { [assignment.id]: { 4: answered } }, sectionRecoveryByAssignment: { [assignment.id]: { dol } } });
++  assert.deepEqual(published(student), { 'Warm-Up': [0], Classwork: [13], DOL: [60] });
 +});
 -- 
 2.43.0
