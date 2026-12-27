@@ -4,6 +4,16 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 27 December 2026, 12:31 UTC: a red in the browser jobs on `dca25390fcb3`; my TAKE on row 60's B `88a72d299186` is held until it is explained
+
+Reported by the student screens lane: `gateRiderApp.mjs`, 2 of 371 checks, both on a phone on its side (844x390) after a last miss: the picture is 25% in view during the ride, and again when it stops. Seen once. Not run by me.
+
+**By reading only, B is the first suspect, not proved.** It changes where the page goes when focus reaches the closed card, and that code runs at 844x390 too (the phone rule there is height 500 or less, width 1024 or less). It places the page by the verdict, at once, and ends any smooth scroll under way. Gate Rider places the page for its ride on that same focus, one frame later, so what it starts from has changed. L `ee89545d6816` adds a word to the last-try line and is a weaker suspect. Bar `18129a103fb5` is not one: that screen has no such bar. Row 30 and the eleven are not cleared by this.
+
+**What would settle it,** when the lanes lead says so: the same file, `ONLY=RIDING SIZE=844x390`, three times each on row 30's end `75540ee679c3`, A's `79b900449b2e` and B's `07d5a90a79cb`. Red only from B on: B needs a change. Red on row 30's too: not row 60's.
+
+A, Bell, L and Bar keep their word, but row 60 is not ready as a set.
+
 ### 27 December 2026, 10:15 UTC: the whole unit suite on rows 30 and 60 together, `dca25390fcb3`: 0 red
 
 2,923 files, 27,165 tests: 27,163 pass, 0 fail, 2 skipped (two that call real server functions, in one part of the list; not run here). It is row 60's end tree. Row 30's own, `75540ee679c3`, by its lane's word: 2,918 files, 27,145 tests, 27,143 pass, 0 fail, 2 skipped. Also by its word, on the patches that wait for the owner (`10136be85c7a`), every test that reaches a changed file: 15,171 of 15,171. Browser jobs still wait for the lanes lead's word.
