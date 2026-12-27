@@ -311,6 +311,8 @@ These replace the verdicts below. Every sha256 and tree matches; ledger 0 and li
 
 **Ran:** patch 2, 699 platform tests in the files that name what it changes: 698 pass. The one red, `lessonDraftFunction` ("the real client"), is red on main here too: this container's installed packages lack `@anthropic-ai/sdk`, which `functions/package.json` lists. That is my container, not the patch. Patches 3, 4 and 5 together: 692 platform tests, 0 fail; people-writer suite on the emulators, 27 of 27. **Not run:** callable isolation, the sweep, the rehearsal, any full suite. The lane reports 20,470 pass and 0 fail in parts 1 to 5 of 6 on R2 with patch 2, with part 6 still running; I did not repeat that.
 
+**Patch 2, closed (27 December):** the lane's part 6 ended with 4,313 pass and 1 fail, `testsAffected` ("over past pull requests"), which needs at least 100 past changes and found 28 in the lane's shallow clone. This clone has the full history: the file passes 5 of 5 on `5ae623dc732d` and 5 of 5 with patch 2. Nothing is open on patch 2.
+
 ### The demo district's patch 5, its own settings: TAKE
 
 `585441a71`, on patch 4 (tree `613c71496301`). The sha256 and the tree given, `9a3bdc587d55`, both match. It goes in after patches 3 and 4. Patch 4 still needs its changes, so if its recut touches the same lines, patch 5 is cut again and I look at the difference only.
