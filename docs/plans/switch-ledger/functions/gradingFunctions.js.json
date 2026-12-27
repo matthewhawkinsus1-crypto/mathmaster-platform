@@ -1,4 +1,5 @@
 [
+{"key":"007fad1888db08b7","at":"+1218","box":"b","what":"x"},
 {"key":"0270905d230b990b","at":"+603,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 {"key":"0271170d5af7a975","at":"+1782,3","box":"a","what":"Q205: a held Recovery given a replacement question is marked, so its saved answers are turned in (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
 {"key":"0b0c13297ab105f7","at":"+710,31","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a date moved either way wakes its rows, those given up on included; only when to look moves (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
@@ -11,7 +12,9 @@
 {"key":"1ac905b713b32f43","at":"+766","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
 {"key":"1bdb28023e388f59","at":"+3641","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 {"key":"1c2ceb254175d3f4","at":"+3727","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+{"key":"1f746ecdd874a687","at":"+1195,12","box":"b","what":"x"},
 {"key":"1f8157e611e3d171","at":"+419,183","box":"a","what":"Q196: time ended, so the saved answers are turned in through the same grading as Submit, (Q196 ends here) and the record says which unanswered questions had their tries used up: this lane's own addition (cut 1C), named in no decision; no score or screen changes (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+{"key":"228a7edc288f97bb","at":"+899","box":"b","what":"x"},
 {"key":"24b98ed19db5da67","at":"+3735,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 {"key":"25c18eea047d4b7d","at":"+625,0","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 {"key":"2ac250bfc4f20ae4","at":"+1042","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
@@ -53,7 +56,6 @@
 {"key":"8559b64ec0c2f9a8","at":"+742,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the assignment trigger calls it, and an error there stops nothing else (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
 {"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
-{"key":"8b7d07df14fcbfcb","at":"+2946,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
 {"key":"8c2de76525c1b045","at":"+7","box":"c","what":"imports Timestamp for the read as of the close"},
 {"key":"8e03f6668bf30461","at":"+1517","box":"c","what":"the same, only on Start"},
 {"key":"90f6675992bea7d2","at":"+3640,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
@@ -99,5 +101,6 @@
 {"key":"f3bba623d40213c6","at":"+722,11","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
 {"key":"f7552ce07d2778a9","at":"+1036","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
 {"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-{"key":"fbc7f6f9564fc0ef","at":"+1455","box":"c","what":"loads the turn-in module beside the service"}
+{"key":"fbc7f6f9564fc0ef","at":"+1455","box":"c","what":"loads the turn-in module beside the service"},
+{"key":"fd933fc998d55e6f","at":"+2962,2","box":"b","what":"x"}
 ]
