@@ -180,7 +180,10 @@ test('the settings documents are split the way the rules and the server use them
   const managed = /function teacherManagedSettingsDoc\(docId\)\s*\{\s*return docId in \[([^\]]*)\]/.exec(stripComments(RULES_TEXT));
   assert.ok(managed, 'firestore.rules lists the settings documents a teacher manages');
   const inRules = [...managed[1].matchAll(/'([A-Za-z]+)'/g)].map((match) => match[1]).sort();
-  assert.deepEqual([...DISTRICT_SETTINGS_DOCS].sort(), inRules, 'the settings a teacher manages are the district\'s own');
+  // A class's own choices are the district's too, and the server alone saves them (Q587).
+  const savedByServer = ['classPacing', 'skillOverrides', 'weeklyPathGoals'];
+  assert.deepEqual(inRules.filter((name) => savedByServer.includes(name)), [], 'no browser writes a class\'s own choices');
+  assert.deepEqual([...DISTRICT_SETTINGS_DOCS].sort(), [...inRules, ...savedByServer].sort(), 'the settings a teacher manages are the district\'s own');
   assert.deepEqual(DISTRICT_SETTINGS_DOCS.filter((name) => PLATFORM_SETTINGS_DOCS.includes(name)), []);
 
   // Every settings document the server reads by a literal id is one or the other. Since the settings design's step 1

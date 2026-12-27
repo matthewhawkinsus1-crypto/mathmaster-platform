@@ -2548,11 +2548,11 @@ service cloud.firestore {
     // here, above all a platform switch the server trusts
     // (settings/serverGrading: how grade records are stored, whether step
     // work is required), is the root administrator's alone (security review
-    // 2026-11-28, R1).
+    // 2026-11-28, R1). A class's pacing, weekly Path goal and skill choices are
+    // saved through the server, by that class's teacher alone (Q587).
     function teacherManagedSettingsDoc(docId) {
       return docId in [
-        'classSchedule', 'courseProfiles', 'gradingPeriods', 'assignmentFolders',
-        'classPacing', 'weeklyPathGoals', 'skillOverrides'
+        'classSchedule', 'courseProfiles', 'gradingPeriods', 'assignmentFolders'
       ];
     }
 

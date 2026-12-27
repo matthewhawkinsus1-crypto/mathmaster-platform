@@ -78,9 +78,15 @@ test('R1: teachers still write the shared documents their screens manage', async
   await allowed('settings/courseProfiles', setDoc(doc(db, 'settings/courseProfiles'), { profiles: {} }));
   await allowed('settings/gradingPeriods', setDoc(doc(db, 'settings/gradingPeriods'), { periods: [] }, { merge: true }));
   await allowed('settings/assignmentFolders', setDoc(doc(db, 'settings/assignmentFolders'), { paths: [] }));
-  await allowed('settings/classPacing', setDoc(doc(db, 'settings/classPacing'), { byClass: {} }));
-  await allowed('settings/weeklyPathGoals', setDoc(doc(db, 'settings/weeklyPathGoals'), { byClass: {} }));
-  await allowed('settings/skillOverrides', setDoc(doc(db, 'settings/skillOverrides'), { overrides: [] }));
+});
+
+test('Q587: no teacher\'s browser writes a class\'s pacing, weekly Path goal or skill choices; the server does', async () => {
+  for (const [who, db] of [['teacher A', teacherA()], ['teacher B', teacherB()]]) {
+    await refused(`${who} writing settings/classPacing`, setDoc(doc(db, 'settings/classPacing'), { byClass: {} }));
+    await refused(`${who} writing settings/weeklyPathGoals`, setDoc(doc(db, 'settings/weeklyPathGoals'), { byClass: {} }));
+    await refused(`${who} writing settings/skillOverrides`, setDoc(doc(db, 'settings/skillOverrides'), { overrides: [] }));
+  }
+  await allowed('a teacher reading settings/classPacing', getDoc(doc(teacherA(), 'settings/classPacing')));
 });
 
 test('R2: no browser writes a retention schedule, its own teacher included', async () => {
