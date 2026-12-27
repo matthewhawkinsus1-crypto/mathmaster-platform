@@ -10,8 +10,8 @@ It comes on a later day than the last release and its labels (`NEXT-RELEASE-PROM
 
 - When somebody signs in, their sign-in is marked with the district. What they ask of the server is answered for the district of their own record: a teacher's staff record, a student's class.
 - With one district, nobody should notice anything.
-- What could go wrong is a refusal: a record with no label, or a student whose record names another teacher than their class does, would be turned away. That is why everything is counted and labelled again just before, and tried with made-up people first.
-- **A student who is in no class cannot sign in any more**, and one who is signed in already is refused. That is somebody added to a Test on their own, or taken out of a class. Part one, step 5, counts them (line 12). Each needs a class before R2 goes out.
+- What could go wrong is a refusal: a record whose label is wrong, or a student whose record or class names a teacher of another district. There is no other district yet, so there should be none. Everything is counted again just before, and tried with made-up people first.
+- **A student who is in no class can still sign in**, and so can one whose class was deleted or has no teacher. While there is one district they are taken as in it. They must be put right before a second district is made, not before this release. Part one, step 5, counts them.
 - When a student leaves a question for their teacher, the server now marks that question with the district too. This was built earlier and starts to work with R2. Nobody sees a difference.
 - **No real student gets a class code until the made-up class has passed.**
 
@@ -27,11 +27,11 @@ It comes on a later day than the last release and its labels (`NEXT-RELEASE-PROM
 | First load, before and after | student 650.1 KB, then 650.4 KB; teacher 765.8 KB, then 766.1 KB. Within the budget |
 | Path admin | its own yes, later: `<PATH_ADMIN_COMMIT>` is what it runs today. The tool names it as a target here too, and it is left out |
 
-The numbers were measured on 27 December, on R2's join `5ae623dc732d20267ab84ede633f364b86fa79d4` (tree `912d9c053879d25b2fc81ec94ec0591fe914939f`) against `7205e19b49f0`, the build that is live when this page is used. The release itself is the merge commit, so its commit and tree stay blank until then. **If anything besides R2 is merged first, they are measured again.**
+The numbers were measured on 27 December, on R2's final commit `4e2e566c76c4888c1f1ff2a2b5dc40e14f474a95` (tree `f599d35b223cb6c740ceb96fb56ab110c53da422`) against `7205e19b49f0`, the build that is live when this page is used. The release itself is the merge commit, so its commit and tree stay blank until then. **If anything besides R2 is merged first, they are measured again.**
 
 ## What was tried, and what was not
 
-Tried on R2's branch as it stood on 26 December, at `6483ef3a5c78` (R2 on top of the live build, nothing else; since then one server rule about TEAMS student numbers, comments and tests were added): the two switches read `true`; the functions' definitions are the same; the label commands, the settings copy with and without `--overwrite`, and the readiness report ran on the test emulators with made-up documents, and the lines quoted below are what they printed. `night.sh` ran against a stand-in for `gcloud`, with a good night and a bad one. The words to look for in the log were read out of the code of all 17 jobs.
+Tried on 27 December on R2's final commit, `4e2e566c76c4` (R2 on top of the live build, nothing else): the two switches read `true`; the functions' definitions are the same; the label commands, the settings copy with and without `--overwrite`, and the readiness report ran on the test emulators with made-up documents (students in no class, in a deleted class and naming no teacher, and wrong labels, among them), and the lines quoted below are what they printed. `night.sh` ran against a stand-in for `gcloud`, with a good night and a bad one. The words to look for in the log were read out of the code of all 17 jobs.
 
 Not tried: anything against the real project. So these are not known: the exact look of Google's own columns, and whether its log keeps a line for every run (step 3 of part three says what to do if not).
 
@@ -116,7 +116,9 @@ Expect: Hosting and Functions both `7205e19b49f0`. Path admin may be older. 17 j
 
 ## 2. Count again (reads only)
 
-Since the last labels, what a teacher's browser made (lessons, drafts, contact logs and the like) has none. With R2 a record without a label can be refused, so nothing may be left over.
+Since the last labels, what a teacher's browser made (lessons, drafts, contact logs and the like) has none. While there is one district, R2 takes a record without a label as that district's. Nothing may be left over all the same: a second district needs every label.
+
+**These counts come from R2's own checkout, the one step 1 put on the new commit.** A report from an older checkout will not do: the older tool counts an empty label as another district's, and says nothing of a label that is not a word or names a district without a record.
 
 ```
 . ~/mathmaster-r2/names.sh && node scripts/backfill-district.mjs | tail -1
@@ -126,7 +128,8 @@ Since the last labels, what a teacher's browser made (lessons, drafts, contact l
 ```
 
 - The first ends `Stamping of new records is ON.`
-- The last shows only the heading and the closing lines. STOP if it shows a collection: that one holds another district's records.
+- The last shows only the heading and the closing lines. STOP if it shows a collection: that one holds records with another district's label, or a wrong one (`no text`, `of a district with no record`, `of one not active`).
+- `(3 with the field empty)` behind a count is fine: those have an empty label, and get the right one with the rest.
 
 Make the list of what gets a label tonight. Ten are left out: nine wait for R3, and `authThrottle` (sign-in attempts) may have none. `assignments` and `grades` go last:
 
@@ -221,15 +224,16 @@ Expect `COPIED.`, where `overwritten` or `copied` stands beside the names of my 
 ```
 . ~/mathmaster-r2/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-before.txt" ; echo "exit $?"
 . ~/mathmaster-r2/names.sh && grep -vE '^READY +3\.' "$NOTES/ready-before.txt"
+. ~/mathmaster-r2/names.sh && grep -E '^[A-Z ]+ +3\..*(whose district is no text|naming a district that has no record|whose record is not active)' "$NOTES/ready-before.txt"
 ```
 
 | Line | Must read |
 |---|---|
 | 1, 2, 4, 8, 9, 13, 20, 21 | READY |
 | 5, the four `switch …` lines | READY |
-| **12** grades in no class | READY: every student is in a class. **NOT READY: STOP.** Each student it counts, once R2 is on, cannot sign in, and is refused if signed in already. Tell me the number. The integrator and I decide for each one, and none is changed here |
-| **19** roster rows not naming their class's teacher | READY. Each student it counts could not sign in |
-| 3 | NOT READY only for collections of the nine: **expected**, they wait for R3. STOP on any other, `classes`, `classJoinCodes` and `teacherDirectory` above all: a class would vanish, a class code be refused, or a teacher be refused |
+| **12** grades in no class | READY or NOTED. NOTED: write the number down and go on. They can sign in, and must be in a class before a second district is made. **NOT READY: STOP** |
+| **19** roster rows not naming their class's teacher | READY or NOTED. The same: write the number down and go on. **NOT READY: STOP** |
+| 3 | NOT READY only for collections of the nine, and only with the words `… without a district` (perhaps `(… with the field empty)`): **expected**, they wait for R3. STOP on any other collection. STOP on any other words, whatever the collection: the third command must print nothing |
 | **6** staff, students | staff NOT READY: **expected**. Existing accounts have no label yet, and R2 gives it at the next sign-in. But both lines must say **`0 carry another district's`** |
 | 7 | NOTED: `platformFlags/districtTenancy does not exist`, or not enforced. STOP if it is enforced |
 | 11, 14, 22, 23, 24 | READY or NOTED |
@@ -319,7 +323,7 @@ Then I look in the Firebase console. `district` = `tx-desoto` must be on: `class
 . ~/mathmaster-r2/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-after.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-after.txt"
 ```
 
-Expect as in part one, step 5. Line 4 may read NOT READY for a setting I saved during the made-up class: tell me which, and go on. Lines 12 and 19 are still READY. In line 6 the number before `carry the district's label` is now at least 1 for staff and at least 2 for students, and both still say `0 carry another district's`.
+Expect as in part one, step 5. Line 4 may read NOT READY for a setting I saved during the made-up class: tell me which, and go on. Lines 12 and 19 are READY or NOTED, with the same numbers as before. In line 6 the number before `carry the district's label` is now at least 1 for staff and at least 2 for students, and both still say `0 carry another district's`.
 
 Write `night.sh` in the notes folder. It only reads the log, and hides addresses and long numbers in what it shows:
 
@@ -343,8 +347,10 @@ MIN="$(node -p "Math.floor((Date.parse('$END') - Date.parse('$START')) / 60000)"
 least() { case "$1" in closeoverdue*|drainclassroom*|finalizestudent*) echo $((MIN * 9 / 10));; retrylive*) echo $((MIN * 9 / 150));; expireask*|purgeexpired*|pruneplatform*|reducestudent*|publishteams*|submitdiscipline*) echo 1;; publishweekly*) echo 0;; *) echo $((MIN * 9 / 50));; esac; }
 echo "== RUNS over $MIN minutes: how many, which job, the answer, the last one"
 for J in $JOBS; do awk -v j="$J" -v least="$(least "$J")" '$1 == j {a = ($2 ~ /^[0-9]+$/) ? $2 : "NO ANSWER"; t = $NF; n[a]++; if (t > last[a]) last[a] = t; if (a == "200") good++; all++} END {if (!all) printf "%6d  %s  NO RUN\n", 0, j; for (s in n) printf "%6d  %s  %s  %s\n", n[s], j, s, substr(last[s], 1, 16); if (all && good < least) printf "        %s  TOO FEW: at least %d expected\n", j, least}' night-requests.txt; done
-echo "== WARNINGS AND ERRORS: $(wc -l < night-errors.txt) lines"; hide < night-errors.txt | head -60
-echo "== REFUSED FOR ITS DISTRICT"; grep -iE 'district|did not run|nothing was done|not checkpointed' night-errors.txt | hide > night-refused.txt; if [ -s night-refused.txt ]; then cat night-refused.txt; else echo "none"; fi
+grep 'the only district known' night-errors.txt > night-served.txt; grep -v 'the only district known' night-errors.txt > night-wrong.txt
+echo "== WARNINGS AND ERRORS: $(wc -l < night-wrong.txt) lines"; hide < night-wrong.txt | head -60
+echo "== REFUSED FOR ITS DISTRICT"; grep -iE 'district|did not run|nothing was done|not checkpointed' night-wrong.txt | hide > night-refused.txt; if [ -s night-refused.txt ]; then cat night-refused.txt; else echo "none"; fi
+echo "== SERVED WITHOUT A LABEL: how many times, what"; if [ -s night-served.txt ]; then grep -oE 'classes/.*the only district known' night-served.txt | sort | uniq -c; else echo "none"; fi
 echo "== A PERSON WAS REFUSED (403): how many, which function"; sort night-403.txt | uniq -c
 echo "== WORDS: how many, which function, the first words"; cut -f2- night-words.txt | hide | cut -c1-110 | sort | uniq -c
 ```
@@ -356,6 +362,7 @@ echo "== WORDS: how many, which function, the first words"; cut -f2- night-words
 It is run now for its refusals; the 17 jobs are judged tomorrow. Expect:
 
 - `REFUSED FOR ITS DISTRICT`: `none`. **Any line: STOP.** The table at the end says what each means.
+- `SERVED WITHOUT A LABEL`: `none`, or lines `classes/… names no district: taken as …` or `classes/… no longer exists: …`. **Not a STOP: nobody was refused.** Write them down for the integrator, and go on.
 - `WARNINGS AND ERRORS`: show me each line. A number that starts with 4 and no words is usual here: a first sign-in that still needed its class code. Words, or a number that starts with 5: STOP.
 - `A PERSON WAS REFUSED (403)`: nothing. If a function is listed, tell me which and how often; a mistyped class code can do it. I say whether it was me. If not, STOP.
 - `WORDS`: `Synced … grade` from `syncgradetoclassroom`: the grade went to Classroom.
@@ -381,7 +388,8 @@ Expect: `<R2_COMMIT>` live. 17 jobs, all `ENABLED`; the last column empty or 0; 
 ## 2. What a good night looks like
 
 - `REFUSED FOR ITS DISTRICT`: `none`.
-- `WARNINGS AND ERRORS`: nothing newer than the made-up class. A line with only a number that starts with 4 is a request that was refused or not complete: a wrong PIN, a first sign-in without a class code, a stranger's visit. Show me every line there is, and do not explain one away. If it counts more than 60, the rest is in `night-errors.txt`. **Any line with words, or a number that starts with 5: STOP.**
+- `SERVED WITHOUT A LABEL`: as last evening. Write the lines down for the integrator, and go on.
+- `WARNINGS AND ERRORS`: nothing newer than the made-up class. A line with only a number that starts with 4 is a request that was refused or not complete: a wrong PIN, a first sign-in without a class code, a stranger's visit. Show me every line there is, and do not explain one away. If it counts more than 60, the rest is in `night-wrong.txt`. **Any line with words, or a number that starts with 5: STOP.**
 - `RUNS`: every job has the answer `200` and no other, as often as the table says. **`NO RUN` is not a pass.** Most jobs write no word when they had nothing to do, so the runs are the proof. **`TOO FEW` or `NO ANSWER`: STOP.** The last run (UTC) of a job that runs every 1, 5 or 15 minutes is within the last 20 minutes. The evening run may say it; it is judged in the morning only. A 200 does not prove that work was done: a job whose feature is switched off answers 200 and does nothing. The bold words cover that.
 - `WORDS`: the lines in bold below are there. **They are the proof that the night's work was really done.**
 
@@ -419,16 +427,17 @@ Expect: `<R2_COMMIT>` live. 17 jobs, all `ENABLED`; the last column empty or 0; 
 
 | The log says | What it means |
 |---|---|
-| `NAME: nothing the browser cannot write gives this record's district (…); the trigger did not run.` | The record's class has no label, or the student is in no class. Their grade did not go to Classroom |
+| `NAME: nothing the browser cannot write gives this record's district (…); the trigger did not run.` | Something names another district: the class's teacher, the student's teacher or the student's own record. Or its label is not a word, or a second district is known. Their grade did not go to Classroom |
 | `NAME: the record names "…", but what the browser cannot write (…) says "…"; the trigger did not run.` | The record and its class name two different districts |
 | `NAME: the record names "…", which is not a known active district; …` or `NAME: what the browser cannot write (…) names "…", which is not a known active district; …` | A label is misspelt, or the district is not active |
 | `NAME: the list of districts could not be read; nothing was done.`, `NAME: the list of districts is not a list of district ids.`, `NAME: no district to run for; nothing was done.` | That job did nothing at all in that run |
+| `The district records could not be read, so a record naming no district was given none.` | A read failed for a moment, and that one request was refused |
 | `NAME: … is not a known district; its pass was not run` | The same, for one district |
 | `NAME failed for one district; the others still run.`, `NAME failed for … of … district(s)` | Cannot appear with one district. If it does, there are two |
 | `District records marked active are left out of the scheduled jobs' districts.`, `District records could not be read; …`, `A district's record could not be read; …` | The district's own record is wrong, or could not be read for a moment |
 | `…: no district from what the student cannot write (…); left unstamped.`, `…: the record named "…"; its student's class says "…". Overwritten.` | A new record got no label, or a wrong one was put right |
 
-**What the log does not say.** A person who is refused leaves a `403` and no words. On their screen it reads `This account is not assigned to a district.`, `That record belongs to another district.`, `This student's class is not assigned to a district yet. Ask your teacher.` or `This student's roster record and class name different districts. Ask your teacher.` Two more messages leave an error line with `503`: `Your account's record could not be read just now. Try again.` and `This student's roster record names a class taught by a different teacher, …`
+**What the log does not say.** A person who is refused leaves a `403` and no words. On their screen it reads `This account is not assigned to a district.`, `That record belongs to another district.`, `This student's class is not assigned to a district yet. Ask your teacher.` `This student is not in a class, so MathMaster cannot tell which district …` or `This student's roster record and class name different districts. Ask your teacher.` Others leave an error line with `503`: `Your account's record could not be read just now. Try again.` `MathMaster could not check your district just now. Try again.` (or `this student's district`), `This student's class or roster record names no teacher, …` and `This student's roster record names a class taught by a different teacher, …`
 
 A STOP here: the way back is at the end of part two.
 
@@ -449,17 +458,17 @@ Report, then STOP:
 ```
 Commit, tree, pull requests:              Switches as printed; K2 present:
 Labelled again: collections, records:     Still without a district, by collection:
-Readiness before, lines not READY:        Line 6 before / after:
+Readiness before, lines not READY:        Lines 6, 12, 19 before / after:
 Settings copied again: which, or all equal:
 My yeses, word for word, and their times:
 Release: start, end UTC, last line:       Finish or resume needed (which, how often):
 --whats-live rows:                        verify:deployed-build exit:        Jobs the same:
 Made-up class, rows 1 to 9 and 3b:               The four collections' labels in the console:
-Evening log: refused / 403 / errors:
+Evening log: refused / 403 / errors / served without a label:
 Morning: runs, job by job, with the answer:
-Morning: each bold word found (yes/no):   Refused / 403 / warnings and errors:
+Morning: each bold word found (yes/no):   Refused / 403 / warnings and errors / served:
 By hand 1 / 2 / 3:                        Report files' names:
 Every STOP or surprise, word for word:
 ```
 
-Leave out names, project ids and addresses. `R2 check` is removed on the integrator's word, in this order: the Classroom post; both students (`Permanently delete`); the lesson, which is refused while a student has work on it; then the class, which is refused while it has students. These stay: its class code (refused once the class is gone), the course's mapping, and lines in the admin audit log. The TEST course is mine to delete in Google. Owed later: the settings compared once more, right before `readDistrictSettings` goes on. Next is R3, on another day and another yes.
+Leave out names, project ids and addresses. `R2 check` is removed on the integrator's word, in this order: the Classroom post; both students (`Permanently delete`); the lesson, which is refused while a student has work on it; then the class, which is refused while it has students. These stay: its class code (refused once the class is gone), the course's mapping, and lines in the admin audit log. The TEST course is mine to delete in Google. Owed later: every student and class counted in lines 12 and 19, or served without a label, put right before a second district is made; the settings compared once more, right before `readDistrictSettings` goes on. Next is R3, on another day and another yes.
