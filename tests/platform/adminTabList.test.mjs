@@ -14,6 +14,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
+import { tabStopId } from '../../src/platform/interaction/tabListKeys.js';
+import { adminSectionsFor } from '../../src/platform/runtime/liveProject.js';
 
 const workspace = executableSource(teacherWorkspaceSource());
 const list = region(workspace, '<div role="tablist" aria-label="Administration sections"', '</main>', 'the administrator screen');
@@ -23,7 +25,8 @@ test('the tab list is one Tab stop, each tab names its panel, and the keys are t
   const tab = region(list, '<button', '</button>', 'one tab');
   assert.match(tab, /role="tab"/);
   assert.match(tab, /aria-selected=\{adminTab === id\}/);
-  assert.match(tab, /tabIndex=\{adminTab === id \? 0 : -1\}/, 'only the selected tab is in the Tab order');
+  assert.match(tab, /tabIndex=\{adminTabStop\(adminTab\) === id \? 0 : -1\}/, 'one tab is in the Tab order');
+  assert.match(workspace, /const adminTabStop = \(adminTab\) => tabStopId\(ADMIN_TABS\.map\(\(\[id\]\) => id\), adminTab\);/);
   assert.match(tab, /aria-controls=\{ADMIN_PANEL_ID\}/);
   assert.match(tab, /id=\{adminTabId\(id\)\}/);
   assert.match(tab, /onClick=\{\(\) => setAdminTab\(id\)\}/, 'Enter, Space and a click select');
@@ -108,4 +111,23 @@ test('between 861 and 976px the tabs are one row by tighter spacing, and a lapto
   const inline = list.slice(0, list.indexOf('>'));
   assert.match(inline, /style=\{\{ display: 'flex', gap: 8, padding: '14px clamp\(14px, 4vw, 28px\) 0', flexWrap: 'wrap' \}\}/);
   assert.match(region(list, '<button', '</button>', 'one tab'), /style=\{\{ minHeight: 40, padding: '8px 16px', /, 'a tab keeps its height and its top and bottom');
+});
+
+// Review of #753: on the live school the reset is open at /teacher/admin/reset but is not a tab, so
+// `adminTab === id` was false for every tab: none had tabindex 0, and Tab could not reach the list
+// (nor, through it, the arrow keys). The first tab takes the Tab stop when the open section is not in the row.
+test('one tab is always in the Tab order, also when the open section is not a tab', () => {
+  const sections = [['classes', 'Classes & rosters'], ['accounts', 'Accounts & sign-in'], ['reset', 'Pre-production reset']];
+  const live = adminSectionsFor(sections, { live: true }).map(([id]) => id);
+  assert.ok(!live.includes('reset'), 'the case: the reset is not a tab on the live school');
+  assert.equal(tabStopId(live, 'reset'), 'classes', 'the first tab takes the Tab stop');
+  assert.equal(live.filter((id) => tabStopId(live, 'reset') === id).length, 1, 'exactly one');
+  assert.equal(tabStopId(live, 'accounts'), 'accounts', 'the selected tab, as before');
+  const all = adminSectionsFor(sections, { live: false }).map(([id]) => id);
+  assert.equal(tabStopId(all, 'reset'), 'reset');
+  assert.equal(tabStopId([], 'reset'), null);
+  assert.equal(tabStopId(undefined, 'x'), null);
+  // Selection is not changed by it: the reset panel stays the one shown and no tab reads as selected.
+  const tab = region(list, '<button', '</button>', 'one tab');
+  assert.match(tab, /aria-selected=\{adminTab === id\}/);
 });
