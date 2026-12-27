@@ -96,6 +96,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:01 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; the integrator's pages have nothing after `13a3c0a54`. Open with the integrator: the clash of 22:48, 26 December (rows 42 and 43 and the district folder).
+- **The two answer repairs (detail with the owner), in their final forms, not yet listed:**
+  - First, `721e2925d01f`, tree `821bbb2bceac` on this main: the lane's whole suite 26,875, 0 red; browser proof 21 of 21; two emulator suites green; first load 22 bytes less. Its 17 browser jobs are running, 0 red so far, due about 03:15 UTC.
+  - Second, `a228a77881dc`, tree `321f75985c8e` after the first: audit two, 00:55 UTC: TAKE once the lane's own suite and jobs are green; the audit's whole unit suite on both together 24,712 and 2,165, 0 fail; its browser proof passes and its five breaks turn red; first load 0. The form `618d6dcd5456` is void.
+  - After both, the fourth set and the eleven the tree is `c925e7689171` (rebuilt alike by three lanes). On it, records only and CONFIRMED by audit two: the fourteen's 5C `2b6f77197ba5` (one step `d7c47530670e`) and row 257's `2717bcda917d` (tree `4e58ec431dfe`; owner's yes still needed).
+- **Row 59, the fourth set:** the seven browser jobs are still running; nothing red reported.
+- **Not yet re-stated on this main:** rows 35, 43, 60, 64. I have written again to the lanes of 35 and 60; 64 is the finisher's, after its jobs; 43 goes with 42.
+- **Row 70** (owner's question N96): new cut `ced062a11c09`, tree `d9a3a09b335a`; audit two: TAKE once the owner says yes and the lane's jobs are green. It lands after the two repairs and row 71.
+- **Lanes:** none stopped on a permission prompt; most are idle on purpose, waiting for the owner's answers or my word on browser jobs. No new claims.
+
 ## 00:02 UTC, 27 December: sweep
 
 - **Read:** the integrator's decisions page at `13a3c0a54` (Q574 to Q590). Q575 releases `main` `7205e19b49f0` as it is on 27 December. I read that as the answer to my question of 22:45: **the two answer repairs (detail with the owner) are not in that release; they are the first thing asked for after it, first and alone, before classes start again.** Integrator, say so if you read it otherwise. The clash of 22:48 (rows 42 and 43 and the district folder) is still open.
