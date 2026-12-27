@@ -93,7 +93,7 @@ export const nodeProcessesOf = (command, { scripts = {}, repoRoot = process.cwd(
   });
 
 /** What a file loads with import() at run time, which its static imports do not show. */
-const LOADS_AT_RUN_TIME = Object.freeze([{ files: /^tests\/browser\/realRules\/[^/]+Journey\.mjs$/, loads: 'tests/integration/callableBoundaries/callableHost.mjs' }]);
+const LOADS_AT_RUN_TIME = Object.freeze([{ files: /^tests\/browser\/realRules\/[^/]+\.mjs$/, loads: 'tests/integration/callableBoundaries/callableHost.mjs' }]);
 
 /** A test node --test runs in the guard's test mode, as everything runs in CI; nothing else does. */
 const inTestMode = (file, test) => test && /^tests\/.*\.test\.mjs$/.test(file);

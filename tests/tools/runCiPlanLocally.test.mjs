@@ -512,11 +512,11 @@ test('which steps the guard would refuse here: the real npm scripts, read throug
   // The two that were refused through this script and pass in CI.
   assert.equal(refused('npm run test:rules'), 'tests/firestore-rules.test.mjs');
   assert.equal(refused('npm run test:two-district-rehearsal:emulator'), 'tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs');
-  // The four real-rules browser journeys load the callables' host at run time, which their static imports do not show.
+  // The real-rules browser journeys load the callables' host at run time, which their static imports do not show.
   const host = 'tests/integration/callableBoundaries/callableHost.mjs';
   assert.match(readFileSync(path.join(root, 'tests/browser/realRules/realRulesSchool.mjs'), 'utf8'), /await import\('\.\.\/\.\.\/integration\/callableBoundaries\/callableHost\.mjs'\)/);
   const journeys = Object.keys(scripts).filter((name) => scripts[name].includes('tests/browser/realRules/'));
-  assert.equal(journeys.length, 4);
+  assert.equal(journeys.length, 6);
   for (const name of journeys) assert.equal(refused(`npm run ${name}`), host, name);
   // Suites node --test runs as *.test.mjs (the guard's test mode), browser drivers, scripts that guard themselves.
   for (const command of ['npm run test:callable-isolation:emulator', 'npm run test:district-jobs:emulator', 'npm run test:challenge-finish',

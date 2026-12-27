@@ -9,9 +9,9 @@
 // stamped, as the backfill leaves a real one. Two students, the teacher and the root administrator are signed in side
 // by side, once for each set of rules:
 //
-//   today's rules        firestore.rules: what a school meets on the day the switches ship;
-//   the district's rules firestore.rules.district-draft with its flag on: what the lists' switch is for. Every list
-//                        that does not ask as those rules need is refused, so a screen that forgot shows here.
+//   today's rules        firestore.rules with its district flag off: what a school meets on the day the switches ship;
+//   the district's rules the same file with its flag on: what the lists' switch is for. Every list that does not ask as
+//                        those rules need is refused, so a screen that forgot shows here.
 //
 //   S  a student signs in, is offered the lesson, opens it, types and submits an answer
 //   Q  another student leaves their teacher a question
@@ -57,8 +57,9 @@ const neighbours = (fixture) => ({
 });
 
 const RULES = [
-  { key: 'today', name: 'today\'s rules', file: 'firestore.rules', enforced: false },
-  { key: 'district', name: 'the district\'s rules', file: 'firestore.rules.district-draft', enforced: true },
+  { key: 'today', name: 'today\'s rules', enforced: false, flag: { enforced: false } },
+  // As the flag's own tool writes it (scripts/set-district-rules-flag.mjs), with the district the shared settings are.
+  { key: 'district', name: 'the district\'s rules', enforced: true, flag: { enforced: true, sharedSettingsDistrict: CURRENT_DISTRICT_ID } },
 ].filter(({ key }) => !process.env.DISTRICT_JOURNEY_RULES || process.env.DISTRICT_JOURNEY_RULES === key);
 
 const failures = [];
@@ -201,7 +202,6 @@ try {
   for (const rules of RULES) {
     console.log(`\n== ${rules.name}`);
     /* eslint-disable no-await-in-loop */
-    await school.loadRules(rules.file);
     const fixture = await school.seed();
     const extra = neighbours(fixture);
     await Promise.all([
@@ -209,7 +209,7 @@ try {
       ...[TEACHER_EMAIL, ROOT_ADMIN_EMAIL].map((email) => school.db.doc(`teacherDirectory/${email}`).set({ email, active: true, [DISTRICT_FIELD]: CURRENT_DISTRICT_ID })),
       // The harness gives each student a PIN as it was before stamping: labelled here, as the backfill labels it.
       ...(await school.db.collection('studentCredentials').get()).docs.map((entry) => entry.ref.update({ [DISTRICT_FIELD]: CURRENT_DISTRICT_ID })),
-      school.db.doc('platformFlags/districtTenancy').set({ enforced: rules.enforced }),
+      school.db.doc('platformFlags/districtTenancy').set(rules.flag),
     ]);
     const before = new Set((await everyRecord()).map(([path]) => path));
     await Promise.all(Object.entries(PEOPLE).map(async ([who, run]) => {

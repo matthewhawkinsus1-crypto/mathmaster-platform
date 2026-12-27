@@ -252,7 +252,7 @@ The first-load budget in CI moves by tens of bytes between builds of the same co
 
 Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
 the two jobs this change added by splitting the two longest, plus the twelve
-added on 2026-12-19 (below), plus `real-rules-browser` (four journeys, timed on
+added on 2026-12-19 (below), plus `real-rules-browser` (six journeys, four of them timed on
 a 4-core machine at under 6 minutes together, so about 7 with setup; not yet
 timed on a runner). `tests/platform/realRulesJourneysInCi.test.mjs` holds that
 job to every journey in `tests/browser/realRules`.

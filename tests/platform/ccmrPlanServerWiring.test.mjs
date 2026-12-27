@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { ISOLATION_TABLES, decision, decisionsOf } from './helpers/isolationTables.mjs';
 
 const require = createRequire(import.meta.url);
 const admin = require('../../functions/lib/admin.js');
@@ -71,8 +72,19 @@ test('erasing a student erases their plan, and a pre-production reset clears pla
 test('the rules let no browser write a plan', () => {
   const block = executableSource(region(rules, 'match /studentCcmrPlans/{studentId} {', '\n    }', 'studentCcmrPlans rule'));
   assert.match(block, /allow create, update, delete: if false;/);
-  // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
-  // record's own district is let in beside it, here by adminHere() (the record's own district); the rest of the rule is unchanged.
-  assert.match(block, /allow read: if adminHere\(\) \|\| ownsStudent\(studentId\) \|\| authorizedTeacher\(\) \|\| teachesPresenceStudent\(studentId\);/);
+  // Who reads is asked of the measured decisions (the isolation tables, held equal to the rules in the emulator by
+  // npm run test:rules), with the district switch off and on, not of the read's wording: since the rules promotion it
+  // is also district-checked. The student, their teacher and (slice R) a district administrator of the record's own
+  // district read it; no browser writes one, in any column.
+  for (const [name, table] of Object.entries(ISOLATION_TABLES)) {
+    for (const kind of ['student', 'teacher', 'districtAdministrator', 'rootAdministrator']) assert.equal(decision(table, 'studentCcmrPlans', 'get', kind), 'allowed', `${name}: ${kind}'s get`);
+    for (const op of ['create', 'update', 'delete']) {
+      for (const kind of ['student', 'teacher', 'administrator', 'districtAdministrator', 'rootAdministrator', 'signedOut']) {
+        for (const [column, outcome] of decisionsOf(table, 'studentCcmrPlans', op, kind)) assert.equal(outcome, 'refused', `${name}: ${kind}'s ${op} (${column})`);
+      }
+    }
+  }
+  const readRule = region(block, 'allow read:', ';', 'the read statement');
+  for (const grant of ['adminHere()', 'ownsStudent(studentId)', 'authorizedTeacher()', 'teachesPresenceStudent(studentId)']) assert.ok(readRule.includes(grant), `the read names ${grant}`);
   assert.doesNotMatch(block, /allow write/);
 });

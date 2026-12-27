@@ -1,6 +1,6 @@
 // EVERY REAL-RULES JOURNEY RUNS IN CI, ONCE.
 //
-// tests/browser/realRules/*Journey.mjs drive the real app, a real sign-in, the real callables and firestore.rules
+// The journeys of tests/browser/realRules drive the real app, a real sign-in, the real callables and firestore.rules
 // together. For a time no workflow ran any of them. They are the steps of one job of full-platform-suite.yml; this
 // holds that job to the folder, so that a journey added, renamed or dropped is noticed.
 import test from 'node:test';
@@ -13,7 +13,9 @@ const FOLDER = 'tests/browser/realRules';
 const JOB = 'real-rules-browser';
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 const files = readdirSync(new URL(`../../${FOLDER}/`, import.meta.url));
-const journeys = files.filter((name) => name.endsWith('Journey.mjs')).sort();
+// Every file there is a journey, whatever its name, but these two, which the journeys use.
+const USED_BY_THEM = ['realRulesSchool.mjs', 'vite.config.mjs'];
+const journeys = files.filter((name) => name.endsWith('.mjs') && !USED_BY_THEM.includes(name)).sort();
 const { scripts } = JSON.parse(read('package.json'));
 const job = jobsOf(readWorkflow(`${SUITE}.yml`))[JOB];
 const scriptOf = (step) => (step.match(/^ {8}run: npm run ([\w:.-]+)$/m) || [])[1];
@@ -21,7 +23,7 @@ const steps = stepsOf(job || '').filter(scriptOf);
 const minutes = (text, indent) => Number((text.match(new RegExp(`^ {${indent}}timeout-minutes: (\\d+)$`, 'm')) || [])[1]);
 
 test('each journey has one npm script, and each script is exactly one step of the job, and of no other', () => {
-  assert.ok(journeys.length >= 4, journeys.join(' '));
+  assert.ok(journeys.length >= 6, journeys.join(' '));
   assert.ok(job, `${SUITE}.yml has a job ${JOB}`);
   const names = journeys.map((journey) => {
     const own = Object.keys(scripts).filter((name) => scripts[name].includes(`${FOLDER}/${journey}`));

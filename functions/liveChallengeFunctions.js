@@ -8,6 +8,7 @@ const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { countRun } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -3427,6 +3428,8 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
     nowMs,
     walkDistrict: await jobWalkDistrict(),
   });
+  // outcomes is keyed by room id: the failed ones are the values.
+  countRun(() => ({ examined: result.scanned, failed: Object.values(result.outcomes).filter((outcome) => outcome === "failed").length }));
   if (result.scanned) logger.info("liveChallenge.serverSweep", result);
   return result;
 }));
@@ -5081,21 +5084,29 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       const finalizedAtMs = Number(resultDoc.data()?.finalizedAtMs) || 0;
       if (finalizedAtMs && Date.now() - finalizedAtMs < 2 * 60 * 1000) continue;
       // eslint-disable-next-line no-await-in-loop
-      await runLiveChallengeFinalizationEffects(db, resultDoc.id).catch((error) => logger.error(
-        "liveChallenge.finalization.sweep.failed",
-        { roomId: resultDoc.id, message: error?.message || String(error) },
-      ));
+      const finished = await runLiveChallengeFinalizationEffects(db, resultDoc.id).catch((error) => {
+        logger.error(
+          "liveChallenge.finalization.sweep.failed",
+          { roomId: resultDoc.id, message: error?.message || String(error) },
+        );
+        countRun(() => ({ failed: 1 }));
+      });
+      // An effect that fails is caught there and only marked.
+      countRun(() => ({ failed: Object.values(finished?.effects ?? {}).filter((outcome) => outcome === "failed").length }));
     }
   } catch (error) {
     logger.error("liveChallenge.finalization.sweep.queryFailed", { message: error?.message || String(error) });
+    countRun(() => ({ failed: 1 }));
   }
 
   try {
-    await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
+    const retried = await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
+    countRun(() => ({ failed: retried.failed }));
   } catch (error) {
     logger.error("liveChallenge.classPoints.retryJobs.failed", {
       message: error?.message || String(error),
     });
+    countRun(() => ({ failed: 1 }));
   }
 
   // ROOMS FINISHED BEFORE MATCH RESULTS EXISTED. The earlier finish flagged a
@@ -5109,6 +5120,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
     .limit(20)
     .get();
   const districtStamp = await districtStampFor();
+  countRun(() => ({ examined: recoveryRooms.size }));
 
   for (const roomDoc of recoveryRooms.docs) {
     const room = roomDoc.data() || {};
@@ -5158,6 +5170,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
         roomId: roomDoc.id,
         message: error?.message || String(error),
       });
+      countRun(() => ({ failed: 1 }));
     }
   }
 }));

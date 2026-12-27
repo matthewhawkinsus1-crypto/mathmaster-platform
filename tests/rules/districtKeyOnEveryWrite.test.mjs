@@ -5,12 +5,12 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { deleteDoc, deleteField, doc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
 
 import { TENANCY_COLLECTIONS } from '../platform/tenancy/tenancyInventory.mjs';
-import { ASKERS, DISTRICT_B, OUTCOMES, buildIsolationMatrix, claimsFor, stampedWorld, whoIs } from './helpers/districtIsolationMatrix.mjs';
+import { ASKERS, DISTRICT_A, DISTRICT_B, OUTCOMES, buildIsolationMatrix, claimsFor, stampedWorld, whoIs } from './helpers/districtIsolationMatrix.mjs';
 import { emulatorAddress, runContext } from './helpers/districtIsolationRunner.mjs';
 import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 
 // NO WRITE PUTS ANOTHER DISTRICT'S NAME ON A RECORD, with the draft's district
-// switch ON (firestore.rules.district-draft; the audit lane's finding, the
+// switch ON (firestore.rules; the audit lane's finding, the
 // lead, 2026-12-12).
 //
 // The isolation matrix tests district B acting on district A's records. This
@@ -52,7 +52,7 @@ const outcomeOf = async (request, where_) => {
 
 before(async () => {
   setLogLevel('silent');
-  const rulesText = await readFile(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
+  const rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
   const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
   assert.deepEqual(matrix.problems, []);
   const { host, port } = emulatorAddress();
@@ -73,7 +73,7 @@ before(async () => {
         const reseed = () => setDoc(doc(admin, target), entry.seed(ctx));
         const remove = () => deleteDoc(doc(admin, target));
         for (const [path, data] of stampedWorld(WORLD, ctx)) await setDoc(doc(admin, path), data);
-        await setDoc(doc(admin, 'platformFlags/districtTenancy'), { enforced: true });
+        await setDoc(doc(admin, 'platformFlags/districtTenancy'), { enforced: true, sharedSettingsDistrict: DISTRICT_A });
         for (const { person, who, db } of people) {
           const ref = doc(db, target);
           const label = (what) => `${entry.path} ${what} by a ${person.kind} of district A`;

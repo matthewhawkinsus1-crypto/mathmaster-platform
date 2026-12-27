@@ -1302,9 +1302,9 @@ test('DEACT item 3: after a stop and --resume the total covers every student fin
   const first = await runStudentPurge(base(w, executeArgs(outDir, sha)));
   world.failing = undefined;
   // Part-way: stu-1 (2) and stu-3 (1) finished; the plan said 3 for them, 4 for all.
-  assert.deepEqual(first.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, planned: 4, asPlanned: 3 });
-  assert.equal(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), 'Sign-in accounts deleted: 3; the plan\'s dry run said 3 would be for the students finished, 4 for all.');
-  assert.deepEqual(signInFields(receiptIn(outDir)), [3, 0, true, 4, 3]);
+  assert.deepEqual(first.signInAccounts, { deleted: 3, notCounted: 0, cutOff: false, retried: 0, unfinished: 1, planned: 4, asPlanned: 3 });
+  assert.equal(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), 'Sign-in accounts deleted: at least 3; 1 student(s) failed and are not finished: accounts the run deleted for them are not counted; the plan\'s dry run said 3 would be for the students finished, 4 for all.');
+  assert.deepEqual(signInFields(receiptIn(outDir)), [3, 0, false, 4, 3]);
   const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
   assert.equal(resumed.finishedAll, true);
   // Every run: the first run's two students and the resume's one, not only the last run's. stu-2 failed in the first
@@ -1400,4 +1400,18 @@ test('accounts that cannot be read at --verify fail line 5, whatever is acknowle
     assert.equal(checked.lines[4].status, VERIFY.FAIL);
     assert.equal(checked.pass, false);
   }
+});
+
+test('a run with a student that failed never calls its account count exact: the rule may have deleted theirs before it failed', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  world.failing = ['stu-2'];
+  const first = await runStudentPurge(base(w, executeArgs(outDir, sha)));
+  world.failing = undefined;
+  const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([receipt.signInAccountsDeleted, receipt.signInAccountsExact], [3, false]);
+  assert.match(runSignInAccountsLine(first.signInAccounts, { finishedAll: first.finishedAll }), /^Sign-in accounts deleted: at least 3; 1 student\(s\) failed and are not finished/);
+  await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).signInAccountsExact, false, 'and still not after they are finished');
 });
