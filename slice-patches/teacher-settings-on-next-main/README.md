@@ -12,7 +12,23 @@
 | `05-walk-in-the-workflow.patch` | `1fe55f2863fc5ca9a3393284b0c4a5f3c73b681e1852ded4e7d95b58d6f0e1ae` | `335c6e6dbe78cfec410d8965965ae2020fa19835` |
 | `06-first-load-and-no-label.patch` | `addb10a40a6068856705f1531c62417ba15189ba807e777259f244dae2e98dd8` | `a0937ba799507acf82f9dfd21f10bcee330460b2` |
 
-**05 changes a workflow** and waits for the owner's answer. It is one step in one file, so it can be left out and 06 still applies.
+**01, 02, 03 and 05 each add a browser walk to a workflow,** and the owner's answer (Q626) covers all four. 05 is nothing else, so it can be left out and 06 still applies; taking the walks out of 01 to 03 needs a new cut.
+
+## On the next main as it is now, `54ecf00dc`
+
+The same files apply in order with `git apply --index --3way` (two ledger files moved, so 04 and 06 need `--3way`). No conflict, ledger 0.
+
+| After | Tree |
+|---|---|
+| (the base) | `ed3346ee1ea371a98f559f33bb116258a371afc4` |
+| 01 | `e28ca087548fccdc5eb8429bacf5e6f3a1ada551` |
+| 02 | `263e93513a4d12e077ebee0640939eb1e47d2334` |
+| 03 | `d52e3420d693d8402e592bebc61d1e1cce19017c` |
+| 04 | `0bacc9a1496b9f8c12ed42f32f480079dcd547fd` |
+| 05 | `606fe33e14141a7c47b27b435540737c1d9fe4ce` |
+| 06 | `012c898a94a240cb2327cde481c4735714b55456` |
+
+On the last of these: full platform suite 24,986 pass, 0 fail, 2 skipped (they need an emulator, and skip on main too). The seven emulator groups listed below all pass there too. Lint no error; first load within its baseline.
 
 ## What the join needed
 
@@ -39,7 +55,7 @@ Off: byte for byte the joined main's first load with 01 to 05, 137,676 / 667,153
 
 What is left is what the first screen itself needs to be right: the class's rules on each lesson, late points in a record, and which sections a Late Pass opens. Loading it later would make a student's sign-in wait for it.
 
-## Results on the last tree
+## Results on the last tree, on `26c1c1a7f`
 
 | Check | Result |
 |---|---|
@@ -47,6 +63,6 @@ What is left is what the first screen itself needs to be right: the class's rule
 | Emulator groups | record-district 16, callable-isolation 5, callable-boundaries 154, grade-authority 14, canonical-persistence 35, challenge-finish 878, push-drain 6: all pass |
 | Browser walks | starting values 102, late points 28, Late Pass 22, class rules 24, own choices 8: all pass |
 | Switch ledger; lint | 0; no error |
-| Full platform suite | not run on this join |
+| Full platform suite | run on `54ecf00dc`, above |
 
 The first challenge-finish run had one failure, and it was this series' own fault: step 3's server test used the prefix `crl-`, which `classRewardsLifecycle.test.mjs` uses too, so its clean-up could delete that test's class. It now has a prefix of its own, here and in `teacher-settings-step-3/01`.
