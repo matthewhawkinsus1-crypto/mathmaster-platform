@@ -295,6 +295,20 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Demo district patches 6 and 7 (`claude/lane-demo-district-rehearsal`): both TAKE
+
+On main `7205e19b49f0`: checksums `bbd0090cc461` and `2bf2fb147723`, trees `12d6cf4a2fe8` and `bc02eb0f62b9`, as stated. Ledger 0, lint 0.
+
+- **The reload cannot loop.** It needs a list already kept on this page, and a fresh page has none; the check runs when an account signs in, not when its token is renewed. Tried in the browser, one tab: the demo's teacher, the current district's teacher over them, the demo's again, and the same once more. Page loads after each: 0, 2, 1, 0, then still, each with its own menu. The code can ask for one load a switch; I did not trace the second.
+- **No teacher module starts before the list is there.** `App.jsx`'s 461 files, fetched behind the sign-in screen, hold none of the three modules that keep it; the teacher's screens are fetched after the session is ready.
+- **Off:** 779 built files compared with main's, 0 real differences. **On:** sign-in +110 bytes, student Home +698, teacher Home +756, inside the budget.
+- **The server half has no switch.** A teacher or student of the current district is answered as before; a district nobody knows is refused, as on main.
+- **Ran:** 2,123 platform tests in the files on districts, rewards, the gradebook, sign-in and switches, 0 fail, testsAffected with full history among them; the demo district's browser journey on the lane's branch, exit 0; patches 3 to 7 on the R2 join `2cac729c3`, no conflict.
+- **Faults:** 7 planted, 6 caught. Not caught: a student whose district is unknown losing the `.catch` in `resolveSignedInRole`. Worth one test, not a reason to wait.
+- **Good to know, before the switch is on:** a student of another district waits for one more answer at sign-in, with no time limit; if it fails they read the current district's words.
+
+**Not run:** the whole platform suite (the lane's run is its own), other browser jobs, Safari.
+
 ### One level on every screen, the "Above Level" rule and the small patches (`claude/lane-demo-school-administrator` at `00e0d1a1c`): seven TAKE, EV-2 and the rule CHANGES before the switch is turned on
 
 Base: the fourth set, tree `88e52fb3442d`. All nine checksums and all nine trees are as stated, to `593c515d0d1b`. Ledger exits 0, lint 0.
