@@ -13,7 +13,7 @@ index 70e2218bbab95a45588d9ce2474912aac9d07c5d..6fbe846a2da25389d14f9b662ee6abd2
  | `classPointAccounts` | One student's Class Points wallet for one class: the current balance. Record id: length:studentId:classId. | ID, grades | teacher emails authorised to see it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/handoffs/lanes/teacher-settings-step-2.md b/docs/handoffs/lanes/teacher-settings-step-2.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..bfec7c461d8fa36ec4475812b8190d003ab1a35c
+index 0000000000000000000000000000000000000000..03de120d94b904994723f68e4229a76121c9286d
 --- /dev/null
 +++ b/docs/handoffs/lanes/teacher-settings-step-2.md
 @@ -0,0 +1,36 @@
@@ -39,7 +39,7 @@ index 0000000000000000000000000000000000000000..bfec7c461d8fa36ec4475812b8190d00
 +## What it decides
 +
 +- **No copy is today's rules, for good.** The reader then answers the very object used for today. So a class with no choice costs no write.
-+- **Written once.** Editing the lesson, or a second delivery of the same event, never replaces it.
++- **The earliest giving wins.** Editing the lesson, or a second delivery of the same event, never replaces the copy. Only an event about an earlier giving does, when events arrive out of order.
 +- **As it stood when given.** An event can arrive late. A choice changed after the lesson was given is put back from the record of changes before the copy is written.
 +- **Taken off a class, then given again:** the lesson keeps the rules its work was done under. If it had none, "today" is written down when it is taken off.
 +- **Copied:** the copy leaves the rules behind and takes those of the class it is given to.
@@ -52,7 +52,7 @@ index 0000000000000000000000000000000000000000..bfec7c461d8fa36ec4475812b8190d00
 +
 +## Order of release
 +
-+The rules part first, or with it. Only then can the switch be turned on.
++The rules part first, or with it. Only then can the switch be turned on, and some days later: a browser tab opened before this release cannot copy a lesson that has rules. It sends the rules along, and the new line refuses it until the page is refreshed.
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 39bc63572908b1409170b4418728daf0adc0ab7a..c161a2b04513282262d4e0ce9fbddae1b99b08bc 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
@@ -87,12 +87,12 @@ index 0000000000000000000000000000000000000000..aa2552812f46fc76aaf7b74bfc6f2d4c
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..edf1731da703ab26cc0b21878e153fabfa186bc4
+index 0000000000000000000000000000000000000000..9fc234c9a43a630253c0a8e42ec93c6467cb0cfe
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d7e3bbc091205964","at":"+1,88 (added)","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
++{"key":"4f3056b5c182555f","at":"+1,90 (added)","box":"b","what":"A lesson's rules are those of the first time it was given to the class, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
 index b3e9c228f225bce06522062eee04728f54816f5b..4e8d87ea9b29586a5ea31e41cc61f0b1d2aaf8aa 100644
@@ -243,10 +243,10 @@ index 0000000000000000000000000000000000000000..47dd586164ea952b28d24620bb56ceec
 +};
 diff --git a/functions/shared/lessonRulesStore.mjs b/functions/shared/lessonRulesStore.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..df7b92d2fde19e469beebbdad6c4fe59eae8b520
+index 0000000000000000000000000000000000000000..398dcc0d9571ffb987dcd723ca4a8c98502203a0
 --- /dev/null
 +++ b/functions/shared/lessonRulesStore.mjs
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,90 @@
 +/*
 + * WRITING A CLASS'S RULES ONTO A LESSON GIVEN TO IT (lessonRules.mjs).
 + *
@@ -260,9 +260,11 @@ index 0000000000000000000000000000000000000000..df7b92d2fde19e469beebbdad6c4fe59
 + *                              work was done under
 + *   Anything else              nothing, and nothing is read
 + *
-+ * A COPY IS WRITTEN ONCE, AS THE RULES STOOD WHEN THE LESSON WAS GIVEN. One that
-+ * is there is never replaced, and an event delivered late (they are retried for
-+ * days) leaves out what a teacher changed after it.
++ * THE RULES OF THE EARLIEST GIVING ARE THE LESSON'S, AS THEY STOOD THEN. Events
++ * come late, twice and out of order (they are retried for days): each is told
++ * by its own time, leaves out what a teacher changed after it, and replaces a
++ * copy only when it is the earlier one. A class taken off since still gets its
++ * copy, for when it is given the lesson again.
 + *
 + * The lesson's own `district` is not touched, and a class of another district
 + * gives a lesson no rules.
@@ -273,7 +275,8 @@ index 0000000000000000000000000000000000000000..df7b92d2fde19e469beebbdad6c4fe59
 +import { CLASS_TEACHING_SETTINGS, TEACHER_TEACHING_SETTINGS, TEACHING_SETTINGS_CHANGES } from './teachingSettingsStore.mjs';
 +
 +const classesOf = (assignment) => new Set((Array.isArray(assignment?.assignedClassIds) ? assignment.assignedClassIds : [])
-+  .filter((id) => typeof id === 'string' && id.trim() && !id.includes('/')));
++  // An id no document can have would fail the whole event, and the other classes with it.
++  .filter((id) => typeof id === 'string' && id.trim() && !id.includes('/') && !/^(\.\.?|__.*__)$/.test(id)));
 +const sameDistrict = (one, other) => one === undefined || other === undefined || one === other;
 +
 +/** Which classes a write gave the lesson to, and which it took it from. */
@@ -319,14 +322,13 @@ index 0000000000000000000000000000000000000000..df7b92d2fde19e469beebbdad6c4fe59
 +    const lesson = snapshot.data() || {};
 +    if (lessonKeepsTodaysRules(lesson)) return { written: [] };
 +    const held = lesson[LESSON_RULES_FIELD]?.byClassId || {};
-+    const has = classesOf(lesson);
-+    const without = (ids) => ids.filter((id) => !Object.hasOwn(held, id));
++    const without = (ids) => ids.filter((id) => !Object.hasOwn(held, id) || held[id]?.givenAt > at);
 +    const copies = [
 +      ...without(taken).map((classId) => ({ classId, rules: TODAY_RULES })),
-+      // Taken off again since: nothing to say about it.
-+      ...(await Promise.all(without(given).filter((id) => has.has(id))
++      ...(await Promise.all(without(given)
 +        .map(async (classId) => ({ classId, rules: await rulesOfClass(db, transaction, { classId, lessonDistrict: storedDistrictOf(lesson), at }) }))))
-+        .filter(({ rules }) => rules !== TODAY_RULES),
++        // Today's rules need no copy, but one from a later giving is not left standing in their place.
++        .filter(({ classId, rules }) => rules !== TODAY_RULES || Object.hasOwn(held, classId)),
 +    ];
 +    if (!copies.length) return { written: [] };
 +    transaction.update(ref, ...copies.flatMap(({ classId, rules }) => [
@@ -650,15 +652,16 @@ index 2b08432ffd8e3d695e482ce0edeb3569b64a3a45..3734c36bc12d1d04b4d8be3d84d96921
    // The other two cannot be woken by an update: one is for a create, one for a delete.
 diff --git a/tests/platform/lessonRules.test.mjs b/tests/platform/lessonRules.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a0a337fdd9a5c1475f963d8484178262badeaf6f
+index 0000000000000000000000000000000000000000..308e956918b8678afbb2c7cf734ef48d3919fdcf
 --- /dev/null
 +++ b/tests/platform/lessonRules.test.mjs
-@@ -0,0 +1,197 @@
+@@ -0,0 +1,241 @@
 +// THE RULES ON THE LESSON (functions/shared/lessonRules.mjs and
 +// lessonRulesStore.mjs; teacher settings, step 2): a lesson carries the rules
 +// its class had when it was given, and one without them has today's.
 +import test, { afterEach, beforeEach } from 'node:test';
 +import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
 +import { createRequire } from 'node:module';
 +
 +import { FakeFirestore } from './helpers/fakeFirestore.mjs';
@@ -806,10 +809,53 @@ index 0000000000000000000000000000000000000000..a0a337fdd9a5c1475f963d8484178262
 +  assert.equal(lessonRulesFor(now(db), 'c1'), TODAY_RULES);
 +});
 +
-+test('nothing is written for a lesson with a Test, one that is gone, a class taken off since, or a class of another district', async () => {
++test('given, taken off and given again: whatever order the events come in, the first giving\'s rules are the lesson\'s', async () => {
++  const [first, off, again] = ['2027-01-11T15:00:00.000Z', '2027-01-12T15:00:00.000Z', '2027-01-13T15:00:00.000Z'];
++  const on = lesson();
++  const none = lesson({ assignedClassIds: [] });
++  const EVENTS = { 1: [null, on, first], 2: [on, none, off], 3: [none, on, again] };
++  const run = async (order, choose, stored = on) => {
++    const db = await world({}, { stored });
++    await choose(db);
++    for (const step of order) await give(db, ...EVENTS[step]);
++    return lessonRulesFor(now(db), 'c1').latePointsEachDay;
++  };
++  const ORDERS = ['123', '132', '213', '231', '312', '321'];
++  // Chosen before the lesson was first given.
++  const before = (db) => db.doc('classTeachingSettings/c1').set({ values: LATE, revision: 1, updatedAt: '2027-01-04T15:00:00.000Z' });
++  // Chosen while the class did not have it: its first work was done under today's rules.
++  const between = async (db) => {
++    await db.doc('classTeachingSettings/c1').set({ values: LATE, revision: 1, updatedAt: '2027-01-12T20:00:00.000Z' });
++    await db.doc('classTeachingSettings/c1/changes/000001').set({ revision: 1, at: '2027-01-12T20:00:00.000Z', changes: [{ id: 'latePointsEachDay', from: null, to: 10 }, { id: 'lateLowestCredit', from: null, to: 50 }] });
++  };
++  for (const order of ORDERS) {
++    assert.equal(await run(order, before), 10, `chosen before, events ${order}`);
++    assert.equal(await run(order, between), 0, `chosen between, events ${order}`);
++  }
++  // The first event is slow: the class is already off the lesson when it is handled.
++  const slow = await world({}, { stored: none });
++  await before(slow);
++  await give(slow, ...EVENTS[1]);
++  await give(slow, ...EVENTS[2]);
++  slow.documents.set('assignments/a1', { ...now(slow), assignedClassIds: ['c1'] });
++  await give(slow, ...EVENTS[3]);
++  assert.equal(lessonRulesFor(now(slow), 'c1').latePointsEachDay, 10);
++  // The same event again writes nothing.
++  const { writes } = slow.counters;
++  await give(slow, ...EVENTS[1]);
++  assert.equal(slow.counters.writes, writes);
++});
++
++test('the event is tried again if it fails, and one class with an id no document can have does not stop the others', async () => {
++  const source = readFileSync(new URL('../../functions/teachingSettingsFunctions.js', import.meta.url), 'utf8');
++  assert.match(source, /writeLessonRules = onDocumentWritten\(\s*\{ document: "assignments\/\{assignmentId\}", retry: true \}/);
++  assert.deepEqual(classesGivenAndTaken(null, { assignedClassIds: ['.', '..', '__x__', 'c1'] }).given, ['c1']);
++});
++
++test('nothing is written for a lesson with a Test, one that is gone, or a class of another district', async () => {
 +  const testLesson = lesson({ sections: [{ role: 'Test' }] });
 +  const cycle = lesson({ sections: [], assessmentPolicy: { mode: TEST_CYCLE_MODE } });
-+  for (const stored of [testLesson, cycle, null, lesson({ assignedClassIds: [] })]) {
++  for (const stored of [testLesson, cycle, null]) {
 +    const db = await world({ c1: LATE }, { stored });
 +    assert.deepEqual(await give(db, null, lesson()), { written: [] });
 +    assert.equal(db.counters.writes, 0);
