@@ -121,6 +121,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:02 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
+- **No change since 14:02.** Row 60's runs on its new end tree `8575bec480e1` are not in yet. Rows 65, 66, 59, 39 and 30 stand READY for the order of 10:01.
+- **Open with you, unchanged:** the clash of 22:48, 26 December; the chance red on `main`; row 22 and Q611; Q615's files; row 63 before or with rows 39 and 30.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 14:02 UTC, 27 December: sweep
 
 - **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
