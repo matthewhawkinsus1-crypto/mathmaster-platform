@@ -1,0 +1,741 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index e3fedc21b..127694c4c 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -49,6 +49,7 @@
+ {"key":"79c2d13be972fe26","at":"+1336,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
+ {"key":"7c8e03509b7cd266","at":"+2285,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"7e0725a210e4d890","at":"+2947,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"85d554680528fa49","at":"+454,3","box":"c","what":"A teacher of another district than the current one is told at sign-in which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
+ {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+ {"key":"8c17c46608a41dfb","at":"+2857","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
+@@ -81,6 +82,7 @@
+ {"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"e5016f00f69e2da7","at":"+18,2","box":"c","what":"A teacher of another district than the current one is told at sign-in which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
+ {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
+ {"key":"e609f5b8bbc63387","at":"+2228,18","box":"d","what":"Turning a student's sign-in back on also keeps when it was off (signInOff) on the roster row, in one transaction; turning it off when it is off already keeps the first day; a row deleted meanwhile is not made again. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
+ {"key":"e644a55f8d11958b","at":"+16","box":"a","what":"imports for the scheduled job that finishes a move"},
+diff --git a/docs/plans/switch-ledger/functions/lib/districtScreens.js.json b/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
+new file mode 100644
+index 000000000..11de0c711
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtScreens.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"295fbfbce0717b4e","at":"+1,27 (added)","box":"c","what":"A teacher of another district than the current one is told at sign-in which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/screens-follow-district.md b/docs/plans/switch-ledger/notes/screens-follow-district.md
+new file mode 100644
+index 000000000..1e1f31dbe
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/screens-follow-district.md
+@@ -0,0 +1,15 @@
++# Another district's teacher sees only their own district's tools
++
++Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the server's answer at sign-in). Gap 5 of `docs/plans/2026-12-26-demo-district-rehearsal.md`; the owner's yes to build it: Q593.
++
++**For the current district nothing changes:** the sign-in's answer is the same, nothing more is read, and the built site is the same file for file, byte for byte.
++
++**With the switch on,** a teacher of another district is told their own list of tools when they sign in, and the teacher's screens start on it:
++
++- the menus leave out the tools that are off (Google Classroom and the Discipline Tracker for the demo), and their addresses open Home;
++- the Action Center, Points & passes, a student's page and the family message screen ask the server for nothing that is off, so none of them shows a red notice about it;
++- the Practice Pass limit is not shown in a district without the gradebook sync, because it is kept with the sync's settings.
++
++It hides screens and guards nothing: the server refuses a tool that is off whatever the screen shows.
++
++Held by `tests/platform/screensFollowDistrict.test.mjs`, and walked in a browser by `tests/browser/realRules/demoDistrictJourney.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 7d6a112f3..6b3498bf2 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -24,6 +24,7 @@
+ {"key":"40834356a72ac9f7","at":"+1350","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"4e35583de7975d8d","at":"+1531","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
+ {"key":"524a816be566ebcc","at":"+486","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+@@ -63,6 +64,7 @@
+ {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"a1d01d79ae019da3","at":"+1526,3","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"a24946a3a57f3e0d","at":"+469,0","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"a2abe7296e738a2c","at":"+1091","box":"d","what":"the classic header's Log Out goes through the same sign-out"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json b/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
+index 117d2355f..297cd3b40 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/useNewTeacherView.js.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"0eb61bdf1005e486","at":"+15","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"7b3f6040159e77dd","at":"+36,5","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"},
+ {"key":"af8c59d1430630bf","at":"+43,2","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"},
++{"key":"c1f67c390316434c","at":"+67,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"c5467a42c1d60c12","at":"+22,10","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"},
+ {"key":"d87f3d3c5657c7dd","at":"+50","box":"a","what":"The mark is set as the view is switched, so an open screen takes the words of the view it is now in"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index e9647f5a7..2d20645db 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"2a84dc57ddb090f8","at":"+61","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2ac6ec18fa4003dd","at":"+165","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"4b01937c801d16c7","at":"+161,11","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json
+index fd16974a1..259da16e2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/FamilyMessageCreator.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"168fd2d808c5d85a","at":"+315,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"90567e07af6da986","at":"+303","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
+index 0eeb43915..f2a9d2f4d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/PointsAndPasses.jsx.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"257060f387e0a7b0","at":"+216,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"3bf7aa316e0c9c60","at":"+42","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
++{"key":"62c727d54d114bdc","at":"+219","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"788a12b92ee9061d","at":"+189","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"},
+ {"key":"d0ad5d80338acc2b","at":"+185,0","box":"a","what":"The new view only: the same class buttons as the other one-class screens, and words for a teacher with no class"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json
+index 5db905618..ee4e8a457 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/StudentPageParts.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"150c166db5c6e3b8","at":"+45","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
++{"key":"345b283f8f1e5af3","at":"+169,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"659ab5d3128a7357","at":"+29","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+new file mode 100644
+index 000000000..d500994ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"30d974831c958821","at":"+69,17","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+new file mode 100644
+index 000000000..ffa7cc4ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"76aecadb7fff6c7a","at":"+19,3","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"fbd5d3e26076b433","at":"+28","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json b/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json
+new file mode 100644
+index 000000000..9c8499c3e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/districtProfile.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"14712ed37cef3e87","at":"+18,3","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"bba91a5f9f8affb3","at":"+22,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeExportDistrict.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeExportDistrict.js.json
+new file mode 100644
+index 000000000..267b4f3a3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeExportDistrict.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"330cc3f1e5fc2ba3","at":"+37,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"f724f21d613a26ff","at":"+34,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/teamsVisitReads.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/teamsVisitReads.js.json
+new file mode 100644
+index 000000000..97f43f566
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/teamsVisitReads.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"005a0b5fb61ef06c","at":"+30","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"3c8a3722b3b27c1a","at":"+22,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"f83047544e31dcc3","at":"+47","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json b/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
+new file mode 100644
+index 000000000..f1a20ef6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/disciplineActionItems.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"76524de9531ab136","at":"+189,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
+index 4f33cf95a..b493aafae 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/classSettingsModel.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"0be64b8185e66c72","at":"+53,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"82ef38c32922be72","at":"+1,54 (added)","box":"a","what":"The new view only: four more per-class settings in the list"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/districtWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/districtWords.js.json
+new file mode 100644
+index 000000000..6a452cca4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/districtWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"137e3b26ae4e5770","at":"+18,2","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 83116fa26..ddaa9a88e 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -16,6 +16,8 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+ const { onSchedule } = require("firebase-functions/v2/scheduler");
+ const logger = require("firebase-functions/logger");
++// The screens of another district's teacher, told at sign-in.
++const { screensOfAnotherDistrict } = require("./lib/districtScreens");
+ const authLib = require("./lib/auth");
+ const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
+ // Loaded only by a permanent deletion (the owner's deletion rule, group 1).
+@@ -453,7 +455,9 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+       }, { stored: teacherDirectory }),
+       { merge: true },
+     );
+-    return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer };
++    // A teacher of another district than the current one is told which screens theirs has.
++    const screens = await screensOfAnotherDistrict(request.auth);
++    return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer, ...(screens ? { screens } : {}) };
+   }
+ 
+   if (email) {
+diff --git a/functions/lib/districtScreens.js b/functions/lib/districtScreens.js
+new file mode 100644
+index 000000000..1c2e4c841
+--- /dev/null
++++ b/functions/lib/districtScreens.js
+@@ -0,0 +1,27 @@
++"use strict";
++
++/**
++ * WHICH SCREENS THE CALLER'S DISTRICT HAS, for the sign-in's answer (docs/plans/2026-12-26-demo-district-rehearsal.md, gap 5).
++ *
++ * The browser is built with the current district's own list of tools (src/platform/district/districtProfile.js), and may
++ * not read a district's record. So a teacher of any OTHER district is told theirs when they sign in: their district's
++ * feature switches, its gradebook's name and grade file, and the few words the screens print. A piece of the profile, in its shape.
++ *
++ * For a teacher of the current district: null, and the answer is what it always was. Nothing is read either way.
++ * It draws screens and guards nothing: every callable asks for its own switch (functions/shared/districtFeatureGate.mjs).
++ */
++async function screensOfAnotherDistrict(auth) {
++  const [{ districtProfileOf, requestDistrict }, { resolveDistrictProfile, DISTRICT_FEATURE_IDS }] = await Promise.all([
++    import("../shared/districtTenancy.mjs"), import("../shared/districtProfile.mjs"),
++  ]);
++  const district = requestDistrict(auth);
++  if (district === resolveDistrictProfile().id) return null;
++  const { features, gradebook, settings } = districtProfileOf(district);
++  return {
++    features: Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, features[id] === true])),
++    gradebook,
++    settings: { termName: settings.termName, passingScore: settings.passingScore },
++  };
++}
++
++module.exports = { screensOfAnotherDistrict };
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 2c9d8aa48..c166d539b 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1523,11 +1523,12 @@ export default function TeacherWorkspace({
+                 ownerUid={user.uid}
+                 className={classesById[activeClass.classId]?.name}
+               />
+-              {/* The Practice Pass limit applies in every class, linked to TEAMS or not (decision C on #690). */}
+-              <PracticePassLimitSetting
++              {/* The Practice Pass limit applies in every class, linked to TEAMS or not (decision C on #690). It is kept with the
++                  gradebook sync's settings, so a district without the sync cannot read or change it (SCREENS_FOLLOW_DISTRICT). */}
++              {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false) && <PracticePassLimitSetting
+                 classId={activeClass.classId}
+                 className={classesById[activeClass.classId]?.name}
+-              />
++              />}
+               {/* Late Passes in this class: on or off, and the limits (plan phase 4). */}
+               <LatePassClassSettings
+                 classId={activeClass.classId}
+diff --git a/src/app/teacher/useNewTeacherView.js b/src/app/teacher/useNewTeacherView.js
+index f958c6fd2..9f3c478b5 100644
+--- a/src/app/teacher/useNewTeacherView.js
++++ b/src/app/teacher/useNewTeacherView.js
+@@ -12,6 +12,7 @@
+  */
+ import { useCallback, useEffect, useState } from 'react';
+ import { onLeaveNewTeacherView, saveNewTeacherView, startingNewTeacherView } from '../../platform/teacher/nextView/teacherViewPreference.js';
++import { teacherTabOn } from '../../platform/district/districtProfile.js';
+ 
+ // The tabs only the new teacher view draws (src/app/routes/appUrl.js TEACHER_TABS lists them with the
+ // rest: the address parses in both views, and the workspace, which holds the switch, decides). Named
+@@ -63,6 +64,8 @@ export default function useNewTeacherView(teacherUid, teacherTab = null, setTeac
+   // (a typed address, a bookmark, or the switch turned off while on it): Home,
+   // as for any address the classic view has no screen for (finding B).
+   useEffect(() => {
++    // The address of a tool this teacher's district does not have: Home too (SCREENS_FOLLOW_DISTRICT, off: folded away).
++    if (globalThis.__SCREENS_FOLLOW_DISTRICT__ && setTeacherTab && !teacherTabOn(teacherTab)) setTeacherTab('home');
+     if (!on && setTeacherTab && NEW_VIEW_ONLY_TEACHER_TABS.includes(teacherTab)) setTeacherTab('home');
+   }, [on, teacherTab, setTeacherTab]);
+ 
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 5674090ee..653299f2f 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -158,6 +158,17 @@ export function AuthProvider({ children }) {
+         await promoteTemporaryClassroomStudentSession();
+       }
+ 
++      // Another district's teacher sees their own district's screens (SCREENS_FOLLOW_DISTRICT, off: folded away).
++      if (globalThis.__SCREENS_FOLLOW_DISTRICT__) {
++        const screens = resolution?.screens || null;
++        const before = globalThis.mathmasterDistrict;
++        if (before !== undefined && JSON.stringify(before) !== JSON.stringify(screens)) {
++          window.location.reload();
++          return;
++        }
++        globalThis.mathmasterDistrict = screens;
++      }
++
+       writeLoginHints({ role: claims.role });
+       markStartupStage('session', claims.role);
+       sessionUidRef.current = firebaseUser.uid;
+diff --git a/src/components/teacher/FamilyMessageCreator.jsx b/src/components/teacher/FamilyMessageCreator.jsx
+index 0802d4fbd..efc9f5b77 100644
+--- a/src/components/teacher/FamilyMessageCreator.jsx
++++ b/src/components/teacher/FamilyMessageCreator.jsx
+@@ -312,7 +312,8 @@ export default function FamilyMessageCreator({ classes = [], students = [], api
+       <div className="mm-outreach__controls">
+         <label>Class<select value={classId} onChange={(event) => changeClass(event.target.value)}>{myClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.label}{entry.name && entry.name !== entry.label ? ` · ${entry.name}` : ''}</option>)}</select></label>
+         <label>Find a student<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Type a name" /></label>
+-        <button type="button" className="mm-outreach__button" onClick={pickBelowPassing} disabled={busy === 'outlook'}>{busy === 'outlook' ? 'Reading…' : `Tick students below ${district.passing}`}</button>
++        {/* From the district's gradebook, as last read: only where it is read (SCREENS_FOLLOW_DISTRICT). */}
++        {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false) && <button type="button" className="mm-outreach__button" onClick={pickBelowPassing} disabled={busy === 'outlook'}>{busy === 'outlook' ? 'Reading…' : `Tick students below ${district.passing}`}</button>}
+         <button type="button" className="mm-outreach__button" onClick={() => setPicked(new Set())} disabled={!picked.size}>Clear</button>
+       </div>
+       {notice && <p className="mm-outreach__meta" role="status">{notice}</p>}
+diff --git a/src/components/teacher/next/PointsAndPasses.jsx b/src/components/teacher/next/PointsAndPasses.jsx
+index ef9774578..4b7b62171 100644
+--- a/src/components/teacher/next/PointsAndPasses.jsx
++++ b/src/components/teacher/next/PointsAndPasses.jsx
+@@ -213,9 +213,10 @@ export default function PointsAndPasses({
+           <Fold key={`late:${classRecord.classId}`} title="Late Pass settings">
+             <LatePassClassSettings classId={classRecord.classId} className={className} onSaved={(policy) => setSavedPolicy({ classId: classRecord.classId, policy })} />
+           </Fold>
+-          <Fold key={`practice:${classRecord.classId}`} title="Practice Pass limit">
++          {/* Kept with the gradebook sync's settings: a district without the sync has none (SCREENS_FOLLOW_DISTRICT). */}
++          {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false) && <Fold key={`practice:${classRecord.classId}`} title="Practice Pass limit">
+             <PracticePassLimitSetting classId={classRecord.classId} className={className} />
+-          </Fold>
++          </Fold>}
+         </div>
+         <div className="tn-two__col">
+           <ClassRewardCatalogEditor classId={classRecord.classId} ownerUid={user.uid} className={className} />
+diff --git a/src/components/teacher/next/StudentPageParts.jsx b/src/components/teacher/next/StudentPageParts.jsx
+index a6e372612..7173f30bb 100644
+--- a/src/components/teacher/next/StudentPageParts.jsx
++++ b/src/components/teacher/next/StudentPageParts.jsx
+@@ -166,7 +166,8 @@ export function StudentPageSections({ student, supportEvents = [], classes = [],
+   return (
+     <div className="tn-student">
+       <div className="tw-row tn-student__head">
+-        <GradebookLine key={`${student.id}:${student.classId || ''}`} student={student} plan={teamsGradesPlan({ student, classes, teacherEmail, isRootAdmin })} nowValue={nowValue} onOpenOutlook={onOpenOutlook} />
++        {/* The average in the district's gradebook: only where the district's gradebook is read (SCREENS_FOLLOW_DISTRICT). */}
++        {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false) && <GradebookLine key={`${student.id}:${student.classId || ''}`} student={student} plan={teamsGradesPlan({ student, classes, teacherEmail, isRootAdmin })} nowValue={nowValue} onOpenOutlook={onOpenOutlook} />}
+         <OpenAbout key={student.id} student={student} supportEvents={supportEvents} classes={classes} teacherEmail={teacherEmail} />
+       </div>
+       <FamilyAndConduct key={student.id} student={student} nowValue={nowValue} />
+diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
+index 145afddff..8a8c68395 100644
+--- a/src/platform/district/browserCarriesDistrict.js
++++ b/src/platform/district/browserCarriesDistrict.js
+@@ -66,6 +66,23 @@ export const BROWSER_CARRIES_DISTRICT = false;
+  */
+ export const QUERIES_ASK_BY_DISTRICT = false;
+ 
++/*
++ * THE SCREENS FOLLOW THE SIGNED-IN TEACHER'S DISTRICT (gap 5 of docs/plans/
++ * 2026-12-26-demo-district-rehearsal.md). The build holds the current
++ * district's list of tools. A teacher of another district is told their own
++ * list by the sign-in (functions/lib/districtScreens.js), and with this switch
++ * on AuthProvider keeps it as globalThis.mathmasterDistrict BEFORE the
++ * teacher's screens are fetched, so the modules that hold the list
++ * (districtProfile.js, districtLaterScreens.js, districtWords.js) read theirs
++ * as they start, and every gate on a screen follows with no change of its own.
++ * A page those modules have already started on is loaded again when the next
++ * account's list is another one.
++ *
++ * Built into globalThis.__SCREENS_FOLLOW_DISTRICT__ (vite.config.js) like the
++ * two above. OFF as shipped: it folds away, not one byte in any file.
++ */
++export const SCREENS_FOLLOW_DISTRICT = false;
++
+ /** `data` with `district` added when `district` is a non-empty text; otherwise the very same object. */
+ export const withDistrict = (data, district) => (typeof district === 'string' && district !== '' ? { ...data, district } : data);
+ 
+diff --git a/src/platform/district/districtLaterScreens.js b/src/platform/district/districtLaterScreens.js
+index dfb33fe12..06fcba4f0 100644
+--- a/src/platform/district/districtLaterScreens.js
++++ b/src/platform/district/districtLaterScreens.js
+@@ -16,15 +16,16 @@
+ //     already a file of its own (today: the AI service). Imported by two
+ //     screens directly it would become a new file, and every first load
+ //     lists the files it may fetch later.
+-// When a caller carries its district (tenancy design, section 5.1), the
+-// switches come with it and this copy goes.
++// A teacher of another district brings their own switches from the sign-in, and
++// they are read instead of the copy (SCREENS_FOLLOW_DISTRICT,
++// browserCarriesDistrict.js, off as shipped).
+ //
+ // Like districtProfile.js: a screen is listed with the switch it depends on
+ // and asks laterScreenOn('its.id') before it draws. It never asks which
+ // district this is.
+ 
+ /** The current district's switches that only later-loaded screens ask about. */
+-export const LATER_DISTRICT_SWITCHES = Object.freeze({
++export const LATER_DISTRICT_SWITCHES = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features) || Object.freeze({
+   aiAssist: true,
+   // Off, for every district (the recommendations design, 8.3).
+   recommendations: false,
+diff --git a/src/platform/district/districtProfile.js b/src/platform/district/districtProfile.js
+index c1594a4cc..8f63f9bdf 100644
+--- a/src/platform/district/districtProfile.js
++++ b/src/platform/district/districtProfile.js
+@@ -15,12 +15,12 @@
+ // current district's switches are copied into CURRENT_DISTRICT_SWITCHES
+ // below, and tests/platform/districtProfile.test.mjs fails the moment the
+ // copy and the district profile (functions/shared/districtProfileData.mjs)
+-// differ. Change a switch there, then here. When a caller carries its
+-// district (tenancy design, section 5.1), the switches come with it and this
+-// copy goes.
++// differ. Change a switch there, then here. A teacher of another district
++// brings their own list from the sign-in, and it is read instead of the copy
++// (SCREENS_FOLLOW_DISTRICT, browserCarriesDistrict.js, off as shipped).
+ 
+-/** The current district's feature switches: a copy the tests hold equal to its profile. */
+-export const CURRENT_DISTRICT_SWITCHES = Object.freeze({
++/** The current district's feature switches: a copy the tests hold equal to its profile; or the signed-in teacher's own district's. */
++export const CURRENT_DISTRICT_SWITCHES = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features) || Object.freeze({
+   gradebookSync: true,
+   studentGradebookView: true,
+   attendanceMirror: true,
+diff --git a/src/platform/gradeTransfer/gradeExportDistrict.js b/src/platform/gradeTransfer/gradeExportDistrict.js
+index 30091f405..ddc1285dc 100644
+--- a/src/platform/gradeTransfer/gradeExportDistrict.js
++++ b/src/platform/gradeTransfer/gradeExportDistrict.js
+@@ -31,11 +31,11 @@
+  */
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ 
+-/** The district's words for Grade Export; left out, the current district's. */
+-export const gradeExportWords = (profile = resolveDistrictProfile()) => Object.freeze({ gradebook: profile.gradebook.name || 'Gradebook' });
++/** The district's words for Grade Export; left out, the current district's, or the signed-in teacher's own when it is another (SCREENS_FOLLOW_DISTRICT). */
++export const gradeExportWords = (profile = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict) || resolveDistrictProfile()) => Object.freeze({ gradebook: profile.gradebook.name || 'Gradebook' });
+ 
+-/** The district's grade file writer, (rows) => text; undefined when its gradebook makes no files. Left out, the current district's. */
+-export const gradeExportWriter = async (profile = resolveDistrictProfile()) => {
++/** The district's grade file writer, (rows) => text; undefined when its gradebook makes no files. Left out, as above. */
++export const gradeExportWriter = async (profile = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict) || resolveDistrictProfile()) => {
+   const { districtConnector } = await import('../../../functions/shared/districtConnectorCatalog.mjs');
+   const connector = districtConnector('gradebook', profile);
+   if (connector.capabilities.gradeFiles !== true) return undefined;
+diff --git a/src/platform/gradeTransfer/teamsVisitReads.js b/src/platform/gradeTransfer/teamsVisitReads.js
+index c7bdc2ad7..681bfea0d 100644
+--- a/src/platform/gradeTransfer/teamsVisitReads.js
++++ b/src/platform/gradeTransfer/teamsVisitReads.js
+@@ -19,13 +19,15 @@ import { getTeamsSyncMirror, getTeamsSyncState, onTeamsSyncWrite } from './teams
+ import { createVisitReads, makeupRulesFromServer } from './visitReads.js';
+ 
+ const visitReads = createVisitReads();
++/** True for a teacher whose district has no gradebook sync: no class has sync state, and the server is not asked (SCREENS_FOLLOW_DISTRICT, off: folded away). */
++const noSync = () => globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false;
+ export const forgetTeamsSyncReads = (classId) => visitReads.forget((key) => !classId || key.endsWith(`|${classId}`));
+ onTeamsSyncWrite(forgetTeamsSyncReads);
+ 
+ /** A class's sync state, kept for a minute and shared by every screen that asks (unless `fresh`). */
+ export const TEAMS_SYNC_STATE_KEPT_MS = 60_000;
+ export const getTeamsSyncStateForVisit = ({ classId, maxAgeMs = TEAMS_SYNC_STATE_KEPT_MS, fresh = false }) => (
+-  visitReads.read(`state|${classId}`, () => getTeamsSyncState({ classId }), { maxAgeMs, fresh })
++  globalThis.__SCREENS_FOLLOW_DISTRICT__ && noSync() ? Promise.resolve(null) : visitReads.read(`state|${classId}`, () => getTeamsSyncState({ classId }), { maxAgeMs, fresh })
+ );
+ /** How old the kept answer is (ms), or null when none is kept. */
+ export const teamsSyncStateAgeMs = (classId) => visitReads.ageMs(`state|${classId}`);
+@@ -42,4 +44,4 @@ export const teamsSyncStateAgeMs = (classId) => visitReads.ageMs(`state|${classI
+  * copy: that part is let go at once. `fresh: true` on the answer says it is
+  * the server's, for this request.
+  */
+-export const readTeamsMakeupRules = ({ classId }) => makeupRulesFromServer(getTeamsSyncMirror, classId);
++export const readTeamsMakeupRules = ({ classId }) => makeupRulesFromServer(globalThis.__SCREENS_FOLLOW_DISTRICT__ && noSync() ? async () => null : getTeamsSyncMirror, classId);
+diff --git a/src/platform/teacher/disciplineActionItems.js b/src/platform/teacher/disciplineActionItems.js
+index 6d5105dfa..597f7ed37 100644
+--- a/src/platform/teacher/disciplineActionItems.js
++++ b/src/platform/teacher/disciplineActionItems.js
+@@ -186,6 +186,8 @@ export const buildDisciplineActionItems = ({
+ 
+ /** Read the tracker's records for the window and build its rows. */
+ export const loadDisciplineActionItems = async ({ nowMs = Date.now(), store = null } = {}) => {
++  // A district without the tracker has no rows, and is not asked (SCREENS_FOLLOW_DISTRICT, off: folded away).
++  if (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.disciplineTracker === false) return [];
+   const api = store || await import('./disciplineStore.js');
+   const todayDateKey = disciplineDateKey(nowMs);
+   const [listed, settings] = await Promise.all([
+diff --git a/src/platform/teacher/nextView/classSettingsModel.js b/src/platform/teacher/nextView/classSettingsModel.js
+index fd90da3b9..d36513f52 100644
+--- a/src/platform/teacher/nextView/classSettingsModel.js
++++ b/src/platform/teacher/nextView/classSettingsModel.js
+@@ -50,5 +50,6 @@ export const CLASS_SETTING_GROUPS = Object.freeze([
+ 
+ /** The groups with the rows whose screen this district has (a district with no gradebook sync has no TEAMS section to name). */
+ export const classSettingGroups = (places = TEACHER_PLACES) => CLASS_SETTING_GROUPS
+-  .map((group) => ({ ...group, rows: group.rows.filter((entry) => hasScreen(entry.tab, entry.view, places) && (!entry.feature || hasScreen(entry.feature.tab, entry.feature.view, places))) }))
++  // The Practice Pass limit is kept with the gradebook sync's settings: none without the sync (SCREENS_FOLLOW_DISTRICT, off: folded away).
++  .map((group) => ({ ...group, rows: group.rows.filter((entry) => (globalThis.__SCREENS_FOLLOW_DISTRICT__ && entry.id === 'practicePass' && globalThis.mathmasterDistrict?.features.gradebookSync === false ? false : hasScreen(entry.tab, entry.view, places) && (!entry.feature || hasScreen(entry.feature.tab, entry.feature.view, places)))) }))
+   .filter((group) => group.rows.length > 0);
+diff --git a/src/platform/teacher/nextView/districtWords.js b/src/platform/teacher/nextView/districtWords.js
+index 1bd4e630a..a2a971f1f 100644
+--- a/src/platform/teacher/nextView/districtWords.js
++++ b/src/platform/teacher/nextView/districtWords.js
+@@ -15,8 +15,8 @@
+  */
+ import { resolveDistrictProfile } from '../../../../functions/shared/districtProfile.mjs';
+ 
+-/** A district's words; left out, the current district's. */
+-export const districtWords = (profile = resolveDistrictProfile()) => Object.freeze({
++/** A district's words; left out, the current district's, or the signed-in teacher's own when it is another (SCREENS_FOLLOW_DISTRICT). */
++export const districtWords = (profile = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict) || resolveDistrictProfile()) => Object.freeze({
+   // The district's gradebook, as teachers say it. A district with no gradebook system has a plain word.
+   gradebookName: profile.gradebook.name || 'Gradebook',
+   // A grading term.
+diff --git a/tests/platform/browserCarriesDistrict.test.mjs b/tests/platform/browserCarriesDistrict.test.mjs
+index e619568ff..0fe66ab2c 100644
+--- a/tests/platform/browserCarriesDistrict.test.mjs
++++ b/tests/platform/browserCarriesDistrict.test.mjs
+@@ -213,8 +213,8 @@ test('the switch\'s module imports nothing and runs nothing when it loads; only
+   assert.doesNotMatch(source, /^\s*import\b/m, 'it imports nothing');
+   const topLevel = source.split('\n').filter((line) => /^\S/.test(line) && !/^[/}*]/.test(line));
+   assert.deepEqual(topLevel.map((line) => line.replace(/ =.*$/, '')), [
+-    'export const BROWSER_CARRIES_DISTRICT', 'export const QUERIES_ASK_BY_DISTRICT', 'export const withDistrict', 'export const carryCallerDistrict',
+-  ], 'two constants and two arrow functions: no call runs when it loads');
++    'export const BROWSER_CARRIES_DISTRICT', 'export const QUERIES_ASK_BY_DISTRICT', 'export const SCREENS_FOLLOW_DISTRICT', 'export const withDistrict', 'export const carryCallerDistrict',
++  ], 'three constants and two arrow functions: no call runs when it loads');
+   const importers = sourceFilesUnder('src').filter((file) => file !== 'src/platform/district/browserCarriesDistrict.js' && /(?:\bfrom|\bimport\s*\()\s*['"][^'"]*browserCarriesDistrict(?:\.js)?['"]/.test(read(file)));
+   // (Sites name the module in comments: an import, static or dynamic, is what counts.)
+   assert.deepEqual(importers, ['src/firebase.js'], 'no store imports it: the helpers ride on db');
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 412c82af3..9b1f5e94f 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -22,6 +22,7 @@ import { createRequire } from 'node:module';
+ import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictContractWiring, withoutEarlyDistrictRefusal, withoutDistrictStamp } from './functionsBackendSource.mjs';
+ 
+ const require = createRequire(import.meta.url);
++const { screensOfAnotherDistrict } = require('../../../functions/lib/districtScreens.js');
+ export const authLib = require('../../../functions/lib/auth.js');
+ // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
+ const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
+@@ -384,6 +385,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+   const collaborators = {
+     onCall: (handler) => handler,
+     withCallerDistrict,
++    screensOfAnotherDistrict,
+     currentDistrictRequest,
+     requestDistrictFromAccountOn,
+     settleRequestDistrictFromRecord,
+diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
+new file mode 100644
+index 000000000..8d969c1f2
+--- /dev/null
++++ b/tests/platform/screensFollowDistrict.test.mjs
+@@ -0,0 +1,150 @@
++// THE SCREENS FOLLOW THE SIGNED-IN TEACHER'S DISTRICT (SCREENS_FOLLOW_DISTRICT; gap 5 of
++// docs/plans/2026-12-26-demo-district-rehearsal.md).
++//
++//   - the server tells a teacher of another district which screens theirs has, and tells a teacher of the current
++//     district nothing new: their sign-in's answer is what it always was;
++//   - the modules that hold the list of tools read the signed-in teacher's when they start, and every gate follows;
++//   - what had no gate of its own asks nothing of the server for a tool the district does not have;
++//   - off, as shipped, a list left on the page changes nothing.
++//
++// The browser modules read the list once, as they start, so each case is a process of its own.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
++import { DISTRICT_FEATURE_IDS, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
++import { SCREENS_FOLLOW_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
++
++const require = createRequire(import.meta.url);
++const { screensOfAnotherDistrict } = require('../../functions/lib/districtScreens.js');
++const repo = fileURLToPath(new URL('../../', import.meta.url));
++const read = (file) => executableSource(readFileSync(`${repo}${file}`, 'utf8'));
++const OTHER = 'later-district';
++const TEACHER = 'one.teacher@later.example';
++const as = (district) => ({ uid: 'uid-one', token: { email: TEACHER, email_verified: true, role: 'teacher', district } });
++
++const withOther = async (overrides, run) => {
++  const restore = standInDistrictProfilesForTest({ [OTHER]: overrides });
++  try { return await run(); } finally { restore(); }
++};
++const signIn = (auth, district) => runServerCallable('resolveSignedInRole', {
++  db: new FakeFirestore({ teacherDirectory: { [TEACHER]: { email: TEACHER, active: true, accessLevel: 'teacher', district } } }),
++  auth: fakeAdminAuth(), request: { auth, data: {} },
++});
++const PLAIN = { role: 'teacher', email: TEACHER, accessLevel: 'teacher', rootAdmin: false, assignmentRepairer: false };
++
++test('the switch is off as shipped', () => {
++  assert.equal(SCREENS_FOLLOW_DISTRICT, false);
++  assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_FOLLOW_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT\)/);
++});
++
++test('a teacher of the current district: the sign-in answers what it always did', async () => {
++  assert.deepEqual(await signIn(as(CURRENT_DISTRICT_ID), CURRENT_DISTRICT_ID), PLAIN);
++  assert.equal(await screensOfAnotherDistrict(as(CURRENT_DISTRICT_ID)), null);
++  assert.equal(await screensOfAnotherDistrict({ uid: 'u', token: { email: TEACHER } }), null, 'no district on the token: the current one');
++});
++
++test('a teacher of another district is told every switch of theirs, its gradebook and the words, and nothing else of the profile', async () => {
++  await withOther({ name: 'Later District', identity: { allowedEmailDomains: ['later.example'] }, settings: { passingScore: 60 } }, async () => {
++    const answer = await signIn(as(OTHER), OTHER);
++    const { screens, ...rest } = answer;
++    assert.deepEqual(rest, PLAIN);
++    assert.deepEqual(Object.keys(screens).sort(), ['features', 'gradebook', 'settings']);
++    assert.deepEqual(Object.keys(screens.features).sort(), [...DISTRICT_FEATURE_IDS].sort());
++    assert.ok(Object.values(screens.features).every((on) => on === false), 'a new district has none of the connected tools');
++    assert.deepEqual(Object.keys(screens.settings).sort(), ['passingScore', 'termName']);
++    assert.equal(screens.settings.passingScore, 60);
++    assert.deepEqual(JSON.parse(JSON.stringify(screens)), screens, 'it travels as it is');
++  });
++});
++
++/** What the browser's modules say in a page of its own: `list` is what the sign-in answered. */
++const inAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++  globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
++  globalThis.mathmasterDistrict = ${JSON.stringify(list)};
++  const { districtScreenOn, teacherTabOn, CURRENT_DISTRICT_SWITCHES } = await import('./src/platform/district/districtProfile.js');
++  const { laterScreenOn } = await import('./src/platform/district/districtLaterScreens.js');
++  const { TEACHER_PLACES } = await import('./src/platform/teacher/nextView/teacherPlaces.js');
++  const { classSettingGroups } = await import('./src/platform/teacher/nextView/classSettingsModel.js');
++  const { DISTRICT_WORDS } = await import('./src/platform/teacher/nextView/districtWords.js');
++  const { gradeExportWords } = await import('./src/platform/gradeTransfer/gradeExportDistrict.js');
++  const { loadDisciplineActionItems } = await import('./src/platform/teacher/disciplineActionItems.js');
++  const asked = [];
++  const store = { listDisciplineIncidents: async () => { asked.push('list'); return {}; }, getDisciplineSettings: async () => { asked.push('settings'); return {}; } };
++  const rows = await loadDisciplineActionItems({ nowMs: Date.UTC(2027, 0, 20, 18), store });
++  console.log(JSON.stringify({
++    switches: CURRENT_DISTRICT_SWITCHES,
++    tabs: Object.fromEntries(['classroom', 'discipline', 'grades', 'gradeTransfer'].map((tab) => [tab, teacherTabOn(tab)])),
++    ai: laterScreenOn('teacher.authoring.aiBuild'), sync: districtScreenOn('teacher.gradeTransfer.sync'),
++    places: TEACHER_PLACES.map((place) => place.label), rows,
++    settings: classSettingGroups().flatMap((group) => group.rows.map((row) => row.id)),
++    words: DISTRICT_WORDS, exportWords: gradeExportWords(), asked,
++  }));
++`], { cwd: repo, encoding: 'utf8' }));
++
++test('the modules start on the signed-in teacher\'s own list, and every gate follows', async () => {
++  const screens = await withOther({ name: 'Later District', identity: { allowedEmailDomains: ['later.example'] } }, () => screensOfAnotherDistrict(as(OTHER)));
++  const theirs = inAPage(screens);
++  assert.deepEqual(theirs.switches, screens.features);
++  assert.deepEqual(theirs.tabs, { classroom: false, discipline: false, grades: true, gradeTransfer: true });
++  assert.equal(theirs.ai, false);
++  assert.equal(theirs.sync, false);
++  assert.ok(!theirs.settings.some((id) => /^teams|classroom|weeklyPublish|practicePass/.test(id)), theirs.settings.join(', '));
++  assert.ok(theirs.settings.includes('latePass'));
++  assert.doesNotMatch(JSON.stringify([theirs.words, theirs.exportWords, theirs.places]), /TEAMS/);
++  assert.deepEqual([theirs.rows, theirs.asked], [[], []], 'the Action Center asks nothing of a tracker the district does not have');
++});
++
++test('a teacher of the current district, and a page with the switch off, are as they were', () => {
++  const before = inAPage(null, { on: false });
++  assert.equal(before.switches.gradebookSync, resolveDistrictProfile().features.gradebookSync);
++  assert.ok(before.settings.includes('practicePass'));
++  assert.deepEqual(before.asked, ['list', 'settings']);
++  assert.deepEqual(inAPage(null), before, 'on, for the current district');
++  const none = Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false]));
++  assert.deepEqual(inAPage({ features: none, gradebook: { name: '' }, settings: {} }, { on: false }), before, 'off, whatever is left on the page');
++});
++
++test('one tool on and the rest off: that tool alone is there', () => {
++  const features = { ...Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false])), disciplineTracker: true };
++  const page = inAPage({ features, gradebook: { name: '' }, settings: {} });
++  assert.deepEqual(page.tabs, { classroom: false, discipline: true, grades: true, gradeTransfer: true });
++  assert.deepEqual(page.asked, ['list', 'settings']);
++});
++
++test('the sign-in keeps the list before the screens are fetched, and loads the page again for another list', () => {
++  const provider = read('src/auth/AuthProvider.jsx');
++  const at = provider.indexOf('if (globalThis.__SCREENS_FOLLOW_DISTRICT__)');
++  assert.ok(at > 0);
++  const block = provider.slice(at, provider.indexOf('writeLoginHints(', at));
++  assert.match(block, /const screens = resolution\?\.screens \|\| null;/);
++  assert.match(block, /before !== undefined && JSON\.stringify\(before\) !== JSON\.stringify\(screens\)[\s\S]*window\.location\.reload\(\);\s*return;/);
++  assert.match(block, /globalThis\.mathmasterDistrict = screens;/);
++  assert.ok(provider.indexOf("status: 'ready'", at) > at, 'before the session is ready');
++});
++
++test('the screens that had no gate ask the switch', () => {
++  const lacksSync = /!\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && globalThis\.mathmasterDistrict\?\.features\.gradebookSync === false\) && </g;
++  for (const [file, what] of [
++    ['src/app/teacher/TeacherWorkspace.jsx', '<PracticePassLimitSetting'],
++    ['src/components/teacher/next/PointsAndPasses.jsx', '<Fold key={`practice:'],
++    ['src/components/teacher/next/StudentPageParts.jsx', '<GradebookLine'],
++    ['src/components/teacher/FamilyMessageCreator.jsx', '<button type="button" className="mm-outreach__button" onClick={pickBelowPassing}'],
++  ]) {
++    const source = read(file);
++    const gates = [...source.matchAll(lacksSync)].map((match) => source.slice(match.index + match[0].length - 1));
++    assert.ok(gates.some((after) => after.startsWith(what)), `${file}: ${what}`);
++  }
++  assert.match(read('src/app/teacher/useNewTeacherView.js'), /if \(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && setTeacherTab && !teacherTabOn\(teacherTab\)\) setTeacherTab\('home'\);/);
++  const visits = read('src/platform/gradeTransfer/teamsVisitReads.js');
++  assert.match(visits, /noSync\(\) \? Promise\.resolve\(null\) : visitReads\.read\(/);
++  assert.match(visits, /noSync\(\) \? async \(\) => null : getTeamsSyncMirror, classId\)/);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 77def80d3..bbaf2bb9c 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -10,6 +10,7 @@ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.m
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
++import { SCREENS_FOLLOW_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+@@ -62,6 +63,8 @@ export default defineConfig(() => {
+     define: {
+       'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
+       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
++      // Another district's teacher sees their own district's screens (the same module): off, folded away too.
++      'globalThis.__SCREENS_FOLLOW_DISTRICT__': JSON.stringify(SCREENS_FOLLOW_DISTRICT),
+       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
+       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
