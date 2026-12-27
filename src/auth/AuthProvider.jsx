@@ -165,6 +165,8 @@ export function AuthProvider({ children }) {
         const { role, district } = toSession(firebaseUser, claims, resolution);
         const ofAnother = role === 'student' && district && district !== globalThis.__SCREENS_DISTRICT__;
         const screens = ofAnother ? await studentScreens(resolveSignedInRole) : resolution?.screens || null;
+        // Somebody else signed in, or this one signed out, during that wait: the page is no longer theirs.
+        if (resolvingRef.current !== firebaseUser.uid) return;
         const before = globalThis.mathmasterDistrict;
         if (before !== undefined && JSON.stringify(before) !== JSON.stringify(screens)) {
           window.location.reload();

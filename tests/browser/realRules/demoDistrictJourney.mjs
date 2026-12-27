@@ -169,6 +169,31 @@ try {
     await context.close();
   }
 
+  /* A second student signs in on the same page while the first one's question is still out: the late answer must not put the first one back. */
+  {
+    const { context, page } = await newSchoolPage(browser);
+    let held = null;
+    await page.route(/resolveSignedInRole/, async (route) => {
+      if (held || route.request().method() !== 'POST') return route.fallback();
+      held = route;
+      return undefined;
+    });
+    const token = (studentId) => adminAuth.createCustomToken(`student:${studentId}`, { role: 'student', studentId, district: DEMO });
+    await page.goto(`${school.origin}/`, { timeout: 180_000 });
+    await page.getByPlaceholder('e.g. S1042').first().waitFor({ timeout: 180_000 });
+    await probe(page, 'signInWithToken', await token(KID));
+    for (let tries = 0; !held && tries < 40; tries += 1) await page.waitForTimeout(100);
+    check(Boolean(held), 'the first student waits for their tools');
+    await probe(page, 'signInWithToken', await token(NEW_KID));
+    await page.waitForTimeout(1500);
+    await held.fallback();
+    await page.waitForTimeout(7000);
+    const text = await page.locator('body').innerText();
+    check(/Marlow/.test(text) && !/Quincy|could not load/i.test(text), 'the second student stays in when the first one\'s answer comes late', text.replace(/\s+/g, ' ').slice(0, 200));
+    await shot(page, 'demo-second-student-stays');
+    await context.close();
+  }
+
   /* a teacher of each district, on the same screens */
   const teacherOfOne = String(fixture['classes/c-alg2-p3'].teacherOfRecord);
   for (const [who, email, district, mine, theirs] of [['demo', DEMO_TEACHER, DEMO, ofDemo, ofOne], ['district one', teacherOfOne, ONE, ofOne, ofDemo]]) {

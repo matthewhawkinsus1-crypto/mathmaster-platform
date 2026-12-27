@@ -132,6 +132,8 @@ test('the sign-in keeps the list before the screens are fetched, and loads the p
   assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT \? SCREENS_DISTRICT : null\)/);
   assert.match(block, /before !== undefined && JSON\.stringify\(before\) !== JSON\.stringify\(screens\)[\s\S]*window\.location\.reload\(\);\s*return;/);
   assert.match(block, /globalThis\.mathmasterDistrict = screens;/);
+  // A second account on the same page during the wait keeps the page: checked after the wait, before anything of the first one's is kept.
+  assert.match(block, /await studentScreens\(resolveSignedInRole\)[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(resolvingRef\.current !== firebaseUser\.uid\) return;\n\s*const before = globalThis\.mathmasterDistrict;/);
   assert.ok(provider.indexOf("status: 'ready'", at) > at, 'before the session is ready');
 });
 

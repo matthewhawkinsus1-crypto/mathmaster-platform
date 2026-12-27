@@ -1,0 +1,38 @@
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index 9a3c6c2d5..4291db10f 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -7,6 +7,6 @@
+ {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"ee81d9f63987d8c5","at":"+162,14","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"ede5624ac21e9655","at":"+162,16","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"f62a607d1e0805e5","at":"+23","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 88c9baf4a..9ec5bea09 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -165,6 +165,8 @@ export function AuthProvider({ children }) {
+         const { role, district } = toSession(firebaseUser, claims, resolution);
+         const ofAnother = role === 'student' && district && district !== globalThis.__SCREENS_DISTRICT__;
+         const screens = ofAnother ? await studentScreens(resolveSignedInRole) : resolution?.screens || null;
++        // Somebody else signed in, or this one signed out, during that wait: the page is no longer theirs.
++        if (resolvingRef.current !== firebaseUser.uid) return;
+         const before = globalThis.mathmasterDistrict;
+         if (before !== undefined && JSON.stringify(before) !== JSON.stringify(screens)) {
+           window.location.reload();
+diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
+index fce72b48f..31ed439b6 100644
+--- a/tests/platform/screensFollowDistrict.test.mjs
++++ b/tests/platform/screensFollowDistrict.test.mjs
+@@ -132,6 +132,8 @@ test('the sign-in keeps the list before the screens are fetched, and loads the p
+   assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT \? SCREENS_DISTRICT : null\)/);
+   assert.match(block, /before !== undefined && JSON\.stringify\(before\) !== JSON\.stringify\(screens\)[\s\S]*window\.location\.reload\(\);\s*return;/);
+   assert.match(block, /globalThis\.mathmasterDistrict = screens;/);
++  // A second account on the same page during the wait keeps the page: checked after the wait, before anything of the first one's is kept.
++  assert.match(block, /await studentScreens\(resolveSignedInRole\)[^\n]*\n\s*(?:\/\/[^\n]*\n\s*)*if \(resolvingRef\.current !== firebaseUser\.uid\) return;\n\s*const before = globalThis\.mathmasterDistrict;/);
+   assert.ok(provider.indexOf("status: 'ready'", at) > at, 'before the session is ready');
+ });
+ 

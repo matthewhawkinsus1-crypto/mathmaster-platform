@@ -4,7 +4,7 @@
 
 ## The answer
 
-**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 3 to 10, release R2 (which now holds patch 2), and the rules lane's rules and screens.** The owner answered every question on 27 December.
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 3 to 11, release R2 (which now holds patch 2), and the rules lane's rules and screens.** The owner answered every question on 27 December.
 
 - The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
 - Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 9).
@@ -249,7 +249,7 @@ R2 now takes a class with no district label as district one's, while only one di
 - A class with no label whose teacher's staff record says the demo was refused each time.
 - **One thing to know:** a class of district one with no label works until the demo's record is written, then stops. The readiness report (line 3 of what it prints) counts such classes. It must say none. This is point 1 of the safe order at the top of the steps.
 
-Patches 3 to 10 apply on it without a conflict, and their tests pass there.
+Patches 3 to 11 apply on it without a conflict, and their tests pass there.
 
 ## The patches
 
@@ -266,6 +266,7 @@ In `slice-patches/demo-district/`, for audit eight. All that touches the server 
 | `patch-8-no-word-of-them-on-a-teachers-screen.patch` | On patch 7 | Gap 17: the last teacher's sentences, only for a district without the tools. Browser only, behind the same switch |
 | `patch-9-the-last-three-sentences.patch` | On patch 8 | What audit eight found in 7 and 8: three more sentences (the safety hold, and a two-column grade file, twice), and tests for the two planted faults that no test had caught |
 | `patch-10-a-limit-on-the-students-wait.patch` | On patch 9 | Gap 18. Browser only, behind the same switch |
+| `patch-11-the-second-student-keeps-the-page.patch` | On patch 10; needed before the switch goes on | A second student who signs in on the same page during the first one's wait was put out by the first one's late answer. Found by audit eight. One line and its test |
 
 Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so the rehearsal runs on it.
 
@@ -277,9 +278,9 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 - **Patch 7:** the built site is again the same as `main`'s, file for file. With the switch on, a student's first load grows by 0.7 KB and stays within the budget. Nine planted faults each turned a test red. The whole platform suite on `main` with patches 6 and 7: 24,712 passed, 1 failed, `testsAffected.test.mjs` (below).
 - **Patch 8:** the built site is the same as `main`'s, file for file, so district one reads every sentence word for word as today. With the switch on, first loads stay within the budget. 36 planted faults, one for each place the district is asked, each turned a test red. The 202 test files that touch the changed screens found one fault, a sentence an older test keeps whole; the patch now leaves it whole, and that test passes unchanged. The whole platform suite on `main` with patches 6, 7 and 8: 24,715 passed, 1 failed, `testsAffected.test.mjs` (below). Patch 9 came after it and had its related tests only.
 - **Patch 9:** the built site is again the same as `main`'s, file for file. 319 related tests pass, and four planted faults each turned a test red.
-- **Patch 10:** the built site is the same as `main`'s, file for file. Eight planted faults each turned a test red. In the browser, with a server that never answers, a demo student was in 6 seconds after their PIN was accepted and My Rewards named no missing tool; a district one student was in after 1 second and had asked nothing. The whole journey passes: 52 checks.
+- **Patch 10:** the built site is the same as `main`'s, file for file. Eight planted faults each turned a test red. In the browser, with a server that never answers, a demo student was in 6 seconds after their PIN was accepted and My Rewards named no missing tool; a district one student was in after 1 second and had asked nothing. The whole journey passes: 54 checks, with patch 11 and its case of two students on one page, which failed before the fix.
 - **`main` with patches 3, 4 and 5:** the whole platform suite: 24,711 passed, 1 failed, `testsAffected.test.mjs` (below).
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
 - **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
 - **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
-- Audit eight accepted patches 2, 3, 4 and the new cut of 5. It accepted patches 6 and 7 on 27 December (its record: `8d08227a53`). It accepted patch 8 too (`81f658bb1f`). It accepted patch 9 too (`a085459ce8`): every patch up to 9 is accepted. Patch 10 is with it now.
+- Audit eight accepted patches 2, 3, 4 and the new cut of 5. It accepted patches 6 and 7 on 27 December (its record: `8d08227a53`). It accepted patch 8 too (`81f658bb1f`). It accepted patch 9 too (`a085459ce8`): every patch up to 10 is accepted. It accepted patch 10 too, asking for patch 11 before the switch goes on (`f1a81ad238`). Patch 11 is with it now.
