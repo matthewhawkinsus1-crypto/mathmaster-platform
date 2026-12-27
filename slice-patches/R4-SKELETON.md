@@ -131,6 +131,15 @@ tmux send-keys -t labels4 '. ~/mathmaster-r4/names.sh && cd "$NOTES" && bash lab
 
 It ends `ALL LABELLED: … collections`. STOP on `STOP at …`.
 
+**Labelling a second time.** `labels.sh` and the count refuse to write over an earlier run. When the first run has ended, move it aside; nothing is deleted:
+
+```
+. ~/mathmaster-r4/names.sh && cd "$NOTES" && RUN="earlier-$(date +%s)" && mkdir "$RUN" && find . -maxdepth 1 '(' -name 'label-*' -o -name 'labels-before.*' -o -name labels.log -o -name labels.txt -o -name all.txt -o -name left.txt -o -name last-count.txt ')' -exec mv '{}' "$RUN"/ ';' ; ls "$NOTES"
+tmux kill-session -t labels4
+```
+
+`labels.sh` must still be there. ("No such session" is fine.)
+
 ## 4. The plan (reads only)
 
 ```
@@ -213,7 +222,7 @@ Expect: Hosting the new commit, `= local HEAD`; Functions the new commit if they
 . ~/mathmaster-r4/names.sh && grep -c ' already carry the district, 0 carry none, 0 carry another district' "$NOTES/count-3.txt"
 ```
 
-`4`, or: a tab from before R3 still saved. Then step 3 once more, with a new yes. That brings the record back.
+`4`, or: a tab from before R3 still saved. Then move the first run aside, and do step 3 once more, with a new yes. That brings the record back.
 
 ## 7. The same lists as before
 
@@ -229,7 +238,7 @@ I load the site again, and compare with step 1: as a teacher the same classes an
 . ~/mathmaster-r4/names.sh && for N in classes studentAssignmentOverrides assignments grades; do node scripts/backfill-district.mjs --count --project "$LIVE" --collection "$N" --district "$DISTRICT" ; done
 ```
 
-Not zero → label again the same day, on a yes. Tell the integrator each time: something still saves without a label.
+Not zero → move the last run aside, and do step 3 the same day, on a new yes. Tell the integrator each time: something still saves without a label.
 
 ## When may the next step (the switch of the two-district rules) start?
 

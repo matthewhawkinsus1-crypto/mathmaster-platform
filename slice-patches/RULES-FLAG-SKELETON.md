@@ -161,6 +161,15 @@ tmux send-keys -t labels6 '. ~/mathmaster-flag/names.sh && cd "$NOTES" && bash l
 
 It ends `ALL LABELLED: … collections`, or STOP.
 
+**Labelling a second time.** `labels.sh` and the count refuse to write over an earlier run. When the first run has ended, move it aside; nothing is deleted:
+
+```
+. ~/mathmaster-flag/names.sh && cd "$NOTES" && RUN="earlier-$(date +%s)" && mkdir "$RUN" && find . -maxdepth 1 '(' -name 'label-*' -o -name 'labels-before.*' -o -name labels.log -o -name labels.txt -o -name all.txt -o -name left.txt -o -name last-count.txt ')' -exec mv '{}' "$RUN"/ ';' ; ls "$NOTES"
+tmux kill-session -t labels6
+```
+
+`labels.sh` must still be there. ("No such session" is fine.)
+
 ## 5. The made-up class under these rules (`R2 check`)
 
 The switch is still off. This shows that the rules themselves refuse nobody.
@@ -192,7 +201,7 @@ Show me this list, each with yes or no:
 6. Step 3: nobody is on; I confirmed all three; nobody told me of a refused save since R3.
 7. `back.sh` stands ready in the second window.
 
-**One `no`: no switch today.** Line 3 is made again after every new label. More than one hour since `hour-start.txt`: step 4 again.
+**One `no`: no switch today.** Line 3 is made again after every new label. More than one hour since `hour-start.txt`: move the last run aside, and step 4 again.
 
 ## 7. What would be written, and my yes (reads only)
 

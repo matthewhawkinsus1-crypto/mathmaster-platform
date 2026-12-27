@@ -240,6 +240,15 @@ tmux send-keys -t labels3 '. ~/mathmaster-r3/names.sh && cd "$NOTES" && bash lab
 
 It is finished when `labels.log` ends `ALL LABELLED: … collections`, the number of my yes. If it says `STOP at …`: STOP, and show me the last 20 lines. `some are left` at `presence` or a draft means an old tab saved in that minute: the integrator says when to go on.
 
+**Labelling a second time.** `labels.sh` and the count refuse to write over an earlier run. When the first run has ended, move it aside; nothing is deleted:
+
+```
+. ~/mathmaster-r3/names.sh && cd "$NOTES" && RUN="earlier-$(date +%s)" && mkdir "$RUN" && find . -maxdepth 1 '(' -name 'label-*' -o -name 'labels-before.*' -o -name labels.log -o -name labels.txt -o -name all.txt -o -name left.txt -o -name last-count.txt ')' -exec mv '{}' "$RUN"/ ';' ; ls "$NOTES"
+tmux kill-session -t labels3
+```
+
+`labels.sh` must still be there. ("No such session" is fine.)
+
 ```
 . ~/mathmaster-r3/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-after.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-after.txt"
 ```

@@ -19,7 +19,7 @@ It comes after the last release and its labels (`NEXT-RELEASE-PROMPT.md`, both p
 
 **What people will notice from the seven others:**
 
-- **A finished Recovery counts for a student who answered nothing else on the lesson. An average can go up or down.** After a Recovery only, the parts a student never touched stay blank in TEAMS and Google Classroom; there is no automatic zero.
+- **A finished Recovery counts for a student who answered nothing else on the lesson. An average can go up or down.** After a Recovery only, the parts a student never touched stay blank in the section columns of TEAMS and Google Classroom; there is no automatic zero. Where Classroom has one column for the whole lesson, it is one number, and the untouched parts still count in it.
 - Case review names a reason for a later last day only when one is on record.
 - When sign-in fails, people read plain words and what to try, not an error code.
 - The forms in Administration no longer erase what you type next while the last save finishes.
@@ -341,10 +341,10 @@ I do this; you write down what I see. **Made-up people only.** I need: my own te
 | 3b | On the Google Classroom page (if it says so, `Connect Google Classroom` first) I map the TEST course to `R2 check`. Under `Link the Google roster, so grades can be sent` I press `Import Roster` and link my second account to student two's ID (`Confirm link`) | It says `Linked` for that account |
 | 4 | **By PIN.** In another private window: student one's ID, `First time here?`, the class code, a PIN twice, `Set my PIN and sign in`. Then sign out, and in again with the ID and PIN alone | Student Home, both times |
 | 5 | **By Google.** In a third private window the second Google account signs in. It says the account is not connected yet and asks for student two's ID and the class code. Then sign out, and in again with Google alone | Student Home, both times. The second time it asks for nothing |
-| 6 | As the teacher I assign a small lesson to `R2 check` and post it to the TEST course. It is due **one hour from now, and I empty the box `Final late due date`**: it starts out filled with a day next week, and the app refuses the same minute as the due date. Tell me the minute; write it down as DUE | Both students see it |
+| 6 | As the teacher I assign a small lesson to `R2 check`, with at least three Classwork questions answered by typing a number, and post it to the TEST course. It is due **one hour from now, and I empty the box `Final late due date`**: it starts out filled with a day next week, and the app refuses the same minute as the due date. Tell me the minute; write it down as DUE | Both students see it |
 | 7 | Student two answers one question and submits it. On another question, in the hints, they press `Leave a question for my teacher`, type a line and send it | Feedback, as always. `Your question is with your teacher.` |
 | 8 | The teacher looks at student two's grade, and at the TEST course a few minutes later | Student two's grade is in MathMaster, and in Classroom |
-| 9 | **Before DUE:** student one, and student two on another question, **type a whole answer to a Classwork question and do not submit it**, wait until it is saved, and close the window | Nothing more |
+| 9 | **Before DUE:** student one, and student two on another question, **type a number as the whole answer to a Classwork question and do not submit it** (a question answered by typing a number; another kind may be one the server cannot grade by itself), wait until it is saved, and close the window | Nothing more |
 | 10 | **Fifteen minutes after DUE** I look at both students' grades, and at the TEST course | Both answers were turned in by themselves and are graded. Student two's grade in the course changed with it. (Student one has no Google account: theirs stays in MathMaster) |
 | 11 | In Administration I type a third made-up student and press save, and at once type the next name in the form. Then I leave it | The first is saved, and what I typed afterwards is still there |
 
