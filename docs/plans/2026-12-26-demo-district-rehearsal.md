@@ -196,6 +196,7 @@ The times are my estimates.
 | 15 | `write-district-record` does not look at the rules' flag. Written too early, the demo would stand under one-district rules | R4's branch closes it. Until then, step 3's `--expect enforced=true` | Done in R4 |
 | 16 | A demo student's My Rewards named TEAMS in two sentences, and more while using a Practice Pass; a grade's explanation and past weeks named Google Classroom | **Closed here** (patch 7), behind the same switch as patch 6 | Review: hours |
 | 17 | About 25 teacher's sentences still named TEAMS or Google Classroom: a Test's grade, an integrity review, a student's district ID, Recovery, the lesson check, an evidence report | **Closed here** (patch 8), behind the same switch. Left as it is: the request a teacher copies to an outside AI for missing notes, which still names Google Classroom because the answer's format does | Review: hours |
+| 18 | **Settle before `SCREENS_FOLLOW_DISTRICT` goes on** (audit eight): a demo student's sign-in waits for one more answer from the server, with no time limit. If it fails, they read district one's words, TEAMS included, until they sign in again or reload. District one's students ask nothing more | A small change with the switch's release, or accept it | 1 hour |
 
 ### The larger ones
 
@@ -263,6 +264,7 @@ In `slice-patches/demo-district/`, for audit eight. All that touches the server 
 | `patch-6-the-demos-own-screens.patch` | `main` `7205e19b49f0`, alone; also with patches 3 to 5, and on the R2 join with patch 2 | Gap 5. The browser half is behind `SCREENS_FOLLOW_DISTRICT`, off; the server half answers only a teacher of another district |
 | `patch-7-no-word-of-a-tool-the-demo-lacks.patch` | On patch 6 | Gap 16: the student's screens, and a pass's words on the teacher's. Behind `SCREENS_FOLLOW_DISTRICT` too |
 | `patch-8-no-word-of-them-on-a-teachers-screen.patch` | On patch 7 | Gap 17: the last teacher's sentences, only for a district without the tools. Browser only, behind the same switch |
+| `patch-9-a-student-of-an-unknown-district.patch` | On patch 8 | One test and nothing else: a student whose district has no record still signs in. Audit eight planted that fault and no test caught it |
 
 Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so the rehearsal runs on it.
 
@@ -277,4 +279,4 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
 - **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
 - **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
-- Audit eight accepted patches 2, 3, 4 and the new cut of 5. Patches 6, 7 and 8 are with it now.
+- Audit eight accepted patches 2, 3, 4 and the new cut of 5. It accepted patches 6 and 7 on 27 December (its record: `8d08227a53`). Patches 8 and 9 are with it now.

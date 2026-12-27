@@ -168,6 +168,10 @@ test('a student: one of the current district is answered as before, one of anoth
   });
 });
 
+test('a student whose district has no record still signs in, with the usual words', async () => {
+  assert.deepEqual(await studentAsks('no-such-district'), { role: 'student', studentId: STUDENT, classPeriod: '3' });
+});
+
 /** What a person reads of passes and grades. The modules start BEFORE the sign-in, as App.jsx does behind the sign-in screen. */
 const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
   globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
