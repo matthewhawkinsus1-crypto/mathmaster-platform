@@ -96,6 +96,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:00 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on the integrator's pages after `13a3c0a54`. Open with the integrator: the clash of 22:48, 26 December.
+- **The first answer repair `721e2925d01f` is NOT READY.** At 02:04 UTC 9 of its 17 browser jobs were done, with one red step: `pass3-student-screens-2`, the secure Test step, 2 of 193 checks, both at phone width on the course Test. Checks of the same two kinds were red on the base alone on 24 and 25 December and audit two then ruled them the base's own; that is not yet shown on this main. The lane runs the step three times on bare main and three times with the repair, turn about, after the other 8 jobs. I list nothing until that is in. The second repair's suite and jobs follow.
+- **Rows 70 and 71** (owner's questions N96 and N97): audit two has read both: TAKE for each once the owner says yes and their browser jobs are green. Both land after the two repairs.
+- **Row 59** stays READY on this main; every other READY row is re-stated on it, without a browser job.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 02:00 UTC, 27 December: sweep
 
 - **Base:** `main` still `7205e19b49f0`; nothing new on the integrator's pages after `13a3c0a54`. Open with the integrator: the clash of 22:48, 26 December (rows 42 and 43 and the district folder).
