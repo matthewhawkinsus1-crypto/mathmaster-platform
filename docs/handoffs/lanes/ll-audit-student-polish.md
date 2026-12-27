@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 27 December 2026, 13:25 UTC: row 60's new B, `9247c2b076bc`: read right, checks owed
+
+In place of `88a72d299186`, which must not land. Against it, only the change I asked for moved: beside Gate Rider the closed card is revealed as before B (found by `[data-gate-rider]`, the same element I named by its class), with its reason, note, ledger record and one unit case. That case is red when I break it four ways: no stepping aside, a wrong name, the rule turned round, the tool renamed. 7 of 7 otherwise.
+
+After row 30's `75540ee679c3`, built here, each the lane's: A `79b900449b2e`, B `7f194799db7a`, Bell `6c562dcfd48d`, L `22a28b8c3bb4`, Bar `0ed16419ec89` (row 60's new end), late answers `05bff73bd717`. Ledger 0 at each step. The other files keep their bytes and their word. The new end differs from the old `dca25390fcb3` in B's four files only.
+
+**Owed, running with the lane:** RIDING at 844x390 on the new B and on the new end, `gateRider.mjs`, the whole unit suite on `0ed16419ec89`. It is TAKE when they are green. `gateRiderApp.mjs` whole and B's own browser jobs on the new end: on the lanes lead's word.
+
 ### 27 December 2026, 13:24 UTC: row 60's B `88a72d299186`: TAKE WITH CHANGE (the Gate Rider red is B's)
 
 Settled by the student screens lane's run, not mine: `gateRiderApp.mjs`, RIDING at 844x390, three rounds, turn about. `c925e7689171`, `75540ee679c3` and `79b900449b2e`: green 3 of 3 each. B's `07d5a90a79cb`: red 3 of 3, always the same two checks. So rows 39 and 30 and row 60's A are clear of it. I looked at both pictures: before B the ride's picture is whole, with B the verdict and the tool's header take its place and three quarters of it is off the screen. My TAKE of B was given without this job having been run on it: my miss.
