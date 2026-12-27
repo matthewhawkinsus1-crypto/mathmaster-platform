@@ -1,22 +1,18 @@
-# Three patches beside R3 and R4
+# Two patches beside R3 and R4
 
-None is applied on this branch. Apply each with `git am`.
+Neither is applied on this branch. Apply each with `git am`.
 
-**The order: both form patches before the CI patch.** Without them `newClassJourney.mjs` fails now and then, on pull requests that did nothing wrong: it types the next class or student while the page is still about to empty the form.
+**The order: the forms patch before the CI patch.** Without it `newClassJourney.mjs` fails now and then, on pull requests that did nothing wrong: it types the next class or student while the page is still about to empty the form.
 
-## account-forms-keep-typing.patch (on main 7205e19b4; applies on R4 too)
+## admin-forms-keep-typing.patch (on main 7205e19b4; applies on R4 too)
 
-Administration's student form and teacher email box empty as soon as the account is made, not after the whole account list has reloaded, so what is typed for the next person is kept. Its four tests: three fail on main, all pass with it. Ledger box d, recorded in the patch.
+Four places on Administration emptied or closed themselves only after the whole account list had reloaded, over what had been typed or opened meanwhile: the student form, the teacher email box, the class form, and the permanent-delete window. Each now does so as soon as the server answers, and only if it still holds what was sent. Nine tests: seven fail on main, all pass with it. Ledger box d, recorded in the patch.
 
-## class-form-keeps-typing.patch (on main 7205e19b4; applies on R4 too)
-
-The same fault in Classes & rosters, found by the audit of the patch above: the form that saves a class emptied itself after the reload, over the next class typed or another class opened with Edit. The same mend. Four tests: three fail on main, all pass with it. Ledger box d, recorded in the patch. The two form patches touch different files and go in either order.
-
-With every reload of the account list held for 2 seconds, on R4: `newClassJourney.mjs` fails with the first patch alone and passes with both. It needs no wait of its own.
+With every reload of the account list held for 2 seconds, on R4, `newClassJourney.mjs` passes with this patch, and failed when only the student and teacher forms were mended. It needs no wait of its own.
 
 ## real-rules-journeys-in-ci.patch (on R4: two of the journeys exist only there)
 
-**The owner is asked before this one: it changes a workflow.** One job, `real-rules-browser`, in `full-platform-suite.yml`, with one step per journey. Seconds on a 4-core machine with nothing else running, two runs each, all passing:
+The owner said yes on 27 December 2026 (Q621): it arrives with R4. One job, `real-rules-browser`, in `full-platform-suite.yml`, with one step per journey. Seconds on a 4-core machine with nothing else running, two runs each, all passing:
 
 | Journey | Seconds |
 |---|---|
