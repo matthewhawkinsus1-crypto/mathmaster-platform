@@ -32,6 +32,7 @@ const RECORDS = {
   'of B': { name: 'x', [DISTRICT_FIELD]: B },
   'of none': { name: 'x' },
   'null district': { name: 'x', [DISTRICT_FIELD]: null },
+  'empty district': { name: 'x', [DISTRICT_FIELD]: '' },
 };
 /** For each record, as data, as a snapshot, and a missing snapshot: the check's answers, run inside a wrapped request. */
 const answersFor = async (auth) => withCallerDistrict('inAnotherDistrictProbe', async (request) => {
@@ -54,7 +55,7 @@ const withSwitches = async (switches, run) => {
 const OFF = { requestDistrictFromAccount: false };
 
 test('switch off (stood in; off as shipped before release R2): never another district, whatever the record and the sign-in', async () => {
-  const never = { active: false, 'of A': [false, false], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], missing: [false, false] };
+  const never = { active: false, 'of A': [false, false], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], 'empty district': [false, false], missing: [false, false] };
   for (const district of [undefined, A, B]) {
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual(await withSwitches(OFF, () => answersFor(signedIn(district))), never, `signed in for ${district ?? 'no district'}`);
@@ -68,7 +69,7 @@ test('as shipped (release R2, the switch on), one district: a record of the requ
   const reads = [];
   const restore = standInAccountRecordReaderForTest(async (place) => { reads.push(place); return { email: 'teacher@example.org' }; });
   try {
-    const expected = { active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], missing: [false, false] };
+    const expected = { active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], 'empty district': [false, false], missing: [false, false] };
     assert.deepEqual(await answersFor(signedIn(A)), expected, 'labelled A');
     assert.deepEqual(await answersFor(signedIn(undefined)), expected, 'no label: the current district, from the staff record');
   } finally {
@@ -81,10 +82,10 @@ test('as shipped (release R2, the switch on), one district: a record of the requ
 test('switch on: a record of another district, yes; of the request\'s own, or of none, no', async () => {
   const on = { requestDistrictFromAccount: true };
   assert.deepEqual(await withSwitches(on, () => answersFor(signedIn(B))), {
-    active: true, 'of A': [true, true], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], missing: [false, false],
+    active: true, 'of A': [true, true], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], 'empty district': [false, false], missing: [false, false],
   });
   assert.deepEqual(await withSwitches(on, () => answersFor(signedIn(A))), {
-    active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], missing: [false, false],
+    active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], 'empty district': [false, false], missing: [false, false],
   });
 });
 

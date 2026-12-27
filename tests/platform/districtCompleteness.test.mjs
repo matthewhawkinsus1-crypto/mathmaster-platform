@@ -44,7 +44,7 @@ test('the count covers every collection the backfill plans, the ones the browser
   const report = await reportOf(database({ none: 2 }));
   assert.deepEqual(report.collections.map((entry) => entry.collection), backfillPlan().map((entry) => entry.collection));
   assert.ok(report.collections.some((entry) => entry.collection === 'presence'), 'a collection the browser rewrites whole');
-  assert.deepEqual(report.collections.find((entry) => entry.collection === 'presence'), { collection: 'presence', records: 2, alreadyThisDistrict: 0, anotherDistrict: 0, none: 2 });
+  assert.deepEqual(report.collections.find((entry) => entry.collection === 'presence'), { collection: 'presence', records: 2, alreadyThisDistrict: 0, anotherDistrict: 0, none: 2, emptyDistrict: 0, notText: 0, unknownDistrict: 0, inactiveDistrict: 0 });
   assert.equal(report.withoutDistrict, 2);
   assert.deepEqual([report.district, report.project, report.countedAt], [CURRENT, PROJECT, minutesBefore(5)().toISOString()]);
   assert.equal(report.fingerprint, completenessFingerprint(report));
@@ -94,7 +94,7 @@ test('authThrottle records without a district are expected: counted apart, never
   db.put('authThrottle/student_ZZ999', { failures: 2 });
   db.put('authThrottle/student_ZZ998', { failures: 1 });
   const report = await reportOf(db);
-  assert.deepEqual(report.collections.find((entry) => entry.collection === 'authThrottle'), { collection: 'authThrottle', records: 2, alreadyThisDistrict: 0, anotherDistrict: 0, none: 2 });
+  assert.deepEqual(report.collections.find((entry) => entry.collection === 'authThrottle'), { collection: 'authThrottle', records: 2, alreadyThisDistrict: 0, anotherDistrict: 0, none: 2, emptyDistrict: 0, notText: 0, unknownDistrict: 0, inactiveDistrict: 0 });
   assert.deepEqual([report.withoutDistrict, report.expectedWithoutDistrict], [0, 2]);
   assert.deepEqual(completenessProblems(report, { district: CURRENT, project: PROJECT, now: NOW }), []);
   // Any other collection without a district still makes it incomplete, beside the expected ones.
@@ -102,4 +102,33 @@ test('authThrottle records without a district are expected: counted apart, never
   const strict = await reportOf(db);
   assert.deepEqual([strict.withoutDistrict, strict.expectedWithoutDistrict], [1, 2]);
   assert.deepEqual(completenessProblems(strict, { district: CURRENT, project: PROJECT, now: NOW }), ['Records without a district remain: presence (1). Finish the current district\'s backfill first.']);
+});
+
+test('by kind: an empty district is none; one that is no text, or has no record, makes the report incomplete; one whose record is not active is counted; no value is in the report', async () => {
+  const check = (report) => completenessProblems(report, { district: CURRENT, project: PROJECT, now: NOW });
+  const counted = async (...districts) => {
+    const db = database();
+    db.put('districts/suspended-district', { status: 'suspended' });
+    db.put('districts/active-district', { status: 'active' });
+    districts.forEach((value, index) => db.put(`presence/p-${index}`, { [DISTRICT_FIELD]: value }));
+    const report = await reportOf(db);
+    const { collection: _name, records: _records, ...kinds } = report.collections.find((entry) => entry.collection === 'presence');
+    return { report, kinds };
+  };
+  const kindsOf = (kinds) => ({ alreadyThisDistrict: 0, anotherDistrict: 0, none: 0, emptyDistrict: 0, notText: 0, unknownDistrict: 0, inactiveDistrict: 0, ...kinds });
+  for (const empty of [null, '']) {
+    // eslint-disable-next-line no-await-in-loop
+    const { report, kinds } = await counted(empty);
+    assert.deepEqual([kinds, report.withoutDistrict, report.wrongDistrict], [kindsOf({ none: 1, emptyDistrict: 1 }), 1, 0]);
+    assert.match(check(report).join(' '), /Records without a district remain: presence \(1\)/);
+  }
+  const wrong = await counted(42, 'nobody-knows-this', 'nobody-knows-this');
+  assert.deepEqual([wrong.kinds, wrong.report.withoutDistrict, wrong.report.wrongDistrict], [kindsOf({ anotherDistrict: 3, notText: 1, unknownDistrict: 2 }), 0, 3]);
+  assert.deepEqual(check(wrong.report), ['Records whose district is no text, or has no record, remain: presence (3). Correct each: the backfill stops at them.']);
+  assert.ok(!JSON.stringify(wrong.report).includes('nobody-knows-this'));
+  const known = await counted('suspended-district', 'active-district', CURRENT);
+  assert.deepEqual([known.kinds, check(known.report)], [kindsOf({ alreadyThisDistrict: 1, anotherDistrict: 2, inactiveDistrict: 1 }), []]);
+  // A report of before these counts proves nothing of them.
+  const { notText: _left, ...older } = known.report.collections[0];
+  assert.match(check(reseal({ ...known.report, collections: [older, ...known.report.collections.slice(1)] })).join(' '), /an older tool wrote it\. Count again/);
 });

@@ -32,11 +32,11 @@ const label = (value) => (value === ABSENT ? {} : { [DISTRICT_FIELD]: value });
 const credential = authLib.hashPasscode(PIN, 'fixed-test-salt');
 
 /** One student: `row`, `klass`, `code`: the labels on the roster row, class and class code; the teachers each names. */
-const school = ({ row, klass, code = klass, classTeacher, rowTeacher, staff = {}, pin = true }) => new FakeFirestore({
-  classes: klass === GONE || klass === NO_CLASS ? {} : { c1: { name: 'Algebra 1', period: '3', status: 'active', ...(classTeacher ? { teacherOfRecord: classTeacher } : {}), ...label(klass) } },
+const school = ({ row, klass, code = klass, classId = 'c1', oldTeacherField, classTeacher, rowTeacher, staff = {}, pin = true }) => new FakeFirestore({
+  classes: klass === GONE || klass === NO_CLASS ? {} : { c1: { name: 'Algebra 1', period: '3', status: 'active', ...(classTeacher ? { teacherOfRecord: classTeacher } : {}), ...(oldTeacherField ? { teacherEmail: oldTeacherField } : {}), ...label(klass) } },
   classJoinCodes: { [CODE]: { classId: 'c1', classPeriod: '3', active: true, ...(typeof code === 'string' ? label(code) : {}) } },
   teacherDirectory: staff,
-  grades: { [STUDENT]: { firstName: 'Bo', lastName: 'Classen', classPeriod: '3', status: 'active', ...(klass === NO_CLASS ? {} : { classId: 'c1' }), ...(rowTeacher ? { assignedTeacherEmail: rowTeacher } : {}), ...label(row) } },
+  grades: { [STUDENT]: { firstName: 'Bo', lastName: 'Classen', classPeriod: '3', status: 'active', ...(klass === NO_CLASS ? {} : { classId }), ...(rowTeacher ? { assignedTeacherEmail: rowTeacher } : {}), ...label(row) } },
   studentCredentials: pin ? { [STUDENT]: { studentIdKey: STUDENT, ...credential, resetRequired: false } } : {},
 });
 const linked = (options) => {
@@ -49,7 +49,7 @@ const google = (extra = {}) => ({ uid: 'google-bo', token: { email: EMAIL, email
 // A session from before R2: a student's account whose sign-in carries no district.
 const OLD_SESSION = { uid: `student:${STUDENT}`, token: { role: 'student', studentId: STUDENT } };
 const heldSession = async (db) => {
-  const read = async (place) => { const [collection, id] = place.split('/'); return db.docsOf(collection).get(id) ?? null; };
+  const read = async (place) => { const [collection, id, ...more] = place.split('/'); if (more.length || /^(\.\.?|__.*__)$/.test(id)) throw new Error(`no document can be at ${place}`); return db.docsOf(collection).get(id) ?? null; };
   const restore = [standInAccountRecordReaderForTest(read), standInRecordAnchorReaderForTest(read)];
   try { return await withCallerDistrict('anyCallable', async (request) => ({ served: request.auth.uid, district: requestDistrict(request.auth) }))({ auth: OLD_SESSION, data: {} }); } finally { restore.forEach((undo) => undo()); }
 };
@@ -77,12 +77,18 @@ const said = (shape) => Object.entries(shape).map(([key, value]) => `${key}=${ty
 const STAFF = {
   labelled: { [RIVERA]: { active: true, [DISTRICT_FIELD]: HERE }, [OKAFOR]: { active: true, [DISTRICT_FIELD]: HERE } },
   'not labelled': { [RIVERA]: { active: true }, [OKAFOR]: { active: true } },
+  'empty labels': { [RIVERA]: { active: true, [DISTRICT_FIELD]: '' }, [OKAFOR]: { active: true, [DISTRICT_FIELD]: null } },
   retired: { [RIVERA]: { active: false, [DISTRICT_FIELD]: HERE } },
   gone: {},
 };
 
 test('one district known: every shape of row, class and teacher is answered as before R2, by every way in', async (t) => {
   assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true], 'R2 as shipped');
+  // And a class naming its teacher only in the old field; and an id that no class can have, typed into a row.
+  const odd = [
+    { klass: HERE, oldTeacherField: RIVERA, rowTeacher: RIVERA }, { klass: ABSENT, oldTeacherField: RIVERA, rowTeacher: RIVERA }, { klass: ABSENT, oldTeacherField: RIVERA },
+    ...['Period 1/A', 'a/b/c', '.', '..', '__x__', ' c1 ', 'x'.repeat(1600)].map((classId) => ({ klass: HERE, classId, classTeacher: RIVERA, rowTeacher: RIVERA })),
+  ];
   let compared = 0;
   let served = 0;
   const differ = [];
@@ -103,6 +109,13 @@ test('one district known: every shape of row, class and teacher is answered as b
           }
         }
       }
+    }
+  }
+  for (const way of Object.keys(WAYS_IN)) {
+    for (const shape of odd) {
+      // eslint-disable-next-line no-await-in-loop
+      const [before, now] = [await beforeR2(() => answerOf(way, { ...shape, staff: STAFF.labelled })), await answerOf(way, { ...shape, staff: STAFF.labelled })];
+      if (JSON.stringify(before) !== JSON.stringify(now)) differ.push(`${way}: ${said({ ...shape, classId: shape.classId?.slice(0, 20) })}: ${before.refused ?? 'served'} -> ${now.refused ?? JSON.stringify(now)}`);
     }
   }
   t.diagnostic(`${compared} compared, ${served} of them served before R2`);

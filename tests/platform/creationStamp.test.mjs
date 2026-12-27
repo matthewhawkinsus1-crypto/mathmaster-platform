@@ -116,12 +116,12 @@ test('while one district is known, a question whose student is in no class, or w
   const roster = {
     'grades/s-none': { classId: 'c-none' }, 'classes/c-none': { name: 'no district yet', teacherOfRecord: 'T@example.org' }, 'teacherDirectory/t@example.org': { district: ONE },
     'grades/s-odd': { classId: 'c-odd' }, 'classes/c-odd': { district: 42, teacherOfRecord: 't@example.org' }, 'grades/s-empty': { classId: 'c-empty' }, 'classes/c-empty': { district: '' },
-    'grades/s-out': {}, 'grades/s-gone': { classId: 'c-gone' },
+    'grades/s-slash': { classId: 'Period 1/A' }, 'grades/s-out': {}, 'grades/s-gone': { classId: 'c-gone' },
     'grades/s-other': { classId: 'c-none', district: 'district-b' }, 'grades/s-out-other': { district: 'district-b' },
     'grades/s-staff': { classId: 'c-staff' }, 'classes/c-staff': { teacherOfRecord: 'b@example.org' }, 'teacherDirectory/b@example.org': { district: 'district-b' },
   };
   const stampedFor = async (studentId, extra = {}) => {
-    const restore = standInCreationAnchorReaderForTest(async (db, where) => roster[where] ?? null);
+    const restore = standInCreationAnchorReaderForTest(async (db, where) => { if (where.split('/').length !== 2) throw new Error('no document can be there'); return roster[where] ?? null; });
     const db = fakeDb({ 'askTeacherQuestions/q': question(studentId, extra) });
     try {
       const { outcome } = await withSwitches(ON, () => stampCreatedRecord({ db, collection: 'askTeacherQuestions', id: 'q' }));
@@ -129,7 +129,7 @@ test('while one district is known, a question whose student is in no class, or w
     } finally { restore(); }
   };
   await withActiveRecords([ONE], async () => {
-    for (const studentId of ['s-none', 's-out', 's-gone', 's-empty']) assert.deepEqual(await stampedFor(studentId), ['stamped', ONE], studentId);
+    for (const studentId of ['s-none', 's-out', 's-gone', 's-empty', 's-slash']) assert.deepEqual(await stampedFor(studentId), ['stamped', ONE], studentId);
     assert.deepEqual(await stampedFor('s-none', { district: 'district-b' }), ['corrected', ONE], 'the student\'s own word never decides');
     for (const studentId of ['s-other', 's-out-other', 's-staff', 's-nobody', 's-odd']) assert.deepEqual(await stampedFor(studentId), ['no-anchor', null], studentId);
   });

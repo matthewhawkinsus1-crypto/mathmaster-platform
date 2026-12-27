@@ -40,7 +40,7 @@ const spellingsOf = (value) => {
 /** One roster row as this needs it: { id, number, into, district, names, emails }. */
 const rosterRow = (id, data = {}) => {
   const names = [data.firstName, data.lastName, data.displayName, data.googleName, data.studentName, ...(data.name && typeof data.name === "object" ? [data.name.first, data.name.last] : [data.name])];
-  return { id: String(id), number: text(data.sisStudentId), into: text(data.mergedInto), district: data.district ?? null, names: names.map((name) => text(name).toLowerCase()).filter(Boolean), emails: [data.linkedEmail, data.googleEmail].map((email) => text(email).toLowerCase()).filter(Boolean) };
+  return { id: String(id), number: text(data.sisStudentId), into: text(data.mergedInto), district: data.district || null, names: names.map((name) => text(name).toLowerCase()).filter(Boolean), emails: [data.linkedEmail, data.googleEmail].map((email) => text(email).toLowerCase()).filter(Boolean) };
 };
 /** The roster. One read, one for a whole plan. */
 async function readRoster(db) {

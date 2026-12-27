@@ -29,7 +29,7 @@ async function inAnotherDistrictFor(auth = null) {
   return Object.assign((stored) => {
     const data = stored && typeof stored.data === "function" ? stored.data() : stored;
     const found = data?.[tenancy.DISTRICT_FIELD];
-    return found !== undefined && found !== null && found !== district;
+    return !tenancy.namesNoDistrict(found) && found !== district;
   }, { active: true });
 }
 

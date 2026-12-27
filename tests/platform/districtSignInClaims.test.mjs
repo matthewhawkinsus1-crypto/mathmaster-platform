@@ -78,7 +78,13 @@ test('on: the district comes from the account\'s own record, or is the current d
     // Claims that already carry the right district are written again as they are.
     assert.deepEqual(signInClaims({ role: 'teacher', [DISTRICT_FIELD]: HERE }, { [DISTRICT_FIELD]: HERE }), { role: 'teacher', [DISTRICT_FIELD]: HERE });
     // A record naming a district the platform does not have is refused, never read as the current one.
-    ['no-such-district', '', 7, {}].forEach((bad) => {
+    // An empty one names none (the integrator's ruling of 2026-12-27): as no field, so refused once claimRequired is on.
+    [null, '', undefined].forEach((empty) => {
+      assert.deepEqual(signInClaims(claims, { [DISTRICT_FIELD]: empty }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE }, JSON.stringify(empty));
+      const restore = standInDistrictTenancyForTest({ ...ISSUING, claimRequired: true });
+      try { assert.throws(() => accountDistrictId({ [DISTRICT_FIELD]: empty }), (error) => error.code === 'permission-denied', JSON.stringify(empty)); } finally { restore(); }
+    });
+    ['no-such-district', ' ', 7, {}].forEach((bad) => {
       assert.throws(() => signInClaims(claims, { [DISTRICT_FIELD]: bad }), (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied', JSON.stringify(bad));
       assert.throws(() => accountDistrictId({ [DISTRICT_FIELD]: bad }), DistrictTenancyError);
     });

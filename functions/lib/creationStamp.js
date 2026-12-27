@@ -43,7 +43,7 @@
 const logger = require("firebase-functions/logger");
 
 const { rowInNoClassDistrict } = require("./districtRequest");
-const { namesNone, unlabelledClassDistrict } = require("./oneKnownDistrict");
+const { isDocumentPath, namesNone, unlabelledClassDistrict } = require("./oneKnownDistrict");
 
 const DISTRICT_FIELD = "district";
 const CREATION_STAMPED = Object.freeze({
@@ -62,7 +62,7 @@ const text = (value) => (typeof value === "string" ? value.trim() : "");
 async function keptRead(db, where, pick) {
   const held = kept.get(where);
   if (held && Date.now() < held.expiresAt) return held.value;
-  const value = pick(await readDocument(db, where));
+  const value = pick(isDocumentPath(where) ? await readDocument(db, where) : null);
   // Only what was found is kept: a student placed in a class, or a class given its district, a moment after a
   // first read is stamped at once, not a minute later (the audit's J3).
   if (value === null) return value;

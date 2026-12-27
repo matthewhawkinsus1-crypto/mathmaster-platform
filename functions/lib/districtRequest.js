@@ -44,7 +44,7 @@ const { HttpsError } = require("firebase-functions/v2/https");
 const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
 
 const {
-  DISTRICTS_UNAVAILABLE, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
+  DISTRICTS_UNAVAILABLE, isDocumentPath, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
 } = require("./oneKnownDistrict");
 const { isHeldToItsDistrict, refuseAnotherDistrictsRecords } = require("./administratorDistrict");
 
@@ -305,7 +305,7 @@ async function settleFirstSignInFromRecord(record) {
     return settled;
   }
   const named = record?.[DISTRICT_FIELD];
-  if (typeof current.district !== "string" || named === undefined || named === null) return null;
+  if (typeof current.district !== "string" || namesNone(named)) return null;
   let district;
   try {
     district = loaded.accountDistrictId(record);
@@ -338,8 +338,7 @@ async function recordOfAnotherDistrict(record, { awaitingJudgedBy } = {}) {
     let district = current && typeof current.district === "string" ? current.district : null;
     if (district === null) {
       if (awaitingJudgedBy === undefined || !loaded.requestAwaitsDistrict()) return false;
-      // (A class whose label is empty names none, as a missing one does.)
-      district = loaded.accountDistrictId(namesNone(awaitingJudgedBy?.[DISTRICT_FIELD]) ? null : awaitingJudgedBy);
+      district = loaded.accountDistrictId(awaitingJudgedBy);
     }
     return loaded.accountDistrictId(record) !== district;
   } catch (error) {
@@ -498,7 +497,8 @@ async function anchorEntry(where) {
     const staff = staffRecordPath(await readAccountEmail(where.slice(ACCOUNT_ANCHOR.length)));
     district = staff ? await anchorDistrict(staff) : null;
   } else {
-    const read = await readRecordAnchor(where);
+    // (An id no document can have, "Period 1/A" say, is a record that is not there.)
+    const read = isDocumentPath(where) ? await readRecordAnchor(where) : null;
     exists = Boolean(read);
     const value = read?.[DISTRICT_FIELD];
     district = typeof value === "string" && value !== "" ? value : null;

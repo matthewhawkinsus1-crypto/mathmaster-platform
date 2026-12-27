@@ -163,6 +163,12 @@ test('3. completeness: per collection, with its age; a report that fails its own
   assert.match(topic(handedLines, 'backfill classes').why, /\(the report handed in, counted 1 minute ago\)$/);
   handed.completeness.problems = [];
   assert.equal(topic(readinessLines(handed), 'completeness report'), undefined, 'no line for a report that passes its checks');
+  // By kind: each is NOT READY, counts only; a district with a record that is not active is said, and is that record's.
+  const grades = (kinds) => { const facts = READY_FACTS(); Object.assign(facts.completeness.report.collections.find((entry) => entry.collection === 'grades'), kinds); return topic(readinessLines(facts), 'backfill grades'); };
+  assert.deepEqual([grades({ none: 3, emptyDistrict: 2, notText: 1, unknownDistrict: 4 }).status, grades({ none: 3, emptyDistrict: 2, notText: 1, unknownDistrict: 4 }).why],
+    [READINESS.NOT_READY, '3 records without a district (2 with the field empty); 1 record whose district is no text; 4 records naming a district that has no record (counted now)']);
+  for (const kinds of [{ notText: 1 }, { unknownDistrict: 1 }]) assert.equal(grades({ anotherDistrict: 1, ...kinds }).status, READINESS.NOT_READY);
+  assert.deepEqual([grades({ inactiveDistrict: 1 }).status, grades({ inactiveDistrict: 1 }).why], [READINESS.READY, 'every record carries a district (counted now); 1 record of a district whose record is not active']);
 });
 
 test('13. first links: classes and class codes without a district are NOT READY once claimRequired is on or expected; otherwise noted', () => {

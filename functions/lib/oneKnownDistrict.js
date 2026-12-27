@@ -66,6 +66,12 @@ function noteUnlabelledClass(where, district, gone = false) {
     : `${where} names no district: taken as ${district}'s, the only district known. Give it its district (the backfill) before a second district is known.`, { path: where, district });
 }
 
+/** Whether "collection/id" is a place a document can be: one id, without a slash, not "." or "..", not reserved ("__x__"). */
+const isDocumentPath = (where) => {
+  const [collection, id, ...more] = String(where).split("/");
+  return Boolean(collection && id) && !more.length && id !== "." && id !== ".." && !/^__.*__$/.test(id) && Buffer.byteLength(id, "utf8") <= 1500;
+};
+/** As functions/shared/districtTenancy.mjs namesNoDistrict. */
 const namesNone = (value) => value === undefined || value === null || value === "";
 
 /**
@@ -134,7 +140,7 @@ function standInProgramDistrictIdsForTest(reader) {
 const forgetUnlabelledClassesForTest = () => logged.clear();
 
 module.exports = {
-  DISTRICTS_UNAVAILABLE, RECORDS_UNAVAILABLE, classDocsOf, forgetUnlabelledClassesForTest, namesNone, noteUnlabelledClass, onlyKnownDistrict,
+  DISTRICTS_UNAVAILABLE, RECORDS_UNAVAILABLE, classDocsOf, forgetUnlabelledClassesForTest, isDocumentPath, namesNone, noteUnlabelledClass, onlyKnownDistrict,
   programDistrictIds: () => readProgramDistrictIds(), standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest,
   unlabelledClassDistrict, unlabelledClassIsOf,
 };
