@@ -577,8 +577,16 @@ test('9. nothing of district one in the demo, or the reverse: the callables, the
     rows[who] = row;
   }
   rows['demo teacher'].sharedSettings = {};
-  // Its own copies are not opened to a browser yet (the settings lane builds that): recorded, not pinned.
-  rows['demo teacher'].ownSettings = await outcomeOf(getDoc(doc(S.files1, `districts/${DEMO}/settings/classSchedule`)));
+  // Its own copies: read by its teachers and students, saved by its teachers, refused to everybody of district one.
+  const own = `districts/${DEMO}/settings`;
+  const [demoKid, teacherOfOne] = [firestoreOf(S.kids[0]), firestoreOf(S.teacher1)];
+  rows['demo teacher'].ownSettings = {};
+  for (const name of SHARED) {
+    const kept = before[`${own}/${name}`].data;
+    const answers = [];
+    for (const files of [S.files1, demoKid, teacherOfOne]) answers.push(await outcomeOf(getDoc(doc(files, `${own}/${name}`))), await outcomeOf(setDoc(doc(files, `${own}/${name}`), kept)));
+    rows['demo teacher'].ownSettings[name] = answers.join(', ');
+  }
   for (const name of SHARED) rows['demo teacher'].sharedSettings[name] = `${await outcomeOf(getDoc(doc(S.files1, `settings/${name}`)))}, ${await outcomeOf(setDoc(doc(S.files1, `settings/${name}`), { keptBy: 'the demo' }))}`;
   const now = await everything();
   const moved = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((docPath) => before[docPath]?.text !== now[docPath]?.text);
@@ -590,6 +598,7 @@ test('9. nothing of district one in the demo, or the reverse: the callables, the
   }
   // A demo teacher neither reads nor changes district one's settings (the two-district rules).
   for (const [name, answer] of Object.entries(rows['demo teacher'].sharedSettings)) assert.equal(answer, 'refused (permission-denied), refused (permission-denied)', name);
+  for (const [name, answer] of Object.entries(rows['demo teacher'].ownSettings)) assert.equal(answer, ['read', 'done', 'read', ...Array(3).fill('refused (permission-denied)')].join(', '), name);
   assert.deepEqual(moved, []);
   // Put back what the root administrator changed, so the way back is measured on a sound demo district.
   for (const docPath of moved) await (before[docPath] ? db.doc(docPath).set(before[docPath].data) : db.doc(docPath).delete());
@@ -688,11 +697,14 @@ test('11. what was written after the purge is cleared by the same steps again, a
 
 test('12. two groups in one week, 6 teachers, 6 classes and 60 students: emptied between them, the second finds nothing of the first', async () => {
   const today = new Date().toISOString().slice(0, 10);
-  const input = privateFile('first-run.json', fs.readFileSync(path.join(repo, HERE, 'demo-people.first-run.json'), 'utf8'));
+  const firstRun = fs.readFileSync(path.join(repo, HERE, 'demo-people.first-run.json'), 'utf8');
+  const input = privateFile('first-run.json', firstRun);
+  // A second set of teacher addresses (one.b@ and so on), everything else the same.
+  const otherSet = privateFile('other-set.json', firstRun.replaceAll(`@${DOMAIN}`, `.b@${DOMAIN}`));
   /** Opens the ended, empty demo and writes its people, as the page's steps 4 and 5 between groups. */
-  const open = async (label) => {
+  const open = async (label, file = input) => {
     mark(['--undo', '--receipt', path.join(S.markOut, fs.readdirSync(S.markOut).find((name) => name.endsWith('.json')))], 'unended');
-    const common = ['--input', input, '--project', PROJECT, '--confirm-project', PROJECT, '--operator-email', 'operator@example.org', '--readiness', readinessFile(`readiness-${label}.json`)];
+    const common = ['--input', file, '--project', PROJECT, '--confirm-project', PROJECT, '--operator-email', 'operator@example.org', '--readiness', readinessFile(`readiness-${label}.json`)];
     const dry = ok(tool('write-demo-people', [...common, '--out', newOut('people-plan')]));
     ok(tool('write-demo-people', [...common, '--out', newOut('people-run'), '--execute', '--plan', fingerprint(dry), ...OPERATOR, '--confirm', /WRITE \d+ DEMO PEOPLE TO mathmaster-demo/.exec(dry.stdout)[0]]));
     clearDistrictRecordCache();
@@ -744,14 +756,35 @@ test('12. two groups in one week, 6 teachers, 6 classes and 60 students: emptied
   const { code: newCode } = await two.call('issueClassJoinCode', { classId });
   const newKid = await pinSignIn('group-two-kid', kidId, '7391', newCode);
   assert.equal(newKid.claims.district, DEMO);
+  // The sample lessons are loaded again by a teacher's own save, and a student of the new group answers one.
+  const again = { ...assignmentBody({ title: 'A sample lesson, loaded again', teacher: two.email, classId }), district: DEMO };
+  assert.equal(await outcomeOf(setDoc(doc(firestoreOf(two), 'assignments/group-two-lesson'), again)), 'done');
+  await newKid.call('ingestStudentSubmissions', { submissions: [envelope(kidId, 'group-two-lesson', 0, '2x+1')] });
+  // Whoever still knows a teacher's password is let in again at the same address: ending the sessions does not stop that.
+  const samePassword = await signInAgain('group-one-teacher-again', `one@${DOMAIN}`);
+  assert.equal(samePassword.refusal, null);
+  assert.equal(samePassword.claims.district, DEMO);
   // Why the hour comes before filling again, not after: group one's open browser would read group two's people.
   const openBrowser = await outcomeOf(getDoc(doc(files, `grades/${kidId}`)));
 
   S.markOut = (await wayBack(today)).markOut;
+
+  // Filled with the other set: a visitor of group two still has the old password, and it opens nothing.
+  await open('group-three', otherSet);
+  const three = await signedIn({ label: 'group-three-teacher', email: `one.b@${DOMAIN}` });
+  assert.equal(three.claims.district, DEMO);
+  await adminAuth.createUser({ email: `one@${DOMAIN}`, emailVerified: true, password: PASSWORD });
+  const stranger = await signInAgain('group-two-teacher-again', `one@${DOMAIN}`);
+  assert.equal(stranger.claims.role, undefined, 'no role');
+  const strangerReads = await outcomeOf(getDoc(doc(firestoreOf(stranger), `grades/${kidId}`)));
+  assert.match(strangerReads, /^refused/);
+
+  S.markOut = (await wayBack(today)).markOut;
+  await adminAuth.deleteUser(stranger.user.uid);
   const all = await everything();
   assert.deepEqual(changed(S.oneBefore, notDemo(all)), []);
   assert.deepEqual(demoPaths(all).sort(), [`districts/${DEMO}`, `districts/${DEMO}/settings/policy`]);
   const accountsNow = await accounts();
   assert.deepEqual(Object.keys(S.accountsBefore).filter((uid) => S.accountsBefore[uid] !== accountsNow[uid]), []);
-  saw('12 two groups', { seconds: (Date.now() - started) / 1000, counts, oldPin, oldCode, accountsGone, groupOneBrowserWithinTheHourReadsGroupTwo: openBrowser });
+  saw('12 two groups', { seconds: (Date.now() - started) / 1000, counts, oldPin, oldCode, accountsGone, groupOneBrowserWithinTheHourReadsGroupTwo: openBrowser, oldAddressAfterTheOtherSet: strangerReads });
 });

@@ -5,13 +5,14 @@
  *
  * The demo district is set up after releases R2 to R7. This checkout ships their switches off, and the operator's tools
  * read the checkout's own switches (write-demo-people.mjs refuses while they are off), so the tools cannot be rehearsed
- * as an operator types them. This hook answers two modules with the switches those releases turn on, and changes no file:
+ * as an operator types them. This hook answers three modules with the switches those releases turn on, and changes no file:
  *
  *   functions/shared/districtTenancy.mjs                R2 issueDistrictClaim, requestDistrictFromAccount; R5 claimRequired;
  *                                                       R6 scopeJobWalks; R7 knownDistrictsFromRecords; and
  *                                                       readDistrictSettings, which comes with the browser's half of the settings
  *   src/platform/district/browserCarriesDistrict.js     R3 BROWSER_CARRIES_DISTRICT; R4 QUERIES_ASK_BY_DISTRICT;
  *                                                       SCREENS_FOLLOW_DISTRICT, before the demo's first visitor
+ *   src/platform/district/ownSettingsSwitch.js          OWN_SETTINGS 'readOwn': the screens read and save their district's own
  *
  * refuseInactiveDistrict stays off: the owner's Q88 leaves it off with R7. A switch this checkout already ships on is left as
  * it is, so the same file serves until R7 is on main. A switch it cannot find stops the process: never a quiet "off".
@@ -26,14 +27,16 @@ if (!/^demo-/.test(String(process.env.GCLOUD_PROJECT || ''))) throw new Error('l
 export const LATER_SWITCHES = Object.freeze({
   'functions/shared/districtTenancy.mjs': Object.freeze(['issueDistrictClaim', 'requestDistrictFromAccount', 'claimRequired', 'scopeJobWalks', 'knownDistrictsFromRecords', 'readDistrictSettings']),
   'src/platform/district/browserCarriesDistrict.js': Object.freeze(['BROWSER_CARRIES_DISTRICT', 'QUERIES_ASK_BY_DISTRICT', 'SCREENS_FOLLOW_DISTRICT']),
+  'src/platform/district/ownSettingsSwitch.js': Object.freeze(['OWN_SETTINGS=readOwn']),
 });
 
-/** `source` with each named switch on. A switch is `name: false,` in the frozen object or `const NAME = false;`. */
-export const withSwitchesOn = (source, names) => names.reduce((text, name) => {
-  const line = new RegExp(`^( {2}${name}: |export const ${name} = )(true|false)([,;])$`, 'gm');
+/** `source` with each named switch on. A switch is `name: false,` in the frozen object or `const NAME = false;`; one with positions is named with the position to stand in. */
+export const withSwitchesOn = (source, names) => names.reduce((text, entry) => {
+  const [name, position] = entry.split('=');
+  const line = new RegExp(`^( {2}${name}: |export const ${name} = )(true|false|'\\w+')([,;])$`, 'gm');
   const found = [...text.matchAll(line)];
   if (found.length !== 1) throw new Error(`laterSwitchesOn.mjs: ${name} is written ${found.length} times where it should be once.`);
-  return text.replace(line, '$1true$3');
+  return text.replace(line, `$1${position ? `'${position}'` : 'true'}$3`);
 }, source);
 
 registerHooks({
