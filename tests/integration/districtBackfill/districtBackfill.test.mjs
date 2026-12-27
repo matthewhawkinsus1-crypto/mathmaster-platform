@@ -158,11 +158,14 @@ const backend = {
   ...functionsRequire('./gradingFunctions.js'),
   ...functionsRequire('./entry.js'),
   ...functionsRequire('./classroomSectionEntry.js').cloudFunctions,
+  ...functionsRequire('./teachingSettingsFunctions.js'),
 };
 Module._load = loadModule;
+// The rules on a lesson (writeLessonRules) are off as shipped: on here, so that its trigger is really run.
+globalThis.__LESSON_RULES__ = true;
 const TRIGGERS = Object.freeze({
   grades: ['syncGradeToClassroom', 'syncSectionGradeToClassroom'],
-  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'],
+  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys', 'writeLessonRules'],
 });
 /** Run a shipped trigger on one write, and say what it touched. */
 const wake = async (name, before, after, params) => {
@@ -294,6 +297,7 @@ test('control: on these same records, the change each trigger exists for does re
     queueReleasedAssessmentGrades: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
     expediteCheckpointsOnSectionClose: [a, { ...a, warmup: { closedByClassId: { [`${DISTRICT}-class-1`]: { closedAt: '2026-12-09T14:00:00.000Z' } } } }, assignment.ref.path],
     countReleasedResults: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
+    writeLessonRules: [{ ...a, assignedClassIds: [] }, a, assignment.ref.path],
   };
   for (const [name, [beforeData, afterData, documentPath]] of Object.entries(changed)) {
     // eslint-disable-next-line no-await-in-loop
