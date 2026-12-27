@@ -213,8 +213,8 @@ test('the switch\'s module imports nothing and runs nothing when it loads; only 
   assert.doesNotMatch(source, /^\s*import\b/m, 'it imports nothing');
   const topLevel = source.split('\n').filter((line) => /^\S/.test(line) && !/^[/}*]/.test(line));
   assert.deepEqual(topLevel.map((line) => line.replace(/ =.*$/, '')), [
-    'export const BROWSER_CARRIES_DISTRICT', 'export const QUERIES_ASK_BY_DISTRICT', 'export const withDistrict', 'export const carryCallerDistrict',
-  ], 'two constants and two arrow functions: no call runs when it loads');
+    'export const BROWSER_CARRIES_DISTRICT', 'export const QUERIES_ASK_BY_DISTRICT', 'export const SCREENS_FOLLOW_DISTRICT', 'export const withDistrict', 'export const carryCallerDistrict',
+  ], 'three constants and two arrow functions: no call runs when it loads');
   const importers = sourceFilesUnder('src').filter((file) => file !== 'src/platform/district/browserCarriesDistrict.js' && /(?:\bfrom|\bimport\s*\()\s*['"][^'"]*browserCarriesDistrict(?:\.js)?['"]/.test(read(file)));
   // (Sites name the module in comments: an import, static or dynamic, is what counts.)
   assert.deepEqual(importers, ['src/firebase.js'], 'no store imports it: the helpers ride on db');

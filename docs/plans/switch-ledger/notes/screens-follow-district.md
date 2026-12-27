@@ -1,0 +1,15 @@
+# Another district's teacher sees only their own district's tools
+
+Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the server's answer at sign-in). Gap 5 of `docs/plans/2026-12-26-demo-district-rehearsal.md`; the owner's yes to build it: Q593.
+
+**For the current district nothing changes:** the sign-in's answer is the same, nothing more is read, and the built site is the same file for file, byte for byte.
+
+**With the switch on,** a teacher of another district is told their own list of tools when they sign in, and the teacher's screens start on it:
+
+- the menus leave out the tools that are off (Google Classroom and the Discipline Tracker for the demo), and their addresses open Home;
+- the Action Center, Points & passes, a student's page and the family message screen ask the server for nothing that is off, so none of them shows a red notice about it;
+- the Practice Pass limit is not shown in a district without the gradebook sync, because it is kept with the sync's settings.
+
+It hides screens and guards nothing: the server refuses a tool that is off whatever the screen shows.
+
+Held by `tests/platform/screensFollowDistrict.test.mjs`, and walked in a browser by `tests/browser/realRules/demoDistrictJourney.mjs`.
