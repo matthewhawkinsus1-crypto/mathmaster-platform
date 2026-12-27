@@ -4,11 +4,12 @@
 
 ## The answer
 
-**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 1 to 3 below and answers to questions 1 and 2 below.**
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without patches 2 to 5, the rules lane's rules, and answers to questions 1 and 2 below.**
 
 - The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
 - Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 9).
-- Three faults were found that would have hurt on the day. Each has a patch and tests on this branch.
+- Three faults were found that would have hurt on the day. Two have a patch and tests here; the rules lane closes the third.
+- The demo now gets its own bells, marking periods and folders. Its screens show them once the rules lane's browser work is in.
 - **The demo cannot have its own administrator yet.** Nothing on `main` gives anyone that role.
 
 ## What was switched on, and how
@@ -92,9 +93,9 @@ A demo teacher can neither read nor save district one's bell schedule, marking p
 | # | Command | What it printed | Time |
 |---|---|---|---|
 | 12 | `mark-district-ended --project <p> --district mathmaster-demo --ended-at <today>`, then with `--execute --confirm-project <p> --plan <n> --operator "<you>" --out <private>/ended --i-understand-this-writes` | Marked ended | 0.7 + 0.7 s |
-| 13 | `export-district-data --district mathmaster-demo --execute --project <p> --out <private>/export --operator "<you>"` | 80 records, complete | 1.3 s |
+| 13 | `export-district-data --district mathmaster-demo --execute --project <p> --out <private>/export --operator "<you>"` | 93 records, complete | 1.3 s |
 | 14 | `verify-district-export <private>/export` | Whole | 0.3 s |
-| 15 | `purge-district-data --district mathmaster-demo --export <private>/export --project <p>`, then with `--execute --i-understand-this-deletes --operator "<you>" --out <private>/purged` | "Deleted 80 records" | 0.7 + 1.7 s |
+| 15 | `purge-district-data --district mathmaster-demo --export <private>/export --project <p>`, then with `--execute --i-understand-this-deletes --operator "<you>" --out <private>/purged` | "Deleted 93 records" | 0.7 + 1.7 s |
 | 16 | `purge-district-accounts` with the same `--district`, `--export` and `--project`; then `--execute --bucket <bucket> --i-understand-this-deletes --delete-sign-in-accounts-and-files --operator "<you>" --out <private>/accounts`; then the same with `--plan <n>` | "Deleted 3 student and 3 teacher sign-in accounts and 0 stored files" | 0.9 + 0.8 + 0.8 s |
 | 17 | **An hour later:** steps 13, 14 and 15 again, into new folders | "Deleted 1 records" | 3 s |
 
@@ -182,7 +183,8 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 
 ## Checks on this branch
 
-- Rehearsal 12 of 12. Sweep passed twice with the same result. Browser journey passed for a demo student and both teachers.
+- On the rules lane's final rules, with the demo's own settings: rehearsal 12 of 12, people writer 27 of 27, and the browser journey passed. The full suites on this merged tree are still running (27 December, 01:35 UTC).
+- Before that merge: rehearsal 12 of 12. Sweep passed twice with the same result. Browser journey passed for a demo student and both teachers.
 - All 498 rules tests pass. The existing callable isolation suite passes with its recorded results unchanged.
 - The whole platform suite ran in six parts. Nine tests failed because they pinned the old text of the roster read in `listSignInAccess` (patch 2). They now pin the new text, as strictly as before, and pass.
 - One failure is left, `testsAffected.test.mjs`. It fails the same way on plain `main` in this copy, which holds only part of the history.
