@@ -1,7 +1,7 @@
 import test, { after, before, beforeEach } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
+import { deleteDoc, deleteField, doc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
 
 /*
  * CLASS/TEACHER AUTHORIZATION AND "A STUDENT CANNOT ALTER THIS HISTORY", in the
@@ -72,6 +72,20 @@ test('studentSupportEvents: a teacher creates for their own roster in their own 
     await assertFails(updateDoc(doc(db, 'studentSupportEvents/event-a'), { note: 'Changed.' }));
     await assertFails(deleteDoc(doc(db, 'studentSupportEvents/event-a')));
   }
+});
+
+test('assignments: the rules a class was given a lesson with are the server\'s alone: no client writes, changes or removes them', async () => {
+  const lessonRules = { byClassId: { 'class-a': { version: 1, givenAt: '2026-09-01T15:00:00.000Z', rules: { latePointsEachDay: 10 } } } };
+  await asServer((db) => updateDoc(doc(db, 'assignments/asg-a'), { lessonRules }));
+  for (const db of [teacher(), root(), student()]) {
+    const at = doc(db, 'assignments/asg-a');
+    await assertFails(updateDoc(at, { 'lessonRules.byClassId.class-a.rules.latePointsEachDay': 0 }));
+    await assertFails(updateDoc(at, { lessonRules: deleteField() }));
+    await assertFails(setDoc(at, { title: 'A whole save without them' }));
+    await assertFails(setDoc(doc(db, 'assignments/with-rules'), { title: 'New', lessonRules }));
+  }
+  // Every other save goes on as before, on a lesson that carries them.
+  await assertSucceeds(updateDoc(doc(teacher(), 'assignments/asg-a'), { title: 'Fractions, renamed', assignedClassIds: ['class-a'] }));
 });
 
 test('assignments: teacher-only writes; no client touches studentOverrides; only the root administrator deletes', async () => {
