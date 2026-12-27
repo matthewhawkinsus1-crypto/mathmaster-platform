@@ -8,7 +8,15 @@ R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3.
 
 **Who sees it.** Nobody, if every record those lists read carries `district`. A record without it drops out of the list silently. So R4 needs readiness line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, read after a school day. From the day R4 goes on until the rules check districts, line 3 is read every school day. Rows 7 and 8 need their composite indexes (in `firestore.indexes.json` since #805) built first. The emulator does not check indexes. Row 8's "could not load" screens are built (below).
 
-**The first load.** Measured exactly (`npm run budget:exact`'s build, in bytes, gzip), on main `7205e19b4`, R4 (row 8's screens included) against R3: sign-in 137,460 → 137,510 (+50); the student's Home 666,185 → 666,406 (+221); the teacher's Home 784,711 → 784,960 (+249). All three stay within the baseline.
+**The first load.** Measured exactly (`npm run budget:exact`'s build, in bytes, gzip), on main `7205e19b4`, R4 (row 8's screens included) against R3: sign-in 137,460 → 137,511 (+51); the student's Home 666,185 → 666,414 (+229); the teacher's Home 784,711 → 784,946 (+235). All three stay within the baseline.
+
+**The browser journeys with both switches on (gap 15 of the terminal prompts).** Run on this tree, 2026-12-26 and 27: every student and teacher journey of `.github/workflows/student-teacher-journeys.yml`, and `npm run test:district-switches-browser:emulator` (new: the real app signed in on the emulators beside a made-up second district, under today's rules and under the district's rules enforced). What broke, and is mended here:
+- a refused mastery read (above, row 8's My Math Path): main's newer journey asked for main's line on a student's page;
+- a journey that added its own lessons to the fake school without a district, which the teacher's list then left out: the harness's server writes are stamped now, as the server's are.
+
+What it found and does not mend: the server's `listSignInAccess` answers the root administrator with every district's students, classes and staff, so with a second district their names are on that administrator's Home, Assignments, Library, Classes, Students and Student Access. It is a server list, on the server's own work list (`docs/plans/2026-12-11-server-enforcement-work-list.md`), and no switch of the browser's reaches it. The new journey measures it as it is.
+
+A draft saved as a student logs out goes out after the sign-out, so with no district. The rules refuse any write with no sign-in, today as before, so no such record is stored.
 
 **What came onto main after the cut (`d9b7ad8b57e4` to `7205e19b4`).** Every Firestore list in `src/` was listed again and held against the rules' inventory (`tests/rules/helpers/districtListQueries.mjs`). No new list runs over a whole collection by role, so the seven sites stand, and no new composite index is needed. The lists that are new or changed go by their owner, and are accepted as they are:
 - a teacher's own review of one assignment (`src/platform/preflight/assignmentQuestionReviewStore.js:53`, inventory row 44);
