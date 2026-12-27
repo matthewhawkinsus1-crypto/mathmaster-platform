@@ -413,6 +413,7 @@ Raised only; none of these holds a patch.
 | Administrator set (#974 with main merged in, then files 2 and 3) | `0e133ef4813c` (bundle) | `00dabb13b18e`, `7a6452c5eb02`, `9e2ee655230e` on main `ec2d0ec5700a` | TAKE each. The joins made by hand are right; files 2 and 3 carry the same lines as the cuts taken before. |
 | The two late-answer patches again, place-7-series 3 and 4 | `2568e6061438`, `20de1b3083bc` | `560709f8c425`, `71afa3dc37ac` on `3ddc815015ae` (#1013) | TAKE both, to merge together. One ledger file joined with main's record, nothing lost. |
 | Restore and deletion set, 1 to 3 | `61d513ef8b94`, `def17e1e65ea`, `58b3c909aa1d` | end tree `7ecd0cccc873` on main `7205e19b49f0` | 1 and 3: TAKE, the same lines as audit four took. 2: CHANGES, sent to the lane. |
+| Restore and deletion set, 2 cut again | `fd9c1af65d05` | end tree `b8dda8d340d6` on main `7205e19b49f0` | TAKE; so all three are TAKE. It cleans recognition lists only, and says so. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
