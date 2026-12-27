@@ -96,12 +96,12 @@ try {
       const alerts = (await page.locator('[role="alert"]').allInnerTexts()).map((line) => line.replace(/\s+/g, ' ').trim().slice(0, 160)).filter(Boolean);
       console.log(`     demo student, /${place}: ${words.length} characters${alerts.length ? `; ALERTS ${alerts.join(' | ')}` : ''}`);
       // Known and left (the page's gap 16): My Rewards says what a Practice Pass does in TEAMS. The student is not told the district's tools.
-      const lines = words.split('\n').filter((line) => !/^Use it on the Practice \(homework\) of one assignment, open or closed\. Where your class sends that Practice to TEAMS, it counts as 100\.$/.test(line.trim()));
+      const lines = words.split('\n').filter((line) => !/^(Use it on the|Pick an assignment\. Its) Practice .* to TEAMS, it counts as 100( there\. Warm-Up, Classwork, and DOL still count)?\.$/.test(line.trim()));
       const named = lines.find((line) => NOT_IN_THE_DEMO.test(line) || /not turned on for your district/i.test(line));
       if (named) studentSays.push(`/${place}: ${named.slice(0, 160)}`);
       await shot(page, `demo-student-${place.replace('/', '-')}`);
     }
-    check(studentSays.length === 0, 'no screen of the demo student names a tool the demo does not have, but for the one known line', studentSays.join(' | '));
+    check(studentSays.length === 0, 'no screen of the demo student names a tool the demo does not have, but for the known lines of My Rewards', studentSays.join(' | '));
     check(page.realRules.pageErrors.length === 0, 'the demo student: no error on the page', page.realRules.pageErrors.slice(0, 2).join(' | '));
     console.log(`     refusals the app logged for the demo student:\n${[...new Set(page.realRules.refusals)].map((line) => `       ${line}`).join('\n') || '       none'}`);
     await context.close();

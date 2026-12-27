@@ -158,7 +158,7 @@ The times are my estimates.
 | 13 | Nothing on the screen says "this is the demo" | The browser lane. Not in patch 6 | Hours |
 | 14 | The Library is empty: no lesson and no sample work | The lessons are chosen (Q188) and the sample work is being designed (Q199). Someone must load them by hand | 1 hour by hand |
 | 15 | `write-district-record` does not look at the rules' flag. Written too early, the demo would stand under one-district rules | R4's branch closes it. Until then, step 3's `--expect enforced=true` | Done in R4 |
-| 16 | **A demo student's My Rewards names TEAMS in one sentence:** "Where your class sends that Practice to TEAMS, it counts as 100." Two more sentences can appear when a Practice Pass is used. No error, and nothing asks for TEAMS. Patch 6 tells only teachers their district's list | Another small patch, if the owner wants it: the student's sign-in would have to carry the list too | Half a day |
+| 16 | **A demo student's My Rewards names TEAMS in two sentences,** such as "Where your class sends that Practice to TEAMS, it counts as 100." A few more can appear when a Practice Pass is used. No error, and nothing asks for TEAMS. Patch 6 tells only teachers their district's list | Another small patch, if the owner wants it: the student's sign-in would have to carry the list too | Half a day |
 
 ### The larger ones
 
@@ -221,9 +221,9 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 ## Checks on this branch
 
 - **On this branch, with the rules lane's rules:** rehearsal 13 of 13, rules 534 of 534, people writer 27 of 27.
-- **The browser journey** walks both teacher views, the addresses of the tools that are off, a lesson's own menu and setup screens, and the student's screens. It passed with one line left, gap 16.
+- **The browser journey** walks both teacher views, the addresses of the tools that are off, a lesson's own menu and setup screens, and the student's screens. It passed, with gap 16 left as known.
 - **Patch 6:** the site built from `main` with the patch is the same as `main`'s, file for file. With its switch on, first loads stay within the budget. Seven faults planted one at a time each turned a test red. The whole platform suite on `main` with patch 6: running (27 December, 04:20 UTC).
-- **`main` with patches 3, 4 and 5:** running; four of six parts done, clean apart from `testsAffected.test.mjs`.
+- **`main` with patches 3, 4 and 5:** the whole platform suite: 24,711 passed, 1 failed, `testsAffected.test.mjs` (next line but one).
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
 - **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
 - **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
