@@ -1,8 +1,10 @@
 # Mastery from lesson work, switched on in the made-up school (27 December 2026)
 
-What a coordinator would see if decision 69 (B) were on. Tried with `EV-1` (`ca06dcfe95cc`) and `EV-1-VITE` (`4982cfe205d6`) on the fourth set on main `7205e19b4`, with the switch on, in the administrator's demo school. Nothing in the patch was changed. Every name is made up.
+> **Both faults found here are now patched:** one level on every screen (`EV-2`), and the rule behind "Above Level" (Q605, the owner's yes). See [one level on every screen](2026-12-27-one-level-on-every-screen.md). This page is the state before them.
 
-**In short:** Students and Demand & Complexity fill, and nobody gets a level from one answer. **Analytics, the page a coordinator would open first, stays empty.** And some levels are wrong in a way a coordinator would see. **I would not switch it on yet.** Two things come first: `EV-2`, which nobody has built, and the rule behind "Above Level".
+What the screens show with decision 69 (B) on. Tried with `EV-1` (`ca06dcfe95cc`) and `EV-1-VITE` (`4982cfe205d6`) on the fourth set on main `7205e19b4`, with the switch on, in the administrator's demo school. Every name is made up.
+
+**In short:** Students and Demand & Complexity fill, and nobody gets a level from one answer. Analytics stays empty, and some levels are wrong.
 
 ## What works
 
@@ -25,8 +27,3 @@ What a coordinator would see if decision 69 (B) were on. Tried with `EV-1` (`ca0
 8. **"Evidence confidence: High · 2 skills with evidence"** stands beside "Not enough work yet".
 
 **Not a fault of the patch:** under "Two independent measures" the DOK rows and the band rows show the same numbers. In the eight demo lessons I wrote, DOK 1, 2 and 3 always go with bands 2, 3 and 4. In the real lessons they differ.
-
-## For the owner
-
-1. Keep it off until `EV-2` is built, so a student has one level on every screen? **I recommend yes.**
-2. Should "Above Level" also need 70% on course-level work? **I recommend yes.** It changes what teachers see today for students with enough practice, so it is his to decide.

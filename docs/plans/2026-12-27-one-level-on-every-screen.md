@@ -1,6 +1,6 @@
 # One level for a student on every teacher screen (EV-2), and the "Above Level" rule (Q605)
 
-27 December 2026. Lane: demo school administrator. Two patches, both **switched off**, in `slice-patches/one-level/`. Everything below was measured in the made-up school (13 classes, 238 students in a class). The live site was not opened.
+27 December 2026. Lane: demo school administrator. Two patches in `slice-patches/one-level/`. Nothing changes for anyone until the owner turns `LESSON_WORK_ON_TEACHER_SCREENS` on. Everything below was measured in the made-up school (13 classes, 238 students in a class). The live site was not opened.
 
 ## The result
 
@@ -9,6 +9,7 @@
 | EV-1 on, without EV-2 | **235 of 238** |
 | EV-1 and EV-2 on | **0 of 238** |
 | EV-1, EV-2 and the "Above Level" rule on | **0 of 238** |
+| The same, with the five small patches too | **0 of 238** |
 
 - **Read for all 238:** Students, Weekly Path, both Gradebook badges and the student panel. The Analytics group never contradicts the level, and CCMR's "Course mastery" is the panel's own figure.
 - **Read for every eighth student (30), with all three on:** the student's own page, on two tabs, and the panel opened from Home. All agree. One of the 30 is in no class, so there was no class screen to compare with; the page and the panel both say "Not enough work yet".
@@ -30,10 +31,11 @@ Apply in this order on the fourth set's tree `88e52fb3442d`, after `EV-1.patch` 
 | Patch | Tree after it | sha256 begins |
 | --- | --- | --- |
 | `EV-2.patch` | `9e0b43d233e2` | `618ad522c1a4` |
-| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `7827c3cd8ad4` | `33ddd2dd705e` |
+| `ABOVE-LEVEL-NEEDS-COURSE-LEVEL.patch` | `f005f1591c3d` | `f1412114bc39` |
 
 - **`EV-2`** uses EV-1's switch, `LESSON_WORK_ON_TEACHER_SCREENS`. It replaces `EV-1C`: CCMR is included.
-- **The rule** has its own switch, `ABOVE_LEVEL_NEEDS_COURSE_LEVEL`, and does nothing unless EV-1's is on too.
+- **The rule** has no switch of its own: the owner said yes on 27 December (Q605). Only the levels behind EV-1's switch ask it.
+- **One meeting point.** `EV-1` and `ON-TRACK-NOTHING-DONE-5` change the same import line of the Students screen. After `EV-1`, use `ON-TRACK-NOTHING-DONE-5-AFTER-EV.patch` instead ([the small patches](2026-12-27-administrator-small-patches.md)).
 
 ### The limits you set
 
@@ -48,9 +50,9 @@ Apply in this order on the fourth set's tree `88e52fb3442d`, after `EV-1.patch` 
 
 **One case that can still differ, as it can today.** The panel opened from Home reads one record for the student. If that student's answers are kept in the separate detail records and some of their questions were modified, the panel does not see which, and its level can differ from Weekly Path's. The made-up school has no such student, so I did not see it happen. Closing it costs one read for each separately stored assignment of that one student, each time a panel is opened from Home. I did not add it.
 
-## The "Above Level" rule, for Q605
+## The "Above Level" rule (Q605)
 
-**In one sentence for the owner:** when it is turned on, a teacher no longer reads "Above Level" for a student who gets a few hard questions right but is under 70% on course-level work.
+**In one sentence:** a teacher no longer reads "Above Level" for a student who gets a few hard questions right but is under 70% on course-level work.
 
 **The rule.** "Above Level" also needs course-level work that holds: **difficulty 3, four answers or more, 70% right**. Difficulty 3 is what the platform calls "the normal independent course expectation"; in my made-up lessons those are the DOK 2 questions.
 
@@ -62,7 +64,7 @@ Apply in this order on the fourth set's tree `88e52fb3442d`, after `EV-1.patch` 
 
 **12 of the 238 change**, all from "Above Level" to "Below Level" (125 become 113). It is the same 12 for three, four, six or eight answers, and for difficulty 3 or DOK 2, because everyone "Above Level" there has 19 or more course-level answers. Real classes early in the year will have fewer, so this school cannot tell you whether four is the right number.
 
-**A choice for the owner:** those students could read "On Level" instead of "Below Level". It is one word in the patch.
+**If the owner prefers "On Level"** for those students, it is one word in the patch.
 
 ### Where the rule lives, and who reads it today
 

@@ -1,6 +1,6 @@
 # The 15 weak points: who has a patch, and five patches to look at (27 December 2026)
 
-The weak points are the ones listed at the end of [the administrator's walk-through](2026-12-27-administrator-walk-through.md). The patches are proposals in `slice-patches/administrator-small-patches/`. None is merged or applied to `src` on this branch.
+The weak points are the ones listed at the end of [the administrator's walk-through](2026-12-27-administrator-walk-through.md). The patches are in `slice-patches/administrator-small-patches/`. None is merged or applied to `src` on this branch. **The owner has said yes to 2, 5, 7, 10 and the Maintenance box; 13 is left out.** Patch 5's one sentence for a week that could not be loaded is Q610.
 
 ## Where each weak point stands
 
@@ -8,7 +8,7 @@ The weak points are the ones listed at the end of [the administrator's walk-thro
 
 | # | Weak point | A patch exists? |
 | --- | --- | --- |
-| 1 | Analytics and Mastery empty | Half. `EV-1` fills Students and Demand; `EV-2`, for Analytics, is **not built** ([what I saw](2026-12-27-evidence-switch-on.md)) |
+| 1 | Analytics and Mastery empty | Yes: `EV-1` and `EV-2`, switched off ([results](2026-12-27-one-level-on-every-screen.md)) |
 | 2 | Administration opens on repair tools | Yes: `classes-before-repairs`, the owner said yes (Q347). It no longer fitted. **Cut again here** |
 | 3 | "ROOT ADMINISTRATOR" | For its place on the page, `ADMINISTRATION-READS-LEFT`, waiting for the owner. For the words: nobody |
 | 4 | Nothing by school | `CR-1` is a sample district report, switched off. No real page by school: nobody |
@@ -26,15 +26,22 @@ The weak points are the ones listed at the end of [the administrator's walk-thro
 
 ## The five patches
 
-All are cut on the fourth set (tree `88e52fb3442d`). They join in either order, all five to tree `71c06b4d4dba`. Apply each with `git apply --index`.
+All are cut on the fourth set (tree `88e52fb3442d`). Apply each with `git apply --index`.
 
-| # | Patch | Tree, alone | sha256 | The owner |
-| --- | --- | --- | --- | --- |
-| 2 | `CLASSES-BEFORE-REPAIRS-2` | `8512be458530` | `f025ed3adaeb394986f0bb6e42bcf96f20e08c1c5ee86e5a7f90cba70439eb01` | said yes (Q347) |
-| 5 | `ON-TRACK-NOTHING-DONE-5` | `6778d8d239a0` | `479e060da257124cd8e68caf1eb9fd3467e691393d5fd915074d113bcf04774c` | said yes (Q323, Q328, Q399) |
-| 7 | `DELETE-BEHIND-MORE` | `69849915b805` | `7e3c8443df4e670953b8b301d733e379957a01e70fab27b20e62436197bee9a4` | **question 1** |
-| 10 | `COVERAGE-TABLE-PLAIN-WORDS` | `fbdbb71145ed` | `238c372cb054bddf090b8bb8fd0b4b0674335db26f5736a7cf8f773300fe626c` | **question 2** |
-| 13 | `LIBRARY-VERSION-WHEN-TWO` | `f1368d609626` | `55df37e5b371ee7044ff43fe25f4f560a7eb81e53b3c2d67a06d16bc4dc090a9` | **question 3** |
+| # | Patch | Goes on | Tree after it | sha256 begins | The owner |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `CLASSES-BEFORE-REPAIRS-2` | the fourth set | `a79e6eebf731` | `5134aae40844` | yes (Q347) |
+| 2b | `MAINTENANCE-BOX` | patch 2 | `325ca0541f18` | `41ac4499631a` | yes (Q608) |
+| 5 | `ON-TRACK-NOTHING-DONE-5` (unchanged) | the fourth set, **without** `EV-1` | `6778d8d239a0` | `479e060da257` | yes (Q323, Q328, Q399) |
+| 5 | `ON-TRACK-NOTHING-DONE-5-AFTER-EV` | everything below, **with** `EV-1` | `3672dd7f463f` | `596490ad5a84` | the same change |
+| 7 | `DELETE-BEHIND-MORE` | the fourth set | `1ba1e79e36ba` | `8d1a2766a373` | yes (Q606) |
+| 10 | `COVERAGE-TABLE-PLAIN-WORDS` | the fourth set | `c5d354eb9721` | `ada78d781a56` | yes (Q607) |
+| 13 | `LIBRARY-VERSION-WHEN-TWO` | the fourth set | `f1368d609626` | `55df37e5b371` | left out |
+
+**2, 2b, 5, 7 and 10 without the level patches:** in that order, to tree `b240edf26ba5`.
+**With them:** `EV-1`, `EV-1-VITE`, `EV-2`, `ABOVE-LEVEL-NEEDS-COURSE-LEVEL`, 2, 2b, 7, 10 (tree `1e7cce385d34`), then `ON-TRACK-NOTHING-DONE-5-AFTER-EV`, to tree `3672dd7f463f`. `EV-1` and patch 5 change the same import line of the Students screen, so the first cut of 5 refuses there.
+
+**What changed after audit eight:** patches 2, 7 and 10 no longer say they wait for a yes. Patch 10 counts questions, not question families, with a test of three questions in one family; and it says the full rule for a finished standard.
 
 ### 2. Administration opens on classes
 
@@ -42,7 +49,18 @@ All are cut on the fourth set (tree `88e52fb3442d`). They join in either order, 
 | --- | --- |
 | ![](2026-12-27-administrator-small-patches/2-administration-before.jpg) | ![](2026-12-27-administrator-small-patches/2-administration-after.jpg) |
 
-The approved order, unchanged: classes and students, then the four repair boxes, then crash reporting. A crash that needs a look today still comes first on the page. The repair boxes are not folded away under "Maintenance": the owner did not say yes to that, so it is question 4.
+The approved order, unchanged: classes and students, then the four repair boxes, then crash reporting. A crash that needs a look today still comes first on the page.
+
+### 2b. The repair boxes are in one closed box, "Maintenance"
+
+| Closed, as the page opens | Opened |
+| --- | --- |
+| ![](2026-12-27-administrator-small-patches/maintenance-closed.jpg) | ![](2026-12-27-administrator-small-patches/maintenance-open.jpg) |
+
+- **What needs a person is said outside the closed box.** That covers a school with no classes, a step waiting in "Students' own assignment controls", a status that could not be read, and anything a check finds while the page is open. The other three boxes know nothing until someone presses their check, as today.
+- **Keyboard and screen reader:** it is a heading with a button that says it is closed or open. Enter and Space open and close it, and Tab passes over what is inside while it is closed. Checked at 1366, 820 and 390 wide, light and dark. No real screen reader was used.
+- **No new read,** and nothing inside the four boxes changed.
+- **Three browser checks open the box first,** so that they still read the four boxes: `privateControlsJourneys`, `accessibilityTeacherScreens` and `darkModeCertification`.
 
 ### 5. "On Track" only when the week is done
 
@@ -74,13 +92,6 @@ No word breaks in half, and no number changes. Every word is in the patch's note
 | ![](2026-12-27-administrator-small-patches/13-library-before.jpg) | ![](2026-12-27-administrator-small-patches/13-library-after.jpg) |
 
 Classic view only; the new view does this already. Another lane kept the classic view as it was on purpose, and it is to be replaced, so **I would leave this one out**.
-
-## Questions for the owner
-
-1. **"Permanently delete" behind "More…"**, with this line beside it: "Deleting erases the student's account and their work, and cannot be undone. To only take them out of a class or stop their sign-in, use Classes & rosters." Yes or no?
-2. **Path content coverage:** "Standards in this course" for "Wheel standards", "Finished" for "Production quality", "In progress" for "Candidate content", and the rest as pictured. Yes or no?
-3. **The classic Library shows "Content V2" only on a lesson with more than one version.** Yes or no?
-4. **Fold the repair boxes into one closed box titled "Maintenance"?** Not built. I recommend yes: they are one-off tools, and closed they cannot worry a visitor.
 
 ## What was checked
 
