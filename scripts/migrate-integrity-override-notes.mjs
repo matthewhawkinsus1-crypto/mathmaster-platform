@@ -37,6 +37,7 @@ import { createRequire } from 'node:module';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { currentTeacherList } from '../functions/shared/authorizationContext.mjs';
+import { DISTRICT_FIELD, storedDistrictOf } from '../functions/shared/districtTenancy.mjs';
 import {
   INTEGRITY_INCIDENT_COLLECTION,
   INTEGRITY_OVERRIDE_TEACHER_ONLY_FIELDS,
@@ -240,9 +241,10 @@ export const runIntegrityOverrideNoteMigration = async ({
     const gradeRef = db.collection(GRADES_COLLECTION).doc(studentId);
     // eslint-disable-next-line no-await-in-loop
     const outcome = await db.runTransaction(async (transaction) => {
-      const [fresh] = await transaction.getAll(gradeRef, { fieldMask: [...READ_FIELDS] });
+      const [fresh] = await transaction.getAll(gradeRef, { fieldMask: [...READ_FIELDS, DISTRICT_FIELD] });
       if (!fresh.exists) return 'missing';
       const gradeData = fresh.data() || {};
+      const rowDistrict = storedDistrictOf(gradeData);
       const plan = await planStudent({
         db, read: (refs) => transaction.getAll(...refs), studentId, gradeData, nowIso,
       });
@@ -255,7 +257,8 @@ export const runIntegrityOverrideNoteMigration = async ({
       // Teacher-only copy first, in the same transaction as the strip.
       plan.incidentWrites.forEach((write) => {
         const ref = db.collection(INTEGRITY_INCIDENT_COLLECTION).doc(write.incidentId);
-        if (write.op === 'create') transaction.create(ref, write.data);
+        // A new incident is its student's district's: the roster row's own, when it names one.
+        if (write.op === 'create') transaction.create(ref, rowDistrict === undefined ? write.data : { ...write.data, [DISTRICT_FIELD]: rowDistrict });
         else transaction.set(ref, write.data, { merge: true });
       });
       const updates = plan.assignments.flatMap(({ assignmentId, nextOverrides }) => [
