@@ -11,6 +11,7 @@ import {
   buildPlan, enforcementProblems, existenceProblems, normalizeEmail, planCounts, planProblems, readInput, receiptOf,
   recordProblems, switchProblems, unstampedFromReport, classShape, rosterShape, teacherShape, aliasShape, deploymentProblems,
 } from '../../scripts/lib/demoPeopleWriter.mjs';
+import { addingProblems } from '../../scripts/lib/demoPeopleAdding.mjs';
 import { DEMO_FIRST_NAMES, DEMO_LAST_NAMES } from '../../scripts/lib/demoPeopleNames.mjs';
 import { readDistrictProfileFile } from '../../scripts/lib/districtProfileFile.mjs';
 import { districtRecordWrites, writeDistrictRecord } from '../../scripts/lib/districtRecordWriter.mjs';
@@ -342,4 +343,61 @@ test('the command itself refuses and exits on guard 16 before it opens the datab
   assert.match(between, /\nif \(deployment\.length\) \{\n[^}]*process\.exit\(1\);\n\}\n/, 'a refusal from it ends the run, before anything opens');
   const decided = source.indexOf('const decision = decideBackend({ project, services: [\'firestore\'] });');
   assert.ok(decided > 0 && decided < call, 'the backend is decided first, from the project typed');
+});
+
+/* ---- adding people later (--add) ---- */
+
+const THERE = Object.freeze({
+  lastClass: 2, lastStudent: 900000004, undone: 0, held: { teachers: 2, students: 5 },
+  classes: [
+    { classId: `${DEMO_DISTRICT_ID}-class-1`, name: 'Demo Algebra I', period: '1', status: 'active', teacherOfRecord: `one@${DOMAIN}`, students: 3 },
+    { classId: `${DEMO_DISTRICT_ID}-class-2`, name: 'Demo Algebra II', period: '2', status: 'archived', teacherOfRecord: `two@${DOMAIN}`, students: 2 },
+  ],
+  teachers: { [`one@${DOMAIN}`]: { own: true, active: true, accessLevel: 'teacher' } },
+});
+const newClass = (overrides = {}) => ({ name: 'Demo Grade 8', course: 'grade8', courseLevel: 'standard', period: '3', teacher: `one@${DOMAIN}`, students: 2, ...overrides });
+const addPlanOf = ({ teachers = [`one@${DOMAIN}`], classes = [newClass()], there = THERE } = {}) => {
+  const read = readInput(JSON.stringify({ kind: INPUT_KIND, district: DEMO_DISTRICT_ID, teachers, classes }), { add: true });
+  assert.deepEqual(read.problems, []);
+  return buildPlan({ input: read.input, project: PROJECT, operatorEmail: 'operator@example.org', add: there });
+};
+
+test('--add numbers on from what is there, and plans nothing for a teacher or a class that is there', () => {
+  const plan = addPlanOf({ teachers: [`one@${DOMAIN}`, `three@${DOMAIN}`], classes: [newClass(), { addTo: `${DEMO_DISTRICT_ID}-class-1`, students: 1 }, newClass({ teacher: `three@${DOMAIN}`, period: '4' })] });
+  assert.deepEqual(planProblems(plan), []);
+  assert.deepEqual(plan.batches.map(({ classId }) => classId), [3, 1, 4].map((number) => `${DEMO_DISTRICT_ID}-class-${number}`));
+  assert.deepEqual(plan.studentIds, ['900000005', '900000006', '900000007', '900000008', '900000009']);
+  assert.deepEqual(planCounts(plan), { teachers: 1, classes: 2, students: 5, aliases: 5, auditEntries: 8, batches: 3, documents: 21 });
+  assert.deepEqual(plan.batches[1].docs.map(({ kind }) => kind), ['student', 'alias', 'audit'], 'a class that is there: its new student only');
+  const joined = plan.batches[1].docs[0].data;
+  assert.deepEqual([joined.classId, joined.classPeriod, joined.assignedTeacherEmail], [`${DEMO_DISTRICT_ID}-class-1`, '1', `one@${DOMAIN}`]);
+  // The names go on too: the sixth student is not the first one's namesake.
+  const names = (from) => from.batches.flatMap((batch) => batch.docs).filter(({ kind }) => kind === 'student').map(({ data }) => data.displayName);
+  assert.equal(new Set([...names(planOf()), ...names(plan)]).size, 10);
+  assert.notEqual(plan.fingerprint, addPlanOf({ there: { ...THERE, undone: 1 } }).fingerprint);
+});
+
+test('--add refuses what is not new, not there, stopped, another district\'s, or over the caps with those there counted', () => {
+  const problemsOf = (options) => planProblems(addPlanOf(options)).join(' ');
+  assert.match(problemsOf({ classes: [newClass({ name: ' demo algebra i ', period: '1' })] }), /is there already \("mathmaster-demo-class-1"\).*use addTo/);
+  assert.match(problemsOf({ teachers: [], classes: [{ addTo: 'c-elsewhere', students: 1 }] }), /"c-elsewhere" is not a class of the demo district/);
+  assert.match(problemsOf({ teachers: [], classes: [{ addTo: `${DEMO_DISTRICT_ID}-class-2`, students: 1 }] }), /"archived", not active/);
+  assert.match(problemsOf({ teachers: [], classes: [{ addTo: `${DEMO_DISTRICT_ID}-class-1`, students: 98 }] }), /would have 101 students: at most 100 a class/);
+  assert.match(problemsOf({ teachers: [], classes: [1, 1].map((students) => ({ addTo: `${DEMO_DISTRICT_ID}-class-1`, students })) }), /is there twice/);
+  assert.match(problemsOf({ teachers: [`one@${DOMAIN}`, `idle@${DOMAIN}`] }), /teachers\[1\] has no new class/);
+  const staff = (record) => ({ ...THERE, teachers: { [`one@${DOMAIN}`]: { own: true, active: true, accessLevel: 'teacher', ...record } } });
+  assert.match(problemsOf({ there: staff({ own: false }) }), /not the demo district's/);
+  assert.match(problemsOf({ there: staff({ active: false }) }), /not as an active teacher/);
+  assert.match(problemsOf({ there: { ...THERE, classes: [] } }), /holds no class yet/);
+  assert.match(problemsOf({ there: { ...THERE, held: { teachers: 2, students: 199 } } }), /201 students: at most 200, those there included/);
+  assert.match(problemsOf({ there: { ...THERE, held: { teachers: 10, students: 5 }, teachers: {} } }), /11 teachers: at most 10/);
+  assert.match(problemsOf({ there: { ...THERE, lastStudent: DEMO_STUDENT_ID_RANGE.last } }), /outside the made-up block/);
+  assert.match(addingProblems({ input: { teachers: [], classes: [] }, facts: THERE, limits: DEMO_LIMITS }).join(' '), /names no class/);
+});
+
+test('addTo and --add belong together: the first run takes no addTo, --add takes no firstStudentId', () => {
+  const adding = { kind: INPUT_KIND, district: DEMO_DISTRICT_ID, teachers: [], classes: [{ addTo: `${DEMO_DISTRICT_ID}-class-1`, students: 1 }] };
+  assert.match(readInput(JSON.stringify(adding)).problems.join(' '), /unknown field "addTo"/);
+  assert.match(readInput(JSON.stringify({ ...adding, firstStudentId: '900000100' }), { add: true }).problems.join(' '), /Unknown field "firstStudentId"/);
+  assert.match(readInput(JSON.stringify({ ...adding, classes: [{ addTo: 'a/b', students: 0, name: 'x' }] }), { add: true }).problems.join(' '), /only addTo and students, not "name".*must be a class id.*whole number/);
 });

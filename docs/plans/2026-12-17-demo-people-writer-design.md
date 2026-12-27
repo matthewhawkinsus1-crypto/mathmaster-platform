@@ -114,6 +114,8 @@ Each guard says what it refuses and where the same guard already exists.
 
 There is no undo of its own. That keeps the tool from having a delete path, which would need its own audit. What it wrote is removed by tools that already exist.
 
+**Since 27 December 2026 (needs its own audit):** `--add` adds people later, and a separate tool, `scripts/undo-demo-people.mjs`, takes one such run back while nobody has used it. This writer still has no delete path. A first run is still taken back only with the whole district. See `docs/plans/2026-12-26-demo-district-rehearsal.md`, gap 6.
+
 | What it wrote | Removed by | What that needs |
 |---|---|---|
 | Students' rows, aliases, and everything a trainee made as a student (work, sign-ins, the PIN they chose, Live Challenge records) | **Corrected 2026-12-22:** the district's data purge, with the staff records and classes (the next row). `scripts/purge-students.mjs` refuses `mathmaster-demo`, which is not in the program's own list | No managed export: the district's own export is the copy |

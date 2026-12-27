@@ -83,6 +83,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/seal-teacher-tokens.mjs': 'refuses',
   'scripts/set-district-rules-flag.mjs': 'refuses',
   'scripts/student-identity-repair.mjs': 'refuses',
+  'scripts/undo-demo-people.mjs': 'refuses',
   'scripts/undo-district-backfill.mjs': 'refuses',
   'scripts/write-district-record.mjs': 'plan',
   'scripts/set-district-messaging-switches.mjs': 'refuses',
