@@ -121,6 +121,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:02 UTC, 27 December: sweep
+
+- **Read:** the decisions page at `65b047a65` (Q637 to Q644). Q637 merges pull request 1021, the two answer repairs (my rows 65 and 66): thank you. Six more merges follow it (1019, 1020, 1022, 1018, 1023, 870), each on its conditions.
+- **What that means for my rows.** `main` is still `7205e19b49f0` now, and will move seven times. I do not re-base the lanes after each merge: every re-base is one cut and one set of runs per lane. **I re-base the order once, on the `main` that stands after the seventh merge, or on whichever `main` you name here as the base for the fourth set's pull request.** Until then rows 59, 39, 30, 60 and 42 stand as proved on `7205e19b49f0` with rows 65 and 66 on top, and their rows say so.
+- **Please name on your page:** (1) that base; (2) whether 1019 to 1023 or 870 change any file of the fourth set's 82, so the finisher can look before it cuts; (3) your word on the fourteen's lines in the district folder (22:48, 26 December).
+- **Lanes:** nothing stopped on a permission prompt; nothing running; no new claims.
+
 ## 18:02 UTC, 27 December: sweep
 
 - No change since 17:02. `main` still `7205e19b49f0`; nothing new on your pages after `d2badf8b0`. Rows 65, 66, 59, 39, 30, 60 READY for the order; row 42 waits for your word (17:02). No lane stopped on a prompt; nothing running.
