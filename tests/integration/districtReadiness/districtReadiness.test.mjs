@@ -156,11 +156,11 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
-  // 12: of the two student records, the one in no class. Release R2 ships requestDistrictFromAccount on, so the line
-  // is not ready with no --expect (before R2 it was noted, while the switch was not to go on: tests/platform holds that).
+  // 12: of the two student records, the one in no class. Noted while one district is known, R2's switches on or not:
+  // the server takes it as in that district. Not ready before knownDistrictsFromRecords, which makes a second one known.
   // The connection check is in no class too, and is not counted: it is no student.
-  assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['not ready', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
-  assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
+  assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['noted', '1 student record is in no class. Only one district is known, so they are taken as in it; as soon as a second is known they are refused, so none may be left before it is made']);
+  assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'knownDistrictsFromRecords=true']).report)['grades in no class'].status, 'not ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
   // 19: of the six student records, the three in this district's classes not naming their class's teacher, one of each
   // reason, counts only; not ready since release R2 (issueDistrictClaim and requestDistrictFromAccount on). The one in
@@ -170,9 +170,8 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.ok(text.stdout.includes(`NOT READY 19. ${LINE_19}: ${LINE_19_WHY}\n`), text.stdout);
   // Another district's report does not count this district's rows (none of its classes, and no class without a district holds a row).
   assert.deepEqual([byTopic(json(['--profile', FIXTURE, '--project', PROJECT]).report)[LINE_19].status], ['ready']);
-  // Four since release R2 (lines 12 and 19 above); two before it.
-  assert.match(text.stdout, /^NOT READY 12\. grades in no class: 1 student record is in no class: /m);
-  assert.match(text.stdout, /NOT READY: 4 lines not ready\.\n$/);
+  // Three since release R2 (line 19 above); two before it.
+  assert.match(text.stdout, /NOT READY: 3 lines not ready\.\n$/);
   assertNoPerson(text.stdout + text.stderr);
   assertNoPerson(JSON.stringify(report));
 
@@ -180,9 +179,9 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   const expected = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=true', '--expect', 'enforced=false']);
   assert.equal(expected.status, 1);
   const judged = byTopic(expected.report);
-  // Since release R2, issueDistrictClaim is on in this checkout: its line is met, and line 12 is not ready (above).
+  // Since release R2, issueDistrictClaim is on in this checkout: its line is met.
   assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
-    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', LINE_19]);
+    ['backfill classes', 'settings copy', 'accounts: staff', LINE_19]);
   assert.deepEqual([judged['switch issueDistrictClaim (this checkout)'].status, judged['switch issueDistrictClaim (this checkout)'].why], ['ready', 'on in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
   // Expected off, it is not met: on in this checkout since release R2.
   assert.match(run(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=false']).stdout, /^NOT READY 5\. switch issueDistrictClaim \(this checkout\): on in this checkout's code, expected off\. This is the code in this checkout, NOT what is deployed\.$/m);

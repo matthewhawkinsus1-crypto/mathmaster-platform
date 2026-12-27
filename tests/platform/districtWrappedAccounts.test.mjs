@@ -434,6 +434,16 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
     'resolveSignedInRole resolve, root administrator': ['sign-in accounts', 'touches'],
     'resolveSignedInRole resolve, the student, signed in': ['answer', 'requests', 'touches'],
     'resolveSignedInRole, the teacher': ['sign-in accounts', 'requests'],
+    // The sign-in list, the class codes and the administrators' log ask by the caller's district as listClasses does
+    // (Q40): the records here carry none, and a caller whose label is unknown is refused.
+    'listSignInAccess access, teacher': ['answer'],
+    'listSignInAccess access, teacher, this district': ['answer'],
+    'listSignInAccess access, teacher, unknown district': ['answer', 'touches'],
+    'listSignInAccess access, root administrator': ['answer'],
+    'listSignInAccess access, root administrator, unknown district': ['answer', 'touches'],
+    'listClassJoinCodes codes, teacher, unknown district': ['answer', 'touches'],
+    'listClassJoinCodes codes, root administrator, unknown district': ['answer', 'touches'],
+    'listAdminAuditLog recent, root administrator, unknown district': ['answer', 'requests', 'touches'],
     'listClasses all, teacher': ['answer'],
     'listClasses all, teacher, unknown district': ['answer', 'touches'],
     'listClasses all, teacher, this district': ['answer'],
@@ -558,6 +568,24 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
   assert.deepEqual(listedNow, listedBefore, 'a stamped class: listed as before');
   assert.deepEqual(listedNow.answered.classes.map(({ classId }) => classId), ['c1']);
 
+  // The sign-in list, the class codes and the administrators' log, the same way: every record stamped, each answers
+  // as before; the records here carry none, so every student is still listed, and no class (a class list is asked by district).
+  const accessLists = differing.filter((where) => /^(listSignInAccess|listClassJoinCodes|listAdminAuditLog) /.test(where) && !STUDENT_REFUSED_AT_THE_WRAPPER.includes(where));
+  assert.equal(accessLists.length, 8);
+  accessLists.filter(isUnknownDistrictCase).forEach((where) => assert.equal(unknownDistrictCasesAsShipped()[where], REFUSED_WROTE_NOTHING, where));
+  accessLists.filter((where) => !isUnknownDistrictCase(where)).forEach((where) => {
+    const { shipped, before } = AS_SHIPPED_RUNS.get(where);
+    assert.deepEqual(shipped.outcome.answered, { ...before.outcome.answered, classes: [] }, where);
+  });
+  const allStamped = Object.fromEntries(Object.entries(BASE).map(([docPath, data]) => [docPath, { ...data, [DISTRICT_FIELD]: CURRENT }]));
+  for (const [name, auth] of [['listSignInAccess', CALLERS.teacher], ['listSignInAccess', CALLERS['root administrator']], ['listClassJoinCodes', CALLERS.teacher], ['listAdminAuditLog', CALLERS['root administrator']]]) {
+    const request = { data: {}, auth, rawRequest: { headers: {} } };
+    // eslint-disable-next-line no-await-in-loop
+    const [before, now] = [await beforeRun(name, request, { makeDb: at(allStamped) }), await runAsShipped(ACCOUNTS, name, request, { makeDb: at(allStamped) })];
+    assert.ok(before.outcome.answered, `${name} answers`);
+    assert.deepEqual(now.outcome, before.outcome, `${name}, every record stamped: as before`);
+  }
+
   // A caller with a district the platform does not have: the class list is now refused with the district's
   // refusal, writing nothing (before, it listed every class). The root administrator's migration is refused with
   // the district's refusal up front (#839, refuseUnissuedDistrict), reading, recording and logging nothing: the one
@@ -584,5 +612,5 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
     }, where);
   });
   // Nothing else differs.
-  assert.equal(signIns.length + 2 + STUDENT_REFUSED_AT_THE_WRAPPER.length + 4 + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
+  assert.equal(signIns.length + 2 + STUDENT_REFUSED_AT_THE_WRAPPER.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
 });

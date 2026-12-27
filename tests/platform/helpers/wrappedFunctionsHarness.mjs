@@ -159,6 +159,8 @@ const loadedWith = new WeakMap();
 // lines (if it ever wrote one) are seen and compared too.
 for (const file of SHARED) delete Module._cache[file];
 const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest.js'), { wrapped: true });
+// The same instance the wrapper above loaded: its reader of a named record's district.
+const administratorDistrict = requireWithStandIns(path.join(functionsRoot, 'lib/administratorDistrict.js'), { wrapped: true });
 
 /** Loads functions/<file> as written, wrapped or not (options: requireWithStandIns). Returns its exports. */
 export function loadFunctionsModule(file, { wrapped, realFieldValue = false, standIns = {} }) {
@@ -315,6 +317,8 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
         if (!user || user.disabled) return null;
         return typeof user.email === 'string' && user.email.trim() !== '' ? user.email : null;
       }),
+      // The records an administrator's request names, each for its district alone (functions/lib/administratorDistrict.js).
+      administratorDistrict.standInDistrictsReaderForTest(async (places) => places.map((place) => peekAt(state.db, place)?.district)),
     ];
     restoreWrapperReaders = () => restoreReaders.reverse().forEach((restoreReader) => restoreReader());
     // The database as the function finds it, to tell whether it wrote anything.

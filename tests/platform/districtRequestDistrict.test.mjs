@@ -27,7 +27,7 @@ import { CALLERS, CURRENT, TEACHER, UNKNOWN, studentAccount } from './helpers/wr
 
 const require = createRequire(import.meta.url);
 const {
-  ACCOUNT_RECORD_CACHE_LIMIT, STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_ROSTER_DISAGREES, accountRecordsKeptForTest, standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict,
+  ACCOUNT_RECORD_CACHE_LIMIT, STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_IN_NO_CLASS, STUDENT_ROSTER_DISAGREES, accountRecordsKeptForTest, standInAccountRecordReaderForTest, standInActiveRecordIdsForTest, standInRecordAnchorReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict,
 } = require('../../functions/lib/districtRequest.js');
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
 
@@ -152,6 +152,7 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record 
     // (a class taught by another than the row names gives no district: studentDistrictFromClass.test.mjs).
     'grades/1001': { classId: 'class-1001', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: CURRENT },
     'grades/1002': { [DISTRICT_FIELD]: CURRENT },
+    'grades/1005': { [DISTRICT_FIELD]: CURRENT },
     'grades/1003': { classId: 'class-1001', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: 'district-elsewhere' },
     'grades/1004': { classId: 'class-unstamped', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: CURRENT },
   };
@@ -171,13 +172,19 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record 
     assert.deepEqual((await insideCallable(studentAccount('1001'))).asked, { district: CURRENT });
     assert.ok(reader.reads.includes('grades/1001'), 'a student: their roster record');
     assert.deepEqual(classes.reads, ['classes/class-1001'], 'and its class');
-    // A student in no class, a row naming another district than its class, a class naming none: in no district.
+    // A student in no class: in the one known district (the integrator's ruling of 2026-12-27).
+    const restoreOne = standInActiveRecordIdsForTest(async () => [CURRENT]);
+    try { assert.deepEqual((await insideCallable(studentAccount('1002'))).asked, { district: CURRENT }); } finally { restoreOne(); }
+    // Once a second district is active, a student in no class; and always a row naming another district than its
+    // class, or a class naming none: in no district.
     // Refused by the wrapper itself, in studentRecordFromClass's words, before the handler runs (audit four).
-    for (const [studentId, words] of [['1002', STUDENT_CLASS_HAS_NO_DISTRICT], ['1003', STUDENT_ROSTER_DISAGREES], ['1004', STUDENT_CLASS_HAS_NO_DISTRICT]]) {
+    const restoreTwo = standInActiveRecordIdsForTest(async () => [CURRENT, 'district-elsewhere']);
+    for (const [studentId, words] of [['1005', STUDENT_IN_NO_CLASS], ['1003', STUDENT_ROSTER_DISAGREES], ['1004', STUDENT_CLASS_HAS_NO_DISTRICT]]) {
       // eslint-disable-next-line no-await-in-loop
       const refused = await insideCallable(studentAccount(studentId)).then(() => null, (error) => `${error.code}: ${error.message}`);
       assert.equal(refused, `permission-denied: ${words}`, studentId);
     }
+    restoreTwo();
     assert.deepEqual((await insideCallable(CALLERS['teacher, unknown district'])).asked, { refused: 'permission-denied: This account is not assigned to a district.' });
     assert.deepEqual((await insideCallable(null)).asked, { district: CURRENT }, 'before sign-in: as today');
   })).finally(restoreClasses);

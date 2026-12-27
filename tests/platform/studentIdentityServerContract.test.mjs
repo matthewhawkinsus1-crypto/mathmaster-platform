@@ -41,7 +41,9 @@ const HISTORY_FIELDS = [
 
 test('the teacher roster projection is the shared field list and the shared row builder', () => {
   const roster = callable('listSignInAccess');
-  assert.match(roster, /db\.collection\("grades"\)\.select\(\.\.\.identity\.TEACHER_ROSTER_SELECT_FIELDS\)\.get\(\)/);
+  // The shared list and, only once districts are kept apart, the one field that says whose the record is.
+  assert.match(roster, /db\.collection\("grades"\)\.select\(\.\.\.identity\.TEACHER_ROSTER_SELECT_FIELDS, \.\.\.districtField\)\.get\(\)/);
+  assert.ok(roster.includes('const districtField = inAnotherDistrict.active ? ["district"] : [];'));
   assert.match(roster, /identity\.buildTeacherRosterSummaryRow\(rosterDoc\.id,/);
   assert.match(roster, /\.sort\(identity\.compareStudentIdentities\)/);
   assert.match(roster, /const identity = await studentIdentity\(\);/);
