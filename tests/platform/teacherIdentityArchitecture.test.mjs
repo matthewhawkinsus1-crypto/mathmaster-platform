@@ -139,9 +139,9 @@ const HISTORY_FIELDS = Object.freeze([
 
 test('Test F: listSignInAccess selects exactly the shared roster fields — every name source, no history', () => {
   const callable = topLevelDeclaration(SERVER, 'exports.listSignInAccess');
-  const gradesReads = callable.match(/collection\("grades"\)/g) || [];
+  const gradesReads = callable.match(/(?:collection|ofDistrict)\("grades"\)/g) || [];
   assert.equal(gradesReads.length, 1, 'listSignInAccess reads the grades collection once');
-  const select = callable.match(/collection\("grades"\)\.select\(([^)]*)\)\.get\(\)/);
+  const select = callable.match(/ofDistrict\("grades"\)\.select\(([^)]*)\)\.get\(\)/);
   assert.ok(select, 'the grades read must be a projection');
   assert.equal(select[1].replace(/\s+/g, '').replace(/,$/, ''), '...identity.TEACHER_ROSTER_SELECT_FIELDS');
   assert.doesNotMatch(callable, /\.getAll\(|\.doc\([^)]*\)\.get\(\)/, 'no per-student document reads in the roster callable');

@@ -114,12 +114,12 @@ test('compact roster callable explicitly excludes attempt history fields', () =>
   );
   const projection = between(
     callable,
-    'db.collection("grades").select(',
+    'ofDistrict("grades").select(',
     ').get(),',
     'compact grades projection',
   );
   // Exactly the shared list: nothing added beside it, nothing listed locally.
-  const spread = projection.match(/^db\.collection\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS,?\s*$/);
+  const spread = projection.match(/^ofDistrict\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS,?\s*$/);
   assert.ok(spread, 'listSignInAccess must select exactly ...TEACHER_ROSTER_SELECT_FIELDS and nothing else');
   assert.match(callable, new RegExp(`const ${spread[1]} = await studentIdentity\\(\\);`));
   assert.match(functions, /studentIdentityModule = await import\("\.\/shared\/studentIdentity\.mjs"\)/);

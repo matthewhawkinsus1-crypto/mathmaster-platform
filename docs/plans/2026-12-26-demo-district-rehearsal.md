@@ -156,3 +156,10 @@ The times are my estimates.
 - **Uploading a lesson file through the teacher's screens,** a phone or tablet, the new teacher view, and a Live Challenge played on screen. The game was played through its callables.
 - **Two demo groups at once,** or more than 3 students in a game.
 - `listClassTechniqueStages`, which is switched off.
+
+## Checks on this branch
+
+- Rehearsal 12 of 12. Sweep passed twice with the same result. Browser journey passed for a demo student and both teachers.
+- All 498 rules tests pass. The existing callable isolation suite passes with its recorded results unchanged.
+- The whole platform suite ran in six parts. Eight tests failed because they pinned the old text of the roster read in `listSignInAccess` (patch 2). They now pin the new text, as strictly as before, and pass.
+- One failure is left, `testsAffected.test.mjs`. It fails the same way on plain `main` in this copy, which holds only part of the history.
