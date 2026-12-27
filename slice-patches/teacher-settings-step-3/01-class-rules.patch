@@ -1564,7 +1564,7 @@ index ed32989e8e3c8d236ba32c26dccdc43ed98ba5df..1b7d080360e797e5b85fab42f49d00db
    }
 diff --git a/tests/integration/classRules.test.mjs b/tests/integration/classRules.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7b48eed609aad4dbaf112deb9f7997c4f1c4072f
+index 0000000000000000000000000000000000000000..3c28d5b7899520240233b4d75f67f3846c511c95
 --- /dev/null
 +++ b/tests/integration/classRules.test.mjs
 @@ -0,0 +1,100 @@
@@ -1611,7 +1611,7 @@ index 0000000000000000000000000000000000000000..7b48eed609aad4dbaf112deb9f7997c4
 +    // eslint-disable-next-line no-await-in-loop
 +    const found = await db.collection(name).get();
 +    // eslint-disable-next-line no-await-in-loop
-+    await Promise.all(found.docs.filter((doc) => doc.id.includes(P) || String(doc.data()?.studentId || '').startsWith(P)).map((doc) => doc.ref.delete()));
++    await Promise.all(found.docs.filter((doc) => doc.id.startsWith(P) || String(doc.data()?.studentId || '').startsWith(P)).map((doc) => doc.ref.delete()));
 +  }
 +  await Promise.all([STUDENT, MATE].map((id) => db.recursiveDelete(db.collection('grades').doc(id))));
 +};

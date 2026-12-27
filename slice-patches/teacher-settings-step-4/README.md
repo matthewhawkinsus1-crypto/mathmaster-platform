@@ -5,7 +5,7 @@ The page: `docs/handoffs/lanes/teacher-settings-step-4.md`. Everything is behind
 | Patch | sha256 | Tree |
 |---|---|---|
 | (the base: step 2's end tree) | | `9ca5d69e4a7290eaa1d0f6a611a90d666bfd05ee` |
-| `01-late-points.patch` | `e692ff52b7a7ca4ac77c75c29b7149102547a4ee5f5483225adef3d042ce988d` | `bfa99a2d91a7fb3be43a8a7bb68159115e2b58e5` |
+| `01-late-points.patch` | `c4786529bb61df8d053778cbe801aabfbc8e630e60c96108cbbb4b11b5f495b3` | `c2d0bcfa9c402da6a84a5dea2f4d191ac6a74740` |
 
 ## Before the switch is turned on
 
@@ -23,7 +23,7 @@ Cut again after audit nine: a class's students are found by the one filter the p
 | Check | Result |
 |---|---|
 | Related unit tests and every guard, on this tree | 622 pass, 0 fail |
-| Full platform suite, and emulator groups | the one full suite and the emulator groups ran on step 3's end tree, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
+| Full platform suite, and emulator groups | the emulator groups ran on step 3's tree; the one full suite is still running there, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
 | Late points against the real server functions | 6 of 6 |
 | Browser walk, switched on: laptop and phone, axe and sideways scroll | 28 of 28, 37 seconds |
 | Broken on purpose | 20 of 20 caught |

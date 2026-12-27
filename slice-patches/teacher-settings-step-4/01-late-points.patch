@@ -1830,7 +1830,7 @@ index 0000000000000000000000000000000000000000..b48b3d83d284e7f641bc7878123d7a27
 +process.exit(findings.length ? 1 : 0);
 diff --git a/tests/integration/latePoints.test.mjs b/tests/integration/latePoints.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a506c93b479bd5df67dfc539532e38fdb359585f
+index 0000000000000000000000000000000000000000..7f6303eed8ab3050bd3a03a7842a0d081bf5c9f2
 --- /dev/null
 +++ b/tests/integration/latePoints.test.mjs
 @@ -0,0 +1,161 @@
@@ -1892,7 +1892,7 @@ index 0000000000000000000000000000000000000000..a506c93b479bd5df67dfc539532e38fd
 +    // eslint-disable-next-line no-await-in-loop
 +    const found = await db.collection(name).get();
 +    // eslint-disable-next-line no-await-in-loop
-+    await Promise.all(found.docs.filter((doc) => doc.id.includes(P) || String(doc.data()?.studentId || '').startsWith(P)).map((doc) => doc.ref.delete()));
++    await Promise.all(found.docs.filter((doc) => doc.id.startsWith(P) || String(doc.data()?.studentId || '').startsWith(P)).map((doc) => doc.ref.delete()));
 +  }
 +  await Promise.all([STUDENT, MATE].map((id) => db.recursiveDelete(db.collection('grades').doc(id))));
 +};

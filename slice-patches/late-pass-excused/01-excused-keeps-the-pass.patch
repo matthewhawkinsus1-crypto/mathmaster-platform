@@ -23,19 +23,21 @@ index 2d042f1641e43c7f8eb1c5fa857136c2df6ec818..bbd592be4072b412237dbd9b702d986c
  ]
 diff --git a/docs/plans/switch-ledger/notes/late-pass-excused.md b/docs/plans/switch-ledger/notes/late-pass-excused.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..898ce76238a1f5a43cf2814592331d5b6b84f2bc
+index 0000000000000000000000000000000000000000..9c43d3d20154506fdb3041ccc5a4e430f8936681
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/late-pass-excused.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,11 @@
 +# An excused student keeps their Late Pass
 +
-+Box **d**: a fix with no switch. It waits for the owner's yes.
++Box **d**: a fix with no switch. Held back: it is not being asked for now (see the end).
 +
-+**Today** a student the teacher excused from a lesson can still use a Late Pass on it once it has closed. The lesson counts for nothing, so the pass is spent for nothing. My Rewards already leaves an excused lesson off its list; this closes the other way in.
++**Today** a student the teacher excused from a lesson can still use a Late Pass on it once it has closed. On the student's own Grades page the lesson counts for nothing. The grade sent to TEAMS is still sent, and a pass can still raise it. My Rewards already leaves an excused lesson off its list; this closes the other way in.
 +
-+**With it** the server refuses before a pass is spent: "Your teacher excused you from this, so you do not need a pass." Nothing already used changes, and no grade does.
++**With it** the server refuses before a pass is spent: "Your teacher excused you from this, so you do not need a pass." No stored grade moves, but a student who could have raised that TEAMS grade with a pass no longer can.
 +
 +Held by `tests/platform/latePassStore.test.mjs` ("every refusal the server can see spends nothing and writes nothing").
++
++**Why it is held back.** No screen in the app excuses a student from a whole lesson today. When one is built, one rule has to cover the pass, the student's Grades page and every export together.
 diff --git a/functions/shared/latePass.mjs b/functions/shared/latePass.mjs
 index 32793e32bc131dc83b6775bac2d138b393edd02c..07a0f5500e7d0a7594f90c91574acd54647e8f80 100644
 --- a/functions/shared/latePass.mjs

@@ -4,8 +4,8 @@ The page: `docs/handoffs/lanes/teacher-settings-step-5.md`. Everything is behind
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: step 4's end tree) | | `bfa99a2d91a7fb3be43a8a7bb68159115e2b58e5` |
-| `01-late-pass-choices.patch` | `052e36dfafe97a5542b23bf9f52c69f1019ba1d9047ee76cdc0c9c2c45cafe9b` | `ea2623a6370dd5b847615df0d17165eed34b97ed` |
+| (the base: step 4's end tree) | | `c2d0bcfa9c402da6a84a5dea2f4d191ac6a74740` |
+| `01-late-pass-choices.patch` | `052e36dfafe97a5542b23bf9f52c69f1019ba1d9047ee76cdc0c9c2c45cafe9b` | `908052f9a998e28588dfb25862164668aa331b55` |
 
 ## Before the switch is turned on
 
@@ -21,7 +21,7 @@ Cut again after audit nine: each section keeps the best date any pass gave it, w
 | Check | Result |
 |---|---|
 | Related unit tests and every guard, on this tree | 639 pass, 0 fail |
-| Full platform suite, and emulator groups | the one full suite and the emulator groups ran on step 3's end tree, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
+| Full platform suite, and emulator groups | the emulator groups ran on step 3's tree; the one full suite is still running there, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
 | Browser walk, switched on: laptop and phone, axe and sideways scroll | 22 of 22, 20 seconds |
 | Switch ledger; lint | 0; no error |
 | Build, switch off | byte for byte step 4's, 779 files |

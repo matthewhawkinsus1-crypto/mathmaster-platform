@@ -4,9 +4,9 @@ The page: `docs/handoffs/lanes/own-class-choices.md`. Part 01 is behind `OWN_CLA
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: step 5's end tree) | | `ea2623a6370dd5b847615df0d17165eed34b97ed` |
-| `01-own-class-choices.patch` | `8ce074199ff4717efe9026e09b27cacec3ec04f2baef4f641c2ca1e2138ec72b` | `49605d1ee1a3e5384dd02386c108aa9e18c97015` |
-| `02-own-class-choices-rules.patch` | `a8cc8b198d9ad78584a9de4d308227faf6cf3dc25c63792d313c72c6364b7e0e` | `9c1a09e4cd345b76dfd2abd340b6a56da7607d4e` |
+| (the base: step 5's end tree) | | `908052f9a998e28588dfb25862164668aa331b55` |
+| `01-own-class-choices.patch` | `8ce074199ff4717efe9026e09b27cacec3ec04f2baef4f641c2ca1e2138ec72b` | `b66ceff8a92af0dd1d5c8ccd13d975f4b1bf22e3` |
+| `02-own-class-choices-rules.patch` | `a8cc8b198d9ad78584a9de4d308227faf6cf3dc25c63792d313c72c6364b7e0e` | `1b76d3727cf2f5fd5708f37f6abcf45a8bd0effc` |
 
 ## The order matters
 
@@ -21,7 +21,7 @@ The code is what audit nine took; this cut puts it on the new steps 4 and 5.
 | Check | Result |
 |---|---|
 | Related unit tests and every guard, on part 01's tree | 645 pass, 0 fail |
-| Full platform suite, and emulator groups, part 01 | the one full suite and the emulator groups ran on step 3's end tree, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
+| Full platform suite, and emulator groups, part 01 | the emulator groups ran on step 3's tree; the one full suite is still running there, which holds all of this (`slice-patches/teacher-settings-step-3/README.md`) |
 | Emulator: rules, with part 02 | 497 pass, 0 fail |
 | Browser walk, switched on: laptop and phone | 8 of 8, 11 seconds |
 | Switch ledger; lint | 0; no error |
