@@ -1,6 +1,6 @@
 # Readiness line 6: a sign-in account with no record to read
 
-**Not part of R2. For before the rules' switch goes on.** Made on the rules lane's join, `3e95be0f4b3d`. Not yet audited.
+**Not part of R2. For before the rules' switch goes on.** Made on the rules lane's join, `3e95be0f4b3d`. Audit ten: TAKE.
 
 | File | sha256 |
 |---|---|
@@ -10,7 +10,7 @@
 
 An account can have a role, no district label, and no record to take one from: for a student, no roster row; for a teacher, no staff record. Nothing gives such an account a label, so the rules refuse it everything once their switch is on. Line 6 counted it and still said READY.
 
-Found in rehearsal with a made-up student. Whether real accounts are in this state is not known.
+Found in rehearsal with a made-up student. Real ones are possible: an earlier purge left 27 accounts with no roster row (audit ten). Any of them with a student's role, no label and not disabled will be counted, and makes line 6 NOT READY.
 
 ## What it does
 
@@ -25,6 +25,14 @@ Without the expectation the line is NOTED, as it is for an account that lacks th
 **The tool for the rules' switch** (`set-district-rules-flag.mjs`) reads line 6. It now also refuses an older report that says READY beside such an account.
 
 The label tool's dry run prints two more counts: `noRecordDisabled` and `recordNamesNone`. What it writes is unchanged.
+
+## Finding the account it counts
+
+The line gives a count only. The label tool's report (`scripts/backfill-district-claims.mjs --execute`) lists each account it left by its account id, with "Its own record was not found." Before that run, for a student: `scripts/count-leftover-accounts.mjs` finds accounts with no roster row and can write their ids to a private file.
+
+## One exception to its words
+
+"Nothing can label an account with no record" does not hold for the root administrator: their own sign-in does (audit ten, from reading). If they are the one counted, they sign in once.
 
 ## What it does not cover
 
