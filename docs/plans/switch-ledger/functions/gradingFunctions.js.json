@@ -35,6 +35,7 @@
 {"key":"50a7bcf8484744dc","at":"+3686,14","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 {"key":"53ff33fd0cfbe71b","at":"+752,22","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
 {"key":"54d311903bd8a5dc","at":"+1513","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
+{"key":"55b73262bd64d930","at":"+607","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
 {"key":"56651d05c29be048","at":"+2230","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
 {"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
 {"key":"664706b5d6f9ece9","at":"+1288,4","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},

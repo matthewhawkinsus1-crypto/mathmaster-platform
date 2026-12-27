@@ -9,4 +9,7 @@ design `docs/plans/2026-12-22-scheduled-run-record-design.md`).
   and `runIsOff` does nothing.
 - **(b)** Two `.catch` handlers became blocks so a swallowed failure can be
   counted; what they log and return is unchanged.
+- **(b)** The counts audit seven asked for. `retryPendingLiveChallengeAchievementJobs`
+  and `runLiveChallengeFinalizationEffects` now have their results kept in a
+  name so they can be counted; nothing else reads it.
 - **(c)** The imports.
