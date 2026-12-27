@@ -1,0 +1,717 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 8c26d8ecce7049d321e1b085fe3918f0c9127414..a814bae360ea483db3e1375bda3503fac9402979 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -466,6 +466,16 @@ jobs:
+           npx vite --config tests/browser/teacherWorkflow/latePassChoices.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort >/tmp/late-pass-choices-harness.log 2>&1 &
+           for i in {1..120}; do curl -fsS http://127.0.0.1:5296/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+           node tests/browser/teacherWorkflow/latePassChoicesJourneys.mjs || { cat /tmp/late-pass-choices-harness.log; exit 1; }
++      # Its switch is off in the app too.
++      - name: Only a class's own teacher changes its Path, pacing and skills, switched on
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5297
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/ownClassChoices.vite.config.mjs --host 127.0.0.1 --port 5297 --strictPort >/tmp/own-class-choices-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5297/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
++          node tests/browser/teacherWorkflow/ownClassChoicesJourneys.mjs || { cat /tmp/own-class-choices-harness.log; exit 1; }
+       - name: Held Recovery — a question MathMaster could not grade
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/handoffs/lanes/own-class-choices.md b/docs/handoffs/lanes/own-class-choices.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a1b03277e2e0780330a1797b6e34ce1accc3754
+--- /dev/null
++++ b/docs/handoffs/lanes/own-class-choices.md
+@@ -0,0 +1,38 @@
++# Lane: only a class's own teacher changes its Path, pacing and skills
++
++Branch `claude/lane-teacher-settings-step-1`. The owner's yes to build it: Q587 (T15), 26 December 2026. Two parts, sent apart. **Turning it on is its own question.**
++
++**Today** the three are shared documents that hold every class (`settings/classPacing`, `weeklyPathGoals`, `skillOverrides`). A teacher's browser writes the whole document, so any teacher can change any class, and a page left open puts back what a colleague has just changed.
++
++**Part 1, behind `OWN_CLASS_CHOICES`, off.** A save goes to the server (`teachingSettings`, action `classChoice`; `functions/shared/classChoicesStore.mjs`), which checks the class's teacher of record and changes only that class, in one transaction. Every screen and server job reads the same documents in the same shape. While district copies are written too, each copy is changed from its own content.
++
++**Part 2, `firestore.rules`.** A teacher's browser can no longer write the three documents. The main administrator still can, as with every other settings document.
++
++## Order
++
++1. The server, then the site, with part 1 switched on.
++2. The rules, only once no open page is older than that. Before it, they would refuse every save of these three.
++
++To go back: the rules first, then the switch.
++
++## With each district's own settings (the rules lane's `OWN_SETTINGS`)
++
++With `OWN_CLASS_CHOICES` on, the server is the only writer of the three, whatever position `OWN_SETTINGS` is in:
++
++| | Server saves |
++| --- | --- |
++| The first district (the shared documents are its own) | the shared document and its own copy, each changed from what it holds, both or neither |
++| Any other district | its own copy alone |
++
++- **No second rule for it.** The server asks `sharedSettingsDocs`, which already names the places; that lane's change to it gives no shared place for another district, and this save already takes that answer.
++- **The server's dual write is on before either**, as it is today (`dualWriteDistrictSettings`). Without it the first district's own copy would fall behind.
++- **Which goes first:** their branch, then this one on it. The two switches may then go on in either order, and `OWN_CLASS_CHOICES` before a second district's first sign-in is best: a browser then never saves these three.
++- **Before a second district's first sign-in, both `readDistrictSettings` and `requestDistrictFromAccount` are on** (the rules lane's condition; steps 6 and 9 of its page, before step 10). With the first off, a second district's save would also change the first district's document, and would start its own copy from it. With the second off, its save counts as the first district's.
++- **A test to add when this is joined to their branch:** for another district with no copy yet, a save starts from empty and never reads the shared document. It cannot be written on main, where every district still has the shared place. Run by hand with the two put together, 27 December: it holds, and the first district's save changes both.
++- **Part 2 goes last, and is cut again on their rules.** There the same list of names also opens a district's own copy to be read. The three leave the list of what a teacher's browser may save, in both places, and stay in the list of what it may read. Create, update and delete all use the shorter list. The main administrator's own browser saves stay, in both places. Their three tests that say a teacher saves all seven change with it (`districtOwnSettings`, `ownSettingsThroughRules`, `sharedSettingsByDistrict`), and perhaps the two isolation tables.
++
++## What it decides
++
++- A co-teacher who is not the class's teacher of record can no longer change these (Q623, the owner's yes). They see only their own classes on these screens, so they cannot open another's. A page still open when a class changes hands is told: "Only this class's teacher can change its Path, pacing and skills." Neither can the main administrator from the class's page.
++- A choice saved long ago under a period, not a class, is still read, and can no longer be changed or removed by a teacher. Saving for the class replaces it for that class.
++- An archived class cannot be changed.
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 22d6dce3c085c9e980418845f90aac595665389b..2033d0de2255260e8a6106b6434ab66025fe986c 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -161,6 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+ | `LATE_POINTS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_POINTS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-4.md`) | off | `true`, with `LESSON_RULES`: a teacher can take points off late answers in new lessons, with a lowest and a choice of school or calendar days. **It changes grades** on lessons given after it. Each late answer stores what it kept (`latePoints` on the question; time given afterwards gives it back), and students read the rule before the work and the points after it. Once an answer has been marked under it, it is not turned off again: the server goes on reading the stored points and a site built with it off would not | `latePoints.test.mjs` ("OFF as shipped"); off, the build is byte for byte its base but for the shared grading module (the slice's report) |
+ | `LATE_PASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_PASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-5.md`) | off | `true`: a class chooses what a Late Pass does (reopen closed work, full credit on late work still open, or both), 24, 48 or 72 hours, and Classwork, Practice or both. Full credit also needs `LATE_POINTS`, and the two go on together, never `LATE_POINTS` alone. A class that chooses nothing keeps today's pass. **It changes grades**: a pass takes late points off the work it is used on. Not turned off again while a pass used under a choice is running. Never a Warm-Up, an exit ticket or a Test. |
++| `OWN_CLASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__OWN_CLASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/own-class-choices.md`) | off | `true`: a class's pacing, weekly Path goal and skill choices are saved through the server, and only that class's teacher can change them. Its rules part goes live after it, never before. |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+diff --git a/docs/plans/switch-ledger/functions/shared/classChoicesStore.mjs.json b/docs/plans/switch-ledger/functions/shared/classChoicesStore.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a7f3f9c96335af123d8c5384478e9f0731d75ec
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/classChoicesStore.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8022351740cbae10","at":"+1,75 (added)","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/sharedSettingsDocs.mjs.json b/docs/plans/switch-ledger/functions/shared/sharedSettingsDocs.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ecaee03aff7d67606d4e81ce5ac83f70f8c8a704
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/sharedSettingsDocs.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"57ab014722236123","at":"+161,2","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
++{"key":"d31367bc4409564f","at":"+196,9","box":"b","what":"One class changed in a shared settings document, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
+index ab83179ebdec2b5c99de070938df063b5e6f97b5..d42466f234e62f55032eac017e837ab8b052c1bc 100644
+--- a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"765e8d42fd1c6c52","at":"+20,44","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
+ {"key":"774f668101121586","at":"+1,19 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+-{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
++{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"d6446ddd5c17e071","at":"+20,56","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+index 8b767d7b18b3043b95e3d9bb60e7d57572ad8da6..5897aac77e8a90655cf8c23ccf42fb7130194bb6 100644
+--- a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+@@ -1,7 +1,9 @@
+ [
+ {"key":"0c976f045e924be8","at":"+4,3","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"108e9a62a042b6f3","at":"+22,2","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
++{"key":"22a4c5258329984e","at":"+26,15","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+ {"key":"663f54797f63d694","at":"+71,44","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+-{"key":"6c5eadfd7e224a79","at":"+22","box":"b","what":"A lesson's rules and time given to a late answer afterwards; notes/teacher-settings-step-4.md"},
+ {"key":"9ff251d17d85c8a1","at":"+20","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
++{"key":"cc7130c9d0b3f83c","at":"+43","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+ {"key":"fee13cdefc986b88","at":"+1,50 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/own-class-choices.md b/docs/plans/switch-ledger/notes/own-class-choices.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..16f4317e3bc59f8f3462d0888741f43e8c752624
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/own-class-choices.md
+@@ -0,0 +1,11 @@
++# Only a class's own teacher changes its Path, pacing and skills
++
++Box **b**: behind `OWN_CLASS_CHOICES` (`functions/shared/teachingSettingsSwitch.mjs`), which is off. The owner's yes to build it: Q587, 26 December 2026. Turning it on is its own question.
++
++**With the switch off, nothing changes:** the browser saves the three shared documents as before, and the server's new action refuses before it reads anything.
++
++**With it on:** one class's part is saved through the server, by that class's teacher. The documents and what reads them stay the same.
++
++**The rules part** is a change of who may write (box **b**, sent apart): it goes live only after the switch.
++
++Held by `tests/platform/classChoices.test.mjs`, `sharedSettingsStep3.test.mjs` and `tests/rules/securityReview20261128Rules.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
+index 3489c934e9373d72ef0cf2bf4e68429570c6d2c0..40029475d58f4c095e12078c96a6b1d123c5367d 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"216b3e4da7803bce","at":"+133","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"b3b6892d29169190","at":"+8","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
++{"key":"bc5960c1c88a4750","at":"+140,24","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+ {"key":"c4d2cec77f62b3c1","at":"+9","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+index ab91eeecc3537ab2e2094af01e6684cf828ba6b8..f61c45f1025b6cbba2b0e17d05f982db29659b45 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+@@ -4,7 +4,10 @@
+ {"key":"2062f67b3d17f9a5","at":"+370","box":"a","what":"Batch twelve, for the owner's yes (notes/pacing-preview-in-words.md)"},
+ {"key":"3fc3c9efdbbfc5e7","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"4739329368e80f56","at":"+385","box":"a","what":"The preview says in words how each step was chosen, and when no calendar is in use; two patches change this line (notes/pacing-plain-words.md, notes/pacing-preview-in-words.md)"},
++{"key":"53a771e1f7e61d70","at":"+211","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
++{"key":"5a15f040f2acf726","at":"+181","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+ {"key":"5b855a1c931ee905","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"6ad07b39ce39809e","at":"+171","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+ {"key":"9744f9dd1e83120c","at":"+217,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathStore.js.json b/docs/plans/switch-ledger/src/platform/path/pathStore.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a71b613792b25b661aff321a741daf8c02c5be7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0d6d363db6766274","at":"+409,12","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"}
++]
+diff --git a/functions/shared/classChoicesStore.mjs b/functions/shared/classChoicesStore.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..761765e2b7daf186fc14a07a309e0fa973ffe16f
+--- /dev/null
++++ b/functions/shared/classChoicesStore.mjs
+@@ -0,0 +1,75 @@
++/*
++ * ONE CLASS'S PACING, WEEKLY PATH GOAL OR SKILL CHOICES, SAVED BY ITS TEACHER
++ * (Q587, the owner's T15). The three live in shared documents that hold every
++ * class (settings/classPacing, weeklyPathGoals, skillOverrides), and a browser
++ * that saves writes the whole document: any teacher could change any class,
++ * and one with an old page put back what a colleague had just changed.
++ *
++ * Here the class's teacher of record is checked, and only that class's part of
++ * the document is changed, in the transaction that read it. What a screen
++ * reads is the same document in the same shape.
++ */
++import { sharedSettingsDocs } from './sharedSettingsDocs.mjs';
++import { TeachingSettingsError } from './teachingSettingsStore.mjs';
++
++const fail = (code, message) => { throw new TeachingSettingsError(code, message); };
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const lower = (value) => String(value ?? '').trim().toLowerCase();
++const MOST_CHARACTERS = 20_000;
++const MOST_SKILLS = 500;
++const SKILL_ACTIONS = ['open', 'recommend', 'priority', 'hide'];
++
++const byClass = (stored, classId, value) => {
++  const { [classId]: _before, ...others } = isObject(stored?.byClass) ? stored.byClass : {};
++  return { ...stored, byClass: value === null ? others : { ...others, [classId]: value } };
++};
++const oneClass = (value) => (value === null || isObject(value) ? value : fail('invalid-argument', 'That is not something this class can save.'));
++const skills = (value, classId) => {
++  if (!Array.isArray(value) || value.length > MOST_SKILLS) fail('invalid-argument', 'That is not a list of skill choices.');
++  return value.map((entry) => {
++    const skillId = typeof entry?.skillId === 'string' ? entry.skillId.trim() : '';
++    if (!skillId || !SKILL_ACTIONS.includes(entry.action)) fail('invalid-argument', 'That is not a skill choice.');
++    return {
++      classId,
++      skillId,
++      action: entry.action,
++      expiresAt: entry.expiresAt ? String(entry.expiresAt) : null,
++      note: entry.note ? String(entry.note).slice(0, 200) : '',
++      createdAt: String(entry.createdAt || new Date().toISOString()),
++    };
++  });
++};
++/** What each kind is kept in, what it may be, and that document with one class changed. */
++const KINDS = Object.freeze({
++  pacing: { name: 'classPacing', read: oneClass, change: byClass },
++  weeklyGoal: { name: 'weeklyPathGoals', read: oneClass, change: byClass },
++  skills: {
++    name: 'skillOverrides',
++    read: skills,
++    change: (stored, classId, value) => ({
++      ...stored,
++      overrides: [...(Array.isArray(stored?.overrides) ? stored.overrides : []).filter((entry) => String(entry?.classId || '') !== classId), ...value],
++    }),
++  },
++});
++
++export const saveClassChoice = async (db, { kind, classId, value, teacher = {} } = {}) => {
++  if (typeof kind !== 'string' || !Object.hasOwn(KINDS, kind)) fail('invalid-argument', 'Say what to save.');
++  const id = typeof classId === 'string' ? classId.trim() : '';
++  if (!id || id.length > 200 || id.includes('/') || /^(\.\.?|__.*__)$/.test(id)) fail('invalid-argument', 'Choose a class.');
++  const email = lower(teacher.email);
++  if (!email) fail('permission-denied', 'Sign in with your school email to change these.');
++  const { name, read, change } = KINDS[kind];
++  const kept = read(value === undefined ? null : value, id);
++  if (JSON.stringify(kept).length > MOST_CHARACTERS) fail('invalid-argument', 'That is too much to save for one class.');
++  await db.runTransaction(async (transaction) => {
++    const classSnapshot = await transaction.get(db.collection('classes').doc(id));
++    // The same words for a class that is not there: whether it exists is not this caller's to learn.
++    if (!classSnapshot.exists || lower(classSnapshot.data()?.teacherOfRecord) !== email) {
++      fail('permission-denied', "Only this class's teacher can change its Path, pacing and skills.");
++    }
++    if (classSnapshot.data()?.status === 'archived') fail('failed-precondition', 'That class is archived. Its settings can no longer be changed.');
++    await sharedSettingsDocs(db).txChange(transaction, name, (stored) => change(stored, id, kept));
++  });
++  return { saved: true };
++};
+diff --git a/functions/shared/sharedSettingsDocs.mjs b/functions/shared/sharedSettingsDocs.mjs
+index 36c94f0a43afd4d81e51a6dde2231b67379ef49a..e4372a607adf276493860f3191f84dd9940fe8e7 100644
+--- a/functions/shared/sharedSettingsDocs.mjs
++++ b/functions/shared/sharedSettingsDocs.mjs
+@@ -158,6 +158,8 @@ const placesFor = (db, name, context, { forWrite = false } = {}) => {
+  *   txGet(transaction, name)        its snapshot inside a transaction, as transaction.get(ref(name))
+  *   set(name, value, opts)          ref(name).set(value), or .set(value, opts) when options are given (with dual
+  *                                   write on: one batch of both, each set as that)
++ *   txChange(transaction, name, change)   its content, changed by change(content), read and written in the
++ *                                   transaction, before any other write in it
+  * each as described at STEP 3 above.
+  */
+ export const sharedSettingsDocs = (db) => {
+@@ -191,5 +193,14 @@ export const sharedSettingsDocs = (db) => {
+       const [written] = await batch.commit();
+       return written;
+     },
++    // Each place is changed from what IT holds: one district's part must not replace the shared document's others.
++    // Where the shared document is another district's (placesFor gives none), only the district's own copy is.
++    txChange: async (transaction, name, change) => {
++      const { shared, own } = placesFor(db, name, context(), { forWrite: true });
++      const [sharedNow, ownNow] = await Promise.all([shared ? transaction.get(shared) : null, own ? transaction.get(own) : null]);
++      const dataOf = (snapshot) => (snapshot?.exists ? snapshot.data() || {} : null);
++      if (own) transaction.set(own, change(dataOf(ownNow) ?? dataOf(sharedNow) ?? {}));
++      if (shared) transaction.set(shared, change(dataOf(sharedNow) ?? {}));
++    },
+   });
+ };
+diff --git a/functions/shared/teachingSettingsSwitch.mjs b/functions/shared/teachingSettingsSwitch.mjs
+index 8021e2647beab99b70f7254d8d0a2fdf7e3d8111..07a9a428faab5fd93b283e9de0f5092e53e04d19 100644
+--- a/functions/shared/teachingSettingsSwitch.mjs
++++ b/functions/shared/teachingSettingsSwitch.mjs
+@@ -61,3 +61,15 @@ export const latePointsOn = () => (globalThis.__LATE_POINTS__ ?? LATE_POINTS) ==
+  */
+ export const LATE_PASS_CHOICES = false;
+ export const latePassChoicesOn = () => (globalThis.__LATE_PASS_CHOICES__ ?? LATE_PASS_CHOICES) === true;
++
++/*
++ * OWN_CLASS_CHOICES (Q587, the owner's T15, 26 December 2026): a class's
++ * pacing, weekly Path goal and skill choices are saved through the server,
++ * which lets only that class's teacher change them (classChoicesStore.mjs).
++ * OFF as shipped: a teacher's browser writes the shared documents, as today.
++ *
++ * The firestore.rules part that takes that browser write away goes live AFTER
++ * this is on and every open page has it: before, it would refuse every save.
++ */
++export const OWN_CLASS_CHOICES = false;
++export const ownClassChoicesOn = () => (globalThis.__OWN_CLASS_CHOICES__ ?? OWN_CLASS_CHOICES) === true;
+diff --git a/functions/teachingSettingsFunctions.js b/functions/teachingSettingsFunctions.js
+index d901baeabcd267cf7c88ffe4afe734fb957f5326..89449a540193d15724ca5d630237f2dac725dfe5 100644
+--- a/functions/teachingSettingsFunctions.js
++++ b/functions/teachingSettingsFunctions.js
+@@ -21,10 +21,27 @@ const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const logger = require("firebase-functions/logger");
+ const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
++const { sharedSettingsBound } = require("./lib/sharedSettings");
+ const { callerEmail, requireTeacher } = require("./functionsCommon");
+ 
++/** One class's pacing, weekly Path goal or skill choices, by its teacher (shared/classChoicesStore.mjs; its own switch, OWN_CLASS_CHOICES). */
++async function saveClassChoice(request) {
++  const { ownClassChoicesOn } = await import("./shared/teachingSettingsSwitch.mjs");
++  if (!ownClassChoicesOn()) throw new HttpsError("failed-precondition", "This is not on yet.");
++  await sharedSettingsBound();
++  const store = await import("./shared/classChoicesStore.mjs");
++  const { kind, classId, value } = request.data;
++  try {
++    return await store.saveClassChoice(getFirestore(), { kind, classId, value, teacher: { email: callerEmail(request) } });
++  } catch (error) {
++    if (error?.name === "TeachingSettingsError") throw new HttpsError(error.code, error.message);
++    throw error;
++  }
++}
++
+ exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (request) => {
+   await requireTeacher(request);
++  if (request.data?.action === "classChoice") return saveClassChoice(request);
+   const { teachingSettingsOn } = await import("./shared/teachingSettingsSwitch.mjs");
+   if (!teachingSettingsOn()) throw new HttpsError("failed-precondition", "Starting values for lessons are not on yet.");
+   const store = await import("./shared/teachingSettingsStore.mjs");
+diff --git a/src/app/teacher/controls/pathPacingControls.js b/src/app/teacher/controls/pathPacingControls.js
+index bc9e3e48c423fbc4619775f642f6c907df09d0aa..23844fc5011e766df2eb35500cffcf5b43c7b3a5 100644
+--- a/src/app/teacher/controls/pathPacingControls.js
++++ b/src/app/teacher/controls/pathPacingControls.js
+@@ -5,7 +5,7 @@
+  */
+ import { db } from '../../../firebase';
+ import { rosterStudentLabel, rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
+-import { saveClassPacing, saveSkillOverrides, saveWeeklyGoalSettings, setStudentPathIntervention } from '../../../platform/path/pathStore.js';
++import { saveClassChoice, saveClassPacing, saveSkillOverrides, saveWeeklyGoalSettings, setStudentPathIntervention } from '../../../platform/path/pathStore.js';
+ import { refusedInWords } from '../refusedInWords.js';
+ import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../../platform/teacher/supportEventKinds.js';
+ 
+@@ -137,5 +137,29 @@ export function createPathPacingControls(
+       setPathInterventionBusyStudentId(null);
+     }
+   };
++  // Each class's own, through the server. Shown at once, like the saves above, and put back if the server refuses.
++  if (globalThis.__OWN_CLASS_CHOICES__) {
++    const save = (kind, show, setBusy, notSaved) => async (next, classId) => {
++      let before;
++      show((shown) => { before = shown; return next; });
++      setBusy(true);
++      try {
++        await saveClassChoice(kind, classId, next);
++      } catch (error) {
++        show((shown) => (shown === next ? before : shown));
++        toastError(notSaved, refusedInWords(error));
++        console.error(error);
++      } finally {
++        setBusy(false);
++      }
++    };
++    const saveWeeklyGoal = save('weeklyGoal', setWeeklyGoalsByClass, setWeeklyGoalBusy, 'Weekly goal not saved');
++    return [
++      save('pacing', setPacingByClass, setPacingBusy, 'Pacing not saved'),
++      async (classId, config) => { if (classId) await saveWeeklyGoal({ ...weeklyGoalsByClass, [classId]: config }, classId); },
++      save('skills', setSkillOverrides, setPacingBusy, 'Override not saved'),
++      handlePersonalPathRecommendation,
++    ];
++  }
+   return [handleSavePacing, handleSaveWeeklyGoal, handleSaveOverrides, handlePersonalPathRecommendation];
+ }
+diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
+index fcef2b4cce53e3b8059bb310894a1bc87684a6ee..7daa18d51b217b04aae2a8c79fca0d9a99263633 100644
+--- a/src/components/teacher/PacingControls.jsx
++++ b/src/components/teacher/PacingControls.jsx
+@@ -168,7 +168,7 @@ export default function PacingControls({
+     onSavePacing?.({
+       ...pacingByClass,
+       [classId]: { ...pacing, [field]: value },
+-    });
++    }, ...(globalThis.__OWN_CLASS_CHOICES__ ? [classId] : []));
+   };
+ 
+   const applyOverride = (skillId, action) => {
+@@ -178,7 +178,7 @@ export default function PacingControls({
+     const next = existing?.action === action
+       ? removeOverride(overrides, { classId, skillId })
+       : upsertOverride(overrides, { classId, skillId, action });
+-    onSaveOverrides?.(next);
++    onSaveOverrides?.(next, ...(globalThis.__OWN_CLASS_CHOICES__ ? [classId] : []));
+   };
+ 
+   const filteredSkills = useMemo(() => {
+@@ -208,7 +208,7 @@ export default function PacingControls({
+             <button type="button" disabled={busy} onClick={() => {
+               const next = { ...pacingByClass };
+               delete next[classId];
+-              onSavePacing?.(next);
++              onSavePacing?.(next, ...(globalThis.__OWN_CLASS_CHOICES__ ? [classId] : []));
+             }} style={{ marginLeft: 10, minHeight: 34, padding: '5px 10px', border: '1px solid var(--mm-primary-border)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: busy ? 'wait' : 'pointer' }}>
+               Return to automatic
+             </button>
+diff --git a/src/platform/path/pathStore.js b/src/platform/path/pathStore.js
+index 73ef5c34ab4bc60276e0424751a1ff8aaab3c324..22694906bcdd4585a03e7b4c75dc381c1103a3a8 100644
+--- a/src/platform/path/pathStore.js
++++ b/src/platform/path/pathStore.js
+@@ -406,6 +406,18 @@ export const saveSkillOverrides = async (overrides) => {
+   await writeSharedSetting(db, OVERRIDES_DOC, { overrides: pruneExpiredOverrides(overrides) });
+ };
+ 
++/**
++ * One class's part of one of the three, through the server, which lets only
++ * that class's teacher change it (functions/shared/classChoicesStore.mjs;
++ * behind OWN_CLASS_CHOICES). `all` is what the screen holds for every class.
++ */
++export const saveClassChoice = async (kind, classId, all) => {
++  const value = kind === 'skills'
++    ? pruneExpiredOverrides(all).filter((entry) => entry.classId === classId)
++    : (kind === 'pacing' ? normalizePacingByClass : normalizeWeeklyGoalsByClass)(all)[classId] || null;
++  await httpsCallable(functions, 'teachingSettings')({ action: 'classChoice', kind, classId, value });
++};
++
+ export const fetchRouteHistory = async (studentId) => {
+   if (!studentId) return [];
+   const snapshot = await getDoc(doc(db, HISTORY_COLLECTION, studentId));
+diff --git a/tests/browser/teacherWorkflow/fakeTeachingSettings.js b/tests/browser/teacherWorkflow/fakeTeachingSettings.js
+index 433ad98eb492845259d00701d86da71dd5de57b8..960fbf2f6ff65db868e92da40e286d5e3afe848b 100644
+--- a/tests/browser/teacherWorkflow/fakeTeachingSettings.js
++++ b/tests/browser/teacherWorkflow/fakeTeachingSettings.js
+@@ -4,6 +4,7 @@
+  * Refusals carry the codes the deployed callable gives.
+  */
+ import { listTeachingSettingsChanges, openTeachingSettings, saveTeachingSettings, undoTeachingSettings } from '../../../functions/shared/teachingSettingsStore.mjs';
++import { saveClassChoice } from '../../../functions/shared/classChoicesStore.mjs';
+ import { harnessStore } from './fakeFirestore.js';
+ import { TEACHER_EMAIL } from './fixture.js';
+ 
+@@ -31,7 +32,7 @@ const db = {
+ };
+ 
+ export const teachingSettings = async ({ action, ...given } = {}) => {
+-  const act = { open: openTeachingSettings, changes: listTeachingSettingsChanges, save: saveTeachingSettings, undo: undoTeachingSettings }[action];
++  const act = { open: openTeachingSettings, changes: listTeachingSettingsChanges, save: saveTeachingSettings, undo: undoTeachingSettings, classChoice: saveClassChoice }[action];
+   try {
+     return await act(db, { ...given, teacher: { email: TEACHER_EMAIL } });
+   } catch (error) {
+diff --git a/tests/browser/teacherWorkflow/ownClassChoices.vite.config.mjs b/tests/browser/teacherWorkflow/ownClassChoices.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..42818f57da3f5e7c123537851060994325599a30
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/ownClassChoices.vite.config.mjs
+@@ -0,0 +1,15 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs) with a class's own choices
++ * saved through the server, for ownClassChoicesJourneys.mjs. Test only: the
++ * app's own switch stays false (tests/platform/classChoices.test.mjs).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/ownClassChoices.vite.config.mjs --host 127.0.0.1 --port 5297 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__OWN_CLASS_CHOICES__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-own-class-choices`,
++};
+diff --git a/tests/browser/teacherWorkflow/ownClassChoicesJourneys.mjs b/tests/browser/teacherWorkflow/ownClassChoicesJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..751d720f50f9397923ad199a038ec1b6f42e08a5
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/ownClassChoicesJourneys.mjs
+@@ -0,0 +1,77 @@
++// ONLY A CLASS'S OWN TEACHER CHANGES ITS PATH, PACING AND SKILLS (Q587), SWITCHED ON.
++//
++//   npx vite --config tests/browser/teacherWorkflow/ownClassChoices.vite.config.mjs --host 127.0.0.1 --port 5297 --strictPort &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5297 node tests/browser/teacherWorkflow/ownClassChoicesJourneys.mjs
++//
++//   (PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs; SHOTS=<dir> keeps the pictures.)
++//
++// A teacher changes a skill and the parts of the course for their class while
++// a colleague's class has just changed: theirs is saved, the colleague's
++// stays. Then the class is no longer theirs: the save is refused in words, and
++// the screen goes back to what is stored. Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5297'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await context.newPage();
++  page.setDefaultTimeout(60000);
++  page.on('pageerror', (error) => check(false, `${label}: no page error`, error.message));
++  const get = (at) => page.evaluate((where) => window.__mmHarnessStore.get(where), at);
++  const shot = async (name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-${name}.png`) }); };
++  try {
++    await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++    const item = page.locator('nav, aside').getByRole('button', { name: /Pacing/ }).first();
++    if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await item.click();
++    await page.getByLabel('Filter skills').waitFor();
++    const classId = await page.getByLabel(/^Class/).last().inputValue();
++    // What a colleague saved after this page was opened.
++    await page.evaluate(() => {
++      const store = window.__mmHarnessStore;
++      store.set('settings/classPacing', { byClass: { 'c-colleague': { windowCount: 12 } } });
++      store.set('settings/skillOverrides', { overrides: [{ classId: 'c-colleague', skillId: 'made-up', action: 'hide' }] });
++    });
++    const button = page.locator('button[aria-pressed]', { hasText: /^(Open|Recommend|Priorit|Hide)/ }).first();
++    await button.scrollIntoViewIfNeeded();
++    await button.click();
++    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/skillOverrides').overrides.some((entry) => entry.classId === id), classId);
++    const saved = (await get('settings/skillOverrides')).overrides;
++    check(saved.length === 2 && saved.some((entry) => entry.classId === 'c-colleague'), `${label}: the skill is saved, and the colleague's stays`, JSON.stringify(saved));
++    await page.getByLabel('Parts in the course').fill('9');
++    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/classPacing').byClass[id]?.windowCount === 9, classId);
++    check((await get('settings/classPacing')).byClass['c-colleague']?.windowCount === 12, `${label}: so is the pacing, and the colleague's stays`);
++    await shot('saved');
++    // The class is a colleague's now.
++    await page.evaluate((id) => window.__mmHarnessStore.update(`classes/${id}`, { teacherOfRecord: 'colleague@example.test' }), classId);
++    if (await page.getByLabel('Parts in the course').isVisible()) {
++      await page.getByLabel('Parts in the course').fill('7');
++      await page.getByText("Only this class's teacher can change its Path, pacing and skills.").first().waitFor();
++      check((await get('settings/classPacing')).byClass[classId].windowCount === 9, `${label}: a class that is not theirs is refused, in words`);
++      check(await page.getByLabel('Parts in the course').inputValue() === '9', `${label}: and the screen shows what is stored`, await page.getByLabel('Parts in the course').inputValue());
++      await shot('refused');
++    }
++  } catch (error) {
++    check(false, `${label}: the walk finished`, error.message);
++    await shot('stopped');
++  }
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA class\'s own teacher changes it, and no other class.');
+diff --git a/tests/platform/classChoices.test.mjs b/tests/platform/classChoices.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..eef55b99a3ba20a24fde0ee4f58e158ce692a106
+--- /dev/null
++++ b/tests/platform/classChoices.test.mjs
+@@ -0,0 +1,93 @@
++// ONLY A CLASS'S OWN TEACHER CHANGES ITS PATH, PACING AND SKILLS (Q587, the
++// owner's T15): functions/shared/classChoicesStore.mjs, off.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { FakeFirestore } from './helpers/fakeFirestore.mjs';
++import { saveClassChoice } from '../../functions/shared/classChoicesStore.mjs';
++import { bindSharedSettingsServer } from '../../functions/shared/sharedSettingsDocs.mjs';
++import { OWN_CLASS_CHOICES, ownClassChoicesOn } from '../../functions/shared/teachingSettingsSwitch.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const ME = { email: 'Rowan.Teacher@example.test' };
++class Db extends FakeFirestore {
++  async runTransaction(work) {
++    const writes = [];
++    const answer = await work({
++      get: (ref) => { assert.equal(writes.length, 0, 'a transaction reads before it writes'); return ref.get(); },
++      set: (ref, data) => writes.push(() => ref.set(data)),
++    });
++    for (const write of writes) await write();
++    return answer;
++  }
++}
++const world = async () => {
++  const db = new Db();
++  await db.doc('classes/c1').set({ teacherOfRecord: 'rowan.teacher@example.test', status: 'active' });
++  await db.doc('classes/c2').set({ teacherOfRecord: 'other.teacher@example.test', status: 'active' });
++  await db.doc('classes/old').set({ teacherOfRecord: 'rowan.teacher@example.test', status: 'archived' });
++  await db.doc('settings/classPacing').set({ byClass: { c1: { week: 1 }, c2: { week: 9 } } });
++  await db.doc('settings/skillOverrides').set({ overrides: [{ classId: 'c2', skillId: 's9', action: 'hide' }, { classId: 'c1', skillId: 's1', action: 'open' }, { classId: '', skillId: 's5', action: 'open' }] });
++  db.counters.writes = 0;
++  return db;
++};
++const stored = async (db, path) => (await db.doc(path).get()).data();
++const refused = (code) => (error) => { assert.equal(error.name, 'TeachingSettingsError'); assert.equal(error.code, code); return true; };
++
++test('off as shipped', () => {
++  assert.equal(OWN_CLASS_CHOICES, false);
++  assert.equal(ownClassChoicesOn(), false);
++  assert.match(read('functions/teachingSettingsFunctions.js'), /if \(!ownClassChoicesOn\(\)\) throw[\s\S]*classChoicesStore/);
++});
++
++test('a save changes that class and no other', async () => {
++  const db = await world();
++  await saveClassChoice(db, { kind: 'pacing', classId: 'c1', value: { week: 4 }, teacher: ME });
++  assert.deepEqual(await stored(db, 'settings/classPacing'), { byClass: { c2: { week: 9 }, c1: { week: 4 } } });
++  await saveClassChoice(db, { kind: 'pacing', classId: 'c1', value: null, teacher: ME });
++  assert.deepEqual(await stored(db, 'settings/classPacing'), { byClass: { c2: { week: 9 } } });
++  // Nothing stored yet.
++  await saveClassChoice(db, { kind: 'weeklyGoal', classId: 'c1', value: { sessions: 3 }, teacher: ME });
++  assert.deepEqual(await stored(db, 'settings/weeklyPathGoals'), { byClass: { c1: { sessions: 3 } } });
++});
++
++test('skill choices: the class\'s own list is replaced, and a choice sent for another class is not', async () => {
++  const db = await world();
++  await saveClassChoice(db, { kind: 'skills', classId: 'c1', value: [{ classId: 'c2', skillId: 's2', action: 'priority', createdAt: '2026-10-01T00:00:00.000Z' }], teacher: ME });
++  const { overrides } = await stored(db, 'settings/skillOverrides');
++  assert.deepEqual(overrides.map((entry) => [entry.classId, entry.skillId, entry.action]), [['c2', 's9', 'hide'], ['', 's5', 'open'], ['c1', 's2', 'priority']]);
++});
++
++test('only the class\'s own teacher, and nothing is written when it is refused', async () => {
++  const db = await world();
++  const save = (extra) => saveClassChoice(db, { kind: 'pacing', classId: 'c1', value: {}, teacher: ME, ...extra });
++  await assert.rejects(save({ classId: 'c2' }), refused('permission-denied'));
++  await assert.rejects(save({ classId: 'nobody' }), refused('permission-denied'));
++  await assert.rejects(save({ teacher: {} }), refused('permission-denied'));
++  await assert.rejects(save({ classId: 'old' }), refused('failed-precondition'));
++  for (const extra of [{ kind: 'serverGrading' }, { kind: 'toString' }, { classId: '' }, { classId: 'a/b' }, { classId: '__proto__' }, { value: [] }, { value: 'x' }, { value: { note: 'x'.repeat(20_001) } }, { kind: 'skills', value: {} }, { kind: 'skills', value: [{ skillId: 's1', action: 'delete' }] }]) {
++    await assert.rejects(save(extra), refused('invalid-argument'), JSON.stringify(extra).slice(0, 60));
++  }
++  assert.equal(db.counters.writes, 0);
++});
++
++test('a district\'s own copy keeps to its own content', async () => {
++  const db = await world();
++  await db.doc('districts/a/settings/classPacing').set({ byClass: { c1: { week: 1 } } });
++  bindSharedSettingsServer(() => ({ dualWrite: true, readDistrict: true, district: () => 'a' }));
++  try {
++    await saveClassChoice(db, { kind: 'pacing', classId: 'c1', value: { week: 4 }, teacher: ME });
++  } finally { bindSharedSettingsServer(null); }
++  assert.deepEqual(await stored(db, 'districts/a/settings/classPacing'), { byClass: { c1: { week: 4 } } });
++  assert.deepEqual(await stored(db, 'settings/classPacing'), { byClass: { c2: { week: 9 }, c1: { week: 4 } } });
++});
++
++test('the screens name the class they change', () => {
++  const panel = read('src/components/teacher/PacingControls.jsx');
++  assert.equal(panel.split('...(globalThis.__OWN_CLASS_CHOICES__ ? [classId] : [])').length - 1, 3);
++  const controls = read('src/app/teacher/controls/pathPacingControls.js');
++  const own = controls.slice(controls.indexOf('if (globalThis.__OWN_CLASS_CHOICES__) {'), controls.indexOf('  return [handleSavePacing,'));
++  for (const kind of ['pacing', 'weeklyGoal', 'skills']) assert.match(own, new RegExp(`save\\('${kind}', `));
++  assert.doesNotMatch(own, /saveClassPacing|saveWeeklyGoalSettings|saveSkillOverrides/, 'never the whole document');
++});
+diff --git a/tests/platform/sharedSettingsStep3.test.mjs b/tests/platform/sharedSettingsStep3.test.mjs
+index 0a95d2f05b67cb00ea45f2b4ae7afb073587e614..798497e530342a9b201644d59619f9600bd4a64b 100644
+--- a/tests/platform/sharedSettingsStep3.test.mjs
++++ b/tests/platform/sharedSettingsStep3.test.mjs
+@@ -513,7 +513,7 @@ const modulesReachingSettings = () => {
+ 
+ test('every server loader of a store that reaches the settings awaits the binding before it imports', () => {
+   const reaching = modulesReachingSettings();
+-  assert.deepEqual([...reaching].sort(), ['latePassStore.mjs', 'myTeamsPassFacts.mjs', 'rewardActionStore.mjs']);
++  assert.deepEqual([...reaching].sort(), ['classChoicesStore.mjs', 'latePassStore.mjs', 'myTeamsPassFacts.mjs', 'rewardActionStore.mjs']);
+   const loaders = [];
+   for (const full of serverFiles()) {
+     const file = path.relative(root, full);
+@@ -526,7 +526,7 @@ test('every server loader of a store that reaches the settings awaits the bindin
+       const before = code.slice(code.lastIndexOf('if (!', match.index), match.index);
+       assert.match(before, /sharedSettingsBound\(\)/, `${file} loads ${match[1]} before the server has bound the shared settings`);
+     }
+-    assert.doesNotMatch(code, /require\([^)]*shared\/(?:latePassStore|rewardActionStore|myTeamsPassFacts)\.mjs/, `${file}: loaded only by import()`);
++    assert.doesNotMatch(code, /require\([^)]*shared\/(?:classChoicesStore|latePassStore|rewardActionStore|myTeamsPassFacts)\.mjs/, `${file}: loaded only by import()`);
+   }
+   assert.deepEqual(loaders.sort(), [
+     'functions/lib/latePassFacts.js latePassStore.mjs',
+@@ -534,6 +534,7 @@ test('every server loader of a store that reaches the settings awaits the bindin
+     'functions/lib/latePassSteps.js myTeamsPassFacts.mjs',
+     'functions/rewardsFunctions.js latePassStore.mjs',
+     'functions/rewardsFunctions.js rewardActionStore.mjs',
++    'functions/teachingSettingsFunctions.js classChoicesStore.mjs',
+   ]);
+ });
+ 
+@@ -585,6 +586,8 @@ const SETTINGS_READING_FUNCTIONS = Object.freeze([
+   'startMyMathPathSession', 'issueNextQuestion', 'resolveWeeklyPathGoalSnapshot', 'redeemPracticePass', 'checkPracticePassUse',
+   'checkLatePassUse', 'useLatePass', 'getLatePassClassSummary', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice',
+   'teamsNoticeOutbox', 'setTeamsNoticeSwitch',
++  // One class's pacing, weekly Path goal or skill choices.
++  'teachingSettings',
+ ]);
+ 
+ /** Whether a function's handler runs under the request wrapper, given its own name (read from its code). */
+diff --git a/vite.config.js b/vite.config.js
+index 2d300666f2f78d4ecfb716435638887b2dbcc35d..6474f7eeca6337752dbd11b68e447fc4c81424a5 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -17,7 +17,7 @@ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+-import { LATE_PASS_CHOICES, LATE_POINTS, LESSON_RULES } from './functions/shared/teachingSettingsSwitch.mjs'
++import { LATE_PASS_CHOICES, LATE_POINTS, LESSON_RULES, OWN_CLASS_CHOICES } from './functions/shared/teachingSettingsSwitch.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+ 
+@@ -85,6 +85,7 @@ export default defineConfig(() => {
+       'globalThis.__LESSON_RULES__': JSON.stringify(LESSON_RULES),
+       'globalThis.__LATE_POINTS__': JSON.stringify(LATE_POINTS),
+       'globalThis.__LATE_PASS_CHOICES__': JSON.stringify(LATE_PASS_CHOICES),
++      'globalThis.__OWN_CLASS_CHOICES__': JSON.stringify(OWN_CLASS_CHOICES),
+       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.

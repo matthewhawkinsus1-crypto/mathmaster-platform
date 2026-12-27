@@ -1,0 +1,145 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/assignmentCreatorPlan.js.json b/docs/plans/switch-ledger/src/components/teacher/assignmentCreatorPlan.js.json
+index d1a1fdf1a28150fa8756c65bf3712dfc393497f5..4b6d8e6f7846e4caceaa08d479457a334303a81c 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/assignmentCreatorPlan.js.json
++++ b/docs/plans/switch-ledger/src/components/teacher/assignmentCreatorPlan.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"c69d7f3e1974c086","at":"+125","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"}
++{"key":"c69d7f3e1974c086","at":"+125","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"fe8ed03092da8405","at":"+2","box":"b","what":"the creator's section defaults move word for word to a file of their own, so a settings screen no longer brings in the authoring contract; behind TEACHING_SETTINGS, off, and the build off is unchanged; notes/teacher-settings-step-1.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/creatorSectionDefaults.js.json b/docs/plans/switch-ledger/src/components/teacher/creatorSectionDefaults.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7e3d0dbf1eb3c5a4733c889fc1a4cfd2187ee39
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/creatorSectionDefaults.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9b4c2cee8873e293","at":"+1,10 (added)","box":"b","what":"the creator's section defaults move word for word to a file of their own, so a settings screen no longer brings in the authoring contract; behind TEACHING_SETTINGS, off, and the build off is unchanged; notes/teacher-settings-step-1.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/startingValues.js.json b/docs/plans/switch-ledger/src/platform/assignments/startingValues.js.json
+index 1879496078d0e2f55ffc342c497af54ddead432d..3bf81636d732b0f7824af5cc6b00332986b0fa5e 100644
+--- a/docs/plans/switch-ledger/src/platform/assignments/startingValues.js.json
++++ b/docs/plans/switch-ledger/src/platform/assignments/startingValues.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"12c934d35c8b1b12","at":"+115,20","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+-{"key":"3d5f82f71bac23b1","at":"+1,114 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"3d5f82f71bac23b1","at":"+1,114 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
++{"key":"f615ce19e7438bbd","at":"+16","box":"b","what":"the creator's section defaults move word for word to a file of their own, so a settings screen no longer brings in the authoring contract; behind TEACHING_SETTINGS, off, and the build off is unchanged; notes/teacher-settings-step-1.md"}
+ ]
+diff --git a/src/components/teacher/assignmentCreatorPlan.js b/src/components/teacher/assignmentCreatorPlan.js
+index 73d184e72e55a75c70cd08a3f2a9e13842e49488..25970d87c1eead92fa9ebf7c4b485cfd010699f5 100644
+--- a/src/components/teacher/assignmentCreatorPlan.js
++++ b/src/components/teacher/assignmentCreatorPlan.js
+@@ -1,13 +1,5 @@
+ import { buildAuthoringContract } from '../../platform/contract/authoringContract.js';
+-
+-export const CREATOR_SECTION_DEFAULTS = Object.freeze({
+-  warmup: Object.freeze({ enabled: true, count: 3, mode: 'shared', label: 'Warm-Up' }),
+-  classwork: Object.freeze({ enabled: true, count: 6, mode: 'shared', label: 'Classwork' }),
+-  practice: Object.freeze({ enabled: true, count: 8, mode: 'personalized', label: 'Practice' }),
+-  dol: Object.freeze({ enabled: true, count: 2, mode: 'shared', label: 'DOL' }),
+-  quiz: Object.freeze({ enabled: false, count: 8, mode: 'shared', label: 'Quiz' }),
+-  test: Object.freeze({ enabled: false, count: 15, mode: 'shared', label: 'Test' }),
+-});
++import { CREATOR_SECTION_DEFAULTS } from './creatorSectionDefaults.js';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ 
+diff --git a/src/components/teacher/creatorSectionDefaults.js b/src/components/teacher/creatorSectionDefaults.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..09745a02a8ba31a2e48a3a97a0a0184d56094cbb
+--- /dev/null
++++ b/src/components/teacher/creatorSectionDefaults.js
+@@ -0,0 +1,10 @@
++// A new lesson's sections, as the creator starts them. A file of its own: a screen that needs only this
++// must not bring in the authoring contract that assignmentCreatorPlan.js works with.
++export const CREATOR_SECTION_DEFAULTS = Object.freeze({
++  warmup: Object.freeze({ enabled: true, count: 3, mode: 'shared', label: 'Warm-Up' }),
++  classwork: Object.freeze({ enabled: true, count: 6, mode: 'shared', label: 'Classwork' }),
++  practice: Object.freeze({ enabled: true, count: 8, mode: 'personalized', label: 'Practice' }),
++  dol: Object.freeze({ enabled: true, count: 2, mode: 'shared', label: 'DOL' }),
++  quiz: Object.freeze({ enabled: false, count: 8, mode: 'shared', label: 'Quiz' }),
++  test: Object.freeze({ enabled: false, count: 15, mode: 'shared', label: 'Test' }),
++});
+diff --git a/src/platform/assignments/startingValues.js b/src/platform/assignments/startingValues.js
+index 8caf26b97ffee8105743d5d4d50bf934d9b4e568..68f146a3f30b09f3a610639dd53888042141c42c 100644
+--- a/src/platform/assignments/startingValues.js
++++ b/src/platform/assignments/startingValues.js
+@@ -13,7 +13,7 @@
+  * Pure: no React, no Firebase.
+  */
+ import { TODAY } from '../../../functions/shared/teachingSettings.mjs';
+-import { CREATOR_SECTION_DEFAULTS } from '../../components/teacher/assignmentCreatorPlan.js';
++import { CREATOR_SECTION_DEFAULTS } from '../../components/teacher/creatorSectionDefaults.js';
+ import { defaultAssignmentDateInputs, toLocalDateTimeInput } from './assignmentDateDefaults.js';
+ 
+ const endOfDay = (nowValue, days) => {
+diff --git a/tests/integration/teachingSettingsNoLabel.test.mjs b/tests/integration/teachingSettingsNoLabel.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d327e72a356b959d0fb366ddc9f96fd49a82920c
+--- /dev/null
++++ b/tests/integration/teachingSettingsNoLabel.test.mjs
+@@ -0,0 +1,48 @@
++// A CLASS THAT NAMES NO DISTRICT IS SERVED BY THE TEACHER SETTINGS (the ruling
++// of 2026-12-27: while one district is known, a record that names none is its).
++//
++// `npm run test:challenge-finish` globs tests/integration/*.test.mjs and runs
++// this file, with the district switches as shipped. Its teacher saves a
++// starting value and a class choice through the real callable, and the real
++// trigger puts the value on a lesson that does name its district.
++//
++// Every id here starts with `tnl-`: integration files share one emulator.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { db, fns, teacherRequest } from './canonicalPersistenceHarness.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++
++for (const name of ['__TEACHING_SETTINGS__', '__LESSON_RULES__', '__CLASS_RULES__', '__OWN_CLASS_CHOICES__']) globalThis[name] = true;
++
++const P = 'tnl-';
++const TEACHER = 'tnl.teacher@example.com';
++const [CLASS, LESSON] = [`${P}class`, `${P}lesson`];
++const district = resolveDistrictProfile().id;
++const call = (data, email = TEACHER) => fns.teachingSettings.run(teacherRequest(data, email));
++const stored = async (collection, id) => (await db.collection(collection).doc(id).get()).data();
++const teardown = async () => {
++  await Promise.all([db.recursiveDelete(db.collection('classTeachingSettings').doc(CLASS)), ...[['classes', CLASS], ['assignments', LESSON]].map(([name, id]) => db.collection(name).doc(id).delete())]);
++};
++before(async () => {
++  await teardown();
++  await db.collection('classes').doc(CLASS).set({ name: CLASS, period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++});
++after(teardown);
++
++test('its teacher saves a starting value, and a lesson given to it carries the value', async () => {
++  await call({ action: 'save', level: 'class', classId: CLASS, values: { classworkPracticeTries: 'unlimited' }, baseRevision: 0 });
++  assert.equal((await stored('classTeachingSettings', CLASS)).district, district, 'the new record names the district');
++  assert.equal((await call({ action: 'open', classIds: [CLASS] })).classes[CLASS].values.classworkPracticeTries, 'unlimited');
++  const ref = db.collection('assignments').doc(LESSON);
++  await ref.set({ title: 'Slope', assignedClassIds: [CLASS], schemaVersion: 5, district });
++  await fns.writeLessonRules.run({ params: { assignmentId: LESSON }, time: new Date().toISOString(), data: { before: { exists: false }, after: await ref.get() } });
++  assert.equal((await ref.get()).data().lessonRules.byClassId[CLASS].rules.classworkPracticeTries, 'unlimited');
++});
++
++test('its teacher saves its weekly goal; another teacher cannot', async () => {
++  const save = (email) => call({ action: 'classChoice', kind: 'weeklyGoal', classId: CLASS, value: { sessions: 3 } }, email);
++  assert.deepEqual(await save(TEACHER), { saved: true });
++  assert.deepEqual((await stored('settings', 'weeklyPathGoals')).byClass[CLASS], { sessions: 3 });
++  await assert.rejects(save('tnl.other@example.com'), (error) => error.code === 'permission-denied');
++  await call({ action: 'classChoice', kind: 'weeklyGoal', classId: CLASS, value: null });
++});
+diff --git a/tests/platform/teachingSettings.test.mjs b/tests/platform/teachingSettings.test.mjs
+index 444289297128c7d4b9671f3ba61e91a44ebc0969..5af651a4d58aa4e1919c0192690323eb500e41ef 100644
+--- a/tests/platform/teachingSettings.test.mjs
++++ b/tests/platform/teachingSettings.test.mjs
+@@ -11,7 +11,7 @@ import {
+   resolveTeachingSettings, teachingSetting, teachingSettingAllows, teachingSettingLevel, teachingSettingWords, teachingSettingsMended, teachingSettingsProblem,
+ } from '../../functions/shared/teachingSettings.mjs';
+ import { resolveDolWindow, resolveWarmupClose } from '../../functions/shared/sectionDeadline.mjs';
+-import { CREATOR_SECTION_DEFAULTS } from '../../src/components/teacher/assignmentCreatorPlan.js';
++import { CREATOR_SECTION_DEFAULTS } from '../../src/components/teacher/creatorSectionDefaults.js';
+ import { defaultAssignmentDateInputs } from '../../src/platform/assignments/assignmentDateDefaults.js';
+ import { startingCreatorSections, startingDateInputs } from '../../src/platform/assignments/startingValues.js';
+ 

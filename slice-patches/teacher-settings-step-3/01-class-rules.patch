@@ -1564,7 +1564,7 @@ index ed32989e8e3c8d236ba32c26dccdc43ed98ba5df..1b7d080360e797e5b85fab42f49d00db
    }
 diff --git a/tests/integration/classRules.test.mjs b/tests/integration/classRules.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3c28d5b7899520240233b4d75f67f3846c511c95
+index 0000000000000000000000000000000000000000..def05124782e3c455e37a660315a2b603056eaaa
 --- /dev/null
 +++ b/tests/integration/classRules.test.mjs
 @@ -0,0 +1,100 @@
@@ -1580,7 +1580,7 @@ index 0000000000000000000000000000000000000000..3c28d5b7899520240233b4d75f67f384
 +// The class chooses, the lesson is given to it by the real trigger, and the
 +// real ingestion and Recovery callable go by what it was given with.
 +//
-+// Every id here starts with `crl-`: integration files share one emulator.
++// Every id here starts with `clsrules-`: integration files share one emulator.
 +import test, { after, beforeEach } from 'node:test';
 +import assert from 'node:assert/strict';
 +import { db, fns, studentRequest } from './canonicalPersistenceHarness.mjs';
@@ -1588,8 +1588,8 @@ index 0000000000000000000000000000000000000000..3c28d5b7899520240233b4d75f67f384
 +globalThis.__LESSON_RULES__ = true;
 +globalThis.__CLASS_RULES__ = true;
 +
-+const P = 'crl-';
-+const TEACHER = 'crl.teacher@example.com';
++const P = 'clsrules-';
++const TEACHER = 'clsrules.teacher@example.com';
 +const [CLASS, OTHER, STUDENT, MATE, LESSON] = ['class', 'other-class', 'student', 'mate', 'lesson'].map((name) => `${P}${name}`);
 +const DAY = 86_400_000;
 +const NOW = Date.now();
