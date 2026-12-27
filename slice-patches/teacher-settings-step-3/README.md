@@ -5,8 +5,8 @@ The page, with how each choice reads to a student: `docs/handoffs/lanes/teacher-
 | Patch | sha256 | Tree |
 |---|---|---|
 | (the base: `own-class-choices/01`'s end tree) | | `931a92f4759c8eebd6520ad596aa08de6b48c24e` |
-| `01-class-rules.patch` | `169ce4193a08e50b5b931440e2bf56468d61437b237f129a31a9f1a10f4b4b69` | `909ab62fc69b8806f814d6e9cf915f54282d5f8d` |
-| `02-walk-in-the-workflow.patch` | `1fe55f2863fc5ca9a3393284b0c4a5f3c73b681e1852ded4e7d95b58d6f0e1ae` | `c4d914c7506d9d5264631d92ab20c4a3d594f4c0` |
+| `01-class-rules.patch` | `2ca111deddfd78a373107c5e8fbeca7305719992f2a260871dfc28e57ddda5ce` | `a955b38a468d989b2ba347b0b12d118426713717` |
+| `02-walk-in-the-workflow.patch` | `1fe55f2863fc5ca9a3393284b0c4a5f3c73b681e1852ded4e7d95b58d6f0e1ae` | `0a6a58c4976a83dfc64fe1c20c5688c3f5caeec7` |
 
 **Patch 02 is apart on purpose:** it adds the browser walk to a workflow, 41 seconds plus the start of its page, and needs the owner's yes by number.
 
