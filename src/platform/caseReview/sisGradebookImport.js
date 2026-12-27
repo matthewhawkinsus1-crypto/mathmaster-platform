@@ -41,6 +41,7 @@ import {
   studentAccountIdOf,
 } from '../../../functions/shared/studentDistrictId.mjs';
 import { resolveStudentIdentity, studentNameParts } from '../studentName.js';
+import { lacksGradebook } from '../rewards/practicePassWords.js';
 
 export const GRADEBOOK_LAYOUT = Object.freeze({
   WIDE: 'wide',
@@ -359,7 +360,7 @@ export const extractStudentGradebook = ({ rows = [], layout, student, confirmedR
 
   if (layout.layout === GRADEBOOK_LAYOUT.MATHMASTER_TEAMS) {
     const match = data.findIndex((row) => ids.some((id) => sameId(row[0], id)));
-    notes.push('This is a MathMaster grade export (a TEAMS upload file). It shows what MathMaster sent, not what the official gradebook holds.');
+    notes.push(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? 'This is a MathMaster grade export. It shows what MathMaster sent, not what the official gradebook holds.' : 'This is a MathMaster grade export (a TEAMS upload file). It shows what MathMaster sent, not what the official gradebook holds.');
     if (match < 0 && supersededId && data.some((row) => sameId(row[0], supersededId))) notes.push(supersededNote());
     if (match < 0) return { ...empty, otherStudentRowsDiscarded: data.length, notes };
     return {

@@ -195,7 +195,7 @@ The times are my estimates.
 | 14 | The Library is empty: no lesson and no sample work | The lessons are chosen (Q188) and the sample work is being designed (Q199). Someone must load them by hand, and open each in **Review / Edit Setup** once: a lesson with no course, or a question with no expected answer, is refused there | 1 hour by hand |
 | 15 | `write-district-record` does not look at the rules' flag. Written too early, the demo would stand under one-district rules | R4's branch closes it. Until then, step 3's `--expect enforced=true` | Done in R4 |
 | 16 | A demo student's My Rewards named TEAMS in two sentences, and more while using a Practice Pass; a grade's explanation and past weeks named Google Classroom | **Closed here** (patch 7), behind the same switch as patch 6 | Review: hours |
-| 17 | About 25 teacher's sentences still named TEAMS or Google Classroom: a Test's grade, an integrity review, a student's district ID, Recovery, the lesson check, an evidence report | **Closed here** (patch 8), behind the same switch. Left as it is: the request a teacher copies to an outside AI for missing notes, which still names Google Classroom because the answer's format does | Review: hours |
+| 17 | About 25 teacher's sentences still named TEAMS or Google Classroom: a Test's grade, an integrity review, a student's district ID, Recovery, the lesson check, an evidence report | **Closed here** (patches 8 and 9), behind the same switch. Left as it is: the request a teacher copies to an outside AI for missing notes, which still names Google Classroom because the answer's format does | Review: hours |
 | 18 | **Settle before `SCREENS_FOLLOW_DISTRICT` goes on** (audit eight): a demo student's sign-in waits for one more answer from the server, with no time limit. If it fails, they read district one's words, TEAMS included, until they sign in again or reload. District one's students ask nothing more | A small change with the switch's release, or accept it | 1 hour |
 
 ### The larger ones
@@ -249,7 +249,7 @@ R2 now takes a class with no district label as district one's, while only one di
 - A class with no label whose teacher's staff record says the demo was refused each time.
 - **One thing to know:** a class of district one with no label works until the demo's record is written, then stops. The readiness report (line 3 of what it prints) counts such classes. It must say none. This is point 1 of the safe order at the top of the steps.
 
-Patches 3 to 8 apply on it without a conflict, and their tests pass there.
+Patches 3 to 9 apply on it without a conflict, and their tests pass there.
 
 ## The patches
 
@@ -264,7 +264,7 @@ In `slice-patches/demo-district/`, for audit eight. All that touches the server 
 | `patch-6-the-demos-own-screens.patch` | `main` `7205e19b49f0`, alone; also with patches 3 to 5, and on the R2 join with patch 2 | Gap 5. The browser half is behind `SCREENS_FOLLOW_DISTRICT`, off; the server half answers only a teacher of another district |
 | `patch-7-no-word-of-a-tool-the-demo-lacks.patch` | On patch 6 | Gap 16: the student's screens, and a pass's words on the teacher's. Behind `SCREENS_FOLLOW_DISTRICT` too |
 | `patch-8-no-word-of-them-on-a-teachers-screen.patch` | On patch 7 | Gap 17: the last teacher's sentences, only for a district without the tools. Browser only, behind the same switch |
-| `patch-9-a-student-of-an-unknown-district.patch` | On patch 8 | One test and nothing else: a student whose district has no record still signs in. Audit eight planted that fault and no test caught it |
+| `patch-9-the-last-three-sentences.patch` | On patch 8 | What audit eight found in 7 and 8: three more sentences (the safety hold, and a two-column grade file, twice), and tests for the two planted faults that no test had caught |
 
 Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so the rehearsal runs on it.
 
@@ -275,8 +275,9 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 - **Patch 6:** the site built from `main` with the patch is the same as `main`'s, file for file. With its switch on, first loads stay within the budget. Seven faults planted one at a time each turned a test red. The whole platform suite on `main` with patch 6: 24,708 passed, 2 failed. One was a fault in the patch: its switch had no row in the list of switches. The row is in the final cut, and that test passes. The other is `testsAffected.test.mjs`.
 - **Patch 7:** the built site is again the same as `main`'s, file for file. With the switch on, a student's first load grows by 0.7 KB and stays within the budget. Nine planted faults each turned a test red. The whole platform suite on `main` with patches 6 and 7: 24,712 passed, 1 failed, `testsAffected.test.mjs` (below).
 - **Patch 8:** the built site is the same as `main`'s, file for file, so district one reads every sentence word for word as today. With the switch on, first loads stay within the budget. 36 planted faults, one for each place the district is asked, each turned a test red. The 202 test files that touch the changed screens found one fault, a sentence an older test keeps whole; the patch now leaves it whole, and that test passes unchanged. The whole platform suite on `main` with patches 6, 7 and 8: running.
+- **Patch 9:** the built site is again the same as `main`'s, file for file. 319 related tests pass, and four planted faults each turned a test red.
 - **`main` with patches 3, 4 and 5:** the whole platform suite: 24,711 passed, 1 failed, `testsAffected.test.mjs` (below).
 - **R2 with patch 2:** the whole platform suite passes, apart from `testsAffected.test.mjs`.
 - **`testsAffected.test.mjs`** needs the full git history, which this copy lacks. Audit eight ran it with the full history on R2, with patch 2 and without: it passes.
 - **Run before the last changes and not again:** the sweep, which passed twice with the same result, and callable isolation on R2, 5 of 5.
-- Audit eight accepted patches 2, 3, 4 and the new cut of 5. It accepted patches 6 and 7 on 27 December (its record: `8d08227a53`). Patches 8 and 9 are with it now.
+- Audit eight accepted patches 2, 3, 4 and the new cut of 5. It accepted patches 6 and 7 on 27 December (its record: `8d08227a53`). It accepted patch 8 too (`81f658bb1f`). Patch 9 is with it now.

@@ -7,6 +7,7 @@ import {
 } from '../../services/persistenceRecoveryService.js';
 import Dialog from '../../ui/Dialog.jsx';
 import { STUDENT_NAME_UNAVAILABLE, resolveRosterStudentName, studentIdLabel } from '../../platform/studentName.js';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 /*
  * "THE CLASS WAS WORKING AND THE GRADEBOOK IS EMPTY."
@@ -462,9 +463,7 @@ export default function StudentPersistenceRecoveryPanel({ assignmentId, classId,
               evidence that exists.
             </p>
             <p style={{ fontSize: 'calc(13 * var(--mm-px))' }}>
-              This creates <strong>no grade, no attempt and no zero</strong>. Nothing in {nameOf(resolutionTarget) === STUDENT_NAME_UNAVAILABLE ? 'this student' : nameOf(resolutionTarget, { lastFirst: false })}&rsquo;s
-              record changes. Only the safety hold on the final Google Classroom passback is released, and only for the
-              discrepancy shown here.
+              This creates <strong>no grade, no attempt and no zero</strong>. Nothing in {nameOf(resolutionTarget) === STUDENT_NAME_UNAVAILABLE ? 'this student' : nameOf(resolutionTarget, { lastFirst: false })}{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? '’s record changes. Only the safety hold on the final grade is released, and only for the discrepancy shown here.' : '’s record changes. Only the safety hold on the final Google Classroom passback is released, and only for the discrepancy shown here.'}
             </p>
             <dl style={{ display: 'grid', gridTemplateColumns: '190px 1fr', gap: 6, fontSize: 'calc(13 * var(--mm-px))' }}>
               <dt>Student</dt><dd style={{ margin: 0, fontWeight: 800 }}>{labelOf(resolutionTarget)}</dd>
