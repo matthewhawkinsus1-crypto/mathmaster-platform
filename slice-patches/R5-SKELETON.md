@@ -114,7 +114,13 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 . ~/mathmaster-r5/names.sh && gcloud functions describe platformBuildInfo --gen2 --region us-central1 --project "$LIVE" --format=json > "$NOTES/info.json" && node -e 'const v=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/info.json","utf8")).serviceConfig;if(!v)throw new Error("STOP: not read");console.log("addresses:",String((v.environmentVariables||{}).INITIAL_TEACHER_EMAILS||"").split(",").filter((x)=>x.trim()).length)' ; rm "$NOTES/info.json"
 ```
 
-`addresses: 0` → go on. Any other number, or an error → STOP. I look at each address myself, in private: each needs a staff record with the district.
+The release sets them again, from files on this computer. The same count there, for each file:
+
+```
+. ~/mathmaster-r5/names.sh && node -e 'const fs=require("fs");const n=fs.readdirSync("functions").filter((x)=>/^\.env/.test(x)&&!x.endsWith(".example"));console.log("files:",n.length);for(const x of n){const l=fs.readFileSync("functions/"+x,"utf8").split(/\r?\n/).filter((y)=>/^\s*(export\s+)?INITIAL_TEACHER_EMAILS\s*=/.test(y));console.log(x,"addresses:",l.map((y)=>(y.match(/@/g)||[]).length).join("+")||0)}'
+```
+
+`addresses: 0` everywhere → go on. Any other number, or an error → STOP. I look at each address myself, in private: each needs a staff record with the district.
 
 ## 3. The plan, and my yes (reads only)
 
@@ -132,7 +138,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 . ~/mathmaster-r5/names.sh && node scripts/release-firebase.mjs --only indexes,functions,path-admin,rules,hosting | tee "$NOTES/plan.txt"
 ```
 
-Expect: only the changed files of the table; `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `indexes,functions,path-admin,rules,hosting`; at the end `Plan only.` Above it stands `This release turns claimRequired on: …`: that is right, and it names the report that step 2 made. **STOP on any difference, and if `database` is named.**
+Expect: only the changed files of the table; `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `indexes,functions,path-admin,rules,hosting`; at the end `Plan only.` Above it stands `This release turns claimRequired on: …`: that is right. Under it the tool prints a command of its own that ends `> readiness.json`: **do not run it.** Step 2 has made the report already; its name is `ready.json`. **STOP on any difference, and if `database` is named.**
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
@@ -159,12 +165,12 @@ Before the question for the project's id it says `Readiness report for "tx-desot
 
 Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions verified` and `Browser access verified` above; exit 0; `JOBS SAME`. **If it stops part-way:**
 
+- **First, for every command below that goes on:** the tool never prints the report's name, and refuses without it when functions still have to go. So you always put ` --readiness ~/mathmaster-r5/ready.json` straight after `--execute`, also in a command that is to be run "exactly". Where it is not needed the tool ignores it. This is the only change allowed. A report older than one day is refused: make step 2's again.
 - It printed `Finish with:` → that command exactly, once, in the same session.
 - `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `indexes,functions,path-admin,rules,hosting`: for the rules `rules,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions and rules.
 - The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
 - `Provenance` refused because `main` moved → STOP. The integrator decides.
-- **Every command that goes on needs ` --readiness ~/mathmaster-r5/ready.json` too,** if it sends functions and asks for the report.
 
 ## 5. The made-up class (`R2 check`)
 
