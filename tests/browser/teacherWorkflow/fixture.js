@@ -40,8 +40,10 @@ import {
 } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js';
 import { addTeamsGradesScenario } from './teamsGradesFixture.js';
+import { DEMO_SCHEDULE_LABEL, DEMO_SCHOOL, DEMO_TEACHER, demoAssignmentShells, giveUniqueNames, keepOnlyTheDemoLessons } from './demoSchool.js';
 
-export const TEACHER_EMAIL = 'teacher@harness.example';
+// `&demo=1` (demoSchool.js): the demo school's invented teacher; every other page the harness's.
+export const TEACHER_EMAIL = DEMO_SCHOOL ? DEMO_TEACHER.email : 'teacher@harness.example';
 /** `?colleague=1` / `?colleague=all`: a class taught by someone else (colleagueClassJourneys.mjs). */
 export const COLLEAGUE_CLASS = { classId: 'c-colleague-p3', name: 'Colleague Algebra I', period: 'Period 3', course: 'algebra1', teacherOfRecord: 'second.teacher@harness.example' };
 
@@ -311,7 +313,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     daySchedules: { A: { periods: regularDay }, B: { periods: regularDay } },
     weeklyDayTypes: { 0: null, 1: 'A', 2: 'B', 3: 'A', 4: 'B', 5: 'A', 6: null },
     dayTypeOverrides: {},
-    modifiedSchedules: { [todayKey]: { label: 'Harness day (Period 3 in session)', periods: todayPeriods } },
+    modifiedSchedules: { [todayKey]: { label: DEMO_SCHOOL ? DEMO_SCHEDULE_LABEL : 'Harness day (Period 3 in session)', periods: todayPeriods } },
   };
   fixture['settings/gradingPeriods'] = {
     periods: [
@@ -389,6 +391,15 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));
   const gradeExportScale = params?.get?.('gradeExport') === 'scale';
   if (gradeExportScale) assignments.push(...gradeExportScaleLessons({ lesson, now, mp1, full: params?.get?.('load') === 'full' }));
+  // The demo school's own assignments (demoSchool.js). Their questions and the
+  // class's work are filled in by demoSchoolSeed.js, which fakeFirestore.js
+  // loads only for `&demo=1`.
+  if (DEMO_SCHOOL) {
+    demoAssignmentShells(now).forEach(({ toolPolicy, library, ...shell }) => {
+      const built = { ...lesson(shell), ...(toolPolicy ? { toolPolicy } : {}) };
+      assignments.push(library ? { ...built, dueAt: null, lateDueAt: null } : built);
+    });
+  }
   assignments.forEach(({ id, ...data }) => { fixture[`assignments/${id}`] = data; });
 
   // ---------------------------------------------------------------- students
@@ -399,7 +410,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     for (let index = 0; index < count; index += 1) {
       const first = FIRST[(serial * 7) % FIRST.length];
       const last = LAST[(serial * 3) % LAST.length];
-      const id = classRecord.classId === 'c-alg1-p5' && index === 0 ? 'wren.sample' : String(910000 + serial);
+      // The account key that is not a numeric SIS id; the demo school (demoSchool.js) shows a number.
+      const id = classRecord.classId === 'c-alg1-p5' && index === 0 && !DEMO_SCHOOL ? 'wren.sample' : String(910000 + serial);
       serial += 1;
       students.push({
         id,
@@ -429,6 +441,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     'a-p1-ready': TRACKERS[['strong', 'solid', 'struggling', 'strong', 'partial', 'solid'][index]],
   }));
   addStudents(byId['c-alg1-p5'], 5, () => ({}));
+  // The demo school's Algebra I Period 1 is a class of twelve (demoSchoolSeed.js).
+  if (DEMO_SCHOOL) addStudents(byId['c-alg1-p1'], 6, () => ({}));
   if (fullClass) addFullClassStudents({ students, classRecord: byId['c-alg2-p3'] });
   // `&district=wrong` (districtIdJourneys.mjs): the student whose account was
   // made under a mistyped district number. Pushed after every serial student,
@@ -468,7 +482,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
 
   // Identity edge cases (studentNameJourneys.mjs), pushed AFTER every serial
   // student so no existing id or p3[] index moves. All invented.
-  IDENTITY_EDGE_STUDENTS.forEach(({ id, names }) => {
+  // Not in the demo school (demoSchool.js): they are edge cases for the tests, not a class.
+  (DEMO_SCHOOL ? [] : IDENTITY_EDGE_STUDENTS).forEach(({ id, names }) => {
     students.push({
       id,
       ...names,
@@ -488,6 +503,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     const extended = students.find((student) => student.id === DOL_EXTRA_TIME.extended);
     extended.profile = { inclusionStatus: false, accommodations: ['extra-time'], modifications: [], translationLanguage: null };
   }
+  // The demo school (demoSchool.js): no two students share a full name.
+  if (DEMO_SCHOOL) giveUniqueNames(students, FIRST);
   students.forEach(({ id, ...data }) => { fixture[`grades/${id}`] = data; });
 
   // ---------------------------------------------------------------- live presence
@@ -658,6 +675,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
       if (/^grades\/[^/]+$/.test(key)) fixture[key] = { ...record, assignedTeacherEmail: COLLEAGUE_CLASS.teacherOfRecord };
     });
   }
+  // The demo school (demoSchool.js): only lessons with questions of their own.
+  if (DEMO_SCHOOL) keepOnlyTheDemoLessons(fixture, assignments.map(({ id }) => id));
   return fixture;
 };
 

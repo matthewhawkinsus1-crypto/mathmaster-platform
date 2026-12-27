@@ -22,11 +22,12 @@
  * the next account is still resolving can be observed.
  */
 import { TEACHER_EMAIL } from './fixture.js';
+import { DEMO_SCHOOL, DEMO_TEACHER } from './demoSchool.js';
 
 const teacher = {
   uid: new URLSearchParams(window.location.search).get('teacherUid') || 'harness-teacher-uid',
   email: TEACHER_EMAIL,
-  displayName: 'Sample Teacher',
+  displayName: DEMO_SCHOOL ? DEMO_TEACHER.name : 'Sample Teacher',
   photoURL: null,
   // `?rootAdmin=1`: the same teacher with the root administrator's claims
   // (AuthProvider reads rootAdmin && admin), so the Teacher View /

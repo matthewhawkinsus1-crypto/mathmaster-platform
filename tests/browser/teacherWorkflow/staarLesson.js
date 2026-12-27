@@ -13,7 +13,9 @@ import { buildPreflightReviewedAssignmentV5 } from '../../../src/components/teac
 import { buildAssignmentV5PreflightModel } from '../../../src/platform/preflight/assignmentV5PreflightModel.js';
 import { flattenV5Sections, rebuildV5SectionsFromQuestions } from '../../../src/platform/contract/assignmentSchemaV5.js';
 
-const teks = (code) => ({ standard: code, alignments: [{ framework: 'teks', code, role: 'primary' }] });
+// A primary TEKS and a DOK level, as a real import file's questions carry (the demo
+// school, demoSchool.js, shows this review in the question editor).
+const teks = (code) => ({ standard: code, alignments: [{ framework: 'teks', code, role: 'primary' }], dok: 2 });
 
 export const STAAR_LESSON = Object.freeze({
   schemaVersion: 5,

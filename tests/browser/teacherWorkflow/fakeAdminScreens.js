@@ -29,6 +29,7 @@ import { PATH_WEB_RELEASE } from '../../../src/platform/path/pathRelease.js';
 import { DEPLOYED_COURSE_PATH_RELEASE } from '../../../src/platform/path/pathReleaseManifest.generated.js';
 import { harnessStore } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
+import { DEMO_SCHOOL, DEMO_TEACHER } from './demoSchool.js';
 import { FAILING_BELOW, teamsNoticeDefaultText } from '../../../functions/shared/teamsNotices.mjs';
 
 const refusal = (code, message) => Object.assign(new Error(`${code}: ${message}`), { code: `functions/${code}` });
@@ -163,7 +164,7 @@ const prepareTeamsNotices = ({ classId, kind = 'failure' } = {}) => {
     classId, kind, linked: true, readAt, averagesRead: true, stale: false, failingBelow: FAILING_BELOW,
     students: NOTICE_STUDENTS.map((student) => ({ ...student, readAt, sectionRef: '0101', recentNoticeAtMs: null })),
     skipped: [],
-    text: teamsNoticeDefaultText(kind, null, 'Harness Teacher'),
+    text: teamsNoticeDefaultText(kind, null, DEMO_SCHOOL ? DEMO_TEACHER.name : 'Harness Teacher'),
     mode: 'off',
     canSetSwitch: false,
     jobs: [],

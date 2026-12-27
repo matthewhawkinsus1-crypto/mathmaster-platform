@@ -107,6 +107,8 @@
     "check:writing": "node scripts/check-writing-standard.mjs",
     "budget:exact": "node scripts/first-load-exact.mjs",
     "ledger:switches": "node scripts/switch-ledger.mjs",
+    "demo:school": "node scripts/demo-school.mjs",
+    "test:demo-school": "node tests/browser/teacherWorkflow/demoSchoolJourneys.mjs",
     "review:contrast": "node tests/browser/contrastReview.mjs"
   },
   "dependencies": {
