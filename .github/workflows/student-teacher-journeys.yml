@@ -466,6 +466,16 @@ jobs:
           npx vite --config tests/browser/teacherWorkflow/latePassChoices.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort >/tmp/late-pass-choices-harness.log 2>&1 &
           for i in {1..120}; do curl -fsS http://127.0.0.1:5296/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
           node tests/browser/teacherWorkflow/latePassChoicesJourneys.mjs || { cat /tmp/late-pass-choices-harness.log; exit 1; }
+      # Its switch is off in the app too.
+      - name: Only a class's own teacher changes its Path, pacing and skills, switched on
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5297
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/ownClassChoices.vite.config.mjs --host 127.0.0.1 --port 5297 --strictPort >/tmp/own-class-choices-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5297/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+          node tests/browser/teacherWorkflow/ownClassChoicesJourneys.mjs || { cat /tmp/own-class-choices-harness.log; exit 1; }
       - name: Held Recovery — a question MathMaster could not grade
         if: ${{ !cancelled() }}
         env:

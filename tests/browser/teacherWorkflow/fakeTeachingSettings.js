@@ -4,6 +4,7 @@
  * Refusals carry the codes the deployed callable gives.
  */
 import { listTeachingSettingsChanges, openTeachingSettings, saveTeachingSettings, undoTeachingSettings } from '../../../functions/shared/teachingSettingsStore.mjs';
+import { saveClassChoice } from '../../../functions/shared/classChoicesStore.mjs';
 import { harnessStore } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 
@@ -31,7 +32,7 @@ const db = {
 };
 
 export const teachingSettings = async ({ action, ...given } = {}) => {
-  const act = { open: openTeachingSettings, changes: listTeachingSettingsChanges, save: saveTeachingSettings, undo: undoTeachingSettings }[action];
+  const act = { open: openTeachingSettings, changes: listTeachingSettingsChanges, save: saveTeachingSettings, undo: undoTeachingSettings, classChoice: saveClassChoice }[action];
   try {
     return await act(db, { ...given, teacher: { email: TEACHER_EMAIL } });
   } catch (error) {
