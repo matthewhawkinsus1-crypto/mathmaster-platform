@@ -603,12 +603,13 @@ async function assignmentAnchorsDistrict(anchors, tenancy, own = undefined) {
     district = await anchorsDistrict(classes, tenancy);
     if (!district) return null;
   } else {
-    if (tenancy.districtTenancy().knownDistrictsFromRecords) {
+    // One district known: it is that district's, with knownDistrictsFromRecords on or off (release R7). Once a
+    // second is known: its own district, and only while the two-district rules are enforced (design (C)).
+    district = await onlyKnownDistrict(tenancy);
+    if (!district) {
+      if (!tenancy.districtTenancy().knownDistrictsFromRecords) return null;
       if (typeof own !== "string" || own === "" || !(await readRulesEnforced())) return null;
       district = own;
-    } else {
-      district = await onlyKnownDistrict(tenancy);
-      if (!district) return null;
     }
   }
   for (const teacher of teachers) {
@@ -906,8 +907,8 @@ function withRecordDistrict(name, handler) {
  * whose record is active and valid (functions/lib/districtRecords.js, one read of the records per run, kept a
  * minute), and a read that fails fails the run. The records marked active but left out are logged. A district
  * of the program's own list (programDistrictIds()) with no active, valid record (none, "setup", suspended,
- * ended or malformed) fails the run, logged: no other district's pass runs without it. Off (as shipped): the
- * one current district, as before.
+ * ended or malformed) fails the run, logged: no other district's pass runs without it. Off (as every
+ * release before R7 shipped): the one current district, as before.
  */
 let readDistrictRecordProblems = async () => require("./districtRecords").listDistrictRecordProblems();
 async function currentDistrictOnly() {

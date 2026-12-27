@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, WROTE, asShippedSummaryOf, compareCase, dumpStore, modulesOf, proveIdentical, standInR2SwitchesOff, standInSwitches, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
 import { at, CLASS_ID, TEXT, queue, world } from './helpers/teamsNoticeWorld.mjs';
 // What a caller is told when the wrapper cannot read their own record (functions/lib/districtRequest.js, audit four).
@@ -61,6 +61,31 @@ const withJob = async () => {
   await queue(db);
   return db;
 };
+
+// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
+// All but one are THE DATABASE DOWN. A scheduled job told no list reads its districts from the district records
+// first: that read fails, so the run fails there ("the list of districts could not be read; nothing was done",
+// logged) before any pass, with the same error as before. A callable or a trigger is not stopped: the wrapper's
+// read of the records fails, is logged ("District records could not be read; the districts known before are
+// kept."), and the request goes on to the answer it gave before. Nothing is written in any of them, as before.
+// The one other case is the first of the TEAMS notices' cases, whose database stand-in counts a query as two
+// reads: the same three reads of the district records as everywhere else, counted as four.
+expectFromRecordsFindings({
+  'archiveStudentPresenceSession, the database down': 'the database is unavailable Wrote nothing. Differs: log.',
+  'deleteExpiredStudentSpotlightFrames, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'expireStaleStudentPresence, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'prepareTeamsNotices the class, no sign-in': 'Sign in before making this change. Wrote nothing. Differs: reads (4 more).',
+  'prunePlatformHealth, the database down': 'the database is unavailable Wrote nothing. Differs: log.',
+  'reportClientCrashes a crash, the database down, another teacher': "Your account's record could not be read just now. Try again. Wrote nothing. Differs: log.",
+  'reportClientCrashes a crash, the database down, no sign-in': 'Sign in before reporting. Wrote nothing. Differs: log.',
+  'reportClientCrashes a crash, the database down, root administrator': "Your account's record could not be read just now. Try again. Wrote nothing. Differs: log.",
+  'reportClientCrashes a crash, the database down, root administrator, unknown district': 'the database is unavailable Wrote nothing. Differs: log.',
+  'reportClientCrashes a crash, the database down, student': 'the database is unavailable Wrote nothing. Differs: log.',
+  'reportClientCrashes a crash, the database down, student, unknown district': 'the database is unavailable Wrote nothing. Differs: log.',
+  'reportClientCrashes a crash, the database down, teacher': "Your account's record could not be read just now. Try again. Wrote nothing. Differs: log.",
+  'reportClientCrashes a crash, the database down, teacher, this district': 'the database is unavailable Wrote nothing. Differs: log.',
+  'reportClientCrashes a crash, the database down, teacher, unknown district': 'the database is unavailable Wrote nothing. Differs: log.',
+});
 
 test('parentNoticeFunctions: the seven TEAMS email callables, wrapped, behave exactly as before', async () => {
   const cases = {

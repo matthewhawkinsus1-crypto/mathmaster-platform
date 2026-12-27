@@ -31,7 +31,7 @@
 //     (one or both none included), WHILE ONE DISTRICT IS KNOWN: that district,
 //     unless a teacher named has a staff record naming another (the integrator's
 //     rulings of 2026-12-27). Refused once a second is listed, or active by its
-//     record. Every shape against the sign-in before R2:
+//     record; knownDistrictsFromRecords on or off. Every shape against the sign-in before R2:
 //     tests/platform/studentsServedAsBeforeR2.test.mjs;
 //   - both R2 switches off: the record as read, and no class is read.
 //
@@ -46,7 +46,7 @@ import { createRequire } from 'node:module';
 import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
-import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { buildDistrictProfile, programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { standInOver } from './helpers/claimNotRequired.mjs';
 
 const require = createRequire(import.meta.url);
@@ -535,7 +535,7 @@ test('a row\'s class is trusted only when its teacher is the row\'s: a rightful 
   } finally { restoreReader(); }
 });
 
-test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in no class, one whose class and row do not name the same teacher, and one whose class names no district, are in it; not when the row, its teacher or the class\'s names another, not once a second district is active by its record or known from records, and a failed read refuses for now', async () => {
+test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in no class, one whose class and row do not name the same teacher, and one whose class names no district, are in it; not when the row, its teacher or the class\'s names another, not once a second district is active by its record, with knownDistrictsFromRecords on or off, and a failed read refuses for now', async () => {
   const anchors = {
     'classes/c-untaught': { [DISTRICT_FIELD]: HERE }, 'classes/c-b-untaught': { [DISTRICT_FIELD]: B }, 'classes/c-none': { name: 'no district' },
     'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE }, 'classes/c-unknown': { ...TEACHES, [DISTRICT_FIELD]: UNKNOWN }, 'classes/c-malformed': { ...TEACHES, [DISTRICT_FIELD]: 42 },
@@ -583,7 +583,14 @@ test('ONE DISTRICT KNOWN (the integrator\'s ruling of 2026-12-27): a student in 
     };
     await oneDistrict(refusedAll, { active: [HERE, B] });
     await oneDistrict(refusedAll, { active: [B] });
-    await oneDistrict(refusedAll, { switches: { knownDistrictsFromRecords: true } });
+    await oneDistrict(refusedAll, { active: [HERE, B], switches: { knownDistrictsFromRecords: true } });
+    // The switch on and one district known: served in it, as with the switch off (release R7).
+    await oneDistrict(async () => {
+      for (const record of accepted) {
+        // eslint-disable-next-line no-await-in-loop
+        assert.deepEqual(await studentRecordFromClass(record), { ...record, [DISTRICT_FIELD]: HERE }, `switch on: ${JSON.stringify(record)}`);
+      }
+    }, { switches: { knownDistrictsFromRecords: true } });
     await asShipped(refusedAll);
     await oneDistrict(async () => {
       assert.equal(await refusal(studentRecordFromClass({})), `unavailable: ${DISTRICTS_UNAVAILABLE}`);
@@ -731,7 +738,7 @@ test('both R2 switches off: the audit\'s cross-district row signs in exactly as 
 // AUDIT FOUR, ON THE WRAPPER: the caller's own record is read in its own step. A read that fails is "unavailable"
 // (a transient error, nothing kept: the next call reads again), never "not assigned to a district"; a refusal of
 // studentRecordFromClass reaches the caller as it is; only the decision itself throwing is a request in no district.
-const { ACCOUNT_RECORD_UNAVAILABLE, accountRecordsKeptForTest } = require('../../functions/lib/districtRequest.js');
+const { ACCOUNT_RECORD_UNAVAILABLE, accountRecordsKeptForTest, standInDistrictRecordProfilesForTest } = require('../../functions/lib/districtRequest.js');
 
 test('the wrapper, as shipped: a failing read of the caller\'s own record is "unavailable", nothing kept, and the next call with a working read is served', async () => {
   const teacher = { auth: { uid: 'uid-t', token: { role: 'teacher', email: TEACHER, email_verified: true } }, data: {} };
@@ -796,11 +803,16 @@ const FORGED = Object.freeze({ klass: B, classTeacher: B_TEACHER, rowTeacher: B_
 test('audit four\'s forged row, as shipped and with NO district stood in: naming district B\'s class and B\'s teacher, the PIN sign-in, the linked Google sign-in and the Google link are refused "not assigned to a district", nothing written, no claims, never district B', async () => {
   assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'R2 ships the district claim on');
   assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true, 'R2 ships the request\'s district from the account on');
-  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, false, 'the server learns no district from records');
+  // Release R7: the server learns the districts from their ACTIVE records as well as the program's own list. B has
+  // no record here (the records reader answers none), so B is as unknown as it was before R7, and the forged row
+  // is refused exactly as before. What R7 changes is held at the end of this case.
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true, 'release R7 ships the districts known from their records on');
+  const restoreNoRecords = standInDistrictRecordProfilesForTest(async () => ({}));
+  try {
   assert.deepEqual(programDistrictIds(), [HERE], 'the program\'s own list is one district, the profile\'s');
   assert.equal(resolveDistrictProfile().id, HERE);
   assert.notEqual(B, HERE);
-  // No district is stood in, and none is known from records: the switches in force are the shipped ones.
+  // No district is stood in, and no record makes one known: the switches in force are the shipped ones.
   assert.deepEqual(districtTenancy(), DISTRICT_TENANCY);
   for (const row of [undefined, B]) {
     const where = `row ${row}`;
@@ -836,4 +848,19 @@ test('audit four\'s forged row, as shipped and with NO district stood in: naming
     const auth = fakeAdminAuth();
     assert.deepEqual(tokenClaims(await pinSignIn(school(FORGED), auth)), claimsOf(B), 'the audit\'s probe, with B stood in');
   });
+  } finally {
+    restoreNoRecords();
+  }
+  // WHAT RELEASE R7 CHANGES HERE, held so that nobody reads the refusal above as R7's: once B's RECORD is active,
+  // the server knows B with nothing stood in, and the same forged row IS signed into B. From R7 on, the forged row
+  // is closed by the lead's second ruling alone (docs/plans/switch-ledger/notes/r2-sign-in-district.md): no second
+  // district's record is made active while the rules' flag does not read enforced (the record writer and the end
+  // mark's undo refuse it, scripts/lib/districtSecondActive.mjs; readiness line 20).
+  const restoreRecordOfB = standInDistrictRecordProfilesForTest(async () => ({ [B]: buildDistrictProfile(B, { name: 'District B of the rule', shortName: 'B', state: 'TX' }) }));
+  try {
+    assert.deepEqual(districtTenancy(), DISTRICT_TENANCY);
+    assert.deepEqual(tokenClaims(await pinSignIn(school(FORGED), fakeAdminAuth())), claimsOf(B), 'release R7, B\'s record active: the forged row is signed into B');
+  } finally {
+    restoreRecordOfB();
+  }
 });

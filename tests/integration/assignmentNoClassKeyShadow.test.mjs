@@ -16,8 +16,10 @@
  *     and released then: its Classroom passback queued, as main (queueReleasedAssessmentGrades);
  *   - the absorber (absorbSharedStudentControls) on a library item: absorbed and stamped, as main;
  *   - an assignment IN a class naming a teacher whose account gives no district: its shadow, as main;
- *   - with knownDistrictsFromRecords on (R7), a library item with no district still gets none: R7's
- *     precondition (readiness line 22); one carrying its district gets its shadow, as main, only while
+ *   - with knownDistrictsFromRecords on (R7), while one district is known, an assignment in no class is that
+ *     district's: a library item gets its shadow, as main, with or without a district of its own;
+ *   - once a second district is known: a library item with no district gets none (R7's precondition,
+ *     readiness line 22); one carrying its district gets its shadow, as main, only while
  *     platformFlags/districtTenancy reads enforced (the owner's choice (C), Q93), the flag read as written.
  *   - on this tree nothing but the trigger touches assignmentKeys: no grader or student path reads it.
  * The fourth trigger, expediteCheckpointsOnSectionClose, is the wrapper's alone here: that it runs for these
@@ -35,7 +37,10 @@ import { fileURLToPath } from 'node:url';
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { repairKnownFirestoreNestedArrays } from '../../src/platform/persistence/firestoreAssignmentSafety.js';
 import { ASSIGNMENT_KEYS_COLLECTION } from '../../functions/shared/assignmentKeySplit.mjs';
-import { DISTRICT_FIELD, districtTenancy, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy } from '../../functions/shared/districtTenancy.mjs';
+import { standInOver } from '../platform/helpers/claimNotRequired.mjs';
+import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
+import { withActiveRecords, withSecondDistrict } from '../platform/helpers/knownDistricts.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from '../../functions/shared/studentAssignmentOverrides.mjs';
 
@@ -47,6 +52,13 @@ assert.ok(
   process.env.FIRESTORE_EMULATOR_HOST,
   'FIRESTORE_EMULATOR_HOST must be set — run this through firebase emulators:exec, never against a real project.',
 );
+
+// R7 (knownDistrictsFromRecords on as shipped): the cases below that measure an assignment in no class UNDER R2
+// stand knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was. The last
+// two cases stand it back on, over this, and measure what R7 ships (the owner's choice (C), Q93). Every stand-in
+// in this file is made over this one (standInOver), so it is still there when a case's own is undone.
+// Not undone: this file runs as its own process.
+standInDistrictsFromTheList();
 
 const entry = require(path.join(repo, 'functions/entry.js'));
 const admin = require(path.join(repo, 'functions/node_modules', 'firebase-admin'));
@@ -82,7 +94,7 @@ const keysRef = (id) => db.collection(ASSIGNMENT_KEYS_COLLECTION).doc(id);
 const IDS = [
   'akn-library', 'akn-in-class', 'akn-main-library', 'akn-release', 'akn-main-release', 'akn-unassigned', 'akn-main-unassigned',
   'akn-stranger', 'akn-main-stranger', 'akn-absorb-lib', 'akn-main-absorb-lib', 'akn-r7-library',
-  'akn-r7-stamped', 'akn-r7-unenforced', 'akn-main-r7-stamped',
+  'akn-r7-stamped', 'akn-r7-unenforced', 'akn-main-r7-stamped', 'akn-r7-one-library', 'akn-r7-one-stamped',
 ];
 const PUSH_QUEUE = 'classroomPushQueue';
 
@@ -105,7 +117,7 @@ const keyDocument = async (id) => {
  * before R2's (with it on and requestDistrictFromAccount off, a trigger has no district and its shadow is not stored).
  */
 const onMainSwitches = async (run) => {
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
+  const restore = standInOver({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
   try { return await run(); } finally { restore(); }
 };
 /** The student ids queued for Classroom passback of one assignment. */
@@ -125,11 +137,12 @@ test.before(async () => {
   }
 });
 
-test('as shipped: requestDistrictFromAccount and stampNewWrites on, knownDistrictsFromRecords off, one district in the program\'s list', async () => {
+test('as shipped: requestDistrictFromAccount and stampNewWrites on, one district in the program\'s list; knownDistrictsFromRecords on since release R7, and named off for this file\'s R2 cases', async () => {
   assert.equal(districtTenancy().requestDistrictFromAccount, true);
   assert.equal(districtTenancy().issueDistrictClaim, true);
   assert.equal(districtTenancy().stampNewWrites, true);
-  assert.equal(districtTenancy().knownDistrictsFromRecords, false);
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true, 'as shipped since release R7');
+  assert.equal(districtTenancy().knownDistrictsFromRecords, false, 'named off for this file (above)');
   const { programDistrictIds } = await import('../../functions/shared/districtProfile.mjs');
   assert.deepEqual(programDistrictIds(), [DISTRICT]);
 });
@@ -230,18 +243,28 @@ test('an assignment IN a class naming a teacher whose account gives no district:
   assert.deepEqual(stranger, await keyDocument('akn-main-stranger'));
 });
 
-test('with knownDistrictsFromRecords on (R7), a library item still gets no key shadow: R7\'s precondition (readiness line 22)', async () => {
-  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+test('with knownDistrictsFromRecords on (R7), a library item gets its key shadow while one district is known, as main; none once a second is known: R7\'s precondition (readiness line 22)', async () => {
+  const restore = standInOver({ knownDistrictsFromRecords: true });
   try {
-    await assignmentRef('akn-r7-library').set(storedLesson());
-    await fireShadow('akn-r7-library');
+    // One district known, its record active: the item is its.
+    await withActiveRecords([DISTRICT], async () => {
+      await assignmentRef('akn-r7-one-library').set(storedLesson());
+      await fireShadow('akn-r7-one-library');
+    });
+    await withSecondDistrict(async () => {
+      await assignmentRef('akn-r7-library').set(storedLesson());
+      await fireShadow('akn-r7-library');
+    });
   } finally {
     restore();
   }
-  assert.equal(await keyDocument('akn-r7-library'), null);
+  const one = await keyDocument('akn-r7-one-library');
+  assert.equal(one?.status, 'split');
+  assert.deepEqual(one, await keyDocument('akn-main-library'), 'one district known: main\'s');
+  assert.equal(await keyDocument('akn-r7-library'), null, 'a second district known: refused');
 });
 
-test('with knownDistrictsFromRecords on (R7) and the rules enforced, a library item carrying its district gets its key shadow, as main; not enforced, none (the owner\'s choice (C), Q93)', async () => {
+test('with knownDistrictsFromRecords on (R7), a second district known and the rules enforced, a library item carrying its district gets its key shadow, as main; not enforced, none (the owner\'s choice (C), Q93); one district known, the flag is not asked', async () => {
   const FLAG = db.doc('platformFlags/districtTenancy');
   const flagBefore = await FLAG.get();
   const stamped = () => ({ ...storedLesson(), [DISTRICT_FIELD]: DISTRICT });
@@ -249,31 +272,39 @@ test('with knownDistrictsFromRecords on (R7) and the rules enforced, a library i
     await assignmentRef('akn-main-r7-stamped').set(stamped());
     await fireShadow('akn-main-r7-stamped');
   });
-  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  const restore = standInOver({ knownDistrictsFromRecords: true });
   const restoreProfiles = districtRequest.standInDistrictRecordProfilesForTest(async () => ({ [DISTRICT]: {} }));
   try {
-    // Not enforced: no flag, then the flag saying false. Refused, as before.
-    await FLAG.delete();
-    await assignmentRef('akn-r7-unenforced').set(stamped());
-    await fireShadow('akn-r7-unenforced');
-    assert.equal(await keyDocument('akn-r7-unenforced'), null, 'no flag: refused');
-    await FLAG.set({ enforced: false });
-    await fireShadow('akn-r7-unenforced');
-    assert.equal(await keyDocument('akn-r7-unenforced'), null, 'enforced false: refused');
-    // The enforced rules need exactly true (districtEnforced()): any other value the server refuses too.
-    for (const enforced of ['true', 1, 'yes', {}]) {
-      // eslint-disable-next-line no-await-in-loop
-      await FLAG.set({ enforced });
-      // eslint-disable-next-line no-await-in-loop
+    await withSecondDistrict(async () => {
+      // Not enforced: no flag, then the flag saying false. Refused, as before.
+      await FLAG.delete();
+      await assignmentRef('akn-r7-unenforced').set(stamped());
       await fireShadow('akn-r7-unenforced');
-      // eslint-disable-next-line no-await-in-loop
-      assert.equal(await keyDocument('akn-r7-unenforced'), null, `enforced ${JSON.stringify(enforced)}: not true, refused`);
-    }
-    // Enforced: the stamped one runs as its own district, the same shadow as main's; one with none is refused still.
-    await FLAG.set({ enforced: true });
-    await assignmentRef('akn-r7-stamped').set(stamped());
-    await fireShadow('akn-r7-stamped');
-    await fireShadow('akn-r7-library');
+      assert.equal(await keyDocument('akn-r7-unenforced'), null, 'no flag: refused');
+      await FLAG.set({ enforced: false });
+      await fireShadow('akn-r7-unenforced');
+      assert.equal(await keyDocument('akn-r7-unenforced'), null, 'enforced false: refused');
+      // The enforced rules need exactly true (districtEnforced()): any other value the server refuses too.
+      for (const enforced of ['true', 1, 'yes', {}]) {
+        // eslint-disable-next-line no-await-in-loop
+        await FLAG.set({ enforced });
+        // eslint-disable-next-line no-await-in-loop
+        await fireShadow('akn-r7-unenforced');
+        // eslint-disable-next-line no-await-in-loop
+        assert.equal(await keyDocument('akn-r7-unenforced'), null, `enforced ${JSON.stringify(enforced)}: not true, refused`);
+      }
+      // Enforced: the stamped one runs as its own district, the same shadow as main's; one with none is refused still.
+      await FLAG.set({ enforced: true });
+      await assignmentRef('akn-r7-stamped').set(stamped());
+      await fireShadow('akn-r7-stamped');
+      await fireShadow('akn-r7-library');
+    });
+    // While one district is known the flag is not asked: not enforced, the stamped one runs.
+    await FLAG.delete();
+    await withActiveRecords([DISTRICT], async () => {
+      await assignmentRef('akn-r7-one-stamped').set(stamped());
+      await fireShadow('akn-r7-one-stamped');
+    });
   } finally {
     await (flagBefore.exists ? FLAG.set(flagBefore.data()) : FLAG.delete());
     restoreProfiles();
@@ -283,6 +314,7 @@ test('with knownDistrictsFromRecords on (R7) and the rules enforced, a library i
   assert.equal(shadow?.status, 'split');
   assert.deepEqual(shadow, await keyDocument('akn-main-r7-stamped'));
   assert.equal(await keyDocument('akn-r7-library'), null, 'no district of its own: refused while enforced');
+  assert.deepEqual(await keyDocument('akn-r7-one-stamped'), await keyDocument('akn-main-r7-stamped'), 'one district known, not enforced: main\'s');
 });
 
 test('(b) on this tree nothing but the shadow trigger touches assignmentKeys: no grader or student path reads it', () => {

@@ -34,15 +34,16 @@ let readActiveRecordIds = async (records = require("./districtRecords")) => {
 };
 
 /**
- * THE ONE KNOWN DISTRICT. Its id while exactly one district is known: knownDistrictsFromRecords is off, the program's
- * own list has one, and no other district's record says active. Else null. The records are read only here, only for a
+ * THE ONE KNOWN DISTRICT. Its id while exactly one district is known: the program's own list has one, and no other
+ * district's record says active. Else null. The same with knownDistrictsFromRecords on (release R7; the integrator's
+ * ruling of 2026-12-27): a district is known then from the program's list or from an active record, and while those
+ * come to one district the ruling holds. The records are read only here, only for a
  * record that needs it, and kept a minute (functions/lib/districtRecords.js). A record marked active but not valid
  * counts: it is a second district all the same. A read that fails refuses for now ("unavailable"): with a second
  * district not ruled out, none is assumed. `records`: for an operator's script, which opens its own database, the
  * reader over it (functions/lib/districtRecords.js districtRecordsFor); the server leaves it out.
  */
 async function onlyKnownDistrict(tenancy, unavailable = DISTRICTS_UNAVAILABLE, records = undefined) {
-  if (tenancy.districtTenancy().knownDistrictsFromRecords) return null;
   const listed = await readProgramDistrictIds();
   if (listed.length !== 1) return null;
   let active;

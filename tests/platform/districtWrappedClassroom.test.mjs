@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings, expectFromRecordsFindings } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -240,6 +240,15 @@ const states = async () => {
 // With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
 // is logged, one more line; the job's own failure is the same.
 expectClaimRequiredFindings({
+  'queueClassroomGradeCheckpoints, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+});
+
+// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
+// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
+// district records first: that read fails, so the run fails there ("the list of districts could not be read;
+// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
+// as before; what differs is where it stopped, so what it logged and which reads it reached.
+expectFromRecordsFindings({
   'queueClassroomGradeCheckpoints, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
 });
 

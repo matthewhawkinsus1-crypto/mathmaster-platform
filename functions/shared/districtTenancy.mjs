@@ -50,7 +50,7 @@ import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platfor
 
 export { DISTRICT_FIELD };
 
-/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); R5 turns on claimRequired (a caller whose sign-in and own record name no district is refused); R6 turns on scopeJobWalks (each scheduled job's pass walks only its own district's records); the rest are off. */
+/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); R5 turns on claimRequired (a caller whose sign-in and own record name no district is refused); R6 turns on scopeJobWalks (each scheduled job's pass walks only its own district's records); R7 turns on knownDistrictsFromRecords (a district whose record is active and valid is known, and the scheduled jobs list their districts from the records); the rest are off. */
 export const DISTRICT_TENANCY = Object.freeze({
   /** Add `district` to the records the wired writers create. */
   stampNewWrites: true,
@@ -88,10 +88,21 @@ export const DISTRICT_TENANCY = Object.freeze({
    * it is in the checked-in list (the design's "known", piece 5). The request
    * wrapper reads the active records (functions/lib/districtRecords.js, kept a
    * minute) and hands their profiles to districtProfileOf. A district in the
-   * checked-in list keeps the list's profile. Off: only the list, and nothing
-   * is read.
+   * checked-in list keeps the list's profile. A scheduled job told no list
+   * runs for every district whose record is active and valid
+   * (functions/lib/districtRequest.js currentDistrictOnly), and its run FAILS,
+   * with no pass run, while a district of the program's own list has no such
+   * record. ON since release R7 (it shipped off before), after releases R1 to
+   * R6: so it goes on only after the current district's own record is active
+   * and valid (the readiness report's district-record and jobs lines). With
+   * that true, one district sees nothing change: its jobs make their one pass,
+   * and each server instance reads the district records once a minute. Off,
+   * the undo (a release with it off): only the list, nothing is read, and
+   * every job runs for the current district alone again
+   * (tests/platform/districtKnownFromRecords.test.mjs and
+   * tests/platform/districtRequest.test.mjs hold it off).
    */
-  knownDistrictsFromRecords: false,
+  knownDistrictsFromRecords: true,
   /**
    * Refuse a district whose record says it is not active (being set up,
    * suspended, ended): at sign-in (functions/lib/districtClaims.js, before any

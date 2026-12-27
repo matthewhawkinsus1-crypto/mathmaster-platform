@@ -20,7 +20,7 @@ import { createRequire } from 'node:module';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
 const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 import {
@@ -33,18 +33,6 @@ import {
 let restoreR2Switches = () => {};
 before(() => { restoreR2Switches = standInR2SwitchesOff(); });
 after(() => { restoreR2Switches(); });
-
-// RELEASE R5 (claimRequired on): the cases of this file that break the rule in wrappedFunctionsProof.mjs. Two
-// are a caller whose label names a district the platform does not have, adding a class to a Test's audience: as
-// release R2 shipped the class is added before the district is first asked for; with claimRequired on the call is
-// refused first and nothing is written (R5-PRE2, tests/platform/callerWithoutDistrictWritesNothing.test.mjs).
-// And the job with the database down: with claimRequired on the wrapper asks which districts' records are active,
-// which fails too and is logged (one more line); the job's own failure is the same.
-expectClaimRequiredFindings({
-  'finalizeAbandonedSecureExams, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
-  'updateTestCycleAudience another class, teacher, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, touches.',
-  'updateTestCycleAudience another class, root administrator, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, touches.',
-});
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const TEST_CYCLE = { file: 'testCycleFunctions.js', nowMs: NOW, fresh: true, firstDraw: (db) => db.dump().length * 1000 };
@@ -173,6 +161,27 @@ const states = async () => {
   };
   return built;
 };
+
+// RELEASE R5 (claimRequired on): the cases of this file that break the rule in wrappedFunctionsProof.mjs. Two
+// are a caller whose label names a district the platform does not have, adding a class to a Test's audience: as
+// release R2 shipped the class is added before the district is first asked for; with claimRequired on the call is
+// refused first and nothing is written (R5-PRE2, tests/platform/callerWithoutDistrictWritesNothing.test.mjs).
+// And the job with the database down: with claimRequired on the wrapper asks which districts' records are active,
+// which fails too and is logged (one more line); the job's own failure is the same.
+expectClaimRequiredFindings({
+  'finalizeAbandonedSecureExams, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'updateTestCycleAudience another class, teacher, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, touches.',
+  'updateTestCycleAudience another class, root administrator, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, touches.',
+});
+
+// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
+// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
+// district records first: that read fails, so the run fails there ("the list of districts could not be read;
+// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
+// as before; what differs is where it stopped, so what it logged and which reads it reached.
+expectFromRecordsFindings({
+  'finalizeAbandonedSecureExams, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+});
 
 test('testCycleFunctions: the thirty-two callables, wrapped, behave exactly as before', async () => {
   const s = await states();

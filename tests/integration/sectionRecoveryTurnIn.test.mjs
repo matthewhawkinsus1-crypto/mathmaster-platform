@@ -30,6 +30,7 @@ import {
 } from '../../src/platform/recovery/recoveryAnswerDrafts.js';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { seedCurrentDistrictRecord } from './support/currentDistrictRecord.mjs';
 
 const require = createRequire(import.meta.url);
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
@@ -171,6 +172,8 @@ let submittedBefore = '';
 
 before(async () => {
   await cleanup();
+  // The one-minute job runs for the districts the records name (release R7).
+  await seedCurrentDistrictRecord(db);
   // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
   await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Turn in', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', classroomCourseId: COURSE });
   await db.collection('assignments').doc(HELD_ID).set(lesson(HELD_ID));

@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 import { normalizeLabDefinition } from '../../src/platform/labs/labDefinitionSchema.js';
 // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
 const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
@@ -48,6 +48,16 @@ const BASE = Object.freeze({
 // With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
 // is logged; the job's own failure is the same.
 expectClaimRequiredFindings({
+  'expireAskTeacherQuestions, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'publishWeeklyPathGrades, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+});
+
+// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
+// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
+// district records first: that read fails, so the run fails there ("the list of districts could not be read;
+// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
+// as before; what differs is where it stopped, so what it logged and which reads it reached.
+expectFromRecordsFindings({
   'expireAskTeacherQuestions, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
   'publishWeeklyPathGrades, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
 });
