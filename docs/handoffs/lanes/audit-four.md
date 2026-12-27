@@ -2,7 +2,7 @@ STATE: idle (2026-12-27, 13:40 UTC). Nothing running. By the integrator's word o
 
 Open verdicts (patch, the head I read, what is owed, by which lane):
 - What a shared device keeps after a sign-out, number 1 (support-records lane), `claude/lane-support-records` at `348659b93`, tree `d4162d9bb`: TAKE WITH CHANGES; one change owed by the lane, sent to it by message. Its next commit, `c7dd2d652`, is not read yet.
-- The promoted rules, a district's own settings, release R2 and the after-release set joined (rules promotion lane), `claude/lane-rules-promotion-december-26` at `2559bd02e`, tree `091a56337`: TAKE, nothing owed, once the lane's whole run on it is clean.
+- The promoted rules, a district's own settings, release R2 and the after-release set joined (rules promotion lane), `claude/lane-rules-promotion-december-26` at `2559bd02e`, tree `091a56337`: TAKE, nothing owed. The lane reports its whole run clean (27,115 tests, 0 fail, 2 skipped; all 41 emulator jobs); I did not repeat it.
 - Support records on a shared Chromebook, and the late sign-in answer (support-records lane), `claude/lane-support-records` at `1a23d0e5c`, tree `7cd187e90`: TAKE, nothing owed.
 - The refused support record, as a patch of its own for `main` (rules-promotion lane), `a13eae0a8` then `fc128df0e`: TAKE, nothing owed.
 - The rules promotion on December's `main` (rules-promotion lane), `claude/lane-rules-promotion-december-26` at `c18ec970c`, tree `8ff52ea9a`: TAKE, nothing owed.
