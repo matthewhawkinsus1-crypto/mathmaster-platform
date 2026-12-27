@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Demo district patch 11, the second student keeps the page (`claude/lane-demo-district-rehearsal` at `17ef13b42`): TAKE
+
+On main `7205e19b49f0` with 6 to 10: checksum `6b1c27f14ead` and tree `9c5a32029131`, as stated. Ledger 0, lint 0. One line and its test.
+
+- **In the browser, with the line and without it:** a second demo student who signs in during the first one's wait stays in; without it they get "MathMaster could not load your account". A student who signs out during the wait stays on the sign-in screen; without it they get the same error page. The lane had not tried the second case.
+- **Off:** 779 built files compared with main's, 0 real differences.
+- **Ran:** 268 platform tests in 26 files, 0 fail; taking the line out turns the test red; patches 3 to 11 on R2 `2cac729c3`, no conflict.
+- **Not touched:** the same gap in a teacher's sign-in, on main today.
+
+**Not run:** the whole platform suite.
+
 ### Demo district patch 10, a limit on the student's wait (`claude/lane-demo-district-rehearsal` at `4c206ec90`): TAKE while off, one line before the switch goes on
 
 On main `7205e19b49f0` with 6 to 9: checksum `fb6319ff4061` and tree `749fabca3721`, as stated. Ledger 0, lint 0. Every hunk read.
