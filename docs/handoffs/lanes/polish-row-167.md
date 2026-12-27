@@ -15,7 +15,17 @@
 | 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`8575bec480e18a68d7044d4647082d4fb78eb370`** |
 | 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | `49815227ff5c` |
 
-Ledger 0 at each step. The new unit check in `closedVerdictInSight.test.mjs` goes red four ways: not stepping aside, a wrong name, the rule turned round, the tool renamed. In CI `gateRider.mjs` runs the ride itself. **Running since 13:28 UTC:** the ride three times on the new B and on the new end tree, the jobs `pass3-student-screens-2` (it holds `gateRider.mjs`) and both halves of `polish-screens`, then the whole unit suite.
+Ledger 0 at each step. The new unit check in `closedVerdictInSight.test.mjs` goes red four ways: not stepping aside, a wrong name, the rule turned round, the tool renamed. In CI `gateRider.mjs` runs the ride itself. 
+
+| Run once, sealed rig, proved, no alarm | Tree | Result |
+| --- | --- | --- |
+| The ride, `ONLY=RIDING SIZE=844x390`, three times | B `29b26edbf94b` | 3 of 3 green, 30 checks each |
+| The same, three times | end `8575bec480e1` | 3 of 3 green |
+| `pass3-student-screens-2`, `gateRider.mjs` and the real-app ride inside it | end | 22 of 22 steps, 43 minutes |
+| `polish-screens`, `polish-screens-2` | end | 28 of 28 and 31 of 31 steps, 15 and 16 minutes |
+| The whole unit suite, no browser | end | platform 24,965 run, 24,963 pass, 0 fail, 2 skipped (they need an emulator); tools 2,201 of 2,201 |
+
+Three earlier rides on B were green too and are not counted: the checkout's `node_modules` was a link, so that server refused the math fonts. The counted runs had a real copy.
 
 ## After row 30: the order in force, 27 December
 
