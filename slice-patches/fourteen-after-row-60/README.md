@@ -12,4 +12,4 @@ The other 5C forms are for orders not used now.
 
 ## Row 60 cut again, 27 December, 15:21 UTC: base `8575bec480e1`. NO FILE OF MINE MOVED
 
-Row 60's B is `00cce05e09a5` now. All fourteen, 5C `f4662a646453` among them, and the ALTERNATIVE records apply as they are. End tree **`58e85733d559`**, one step `9735a0bae7d1`; trees in `ROWS-on-8575bec480e1.txt`. Ledger 0 at each step and in one step from the base; from main 1. The trees above, on `dca25390fcb3`, no longer count. The whole unit suite on the new end tree: running.
+Row 60's B is `00cce05e09a5` now. All fourteen, 5C `f4662a646453` among them, and the ALTERNATIVE records apply as they are. End tree **`58e85733d559`**, one step `9735a0bae7d1`; trees in `ROWS-on-8575bec480e1.txt`. Ledger 0 at each step and in one step from the base; from main 1. The trees above, on `dca25390fcb3`, no longer count. The whole unit suite on `58e85733d559`, once, 16:07 UTC: 2,932 files, 27,306 tests, 27,304 pass, 0 fail, the same 2 skipped.
