@@ -1,0 +1,622 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index 81539b692..368833a77 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -27,6 +27,7 @@
+ {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
+ {"key":"3322d42000089a81","at":"+123,5","box":"c","what":"says what movedAtMs, keepRecommendation and taughtBy mean"},
+ {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
++{"key":"35f309c8c1963d4d","at":"+18,2","box":"c","what":"A teacher or student of another district than the current one is told which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
+ {"key":"384409decf9664f1","at":"+130","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"3882e32192e45ca4","at":"+1339,3","box":"a","what":"a student a class migration puts under another teacher has their records moved (tests/integration/studentAccountMerge/periodMigrationMoves.test.mjs)"},
+ {"key":"398c0d72780156ee","at":"+2628,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+@@ -36,6 +37,7 @@
+ {"key":"405bc100bc934441","at":"+804,2","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"424ddc602a0df060","at":"+394,4","box":"c","what":"A teacher or student of another district than the current one is told which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
+ {"key":"42a64b6f58b653b2","at":"+1224","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"43605141ea0446bb","at":"+433","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
+ {"key":"452ea587178486b3","at":"+857,6","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+@@ -99,7 +101,6 @@
+ {"key":"e37ed0a42f36aa90","at":"+2202","box":"d","what":"An empty district on a student's row is no district (the integrator's ruling of 2026-12-27): such a student's linked account is no longer taken for another district's; every other row as before"},
+ {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+-{"key":"e5016f00f69e2da7","at":"+18,2","box":"c","what":"A teacher of another district than the current one is told at sign-in which screens theirs has; for the current district the answer is the same, byte for byte (tests/platform/screensFollowDistrict.test.mjs; notes/screens-follow-district.md)"},
+ {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
+ {"key":"e609f5b8bbc63387","at":"+2228,18","box":"d","what":"Turning a student's sign-in back on also keeps when it was off (signInOff) on the roster row, in one transaction; turning it off when it is off already keeps the first day; a row deleted meanwhile is not made again. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
+ {"key":"e644a55f8d11958b","at":"+16","box":"a","what":"imports for the scheduled job that finishes a move"},
+diff --git a/docs/plans/switch-ledger/notes/screens-follow-district.md b/docs/plans/switch-ledger/notes/screens-follow-district.md
+index 1e1f31dbe..aa05b5dc3 100644
+--- a/docs/plans/switch-ledger/notes/screens-follow-district.md
++++ b/docs/plans/switch-ledger/notes/screens-follow-district.md
+@@ -1,4 +1,4 @@
+-# Another district's teacher sees only their own district's tools
++# Another district's people see only their own district's tools
+ 
+ Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the server's answer at sign-in). Gap 5 of `docs/plans/2026-12-26-demo-district-rehearsal.md`; the owner's yes to build it: Q593.
+ 
+@@ -10,6 +10,8 @@ Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the
+ - the Action Center, Points & passes, a student's page and the family message screen ask the server for nothing that is off, so none of them shows a red notice about it;
+ - the Practice Pass limit is not shown in a district without the gradebook sync, because it is kept with the sync's settings.
+ 
++**A student of another district** is told theirs too (patch 7, gap 16; the owner's Q609): their browser asks `resolveSignedInRole` once as they sign in, and no answer leaves the usual words. What a pass does, how a grade is figured and what a past week's grade says then leave out TEAMS and Google Classroom (`src/platform/rewards/practicePassWords.js`). A student of the current district asks nothing more.
++
+ It hides screens and guards nothing: the server refuses a tool that is off whatever the screen shows.
+ 
+ Held by `tests/platform/screensFollowDistrict.test.mjs`, and walked in a browser by `tests/browser/realRules/demoDistrictJourney.mjs`.
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index 2d20645db..3d87a8e8f 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -4,7 +4,7 @@
+ {"key":"2a84dc57ddb090f8","at":"+61","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2ac6ec18fa4003dd","at":"+165","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"4b01937c801d16c7","at":"+161,11","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"4552cd76df348b30","at":"+161,14","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index 2a257f4f3..508292b88 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"0a76de6d92eff7b3","at":"+348","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"0c98a45530cf3100","at":"+987,0","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"0ffb0fa4132e2bdc","at":"+519,11","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
++{"key":"1721886c3c3d2925","at":"+59","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"203c950507ac8d00","at":"+996,3","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+@@ -38,6 +39,7 @@
+ {"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
+ {"key":"cc0b649e4b22db33","at":"+514","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
++{"key":"db5aadac41ee5e7c","at":"+964","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"e872680a1a5517fb","at":"+24","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"ee339bf31a7264c2","at":"+943","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"f150ea6871fb06bb","at":"+912","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
+index 8552b04b5..ca0463302 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathProgress.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0b880af49718d2df","at":"+220,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"1e1a88bd0f5bca38","at":"+7","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"3713c7819711d073","at":"+80","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
+ {"key":"4466ef8c674431da","at":"+102","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
+ {"key":"49749717da0e2127","at":"+110","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
+@@ -7,5 +8,6 @@
+ {"key":"94cd33e09ba2056f","at":"+74","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
+ {"key":"a1ff7bb894d869f0","at":"+234","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
+ {"key":"a831ceb8e00b4a74","at":"+4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
+-{"key":"af71d9b25725dca6","at":"+105,5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"}
++{"key":"af71d9b25725dca6","at":"+105,5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
++{"key":"b53916feeacdc389","at":"+201","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+index 43f710822..32d2cce68 100644
+--- a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"7ed23efeaa557d63","at":"+266,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"}
++{"key":"26e596f5a9b89a93","at":"+105","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"4c88c8849e94bfcd","at":"+10","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"7e02de226a7cac73","at":"+357","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"7ed23efeaa557d63","at":"+266,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
++{"key":"aaa865884e4abbb6","at":"+65","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/rewards/UsePracticePassDialog.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/UsePracticePassDialog.jsx.json
+new file mode 100644
+index 000000000..4597f6817
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/rewards/UsePracticePassDialog.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1bd0f448f26c7b73","at":"+3","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"756a34360fe4cf57","at":"+139","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index a1990551e..fe7b1f8d1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -23,6 +23,7 @@
+ {"key":"52f0ecba86ed9246","at":"+724","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
++{"key":"572769980748edea","at":"+1951","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"581a6104ec923618","at":"+1179,2","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
+ {"key":"60ea1257529a49be","at":"+2868","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+@@ -37,12 +38,14 @@
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
++{"key":"880ad5ddc901f24a","at":"+1955","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+ {"key":"8922503200bee59f","at":"+1427","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
+ {"key":"8f8832b8ebb15701","at":"+2783","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"90ddb0e691e2f908","at":"+1994","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)"},
+ {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
++{"key":"97960ee4482f8b15","at":"+97","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+index d500994ce..0b772824f 100644
+--- a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
++++ b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"30d974831c958821","at":"+69,17","box":"b","what":"Another district's teacher sees only their own district's tools, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++{"key":"77be6fef52ee8413","at":"+69,19","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
+index 44d0944fd..c6203524d 100644
+--- a/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
++++ b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"315bde0837fee44c","at":"+75","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
++{"key":"745dffa5b55bb587","at":"+175","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"758b42daeca9bac5","at":"+58,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
++{"key":"88e40cf5ab5d1198","at":"+16","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"9d7bfe277a099833","at":"+129,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
+ {"key":"c602a22284f8b810","at":"+66,4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
+ {"key":"ca29948adfcb8f77","at":"+97","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json b/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
+new file mode 100644
+index 000000000..1ebc048c5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"85f51bff8c9a1711","at":"+1,27 (added)","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/rewardWallet.js.json b/docs/plans/switch-ledger/src/platform/rewards/rewardWallet.js.json
+new file mode 100644
+index 000000000..79689e2e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/rewardWallet.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"235fb935c9966949","at":"+282,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"b9f98abd13a33a6f","at":"+286","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"d4488e3a0d7fc349","at":"+11","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
+new file mode 100644
+index 000000000..44b919199
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"7bf577c85af7349a","at":"+8","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"ab35502ad9563096","at":"+221,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+new file mode 100644
+index 000000000..26fb4d52e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"54f481237665b22f","at":"+28","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"778fb2bc240684be","at":"+420","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index 7efcb18b4..96e55b26e 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -20,7 +20,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+ const { onSchedule } = require("firebase-functions/v2/scheduler");
+ const logger = require("firebase-functions/logger");
+-// The screens of another district's teacher, told at sign-in.
++// The screens of another district's teacher or student, told at sign-in.
+ const { screensOfAnotherDistrict } = require("./lib/districtScreens");
+ const authLib = require("./lib/auth");
+ const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
+@@ -409,7 +409,10 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+     if (!record.exists) throw new HttpsError("failed-precondition", STUDENT_NOT_ON_ROSTER_MESSAGE);
+     // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message).
+     if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
+-    return { role: "student", studentId: token.studentId, classPeriod: record.classPeriod || "Unassigned" };
++    // A student of another district than the current one is told which screens theirs has. It draws screens only:
++    // a district nobody knows is answered as before.
++    const screens = await screensOfAnotherDistrict(request.auth).catch(() => null);
++    return { role: "student", studentId: token.studentId, classPeriod: record.classPeriod || "Unassigned", ...(screens ? { screens } : {}) };
+   }
+ 
+   const email = callerEmail(request);
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 653299f2f..440db6de0 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -158,9 +158,12 @@ export function AuthProvider({ children }) {
+         await promoteTemporaryClassroomStudentSession();
+       }
+ 
+-      // Another district's teacher sees their own district's screens (SCREENS_FOLLOW_DISTRICT, off: folded away).
++      // Another district's teacher or student sees their own district's screens (SCREENS_FOLLOW_DISTRICT, off: folded away).
+       if (globalThis.__SCREENS_FOLLOW_DISTRICT__) {
+-        const screens = resolution?.screens || null;
++        // A student signs in without asking for a role, so one of another district asks here. No answer: the usual words.
++        const { role, district } = toSession(firebaseUser, claims, resolution);
++        const ofAnother = role === 'student' && district && district !== globalThis.__SCREENS_DISTRICT__;
++        const screens = (ofAnother ? await resolveSignedInRole().catch(() => null) : resolution)?.screens || null;
+         const before = globalThis.mathmasterDistrict;
+         if (before !== undefined && JSON.stringify(before) !== JSON.stringify(screens)) {
+           window.location.reload();
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 48bd43d3e..e192cb48e 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -56,6 +56,7 @@ import {
+ } from '../../platform/student/browserHistory.js';
+ import { mathPathUrlFor } from '../../app/routes/browserUrl.js';
+ import { PATH_HEADER_H1_STYLE, pathContentIsMain, pathHeaderIsH1, pathOwnExitLabel, pathSessionIsMain } from './myMathPathLandmarks.js';
++import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
+ 
+ // The mastery-status priority list this used to be was a second, competing
+ // idea of what to recommend, sitting beside the path engine and able to
+@@ -960,7 +961,7 @@ export const MyMathPathExperience = ({
+             ? 'The simulator keeps no weekly mastery snapshots. A real student sees their growth here.'
+             : undefined}
+           weeklyUnavailableMessage={readOnly
+-            ? 'The student sees their past weekly goals and grades here. Past weekly grades go to Google Classroom when publishing is on.'
++            ? globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'The student sees their past weekly goals and grades here.' : 'The student sees their past weekly goals and grades here. Past weekly grades go to Google Classroom when publishing is on.'
+             : undefined}
+           onOpenPath={readOnly ? null : () => setActiveTab('path')}
+           teacherView={readOnly}
+diff --git a/src/components/student/MyMathPathProgress.jsx b/src/components/student/MyMathPathProgress.jsx
+index 5ea21fab8..a3418c107 100644
+--- a/src/components/student/MyMathPathProgress.jsx
++++ b/src/components/student/MyMathPathProgress.jsx
+@@ -4,6 +4,7 @@ import {
+   describeGrowthForTeacher,
+   describeWeeklyHistoryForStudent,
+ } from '../../platform/mastery/progressPresentation.js';
++import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
+ 
+ // MY PROGRESS: how far a student has come, and the weeks they have hit.
+ //
+@@ -197,7 +198,7 @@ function WeeklyCard({ state, onRetry, unavailable, onOpenPath }) {
+               Some of your sessions could not be counted here, so a past grade may read low. Your teacher&apos;s gradebook has the official number.
+             </p>
+           )}
+-          {weekly.rows.some((row) => row.grade !== null) && (
++          {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && weekly.rows.some((row) => row.grade !== null) && (
+             <p style={{ ...MUTED, marginTop: 10, fontSize: 'calc(12 * var(--mm-px))' }}>
+               &ldquo;Sent to Google Classroom&rdquo; is the exact grade your teacher&apos;s gradebook received for that week. &ldquo;Not sent&rdquo; is your MathMaster weekly grade for a week that was not sent to Classroom.
+             </p>
+diff --git a/src/components/student/rewards/StudentRewardsCenter.jsx b/src/components/student/rewards/StudentRewardsCenter.jsx
+index 70f855d09..bcf53bce0 100644
+--- a/src/components/student/rewards/StudentRewardsCenter.jsx
++++ b/src/components/student/rewards/StudentRewardsCenter.jsx
+@@ -7,6 +7,7 @@ import RewardHistory from './RewardHistory.jsx';
+ import ClassRewardsShelf from './ClassRewardsShelf.jsx';
+ import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform/studentName.js';
+ import { SR_ONLY_STYLE } from '../../../ui/srOnly.js';
++import { inDistrictWords, lacksGradebook } from '../../../platform/rewards/practicePassWords.js';
+ import {
+   LATE_PASS,
+   PRACTICE_PASS,
+@@ -61,7 +62,7 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
+           </div>
+         </div>
+       </div>
+-      <p className="rw-text">{PRACTICE_PASS.studentDescription}</p>
++      <p className="rw-text">{(globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(PRACTICE_PASS) : PRACTICE_PASS).studentDescription}</p>
+       {passes.count > 0 && passes.nextExpiry && (
+         <p className={passes.expiringSoonCount ? 'rw-chip rw-chip--warn' : 'rw-muted'} style={{ marginTop: 8 }}>
+           {passes.expiringSoonCount
+@@ -101,7 +102,7 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
+           </ul>
+         </details>
+       )}
+-      <p className="rw-muted" style={{ marginTop: 10 }}>{PRACTICE_PASS.studentHowToUse}</p>
++      <p className="rw-muted" style={{ marginTop: 10 }}>{(globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(PRACTICE_PASS) : PRACTICE_PASS).studentHowToUse}</p>
+     </section>
+   );
+ }
+@@ -353,7 +354,7 @@ export default function StudentRewardsCenter({
+         {wallet.excusedAssignments.length > 0 && (
+           <section aria-labelledby="excused-heading" className="rw-card">
+             <h2 id="excused-heading">Practice excused</h2>
+-            <p className="rw-muted">You used a Practice Pass on these. In MathMaster their Practice is marked Excused. In TEAMS it counts as 100 where your class sends that Practice.</p>
++            <p className="rw-muted">{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? 'You used a Practice Pass on these. Their Practice is marked Excused.' : 'You used a Practice Pass on these. In MathMaster their Practice is marked Excused. In TEAMS it counts as 100 where your class sends that Practice.'}</p>
+             <ul className="rw-list">
+               {wallet.excusedAssignments.map((redemption) => (
+                 <li key={redemption.redemptionId} className="rw-row">
+diff --git a/src/components/student/rewards/UsePracticePassDialog.jsx b/src/components/student/rewards/UsePracticePassDialog.jsx
+index cfb77152d..19bd5dc1f 100644
+--- a/src/components/student/rewards/UsePracticePassDialog.jsx
++++ b/src/components/student/rewards/UsePracticePassDialog.jsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useRef, useState } from 'react';
+ import RewardDialog from '../../rewards/RewardDialog.jsx';
++import { inDistrictWords } from '../../../platform/rewards/practicePassWords.js';
+ import {
+   PRACTICE_PASS,
+   describeExpiry,
+@@ -135,7 +136,7 @@ export default function UsePracticePassDialog({
+       {step === 'choose' && (
+         <>
+           <h2 id="use-pass-title" ref={headingRef} tabIndex={-1}>{PRACTICE_PASS.icon} Use a Practice Pass</h2>
+-          <p id="use-pass-description" className="rw-text">{PRACTICE_PASS.studentDescription}</p>
++          <p id="use-pass-description" className="rw-text">{(globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(PRACTICE_PASS) : PRACTICE_PASS).studentDescription}</p>
+           {eligibleAssignments.length === 0 ? (
+             <p className="rw-feedback rw-feedback--info" role="status">
+               None of your assignments can use a Practice Pass right now.
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index e66f30c38..3eec06db0 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -94,6 +94,7 @@ import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPo
+ import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
+ import LatePassAssignmentSwitch from './LatePassAssignmentSwitch.jsx';
+ import { REWARD_DEFINITIONS } from '../../../functions/shared/rewardGrants.mjs';
++import { inDistrictWords } from '../../platform/rewards/practicePassWords.js';
+ import { buildQuestionRepairRequest, parseQuestionRepairResponse } from '../../platform/contract/questionRepairRequest.js';
+ import { CONTRACT_SLICES, buildContractSlice } from '../../platform/contract/authoringContract.js';
+ import { parseExternalAiJson } from '../../platform/contract/externalAiJson.js';
+@@ -1947,11 +1948,11 @@ export const LessonPreflightModal = ({
+             />
+             <span>
+               <strong style={{ display: 'block', color: 'var(--mm-text-strong)' }}>Students can use a Practice Pass on this assignment</strong>
+-              <span style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{REWARD_DEFINITIONS.practicePass.teacherDescription}</span>
++              <span style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(REWARD_DEFINITIONS.practicePass).teacherDescription : REWARD_DEFINITIONS.practicePass.teacherDescription}</span>
+             </span>
+           </label>
+           <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
+-            {REWARD_DEFINITIONS.practicePass.gradeEffect} A pass is never available on a quiz, a test or a Test Cycle, or once a student has started Practice, whatever this says. Turning this off does not undo a pass a student has already used; undo that from the student&apos;s rewards.
++            {globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(REWARD_DEFINITIONS.practicePass).gradeEffect : REWARD_DEFINITIONS.practicePass.gradeEffect} A pass is never available on a quiz, a test or a Test Cycle, or once a student has started Practice, whatever this says. Turning this off does not undo a pass a student has already used; undo that from the student&apos;s rewards.
+           </p>
+         </fieldset>
+       )}
+diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
+index 8a8c68395..c17616d45 100644
+--- a/src/platform/district/browserCarriesDistrict.js
++++ b/src/platform/district/browserCarriesDistrict.js
+@@ -75,6 +75,8 @@ export const QUERIES_ASK_BY_DISTRICT = false;
+  * teacher's screens are fetched, so the modules that hold the list
+  * (districtProfile.js, districtLaterScreens.js, districtWords.js) read theirs
+  * as they start, and every gate on a screen follows with no change of its own.
++ * A student of another district asks for theirs as they sign in; their words
++ * are read when a screen is drawn (practicePassWords.js).
+  * A page those modules have already started on is loaded again when the next
+  * account's list is another one.
+  *
+diff --git a/src/platform/mastery/progressPresentation.js b/src/platform/mastery/progressPresentation.js
+index cfed89c05..65f332431 100644
+--- a/src/platform/mastery/progressPresentation.js
++++ b/src/platform/mastery/progressPresentation.js
+@@ -13,6 +13,7 @@
+ import { compareMasteryGrowth } from '../../../functions/shared/masteryHistory.mjs';
+ import { studentLabelForTeks } from '../path/skillLabels.js';
+ import { weeklyDueDayName } from '../../../functions/shared/weeklyPathGrade.mjs';
++import { lacksClassroom } from '../rewards/practicePassWords.js';
+ 
+ const dateLabel = (weekKey) => {
+   const parsed = Date.parse(`${weekKey}T00:00:00Z`);
+@@ -171,7 +172,7 @@ export const describeWeeklyHistoryForStudent = (history = null) => {
+         ? 'Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.'
+         : week.gradeSource === 'classroom'
+         ? 'Sent to Google Classroom'
+-        : week.gradeSource === 'mathmaster' ? 'Not sent to Google Classroom' : null,
++        : week.gradeSource === 'mathmaster' && !(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) ? 'Not sent to Google Classroom' : null,
+       passing: week.passing ?? null,
+     }));
+ 
+diff --git a/src/platform/rewards/practicePassWords.js b/src/platform/rewards/practicePassWords.js
+new file mode 100644
+index 000000000..48c9a1831
+--- /dev/null
++++ b/src/platform/rewards/practicePassWords.js
+@@ -0,0 +1,27 @@
++/*
++ * WHAT A PASS DOES, WHERE THE DISTRICT HAS NO GRADEBOOK SYNC (SCREENS_FOLLOW_DISTRICT, off as shipped:
++ * every use is folded away; gap 16 of docs/plans/2026-12-26-demo-district-rehearsal.md).
++ *
++ * A pass itself is the same in every district. Its own words (functions/shared/rewardGrants.mjs)
++ * also say what it does in TEAMS and Google Classroom, which such a district does not have.
++ *
++ * App.jsx is fetched while somebody is still signing in, so these are asked when a screen is drawn, never kept as a
++ * module starts.
++ */
++export const lacksGradebook = () => globalThis.mathmasterDistrict?.features.gradebookSync === false;
++export const lacksClassroom = () => globalThis.mathmasterDistrict?.features.lmsSync === false;
++
++const PLAIN = { practicePass: {
++  studentDescription: 'Use it on the Practice (homework) of one assignment, open or closed.',
++  studentHowToUse: 'Pick an assignment. Its Practice is marked Excused. Warm-Up, Classwork, and DOL still count.',
++  teacherDescription: 'Excuses the Practice section of one eligible assignment for one student.',
++  gradeEffect: 'Practice is excused, not scored: it is removed from the assignment grade and from completion. '
++    + 'Grade files show it as Excused (Practice Pass). '
++    + 'Warm-Up, Classwork and DOL are unchanged. It is never counted as a correct answer or as mastery, and it does not unlock a Recovery.',
++}, latePass: {
++  gradeEffect: 'Work finished in the 24 hours counts as on time, at full credit. A grade only goes up. '
++    + 'Never on a quiz, a test or a Test Cycle; Warm-Ups and exit tickets do not reopen.',
++} };
++
++/** A reward's definition in the words of the signed-in person's district. */
++export const inDistrictWords = (definition) => (lacksGradebook() ? { ...definition, ...PLAIN[definition.rewardCode] } : definition);
+diff --git a/src/platform/rewards/rewardWallet.js b/src/platform/rewards/rewardWallet.js
+index 668718563..06939a5b2 100644
+--- a/src/platform/rewards/rewardWallet.js
++++ b/src/platform/rewards/rewardWallet.js
+@@ -8,6 +8,7 @@ import {
+ // Read as a namespace so a catalog the growth rules add later (BADGE_CATALOG)
+ // is used when present and simply absent otherwise — never a build error.
+ import * as rewardGrantDefinitions from '../../../functions/shared/rewardGrants.mjs';
++import { lacksGradebook } from './practicePassWords.js';
+ 
+ /*
+  * THE STUDENT'S REWARD WALLET, AS DATA.
+@@ -278,10 +279,11 @@ export const describePracticePassUse = ({ wallet, assignmentTitle, teams = null
+     cost: payingWithPass ? 'Uses 1 Practice Pass.' : `Uses ${PRACTICE_PASS_POINTS_PRICE} Class Points.`,
+     remaining,
+     // Said apart from the list, as a warning, when the pass changes nothing in TEAMS.
+-    warning: teams && teams.counts === false ? teamsSentence : null,
++    // A district without the gradebook is told nothing of it, the server's own answer included (practicePassWords.js).
++    warning: !(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook()) && teams && teams.counts === false ? teamsSentence : null,
+     effects: [
+       `In MathMaster, the Practice section of ${title} will be marked Excused.`,
+-      ...(teams && teams.counts === false ? [] : [teamsSentence]),
++      ...((globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook()) || (teams && teams.counts === false) ? [] : [teamsSentence]),
+       'A pass does not open a second try (Recovery). You still earn that by doing Practice.',
+       'Warm-Up, Classwork, and DOL still count.',
+       'Only your teacher can undo this, so check the assignment name.',
+diff --git a/src/platform/rewards/teacherRewardsModel.js b/src/platform/rewards/teacherRewardsModel.js
+index 731f4f6fe..aeeeb3c6a 100644
+--- a/src/platform/rewards/teacherRewardsModel.js
++++ b/src/platform/rewards/teacherRewardsModel.js
+@@ -5,6 +5,7 @@ import {
+   effectiveGrantStatus,
+ } from '../../../functions/shared/rewardGrants.mjs';
+ import { formatRewardDate, grantDisplayName, toMillis } from './rewardWallet.js';
++import { inDistrictWords } from './practicePassWords.js';
+ import { latePassTimeWords } from '../../../functions/shared/latePass.mjs';
+ 
+ /*
+@@ -217,8 +218,8 @@ export const rewardGuide = () => Object.values(REWARD_DEFINITIONS).filter((defin
+   rewardCode: definition.rewardCode,
+   label: definition.label,
+   icon: definition.icon,
+-  description: definition.teacherDescription,
+-  gradeEffect: definition.gradeEffect,
++  description: (globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(definition) : definition).teacherDescription,
++  gradeEffect: (globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(definition) : definition).gradeEffect,
+   teacherAwardable: definition.teacherAwardable === true,
+ }));
+ 
+diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
+index 57900dabc..577147351 100644
+--- a/src/platform/student/studentGradeCenterModel.js
++++ b/src/platform/student/studentGradeCenterModel.js
+@@ -25,6 +25,7 @@ import { resolveStudentOverride } from '../../../functions/shared/studentAssignm
+ import { heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
+ import { assignmentGradeOverrideFor } from '../grading/canonicalGradeProjection.js';
+ import { teacherClosedNotice, teacherClosedState } from './studentOpenGate.js';
++import { lacksClassroom } from '../rewards/practicePassWords.js';
+ 
+ /*
+  * THE STUDENT GRADE CENTER, AS A MODEL.
+@@ -416,7 +417,7 @@ export const describeGradeMath = (summary = {}) => {
+      * out of this number. Unfinished work that was started is sent at the
+      * due date, as it always was.
+      */
+-    lines.push(`Not counted in this grade: ${notCounted.join(', ')}. These aren't in this MathMaster average. In Google Classroom, work with nothing done shows as Missing after the due date, and is recorded as 0 once the final deadline passes.`);
++    lines.push(`Not counted in this grade: ${notCounted.join(', ')}. These aren't in this MathMaster average.${globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? '' : ' In Google Classroom, work with nothing done shows as Missing after the due date, and is recorded as 0 once the final deadline passes.'}`);
+   }
+   return {
+     headline,
+diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
+index 8d969c1f2..e8c2d9628 100644
+--- a/tests/platform/screensFollowDistrict.test.mjs
++++ b/tests/platform/screensFollowDistrict.test.mjs
+@@ -125,7 +125,10 @@ test('the sign-in keeps the list before the screens are fetched, and loads the p
+   const at = provider.indexOf('if (globalThis.__SCREENS_FOLLOW_DISTRICT__)');
+   assert.ok(at > 0);
+   const block = provider.slice(at, provider.indexOf('writeLoginHints(', at));
+-  assert.match(block, /const screens = resolution\?\.screens \|\| null;/);
++  // A student's sign-in asks for no role: one of another district asks, and no answer never stops them.
++  assert.match(block, /const ofAnother = role === 'student' && district && district !== globalThis\.__SCREENS_DISTRICT__;/);
++  assert.match(block, /const screens = \(ofAnother \? await resolveSignedInRole\(\)\.catch\(\(\) => null\) : resolution\)\?\.screens \|\| null;/);
++  assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT \? SCREENS_DISTRICT : null\)/);
+   assert.match(block, /before !== undefined && JSON\.stringify\(before\) !== JSON\.stringify\(screens\)[\s\S]*window\.location\.reload\(\);\s*return;/);
+   assert.match(block, /globalThis\.mathmasterDistrict = screens;/);
+   assert.ok(provider.indexOf("status: 'ready'", at) > at, 'before the session is ready');
+@@ -148,3 +151,65 @@ test('the screens that had no gate ask the switch', () => {
+   assert.match(visits, /noSync\(\) \? Promise\.resolve\(null\) : visitReads\.read\(/);
+   assert.match(visits, /noSync\(\) \? async \(\) => null : getTeamsSyncMirror, classId\)/);
+ });
++
++const STUDENT = '910001';
++const studentAsks = (district, record = { status: 'active', classPeriod: '3' }) => runServerCallable('resolveSignedInRole', {
++  db: new FakeFirestore({ grades: { [STUDENT]: { ...record, district } } }),
++  auth: fakeAdminAuth(), request: { auth: { uid: `student:${STUDENT}`, token: { role: 'student', studentId: STUDENT, district } }, data: {} },
++});
++
++test('a student: one of the current district is answered as before, one of another is told theirs', async () => {
++  const plain = { role: 'student', studentId: STUDENT, classPeriod: '3' };
++  assert.deepEqual(await studentAsks(CURRENT_DISTRICT_ID), plain);
++  await withOther({ name: 'Later District', identity: { allowedEmailDomains: ['later.example'] } }, async () => {
++    const { screens, ...rest } = await studentAsks(OTHER);
++    assert.deepEqual(rest, plain);
++    assert.deepEqual(screens, await screensOfAnotherDistrict(as(OTHER)));
++  });
++});
++
++/** What a person reads of passes and grades. The modules start BEFORE the sign-in, as App.jsx does behind the sign-in screen. */
++const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++  globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
++  const { describePracticePassUse } = await import('./src/platform/rewards/rewardWallet.js');
++  const { rewardGuide } = await import('./src/platform/rewards/teacherRewardsModel.js');
++  const { describeGradeMath } = await import('./src/platform/student/studentGradeCenterModel.js');
++  const { describeWeeklyHistoryForStudent } = await import('./src/platform/mastery/progressPresentation.js');
++  const { inDistrictWords } = await import('./src/platform/rewards/practicePassWords.js');
++  const { REWARD_DEFINITIONS } = await import('./functions/shared/rewardGrants.mjs');
++  globalThis.mathmasterDistrict = ${JSON.stringify(list)};
++  const wallet = { payment: 'pass', practicePasses: { count: 2 }, classPoints: { balance: 0 } };
++  const use = (teams) => describePracticePassUse({ wallet, assignmentTitle: 'Lines', teams });
++  const pass = REWARD_DEFINITIONS.practicePass;
++  console.log(JSON.stringify({
++    uses: [use(null), use({ counts: false, sentence: 'Your class does not send grades to TEAMS.' }), use({ counts: true, sentence: 'In TEAMS this counts.' })],
++    pass: globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(pass) : pass, guide: rewardGuide(),
++    math: describeGradeMath({ score: 90, earnedWeight: 9, possibleWeight: 10, missing: 1 }),
++    weeks: describeWeeklyHistoryForStudent({ weeks: [{ weekKey: '2027-01-11', closed: true, hasGoal: true, score: 80, gradeSource: 'mathmaster' }] }).rows,
++  }));
++`], { cwd: repo, encoding: 'utf8' }));
++
++test('no word of a Practice Pass, a grade or a week names a tool the district does not have', () => {
++  const none = { features: Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false])), gradebook: { name: '' }, settings: {} };
++  const theirs = wordsInAPage(none);
++  assert.doesNotMatch(JSON.stringify(theirs), /TEAMS|Google Classroom/);
++  assert.match(theirs.pass.studentHowToUse, /marked Excused\. Warm-Up, Classwork, and DOL still count\.$/);
++  assert.deepEqual(theirs.uses.map((use) => [use.warning, use.effects.length]), [[null, 4], [null, 4], [null, 4]]);
++  assert.match(theirs.math.lines.at(-1), /aren't in this MathMaster average\.$/);
++  assert.equal(theirs.weeks[0].gradeNote, null);
++  const before = wordsInAPage(null, { on: false });
++  assert.match(JSON.stringify(before.pass), /counts as 100/);
++  assert.match(before.math.lines.at(-1), /In Google Classroom, work with nothing done shows as Missing/);
++  assert.equal(before.uses[1].warning, 'Your class does not send grades to TEAMS.');
++  assert.deepEqual(wordsInAPage(null), before, 'on, for the current district');
++  assert.deepEqual(wordsInAPage(none, { on: false }), before, 'off, whatever is left on the page');
++});
++
++test('the screens that draw those words read them when they are drawn', () => {
++  const center = read('src/components/student/rewards/StudentRewardsCenter.jsx');
++  assert.equal(center.match(/\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ \? inDistrictWords\(PRACTICE_PASS\) : PRACTICE_PASS\)\.student/g)?.length, 2);
++  assert.match(center, /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook\(\) \? 'You used a Practice Pass on these\. Their Practice is marked Excused\.'/);
++  assert.match(read('src/components/student/rewards/UsePracticePassDialog.jsx'), /inDistrictWords\(PRACTICE_PASS\) : PRACTICE_PASS\)\.studentDescription/);
++  assert.match(read('src/components/student/MyMathPathProgress.jsx'), /!\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\)\) && weekly\.rows\.some/);
++  assert.match(read('src/components/student/MyMathPathApp.jsx'), /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? 'The student sees their past weekly goals and grades here\.'/);
++});
+diff --git a/vite.config.js b/vite.config.js
+index bbaf2bb9c..4fb86b002 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -11,6 +11,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { SCREENS_FOLLOW_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
++import { CURRENT_DISTRICT_ID as SCREENS_DISTRICT } from './functions/shared/districtProfileData.mjs'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+@@ -65,6 +66,8 @@ export default defineConfig(() => {
+       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+       // Another district's teacher sees their own district's screens (the same module): off, folded away too.
+       'globalThis.__SCREENS_FOLLOW_DISTRICT__': JSON.stringify(SCREENS_FOLLOW_DISTRICT),
++      // Whose tools the browser is built with: a student of any other asks for theirs (AuthProvider.jsx).
++      'globalThis.__SCREENS_DISTRICT__': JSON.stringify(SCREENS_FOLLOW_DISTRICT ? SCREENS_DISTRICT : null),
+       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
+       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),

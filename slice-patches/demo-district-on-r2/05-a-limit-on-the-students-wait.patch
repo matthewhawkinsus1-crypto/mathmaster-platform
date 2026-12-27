@@ -1,0 +1,165 @@
+diff --git a/docs/plans/switch-ledger/notes/screens-follow-district.md b/docs/plans/switch-ledger/notes/screens-follow-district.md
+index 5434f9b63..2acb19351 100644
+--- a/docs/plans/switch-ledger/notes/screens-follow-district.md
++++ b/docs/plans/switch-ledger/notes/screens-follow-district.md
+@@ -10,7 +10,7 @@ Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the
+ - the Action Center, Points & passes, a student's page and the family message screen ask the server for nothing that is off, so none of them shows a red notice about it;
+ - the Practice Pass limit is not shown in a district without the gradebook sync, because it is kept with the sync's settings.
+ 
+-**A student of another district** is told theirs too (patch 7, gap 16; the owner's Q609): their browser asks `resolveSignedInRole` once as they sign in, and no answer leaves the usual words. What a pass does, how a grade is figured and what a past week's grade says then leave out TEAMS and Google Classroom (`src/platform/rewards/practicePassWords.js`). A student of the current district asks nothing more.
++**A student of another district** is told theirs too (patch 7, gap 16; the owner's Q609): their browser asks `resolveSignedInRole` once as they sign in, for five seconds at most. With no answer they go in with every connected tool hidden (`src/platform/district/studentScreens.js`, patch 10, gap 18). What a pass does, how a grade is figured and what a past week's grade says then leave out TEAMS and Google Classroom (`src/platform/rewards/practicePassWords.js`). A student of the current district asks nothing more.
+ 
+ **A teacher's last sentences** (patch 8, gap 17): what the screens say of a Test's grade, Recovery, a question's weight, a student's district ID, an integrity review, the lesson check, an evidence report and one guide leaves out TEAMS where the district has no gradebook sync, and Google Classroom where it has none. The preview of a Classroom post and the button that asks for a sync are not drawn there. Each sentence is asked for as it is drawn; the current district's stay word for word.
+ 
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index 3d87a8e8f..9a3c6c2d5 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -4,8 +4,9 @@
+ {"key":"2a84dc57ddb090f8","at":"+61","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2ac6ec18fa4003dd","at":"+165","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"4552cd76df348b30","at":"+161,14","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
++{"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"ee81d9f63987d8c5","at":"+162,14","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"f62a607d1e0805e5","at":"+23","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json b/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
+new file mode 100644
+index 000000000..b52fdfbd2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/studentScreens.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e43f3f8841c96279","at":"+1,36 (added)","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 440db6de0..88c9baf4a 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -20,6 +20,7 @@ import {
+ import { shouldPromoteClassroomStudentSession } from './classroomSession.js';
+ import { clearAccountTabStorage } from './accountTabStorage.js';
+ import { clearLiveChallengeWork, clearTeamsProgressRecords } from './deviceProgressStorage.js';
++import { studentScreens } from '../platform/district/studentScreens.js';
+ import { markStartupStage } from '../platform/runtime/startupStages.js';
+ // From the shared resolver itself, which src/platform/studentName.js
+ // re-exports to every screen: the same function, without the name formatting,
+@@ -160,10 +161,10 @@ export function AuthProvider({ children }) {
+ 
+       // Another district's teacher or student sees their own district's screens (SCREENS_FOLLOW_DISTRICT, off: folded away).
+       if (globalThis.__SCREENS_FOLLOW_DISTRICT__) {
+-        // A student signs in without asking for a role, so one of another district asks here. No answer: the usual words.
++        // A student signs in without asking for a role, so one of another district asks here, for a few seconds at most (studentScreens.js).
+         const { role, district } = toSession(firebaseUser, claims, resolution);
+         const ofAnother = role === 'student' && district && district !== globalThis.__SCREENS_DISTRICT__;
+-        const screens = (ofAnother ? await resolveSignedInRole().catch(() => null) : resolution)?.screens || null;
++        const screens = ofAnother ? await studentScreens(resolveSignedInRole) : resolution?.screens || null;
+         const before = globalThis.mathmasterDistrict;
+         if (before !== undefined && JSON.stringify(before) !== JSON.stringify(screens)) {
+           window.location.reload();
+diff --git a/src/platform/district/studentScreens.js b/src/platform/district/studentScreens.js
+new file mode 100644
+index 000000000..4b174c68f
+--- /dev/null
++++ b/src/platform/district/studentScreens.js
+@@ -0,0 +1,36 @@
++/*
++ * WHICH TOOLS A STUDENT OF ANOTHER DISTRICT IS SHOWN, asked as they sign in (SCREENS_FOLLOW_DISTRICT, off as shipped:
++ * AuthProvider's use is folded away; gap 18 of docs/plans/2026-12-26-demo-district-rehearsal.md).
++ *
++ * The question never holds a student up: after SCREENS_WAIT_MS, or with no answer, they go in with every connected tool
++ * hidden. That is the safe side, for a district that lacks a tool must not be told of it. The server guards the tools
++ * whatever is shown. A student of the current district is never asked about.
++ */
++export const SCREENS_WAIT_MS = 5000;
++
++/** Every switch of a district, off (a test holds the list equal to DISTRICT_FEATURE_IDS); the words are a new district's own. */
++const withoutTools = () => ({
++  features: {
++    gradebookSync: false,
++    studentGradebookView: false,
++    attendanceMirror: false,
++    failureNotices: false,
++    familyMessaging: false,
++    disciplineTracker: false,
++    lmsSync: false,
++    aiAssist: false,
++    recommendations: false,
++    studentGoals: false,
++  },
++  gradebook: { name: '' },
++  settings: { termName: 'marking period', passingScore: 70 },
++});
++
++/** The student's list: what `ask` (the sign-in's question to the server) answers in time, or every tool hidden. Never throws. */
++export const studentScreens = async (ask, waitMs = SCREENS_WAIT_MS) => {
++  let timer;
++  const late = new Promise((resolve) => { timer = setTimeout(resolve, waitMs, null); });
++  const answer = await Promise.race([Promise.resolve().then(ask).catch(() => null), late]);
++  clearTimeout(timer);
++  return answer?.screens || withoutTools();
++};
+diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
+index 569695c28..fce72b48f 100644
+--- a/tests/platform/screensFollowDistrict.test.mjs
++++ b/tests/platform/screensFollowDistrict.test.mjs
+@@ -22,6 +22,7 @@ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.
+ import { DISTRICT_FEATURE_IDS, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
+ import { SCREENS_FOLLOW_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
++import { SCREENS_WAIT_MS, studentScreens } from '../../src/platform/district/studentScreens.js';
+ 
+ const require = createRequire(import.meta.url);
+ const { screensOfAnotherDistrict } = require('../../functions/lib/districtScreens.js');
+@@ -125,9 +126,9 @@ test('the sign-in keeps the list before the screens are fetched, and loads the p
+   const at = provider.indexOf('if (globalThis.__SCREENS_FOLLOW_DISTRICT__)');
+   assert.ok(at > 0);
+   const block = provider.slice(at, provider.indexOf('writeLoginHints(', at));
+-  // A student's sign-in asks for no role: one of another district asks, and no answer never stops them.
++  // A student's sign-in asks for no role: one of another district asks, for a time, and no answer never stops them.
+   assert.match(block, /const ofAnother = role === 'student' && district && district !== globalThis\.__SCREENS_DISTRICT__;/);
+-  assert.match(block, /const screens = \(ofAnother \? await resolveSignedInRole\(\)\.catch\(\(\) => null\) : resolution\)\?\.screens \|\| null;/);
++  assert.match(block, /const screens = ofAnother \? await studentScreens\(resolveSignedInRole\) : resolution\?\.screens \|\| null;/);
+   assert.match(read('vite.config.js'), /'globalThis\.__SCREENS_DISTRICT__': JSON\.stringify\(SCREENS_FOLLOW_DISTRICT \? SCREENS_DISTRICT : null\)/);
+   assert.match(block, /before !== undefined && JSON\.stringify\(before\) !== JSON\.stringify\(screens\)[\s\S]*window\.location\.reload\(\);\s*return;/);
+   assert.match(block, /globalThis\.mathmasterDistrict = screens;/);
+@@ -172,6 +173,35 @@ test('a student whose district has no record still signs in, with the usual word
+   assert.deepEqual(await studentAsks('no-such-district'), { role: 'student', studentId: STUDENT, classPeriod: '3' });
+ });
+ 
++test('a student of another district waits a few seconds at most, and with no answer goes in with every tool hidden', { timeout: 10_000 }, async (t) => {
++  assert.ok(SCREENS_WAIT_MS >= 3000 && SCREENS_WAIT_MS <= 8000);
++  const theirs = { features: { lmsSync: true }, gradebook: { name: 'A Book' }, settings: {} };
++  assert.equal(await studentScreens(async () => ({ role: 'student', screens: theirs })), theirs, 'an answer in time is theirs');
++  const hidden = await studentScreens(() => new Promise(() => {}), 20);
++  assert.deepEqual(hidden.features, Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false])), 'every switch there is, off');
++  const { gradebook, settings } = resolveDistrictProfile({ districtId: 'a-new-district', data: { 'a-new-district': { name: 'A New District' } } });
++  assert.deepEqual([hidden.gradebook.name, hidden.settings], [gradebook.name, { termName: settings.termName, passingScore: settings.passingScore }]);
++  assert.deepEqual(await studentScreens(async () => { throw new Error('refused'); }), hidden, 'a refusal');
++  assert.deepEqual(await studentScreens(() => { throw new Error('no function'); }), hidden, 'a question that could not be asked');
++  assert.deepEqual(await studentScreens(async () => ({ role: 'student' })), hidden, 'an answer that names no tools');
++  let answered;
++  const slow = studentScreens(() => new Promise((resolve) => { answered = resolve; }), 20);
++  assert.deepEqual(await slow, hidden);
++  answered({ screens: theirs });
++  assert.deepEqual(await slow, hidden, 'an answer after the wait changes nothing');
++  t.mock.timers.enable({ apis: ['setTimeout'] });
++  let inside = null;
++  const unasked = studentScreens(() => new Promise(() => {})).then((screens) => { inside = screens; });
++  t.mock.timers.tick(SCREENS_WAIT_MS - 1);
++  await Promise.resolve();
++  assert.equal(inside, null, 'not a moment sooner');
++  t.mock.timers.tick(1);
++  await unasked;
++  assert.deepEqual(inside, hidden, 'the wait nobody names is SCREENS_WAIT_MS');
++  t.mock.timers.reset();
++  assert.doesNotMatch(JSON.stringify(wordsInAPage(hidden)), /TEAMS|Google Classroom/);
++});
++
+ /** What a person reads of passes and grades. The modules start BEFORE the sign-in, as App.jsx does behind the sign-in screen. */
+ const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
+   globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
