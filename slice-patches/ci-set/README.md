@@ -194,11 +194,14 @@ the emulator scripts that run a browser driver with plain node: two names.
 The next main has five, so the test went red there, and would again with each
 one added. It now holds every such script by rule: the script runs one
 real-rules browser driver and nothing else; the driver loads the helper that
-sets the switch; and nothing the driver loads before that helper names the
-Admin SDK, followed through imports and through paths required by name (one
-new driver loads a support file that requires code from `functions/` first:
-that code does not touch the SDK, and the test fails if it comes to). Planted
-faults, 7 of 7 red, the last on the next main.
+sets the switch; and it scanned what the driver loads before that helper for the
+Admin SDK. CORRECTED after audit seven: that scan is not sound, and the
+sentence that stood here ("the test fails if it comes to") was not true. It
+reads single-quoted paths only, and misses the SDK reached through a
+double-quoted require, an import for effect, `await import`, a path required
+through `functions/package.json`, or another package; seven such plants stayed
+green. Patch 11 takes the scan out. Planted faults against 10's rule, 6 of the
+7 I listed are of the rule and red; the seventh was of the scan.
 
 Run on tree `dc96ea62a77b` (with 09): whole platform suite in four parts,
 24,841 tests, 0 failed, 2 skipped; tools suite 2,165 of 2,165. With 10: its
@@ -246,3 +249,28 @@ Nothing was run on that branch: applies only.
 Audit seven found no owner's yes for #953's Playwright cache or its server log
 on failure. The integrator has put those, and #975's step, to the owner as
 Q636: nothing of 06 to 08 lands before his answer.
+
+## After the second audit
+
+Audit seven: 09 TAKE, nothing owed; 10 TAKE for what it protects, the scan to
+be dropped or mended (above). One more patch, on 10's tree `7c4ba5cc43bf`:
+
+| # | file | sha256 | tree after |
+|---|------|--------|------------|
+| 11 | `11-switch-is-read-when-asked.patch` | `43668f761f387db36879007a43322175e79475cbaa9baffffcd0835305704003` | `a89c5d5085df2b0fda995dd8b09adb103c6c8dc4` |
+
+**11.** One test file. The scan and its own test go. In their place, audit
+seven's measurement as a test: the SDK reads the switch when it asks, not
+when it is loaded, so the order of loading is not what protects a driver.
+The test loads the Admin SDK, sets the switch afterwards and asks: nobody is
+asked. With the switch never set, both metadata addresses are asked (and
+refused by the suite's guard), which shows the measurement can see an asking.
+The rule stays: one driver per script and nothing else; the driver loads the
+helper; the helper's first import is the module. And the driver may not name
+the Admin SDK itself, which 10 had let go (audit seven's third plant).
+Planted faults 6 of 6 red. Its file 8 of 8, alone and through the suite's
+script; lint 0; ledger 0 over all eleven. The whole suite not run again.
+
+On the next main all eleven end at `a50f34838cc9c8abd9675f94fc36bbb2c2f64335`
+(its file 8 of 8 there); on the R3/R4 branch, with the recut 05, at
+`2fdbf603aac68663295c3995296c2ae07246d7e9` (applies only).
