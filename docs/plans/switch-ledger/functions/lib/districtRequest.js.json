@@ -1,8 +1,9 @@
 [
 {"key":"04d15bd72f921788","at":"+130,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message; reached only when accountRecordFor reads, i.e. requestDistrictFromAccount on"},
 {"key":"0f68b65c41aa40b3","at":"+512,6","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the kept entry holds them; anchorDistrict answers its district as before; reached only with an R2 switch on"},
-{"key":"197925aeafd9136e","at":"+627,112","box":"b","what":"R2: studentRecordFromClass and its refusals: a row in no class, with no teacher on row or class, or in a class that is gone or names no district is in the one known district (the integrator's ruling of 2026-12-27); a kept class is read once more before a teacher mismatch refuses (audit ten); reached only with an R2 switch on"},
+{"key":"0fe06f05801ae284","at":"+971,2","box":"c","what":"R2: the staff-record lookup and a test-only stand-in exported"},
 {"key":"1c64868d6e0d4a7f","at":"+423,2","box":"c","what":"R2: the comment on a grade in no class; a comment only"},
+{"key":"1c6bffdac60485be","at":"+625,111","box":"b","what":"R2: studentRecordFromClass and its refusals; while one district is known a row in no class, in a class gone or naming no district, or whose row and class do not name the same teacher is served, unless a teacher named belongs to another district (the integrator's rulings of 2026-12-27); reached only with an R2 switch on"},
 {"key":"1f92571117825927","at":"+224,3","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): accountRecordFor passes a roster row through studentRecordFromClass; reads only with requestDistrictFromAccount on"},
 {"key":"359667bd86d74800","at":"+468,6","box":"b","what":"R2: anchorEntry's comment: district, whether the record exists, and a class's teachers from one read; reached only with an R2 switch on"},
 {"key":"3abce4983de13e95","at":"+142,11","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the caller's record read in its own step; off, accountRecordFor returns undefined with no read; studentDistrictFromClass.test.mjs"},
@@ -10,10 +11,14 @@
 {"key":"3bae610812b160d3","at":"+508","box":"c","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): anchorsOf's comment says so; a comment only"},
 {"key":"3d42998f83984139","at":"+877,0","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): a test-only stand-in moved to oneKnownDistrict.js; no caller in the program"},
 {"key":"3f6fce596a84d8b4","at":"+820,2","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): withRecordDistrict judges a lesson with assignmentAnchorsDistrict and a grade in no class with rowInNoClassDistrict; inside the requestDistrictFromAccount branch"},
+{"key":"43b3dcd969ccd0dd","at":"+341,2","box":"b","what":"R2: linking Google with a class code: a class whose label is an empty text names no district, as a missing one; reached only with an R2 switch on"},
 {"key":"43dc5d66640dbd6d","at":"+858,0","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the reader of the program's own list moved to oneKnownDistrict.js, unchanged"},
+{"key":"4a64d042fb8406ab","at":"+335","box":"b","what":"R2: an empty text on a student's record names no district, as a missing one; asked only with an R2 switch on"},
+{"key":"4d2e83a171900a8b","at":"+549,65","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): an assignment's anchors and a class's district while one is known, its teacher's staff record asked; reached only with an R2 switch on"},
 {"key":"58a00ea2baec7d5b","at":"+46,5","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the one-known-district rule moved to its own file, and the administrator's check beside it; asked only with an R2 switch on"},
 {"key":"6cdfd58d195d452e","at":"+475,5","box":"b","what":"R2: keptAnchor, the kept entry while fresh, so a teacher mismatch can tell a kept class from one just read (audit ten); reached only with an R2 switch on"},
 {"key":"77f3d7985b71d4fd","at":"+170","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
+{"key":"7ed652f5fd9b17ae","at":"+523,2","box":"b","what":"R2: the districts a set of teachers' staff records name; asked only with an R2 switch on"},
 {"key":"7f5d17479da9cf1c","at":"+170,5","box":"b","what":"The wrapper asks functions/lib/administratorDistrict.js only with requestDistrictFromAccount on (release R2, off); off, no read and no await (tests/platform/administratorDistrict.test.mjs)."},
 {"key":"83b2487ca75a6ba1","at":"+453,2","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the anchors' comment; a comment only"},
 {"key":"87b78b5c78b8fbb1","at":"+505,5","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): a missing label is told from one that is no text, and a class's teachers are kept; reached only with an R2 switch on"},
@@ -24,9 +29,7 @@
 {"key":"a353f2c7cfcf4688","at":"+758","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
 {"key":"b327fe4cb4f5217a","at":"+866","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the scheduled jobs' check asks that same reader; the same answer"},
 {"key":"b86c06dadf588a23","at":"+815,2","box":"b","what":"R2: withRecordDistrict holds the record so a grade in no class can be judged by it; inside the requestDistrictFromAccount branch"},
-{"key":"c0672770e9579872","at":"+547,69","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): assignmentAnchorsDistrict (a deleted class is left out, audit ten), rowInNoClassDistrict, and classAnchorDistrict, which gives such a class the one known district; reached only with an R2 switch on"},
 {"key":"d709ca2aef70949a","at":"+979,9","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the refusals and helpers exported"},
 {"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"},
-{"key":"e14c133934ed5309","at":"+488,3","box":"b","what":"R2: the anchor read is kept whole, for a class's teachers and whether the record exists; reached only with an R2 switch on"},
-{"key":"ed81752f9e3a78f5","at":"+985","box":"c","what":"R2: the test-only stand-in exported"}
+{"key":"e14c133934ed5309","at":"+488,3","box":"b","what":"R2: the anchor read is kept whole, for a class's teachers and whether the record exists; reached only with an R2 switch on"}
 ]
