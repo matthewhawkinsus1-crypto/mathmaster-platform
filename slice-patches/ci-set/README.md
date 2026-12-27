@@ -319,14 +319,71 @@ to after the close. Lint 0, ledger 0. Not run: the workflow on GitHub, the
 whole platform suite (one driver and one test file changed; that test file 5
 of 5).
 
-**13, the secure Test's count of integrity events: cause NOT found yet.** I
-cannot make it red: 56 comparisons at 390 wide, at load up to 17, with a warm
-shared page server and with a cold one for each driver, all 0 against 0, and
-no page emitted any integrity event. The reporting lane's three reds have the
-higher count in today's view once and in the new view twice, and the later
-counts in the same runs agree. That reads as one event in both views, counted
-before the reading in one and after it in the other; but I have not seen the
-event, so I do not know what it is, and will not mend a check on a guess.
-`diag/newStudentViewSecureTestDiag.mjs.txt` is the driver with a recorder (what
-the window saw, and every event the product's logger emits, with times): the
-lane that can make it red is asked to run it.
+Audit seven on 12: TAKE. It closed Work View 0 to 640 ms after "Keep as
+written", with a slow save, reduced motion and Escape: the same equation as
+when left open, saved once, every time. It found one wrong sentence (14
+below), and beside it a fault on main that is not this set's: LEAVING THE
+QUESTION within the 620 ms, with a device draft, saves the step but not the
+draft, and the step can then be saved twice. It told the integrator.
+
+**13, the secure Test: two readings made too early. Not a fault in the product.**
+`13-secure-test-driver-reads-settled.patch`, sha256
+`0a2e63bd97187d4b0045309dd1009393da7e146b86a302688aa49e7200f2026a`. Two files:
+the driver and a new platform test.
+
+Cause one, "integrity events 1 against 0". In the headless shell that CI
+runs, the browser's leave-page question (a typed address during a Test) ends
+full screen. That is one `fullscreen_exit` in each view, every run, landing a
+few hundredths of a second after the question. The driver read the count at
+once: sometimes one view had it and the other not yet, with either view the
+higher. The reporting lane's recorder run shows it in all eight views, 1.5 s
+later 1 and 1. (I could not make it red for 56 comparisons because my runs
+used the full Chromium, where that question leaves full screen alone.)
+
+Cause two, "the saved words are today's" while paused by the teacher. Each
+Back shows a notice for five seconds whose second line has the word "saved".
+On a busy machine it was still up in one view and gone in the other. 6 of 12
+unmended runs red here under load, with the headless shell.
+
+The mend. The count is read once two readings a second apart agree. Each
+look at a state first waits for passing notices to go (up to 20 s), then
+reads every word on the page as before. No comparison is removed. One check
+is added: a view the tries took out of full screen has at least one event.
+
+Proof, headless shell, four burners and three Work View matrices looping
+beside: 30 runs at 390 wide, 30 green (unmended 6 of 12). Whole driver once
+in each browser kind, 201 of 201. Planted in the product, one at a time: one
+view counts leaving full screen twice, red; one view does not count it, red
+(both the comparison and the new check); one view's notice never goes, red;
+one view's event lands 700 ms late, green, as it should be (that is the
+race, and no fault). Against the platform test, 4 of 4 red: the count read at
+once; the notice not waited out; the words read from the Test only; the
+comparison taken out. Lint 0.
+
+For the owner to know, not a fault of this change and the same in both
+views: a student who types an address during a secure Test and answers
+"stay" has one integrity event counted, because the browser's question ends
+full screen. Three of those pause the Test.
+
+**14, after the audit of 12.**
+`14-work-view-matrix-names-a-step-never-committed.patch`, sha256
+`3ec653b1ab4b856496e4e628f1b3389183dcc7b94cf7a2688c2204bad2f88262`, on 12.
+12's comment said a step the board never commits "still fails 'changed
+nothing the student can see'". Audit seven planted it: it does not (the open
+simplification box counts as a change), and the run went red only by a
+crash. Now the wait's answer is read: the scene fails by name, "the board
+never committed the step", straight after the edit. Planted (the board's
+timer made endless): red with those words on the four devices that open Work
+View. Balance scene under load with it: 12 of 12. Its platform test 5 of 5.
+
+Trees, each on the one before:
+
+| on | after 12 | after 13 | after 14 |
+|----|----------|----------|----------|
+| main `7205e19b49f0`, 12 to 14 by themselves | `e6153852a53b` | `6f05dfb5db8b` | `e62d38a52a00f2ee036c8e3ed990aa28824841f8` |
+| main, after 01 to 11 | `753b996ec67b` | | `f1d5f922407a17f09df1bbc2d728db9eb38d380d` |
+| next main `54ecf00dc`, by themselves | `d09797189059` | `805bf9ba4d50` | `610755f16ae67ab0424afde763825a36f4a9e23f` |
+| next main, after 01 to 11 | `fd1243a52e35` | | `30c6f6eeb6ab1d00e591abda761e3eb294356ead` |
+
+Not run for 12 to 14: any workflow on GitHub, the whole platform suite, CI's
+own Playwright version (here 1.63).

@@ -1,0 +1,78 @@
+diff --git a/tests/browser/workViewMatrix.mjs b/tests/browser/workViewMatrix.mjs
+index 5f0f372b7..738edc090 100644
+--- a/tests/browser/workViewMatrix.mjs
++++ b/tests/browser/workViewMatrix.mjs
+@@ -600,9 +600,11 @@ const typeIntoMathField = async (page, selector, value) => {
+  * 2026, when closing had changed nothing. Left open, the same board reached the same equation by itself.
+  *
+  * So the edit is finished when the equation the board states has moved on from the one before the edit and the
+- * step's own box is gone. If that never comes, the wait ends and the rules below judge what is on the screen, as
+- * they always did: a step that is never committed still fails "changed nothing the student can see".
++ * step's own box is gone. If that never comes the wait ends, and the scene fails by name: "the board never
++ * committed the step" (`uncommittedSteps`, read where the scene's page errors are). The other rules would not say
++ * so: the open simplification box already counts as a change a student can see (audit seven planted it).
+  */
++const uncommittedSteps = [];
+ const READ_COMMITTED_EQUATION = new Function(`
+   const host = document.querySelector('.mathmaster-work-view-host[data-open="true"]') || document;
+   const stated = host.querySelector('[data-math-state]');
+@@ -669,7 +671,7 @@ const makeEdit = async (page, sceneId) => {
+       await keep.click();
+       await page.waitForTimeout(350);
+     }
+-    await stepCommitted(page, equationBefore);
++    if (!(await stepCommitted(page, equationBefore))) uncommittedSteps.push(`the board never committed the step: ${STEP_COMMIT_TIMEOUT_MS / 1000}s after "Keep as written" it still states ${equationBefore}`);
+     return 'committed a balanced Add 1 step';
+   }
+   if (sceneId === 'split-absolute-algebra') {
+@@ -1011,6 +1013,15 @@ for (const device of DEVICES) {
+     // 5. A real edit, and the Undo that has to follow it.
+     const beforeEdit = await page.evaluate(READ_MATH_STATE);
+     const edit = await makeEdit(page, scene.id);
++    if (uncommittedSteps.length) {
++      // Nothing further can be measured on a board that is still playing its step: the scene fails here, by name.
++      uncommittedSteps.splice(0).forEach((detail) => problems.push({ rule: 'undo', detail }));
++      await shoot(page, `${tag}__5-step-never-committed`);
++      await page.evaluate(CLOSE_WORK_VIEW);
++      rows.push({ device: device.id, scene: scene.id, opened: true });
++      findings.push({ device: device.id, scene: scene.id, problems });
++      continue;
++    }
+     await page.waitForTimeout(350);
+     await shoot(page, `${tag}__5-after-edit`);
+     const edited = await page.evaluate(READ_MATH_STATE);
+@@ -1117,6 +1128,7 @@ for (const device of DEVICES) {
+     if (pageErrors.length) {
+       problems.push({ rule: 'controls', detail: `page error: ${pageErrors.splice(0).join(' | ')}` });
+     }
++    uncommittedSteps.splice(0).forEach((detail) => problems.push({ rule: 'undo', detail }));
+ 
+     rows.push({
+       device: device.id,
+diff --git a/tests/platform/workViewMatrixFindings.test.mjs b/tests/platform/workViewMatrixFindings.test.mjs
+index 7b48ca69e..3a29e4a27 100644
+--- a/tests/platform/workViewMatrixFindings.test.mjs
++++ b/tests/platform/workViewMatrixFindings.test.mjs
+@@ -117,7 +117,7 @@ test('the matrix reads a balanced step once the board has committed it, not a co
+   const before = edit.indexOf('const equationBefore = await page.evaluate(READ_COMMITTED_EQUATION);');
+   const firstPress = edit.indexOf('await chooseAdd.click();');
+   const keep = edit.indexOf('await keep.click();');
+-  const wait = edit.indexOf('await stepCommitted(page, equationBefore);');
++  const wait = edit.indexOf('if (!(await stepCommitted(page, equationBefore))) uncommittedSteps.push(');
+   const done = edit.indexOf("return 'committed a balanced Add 1 step';");
+   for (const [name, at] of Object.entries({ before, firstPress, keep, wait, done })) assert.notEqual(at, -1, name);
+   assert.ok(before < firstPress, 'the equation before the edit is read before anything is pressed');
+@@ -125,6 +125,11 @@ test('the matrix reads a balanced step once the board has committed it, not a co
+   // What it checks is unchanged: before and after closing are still read and compared, with nothing between
+   // the first reading and the close.
+   assert.match(driver, /const keptIn = await page\.evaluate\(READ_MATH_STATE\);\s*await page\.evaluate\(CLOSE_WORK_VIEW\);\s*await page\.waitForTimeout\(350\);\s*await shoot\(page, `\$\{tag\}__7-closed`\);\s*const keptOut = await page\.evaluate\(READ_MATH_STATE\);\s*if \(JSON\.stringify\(keptOut\) !== JSON\.stringify\(keptIn\)\) \{\s*problems\.push\(\{ rule: 'state', detail: 'closing Work View changed the mathematics' \}\);/);
+-  // A step that is never committed is still a failure: the edit must have changed something a student can see.
+-  assert.match(driver, /\} else if \(JSON\.stringify\(edited\) === JSON\.stringify\(beforeEdit\)\) \{\s*problems\.push\(\{ rule: 'undo', detail: `"\$\{edit\}" changed nothing the student can see` \}\);/);
++  // A step that is never committed fails the scene by name. No other rule says it: the open simplification box
++  // already counts as a change a student can see.
++  assert.match(edit, /if \(!\(await stepCommitted\(page, equationBefore\)\)\) uncommittedSteps\.push\(`the board never committed the step: /);
++  // Straight after the edit, before Undo and the second edit, which a board still playing its step would only crash.
++  assert.match(driver, /const edit = await makeEdit\(page, scene\.id\);\s*if \(uncommittedSteps\.length\) \{\s*uncommittedSteps\.splice\(0\)\.forEach\(\(detail\) => problems\.push\(\{ rule: 'undo', detail \}\)\);[\s\S]*?findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;\s*\}/);
++  // And after the second edit, with the rest of the scene's findings.
++  assert.match(driver, /uncommittedSteps\.splice\(0\)\.forEach\(\(detail\) => problems\.push\(\{ rule: 'undo', detail \}\)\);\s*rows\.push\(\{/);
+ });
