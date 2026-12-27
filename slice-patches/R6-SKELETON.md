@@ -91,13 +91,14 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 ```
 . ~/mathmaster-r6/names.sh && gcloud firestore indexes composite list --database='(default)' --project "$LIVE" --format=json > "$NOTES/indexes.json"
 . ~/mathmaster-r6/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --json > "$NOTES/ready.json" ; echo "exit $?"
-. ~/mathmaster-r6/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));for(const l of r.lines.filter((l)=>l.status==="not ready"||[1,2,6,7,8,9,10,11,21,23,24,25].includes(l.number)))console.log(l.number,l.status.toUpperCase(),l.topic,"|",l.why);console.log(r.checkedAt,r.ready?"READY":"NOT READY")'
+. ~/mathmaster-r6/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));for(const l of r.lines.filter((l)=>l.status==="not ready"||[1,2,4,6,7,8,9,10,11,21,23,24,25].includes(l.number)))console.log(l.number,l.status.toUpperCase(),l.topic,"|",l.why);console.log(r.checkedAt,r.ready?"READY":"NOT READY")'
 ```
 
 | Line | Must read |
 |---|---|
 | 1, 2, 6 (both), 8, 21 | READY |
 | **3**, every kind | **READY.** One record without a label: STOP, label it first as on R4's page |
+| **4** | NOTED (equal, `but OWN_SETTINGS is off …`) |
 | **9** | **READY** |
 | **10** | NOTED, with the words `every record in the collections the scheduled jobs walk carries an active district, exactly, or none`. This line never says READY. **NOT READY, or other words: STOP.** "Or none" is why line 3 counts too |
 | **11** | **READY** |
@@ -105,6 +106,15 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 | **7** | **READY**, `platformFlags/districtTenancy.enforced is true, expected true`: the rules' switch is on. STOP otherwise |
 
 **STOP on anything else, and on any line that says NOT READY.** The report is good for today only.
+
+**Only line 4 is NOT READY, with `differs from its source` or `not copied`?** Then a teacher saved the bell schedule, marking periods, folders, pacing or the like since the last copy: the screens save the shared document only. It is put right by step 4 of R2's page, with that step's own checks and its own typed yes, and these two commands in the place of its first and its writing one:
+
+```
+. ~/mathmaster-r6/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/copy-plan.txt"
+. ~/mathmaster-r6/names.sh && node scripts/copy-district-settings.mjs --execute --overwrite --project "$LIVE" --confirm-project "$LIVE" --district "$DISTRICT" --plan COPY_PLAN --operator "MY FULL NAME" --out "$NOTES/settings-copy" ; echo "exit $?"
+```
+
+(The report adds `copy only once the server and the screens write both copies`. That is about the day when somebody reads the copies; nobody does yet.) Then this step's report again: line 4 must then read NOTED. If it happens a second time, `settings-copy-2` in the place of `settings-copy`.
 
 ## 3. The plan, and my yes (reads only)
 

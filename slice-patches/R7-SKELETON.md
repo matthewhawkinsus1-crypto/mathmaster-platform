@@ -91,7 +91,7 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 ```
 . ~/mathmaster-r7/names.sh && gcloud firestore indexes composite list --database='(default)' --project "$LIVE" --format=json > "$NOTES/indexes.json"
 . ~/mathmaster-r7/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --indexes "$NOTES/indexes.json" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --expect claimRequired=true --expect knownDistrictsFromRecords=true --json > "$NOTES/ready.json" ; echo "exit $?"
-. ~/mathmaster-r7/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));for(const l of r.lines.filter((l)=>l.status==="not ready"||[1,2,6,7,8,9,10,11,21,23,24,25].includes(l.number)))console.log(l.number,l.status.toUpperCase(),l.topic,"|",l.why);console.log(r.checkedAt,r.ready?"READY":"NOT READY")'
+. ~/mathmaster-r7/names.sh && node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.NOTES+"/ready.json","utf8"));for(const l of r.lines.filter((l)=>l.status==="not ready"||[1,2,4,6,7,8,9,10,11,21,23,24,25].includes(l.number)))console.log(l.number,l.status.toUpperCase(),l.topic,"|",l.why);console.log(r.checkedAt,r.ready?"READY":"NOT READY")'
 ```
 
 | Line | Must read |
@@ -100,10 +100,20 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 | **2** | READY: no other district has a record |
 | **9** | **READY** |
 | **The last line of the report** | READY |
+| **4** | NOTED (equal, `but OWN_SETTINGS is off …`) |
 | 10 | NOTED, with the words of R6's page |
 | **7** | **READY**, `platformFlags/districtTenancy.enforced is true, expected true`: the rules' switch is on. STOP otherwise |
 
 **STOP on anything else, and on any line that says NOT READY.** The report is good for today only.
+
+**Only line 4 is NOT READY, with `differs from its source` or `not copied`?** Then a teacher saved the bell schedule, marking periods, folders, pacing or the like since the last copy: the screens save the shared document only. It is put right by step 4 of R2's page, with that step's own checks and its own typed yes, and these two commands in the place of its first and its writing one:
+
+```
+. ~/mathmaster-r7/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/copy-plan.txt"
+. ~/mathmaster-r7/names.sh && node scripts/copy-district-settings.mjs --execute --overwrite --project "$LIVE" --confirm-project "$LIVE" --district "$DISTRICT" --plan COPY_PLAN --operator "MY FULL NAME" --out "$NOTES/settings-copy" ; echo "exit $?"
+```
+
+(The report adds `copy only once the server and the screens write both copies`. That is about the day when somebody reads the copies; nobody does yet.) Then this step's report again: line 4 must then read NOTED. If it happens a second time, `settings-copy-2` in the place of `settings-copy`.
 
 ## 3. The plan, and my yes (reads only)
 
@@ -173,7 +183,7 @@ Show me the list, each with yes or no:
 2. Step 5: every row is right, and the report after it too.
 3. `. ~/mathmaster-r7/names.sh && cp ~/mathmaster-r2/night.sh "$NOTES/" && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")"`, at least one hour after the release's end and fifteen minutes after DUE, shows no refusal and no error with words.
 4. Nobody reported that they cannot sign in, or that something is missing.
-5. The integrator says what comes next. **A second district is not made active by this page:** before that, lines 12, 13, 19, 21, 22, 23 and 24 must be READY too, and it has its own yes.
+5. The integrator says what comes next. **A second district is not made active by this page.** Next are the two settings releases (`OWN_SETTINGS`, `readDistrictSettings`; no page yet), then the record of the demo district, `DEMO-DISTRICT-SKELETON.md`: the settings copy is refused as soon as a second record exists. Before that record, lines 12, 13, 19, 21, 22, 23 and 24 must be READY too.
 
 The same day, when all five say yes.
 
