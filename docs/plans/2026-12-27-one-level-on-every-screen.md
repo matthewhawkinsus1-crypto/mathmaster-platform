@@ -51,6 +51,32 @@ The `-ON-MAIN` file differs from the plain one only in the switch ledger: the ro
 
 **The full platform run on this tree** (`67a82589dded`): 24,707 tests, 24,705 pass, 2 skipped, none fail.
 
+### For the release before 10 January: Q613 and Q619 on the next main
+
+They need **nothing from the fourth set**. Cut on the next main (`26c1c1a7f`) joined with the first set (#1022, `da4814e99`), tree `1e62e69579bf`. They also apply on today's main with the first set.
+
+| Patch, in this order | Tree after it | sha256 begins |
+| --- | --- | --- |
+| `PATH-PURPOSE-ON-ITS-OWN-ON-NEXT-MAIN.patch` | `998d3ddf5852` | `e5ac6aa1784a` |
+| `COURSE-LEVEL-IN-MY-MATH-PATH-ON-NEXT-MAIN.patch` (Q613 and Q619 in one) | **`065a928c913c`** | `900bed5e0f3f` |
+
+- **The first patch is new.** The rule alone added 428 bytes to a student's first Home, because Home loaded the whole file that chooses a week for three constants. They now have a file of their own, word for word, and nothing a person sees changes.
+- **First load with both,** against the same tree without them: a student's Home **5,153 bytes less**, a teacher's 262 more. For a teacher that is instead of the 0.4 KB asked in Q633.
+- **The same weeks:** all 5,600 made-up weeks come out exactly as with the patches audit eight read.
+- **Release by Saturday 9 January.** From Sunday the build and the release refuse, until the date is moved to a later Sunday.
+- **One wording shows as soon as this is live,** with no switch: "course level, until that work holds" on a student's Learning Profile (Q632). It needs the owner's yes before this release.
+- **On a teacher's Learning Profile** such a student still reads "Above Level", beside a week that has no Challenge, until the "Above Level" rule for teacher screens (Q605) goes on with its switch.
+- **Two tests changed:** they listed the week-choosing files among what Home loads. They now fail if Home ever loads them again.
+- Checks: 2,451 related tests pass, none fail; the My Math Path emulator journey passes (54); the ledger is complete; lint has no errors. The full platform run on this tree comes next.
+
+**What the rest stands on.** Tried on the tree above:
+
+- The four Administration and coverage patches (`CLASSES-BEFORE-REPAIRS-2`, `MAINTENANCE-BOX`, `DELETE-BEHIND-MORE`, `COVERAGE-TABLE-PLAIN-WORDS`): nothing. Their code applies as it is; only the ledger rows need cutting again.
+- `EV-1`, `EV-1-VITE`, `EV-2`, the "Above Level" rule and `LEVELS-FILL-IN`: five patches of the fourth set, `TEACHER-SCREEN-WORDS`, `NOT-ENOUGH-WORK-YET-WORDS` and the three that change the Learning Profile (its skill names, its fit on a phone, DOK on one line).
+- `ON-TRACK-NOTHING-DONE-5`: `NOT-ENOUGH-WORK-YET-WORDS`, for one test.
+
+Once Q613 and Q619 are on main, the "Above Level" rule and what follows it must be cut again, because its file is then already there.
+
 ## Cut again after audit eight
 
 **1. With the switch on, an answer now costs no more than with it off.** Measured the same way, in ms:

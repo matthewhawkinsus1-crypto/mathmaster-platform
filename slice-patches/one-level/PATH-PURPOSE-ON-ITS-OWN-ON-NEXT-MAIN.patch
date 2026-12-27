@@ -1,0 +1,386 @@
+From 0ffe43f0aba6449d1b4c7b3746f6f9a2a7b28018 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 11:42:53 +0000
+Subject: [PATCH] A student's Home no longer loads the file that chooses a week
+
+Its three constants are in a file of their own. Nothing a person sees changes.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/path-purpose-on-its-own.md          |  6 +++
+ .../MyMathPathProductionContainer.jsx.json    |  1 +
+ .../student/PathSessionPlayer.jsx.json        |  1 +
+ .../student/WeeklyPathGoalPanel.jsx.json      |  1 +
+ .../assignments/assignmentAdaptation.js.json  |  3 ++
+ .../src/platform/path/pathPurpose.js.json     |  3 ++
+ .../platform/path/recommendationV2.js.json    |  6 ++-
+ .../platform/path/weeklyPathChoice.js.json    |  1 +
+ .../src/platform/path/weeklyPathGoal.js.json  |  3 ++
+ .../student/MyMathPathProductionContainer.jsx |  2 +-
+ src/components/student/PathSessionPlayer.jsx  |  2 +-
+ .../student/WeeklyPathGoalPanel.jsx           |  2 +-
+ .../assignments/assignmentAdaptation.js       |  2 +-
+ src/platform/path/pathPurpose.js              | 41 +++++++++++++++++++
+ src/platform/path/recommendationV2.js         | 38 ++---------------
+ src/platform/path/weeklyPathChoice.js         |  2 +-
+ src/platform/path/weeklyPathGoal.js           |  2 +-
+ .../firstLoadFrameworkLabels.test.mjs         | 10 ++---
+ tests/platform/firstLoadPathCoverage.test.mjs | 16 ++++----
+ 19 files changed, 88 insertions(+), 54 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/path-purpose-on-its-own.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/assignmentAdaptation.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/pathPurpose.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+ create mode 100644 src/platform/path/pathPurpose.js
+
+diff --git a/docs/plans/switch-ledger/notes/path-purpose-on-its-own.md b/docs/plans/switch-ledger/notes/path-purpose-on-its-own.md
+new file mode 100644
+index 000000000..9aa90c4db
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-purpose-on-its-own.md
+@@ -0,0 +1,6 @@
++# What a weekly session is for, in a small file of its own
++
++A student's Home loaded the whole file that chooses a week (`src/platform/path/recommendationV2.js`) for three constants:
++the purposes, their labels and the hardest level there are questions at. They are now in `src/platform/path/pathPurpose.js`,
++word for word, and `recommendationV2.js` still hands them on. Nothing a person sees or gets changes. A student's Home is
++about 5 KB lighter, compressed, and the course-level rule for My Math Path (Q613, Q619) adds nothing to it.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
+index 8d7bd1752..3df832e4c 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"3c87cb560657b114","at":"+12","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
+ {"key":"d84c64091d510255","at":"+701","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"da0bdd0926fa792f","at":"+838","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"da0eab4d8b2bf371","at":"+80","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index 749de0f59..808138e7a 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"0e626fda773c93b5","at":"+647,4","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): [instanceId]: { ...(current[instanceId] || {}), [fieldId]: v"},
+ {"key":"1b38eacd933e5d46","at":"+700","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"221ae7a133e9c651","at":"+110","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
++{"key":"271d0d655dd4f879","at":"+36","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
+ {"key":"393b8f61f01c7486","at":"+7","box":"a","what":"THE OWNER'S YES IS Q476. F3: the measure the page already uses for the Tab key"},
+ {"key":"50d1094e0dfd9a7c","at":"+354,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"52ffccbc7b3ad0cc","at":"+16,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+index f44a572b9..48404ec25 100644
+--- a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"3e5e58e665421cf3","at":"+280","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+ {"key":"4a31a4100f883124","at":"+409","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"62d69da93e395f13","at":"+406","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"6447cb90a9999e51","at":"+2","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
+ {"key":"6db497e4c065fdc5","at":"+6","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"71727bcde13f01c7","at":"+389","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"75d310e192a2e9ed","at":"+361","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/assignmentAdaptation.js.json b/docs/plans/switch-ledger/src/platform/assignments/assignmentAdaptation.js.json
+new file mode 100644
+index 000000000..5db05eca6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/assignmentAdaptation.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"879d5b27967dfcf6","at":"+43","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathPurpose.js.json b/docs/plans/switch-ledger/src/platform/path/pathPurpose.js.json
+new file mode 100644
+index 000000000..48342a3a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathPurpose.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4db42904c183d4e0","at":"+1,41 (added)","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+index d528536e7..7ffd0af91 100644
+--- a/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/recommendationV2.js.json
+@@ -1,4 +1,8 @@
+ [
+ {"key":"3826f37face6dc7e","at":"+612,2","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+-{"key":"4c686f87f417e86e","at":"+62","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"}
++{"key":"4c686f87f417e86e","at":"+62","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
++{"key":"84f7a7e3f90844d9","at":"+36","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
++{"key":"979d927c1394b313","at":"+38","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
++{"key":"a547cfe91a63ecba","at":"+34","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
++{"key":"ed666967c40e4394","at":"+159,0","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
+index b39c96ede..2df7881cc 100644
+--- a/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"3e924b81db4e36bd","at":"+1","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
+ {"key":"8950ecf2d8c80bda","at":"+177","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"911a7f0facef0c55","at":"+49","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+new file mode 100644
+index 000000000..be48170ed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathGoal.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0693beb196b61049","at":"+19","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"}
++]
+diff --git a/src/components/student/MyMathPathProductionContainer.jsx b/src/components/student/MyMathPathProductionContainer.jsx
+index bd0c07576..d51cf4a4a 100644
+--- a/src/components/student/MyMathPathProductionContainer.jsx
++++ b/src/components/student/MyMathPathProductionContainer.jsx
+@@ -9,7 +9,7 @@ import { FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentCrosswalk.js';
+ import { describeChallengeTier } from '../../platform/ccmr/assessmentFidelity.js';
+ import { responseClosesQuestion } from '../../platform/path/pathProgression.js';
+ import { coursePathLevelName } from '../../platform/path/pathPassPresentation.js';
+-import { PURPOSE_LABEL } from '../../platform/path/recommendationV2.js';
++import { PURPOSE_LABEL } from '../../platform/path/pathPurpose.js';
+ import { usePathActiveSeconds } from '../../platform/path/usePathActiveSeconds.js';
+ import { describeRetentionCheckOutcome } from '../../platform/retention/retentionCheckPresentation.js';
+ import { SESSION_END_STEP, chooseSessionEndNextStep } from '../../platform/path/pathSessionEnd.js';
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index 7522fda6a..eaebad763 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -33,7 +33,7 @@ import { ENTER_TO_CONTINUE_HINT, shouldAdvanceOnEnter } from '../../platform/int
+ import { gradingClosesQuestion, latestAttemptCount, pathEngineQuestionRecord, sessionHeaderQuestionNumber } from '../../platform/path/pathProgression.js';
+ import { forgetPathAnswers, readPathAnswers, savePathAnswers } from '../../platform/path/pathAnswerDraft.js';
+ import { coursePathLevelName } from '../../platform/path/pathPassPresentation.js';
+-import { PURPOSE_LABEL } from '../../platform/path/recommendationV2.js';
++import { PURPOSE_LABEL } from '../../platform/path/pathPurpose.js';
+ import { toneTextColor } from '../../theme/themeColorRoles.js';
+ 
+ // Three ways a path question can arrive, in order of preference.
+diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
+index 1c629e02a..318150357 100644
+--- a/src/components/student/WeeklyPathGoalPanel.jsx
++++ b/src/components/student/WeeklyPathGoalPanel.jsx
+@@ -1,5 +1,5 @@
+ import React, { useState } from 'react';
+-import { PURPOSE } from '../../platform/path/recommendationV2.js';
++import { PURPOSE } from '../../platform/path/pathPurpose.js';
+ import { describeSlotChoice, weeklyGoalOffersSwap } from '../../platform/path/weeklyPathChoice.js';
+ import { FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentCrosswalk.js';
+ import { describeWeeklyGradeForStudent, publishedWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';
+diff --git a/src/platform/assignments/assignmentAdaptation.js b/src/platform/assignments/assignmentAdaptation.js
+index ee116b0a2..560aa659a 100644
+--- a/src/platform/assignments/assignmentAdaptation.js
++++ b/src/platform/assignments/assignmentAdaptation.js
+@@ -40,7 +40,7 @@
+ // Pure. No Firestore, no clock.
+ 
+ import { describeAdaptation } from '../../../functions/shared/adaptationNarrative.mjs';
+-import { AUTHORED_CEILING } from '../path/recommendationV2.js';
++import { AUTHORED_CEILING } from '../path/pathPurpose.js';
+ 
+ /** How much of a question may vary between two students. */
+ export const VARIATION_MODE = Object.freeze({
+diff --git a/src/platform/path/pathPurpose.js b/src/platform/path/pathPurpose.js
+new file mode 100644
+index 000000000..9316c3727
+--- /dev/null
++++ b/src/platform/path/pathPurpose.js
+@@ -0,0 +1,41 @@
++/*
++ * WHAT A WEEKLY SESSION IS FOR, AND THE HARDEST LEVEL THERE ARE QUESTIONS AT.
++ *
++ * Apart from recommendationV2.js, which chooses the week: a student's Home and Path screens need these names, and choosing
++ * a week is not their work, so it is not loaded with them.
++ */
++
++/** Why this skill is being recommended. A TEKS alone never said. */
++export const PURPOSE = Object.freeze({
++  CURRENT_LEARNING: 'currentLearning',
++  RESPONSIVE_REVIEW: 'responsiveReview',
++  FOUNDATION_BRIDGE: 'foundationBridge',
++  RETENTION: 'retention',
++  TRANSFER: 'transfer',
++  EXTENSION: 'extension',
++});
++
++export const PURPOSE_LABEL = Object.freeze({
++  [PURPOSE.CURRENT_LEARNING]: 'Current learning',
++  [PURPOSE.RESPONSIVE_REVIEW]: 'Review',
++  [PURPOSE.FOUNDATION_BRIDGE]: 'Foundation Bridge',
++  [PURPOSE.RETENTION]: 'Retention check',
++  [PURPOSE.TRANSFER]: 'Transfer',
++  [PURPOSE.EXTENSION]: 'Challenge',
++});
++
++/**
++ * WHAT THE CONTENT ACTUALLY AUTHORS.
++ *
++ * Auditing all 5,150 generator templates: DOK runs 1-3 and difficulty band runs
++ * 1-4. Nothing anywhere is authored at band 5. That matters because a student
++ * who is stable at band 4 earns an extension, `stable + 1` asks for band 5, and
++ * no template can answer — which the student meets as an empty or failed
++ * session, not as "there is nothing harder here".
++ *
++ * Requesting inside the authored range is the difference between the engine
++ * degrading honestly and the engine breaking. These are the OBSERVED ceilings,
++ * not aspirations: if the bank later authors band 5, raise this and the
++ * audit test that pins it will tell you to.
++ */
++export const AUTHORED_CEILING = Object.freeze({ dok: 3, difficultyBand: 4 });
+diff --git a/src/platform/path/recommendationV2.js b/src/platform/path/recommendationV2.js
+index e4cf59e2d..047fdeb0c 100644
+--- a/src/platform/path/recommendationV2.js
++++ b/src/platform/path/recommendationV2.js
+@@ -31,27 +31,11 @@ import { isFrameworkSkillLaunchable } from '../../../functions/shared/pathCovera
+ import {
+   chooseTransferFramework, resolveTransferFrameworkPreference, transferExplanationFor,
+ } from './weeklyTransferFramework.js';
++import { AUTHORED_CEILING, PURPOSE, PURPOSE_LABEL } from './pathPurpose.js';
+ 
+-const DAY = 24 * 60 * 60 * 1000;
+-
+-/** Why this skill is being recommended. A TEKS alone never said. */
+-export const PURPOSE = Object.freeze({
+-  CURRENT_LEARNING: 'currentLearning',
+-  RESPONSIVE_REVIEW: 'responsiveReview',
+-  FOUNDATION_BRIDGE: 'foundationBridge',
+-  RETENTION: 'retention',
+-  TRANSFER: 'transfer',
+-  EXTENSION: 'extension',
+-});
++export { AUTHORED_CEILING, PURPOSE, PURPOSE_LABEL };
+ 
+-export const PURPOSE_LABEL = Object.freeze({
+-  [PURPOSE.CURRENT_LEARNING]: 'Current learning',
+-  [PURPOSE.RESPONSIVE_REVIEW]: 'Review',
+-  [PURPOSE.FOUNDATION_BRIDGE]: 'Foundation Bridge',
+-  [PURPOSE.RETENTION]: 'Retention check',
+-  [PURPOSE.TRANSFER]: 'Transfer',
+-  [PURPOSE.EXTENSION]: 'Challenge',
+-});
++const DAY = 24 * 60 * 60 * 1000;
+ 
+ /**
+  * Student-facing sentences. Concise, and about the student's learning rather
+@@ -173,22 +157,6 @@ export const resolvePurpose = ({
+   return PURPOSE.RESPONSIVE_REVIEW;
+ };
+ 
+-/**
+- * WHAT THE CONTENT ACTUALLY AUTHORS.
+- *
+- * Auditing all 5,150 generator templates: DOK runs 1-3 and difficulty band runs
+- * 1-4. Nothing anywhere is authored at band 5. That matters because a student
+- * who is stable at band 4 earns an extension, `stable + 1` asks for band 5, and
+- * no template can answer — which the student meets as an empty or failed
+- * session, not as "there is nothing harder here".
+- *
+- * Requesting inside the authored range is the difference between the engine
+- * degrading honestly and the engine breaking. These are the OBSERVED ceilings,
+- * not aspirations: if the bank later authors band 5, raise this and the
+- * audit test that pins it will tell you to.
+- */
+-export const AUTHORED_CEILING = Object.freeze({ dok: 3, difficultyBand: 4 });
+-
+ /**
+  * The difficulty and DOK this session should ask for.
+  *
+diff --git a/src/platform/path/weeklyPathChoice.js b/src/platform/path/weeklyPathChoice.js
+index a3ce6ab6b..aa4de1bc1 100644
+--- a/src/platform/path/weeklyPathChoice.js
++++ b/src/platform/path/weeklyPathChoice.js
+@@ -1,4 +1,4 @@
+-import { PURPOSE } from './recommendationV2.js';
++import { PURPOSE } from './pathPurpose.js';
+ import { sameTeks } from '../../utils/teksUtils.js';
+ 
+ /*
+diff --git a/src/platform/path/weeklyPathGoal.js b/src/platform/path/weeklyPathGoal.js
+index 8987d009c..197e24c66 100644
+--- a/src/platform/path/weeklyPathGoal.js
++++ b/src/platform/path/weeklyPathGoal.js
+@@ -16,7 +16,7 @@
+ // Pure: no Firestore, no clock of its own. Persistence and the real clock are
+ // the caller's.
+ 
+-import { PURPOSE, PURPOSE_LABEL } from './recommendationV2.js';
++import { PURPOSE, PURPOSE_LABEL } from './pathPurpose.js';
+ import { attachWeeklyAlternatives, describeWeeklySlotSwaps } from './weeklyPathChoice.js';
+ // The grading half of this module now lives in functions/shared so the Cloud
+ // Function that publishes weekly grades to Google Classroom can reach it too.
+diff --git a/tests/platform/firstLoadFrameworkLabels.test.mjs b/tests/platform/firstLoadFrameworkLabels.test.mjs
+index 079e18d2c..35ee06844 100644
+--- a/tests/platform/firstLoadFrameworkLabels.test.mjs
++++ b/tests/platform/firstLoadFrameworkLabels.test.mjs
+@@ -5,7 +5,8 @@
+ // appears on) in front of every student's Home, where only the assessments'
+ // names were read: a question card's "Digital SAT practice" (App.jsx) and the
+ // weekly plan's transfer reason (weeklyTransferFramework.js, under the
+-// recommendation engine). The names now live on their own
++// recommendation engine, which is no longer in the first load either:
++// firstLoadPathCoverage.test.mjs). The names now live on their own
+ // (src/platform/ccmr/frameworkLabels.js), which the crosswalk re-exports, so
+ // the crosswalk loads with My Math Path, the question screen and the teacher's
+ // tools, which resolve skills.
+@@ -26,12 +27,11 @@ import { TRANSFER_FRAMEWORK_REASON, transferExplanationFor } from '../../src/pla
+ const graph = firstLoadGraph();
+ const file = (name) => path.join(repo, name);
+ 
+-test('the walker reaches the first load, and both places Home names an assessment', () => {
++test('the walker reaches the first load, and the names Home reads', () => {
+   assert.ok(graph.has(file('src/App.jsx')) && graph.size > 200, `only ${graph.size} modules reached`);
+   // What stays, on purpose: Home still names assessments, from the names alone.
+-  for (const name of ['src/platform/ccmr/frameworkLabels.js', 'src/platform/path/weeklyTransferFramework.js']) {
+-    assert.ok(graph.has(file(name)), `${name} is no longer reached: the walk or the wiring changed, so the absence below proves nothing`);
+-  }
++  const name = 'src/platform/ccmr/frameworkLabels.js';
++  assert.ok(graph.has(file(name)), `${name} is no longer reached: the walk or the wiring changed, so the absence below proves nothing`);
+ });
+ 
+ test('assessmentCrosswalk.js is not in the first load: Home reads only the names (frameworkLabels.js)', () => {
+diff --git a/tests/platform/firstLoadPathCoverage.test.mjs b/tests/platform/firstLoadPathCoverage.test.mjs
+index d3021d1d1..00e407a50 100644
+--- a/tests/platform/firstLoadPathCoverage.test.mjs
++++ b/tests/platform/firstLoadPathCoverage.test.mjs
+@@ -6,13 +6,14 @@
+ // pathQuestionQuality.mjs and the answer summaries' support under them) in
+ // front of every student's Home. Home asks the index only whether a skill is
+ // open to practise: the recommended skills (pathCoverageService.js,
+-// recommendedCoverage.js), the weekly plan's transfer framework
+-// (recommendationV2.js, weeklyTransferFramework.js) and the CCMR plan's
+-// frameworks (ccmrPlan.mjs). Those lookups now live on their own
++// recommendedCoverage.js). Those lookups now live on their own
+ // (functions/shared/pathCoverageLookup.mjs; tests/platform/
+ // pathCoverageLookup.test.mjs holds them to the originals), so the builder
+ // loads with My Math Path, the teacher's coverage audit and the server, which
+-// build or audit an index.
++// build or audit an index. Choosing a week (recommendationV2.js,
++// weeklyTransferFramework.js, and ccmrPlan.mjs under it) is not Home's work
++// either: Home reads the names of the sessions (pathPurpose.js), and those
++// three are out as well.
+ //
+ // Same walk as tests/platform/initialBundleBoundary.test.mjs (static imports
+ // from main.jsx, then App.jsx), through tests/platform/helpers/firstLoadGraph.mjs.
+@@ -33,15 +34,16 @@ test('the walker reaches the first load, and the code that asks whether a skill
+     'functions/shared/pathCoverageLookup.mjs',
+     'src/platform/path/pathCoverageService.js',
+     'src/platform/path/recommendedCoverage.js',
+-    'src/platform/path/recommendationV2.js',
+-    'src/platform/path/weeklyTransferFramework.js',
+-    'functions/shared/ccmrPlan.mjs',
++    'src/platform/path/pathPurpose.js',
+   ]) {
+     assert.ok(graph.has(file(name)), `${name} is no longer reached: the walk or the wiring changed, so the absences below prove nothing`);
+   }
+ });
+ 
+ for (const [name, why] of [
++  ['src/platform/path/recommendationV2.js', 'chooses a week; Home reads the names of its sessions (pathPurpose.js)'],
++  ['src/platform/path/weeklyTransferFramework.js', 'chooses a transfer session\'s exam, for the same work'],
++  ['functions/shared/ccmrPlan.mjs', 'reads a student\'s test plan, for the same work'],
+   ['functions/shared/pathCoverage.mjs', 'builds and explains a coverage index; Home only reads one (pathCoverageLookup.mjs)'],
+   ['functions/shared/pathStandardQuality.mjs', 'judges a standard\'s content, under the builder'],
+   ['functions/shared/pathQuestionQuality.mjs', 'judges a question\'s content, under the builder'],
+-- 
+2.43.0
+
