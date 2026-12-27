@@ -121,6 +121,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 12:29 UTC, 27 December: a red in the browser jobs for steps 4 to 6; rows 39, 30, 60 NOT READY
+
+- On `dca25390fcb3` (the eleven, row 30, row 60 together), job `pass3-student-screens-2`, step `gateRider.mjs`: 2 of 371 checks red, both at 844 by 390. Not one of the known chance reds. Seen once; cause not known. Six of the first seven jobs are green; three are running.
+- The step is being run again, two times each, on four trees (the fourth set alone, after the eleven, after row 30, after row 60) to find where it starts. Until that is in, rows 39, 30 and 60 are not to be taken. Row 59 (the set on bare `main`) passed this same job at 01:56; if the rerun shows a red on the set alone I say so at once.
+
 ## 12:02 UTC, 27 December: sweep
 
 - **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
