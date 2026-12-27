@@ -1,6 +1,8 @@
 # The screens read and save a district's own settings (lane: rules promotion)
 
-Boxes **b** (behind `OWN_SETTINGS`, shipped `off`, or behind `readDistrictSettings`, off) and **c** (the same requests, written another way). Nobody sees a change.
+Boxes **b** (behind `OWN_SETTINGS`, or behind `readDistrictSettings`) and **c** (the same requests, written another way).
+
+**First settings release:** `OWN_SETTINGS` is `saveBoth`. Each teacher's save goes to the district's own copy as well as the shared document. Nobody sees a change, except a teacher whose settings cannot be read, who is told (Q611).
 
 **What it is for:** the bell schedule, marking periods, course settings, folders, pacing, weekly goals and skill overrides are one district's documents today. With the switch on, each district's people read and save their own.
 
