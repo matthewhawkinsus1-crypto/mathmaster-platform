@@ -27,6 +27,8 @@ const ONE = CURRENT_DISTRICT_ID;
 const DEMO = 'mathmaster-demo';
 const KID = '900000001';
 const DEMO_TEACHER = 'one@demo.example.org';
+/** The systems and tools the demo does not have, as the screens name them. */
+const NOT_IN_THE_DEMO = /\bTEAMS\b|Frontline|SchoolStatus|Google Classroom|Discipline Tracker/;
 const failures = [];
 const check = (ok, label, detail = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? `: ${detail}` : ''}`);
@@ -95,6 +97,12 @@ try {
     if (email.toLowerCase() !== ROOT_ADMIN_EMAIL) await db.doc(`teacherDirectory/${email}`).set({ email, active: true, accessLevel: 'teacher', district }, { merge: true });
     const { uid } = await adminAuth.createUser({ email, emailVerified: true });
     const { context, page } = await newSchoolPage(browser);
+    // Every callable the server refused because the district does not have the tool: a screen asked for it all the same.
+    const askedForOff = new Set();
+    page.on('response', async (response) => {
+      if (response.status() !== 400 || !response.url().includes('/us-central1/')) return;
+      if (/districtFeatureOff/.test(await response.text().catch(() => ''))) askedForOff.add(response.url().split('/').pop());
+    });
     await page.goto(`${school.origin}/`, { timeout: 180_000 });
     await page.getByPlaceholder('e.g. S1042').first().waitFor({ timeout: 180_000 });
     const answered = await probe(page, 'signInWithToken', await adminAuth.createCustomToken(uid, { role: 'teacher', email, email_verified: true, district }));
@@ -103,6 +111,7 @@ try {
     const navigation = await page.locator('nav button, nav a, [role="tab"]').allInnerTexts();
     const names = [...new Set(navigation.map((name) => name.replace(/\s+/g, ' ').trim()).filter((name) => /^\p{Extended_Pictographic}/u.test(name)))]; // the menu's own places
     console.log(`     the ${who} teacher's places: ${names.join(' | ')}`);
+    const saysOff = [];
     const seen = new Set();
     const crossed = {};
     for (const [index, name] of ['(first screen)', ...names].entries()) {
@@ -120,10 +129,88 @@ try {
       mine.filter((word) => text.includes(word)).forEach((word) => seen.add(word));
       const found = theirs.filter((word) => text.includes(word));
       if (found.length) crossed[name] = found;
+      if (NOT_IN_THE_DEMO.test(text) || /not turned on for your district/i.test(text)) saysOff.push(name);
       const connectors = ['TEAMS', 'Google Classroom', 'Discipline', 'AI'].filter((word) => new RegExp(`\\b${word}\\b`).test(text));
       console.log(`     ${who} teacher, ${name}: ${text.length} characters${connectors.length ? `; names ${connectors.join(', ')}` : ''}${/not turned on for your district/i.test(text) ? '; says "not turned on for your district"' : ''}${/something went wrong|couldn.t load|could not load/i.test(text) ? '; SAYS IT COULD NOT LOAD' : ''}`);
       await shot(page, `${who.replace(' ', '-')}-teacher-${String(index).padStart(2, '0')}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 30)}`);
     }
+    /* The screens of the tools that are off, by their addresses: a bookmark, or a link from another school's teacher. */
+    if (who === 'demo') {
+      for (const place of ['classroom', 'discipline', 'grade-transfer']) {
+        await page.goto(`${school.origin}/teacher/${place}`, { timeout: 180_000 });
+        await page.locator('.mm-dashboard-content').waitFor({ timeout: 120_000 });
+        await page.waitForTimeout(5000);
+        const words = (await page.locator('.mm-dashboard-content').innerText()).split(/\s+/).filter(Boolean).length;
+        check(words > 12, `the address /teacher/${place} shows a screen`, `${words} words`);
+        if (NOT_IN_THE_DEMO.test(await page.locator('body').innerText())) saysOff.push(`/teacher/${place}`);
+        await shot(page, `demo-teacher-address-${place}`);
+      }
+    }
+    /* What the menu does not open: writing to a family, a lesson's own menu, its editor and its check before publishing. */
+    if (who === 'demo') {
+      const look = async (name) => {
+        await page.waitForTimeout(2500);
+        const text = await page.locator('body').innerText();
+        if (NOT_IN_THE_DEMO.test(text) || /not turned on for your district/i.test(text)) saysOff.push(`${name}: ${text.split('\n').find((line) => NOT_IN_THE_DEMO.test(line) || /not turned on for your district/i.test(line)).slice(0, 140)}`);
+        const alerts = (await page.locator('[role="alert"]').allInnerTexts()).map((line) => line.replace(/\s+/g, ' ').trim().slice(0, 160)).filter(Boolean);
+        console.log(`     demo teacher, ${name}: ${text.length} characters${alerts.length ? `; ALERTS ${alerts.join(' | ')}` : ''}`);
+        await shot(page, `demo-teacher-deep-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`);
+      };
+      const press = async (pattern, within = '.mm-dashboard-content') => {
+        const button = page.locator(within).getByRole('button', { name: pattern }).first();
+        const there = await button.waitFor({ timeout: 15_000 }).then(() => true, () => false);
+        check(there, `the demo teacher finds ${pattern}`, there ? '' : (await page.locator(`${within} button`).allInnerTexts()).slice(0, 40).join(' | '));
+        if (there) await button.evaluate((item) => item.click());
+        return there;
+      };
+      await page.goto(`${school.origin}/teacher/parent-contacts`, { timeout: 180_000 });
+      await page.waitForTimeout(5000);
+      if (await press(/^Message a family/)) await look('Message a family');
+      await page.goto(`${school.origin}/teacher/assignments`, { timeout: 180_000 });
+      await page.waitForTimeout(5000);
+      if (await press(/More|actions|⋯|⋮/i)) await look('the lesson menu');
+      if (await press(/Edit|Setup/i, 'body')) await look('the lesson editor');
+    }
+    /* The new teacher view: every place and tab, with a class chosen, folded parts opened, and one student's page. */
+    await page.evaluate((id) => window.localStorage.setItem(`mathmaster:newTeacherView:${id}`, 'on'), uid);
+    await page.goto(`${school.origin}/`, { timeout: 180_000 });
+    await page.locator('.tn-top').waitFor({ timeout: 120_000 });
+    await page.waitForTimeout(6000);
+    const chooser = page.locator('.tn-class__select');
+    if (await chooser.count()) await chooser.selectOption(who === 'demo' ? 'demo-class' : 'c-alg2-p3');
+    const readScreen = async (name) => {
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => document.querySelectorAll('.mm-dashboard-content details:not([open])').forEach((item) => { item.open = true; }));
+      await page.waitForTimeout(1200);
+      const text = await page.locator('body').innerText();
+      if (NOT_IN_THE_DEMO.test(text) || /not turned on for your district/i.test(text)) saysOff.push(`new view, ${name}: ${text.split('\n').find((line) => NOT_IN_THE_DEMO.test(line) || /not turned on for your district/i.test(line)).slice(0, 140)}`);
+      const found = theirs.filter((word) => text.includes(word));
+      if (found.length) crossed[`new view, ${name}`] = found;
+      const alerts = (await page.locator('[role="alert"]').allInnerTexts()).map((line) => line.replace(/\s+/g, ' ').trim().slice(0, 120)).filter(Boolean);
+      console.log(`     ${who} teacher, new view, ${name}: ${text.length} characters${alerts.length ? `; ALERTS ${alerts.join(' | ')}` : ''}`);
+      await shot(page, `${who.replace(' ', '-')}-teacher-new-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 40)}`);
+      await page.evaluate(() => document.querySelectorAll('.mm-dashboard-content details[open]').forEach((item) => { item.open = false; }));
+    };
+    const newPlaces = await page.locator('.tn-rail > .tn-rail__item').evaluateAll((items) => items.map((item) => [item.dataset.place, item.innerText.trim()]));
+    check(newPlaces.length > 4, `the ${who} teacher's new view has its places`, newPlaces.map(([, label]) => label).join(' | '));
+    for (const [place, label] of newPlaces) {
+      await page.locator(`.tn-rail > .tn-rail__item[data-place="${place}"]`).evaluate((item) => item.click());
+      await page.waitForTimeout(400);
+      const tabs = await page.locator('.tn-tab').allInnerTexts();
+      for (const tab of tabs.length ? tabs : [null]) {
+        if (tab) await page.locator('.tn-tab').getByText(tab, { exact: true }).evaluate((item) => item.click());
+        await readScreen(`${label}${tab ? ` > ${tab}` : ''}`);
+        if (/^Students$/.test(tab || label)) {
+          const one = page.getByRole('button', { name: who === 'demo' ? /Fairlane/ : /, / }).first();
+          if (await one.count()) { await one.evaluate((item) => item.click()); await readScreen("one student's page"); await page.keyboard.press('Escape'); }
+        }
+      }
+    }
+    if (who === 'demo') {
+      check(!names.some((name) => /Google Classroom|Discipline/.test(name)), 'the demo teacher\'s menu leaves out the tools that are off');
+      check(saysOff.length === 0, 'no screen of the demo names a tool it does not have, or says one is off', saysOff.join(', '));
+    } else check(names.some((name) => /Google Classroom/.test(name)) && names.some((name) => /Discipline/.test(name)), 'the district one teacher\'s menu has every tool it had');
+    check(askedForOff.size === 0, `the ${who} teacher's screens ask the server for nothing that is off`, [...askedForOff].join(', '));
     check(seen.size > 0, `the ${who} teacher sees their own`, [...seen].slice(0, 6).join(', '));
     check(Object.keys(crossed).length === 0, `the ${who} teacher sees nothing of the other district`, JSON.stringify(crossed));
     check(page.realRules.pageErrors.length === 0, `the ${who} teacher: no error on the page`, page.realRules.pageErrors.slice(0, 2).join(' | '));

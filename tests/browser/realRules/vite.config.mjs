@@ -16,7 +16,7 @@
  *
  * REAL_RULES_BROWSER_SWITCHES names build switches to read as on, comma
  * separated, for a later journey that needs one (BROWSER_CARRIES_DISTRICT,
- * QUERIES_ASK_BY_DISTRICT). Unset, the build is as shipped: every one off.
+ * QUERIES_ASK_BY_DISTRICT, SCREENS_FOLLOW_DISTRICT). Unset, the build is as shipped: every one off.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +32,7 @@ const standIn = path.join(repo, 'tests/browser/emulator/firebaseRealRules.js');
 const project = String(process.env.GCLOUD_PROJECT || '');
 const port = Number(process.env.REAL_RULES_PORT || 5186);
 const callablesPort = Number(process.env.REAL_RULES_CALLABLES_PORT || 5187);
-const SWITCHES = { BROWSER_CARRIES_DISTRICT: '__BROWSER_CARRIES_DISTRICT__', QUERIES_ASK_BY_DISTRICT: '__QUERIES_ASK_BY_DISTRICT__' };
+const SWITCHES = { BROWSER_CARRIES_DISTRICT: '__BROWSER_CARRIES_DISTRICT__', QUERIES_ASK_BY_DISTRICT: '__QUERIES_ASK_BY_DISTRICT__', SCREENS_FOLLOW_DISTRICT: '__SCREENS_FOLLOW_DISTRICT__' };
 const asked = String(process.env.REAL_RULES_BROWSER_SWITCHES || '').split(',').map((name) => name.trim()).filter(Boolean);
 const unknown = asked.filter((name) => !Object.hasOwn(SWITCHES, name));
 if (unknown.length) throw new Error(`REAL_RULES_BROWSER_SWITCHES names no such switch: ${unknown.join(', ')}`);

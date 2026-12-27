@@ -13,6 +13,7 @@ const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest } = require("./lib/districtSignIn");
 const { listingDistrictFor } = require("./lib/districtReads");
 const { inAnotherDistrictFor } = require("./lib/districtRead");
+const { screensOfAnotherDistrict } = require("./lib/districtScreens");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -454,7 +455,9 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       }, { stored: teacherDirectory }),
       { merge: true },
     );
-    return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer };
+    // A teacher of another district than the current one is told which screens theirs has.
+    const screens = await screensOfAnotherDistrict(request.auth);
+    return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer, ...(screens ? { screens } : {}) };
   }
 
   if (email) {

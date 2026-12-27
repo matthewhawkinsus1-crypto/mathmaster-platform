@@ -15,8 +15,8 @@
  */
 import { resolveDistrictProfile } from '../../../../functions/shared/districtProfile.mjs';
 
-/** A district's words; left out, the current district's. */
-export const districtWords = (profile = resolveDistrictProfile()) => Object.freeze({
+/** A district's words; left out, the current district's, or the signed-in teacher's own when it is another (SCREENS_FOLLOW_DISTRICT). */
+export const districtWords = (profile = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict) || resolveDistrictProfile()) => Object.freeze({
   // The district's gradebook, as teachers say it. A district with no gradebook system has a plain word.
   gradebookName: profile.gradebook.name || 'Gradebook',
   // A grading term.

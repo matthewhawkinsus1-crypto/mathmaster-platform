@@ -50,5 +50,6 @@ export const CLASS_SETTING_GROUPS = Object.freeze([
 
 /** The groups with the rows whose screen this district has (a district with no gradebook sync has no TEAMS section to name). */
 export const classSettingGroups = (places = TEACHER_PLACES) => CLASS_SETTING_GROUPS
-  .map((group) => ({ ...group, rows: group.rows.filter((entry) => hasScreen(entry.tab, entry.view, places) && (!entry.feature || hasScreen(entry.feature.tab, entry.feature.view, places))) }))
+  // The Practice Pass limit is kept with the gradebook sync's settings: none without the sync (SCREENS_FOLLOW_DISTRICT, off: folded away).
+  .map((group) => ({ ...group, rows: group.rows.filter((entry) => (globalThis.__SCREENS_FOLLOW_DISTRICT__ && entry.id === 'practicePass' && globalThis.mathmasterDistrict?.features.gradebookSync === false ? false : hasScreen(entry.tab, entry.view, places) && (!entry.feature || hasScreen(entry.feature.tab, entry.feature.view, places)))) }))
   .filter((group) => group.rows.length > 0);

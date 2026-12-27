@@ -9,7 +9,7 @@ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
-import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT, SCREENS_FOLLOW_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
 import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
@@ -62,6 +62,8 @@ export default defineConfig(() => {
     define: {
       'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+      // Another district's teacher sees their own district's screens (the same module): off, folded away too.
+      'globalThis.__SCREENS_FOLLOW_DISTRICT__': JSON.stringify(SCREENS_FOLLOW_DISTRICT),
       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),

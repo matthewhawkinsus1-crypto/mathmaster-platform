@@ -1523,11 +1523,12 @@ export default function TeacherWorkspace({
                 ownerUid={user.uid}
                 className={classesById[activeClass.classId]?.name}
               />
-              {/* The Practice Pass limit applies in every class, linked to TEAMS or not (decision C on #690). */}
-              <PracticePassLimitSetting
+              {/* The Practice Pass limit applies in every class, linked to TEAMS or not (decision C on #690). It is kept with the
+                  gradebook sync's settings, so a district without the sync cannot read or change it (SCREENS_FOLLOW_DISTRICT). */}
+              {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false) && <PracticePassLimitSetting
                 classId={activeClass.classId}
                 className={classesById[activeClass.classId]?.name}
-              />
+              />}
               {/* Late Passes in this class: on or off, and the limits (plan phase 4). */}
               <LatePassClassSettings
                 classId={activeClass.classId}

@@ -10,7 +10,8 @@
  *   functions/shared/districtTenancy.mjs                R2 issueDistrictClaim, requestDistrictFromAccount; R5 claimRequired;
  *                                                       R6 scopeJobWalks; R7 knownDistrictsFromRecords; and
  *                                                       readDistrictSettings, which comes with the browser's half of the settings
- *   src/platform/district/browserCarriesDistrict.js     R3 BROWSER_CARRIES_DISTRICT; R4 QUERIES_ASK_BY_DISTRICT
+ *   src/platform/district/browserCarriesDistrict.js     R3 BROWSER_CARRIES_DISTRICT; R4 QUERIES_ASK_BY_DISTRICT;
+ *                                                       SCREENS_FOLLOW_DISTRICT, before the demo's first visitor
  *
  * refuseInactiveDistrict stays off: the owner's Q88 leaves it off with R7. A switch this checkout already ships on is left as
  * it is, so the same file serves until R7 is on main. A switch it cannot find stops the process: never a quiet "off".
@@ -24,7 +25,7 @@ if (!/^demo-/.test(String(process.env.GCLOUD_PROJECT || ''))) throw new Error('l
 
 export const LATER_SWITCHES = Object.freeze({
   'functions/shared/districtTenancy.mjs': Object.freeze(['issueDistrictClaim', 'requestDistrictFromAccount', 'claimRequired', 'scopeJobWalks', 'knownDistrictsFromRecords', 'readDistrictSettings']),
-  'src/platform/district/browserCarriesDistrict.js': Object.freeze(['BROWSER_CARRIES_DISTRICT', 'QUERIES_ASK_BY_DISTRICT']),
+  'src/platform/district/browserCarriesDistrict.js': Object.freeze(['BROWSER_CARRIES_DISTRICT', 'QUERIES_ASK_BY_DISTRICT', 'SCREENS_FOLLOW_DISTRICT']),
 });
 
 /** `source` with each named switch on. A switch is `name: false,` in the frozen object or `const NAME = false;`. */

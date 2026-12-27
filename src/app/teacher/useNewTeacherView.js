@@ -12,6 +12,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { onLeaveNewTeacherView, saveNewTeacherView, startingNewTeacherView } from '../../platform/teacher/nextView/teacherViewPreference.js';
+import { teacherTabOn } from '../../platform/district/districtProfile.js';
 
 // The tabs only the new teacher view draws (src/app/routes/appUrl.js TEACHER_TABS lists them with the
 // rest: the address parses in both views, and the workspace, which holds the switch, decides). Named
@@ -64,6 +65,8 @@ export default function useNewTeacherView(teacherUid, teacherTab = null, setTeac
   // as for any address the classic view has no screen for (finding B).
   useEffect(() => {
     if (!on && setTeacherTab && NEW_VIEW_ONLY_TEACHER_TABS.includes(teacherTab)) setTeacherTab('home');
+    // And for the address of a tool this teacher's district does not have (SCREENS_FOLLOW_DISTRICT, off: folded away).
+    if (globalThis.__SCREENS_FOLLOW_DISTRICT__ && setTeacherTab && !teacherTabOn(teacherTab)) setTeacherTab('home');
   }, [on, teacherTab, setTeacherTab]);
 
   // The new view's error boundary turns it off through this (./NewViewBoundary.js).
