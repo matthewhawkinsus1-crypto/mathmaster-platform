@@ -157,3 +157,15 @@ R2 was cut on 22 December. This is what had come onto main by `7205e19b4` (R1 in
 - Tests: "ONE DISTRICT KNOWN …" (two, `tests/platform/studentDistrictFromClass.test.mjs`), "an assignment naming a class that was deleted …" (`tests/platform/districtRequest.test.mjs`) and "a class given to another teacher …" (`tests/platform/studentDistrictFromClass.test.mjs`). Box (b).
 
 **Tests.** Main's newer tests seed classes with no district, which R2 refuses. They are given the district and the teacher the server writes, as this note's other tests were. No assertion was loosened.
+
+## First load, R2 over main (exact, 2026-12-27)
+
+Measured with `scripts/first-load-exact.mjs` (the build stamp held fixed), printed in bytes; each side measured twice with the same result. Main `7205e19b49f0`, R2 `4e2e566c76c4`. Compressed (gzip) sizes.
+
+| | main | R2 | difference |
+|---|---|---|---|
+| Sign-in | 137,459 (19 files) | 137,489 (19 files) | +30 bytes |
+| Student Home | 665,722 (188 files) | 666,008 (190 files) | +286 bytes |
+| Teacher Home | 784,220 (232 files) | 784,488 (234 files) | +268 bytes |
+
+Within the budget. Nothing under `src` changes: the difference is in the shared files the browser also loads.
