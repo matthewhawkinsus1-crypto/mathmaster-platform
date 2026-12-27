@@ -1,0 +1,177 @@
+From 6d14d1133ff6e32e790cc68aa12625a52f49e537 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 00:17:02 +0000
+Subject: [PATCH] A completed Recovery counts for a student who answered
+ nothing else on the lesson
+
+The browser started from no tracker unless there was a Live Challenge result,
+while Classroom passback starts from an empty one. The student's and teacher's
+grade stayed Missing for the excused-absence make-up.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnfumM77Ztu4X4jEz3
+---
+ src/platform/grading/sectionRecoveryGrades.js |  14 ++-
+ .../recoveryWithoutOwnAnswers.test.mjs        | 112 ++++++++++++++++++
+ 2 files changed, 121 insertions(+), 5 deletions(-)
+ create mode 100644 tests/platform/recoveryWithoutOwnAnswers.test.mjs
+
+diff --git a/src/platform/grading/sectionRecoveryGrades.js b/src/platform/grading/sectionRecoveryGrades.js
+index 5e7337351..a86cb441a 100644
+--- a/src/platform/grading/sectionRecoveryGrades.js
++++ b/src/platform/grading/sectionRecoveryGrades.js
+@@ -42,10 +42,10 @@ export const projectSectionRecoveryForAssignment = ({
+     ? null
+     : challengeByAssignment[assignment.id];
+   if (!assignment || (!Object.keys(recoveries).length && !challengeCredit)) return { tracker, states: {}, challenge: null };
+-  // A student whose only Warm-Up work was the Live Challenge has no tracker
+-  // for the assignment yet; the challenge still counts.
+-  const base = tracker || (challengeCredit ? {} : null);
+-  if (!base) return { tracker, states: {}, challenge: null };
++  // A student with no answer of their own has no tracker for the assignment
++  // yet. A completed Recovery (an excused make-up) and a Live Challenge result
++  // still count, from an empty one, as Classroom passback counts them.
++  const base = tracker || {};
+   const sections = splitGradesBySection({ tracker: base, assignment, supportProfile });
+   const entries = projectCurrentAssignmentContent(assignment).entries;
+   // Omissions are read from the tracker BEFORE any Recovery record is added,
+@@ -55,7 +55,7 @@ export const projectSectionRecoveryForAssignment = ({
+     entries.filter((entry) => entry.logicalRole === role).map((entry) => entry.storageIndex),
+     omitted,
+   );
+-  return applySectionRecoveriesToTracker({
++  const projected = applySectionRecoveriesToTracker({
+     tracker: base,
+     sectionIndices: { warmup: indicesFor('warmup'), dol: indicesFor('dol') },
+     sectionOriginals: { warmup: sections.warmup, dol: sections.dol },
+@@ -63,6 +63,10 @@ export const projectSectionRecoveryForAssignment = ({
+     assignment,
+     challengeCredit,
+   });
++  // Nothing was credited (the section is no longer in the content): there is
++  // still no tracker, not an empty one, so no screen reads the work as begun.
++  if (!tracker && !Object.keys(projected.tracker).length) return { ...projected, tracker };
++  return projected;
+ };
+ 
+ /** The same projection over every assignment tracker a student has. */
+diff --git a/tests/platform/recoveryWithoutOwnAnswers.test.mjs b/tests/platform/recoveryWithoutOwnAnswers.test.mjs
+new file mode 100644
+index 000000000..b912d89c6
+--- /dev/null
++++ b/tests/platform/recoveryWithoutOwnAnswers.test.mjs
+@@ -0,0 +1,112 @@
++// A completed Recovery counts for a student who answered nothing else on the
++// lesson (the excused-absence make-up), with the figure Classroom passback
++// records for the same records.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
++import { studentOmittedIndices } from '../../functions/shared/reducedWorkload.mjs';
++import { normalizeStudentProfile } from '../../src/studentSupport.js';
++import { canonicalPresentedAssignmentGrade, canonicalPresentedSectionGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
++import { projectSectionRecoveriesForDisplay, projectSectionRecoveryForAssignment } from '../../src/platform/grading/sectionRecoveryGrades.js';
++import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
++import { PROGRESS_STATE, studentAssignmentProgress } from '../../src/platform/teacher/assignmentProgress.js';
++
++const require = createRequire(import.meta.url);
++const serverRecovery = require('../../functions/lib/sectionRecoveryGrades.js');
++const { assignmentGradeProgress } = require('../../functions/lib/classroomGradeRuntime.js');
++
++let n = 0;
++const q = () => { n += 1; return { questionId: `rq${n}`, type: 'multiAnswer', prompt: 'Find x.', answerFields: [{ id: 'a', answer: '1' }], standard: 'A.5A', dok: 2 }; };
++const part = (role, count) => ({ id: role, role, questions: Array.from({ length: count }, q) });
++const assignment = {
++  id: 'R-LESSON',
++  schemaVersion: 5,
++  title: 'Synthetic',
++  releaseAt: '2026-10-01T12:00:00Z',
++  dueAt: '2026-10-06T23:00:00Z',
++  lateDueAt: '2026-10-20T23:00:00Z',
++  assignedClassIds: ['C1'],
++  sections: [part('warmup', 4), part('classwork', 8), part('dol', 4)],
++};
++const questions = assignment.sections.flatMap((section) => section.questions);
++const record = (section, rawScore, status = 'completed') => ({
++  schemaVersion: 1, section, status, type: 'recovery', rawScore, cap: 90, opportunitiesUsed: 1,
++});
++const warmup = record('warmup', 80);
++const dol = record('dol', 60);
++const reducedProfile = normalizeStudentProfile(buildSupportProjection({
++  revisions: [{
++    id: 'r1', revisionId: 'r1', revision: 1, status: 'active', effectiveStart: '2026-08-17',
++    accommodations: [{ id: 'reduced-item-count-same-rigor', params: { itemReduction: { mode: 'percent', value: 25 } }, appliesTo: [] }],
++    modifications: [],
++  }],
++  todayKey: '2026-10-01',
++}), { nowValue: Date.parse('2026-10-01T15:00:00Z') });
++
++const studentWith = (recoveries, profile) => ({ id: 'S1', classId: 'C1', profile, sectionRecoveryByAssignment: { [assignment.id]: recoveries } });
++
++const serverGrade = async (student) => {
++  const omitted = studentOmittedIndices({ assignment, profile: student.profile });
++  const inputs = await serverRecovery.projectRecoveredGradeInputs({
++    assignment, tracker: {}, questions,
++    recoveryForAssignment: student.sectionRecoveryByAssignment[assignment.id],
++    gradeProgress: assignmentGradeProgress, omittedIndices: omitted,
++  });
++  const indices = questions.map((_, index) => index).filter((index) => !omitted.has(index));
++  return assignmentGradeProgress(inputs.tracker, indices, questions);
++};
++
++const gradesRow = (student, now = '2026-10-09T15:00:00Z') => buildStudentGradeCenter({
++  assignments: [assignment],
++  tracker: projectSectionRecoveriesForDisplay({}, student.sectionRecoveryByAssignment, { [assignment.id]: assignment }, {}, student.profile || null),
++  classId: 'C1',
++  studentId: student.id,
++  supportProfile: student.profile || null,
++  sectionRecoveryByAssignment: student.sectionRecoveryByAssignment,
++  nowValue: Date.parse(now),
++}).entries[0];
++
++for (const [name, recoveries, profile] of [
++  ['only the Warm-Up', { warmup }, undefined],
++  ['only the DOL', { dol }, undefined],
++  ['both', { warmup, dol }, undefined],
++  ['both, with fewer questions', { warmup, dol }, reducedProfile],
++]) {
++  test(`${name}: the gradebook, Student Grades and Classroom agree`, async () => {
++    const student = studentWith(recoveries, profile);
++    const server = await serverGrade(student);
++    const whole = canonicalPresentedAssignmentGrade({ student, assignment });
++    assert.ok(whole > 0);
++    assert.equal(whole, server.grade);
++    const row = gradesRow(student);
++    assert.equal(row.overall.score, server.grade);
++    assert.equal(row.overall.attempted, server.attempted);
++    assert.equal(row.overall.total, server.total);
++
++    const progress = studentAssignmentProgress({ student, assignment });
++    assert.equal(progress.state, PROGRESS_STATE.IN_PROGRESS);
++    assert.equal(progress.score, server.grade);
++
++    assert.equal(canonicalPresentedSectionGrade({ student, assignment, sectionKey: 'warmup' }), recoveries.warmup ? 80 : 0);
++    assert.equal(canonicalPresentedSectionGrade({ student, assignment, sectionKey: 'dol' }), recoveries.dol ? 60 : 0);
++    assert.equal(row.sections.classwork.shape, 'notStarted');
++  });
++}
++
++test('a Recovery not yet turned in counts for nothing and the lesson stays Missing', () => {
++  for (const status of ['unlocked', 'inProgress']) {
++    const student = studentWith({ dol: record('dol', null, status) });
++    assert.equal(projectSectionRecoveryForAssignment({ assignment, recoveryByAssignment: student.sectionRecoveryByAssignment }).tracker, null);
++    assert.equal(canonicalPresentedAssignmentGrade({ student, assignment }), null);
++    assert.equal(studentAssignmentProgress({ student, assignment }).state, PROGRESS_STATE.NOT_STARTED);
++    assert.equal(gradesRow(student).status, 'missing');
++  }
++});
++
++test('a Recovery for a section the lesson no longer has leaves no tracker', () => {
++  const without = { ...assignment, sections: assignment.sections.filter((section) => section.role !== 'dol') };
++  const { tracker } = projectSectionRecoveryForAssignment({ assignment: without, recoveryByAssignment: { [assignment.id]: { dol } } });
++  assert.equal(tracker, null);
++});
+-- 
+2.43.0
+

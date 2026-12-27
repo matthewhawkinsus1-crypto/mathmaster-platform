@@ -10,6 +10,27 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 #929 was checked with the repository's own two tests on this commit, not by hand: `tests/platform/replacementRecordsNothingClaimed.test.mjs` 6 of 6, and `tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs` 3 of 3 against real functions on emulators. It needs a functions deploy to take effect. Network: nothing outside this machine was requested by the screen walk.
 
+## Patch for fault 1: a Recovery counts without any other answer (27 December, for after the release)
+
+`post-merge-tester/patches/recovery-grade-without-own-answers.patch`, on main `7205e19b49f0` (sha256 `8b968302d7fc9ba013bfa8a791aedb3fecd17e28b989c7490ef8d931a5ea6ff0`, tree `180731d3e41b77c001c1dd1bf11d8d3ee7f1f24d`). One source file and one test. No stored record changes.
+
+Tests: the four counting cases fail without the fix (only Warm-Up, only DOL, both, both with fewer questions) and pass with it, browser equal to Classroom in each; a Recovery not yet turned in still counts for nothing. 2609 grade, Recovery and Classroom tests pass.
+
+What a teacher and student see for the absent student (made-up lesson, DOL Recovery 60, nothing else answered):
+
+| Screen | Before | After |
+|---|---|---|
+| Student Grades, late window open | Missing, not in the average | Late, 13%, in the average; off the Missing count |
+| Student Grades, after the final date | Closed, not counted | Graded, 13%, in the average |
+| Teacher gradebook and progress | blank, Not started | 13%, In progress |
+| Progress brief for a family | lesson left out | 13%, incomplete |
+| Sections with no answer | not started | not started (no change) |
+| Case review, question list | not attempted | not attempted (no change); the Recovery credit shows as graded credit |
+
+**For the owner to know:** a period average can go down, because a lesson that was left out now counts. Classroom already counts it this way. Recommendation: take the fix, so both places show one figure.
+
+Not walked in a browser with the patch in place; the figures above come from the screens' own code.
+
 ## Release walk, second part: main `7205e19b4` (26 December)
 
 | Walk | Result |
