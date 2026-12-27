@@ -1,0 +1,265 @@
+From 98b17c0af7ea6c536ceb2835750909e2597bf468 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 10:39:43 +0000
+Subject: [PATCH 1/2] Scheduled run record: a job whose list of districts fails
+ leaves a failed record
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../2026-12-22-scheduled-run-record-design.md |  8 +++-
+ functions/lib/districtRequest.js              |  7 ++-
+ functions/lib/scheduledRunRecord.js           | 20 +++++++++
+ scripts/lib/scheduledRunReport.mjs            |  6 ++-
+ tests/platform/scheduledRunRecord.test.mjs    | 45 ++++++++++++++++++-
+ 5 files changed, 80 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/2026-12-22-scheduled-run-record-design.md b/docs/plans/2026-12-22-scheduled-run-record-design.md
+index 7dc8426ad..7a6c9ac66 100644
+--- a/docs/plans/2026-12-22-scheduled-run-record-design.md
++++ b/docs/plans/2026-12-22-scheduled-run-record-design.md
+@@ -81,8 +81,12 @@ Built as the integrator asked, which differs from the above:
+   - TOO FEW: under 9 in 10 of the scheduled runs, or a repeating job went more
+     than 3 intervals without starting, inside its hours.
+ - **Not built:** the readiness line, the alert and the daily staleness job.
+-- **Not recorded:** a pass that never started because the list of districts
+-  could not be read (MISSING, or a gap).
++- **A job whose list of districts fails** (unreadable, not a list, or empty)
++  leaves one failed record, filed under the program's own district, with
++  `district-list-unread`, `district-list-invalid` or `no-district`; the report
++  counts it for every district.
++- **Not recorded:** a run whose record itself cannot be written, for example
++  when Firestore is down (MISSING, or a gap).
+ - **Deploy apart from the code:** the time-to-live policy on `expireAt`
+   (`firestore.indexes.json`). Without it records are kept. No rules change: the
+   rules already refuse every browser.
+diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
+index b4fe9314d..53ec65f73 100644
+--- a/functions/lib/districtRequest.js
++++ b/functions/lib/districtRequest.js
+@@ -42,7 +42,7 @@
+ const logger = require("firebase-functions/logger");
+ const { HttpsError } = require("firebase-functions/v2/https");
+ const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
+-const { recordRefusedPass, recordedPass } = require("./scheduledRunRecord");
++const { LIST_ERRORS, recordRefusedPass, recordUnlistedRun, recordedPass } = require("./scheduledRunRecord");
+ 
+ const {
+   DISTRICTS_UNAVAILABLE, isDocumentPath, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
+@@ -898,12 +898,14 @@ function withEachDistrict(name, listDistricts, handler) {
+   if (typeof handler !== "function") throw new Error("withEachDistrict needs the handler it wraps.");
+   const list = typeof listDistricts === "function" ? listDistricts : currentDistrictOnly;
+   return async function eachDistrictHandler(event, ...rest) {
+-    const listed = await Promise.resolve().then(() => list()).catch((error) => {
++    const listed = await Promise.resolve().then(() => list()).catch(async (error) => {
+       logger.error(`${name}: the list of districts could not be read; nothing was done.`, { name, message: String(error?.message ?? error).slice(0, 300) });
++      await recordUnlistedRun({ job: name, errorCode: LIST_ERRORS.unread });
+       throw error;
+     });
+     const loaded = await loadTenancy();
+     if (!Array.isArray(listed) || listed.some((id) => typeof id !== "string" || id === "")) {
++      await recordUnlistedRun({ job: name, errorCode: LIST_ERRORS.invalid });
+       throw new Error(`${name}: the list of districts is not a list of district ids.`);
+     }
+     // Each district once, in the order listed: a district named twice would run its pass twice.
+@@ -912,6 +914,7 @@ function withEachDistrict(name, listDistricts, handler) {
+     // silence: a logged error and a failed run, which the platform's alerting sees (the jobs design, decision 5).
+     if (!districts.length) {
+       logger.error(`${name}: no district to run for; nothing was done.`, { name });
++      await recordUnlistedRun({ job: name, errorCode: LIST_ERRORS.empty });
+       throw new Error(`${name}: no district to run for.`);
+     }
+     // A district this server does not know (no profile, no active record) never gets a pass: a pass is
+diff --git a/functions/lib/scheduledRunRecord.js b/functions/lib/scheduledRunRecord.js
+index 5725acdb2..e737d9f19 100644
+--- a/functions/lib/scheduledRunRecord.js
++++ b/functions/lib/scheduledRunRecord.js
+@@ -31,6 +31,9 @@ const SCHEDULED_RUNS_COLLECTION = "scheduledJobRuns";
+ const KEEP_DAYS = 14;
+ const WRITE_WAIT_MS = 2000;
+ 
++// Why a run started no district's pass at all (scripts/lib/scheduledRunReport.mjs holds the same words).
++const LIST_ERRORS = Object.freeze({ unread: "district-list-unread", invalid: "district-list-invalid", empty: "no-district" });
++
+ // A job's own words (no digits, so no record id can pass as one).
+ const COUNT_NAME = /^[a-z][A-Za-z_-]{0,40}$/;
+ const ERROR_CODE = /^[A-Za-z0-9_./-]{1,60}$/;
+@@ -165,13 +168,30 @@ async function recordRefusedPass({ job, district }) {
+   if (recording()) await writeRun({ job, district, startedAtMs: Date.now(), outcome: "refused" });
+ }
+ 
++/**
++ * The job failed before any district's pass: its list of districts could not
++ * be read, was not a list, or named none. One failed record, filed under the
++ * program's own district; the report counts it for every district.
++ */
++async function recordUnlistedRun({ job, errorCode }) {
++  if (!recording()) return;
++  try {
++    const { resolveDistrictProfile } = await import("../shared/districtProfile.mjs");
++    await writeRun({ job, district: resolveDistrictProfile().id, startedAtMs: Date.now(), outcome: "failed", errorCode });
++  } catch (error) {
++    notWritten({ job, district: null }, error);
++  }
++}
++
+ module.exports = {
+   KEEP_DAYS,
++  LIST_ERRORS,
+   SCHEDULED_RUNS_COLLECTION,
+   SCHEDULED_RUN_SWITCHES,
+   WRITE_WAIT_MS,
+   countRun,
+   recordRefusedPass,
++  recordUnlistedRun,
+   recordedPass,
+   runIsOff,
+   standInScheduledRunSwitchesForTest,
+diff --git a/scripts/lib/scheduledRunReport.mjs b/scripts/lib/scheduledRunReport.mjs
+index c65c3e596..c28f3e398 100644
+--- a/scripts/lib/scheduledRunReport.mjs
++++ b/scripts/lib/scheduledRunReport.mjs
+@@ -47,6 +47,10 @@ export const SCHEDULED_JOBS = Object.freeze({
+ /** The job that runs once for the platform, as the program's own district's pass only. */
+ export const PLATFORM_JOBS = Object.freeze(['prunePlatformHealth']);
+ 
++/** A run that started no district's pass (functions/lib/scheduledRunRecord.js): it counts for every district. */
++export const LIST_ERRORS = Object.freeze(['district-list-unread', 'district-list-invalid', 'no-district']);
++const isFor = (record, district) => record.district === district || (record.outcome === 'failed' && LIST_ERRORS.includes(record.errorCode));
++
+ const millis = (value) => (typeof value?.toMillis === 'function' ? value.toMillis() : Number(value));
+ 
+ /* ---- schedules, in their own time zone ---- */
+@@ -129,7 +133,7 @@ export const scheduledRunRows = ({ records, district, nowMs, jobs = SCHEDULED_JO
+   const { schedule, timeZone, timeoutSeconds, runs, hours } = entry;
+   const interval = Number(schedule.match(REPEATING)?.[1] ?? 0) * MINUTE;
+   const since = nowMs - hours * HOUR;
+-  const found = records.filter((record) => record.job === name && record.district === district && millis(record.startedAt) >= since && millis(record.startedAt) <= nowMs);
++  const found = records.filter((record) => record.job === name && isFor(record, district) && millis(record.startedAt) >= since && millis(record.startedAt) <= nowMs);
+   const troubled = found.map((record) => ({ record, trouble: troubleWith(record, timeoutSeconds, nowMs) })).filter(({ trouble }) => trouble);
+   const counts = {};
+   for (const record of found) {
+diff --git a/tests/platform/scheduledRunRecord.test.mjs b/tests/platform/scheduledRunRecord.test.mjs
+index 1c82836fc..a504c83ae 100644
+--- a/tests/platform/scheduledRunRecord.test.mjs
++++ b/tests/platform/scheduledRunRecord.test.mjs
+@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
+ import { createRequire } from 'node:module';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { SCHEDULED_JOBS, scheduledRunRows, scheduledRunText } from '../../scripts/lib/scheduledRunReport.mjs';
++import { LIST_ERRORS, SCHEDULED_JOBS, scheduledRunRows, scheduledRunText } from '../../scripts/lib/scheduledRunReport.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const requireFromFunctions = createRequire(path.join(repoRoot, 'functions/index.js'));
+@@ -188,6 +188,49 @@ test('through withEachDistrict: each district\'s pass leaves its own record, a d
+   assert.deepEqual(written.map((entry) => [entry.record.district, entry.record.outcome]), [[home, 'ok'], ['nowhere', 'refused']]);
+ });
+ 
++test('a job whose list of districts fails leaves one failed record, and fails as before', async (t) => {
++  reset();
++  t.after(on());
++  const { withEachDistrict } = requireFromFunctions('./lib/districtRequest.js');
++  const { resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
++  const quiet = logger.error;
++  logger.error = () => {};
++  t.after(() => { logger.error = quiet; });
++  const unreadable = new Error('the read failed for Ada Lovelace');
++  let ran = 0;
++  const job = (list) => withEachDistrict('aJob', list, async () => { ran += 1; })({});
++  await assert.rejects(job(async () => { throw unreadable; }), (error) => error === unreadable);
++  await assert.rejects(job(async () => 'one'), /not a list of district ids/);
++  await assert.rejects(job(async () => []), /no district to run for/);
++  assert.equal(ran, 0);
++  const home = resolveDistrictProfile().id;
++  assert.deepEqual(written.map(({ record }) => [record.job, record.district, record.outcome, record.errorCode]), [
++    ['aJob', home, 'failed', 'district-list-unread'],
++    ['aJob', home, 'failed', 'district-list-invalid'],
++    ['aJob', home, 'failed', 'no-district'],
++  ]);
++  assert.deepEqual(Object.values(records.LIST_ERRORS), [...LIST_ERRORS], 'the report knows the same words');
++  assert.doesNotMatch(JSON.stringify(written), /Lovelace/);
++});
++
++test('shipped off: a list that fails writes nothing', async (t) => {
++  reset();
++  const { withEachDistrict } = requireFromFunctions('./lib/districtRequest.js');
++  const quiet = logger.error;
++  logger.error = () => {};
++  t.after(() => { logger.error = quiet; });
++  await assert.rejects(withEachDistrict('aJob', async () => [], async () => {})({}), /no district/);
++  assert.deepEqual([touched, started.length, written.length], [0, 0, 0]);
++});
++
++test('a run that started no pass reads FAILED for every district, not only the one it is filed under', () => {
++  const nowMs = Date.parse('2027-01-05T12:00:00Z');
++  const record = { job: 'expireAskTeacherQuestions', district: 'home', startedAt: Date.parse('2027-01-05T09:17:05Z'), outcome: 'failed', errorCode: 'district-list-unread', counts: {} };
++  const rows = scheduledRunRows({ records: [record], district: 'another', nowMs, jobs: { expireAskTeacherQuestions: SCHEDULED_JOBS.expireAskTeacherQuestions } });
++  assert.equal(rows[0].status, 'FAILED');
++  assert.match(scheduledRunText('another', rows), /errors: district-list-unread/);
++});
++
+ /* ---- the operator's table ---- */
+ 
+ // The deployed jobs with their schedules, time zones and limits, read from the source.
+-- 
+2.43.0
+
+
+From 583346411416fb3ae503a34b4368ab0b8d40b88b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 10:39:55 +0000
+Subject: [PATCH 2/2] Scheduled run record: ledger boxes for the unread list
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkY1hLrBvN15HVrPY2
+---
+ .../switch-ledger/functions/lib/districtRequest.js.json   | 8 ++++++--
+ .../functions/lib/scheduledRunRecord.js.json              | 2 +-
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+index 3988f4203..4a71769e5 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -16,17 +16,22 @@
+ {"key":"43dc5d66640dbd6d","at":"+858,0","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the reader of the program's own list moved to oneKnownDistrict.js, unchanged"},
+ {"key":"4a64d042fb8406ab","at":"+335","box":"b","what":"R2: an empty text on a student's record names no district, as a missing one; asked only with an R2 switch on"},
+ {"key":"4b80001085963e22","at":"+308","box":"b","what":"R2: an empty district on the caller's record is none (the integrator's ruling of 2026-12-27); reached only with requestDistrictFromAccount on"},
++{"key":"5c5c8e40bbeebe85","at":"+903","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
++{"key":"67b8ce5571009fd7","at":"+917","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"6cdfd58d195d452e","at":"+475,5","box":"b","what":"R2: keptAnchor, the kept entry while fresh, so a teacher mismatch can tell a kept class from one just read (audit ten); reached only with an R2 switch on"},
+ {"key":"77f3d7985b71d4fd","at":"+170","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
++{"key":"7b78f9f64aeaba72","at":"+901","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written. The list's catch is async now; it logs and rethrows the same error."},
+ {"key":"7ed652f5fd9b17ae","at":"+523,2","box":"b","what":"R2: the districts a set of teachers' staff records name; asked only with an R2 switch on"},
+ {"key":"7f5d17479da9cf1c","at":"+170,5","box":"b","what":"The wrapper asks functions/lib/administratorDistrict.js only with requestDistrictFromAccount on (release R2, off); off, no read and no await (tests/platform/administratorDistrict.test.mjs)."},
+ {"key":"83b2487ca75a6ba1","at":"+453,2","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the anchors' comment; a comment only"},
+ {"key":"87b78b5c78b8fbb1","at":"+505,5","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): a missing label is told from one that is no text, and a class's teachers are kept; reached only with an R2 switch on"},
+ {"key":"8b36a586f04000af","at":"+754","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
+ {"key":"8b93d607a65f2e23","at":"+620","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): each class is asked with classAnchorDistrict; reached only with an R2 switch on"},
++{"key":"8ce99426dac58d9e","at":"+45,6","box":"b","what":"R2, a class that names no district: the one-known-district rule's imports, and the administrator's check beside it; asked only with an R2 switch on. Beside them the import for the run record; loading it reads and writes nothing."},
+ {"key":"94970a82e389fc85","at":"+155,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the decide step no longer reads; same answer off"},
+ {"key":"96754f5edf355095","at":"+493,3","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): an anchor's teachers, whether its record exists, and whether it has no label; reached only with an R2 switch on"},
+ {"key":"a353f2c7cfcf4688","at":"+758","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
++{"key":"a3e310281c84c0bd","at":"+908","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"a5e0fc1e5d51e918","at":"+500,4","box":"b","what":"R2: the anchor read is kept whole, for a class's teachers and whether the record exists; a class id no document can have is a class that is gone; reached only with an R2 switch on"},
+ {"key":"b327fe4cb4f5217a","at":"+866","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the scheduled jobs' check asks that same reader; the same answer"},
+ {"key":"b39ba91806bd8382","at":"+715","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+@@ -34,6 +39,5 @@
+ {"key":"d709ca2aef70949a","at":"+979,9","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the refusals and helpers exported"},
+ {"key":"da94c220060a168e","at":"+549,66","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): an assignment's anchors and a class's district while one is known, its teacher's staff record asked; reached only with an R2 switch on"},
+ {"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"},
+-{"key":"dec0e29b728b2ad1","at":"+712","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+-{"key":"f74c9eab8a0a89d7","at":"+45,6","box":"b","what":"R2, a class that names no district: the one-known-district rule's imports, and the administrator's check beside it; asked only with an R2 switch on. Beside them the import for the run record; loading it reads and writes nothing."}
++{"key":"dec0e29b728b2ad1","at":"+712","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json b/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
+index 15bf8c7b8..8f7ce2dbd 100644
+--- a/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
++++ b/docs/plans/switch-ledger/functions/lib/scheduledRunRecord.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"90493c425b84cd44","at":"+1,178 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."}
++{"key":"a54cf0b8a33eaaa2","at":"+1,198 (added)","box":"b","what":"The run recorder, shipped off (recordScheduledRuns): nothing calls Firestore from it while off."}
+ ]
+-- 
+2.43.0
+
