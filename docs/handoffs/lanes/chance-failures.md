@@ -4,7 +4,21 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (26 December, 17:05): main `f92c3c2183ee5547309746815f2a1fe81f87eb3c`** (tree `ad62c9cc72ec`). D1 and D2 are on it. None of the other six is. Each applies unchanged on main and on the fourth set's end tree `a03ea60b50c3` (rebuilt here from its 82 files, the same tree); that set changes none of the files these patches touch.
+**THE BASE NOW (27 December): main `7205e19b49f0f362d16bf3020dc7cd93d21679dd`** (tree `3e2cb4993522`), and the fourth set on it, end tree `88e52fb3442d` (rebuilt here from its files, the same tree). D3 to D8 apply unchanged on both; every sha256 below stands.
+
+| Patch | sha256 | Tree on main, alone | Tree after the fourth set, alone |
+|---|---|---|---|
+| D3 | `ab985cbd55e3…` | `5a5965e1bef4` | `ca49337cda3a` |
+| D4 | `bc55ca198373…` | `7106cbc406ea` | `505c7de209dc` |
+| D5 | `573448a2eeda…` | `4acd1d851b80` | `50012c5e60a5` |
+| D6 | `d20ac2f2205d…` | `33676e188d6e` | `3cecf4d280aa` |
+| D7 | `58072d77b664…` | `a904eff3ed72` | `8ba85d671715` |
+| D8 | `e2aec1a8308f…` | `3a7c9847b06e` | `a9486b75c375` |
+| All six | | `def7007042fd` | `abefceb2bab1` |
+
+Ledger 0 on both, in one step from main, measured on commits. Near platform and tools tests with all six in: on main 3697 pass, 0 fail; after the fourth set 3711 pass, 0 fail. **No browser job has been run on this main,** as the lanes lead asked. What follows was measured on the main before it.
+
+**The base before (26 December, 17:05): main `f92c3c2183ee5547309746815f2a1fe81f87eb3c`** (tree `ad62c9cc72ec`). D1 and D2 are on it. None of the other six is. Each applies unchanged on main and on the fourth set's end tree `a03ea60b50c3` (rebuilt here from its 82 files, the same tree); that set changes none of the files these patches touch.
 
 | Patch | sha256 | Tree on main, alone | Tree on the fourth set, alone | Audit two |
 |---|---|---|---|---|
