@@ -168,8 +168,16 @@ try {
       if (await press(/^Message a family/)) await look('Message a family');
       await page.goto(`${school.origin}/teacher/assignments`, { timeout: 180_000 });
       await page.waitForTimeout(5000);
-      if (await press(/More|actions|⋯|⋮/i)) await look('the lesson menu');
-      if (await press(/Edit|Setup/i, 'body')) await look('the lesson editor');
+      for (const [index, item] of [null, 'Edit Questions', 'Review / Edit Setup', 'Dates & Classes'].entries()) {
+        if (index) { await page.goto(`${school.origin}/teacher/assignments`, { timeout: 180_000 }); await page.waitForTimeout(5000); }
+        if (!await press(/More|actions|⋯|⋮/i)) break;
+        await page.waitForTimeout(800);
+        if (!item) { await look('the lesson menu'); continue; }
+        const entry = page.getByText(item, { exact: true }).last();
+        const there = (await entry.count()) > 0;
+        check(there, `the lesson menu has ${item}`);
+        if (there) { await entry.evaluate((node) => node.click()); await look(item); }
+      }
     }
     /* The new teacher view: every place and tab, with a class chosen, folded parts opened, and one student's page. */
     await page.evaluate((id) => window.localStorage.setItem(`mathmaster:newTeacherView:${id}`, 'on'), uid);

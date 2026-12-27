@@ -64,9 +64,9 @@ export default function useNewTeacherView(teacherUid, teacherTab = null, setTeac
   // (a typed address, a bookmark, or the switch turned off while on it): Home,
   // as for any address the classic view has no screen for (finding B).
   useEffect(() => {
-    if (!on && setTeacherTab && NEW_VIEW_ONLY_TEACHER_TABS.includes(teacherTab)) setTeacherTab('home');
-    // And for the address of a tool this teacher's district does not have (SCREENS_FOLLOW_DISTRICT, off: folded away).
+    // The address of a tool this teacher's district does not have: Home too (SCREENS_FOLLOW_DISTRICT, off: folded away).
     if (globalThis.__SCREENS_FOLLOW_DISTRICT__ && setTeacherTab && !teacherTabOn(teacherTab)) setTeacherTab('home');
+    if (!on && setTeacherTab && NEW_VIEW_ONLY_TEACHER_TABS.includes(teacherTab)) setTeacherTab('home');
   }, [on, teacherTab, setTeacherTab]);
 
   // The new view's error boundary turns it off through this (./NewViewBoundary.js).
