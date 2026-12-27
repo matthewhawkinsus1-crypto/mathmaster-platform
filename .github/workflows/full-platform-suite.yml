@@ -471,6 +471,45 @@ jobs:
         timeout-minutes: 10
         run: npm run test:callable-boundaries:emulator
 
+  # The real app in a real browser, a real sign-in, the real callables and the
+  # repository's firestore.rules, together: what no fake school can show. Four
+  # journeys (tests/browser/realRules), each starting its own emulators, one
+  # after another because they share ports. About 7 minutes with setup.
+  # It is in this suite because the rules, the functions and the app can each
+  # break it, and no one browser area holds all three.
+  real-rules-browser:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',real-rules-browser,') }}
+    name: The app in a browser with the real rules and callables
+    runs-on: ubuntu-24.04
+    # The four steps' own limits add up to 36: the job outlasts them all, so a slow run never loses its last step.
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_MODULE: playwright
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - run: npm --prefix functions ci
+
+      - name: A student signs in, opens a lesson and submits it
+        timeout-minutes: 8
+        run: npm run test:real-rules-browser:emulator
+
+      - name: A class made in the app today, and its students' first sign-ins
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
+        run: npm run test:new-class-browser:emulator
+
+      - name: What a browser keeps of a teacher's records goes with the sign-out
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:stored-copy-browser:emulator
+
+      - name: The first district beside a made-up second one, both browser switches on
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-switches-browser:emulator
+
   # The standalone tool tests, the release and content audits, the builds and
   # lint.
   audits-and-builds:
