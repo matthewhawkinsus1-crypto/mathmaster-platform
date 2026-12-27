@@ -1,0 +1,1849 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index a0d2c4e775234a970d22f437cd1c5275855185e0..8c26d8ecce7049d321e1b085fe3918f0c9127414 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -456,6 +456,16 @@ jobs:
+           npx vite --config tests/browser/teacherWorkflow/latePoints.vite.config.mjs --host 127.0.0.1 --port 5295 --strictPort >/tmp/late-points-harness.log 2>&1 &
+           for i in {1..120}; do curl -fsS http://127.0.0.1:5295/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+           node tests/browser/teacherWorkflow/latePointsJourneys.mjs || { cat /tmp/late-points-harness.log; exit 1; }
++      # Its switch is off in the app too.
++      - name: What a Late Pass does in a class, switched on, read before one is used
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5296
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/latePassChoices.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort >/tmp/late-pass-choices-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5296/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
++          node tests/browser/teacherWorkflow/latePassChoicesJourneys.mjs || { cat /tmp/late-pass-choices-harness.log; exit 1; }
+       - name: Held Recovery — a question MathMaster could not grade
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/handoffs/lanes/teacher-settings-step-5.md b/docs/handoffs/lanes/teacher-settings-step-5.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e94820d32c73bf0065ad9f53fb8b33a26daa778
+--- /dev/null
++++ b/docs/handoffs/lanes/teacher-settings-step-5.md
+@@ -0,0 +1,42 @@
++# Lane: Teacher settings, step 5: what a Late Pass does
++
++Branch `claude/lane-teacher-settings-step-1`, on top of step 4. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, S9 to S11. The owner's yes to build it: Q581 to Q583 (T9 to T11), 26 December 2026. **It ships switched off. Turning it on is its own question, and it can change grades.**
++
++## What it does
++
++A class's teacher chooses, under the class's other Late Pass settings:
++
++| Choice | Today | Others |
++| --- | --- | --- |
++| What a pass does | Reopens closed work | Full credit on late work still open; both |
++| How long | 24 hours | 48, 72 |
++| Which sections | Classwork and Practice | One of them |
++
++**Never a Warm-Up, an exit ticket or a Test** (T11), whatever is stored.
++
++| Part | File |
++| --- | --- |
++| The switch, `LATE_PASS_CHOICES`, off | `functions/shared/teachingSettingsSwitch.mjs` |
++| The choices | `functions/shared/latePassChoices.mjs` |
++| The decision, the use, saving a choice | `functions/shared/latePassStore.mjs` |
++| What the pass leaves on the student's record | `latePassMarkerFor` in `studentAssignmentOverrides.mjs` |
++| A section the pass did not open stays closed | `cutoffForSection` in `sectionDeadline.mjs`, `studentAssignmentView` for the screen |
++| The teacher's choices, loaded only while the switch is on | `src/components/rewards/LatePassChoices.jsx` |
++
++## What it decides
++
++- **It reaches the next pass a student uses**, on any lesson, like the class's other Late Pass settings today. A pass already used does not change. The hours and sections are not copied onto lessons.
++- **Full credit needs a lesson that takes late points** (step 4, so a lesson given after it). On any other open lesson the pass is refused and not spent: there is nothing to give back.
++- **A pass is full credit in its sections.** Late points on answers already given come off, and nothing done before it ends loses any. After that, days count from the end of the pass.
++- **A reopened lesson too.** A closed lesson whose answers were right but late can take a pass, for its points.
++- **It never moves a close earlier**, and one section left out keeps its own close and its own late points.
++- **An undo gives the pass back** and leaves the points where they are, as an undo leaves the work today.
++- **Skills, and a class that chose nothing:** unchanged.
++
++## Order of release, and one way only
++
++The server first, then the site. Do not turn it off while a pass used under a choice is running. `LATE_POINTS` can be on without this: then a pass reopens work as today, and an answer already marked late keeps its late points unless it is done again.
++
++## Not built
++
++The most a passed answer can earn (S12), passes for each marking period (S13) and a class-wide answer for make-ups (S14). They are in the plan, but no question named them. The words on Home still speak only of closed work.
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 15edc2427224f336cd58da40d263bf0ecfcbd7cf..b2e54b099cf14c502b4c027587e4582f4c5715d6 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -160,6 +160,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
+ | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+ | `LATE_POINTS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_POINTS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-4.md`) | off | `true`, with `LESSON_RULES`: a teacher can take points off late answers in new lessons, with a lowest and a choice of school or calendar days. **It changes grades** on lessons given after it. Each late answer stores what it kept (`latePoints` on the question), and students read the rule before the work and the points after it. Once an answer has been marked under it, it is not turned off again: the server goes on reading the stored points and a site built with it off would not | `latePoints.test.mjs` ("OFF as shipped"); off, the build is byte for byte its base but for the shared grading module (the slice's report) |
++| `LATE_PASS_CHOICES` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__LATE_PASS_CHOICES__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-5.md`) | off | `true`: a class chooses what a Late Pass does (reopen closed work, full credit on late work still open, or both), 24, 48 or 72 hours, and Classwork, Practice or both. Full credit also needs `LATE_POINTS`. A class that chooses nothing keeps today's pass. **It changes grades**: a pass takes late points off the work it is used on. Not turned off again while a pass used under a choice is running. Never a Warm-Up, an exit ticket or a Test. |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 8d0bf7058d86e0efa308447895cbd4642d7763e8..6d46f54cf6f3a84cbf7d02027c3aee2668b0e32a 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -16,9 +16,11 @@
+ {"key":"25c18eea047d4b7d","at":"+625,0","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"2b8fd29cacc09816","at":"+791,30","box":"c","what":"countReleasedResults runs whatever the switch says; while it is off nothing waits, so it finds nothing (held-results.md)"},
+ {"key":"2eb1e949a620486d","at":"+602,12","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the minute job turns in the Recoveries whose time has ended, before the checkpoints and unable to stop them; the class schedule is read once for both (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"30948a19606e6873","at":"+876","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"34a7a63d5ea47a96","at":"+2290","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too"},
+ {"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"37e25381fb5009af#2","at":"+950","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"382f02bfdeb4978d","at":"+996,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"386874f10475ac57","at":"+1061","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"3d6a60acaa557f4f","at":"+357","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"3f20352e84effc64","at":"+3733","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+diff --git a/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json b/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7433266acd05ce14841a182a93a82c9f16687074
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"82352bc795439c2d","at":"+251","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"9c9654beb22f4ea4","at":"+69,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"f50d6f8112f23204","at":"+264","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+index 99c4a32ef8d9ae74407394f3b3420ed5419a6a26..af34ea5ec3f635d378a42a63435e008b5dc8c324 100644
+--- a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"24b357f4923e4fe6","at":"+135","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"3f1eb44ffa6ffcb3","at":"+667,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"8b71e52310eb501f","at":"+289","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"b8ce16a52485df9f","at":"+567,21","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePass.mjs.json b/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..96b2ba5b225649c663656f7896159917de38a300
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1c275ef1dc71ea68","at":"+500","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"6ca1b6fc893a5238","at":"+255","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"91f258d934b031e0","at":"+472","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"9c4b452d72f28b9c","at":"+252","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"9caf95e8ddf81efe","at":"+247,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassChoices.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassChoices.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b120824ebcad2dbdff43b024f0350391a82940da
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/latePassChoices.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9ebfa956f2dac9b2","at":"+1,53 (added)","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+index 2d042f1641e43c7f8eb1c5fa857136c2df6ec818..017cf54aa763ce5cdae3e736713ebd1bf3ec0f5e 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
+@@ -1,7 +1,36 @@
+ [
++{"key":"0107b36116fb46da","at":"+1021,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"032965eab505c557","at":"+482","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"0c0df2ff34ef2d80","at":"+440","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"1bb2d8165f89e449","at":"+645","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"1fc176cdc0c45660","at":"+58","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"24221b5a32be2dce","at":"+1044","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"2695318d099850f9","at":"+391,4","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"29a1c712406e7978","at":"+574","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"308ee84d1bc4c219","at":"+69,17","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"47da9ef7eb9463ad","at":"+729","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"492c0e3dc260b52b","at":"+402,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"509975b4c9c7afc1","at":"+1031","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"52f5b43cb6245299","at":"+621","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"574904fbcd788898","at":"+981,4","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"5dff9bc565d43801","at":"+336,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"5e44ad7e65615614","at":"+127","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"66f31229eefc9223","at":"+464","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"7dc5bd55ab41df74","at":"+342,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"9702aea35d034d2e","at":"+660,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"a128ffed5eb6b907","at":"+472","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"ae388419c63d27be","at":"+417,8","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"bda489cba4228e53","at":"+1161","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted"},
++{"key":"d39a06b7ed33f5d0","at":"+992","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"dbc8793637507942","at":"+1005,4","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"e00fd8155b12f1e7","at":"+474,7","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"e741168e8e200b49","at":"+470","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"e7f1c934073a70d9","at":"+449,9","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"e9256e9043be3995","at":"+37","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+-{"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
++{"key":"ebe7dbb9193807c6","at":"+1109","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
++{"key":"f216c05e2a72d337","at":"+396","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"fa553bca998fc303","at":"+101","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"fbadc12a6f9e850c","at":"+56","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"fcbad5efbe423c54","at":"+1085","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"fdbdea69f423a266","at":"+577","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/latePoints.mjs.json b/docs/plans/switch-ledger/functions/shared/latePoints.mjs.json
+index f1bfac7ee307859e9efea4f57786651d4201595b..3ec46e0ded41233a98944d047ecceedb7c1a2bfd 100644
+--- a/docs/plans/switch-ledger/functions/shared/latePoints.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/latePoints.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c8c9c362a77beffb","at":"+1,101 (added)","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"1b3416520c741834","at":"+1,113 (added)","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/myTeamsLatePass.mjs.json b/docs/plans/switch-ledger/functions/shared/myTeamsLatePass.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1068d6a92b05778597279464600843e95f9171d2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/myTeamsLatePass.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4b8b7aa5a576c84e","at":"+173","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json b/docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1151c885c67dafcf2af80a0c3f13bd12c164c8a6
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0a00ed4debf37b32","at":"+59,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"a9abeabf14494682","at":"+41","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"c8672441cfbb8240","at":"+94","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/rewardGrants.mjs.json b/docs/plans/switch-ledger/functions/shared/rewardGrants.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..547492b898609a784640659b1691794ac97d431d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/rewardGrants.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"da5fcb614962a135","at":"+136,6","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
+index f313031617315c619fe13d6658d9ac61e4df4f43..d07b644d0afca6b07704843df2ad54bf001eb317 100644
+--- a/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/sectionDeadline.mjs.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"1d34eb2987e1f8f9","at":"+633,7","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"459adecf4c61d6d3","at":"+261,24","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+-{"key":"9b6a69ddf555b40e","at":"+608,3","box":"a","what":"owner's yes to Q327, 23 December: An exit ticket whose timing is off is not closed before the bell: it closes when the lesson does. Touches what counts (notes/exit-ticket-timing-off.md)"}
++{"key":"9b6a69ddf555b40e","at":"+608,3","box":"a","what":"owner's yes to Q327, 23 December: An exit ticket whose timing is off is not closed before the bell: it closes when the lesson does. Touches what counts (notes/exit-ticket-timing-off.md)"},
++{"key":"d7f16f6a00998730","at":"+17","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"e8559aeba8f168fd","at":"+627,4","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json
+index 0435c0ee2a6dacee9d2bb231c141e45cc78770b0..ecc9fbe3cec7dcb26c9ffe0e2e5a2ab0313f218f 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrideStore.mjs.json
+@@ -1,5 +1,5 @@
+ [
+ {"key":"40cf4a46d6137447","at":"+51","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+-{"key":"780a904af10be65e","at":"+115,11","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"48d376569171e6ba","at":"+115,13","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"a4232b4b9091969d","at":"+255","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
+index 1d71022cf0e252a8197b3aae3cf25054ab8b51d6..fd2971e1dceac391fe99f7a4ec89fa5f6128f6e2 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
+@@ -1,6 +1,11 @@
+ [
++{"key":"22b80733864b763b","at":"+596,6","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"2c3d08682c418268","at":"+721,5","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"2f1f4fab3a336b2f","at":"+66","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"578fca29a92d88ba","at":"+662,2","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"985e0f45fae51d4c","at":"+732,5","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"b9adb1c53ec94a1c","at":"+675","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+-{"key":"e78ceecc5503b307","at":"+667","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
++{"key":"e4bfc83997a7cb13","at":"+968,5","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"e78ceecc5503b307","at":"+667","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. This record is written by the shared definition. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
++{"key":"fc3a8df9a0a0b52d","at":"+739,8","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
+index becde7013d214c20f45510a1ecd2d1161233d590..c30d872a3094ecb8f6815d5a68f28f837907c261 100644
+--- a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
+@@ -1,5 +1,5 @@
+ [
+ {"key":"774f668101121586","at":"+1,19 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+-{"key":"88d0716f1b0cf353","at":"+20,26","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+-{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
++{"key":"8b5c8698e863831e","at":"+2","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"af228477aeae1ea9","at":"+20,40","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/teacher-settings-step-5.md b/docs/plans/switch-ledger/notes/teacher-settings-step-5.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8674eabb918b765b590c8f871ff3b8014cbb4f35
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-settings-step-5.md
+@@ -0,0 +1,9 @@
++# Teacher settings, step 5: what a Late Pass does
++
++Box **b**: behind `LATE_PASS_CHOICES` (`functions/shared/teachingSettingsSwitch.mjs`), which is off. The owner's yes to build it: Q581 to Q583, 26 December 2026. Turning it on is its own question.
++
++**With the switch off, nothing changes:** whatever a class has stored, a pass reopens closed Classwork and Practice for 24 hours, the choices are neither drawn nor saved, and the build is byte for byte step 4's. Some server lines act whatever the switch says, and only on fields nothing writes while it is off: `opens`, `reopened` and `onTimeUntil` in a student's `latePass` marker.
++
++**With it on:** a class can choose what a pass does, for how long, and in which of the two sections. A class that chose nothing gives the same answer, window and record as today.
++
++Held by `tests/platform/latePassChoices.test.mjs` and the Late Pass tests that were there.
+diff --git a/docs/plans/switch-ledger/src/components/rewards/LatePassChoices.jsx.json b/docs/plans/switch-ledger/src/components/rewards/LatePassChoices.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f893f11355cbe9e5e1e47750cb2efd3f0f6b9314
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/rewards/LatePassChoices.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"210255dd319175bd","at":"+1,113 (added)","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json b/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
+index 5a2122f42ea7b748776615535f61af25a581b632..ef99c1351d9ae2a5e8afa54e13b3a03471a40cee 100644
+--- a/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
++++ b/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
+@@ -1,3 +1,8 @@
+ [
++{"key":"660a8ac095552c2b","at":"+146","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"b01e01e0dfb8812e","at":"+39,8","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"b97f1840427a490c","at":"+1","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"ce39cffd23a5fafe","at":"+31,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"d1009ba37bd3493b","at":"+114","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"e50be9515f4237c8","at":"+103","box":"a","what":"Q503, new teacher view only (classic is unchanged): no picture character on the heading or line; notes/new-view-names-and-buttons.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/rewards/UseLatePassDialog.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/UseLatePassDialog.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6843e3572a0ceda7dfedefeb119011ddb586a2eb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/rewards/UseLatePassDialog.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"43660621ec8090b6","at":"+106","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"558d82d166ba9504","at":"+126","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"66667085aaae0fbd","at":"+155,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"c410206f9fa816a4","at":"+103","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"ef58da1c45416eab","at":"+168","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LatePassAssignmentSwitch.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LatePassAssignmentSwitch.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..29bfad40f17aae33b41c7f451a679d5a85b1a55f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LatePassAssignmentSwitch.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fdfe8cf0555ca4c9","at":"+37,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5bfc5cce7872bd7c1d67ba102d7741196a2be8a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"50261bdb51d243b4","at":"+196","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"f8a9879b8b17ee41","at":"+508,3","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json b/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..72855b5859756f7be75499f44e7c713fbcace6ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"4e4197292370c9ac","at":"+33","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"c6d4a8b00b34ff01","at":"+73","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"cb22e9e76e03aa1e","at":"+37,11","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..290258229c2a93a1df865e4b7ce6546e9335e8bc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a45722514947dc62","at":"+200,2","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+index ae66e25dd687d2987114ffe226d16bb2f2607e7c..2e7ebc9f0e9df7cd4342c59578e98aa0aedf5e15 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+@@ -3,6 +3,7 @@
+ {"key":"43b390ddbce70226","at":"+118","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"48c295acbac579e3","at":"+108","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"5b917f8f0e1cdfc5","at":"+208","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"8d55c09b021b7fe4","at":"+46","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"920bca9ffa991cfd","at":"+218","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"dca708a0e26bc6e3","at":"+1,338 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"eb2e6d0670e358aa","at":"+105,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+diff --git a/docs/plans/switch-ledger/src/platform/student/teamsNextStepsModel.js.json b/docs/plans/switch-ledger/src/platform/student/teamsNextStepsModel.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a67dd3f126f747011975ce546179aece80a42e3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/teamsNextStepsModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1f49ea983302e978","at":"+191","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"2ce6ae7ffa732bff","at":"+116","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
++{"key":"8cc61068fe662b9c","at":"+194","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"}
++]
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 1167af768a0801792b6250b9a3231dfc7c2f9283..ad8aabe9c9398fc7b92a0a2ad157a91cba5839e6 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -878,7 +878,7 @@ const refuseEmptyLate = ({ decision, dispositions, ingestion, ...answer }) => {
+ async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission", teacherReview = null, reviewedOnRow = null }) {
+   const ingestion = await submissionIngestion();
+   const dispositions = await submissionDisposition();
+-  const { assignmentFinalCloseAt, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
++  const { assignmentFinalCloseAt, cutoffForSection, teacherHadWarmupOpenAt } = await import("./shared/sectionDeadline.mjs");
+   const solutions = await import("./shared/solutionsOpened.mjs");
+   const lateArrivals = await import("./shared/lateArrivals.mjs");
+   const reviewMyWork = require("./lib/reviewMyWork");
+@@ -999,7 +999,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+     // The individualized extra-time deadline is derived from the student's
+     // pinned profile (functions/shared/supportDeadline.mjs) — same answer the
+     // student's dashboard and the checkpoint finalizer give.
+-    const finalCloseAtMs = assignment ? assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }) : null;
++    const finalCloseAtMs = assignment
++      ? cutoffForSection({ finalCloseAtMs: assignmentFinalCloseAt(assignment, null, studentId, gradeData?.profile || null, { privateOverride }), privateOverride, role: activityRole })
++      : null;
+     // Whether this student had the solutions before this answer arrived
+     // (solutionsOpened.mjs), from the server's own records. A teacher's draft
+     // recovery is not a delivery: its time is the server's own save time. An
+diff --git a/functions/lib/latePassSteps.js b/functions/lib/latePassSteps.js
+index 6e45d76b3b29f8c35c95b3d07b140533654efbd3..e0ba9d165a578aaa6c4c4b8f12790bc673d6d816 100644
+--- a/functions/lib/latePassSteps.js
++++ b/functions/lib/latePassSteps.js
+@@ -66,8 +66,9 @@ function stepModules() {
+       import("../shared/myTeamsPassFacts.mjs"),
+       import("../shared/myTeamsGrades.mjs"),
+       import("../shared/classPoints.mjs"),
+-    ]).then(([store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points]) => ({
+-      store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points,
++      import("../shared/latePassChoices.mjs"),
++    ]).then(([store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points, choices]) => ({
++      store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points, choices,
+     })));
+   }
+   return modulesPromise;
+@@ -247,6 +248,7 @@ async function addLatePassSteps({
+     uses: m.store.latePassUsesAsFacts(uses),
+     policy: classFacts.policy,
+     nowMs: now,
++    windowMs: m.choices.latePassChoicesFor(classFacts.policy).hours * 3_600_000,
+   });
+   const limit = Math.min(usable.length, startable, m.steps.LATE_PASS_STEPS_MAX);
+   const steps = prospects.slice(0, limit).map((prospect) => {
+@@ -259,6 +261,7 @@ async function addLatePassSteps({
+       windowEndsWords: verdict.windowEndsWords,
+       windowCutShort: verdict.windowCutShort,
+       recoveryMayOpen: verdict.recoveryMayOpen,
++      ...(verdict.windowHours ? { windowHours: verdict.windowHours } : {}),
+     };
+   });
+   return m.steps.withLatePassSteps(withPasses, steps);
+diff --git a/functions/rewardsFunctions.js b/functions/rewardsFunctions.js
+index 57f549d6e379a3a4ef2e027d5d9094144dce9b2c..e5b5e535d631057ce7eb8bf3653ab9cc1c6f668d 100644
+--- a/functions/rewardsFunctions.js
++++ b/functions/rewardsFunctions.js
+@@ -668,6 +668,8 @@ exports.setLatePassClassPolicy = onCall(withCallerDistrict("setLatePassClassPoli
+       perWeek: data.perWeek,
+       // LP1 (owner 2026-12-18): uses on one assignment, 1 or 2. Left out: the stored value is kept.
+       ...(Object.prototype.hasOwnProperty.call(data, "perAssignment") ? { perAssignment: data.perAssignment } : {}),
++      // What a pass does, its hours and its sections (latePassChoices.mjs): kept when left out.
++      choices: Object.fromEntries(["does", "hours", "opens"].filter((key) => Object.prototype.hasOwnProperty.call(data, key)).map((key) => [key, data[key]])),
+       pricePoints: data.pricePoints ?? null,
+       teacher,
+     });
+diff --git a/functions/shared/latePass.mjs b/functions/shared/latePass.mjs
+index 32793e32bc131dc83b6775bac2d138b393edd02c..b12e7de9def325d9cafa99be2dd48073e7ac18d4 100644
+--- a/functions/shared/latePass.mjs
++++ b/functions/shared/latePass.mjs
+@@ -244,14 +244,15 @@ export const openLatePassUses = (uses = [], nowMs, { exceptAssignmentId = null }
+ /**
+  * The window a pass opens at `usedAtMs`, and the cutoff to store. The window
+  * is 24 hours, or ends when the pass itself expires (`passExpiresAtMs`, the
+- * end of the marking period) if that is sooner: review finding S9. The stored
++ * end of the marking period) if that is sooner: review finding S9. `windowMs`:
++ * the hours the class chose (latePassChoices.mjs). The stored
+  * cutoff is never earlier than the one the student already has, so a Late
+  * Pass can never shorten an attendance extension or a late window.
+  */
+-export const latePassWindow = ({ usedAtMs, currentFinalCloseAtMs = null, passExpiresAtMs = null } = {}) => {
++export const latePassWindow = ({ usedAtMs, currentFinalCloseAtMs = null, passExpiresAtMs = null, windowMs = LATE_PASS_WINDOW_MS } = {}) => {
+   const used = finite(usedAtMs);
+   if (used === null) throw new TypeError('A Late Pass window needs the moment it was used.');
+-  const fullEndsAtMs = used + LATE_PASS_WINDOW_MS;
++  const fullEndsAtMs = used + windowMs;
+   const expiry = finite(passExpiresAtMs);
+   const windowEndsAtMs = expiry === null ? fullEndsAtMs : Math.min(fullEndsAtMs, expiry);
+   const current = finite(currentFinalCloseAtMs);
+@@ -468,7 +469,7 @@ export const latePassExpiryInstant = (dateKey, timeZone = LATE_PASS_TIME_ZONE) =
+  * over-count. Pure.
+  */
+ const HOUR_MS = 60 * 60 * 1000;
+-export const latePassUsesPossible = ({ expiries = [], uses = [], policy = null, nowMs, timeZone = LATE_PASS_TIME_ZONE } = {}) => {
++export const latePassUsesPossible = ({ expiries = [], uses = [], policy = null, nowMs, timeZone = LATE_PASS_TIME_ZONE, windowMs = LATE_PASS_WINDOW_MS } = {}) => {
+   const start = finite(nowMs);
+   if (start === null) throw new TypeError('Late Pass uses possible needs the server clock.');
+   const rules = normalizeLatePassPolicy(policy);
+@@ -496,7 +497,7 @@ export const latePassUsesPossible = ({ expiries = [], uses = [], policy = null,
+       continue;
+     }
+     const end = left.shift();
+-    const { windowEndsAtMs } = latePassWindow({ usedAtMs: at, passExpiresAtMs: Number.isFinite(end) ? end : null });
++    const { windowEndsAtMs } = latePassWindow({ usedAtMs: at, passExpiresAtMs: Number.isFinite(end) ? end : null, windowMs });
+     planned.push({ usedAtMs: at, windowEndsAtMs, status: 'redeemed' });
+     count += 1;
+   }
+diff --git a/functions/shared/latePassChoices.mjs b/functions/shared/latePassChoices.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f5e39f96ab66847356d5b2bc235dfe08dce52309
+--- /dev/null
++++ b/functions/shared/latePassChoices.mjs
+@@ -0,0 +1,53 @@
++/*
++ * WHAT A CLASS'S LATE PASS DOES (docs/plans/teacher-settings-design.md, S9 to
++ * S11; teacher settings, step 5; the owner's T9 to T11, Q581 to Q583).
++ *
++ *   does    reopen       a closed lesson opens again (today)
++ *           fullCredit   late work on a lesson that is still open gets full credit
++ *           both         whichever the lesson needs
++ *   hours   24 (today), 48 or 72
++ *   opens   Classwork and Practice (today), or one of them
++ *
++ * NEVER A WARM-UP, AN EXIT TICKET OR A TEST, whatever is stored: the choice is
++ * only among those two sections (T11). Recovery and the retest are their
++ * second chance.
++ *
++ * Kept on the class's Late Pass settings (latePassClassPolicies), read when a
++ * pass is used, like the class's other Late Pass settings: a change reaches the
++ * next pass, never one already used.
++ *
++ * Pure: no Firebase, no clock.
++ */
++import { LATE_PASS_REOPENS, latePassTimeWords } from './latePass.mjs';
++import { latePassChoicesOn } from './teachingSettingsSwitch.mjs';
++
++export const LATE_PASS_DOES = Object.freeze({ REOPEN: 'reopen', FULL_CREDIT: 'fullCredit', BOTH: 'both' });
++export const LATE_PASS_HOURS = Object.freeze([24, 48, 72]);
++export const LATE_PASS_OPENS = Object.freeze({ BOTH: 'both', CLASSWORK: 'classwork', PRACTICE: 'practice' });
++export const LATE_PASS_TODAY = Object.freeze({ does: LATE_PASS_DOES.REOPEN, hours: 24, opens: LATE_PASS_OPENS.BOTH });
++
++const ALLOWED = Object.freeze({ does: Object.values(LATE_PASS_DOES), hours: LATE_PASS_HOURS, opens: Object.values(LATE_PASS_OPENS) });
++export const LATE_PASS_CHOICE_KEYS = Object.freeze(Object.keys(ALLOWED));
++export const latePassChoiceAllowed = (key, value) => ALLOWED[key]?.includes(value) === true;
++
++/** The class's choices; anything missing or not allowed is today's. Off: today's. */
++export const latePassChoicesFor = (stored = null) => (latePassChoicesOn()
++  ? Object.fromEntries(LATE_PASS_CHOICE_KEYS.map((key) => [key, latePassChoiceAllowed(key, stored?.[key]) ? stored[key] : LATE_PASS_TODAY[key]]))
++  : { ...LATE_PASS_TODAY });
++
++/** The sections a pass may open in this class. */
++export const latePassOpensRoles = ({ opens }) => LATE_PASS_REOPENS.filter((role) => opens === LATE_PASS_OPENS.BOTH || opens === role);
++export const latePassReopens = ({ does }) => does !== LATE_PASS_DOES.FULL_CREDIT;
++export const latePassGivesFullCredit = ({ does }) => does !== LATE_PASS_DOES.REOPEN;
++
++const NAMES = Object.freeze({ classwork: 'Classwork', practice: 'Practice' });
++export const latePassSectionNames = (roles) => roles.map((role) => NAMES[role]).filter(Boolean).join(' and ');
++
++/** What the student reads before a pass is spent on late work that is still open. */
++export const latePassFullCreditSentence = (roles, windowEndsAtMs) => `Full credit on ${latePassSectionNames(roles)}: the late work you did, and what you do by ${latePassTimeWords(windowEndsAtMs)}.`;
++
++export const LATE_PASS_CLOSED_FOR_GOOD = Object.freeze({
++  code: 'closed-not-reopened',
++  message: 'This is closed. In your class, a Late Pass gives full credit on late work that is still open.',
++});
++export const LATE_PASS_NOTHING_LOST = 'You lost no late points here, and nothing is left to do.';
+diff --git a/functions/shared/latePassStore.mjs b/functions/shared/latePassStore.mjs
+index 264ae71375d1452393d78e0d1b2fa23150270bf5..8db6be4887ec3272bd34993d7a74aba76ce4be00 100644
+--- a/functions/shared/latePassStore.mjs
++++ b/functions/shared/latePassStore.mjs
+@@ -53,7 +53,9 @@ import {
+ import {
+   LATE_PASS_FALLBACK_PERIOD_START,
+   LATE_PASS_FINISH,
++  LATE_PASS_INELIGIBLE,
+   LATE_PASS_MIN_WINDOW_MS,
++  LATE_PASS_REOPENS,
+   LATE_PASS_REWARD_CODE,
+   LATE_PASS_TIME_ZONE,
+   LATE_PASS_PER_ASSIGNMENT_MAX,
+@@ -64,6 +66,23 @@ import {
+   latePassTimeWords,
+   latePassWindow,
+ } from './latePass.mjs';
++import {
++  LATE_PASS_CHOICE_KEYS,
++  LATE_PASS_CLOSED_FOR_GOOD,
++  LATE_PASS_DOES,
++  LATE_PASS_NOTHING_LOST,
++  latePassChoiceAllowed,
++  latePassChoicesFor,
++  latePassFullCreditSentence,
++  latePassGivesFullCredit,
++  latePassOpensRoles,
++  latePassReopens,
++  latePassSectionNames,
++} from './latePassChoices.mjs';
++import { onTimeUntil } from './latePoints.mjs';
++import { lessonRulesFor } from './lessonRules.mjs';
++import { returnLatePoints } from './studentAssignmentOverrideStore.mjs';
++import { latePassChoicesOn, latePointsOn } from './teachingSettingsSwitch.mjs';
+ import {
+   OVERRIDE_CHANGE,
+   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
+@@ -79,6 +98,7 @@ import {
+ } from './studentAssignmentOverrides.mjs';
+ import { withStudentSupportDates } from './supportDeadline.mjs';
+ import {
++  creditAfterLate,
+   getQuestionCredit,
+   normalizeQuestionRecord,
+   resolveQuestionMaximumAttempts,
+@@ -105,6 +125,7 @@ export const LATE_PASS_USE_SCHEMA_VERSION = 1;
+ export const LATE_PASS_USE_STATUS = Object.freeze({ REDEEMED: 'redeemed', REVERSED: 'reversed' });
+ const RESTORED_PASS_MIN_DAYS = 7;
+ const DAY_MS = 86_400_000;
++const HOUR_MS = 3_600_000;
+ 
+ export class LatePassError extends Error {
+   constructor(code, message, detail = null) {
+@@ -313,10 +334,14 @@ export const pickLatePassToSpend = (usable = [], nowMs) => {
+   return pickGrantToSpend(longEnough, LATE_PASS_REWARD_CODE, nowMs) || pickGrantToSpend(usable, LATE_PASS_REWARD_CODE, nowMs);
+ };
+ 
++/** Late points stand on an answer here: a pass can still give them back, so the section is not finished with. */
++const hasLatePoints = (tracker, indices) => indices.some((index) => Boolean((tracker?.[String(index)] ?? tracker?.[index])?.latePoints));
++
+ /** What each question in the reopened sections has earned so far, for the record (keep-higher). */
+ const creditSnapshot = (tracker = {}, indices = []) => Object.fromEntries(indices.slice(0, 200).map((index) => {
+   const record = normalizeQuestionRecord(tracker?.[String(index)] ?? tracker?.[index]);
+-  return [String(index), Math.max(0, Math.min(100, Number(record.bestPartialCredit) || 0))];
++  const earned = Math.max(0, Math.min(100, Number(record.bestPartialCredit) || 0));
++  return [String(index), record.latePoints ? Math.round(creditAfterLate(earned / 100, record) * 100) : earned];
+ }));
+ 
+ 
+@@ -364,14 +389,19 @@ export const decideLatePassUse = ({
+   const tracker = gradeData?.gradesByAssignment?.[assignmentKey] || {};
+   // A Practice Pass already excused Practice: there is nothing to reopen there.
+   const practiceExcused = isActivePracticePassRedemption(practicePassRedemption);
++  // What a pass does in this class (latePassChoices.mjs): today's, unless it chose.
++  const choices = latePassChoicesFor(policy);
++  const chosenOn = latePassChoicesOn();
++  const chosenRoles = latePassOpensRoles(choices);
+   const sections = Object.entries(indicesByRole)
+-    .filter(([, indices]) => Array.isArray(indices) && indices.length)
++    .filter(([role, indices]) => Array.isArray(indices) && indices.length && (chosenRoles.includes(role) || !LATE_PASS_REOPENS.includes(role)))
+     .map(([role, indices]) => ({
+       role,
+       manuallyClosed: (facts.manuallyClosedRoles || []).includes(role),
+       complete: (role === 'practice' && practiceExcused)
+         || practiceGradedByTeacher(gradeData, assignmentKey, role, indices)
+-        || sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment, questions: runtimeQuestions, role, indices })),
++        || (sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment, questions: runtimeQuestions, role, indices }))
++          && !(chosenOn && hasLatePoints(tracker, indices))),
+     }));
+ 
+   const timeZone = LATE_PASS_TIME_ZONE;
+@@ -385,7 +415,14 @@ export const decideLatePassUse = ({
+   const periodStartKey = teamsCurrentPeriodStart(syncState, zonedDateKey(nowMs, timeZone))
+     || LATE_PASS_FALLBACK_PERIOD_START;
+ 
+-  const decision = evaluateLatePassEligibility({
++  // Late work on a lesson still open, where late points come off: what closed
++  // for this student is full credit, so that is the close the rules read.
++  const { untilMs: onTimeUntilMs } = onTimeUntil({ assignment, studentId: student, profile: gradeData.profile, privateOverride: existingOverride });
++  const closed = deadlines.finalCloseAtMs !== null && deadlines.finalCloseAtMs < nowMs;
++  const forFullCredit = chosenOn && !closed && latePassGivesFullCredit(choices) && latePointsOn()
++    && lessonRulesFor(assignment, text(gradeData.classId, 120)).latePointsEachDay > 0
++    && onTimeUntilMs !== null && onTimeUntilMs < nowMs;
++  let decision = evaluateLatePassEligibility({
+     assignedToClass: Boolean(facts.assignedToClass),
+     policy,
+     assignment,
+@@ -401,7 +438,7 @@ export const decideLatePassUse = ({
+       dueAtMs: deadlines.classDueAtMs, periodStartKey, timeZone,
+     }),
+     classDueAtMs: deadlines.classDueAtMs,
+-    finalCloseAtMs: deadlines.finalCloseAtMs,
++    finalCloseAtMs: forFullCredit ? onTimeUntilMs : deadlines.finalCloseAtMs,
+     solutionsViewed: solutionsViewed === true,
+     sections,
+     uses: useFacts,
+@@ -410,24 +447,40 @@ export const decideLatePassUse = ({
+     nowMs,
+     timeZone,
+   });
+-  const window = latePassWindow({ usedAtMs: nowMs, currentFinalCloseAtMs: deadlines.finalCloseAtMs, passExpiresAtMs });
++  if (chosenOn && closed && decision.eligible && !latePassReopens(choices)) {
++    decision = { ...decision, eligible: false, ...LATE_PASS_CLOSED_FOR_GOOD, reopens: [], staysClosed: [] };
++  }
++  if (forFullCredit && decision.code === LATE_PASS_INELIGIBLE.NOTHING_REOPENS) decision = { ...decision, message: LATE_PASS_NOTHING_LOST };
++  const window = latePassWindow({ usedAtMs: nowMs, currentFinalCloseAtMs: deadlines.finalCloseAtMs, passExpiresAtMs, windowMs: choices.hours * HOUR_MS });
++  const unopened = LATE_PASS_REOPENS.filter((role) => !chosenRoles.includes(role) && (indicesByRole[role] || []).length > 0);
++  const openSentence = () => (forFullCredit
++    ? latePassFullCreditSentence(decision.reopens, window.windowEndsAtMs)
++    : `${latePassSectionsSentence(decision)}${unopened.length ? ` ${latePassSectionNames(unopened)} stays closed.` : ''}`);
+   const answer = {
+     allowed: decision.eligible,
+     reason: decision.code,
+     message: decision.message,
+     reopens: decision.reopens,
+     staysClosed: decision.staysClosed,
+-    sentence: decision.eligible ? latePassSectionsSentence(decision) : null,
++    sentence: decision.eligible ? openSentence() : null,
+     windowEndsAt: decision.eligible ? new Date(window.windowEndsAtMs).toISOString() : null,
+     windowEndsWords: decision.eligible ? latePassTimeWords(window.windowEndsAtMs, timeZone) : null,
+     // The marking period ends first: the window is shorter than 24 hours (S9).
+     windowCutShort: decision.eligible && window.cutShort,
+     // Doing the Practice can unlock the Warm-Up or exit ticket's second try.
+-    recoveryMayOpen: decision.eligible && decision.reopens.includes('practice') && decision.staysClosed.length > 0,
++    recoveryMayOpen: decision.eligible && !forFullCredit && decision.reopens.includes('practice') && decision.staysClosed.length > 0,
+     passesHeld: usable.length,
++    ...(chosenOn && decision.eligible ? { windowHours: choices.hours, gives: forFullCredit ? LATE_PASS_DOES.FULL_CREDIT : LATE_PASS_DOES.REOPEN } : {}),
+   };
++  // What the student's record says of a pass used under a choice (studentAssignmentOverrides.mjs latePassMarkerFor).
++  const marker = decision.eligible && (forFullCredit || unopened.length) ? {
++    opens: forFullCredit ? decision.reopens : chosenRoles,
++    reopened: !forFullCredit,
++    onTimeUntil: new Date(window.windowEndsAtMs).toISOString(),
++    onTimeBefore: onTimeUntilMs === null ? null : new Date(onTimeUntilMs).toISOString(),
++  } : null;
+   return {
+-    decision, window, answer, chosen, usable, deadlines, indicesByRole, tracker,
++    decision, window, answer, chosen, usable, deadlines, indicesByRole, tracker, marker,
+   };
+ };
+ 
+@@ -523,7 +576,7 @@ export async function spendLatePass(db, {
+     const facts = assess({ assignment, classId }) || {};
+     const held = passesSnap.docs.map((entry) => ({ grantId: entry.id, ...entry.data() }));
+     const {
+-      decision, window, answer, chosen, deadlines, indicesByRole, tracker,
++      decision, window, answer, chosen, deadlines, indicesByRole, tracker, marker,
+     } = decideLatePassUse({
+       assignment,
+       gradeData,
+@@ -567,6 +620,7 @@ export async function spendLatePass(db, {
+         lateDueAt,
+         // What the Warm-Up and exit ticket keep (N3): the cutoff before the pass.
+         cutoffBefore: deadlines.finalCloseAtMs === null ? null : new Date(deadlines.finalCloseAtMs).toISOString(),
++        ...(marker ? { choices: marker } : {}),
+         reason: 'late-pass',
+       },
+       authorization,
+@@ -590,6 +644,7 @@ export async function spendLatePass(db, {
+       cutoffBefore: deadlines.finalCloseAtMs === null ? null : new Date(deadlines.finalCloseAtMs).toISOString(),
+       reopens: decision.reopens,
+       creditBefore: creditSnapshot(tracker, reopenedIndices),
++      ...(latePassChoicesOn() ? { gives: answer.gives } : {}),
+       markingPeriodId: text(assignment?.gradingPeriod?.id, 120) || null,
+       reversal: null,
+       previousUses: existing ? [...(Array.isArray(existing.previousUses) ? existing.previousUses : []), summarizeUse(existing)] : [],
+@@ -604,6 +659,8 @@ export async function spendLatePass(db, {
+     transaction.set(overrideRef, districtStamp(overrideRef, { ...overridePlan.record, updatedAt: stamp }, { stored: overrideSnap }));
+     transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), districtStamp(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp }));
+     applySharedWrites(transaction, assignmentRef, overridePlan.sharedWrites);
++    // Full credit is what a Late Pass is: what was done late in its sections gets its points back.
++    if (latePassChoicesOn()) returnLatePoints({ transaction, gradeRef, gradeData, assignmentId: assignmentKey, untilMs: nowMs, onlyIndices: reopenedIndices });
+     // Lazy expiry, as the Practice Pass does: passes past their end are recorded in the same commit.
+     grantsDueToExpire(held, nowMs).forEach((stale) => {
+       const expiry = planGrantTransition(stale, { to: REWARD_GRANT_STATUS.EXPIRED, at: grantExpiryTime(stale) }, nowMs);
+@@ -925,6 +982,10 @@ const wholeIn = (value, { min, max }, words) => {
+  * class that never stored one stores none: its document, and this answer,
+  * are exactly what they were before the setting existed (latePass.mjs reads
+  * no value as 1).
++ *
++ * `choices` (latePassChoices.mjs: `does`, `hours`, `opens`) work the same way:
++ * given, they are checked; left out, what the class stored is kept. Ignored
++ * while LATE_PASS_CHOICES is off.
+  */
+ export async function setLatePassClassPolicy(db, {
+   classId,
+@@ -932,6 +993,7 @@ export async function setLatePassClassPolicy(db, {
+   openAtOnce,
+   perWeek,
+   perAssignment = undefined,
++  choices = {},
+   pricePoints = null,
+   teacher = {},
+   nowMs = Date.now(),
+@@ -944,6 +1006,10 @@ export async function setLatePassClassPolicy(db, {
+   const perAssignmentGiven = perAssignment !== undefined;
+   const uses = perAssignmentGiven ? wholeIn(perAssignment, LATE_PASS_POLICY_LIMITS.perAssignment, 'Uses on one assignment') : null;
+   if (pricePoints !== null && pricePoints !== undefined) fail('invalid-argument', 'Late Passes are not sold for Class Points.');
++  const given = latePassChoicesOn() ? choices : {};
++  Object.entries(given).forEach(([key, value]) => {
++    if (!latePassChoiceAllowed(key, value)) fail('invalid-argument', 'That is not one of the Late Pass choices.');
++  });
+   const teacherEmail = text(teacher.email).toLowerCase();
+   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
+   const classRef = db.collection('classes').doc(cls);
+@@ -957,6 +1023,9 @@ export async function setLatePassClassPolicy(db, {
+     const keptUses = Number.isInteger(previous.perAssignment) && previous.perAssignment >= LATE_PASS_POLICY_LIMITS.perAssignment.min
+       && previous.perAssignment <= LATE_PASS_POLICY_LIMITS.perAssignment.max ? previous.perAssignment : null;
+     const perAssignmentSaved = perAssignmentGiven ? uses : keptUses;
++    const choicesSaved = Object.fromEntries(LATE_PASS_CHOICE_KEYS
++      .map((key) => [key, given[key] ?? previous[key]])
++      .filter(([key, value]) => latePassChoiceAllowed(key, value)));
+     const policy = {
+       schemaVersion: 1,
+       classId: cls,
+@@ -964,6 +1033,7 @@ export async function setLatePassClassPolicy(db, {
+       openAtOnce: open,
+       perWeek: week,
+       ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),
++      ...choicesSaved,
+       pricePoints: null,
+       revision: (Number(previous.revision) || 0) + 1,
+       updatedAt: new Date(nowMs).toISOString(),
+@@ -976,6 +1046,7 @@ export async function setLatePassClassPolicy(db, {
+         ...normalizeLatePassPolicy(policy),
+         revision: policy.revision,
+         ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),
++        ...choicesSaved,
+       },
+     };
+   });
+@@ -1016,7 +1087,7 @@ export const describeLatePassUseForTeacher = (use = {}, gradeData = null, nowMs
+   const workedInWindow = usedAtMs !== null && windowEndsAtMs !== null && records.some((record) => {
+     const at = toMs(record.lastAttemptAt);
+     return at !== null && at >= usedAtMs && at <= windowEndsAtMs;
+-  });
++  }) || (use.gives === LATE_PASS_DOES.FULL_CREDIT && afterCredits.some((credit, position) => credit > beforeCredits[position]));
+   const active = isActiveLatePassUse(use);
+   let state;
+   if (!active) state = LATE_PASS_USE_STATE.UNDONE;
+diff --git a/functions/shared/latePoints.mjs b/functions/shared/latePoints.mjs
+index 8fcde411267cfa6ebf6f511921098d6f6a7b5da1..388c2f039c279896ef835f8eebe509160f45c991 100644
+--- a/functions/shared/latePoints.mjs
++++ b/functions/shared/latePoints.mjs
+@@ -59,12 +59,24 @@ export const lateDaysBetween = (onTimeUntilMs, answeredAtMs, { counted = 'school
+ /** The share of its credit, in percent, an answer this many days late keeps. */
+ export const shareKept = ({ latePointsEachDay, lateLowestCredit }, days) => Math.max(lateLowestCredit, 100 - latePointsEachDay * days, 0);
+ 
++/**
++ * Where a Late Pass says how far its full credit goes (latePassChoices.mjs):
++ * to the end of its window in the sections it was used for, and as before it in
++ * the others. Any other extension counts to its own end.
++ */
++const latePassOnTimeUntil = ({ marker, role, extensionMs }) => {
++  if (!marker?.onTimeUntil || extensionMs === null || Date.parse(marker.lateDueAt) !== extensionMs) return extensionMs;
++  const until = Date.parse((marker.opens || []).includes(role) ? marker.onTimeUntil : marker.onTimeBefore);
++  return Number.isFinite(until) ? until : null;
++};
++
+ /** When this student was last on time, and when the lesson closes for them. */
+-export const onTimeUntil = ({ assignment, studentId, profile = null, privateOverride = undefined }) => {
++export const onTimeUntil = ({ assignment, studentId, profile = null, privateOverride = undefined, role = null }) => {
+   const view = profile ? withStudentSupportDates(assignment, studentId, profile) : assignment;
+   const override = resolveStudentOverride({ assignment: view, studentId, privateOverride });
+   const { dueAtMs, extensionFinalAtMs, finalCloseAtMs } = resolveStudentDeadlines({ assignment: view, override, timeZone: SUPPORT_DEADLINE_TIME_ZONE });
+-  return { untilMs: dueAtMs === null ? null : Math.max(dueAtMs, extensionFinalAtMs ?? dueAtMs), finalCloseAtMs };
++  const extended = latePassOnTimeUntil({ marker: privateOverride?.latePass, role, extensionMs: extensionFinalAtMs });
++  return { untilMs: dueAtMs === null ? null : Math.max(dueAtMs, extended ?? dueAtMs), finalCloseAtMs };
+ };
+ 
+ /**
+@@ -75,7 +87,7 @@ export const latePointsForAnswer = ({ assignment, role, classId, studentId, prof
+   if (!latePointsOn() || !LATE_POINTS_ROLES.includes(role)) return null;
+   const rules = lessonRulesFor(assignment, classId);
+   if (!rules.latePointsEachDay) return null;
+-  const { untilMs, finalCloseAtMs } = onTimeUntil({ assignment, studentId, profile, privateOverride });
++  const { untilMs, finalCloseAtMs } = onTimeUntil({ assignment, studentId, profile, privateOverride, role });
+   if (untilMs === null || (finalCloseAtMs !== null && answeredAtMs > finalCloseAtMs)) return null;
+   const days = lateDaysBetween(untilMs, answeredAtMs, { counted: rules.lateDaysCounted });
+   if (!days) return null;
+diff --git a/functions/shared/myTeamsLatePass.mjs b/functions/shared/myTeamsLatePass.mjs
+index d6591764ea7741d3d12b83569b7a1b9666f20d57..7ffb1417254cf02b0d4a57d2f8f654958a59c0c9 100644
+--- a/functions/shared/myTeamsLatePass.mjs
++++ b/functions/shared/myTeamsLatePass.mjs
+@@ -170,6 +170,7 @@ export const withLatePassSteps = (answer, steps = []) => {
+       windowEndsWords: text(step.windowEndsWords) || null,
+       windowCutShort: step.windowCutShort === true,
+       recoveryMayOpen: step.recoveryMayOpen === true,
++      ...(step.windowHours ? { windowHours: step.windowHours } : {}),
+     },
+   }));
+   const movesByKey = new Map((answer.moves || []).map((move) => [move.key, move]));
+diff --git a/functions/shared/myTeamsPassFacts.mjs b/functions/shared/myTeamsPassFacts.mjs
+index e397d3578bba6a98c683140953b920e8cd641a7b..f84d0be01bb4888e0f968ce62d9d6ebf38246acf 100644
+--- a/functions/shared/myTeamsPassFacts.mjs
++++ b/functions/shared/myTeamsPassFacts.mjs
+@@ -38,6 +38,7 @@
+ // in: it reads nothing.
+ 
+ import { latePassUsesPossible, LATE_PASS_REWARD_CODE } from './latePass.mjs';
++import { latePassChoicesFor } from './latePassChoices.mjs';
+ import { decideLatePassUse, latePassUsesAsFacts, latePassWindowOpen } from './latePassStore.mjs';
+ import { pickGrantToSpend } from './rewardGrants.mjs';
+ import {
+@@ -55,6 +56,8 @@ import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAss
+ import { normalizeQuestionRecord } from './attemptPolicy.mjs';
+ import { authorizeClassPointsActor } from './classPoints.mjs';
+ 
++const HOUR_MS = 3_600_000;
++
+ const text = (value) => String(value ?? '').trim();
+ const toMs = (value) => {
+   if (value === null || value === undefined || value === '') return null;
+@@ -88,6 +91,7 @@ export const passesCanUse = ({ grants = [], uses = [], redemptions = [], account
+     uses: latePassUsesAsFacts(uses),
+     policy,
+     nowMs,
++    windowMs: latePassChoicesFor(policy).hours * HOUR_MS,
+   });
+   const practiceHeld = list.filter((grant) => pickGrantToSpend([grant], PRACTICE_PASS_REWARD_CODE, nowMs)).length;
+   const balance = Number(account?.balance);
+diff --git a/functions/shared/rewardGrants.mjs b/functions/shared/rewardGrants.mjs
+index 70624b3a7396f66dcc354ef1906b0b40d65688d3..715120d65d306779a9708d0e3ae7d1ef2656ead0 100644
+--- a/functions/shared/rewardGrants.mjs
++++ b/functions/shared/rewardGrants.mjs
+@@ -133,11 +133,12 @@ export const REWARD_DEFINITIONS = Object.freeze({
+     teacherAwardable: true,
+     released: true,
+     redeemsAgainst: 'assignmentReopen',
+-    studentDescription: 'Reopens one closed assignment for 24 hours. Finish it and it counts as on time.',
+-    studentHowToUse: 'Pick a closed assignment. Its Classwork and Practice open for 24 hours. The Warm-Up and exit ticket stay closed, and their Recovery opens too.',
+-    teacherDescription: 'Reopens one closed assignment for this student for 24 hours, as an individual extension they start themselves.',
+-    gradeEffect: 'Work finished in the 24 hours counts as on time, at full credit. A grade only goes up. '
+-      + 'TEAMS, Google Classroom and Grade Transfer get the grade once the 24 hours end. '
++    studentDescription: globalThis.__LATE_PASS_CHOICES__ ? 'One more chance on one assignment. Finish it in time and it counts as on time.' : 'Reopens one closed assignment for 24 hours. Finish it and it counts as on time.',
++    studentHowToUse: globalThis.__LATE_PASS_CHOICES__ ? 'Pick an assignment. You see what the pass does, and until when, before you use it. The Warm-Up and exit ticket stay closed.' : 'Pick a closed assignment. Its Classwork and Practice open for 24 hours. The Warm-Up and exit ticket stay closed, and their Recovery opens too.',
++    teacherDescription: globalThis.__LATE_PASS_CHOICES__ ? 'One more chance on one assignment for this student, as the class settings say. They start it themselves.' : 'Reopens one closed assignment for this student for 24 hours, as an individual extension they start themselves.',
++    gradeEffect: (globalThis.__LATE_PASS_CHOICES__
++      ? 'Work finished while the pass runs counts as on time, at full credit. A grade only goes up. TEAMS, Google Classroom and Grade Transfer get the grade once it ends. '
++      : 'Work finished in the 24 hours counts as on time, at full credit. A grade only goes up. TEAMS, Google Classroom and Grade Transfer get the grade once the 24 hours end. ')
+       + 'Never on a quiz, a test or a Test Cycle; Warm-Ups and exit tickets do not reopen.',
+   }),
+   badge: Object.freeze({
+diff --git a/functions/shared/sectionDeadline.mjs b/functions/shared/sectionDeadline.mjs
+index 27ecfa4d91a153468db569ba32dda101c0bced1d..ba649b753ec0753b7267e025c2d35121246e294b 100644
+--- a/functions/shared/sectionDeadline.mjs
++++ b/functions/shared/sectionDeadline.mjs
+@@ -14,7 +14,7 @@
+ import { parseInstant, zonedDateKey } from './instructionalCalendar.mjs';
+ import { resolvePeriodWindow } from './classSchedule.mjs';
+ import { withStudentSupportDates } from './supportDeadline.mjs';
+-import { resolveStudentDeadlines, resolveStudentOverride } from './studentAssignmentOverrides.mjs';
++import { latePassLeavesClosed, resolveStudentDeadlines, resolveStudentOverride } from './studentAssignmentOverrides.mjs';
+ import { resolveSupportEntitlements } from './supportEntitlements.mjs';
+ import { planSupportEntry, resolveEffectiveSupportPlan } from './supportProfileModel.mjs';
+ 
+@@ -624,9 +624,19 @@ export const resolveAuthoritativeClose = ({
+ 
+   const manualCloseAtMs = manualSectionCloseAt({ assignment, activityRole: role, classId });
+   if (manualCloseAtMs) return { closesAtMs: manualCloseAtMs, reason: 'manual-section-close' };
+-  return { closesAtMs: assignmentCloseAtMs, reason: 'assignment-final-deadline' };
++  return {
++    closesAtMs: globalThis.__LATE_PASS_CHOICES__ === false ? assignmentCloseAtMs : cutoffForSection({ finalCloseAtMs: assignmentCloseAtMs, privateOverride, role }),
++    reason: 'assignment-final-deadline',
++  };
+ };
+ 
++/** The final cutoff for one section: a section a Late Pass left closed (latePassLeavesClosed) keeps the one before it. */
++export const cutoffForSection = ({ finalCloseAtMs, privateOverride = null, role } = {}) => (
++  latePassLeavesClosed(privateOverride?.latePass, privateOverride?.lateDueAt).includes(role)
++    ? cutoffWithoutLatePass({ finalCloseAtMs, privateOverride })
++    : finalCloseAtMs
++);
++
+ /**
+  * The student's final cutoff as the Warm-Up and exit ticket read it: when the
+  * cutoff in force is exactly the one a Late Pass set (the private record's
+diff --git a/functions/shared/studentAssignmentOverrideStore.mjs b/functions/shared/studentAssignmentOverrideStore.mjs
+index 1f5ad5d48e7926d957563f018c7860dfc901ce7a..3f0e7a13c30c0eaa7252554d0e9adcb427671579 100644
+--- a/functions/shared/studentAssignmentOverrideStore.mjs
++++ b/functions/shared/studentAssignmentOverrideStore.mjs
+@@ -117,9 +117,11 @@ const storageModeFrom = (snapshot) => resolveOverrideStorageMode(snapshot?.exist
+  * Time given after a late answer was marked: that answer was on time after
+  * all, so its late points come off, in the transaction that gives the time
+  * (latePoints.mjs latePointsCoveredBy). Writes nothing when it has none.
++ * `onlyIndices`: the questions a Late Pass was used for.
+  */
+-export const returnLatePoints = ({ transaction, gradeRef, gradeData, assignmentId, untilMs }) => {
++export const returnLatePoints = ({ transaction, gradeRef, gradeData, assignmentId, untilMs, onlyIndices = null }) => {
+   const args = latePointsCoveredBy(gradeData?.gradesByAssignment?.[assignmentId], untilMs)
++    .filter((index) => !onlyIndices || onlyIndices.map(String).includes(index))
+     .flatMap((index) => [new FieldPath('gradesByAssignment', assignmentId, index, 'latePoints'), FieldValue.delete()]);
+   if (args.length) transaction.update(gradeRef, ...args);
+ };
+diff --git a/functions/shared/studentAssignmentOverrides.mjs b/functions/shared/studentAssignmentOverrides.mjs
+index 09296e6405ad83ff2097965e55ef539708acdfb2..0ee36ec1c0aeb4f3a5cdec6c8339372c5636eb60 100644
+--- a/functions/shared/studentAssignmentOverrides.mjs
++++ b/functions/shared/studentAssignmentOverrides.mjs
+@@ -593,6 +593,12 @@ export const studentAssignmentView = (assignment, { studentId = null, privateOve
+   delete view.excusedStudentIds;
+   delete view.reopenedStudentIds;
+   if (entry) view.studentOverrides = { [id]: entry };
++  // A section their Late Pass did not open reads as closed, as the server has it.
++  if (globalThis.__LATE_PASS_CHOICES__ !== false) {
++    latePassLeavesClosed(privateOverride?.latePass, resolved?.lateDueAt).forEach((role) => {
++      view.sectionAccess = { ...view.sectionAccess, [role]: { defaultState: 'closed' } };
++    });
++  }
+   if (isObject(view.dol)) {
+     const dol = { ...view.dol };
+     delete dol.attemptGrantsByStudentId;
+@@ -712,15 +718,32 @@ export const overrideActorMarker = (value, fallback = 'teacher') => {
+  * ticket use `cutoffBefore`. A later change by the teacher that moves
+  * `lateDueAt` drops the marker, and the teacher's cutoff applies to every
+  * section as before.
++ *
++ * A pass used under the class's own choices (latePassChoices.mjs) also says
++ * which sections it was for (`opens`), whether it reopened a closed lesson, and
++ * how far full credit goes in those (`onTimeUntil`) and the others
++ * (`onTimeBefore`).
+  */
+ export const latePassMarkerFor = (marker, lateDueAt) => {
+   if (!isObject(marker)) return null;
+   const set = deadlineMs(marker.lateDueAt);
+   if (set === null || set !== deadlineMs(lateDueAt)) return null;
+   const before = deadlineMs(marker.cutoffBefore);
+-  return { lateDueAt: deadlineValue(marker.lateDueAt), cutoffBefore: before === null ? null : new Date(before).toISOString() };
++  return {
++    lateDueAt: deadlineValue(marker.lateDueAt),
++    cutoffBefore: before === null ? null : new Date(before).toISOString(),
++    ...(marker.onTimeUntil ? { opens: list(marker.opens).map(clean), reopened: marker.reopened === true, onTimeUntil: marker.onTimeUntil, onTimeBefore: marker.onTimeBefore ?? null } : {}),
++  };
+ };
+ 
++/**
++ * The sections a Late Pass left closed, because the class chose only one of
++ * Classwork and Practice (latePassChoices.mjs): `cutoff` is the close in force.
++ */
++export const latePassLeavesClosed = (marker, cutoff) => (marker?.reopened === true && deadlineMs(marker.lateDueAt) === deadlineMs(cutoff)
++  ? ['classwork', 'practice'].filter((role) => !list(marker.opens).includes(role))
++  : []);
++
+ export const buildStudentOverrideRecord = ({
+   studentId,
+   assignmentId,
+@@ -942,8 +965,11 @@ export const planStudentOverrideChange = ({
+     // A Late Pass records what it set; any other change keeps the record's
+     // marker only while lateDueAt is still what the pass set.
+     latePass: change.kind === OVERRIDE_CHANGE.LATE_PASS
+-      ? { lateDueAt: change.lateDueAt, cutoffBefore: change.cutoffBefore ?? null }
+-      : existingPrivate?.latePass,
++      ? { lateDueAt: change.lateDueAt, cutoffBefore: change.cutoffBefore ?? null, ...change.choices }
++      : change.kind === LATE_PASS_FINISHED_CHANGE && existingPrivate?.latePass?.onTimeUntil
++        // Ended early: full credit ends now, whenever the lesson closes.
++        ? { ...existingPrivate.latePass, lateDueAt: change.lateDueAt, onTimeUntil: iso(nowMs) }
++        : existingPrivate?.latePass,
+   });
+   return {
+     before,
+diff --git a/functions/shared/teachingSettingsSwitch.mjs b/functions/shared/teachingSettingsSwitch.mjs
+index 4c3c0351c28c086154a02f9e88e5a44e944645dd..31a77d1120f4f17d08269a84650058d6ec2ddd5c 100644
+--- a/functions/shared/teachingSettingsSwitch.mjs
++++ b/functions/shared/teachingSettingsSwitch.mjs
+@@ -43,3 +43,17 @@ export const lessonRulesOn = () => (globalThis.__LESSON_RULES__ ?? LESSON_RULES)
+  */
+ export const LATE_POINTS = false;
+ export const latePointsOn = () => (globalThis.__LATE_POINTS__ ?? LATE_POINTS) === true && lessonRulesOn();
++
++/*
++ * LATE_PASS_CHOICES (step 5; Q581 to Q583, 26 December 2026) lets a class
++ * choose what a Late Pass does, for how long, and in which sections
++ * (latePassChoices.mjs). OFF as shipped: whatever a class has stored, a pass
++ * reopens closed Classwork and Practice for 24 hours, and the choices are not
++ * drawn or saved. Full credit on late work also needs LATE_POINTS: with no
++ * points off, there is nothing to give back.
++ *
++ * IT IS NOT TURNED OFF AGAIN while a pass used under a choice is running: the
++ * student's screen would show a section open that the server keeps closed.
++ */
++export const LATE_PASS_CHOICES = false;
++export const latePassChoicesOn = () => (globalThis.__LATE_PASS_CHOICES__ ?? LATE_PASS_CHOICES) === true;
+diff --git a/src/components/rewards/LatePassChoices.jsx b/src/components/rewards/LatePassChoices.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..09d361073d4a9f5682dca6c2d29e2d40b63b497c
+--- /dev/null
++++ b/src/components/rewards/LatePassChoices.jsx
+@@ -0,0 +1,113 @@
++import React, { useEffect, useId, useRef, useState } from 'react';
++import { db } from '../../firebase.js';
++import {
++  LATE_PASS_DOES, LATE_PASS_HOURS, LATE_PASS_OPENS, LATE_PASS_TODAY, latePassChoicesFor,
++} from '../../../functions/shared/latePassChoices.mjs';
++import { normalizeLatePassPolicy } from '../../../functions/shared/latePass.mjs';
++import { loadLatePassClassPolicy, setLatePassClassPolicy } from '../../platform/rewards/rewardsClient.js';
++import { teacherRewardErrorMessage } from '../../platform/rewards/teacherRewardsModel.js';
++
++/*
++ * WHAT A LATE PASS DOES IN ONE CLASS (functions/shared/latePassChoices.mjs;
++ * teacher settings, step 5), under the class's other Late Pass settings. The
++ * server checks who may save and what. Loaded only while LATE_PASS_CHOICES is on.
++ */
++const FIELDS = [
++  {
++    key: 'does',
++    label: 'What a Late Pass does',
++    options: [
++      [LATE_PASS_DOES.REOPEN, 'Reopens closed work'],
++      [LATE_PASS_DOES.FULL_CREDIT, 'Gives full credit on late work that is still open'],
++      [LATE_PASS_DOES.BOTH, 'Both'],
++    ],
++    note: 'Full credit on late work matters in lessons where late days cost points.',
++  },
++  { key: 'hours', label: 'How long it lasts', options: LATE_PASS_HOURS.map((hours) => [hours, `${hours} hours`]), note: 'It ends sooner if the marking period does.' },
++  {
++    key: 'opens',
++    label: 'Sections it is for',
++    options: [[LATE_PASS_OPENS.BOTH, 'Classwork and Practice'], [LATE_PASS_OPENS.CLASSWORK, 'Classwork only'], [LATE_PASS_OPENS.PRACTICE, 'Practice only']],
++    note: 'Never a Warm-Up, an exit ticket or a Test. Recovery and the retest are their second chance.',
++  },
++];
++
++export default function LatePassChoices({ classId }) {
++  const id = useId();
++  const [saved, setSaved] = useState(null);
++  const [draft, setDraft] = useState(null);
++  const [failed, setFailed] = useState(false);
++  const [busy, setBusy] = useState(false);
++  const [feedback, setFeedback] = useState(null);
++  const inFlight = useRef(false);
++
++  useEffect(() => {
++    let live = true;
++    loadLatePassClassPolicy({ db, classId })
++      .then((stored) => {
++        if (!live) return;
++        setSaved(latePassChoicesFor(stored));
++        setDraft(latePassChoicesFor(stored));
++      })
++      .catch(() => { if (live) setFailed(true); });
++    return () => { live = false; };
++  }, [classId]);
++
++  if (failed) return <p className="rw-feedback rw-feedback--info" role="status">What a Late Pass does could not load. Check again in a minute.</p>;
++  if (!draft) return null;
++  const changed = FIELDS.some(({ key }) => draft[key] !== saved[key]);
++
++  const save = async () => {
++    if (inFlight.current || !changed) return;
++    inFlight.current = true;
++    setBusy(true);
++    setFeedback(null);
++    try {
++      // The other settings as they stand now: they may have been saved since this opened.
++      const { enabled, openAtOnce, perWeek } = normalizeLatePassPolicy(await loadLatePassClassPolicy({ db, classId }));
++      const result = await setLatePassClassPolicy({ classId, enabled, openAtOnce, perWeek: perWeek || 7, ...draft });
++      const next = latePassChoicesFor(result?.policy || draft);
++      setSaved(next);
++      setDraft(next);
++      setFeedback({ tone: 'ok', text: 'Saved. It applies to the next Late Pass a student uses. Passes already used do not change.' });
++    } catch (error) {
++      setFeedback({ tone: 'bad', text: teacherRewardErrorMessage(error) });
++    } finally {
++      inFlight.current = false;
++      setBusy(false);
++    }
++  };
++
++  return (
++    <section aria-labelledby={`${id}-heading`} className="rw-card" data-qa="late-pass-choices">
++      <h2 id={`${id}-heading`}>How Late Passes work in this class</h2>
++      <div className="rw-grid rw-grid--two" style={{ marginTop: 12 }}>
++        {FIELDS.map(({ key, label, options, note }) => (
++          <div key={key} className="rw-label" style={{ alignContent: 'start' }}>
++            <label htmlFor={`${id}-${key}`}>{label}</label>
++            <select
++              id={`${id}-${key}`}
++              className="rw-input"
++              value={draft[key]}
++              disabled={busy}
++              aria-describedby={`${id}-${key}-note`}
++              onChange={(event) => {
++                const value = key === 'hours' ? Number(event.target.value) : event.target.value;
++                setDraft((current) => ({ ...current, [key]: value }));
++                setFeedback(null);
++              }}
++            >
++              {options.map(([value, text]) => <option key={value} value={value}>{text}{value === LATE_PASS_TODAY[key] ? ' (default)' : ''}</option>)}
++            </select>
++            <span id={`${id}-${key}-note`} className="rw-muted" style={{ fontWeight: 400 }}>{note}</span>
++          </div>
++        ))}
++      </div>
++      <div className="rw-actions">
++        <button type="button" className="rw-button rw-button--small" disabled={busy || !changed} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
++        {changed && !busy && <span className="rw-muted">Not saved yet.</span>}
++      </div>
++      {feedback && <p className={`rw-feedback rw-feedback--${feedback.tone}`} role={feedback.tone === 'bad' ? 'alert' : 'status'} style={{ margin: 0 }}>{feedback.text}</p>}
++    </section>
++  );
++}
+diff --git a/src/components/rewards/LatePassClassSettings.jsx b/src/components/rewards/LatePassClassSettings.jsx
+index 6241e248edab42ab6aa3c55bb604d604e678a3b5..fc34c2ce29b02351d398124213040c7f4793a2b0 100644
+--- a/src/components/rewards/LatePassClassSettings.jsx
++++ b/src/components/rewards/LatePassClassSettings.jsx
+@@ -1,4 +1,4 @@
+-import React, { useEffect, useId, useRef, useState } from 'react';
++import React, { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
+ import { db } from '../../firebase.js';
+ import {
+   LATE_PASS_DEFAULT_POLICY,
+@@ -28,12 +28,22 @@ import './rewards.css';
+  * window already open is not touched.
+  */
+ 
++const LatePassChoices = globalThis.__LATE_PASS_CHOICES__ ? lazy(() => import('./LatePassChoices.jsx')) : null;
++
+ const OPEN_CHOICES = [1, 2, 3, 4];
+ const WEEK_CHOICES = [1, 2, 3, 4, 5, 6, 7];
+ const PER_ASSIGNMENT_CHOICES = Array.from({ length: LATE_PASS_PER_ASSIGNMENT_MAX }, (_, index) => index + 1);
+ 
+ // `onSaved(policy)`: told what the server saved, for a list on the same page that depends on it.
+ export default function LatePassClassSettings({ classId, className = '', onSaved = null }) {
++  if (globalThis.__LATE_PASS_CHOICES__) {
++    return (
++      <>
++        <SettingsBody key={classId || 'no-class'} classId={classId} className={className} onSaved={onSaved} />
++        {classId && <Suspense fallback={null}><LatePassChoices key={classId} classId={classId} /></Suspense>}
++      </>
++    );
++  }
+   return <SettingsBody key={classId || 'no-class'} classId={classId} className={className} onSaved={onSaved} />;
+ }
+ 
+@@ -101,7 +111,7 @@ function SettingsBody({ classId, className, onSaved }) {
+   return (
+     <section aria-labelledby={`${formId}-heading`} className="rw-card" data-qa="late-pass-class-settings">
+       <h2 id={`${formId}-heading`}><span className="mm-classic-only">⏰ </span>Late Passes{className ? ` — ${className}` : ''}</h2>
+-      <p className="rw-text">A Late Pass reopens one closed assignment for 24 hours. Never a quiz or test. Not sold for Class Points: passes come from you.</p>
++      <p className="rw-text">{globalThis.__LATE_PASS_CHOICES__ ? 'A Late Pass is one more chance on one assignment. Never a quiz or test. Not sold for Class Points: passes come from you.' : 'A Late Pass reopens one closed assignment for 24 hours. Never a quiz or test. Not sold for Class Points: passes come from you.'}</p>
+       {status === 'loading' && <p className="rw-muted" role="status">Loading…</p>}
+       {status === 'error' && <p className="rw-feedback rw-feedback--info" role="status">The Late Pass settings could not load. Check again in a minute.</p>}
+       {status === 'ready' && (
+@@ -133,7 +143,7 @@ function SettingsBody({ classId, className, onSaved }) {
+               <select id={`${formId}-per-assignment`} className="rw-input" data-late-pass-per-assignment="" value={draftPerAssignment} disabled={busy || !draft.enabled} onChange={(event) => { setDraftPerAssignment(Number(event.target.value)); setFeedback(null); }}>
+                 {PER_ASSIGNMENT_CHOICES.map((value) => <option key={value} value={value}>{value}{value === LATE_PASS_PER_ASSIGNMENT_DEFAULT ? ' (default)' : ''}</option>)}
+               </select>
+-              <span className="rw-muted" style={{ fontWeight: 400 }}>With 2, a student can reopen the same work once more after its 24 hours end. Each use counts toward the week.</span>
++              <span className="rw-muted" style={{ fontWeight: 400 }}>{globalThis.__LATE_PASS_CHOICES__ ? 'With 2, a student can use a second pass on the same work after the first one ends. Each use counts toward the week.' : 'With 2, a student can reopen the same work once more after its 24 hours end. Each use counts toward the week.'}</span>
+             </div>
+           </div>
+           <div className="rw-actions" style={{ marginTop: 0 }}>
+diff --git a/src/components/student/rewards/UseLatePassDialog.jsx b/src/components/student/rewards/UseLatePassDialog.jsx
+index 7f45c3d9f536457b400847d4a974f8fc939daea8..781aa8790f82421c30035198fb61b29b08787d73 100644
+--- a/src/components/student/rewards/UseLatePassDialog.jsx
++++ b/src/components/student/rewards/UseLatePassDialog.jsx
+@@ -100,10 +100,10 @@ export default function UseLatePassDialog({
+           <p id="use-late-pass-description" className="rw-text">{LATE_PASS.studentDescription}</p>
+           <p className="rw-muted" data-late-pass-lock-note="">{LATE_PASS_LOCK_NOTE}</p>
+           {candidates.length === 0 ? (
+-            <p className="rw-feedback rw-feedback--info" role="status">You have no closed work a Late Pass can reopen right now.</p>
++            <p className="rw-feedback rw-feedback--info" role="status">{globalThis.__LATE_PASS_CHOICES__ ? 'You have no work a Late Pass can help with right now.' : 'You have no closed work a Late Pass can reopen right now.'}</p>
+           ) : (
+             <fieldset style={{ border: 0, padding: 0, margin: '14px 0 0' }}>
+-              <legend className="rw-row__title" style={{ marginBottom: 8 }}>Closed work you can reopen</legend>
++              <legend className="rw-row__title" style={{ marginBottom: 8 }}>{globalThis.__LATE_PASS_CHOICES__ ? 'Work you can use it on' : 'Closed work you can reopen'}</legend>
+               <div style={{ display: 'grid', gap: 8 }}>
+                 {candidates.map((entry) => {
+                   const checked = entry.assignmentId === assignmentId;
+@@ -123,7 +123,7 @@ export default function UseLatePassDialog({
+           <details className="rw-disclosure">
+             <summary>Why isn&apos;t my assignment here?</summary>
+             <ul className="rw-steps rw-muted">
+-              <li>It is still open. Finish it by its due date.</li>
++              <li>{globalThis.__LATE_PASS_CHOICES__ ? 'It is still open, and nothing is late yet. Finish it by its due date.' : 'It is still open. Finish it by its due date.'}</li>
+               <li>It is a quiz or a test. Use the retest instead.</li>
+               <li>You already used a Late Pass on it, or your teacher turned Late Passes off for it.</li>
+               <li>You saw its solutions, or practiced on it after it closed. {LATE_PASS_OFFER.askTeacher}</li>
+@@ -152,7 +152,9 @@ export default function UseLatePassDialog({
+       {step === 'confirm' && chosen && answer && (
+         <>
+           <h2 id="use-late-pass-title" ref={headingRef} tabIndex={-1}>
+-            {answer.allowed ? `Reopen ${chosen.title} until ${answer.windowEndsWords}?` : `${chosen.title} can't take a Late Pass`}
++            {globalThis.__LATE_PASS_CHOICES__ && answer.allowed && answer.gives === 'fullCredit'
++              ? `Full credit on ${chosen.title} until ${answer.windowEndsWords}?`
++              : answer.allowed ? `Reopen ${chosen.title} until ${answer.windowEndsWords}?` : `${chosen.title} can't take a Late Pass`}
+           </h2>
+           <div id="use-late-pass-description">
+             {answer.allowed ? (
+@@ -163,7 +165,7 @@ export default function UseLatePassDialog({
+                   {answer.recoveryMayOpen && <li>Doing the Practice can unlock their Recovery.</li>}
+                   <li>
+                     Finish by {answer.windowEndsWords} and it counts as on time.
+-                    {answer.windowCutShort ? ' That is less than 24 hours: your Late Passes end with the marking period.' : ''}
++                    {answer.windowCutShort ? (globalThis.__LATE_PASS_CHOICES__ ? ` That is less than ${answer.windowHours || 24} hours: your Late Passes end with the marking period.` : ' That is less than 24 hours: your Late Passes end with the marking period.') : ''}
+                   </li>
+                   <li>What you already did is kept. Your grade can only go up.</li>
+                 </ul>
+diff --git a/src/components/teacher/LatePassAssignmentSwitch.jsx b/src/components/teacher/LatePassAssignmentSwitch.jsx
+index 6b978e7959ab4f56d1def3fcb6e581ba0f6adf27..368115896b58bd40ee10a8fd925935091792df33 100644
+--- a/src/components/teacher/LatePassAssignmentSwitch.jsx
++++ b/src/components/teacher/LatePassAssignmentSwitch.jsx
+@@ -34,8 +34,9 @@ export default function LatePassAssignmentSwitch({ applies, choice, onChange, fi
+             {OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+           </select>
+           <p style={{ margin: '10px 0 0', ...muted }}>
+-            A Late Pass reopens Classwork and Practice for one student for 24 hours. The Warm-Up and exit ticket stay closed.
+-            Make-ups are off unless you choose &ldquo;even as a make-up&rdquo;. Turning this off does not undo a pass already used.
++            {globalThis.__LATE_PASS_CHOICES__
++              ? 'A Late Pass gives one student more time on Classwork and Practice, as the class settings say. The Warm-Up and exit ticket stay closed. Make-ups are off unless you choose “even as a make-up”. Turning this off does not undo a pass already used.'
++              : 'A Late Pass reopens Classwork and Practice for one student for 24 hours. The Warm-Up and exit ticket stay closed. Make-ups are off unless you choose “even as a make-up”. Turning this off does not undo a pass already used.'}
+           </p>
+         </>
+       ) : (
+diff --git a/src/components/teacher/rewards/StudentRewardsPanel.jsx b/src/components/teacher/rewards/StudentRewardsPanel.jsx
+index 48b517aa7092daf3b2cfde4c19beb89df11e6394..5d4e067e922d7ef4ff33dc26b2cc08130d5719e1 100644
+--- a/src/components/teacher/rewards/StudentRewardsPanel.jsx
++++ b/src/components/teacher/rewards/StudentRewardsPanel.jsx
+@@ -193,7 +193,7 @@ function GiveRewardForm({ studentId, classId, onDone }) {
+         )}
+       </div>
+       {rewardCode === 'latePass' && (
+-        <p className="rw-muted" style={{ margin: 0 }}>Reopens one closed assignment for 24 hours, when the student chooses. Never a quiz or test.</p>
++        <p className="rw-muted" style={{ margin: 0 }}>{globalThis.__LATE_PASS_CHOICES__ ? 'One more chance on one assignment, as the class settings say, when the student chooses. Never a quiz or test.' : 'Reopens one closed assignment for 24 hours, when the student chooses. Never a quiz or test.'}</p>
+       )}
+       <label className="rw-label">Why (optional — the student sees this)
+         <input className="rw-input" value={note} maxLength={140} placeholder="Helped a classmate all period" onChange={change(setNote)} disabled={busy} />
+@@ -505,9 +505,9 @@ export default function StudentRewardsPanel({ studentId, classId, studentName =
+               <li className="rw-row" style={{ display: 'block' }}>
+                 <div className="rw-row__title">Fixing a mistake</div>
+                 <div className="rw-muted">
+-                  Take back an unused reward, or undo a Practice Pass use (Practice becomes required again and the pass or points go back to the student).
+-                  Undoing a Late Pass use gives the pass back; the 24 hours are not cut short and work done in them still counts.
+-                  Nothing is deleted: the history keeps what happened, who changed it and why. Live Challenge Class Points are awarded by rule and cannot be taken back here; teacher Class Points awards are reversed from Class Points Activity in Live Classroom.
++                  {globalThis.__LATE_PASS_CHOICES__
++                    ? "Take back an unused reward, or undo a Practice Pass use (Practice becomes required again and the pass or points go back to the student). Undoing a Late Pass use gives the pass back; its time is not cut short, and work done in it still counts. Nothing is deleted: the history keeps what happened, who changed it and why. Live Challenge Class Points are awarded by rule and cannot be taken back here; teacher Class Points awards are reversed from Class Points Activity in Live Classroom."
++                    : "Take back an unused reward, or undo a Practice Pass use (Practice becomes required again and the pass or points go back to the student). Undoing a Late Pass use gives the pass back; the 24 hours are not cut short and work done in them still counts. Nothing is deleted: the history keeps what happened, who changed it and why. Live Challenge Class Points are awarded by rule and cannot be taken back here; teacher Class Points awards are reversed from Class Points Activity in Live Classroom."}
+                 </div>
+               </li>
+             </ul>
+diff --git a/src/platform/rewards/latePassCandidates.js b/src/platform/rewards/latePassCandidates.js
+index 04e3e15e463b8eb5f54b62cdbce5a08ed8753128..ecd369b9913697e7d3f6b23f5a24774bce439019 100644
+--- a/src/platform/rewards/latePassCandidates.js
++++ b/src/platform/rewards/latePassCandidates.js
+@@ -30,9 +30,21 @@ export const latePassLooksPossible = ({ assignment, classId, classPeriod, nowVal
+   if (!(assignment.dueAt || assignment.dueDate)) return false;
+   const roles = new Set(projectCurrentAssignmentContent(assignment).entries.map((entry) => entry.logicalRole));
+   if (!roles.has('classwork') && !roles.has('practice')) return false;
++  if (globalThis.__LATE_PASS_CHOICES__) return true;
+   return getAssignmentLifecycle(assignment, nowValue, { studentId }).isClosed === true;
+ };
+ 
++/*
++ * With the class's own choices (latePassChoices.mjs): closed work where a pass
++ * reopens it, late work that is still open where a pass gives it full credit.
++ * The stored values as they are: a guess, like the rest of this list.
++ */
++const fitsClassChoices = ({ assignment, classId, nowValue, studentId, policy }) => {
++  const { isClosed, isLate } = getAssignmentLifecycle(assignment, nowValue, { studentId });
++  if (isClosed) return policy?.does !== 'fullCredit';
++  return isLate && ['fullCredit', 'both'].includes(policy?.does) && assignment.lessonRules?.byClassId?.[classId]?.rules?.latePointsEachDay > 0;
++};
++
+ const stands = (use) => clean(use?.status || 'redeemed') === 'redeemed';
+ 
+ /*
+@@ -58,6 +70,7 @@ export const latePassCandidates = ({
+   const usedAssignmentIds = new Set((Array.isArray(uses) ? uses : [])
+     .filter((use) => usedUp(use, perAssignment, nowValue))
+     .map((use) => clean(use.assignmentId)));
++  if (globalThis.__LATE_PASS_CHOICES__) assignments = (Array.isArray(assignments) ? assignments : []).filter((assignment) => fitsClassChoices({ assignment, classId, nowValue, studentId, policy }));
+   return (Array.isArray(assignments) ? assignments : [])
+     .filter((assignment) => latePassLooksPossible({ assignment, classId, classPeriod, nowValue, studentId, usedAssignmentIds }))
+     .map((assignment) => ({ assignmentId: assignment.id, title: assignment.title || 'MathMaster assignment', dueAt: assignment.dueAt || assignment.dueDate || null }))
+diff --git a/src/platform/rewards/teacherRewardsModel.js b/src/platform/rewards/teacherRewardsModel.js
+index 731f4f6febb3b70e9f07a5c6f3812a99a9e6a8a0..2ff2f2b28404835e9b956fdf61953ce541327a23 100644
+--- a/src/platform/rewards/teacherRewardsModel.js
++++ b/src/platform/rewards/teacherRewardsModel.js
+@@ -197,8 +197,8 @@ export const describeLatePassUses = (uses = [], nowMs = Date.now()) => (Array.is
+ export const latePassUndoExplanation = (use = {}) => [
+   `Undo the Late Pass on “${use.assignmentTitle || 'this assignment'}”? The student gets the pass back.`,
+   use.open
+-    ? `The assignment stays open for them until ${use.endsWords}, and work done in the 24 hours still counts.`
+-    : 'Work done in the 24 hours still counts. No grade changes.',
++    ? (globalThis.__LATE_PASS_CHOICES__ ? `The pass runs until ${use.endsWords}, and work done in that time still counts.` : `The assignment stays open for them until ${use.endsWords}, and work done in the 24 hours still counts.`)
++    : (globalThis.__LATE_PASS_CHOICES__ ? 'Work done with the pass still counts. No grade changes.' : 'Work done in the 24 hours still counts. No grade changes.'),
+ ].join(' ');
+ 
+ /** Teacher-facing words for a failed reward action. */
+diff --git a/src/platform/student/nextView/studentNextWork.js b/src/platform/student/nextView/studentNextWork.js
+index 149cd44061757714a0160aaec816b3ea6235712c..17a9867d169695187e04bd14e9d1224d6e020a3a 100644
+--- a/src/platform/student/nextView/studentNextWork.js
++++ b/src/platform/student/nextView/studentNextWork.js
+@@ -43,7 +43,7 @@ export const NEXT_TAB_LABEL = Object.freeze({
+ export const NEXT_TAB_EMPTY = Object.freeze({
+   [NEXT_TAB.TO_DO]: 'Nothing to do right now.',
+   [NEXT_TAB.UPCOMING]: 'Nothing is waiting to open.',
+-  [NEXT_TAB.CAN_REOPEN]: 'You have no closed work a Late Pass can reopen right now.',
++  [NEXT_TAB.CAN_REOPEN]: globalThis.__LATE_PASS_CHOICES__ ? 'You have no work a Late Pass can help with right now.' : 'You have no closed work a Late Pass can reopen right now.',
+   [NEXT_TAB.DONE]: 'Nothing is finished yet.',
+ });
+ 
+diff --git a/src/platform/student/teamsNextStepsModel.js b/src/platform/student/teamsNextStepsModel.js
+index a67df5a5f3370574ef08f24095565b8ecb223b6d..94371deaeefdd5d47fdcb82873161ceffd504772 100644
+--- a/src/platform/student/teamsNextStepsModel.js
++++ b/src/platform/student/teamsNextStepsModel.js
+@@ -113,6 +113,7 @@ const moveOf = (raw) => {
+       // The passes end before 24 hours are up: the window is that much shorter.
+       windowCutShort: raw.latePass?.windowCutShort === true,
+       recoveryMayOpen: raw.latePass?.recoveryMayOpen === true,
++      ...(globalThis.__LATE_PASS_CHOICES__ ? { windowHours: finite(raw.latePass?.windowHours) ?? 24 } : null),
+     } : null,
+   };
+ };
+@@ -187,10 +188,10 @@ const latePassStepView = (move, { now }) => {
+   const opens = reopens.map((role) => SECTION_NAMES[role]);
+   const notes = [
+     opens.length && windowCutShort && windowEndsWords
+-      ? `Reopens ${opens.join(' and ')} until ${windowEndsWords}. That is less than 24 hours: your Late Passes end with the marking period. Finish it and it counts as on time.`
++      ? `Reopens ${opens.join(' and ')} until ${windowEndsWords}. That is less than ${globalThis.__LATE_PASS_CHOICES__ ? move.latePass.windowHours : 24} hours: your Late Passes end with the marking period. Finish it and it counts as on time.`
+       : null,
+     opens.length && !(windowCutShort && windowEndsWords)
+-      ? `Reopens ${opens.join(' and ')} for 24 hours${windowEndsWords ? `, until ${windowEndsWords}` : ''}. Finish it and it counts as on time.`
++      ? `Reopens ${opens.join(' and ')} for ${globalThis.__LATE_PASS_CHOICES__ ? move.latePass.windowHours : 24} hours${windowEndsWords ? `, until ${windowEndsWords}` : ''}. Finish it and it counts as on time.`
+       : null,
+     recoveryMayOpen ? 'Doing the Practice can unlock its Recovery too.' : null,
+     passesHeld ? `You have ${passesHeld} Late ${passesHeld === 1 ? 'Pass' : 'Passes'}. Each one can be used once.` : null,
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 887ed83f504adcbc5cde2c4f8b7ca7ee2e81c56e..22e0b95c03d00d40bb85f642929068194a08108d 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -138,6 +138,7 @@ import { recoveryContextFor } from './recoveryFixture.js';
+ import { ingestStudentSubmissions as ingestLikeTheServer } from './fakeServer.js';
+ import { adminScreenHandlers, classroomCourseMappings } from './fakeAdminScreens.js';
+ import { OUTLOOK_NOTHING } from '../../../functions/shared/classTeamsOutlook.mjs';
++import { LATE_PASS_CLOSED_FOR_GOOD, latePassChoicesFor, latePassFullCreditSentence, latePassOpensRoles, latePassReopens } from '../../../functions/shared/latePassChoices.mjs';
+ import { LATE_PASS_STAYS_CLOSED, latePassSectionsSentence, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
+ import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
+ import { withLongGameForStudent, withLongGameOutlook } from '../../platform/fixtures/longGame.mjs';
+@@ -1556,7 +1557,7 @@ const handlers = {
+     const uses = documentsWhere('latePassUses', { classId: cls }).filter((use) => use.status !== 'reversed');
+     return { classId: cls, used: uses.length, finishedInTime: 0, open: uses.filter((use) => Date.parse(use.windowEndsAt || '') > Date.now()).length, students: new Set(uses.map((use) => use.studentId)).size };
+   },
+-  setLatePassClassPolicy: ({ classId, enabled, openAtOnce, perWeek } = {}) => {
++  setLatePassClassPolicy: ({ classId, enabled, openAtOnce, perWeek, does, hours, opens } = {}) => {
+     const cls = String(classId || '').trim();
+     if (!cls) throw rejection('invalid-argument', 'Choose a class.');
+     const classRecord = harnessStore.get(`classes/${cls}`) || null;
+@@ -1568,8 +1569,11 @@ const handlers = {
+     if (!Number.isInteger(open) || open < 1 || open > 4 || !Number.isInteger(week) || week < 1 || week > 7) throw rejection('invalid-argument', 'Choose the limits from the lists.');
+     const previous = harnessStore.get(`latePassClassPolicies/${cls}`) || {};
+     const policy = { schemaVersion: 1, classId: cls, enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: (Number(previous.revision) || 0) + 1, updatedAt: new Date().toISOString(), updatedByEmail: TEACHER_EMAIL };
++    // What a pass does (latePassChoices.mjs), kept when left out: only with its switch on (latePassChoicesJourneys.mjs).
++    const choices = globalThis.__LATE_PASS_CHOICES__ ? { does: does ?? previous.does, hours: hours ?? previous.hours, opens: opens ?? previous.opens } : {};
++    Object.assign(policy, choices);
+     harnessStore.set(`latePassClassPolicies/${cls}`, policy);
+-    return { outcome: 'saved', policy: { enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: policy.revision } };
++    return { outcome: 'saved', policy: { enabled, openAtOnce: open, perWeek: week, pricePoints: null, revision: policy.revision, ...choices } };
+   },
+   // The Late Pass, the student's side (functions/shared/latePassStore.mjs
+   // spendLatePass), for the "Use a Late Pass" step (latePassStepJourneys.mjs).
+@@ -1771,6 +1775,22 @@ const harnessStudentId = () => (typeof window !== 'undefined' ? window.__mmHarne
+ const availableLatePasses = (student) => harnessStore.paths('rewardGrants/')
+   .map((path) => ({ id: path.slice('rewardGrants/'.length), ...harnessStore.get(path) }))
+   .filter((grant) => grant.studentId === student && grant.rewardCode === 'latePass' && grant.status === 'available');
++// The same with the class's choices, in the server's own words (latePassChoicesJourneys.mjs).
++const latePassChoiceAnswer = ({ student, assignmentId, held, refuse }) => {
++  const assignment = { id: assignmentId, ...harnessStore.get(`assignments/${assignmentId}`) };
++  const gradeData = harnessStore.get(`grades/${student}`) || {};
++  const choices = latePassChoicesFor(harnessStore.get(`latePassClassPolicies/${gradeData.classId}`));
++  const closed = Date.parse(assignment.lateDueAt || assignment.dueAt) < Date.now();
++  if (closed && !latePassReopens(choices)) return refuse(LATE_PASS_CLOSED_FOR_GOOD.code, LATE_PASS_CLOSED_FOR_GOOD.message);
++  const reopens = latePassOpensRoles(choices);
++  const endsAt = Date.now() + choices.hours * 60 * 60 * 1000;
++  return {
++    outcome: 'checked', allowed: true, reason: null, message: null, reopens, staysClosed: closed ? [...LATE_PASS_STAYS_CLOSED] : [],
++    sentence: closed ? latePassSectionsSentence({ reopens, staysClosed: [...LATE_PASS_STAYS_CLOSED] }) : latePassFullCreditSentence(reopens, endsAt),
++    windowEndsAt: new Date(endsAt).toISOString(), windowEndsWords: latePassTimeWords(endsAt), windowCutShort: false, recoveryMayOpen: closed, passesHeld: held,
++    windowHours: choices.hours, gives: closed ? 'reopen' : 'fullCredit',
++  };
++};
+ const latePassAnswer = (assignmentId) => {
+   const student = harnessStudentId();
+   const held = availableLatePasses(student).length;
+@@ -1779,6 +1799,7 @@ const latePassAnswer = (assignmentId) => {
+   if (!harnessStore.get(`assignments/${assignmentId}`)) return refuse('not-assigned-to-class', 'This assignment is not in your class.');
+   if (open) return refuse('window-open', 'You have a Late Pass open already. Finish that one first.');
+   if (!held) return refuse('no-pass', 'You have no Late Passes left.');
++  if (globalThis.__LATE_PASS_CHOICES__) return latePassChoiceAnswer({ student, assignmentId, held, refuse });
+   const reopens = ['classwork', 'practice'];
+   const endsAt = Date.now() + 24 * 60 * 60 * 1000;
+   return {
+diff --git a/tests/browser/teacherWorkflow/latePassChoices.vite.config.mjs b/tests/browser/teacherWorkflow/latePassChoices.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5def074ace0e7b1342e476dd90bcd4e1b937c4c4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/latePassChoices.vite.config.mjs
+@@ -0,0 +1,17 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs) with teacher settings up to the
++ * Late Pass choices switched ON, for latePassChoicesJourneys.mjs. Test only: the app's own
++ * vite.config.js defines the switches from
++ * functions/shared/teachingSettingsSwitch.mjs, which stay false
++ * (tests/platform/latePassChoices.test.mjs).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/latePassChoices.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__TEACHING_SETTINGS__': 'true', 'globalThis.__LESSON_RULES__': 'true', 'globalThis.__LATE_POINTS__': 'true', 'globalThis.__LATE_PASS_CHOICES__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-late-pass-choices`,
++};
+diff --git a/tests/browser/teacherWorkflow/latePassChoicesJourneys.mjs b/tests/browser/teacherWorkflow/latePassChoicesJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4bf12935f5928ddd21f3bec5aea96492144372f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/latePassChoicesJourneys.mjs
+@@ -0,0 +1,105 @@
++// WHAT A CLASS'S LATE PASS DOES (teacher settings, step 5), SWITCHED ON.
++//
++//   npx vite --config tests/browser/teacherWorkflow/latePassChoices.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5296 node tests/browser/teacherWorkflow/latePassChoicesJourneys.mjs
++//
++//   (PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs; SHOTS=<dir> keeps the pictures.)
++//
++// On a laptop in light and a phone in dark: a teacher lets passes do both,
++// for 48 hours, on Practice only. A student with one pass then finds, in My
++// Rewards, late work that is still open and loses points, and reads what the
++// pass gives and until when before using it. The pass itself is decided and
++// tested in tests/platform/latePassChoices.test.mjs; the harness answers in
++// the server's words. Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5296';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const SCENARIO = 'd7=1&p3StartMin=20&p3EndMin=30&questions=real&server=1';
++const STUDENT = '910007';
++const findings = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) findings.push(label);
++};
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844, phone: true }]) {
++  const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height }, colorScheme: device.phone ? 'dark' : 'light', isMobile: Boolean(device.phone), hasTouch: Boolean(device.phone), deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await context.newPage();
++  page.setDefaultTimeout(60_000);
++  const say = (label) => `${device.name}: ${label}`;
++  page.on('pageerror', (error) => check(false, say('no page error'), error.message));
++  const shot = async (name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${device.name}-${name}.png`) }); };
++  const get = (at) => page.evaluate((where) => window.__mmHarnessStore.get(where), at);
++  const axe = async (where, selector) => {
++    if (!await page.evaluate(() => Boolean(window.axe))) await page.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
++    const found = await page.evaluate((at) => window.axe.run(at, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }).then((report) => report.violations.map((rule) => `${rule.id}: ${rule.nodes.map((node) => node.failureSummary).join('; ')}`)), selector);
++    check(!found.length, say(`${where}: axe finds nothing`), found.join(', '));
++    check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), say(`${where}: no sideways scroll`));
++  };
++  try {
++    // The teacher's choice.
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&${SCENARIO}`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
++    await page.getByText(/IN SESSION NOW/i).first().waitFor({ state: 'attached', timeout: 90_000 });
++    await page.locator('nav, aside').getByRole('button', { name: /Classes$/ }).first().click();
++    await page.getByRole('button', { name: /^Algebra II — Period 3/ }).first().click();
++    const card = page.locator('[data-qa="late-pass-choices"]');
++    await card.waitFor({ timeout: 90_000 });
++    await card.scrollIntoViewIfNeeded();
++    check(!/24 hours/.test(await page.locator('[data-qa="late-pass-class-settings"]').innerText()), say('the card above names no fixed hours'));
++    check(/Never a Warm-Up, an exit ticket or a Test\./.test(await card.innerText()), say('the choice says what a pass never opens'));
++    await card.getByLabel('What a Late Pass does').selectOption('both');
++    await card.getByLabel('How long it lasts').selectOption('48');
++    await card.getByLabel('Sections it is for').selectOption('practice');
++    await shot('choices');
++    await axe('the choices', '[data-qa="late-pass-choices"]');
++    await card.getByRole('button', { name: 'Save', exact: true }).click();
++    await card.getByText(/^Saved\./).waitFor();
++    const { does, hours, opens } = await get('latePassClassPolicies/c-alg2-p3');
++    check(does === 'both' && hours === 48 && opens === 'practice', say('and is saved for the class'), JSON.stringify([does, hours, opens]));
++
++    // A lesson two days late and open for two more, given with 10 points off a day; one pass.
++    await page.evaluate((student) => {
++      const day = (days, hour, minute) => { const at = new Date(Date.now()); at.setDate(at.getDate() + days); at.setHours(hour, minute, 0, 0); return at.toISOString(); };
++      const rules = { latePointsEachDay: 10, lateLowestCredit: 50, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, latePassSections: 'both' };
++      const store = window.__mmHarnessStore;
++      store.update('assignments/a-today', { releaseAt: day(-5, 9, 0), dueAt: day(-2, 23, 59), lateDueAt: day(2, 23, 59), lessonRules: { byClassId: { 'c-alg2-p3': { version: 1, givenAt: day(-5, 9, 0), rules } } } });
++      store.set('rewardGrants/lp-walk', { grantId: 'lp-walk', rewardCode: 'latePass', category: 'pass', studentId: student, classId: 'c-alg2-p3', status: 'available', awardedAt: day(-6, 9, 0), expiresAt: day(20, 9, 0), source: { type: 'program', id: 'walk' }, history: [] });
++    }, STUDENT);
++    const title = (await get('assignments/a-today')).title;
++
++    // The student, in My Rewards.
++    await page.goto(`${ORIGIN}/rewards?${SCENARIO}&as=student&studentId=${STUDENT}`, { timeout: 180_000 });
++    await page.getByRole('button', { name: /Use a Late Pass/ }).first().click({ timeout: 90_000 });
++    const dialog = page.getByRole('dialog');
++    await dialog.getByText('Work you can use it on').waitFor();
++    check(!/24 hours/.test(await dialog.innerText()), say('the dialog names no fixed hours'), await dialog.innerText());
++    await dialog.getByRole('radio', { name: new RegExp(title.replace(/[^\w ]/g, '.')) }).check();
++    await dialog.getByRole('button', { name: 'Next' }).click();
++    await dialog.getByRole('heading', { name: /^Full credit on .* until / }).waitFor();
++    check(/Full credit on Practice: the late work you did, and what you do by /.test(await dialog.innerText()), say('what the pass gives is said before it is used'), await dialog.innerText());
++    await shot('confirm');
++    await axe('the confirm step', '[role="dialog"]');
++    check((await get('rewardGrants/lp-walk')).status === 'available', say('nothing is spent by asking'));
++    await dialog.getByRole('button', { name: 'Use my Late Pass' }).click();
++    await dialog.getByText(/and it counts as on time\./).waitFor();
++    check((await get('rewardGrants/lp-walk')).status === 'redeemed', say('and it is used once the student says so'));
++    await shot('used');
++  } catch (error) {
++    await shot('stopped');
++    check(false, say('the walk finished'), error.message);
++  }
++  await context.close();
++}
++await browser.close();
++console.log(findings.length ? `${findings.length} finding(s)` : 'The class chooses what a Late Pass does, and the student reads it before using one.');
++process.exit(findings.length ? 1 : 0);
+diff --git a/tests/platform/latePassChoices.test.mjs b/tests/platform/latePassChoices.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9868c7934311f748438c11e5ad3c3c050fd4092e
+--- /dev/null
++++ b/tests/platform/latePassChoices.test.mjs
+@@ -0,0 +1,221 @@
++// WHAT A CLASS'S LATE PASS DOES (functions/shared/latePassChoices.mjs; teacher
++// settings, step 5): what it does, for how long, and in which sections.
++process.env.TZ = 'America/Chicago';
++import test, { afterEach, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++
++const SWITCHES = ['__LESSON_RULES__', '__LATE_POINTS__', '__LATE_PASS_CHOICES__'];
++const switchOn = () => SWITCHES.forEach((name) => { globalThis[name] = true; });
++switchOn();
++const { LATE_PASS_CHOICES } = await import('../../functions/shared/teachingSettingsSwitch.mjs');
++const choice = await import('../../functions/shared/latePassChoices.mjs');
++const { latePassUseId, setLatePassClassPolicy, spendLatePass, describeLatePassUseForTeacher } = await import('../../functions/shared/latePassStore.mjs');
++const { latePassUsesPossible } = await import('../../functions/shared/latePass.mjs');
++const { LATE_PASS_FINISHED_CHANGE, planStudentOverrideChange, studentAssignmentOverrideId, studentAssignmentView } = await import('../../functions/shared/studentAssignmentOverrides.mjs');
++const { cutoffForSection, resolveAuthoritativeClose } = await import('../../functions/shared/sectionDeadline.mjs');
++const { latePointsForAnswer } = await import('../../functions/shared/latePoints.mjs');
++const { TODAY_RULES } = await import('../../functions/shared/lessonRules.mjs');
++const { getSectionAccessState } = await import('../../src/assignmentLifecycle.js');
++const { latePassCandidates } = await import('../../src/platform/rewards/latePassCandidates.js');
++beforeEach(switchOn);
++afterEach(() => SWITCHES.forEach((name) => { delete globalThis[name]; }));
++
++const HOUR = 3_600_000;
++const NOW = Date.parse('2027-01-20T10:00:00-06:00'); // Wednesday
++const TEACHER = 'teacher@school.org';
++const iso = (ms) => new Date(ms).toISOString();
++// Due last Thursday. OPEN is late and still open until Friday; CLOSED shut on Tuesday.
++const lesson = (closes, extra = {}) => ({
++  schemaVersion: 5, title: 'Lesson 5.2', assignedClassIds: ['c1'], releaseAt: '2027-01-11', dueAt: '2027-01-14T23:59:00-06:00', lateDueAt: closes,
++  sections: ['warmup', 'classwork', 'practice', 'dol'].map((role) => ({ id: role, role, questions: [{ id: role, activityRole: role }] })),
++  questions: ['warmup', 'classwork', 'practice', 'dol'].map((activityRole) => ({ activityRole })),
++  lessonRules: { byClassId: { c1: { version: 1, givenAt: '2027-01-11T15:00:00.000Z', rules: { ...TODAY_RULES, latePointsEachDay: 10, lateLowestCredit: 50 } } } },
++  ...extra,
++});
++const OPEN = lesson('2027-01-22T23:59:00-06:00');
++const CLOSED = lesson('2027-01-19T23:59:00-06:00');
++const right = (more = {}) => ({ status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100, lastAttemptAt: '2027-01-19T16:00:00.000Z', ...more });
++const LATE = { days: 2, keeps: 80, floor: 0 };
++const assess = () => ({ assignedToClass: true, isAssessment: false, indicesByRole: { warmup: [0], classwork: [1], practice: [2], dol: [3] }, manuallyClosedRoles: [] });
++
++const sentinel = (value) => /Transform|Sentinel/.test(value?.constructor?.name || '');
++const plain = (value) => (value === null || typeof value !== 'object' ? value : sentinel(value) ? 'SERVER' : Array.isArray(value) ? value.map(plain) : Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, plain(entry)])));
++const memoryDb = (seed) => {
++  const store = new Map(Object.entries(seed).map(([path, data]) => [path, plain(data)]));
++  const snap = (path) => ({ id: path.split('/').pop(), exists: store.has(path), data: () => structuredClone(store.get(path)) });
++  const doc = (path) => ({ path, id: path.split('/').pop(), collection: (name) => collection(`${path}/${name}`), get: async () => snap(path) });
++  const collection = (base, filters = []) => ({ doc: (id) => doc(`${base}/${id}`), where: (field, _op, value) => collection(base, [...filters, [field, value]]), query: { base, filters } });
++  const find = ({ base, filters }) => ({ docs: [...store.keys()].filter((path) => path.startsWith(`${base}/`) && !path.slice(base.length + 1).includes('/')).map(snap).filter((entry) => filters.every(([field, value]) => entry.data()[field] === value)) });
++  const update = (path, args) => {
++    const next = structuredClone(store.get(path));
++    for (let index = 0; index < args.length; index += 2) {
++      const segments = args[index].segments;
++      const target = segments.slice(0, -1).reduce((at, key) => (at[key] ??= {}), next);
++      if (/Delete/.test(args[index + 1]?.constructor?.name)) delete target[segments.at(-1)];
++      else target[segments.at(-1)] = plain(args[index + 1]);
++    }
++    store.set(path, next);
++  };
++  return {
++    store,
++    collection,
++    runTransaction: async (run) => {
++      const writes = [];
++      const result = await run({ get: async (ref) => (ref.query ? find(ref.query) : snap(ref.path)), set: (ref, data) => writes.push(() => store.set(ref.path, plain(data))), update: (ref, ...args) => writes.push(() => update(ref.path, args)) });
++      writes.forEach((write) => write());
++      return result;
++    },
++  };
++};
++const world = ({ assignment, policy = null, tracker = {} }) => memoryDb({
++  'grades/s1': { classId: 'c1', assignedTeacherEmail: TEACHER, gradesByAssignment: { a1: tracker } },
++  'classes/c1': { teacherOfRecord: TEACHER, status: 'active' },
++  'assignments/a1': assignment,
++  'rewardGrants/lp1': { grantId: 'lp1', rewardCode: 'latePass', category: 'pass', studentId: 's1', classId: 'c1', status: 'available', expiresAt: '2027-03-13T05:59:59.999Z', awardedAt: '2027-01-07T15:00:00.000Z', history: [] },
++  ...(policy ? { 'latePassClassPolicies/c1': { enabled: true, ...policy } } : {}),
++});
++const spend = (db, options = {}) => spendLatePass(db, { studentId: 's1', assignmentId: 'a1', assess, nowMs: NOW, ...options });
++const overrideOf = (db) => db.store.get(`studentAssignmentOverrides/${studentAssignmentOverrideId('s1', 'a1')}`);
++const recordOf = (db, index) => db.store.get('grades/s1').gradesByAssignment.a1[index];
++const lostAt = (db, role, when, assignment = OPEN) => latePointsForAnswer({ assignment, role, classId: 'c1', studentId: 's1', profile: null, privateOverride: overrideOf(db), previous: null, answeredAtMs: when })?.days ?? 0;
++const refusedFor = (reason) => (error) => error.name === 'LatePassError' && error.detail?.reason === reason;
++
++test('OFF as shipped: a pass does what it does today, whatever the class stored', async () => {
++  assert.equal(LATE_PASS_CHOICES, false);
++  delete globalThis.__LATE_PASS_CHOICES__;
++  const stored = { does: 'both', hours: 72, opens: 'practice' };
++  assert.deepEqual(choice.latePassChoicesFor(stored), choice.LATE_PASS_TODAY);
++  await assert.rejects(spend(world({ assignment: OPEN, policy: stored })), refusedFor('still-open'));
++  const [withStored, without] = [world({ assignment: CLOSED, policy: stored }), world({ assignment: CLOSED })];
++  assert.deepEqual(await spend(withStored), await spend(without));
++  assert.deepEqual(overrideOf(withStored), overrideOf(without));
++  assert.deepEqual(Object.keys(overrideOf(without).latePass), ['lateDueAt', 'cutoffBefore']);
++  // Nothing is saved either.
++  const saved = await setLatePassClassPolicy(world({ assignment: OPEN }), { classId: 'c1', enabled: true, openAtOnce: 1, perWeek: 2, choices: { hours: 72 }, teacher: { email: TEACHER }, nowMs: NOW });
++  assert.ok(!('hours' in saved.policy));
++});
++
++test('ON, a class that chose nothing: the same answer, window and record as today', async () => {
++  const [on, off] = [world({ assignment: CLOSED }), world({ assignment: CLOSED })];
++  const { windowHours, gives, ...answer } = await spend(on);
++  assert.deepEqual([windowHours, gives], [24, 'reopen']);
++  delete globalThis.__LATE_PASS_CHOICES__;
++  const today = await spend(off);
++  delete answer.use.gives;
++  assert.deepEqual(answer, today);
++  assert.deepEqual(overrideOf(on), overrideOf(off));
++});
++
++test('full credit on late work still open: what was done late gets its points back, and work done in the window loses none', async () => {
++  const db = world({ assignment: OPEN, policy: { does: 'fullCredit' }, tracker: { 1: right({ latePoints: LATE }) } });
++  const check = await spend(db, { check: true });
++  assert.equal(check.sentence, 'Full credit on Classwork and Practice: the late work you did, and what you do by Thu 10:00 am.');
++  assert.deepEqual([check.allowed, check.gives, check.recoveryMayOpen], [true, 'fullCredit', false]);
++  assert.deepEqual(recordOf(db, 1).latePoints, LATE, 'asking changes nothing');
++  await spend(db);
++  assert.ok(!('latePoints' in recordOf(db, 1)));
++  // The lesson still closes on Friday; full credit ends with the 24 hours, and the count starts from there.
++  assert.equal(overrideOf(db).lateDueAt, iso(Date.parse(OPEN.lateDueAt)));
++  assert.equal(lostAt(db, 'practice', NOW + 23 * HOUR), 0);
++  assert.equal(lostAt(db, 'practice', NOW + 40 * HOUR), 1);
++  // The teacher reads it as worth something, though nothing new was answered.
++  const useDoc = db.store.get(`latePassUses/${latePassUseId({ studentId: 's1', classId: 'c1', assignmentId: 'a1' })}`);
++  assert.deepEqual(useDoc.creditBefore, { 1: 80, 2: 0 });
++  assert.equal(describeLatePassUseForTeacher(useDoc, db.store.get('grades/s1'), NOW + 30 * HOUR).afterPercent, 50);
++});
++
++test('one section only: the other keeps its late points and its own count', async () => {
++  const db = world({ assignment: OPEN, policy: { does: 'both', opens: 'practice' }, tracker: { 1: right({ latePoints: LATE }), 2: right({ latePoints: LATE }) } });
++  await spend(db);
++  assert.deepEqual(recordOf(db, 1).latePoints, LATE);
++  assert.ok(!('latePoints' in recordOf(db, 2)));
++  assert.equal(lostAt(db, 'practice', NOW + HOUR), 0);
++  assert.equal(lostAt(db, 'classwork', NOW + HOUR), 3, 'Friday, Tuesday, Wednesday');
++});
++
++test('reopening one section leaves the other closed, on the server and on the student’s screen', async () => {
++  const db = world({ assignment: CLOSED, policy: { opens: 'practice', hours: 48 } });
++  const answer = await spend(db);
++  assert.equal(answer.sentence, 'Practice opens. The Warm-Up and exit ticket stay closed. Classwork stays closed.');
++  assert.equal(answer.windowEndsAt, iso(NOW + 48 * HOUR));
++  const privateOverride = overrideOf(db);
++  const closes = (role) => resolveAuthoritativeClose({ assignment: CLOSED, activityRole: role, classId: 'c1', nowValue: NOW, studentId: 's1', privateOverride }).closesAtMs;
++  const [before, after] = [Date.parse(CLOSED.lateDueAt), NOW + 48 * HOUR];
++  assert.deepEqual(['classwork', 'practice'].map(closes), [before, after]);
++  assert.deepEqual(['classwork', 'practice'].map((role) => cutoffForSection({ finalCloseAtMs: after, privateOverride, role })), [before, after]);
++  const view = studentAssignmentView({ id: 'a1', ...CLOSED }, { studentId: 's1', privateOverride });
++  const open = (role) => getSectionAccessState({ assignment: view, activityRole: role, classId: 'c1', nowValue: NOW + HOUR, studentId: 's1' }).isOpen;
++  assert.deepEqual([open('classwork'), open('practice')], [false, true]);
++  // The teacher gives more time afterwards: that is for every section, as today.
++  const given = planStudentOverrideChange({ assignmentId: 'a1', assignment: CLOSED, studentId: 's1', existingPrivate: privateOverride, change: { kind: 'teacherExtension', lateDueAt: iso(NOW + 90 * HOUR) }, authorization: {}, nowMs: NOW }).record;
++  assert.ok(!('latePass' in given));
++});
++
++test('what the class chose is what it does: neither kind stands in for the other', async () => {
++  await assert.rejects(spend(world({ assignment: CLOSED, policy: { does: 'fullCredit' } })), refusedFor('closed-not-reopened'));
++  await assert.rejects(spend(world({ assignment: OPEN, policy: { does: 'reopen' } })), refusedFor('still-open'));
++  assert.equal((await spend(world({ assignment: CLOSED, policy: { does: 'both' } }))).gives, 'reopen');
++  assert.equal((await spend(world({ assignment: OPEN, policy: { does: 'both' } }))).gives, 'fullCredit');
++});
++
++test('no pass is spent on open work that lost nothing', async () => {
++  const policy = { does: 'both' };
++  await assert.rejects(spend(world({ assignment: lesson(OPEN.lateDueAt, { lessonRules: null }), policy })), refusedFor('still-open'), 'no points come off in this lesson');
++  await assert.rejects(spend(world({ assignment: lesson(OPEN.lateDueAt, { dueAt: '2027-01-21T23:59:00-06:00' }), policy })), refusedFor('still-open'), 'not late yet');
++  await assert.rejects(spend(world({ assignment: OPEN, policy, tracker: { 1: right(), 2: right() } })), (error) => refusedFor('nothing-reopens')(error) && error.message === choice.LATE_PASS_NOTHING_LOST);
++  globalThis.__LATE_POINTS__ = false;
++  await assert.rejects(spend(world({ assignment: OPEN, policy })), refusedFor('still-open'));
++});
++
++test('a closed lesson done late, all of it right: a pass still gives its points back', async () => {
++  const tracker = { 1: right({ latePoints: LATE }), 2: right() };
++  const db = world({ assignment: CLOSED, tracker });
++  assert.deepEqual((await spend(db)).reopens, ['classwork']);
++  assert.ok(!('latePoints' in recordOf(db, 1)));
++});
++
++test('never a Warm-Up, an exit ticket or a Test, whatever is stored', async () => {
++  assert.deepEqual(choice.latePassChoicesFor({ does: 'everything', hours: 999, opens: 'warmup' }), choice.LATE_PASS_TODAY);
++  for (const does of ['reopen', 'fullCredit', 'both']) {
++    for (const assignment of [OPEN, CLOSED]) {
++      const db = world({ assignment, policy: { does, opens: 'dol' } });
++      const reopens = await spend(db).then((answer) => answer.reopens, () => []);
++      assert.ok(reopens.every((role) => ['classwork', 'practice'].includes(role)));
++      await assert.rejects(spendLatePass(world({ assignment, policy: { does } }), { studentId: 's1', assignmentId: 'a1', nowMs: NOW, assess: () => ({ ...assess(), isAssessment: true }) }), refusedFor('test-assignment'));
++    }
++  }
++});
++
++test('ended early, full credit ends then, though the lesson stays open', async () => {
++  const db = world({ assignment: OPEN, policy: { does: 'fullCredit', hours: 72 } });
++  await spend(db);
++  const { record } = planStudentOverrideChange({ assignmentId: 'a1', assignment: OPEN, studentId: 's1', existingPrivate: overrideOf(db), change: { kind: LATE_PASS_FINISHED_CHANGE, lateDueAt: iso(Date.parse(OPEN.lateDueAt)) }, authorization: {}, nowMs: NOW + HOUR });
++  db.store.set(`studentAssignmentOverrides/${studentAssignmentOverrideId('s1', 'a1')}`, record);
++  assert.equal(lostAt(db, 'practice', NOW + 30 * HOUR), 1);
++});
++
++test('the class’s teacher saves the choices; one left out is kept; nothing else is taken', async () => {
++  const db = world({ assignment: OPEN });
++  const save = (choices, email = TEACHER) => setLatePassClassPolicy(db, { classId: 'c1', enabled: true, openAtOnce: 1, perWeek: 2, choices, teacher: { email }, nowMs: NOW });
++  await save({ does: 'both', hours: 48 });
++  const { policy } = await save({ opens: 'practice' });
++  assert.deepEqual([policy.does, policy.hours, policy.opens], ['both', 48, 'practice']);
++  await save({});
++  assert.equal(db.store.get('latePassClassPolicies/c1').hours, 48);
++  for (const bad of [{ hours: 12 }, { hours: '48' }, { does: 'all' }, { opens: 'warmup' }]) await assert.rejects(save(bad), /not one of the Late Pass choices/);
++  await assert.rejects(save({ hours: 72 }, 'other@school.org'), /teacher of record/);
++  assert.equal(db.store.get('latePassClassPolicies/c1').hours, 48);
++});
++
++test('longer passes fit fewer in the time left', () => {
++  const input = { expiries: [NOW + 100 * HOUR, NOW + 100 * HOUR, NOW + 100 * HOUR, NOW + 100 * HOUR], policy: { perWeek: 7 }, nowMs: NOW };
++  assert.equal(latePassUsesPossible(input), 4);
++  assert.equal(latePassUsesPossible({ ...input, windowMs: 72 * HOUR }), 2);
++});
++
++test('My Rewards lists late work that is open only where a pass gives it full credit', () => {
++  const list = (policy, assignment = OPEN) => latePassCandidates({ assignments: [{ id: 'a1', ...assignment }], classId: 'c1', nowValue: NOW, studentId: 's1', policy }).length;
++  assert.deepEqual([list(null), list({ does: 'both' }), list({ does: 'fullCredit' })], [0, 1, 1]);
++  assert.deepEqual([list(null, CLOSED), list({ does: 'both' }, CLOSED), list({ does: 'fullCredit' }, CLOSED)], [1, 1, 0]);
++  assert.equal(list({ does: 'both' }, lesson(OPEN.lateDueAt, { lessonRules: null })), 0);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 9a8d3d1c4a18193da31562583d557400836ec9d9..2d300666f2f78d4ecfb716435638887b2dbcc35d 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -17,7 +17,7 @@ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+-import { LATE_POINTS, LESSON_RULES } from './functions/shared/teachingSettingsSwitch.mjs'
++import { LATE_PASS_CHOICES, LATE_POINTS, LESSON_RULES } from './functions/shared/teachingSettingsSwitch.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+ 
+@@ -84,6 +84,7 @@ export default defineConfig(() => {
+       // The rules on a lesson, and points off for late days (the same module), both OFF as shipped: folded out.
+       'globalThis.__LESSON_RULES__': JSON.stringify(LESSON_RULES),
+       'globalThis.__LATE_POINTS__': JSON.stringify(LATE_POINTS),
++      'globalThis.__LATE_PASS_CHOICES__': JSON.stringify(LATE_PASS_CHOICES),
+       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.

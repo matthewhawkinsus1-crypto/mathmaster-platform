@@ -1,0 +1,58 @@
+diff --git a/firestore.rules b/firestore.rules
+index 4705fb03f930578097fd8eace69dc15f6424b649..d486aa63d1bdf86c19e67fdcd6c22202abbce14a 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -2548,11 +2548,11 @@ service cloud.firestore {
+     // here, above all a platform switch the server trusts
+     // (settings/serverGrading: how grade records are stored, whether step
+     // work is required), is the root administrator's alone (security review
+-    // 2026-11-28, R1).
++    // 2026-11-28, R1). A class's pacing, weekly Path goal and skill choices are
++    // saved through the server, by that class's teacher alone (Q587).
+     function teacherManagedSettingsDoc(docId) {
+       return docId in [
+-        'classSchedule', 'courseProfiles', 'gradingPeriods', 'assignmentFolders',
+-        'classPacing', 'weeklyPathGoals', 'skillOverrides'
++        'classSchedule', 'courseProfiles', 'gradingPeriods', 'assignmentFolders'
+       ];
+     }
+ 
+diff --git a/tests/platform/tenancyInventory.test.mjs b/tests/platform/tenancyInventory.test.mjs
+index eae3810a8b2c5882fd5f114b4c25e2813218695d..4ae2eb098fb8c3dcff9315cb14c3c1e4581e1776 100644
+--- a/tests/platform/tenancyInventory.test.mjs
++++ b/tests/platform/tenancyInventory.test.mjs
+@@ -180,7 +180,10 @@ test('the settings documents are split the way the rules and the server use them
+   const managed = /function teacherManagedSettingsDoc\(docId\)\s*\{\s*return docId in \[([^\]]*)\]/.exec(stripComments(RULES_TEXT));
+   assert.ok(managed, 'firestore.rules lists the settings documents a teacher manages');
+   const inRules = [...managed[1].matchAll(/'([A-Za-z]+)'/g)].map((match) => match[1]).sort();
+-  assert.deepEqual([...DISTRICT_SETTINGS_DOCS].sort(), inRules, 'the settings a teacher manages are the district\'s own');
++  // A class's own choices are the district's too, and the server alone saves them (Q587).
++  const savedByServer = ['classPacing', 'skillOverrides', 'weeklyPathGoals'];
++  assert.deepEqual(inRules.filter((name) => savedByServer.includes(name)), [], 'no browser writes a class\'s own choices');
++  assert.deepEqual([...DISTRICT_SETTINGS_DOCS].sort(), [...inRules, ...savedByServer].sort(), 'the settings a teacher manages are the district\'s own');
+   assert.deepEqual(DISTRICT_SETTINGS_DOCS.filter((name) => PLATFORM_SETTINGS_DOCS.includes(name)), []);
+ 
+   // Every settings document the server reads by a literal id is one or the other. Since the settings design's step 1
+diff --git a/tests/rules/securityReview20261128Rules.test.mjs b/tests/rules/securityReview20261128Rules.test.mjs
+index bb1dd4e21b630eeb035f7f0a6fc77f4c430378bd..01000794e8ba2390c732036b96bfc3bd5c602785 100644
+--- a/tests/rules/securityReview20261128Rules.test.mjs
++++ b/tests/rules/securityReview20261128Rules.test.mjs
+@@ -78,9 +78,15 @@ test('R1: teachers still write the shared documents their screens manage', async
+   await allowed('settings/courseProfiles', setDoc(doc(db, 'settings/courseProfiles'), { profiles: {} }));
+   await allowed('settings/gradingPeriods', setDoc(doc(db, 'settings/gradingPeriods'), { periods: [] }, { merge: true }));
+   await allowed('settings/assignmentFolders', setDoc(doc(db, 'settings/assignmentFolders'), { paths: [] }));
+-  await allowed('settings/classPacing', setDoc(doc(db, 'settings/classPacing'), { byClass: {} }));
+-  await allowed('settings/weeklyPathGoals', setDoc(doc(db, 'settings/weeklyPathGoals'), { byClass: {} }));
+-  await allowed('settings/skillOverrides', setDoc(doc(db, 'settings/skillOverrides'), { overrides: [] }));
++});
++
++test('Q587: no teacher\'s browser writes a class\'s pacing, weekly Path goal or skill choices; the server does', async () => {
++  for (const [who, db] of [['teacher A', teacherA()], ['teacher B', teacherB()]]) {
++    await refused(`${who} writing settings/classPacing`, setDoc(doc(db, 'settings/classPacing'), { byClass: {} }));
++    await refused(`${who} writing settings/weeklyPathGoals`, setDoc(doc(db, 'settings/weeklyPathGoals'), { byClass: {} }));
++    await refused(`${who} writing settings/skillOverrides`, setDoc(doc(db, 'settings/skillOverrides'), { overrides: [] }));
++  }
++  await allowed('a teacher reading settings/classPacing', getDoc(doc(teacherA(), 'settings/classPacing')));
+ });
+ 
+ test('R2: no browser writes a retention schedule, its own teacher included', async () => {
