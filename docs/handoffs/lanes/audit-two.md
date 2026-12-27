@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| Ruling, main `7205e19b49f0`: `newStudentViewSecureTest.mjs`, 2 of 193 red with ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f` | **Not the patch's.** The lane's jobs are in and its emulator suites are green: **my TAKE is met.** CI's own job on the merge must still be green |
 | **On the new main's order, after row 71:** question screen lane, row 70, DRAFT-SAVED-ONLY-WHEN-TYPED `ced062a11c09…`, tree `d9a3a09b335a` | **TAKE**, once the owner says yes and the lane's jobs are green. The matter I named is answered. Replaces `646d7d8bcc13` |
 | **Second, alone, on main `7205e19b49f0` and the patch below:** question screen lane, UNCHANGED-QUESTION-KEEPS-WORK `a228a77881dc…`, tree `321f75985c8e` | **TAKE**, once the lane's own suite and browser jobs are green on it |
 | **On the new main `7205e19b49f0`:** ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f…`, unchanged, tree `821bbb2bceac` | **My TAKE stands**, on the same terms |
@@ -346,6 +347,19 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 27 December, 04:10 UTC: ruling on one red step beside ANSWER-KEPT-FOR-ITS-QUESTION
+
+**COVERS** patch `721e2925d01f4f234087ebd741238d076a2e4ed8752be0ebca34d2f7a008aae4` on main `7205e19b49f0`, tree `821bbb2bceac`. The lane reports 131 of 132 browser steps green and both emulator suites green. I did not run those jobs.
+
+**RULING: the red is the check's own chance red, not the patch's. The condition on my TAKE is met.** No more runs of main alone are asked for.
+
+- **"Trying every way out is as many integrity events as today":** by the lane's six runs, main alone shows it in two of three, in either direction.
+- **"The saved words are today's":** it did not show in those six, so this half rests on reading. The words are the ten-second notice after Back, from `src/app/student/useStudentBrowserHistory.js` line 125. The check reads the page once in each view with no wait for that notice to go. Those lines are the same on this main as when the base alone was red on 25 December.
+- **The patch cannot reach either:** it changes the body of one handler in App, one prop of the assignment screen, and what QuestionEngine hands to that handler. The secure Test's screen passes no such handler.
+- **The mend is D5** `093d2450c456`, which waits for the notice to go. It is taken and is not in this main.
+
+A red in this step may be passed over for those two checks only. Any other red in it counts.
 
 ## 27 December, 01:10 UTC: DRAFT-SAVED-ONLY-WHEN-TYPED, row 70 (question screen lane)
 
