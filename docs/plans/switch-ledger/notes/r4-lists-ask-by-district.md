@@ -8,7 +8,7 @@ R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3.
 
 **Who sees it.** Nobody, if every record those lists read carries `district`. A record without it drops out of the list silently. So R4 needs readiness line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, read after a school day. From the day R4 goes on until the rules check districts, line 3 is read every school day. Rows 7 and 8 need their composite indexes (in `firestore.indexes.json` since #805) built first. The emulator does not check indexes. Row 8's "could not load" screens are built (below).
 
-**The first load.** Measured exactly (`npm run budget:exact`'s build, in bytes, gzip), on main `7205e19b4`, R4 (row 8's screens included) against R3: sign-in 137,460 → 137,511 (+51); the student's Home 666,185 → 666,414 (+229); the teacher's Home 784,711 → 784,946 (+235). All three stay within the baseline.
+**The first load.** Measured exactly (`npm run budget:exact`'s build, in bytes, gzip), on main `7205e19b4`, R4 (row 8's screens included) against R3: sign-in 137,460 → 137,511 (+51); the student's Home 666,185 → 666,414 (+229); the teacher's Home 784,711 → 784,946 (+235). All three stay within the baseline. The first cut, measured the same way (`npm run budget:exact`) against R3, found the sign-in and the student unchanged and the teacher's 803.3 → 803.4 KB gzip, within the baseline.
 
 **The browser journeys with both switches on (gap 15 of the terminal prompts).** Run on this tree, 2026-12-26 and 27: every student and teacher journey of `.github/workflows/student-teacher-journeys.yml`, and `npm run test:district-switches-browser:emulator` (new: the real app signed in on the emulators beside a made-up second district, under today's rules and under the district's rules enforced). What broke, and is mended here:
 - a refused mastery read (above, row 8's My Math Path): main's newer journey asked for main's line on a student's page;
@@ -54,3 +54,8 @@ A draft saved as a student logs out goes out after the sign-out, so with no dist
 - **Left as they are (for the owner):**
   - A class that really had no assignments shows the notice above its empty list.
   - When offline, My Math Path shows the offline sentence instead.
+- **As first cut, before the re-cut on main `7205e19b4`** (kept as the record of that cut):
+  - **Off:** the App chunk grew by 133 bytes raw (under 0.1 KB gzip).
+  - **First load, on (`npm run budget:exact`):** sign-in 133.7 KB, unchanged; student 691.1 → 691.3 KB; teacher 803.4 → 803.5 KB.
+  - **Tests and ledger:** 6 tests in `tests/platform/studentWorkLoadFailed.test.mjs`, ten mutations, each turning a test red; the 13 hunks were box (b).
+  - **Also left for the owner then, and no longer so:** a teacher viewing a student's My Math Path also read "tell your teacher" (the teacher's view now keeps the plain line, above); My Math Path's practice-history error showed the raw message, outside row 8 (on main it now goes through `studentErrorSentence`).
