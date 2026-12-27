@@ -76,15 +76,17 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 **Every command below starts with `. ~/mathmaster-flag/names.sh &&`.** If it says STOP, stop.
 
 ```
-. ~/mathmaster-flag/names.sh && git status --porcelain --untracked-files=no ; git rev-parse HEAD ; echo "$NEW"
+. ~/mathmaster-flag/names.sh && git status --porcelain --untracked-files=no && git fetch origin && git checkout main && git pull --ff-only origin main
+. ~/mathmaster-flag/names.sh && git rev-parse HEAD origin/main && echo "$NEW"
+. ~/mathmaster-flag/names.sh && git log --first-parent --reverse --format='%h %s' "$OLD..HEAD"
 . ~/mathmaster-flag/names.sh && node scripts/release-firebase.mjs --whats-live
 . ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-first.txt" ; grep -E '^[A-Z ]+ +(1|2|6|7|23|24)\.' "$NOTES/ready-first.txt"
 ```
 
-Expect: nothing from `status`; HEAD is `<SWITCH_COMMIT>`; Hosting `<R4_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 (both) READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
+Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_R4>`; Hosting `<R4_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 (both) READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
 
 ```
-. ~/mathmaster-flag/names.sh && git diff --stat "$OLD" "$NEW" -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json ; echo "looked"
+. ~/mathmaster-flag/names.sh && git diff --stat "$OLD" "$NEW" -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json package-lock.json functions/package-lock.json ; echo "looked"
 . ~/mathmaster-flag/names.sh && grep -c "NO_RECORD: 'no-record', ALL_LABELLED" scripts/lib/districtReadiness.mjs
 ```
 
