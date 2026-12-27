@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument } from '../../functions/shared/workspaceDraftSchema.mjs';
 import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
 import { recordAssignmentActivity } from '../../src/assignmentLifecycle.js';
@@ -179,6 +179,16 @@ expectClaimRequiredFindings({
   // on the whole call is refused first, in the same words (R5-PRE2, tests/platform/
   // callerWithoutDistrictWritesNothing.test.mjs). Nothing is written either way; what differs is the answer's shape.
   'ingestStudentSubmissions its own input, student of the class, unknown district': 'This account is not assigned to a district. Wrote nothing. Differs: answer, log, requests, touches.',
+});
+
+// RELEASE R7 (knownDistrictsFromRecords on): the cases of this file that break the rule in wrappedFunctionsProof.mjs.
+// Each is a scheduled job with THE DATABASE DOWN. Since R7 a job told no list reads its districts from the
+// district records first: that read fails, so the run fails there ("the list of districts could not be read;
+// nothing was done", logged) before any pass. The job fails with the same error as before, and writes nothing,
+// as before; what differs is where it stopped, so what it logged and which reads it reached.
+expectFromRecordsFindings({
+  'finalizeStudentResponseCheckpoints, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'publishTeamsSyncTargetsOnSchedule, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
 });
 
 test('gradingFunctions: the forty-three callables, wrapped, behave exactly as before', async () => {

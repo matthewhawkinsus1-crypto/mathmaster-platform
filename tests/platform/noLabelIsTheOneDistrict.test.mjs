@@ -87,6 +87,26 @@ test('claimRequired off: the district records are not read, and no label is the 
   } finally { restore(); }
 });
 
+test('knownDistrictsFromRecords on (release R7): one district known still holds; a second known, by its active record, refuses', async () => {
+  const { standInDistrictRecordProfilesForTest } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
+  const noProfiles = standInDistrictRecordProfilesForTest(async () => ({}));
+  try {
+    await withSwitches({ claimRequired: true, knownDistrictsFromRecords: true }, () => withActiveRecords([], async () => {
+      assert.equal(await asked(signedIn(undefined)), ONE);
+      assert.equal(await asked(signedIn('')), ONE);
+    }));
+    await withSwitches({ claimRequired: true, knownDistrictsFromRecords: true }, () => withActiveRecords([ONE], async () => {
+      assert.equal(await asked(signedIn(undefined)), ONE, 'the one district known from its own record as well is still one');
+    }));
+    await withSwitches({ claimRequired: true, knownDistrictsFromRecords: true }, () => withSecondDistrict(async () => {
+      assert.deepEqual(await asked(signedIn(undefined)), REFUSED);
+      assert.equal(await asked(signedIn(ONE)), ONE);
+    }));
+    assert.equal(await oneKnownDistrict.onlyKnownDistrict({ districtTenancy: () => ({ knownDistrictsFromRecords: true }) }).catch((error) => error.code), 'unavailable',
+      'the records unreadable (no stand-in, no database): "try again", never "one"');
+  } finally { noProfiles(); }
+});
+
 test('the two decisions themselves: what was handed in decides, and code under no wrapper is refused as before', async () => {
   await withSwitches({ claimRequired: true }, async () => {
     setOnlyKnownDistrict(null);

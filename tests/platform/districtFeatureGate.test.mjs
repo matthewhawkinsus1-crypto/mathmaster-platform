@@ -82,7 +82,7 @@ Module._load = loadModule;
 // which it loads only then, after the stand-in above is gone. Here it reads through this reader instead: it finds
 // no record, so the caller is the current district's (claimRequired is off), as for a record with no district. It is
 // the wrapper's read, outside the handler, so it is not counted in `touches`.
-const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRequest.js');
+const { standInAccountRecordReaderForTest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest } = functionsRequire('./lib/districtRequest.js');
 const accountRecordReads = [];
 const restoreAccountRecordReader = standInAccountRecordReaderForTest(async (place) => { accountRecordReads.push(place); return null; });
 test.after(() => restoreAccountRecordReader());
@@ -94,6 +94,15 @@ const { ASKED_OF_EVERYONE, recordsNamed, standInDistrictsReaderForTest } = funct
 const districtsAsked = [];
 const restoreDistrictsReader = standInDistrictsReaderForTest(async (places) => { districtsAsked.push(places); return places.map(() => undefined); });
 test.after(() => restoreDistrictsReader());
+// With knownDistrictsFromRecords on (release R7, as shipped; no switch is stood in for it here), the wrapper reads
+// the active district records before each wrapped request, and a scheduled job told no list takes its districts
+// from them. They are the wrapper's reads too, through firebase-admin, outside the handler: here they go through
+// these readers instead, counted on their own and not in `touches`. The records name the one current district as
+// active and valid, which is what R7's release requires first (the readiness report).
+const districtRecordReads = { count: 0 };
+const restoreRecordProfiles = standInDistrictRecordProfilesForTest(async () => { districtRecordReads.count += 1; return { [resolveDistrictProfile().id]: {} }; });
+const restoreRecordProblems = standInDistrictRecordProblemsForTest(async () => []);
+test.after(() => { restoreRecordProblems(); restoreRecordProfiles(); });
 
 const TEACHER = 'teacher@example.org';
 const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
@@ -269,6 +278,24 @@ test('a scheduled job behind a switch does nothing when it is off, and its work 
     const on = await outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() }));
     assert.ok(on.touches > 0, `${name} does its work for the current district`);
     assert.equal(on.error?.message, REACHED, name);
+  }
+  // What release R7 changed here, measured: a job told no list asks the district records which districts to run
+  // for BEFORE its pass, so before its feature switch is asked. With its switch off it still ends quietly and its
+  // own work touches nothing; the wrapper's read of the records is made all the same.
+  for (const { feature, name } of scheduled) {
+    districtRecordReads.count = 0;
+    const off = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() })));
+    assert.deepEqual([off.error, off.touches], [null, 0], name);
+    assert.ok(districtRecordReads.count >= 1, `${name}: as shipped (R7) the district records are read before the pass`);
+    // R7's undo (the switch stood in as off, by name): no read of the records at all, as before R7.
+    const restore = standInOver({ knownDistrictsFromRecords: false });
+    try {
+      districtRecordReads.count = 0;
+      const before = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() })));
+      assert.deepEqual([before.error, before.touches, districtRecordReads.count], [null, 0, 0], `${name}, with R7 off`);
+    } finally {
+      restore();
+    }
   }
 });
 
