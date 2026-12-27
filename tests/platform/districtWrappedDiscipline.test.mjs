@@ -10,7 +10,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, runAsShipped, standInR2SwitchesOff, standInSwitches, stateAfter, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, runAsShipped, standInR2SwitchesOff, standInSwitches, stateAfter, tableOf, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -45,6 +45,12 @@ const disciplineDb = () => documentDb({
   'disciplineIncidents/i2': incident({ type: 'dressCode', form: { state: 'pending' } }),
   [`disciplineSettings/${TEACHER}`]: { teacherName: 'Mr. Hawkins', principalEmail: 'principal@example.com' },
   'disciplineStatus/familyMessaging': { mode: 'on' },
+});
+
+// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
+// is logged; the job's own failure is the same.
+expectClaimRequiredFindings({
+  'submitDisciplineFormsOnSchedule, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
 });
 
 test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as before', async () => {

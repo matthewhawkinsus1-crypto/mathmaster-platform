@@ -6,8 +6,14 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import * as history from '../../functions/shared/studentAnswerHistory.mjs';
-import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const require = createRequire(import.meta.url);
 const store = require('../../functions/lib/studentAnswerHistoryStore.js');
@@ -143,7 +149,7 @@ const STAMPING_OFF = Object.freeze({ stampNewWrites: false });
 
 test('stamping off (as shipped before R1): the writer reads nothing and writes nothing, not even the switch', async () => {
   store.resetCaptureSwitchCache();
-  const restore = standInDistrictTenancyForTest(STAMPING_OFF);
+  const restore = standInOver(STAMPING_OFF);
   try {
     const db = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: true } });
     const outcome = await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() });
@@ -156,7 +162,7 @@ test('stamping off (as shipped before R1): the writer reads nothing and writes n
 
 test('stamping on, switch off: one read of the switch and no write', async () => {
   store.resetCaptureSwitchCache();
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
+  const restore = standInOver({ stampNewWrites: true });
   try {
     const db = fakeDb({ flag: { assignmentAnswerHistory: false } });
     assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() }), 'off');
@@ -166,7 +172,7 @@ test('stamping on, switch off: one read of the switch and no write', async () =>
 
 test('stamping and the switch on: the attempt is recorded with its district; the switch is read once a minute, and OFF takes effect within that minute', async () => {
   store.resetCaptureSwitchCache();
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
+  const restore = standInOver({ stampNewWrites: true });
   try {
     const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
     const t0 = Date.parse('2026-12-01T15:00:00Z');
@@ -188,7 +194,7 @@ test('stamping and the switch on: the attempt is recorded with its district; the
 
 test('a switch that cannot be read is OFF (fail closed), and nothing is thrown to the student', async () => {
   store.resetCaptureSwitchCache();
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
+  const restore = standInOver({ stampNewWrites: true });
   try {
     const db = fakeDb({ flag: { assignmentAnswerHistory: true }, failFlagRead: true });
     assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() }), 'off');
@@ -198,7 +204,7 @@ test('a switch that cannot be read is OFF (fail closed), and nothing is thrown t
 
 test('a history write that fails is logged as missed and never thrown', async () => {
   store.resetCaptureSwitchCache();
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
+  const restore = standInOver({ stampNewWrites: true });
   try {
     const db = fakeDb({ flag: { assignmentAnswerHistory: true }, failTransaction: true });
     assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() }), 'missed');
@@ -207,7 +213,7 @@ test('a history write that fails is logged as missed and never thrown', async ()
 
 test('an override is recorded only beside an existing record; it never starts one', async () => {
   store.resetCaptureSwitchCache();
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
+  const restore = standInOver({ stampNewWrites: true });
   try {
     const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
     assert.equal(await store.recordAnswerOverride(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', override: { kind: 'response-grade', credit: 1 } }), 'none');
@@ -348,7 +354,7 @@ test('the C1 writers do nothing, and read nothing, while stamping is off', async
   const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
   const { calls } = db;
   store.resetCaptureSwitchCache();
-  const restore = standInDistrictTenancyForTest(STAMPING_OFF);
+  const restore = standInOver(STAMPING_OFF);
   try {
     assert.equal(await store.recordAssignmentAttempt(db, {
       studentId: 's1', assignmentId: 'a1', questionIndex: 0, built: built(), response: { value: '1' },
@@ -388,12 +394,12 @@ test('the C2 writer does nothing, and reads nothing, while stamping is off; with
   const input = { studentId: 's1', sessionId: 'sess-1', questionInstanceId: 'qi-1', submissionId: 'sub-1', grading: { isCorrect: true, score: 1, attemptNumber: 1 }, response: {} };
   store.resetCaptureSwitchCache();
   const db = fakeDb({ flag: { pathAnswerHistory: true } });
-  const restoreOff = standInDistrictTenancyForTest(STAMPING_OFF);
+  const restoreOff = standInOver(STAMPING_OFF);
   try {
     assert.equal(await store.recordPathAttempt(db, input), 'off');
     assert.deepEqual(db.calls, []);
   } finally { restoreOff(); store.resetCaptureSwitchCache(); }
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
+  const restore = standInOver({ stampNewWrites: true });
   try {
     store.resetCaptureSwitchCache();
     const assignmentOnly = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: false } });

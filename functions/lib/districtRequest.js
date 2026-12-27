@@ -41,11 +41,11 @@
 
 const logger = require("firebase-functions/logger");
 const { HttpsError } = require("firebase-functions/v2/https");
-const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
+const { runWithDistrictRequest, currentRequestIdentity, currentRequestOwnAnswer, settleRequestDistrict } = require("./districtGuard");
 const { recordRefusedPass, recordedPass } = require("./scheduledRunRecord");
 
 const {
-  DISTRICTS_UNAVAILABLE, isDocumentPath, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
+  DISTRICTS_UNAVAILABLE, RECORDS_UNAVAILABLE, isDocumentPath, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
 } = require("./oneKnownDistrict");
 const { isHeldToItsDistrict, refuseAnotherDistrictsRecords } = require("./administratorDistrict");
 
@@ -57,17 +57,35 @@ const loadPlatformRoles = async () => {
 };
 let tenancy = null;
 let profiles = null;
-const loadTenancy = async () => {
+const loadTenancyAndOneKnown = async () => {
   if (!tenancy) {
     tenancy = await import("../shared/districtTenancy.mjs");
     // requestDistrict() reads the request this wrapper keeps. Every wrapper loads this before its
     // handler runs, so inside any wrapped request requestDistrict() can find it.
-    tenancy.useRequestContextForDistrict(currentRequestIdentity);
+    tenancy.useRequestContextForDistrict(currentRequestIdentity, currentRequestOwnAnswer);
   }
   // Switch off: nothing is read, required or awaited here.
   if (tenancy.districtTenancy().knownDistrictsFromRecords) await refreshKnownDistricts(tenancy);
-  return tenancy;
+  // claimRequired on (release R5): no label is the one known district's while exactly one is known (the integrator's
+  // ruling of 2026-12-27). Every wrapper comes through here before it decides anything, so callerDistrictId and
+  // accountDistrictId, which cannot wait, find the answer handed in. Read as R2 reads it (onlyKnownDistrict: the
+  // program's list and the active records, kept a minute). A read that fails is never "one": it is handed in as
+  // not known, and only a decision that needs it (no label) answers "try again"; a caller or a record that
+  // carries its label is served as before. Switch off: nothing is read here.
+  let known = null;
+  if (tenancy.districtTenancy().claimRequired) {
+    try {
+      known = { district: await onlyKnownDistrict(tenancy, RECORDS_UNAVAILABLE), unavailable: null };
+    } catch (error) {
+      if (!(error instanceof HttpsError)) throw error;
+      known = { district: null, unavailable: error.message };
+    }
+    tenancy.setOnlyKnownDistrict(known.district, { unavailable: known.unavailable });
+  }
+  return { tenancy, known };
 };
+/** The tenancy module, loaded, with the one known district handed in (claimRequired on). */
+const loadTenancy = async () => (await loadTenancyAndOneKnown()).tenancy;
 
 /**
  * THE DISTRICTS KNOWN FROM THEIR RECORDS (piece 5 of
@@ -141,7 +159,8 @@ function withCallerDistrict(name, handler) {
     let district = null;
     let unknownDistrict = false;
     let awaitingDistrict = false;
-    const loaded = await loadTenancy();
+    let districtUnavailable = null;
+    const { tenancy: loaded, known } = await loadTenancyAndOneKnown();
     if (request?.auth && awaitsItsDistrict(loaded, name, request.auth)) {
       awaitingDistrict = true;
     } else if (request?.auth) {
@@ -160,10 +179,16 @@ function withCallerDistrict(name, handler) {
         // The one decision for this request (docs/plans/2026-12-11-callers-district-design.md).
         // With requestDistrictFromAccount off, or a label on the sign-in, the answer is
         // callerDistrictId(request.auth), as before.
+        // Decided on this request's own answer: another request may have handed its own in while this one read
+        // its record. No await between the two lines.
+        if (known) loaded.setOnlyKnownDistrict(known.district, { unavailable: known.unavailable });
         district = loaded.decideRequestDistrict(request.auth, { accountRecord });
-      } catch {
+      } catch (error) {
         district = null;
         unknownDistrict = true;
+        // The districts could not be read and the caller has no label: a handler that asks for no district still
+        // runs (a crash report must get through); one that asks is told "try again" (requestDistrict).
+        if (error?.code === "unavailable" && typeof error.message === "string") districtUnavailable = error.message;
       }
     }
     // Gap 12, behind refuseInactiveDistrict (off: no read, no await): the district this request is in, or the one
@@ -189,7 +214,7 @@ function withCallerDistrict(name, handler) {
     };
     let answer;
     try {
-      answer = runWithDistrictRequest({ district, name, unknownDistrict, awaitingDistrict }, () => handler.call(this, request, ...rest));
+      answer = runWithDistrictRequest({ district, name, unknownDistrict, awaitingDistrict, oneKnown: known, districtUnavailable }, () => handler.call(this, request, ...rest));
     } catch (error) {
       // A handler that throws before it returns a promise.
       return asRefusal(error);

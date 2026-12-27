@@ -23,8 +23,14 @@ import { fileURLToPath } from 'node:url';
 
 import { isSealed, open, seal } from '../../functions/shared/tokenSealing.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const requireFromFunctions = createRequire(path.join(root, 'functions/lib/classroom.js'));
@@ -56,7 +62,7 @@ const CURRENT = resolveDistrictProfile().id;
 
 /* Run with district stamping off (the undo of R1), restored after. */
 const stampingOff = async (fn) => {
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: false });
+  const restore = standInOver({ stampNewWrites: false });
   try {
     return await fn();
   } finally {

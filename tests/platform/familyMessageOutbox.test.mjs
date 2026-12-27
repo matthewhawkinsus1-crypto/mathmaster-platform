@@ -9,6 +9,13 @@ import test from 'node:test';
 import { FAMILY_MESSAGE_LIMITS } from '../../functions/shared/familyMessages.mjs';
 import { requestDistrict } from '../../functions/shared/districtTenancy.mjs';
 import { at, contactsIn, messagesIn, OTHER, outbox, queue, serverTimestamp, TEACHER, tap, world } from './helpers/familyMessageWorld.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 // The extension's side, as it will run in the teacher's SchoolStatus tab.
 const extension = (db, runnerId = 'ext-runner-a') => ({

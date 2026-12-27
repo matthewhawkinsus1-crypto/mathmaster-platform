@@ -29,17 +29,22 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import test from 'node:test';
+import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { sharedSettingsDocs, sharedSettingsPath, DISTRICT_SETTINGS_PLACES } from '../../functions/shared/sharedSettingsDocs.mjs';
-import { DISTRICT_FIELD, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, districtTenancy, setOnlyKnownDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
+import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 import { functionsDeclarationAsWritten, withoutDistrictRequest } from './helpers/functionsBackendSource.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+
+// claimRequired is on as shipped (release R5): the request wrapper asks which districts' records are active. None
+// is here (one district is known), and nothing reaches a database.
+after(noDistrictRecords());
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serverRequire = createRequire(path.join(root, 'functions/lib/sharedSettings.js'));
@@ -292,10 +297,14 @@ test('AS SHIPPED (dual write on, read off): every read is today\'s; every write 
   // outside one. As shipped since R2 it is the request's district: in the current district's request and outside
   // any request, the current district, as before; in another district's request, that district's (what changes).
   const conditions = [
-    ['before R2, in a district\'s request', (run) => withSwitches({ requestDistrictFromAccount: false }, () => inDistrict('district-a', run)), current],
-    ['before R2, outside any request', (run) => withSwitches({ requestDistrictFromAccount: false }, run), current],
+    // (claimRequired, on as shipped since release R5, is stood in as off with requestDistrictFromAccount: R5's undo
+    // comes before R2's. Outside any request it decides alone: off, the current district, as from R2 until R5; as
+    // shipped, once a second district is known there is no district, and the write is refused; while one is known, a
+    // sign-in with no label is that district's; those are the last assertions of this test.)
+    ['before R2, in a district\'s request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false }, () => inDistrict('district-a', run)), current],
+    ['before R2, outside any request', (run) => withSwitches({ requestDistrictFromAccount: false, claimRequired: false }, run), current],
     ['as shipped, in the current district\'s request', (run) => inDistrict(current, run), current],
-    ['as shipped, outside any request', (run) => run(), current],
+    ['with R5 off, outside any request', (run) => withSwitches({ claimRequired: false }, run), current],
     ['as shipped, in another district\'s request', (run) => inDistrict('district-a', run), 'district-a'],
   ];
   let writes = 0;
@@ -327,6 +336,27 @@ test('AS SHIPPED (dual write on, read off): every read is today\'s; every write 
   }
   assert.equal(writes, conditions.length * serverReferences().filter(({ op }) => op === 'set').length);
   assert.ok(writes > 0, 'the server\'s writes were run');
+  // As shipped since release R5, once a second district is known, outside any request: a write has no district to be
+  // written for. It is refused, and neither place is written. (A read is today's: with the read switch off it never
+  // asks the district.)
+  await withSecondDistrict(async () => {
+    await signedInTo(current, () => {}); // a wrapped request hands in that no one district is the only one known
+    for (const reference of serverReferences().filter(({ op }) => op === 'set')) {
+      const db = recordingDb();
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(runReference(reference, db), /This account is not assigned to a district\./, label(reference));
+      assert.deepEqual(db.calls.filter(([method]) => method === 'batch.set' || method === 'commit' || method === 'set'), [], `${label(reference)}: nothing written`);
+    }
+  });
+  // While one district is known, a sign-in that names none is that district's: one batch of its copy and the shared one.
+  for (const reference of serverReferences().filter(({ op }) => op === 'set')) {
+    const db = recordingDb();
+    // eslint-disable-next-line no-await-in-loop
+    const { result: { args } } = await logged(() => signedInTo(undefined, () => runReference(reference, db)));
+    const where = todaysCalls({ ...reference, args }).at(-1)[1];
+    const own = `districts/${current}/${DISTRICT_SETTINGS_PLACES[reference.name]}/${reference.name}`;
+    assert.deepEqual(db.reads(), [['batch.set', own, args], ['batch.set', where, args], ['commit', [own, where]]], `${label(reference)}: written for the one district`);
+  }
 });
 
 test('serverGrading, whatever the switches, makes today\'s calls; a switch that is off never asks the district', async () => {
@@ -384,17 +414,32 @@ test('READ ON: the district is requestDistrict()\'s: the current district for ev
   const db = recordingDb();
   const read = () => wrapper.getSharedSetting(db, 'classSchedule');
   // requestDistrictFromAccount stood in as off: it is on as shipped since release R2 (ON, below, has it on).
-  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: false }, async () => {
+  // (claimRequired, on as shipped since release R5, is stood in as off for the reads outside any request: as
+  // shipped, once a second district is known there is no district there, and the read is refused; while one is known,
+  // a sign-in with no label reads that district's copy; the last assertions.)
+  setOnlyKnownDistrict(null);
+  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: false, claimRequired: false }, async () => {
     await inDistrict('district-a', read);
     await signedInTo('district-b', read);
     await read();
   });
-  await withSwitches(ON, read);
+  await withSwitches({ ...ON, claimRequired: false }, read);
   assert.deepEqual(db.reads(), [['get', own, []], ['get', own, []], ['get', own, []], ['get', own, []]]);
   // requestDistrictFromAccount on: a sign-in naming a district the platform does not have is refused, and nothing is read.
   const refused = recordingDb();
   await withSwitches(ON, () => signedInTo('no-such-district', () => assert.rejects(wrapper.getSharedSetting(refused, 'classSchedule'), /not assigned to a district/)));
   assert.deepEqual(refused.reads(), []);
+  // As shipped since R5 with the read switch on, once a second district is known, outside any request: refused, and
+  // nothing is read.
+  await withSecondDistrict(async () => {
+    await signedInTo(CURRENT, () => {}); // a wrapped request hands in that no one district is the only one known
+    await withSwitches(ON, () => assert.rejects(wrapper.getSharedSetting(refused, 'classSchedule'), /not assigned to a district/));
+  });
+  assert.deepEqual(refused.reads(), []);
+  // While one district is known, a sign-in that names none reads that district's copy.
+  const served = recordingDb();
+  await withSwitches(ON, () => signedInTo(undefined, () => wrapper.getSharedSetting(served, 'classSchedule')));
+  assert.deepEqual(served.reads(), [['get', own, []]]);
 });
 
 test('READ ON: the shared documents\' own district, with no copy, reads the shared document, and the fall-back is logged with the district and document only', async () => {

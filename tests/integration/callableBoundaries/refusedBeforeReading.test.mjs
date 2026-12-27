@@ -28,12 +28,17 @@ const {
   NOTHING_CHANGED, adminAuth, browser, changesBetween, db, projectSnapshot, refusalOf, repo, shutdown, signedIn,
 } = await import('./callableHost.mjs');
 const { installTouchCounter, startCounting, stopCounting } = await import('../callableIsolation/touchCounter.mjs');
+const { noDistrictRecords } = await import('../../platform/helpers/knownDistricts.mjs');
 
 installTouchCounter(repo);
 // The request wrapper the hosted functions run through (the same module instance).
 const { standInAccountRecordReaderForTest } = createRequire(path.join(repo, 'functions/package.json'))('./lib/districtRequest.js');
 // The wrapper keeps a caller's record a minute: forgotten, so each measured call reads it afresh.
 const forgetKeptAccountRecords = () => standInAccountRecordReaderForTest(async () => null)();
+// Since release R5 (claimRequired on) the wrapper also reads the district records, to learn whether one district is
+// known; kept a minute, and forgotten here so the call that is counted pays it.
+const { clearDistrictRecordCache } = createRequire(path.join(repo, 'functions/package.json'))('./lib/districtRecords.js');
+const DISTRICT_RECORDS_READ = 'query districts where status EQUAL {value}';
 
 const EXISTING = 'refused-before-reading-assignment';
 const MISSING = 'refused-before-reading-no-such-assignment';
@@ -74,6 +79,9 @@ after(async () => {
 
 // The refusal, and what the call touched in the database and in Auth before it.
 //
+// The wrapper's read of the district records (R5) is stood in as "none" here, as its read of the account is, and is
+// counted by the last test.
+//
 // Since release R2 (requestDistrictFromAccount on), before any handler runs the request wrapper reads the caller's
 // own record when the sign-in carries no district label: a student's roster row, grades/{studentId}. That read is
 // the wrapper's, outside the handler, and the same whatever assignment the request names. Here it is answered from
@@ -91,11 +99,13 @@ const refusedAndTouched = async (caller, name, data, { wrapperReadCounted = fals
       if (!known.has(place)) throw new Error(`the wrapper asked for ${place}, which this test did not read for it`);
       return known.get(place);
     });
+  const restoreRecords = wrapperReadCounted ? (clearDistrictRecordCache(), () => {}) : noDistrictRecords();
   try {
     startCounting({ caller: [caller.uid, caller.email, caller.claims?.studentId] });
     const refusal = await refusalOf(caller.call(name, data));
     return { refusal, touched: await stopCounting() };
   } finally {
+    restoreRecords();
     restoreReader();
   }
 };
@@ -117,15 +127,16 @@ for (const [name, request] of Object.entries(CALLABLES)) {
   });
 }
 
-test('as shipped (R2): the one thing a refused call touches is the wrapper\'s read of a student\'s own record, the same for an assignment that exists and one that does not', async () => {
+test('as shipped (R2, R5): the only things a refused call touches are the wrapper\'s reads of the district records and of a student\'s own record, the same for an assignment that exists and one that does not', async () => {
   assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true, 'as shipped: the request is its caller\'s own record\'s district');
   const name = 'previewAssignmentContentUpgrade';
   const request = CALLABLES[name];
   const before = await projectSnapshot();
   for (const [caller, code, wrapperRead] of [
-    [signedOut, 'functions/unauthenticated', { reads: 0, writes: 0, auth: 0, touched: [] }],
+    // The district records, which every wrapped call asks for with claimRequired on (R5), signed in or not.
+    [signedOut, 'functions/unauthenticated', { reads: 1, writes: 0, auth: 0, touched: [DISTRICT_RECORDS_READ] }],
     // A student's sign-in carries no district label: the wrapper reads their roster row, and nothing else is touched.
-    [student, 'functions/permission-denied', { reads: 1, writes: 0, auth: 0, touched: ['get grades/{caller}'] }],
+    [student, 'functions/permission-denied', { reads: 2, writes: 0, auth: 0, touched: ['get grades/{caller}', DISTRICT_RECORDS_READ] }],
   ]) {
     const { refusal: existing, touched: touchedExisting } = await refusedAndTouched(caller, name, request(EXISTING), { wrapperReadCounted: true });
     const { refusal: missing, touched: touchedMissing } = await refusedAndTouched(caller, name, request(MISSING), { wrapperReadCounted: true });

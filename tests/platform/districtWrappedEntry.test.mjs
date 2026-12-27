@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CURRENT, RAN, TEACHER, WROTE, asShippedSummaryOf, compareCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CURRENT, RAN, TEACHER, WROTE, asShippedSummaryOf, compareCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, tableOf, uidOf, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 import { fakeGoogle, passbackFirestore, requireFromFunctions } from './helpers/sectionPassbackHarness.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
@@ -65,6 +65,13 @@ const liveChallengeDb = () => documentDb({
 const PROMPT = '# MathMaster Honors-depth repair\n\nRepair the depth of this assignment.';
 // The builder ships off (honorsAiBuilderOff.test.mjs); these cases are about what it does when an operator has turned it on.
 const HONORS_ON = { 'platformSettings/honorsAiBuilder': { allowed: true } };
+
+// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
+// is logged; the job's own failure is the same.
+expectClaimRequiredFindings({
+  'drainClassroomPushQueue, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'shadowAssignmentKeys, the database down (logged, not thrown)': 'Answered. Wrote nothing. Differs: log, requests.',
+});
 
 test('entry.js: the Honors repair names the teacher on its audit rows by account id only: no email is written, verified or not (the audit, 2026-12-19)', async () => {
   const run = async (token) => {

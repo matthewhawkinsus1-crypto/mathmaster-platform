@@ -19,15 +19,20 @@
 // until the stamp is used (which is after the sign-in's own refusals), and such a request's wrong guesses
 // are counted unstamped. Every other request is answered, and refused, exactly where it was.
 //
+// Those refusals for want of a district are once a second district is known. While one is known, a request and a
+// counter that nothing else gives a district are that district's.
+//
 // Every switch is stood in by name, so this file says the same thing whichever switches are on as shipped.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, setOnlyKnownDistrict, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 import { CALLERS, CURRENT, TEACHER, modulesOf, stateAfter } from './helpers/wrappedFunctionsProof.mjs';
+// After the harness, which loads the module these stand in.
+import { SECOND_DISTRICT_ACTIVE, noDistrictRecords } from './helpers/knownDistricts.mjs';
 
 const authLib = createRequire(import.meta.url)('../../functions/lib/auth.js');
 
@@ -86,7 +91,10 @@ const TODAY = Object.freeze({
 });
 
 test('a student ID that is not on the roster is answered as today, and leaves what it leaves today, with claimRequired on or off', async () => {
-  const { seed, classCode } = await seedWithClassCode();
+  const issued = await seedWithClassCode();
+  const { classCode } = issued;
+  // A second district is known, in every set of switches; the one-district case is at the end.
+  const seed = { ...issued.seed, ...SECOND_DISTRICT_ACTIVE };
   const tries = {
     'no class code': { studentId: NOT_ON_ROSTER, passcode: PIN },
     'a class code that is not one': { studentId: NOT_ON_ROSTER, classCode: classCode === 'QQQQQQ' ? 'WWWWWW' : 'QQQQQQ', passcode: PIN },
@@ -128,6 +136,16 @@ test('a student ID that is not on the roster is answered as today, and leaves wh
       assert.equal(storedAt(ran['claimRequired on'][label].after, counter)[DISTRICT_FIELD], undefined, `${label}: the counter, claimRequired on`);
     }
     assert.deepEqual(ran['claimRequired on'][label].after, counter ? withoutDistrictAt(ran['R1 and R2 on'][label].after, counter) : ran['R1 and R2 on'][label].after, `${label}: the database after`);
+  }
+  // While one district is known, claimRequired on answers the same and leaves exactly what R1 and R2 on leave, the
+  // counter stamped that district's.
+  for (const [label, data] of Object.entries(tries)) {
+    const one = await withSwitches(SWITCHES['claimRequired on'], () => signIn(data, issued.seed));
+    assert.equal(one.answer, TODAY[label], `${label}, one district known`);
+    assert.deepEqual(one.accounts, [], `${label}, one district known: no sign-in account is made or changed`);
+    const before = await withSwitches(SWITCHES['R1 and R2 on'], () => signIn(data, issued.seed));
+    assert.deepEqual(one.after, before.after, `${label}, one district known: the database after`);
+    if (COUNTED[label]) assert.equal(storedAt(one.after, COUNTED[label])[DISTRICT_FIELD], CURRENT, `${label}: the counter, one district known`);
   }
 });
 
@@ -173,7 +191,8 @@ test('the two stamps of the PIN sign-in, per kind of request: changed only for a
   const { districtStampFor } = require('../../functions/lib/districtStamp.js');
   const { runWithDistrictRequest } = require('../../functions/lib/districtGuard.js');
   // The wrapper's own hook-up of the request's identity to the shared module (functions/lib/districtRequest.js).
-  await modulesOf(ACCOUNTS).wrapped.studentSignIn.run({ data: {}, rawRequest: { headers: {} } }).catch(() => {});
+  const restore = noDistrictRecords();
+  try { await modulesOf(ACCOUNTS).wrapped.studentSignIn.run({ data: {}, rawRequest: { headers: {} } }).catch(() => {}); } finally { restore(); }
   const said = (error) => `${error.code}: ${error.message}`;
   // What asking for the stamp does, then what using it does.
   const stamped = async (request, options) => {
@@ -195,18 +214,19 @@ test('the two stamps of the PIN sign-in, per kind of request: changed only for a
   const NO_DISTRICT = 'permission-denied: This account is not assigned to a district.';
   const ASKED = `refused when asked (${NO_DISTRICT})`;
   const USED = `refused when used (${NO_DISTRICT})`;
+  const rowsUnder = (switches) => withSwitches(switches, async () => {
+    const rows = {};
+    for (const [label, request] of Object.entries(REQUESTS)) {
+      const row = [];
+      for (const options of Object.values(STAMPS)) row.push(await stamped(request, options));
+      rows[label] = row;
+    }
+    return rows;
+  });
+  // Nothing handed in: what the wrapper leaves once a second district is known.
+  setOnlyKnownDistrict(null);
   const table = {};
-  for (const [name, switches] of Object.entries(SWITCHES)) {
-    table[name] = await withSwitches(switches, async () => {
-      const rows = {};
-      for (const [label, request] of Object.entries(REQUESTS)) {
-        const row = [];
-        for (const options of Object.values(STAMPS)) row.push(await stamped(request, options));
-        rows[label] = row;
-      }
-      return rows;
-    });
-  }
+  for (const [name, switches] of Object.entries(SWITCHES)) table[name] = await rowsUnder(switches);
   assert.deepEqual(Object.keys(STAMPS), ['any writer', 'the PIN sign-in', 'the guess counter']);
   assert.deepEqual(table, {
     'every switch off': {
@@ -232,6 +252,13 @@ test('the two stamps of the PIN sign-in, per kind of request: changed only for a
       'outside any request': [ASKED, ASKED, ASKED],
     },
   });
+  // While one district is known (the wrapper hands it in), claimRequired on stamps as R1 and R2 on do.
+  setOnlyKnownDistrict(CURRENT);
+  try {
+    assert.deepEqual(await rowsUnder(SWITCHES['claimRequired on']), table['R1 and R2 on']);
+  } finally {
+    setOnlyKnownDistrict(null);
+  }
 });
 
 // THE PAIR NO RELEASE REACHES: claimRequired ON WITH requestDistrictFromAccount OFF (audit four, 2026-12-21).
@@ -240,7 +267,7 @@ test('the two stamps of the PIN sign-in, per kind of request: changed only for a
 // nothing gives a district: a student on the roster would be signed in where the code before this change
 // refuses them. So it applies only with requestDistrictFromAccount on; in this pair every PIN sign-in is
 // refused when it asks for its stamp, with nothing read past that, nothing written and no account touched.
-test('with claimRequired on and requestDistrictFromAccount off, every PIN sign-in is refused when it asks for its stamp, as before this change: nothing waits and nothing is counted', async () => {
+test('with claimRequired on and requestDistrictFromAccount off, every PIN sign-in is refused when it asks for its stamp once a second district is known, as before this change: nothing waits and nothing is counted; while one is known, each is answered as with every switch off', async () => {
   const { seed, classCode } = await seedWithClassCode();
   // The student on the roster, with their PIN set by a first sign-in, every switch off.
   const withPin = await withSwitches(ALL_OFF, () => stateAfter(ACCOUNTS, 'studentSignIn', { data: { studentId: ON_ROSTER, classCode, passcode: PIN }, rawRequest: { headers: {} } }, seed));
@@ -259,11 +286,15 @@ test('with claimRequired on and requestDistrictFromAccount off, every PIN sign-i
     'claimRequired and stamping on': { ...ALL_OFF, stampNewWrites: true, dualWriteDistrictSettings: true, issueDistrictClaim: true, claimRequired: true },
   })) {
     for (const [label, [data, from]] of Object.entries(tries)) {
-      const before = JSON.stringify(documentDb(from).dump());
-      const ran = await withSwitches(switches, () => signIn(data, from));
+      const two = { ...from, ...SECOND_DISTRICT_ACTIVE };
+      const before = JSON.stringify(documentDb(two).dump());
+      const ran = await withSwitches(switches, () => signIn(data, two));
       assert.equal(ran.answer, NO_DISTRICT, `${label}, ${name}`);
       assert.equal(JSON.stringify(ran.after), before, `${label}, ${name}: nothing written, no guess counted`);
       assert.deepEqual(ran.accounts, [], `${label}, ${name}: no sign-in account is made or changed`);
+      const today = await withSwitches(ALL_OFF, () => signIn(data, from));
+      const one = await withSwitches(switches, () => signIn(data, from));
+      assert.deepEqual({ answer: one.answer, accounts: one.accounts }, { answer: today.answer, accounts: today.accounts }, `${label}, ${name}: one district known`);
     }
   }
 });
@@ -280,8 +311,8 @@ test('a student added to the roster after guesses were counted against their ID 
   const counterAt = `authThrottle/student_${NOT_ON_ROSTER}`;
   const said = (step) => (step.outcome.failed ? `${step.outcome.failed.code}: ${step.outcome.failed.message}` : 'signed in');
   const attempt = (state, code) => stateAfter(ACCOUNTS, 'studentSignIn', { data: { studentId: NOT_ON_ROSTER, classCode: code, passcode: PIN }, rawRequest: { headers: {} } }, state);
-  const story = (switches, guesses) => withSwitches(switches, async () => {
-    let state = seed;
+  const story = (switches, guesses, beside = {}) => withSwitches(switches, async () => {
+    let state = { ...seed, ...beside };
     for (let guess = 0; guess < guesses; guess += 1) state = (await attempt(state, wrongCode)).seed;
     const counted = state[counterAt];
     // Their teacher adds them to the roster, in the class.
@@ -305,7 +336,8 @@ test('a student added to the roster after guesses were counted against their ID 
     [authLib.MAX_FAILED_ATTEMPTS, { 'a wrong class code': locked, 'the class\'s code': locked, 'a wrong code, then the class\'s': locked }],
   ]) {
     const today = await story(ALL_OFF, guesses);
-    const required = await story({ ...EARLIER, claimRequired: true }, guesses);
+    // A second district known; the one-district story follows.
+    const required = await story({ ...EARLIER, claimRequired: true }, guesses, SECOND_DISTRICT_ACTIVE);
     assert.deepEqual(today.answers, answers, `${guesses} guesses, every switch off`);
     assert.deepEqual(required.answers, answers, `${guesses} guesses, claimRequired on`);
     assert.equal(required.counted[DISTRICT_FIELD], undefined, 'the guesses were counted in a record with no district');
@@ -319,6 +351,13 @@ test('a student added to the roster after guesses were counted against their ID 
       assert.equal(required.counterAfterRight, null, 'a sign-in that succeeds removes the counter');
       assert.equal(today.counterAfterRight, null);
       assert.equal(required.pinDistrict, CURRENT, 'and the PIN is set in the district');
+    }
+    const one = await story({ ...EARLIER, claimRequired: true }, guesses);
+    assert.deepEqual(one.answers, answers, `${guesses} guesses, claimRequired on, one district known`);
+    assert.equal(one.counted[DISTRICT_FIELD], CURRENT, 'one district known: the guesses are counted in that district');
+    if (!lockedOut) {
+      assert.equal(one.counterAfterRight, null);
+      assert.equal(one.pinDistrict, CURRENT);
     }
   }
 });

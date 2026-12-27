@@ -20,8 +20,9 @@ import { standInDistrictTenancyForTest } from '../../functions/shared/districtTe
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const R2 = { stampNewWrites: true, requestDistrictFromAccount: true };
-// R2's two switches off, the others as shipped: the platform as it was before R2 turned them on.
-const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
+// R2's two switches off: the platform as it was before R2 turned them on. claimRequired (on as shipped since
+// release R5) is stood in as off with them: R5's undo comes before R2's.
+const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
 const REFUSAL = 'This account is not assigned to a district.';
 const question = (id, answer) => ({ id, type: 'numeric', prompt: `What is ${answer}?`, answer: String(answer), acceptedAnswers: [String(answer)], solution: 'Add.' });
 const assignment = {
@@ -81,7 +82,9 @@ for (const [name, row] of Object.entries(CALLABLES)) {
   }
 
   test(`${name}: a known district is answered as before, with its writes, with request districts on`, async () => {
-    await withSwitches(R2, async () => {
+    // (The known caller's sign-in carries no label and the database here holds no record of them: claimRequired,
+    // on as shipped since release R5, is stood in as off, so the case is the request's district alone.)
+    await withSwitches({ ...R2, claimRequired: false }, async () => {
       const result = await run(name, row.known.caller);
       assert.equal(result.outcome.failed, undefined, result.outcome.failed?.message);
       assert.equal(result.touched.writes, row.known.writes);

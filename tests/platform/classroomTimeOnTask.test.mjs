@@ -29,6 +29,7 @@ import { PERMISSION_DENIED, fakeGoogle, passbackFirestore, requireFromFunctions,
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { noDistrictRecords } from './helpers/knownDistricts.mjs';
 
 const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
 const { trackerChangedBeyondTimeOnTask } = requireFromFunctions('./lib/classroomTrackerChange.js');
@@ -53,6 +54,9 @@ const LINKS = {
 };
 const answered = (status, extra = {}) => ({ status, attemptCount: 1, totalAttempts: 1, partialCredit: status === 'correct' ? 100 : 0, bestPartialCredit: status === 'correct' ? 100 : 0, variantIndex: 0, lastSubmissionId: `sub-${status}`, ...extra });
 const DISTRICT = resolveDistrictProfile().id;
+// With claimRequired on (release R5) a trigger's wrapper asks which districts' records are active (kept a minute):
+// answered "none" (one district), so the reads counted here are the trigger's own.
+test.after(noDistrictRecords());
 // The grade record carries its district, as the backfill (runbook A) leaves every grade before R2 turns on
 // requestDistrictFromAccount. A grade with none is stamped once by the whole-assignment trigger: see
 // "as shipped (R2)" below.

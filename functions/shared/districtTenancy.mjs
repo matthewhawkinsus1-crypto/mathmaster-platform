@@ -50,7 +50,7 @@ import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platfor
 
 export { DISTRICT_FIELD };
 
-/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); R6 turns on scopeJobWalks (each scheduled job's pass walks only its own district's records); the rest are off: a caller needs no claim. */
+/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); R5 turns on claimRequired (a caller whose sign-in and own record name no district is refused); R6 turns on scopeJobWalks (each scheduled job's pass walks only its own district's records); the rest are off. */
 export const DISTRICT_TENANCY = Object.freeze({
   /** Add `district` to the records the wired writers create. */
   stampNewWrites: true,
@@ -61,8 +61,18 @@ export const DISTRICT_TENANCY = Object.freeze({
    * (docs/plans/2026-12-10-district-claims-design.md).
    */
   issueDistrictClaim: true,
-  /** Refuse a caller whose sign-in carries no district, instead of reading them as the current district's. */
-  claimRequired: false,
+  /**
+   * Refuse a caller whose sign-in carries no district, instead of reading them as the current district's, once
+   * a second district is known. ON since release R5 (it shipped off before). While exactly one district is
+   * known, a caller and an account's own record that name none are that district's, as before (the integrator's
+   * ruling of 2026-12-27; setOnlyKnownDistrict below): whoever can sign in and work today still can. Once a
+   * second is known both are refused (accountDistrictId): a teacher whose staff record carries none cannot sign
+   * in then, and a sign-in never stamps a record from that guess
+   * (tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs). So a second district is made
+   * active only after every staff record, class and class code carries its district. Off, the undo: a caller
+   * and a record with no district are the current district's whatever is known.
+   */
+  claimRequired: true,
   /**
    * Which district a request is in, decided once per request by the request
    * wrapper (functions/lib/districtRequest.js) and asked by requestDistrict():
@@ -273,6 +283,36 @@ export const districtProfileOf = (districtId) => {
 };
 
 /**
+ * WHILE ONE DISTRICT IS KNOWN, NO LABEL IS THAT DISTRICT'S, UNDER claimRequired TOO (the integrator's ruling of
+ * 2026-12-27: whoever can sign in and work today still can on the day claimRequired is live). The request wrapper
+ * hands in the one known district before each wrapped request decides anything (functions/lib/districtRequest.js
+ * loadTenancy, from functions/lib/oneKnownDistrict.js onlyKnownDistrict), or null once a second is known. With
+ * claimRequired on, a caller or a record with no label, or an empty one, is that district; with none handed in
+ * (a second district known, or code that runs under no wrapper) it is refused. A label that names a district the
+ * platform does not have is refused either way. With claimRequired off nothing here is consulted: no label is
+ * the current district, a caller's empty label is refused and a record's empty one is no label, as before.
+ */
+let onlyKnownDistrictHandedIn = null;
+let onlyKnownDistrictUnavailable = null;
+/** `unavailable`: the words to refuse with when the districts could not be read just now ("try again"), else nothing. */
+export const setOnlyKnownDistrict = (districtId, { unavailable = null } = {}) => {
+  onlyKnownDistrictHandedIn = isText(districtId) ? districtId : null;
+  onlyKnownDistrictUnavailable = !onlyKnownDistrictHandedIn && isText(unavailable) ? unavailable : null;
+};
+const carriesNoLabel = (value) => value === undefined || value === null || (value === '' && districtTenancy().claimRequired === true);
+const districtOfNoLabel = () => {
+  if (!districtTenancy().claimRequired) return resolveDistrictProfile().id;
+  // A request decides on its own answer (the wrapper keeps it with the request), never on one a later request
+  // handed in; outside a request, or in one that carries none, the answer last handed in.
+  const own = requestOwnAnswer()?.oneKnown;
+  const known = own ? (isText(own.district) ? own.district : null) : onlyKnownDistrictHandedIn;
+  const unavailable = own ? (!known && isText(own.unavailable) ? own.unavailable : null) : onlyKnownDistrictUnavailable;
+  if (known) return known;
+  if (unavailable) throw new DistrictTenancyError('unavailable', unavailable);
+  throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+};
+
+/**
  * The district a signed-in caller belongs to. `auth` is a callable's
  * `request.auth`; left out (a scheduled job, a trigger), as a caller with no
  * claim. A claim that names no district the platform has is refused: it is
@@ -280,10 +320,7 @@ export const districtProfileOf = (districtId) => {
  */
 export const callerDistrictId = (auth = null) => {
   const claim = auth?.token?.[DISTRICT_FIELD];
-  if (claim === undefined || claim === null) {
-    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
-    return resolveDistrictProfile().id;
-  }
+  if (carriesNoLabel(claim)) return districtOfNoLabel();
   try {
     if (typeof claim !== 'string') throw new Error('not text');
     return districtProfileOf(claim).id;
@@ -301,10 +338,7 @@ export const callerDistrictId = (auth = null) => {
  */
 export const accountDistrictId = (record = null) => {
   const found = record?.[DISTRICT_FIELD];
-  if (namesNoDistrict(found)) {
-    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
-    return resolveDistrictProfile().id;
-  }
+  if (namesNoDistrict(found)) return districtOfNoLabel();
   try {
     if (typeof found !== 'string') throw new Error('not text');
     return districtProfileOf(found).id;
@@ -462,9 +496,12 @@ export const stampDistrict = (place, record, districtId, options = {}) => {
 let requestContext = () => null;
 
 /** Where requestDistrict finds the request now running: { district, unknownDistrict } or null. Set by functions/lib/districtStamp.js. */
-export const useRequestContextForDistrict = (provider) => {
+export const useRequestContextForDistrict = (provider, ownAnswer = null) => {
   requestContext = typeof provider === 'function' ? provider : () => null;
+  requestOwnAnswer = typeof ownAnswer === 'function' ? ownAnswer : () => null;
 };
+/** What the wrapper read for the request now running (claimRequired on): { oneKnown, districtUnavailable } or null (functions/lib/districtGuard.js currentRequestOwnAnswer). */
+let requestOwnAnswer = () => null;
 
 /** Whether a request (a callable, or one district's pass of a scheduled job) is running now. */
 export const requestIsRunning = () => Boolean(requestContext());
@@ -479,6 +516,9 @@ export const requestDistrict = (auth = null) => {
   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
   const current = requestContext();
   if (!current) return callerDistrictId(auth);
+  // The districts could not be read for this request, and it has no label to go by: "try again", not a refusal.
+  const unavailable = requestOwnAnswer()?.districtUnavailable;
+  if (current.unknownDistrict && isText(unavailable)) throw new DistrictTenancyError('unavailable', unavailable);
   if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   // A first sign-in whose district is not settled yet (KG14) acts in no district: nothing it would stamp is written.
   if (current.awaitingDistrict === true) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
