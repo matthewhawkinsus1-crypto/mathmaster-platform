@@ -18,6 +18,8 @@
 //   K   An answer is kept only for the question it was typed on: Next,
 //       Previous, the question list, the keyboard and the way back to
 //       assignments; and the next question keeps the one typed on it.
+//   S   A question that has not changed keeps what the student typed: one with
+//       its own numbers, opened for the first time, on a Chromebook and a phone.
 //
 // The refusal is planted the way draftSaveHealth.js keeps it (the guard that
 // refuses a real draft is covered by draftSaveFailureNotice.test.mjs). At
@@ -123,7 +125,7 @@ const threeQuestions = ({ assignment, student }) => {
   store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [assignment]: {} } });
 };
 const answersKept = (view) => view.evaluate(() => window.__mmHarnessStore.paths('studentResponseCheckpoints/')
-  .map((path) => window.__mmHarnessStore.get(path)).map((kept) => `${kept.questionId}=${kept.response?.value}${kept.isComplete ? '' : ' (unfinished)'} ${kept.activityRole}`).sort().join(', '));
+  .map((path) => window.__mmHarnessStore.get(path)).map((kept) => `${kept.questionId}=${kept.response?.value || (kept.response?.fields || []).map((field) => field.response ?? field.value).join('/')}${kept.isComplete ? '' : ' (unfinished)'} ${kept.activityRole}`).sort().join(', '));
 const on = (view, n) => view.locator('.mathmaster-question-stage').getByText(`Solve ${n}x = ${n * 5} for x.`).first().waitFor({ timeout: 20000 });
 const next = (view) => view.getByRole('button', { name: /^Next/ }).first().click();
 const previous = (view) => view.getByRole('button', { name: /Previous/ }).first().click();
@@ -165,6 +167,51 @@ for (const [way, [n, leave]] of Object.entries(WAYS)) {
     }
     await school.close();
   }
+}
+
+console.log('\nS — a question that has not changed keeps what the student typed');
+for (const [device, options] of [['Chromebook', { viewport: { width: 1366, height: 768 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
+  const school = await newSchoolContext(browser, options);
+  const view = await school.newPage();
+  view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
+  await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'family', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
+  await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await view.waitForTimeout(800);
+  await openAssignment(view);
+  const prompt = () => view.locator('.mathmaster-question-stage .mathmaster-question-prompt').first().innerText();
+  const asked = await prompt();
+  await view.locator('.mathmaster-question-stage math-field').first().click();
+  await view.keyboard.type('7');
+  const state = () => view.evaluate(() => {
+    const submit = [...document.querySelectorAll('button')].filter((button) => /^Submit/.test(button.textContent.trim()) && button.getBoundingClientRect().height > 0)[0];
+    return `${document.querySelector('.mathmaster-question-stage math-field')?.value} in the box, Submit ${!submit ? 'missing' : submit.disabled || submit.getAttribute('aria-disabled') === 'true' ? 'closed' : 'open'}`;
+  });
+  for (const [after, wait] of [['at once', 500], ['once it is saved', 4000], ['after the clock has moved on', 32000]]) {
+    await view.waitForTimeout(wait);
+    const now = await state();
+    check(now === '7 in the box, Submit open', `S  ${device}, ${after}: the answer can still be submitted`, now);
+  }
+  const kept = await answersKept(view);
+  check(/=7 classwork$/.test(kept) && !kept.includes('unfinished'), `S  ${device}: and it is kept, finished`, kept || 'nothing kept');
+  check(await prompt() === asked, `S  ${device}: it is the same question`);
+  await school.close();
+}
+{
+  const school = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
+  const view = await school.newPage();
+  view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
+  await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'family', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
+  await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
+  await view.waitForTimeout(800);
+  await openAssignment(view);
+  await view.locator('.mathmaster-question-stage math-field').first().click();
+  await view.keyboard.type('7');
+  await view.waitForTimeout(150);
+  await next(view);
+  await view.waitForTimeout(2600);
+  const kept = await answersKept(view);
+  check(/^[^,]*=7 classwork$/.test(kept) && !kept.includes('unfinished'), 'S  Next: the answer typed on it is kept, finished', kept || 'nothing kept');
+  await school.close();
 }
 
 await browser.close();

@@ -547,8 +547,16 @@ function QuestionEngineBody({
   );
   // A sort's cards take a stable shuffled order here, once, so everything that
   // names a card by its position names the same card (sortCardOrder.js, P-2).
+  // A question that has not changed keeps what the student typed: made again
+  // with the same key and the same content, it is the same question.
+  const madeQuestionRef = useRef(null);
+  const sameQuestion = (made) => {
+    const signature = stableStringify([generationKey ?? null, made ?? null]);
+    if (madeQuestionRef.current?.signature !== signature) madeQuestionRef.current = { signature, made };
+    return madeQuestionRef.current.made;
+  };
   const processedQuestion = useMemo(
-    () => withShuffledSortCards(normalizeContextualQuestion(generateQuestion(runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, stableFamilyContext))),
+    () => withShuffledSortCards(normalizeContextualQuestion(generateQuestion(runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, stableFamilyContext)), sameQuestion),
     [runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, stableFamilyContext],
   );
   const familyDelivery = processedQuestion?.familyDelivery || null;
