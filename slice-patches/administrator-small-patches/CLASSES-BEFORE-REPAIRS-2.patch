@@ -1,4 +1,4 @@
-From 8d2039d36c0008927cdcee41bfa124fca6e3d68c Mon Sep 17 00:00:00 2001
+From 640e74eeaf914d465eea4d073235fb115bc33192 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 04:12:42 +0000
 Subject: [PATCH] Administration opens on classes, then the repairs, then crash
