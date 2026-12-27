@@ -25,8 +25,12 @@ const ALL_ZERO = Object.fromEntries(JOB_WALKED_COLLECTIONS.map((name) => [name, 
 const on = (switches) => ({ ...DISTRICT_TENANCY, ...switches });
 // The browser carrying its district, from a token that carries one: the scoped walks need both (the saved-whole collections).
 const CARRIES = Object.freeze({ BROWSER_CARRIES_DISTRICT: true, issueDistrictClaim: true });
-// scopeJobWalks is on as shipped since release R6. A case about the walks NOT scoped names it off: release R6's undo.
-const unscoped = (switches = {}) => on({ scopeJobWalks: false, ...switches });
+// knownDistrictsFromRecords is on as shipped since release R7. A case about the jobs NOT listing their districts
+// from the records names it off: release R7's undo, which is what releases R6 and before shipped.
+const LISTED_ONLY = Object.freeze({ knownDistrictsFromRecords: false });
+// scopeJobWalks is on as shipped since release R6. A case about the walks NOT scoped names it off: release R6's
+// undo, which comes after R7's, so the districts are from the program's own list there too.
+const unscoped = (switches = {}) => on({ scopeJobWalks: false, ...LISTED_ONLY, ...switches });
 
 test('as shipped (release R6) the switch is on: the rule is ready only when handed the browser\'s switch and a zero count for every walked collection', () => {
   assert.equal(DISTRICT_TENANCY.scopeJobWalks, true, 'on as shipped (release R6)');
@@ -83,13 +87,13 @@ test('stamping on with two or more active districts needs the walks scoped; with
 
 test('with two or more active districts the jobs need the districts listed from their records (knownDistrictsFromRecords)', () => {
   const LISTER = (count) => `${count} districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district's pass is run.`;
-  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES });
+  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, ...CARRIES, ...LISTED_ONLY });
   for (const activeDistricts of [2, 3]) {
     assert.deepEqual(jobWalksReadiness({ switches: scoped, activeDistricts, unstamped: ALL_ZERO }), { ready: false, problems: [LISTER(activeDistricts)] });
     assert.deepEqual(jobWalksReadiness({ switches: { ...scoped, knownDistrictsFromRecords: true }, activeDistricts, unstamped: ALL_ZERO }), { ready: true, problems: [] });
   }
   // Scoped with stamping off (itself not ready): the lister is named too.
-  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: false, scopeJobWalks: true, ...CARRIES }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
+  assert.ok(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: false, scopeJobWalks: true, ...CARRIES, ...LISTED_ONLY }), activeDistricts: 2, unstamped: ALL_ZERO }).problems.includes(LISTER(2)));
   // One district: the current district's pass is every pass there is.
   assert.deepEqual(jobWalksReadiness({ switches: scoped, activeDistricts: 1, unstamped: ALL_ZERO }), { ready: true, problems: [] });
   // Nothing stamped and nothing scoped: no pass of another district has anything of its own to do yet.
@@ -107,9 +111,21 @@ test('with knownDistrictsFromRecords on, a district of the program\'s own list w
       assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO }), { ready: true, problems: [] }, 'none named: none missing');
     }
   }
-  // knownDistrictsFromRecords off (as shipped), the jobs never read the records: a missing record changes nothing.
-  assert.deepEqual(jobWalksReadiness({ switches: on({ BROWSER_CARRIES_DISTRICT: true }), activeDistricts: 1, unstamped: ALL_ZERO, withoutActiveRecord: ['tx-desoto'] }), { ready: true, problems: [] });
+  // knownDistrictsFromRecords off (release R7's undo), the jobs never read the records: a missing record changes nothing.
+  assert.deepEqual(jobWalksReadiness({ switches: on({ BROWSER_CARRIES_DISTRICT: true, ...LISTED_ONLY }), activeDistricts: 1, unstamped: ALL_ZERO, withoutActiveRecord: ['tx-desoto'] }), { ready: true, problems: [] });
   assert.deepEqual(jobWalksReadiness({ switches: unscoped(), activeDistricts: 1, withoutActiveRecord: ['tx-desoto'] }), { ready: true, problems: [] });
+});
+
+test('as shipped (release R7) knownDistrictsFromRecords is on: the rule is ready with one district or two, and not ready while the current district has no active, valid record', () => {
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true, 'on as shipped (release R7)');
+  assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false, 'not turned on by release R7');
+  // What the readiness report hands in: the shipped switches and the browser's (release R3), every walked collection at zero.
+  const shipped = on({ BROWSER_CARRIES_DISTRICT: true });
+  const OWN = 'knownDistrictsFromRecords is on, and tx-desoto, of the program\'s own list, has no active, valid record: every scheduled job\'s run fails, and no district\'s pass is run.';
+  for (const activeDistricts of [1, 2, 3]) {
+    assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: [] }), { ready: true, problems: [] });
+    assert.deepEqual(jobWalksReadiness({ switches: shipped, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: ['tx-desoto'] }), { ready: false, problems: [OWN] });
+  }
 });
 
 test('the switch on needs every walked collection counted, each at zero records without a district', () => {

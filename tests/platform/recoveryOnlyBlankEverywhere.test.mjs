@@ -13,12 +13,19 @@ import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/grad
 import { gradeSyncStatusLabel, recoveryOnlyBlankNotice } from '../../src/classroomGradeSyncUi.js';
 import { canonicalPresentedSectionGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
 import { standInJobWalksNotScoped } from './helpers/jobWalksNotScoped.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
 
 // R6 (scopeJobWalks on as shipped): these cases measure a job's walk as it was before R6 (its queries, fields
 // and pages, over records that name no district, the job's body often called outside any district's pass), not
 // the scope: scopeJobWalks is stood in as off, by name, and every assertion is as it was
 // (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured).
 test.after(standInJobWalksNotScoped());
+
+// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
+// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
+// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
+// measured).
+test.after(standInDistrictsFromTheList());
 
 const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
 const queue = requireFromFunctions('./lib/classroomPushQueue.js');

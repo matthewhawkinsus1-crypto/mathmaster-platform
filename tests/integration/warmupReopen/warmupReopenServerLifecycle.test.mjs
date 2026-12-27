@@ -60,6 +60,7 @@ import {
   warmupStateAt,
 } from '../../platform/helpers/warmupServerLifecycle.mjs';
 import { standInJobWalksNotScoped } from '../../platform/helpers/jobWalksNotScoped.mjs';
+import { standInDistrictsFromTheList } from '../../platform/helpers/districtsFromTheList.mjs';
 
 // R6 (scopeJobWalks on as shipped): the scheduled jobs run here walk records this file writes itself, with no
 // district on them (in production the server's writers and, since release R3, the browser stamp them). A scoped
@@ -68,6 +69,12 @@ import { standInJobWalksNotScoped } from '../../platform/helpers/jobWalksNotScop
 // (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured). Not undone: this file
 // runs as its own process, and a hook that undoes it can run before tests registered after a top-level await.
 standInJobWalksNotScoped();
+// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
+// file's database, and as shipped a job told no list fails before any pass when the current district has no
+// active, valid record. These cases measure their own subject, not which districts are known, so they stand
+// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
+// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
+standInDistrictsFromTheList();
 
 const TEACHER = 'warmup.reopen.teacher@example.com';
 const STUDENT = 'wreopen-student-a';

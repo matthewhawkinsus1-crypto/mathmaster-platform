@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -69,9 +71,17 @@ const recordOf = async (job) => {
 };
 
 before(() => { restoreSwitch = records.standInScheduledRunSwitchesForTest({ recordScheduledRuns: true }); });
+/** The districts are listed from their records (knownDistrictsFromRecords), so the district has its active record. */
+const seedTheDistrict = async () => {
+  const profile = buildDistrictProfile(CURRENT_DISTRICT_ID, { name: 'The district', shortName: 'District', state: 'TX' });
+  const { record, settings } = districtRecordFromProfile(profile, { status: 'active' });
+  await db.doc(`districts/${CURRENT_DISTRICT_ID}`).set(record);
+  await db.doc(`districts/${CURRENT_DISTRICT_ID}/settings/policy`).set(settings);
+};
 beforeEach(async () => {
   while (undo.length) undo.pop()();
   await clear();
+  await seedTheDistrict();
 });
 after(async () => {
   while (undo.length) undo.pop()();

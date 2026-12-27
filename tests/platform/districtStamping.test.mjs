@@ -45,7 +45,7 @@ const STAMPING = { stampNewWrites: true, claimRequired: false };
 // Stamping off: the undo of release R1 (a release with the switch off), which must stay proven.
 const NOT_STAMPING = { stampNewWrites: false, claimRequired: false };
 
-test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), the district claim is required (R5), each scheduled pass walks only its own district (R6), every other switch off, and nothing in the program can change them at run time', () => {
+test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), the district claim is required (R5), each scheduled pass walks only its own district (R6), districts are known from their records (R7), every other switch off, and nothing in the program can change them at run time', () => {
   // Turning stamping on writes a new field on live records. Before it did:
   //   1. no rule refuses the browser's next save of a stamped document (held below, and in the emulator by
   //      tests/rules/districtStampRules.test.mjs: it needed no rules change);
@@ -60,8 +60,13 @@ test('as shipped stamping is on and the shared settings are written twice (R1), 
   // `issueDistrictClaim` (the district on sign-in claims) is on since release R2: it writes to sign-in
   // accounts and has its own test, tests/platform/districtSignInClaims.test.mjs.
   // `requestDistrictFromAccount` (which district a request is in:
-  // docs/plans/2026-12-11-callers-district-design.md) is on in the same release; `knownDistrictsFromRecords` is
-  // off. Their own test is tests/platform/districtRequestDistrict.test.mjs.
+  // docs/plans/2026-12-11-callers-district-design.md) is on in the same release. Its own test is
+  // tests/platform/districtRequestDistrict.test.mjs.
+  // `knownDistrictsFromRecords` (a district whose record is active and valid is known, and the scheduled jobs
+  // list their districts from the records) is on since release R7. Before it went on: the current district's
+  // record was active and valid (the readiness report), because with it on a job told no list fails its run
+  // when a district of the program's own list has no such record. Its own tests are
+  // tests/platform/districtKnownFromRecords.test.mjs and tests/platform/districtRequest.test.mjs.
   // `refuseInactiveDistrict` (moved here from functions/lib/districtRecords.js; gap 12) is off too; its own test is
   // tests/platform/districtRecords.test.mjs.
   // `scopeJobWalks` (each scheduled job's pass walks only its own district) is on since release R6. A scoped walk
@@ -75,7 +80,7 @@ test('as shipped stamping is on and the shared settings are written twice (R1), 
   // names none is refused and nothing stamps it (tests/platform/signInUnderClaimRequired.test.mjs, as shipped;
   // tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs in the emulators).
   const SHIPPED = {
-    stampNewWrites: true, issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, knownDistrictsFromRecords: false,
+    stampNewWrites: true, issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, knownDistrictsFromRecords: true,
     refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: true, scopeJobWalks: true,
   };
   assert.deepEqual(DISTRICT_TENANCY, SHIPPED);

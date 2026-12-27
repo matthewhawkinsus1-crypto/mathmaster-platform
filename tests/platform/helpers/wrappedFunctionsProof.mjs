@@ -25,6 +25,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { appendFileSync } from 'node:fs';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
 import { requiresRootAdmin } from '../../../functions/shared/rolePolicy.mjs';
 import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { documentDb, forgetKeptCaptureSwitch, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
@@ -77,7 +78,9 @@ export const modulesOf = (spec) => {
     const required = load(spec, true);
     const unscoped = load(spec, true);
     const scoped = load(spec, true);
-    return { wrapped, shipped, required, unscoped, scoped, unwrapped: load(spec, false) };
+    const listed = load(spec, true);
+    const fromRecords = load(spec, true);
+    return { wrapped, shipped, required, unscoped, scoped, listed, fromRecords, unwrapped: load(spec, false) };
   }
   if (!spec.modules) {
     const wrapped = load(spec, true);
@@ -85,7 +88,9 @@ export const modulesOf = (spec) => {
     const required = load(spec, true);
     const unscoped = load(spec, true);
     const scoped = load(spec, true);
-    spec.modules = { wrapped, shipped, required, unscoped, scoped, unwrapped: load(spec, false) };
+    const listed = load(spec, true);
+    const fromRecords = load(spec, true);
+    spec.modules = { wrapped, shipped, required, unscoped, scoped, listed, fromRecords, unwrapped: load(spec, false) };
   }
   return spec.modules;
 };
@@ -103,8 +108,13 @@ export const modulesOf = (spec) => {
  * in as off with the other two (R5's undo comes before R2's), and the
  * as-shipped-R2 run keeps it off, so what R2 changed stays pinned as it was.
  * What R5 changes is the fourth run of each case (THE RULE, further down).
+ *
+ * Since releases R6 and R7 scopeJobWalks and knownDistrictsFromRecords are on
+ * as shipped too, and "as before" stands them in as off the same way (their
+ * undo comes before R5's). What each changes is its own pair of runs of each
+ * case (RELEASE R6 and RELEASE R7, further down).
  */
-export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false });
+export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
 const R2_SWITCHES_AS_SHIPPED = Object.freeze({
   issueDistrictClaim: DISTRICT_TENANCY.issueDistrictClaim,
   requestDistrictFromAccount: DISTRICT_TENANCY.requestDistrictFromAccount,
@@ -280,6 +290,25 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   };
   const unscoped = await walks('unscoped', false);
   const scoped = await walks('scoped', true);
+  // The same case twice more, wrapped, with the switches of release R6 as shipped, over that stamped database
+  // holding this district's own record, active and valid (what release R7 requires first): the districts known
+  // from the program's own list only, then from the records as well (release R7).
+  const recordedSetUp = async () => {
+    const restoreSetUp = standInSwitches({ claimRequired: false, scopeJobWalks: false, knownDistrictsFromRecords: false });
+    try { return await withThisDistrictsRecord(await stampEveryRecord(await setup())); } finally { restoreSetUp(); }
+  };
+  const lists = async (copy, knownDistrictsFromRecords) => {
+    const restoreLists = standInSwitches({ ...R2_SWITCHES_AS_SHIPPED, claimRequired: true, scopeJobWalks: true, knownDistrictsFromRecords });
+    try {
+      forgetKeptCaptureSwitch();
+      const ran = await runOnce(modules[copy], name, input, { ...options, makeDb: recordedSetUp });
+      return { ran, ranExtra: extra ? extra() : null };
+    } finally {
+      restoreLists();
+    }
+  };
+  const listed = await lists('listed', false);
+  const fromRecords = await lists('fromRecords', true);
   assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
   if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
   assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
@@ -317,6 +346,7 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   }
   noteClaimRequiredRun(where, input, { shipped, shippedExtra, required, requiredExtra });
   noteScopedRun(where, { unscoped, scoped });
+  noteFromRecordsRun(where, { listed, fromRecords });
   return { ...wrapped, extra: wrappedExtra };
 };
 
@@ -444,6 +474,88 @@ const stampEveryRecord = async (db) => {
     else await db.doc(docPath).set({ [DISTRICT_FIELD]: CURRENT }, { merge: true });
   }
   return db;
+};
+
+/*
+ * RELEASE R7: knownDistrictsFromRecords ON (functions/shared/districtTenancy.mjs). Each case is run twice more,
+ * wrapped, with the switches of release R6 as shipped, over the case's own database with every record stamped (as
+ * for R6) and holding this district's own record, active and valid, which is what the readiness report asks for
+ * before the switch may go on: once with the districts known from the program's own list only, once from the
+ * records as well. THE RULE, held for every case of every file of these proofs (the `after` below):
+ *
+ *   one district, its record active and valid: NOTHING differs between the two in the answer, the database
+ *   after, the log, the outside calls, the sign-in accounts, the request each touch of the database is made in,
+ *   or the number of writes, for a callable, a trigger and a scheduled job alike. The one thing the switch adds
+ *   is its own reading of the district records, made before the request begins: never fewer reads, and at most
+ *   FROM_RECORDS_MOST_READS more (the query for the active records, this district's record, and its settings).
+ *
+ * A case that breaks the rule is a FINDING. A file names each of its findings, and why, with
+ * expectFromRecordsFindings; a finding not named, or a named one that no longer occurs, fails the file.
+ */
+const FROM_RECORDS_FINDINGS = new Map();
+const FROM_RECORDS_EXTRA_READS = new Map();
+let fromRecordsCases = 0;
+let expectedFromRecordsFindings = {};
+/** The most reads the switch may add to one case (measured: see fromRecordsExtraReads). */
+export const FROM_RECORDS_MOST_READS = 3;
+/** How many cases were run with the districts known from the records (a file may assert its proof was not empty). */
+export const fromRecordsCasesRun = () => fromRecordsCases;
+/** How many more reads each case made with the switch on: extra reads -> how many cases. */
+export const fromRecordsExtraReads = () => Object.fromEntries([...FROM_RECORDS_EXTRA_READS].sort(([a], [b]) => a - b));
+/** The findings so far: `${where}` -> what it answers with the districts known from the records, and what differs. */
+export const fromRecordsFindings = () => Object.fromEntries(FROM_RECORDS_FINDINGS);
+/** Name this file's findings (see THE RULE): `${where}` -> exactly what fromRecordsFindings() gives for it. */
+export const expectFromRecordsFindings = (findings) => { expectedFromRecordsFindings = { ...expectedFromRecordsFindings, ...findings }; };
+after(() => {
+  if (process.env.PRINT_FROM_RECORDS_READS === '1') console.log(`FROM_RECORDS_READS ${JSON.stringify(fromRecordsExtraReads())} cases ${fromRecordsCases}`);
+  assert.deepEqual(fromRecordsFindings(), expectedFromRecordsFindings, 'with knownDistrictsFromRecords on (release R7): the cases that break the rule in wrappedFunctionsProof.mjs, each named by its file');
+});
+
+/** This district's own record, active and valid, as scripts/write-district-record.mjs writes it from the checked-in profile. */
+const THIS_DISTRICTS_RECORD = districtRecordFromProfile(resolveDistrictProfile());
+/** A test's database, holding this district's record (the record and its settings document). */
+const withThisDistrictsRecord = async (db) => {
+  // The records reader asks the database for a document by its whole path (db.doc, which the Admin SDK has). A
+  // database stand-in without it is given it here, in terms of its own collection(name).doc(id).
+  if (db && typeof db.doc !== 'function' && typeof db.collection === 'function') {
+    db.doc = (docPath) => {
+      const [collection, id, ...rest] = docPath.split('/');
+      let found = db.collection(collection).doc(id);
+      for (let index = 0; index < rest.length; index += 2) found = found.collection(rest[index]).doc(rest[index + 1]);
+      return found;
+    };
+  }
+  const documents = [[`districts/${CURRENT}`, THIS_DISTRICTS_RECORD.record], [`districts/${CURRENT}/settings/policy`, THIS_DISTRICTS_RECORD.settings]];
+  for (const [docPath, data] of documents) {
+    if (db?.store instanceof Map) db.store.set(docPath, structuredClone(data));
+    else await db.doc(docPath).set(structuredClone(data));
+  }
+  return db;
+};
+
+const noteFromRecordsRun = (where, { listed, fromRecords }) => {
+  fromRecordsCases += 1;
+  const same = isDeepStrictEqual;
+  const reads = [listed.ran.touched?.reads ?? null, fromRecords.ran.touched?.reads ?? null];
+  const extraReads = reads[0] === null || reads[1] === null ? null : reads[1] - reads[0];
+  if (extraReads !== null) FROM_RECORDS_EXTRA_READS.set(extraReads, (FROM_RECORDS_EXTRA_READS.get(extraReads) ?? 0) + 1);
+  const ownReads = Math.max(0, fromRecords.ran.requests.length - listed.ran.requests.length);
+  const differs = [
+    ['answer', !same(fromRecords.ran.outcome, listed.ran.outcome) || fromRecords.ran.outcome.failed?.class !== listed.ran.outcome.failed?.class],
+    ['database', !same(fromRecords.ran.after, listed.ran.after)],
+    ['log', !same(withoutTestFrames(fromRecords.ran.logged), withoutTestFrames(listed.ran.logged))],
+    ['outside calls', !same(fromRecords.ranExtra, listed.ranExtra)],
+    ['sign-in accounts', !same(fromRecords.ran.auth, listed.ran.auth)],
+    // Each touch of the database is noted with the request it was made in. The switch's own reading of the
+    // district records is made by the wrapper BEFORE the request begins (in no request), so those notes come
+    // first; everything after them is the request's own, and must be the same.
+    ['requests', !same(fromRecords.ran.requests.slice(ownReads), listed.ran.requests) || fromRecords.ran.requests.slice(0, ownReads).some((seen) => seen !== null)],
+    ['writes', !same(fromRecords.ran.touched?.writes ?? null, listed.ran.touched?.writes ?? null)],
+    [`reads (${extraReads} more)`, extraReads !== null && (extraReads < 0 || extraReads > FROM_RECORDS_MOST_READS)],
+  ].filter(([, different]) => different).map(([part]) => part);
+  if (!differs.length) return;
+  const now = fromRecords.ran.outcome.failed ? fromRecords.ran.outcome.failed.message : 'Answered.';
+  FROM_RECORDS_FINDINGS.set(where, `${now} ${fromRecords.ran.wrote ? 'Wrote.' : 'Wrote nothing.'} Differs: ${differs.join(', ')}.`);
 };
 
 const noteScopedRun = (where, { unscoped, scoped }) => {
