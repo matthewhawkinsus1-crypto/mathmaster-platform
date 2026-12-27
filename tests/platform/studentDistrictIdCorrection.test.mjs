@@ -18,6 +18,7 @@
 //
 // Every name, number and email here is invented.
 
+import { withSecondDistrict } from './helpers/knownDistricts.mjs';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -297,10 +298,10 @@ test('7. she keeps signing in to the same account — PIN and Google — and 222
   await correct(db);
   // As shipped (R2), a student's district is their class's (studentRecordFromClass, the lead's ruling): her class
   // is stamped with the current district, as the backfill stamps every class before R2 ships. Unstamped, her
-  // sign-in is refused before anything is written (and so is anyone's in a class naming no district).
+  // sign-in is refused once a second district is known, before anything is written (and so is anyone's in such a class).
   const unstampedAuth = fakeAdminAuth();
   await assert.rejects(
-    runServerCallable('studentSignIn', { db, auth: unstampedAuth, request: { data: { studentId: ACCOUNT_ID, passcode: PIN } } }),
+    withSecondDistrict(() => runServerCallable('studentSignIn', { db, auth: unstampedAuth, request: { data: { studentId: ACCOUNT_ID, passcode: PIN } } })),
     (error) => error.code === 'permission-denied' && error.message === STUDENT_CLASS_HAS_NO_DISTRICT,
   );
   assert.equal(unstampedAuth.claims.size, 0);

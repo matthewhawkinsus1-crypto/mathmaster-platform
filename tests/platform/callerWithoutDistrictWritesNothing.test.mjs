@@ -27,6 +27,7 @@
 //
 // Every switch is stood in by name, so this file says the same thing whichever switches are on as shipped.
 
+import { SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -119,15 +120,20 @@ const ANSWER = {
 // Without it the function is reached and this change refuses. Either way the student's work is not half-taken.
 const CLASS_REFUSAL = createRequire(import.meta.url)('../../functions/lib/districtRequest.js').STUDENT_CLASS_HAS_NO_DISTRICT;
 const STUDENT_HAS_NO_DISTRICT = CLASS_REFUSAL ? `permission-denied: ${CLASS_REFUSAL}` : NO_DISTRICT;
-const ingest = (switches, auth, submissions = [TIME, ANSWER]) => call(switches, GRADING, 'ingestStudentSubmissions', { data: { submissions }, auth }, STUDENT_WORK);
+const ingest = (switches, auth, submissions = [TIME, ANSWER], beside = {}) => call(switches, GRADING, 'ingestStudentSubmissions', { data: { submissions }, auth }, { ...STUDENT_WORK, ...beside });
 const receipts = (ran) => ran.answered.receipts.map((receipt) => `${receipt.actionId}: ${receipt.disposition}${receipt.reason ? ` (${receipt.reason})` : ''}`);
 const INGESTED = { receipts: ['time-1: accepted', 'answer-1: accepted'], wrote: ['grades', 'studentSubmissionReceipts'] };
 const HALF = { receipts: ['time-1: accepted', 'answer-1: retryable (ingestion-error:This account is not assigned to a district.)'], wrote: ['grades'] };
 
 test('ingestStudentSubmissions: with claimRequired on, a student with no district is refused before their time or their answer is written', async () => {
-  const ran = await ingest(WITH_R5, ADA);
+  const ran = await ingest(WITH_R5, ADA, undefined, SECOND_DISTRICT_ACTIVE);
   assert.equal(ran.answer, STUDENT_HAS_NO_DISTRICT);
   nothingDone(ran);
+  // While one district is known, a class naming none is that district's (functions/lib/oneKnownDistrict.js): all of the
+  // student's work is taken, never half.
+  const one = await ingest(WITH_R5, ADA);
+  assert.equal(one.answer, 'answered');
+  assert.deepEqual({ receipts: receipts(one), wrote: one.wrote }, INGESTED);
 });
 
 // (With R1 and R2 on the student carries the label: release R2 decides a student with none from their class,
@@ -142,10 +148,12 @@ test('ingestStudentSubmissions: a student of this district has their work taken,
 
 test('ingestStudentSubmissions: its own refusals still come first, in their own words, for a student with no district', async () => {
   for (const [label, switches] of Object.entries(SWITCHES)) {
-    const ran = await ingest(switches, ADA, []);
-    const classRefusesFirst = CLASS_REFUSAL && switches.requestDistrictFromAccount;
-    assert.equal(ran.answer, classRefusesFirst ? STUDENT_HAS_NO_DISTRICT : 'invalid-argument: No submissions were supplied.', label);
-    nothingDone(ran);
+    for (const second of [false, true]) {
+      const ran = await ingest(switches, ADA, [], second ? SECOND_DISTRICT_ACTIVE : {});
+      const classRefusesFirst = second && CLASS_REFUSAL && switches.requestDistrictFromAccount;
+      assert.equal(ran.answer, classRefusesFirst ? STUDENT_HAS_NO_DISTRICT : 'invalid-argument: No submissions were supplied.', `${label}, ${second ? 'two districts' : 'one district'}`);
+      nothingDone(ran);
+    }
   }
 });
 

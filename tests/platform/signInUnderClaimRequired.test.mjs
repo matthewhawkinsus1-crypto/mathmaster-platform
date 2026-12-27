@@ -25,6 +25,7 @@
 // the undo of R1 and R2), pinned so; the first test holds that nothing here
 // changes then.
 
+import { withSecondDistrict } from './helpers/knownDistricts.mjs';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -188,15 +189,18 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
     ['grades/555002', HERE], ['studentAliases/555002', HERE], [`studentDirectory/${NEW_STUDENT_EMAIL}`, HERE],
   ]);
   assert.equal(Object.hasOwn(shipped.docsOf('teacherDirectory').get(NEW_TEACHER), DISTRICT_FIELD), false);
-  // As shipped, the same link with the class naming no district is refused, before anything but the guess throttle
-  // is written, and no claims are given.
+  // As shipped, with the class naming no district too: the same while one district is known (the integrator's ruling of
+  // 2026-12-27).
+  const alone = january({ teacherDistrict: null, studentDistrict: null });
+  await withSwitches({}, () => alone, () => firstSignIns(alone, { [DISTRICT_FIELD]: HERE }, 2));
+  // Once a second is, the link is refused, before anything but the guess throttle is written, and no claims are given.
   const unstamped = january({ teacherDistrict: null, studentDistrict: null });
-  await withSwitches({}, () => unstamped, async () => {
+  await withSwitches({}, () => unstamped, () => withSecondDistrict(async () => {
     const auth = fakeAdminAuth();
     assert.equal(await refusal(link(unstamped, auth, firstStudentToken)), CLASS_HAS_NONE);
     assert.equal(auth.claims.has('google-uid-bo'), false);
     assert.deepEqual(unstamped.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
-  });
+  }));
 });
 
 test('KG14: under claim required, a new teacher\'s first sign-in is served, in the district of their staff record', async () => {
@@ -271,17 +275,17 @@ test('KG14: a first sign-in whose record has no district, or one the platform do
       assert.equal(auth.claims.size, 0);
       assert.deepEqual(studentDb.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
     });
-    // For a student, the record that decides is the class: one naming no district, or one the platform does not
+    // For a student, the record that decides is the class: once a second district is known, one naming no district, or one the platform does not
     // know, refuses the first sign-in before anything is written (the code carries the same). A class naming none
     // in studentRecordFromClass's words; one naming a district the platform does not know as any record naming
     // one is, NOT_ASSIGNED.
     const classDb = january({ studentDistrict: null, classDistrict: district });
-    await withSwitches(CLAIM_REQUIRED, () => classDb, async () => {
+    await withSwitches(CLAIM_REQUIRED, () => classDb, () => withSecondDistrict(async () => {
       const auth = fakeAdminAuth();
       assert.equal(await refusal(link(classDb, auth, firstStudentToken)), district === null ? CLASS_HAS_NONE : NOT_ASSIGNED, `class ${district}`);
       assert.equal(auth.claims.size, 0);
       assert.deepEqual(classDb.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
-    });
+    }));
   }
 });
 

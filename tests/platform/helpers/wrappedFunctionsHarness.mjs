@@ -19,6 +19,8 @@
 // Only firebase-admin/firestore (getFirestore, FieldValue) and the logger are
 // stood in for; everything the module requires of its own is real.
 
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+import { SECOND_DISTRICT } from './knownDistricts.mjs';
 import crypto from 'node:crypto';
 import Module, { createRequire } from 'node:module';
 import path from 'node:path';
@@ -115,7 +117,7 @@ const LOGGER = Object.freeze(Object.fromEntries(['debug', 'info', 'log', 'warn',
 // The request context is the guard module's AsyncLocalStorage: both loads and
 // this harness share one copy of it (and of the wrapper), or nothing could be
 // seen. Every other module of functions/ is loaded afresh for each side.
-const SHARED = new Set(['lib/districtGuard.js', 'lib/districtRequest.js'].map((file) => path.join(functionsRoot, file)));
+const SHARED = new Set(['lib/districtGuard.js', 'lib/districtRequest.js', 'lib/oneKnownDistrict.js'].map((file) => path.join(functionsRoot, file)));
 const ownModule = (file) => file.startsWith(functionsRoot + path.sep) && !file.includes(`${path.sep}node_modules${path.sep}`) && !SHARED.has(file);
 
 /**
@@ -161,6 +163,9 @@ for (const file of SHARED) delete Module._cache[file];
 const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest.js'), { wrapped: true });
 // The same instance the wrapper above loaded: its reader of a named record's district.
 const administratorDistrict = requireWithStandIns(path.join(functionsRoot, 'lib/administratorDistrict.js'), { wrapped: true });
+
+// And its one-known-district rule, which a list (functionsCommon loadClasses) asks too.
+const oneKnownDistrict = requireWithStandIns(path.join(functionsRoot, 'lib/oneKnownDistrict.js'), { wrapped: true });
 
 /** Loads functions/<file> as written, wrapped or not (options: requireWithStandIns). Returns its exports. */
 export function loadFunctionsModule(file, { wrapped, realFieldValue = false, standIns = {} }) {
@@ -318,8 +323,11 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
         return typeof user.email === 'string' && user.email.trim() !== '' ? user.email : null;
       }),
       // The records an administrator's request names, each for its district alone (functions/lib/administratorDistrict.js).
+      // Whether a second district's record is active (functions/lib/oneKnownDistrict.js): this run's own database's.
+      oneKnownDistrict.standInActiveRecordIdsForTest(async () => [CURRENT_DISTRICT_ID, SECOND_DISTRICT].filter((id) => peekAt(state.db, `districts/${id}`)?.status === 'active')),
       administratorDistrict.standInDistrictsReaderForTest(async (places) => places.map((place) => peekAt(state.db, place)?.district)),
     ];
+    oneKnownDistrict.forgetUnlabelledClassesForTest();
     restoreWrapperReaders = () => restoreReaders.reverse().forEach((restoreReader) => restoreReader());
     // The database as the function finds it, to tell whether it wrote anything.
     const before = JSON.stringify(dump(state.db));

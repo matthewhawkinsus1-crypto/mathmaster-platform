@@ -60,12 +60,14 @@ import {
 } from '../../scripts/student-identity-repair.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { districtTenancy } from '../../functions/shared/districtTenancy.mjs';
+import { noDistrictRecords } from './helpers/knownDistricts.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const authLib = require('../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
+const { classDocsOf } = require('../../functions/lib/oneKnownDistrict.js');
 const { listingDistrictFor } = require('../../functions/lib/districtReads.js');
 const { inAnotherDistrictFor } = require('../../functions/lib/districtRead.js');
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -221,6 +223,7 @@ const topLevelFunction = (name) => {
   return SERVER.slice(start, SERVER.indexOf('\n}\n', start) + 2);
 };
 
+noDistrictRecords();
 const runServerCallable = async (name, { db, request }) => {
   const statement = topLevelDeclaration(SERVER, `exports.${name}`);
   const collaborators = {
@@ -229,6 +232,7 @@ const runServerCallable = async (name, { db, request }) => {
     authLib,
     districtStampFor,
     listingDistrictFor,
+    classDocsOf,
     inAnotherDistrictFor,
     FieldValue: FAKE_FIELD_VALUE,
     getFirestore: () => db,

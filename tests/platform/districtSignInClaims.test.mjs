@@ -21,6 +21,7 @@
 //     AND on the account, and a teacher or a Google student is given it once
 //     and not again.
 
+import { withSecondDistrict } from './helpers/knownDistricts.mjs';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -251,21 +252,25 @@ test('off (as shipped before release R2, stood in): every sign-in path writes ex
   assert.equal(auth.claims.has('uid-teacher'), false);
 }));
 
-test('as shipped (release R2), one district whose records name none yet: every staff sign-in path writes the claims it wrote before, plus the current district; a student whose class names none is refused', async () => {
+test('as shipped (release R2), one district whose records name none yet: every staff sign-in path writes the claims it wrote before, plus the current district; a student whose class names none too, until a second district is known', async () => {
   // The lead's ruling on R2: a student's district is their class's (studentRecordFromClass), never the roster row's
-  // own (a teacher's browser can write it). So "records name none yet: the current district" no longer holds for a
-  // student: with their class naming no district, the PIN sign-in and the Google student's resolve are refused,
-  // before any claims are written. (Before the ruling, each was given the current district.) Staff are unchanged.
+  // own (a teacher's browser can write it). With their class naming none, it is the one known district's while one is
+  // known (the integrator's ruling of 2026-12-27); once a second is, the PIN sign-in and the Google student's resolve
+  // are refused, before any claims are written. Staff are unchanged.
   const db = school();
+  const alone = fakeAdminAuth();
+  assert.deepEqual(tokenClaims(await pinSignIn(school(), alone)), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
+  await resolve(school(), alone, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true });
+  assert.deepEqual([alone.claims.get(`student:${STUDENT}`), alone.claims.get('google-uid-ada')], Array(2).fill({ role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE }));
   const auth = fakeAdminAuth();
-  assert.equal(await refusal(pinSignIn(db, auth)), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
+  assert.equal(await withSecondDistrict(() => refusal(pinSignIn(db, auth))), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
   assert.equal(auth.claims.has(`student:${STUDENT}`), false, 'no claims are written');
 
   await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true });
   assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
   await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true });
   assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true, [DISTRICT_FIELD]: HERE });
-  assert.equal(await refusal(resolve(db, auth, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true })), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
+  assert.equal(await withSecondDistrict(() => refusal(resolve(db, auth, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true }))), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
   assert.equal(auth.claims.has('google-uid-ada'), false, 'no claims are written');
 
   // What R2 changes: a teacher whose claims were right before R2 (no district) is written once, with the district.
@@ -299,18 +304,19 @@ test('on: a PIN sign-in puts the district in the token and on the account, from 
       assert.deepEqual(auth.claims.get(`student:${STUDENT}`), expected, `stamped: ${stamped}`);
       assert.deepEqual(tokenClaims(signedIn), expected, 'the token wins over the account for the session, so it carries the same');
     }
-    // A class naming no district signs nobody in, whatever the roster row says.
+    // Once a second district is known, a class naming no district signs nobody in, whatever the roster row says.
     for (const stamped of [false, true]) {
       const auth = fakeAdminAuth();
-      assert.equal(await refusal(pinSignIn(school({ stamped, classStamped: false }), auth)), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`, `row stamped: ${stamped}`);
+      assert.equal(await withSecondDistrict(() => refusal(pinSignIn(school({ stamped, classStamped: false }), auth))), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`, `row stamped: ${stamped}`);
       assert.equal(auth.claims.has(`student:${STUDENT}`), false, 'and no claims were written');
     }
-    // A roster record that names a district the platform does not have signs nobody in (its class names none: it
-    // is refused at the class).
+    // A roster record that names a district the platform does not have signs nobody in (its class names none:
+    // taken as the one known district's, which the row's own label contradicts).
     const db = school();
     db.docsOf('grades').get(STUDENT)[DISTRICT_FIELD] = 'no-such-district';
     const auth = fakeAdminAuth();
-    await assert.rejects(pinSignIn(db, auth), (error) => error.code === 'permission-denied' && /not assigned to a district/.test(error.message));
+    assert.equal(await refusal(pinSignIn(db, auth)), `permission-denied: ${STUDENT_ROSTER_DISAGREES}`);
+    assert.equal(await withSecondDistrict(() => refusal(pinSignIn(db, auth))), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
     assert.equal(auth.claims.has(`student:${STUDENT}`), false, 'and no claims were written');
     // Nor in a stamped class: the row and the class disagree.
     const disagreeing = school({ classStamped: true });

@@ -281,9 +281,10 @@ test('testCycleFunctions: which functions reached a write in this proof, and why
 test('testCycleFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
   // A student is a caller of the district because their class is stamped (as the backfill stamps every class
   // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
+  // the answer is the same while one district is known (functions/lib/oneKnownDistrict.js); once a second is,
   // the same student is refused, in the class's words, before anything is written.
   const s = await states();
-  assert.deepEqual(await asShippedWithClassUnstamped(TEST_CYCLE, 'startSecureExamSession', { examSessionId: s.examSessionId }, ADA, s.waived, `classes/${C}`), { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false });
+  assert.deepEqual(await asShippedWithClassUnstamped(TEST_CYCLE, 'startSecureExamSession', { examSessionId: s.examSessionId }, ADA, s.waived, `classes/${C}`), { oneKnown: { answer: 'answered', wrote: true }, secondKnown: { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false } });
   // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with its
   // wrapped run as before (wrappedFunctionsProof.mjs compareCase). For every caller of the district (signed in or
   // not, teacher, administrator, student) nothing differs: the same answer, database, log, requests and touches. What

@@ -13,6 +13,7 @@
 //     otherwise exactly as before;
 //   - nothing is written.
 
+import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -87,6 +88,7 @@ Module._load = loadModule;
 // (`accountReads`), not among the callable's reads. No staff record is seeded, so a teacher is the current
 // district's (claimRequired is off), as for a record with no district.
 const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRequest.js');
+noDistrictRecords();
 
 // ---- the world: one Test given to two of Ms Ruiz's classes and one of Mr Vo's ----
 const CURRENT = resolveDistrictProfile().id;
@@ -223,12 +225,19 @@ test('with the district switch on: a stranger\'s sign-in is refused, and another
   [...store.keys()].forEach((key) => store.set(key, { ...store.get(key), [DISTRICT_FIELD]: CURRENT }));
   store.set('classes/ruiz-p2', { ...store.get('classes/ruiz-p2'), [DISTRICT_FIELD]: 'tx-other' });
   store.set('examSessions/sit-1', { ...store.get('examSessions/sit-1'), [DISTRICT_FIELD]: 'tx-other' });
-  const own = await analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy });
+  const own = await withSecondDistrict(() => analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy }));
   assert.equal(own.error, null);
   assert.deepEqual(own.result.classes.map(({ classId, students }) => [classId, students]), [['ruiz-p1', 4]]);
   assert.ok(own.reads.includes(`classes?teacherOfRecord == "${RUIZ}" & ${DISTRICT_FIELD} == "${CURRENT}"`));
   const otherClass = await analysis(withClaim(teacher(RUIZ), CURRENT), { classId: 'ruiz-p2' }, { tenancy });
   assert.equal(otherClass.error?.code, 'permission-denied');
+  // A class naming no district is hers while one district is known (another's still is not), and not once a second is.
+  const { [DISTRICT_FIELD]: _label, ...unlabelled } = store.get('classes/ruiz-p1');
+  store.set('classes/ruiz-p1', unlabelled);
+  const alone = await analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy });
+  assert.deepEqual(alone.result?.classes.map(({ classId, students }) => [classId, students]), [['ruiz-p1', 4]]);
+  const beside = await withSecondDistrict(() => analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy }));
+  assert.equal(beside.error?.code, 'permission-denied');
   // Another district's Test is not found at all.
   store.set(`assignments/${TEST}`, { ...store.get(`assignments/${TEST}`), [DISTRICT_FIELD]: 'tx-other' });
   const otherTest = await analysis(withClaim(teacher(RUIZ), CURRENT), {}, { tenancy });

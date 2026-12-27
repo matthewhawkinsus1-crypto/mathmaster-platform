@@ -496,10 +496,11 @@ const withDistrictLabel = (calls) => calls.map((call) => {
 test('classroomFunctions as shipped (R2 on), one district: every case above answers the same for every caller of the district', async () => {
   // A student is a caller of the district because their class is stamped (as the backfill stamps every class
   // before R2 ships): a student's district is their class's (studentRecordFromClass). With the class unstamped
-  // the same student is in no district, and is refused before anything is written.
+  // the answer is the same while one district is known (functions/lib/oneKnownDistrict.js); once a second is,
+  // the same student is refused, in the class's words, before anything is written.
   // linkGoogleAccount: the Google account linking itself is refused in the class's words.
   const s = await states();
-  assert.deepEqual(await asShippedWithClassUnstamped(CLASSROOM, 'linkGoogleAccount', { studentId: 'u-ada', classCode: s.joinCode }, GOOGLE_ACCOUNT, s.ready, 'classes/c1'), { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false });
+  assert.deepEqual(await asShippedWithClassUnstamped(CLASSROOM, 'linkGoogleAccount', { studentId: 'u-ada', classCode: s.joinCode }, GOOGLE_ACCOUNT, s.ready, 'classes/c1'), { oneKnown: { answer: 'answered', wrote: true }, secondKnown: { answer: STUDENT_CLASS_HAS_NO_DISTRICT, wrote: false } });
   // Every case above was also run wrapped with R2's switches as shipped, on the same database, and compared with
   // its wrapped run as before (wrappedFunctionsProof.mjs compareCase). Every other callable, the two overrides and
   // the jobs: nothing differs, for any caller. What differs is the Google account link and the two grade

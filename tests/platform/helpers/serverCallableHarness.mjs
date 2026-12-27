@@ -19,6 +19,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
+import { noDistrictRecords } from './knownDistricts.mjs';
 import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictContractWiring, withoutEarlyDistrictRefusal, withoutDistrictStamp } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
@@ -33,10 +34,14 @@ const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
   studentRecordFromClass, studentDistrictFromClassOn,
 } = require('../../../functions/lib/districtSignIn.js');
+const { classDocsOf } = require('../../../functions/lib/oneKnownDistrict.js');
 const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
 const { inAnotherDistrictFor } = require('../../../functions/lib/districtRead.js');
 const { standInDistrictsReaderForTest } = require('../../../functions/lib/administratorDistrict.js');
 const accessMoves = require('../../../functions/lib/accessMoves.js');
+
+// No district record is active unless a test stands one in: its database has none (helpers/knownDistricts.mjs).
+noDistrictRecords();
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
@@ -395,6 +400,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     studentRecordFromClass,
     studentDistrictFromClassOn,
     listingDistrictFor,
+    classDocsOf,
     inAnotherDistrictFor,
     HttpsError,
     authLib,

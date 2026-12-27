@@ -410,7 +410,9 @@ const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoring
   'functions/lib/districtSignIn.js',
   // Wraps nothing: it reads the request's district for a scheduled job's scoped walk
   // (docs/plans/2026-12-11-jobs-walk-their-own-district.md).
-  'functions/lib/jobWalkScope.js'];
+  'functions/lib/jobWalkScope.js',
+  // Wraps nothing: it asks the wrapper's rule for a student in no class, to stamp their question.
+  'functions/lib/creationStamp.js'];
 
 test('APPLIED ONLY WHERE NAMED: the modules that require the wrapper are the named ones, and it installs no guard', () => {
   const found = [];
@@ -699,7 +701,7 @@ test('K2, switch on: a published assignment is decided by its classes (and every
   }
 });
 
-test('an assignment naming a class that was deleted: the classes still there decide; none left is in no class; a class that exists with no district still refuses', async () => {
+test('an assignment naming a class that was deleted: the classes still there decide; none left is in no class; a class that exists with no district is the one known district\'s, and refuses once a second is known', async () => {
   const { standInRecordAnchorReaderForTest, standInStampFromAnchorForTest } = require('../../functions/lib/districtRequest.js');
   const anchors = {
     'classes/c-a1': { [DISTRICT_FIELD]: 'district-a' }, 'classes/c-b1': { [DISTRICT_FIELD]: 'district-b' }, 'classes/c-none': { name: 'no district yet' },
@@ -718,7 +720,12 @@ test('an assignment naming a class that was deleted: the classes still there dec
       assert.equal(await run(event(['c-deleted', 'c-b1'])), 'district-b', `${name}: its district, not the one listed`);
       // eslint-disable-next-line no-await-in-loop
       assert.equal(await run(event(['c-deleted'])), 'district-a', `${name}: none left, in no class`);
-      for (const refused of [['c-deleted', 'c-none'], ['c-deleted', 'c-a1', 'c-b1']]) {
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await run(event(['c-deleted', 'c-none'])), 'district-a', `${name}: a class naming none, one district known`);
+      const restoreSecond = standInActiveRecordIdsForTest(async () => ['district-a', 'district-b']);
+      // eslint-disable-next-line no-await-in-loop
+      try { assert.equal((await loggedErrors(async () => assert.equal(await run(event(['c-deleted', 'c-none'])), undefined))).length, 1, `${name}: a second is known`); } finally { restoreSecond(); }
+      for (const refused of [['c-deleted', 'c-none', 'c-b1'], ['c-deleted', 'c-a1', 'c-b1']]) {
         // eslint-disable-next-line no-await-in-loop
         const logged = await loggedErrors(async () => assert.equal(await run(event(refused)), undefined, `${name}: ${refused}`));
         assert.equal(logged.length, 1);
@@ -778,10 +785,16 @@ test('an assignment in no class (the lead\'s ruling of 2026-12-21): with knownDi
       // Its own district other than the one known refuses.
       // eslint-disable-next-line no-await-in-loop
       await refusedAs(name, publishedAssignment([], { [DISTRICT_FIELD]: 'district-b' }), `${name}: the record names "district-b", but what the browser cannot write (no class) says "district-a"; the trigger did not run.`);
-      // A class with no district still refuses, whoever it names: the class decides.
+      // A class with no district is the one known district's; beside a second it refuses, whoever it names.
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await runs(name)(event(publishedAssignment(['c-none'], { ownerEmail: 't-a@example.test' }))), 'district-a', name);
+      programs = ['district-a', 'district-b'];
       // eslint-disable-next-line no-await-in-loop
       await refusedAs(name, publishedAssignment(['c-none'], { ownerEmail: 't-a@example.test' }), `${name}: nothing the browser cannot write gives this record's district (classes/c-none, teacherDirectory/t-a@example.test); the trigger did not run.`);
+      programs = ['district-a'];
     }
+    assert.deepEqual(stamped, [['assignments/lib1', 'district-a']], 'stamped once, by the stamping trigger, from the class naming none');
+    stamped.length = 0;
     // Two districts in the program's own list: there is no one district to be in.
     programs = ['district-a', 'district-b'];
     for (const name of TRIGGERS) {
