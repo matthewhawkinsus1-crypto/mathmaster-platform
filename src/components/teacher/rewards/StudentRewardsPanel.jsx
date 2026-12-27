@@ -505,9 +505,9 @@ export default function StudentRewardsPanel({ studentId, classId, studentName = 
               <li className="rw-row" style={{ display: 'block' }}>
                 <div className="rw-row__title">Fixing a mistake</div>
                 <div className="rw-muted">
-                  Take back an unused reward, or undo a Practice Pass use (Practice becomes required again and the pass or points go back to the student).
-                  {globalThis.__LATE_PASS_CHOICES__ ? 'Undoing a Late Pass use gives the pass back; its time is not cut short, and work done in it still counts.' : 'Undoing a Late Pass use gives the pass back; the 24 hours are not cut short and work done in them still counts.'}
-                  Nothing is deleted: the history keeps what happened, who changed it and why. Live Challenge Class Points are awarded by rule and cannot be taken back here; teacher Class Points awards are reversed from Class Points Activity in Live Classroom.
+                  {globalThis.__LATE_PASS_CHOICES__
+                    ? "Take back an unused reward, or undo a Practice Pass use (Practice becomes required again and the pass or points go back to the student). Undoing a Late Pass use gives the pass back; its time is not cut short, and work done in it still counts. Nothing is deleted: the history keeps what happened, who changed it and why. Live Challenge Class Points are awarded by rule and cannot be taken back here; teacher Class Points awards are reversed from Class Points Activity in Live Classroom."
+                    : "Take back an unused reward, or undo a Practice Pass use (Practice becomes required again and the pass or points go back to the student). Undoing a Late Pass use gives the pass back; the 24 hours are not cut short and work done in them still counts. Nothing is deleted: the history keeps what happened, who changed it and why. Live Challenge Class Points are awarded by rule and cannot be taken back here; teacher Class Points awards are reversed from Class Points Activity in Live Classroom."}
                 </div>
               </li>
             </ul>

@@ -2,8 +2,6 @@ import { assignmentIsForStudent, getAssignmentLifecycle } from '../../assignment
 import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
 import { isTestCycleAssignment } from '../assessment/testCycle.js';
 import { latePassPerAssignment, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
-import { latePassChoicesFor, latePassGivesFullCredit, latePassReopens } from '../../../functions/shared/latePassChoices.mjs';
-import { lessonRulesFor } from '../../../functions/shared/lessonRules.mjs';
 
 /*
  * "WHICH CLOSED WORK SHOULD MY REWARDS OFFER A LATE PASS FOR?" A UX FILTER.
@@ -34,9 +32,9 @@ export const latePassLooksPossible = ({ assignment, classId, classPeriod, nowVal
   if (!roles.has('classwork') && !roles.has('practice')) return false;
   if (globalThis.__LATE_PASS_CHOICES__) {
     const { isClosed, isLate } = getAssignmentLifecycle(assignment, nowValue, { studentId });
-    const choices = latePassChoicesFor(policy);
-    if (isClosed) return latePassReopens(choices);
-    return isLate && latePassGivesFullCredit(choices) && lessonRulesFor(assignment, classId).latePointsEachDay > 0;
+    // The stored values as they are (latePassChoices.mjs, lessonRules.mjs): a guess, like the rest of this list.
+    if (isClosed) return policy?.does !== 'fullCredit';
+    return isLate && ['fullCredit', 'both'].includes(policy?.does) && assignment.lessonRules?.byClassId?.[classId]?.rules?.latePointsEachDay > 0;
   }
   return getAssignmentLifecycle(assignment, nowValue, { studentId }).isClosed === true;
 };
