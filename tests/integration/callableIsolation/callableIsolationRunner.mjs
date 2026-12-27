@@ -197,7 +197,10 @@ export const harness = Object.freeze({
  * asks. The functions run in this process (callableHost.mjs), so the
  * stand-in reaches them. Restored when the run ends.
  */
-export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
+// Since release R5 claimRequired is on as shipped: "every switch off as before R1" names it off too. With it on
+// and R2's switches off, no caller of this baseline has anything that says their district, and every one,
+// the owners too, is refused: that answers nothing this baseline asks either.
+export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
 
 export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
   const restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);

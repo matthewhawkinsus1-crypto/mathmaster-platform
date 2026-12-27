@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, REFUSED_WROTE_NOTHING, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, REFUSED_WROTE_NOTHING, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -53,6 +53,24 @@ const BASE = Object.freeze({
 });
 const at = (seed) => () => documentDb(seed);
 
+
+// RELEASE R5 (claimRequired on): the cases of this file that break the rule in wrappedFunctionsProof.mjs, each
+// measured, and why. The databases here are as before any backfill of the roster and staff records: neither names a district, nor does the class.
+const REFUSED = 'This account is not assigned to a district.';
+expectClaimRequiredFindings({
+  // THE PIN SIGN-IN OVER A ROSTER ROW THAT NAMES NO DISTRICT is not here: a student's district is their class's
+  // (studentRecordFromClass, release R2). The class here names none, so release R2 already refuses the sign-in in
+  // the class's words, and R5 changes nothing about it; over a class that names this district the student signs
+  // in as with R5 off (both in tests/platform/studentSignInDistrict.test.mjs, as shipped).
+  // A STAFF SIGN-IN OVER A STAFF RECORD THAT NAMES NO DISTRICT, ONE DISTRICT KNOWN. A sign-in that carries this
+  // district's label: answered, and the record is written with that district (with claimRequired off it is written
+  // with none: districtStamp.js, storedDecides). A sign-in that carries no label is counted as the one district's
+  // only because nothing names any, and a record is never stamped from that guess: written as with claimRequired
+  // off, so it is no finding (the teacher, the root administrator). Once a second district is known both are
+  // refused (the first test below).
+  'resolveSignedInRole resolve, teacher, this district': 'Answered. Wrote. Differs: database.',
+});
+
 test('accountsFunctions: the sign-in functions, wrapped, mint the same token and write the same claims, byte for byte, signed in or not', async () => {
   // The teacher issues a class code, and the student signs in for the first time with it: both by the platform itself.
   const issued = await stateAfter(ACCOUNTS, 'issueClassJoinCode', { data: { classId: 'c1' }, auth: CALLERS.teacher }, BASE);
@@ -60,6 +78,13 @@ test('accountsFunctions: the sign-in functions, wrapped, mint the same token and
   assert.equal(typeof classCode, 'string');
   const firstSignIn = await stateAfter(ACCOUNTS, 'studentSignIn', { data: { studentId: STUDENT_ID, classCode, passcode: '4826' } }, issued.seed);
   assert.match(firstSignIn.outcome.answered?.token ?? '', /^custom-token:student:1500101:/);
+  // Once a second district is known, a teacher's sign-in over a staff record that names none is refused and writes
+  // nothing, though the sign-in carries this district's label: the record decides (measured in the emulators,
+  // tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs).
+  const labelledTeacher = await besideClaimRequired(ACCOUNTS, 'resolveSignedInRole', { data: {}, auth: CALLERS['teacher, this district'], rawRequest: { headers: {} } }, firstSignIn.seed);
+  assert.equal(labelledTeacher.secondKnown.finding, `${REFUSED} Wrote nothing. Differs: answer, database, touches.`);
+  assert.deepEqual([labelledTeacher.oneKnown.finding, labelledTeacher.oneKnown.on.wrote], ['Answered. Wrote. Differs: database.', true]);
+  assert.equal(Object.fromEntries(labelledTeacher.oneKnown.on.after)[`teacherDirectory/${TEACHER}`][DISTRICT_FIELD], CURRENT, 'one district known: the record is written with it');
   const callers = { ...CALLERS, ...STUDENTS };
   const signIn = {
     'first time, with the class code': [{ studentId: STUDENT_ID, classCode, passcode: '4826' }, issued.seed],
@@ -264,6 +289,13 @@ test('accountsFunctions: every writer, driven to a write, wrapped, behaves exact
   await prove('migrateClassesFromPeriods', ROOT, { dryRun: false });
   await prove('setAssignmentOverrideStorage', ROOT, { sharedRetired: false });
   await prove('setStudentAssignmentControls', CALLERS.teacher, { assignmentId: 'a1', classId: 'c1', studentIds: [STUDENT_ID], change: { kind: 'excused', value: true } });
+  // Release R5 for that teacher, whose sign-in and staff record name no district: while one district is known the
+  // change is saved as with claimRequired off; once a second is known the refusal is caught and answered in the
+  // callable's own words, and nothing is written. (The administrator callables refuse such a caller before writing:
+  // tests/platform/adminWithoutDistrictWritesNothing.test.mjs.)
+  const excused = await besideClaimRequired(SPEC, 'setStudentAssignmentControls', { data: { assignmentId: 'a1', classId: 'c1', studentIds: [STUDENT_ID], change: { kind: 'excused', value: true } }, auth: CALLERS.teacher, rawRequest: { headers: {} } }, WRITERS);
+  assert.deepEqual([excused.oneKnown.finding, Boolean(excused.oneKnown.on.outcome.answered), excused.oneKnown.on.wrote], [null, true, true]);
+  assert.equal(excused.secondKnown.finding, 'That change could not be saved. Nothing was changed; try again. Wrote nothing. Differs: answer, database, log, requests, touches.');
   await prove('lockPreproductionResetForProduction', ROOT, { confirmation: 'LOCK FOR PRODUCTION' });
   await prove('resetPreproductionTestData', ROOT, { confirmation: 'RESET TEST DATA' });
   await prove('permanentlyDeleteStudent', ROOT, { studentId: '1500102', confirmation: 'DELETE 1500102' });

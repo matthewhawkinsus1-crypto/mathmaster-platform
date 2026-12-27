@@ -38,8 +38,12 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
   // is written as given. With stampNewWrites off (as before R1) the stamp returns it as given anyway.
   if (storedDecides) {
     const stamp = await districtStampFor(auth);
+    // claimRequired on, and the caller is counted as the one known district's only because nothing names any (the
+    // integrator's ruling of 2026-12-27): the same guess, so the record is written as given, as with the switch
+    // off. It is stamped by the backfill, or once its sign-in carries a label.
+    const guessed = tenancy.namesNoDistrict(auth?.token?.[tenancy.DISTRICT_FIELD]);
     return (place, record, options) => (
-      !tenancy.districtTenancy().claimRequired
+      (!tenancy.districtTenancy().claimRequired || guessed)
       && tenancy.storedDistrictOf(options?.stored) === undefined
       && tenancy.storedDistrictOf(record) === undefined
         ? record

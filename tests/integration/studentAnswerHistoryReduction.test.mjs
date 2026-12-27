@@ -30,12 +30,20 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { standInClaimNotRequired, standInOver } from '../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const { db, fns, repo } = await import('./canonicalPersistenceHarness.mjs');
 const require = createRequire(import.meta.url);
 const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.js'));
 const history = await import('../../functions/shared/studentAnswerHistory.mjs');
-const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
 const { CURRENT_DISTRICT_ID } = await import('../../functions/shared/districtProfileData.mjs');
 // Stamping (stampNewWrites) has shipped on since R1; this file's records carry a district of their own, which
 // stamping would refuse to write over, so stamping is named off for the whole file (its own process).
@@ -59,7 +67,8 @@ const record = (studentId, { schoolYear, attempts, reducedAt = null }) => {
 const snapshot = async () => Object.fromEntries(await Promise.all(IDS.map(async (id) => [id, (await HISTORY.doc(id).get()).data()])));
 
 before(async () => {
-  restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: false });
+  // Over the file's own stand-in (claimRequired off, above), which standInDistrictTenancyForTest alone would replace.
+  restoreTenancy = standInOver({ stampNewWrites: false });
   await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));
   await HISTORY.doc('ahreduce-later').set(record('ahreduce-later', { schoolYear: '2027-28', attempts: 3 }));
   await HISTORY.doc('ahreduce-done').set(record('ahreduce-done', { schoolYear: '2026-27', attempts: 1, reducedAt: new Date('2027-05-23T00:00:00Z') }));

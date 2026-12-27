@@ -52,6 +52,7 @@ const { adminAuth, changesBetween, db, projectSnapshot, repo, shutdown, signedIn
 
 const EXPECTED = new URL('./answerFormKeyServerUnchanged.expected.json', import.meta.url);
 const EMAILS = ['answer-form-unchanged.teacher@example.test', ROOT_ADMIN_EMAIL];
+const DISTRICT_RECORDS_READ = 'query districts where status EQUAL {value}';
 const IDS = { repair: 'answer-form-unchanged-repair', audit: 'answer-form-unchanged-audit', release: 'answer-form-unchanged-release' };
 let restoreTenancy;
 let teacher;
@@ -128,6 +129,14 @@ test('no answerForm in the call: each callable answers, writes and reads exactly
   assert.ok(Object.values(runs).every((run) => run.reads + run.writes > 0), 'each call was counted');
   // Today the bank import reads nothing; with no answerForm it still reads nothing.
   assert.equal(runs.seedPathQuestionBank.reads, 0);
+
+  // claimRequired (on since R5): before the handler, the request wrapper reads the district records to learn whether
+  // one district is known (the ruling's read). It is kept a minute, so the first call of this process pays it. It is
+  // held here and taken off that call, so the record stays the one made before the check.
+  const first = runs.previewTeacherQuestionRepair;
+  assert.deepEqual(first.touched.filter((entry) => entry === DISTRICT_RECORDS_READ), [DISTRICT_RECORDS_READ], 'the wrapper read the district records, once');
+  first.touched = first.touched.filter((entry) => entry !== DISTRICT_RECORDS_READ);
+  first.reads -= 1;
 
   const text = `${JSON.stringify(runs, null, 2)}\n`;
   if (process.env.ANSWER_FORM_UNCHANGED_WRITE === '1') {

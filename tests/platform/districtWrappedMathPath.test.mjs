@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 import { normalizeLabDefinition } from '../../src/platform/labs/labDefinitionSchema.js';
 // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
 const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
@@ -43,6 +43,13 @@ const BASE = Object.freeze({
   'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', assignedTeacherEmail: TEACHER, course: 'algebra1' },
   ...Object.fromEntries(algebra1.documents.map((question) => [`pathQuestionBank/${question.id}`, question])),
+});
+
+// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
+// is logged; the job's own failure is the same.
+expectClaimRequiredFindings({
+  'expireAskTeacherQuestions, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+  'publishWeeklyPathGrades, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
 });
 
 test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as before', async () => {

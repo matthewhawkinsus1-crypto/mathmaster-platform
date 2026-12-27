@@ -59,7 +59,7 @@ import {
   safeStudentIdKey,
 } from '../../scripts/student-identity-repair.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
-import { districtTenancy } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, districtTenancy } from '../../functions/shared/districtTenancy.mjs';
 import { noDistrictRecords } from './helpers/knownDistricts.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
@@ -257,8 +257,9 @@ const runServerCallable = async (name, { db, request }) => {
 
 const TEACHER = 'teacher.one@example.test';
 const OTHER_TEACHER = 'teacher.two@example.test';
+// The sign-in carries its district, as the app issues it (release R5): the callable body is run here with no wrapper.
 const teacherRequest = (email = TEACHER, data = {}) => ({
-  auth: { uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true } },
+  auth: { uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true, [DISTRICT_FIELD]: CURRENT_DISTRICT_ID } },
   data,
 });
 

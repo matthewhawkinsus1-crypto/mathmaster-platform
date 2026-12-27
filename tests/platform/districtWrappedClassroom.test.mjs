@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -232,6 +232,16 @@ const states = async () => {
   built = { ready, joinCode: code.outcome.answered.code, published: published.seed, publicationId, linked: linked.seed, zero: zero.seed, gradeChange, synced: synced.seed, answered: answered.seed, failed: failedSync.seed };
   return built;
 };
+
+
+// RELEASE R5 (claimRequired on): no caller's case of this file breaks the rule in wrappedFunctionsProof.mjs. (Before the
+// student's district came from their class, a caller carrying this district's label who linked a roster row naming
+// none had the link written and the claim then refused; the class decides now, and the case is as with R5 off.)
+// With the database down the wrapper's read of which districts' records are active (claimRequired on) fails too and
+// is logged, one more line; the job's own failure is the same.
+expectClaimRequiredFindings({
+  'queueClassroomGradeCheckpoints, the database down': 'the database is unavailable Wrote nothing. Differs: log, requests.',
+});
 
 test('classroomFunctions: the twenty-six callables, wrapped, behave exactly as before', async () => {
   const s = await states();

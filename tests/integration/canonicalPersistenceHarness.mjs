@@ -97,8 +97,10 @@ export const STUDENT_C = `${PREFIX}-student-c`;
 const COURSE_ID = `${PREFIX}-course`;
 const COURSEWORK_ID = `${PREFIX}-coursework`;
 
+// The teacher's own district on their sign-in, as every sign-in carries it once claimRequired is on (release R5):
+// a caller with none is refused before the callable runs, whatever the test is about.
 export const teacherRequest = (data, email = TEACHER_EMAIL) => ({
-  auth: { uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true } },
+  auth: { uid: `uid-${email}`, token: { role: 'teacher', email, email_verified: true, [DISTRICT_FIELD]: resolveDistrictProfile().id } },
   data,
   rawRequest: { headers: {} },
 });

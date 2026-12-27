@@ -33,6 +33,7 @@ import { createRequire } from 'node:module';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInOver } from './helpers/claimNotRequired.mjs';
 import {
   DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, accountDistrictId, signInClaims, standInDistrictTenancyForTest,
 } from '../../functions/shared/districtTenancy.mjs';
@@ -40,9 +41,15 @@ import {
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const HERE = resolveDistrictProfile().id;
 // requestDistrictFromAccount is named off: R2 ships it on, and these cases are the claim without it.
-const ISSUING = { issueDistrictClaim: true, requestDistrictFromAccount: false };
+// claimRequired (on as shipped since release R5) is named off with it, in both sets: R5's undo comes before R2's,
+// and most records here name no district ("the current district while records carry none" is what they hold).
+// What R5 ships is the first test here, the test "when every account must carry a district", and
+// tests/platform/signInUnderClaimRequired.test.mjs (the sign-in callables, as shipped).
+const ISSUING = { issueDistrictClaim: true, requestDistrictFromAccount: false, claimRequired: false };
 /** The two switches release R2 turned on, stood in as off: as shipped before R2. */
-const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
+const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
+/** Release R5's own switch stood in as off: what shipped from R2 until R5. */
+const BEFORE_R5 = { claimRequired: false };
 
 const withSwitches = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);
@@ -52,8 +59,16 @@ const withSwitches = async (switches, run) => {
 test('the switch is on as shipped (release R2), and off the claims are the very ones given', async () => {
   // Turning it on writes to sign-in accounts: the owner's go-ahead, release R2 (a change of its own).
   assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'on as shipped since release R2');
-  // As shipped: the district is added.
-  assert.deepEqual(signInClaims({ role: 'student', studentId: 'S1' }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE });
+  // As shipped since release R5: the district of the account's own record is added; a record that names none
+  // (or no record) is refused, not read as the current district's.
+  assert.equal(DISTRICT_TENANCY.claimRequired, true, 'on as shipped since release R5');
+  assert.deepEqual(signInClaims({ role: 'student', studentId: 'S1' }, { [DISTRICT_FIELD]: HERE }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE });
+  for (const record of [undefined, null, {}, { name: 'Ada' }]) {
+    assert.throws(() => signInClaims({ role: 'student', studentId: 'S1' }, record), (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied' && error.message === 'This account is not assigned to a district.', JSON.stringify(record));
+  }
+  assert.deepEqual(signInClaims({}, {}), {}, 'claims being cleared stay empty');
+  // With R5 off (what shipped from R2 until R5): the current district while the record names none.
+  await withSwitches(BEFORE_R5, () => assert.deepEqual(signInClaims({ role: 'student', studentId: 'S1' }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE }));
   await withSwitches(BEFORE_R2, () => claimsAreTheOnesGiven());
 });
 
@@ -81,7 +96,7 @@ test('on: the district comes from the account\'s own record, or is the current d
     // An empty one names none (the integrator's ruling of 2026-12-27): as no field, so refused once claimRequired is on.
     [null, '', undefined].forEach((empty) => {
       assert.deepEqual(signInClaims(claims, { [DISTRICT_FIELD]: empty }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE }, JSON.stringify(empty));
-      const restore = standInDistrictTenancyForTest({ ...ISSUING, claimRequired: true });
+      const restore = standInOver({ claimRequired: true });
       try { assert.throws(() => accountDistrictId({ [DISTRICT_FIELD]: empty }), (error) => error.code === 'permission-denied', JSON.stringify(empty)); } finally { restore(); }
     });
     ['no-such-district', ' ', 7, {}].forEach((bad) => {
@@ -258,11 +273,13 @@ test('off (as shipped before release R2, stood in): every sign-in path writes ex
   assert.equal(auth.claims.has('uid-teacher'), false);
 }));
 
-test('as shipped (release R2), one district whose records name none yet: every staff sign-in path writes the claims it wrote before, plus the current district; a student whose class names none too, until a second district is known', async () => {
+test('with R5 off (release R2; only claimRequired stood in as off), one district whose records name none yet: every staff sign-in path writes the claims it wrote before, plus the current district; a student whose class names none too, until a second district is known', () => withSwitches(BEFORE_R5, async () => {
   // The lead's ruling on R2: a student's district is their class's (studentRecordFromClass), never the roster row's
   // own (a teacher's browser can write it). With their class naming none, it is the one known district's while one is
   // known (the integrator's ruling of 2026-12-27); once a second is, the PIN sign-in and the Google student's resolve
   // are refused, before any claims are written. Staff are unchanged.
+  // (As shipped since release R5 these sign-ins, over records that name no district, are measured in
+  // tests/platform/signInUnderClaimRequired.test.mjs, its last test, and studentSignInDistrict.test.mjs.)
   const db = school();
   const alone = fakeAdminAuth();
   assert.deepEqual(tokenClaims(await pinSignIn(school(), alone)), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
@@ -297,7 +314,7 @@ test('as shipped (release R2), one district whose records name none yet: every s
   assert.deepEqual(tokenClaims(signedIn), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
   await resolve(classStamped, stampedAuth, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true });
   assert.deepEqual(stampedAuth.claims.get('google-uid-ada'), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
-});
+}));
 
 test('on: a PIN sign-in puts the district in the token and on the account, from the student\'s own record', async () => {
   await withSwitches(ISSUING, async () => {
