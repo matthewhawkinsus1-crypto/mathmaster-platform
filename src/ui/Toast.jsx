@@ -108,15 +108,28 @@ export function ToastProvider({ children }) {
     }
   }, []);
 
+  // A sign-in ended (app/shell/AppShell.jsx): its messages are not for whoever is at
+  // the page next, and its open question is not theirs to answer. It is cancelled.
+  const clearMessages = useCallback(() => {
+    timersRef.current.forEach((timer) => timer.cancel());
+    timersRef.current.clear();
+    setToasts([]);
+    setConfirmState((current) => {
+      current?.resolve?.(false);
+      return null;
+    });
+  }, []);
+
   const value = useMemo(() => ({
     showToast,
     dismissToast,
+    clearMessages,
     confirm,
     toastSuccess: (title, message) => showToast({ tone: 'success', title, message }),
     toastError: (title, message) => showToast({ tone: 'error', title, message }),
     toastInfo: (title, message) => showToast({ tone: 'info', title, message }),
     toastWarning: (title, message) => showToast({ tone: 'warning', title, message }),
-  }), [showToast, dismissToast, confirm]);
+  }), [showToast, dismissToast, clearMessages, confirm]);
 
   return (
     <ToastContext.Provider value={value}>

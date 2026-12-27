@@ -16,8 +16,8 @@
  * on this machine. Anything else and this module refuses to load.
  */
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth, onIdTokenChanged } from 'firebase/auth';
-import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
+import { connectAuthEmulator, getAuth, onIdTokenChanged, signInWithCustomToken } from 'firebase/auth';
+import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
 import {
   collection, connectFirestoreEmulator, doc, getDoc, getDocs, initializeFirestore, persistentLocalCache,
   persistentMultipleTabManager, query, where,
@@ -61,6 +61,13 @@ if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTR
 const answer = (promise, read) => promise.then(read, (error) => ({ refused: String(error?.code || error) }));
 window.__realRulesProbe = Object.freeze({
   signedInAs: () => auth.currentUser?.uid || null,
+  // Another student signed in over whoever is, with no signed-out moment between: what
+  // this page is given when they sign in elsewhere in the browser. The real sign-in callable.
+  signInOver: async ({ studentId, passcode }) => {
+    const { data } = await httpsCallable(functions, 'studentSignIn')({ studentId, passcode });
+    await signInWithCustomToken(auth, data.token);
+    return auth.currentUser.uid;
+  },
   readOne: (path) => answer(getDoc(doc(db, path)), (snapshot) => ({ exists: snapshot.exists() })),
   listAll: (name) => answer(getDocs(collection(db, name)), (snapshot) => ({ ids: snapshot.docs.map((entry) => entry.id).sort() })),
   listLessonsOfClass: (classId) => answer(
