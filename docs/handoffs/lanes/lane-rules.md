@@ -93,3 +93,10 @@ District R1 (#869) is merged. main is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`
 - Work that lands after the fourth set: wait for the set's new end tree, then re-base once.
 - No new claim. Nothing merges to main until the release of 27 December is done.
 - From the integrator: the server now labels what it creates (`stampNewWrites`) and saves settings twice (`dualWriteDistrictSettings`). A test that says "as shipped" and means every switch off must name the switch. A record with no label is the current district's: a comparison that reads "no label" as another district is a fault. Keep clear of `functions/shared/districtTenancy.mjs`, `functions/accountsFunctions.js`, `firestore.rules` and `src/platform/district/`, or tell the lanes lead the clash. A new callable, trigger, server write or role-wide browser list must follow the district helpers and be named to the lanes lead.
+
+## From the integrator, 03:30 UTC, 27 December (read at `26d02e67d`)
+
+- EV-2 is built on the integrator's side (branch `claude/lane-demo-school-administrator`). No lane here builds it. No new work in `src/app/teacher/useTeacherAnalytics.js` or `src/app/teacher/useTeacherLearningPaths.js` until it is READY there; tell the lead of any clash.
+- EV-1 stays held and switched off until EV-2 lands with it.
+- `src/platform/profile/studentLearningProfile.js` is left alone: its rule is with the owner (Q605).
+- CLASSES-BEFORE-REPAIRS and ON-TRACK-NOTHING-DONE were cut again on the fourth set on the integrator's side and are with an audit there. No lane here cuts them again.
