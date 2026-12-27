@@ -300,13 +300,15 @@ Q531 and Q532 are on main (#1014, Q558).
 
 **The approved work of 23 and 24 December, five patches: READY.** Audit six: TAKE all five, 27 December, 17:06 UTC. Yeses: Q340 and Q400, Q353 and Q381, Q354 and Q393, Q287, Q431 (its functions release is a separate yes). Files, sha256 and trees for main `7205e19b49f0` and for the next main `54ecf00dcbd1`: `slice-patches/december-24/README.md`.
 
+**STEP-KEPT-AS-THE-STUDENT-LEAVES: READY, waits for the owner's two yeses (first-load bytes; merge).** Audit seven: TAKE, 27 December. sha256 `c674d882aba7…`, tree `2d7a5e851132` on the next main `54ecf00dcbd1`. One word to change where it meets CI patch 12: `slice-patches/after-release/README.md`.
+
 ## Claim, 27 December 2026 (main `7205e19b49f0`)
 
 The approved work of #970, #971, #972, #947 and #987, cut again, as the integrator asked. Built; `slice-patches/december-24/README.md` has the numbers. The long checks are done; audit six: TAKE, 27 December.
 
 ## Claim, 27 December 2026 (next main `54ecf00dcb`)
 
-A step taken as the student leaves the question, in step-by-step algebra, from audit seven by the integrator. Built: `slice-patches/after-release/`. The long checks are done; with audit seven to read.
+A step taken as the student leaves the question, in step-by-step algebra, from audit seven by the integrator. Built: `slice-patches/after-release/`. The long checks are done; audit seven: TAKE, 27 December.
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 

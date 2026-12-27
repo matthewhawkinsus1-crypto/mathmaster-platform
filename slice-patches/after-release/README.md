@@ -14,4 +14,6 @@ A step taken in step-by-step algebra as the student leaves the question is saved
 - **Near tests:** 1,788, 0 fail. One existing test's name for the timer line follows the code, as strict as before.
 - **Whole unit suite** on this tree: 24,931 platform tests (0 fail, 2 skipped) and 2,165 tools tests (0 fail).
 - **Browser jobs near it** on this tree: every operand journey (93 checks), student-replays, student, student-runtime and radical-step-algebra. All pass. radical-step-algebra was first red here because this machine's test server refused MathLive's font files (403, linked `node_modules`); run again whole with those files allowed, all nine parts pass with no findings.
-- **Not run:** CI itself, and the case where the next question is also step-by-step algebra.
+- **Audit seven: TAKE**, 27 December. It also ran the case where the next question is step-by-step algebra too: passes.
+- **Join note, from audit seven:** patch 12 of the CI set (`work-view-matrix-waits-for-the-step`) pins the old timer by name in `tests/platform/workViewMatrixFindings.test.mjs`, line 109. Whichever lands second changes `window\.setTimeout(` there to `settleStep(`. With that, audit seven saw the file pass 5 of 5 and the whole Work View matrix pass.
+- **Not run:** CI itself; the new student view.
