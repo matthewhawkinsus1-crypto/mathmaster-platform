@@ -53,7 +53,7 @@ The `-ON-MAIN` file differs from the plain one only in the switch ledger: the ro
 
 ### For the release before 10 January: Q613 and Q619 on the next main
 
-They need **nothing from the fourth set**. Cut on the next main (`26c1c1a7f`) joined with the first set (#1022, `da4814e99`), tree `1e62e69579bf`. They also apply on today's main with the first set.
+They need **nothing from the fourth set**. Cut on the next main (`26c1c1a7f`) joined with the first set (#1022, `da4814e99`), tree `1e62e69579bf`. They also apply on today's main with the first set. On the newer next main `54ecf00dc` they apply unchanged, to tree `ce78330ca70a`. Audit eight has read both: TAKE.
 
 | Patch, in this order | Tree after it | sha256 begins |
 | --- | --- | --- |

@@ -24,6 +24,21 @@ The weak points are the ones listed at the end of [the administrator's walk-thro
 | 14 | Action Center's 79 rows | A fix is kept but left, by the rule for old screens (polish row 169); the new teacher view has its own list |
 | 15 | Long lists are slow | Nobody |
 
+## The set for the next main
+
+Four of the small patches, cut on the next main `54ecf00dc` (tree `ed3346ee1ea3`) after the two My Math Path patches (tree `ce78330ca70a`). In `slice-patches/administrator-small-patches/on-next-main/`, in this order:
+
+| Patch | Tree after it | sha256 begins |
+| --- | --- | --- |
+| `CLASSES-BEFORE-REPAIRS-2.patch` | `824d0e91a42a` | `167c16fa13a8` |
+| `MAINTENANCE-BOX.patch` | `7b9d1c5ddec1` | `adc04cf22c7a` |
+| `DELETE-BEHIND-MORE.patch` | `ac1fb6dff8bc` | `733b29fec926` |
+| `COVERAGE-TABLE-PLAIN-WORDS.patch` | **`56bc367aa616`** | `0316ec7467ff` |
+
+- The code is line for line the code of the fourth-set cuts. Only the ledger rows and one test differ.
+- **The test:** #1020 added one that presses "Permanently delete" in a student's row. That button is now behind the row's "More…", so the test opens "More…" first, and checks that only that row then offers it. The same will be needed when the fourth set meets the next main.
+- Checks: 589 related tests pass, none fail; the Administration journey and the private-controls journey pass in the browser; the ledger is complete; lint has no errors; no byte is added to anyone's first Home.
+
 ## The five patches
 
 All are cut on the fourth set (tree `88e52fb3442d`). Apply each with `git apply --index`.

@@ -1,0 +1,446 @@
+From 56792586b498b5b58bdda43c09dabc4072aec8eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 04:12:48 +0000
+Subject: [PATCH] The four repair boxes are in one closed box, Maintenance;
+ what needs attention is said outside it (Q608)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../switch-ledger/notes/maintenance-box.md    | 28 +++++++
+ .../components/admin/ClassesAdmin.jsx.json    |  8 +-
+ .../components/admin/MaintenanceBox.jsx.json  |  3 +
+ .../StudentControlsMigrationCard.jsx.json     |  7 ++
+ .../admin/maintenanceAttention.js.json        |  3 +
+ src/components/admin/ClassesAdmin.jsx         | 11 ++-
+ src/components/admin/MaintenanceBox.jsx       | 34 +++++++++
+ .../admin/StudentControlsMigrationCard.jsx    | 11 ++-
+ src/platform/admin/maintenanceAttention.js    | 45 +++++++++++
+ tests/browser/accessibilityTeacherScreens.mjs |  2 +
+ tests/browser/darkModeCertification.mjs       |  2 +
+ .../privateControlsJourneys.mjs               |  5 ++
+ tests/platform/maintenanceBox.test.mjs        | 76 +++++++++++++++++++
+ .../platform/overrideRetirementGate.test.mjs  |  2 +-
+ 14 files changed, 230 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/maintenance-box.md
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/MaintenanceBox.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/StudentControlsMigrationCard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/admin/maintenanceAttention.js.json
+ create mode 100644 src/components/admin/MaintenanceBox.jsx
+ create mode 100644 src/platform/admin/maintenanceAttention.js
+ create mode 100644 tests/platform/maintenanceBox.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/maintenance-box.md b/docs/plans/switch-ledger/notes/maintenance-box.md
+new file mode 100644
+index 000000000..41508d1d9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/maintenance-box.md
+@@ -0,0 +1,28 @@
++# The four repair boxes are in one closed box, "Maintenance" (lane: demo school administrator)
++
++Box **a**, a visible change with no switch. **The owner said yes on 27 December 2026 (Q608).** It goes on `CLASSES-BEFORE-REPAIRS-2`.
++
++**Where:** Administration, Classes & rosters, below the classes.
++
++| Before | Now |
++| --- | --- |
++| Four boxes in full: Roster migration check, Evidence & mastery access, Student privacy on assignments, Students' own assignment controls | One box, "Maintenance", closed when the page opens. The four are inside, in the same order, with every button and word as it was |
++
++**What needs a person is said outside the closed box**, under "Needs attention":
++
++| Box | The line, and when |
++| --- | --- |
++| Roster migration check | "No classes exist yet.", once the class list has loaded empty. After a check: how many active students have no teacher |
++| Evidence & mastery access | After a check that is not ready: the box's own sentence |
++| Student privacy on assignments | After a check: how many extensions are still to move, or could not finish |
++| Students' own assignment controls | On opening the page, from the status this box already read: the copy into private records not finished, the release not live or not recorded, ready to retire, retired but not stripped, or the status could not be read. Only waiting for a school day to end needs nobody, so it has no line |
++
++The first three boxes are yellow today before anyone has pressed anything. That is not a finding, so it has no line: nothing is known until a check is run, as today.
++
++**What does not change:** what each box does, who can open the page, and what is read. The last box still reads its status as the page opens, and no other read is added.
++
++**Keyboard and screen reader:** "Maintenance" is a heading holding a button that says it is closed or open. Enter and Space open and close it. While it is closed, Tab passes over what is inside.
++
++**Browser checks changed:** `privateControlsJourneys` (P5) reads the attention line and opens the box with Enter first; `accessibilityTeacherScreens` and `darkModeCertification` open the box, so the four are still read.
++
++Held by `tests/platform/maintenanceBox.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+index 44f299b17..f46584ede 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -1,17 +1,21 @@
+ [
++{"key":"0a5e5b720e095d9e","at":"+11","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
+ {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
+-{"key":"1fdb74d9d894d7ee","at":"+530,0","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
++{"key":"2159afed79079938","at":"+169,163","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
+ {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+ {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
++{"key":"4bdfb3eefbfe2639","at":"+79","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
+ {"key":"66eb7cfbdce31c3b","at":"+154,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"67725dd78f8f9bdc","at":"+13","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
+ {"key":"6a234ec49a5e53a3","at":"+145","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+-{"key":"81ca73e5d6f4729e","at":"+164,162","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
++{"key":"7ad7b8dd1f9886a6","at":"+62,2","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
+ {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+ {"key":"a57140446ded0c34","at":"+38,13","box":"a","what":"The administrator's answer is seen where they are, approved in batch eight; main does not load the notice here yet, so the join loads it (notes/admin-answer-in-sight.md)"},
+ {"key":"bee4c034d6c42ae8","at":"+147,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"c97e7b0e2fc66c81","at":"+536,2","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
+ {"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/admin/MaintenanceBox.jsx.json b/docs/plans/switch-ledger/src/components/admin/MaintenanceBox.jsx.json
+new file mode 100644
+index 000000000..8c30b3eeb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/MaintenanceBox.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"978c9e280aee7c54","at":"+1,34 (added)","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/admin/StudentControlsMigrationCard.jsx.json b/docs/plans/switch-ledger/src/components/admin/StudentControlsMigrationCard.jsx.json
+new file mode 100644
+index 000000000..fc34b3151
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/StudentControlsMigrationCard.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"0996126d34e37e7e","at":"+4","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
++{"key":"1d74f02604e3e52a","at":"+127,3","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
++{"key":"3194d75a8e521327","at":"+83","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
++{"key":"5d4087fb7c8b75f5","at":"+133,3","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
++{"key":"d66bb26c6ea6aec0","at":"+81","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/maintenanceAttention.js.json b/docs/plans/switch-ledger/src/platform/admin/maintenanceAttention.js.json
+new file mode 100644
+index 000000000..c33768977
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/maintenanceAttention.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c1406242fb9205f2","at":"+1,45 (added)","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"}
++]
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index 6c77ab0d8..8bb77d58f 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -8,7 +8,9 @@ import {
+   courseLabel, courseLevelLabel, describeRemovalKinds,
+ } from '../../../functions/shared/classModel.mjs';
+ import { recordAccessVerdict } from '../../platform/admin/recordAccessVerdict.js';
++import MaintenanceBox from './MaintenanceBox.jsx';
+ import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
++import { maintenanceAttention } from '../../platform/admin/maintenanceAttention.js';
+ import { accountStatusMessage } from './accountStatusMessage.js';
+ 
+ // Where an administrator establishes the school: classes, who teaches them,
+@@ -57,6 +59,8 @@ export default function ClassesAdmin() {
+   const [migration, setMigration] = useState(null);
+   const [backfill, setBackfill] = useState(null);
+   const [privacy, setPrivacy] = useState(null);
++  const [controlsNeed, setControlsNeed] = useState('');
++  const [classesLoaded, setClassesLoaded] = useState(false);
+   const [readScope, setReadScope] = useState(null);
+   // D10 Phase 0 (P0-3): who may open one assignment by id. Null until read;
+   // a functions build without the switch answers without the field.
+@@ -72,6 +76,7 @@ export default function ClassesAdmin() {
+     try {
+       const access = await teacherAdmin.listSignInAccess();
+       setClasses(access.classes || []);
++      setClassesLoaded(true);
+       setStudents(access.students || []);
+       setTeachers((access.teachers || []).filter((entry) => entry.active !== false).map((entry) => entry.email));
+     } catch (caught) {
+@@ -322,7 +327,8 @@ export default function ClassesAdmin() {
+         </p>
+       </section>
+ 
+-      {/* One-off checks and repairs, below the work an administrator comes for. */}
++      {/* One-off checks and repairs, below the work an administrator comes for, in one closed box. */}
++      <MaintenanceBox attention={maintenanceAttention({ classesLoaded, classCount: classes.length, migration, backfill, privacy, controls: controlsNeed })}>
+       {/* The migration is the deployment gate for the scoped security rule, so
+           it reports rather than just runs, and it can be re-run safely. */}
+       <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
+@@ -527,7 +533,8 @@ export default function ClassesAdmin() {
+       {/* Students' own assignment controls — the staged move, from the
+           backfill to retiring and stripping the shared copy, with restore
+           (docs/architecture/student-assignment-overrides.md §11). */}
+-      <StudentControlsMigrationCard />
++      <StudentControlsMigrationCard onAttention={setControlsNeed} />
++      </MaintenanceBox>
+     </div>
+   );
+ }
+diff --git a/src/components/admin/MaintenanceBox.jsx b/src/components/admin/MaintenanceBox.jsx
+new file mode 100644
+index 000000000..60e949b8a
+--- /dev/null
++++ b/src/components/admin/MaintenanceBox.jsx
+@@ -0,0 +1,34 @@
++import { useId, useState } from 'react';
++
++/*
++ * MAINTENANCE: THE FOUR REPAIR BOXES, PUT AWAY (the owner, 27 December 2026, Q608).
++ *
++ * Closed when the page opens. What needs attention is said outside it, in words, whether it is open or closed, so nothing
++ * that asks for a person is folded away with the tools. The boxes stay mounted while it is closed: the last one reads its
++ * own status as the page opens, as it did before, and what a check found is still there when the box is opened again.
++ */
++export default function MaintenanceBox({ attention = [], children }) {
++  const [open, setOpen] = useState(false);
++  const bodyId = useId();
++  return (
++    <section style={{ border: '1px solid var(--mm-border)', borderRadius: 12, padding: '14px 22px', marginBottom: 18, background: 'var(--mm-surface)', textAlign: 'left' }}>
++      <h3 style={{ margin: 0 }}>
++        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)} style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', minHeight: 44, padding: 0, border: 0, background: 'transparent', color: 'var(--mm-text-strong)', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
++          <span aria-hidden="true" style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{open ? '▾' : '▸'}</span>Maintenance
++        </button>
++      </h3>
++      <p style={{ margin: '2px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))', lineHeight: 1.55 }}>
++        One-off checks and repairs: rosters, who can open a student&apos;s records, privacy on assignments, and students&apos; own controls.
++      </p>
++      {attention.length > 0 && (
++        <div data-maintenance-attention style={{ marginTop: 10, padding: '10px 14px', border: '1px solid var(--mm-warning)', borderRadius: 9, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(13.5 * var(--mm-px))', lineHeight: 1.55 }}>
++          <strong>Needs attention</strong>
++          <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>
++            {attention.map((line) => <li key={line}>{line}</li>)}
++          </ul>
++        </div>
++      )}
++      <div id={bodyId} hidden={!open} style={open ? { marginTop: 16 } : undefined}>{children}</div>
++    </section>
++  );
++}
+diff --git a/src/components/admin/StudentControlsMigrationCard.jsx b/src/components/admin/StudentControlsMigrationCard.jsx
+index 0c1da492a..28b8da161 100644
+--- a/src/components/admin/StudentControlsMigrationCard.jsx
++++ b/src/components/admin/StudentControlsMigrationCard.jsx
+@@ -1,6 +1,7 @@
+ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { describeAuthError, teacherAdmin } from '../../auth/authService';
+ import { getMathMasterBuildInfo } from '../../platform/runtime/buildInfo.js';
++import { controlsAttention } from '../../platform/admin/maintenanceAttention.js';
+ import {
+   GATE_LABELS,
+   describeMigrationStage,
+@@ -77,8 +78,9 @@ const readServedBuild = async () => {
+   }
+ };
+ 
+-export default function StudentControlsMigrationCard() {
++export default function StudentControlsMigrationCard({ onAttention = null }) {
+   const [status, setStatus] = useState(null);
++  const [unread, setUnread] = useState('');
+   const [busy, setBusy] = useState(null);
+   const [error, setError] = useState(null);
+   const [notice, setNotice] = useState(null);
+@@ -122,10 +124,15 @@ export default function StudentControlsMigrationCard() {
+       const value = await teacherAdmin.readAssignmentOverrideStorage();
+       if (ticket === statusTicket.current) setStatus(value);
+     } catch (caught) {
+-      setError(describeAuthError(caught) || caught?.message || 'The migration status could not be read.');
++      const reason = describeAuthError(caught) || caught?.message || 'The migration status could not be read.';
++      setError(reason);
++      setUnread(reason);
+     }
+   }, []);
+   useEffect(() => { refresh(); }, [refresh]);
++  // This card is in a closed box: the step that waits for a person is said outside it.
++  const attention = controlsAttention({ status, unread });
++  useEffect(() => { onAttention?.(attention); }, [onAttention, attention]);
+ 
+   const readiness = status?.readiness || null;
+   const stage = useMemo(() => describeMigrationStage(readiness), [readiness]);
+diff --git a/src/platform/admin/maintenanceAttention.js b/src/platform/admin/maintenanceAttention.js
+new file mode 100644
+index 000000000..42720b2c4
+--- /dev/null
++++ b/src/platform/admin/maintenanceAttention.js
+@@ -0,0 +1,45 @@
++import { OVERRIDE_MIGRATION_STAGE, RETIREMENT_GATE } from '../../../functions/shared/overrideRetirementGate.mjs';
++import { recordAccessVerdict } from './recordAccessVerdict.js';
++
++/*
++ * WHAT IN "MAINTENANCE" NEEDS A PERSON, in one line each, for the outside of the closed box (MaintenanceBox.jsx).
++ *
++ * Only what the page already knows: the class list it loaded, the status the last box reads by itself, and what a check
++ * found while the page was open. A check nobody has run is not a problem found, so it is not listed.
++ */
++const many = (count, one, more) => `${count} ${count === 1 ? one : more}`;
++
++export const maintenanceAttention = ({ classesLoaded = false, classCount = 0, migration = null, backfill = null, privacy = null, controls = '' } = {}) => {
++  const lines = [];
++  if (classesLoaded && classCount === 0) lines.push('No classes exist yet.');
++  if (migration && !migration.readyForScopedRule) {
++    const missing = migration.activeStudentsMissingTeacherAfterMigration?.length || 0;
++    lines.push(`Roster migration check: ${missing ? `${many(missing, 'active student has', 'active students have')} no teacher.` : 'not finished.'}`);
++  }
++  if (backfill && !backfill.readyForScopedChildRules) lines.push(`Evidence & mastery access: ${recordAccessVerdict(backfill)}`);
++  if (privacy && !privacy.sharedDocumentsClean) {
++    const failed = privacy.failures?.length || 0;
++    const toMove = privacy.dryRun ? Number(privacy.extensionsMinimized) || 0 : 0;
++    lines.push(`Student privacy on assignments: ${[toMove && `${many(toMove, 'extension', 'extensions')} to move`, failed && `${many(failed, 'assignment', 'assignments')} could not finish`].filter(Boolean).join(', ') || 'not finished'}.`);
++  }
++  if (controls) lines.push(`Students’ own assignment controls: ${controls}`);
++  return lines;
++};
++
++/** The same for the students'-controls move: the next step that waits for a person, or '' while there is none. */
++export const controlsAttention = ({ status = null, unread = '' } = {}) => {
++  if (!status) return unread ? `the status could not be read. ${unread}` : '';
++  const { stage, gates = [] } = status.readiness || {};
++  const migration = status.migration || {};
++  if (stage === OVERRIDE_MIGRATION_STAGE.READY_TO_RETIRE) return 'ready to retire the shared copy.';
++  if (stage === OVERRIDE_MIGRATION_STAGE.WAITING_SAFETY_PERIOD) {
++    // Waiting for a school day to end needs nobody; a release not live, or not recorded as live, does. In the server's words.
++    const release = gates.find((gate) => gate.id === RETIREMENT_GATE.CLIENT_CUTOVER_DEPLOYED);
++    return release && !release.ok ? String(release.detail || 'the release is not recorded as live.') : '';
++  }
++  if (stage === OVERRIDE_MIGRATION_STAGE.RETIRED) {
++    const strip = migration.strip?.lastCompletedPass;
++    return strip && !Number(strip.failureCount) ? '' : 'the shared copies are not stripped yet.';
++  }
++  return 'the copy into private records is not finished.';
++};
+diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
+index 04d7d17ef..911679549 100644
+--- a/tests/browser/accessibilityTeacherScreens.mjs
++++ b/tests/browser/accessibilityTeacherScreens.mjs
+@@ -458,6 +458,8 @@ const openAdministration = (label) => async (page) => {
+   }
+   await page.getByRole('tab', { name: label, exact: true }).evaluate((tab) => tab.click());
+   await page.getByRole('tab', { name: label, exact: true, selected: true }).waitFor({ timeout: 10_000 });
++  // The repair boxes are in a closed box (Q608): opened, so that they are read here as they were.
++  if (label === 'Classes & rosters') await page.getByRole('button', { name: 'Maintenance', exact: true, expanded: false }).evaluate((button) => button.click());
+   await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+   await page.waitForTimeout(1500);
+ };
+diff --git a/tests/browser/darkModeCertification.mjs b/tests/browser/darkModeCertification.mjs
+index cfcfffe45..c3c0ac53e 100644
+--- a/tests/browser/darkModeCertification.mjs
++++ b/tests/browser/darkModeCertification.mjs
+@@ -367,6 +367,8 @@ const ADMIN_STEPS = [
+   { id: 'administration-workspace', run: async (page) => {
+     await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
+     await page.getByRole('heading', { name: 'MathMaster Administration' }).waitFor({ timeout: 15_000 });
++    // The repair boxes are in a closed box (Q608): opened, so that they are read here as they were.
++    await page.getByRole('button', { name: 'Maintenance', exact: true, expanded: false }).click();
+   } },
+ ];
+ 
+diff --git a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+index ac2ece20a..b81d5c3ae 100644
+--- a/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/privateControlsJourneys.mjs
+@@ -532,6 +532,11 @@ const adminJourney = async (viewport) => {
+   const { page, errors, unimplemented } = await openTeacher(context, 'mirror', '&rootAdmin=1');
+   await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
+   await page.getByRole('heading', { name: 'MathMaster Administration' }).waitFor({ timeout: 15_000 });
++  // The card is in the closed Maintenance box; what waits for a person is said outside it (Q608).
++  const fold = page.getByRole('button', { name: 'Maintenance', exact: true });
++  await page.locator('[data-maintenance-attention]').getByText('the copy into private records is not finished').waitFor({ timeout: 15_000 });
++  expect(label, await fold.getAttribute('aria-expanded') === 'false', 'Maintenance opens closed');
++  await fold.press('Enter');
+   const card = page.locator('[data-student-controls-migration]');
+   await card.waitFor({ timeout: 15_000 });
+   const stage = () => card.getAttribute('data-student-controls-migration');
+diff --git a/tests/platform/maintenanceBox.test.mjs b/tests/platform/maintenanceBox.test.mjs
+new file mode 100644
+index 000000000..40594585c
+--- /dev/null
++++ b/tests/platform/maintenanceBox.test.mjs
+@@ -0,0 +1,76 @@
++// THE FOUR REPAIR BOXES ARE IN ONE CLOSED BOX, "MAINTENANCE", AND WHAT NEEDS A PERSON IS SAID OUTSIDE IT (Q608).
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { RETIREMENT_GATE } from '../../functions/shared/overrideRetirementGate.mjs';
++import { controlsAttention, maintenanceAttention } from '../../src/platform/admin/maintenanceAttention.js';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++const load = async (path) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  return (await vite.ssrLoadModule(path)).default;
++};
++
++test('Classes & rosters opens with Maintenance closed: a named button, and all four boxes in what it hides', async () => {
++  const html = renderToStaticMarkup(React.createElement(await load('/src/components/admin/ClassesAdmin.jsx')));
++  const [, controls] = html.match(/<h3[^>]*><button type="button" aria-expanded="false" aria-controls="([^"]+)"[^>]*><span aria-hidden="true"[^>]*>▸<\/span>Maintenance<\/button><\/h3>/);
++  const body = html.indexOf(`<div id="${controls}" hidden="">`);
++  assert.ok(body > 0, 'the button names the part it opens, and that part is hidden');
++  for (const box of ['Run migration', 'Backfill record access', 'Move extension details', 'data-student-controls-migration']) assert.ok(html.indexOf(box) > body, box);
++  for (const work of ['Create a class', 'What each removal means']) assert.ok(html.indexOf(work) < body && html.includes(work), work);
++});
++
++test('what needs attention is drawn outside the closed part', async () => {
++  const Box = await load('/src/components/admin/MaintenanceBox.jsx');
++  const draw = (attention) => renderToStaticMarkup(React.createElement(Box, { attention }, 'THE BOXES'));
++  const html = draw(['No classes exist yet.']);
++  assert.ok(html.indexOf('No classes exist yet.') > 0 && html.indexOf('No classes exist yet.') < html.indexOf('hidden=""'));
++  assert.match(html, /<strong>Needs attention<\/strong>/);
++  assert.doesNotMatch(draw([]), /Needs attention/);
++});
++
++test('each thing found has its line, and a check nobody ran has none', () => {
++  assert.deepEqual(maintenanceAttention(), [], 'still loading: nothing is claimed');
++  assert.deepEqual(maintenanceAttention({ classesLoaded: true, classCount: 3 }), []);
++  assert.deepEqual(maintenanceAttention({ classesLoaded: true, classCount: 0 }), ['No classes exist yet.']);
++  const found = {
++    classesLoaded: true, classCount: 3,
++    migration: { readyForScopedRule: false, activeStudentsMissingTeacherAfterMigration: ['1', '2'] },
++    backfill: { readyForScopedChildRules: false, dryRun: true, recordsUpdated: 5 },
++    privacy: { sharedDocumentsClean: false, dryRun: true, extensionsMinimized: 1, failures: [{}] },
++    controls: 'ready to retire the shared copy.',
++  };
++  assert.deepEqual(maintenanceAttention(found), [
++    'Roster migration check: 2 active students have no teacher.',
++    'Evidence & mastery access: Not ready yet: 5 records need updating. Press “Backfill record access”.',
++    'Student privacy on assignments: 1 extension to move, 1 assignment could not finish.',
++    'Students’ own assignment controls: ready to retire the shared copy.',
++  ]);
++  assert.deepEqual(maintenanceAttention({
++    classesLoaded: true, classCount: 3, migration: { readyForScopedRule: true }, backfill: { readyForScopedChildRules: true }, privacy: { sharedDocumentsClean: true },
++  }), []);
++});
++
++test('the students\'-controls move: a line for each step that waits for a person, none while it only waits for time', () => {
++  const at = (stage, migration = {}, gates = []) => controlsAttention({ status: { readiness: { stage, gates }, migration } });
++  assert.equal(controlsAttention(), '', 'not read yet');
++  assert.match(controlsAttention({ unread: 'No connection.' }), /could not be read\. No connection\./);
++  assert.match(at('backfillIncomplete'), /not finished/);
++  const release = (ok) => [{ id: RETIREMENT_GATE.CLIENT_CUTOVER_DEPLOYED, ok, detail: 'Record the client release as live.' }];
++  assert.equal(at('waitingSafetyPeriod', {}, release(false)), 'Record the client release as live.');
++  assert.equal(at('waitingSafetyPeriod', {}, release(true)), '');
++  assert.match(at('readyToRetire'), /ready to retire/);
++  assert.match(at('retired'), /not stripped/);
++  assert.match(at('retired', { strip: { lastCompletedPass: { failureCount: 2 } } }), /not stripped/);
++  assert.equal(at('retired', { strip: { lastCompletedPass: { failureCount: 0 } } }), '');
++});
++
++test('the page hands the box everything it knows, and the last card says its own', () => {
++  const read = (file) => readFileSync(new URL(`../../src/components/admin/${file}`, import.meta.url), 'utf8');
++  assert.match(read('ClassesAdmin.jsx'), /<MaintenanceBox attention=\{maintenanceAttention\(\{ classesLoaded, classCount: classes\.length, migration, backfill, privacy, controls: controlsNeed \}\)\}>/);
++  assert.match(read('StudentControlsMigrationCard.jsx'), /useEffect\(\(\) => \{ onAttention\?\.\(attention\); \}, \[onAttention, attention\]\);/);
++});
+diff --git a/tests/platform/overrideRetirementGate.test.mjs b/tests/platform/overrideRetirementGate.test.mjs
+index c0f9a5654..1b368c734 100644
+--- a/tests/platform/overrideRetirementGate.test.mjs
++++ b/tests/platform/overrideRetirementGate.test.mjs
+@@ -304,7 +304,7 @@ test('23. the strip and the restore are separate, typed actions; a strip needs i
+   // The admin page shows the card.
+   const admin = read('src/components/admin/ClassesAdmin.jsx');
+   assert.match(admin, /import StudentControlsMigrationCard from '\.\/StudentControlsMigrationCard\.jsx';/);
+-  assert.match(admin, /<StudentControlsMigrationCard \/>/);
++  assert.match(admin, /<StudentControlsMigrationCard onAttention=\{setControlsNeed\} \/>/);
+ });
+ 
+ test('every sentence an administrator reads gives a day and a time in the school\'s zone, never a stored instant', () => {
+-- 
+2.43.0
+

@@ -1,0 +1,210 @@
+From 0d60dcdaf7024d45db66cb77c178cbc75da2d4a0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 04:13:01 +0000
+Subject: [PATCH] =?UTF-8?q?A=20student's=20permanent=20deletion=20is=20beh?=
+ =?UTF-8?q?ind=20More=E2=80=A6=20(Q606)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../switch-ledger/notes/delete-behind-more.md | 16 +++++
+ .../switch-ledger/src/SignInAccess.jsx.json   |  3 +
+ src/SignInAccess.jsx                          | 13 +++-
+ .../adminAnswerInSightJourneys.mjs            |  3 +
+ .../platform/accountFormsKeepTyping.test.mjs  | 13 +++-
+ tests/platform/deleteBehindMore.test.mjs      | 71 +++++++++++++++++++
+ 6 files changed, 115 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/delete-behind-more.md
+ create mode 100644 tests/platform/deleteBehindMore.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/delete-behind-more.md b/docs/plans/switch-ledger/notes/delete-behind-more.md
+new file mode 100644
+index 000000000..cdaf1002a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/delete-behind-more.md
+@@ -0,0 +1,16 @@
++# A student's permanent deletion is behind "More…" (lane: demo school administrator)
++
++Box **a**, a visible change with no switch. **The owner said yes on 27 December 2026 (Q606).** From polish walk row 205.
++
++**Where:** Administration, Accounts & sign-in, every student's row. Only the root administrator sees either button.
++
++| Today | Proposed |
++| --- | --- |
++| "Permanently delete" stands beside "Edit name" and "Reset PIN" on every row | "More…" stands there. Pressing it opens a line under that row, with the button in it |
++| The row does not say what else could be done | "Deleting erases the student's account and their work, and cannot be undone. To only take them out of a class or stop their sign-in, use Classes & rosters." |
++
++**What does not change:** the deletion itself, and its dialog, which still asks for the student ID to be typed.
++
++It edits one browser check, `tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs`: it presses "More…" first, and now also checks that no row offers the deletion at once. What it checked before is checked as before.
++
++Held by `tests/platform/deleteBehindMore.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index a06fc6b5e..ae8b57c88 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -16,7 +16,10 @@
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"9a75a5c0ca3fb929","at":"+119,2","box":"a","what":"a student's permanent deletion is behind More…; the owner's yes: Q606 (notes/delete-behind-more.md)"},
++{"key":"9eb31bb099ced60b","at":"+569","box":"a","what":"a student's permanent deletion is behind More…; the owner's yes: Q606 (notes/delete-behind-more.md)"},
+ {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"ac7a883813c25902","at":"+573,9","box":"a","what":"a student's permanent deletion is behind More…; the owner's yes: Q606 (notes/delete-behind-more.md)"},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index d389d1751..75a910848 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -116,6 +116,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   const [newStudent, setNewStudent] = useState({ studentId: '', firstName: '', lastName: '', classId: '' });
+   const [assignmentDrafts, setAssignmentDrafts] = useState({});
+   const [deleteTarget, setDeleteTarget] = useState(null);
++  // The student whose "More…" is open: the way to a permanent deletion is behind it, not among the everyday buttons.
++  const [moreFor, setMoreFor] = useState('');
+   const [deleteConfirmation, setDeleteConfirmation] = useState('');
+   // The one row whose name is being added or corrected: { studentId, firstName, lastName, error }.
+   const [nameEditor, setNameEditor] = useState(null);
+@@ -564,10 +566,19 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                     <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine ${studentLabel} with another account`} style={quietButton}>Combine with another account…</button>
+                   )}
+                   {adminMode && isRootAdmin && (
+-                    <button type="button" onClick={() => { setDeleteTarget(student); setDeleteConfirmation(''); }} style={{ ...quietButton, borderColor: '#d93025', color: 'var(--mm-error-text)' }}>Permanently delete</button>
++                    <button type="button" aria-expanded={moreFor === student.studentId} aria-label={`More for ${studentLabel}`} onClick={() => setMoreFor(moreFor === student.studentId ? '' : student.studentId)} style={quietButton}>More…</button>
+                   )}
+                 </div>
+ 
++                {adminMode && isRootAdmin && moreFor === student.studentId && (
++                  <div style={{ flex: '1 1 100%', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTop: '1px solid var(--mm-border)' }}>
++                    <p style={{ flex: '1 1 320px', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
++                      Deleting erases the student’s account and their work, and cannot be undone. To only take them out of a class or stop their sign-in, use Classes &amp; rosters.
++                    </p>
++                    <button type="button" onClick={() => { setDeleteTarget(student); setDeleteConfirmation(''); }} style={{ ...quietButton, borderColor: '#d93025', color: 'var(--mm-error-text)' }}>Permanently delete</button>
++                  </div>
++                )}
++
+                 {editingName && (
+                   <form
+                     onSubmit={saveStudentName}
+diff --git a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+index 16c36c8d3..c00fa8441 100644
+--- a/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
++++ b/tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+@@ -68,6 +68,9 @@ for (const [label, width, height] of [['laptop', 1366, 768], ['tablet', 820, 118
+   check(named.some((box) => box.seen), `${label}: a saved name says so on the screen`, JSON.stringify(named));
+   await shot(page, `named-${label}`);
+   // A student erased for good: the dialog closes, and the words are on the screen.
++  // The deletion is behind the student's own "More…", so it is not a button beside "Edit name".
++  check(await page.getByRole('button', { name: 'Permanently delete', exact: true }).count() === 0, `${label}: no student row offers a permanent deletion at once`);
++  await page.getByRole('button', { name: /^More for / }).last().evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
+   const erase = page.getByRole('button', { name: 'Permanently delete', exact: true }).last();
+   await erase.evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
+   const dialog = page.getByRole('dialog', { name: 'Permanent student deletion' });
+diff --git a/tests/platform/accountFormsKeepTyping.test.mjs b/tests/platform/accountFormsKeepTyping.test.mjs
+index 3ce3eba06..fb3d9be53 100644
+--- a/tests/platform/accountFormsKeepTyping.test.mjs
++++ b/tests/platform/accountFormsKeepTyping.test.mjs
+@@ -133,9 +133,16 @@ test('a second "Permanently delete" window opened while the list reloads stays o
+   const confirmation = () => all(windowOpen(), (node) => node.type === 'input')[0];
+   const buttons = (node) => all(node, (inner) => inner.type === 'button');
+   const openFor = (studentId) => {
+-    const opener = buttons(view.output).filter((node) => /setDeleteTarget\(student\)/.test(String(node.props.onClick)));
+-    assert.equal(opener.length, 2, 'one for each student');
+-    for (const node of opener) { node.props.onClick(); if (JSON.stringify(windowOpen().props.children).includes(`"${studentId}"`)) return; }
++    // Behind each row's own "More…" (deleteBehindMore.test.mjs).
++    const more = () => buttons(view.output).filter((node) => /^More for /.test(node.props['aria-label'] || ''));
++    assert.equal(more().length, 2, 'one for each student');
++    for (const row of [0, 1]) {
++      if (!more()[row].props['aria-expanded']) more()[row].props.onClick();
++      const opener = buttons(view.output).filter((node) => /setDeleteTarget\(student\)/.test(String(node.props.onClick)));
++      assert.equal(opener.length, 1, 'its own row only');
++      opener[0].props.onClick();
++      if (JSON.stringify(windowOpen().props.children).includes(`"${studentId}"`)) return;
++    }
+     assert.fail(`no window for ${studentId}`);
+   };
+   openFor('1500001');
+diff --git a/tests/platform/deleteBehindMore.test.mjs b/tests/platform/deleteBehindMore.test.mjs
+new file mode 100644
+index 000000000..2130df082
+--- /dev/null
++++ b/tests/platform/deleteBehindMore.test.mjs
+@@ -0,0 +1,71 @@
++// A STUDENT'S PERMANENT DELETION IS BEHIND "MORE…"
++// (docs/plans/switch-ledger/notes/delete-behind-more.md).
++//
++// It stood in every student's row beside "Edit name" and "Reset PIN". The page
++// is drawn through Vite with the rerendering hook shim and pressed.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++import { AUTH_STUB, startPastedRosterLoader } from './helpers/pastedRosterLoader.mjs';
++
++let loader;
++let shim;
++let auth;
++test.before(async () => {
++  loader = await startPastedRosterLoader();
++  shim = await loader.ssrLoadModule(RERENDERING_SHIM);
++  auth = await loader.ssrLoadModule(AUTH_STUB);
++});
++test.after(async () => { await loader?.close(); });
++
++const buttons = (node, found = []) => {
++  if (!node || typeof node !== 'object') return found;
++  if (Array.isArray(node)) { node.forEach((child) => buttons(child, found)); return found; }
++  if (node.type === 'button') found.push(node);
++  buttons(node.props?.children, found);
++  return found;
++};
++const deletions = (view) => buttons(view.output).filter((node) => node.props.children === 'Permanently delete');
++const more = (view) => buttons(view.output).filter((node) => /^More for /.test(node.props['aria-label'] || ''));
++
++const STUDENTS = [
++  { studentId: '900101', firstName: 'Ana', lastName: 'Example', hasPasscode: true, status: 'active' },
++  { studentId: '900102', firstName: 'Ben', lastName: 'Example', hasPasscode: true, status: 'active' },
++];
++const draw = async ({ mode = 'admin', isRootAdmin = true } = {}) => {
++  auth.setAccess({ students: STUDENTS, classes: [], teachers: [], bootstrapTeachers: [], authority: { isRootAdmin } });
++  const { default: SignInAccess } = await loader.ssrLoadModule('/src/SignInAccess.jsx');
++  const view = shim.mount(SignInAccess, { signedInEmail: 'admin@example.org', mode });
++  for (let index = 0; index < 5; index += 1) await new Promise((resolve) => setImmediate(resolve));
++  return view;
++};
++
++test('no row offers a permanent deletion until its own "More…" is pressed, and only one row at a time', async () => {
++  const view = await draw();
++  assert.equal(more(view).length, STUDENTS.length);
++  assert.equal(deletions(view).length, 0);
++  more(view)[0].props.onClick();
++  assert.equal(more(view)[0].props['aria-expanded'], true);
++  assert.equal(deletions(view).length, 1);
++  more(view)[1].props.onClick();
++  assert.deepEqual(more(view).map((node) => node.props['aria-expanded']), [false, true]);
++  assert.equal(deletions(view).length, 1);
++  more(view)[1].props.onClick();
++  assert.equal(deletions(view).length, 0, 'the same press closes it');
++});
++
++test('the deletion still asks for the student ID to be typed', async () => {
++  const view = await draw();
++  more(view)[0].props.onClick();
++  deletions(view)[0].props.onClick();
++  const erase = buttons(view.output).find((node) => node.props.children === 'Permanently Delete Student');
++  assert.equal(erase.props.disabled, true);
++});
++
++test('nobody but the root administrator is shown "More…"', async () => {
++  for (const who of [{ mode: 'teacher' }, { isRootAdmin: false }]) {
++    const view = await draw(who);
++    assert.equal(more(view).length, 0, JSON.stringify(who));
++    assert.equal(deletions(view).length, 0, JSON.stringify(who));
++  }
++});
+-- 
+2.43.0
+

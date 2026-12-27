@@ -1,0 +1,384 @@
+From 053f93221914d7d002bafa9fa96d3f511a3e942d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 04:13:27 +0000
+Subject: [PATCH] Path content coverage: the counts and the table in plain
+ words (Q607)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/path-coverage-table-plain-words.md  | 32 ++++++++
+ .../teacher/PathCoverageAudit.jsx.json        | 18 +++++
+ .../ccmr/assessmentCoverageAudit.js.json      |  3 +
+ src/components/teacher/PathCoverageAudit.jsx  | 81 +++++++++++--------
+ src/platform/ccmr/assessmentCoverageAudit.js  |  3 +
+ .../platform/assessmentCoverageAudit.test.mjs | 15 ++++
+ .../pathCoverageTablePlainWords.test.mjs      | 38 +++++++++
+ 7 files changed, 155 insertions(+), 35 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/path-coverage-table-plain-words.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/ccmr/assessmentCoverageAudit.js.json
+ create mode 100644 tests/platform/pathCoverageTablePlainWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/path-coverage-table-plain-words.md b/docs/plans/switch-ledger/notes/path-coverage-table-plain-words.md
+new file mode 100644
+index 000000000..ee1d7e07f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-coverage-table-plain-words.md
+@@ -0,0 +1,32 @@
++# Path content coverage: the counts and the table in plain words (lane: demo school administrator)
++
++Box **a**, a visible change with no switch. **The owner said yes on 27 December 2026 (Q607).** The part of the page that `ADMINISTRATION-READS-LEFT` (row 692) leaves as it was.
++
++**Where:** Administration, Path content coverage.
++
++| Today | Proposed |
++| --- | --- |
++| Wheel standards | Standards in this course |
++| Students can practise; cannot be practised yet | Students can practice; cannot be practiced yet |
++| Production quality (the count) | Finished |
++| Every canonical course standard has launchable practice content. | Students can practice every standard in this course. |
++| 32 production · 17 candidate · 0 operational placeholders · 0 unusable · 0 empty | 32 finished · 17 in progress · 0 placeholders only · 0 cannot be given · 0 no questions |
++| A standard is not finished because five text boxes exist for it. | A standard is finished when it has at least five good questions, in at least three forms and three kinds of thinking, at more than one level. |
++| Table heads: Issuable, Production, Representations, Thinking, Bands / DOK, Reviews · Tools, Can run, Content quality, Diagnose | Can be given, Finished, Forms, Kinds of thinking, Difficulty / DOK, Worked solutions · Tools, Practice, Questions, Check |
++| PRODUCTION QUALITY, CANDIDATE CONTENT, OPERATIONAL PLACEHOLDERS, AUTHORED BUT NOT ISSUABLE | FINISHED, IN PROGRESS, PLACEHOLDERS ONLY, CANNOT BE GIVEN |
++| orderedPairs, errorAnalysis | ordered pairs, error analysis |
++| B2×1 · B3×4 / DOK 1,2 | Band 2: 1 · Band 3: 4 / DOK 1, 2 |
++| 5/5 · 1 tool | 5 of 5 · 1 with a tool |
++| No authored-bank publication defects were found for this course. | No mismatch was found for this course. |
++| 3 authored-bank publication mismatches need review. | 3 mismatches need a look. |
++| The bank contains 4 authored item(s) for this pair, but none are currently publishable. | The standard is matched to this test, and 4 questions are written for it, but none can be given to a student yet. |
++| The active secure bank has 2 published family/families, but the authored crosswalk says this assessment does not apply. | The bank has 2 questions published for this test, but the standard is not matched to it. |
++| 46 crosswalk relationships have no authored bank content in this release. They remain unavailable to students, but they are informational coverage gaps rather than publication defects. | 46 matches between a standard and a test have no practice written yet. Students are not offered them. This is not a fault. |
++
++The table broke words in half on a laptop ("Prod / uctio / n"). It now keeps them whole, and scrolls in its own box when the window is narrow.
++
++The number of questions published for a test now counts the questions. It counted their families, and several questions can share one, so it could be too low.
++
++**What does not change:** every other number, every button, what counts as covered. The yellow lines under a standard ("Every item sits at one DOK level.") come from the server's stored report and are as they were.
++
++Held by `tests/platform/pathCoverageTablePlainWords.test.mjs` and `assessmentCoverageAudit.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+index 05e46feb9..627948fbf 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
+@@ -1,24 +1,42 @@
+ [
+ {"key":"1209a80800fe07b5","at":"+128","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
++{"key":"12bda781fd2859bd","at":"+925","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"12d0e119620fa2ec","at":"+380","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"134e9da1977928bd","at":"+369","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"147b5a71e36a5662","at":"+582","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
+ {"key":"19e26bf049aae2e8","at":"+603,19","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"1d015b74067ec9d8","at":"+571","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"25e1889becabf06a","at":"+530","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"2ec6f52c578e40a1","at":"+869,6","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"321246d832ea819c","at":"+412","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"40932377c93714ac","at":"+520,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"440b723b4c4b62d3","at":"+79,6","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
++{"key":"469a324145b0852c","at":"+864,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"4d1aafdeddccfd7e","at":"+397","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"4d3c5d5de5da6b03","at":"+900,8","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"5101d54aa0da7903","at":"+113,17","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"56594481d441343a","at":"+854","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"5666d4eb4cb85f56","at":"+931,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"603627ed43470186","at":"+392","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"70e3f127207961aa","at":"+507","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"750deeac0aea6d6c","at":"+422","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"7d52961aaafa92a2","at":"+928,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"810ae28f99bd6f6a","at":"+69","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
++{"key":"8d822a476a4928b7","at":"+502","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"926815974fe4f785","at":"+895,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"9a375feb58198629","at":"+217,15","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"a30154011dc270f3","at":"+3","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
++{"key":"a4e466cd7a06e0ed","at":"+923","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"a6d58b8a92f9cad6","at":"+9","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"a97fb23ac86fbb59","at":"+377,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
++{"key":"b0284e8b9f61b656","at":"+916","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"b05f80ecd1889856","at":"+17","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"b3c24357d8bc4d17","at":"+416","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"b5eca26d04d3782e","at":"+108","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"c8dd0ccc9f111ac6","at":"+432,2","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"cf4a9632d0b83a50","at":"+555,2","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
++{"key":"dd26481ea407eedb","at":"+845,2","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
++{"key":"e0dcb375fc885a93","at":"+64,11","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"},
+ {"key":"e864d2eb1b3b3108","at":"+401","box":"a","what":"NEEDS THE OWNER'S YES: What each kind of question offers, in an administrator's words (rows 152 and 160)"},
+ {"key":"f2b3d50db0fe330d","at":"+16,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"fc314056e898b9c0","at":"+542,3","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
+diff --git a/docs/plans/switch-ledger/src/platform/ccmr/assessmentCoverageAudit.js.json b/docs/plans/switch-ledger/src/platform/ccmr/assessmentCoverageAudit.js.json
+new file mode 100644
+index 000000000..d2a2e75b2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/ccmr/assessmentCoverageAudit.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3339e7f504f2008b","at":"+144,3","box":"a","what":"Path content coverage's counts and table in plain words, whole words; the owner's yes: Q607 (notes/path-coverage-table-plain-words.md)"}
++]
+diff --git a/src/components/teacher/PathCoverageAudit.jsx b/src/components/teacher/PathCoverageAudit.jsx
+index 4a2e45c16..cee9fb69f 100644
+--- a/src/components/teacher/PathCoverageAudit.jsx
++++ b/src/components/teacher/PathCoverageAudit.jsx
+@@ -6,7 +6,7 @@ import {
+   COVERAGE_STATE, COVERAGE_STATE_LABELS, summarizeCoverage,
+ } from '../../../functions/shared/pathCoverage.mjs';
+ import {
+-  CONTENT_STATE, CONTENT_STATE_LABELS,
++  CONTENT_STATE,
+ } from '../../../functions/shared/pathStandardQuality.mjs';
+ import { getExecutionModeDiagnostics } from '../../config/executionMode.js';
+ import { COURSES } from '../../../functions/shared/classModel.mjs';
+@@ -14,7 +14,7 @@ import { PATH_WEB_RELEASE } from '../../platform/path/pathRelease.js';
+ import { COMPAT, COMPAT_LABEL, buildToolSupportMatrix } from '../../platform/supports/toolSupportMatrix.js';
+ import { PATH_TOOL_IDS } from '../../../functions/shared/pathToolContracts.mjs';
+ import { SUPPORT } from '../../../functions/shared/supportEntitlements.mjs';
+-import { buildAssessmentCoverageAudit, ASSESSMENT_COVERAGE_MISMATCH } from '../../platform/ccmr/assessmentCoverageAudit.js';
++import { buildAssessmentCoverageAudit, ASSESSMENT_COVERAGE_MISMATCH, publishedNotMatchedWords } from '../../platform/ccmr/assessmentCoverageAudit.js';
+ import { toneTextColor } from '../../theme/themeColorRoles.js';
+ 
+ // Which standards My Math Path can actually teach.
+@@ -61,7 +61,17 @@ const contentPill = (state) => ({
+   ...(CONTENT_STATE_STYLE[state] || CONTENT_STATE_STYLE[CONTENT_STATE.NONE]),
+ });
+ 
+-const listOrDash = (values) => (values && values.length ? values.join(', ') : '—');
++// The bank's own names, in words: orderedPairs is "ordered pairs".
++const listOrDash = (values) => (values && values.length ? values.map((value) => String(value).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()).join(', ') : '—');
++
++// How finished a standard's questions are, for an administrator (pathStandardQuality.mjs keeps the states and its own labels).
++const FINISHED_WORDS = Object.freeze({
++  [CONTENT_STATE.PRODUCTION_READY]: 'Finished',
++  [CONTENT_STATE.CANDIDATE]: 'In progress',
++  [CONTENT_STATE.MINIMUM_OPERATIONAL]: 'Placeholders only',
++  [CONTENT_STATE.AUTHORED_UNUSABLE]: 'Cannot be given',
++  [CONTENT_STATE.NONE]: 'No questions',
++});
+ 
+ const REJECTION_REASON_HELP = Object.freeze({
+   missing_id: 'The document has no stable question ID.',
+@@ -489,12 +499,12 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+           <>
+             {assessmentCoverageAudit.rows.length === 0 ? (
+               <p style={{ margin: 0, color: 'var(--mm-success-text)', fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))' }}>
+-                No authored-bank publication defects were found for this course.
++                No mismatch was found for this course.
+               </p>
+             ) : (
+               <>
+                 <p role="alert" style={{ margin: '0 0 10px', color: 'var(--mm-error-text)', fontWeight: 850, fontSize: 'calc(13 * var(--mm-px))' }}>
+-                  {assessmentCoverageAudit.rows.length} authored-bank publication mismatch{assessmentCoverageAudit.rows.length === 1 ? '' : 'es'} need review.
++                  {assessmentCoverageAudit.rows.length === 1 ? '1 mismatch needs a look.' : `${assessmentCoverageAudit.rows.length} mismatches need a look.`}
+                 </p>
+                 <div style={{ display: 'grid', gap: 8 }}>
+                   {assessmentCoverageAudit.rows.map((row) => (
+@@ -507,8 +517,8 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+                       </div>
+                       <div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
+                         {row.mismatch === ASSESSMENT_COVERAGE_MISMATCH.CROSSWALK_WITHOUT_PUBLISHED_PRACTICE
+-                          ? `The bank contains ${row.authoredCount} authored item(s) for this pair, but none are currently publishable.`
+-                          : `The active secure bank has ${row.familyCount} published family/families, but the authored crosswalk says this assessment does not apply.`}
++                          ? `The standard is matched to this test, and ${row.authoredCount === 1 ? '1 question is' : `${row.authoredCount} questions are`} written for it, but none can be given to a student yet.`
++                          : publishedNotMatchedWords(row)}
+                       </div>
+                     </div>
+                   ))}
+@@ -517,7 +527,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+             )}
+             {assessmentCoverageAudit.gaps?.length ? (
+               <p style={{ margin: assessmentCoverageAudit.rows.length ? '10px 0 0' : '8px 0 0', color: 'var(--mm-warning-text)', fontWeight: 700, fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
+-                {assessmentCoverageAudit.gaps.length} crosswalk relationship{assessmentCoverageAudit.gaps.length === 1 ? '' : 's'} have no authored bank content in this release. They remain unavailable to students, but they are informational coverage gaps rather than publication defects.
++                {assessmentCoverageAudit.gaps.length === 1 ? '1 match between a standard and a test has' : `${assessmentCoverageAudit.gaps.length} matches between a standard and a test have`} no practice written yet. Students are not offered {assessmentCoverageAudit.gaps.length === 1 ? 'it' : 'them'}. This is not a fault.
+               </p>
+             ) : null}
+           </>
+@@ -832,8 +842,8 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+         <section style={{ ...card, background: summary.fullyCovered ? 'var(--mm-success-bg)' : 'var(--mm-surface)' }}>
+           <div style={{ display: 'flex', gap: 26, flexWrap: 'wrap' }}>
+             {[
+-              ['Wheel standards', summary.wheelSkills],
+-              ['Students can practise', summary.studentReady],
++              ['Standards in this course', summary.wheelSkills],
++              ['Students can practice', summary.studentReady],
+               ['Ready', summary.adequate],
+               ['Usable but thin', summary.minimal],
+               ['Authored but unusable', summary.authoredUnusable],
+@@ -841,7 +851,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+               // The higher bar, reported beside the launch bar rather than
+               // instead of it: "a session can run" and "a session is worth
+               // running" are different facts and both matter.
+-              ['Production quality', summary.productionReady ?? 0],
++              ['Finished', summary.productionReady ?? 0],
+             ].map(([label, value]) => (
+               <div key={label}>
+                 <div style={{ fontSize: 'calc(26 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-strong)' }}>{value}</div>
+@@ -851,17 +861,17 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+           </div>
+           <p style={{ margin: '14px 0 0', fontWeight: 900, color: summary.fullyCovered ? 'var(--mm-success-text)' : 'var(--mm-error-text)', lineHeight: 1.5 }}>
+             {summary.fullyCovered
+-              ? 'Every canonical course standard has launchable practice content.'
+-              : `${summary.wheelSkills - summary.studentReady} standard${summary.wheelSkills - summary.studentReady === 1 ? '' : 's'} cannot be practised yet, and ${summary.wheelSkills - summary.studentReady === 1 ? 'is' : 'are'} hidden from students until content exists.`}
++              ? 'Students can practice every standard in this course.'
++              : `${summary.wheelSkills - summary.studentReady} standard${summary.wheelSkills - summary.studentReady === 1 ? '' : 's'} cannot be practiced yet, and ${summary.wheelSkills - summary.studentReady === 1 ? 'is' : 'are'} hidden from students until content exists.`}
+           </p>
+           {summary.quality && (
+             <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6 }}>
+-              Content quality across this course: <strong>{summary.quality.productionReady}</strong> production ·{' '}
+-              <strong>{summary.quality.candidate}</strong> candidate ·{' '}
+-              <strong>{summary.quality.minimumOperational}</strong> operational placeholders ·{' '}
+-              <strong>{summary.quality.authoredUnusable}</strong> unusable ·{' '}
+-              <strong>{summary.quality.none}</strong> empty.
+-              {' '}A standard is not finished because five text boxes exist for it.
++              The questions for these standards: <strong>{summary.quality.productionReady}</strong> finished ·{' '}
++              <strong>{summary.quality.candidate}</strong> in progress ·{' '}
++              <strong>{summary.quality.minimumOperational}</strong> placeholders only ·{' '}
++              <strong>{summary.quality.authoredUnusable}</strong> cannot be given ·{' '}
++              <strong>{summary.quality.none}</strong> no questions.
++              {' '}A standard is finished when it has at least five good questions, in at least three forms and three kinds of thinking, at more than one level.
+             </p>
+           )}
+           {index?.generatedAt && (
+@@ -882,18 +892,19 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+             </label>
+           </div>
+           <div role="region" aria-label="Path coverage by standard" tabIndex={0} style={{ overflowX: 'auto' }}>
+-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
++            {/* The page breaks a long word anywhere, for a phone; ten narrow columns would then read "Prod uctio n". */}
++            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))', overflowWrap: 'normal', wordBreak: 'normal' }}>
+               <thead>
+                 <tr style={{ background: 'var(--mm-surface-control)', textAlign: 'left' }}>
+                   <th style={{ padding: 9 }}>Standard</th>
+-                  <th style={{ padding: 9 }}>Issuable</th>
+-                  <th style={{ padding: 9 }}>Production</th>
+-                  <th style={{ padding: 9 }}>Representations</th>
+-                  <th style={{ padding: 9 }}>Thinking</th>
+-                  <th style={{ padding: 9 }}>Bands / DOK</th>
+-                  <th style={{ padding: 9 }}>Reviews · Tools</th>
+-                  <th style={{ padding: 9 }}>Can run</th>
+-                  <th style={{ padding: 9 }}>Content quality</th><th style={{ padding: 9 }}>Diagnose</th>
++                  <th style={{ padding: 9 }}>Can be given</th>
++                  <th style={{ padding: 9 }}>Finished</th>
++                  <th style={{ padding: 9 }}>Forms</th>
++                  <th style={{ padding: 9 }}>Kinds of thinking</th>
++                  <th style={{ padding: 9 }}>Difficulty / DOK</th>
++                  <th style={{ padding: 9 }}>Worked solutions · Tools</th>
++                  <th style={{ padding: 9 }}>Practice</th>
++                  <th style={{ padding: 9 }}>Questions</th><th style={{ padding: 9 }}>Check</th>
+                 </tr>
+               </thead>
+               <tbody>
+@@ -902,23 +913,23 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
+                   return (
+                     <React.Fragment key={row.displayCode}>
+                       <tr style={{ borderBottom: quality?.warnings?.length || quality?.blockers?.length ? 0 : '1px solid var(--mm-border-soft)' }}>
+-                        <td style={{ padding: 9, fontWeight: 900 }}>{row.displayCode}</td>
++                        <td style={{ padding: 9, fontWeight: 900, whiteSpace: 'nowrap' }}>{row.displayCode}</td>
+                         <td style={{ padding: 9, fontWeight: 900, color: row.issuableCount ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{row.issuableCount}</td>
+                         <td style={{ padding: 9, fontWeight: 900, color: (quality?.productionCount || 0) >= 5 ? 'var(--mm-success-text)' : 'var(--mm-warning-text)' }}>{quality?.productionCount ?? 0}</td>
+                         <td style={{ padding: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{listOrDash(quality?.representations)}</td>
+                         <td style={{ padding: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{listOrDash(quality?.taskTypes)}</td>
+                         <td style={{ padding: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+                           {Object.keys(row.byBand).length
+-                            ? Object.entries(row.byBand).sort().map(([band, count]) => `B${band}×${count}`).join(' · ')
++                            ? Object.entries(row.byBand).sort().map(([band, count]) => `Band ${band}: ${count}`).join(' · ')
+                             : '—'}
+-                          {quality?.dokLevels?.length ? ` / DOK ${quality.dokLevels.join(',')}` : ''}
++                          {quality?.dokLevels?.length ? ` / DOK ${quality.dokLevels.join(', ')}` : ''}
+                         </td>
+                         <td style={{ padding: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+-                          {quality ? `${quality.solutionReviewCount}/${quality.issuableCount}` : '—'}
+-                          {quality ? ` · ${quality.toolBackedCount} tool` : ''}
++                          {quality ? `${quality.solutionReviewCount} of ${quality.issuableCount}` : '—'}
++                          {quality ? ` · ${quality.toolBackedCount} with a tool` : ''}
+                         </td>
+-                        <td style={{ padding: 9 }}><span style={pill(row.state)}>{COVERAGE_STATE_LABELS[row.state]}</span></td>
+-                        <td style={{ padding: 9 }}><span style={contentPill(row.contentState)}>{CONTENT_STATE_LABELS[row.contentState] || '—'}</span></td>
++                        <td style={{ padding: 9 }}><span style={{ ...pill(row.state), whiteSpace: 'nowrap' }}>{COVERAGE_STATE_LABELS[row.state]}</span></td>
++                        <td style={{ padding: 9 }}><span style={{ ...contentPill(row.contentState), whiteSpace: 'nowrap' }}>{FINISHED_WORDS[row.contentState] || '—'}</span></td>
+                         <td style={{ padding: 9 }}><button type="button" style={{ ...quiet, minHeight: 32, padding: '0 9px', fontSize: 'calc(11 * var(--mm-px))' }} onClick={() => { setDiagnosticTarget(row.displayCode); setDiagnosticFramework(''); runDiagnostic(row.displayCode, ''); }} disabled={diagnosticBusy}>Check</button></td>
+                       </tr>
+                       {(quality?.blockers?.length || quality?.warnings?.length) ? (
+diff --git a/src/platform/ccmr/assessmentCoverageAudit.js b/src/platform/ccmr/assessmentCoverageAudit.js
+index 51ec412da..f29b78d1d 100644
+--- a/src/platform/ccmr/assessmentCoverageAudit.js
++++ b/src/platform/ccmr/assessmentCoverageAudit.js
+@@ -141,3 +141,6 @@ export const buildAssessmentCoverageAudit = (index) => {
+ };
+ 
+ export default buildAssessmentCoverageAudit;
++
++/** Questions are published for a test the standard is not matched to. The questions are counted, not their families, which several can share. */
++export const publishedNotMatchedWords = ({ issuableCount = 0 } = {}) => `The bank has ${issuableCount === 1 ? '1 question' : `${issuableCount} questions`} published for this test, but the standard is not matched to it.`;
+diff --git a/tests/platform/assessmentCoverageAudit.test.mjs b/tests/platform/assessmentCoverageAudit.test.mjs
+index d038f4c15..73180e9bc 100644
+--- a/tests/platform/assessmentCoverageAudit.test.mjs
++++ b/tests/platform/assessmentCoverageAudit.test.mjs
+@@ -6,6 +6,7 @@ import {
+   ASSESSMENT_COVERAGE_MISMATCH,
+   buildAssessmentCoverageAudit,
+   classifyAssessmentCoverage,
++  publishedNotMatchedWords,
+ } from '../../src/platform/ccmr/assessmentCoverageAudit.js';
+ 
+ const record = (published, authoredCount = published ? 1 : 0) => ({
+@@ -86,3 +87,17 @@ test('the observed A.12C Digital SAT crosswalk with no authored bank content is
+   assert.equal(satMismatch, undefined);
+   assert.equal(satGap?.gap, ASSESSMENT_COVERAGE_GAP.CROSSWALK_ONLY);
+ });
++
++test('the number of questions said is the questions, not their families', () => {
++  // A standard matched to no test: three questions of one family are published for the ASVAB all the same.
++  const index = {
++    schemaVersion: 2,
++    skills: { 'Z.1A': { studentReady: true } },
++    frameworks: frameworks({ code: 'Z.1A', overrides: { asvab: { ...record(true, 3), activeCount: 3, familyCount: 1, issuableCount: 3 } } }),
++  };
++  const [row, ...others] = buildAssessmentCoverageAudit(index).rows;
++  assert.equal(others.length, 0);
++  assert.equal(row.mismatch, ASSESSMENT_COVERAGE_MISMATCH.PUBLISHED_WITHOUT_CROSSWALK);
++  assert.equal(publishedNotMatchedWords(row), 'The bank has 3 questions published for this test, but the standard is not matched to it.');
++  assert.match(publishedNotMatchedWords({ issuableCount: 1 }), /has 1 question published/);
++});
+diff --git a/tests/platform/pathCoverageTablePlainWords.test.mjs b/tests/platform/pathCoverageTablePlainWords.test.mjs
+new file mode 100644
+index 000000000..69e5ba94d
+--- /dev/null
++++ b/tests/platform/pathCoverageTablePlainWords.test.mjs
+@@ -0,0 +1,38 @@
++// PATH CONTENT COVERAGE'S COUNTS AND TABLE SPEAK AN ADMINISTRATOR'S WORDS
++// (docs/plans/switch-ledger/notes/path-coverage-table-plain-words.md).
++// The table is drawn only once the server's index has been read, so what is
++// drawn is read from the statement that draws it.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { CONTENT_STATE } from '../../functions/shared/pathStandardQuality.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const page = executableSource(readFileSync(new URL('../../src/components/teacher/PathCoverageAudit.jsx', import.meta.url), 'utf8'));
++const between = (from, to) => {
++  const start = page.indexOf(from);
++  const end = page.indexOf(to, start);
++  assert.ok(start > 0 && end > start, from);
++  return page.slice(start, end);
++};
++
++test('the counts, the table and the mismatches carry none of the program\'s own names', () => {
++  const counts = between('Standards in this course', 'Last computed');
++  const heads = between('aria-label="Path coverage by standard"', '<tbody>');
++  const tests = between('assessmentCoverageAudit.rows.length === 0', 'My Math Path content coverage');
++  for (const text of [counts, heads]) assert.doesNotMatch(text, /Wheel|canonical|launchable|Issuable|Production<|Bands \/|> production|candidate<|operational placeholders|text boxes/);
++  assert.doesNotMatch(tests, /crosswalk relationship|authored-bank|family\/families|publication defects|item\(s\)/i);
++});
++
++test('every state a standard\'s questions can be in has its words', () => {
++  const words = between('const FINISHED_WORDS', '});');
++  const named = Object.entries(CONTENT_STATE).filter(([key]) => words.includes(`[CONTENT_STATE.${key}]: '`));
++  assert.equal(named.length, Object.keys(CONTENT_STATE).length);
++  assert.match(page, /FINISHED_WORDS\[row\.contentState\]/);
++});
++
++test('the table does not break a word in half; it scrolls in its own box when it is too wide', () => {
++  const table = between('aria-label="Path coverage by standard"', '<thead>');
++  assert.match(table, /overflowX: 'auto'/);
++  assert.match(table, /overflowWrap: 'normal'/);
++});
+-- 
+2.43.0
+
