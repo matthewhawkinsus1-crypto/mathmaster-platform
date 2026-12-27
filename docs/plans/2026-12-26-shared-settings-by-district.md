@@ -42,6 +42,8 @@ All seven are also saved from a browser, and only from a browser: no server code
 
 So a second district's people would not see an error. They would see the built-in bell schedule, and the closing times worked out from it. That is why the next section comes before a second district's first sign-in, and not after.
 
+**A demo district is another district.** With the switch on its teachers can no longer change the first district's settings, and its screens no longer show them: they show the built-in ones until pieces 2, 3 and 5 below are in place. **To decide:** whether a demo is shown with the switch on before then.
+
 ## What must come first
 
 **For the first district alone, before the switch goes on:** nothing new. Its accounts carry their district already (readiness line 6), and the tool names it.
