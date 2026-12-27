@@ -3,7 +3,7 @@
 //   npm run test:demo-district-browser:emulator
 //
 // Beside the harness's made-up school (district one, every record stamped) stands the demo district, with one teacher,
-// one class, one student and one lesson. The rules are firestore.rules.district-draft with its flag on, the browser's
+// one class, one student and one lesson. The rules are firestore.rules with the district flag on, the browser's
 // two district switches are on, and the server's are read as on (tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs).
 //   - the demo's student types an ID and PIN, sees the demo lesson and opens it to a question;
 //   - the demo's teacher opens the teacher's screens: their class and lesson, and no name of district one on any of them;
@@ -19,6 +19,7 @@ const { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } = await import('../../../fu
 const { buildDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
 const { placeIsStamped } = await import('../../../functions/shared/districtTenancy.mjs');
 const { districtRecordWrites } = await import('../../../scripts/lib/districtRecordWriter.mjs');
+const { demoSettingsDocuments } = await import('../../../scripts/lib/demoSettings.mjs');
 
 const SHOTS = process.env.DEMO_DISTRICT_SHOTS || '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -32,7 +33,7 @@ const check = (ok, label, detail = '') => {
   if (!ok) failures.push(label);
 };
 
-const school = await openRealRulesSchool({ rulesFile: 'firestore.rules.district-draft', pinStudents: [KID] });
+const school = await openRealRulesSchool({ pinStudents: [KID] });
 const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
 
@@ -47,7 +48,8 @@ try {
     const { id: _id, demo, retention: _retention, ...profile } = data;
     for (const write of districtRecordWrites(buildDistrictProfile(id, profile), demo ? { demo } : {})) await put(write.path, write.data);
   }
-  await put('platformFlags/districtTenancy', { enforced: true });
+  await put('platformFlags/districtTenancy', { enforced: true, sharedSettingsDistrict: ONE });
+  for (const { path: docPath, data } of demoSettingsDocuments(DEMO, [{ classId: 'demo-class', period: fixture['classes/c-alg2-p3'].period, course: 'algebra2', courseLevel: 'standard' }])) await put(docPath, data);
   // The demo district: the shapes of the fixture's own class, student and lesson, under its own ids.
   const like = (docPath) => structuredClone(JSON.parse(JSON.stringify(fixture[docPath])));
   await put(`teacherDirectory/${DEMO_TEACHER}`, { email: DEMO_TEACHER, active: true, accessLevel: 'teacher', district: DEMO });

@@ -135,8 +135,8 @@ test('the plan: one batch per class, every document carrying the demo district, 
   const plan = planOf();
   assert.equal(plan.fingerprint, planOf().fingerprint);
   assert.notEqual(plan.fingerprint, planOf({}, 'demo-other-project').fingerprint, 'the project is in the fingerprint');
-  assert.deepEqual(planCounts(plan), { teachers: 2, classes: 2, students: 5, aliases: 5, auditEntries: 9, batches: 2, documents: 23 });
-  for (const doc of plan.batches.flatMap((batch) => batch.docs)) assert.equal(doc.data.district, DEMO_DISTRICT_ID, doc.path);
+  assert.deepEqual(planCounts(plan), { teachers: 2, classes: 2, students: 5, aliases: 5, auditEntries: 10, batches: 3, documents: 31, settings: 7 });
+  for (const doc of plan.batches.flatMap((batch) => batch.docs)) assert.equal(doc.kind === 'setting' ? doc.path.split('/')[1] : doc.data.district, DEMO_DISTRICT_ID, doc.path);
   assert.deepEqual(plan.studentIds, ['900000000', '900000001', '900000002', '900000003', '900000004']);
   const row = plan.batches[0].docs.find((doc) => doc.kind === 'student').data;
   assert.equal(row.createdBy, null, 'W6: no administrator uid');
@@ -152,7 +152,8 @@ test('the plan: one batch per class, every document carrying the demo district, 
 test('no credential, PIN, class code or work is ever planned (decision 71)', () => {
   const plan = planOf();
   const collections = new Set(plan.batches.flatMap((batch) => batch.docs.map((doc) => doc.path.split('/')[0])));
-  assert.deepEqual([...collections].sort(), ['adminAuditLog', 'classes', 'grades', 'studentAliases', 'teacherDirectory']);
+  assert.deepEqual([...collections].sort(), ['adminAuditLog', 'classes', 'districts', 'grades', 'studentAliases', 'teacherDirectory']);
+  assert.deepEqual(plan.batches.flatMap((batch) => batch.docs).filter(({ path }) => path.startsWith('districts/')).map(({ path }) => path.split('/').slice(0, 3).join('/')), Array(7).fill(`districts/${DEMO_DISTRICT_ID}/settings`), 'the district\'s own settings, and nothing else of its record');
   assert.doesNotMatch(JSON.stringify(plan), /passcode|pin|hash|salt/i);
 });
 
@@ -167,6 +168,14 @@ test('the plan refuses any district but the demo, ids outside the block, and siz
   assert.ok(full.batches[0].docs.length <= BATCH_MAX_WRITES, `${full.batches[0].docs.length} writes in the fullest class`);
   const many = planOf({ classes: Array.from({ length: 3 }, (_, index) => ({ name: `C${index}`, course: 'algebra1', courseLevel: 'standard', period: String(index + 1), teacher: `one@${DOMAIN}`, students: 80 })) });
   assert.match(planProblems(many).join(' '), /240 students: at most 200/);
+});
+
+test('a class\'s period is stored under the name every screen knows, and one with no bell is refused', () => {
+  assert.equal(planOf().batches[0].docs.find((doc) => doc.kind === 'class').data.period, 'Period 1', 'typed as "1"');
+  for (const period of ['9', 'Third', undefined]) {
+    const read = readInput(JSON.stringify(inputOf({ classes: [{ name: 'X', course: 'algebra1', courseLevel: 'standard', period, teacher: `one@${DOMAIN}`, students: 1 }] })));
+    assert.deepEqual(read.problems, ['classes[0].period must be a period of the day, 1 to 8.'], String(period));
+  }
 });
 
 test('the input refuses what it does not know, a teacher not listed, and a typed id', () => {
@@ -225,6 +234,7 @@ test('nothing overwritten, nobody moved, no id taken (guards 9 and 11)', () => {
   assert.match(existenceProblems({ plan, existing: at('teacher') }).join(' '), /already have a staff record/);
   assert.match(existenceProblems({ plan, existing: at('class') }).join(' '), /class id\(s\) are taken/);
   assert.match(existenceProblems({ plan, existing: at('student') }).join(' '), /already on the roster/);
+  assert.match(existenceProblems({ plan, existing: new Map([[`districts/${DEMO_DISTRICT_ID}/settings/classSchedule`, {}]]) }).join(' '), /1 of the demo district's own settings are already there/);
   assert.match(existenceProblems({ plan, existing: at('audit') }).join(' '), /this plan has run/);
   assert.match(existenceProblems({ plan, existing: new Map(), sisHolders: ['x'] }).join(' '), /district id \(sisStudentId\)/);
   assert.match(existenceProblems({ plan, existing: new Map(), accountHolders: ['grades/0900000001'] }).join(' '), /other leading zeros/);
@@ -350,8 +360,8 @@ test('the command itself refuses and exits on guard 16 before it opens the datab
 const THERE = Object.freeze({
   lastClass: 2, lastStudent: 900000004, undone: 0, held: { teachers: 2, students: 5 },
   classes: [
-    { classId: `${DEMO_DISTRICT_ID}-class-1`, name: 'Demo Algebra I', period: '1', status: 'active', teacherOfRecord: `one@${DOMAIN}`, students: 3 },
-    { classId: `${DEMO_DISTRICT_ID}-class-2`, name: 'Demo Algebra II', period: '2', status: 'archived', teacherOfRecord: `two@${DOMAIN}`, students: 2 },
+    { classId: `${DEMO_DISTRICT_ID}-class-1`, name: 'Demo Algebra I', period: 'Period 1', status: 'active', teacherOfRecord: `one@${DOMAIN}`, students: 3 },
+    { classId: `${DEMO_DISTRICT_ID}-class-2`, name: 'Demo Algebra II', period: 'Period 2', status: 'archived', teacherOfRecord: `two@${DOMAIN}`, students: 2 },
   ],
   teachers: { [`one@${DOMAIN}`]: { own: true, active: true, accessLevel: 'teacher' } },
 });
@@ -367,10 +377,10 @@ test('--add numbers on from what is there, and plans nothing for a teacher or a 
   assert.deepEqual(planProblems(plan), []);
   assert.deepEqual(plan.batches.map(({ classId }) => classId), [3, 1, 4].map((number) => `${DEMO_DISTRICT_ID}-class-${number}`));
   assert.deepEqual(plan.studentIds, ['900000005', '900000006', '900000007', '900000008', '900000009']);
-  assert.deepEqual(planCounts(plan), { teachers: 1, classes: 2, students: 5, aliases: 5, auditEntries: 8, batches: 3, documents: 21 });
+  assert.deepEqual(planCounts(plan), { teachers: 1, classes: 2, students: 5, aliases: 5, auditEntries: 8, batches: 3, documents: 21, settings: 0 });
   assert.deepEqual(plan.batches[1].docs.map(({ kind }) => kind), ['student', 'alias', 'audit'], 'a class that is there: its new student only');
   const joined = plan.batches[1].docs[0].data;
-  assert.deepEqual([joined.classId, joined.classPeriod, joined.assignedTeacherEmail], [`${DEMO_DISTRICT_ID}-class-1`, '1', `one@${DOMAIN}`]);
+  assert.deepEqual([joined.classId, joined.classPeriod, joined.assignedTeacherEmail], [`${DEMO_DISTRICT_ID}-class-1`, 'Period 1', `one@${DOMAIN}`]);
   // The names go on too: the sixth student is not the first one's namesake.
   const names = (from) => from.batches.flatMap((batch) => batch.docs).filter(({ kind }) => kind === 'student').map(({ data }) => data.displayName);
   assert.equal(new Set([...names(planOf()), ...names(plan)]).size, 10);

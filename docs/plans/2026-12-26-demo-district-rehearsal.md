@@ -13,7 +13,7 @@
 
 ## What was switched on, and how
 
-Releases R2 to R7 are not on `main`. The hook `tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs` reads their switches as on, for the emulators only. `refuseInactiveDistrict` stayed off, as Q88 decided. The rules were `firestore.rules.district-draft` with its flag on.
+Releases R2 to R7 are not on `main`. The hook `tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs` reads their switches as on, for the emulators only. `refuseInactiveDistrict` stayed off, as Q88 decided. The rules are the rules lane's final text (`claude/lane-rules-promotion-december-26`, `a235da635`), with its flag on; the first runs used the older draft. The server reads each district's own settings (`readDistrictSettings`), which goes on with the browser's half.
 
 The same rehearsal also passed, 12 of 12, on a scratch merge of the real R2, R3 and R4 branches (`lane-district-r2-join` `c94a7aa06`, `lane-district-r3-r4-join` `e8d89870d`). R5, R6 and R7 were stand-ins in both.
 
@@ -53,8 +53,8 @@ The file is `tests/integration/demoDistrictRehearsal/demo-district.profile.json`
 | # | Command | What it printed | Time | By hand |
 |---|---|---|---|---|
 | 8 | `district-readiness --district <first> --project <p> --expect enforced=true --json` saved to a file | READY | 1.4 s | |
-| 9 | `write-demo-people --input <private>/people.json --project <p> --confirm-project <p> --operator-email <you@…> --readiness <file> --out <private>/plan` | 2 teachers, 2 classes, 5 students with made-up names, and the sentence to type | 0.8 s | Write the input file: teachers' addresses, classes, how many students in each |
-| 10 | The same with `--execute --plan <n> --operator "<you>" --confirm "WRITE 7 DEMO PEOPLE TO mathmaster-demo"` | Written, with 9 lines in the administrators' log | 0.9 s | Make each teacher's Google account on the demo domain |
+| 9 | `write-demo-people --input <private>/people.json --project <p> --confirm-project <p> --operator-email <you@…> --readiness <file> --out <private>/plan` | 2 teachers, 2 classes, 5 students with made-up names, 7 settings, and the sentence to type | 0.8 s | Write the input file: teachers' addresses, classes, their periods (1 to 8), how many students in each |
+| 10 | The same with `--execute --plan <n> --operator "<you>" --confirm "WRITE 7 DEMO PEOPLE TO mathmaster-demo"` | Written, the demo's own settings with them, and 10 lines in the administrators' log | 0.9 s | Make each teacher's Google account on the demo domain |
 | 11 | Adding people a week later: step 9 with `--add`, an input that holds only the new people, and a new `--out`; then step 10's options, with `--confirm "ADD 3 DEMO PEOPLE TO mathmaster-demo"` | One teacher, one class and two students added. Without `--add` it is refused, as before | 0.7 + 0.8 s | Make the new teacher's Google account. Keep `--out`: the undo reads it |
 | 11b | Taking them back, only while nobody has used them: `undo-demo-people --run <that --out> --project <p>`, then with `--execute --confirm-project <p> --plan <n> --operator-email <e> --operator "<you>" --confirm "REMOVE 3 DEMO PEOPLE FROM mathmaster-demo" --out <new folder>` | Taken back; the administrators' log keeps both | 1.0 + 1.4 s | Nothing |
 
@@ -79,7 +79,7 @@ In a real browser, the demo student saw only the demo lesson and opened it to a 
 - **Discipline Tracker** shows a red box: "Violations could not load: This is not turned on for your district."
 - **Grade Export** offers "Automatic TEAMS sync".
 
-Here a demo teacher could read the bell schedule, marking periods and Library folders, and saving any of them was refused. Publishing a lesson does not save any of these. **The rules lane's final text also refuses reading them** (gap 7); this rehearsal has not been run on it.
+A demo teacher can neither read nor save district one's bell schedule, marking periods or Library folders. The demo has its own (gap 7).
 
 ### 5. Neither district sees the other
 
@@ -118,7 +118,8 @@ The times are my estimates.
 | 4 | **No administrator is possible in the demo.** An instructional coordinator can be shown only a teacher's screens | The roles lane | See below |
 | 5 | **Tools that are off are still in the menu,** and two open on a red error | The browser lane | See below: about 1 day |
 | 6 | People could be added once: a second run was refused | **Closed here** (patch 4: `write-demo-people --add` and `undo-demo-people`) | Review: half a day |
-| 7 | The demo shows district one's bells, marking periods and folders, since it has none of its own | The settings lane | See below |
+| 7 | The demo had no bells, marking periods or folders of its own | **Its own are written here** (patch 5), the server reads them, and the way back removes them. **The screens cannot read them yet:** the rules lane is building that | That lane |
+| 7b | A class whose period was typed "1" got no bell: every screen calls it "Period 1" | **Closed here** (patch 5): stored as "Period 1", and anything but 1 to 8 is refused | With gap 7 |
 | 8 | Once R5 is on, an administrator whose own staff record names no district is refused everywhere | **Closed on the R2 branch:** readiness lines 23 (the administrator) and 24 (every staff account) count this and name nobody | None |
 | 9 | Four callables tell a student whether another district's lesson id exists, and nothing more. A Classroom launch link gives anyone who has it the lesson's title and due date, by design | The server lane, later | Small |
 | 10 | People still signed in can save for up to an hour after the end | Step 17 above. Nothing to build | None |
@@ -136,7 +137,15 @@ The times are my estimates.
 
 **6. Adding people later (closed).** With `--add` the input holds only what is new: a new teacher with a class, a class for a teacher already there, or `{ "addTo": "<class id>", "students": 3 }` for more students in a class. Class numbers, student ids and names go on from the last ones used. Nobody already there is changed. The limits (10 teachers, 10 classes, 200 students) count those already there. The undo removes exactly one such run, and refuses once anyone in it has signed in, changed or been named by another record. After that, the way back is the whole district's.
 
-**7. Settings of its own.** The server can already read a district's own copy (`readDistrictSettings`, which no release turns on), but the browser reads and saves the shared copy. Until both halves are done the demo runs on district one's bells and marking periods, read only. With the rules lane's text it would read none of them: the app would show its built-in bells and marking period, and no Library folders. Either is acceptable for a demo. **For a second real district it is not, and it must be closed first.**
+**7. Settings of its own.** The first run of the people tool now writes the demo's own seven settings: eight 45-minute periods every weekday from 8:15 to 3:20, six marking periods with the fourth open, four Library folders for each course, and pacing at part 5 of 8. A demo teacher can change them. The server, asked for the demo, read these and not district one's; asked for district one, it read district one's.
+
+Three things must be in place before a visitor signs in, in this order:
+
+1. The browser reads and saves a district's own copy, and the rules allow it (the rules lane is building both). Until then the demo's screens show the built-in values: no bell times, one marking period, no folders.
+2. District one's copy is made again after that release, so no save is lost.
+3. `readDistrictSettings` goes on. Before that the server uses **district one's** marking periods and bells for the demo's late passes and closing times.
+
+A class added later with `--add` starts at the built-in pacing, and its period keeps the course the first run gave it. Its teacher can change both.
 
 ## Questions for the owner
 
@@ -145,7 +154,7 @@ The times are my estimates.
 3. **After patch 2 your own administrator account can no longer help a demo teacher or student. Is that right?** Recommended: yes; it follows your earlier answer (Q40). The demo teacher can reset a student's PIN, and the operator's tools do the rest.
 4. **May visitors from different districts share one demo at the same time?** They would see each other's class names and lessons. Recommended: one demo, with at most two visiting districts a week, emptied between groups.
 5. **How many people should the first run create?** Recommended: 6 teachers, 6 classes and 60 made-up students, a comfortable start; more can be added later.
-6. **For now, should the demo show district one's bell schedule and marking periods (read only), or the app's built-in ones and no Library folders?** The rules lane's text gives the second. Recommended: the second, since it shows a visitor nothing of district one's. The rehearsal must then be run again on that text.
+6. Answered: the demo gets its own bell schedule, marking periods and folders.
 
 ## What was not tried
 
@@ -167,8 +176,9 @@ In `slice-patches/demo-district/`, for audit eight. All that touches the server 
 | `patch-2-administrator-held-to-its-district.patch` | The R2 join, `5ae623dc732d` | Gap 2 |
 | `patch-3-export-of-the-demo.patch` | `main` `7205e19b49f0`, alone | Gap 3 |
 | `patch-4-adding-demo-people.patch` | `main` `7205e19b49f0`, alone | Gap 6. Its undo deletes records, so it needs its own audit |
+| `patch-5-the-demos-own-settings.patch` | On patch 4 | Gaps 7 and 7b |
 
-Patch 1 is withdrawn: the rules lane's text replaces it. This branch keeps the older text only because the rehearsal here runs on it.
+Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so the rehearsal runs on it.
 
 ## Checks on this branch
 

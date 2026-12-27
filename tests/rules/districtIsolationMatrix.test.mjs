@@ -146,7 +146,7 @@ test('the summary: what a district B person could do to a district A record toda
 // SLICE R ADDS NOTHING IN DISTRICT B (the lead's gate, 2026-12-17). In both tables, every district-B cell of the
 // district administrator (the same sign-in carrying district B, and a different person of district B) equals the
 // existing administrator's cell for cell: the label adds nothing there. And none is more open than the teacher's, who
-// owns district A's records: the open ones (110 today, 70 with the switch on) are the teacher role's reach, which the
+// owns district A's records: the open ones (110 today, 60 with the switch on, 70 before the shared settings documents were closed to district B) are the teacher role's reach, which the
 // enforced rules and the rules lane close, not R's.
 test('slice R adds nothing in district B: the district administrator\'s district-B cells are the administrator\'s, and never beyond the teacher\'s', async () => {
   const RANK = { refused: 0, allowedWithoutTheRecord: 1, allowed: 2 };
@@ -165,5 +165,5 @@ test('slice R adds nothing in district B: the district administrator\'s district
       }
     }
   }
-  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 110, 'districtIsolationMatrix.enforced.expected.json': 70 });
+  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 110, 'districtIsolationMatrix.enforced.expected.json': 60 });
 });

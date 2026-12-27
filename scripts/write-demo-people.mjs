@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * THE DEMO DISTRICT'S PEOPLE: training teachers, classes and spare made-up students, written as the
+ * THE DEMO DISTRICT'S PEOPLE: training teachers, classes and spare made-up students, and its own settings, written as the
  * administrator's own functions write them, each carrying the demo district
  * (docs/plans/2026-12-17-demo-people-writer-design.md; scripts/lib/demoPeopleWriter.mjs says how).
  *

@@ -139,7 +139,7 @@ test('--add writes only what is new, numbered on, and nothing that was there cha
   ]);
   assert.deepEqual(newPaths(before, after).length, plan.batches.flatMap((batch) => batch.docs).length);
   const joined = (await db.doc('grades/900000008').get()).data();
-  assert.deepEqual([joined.classId, joined.classPeriod, joined.assignedTeacherEmail, joined.district], [`${DEMO}-class-2`, '2', `two@${DOMAIN}`, DEMO]);
+  assert.deepEqual([joined.classId, joined.classPeriod, joined.assignedTeacherEmail, joined.district], [`${DEMO}-class-2`, 'Period 2', `two@${DOMAIN}`, DEMO]);
   assert.match(await refusalOf(add()), /is there already/);
   assert.deepEqual(await everything(), after, 'a refused run writes nothing');
 });
@@ -237,7 +237,7 @@ test('the undo takes only an --add run of this project whose plan holds the demo
   fs.writeFileSync(path.join(first, 'demo-people-journal.json'), JSON.stringify({ plan: 'x', project: PROJECT, committed: [] }));
   assert.match(undoTool(['--run', first]).stderr, /was not an --add run/);
   assert.match(undoTool(['--run', tmp('nothing')]).stderr, /holds no run/);
-  const { outDir } = await add(inputOf(['seven'], [algebra('Demo I', '9', 'seven', 1)]));
+  const { outDir } = await add(inputOf(['seven'], [algebra('Demo I', '8', 'seven', 1)]));
   assert.match(readAddRun(outDir, 'demo-other').problems.join(' '), /not "demo-other"/);
   const file = path.join(outDir, 'demo-people-plan.json');
   const written = fs.readFileSync(file, 'utf8');

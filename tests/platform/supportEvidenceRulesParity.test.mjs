@@ -80,7 +80,10 @@ test('the student roster row pins the profile, and attempt evidence has no clien
   const update = region(grades, 'allow update:', ';', 'grades update rule');
   // Slice R (the district-admin plan): wherever today's administrator was let in, a district administrator of the
   // record's own district is let in beside it, here by adminHere() (the record's own district); the rest of the rule is unchanged.
-  assert.match(update, /^allow update: if \(adminHere\(\) \|\| teachesStudent\(\)\s*\|\| \(ownsStudent\(studentId\) && supportProfileUnchanged\(\)( && [A-Za-z]+\(\))*\)\)/);
+  // The student's branch is the one that must carry supportProfileUnchanged(). Since the rules promotion the whole
+  // condition is also district-checked, `if ((...) && ...) && (recordInCallerDistrict())`, so the statement may open
+  // with more than one parenthesis; the branches inside are read exactly as before.
+  assert.match(update, /^allow update: if \(+adminHere\(\) \|\| teachesStudent\(\)\s*\|\| \(ownsStudent\(studentId\) && supportProfileUnchanged\(\)( && [A-Za-z]+\(\))*\)\)/);
   assert.match(grades, /ownsStudent\(studentId\) && supportProfileAbsentOnStudentCreate\(\)/);
   const evidence = region(rules, 'match /evidenceEvents/{eventId} {', '}', 'evidenceEvents rules');
   assert.match(evidence, /allow create, update, delete: if false;/);

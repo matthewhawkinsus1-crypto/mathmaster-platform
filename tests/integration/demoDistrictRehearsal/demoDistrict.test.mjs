@@ -8,7 +8,7 @@
 // kind, an assignment made, answered and graded, a Live Challenge, a report, what each district can see of the other,
 // and the way back the same day. The operator's tools run as an operator types them, and the callables are called the
 // way a browser calls them. The later releases' switches are read as on by laterSwitchesOn.mjs, here and in every tool;
-// the database rules are the two-district ones (firestore.rules.district-draft), with the flag on.
+// the database rules are the two-district ones (firestore.rules), with the flag on.
 //
 // Everything is measured as it is. Where a piece is missing, the test holds what happens today and the page lists it as
 // a gap: the day it is closed, that line fails and is turned round, with the page.
@@ -32,6 +32,7 @@ const { adminAuth, browser, db, refusalOf, repo, shutdown, signedIn } = await im
 const { DISTRICT_TENANCY } = await import('../../../functions/shared/districtTenancy.mjs');
 const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
 const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
+const { resolvePeriodWindow } = await import('../../../functions/shared/classSchedule.mjs');
 const { liveChallengeEligible } = await import('../../../functions/shared/liveChallenge.mjs');
 const { standInRoleSwitchesForTest } = await import('../../../functions/shared/platformRoles.mjs');
 const { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } = await import('../../../src/platform/district/browserCarriesDistrict.js');
@@ -40,6 +41,8 @@ const requireFunctions = createRequire(path.join(repo, 'functions/package.json')
 const authLib = requireFunctions('./lib/auth.js');
 const mathPath = requireFunctions('./lib/mathPath.js');
 const { clearDistrictRecordCache } = requireFunctions('./lib/districtRecords.js');
+const { runWithDistrictRequest } = requireFunctions('./lib/districtGuard.js');
+const { getSharedSetting } = requireFunctions('./lib/sharedSettings.js');
 
 const PROJECT = process.env.GCLOUD_PROJECT;
 const FIRESTORE = process.env.FIRESTORE_EMULATOR_HOST;
@@ -55,7 +58,7 @@ const D1 = Object.freeze({
   teacher: 'teacher.one@district-one.example', classId: 'one-class-1', students: ['123456', '123457'], assignment: 'one-assignment-1', pin: '1357',
 });
 
-/** The settings documents any teacher may write from the browser, one copy for the whole deployment. */
+/** The settings a teacher's screens save. At settings/{name} they are district one's alone; every other district has its own. */
 const SHARED = ['classSchedule', 'courseProfiles', 'gradingPeriods', 'assignmentFolders', 'classPacing', 'weeklyPathGoals', 'skillOverrides'];
 
 /* ---- helpers ------------------------------------------------------------ */
@@ -243,11 +246,11 @@ after(async () => {
 
 test('0. the switches of R2 to R7 read on here, and district one is stamped, signed in and under the two-district rules', async () => {
   assert.deepEqual([BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT], [true, true]);
-  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value !== true).map(([name]) => name).sort(), ['readDistrictSettings', 'refuseInactiveDistrict']);
+  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value !== true).map(([name]) => name).sort(), ['refuseInactiveDistrict']);
   await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
   await fetch(`http://${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' });
   const rules = await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}:securityRules`, {
-    method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: fs.readFileSync(path.join(repo, 'firestore.rules.district-draft'), 'utf8') }] } }),
+    method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: fs.readFileSync(path.join(repo, 'firestore.rules'), 'utf8') }] } }),
   });
   assert.equal(rules.status, 200, await rules.text());
 
@@ -288,7 +291,8 @@ test('1. district one\'s own record, the count, the readiness report and the rul
   saw('1 readiness before the flag', report.lines.filter((line) => line.status !== 'ready').map((line) => `${line.number} ${line.topic}: ${line.status}: ${line.why.slice(0, 160)}`));
   const flagDry = ok(tool('set-district-rules-flag', ['--project', PROJECT, '--district', ONE, '--readiness', file]));
   ok(tool('set-district-rules-flag', ['--project', PROJECT, '--district', ONE, '--readiness', file, '--execute', '--confirm-project', PROJECT, '--plan', fingerprint(flagDry), ...OPERATOR, '--out', newOut('flag'), '--i-understand-this-writes']));
-  assert.equal((await db.doc('platformFlags/districtTenancy').get()).data().enforced, true);
+  const flag = (await db.doc('platformFlags/districtTenancy').get()).data();
+  assert.deepEqual([flag.enforced, flag.sharedSettingsDistrict], [true, ONE], 'the shared settings are district one\'s, by name');
   // District one's copy of the shared settings. The tool takes it only while district one's record is the only one.
   const copy = ['--project', PROJECT, '--district', ONE];
   const copyDry = ok(tool('copy-district-settings', copy));
@@ -345,6 +349,13 @@ test('3. its teachers, classes and made-up students, with the people tool as an 
   S.classes = demo.filter((docPath) => /^classes\/[^/]+$/.test(docPath)).map((docPath) => ({ id: docPath.split('/')[1], ...all[docPath].data })).sort((a, b) => a.period.localeCompare(b.period));
   S.students = demo.filter((docPath) => /^grades\/[^/]+$/.test(docPath)).map((docPath) => ({ id: docPath.split('/')[1], ...all[docPath].data })).sort((a, b) => a.id.localeCompare(b.id));
   assert.deepEqual([S.classes.length, S.students.length], [2, 5]);
+  // Its own settings, all seven; and the server, asked for the demo district, reads them and never district one's.
+  assert.deepEqual(Object.keys(all).filter((docPath) => docPath.startsWith(`districts/${DEMO}/settings/`)).sort(), [...SHARED, 'policy'].sort().map((name) => `districts/${DEMO}/settings/${name}`));
+  const readFor = async (district) => Object.fromEntries(await Promise.all(SHARED.map(async (name) => [name, (await runWithDistrictRequest({ district, name: 'rehearsal' }, () => getSharedSetting(db, name))).data()])));
+  const [demoReads, oneReads] = [await readFor(DEMO), await readFor(ONE)];
+  for (const name of SHARED) assert.deepEqual([demoReads[name], oneReads[name]], [all[`districts/${DEMO}/settings/${name}`].data, { keptBy: 'district one' }], name);
+  const bell = resolvePeriodWindow({ schedule: demoReads.classSchedule, classPeriod: S.classes[0].period, nowValue: Date.parse('2027-01-15T18:00:00Z'), timeZone: 'America/Chicago' });
+  saw('3 its own settings', { firstBell: [bell.startMs, bell.endMs].map((ms) => new Date(ms).toISOString()), markingPeriod: demoReads.gradingPeriods.currentPeriodId, folders: demoReads.assignmentFolders.paths });
   // A second run, to add one more teacher and class a week later.
   const more = privateFile('demo-people-more.json', JSON.stringify(inputOf({
     teachers: [`three@${DOMAIN}`], classes: [{ name: 'Demo Algebra I B', course: 'algebra1', courseLevel: 'standard', period: '3', teacher: `three@${DOMAIN}`, students: 2 }],
@@ -566,6 +577,8 @@ test('9. nothing of district one in the demo, or the reverse: the callables, the
     rows[who] = row;
   }
   rows['demo teacher'].sharedSettings = {};
+  // Its own copies are not opened to a browser yet (the settings lane builds that): recorded, not pinned.
+  rows['demo teacher'].ownSettings = await outcomeOf(getDoc(doc(S.files1, `districts/${DEMO}/settings/classSchedule`)));
   for (const name of SHARED) rows['demo teacher'].sharedSettings[name] = `${await outcomeOf(getDoc(doc(S.files1, `settings/${name}`)))}, ${await outcomeOf(setDoc(doc(S.files1, `settings/${name}`), { keptBy: 'the demo' }))}`;
   const now = await everything();
   const moved = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((docPath) => before[docPath]?.text !== now[docPath]?.text);
@@ -575,8 +588,8 @@ test('9. nothing of district one in the demo, or the reverse: the callables, the
     for (const [asked, answer] of Object.entries(row.rules)) assert.match(answer, /^refused/, `${who}: ${asked}`);
     for (const [name, answer] of Object.entries(row.callables)) assert.doesNotMatch(answer, /OTHER DISTRICT'S/, `${who}: ${name}`);
   }
-  // A demo teacher reads the settings the real district uses, and changes none (the two-district rules).
-  for (const [name, answer] of Object.entries(rows['demo teacher'].sharedSettings)) assert.equal(answer, 'read, refused (permission-denied)', name);
+  // A demo teacher neither reads nor changes district one's settings (the two-district rules).
+  for (const [name, answer] of Object.entries(rows['demo teacher'].sharedSettings)) assert.equal(answer, 'refused (permission-denied), refused (permission-denied)', name);
   assert.deepEqual(moved, []);
   // Put back what the root administrator changed, so the way back is measured on a sound demo district.
   for (const docPath of moved) await (before[docPath] ? db.doc(docPath).set(before[docPath].data) : db.doc(docPath).delete());

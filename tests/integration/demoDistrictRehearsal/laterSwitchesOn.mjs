@@ -8,7 +8,8 @@
  * as an operator types them. This hook answers two modules with the switches those releases turn on, and changes no file:
  *
  *   functions/shared/districtTenancy.mjs                R2 issueDistrictClaim, requestDistrictFromAccount; R5 claimRequired;
- *                                                       R6 scopeJobWalks; R7 knownDistrictsFromRecords
+ *                                                       R6 scopeJobWalks; R7 knownDistrictsFromRecords; and
+ *                                                       readDistrictSettings, which comes with the browser's half of the settings
  *   src/platform/district/browserCarriesDistrict.js     R3 BROWSER_CARRIES_DISTRICT; R4 QUERIES_ASK_BY_DISTRICT
  *
  * refuseInactiveDistrict stays off: the owner's Q88 leaves it off with R7. A switch this checkout already ships on is left as
@@ -22,7 +23,7 @@ if (!/^(?:localhost|127\.0\.0\.1|\[::1\]):\d+$/.test(emulator)) throw new Error(
 if (!/^demo-/.test(String(process.env.GCLOUD_PROJECT || ''))) throw new Error('laterSwitchesOn.mjs needs a demo- project id.');
 
 export const LATER_SWITCHES = Object.freeze({
-  'functions/shared/districtTenancy.mjs': Object.freeze(['issueDistrictClaim', 'requestDistrictFromAccount', 'claimRequired', 'scopeJobWalks', 'knownDistrictsFromRecords']),
+  'functions/shared/districtTenancy.mjs': Object.freeze(['issueDistrictClaim', 'requestDistrictFromAccount', 'claimRequired', 'scopeJobWalks', 'knownDistrictsFromRecords', 'readDistrictSettings']),
   'src/platform/district/browserCarriesDistrict.js': Object.freeze(['BROWSER_CARRIES_DISTRICT', 'QUERIES_ASK_BY_DISTRICT']),
 });
 

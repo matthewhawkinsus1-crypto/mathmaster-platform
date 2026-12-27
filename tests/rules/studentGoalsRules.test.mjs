@@ -7,13 +7,13 @@ import {
 
 // studentGoals, studentGoalCheckIns and studentGoalWords — a student's goal, its weekly look-backs and
 // their own words on it (the goal-setting design, 5.6; the owner's Q48) — through the real Security
-// Rules in the Firestore emulator, for BOTH rules files: firestore.rules as deployed today, and
-// firestore.rules.district-draft with its district switch off and on.
+// Rules in the Firestore emulator: firestore.rules (the two-district rules since the promotion) with
+// its district switch off and on.
 //
 // Read and written only by the studentGoals functions (Admin SDK). Proven here: NO browser of any
 // role gets, lists, creates, updates or deletes any of the three, the student the record is about and
 // their own teacher of record included, the root administrator and a district administrator too.
-// That the block for each is there at all (the files' catch-all would refuse the same requests) is
+// That the block for each is there at all (the rules' catch-all would refuse the same requests) is
 // tests/platform/studentGoalsRulesBlocks.test.mjs.
 //
 // Synthetic identities only. Own projectIds: rules suites run in parallel.
@@ -39,8 +39,7 @@ const PEOPLE = Object.freeze({
 });
 
 const FILES = Object.freeze([
-  { file: 'firestore.rules', projectId: 'mathmaster-student-goals-rules', enforced: [false] },
-  { file: 'firestore.rules.district-draft', projectId: 'mathmaster-student-goals-rules-draft', enforced: [false, true] },
+  { file: 'firestore.rules', projectId: 'mathmaster-student-goals-rules', enforced: [false, true] },
 ]);
 
 const envs = new Map();
@@ -77,7 +76,7 @@ const setEnforced = async (env, enforced) => env.withSecurityRulesDisabled(async
 
 for (const { file, enforced: switchStates } of FILES) {
   for (const enforced of switchStates) {
-    const label = file === 'firestore.rules' ? file : `${file}, district switch ${enforced ? 'on' : 'off'}`;
+    const label = `${file}, district switch ${enforced ? 'on' : 'off'}`;
     test(`${label}: no browser reads, lists or writes a goal, a look-back or a student's own words`, async () => {
       const env = envs.get(file);
       await setEnforced(env, enforced);
