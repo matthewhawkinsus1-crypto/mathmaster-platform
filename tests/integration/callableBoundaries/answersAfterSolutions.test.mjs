@@ -11,6 +11,8 @@
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 const { changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
 const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
@@ -45,7 +47,9 @@ const COUNTS = [['accepted', null]];
 const REFUSED = [['permanently-invalid', 'solutions-already-opened']];
 
 before(async () => {
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
   await db.collection('classes').doc(CLASS_ID).set({
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'After solutions', course: 'algebra1', courseLevel: 'standard', period: 'Period 2',
     teacherOfRecord: 'after.solutions.teacher@district-one.test', status: 'active',
   });
@@ -63,7 +67,7 @@ before(async () => {
   });
   for (const name of STUDENTS) {
     const email = `after.solutions.${name}@district-one.test`;
-    await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active' });
+    await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: CLASS_ID, classPeriod: 'Period 2', assignedTeacherEmail: 'after.solutions.teacher@district-one.test', status: 'active' });
     await db.collection('studentDirectory').doc(email).set({ studentId: idOf(name) });
     callers[name] = await signedIn({ label: idOf(name), email });
     // Every answer below, as the server saved it before the close.

@@ -9,6 +9,7 @@
 const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
+const { classDocsOf } = require("./lib/oneKnownDistrict");
 const { signInClaimsFor } = require("./lib/districtClaims");
 const fs = require("fs");
 const path = require("path");
@@ -600,7 +601,7 @@ function requireStudent(request) {
 // THE ONLY TWO PLACES THAT WRITE SIGN-IN CLAIMS. Setting an account's claims
 // REPLACES all of them, so a claim one path forgets is wiped at that path's
 // next use: every path comes through here, and here the account's district
-// is added when that switch is on (signInClaimsFor; off as shipped, when the
+// is added when that switch is on (signInClaimsFor; on since R2. Off, the
 // claims are written exactly as given). `record` is the account's own staff
 // or roster record (its data). An empty `claims` clears the account.
 // tests/platform/districtSignInClaims.test.mjs holds that nothing else in the
@@ -662,12 +663,14 @@ async function authorizationContext() {
 
 const CLASS_COLLECTION = "classes";
 
-/** Every class, as plain objects. Small collection, read whole. */
-/** Every class; with `district` (functions/lib/districtReads.js listingDistrictFor), only that district's, by a where. */
+/**
+ * Every class, as plain objects. Small collection, read whole. With `district` (functions/lib/districtReads.js
+ * listingDistrictFor), only that district's (functions/lib/oneKnownDistrict.js classDocsOf).
+ */
 async function loadClasses(db, district = null) {
   const classes = db.collection(CLASS_COLLECTION);
-  const snapshot = await (district ? classes.where("district", "==", district) : classes).get();
-  return snapshot.docs.map((classDoc) => ({ classId: classDoc.id, ...classDoc.data() }));
+  const docs = district ? await classDocsOf(classes, district) : (await classes.get()).docs;
+  return docs.map((classDoc) => ({ classId: classDoc.id, ...classDoc.data() }));
 }
 
 async function writeAdminAudit(db, actor, action, target, details = {}) {

@@ -36,7 +36,7 @@ import {
 import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
 import { SERVER_ONLY_FEATURES } from '../../functions/shared/districtServerFeatures.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { DISTRICT_FIELD, DistrictTenancyError } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DistrictTenancyError, districtTenancy } from '../../functions/shared/districtTenancy.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { serverSources } from './helpers/serverCollections.mjs';
 
@@ -70,6 +70,23 @@ Module._load = function load(request, ...rest) {
 // entry files define or replace included.
 const backend = functionsRequire('./platformEntry.js');
 Module._load = loadModule;
+// With requestDistrictFromAccount on (release R2), the request wrapper reads a caller with no label's own record
+// (a teacher's staff record, a student's roster row) before the handler runs. It reads through firebase-admin,
+// which it loads only then, after the stand-in above is gone. Here it reads through this reader instead: it finds
+// no record, so the caller is the current district's (claimRequired is off), as for a record with no district. It is
+// the wrapper's read, outside the handler, so it is not counted in `touches`.
+const { standInAccountRecordReaderForTest } = functionsRequire('./lib/districtRequest.js');
+const accountRecordReads = [];
+const restoreAccountRecordReader = standInAccountRecordReaderForTest(async (place) => { accountRecordReads.push(place); return null; });
+test.after(() => restoreAccountRecordReader());
+// And, for an administrator and for anyone at the callables asked of everyone, the district of each record the request
+// names, and that field alone (functions/lib/administratorDistrict.js; tests/platform/administratorDistrict.test.mjs
+// holds the field). The wrapper's read too, before the switch is looked at: every one is recorded, and the test of the
+// switched-off callables says exactly which there are.
+const { ASKED_OF_EVERYONE, recordsNamed, standInDistrictsReaderForTest } = functionsRequire('./lib/administratorDistrict.js');
+const districtsAsked = [];
+const restoreDistrictsReader = standInDistrictsReaderForTest(async (places) => { districtsAsked.push(places); return places.map(() => undefined); });
+test.after(() => restoreDistrictsReader());
 
 const TEACHER = 'teacher@example.org';
 const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
@@ -195,11 +212,18 @@ test('with the district\'s own switches, every callable behind one gets past it 
     // (Two are for the root administrator alone, and say so to this teacher.)
     assert.ok(result.touches > 0 || ['invalid-argument', 'permission-denied'].includes(result.error.code), `${name} went on to its own work (${result.error.message})`);
   }
+  // The wrapper asked for the callers' own records (switch on as shipped), through the reader above.
+  assert.ok(accountRecordReads.includes(`teacherDirectory/${TEACHER}`), 'the teacher\'s staff record');
+  assert.ok(accountRecordReads.includes('grades/u-ada'), 'the student\'s roster row');
 });
 
 test('with its switch off, every callable refuses a signed-in caller before the database is touched', async () => {
   for (const { feature, name } of callables) {
+    districtsAsked.length = 0;
     const result = await withSwitches(allOnExcept(feature), () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
+    // One read of the named records' districts at the callables asked of everyone (R2 on); not one anywhere else.
+    const asked = districtTenancy().requestDistrictFromAccount && ASKED_OF_EVERYONE.includes(name) ? [recordsNamed(DATA)] : [];
+    assert.deepEqual(districtsAsked, asked, `${name}: the districts asked for before its switch`);
     assert.equal(result.error?.code, 'failed-precondition', `${name} (${feature}): ${result.error?.message}`);
     assert.equal(result.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
     assert.equal(result.error.constructor.name, 'HttpsError', `${name} answers as a callable does`);

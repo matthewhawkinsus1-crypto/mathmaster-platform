@@ -28,6 +28,8 @@ import { getStoredAssignmentQuestions } from '../../src/platform/contract/stored
 import {
   applyRecoveryAnswerPatch, buildRecoveryAnswerValue, buildRecoveryDraftPatch, recoveryAnswerKey, recoveryDraftDocumentId,
 } from '../../src/platform/recovery/recoveryAnswerDrafts.js';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
@@ -169,7 +171,8 @@ let submittedBefore = '';
 
 before(async () => {
   await cleanup();
-  await db.collection('classes').doc(CLASS).set({ name: 'Turn in', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', classroomCourseId: COURSE });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Turn in', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', classroomCourseId: COURSE });
   await db.collection('assignments').doc(HELD_ID).set(lesson(HELD_ID));
   // One student has five more days (the shared copy of an individual extension).
   await db.collection('assignments').doc(ID).set({

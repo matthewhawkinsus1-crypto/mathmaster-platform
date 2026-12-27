@@ -44,6 +44,9 @@ const {
 const admin = require(path.join(repo, 'functions/node_modules', 'firebase-admin'));
 const { FieldPath } = admin.firestore;
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
+const districtRequestLib = require(path.join(repo, 'functions/lib/districtRequest.js'));
+const { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
+const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
 
 const { runClassroomRegradeReport } = await import('../../../scripts/report-classroom-regrade-candidates.mjs');
 const { UPWARD_REGRADE_SOURCE, SKIP } = await import('../../../scripts/lib/upwardRegrade.mjs');
@@ -126,6 +129,9 @@ test.before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({
     name: 'D8 re-grade — Period 1', course: 'algebra2', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+    // The district the class is in, as the backfill stamps every class before R2 (readiness line 3): with R2 on, a
+    // student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+    [DISTRICT_FIELD]: CURRENT_DISTRICT_ID,
   });
   await db.collection('assignments').doc(ASSIGNMENT_ID).set({
     title: 'D8 re-grade fixture',
@@ -255,15 +261,38 @@ test('the count, then the step: only "raise" is raised, through the platform\'s 
     assert.deepEqual(await readGrade('wrong'), before.wrong);
 
     // 4. Classroom: the real grades trigger posts the raised grade, as it does the teacher's.
-    resetClassroomCalls();
-    await runClassroomSync(studentOf('raise'), before.raise);
-    const raisedPosts = patchGradeCalls().filter((call) => call.courseWorkId === COURSEWORK_ID);
-    resetClassroomCalls();
-    await runClassroomSync(studentOf('twin'), before.twin);
-    const teacherPosts = patchGradeCalls().filter((call) => call.courseWorkId === COURSEWORK_ID);
-    assert.ok(raisedPosts.length >= 1, 'the raised grade is posted by the platform\'s sync');
-    assert.equal(raisedPosts.at(-1).grade, 100);
-    assert.equal(raisedPosts.at(-1).grade, teacherPosts.at(-1)?.grade, 'the same grade as the teacher\'s correction posts');
+    const postsOf = async () => {
+      resetClassroomCalls();
+      await runClassroomSync(studentOf('raise'), before.raise);
+      const raisedPosts = patchGradeCalls().filter((call) => call.courseWorkId === COURSEWORK_ID);
+      resetClassroomCalls();
+      await runClassroomSync(studentOf('twin'), before.twin);
+      const teacherPosts = patchGradeCalls().filter((call) => call.courseWorkId === COURSEWORK_ID);
+      assert.ok(raisedPosts.length >= 1, 'the raised grade is posted by the platform\'s sync');
+      assert.equal(raisedPosts.at(-1).grade, 100);
+      assert.equal(raisedPosts.at(-1).grade, teacherPosts.at(-1)?.grade, 'the same grade as the teacher\'s correction posts');
+    };
+    // R2's two switches off, as this was measured (off, nothing reads the class's district): then as shipped.
+    const restoreSwitches = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+    try {
+      await postsOf();
+    } finally {
+      restoreSwitches();
+    }
+    // As shipped (R2 on), one district: the class stamped as the backfill stamps every class before R2 (it is from
+    // the seed on, since the students' own callables need it; the update below changes nothing then). The same
+    // grade is posted. (The wrapper's read of the class is given a fresh start, so no answer kept from before counts.)
+    assert.deepEqual([DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount], [true, true], 'as shipped: R2 on');
+    await db.collection('classes').doc(CLASS_ID).update({ [DISTRICT_FIELD]: CURRENT_DISTRICT_ID });
+    const restoreAnchors = districtRequestLib.standInRecordAnchorReaderForTest(async (where) => {
+      const snapshot = await db.doc(where).get();
+      return snapshot.exists ? snapshot.data() : null;
+    });
+    try {
+      await postsOf();
+    } finally {
+      restoreAnchors();
+    }
 
     // 5. A second run raises nothing more.
     await run(['--apply', '--yes', '--actor', 'ops@example.com']);

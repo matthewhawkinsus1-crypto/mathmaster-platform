@@ -21,12 +21,14 @@
  *   activeDistrictProfiles()     { id: profile } for the ids listActiveDistrictIds
  *                                gives, each built by buildDistrictProfile
  *
- * LOADED ONLY BEHIND TWO SWITCHES THAT ARE OFF. The request wrapper
+ * LOADED ONLY BEHIND SWITCHES. The request wrapper
  * (functions/lib/districtRequest.js) requires this file only while
  * DISTRICT_TENANCY.knownDistrictsFromRecords is on (activeDistrictProfiles;
  * the callers' district design, piece 5) or DISTRICT_TENANCY.refuseInactiveDistrict
  * is on (districtAllowsSignIn, at sign-in and before each request; gap 12;
- * the switch lived here as DISTRICT_RECORD_SWITCHES), and nothing else in
+ * the switch lived here as DISTRICT_RECORD_SWITCHES), or, with R2's switches
+ * on, to ask whether a second district is active before a record in no class
+ * is taken as the one known district's (onlyKnownDistrict), and nothing else in
  * functions/ does (tests/platform/districtRecords.test.mjs holds it). Turning
  * either on is the owner's go-ahead. With them off nothing here runs in
  * production and nothing anyone sees changes.

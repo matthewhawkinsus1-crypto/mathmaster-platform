@@ -4,5 +4,6 @@
 {"key":"8c78b4feebdeceac","at":"+275","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
 {"key":"aa875d1fbad3c438","at":"+139","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
 {"key":"bfdfb4b52a112cd5","at":"+15","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
-{"key":"c9b561f3f488343a","at":"+153","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."}
+{"key":"c9b561f3f488343a","at":"+153","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+{"key":"fbd0dd543e0c37de","at":"+283,2","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"}
 ]

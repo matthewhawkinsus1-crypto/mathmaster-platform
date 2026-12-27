@@ -58,12 +58,18 @@ import {
   planIdentityRepair,
   safeStudentIdKey,
 } from '../../scripts/student-identity-repair.mjs';
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+import { districtTenancy } from '../../functions/shared/districtTenancy.mjs';
+import { noDistrictRecords } from './helpers/knownDistricts.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const authLib = require('../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
+const { classDocsOf } = require('../../functions/lib/oneKnownDistrict.js');
+const { listingDistrictFor } = require('../../functions/lib/districtReads.js');
+const { inAnotherDistrictFor } = require('../../functions/lib/districtRead.js');
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 // ---------------------------------------------------------------------------
@@ -89,12 +95,18 @@ class FakeDocRef {
 }
 
 class FakeQuery {
-  constructor(db, collection, fields = null) {
-    Object.assign(this, { db, collection, fields });
+  constructor(db, collection, fields = null, only = null) {
+    Object.assign(this, { db, collection, fields, only });
   }
 
   select(...fields) {
-    return new FakeQuery(this.db, this.collection, fields);
+    return new FakeQuery(this.db, this.collection, fields, this.only);
+  }
+
+  where(field, op, value) {
+    assert.equal(op, '==', 'this database answers one equality');
+    assert.equal(this.only, null, 'this database answers one equality');
+    return new FakeQuery(this.db, this.collection, this.fields, [field, value]);
   }
 
   doc(id) {
@@ -104,15 +116,17 @@ class FakeQuery {
 
   async get() {
     this.db.reads.push({ collection: this.collection, id: null, fields: this.fields, via: 'query.get' });
-    return { docs: [...this.db.docsOf(this.collection).keys()].map((id) => this.db.snapshot(this.collection, id, this.fields)) };
+    const asked = ([, stored]) => !this.only || stored?.[this.only[0]] === this.only[1];
+    return { docs: [...this.db.docsOf(this.collection).entries()].filter(asked).map(([id]) => this.db.snapshot(this.collection, id, this.fields)) };
   }
 }
 
+// Every seeded record carries the one district, as every real record does before a listing asks by district (release R2).
 class FakeFirestore {
   constructor(seed = {}) {
     this.collections = new Map(Object.entries(seed).map(([name, docs]) => [
       name,
-      new Map(Object.entries(docs).map(([id, data]) => [id, clone(data)])),
+      new Map(Object.entries(docs).map(([id, data]) => [id, clone({ district: CURRENT_DISTRICT_ID, ...data })])),
     ]));
     this.reads = [];
     this.writes = [];
@@ -209,6 +223,7 @@ const topLevelFunction = (name) => {
   return SERVER.slice(start, SERVER.indexOf('\n}\n', start) + 2);
 };
 
+noDistrictRecords();
 const runServerCallable = async (name, { db, request }) => {
   const statement = topLevelDeclaration(SERVER, `exports.${name}`);
   const collaborators = {
@@ -216,6 +231,9 @@ const runServerCallable = async (name, { db, request }) => {
     HttpsError,
     authLib,
     districtStampFor,
+    listingDistrictFor,
+    classDocsOf,
+    inAnotherDistrictFor,
     FieldValue: FAKE_FIELD_VALUE,
     getFirestore: () => db,
     studentIdentity: async () => identity,
@@ -329,7 +347,8 @@ test('Test A: a teacher sees the human name — server projection, client roster
   const gradesReads = db.reads.filter((entry) => entry.collection === GRADES_COLLECTION);
   assert.equal(gradesReads.length, 1, 'the teacher roster is one projected query');
   assert.equal(gradesReads[0].id, null);
-  assert.deepEqual(gradesReads[0].fields, [...identity.TEACHER_ROSTER_SELECT_FIELDS]);
+  // And, once requestDistrictFromAccount is on, the one field that says whose the record is.
+  assert.deepEqual(gradesReads[0].fields, [...identity.TEACHER_ROSTER_SELECT_FIELDS, ...(districtTenancy().requestDistrictFromAccount ? ['district'] : [])]);
   HISTORY_FIELDS.forEach((field) => assert.ok(!gradesReads[0].fields.includes(field), `the roster must not select ${field}`));
 
   assert.deepEqual(response.students.map((row) => row.studentId).sort(), ['730101', '730102'], 'teacher scoping is unchanged');

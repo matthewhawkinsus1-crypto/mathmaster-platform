@@ -18,6 +18,8 @@ import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -49,7 +51,8 @@ const roomRef = (roomId) => db.collection('liveChallengeRooms').doc(roomId);
 const privateRef = (roomId) => db.collection('liveChallengePrivate').doc(roomId);
 const roomOf = async (roomId) => (await roomRef(roomId).get()).data() || {};
 
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '3', name: 'Period 3' });
+// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '3', name: 'Period 3' });
 await db.collection('grades').doc(STUDENT).set({
   assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '3', firstName: 'Stored', lastName: 'Plan',
 });

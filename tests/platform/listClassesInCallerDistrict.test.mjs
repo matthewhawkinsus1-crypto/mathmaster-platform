@@ -5,14 +5,17 @@
 // requestDistrictFromAccount on (one district per request), it now lists only
 // the classes of the request's district, by a where on `district` (never an
 // in-memory skip, so another district's classes are not read). A class with
-// no district is not listed then: by the time the switch is on, the backfill
-// has stamped every class (readiness line 3), and saveClass stamps new ones.
-// Off, as shipped: every class, read exactly as before.
+// no district is not listed then. While one district is known it is that
+// district's, and listed (functions/lib/oneKnownDistrict.js).
+// Off (as shipped before release R2; stood in as off here): every class, read
+// exactly as before. As shipped since R2 the switch is on: with one district,
+// a teacher is listed that district's classes and those that name none.
 
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { withSecondDistrict } from './helpers/knownDistricts.mjs';
 import { FakeFirestore, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
@@ -26,7 +29,7 @@ const ONE_PER_REQUEST = { requestDistrictFromAccount: true, stampNewWrites: true
 const withSwitches = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);
   const restoreProfiles = standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
-  try { return await run(); } finally { restoreProfiles(); restore(); }
+  try { return await withSecondDistrict(run); } finally { restoreProfiles(); restore(); }
 };
 
 const twoDistricts = () => new FakeFirestore({
@@ -50,11 +53,37 @@ const as = (email, district, extra = {}) => {
 const listed = async (db, request) => (await runServerCallable('listClasses', { db, auth: fakeAdminAuth(), request })).classes.map((entry) => entry.classId);
 const classReads = (db) => db.reads.filter((entry) => entry.collection === 'classes').map(({ via, filters }) => ({ via, filters }));
 
-test('4a, off as shipped: every teacher is listed every class, read whole, exactly as before', async () => {
-  for (const request of [as(A_TEACHER), as(B_TEACHER, B), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
+test('4a, off (as shipped before release R2, stood in): every teacher is listed every class, read whole, exactly as before', async () => {
+  // Only the tenancy switches are stood in (the two R2 turned on, as off), not the second district's profile: as
+  // the case was before R2.
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: false, issueDistrictClaim: false });
+  try {
+    for (const request of [as(A_TEACHER), as(B_TEACHER, B), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
+      const db = twoDistricts();
+      assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4', 'b-alg1-p1', 'never-stamped']);
+      assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [] }]);
+    }
+  } finally {
+    restore();
+  }
+});
+
+test('4a, as shipped (release R2, no stand-in), one district: a teacher is listed the district\'s classes and those that name none, never one that names another', async () => {
+  const oneDistrict = () => {
     const db = twoDistricts();
-    assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4', 'b-alg1-p1', 'never-stamped']);
+    db.docsOf('teacherDirectory').delete(B_TEACHER);
+    return db;
+  };
+  for (const request of [as(A_TEACHER), as(A_TEACHER, A), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
+    const db = oneDistrict();
+    // While one district is known, a class the backfill missed is not dropped from the list (functions/lib/
+    // oneKnownDistrict.js, the integrator's ruling of 2026-12-27); one naming a district not known still is.
+    assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4', 'never-stamped'], request.auth.token.email);
     assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [] }]);
+    // Once a second is known: the district's classes only, by a where.
+    const beside = oneDistrict();
+    assert.deepEqual((await withSecondDistrict(() => listed(beside, request))).sort(), ['a-alg1-p2', 'a-geo-p4']);
+    assert.deepEqual(classReads(beside), [{ via: 'query.get', filters: [{ field: DISTRICT_FIELD, op: '==', value: A }] }]);
   }
 });
 

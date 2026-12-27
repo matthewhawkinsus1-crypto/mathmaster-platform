@@ -31,7 +31,9 @@
  *   it carries another (a student can write it while   overwritten, and logged:
  *   the rules' switch is off)                          a student's own record
  *                                                      never decides its district
- *   no anchor (no roster row, no class, no district)   nothing written, logged
+ *   no anchor (no roster row, no class, no district)   nothing written, logged; but while one district is known, a
+ *                                                      roster row in no class, or a class naming none, gives that one
+ *                                                      (functions/lib/oneKnownDistrict.js)
  *
  * Only with requestDistrictFromAccount and stampNewWrites on; off, it reads
  * and writes nothing. Called by the onDocumentCreated trigger
@@ -39,6 +41,9 @@
  */
 
 const logger = require("firebase-functions/logger");
+
+const { rowInNoClassDistrict } = require("./districtRequest");
+const { isDocumentPath, namesNone, unlabelledClassDistrict } = require("./oneKnownDistrict");
 
 const DISTRICT_FIELD = "district";
 const CREATION_STAMPED = Object.freeze({
@@ -48,6 +53,7 @@ const CREATION_STAMPED = Object.freeze({
 const ANCHOR_CACHE_MS = 60 * 1000;
 const ANCHOR_CACHE_LIMIT = 5000;
 const kept = new Map();
+let membership = null;
 let readDocument = async (db, where) => {
   const snapshot = await db.doc(where).get();
   return snapshot.exists ? snapshot.data() : null;
@@ -56,7 +62,7 @@ const text = (value) => (typeof value === "string" ? value.trim() : "");
 async function keptRead(db, where, pick) {
   const held = kept.get(where);
   if (held && Date.now() < held.expiresAt) return held.value;
-  const value = pick(await readDocument(db, where));
+  const value = pick(isDocumentPath(where) ? await readDocument(db, where) : null);
   // Only what was found is kept: a student placed in a class, or a class given its district, a moment after a
   // first read is stamped at once, not a minute later (the audit's J3).
   if (value === null) return value;
@@ -66,13 +72,26 @@ async function keptRead(db, where, pick) {
 }
 
 /** The district of a student, from their roster row's class: { district, anchor } or { district: null, anchor }. */
-async function studentAnchorDistrict(db, studentId) {
+async function studentAnchorDistrict(db, studentId, tenancy) {
   const student = text(studentId);
   if (!student) return { district: null, anchor: "no student" };
-  const classId = await keptRead(db, `grades/${student}`, (row) => text(row?.classId) || null);
-  if (!classId) return { district: null, anchor: `grades/${student}` };
-  const district = await keptRead(db, `classes/${classId}`, (record) => text(record?.[DISTRICT_FIELD]) || null);
-  return { district, anchor: `classes/${classId}` };
+  let row = null;
+  const inClass = await keptRead(db, `grades/${student}`, (record) => { row = record; return text(record?.classId) ? { classId: text(record.classId), own: record[DISTRICT_FIELD] } : null; });
+  if (!inClass) return { district: row ? await rowInNoClassDistrict(row, tenancy) : null, anchor: `grades/${student}` };
+  const { classId, own } = inClass;
+  const where = `classes/${classId}`;
+  let teachers = [];
+  let gone = false;
+  const named = await keptRead(db, where, (record) => { gone = !record; teachers = record ? membership.teachersOfClass(record) : []; return text(record?.[DISTRICT_FIELD]) || (namesNone(record?.[DISTRICT_FIELD]) ? null : ""); });
+  // ("" is a label that is no text: not a missing one, so no district.)
+  const district = named ?? await unlabelledClassDistrict({
+    where,
+    tenancy,
+    gone,
+    staffDistricts: async () => (await Promise.all(teachers.map(({ email }) => keptRead(db, `teacherDirectory/${email}`, (record) => text(record?.[DISTRICT_FIELD]) || null)))).filter(Boolean),
+  });
+  // A class naming none gives no district to a student whose own record names another.
+  return { district: district && (named || namesNone(own) || own === district) ? district : null, anchor: where };
 }
 
 /**
@@ -83,6 +102,7 @@ async function stampCreatedRecord({ db, collection, id }) {
   const tenancy = await import("../shared/districtTenancy.mjs");
   const switches = tenancy.districtTenancy();
   if (!switches.requestDistrictFromAccount || !switches.stampNewWrites) return { outcome: "off" };
+  if (!membership) membership = await import("../shared/rosterMembership.mjs");
   const studentOf = CREATION_STAMPED[collection];
   if (!studentOf) throw new Error(`${collection} is not a collection the browser creates unstamped.`);
   const ref = db.collection(collection).doc(id);
@@ -90,7 +110,7 @@ async function stampCreatedRecord({ db, collection, id }) {
     const stored = await transaction.get(ref);
     if (!stored.exists) return { outcome: "gone" };
     const data = stored.data() || {};
-    const { district, anchor } = await studentAnchorDistrict(db, studentOf(id, data));
+    const { district, anchor } = await studentAnchorDistrict(db, studentOf(id, data), tenancy);
     if (!district) {
       logger.error(`${collection}/${id}: no district from what the student cannot write (${anchor}); left unstamped.`, { collection, id, anchor });
       return { outcome: "no-anchor", anchor };

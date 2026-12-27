@@ -29,6 +29,8 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 
 import { db, fns, refusal, teacherRequest } from './canonicalPersistenceHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const { certAssignment, certFamilies } = await import('../fixtures/testCycleCertificationFixture.mjs');
 
@@ -54,6 +56,8 @@ const read = async (path) => (await db.doc(path).get()).data() || null;
 
 before(async () => {
   await db.collection('classes').doc(CLASS_A).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Security review — Period 1', course: 'algebra1', courseLevel: 'standard', period: 'Period 1',
     teacherOfRecord: TEACHER_A, status: 'active',
   });
@@ -64,7 +68,8 @@ before(async () => {
   }
   // Student 3's row knows their Google account from the Classroom roster.
   await db.collection('grades').doc(STUDENT_3).set({ googleEmail: 'secrev.student3@example.test' }, { merge: true });
-  await db.collection('classJoinCodes').doc(JOIN_CODE).set({ code: JOIN_CODE, classId: CLASS_A, classPeriod: 'Period 1', active: true });
+  // The class's join code, stamped with its class's district as the backfill stamps it.
+  await db.collection('classJoinCodes').doc(JOIN_CODE).set({ code: JOIN_CODE, classId: CLASS_A, classPeriod: 'Period 1', active: true, [DISTRICT_FIELD]: resolveDistrictProfile().id });
   await db.collection('studentCredentials').doc(STUDENT_1.toUpperCase()).set({ studentIdKey: STUDENT_1.toUpperCase(), hash: 'h', salt: 's' });
   await db.collection('studentDirectory').doc('secrev.student2@example.test').set({ email: 'secrev.student2@example.test', studentId: STUDENT_2, uid: 'uid-s2' });
 });
@@ -119,7 +124,8 @@ test('A1: wrong class codes are throttled per signed-in account', async () => {
 test('A3: a course mapping stops counting when its class moves to another teacher', async () => {
   const teacherUid = `uid-${TEACHER_A}`;
   const roomClass = `${P}-class-moving`;
-  await db.collection('classes').doc(roomClass).set({ name: 'Moving', period: 'Period 2', teacherOfRecord: TEACHER_A, status: 'active' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(roomClass).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Moving', period: 'Period 2', teacherOfRecord: TEACHER_A, status: 'active' });
   const student = `${P}-student-moving`;
   await db.collection('grades').doc(student).set({ displayName: student, classId: roomClass, classPeriod: 'Period 2', assignedTeacherEmail: TEACHER_A, status: 'active' });
   await fns.saveClassroomCourseMapping.run(teacherRequest({ courseId: COURSE, courseName: 'Course', classId: roomClass }, TEACHER_A));

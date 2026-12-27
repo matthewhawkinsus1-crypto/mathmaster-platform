@@ -38,6 +38,8 @@ import {
 import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
 import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
 import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
@@ -184,8 +186,9 @@ const cleanup = async () => {
 
 before(async () => {
   await cleanup();
-  await db.collection('classes').doc(CLASS).set({ name: 'Recovery P0 — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
-  await db.collection('classes').doc(OTHER_CLASS).set({ name: 'Other — Period 5', period: 'Period 5', teacherOfRecord: OTHER_TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Recovery P0 — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(OTHER_CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Other — Period 5', period: 'Period 5', teacherOfRecord: OTHER_TEACHER, status: 'active', course: 'algebra1' });
   for (const key of Object.keys(ASSIGNMENTS)) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('assignments').doc(ASSIGNMENTS[key].id).set(assignmentDoc(ASSIGNMENTS[key]));

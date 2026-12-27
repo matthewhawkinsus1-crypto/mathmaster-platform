@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 
 import { FakeFirestore } from './helpers/fakeFirestore.mjs';
 import { listTeachingSettingsChanges, openTeachingSettings, saveTeachingSettings, undoTeachingSettings } from '../../functions/shared/teachingSettingsStore.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const ME = { email: 'Rowan.Teacher@example.test' };
 const OTHER = { email: 'other.teacher@example.test' };
@@ -172,9 +173,11 @@ test('a class that changed hands: the new teacher sees the changes, not whose th
 test('switched off, the callable refuses before it touches a record', async () => {
   const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
   assert.deepEqual(Object.keys(backend), ['teachingSettings', 'writeLessonRules']);
-  const auth = { uid: 'u1', token: { role: 'teacher', email: 'rowan.teacher@example.test', email_verified: true } };
+  // Every sign-in carries its district (release R2), so the wrapper reads no record either.
+  const district = resolveDistrictProfile().id;
+  const auth = { uid: 'u1', token: { role: 'teacher', email: 'rowan.teacher@example.test', email_verified: true, district } };
   await assert.rejects(backend.teachingSettings.run({ auth: null, data: { action: 'open' } }), (error) => error.code === 'unauthenticated');
   // No database is set up here: had it asked for one, this would be another refusal.
   await assert.rejects(backend.teachingSettings.run({ auth, data: { action: 'open' } }), (error) => error.code === 'failed-precondition' && /not on yet/.test(error.message));
-  await assert.rejects(backend.teachingSettings.run({ auth: { uid: 'u2', token: { role: 'student', studentId: '900001' } }, data: { action: 'open' } }), (error) => error.code === 'permission-denied');
+  await assert.rejects(backend.teachingSettings.run({ auth: { uid: 'u2', token: { role: 'student', studentId: '900001', district } }, data: { action: 'open' } }), (error) => error.code === 'permission-denied');
 });

@@ -11,8 +11,12 @@ const { getFirestore, FieldPath, FieldValue, Timestamp } = require("firebase-adm
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { countRun } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest } = require("./lib/districtSignIn");
+const {
+  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest, studentRecordFromClass,
+  studentDistrictFromClassOn,
+} = require("./lib/districtSignIn");
 const { listingDistrictFor } = require("./lib/districtReads");
+const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -322,17 +326,29 @@ function translateClassError(error) {
  * mask keeps this read from loading the student's attempt history.
  */
 async function readStudentRosterPresence(db, studentId) {
+  // A student's district is their class's (studentRecordFromClass), with issueDistrictClaim or
+  // requestDistrictFromAccount on (R2): then the row's classId is read as well, and the teacher it names (the class
+  // gives its district only when that is the class's teacher). Both off: exactly the read as before.
+  const withClass = await studentDistrictFromClassOn();
   const [snapshot] = await db.getAll(
     db.collection("grades").doc(String(studentId)),
-    { fieldMask: ["classPeriod", "status", "district"] },
+    !withClass ? { fieldMask: ["classPeriod", "status", "district"] } : { fieldMask: ["classPeriod", "status", "district", "classId", "assignedTeacherEmail"] },
   );
   if (!snapshot.exists) return { exists: false };
-  // The record's district, when it carries one: what a sign-in's claims are given (signInClaimsFor).
+  // The record's district, when it carries one: what a sign-in's claims are given (signInClaimsFor). With R2 on,
+  // its class too, from which studentRecordFromClass decides that district.
   const district = snapshot.data()?.district;
   // Its status too, when it has one: a deactivated row is refused by every student branch of resolveSignedInRole, as studentSignIn refuses it.
   const status = snapshot.data()?.status;
+  const classId = withClass ? snapshot.data()?.classId : undefined;
+  const assignedTeacherEmail = withClass ? snapshot.data()?.assignedTeacherEmail : undefined;
   return {
-    exists: true, classPeriod: snapshot.data()?.classPeriod || null, ...(district === undefined ? {} : { district }), ...(status === undefined ? {} : { status }),
+    exists: true,
+    classPeriod: snapshot.data()?.classPeriod || null,
+    ...(district === undefined ? {} : { district }),
+    ...(status === undefined ? {} : { status }),
+    ...(classId === undefined ? {} : { classId }),
+    ...(assignedTeacherEmail === undefined ? {} : { assignedTeacherEmail }),
   };
 }
 
@@ -421,7 +437,7 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       ? { role: "teacher", admin: true, rootAdmin: true }
       : { role: "teacher", assignmentRepairer };
     // The teacher's own staff record says whose they are. With the district
-    // claim switched off (as shipped) `wanted` is nextClaims and names none.
+    // claim switched off (as shipped before R2) `wanted` is nextClaims and names none.
     const staffRecord = teacherDirectory.data() ?? null;
     // A first sign-in (no district, no role yet: KG14) is in the district of this staff record, settled before
     // the stamp is used; a record naming another district than the sign-in's is refused. Off: nothing.
@@ -470,15 +486,18 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message), before any claim
       // is given: a Google account with no student label yet (a new one, after a restore) never gets one.
       if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
+      // The district is the one its class gives (the roster row's own is one a browser can write); refused when
+      // the class has none or the row names another. Off: the record as read.
+      const decided = await studentRecordFromClass(record);
       // A first sign-in is in the district of the roster row its link names (KG14), as above. Off: nothing.
-      await settleFirstSignInFromRecord(record);
-      const wanted = await signInClaimsFor({ role: "student", studentId }, record);
+      await settleFirstSignInFromRecord(decided);
+      const wanted = await signInClaimsFor({ role: "student", studentId }, decided);
       if (
         token.role !== "student"
         || token.studentId !== studentId
         || (wanted.district !== undefined && token.district !== wanted.district)
       ) {
-        await assignClaims(uid, { role: "student", studentId }, record);
+        await assignClaims(uid, { role: "student", studentId }, decided);
       }
       return { role: "student", studentId, classPeriod: record.classPeriod || "Unassigned" };
     }
@@ -514,7 +533,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
   if (await requestDistrictFromAccountOn()) {
     const roster = await readStudentRosterPresence(db, await readCanonicalStudentId(db, key, typedId));
     // No roster record: nothing to decide from; the sign-in refuses such an ID itself, further on.
-    if (roster.exists) await settleRequestDistrictFromRecord(roster);
+    if (roster.exists) await settleRequestDistrictFromRecord(await studentRecordFromClass(roster));
   }
   const throttleKey = `student_${key}`;
   const throttle = await authLib.checkThrottle(db, throttleKey);
@@ -613,7 +632,8 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
     throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
   }
 
-  const record = existingRecord.data() || {};
+  // The district its class gives (studentRecordFromClass); off, the record as read.
+  const record = await studentRecordFromClass(existingRecord.data() || {});
 
   // One Firebase user per student ID, so grades survive across devices.
   const uid = `student:${key}`;
@@ -810,15 +830,18 @@ exports.listClassJoinCodes = onCall(withCallerDistrict("listClassJoinCodes", asy
   const db = getFirestore();
   const teacherEmail = callerEmail(request);
   const isRoot = authLib.isRootAdminEmail(teacherEmail);
-  const [snapshot, classes] = await Promise.all([
+  // With requestDistrictFromAccount on, this district's classes and codes only; off, every one, as before.
+  const [snapshot, classes, inAnotherDistrict] = await Promise.all([
     db.collection(authLib.JOIN_CODE_COLLECTION).where("active", "==", true).get(),
-    loadClasses(db),
+    listingDistrictFor(request.auth).then((district) => loadClasses(db, district)),
+    inAnotherDistrictFor(request.auth),
   ]);
   const visibleClassIds = new Set(classes
     .filter((entry) => isRoot || String(entry.teacherOfRecord || "").trim().toLowerCase() === teacherEmail)
     .map((entry) => String(entry.classId)));
   return {
     codes: snapshot.docs
+      .filter((codeDoc) => !inAnotherDistrict(codeDoc))
       .map((codeDoc) => ({ code: codeDoc.id, ...(codeDoc.data() || {}) }))
       .filter((entry) => entry.classId ? visibleClassIds.has(String(entry.classId)) : isRoot)
       .map((entry) => ({
@@ -841,17 +864,23 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
   const isRootAdmin = request.auth?.token?.rootAdmin === true
     && authLib.isRootAdminEmail(callerEmail(request));
   const identity = await studentIdentity();
+  // With requestDistrictFromAccount on, another district's records are left out; off, none is. A record that says no
+  // district (a roster row a browser wrote, a staff record first written at sign-in) is still listed: a where on
+  // the district would hide a student from their own teacher.
+  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
+  const districtField = inAnotherDistrict.active ? ["district"] : [];
+  const ours = (snapshot) => (inAnotherDistrict.active ? { docs: snapshot.docs.filter((entry) => !inAnotherDistrict(entry)) } : snapshot);
   const [roster, credentials, directory, aliases, teachers, classes] = await Promise.all([
     // Only the shared roster fields — names (every field the name resolver
     // reads, googleName included), class membership, account state and the
     // small support profile. The rest of a grades document is the student's
     // entire attempt history and has no business in this payload.
-    db.collection("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS).get(),
-    db.collection(authLib.CREDENTIALS_COLLECTION).get(),
-    db.collection(authLib.DIRECTORY_COLLECTION).get(),
-    db.collection(authLib.ALIAS_COLLECTION).get(),
-    db.collection(authLib.TEACHER_COLLECTION).get(),
-    loadClasses(db),
+    db.collection("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS, ...districtField).get().then(ours),
+    db.collection(authLib.CREDENTIALS_COLLECTION).get().then(ours),
+    db.collection(authLib.DIRECTORY_COLLECTION).get().then(ours),
+    db.collection(authLib.ALIAS_COLLECTION).get().then(ours),
+    db.collection(authLib.TEACHER_COLLECTION).get().then(ours),
+    listingDistrictFor(request.auth).then((district) => loadClasses(db, district)),
   ]);
   const canonicalByKey = {};
   aliases.docs.forEach((aliasDoc) => {
@@ -2189,7 +2218,7 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
     const requestDistrict = currentDistrictRequest()?.district;
     if (typeof requestDistrict !== "string") return { code: "this request's district is not known" };
     const accountDistrict = accountClaims.district ?? requestDistrict;
-    const rowDistrict = studentSnapshot.data()?.district ?? requestDistrict;
+    const rowDistrict = studentSnapshot.data()?.district || requestDistrict;
     if (accountDistrict !== rowDistrict) return { code: "an account of another district" };
     return { uid: user.uid };
   };
@@ -2506,13 +2535,19 @@ async function clearPreproductionCollection(db, collectionName, deleted) {
 exports.listAdminAuditLog = onCall(withCallerDistrict("listAdminAuditLog", async (request) => {
   await requireRootAdmin(request);
   const limit = Math.max(1, Math.min(100, Number(request.data?.limit) || 40));
-  const snapshot = await getFirestore()
-    .collection(authLib.ADMIN_AUDIT_COLLECTION)
-    .orderBy("createdAt", "desc")
-    .limit(limit)
-    .get();
+  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
+  const newestFirst = getFirestore().collection(authLib.ADMIN_AUDIT_COLLECTION).orderBy("createdAt", "desc").limit(limit);
+  let page = await newestFirst.get();
+  const events = page.docs.filter((eventDoc) => !inAnotherDistrict(eventDoc));
+  // Another district's lines are left out, so ask for older ones until this district's list is full. With
+  // requestDistrictFromAccount off none is left out, and the first page is the whole answer, as before.
+  while (inAnotherDistrict.active && events.length < limit && page.size === limit) {
+    // eslint-disable-next-line no-await-in-loop
+    page = await newestFirst.startAfter(page.docs[page.docs.length - 1]).get();
+    events.push(...page.docs.filter((eventDoc) => !inAnotherDistrict(eventDoc)));
+  }
   return {
-    events: snapshot.docs.map((eventDoc) => {
+    events: events.slice(0, limit).map((eventDoc) => {
       const data = eventDoc.data() || {};
       return {
         id: eventDoc.id,

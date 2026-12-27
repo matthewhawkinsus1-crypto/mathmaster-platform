@@ -13,6 +13,8 @@
 // Stamping of new records (stampNewWrites) is on as shipped (release R1), so
 // `on(...)` below, the shipped switches with some changed, has stamping on
 // unless it says otherwise. A case that means stamping off says so.
+// The request's district from the account (requestDistrictFromAccount) is on
+// as shipped too (release R2): a case that means it off says so.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,6 +29,7 @@ const CARRIES = Object.freeze({ BROWSER_CARRIES_DISTRICT: true, issueDistrictCla
 test('as shipped the switch is off and stamping is on: with one district the rule finds nothing wrong, with two it names what crosses', () => {
   assert.equal(DISTRICT_TENANCY.scopeJobWalks, false);
   assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+  assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true, 'on as shipped (release R2)');
   assert.deepEqual(jobWalksReadiness(), { ready: true, problems: [] });
   assert.deepEqual(jobWalksReadiness({ activeDistricts: 2 }), { ready: false, problems: [
     'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records.',
@@ -102,8 +105,14 @@ test('the switch on needs every walked collection counted, each at zero records 
 test('the switch on needs the request\'s district from the account: the switch it needs is named', () => {
   const REQUEST = 'scopeJobWalks is on, and requestDistrictFromAccount is off: every pass\'s writes would be stamped as the current district\'s, so every other district\'s pass is refused.';
   for (const activeDistricts of [1, 2]) {
-    const answer = jobWalksReadiness({ switches: on({ stampNewWrites: true, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
+    const answer = jobWalksReadiness({ switches: on({ stampNewWrites: true, requestDistrictFromAccount: false, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
     assert.deepEqual(answer, { ready: false, problems: [REQUEST] });
+  }
+  // As shipped (release R2) the request's district is from the account: with the walks scoped, the districts
+  // listed from their records and the browser carrying its district (R3, #833's condition), nothing is missing,
+  // with one district or two.
+  for (const activeDistricts of [1, 2]) {
+    assert.deepEqual(jobWalksReadiness({ switches: on({ scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO }), { ready: true, problems: [] });
   }
 });
 
@@ -113,7 +122,7 @@ test('the switch on needs stamping on: a record written with no district is one 
     const answer = jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: false, scopeJobWalks: true, ...CARRIES, knownDistrictsFromRecords: true }), activeDistricts, unstamped: ALL_ZERO });
     assert.deepEqual(answer, { ready: false, problems: [STAMP] });
   }
-  const neither = jobWalksReadiness({ switches: on({ stampNewWrites: false, scopeJobWalks: true, ...CARRIES }), activeDistricts: 1, unstamped: ALL_ZERO });
+  const neither = jobWalksReadiness({ switches: on({ stampNewWrites: false, requestDistrictFromAccount: false, scopeJobWalks: true, ...CARRIES }), activeDistricts: 1, unstamped: ALL_ZERO });
   assert.equal(neither.ready, false);
   assert.equal(neither.problems.length, 2, 'each missing switch is named');
   assert.ok(neither.problems.some((problem) => problem.includes('requestDistrictFromAccount is off')));
@@ -135,7 +144,8 @@ test('a count that is not a count (negative, fractional, text) is not ready: nam
 test('the switch on needs the browser to carry its district and the sign-in to give it one: each one off is named', () => {
   const BROWSER = 'scopeJobWalks is on, and BROWSER_CARRIES_DISTRICT is off: the browser saves presence, studentResponseCheckpoints and liveSpotlightFrames whole with no district, so a re-saved one loses its district and no scoped pass finds it (a re-saved draft is never finalized).';
   const CLAIM = 'scopeJobWalks is on, and issueDistrictClaim is off: sign-ins carry no district, so the browser has none to keep on the records it saves whole, and no scoped pass finds them.';
-  const rest = { requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, knownDistrictsFromRecords: true };
+  // Each case names both switches it means (R2 ships issueDistrictClaim on): what a case leaves out is off.
+  const rest = { requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, knownDistrictsFromRecords: true, BROWSER_CARRIES_DISTRICT: false, issueDistrictClaim: false };
   for (const activeDistricts of [1, 2]) {
     const judge = (switches) => jobWalksReadiness({ switches: on({ ...rest, ...switches }), activeDistricts, unstamped: ALL_ZERO });
     assert.deepEqual(judge({ BROWSER_CARRIES_DISTRICT: true, issueDistrictClaim: true }), { ready: true, problems: [] }, 'all on: ready');
@@ -145,8 +155,8 @@ test('the switch on needs the browser to carry its district and the sign-in to g
     // Only `true` is on: a value that is not true is off.
     assert.deepEqual(judge({ BROWSER_CARRIES_DISTRICT: 'true', issueDistrictClaim: 1 }), { ready: false, problems: [BROWSER, CLAIM] });
   }
-  // Off (as shipped), and with scopeJobWalks off whatever else is on, neither is asked for.
-  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, false);
+  // As shipped (release R2: issueDistrictClaim on, scopeJobWalks off), and with scopeJobWalks off whatever else is on, neither is asked for.
+  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true);
   assert.deepEqual(jobWalksReadiness(), { ready: true, problems: [] });
   assert.deepEqual(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: true }), activeDistricts: 1, unstamped: ALL_ZERO }), { ready: true, problems: [] });
 });

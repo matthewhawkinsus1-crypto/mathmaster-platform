@@ -14,6 +14,8 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -43,7 +45,8 @@ const questions = bank.filter((entry) => entry.dok === 3 && !entry.variants?.len
   .sort((a, b) => carefulClockSecondsFor({ question: b }) - carefulClockSecondsFor({ question: a })).slice(0, 4)
   .map((entry) => ({ ...stored(entry), id: `careful-${entry.id}`, active: true, courseId: 'algebra2', alignmentKeys: [`texas:${STANDARD}`] }));
 await Promise.all(questions.map((question) => db.collection('pathQuestionBank').doc(question.id).set(question)));
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra2', period: CLASS_ID, name: 'Careful clock' });
+// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra2', period: CLASS_ID, name: 'Careful clock' });
 await db.collection('grades').doc(STUDENT).set({ assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: CLASS_ID, firstName: 'Clock', lastName: 'Student' });
 
 const setup = { classId: CLASS_ID, courseId: 'algebra2', standardCode: STANDARD, roundCount: 3, roundSeconds: 45, timingMode: 'timed' };
