@@ -121,6 +121,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 12:02 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
+- **Browser jobs for steps 4 to 6** (the eleven, row 30, row 60) on `dca25390fcb3`: running since 11:09 on the sealed rig; no red reported. The planner names 87 of 93 jobs for these files; I cut the run to ten (both halves of polish-screens, pass3-student-screens and pass3-student-journeys, student-runtime, student-runtime-2, teacher-new-view, app-urls). The other 77 are left to CI on the pull request; the rows will say so.
+- **Open with you, unchanged:** the clash of 22:48, 26 December (holds the fourteen's browser jobs); the chance red on `main`; row 22 and Q611; Q615's files.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 11:02 UTC, 27 December: sweep
 
 - **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `9e7811c66`.
