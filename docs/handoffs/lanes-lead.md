@@ -120,6 +120,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 08:01 UTC, 27 December: sweep
+
+- **Read:** the decisions page at `9e7811c66` (Q616 to Q623; the measure for R2). No lane here builds any of them unless you say so. Two that sit beside waiting work here, for you to weigh, not rows of mine to change: Q623 (only the teacher of record changes a class's Path choices) beside the co-teacher patch `3c740599bb19` of my Gate Rider lane (owner-gated, not listed); Q618 (the week planner out of the student's first load) changes first-load figures, so every row's first-load line will be measured again on the `main` that carries it.
+- **Base:** `main` still `7205e19b49f0`.
+- **Row 65** stands listed, first and alone. **The second answer repair** `a228a77881dc`: at 07:02 UTC whole suite 26,877, 0 red; 8 of 17 browser jobs done; the same secure Test step red, 4 checks of the two known kinds (the chance red of 04:04); emulator suites last; end expected about 09:00 UTC. Its figures go to audit two before I list it.
+- **Open with you, unchanged:** the clash of 22:48, 26 December; the chance red on `main`; row 22 and Q611; Q615's files.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 07:01 UTC, 27 December: sweep
 
 - **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `719a80e47`.
