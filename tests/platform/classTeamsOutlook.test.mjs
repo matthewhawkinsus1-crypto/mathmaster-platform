@@ -11,6 +11,7 @@
 // callables are the real exported ones, run on a counting in-memory store, so
 // "a student is refused" is what the shipped function does, not what its text
 // says.
+import { noDistrictRecords, withSecondDistrict } from './helpers/knownDistricts.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
@@ -300,6 +301,8 @@ Module._load = loadModule;
 // module instance gradingFunctions.js wraps its callables with. The read is the wrapper's, outside the
 // handler, and is not counted in db.counters: the counts below are the callables' own, as before.
 const { standInAccountRecordReaderForTest, standInRecordAnchorReaderForTest } = functionsRequire('./lib/districtRequest.js');
+// No district's record is written: one district is known (helpers/knownDistricts.mjs).
+noDistrictRecords();
 const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => (db.docs.has(place) ? structuredClone(db.docs.get(place)) : null));
 // A student's roster row decides as its class says (studentRecordFromClass): the wrapper reads the class through the
 // anchor reader, from this store, and that read is not counted either.
@@ -371,6 +374,7 @@ test('a student, a signed-out caller and a teacher of another class are refused 
     await assert.rejects(call(undefined), refused('unauthenticated'));
     // A student of the class, asking about their own class (and themselves).
     await assert.rejects(call(studentAuth('u-ada')), refused('permission-denied'));
+    await assert.rejects(withSecondDistrict(() => call(studentAuth('u-ada'))), refused('permission-denied'));
     // A student whose token carries the teacher's own address is still a student.
     await assert.rejects(call(studentAuth('u-ada', { email: TEACHER, email_verified: true })), refused('permission-denied'));
     assert.equal(db.counters.reads, 0, 'a caller who is not a teacher reads nothing at all');
