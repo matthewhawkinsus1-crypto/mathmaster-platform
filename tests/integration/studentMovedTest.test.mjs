@@ -18,6 +18,7 @@ import {
 } from './testCycleCertificationHarness.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { seedCurrentDistrictRecord } from './support/currentDistrictRecord.mjs';
 
 const CLASS_A = 'movedtest-class-a';
 const CLASS_B = 'movedtest-class-b';
@@ -69,6 +70,8 @@ const practice = (id) => db.doc(`examSessions/${practiceId(id)}`).set({
 });
 const listed = async (request) => new Set((await fns.listProctorExamSessions.run(request)).sessions.map((row) => row.examSessionId));
 
+// The scheduled job runs for the districts the records name (release R7).
+before(() => seedCurrentDistrictRecord(db));
 before(() => Promise.all(certFamilies({ prefix: PREFIX }).map((family) => db.doc(`pathQuestionBank/${family.id}`).set(family))));
 after(() => Promise.all(certFamilies({ prefix: PREFIX }).map((family) => db.doc(`pathQuestionBank/${family.id}`).delete())));
 beforeEach(async () => {

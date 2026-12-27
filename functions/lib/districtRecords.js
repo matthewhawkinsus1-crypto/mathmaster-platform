@@ -21,17 +21,20 @@
  *   activeDistrictProfiles()     { id: profile } for the ids listActiveDistrictIds
  *                                gives, each built by buildDistrictProfile
  *
- * LOADED ONLY BEHIND SWITCHES. The request wrapper
+ * LOADED BEHIND TWO SWITCHES: ONE ON SINCE RELEASE R7, ONE OFF. The request wrapper
  * (functions/lib/districtRequest.js) requires this file only while
  * DISTRICT_TENANCY.knownDistrictsFromRecords is on (activeDistrictProfiles;
  * the callers' district design, piece 5) or DISTRICT_TENANCY.refuseInactiveDistrict
  * is on (districtAllowsSignIn, at sign-in and before each request; gap 12;
- * the switch lived here as DISTRICT_RECORD_SWITCHES), or, with R2's switches
- * on, to ask whether a second district is active before a record in no class
- * is taken as the one known district's (onlyKnownDistrict), and nothing else in
- * functions/ does (tests/platform/districtRecords.test.mjs holds it). Turning
- * either on is the owner's go-ahead. With them off nothing here runs in
- * production and nothing anyone sees changes.
+ * the switch lived here as DISTRICT_RECORD_SWITCHES), or to ask whether a
+ * second district is active before a caller or a record that names none is
+ * taken as the one known district's (onlyKnownDistrict), and nothing else in
+ * functions/ does (tests/platform/districtRecords.test.mjs holds it). Release
+ * R7 turned knownDistrictsFromRecords on: the records marked active are read
+ * before each wrapped request and before a scheduled job's passes, and kept a
+ * minute. refuseInactiveDistrict is off, and turning it on is the owner's
+ * go-ahead: while it is off districtAllowsSignIn is never called, and no
+ * district's status refuses anyone.
  *
  * A SHORT CACHE. Each answer is kept for CACHE_MS (60 seconds) per server
  * instance, so a sign-in does not read two documents every time, and a

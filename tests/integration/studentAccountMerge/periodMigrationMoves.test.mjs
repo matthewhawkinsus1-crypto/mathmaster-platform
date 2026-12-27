@@ -10,6 +10,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+import { seedCurrentDistrictRecord } from '../support/currentDistrictRecord.mjs';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const require = createRequire(import.meta.url);
@@ -28,6 +30,8 @@ before(async () => {
   fns = require(path.join(repo, 'functions/index.js'));
   db = require(path.join(repo, 'functions/node_modules/firebase-admin')).firestore();
   root = { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } };
+  // The scheduled job runs for the districts the records name (release R7).
+  await seedCurrentDistrictRecord(db);
   await db.collection('classes').doc(CLASS).set({ name: 'Moves', period: 'Period 1', course: 'algebra1', courseLevel: 'standard', teacherOfRecord: NOW, status: 'active' });
   const row = { classId: CLASS, classPeriod: 'Period 1', status: 'active' };
   await db.collection('grades').doc(STUDENT).set({ ...row, assignedTeacherEmail: FORMER });
@@ -35,7 +39,12 @@ before(async () => {
   await db.doc(`grades/${STUDENT}/supportEvidence/e1`).set({ studentId: STUDENT, authorizedTeacherEmails: [FORMER] });
 });
 
-after(async () => { if (!SKIP) await db.terminate(); });
+// The suite's other files run after this one over the same database, which held no district record.
+after(async () => {
+  if (SKIP) return;
+  await db.recursiveDelete(db.doc(`districts/${CURRENT_DISTRICT_ID}`));
+  await db.terminate();
+});
 
 test('a student the migration puts under another teacher: their records follow; one already right is left alone', { skip: SKIP }, async () => {
   await fns.migrateClassesFromPeriods.run({ auth: root, data: { dryRun: false }, rawRequest: { headers: {} } });
