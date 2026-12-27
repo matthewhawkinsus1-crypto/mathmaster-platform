@@ -128,8 +128,9 @@ service cloud.firestore {
     //     for a stamp the server put there;
     //   - an update that leaves the stored `district` as it is: as before;
     //   - any other key must equal the caller's own claim, and, where the
-    //     stored record already carries a district, that one too. "" is
-    //     refused, and so is any key from a sign-in with no claim.
+    //     stored record already carries a district, that one too (a stored ""
+    //     is no district, as a stored null is). "" is refused, and so is any
+    //     key from a sign-in with no claim.
     // Reads and deletes write nothing and pass.
     function browserDistrictKeyAllowed() {
       let written = request.resource.data.get('district', null);
@@ -137,7 +138,7 @@ service cloud.firestore {
       return !(request.method in ['create', 'update'])
         || !request.resource.data.keys().hasAny(['district'])
         || (request.method == 'update' && written == stored)
-        || (callerDistrict() != '' && written == callerDistrict() && (stored == null || stored == written));
+        || (callerDistrict() != '' && written == callerDistrict() && (stored == null || stored == '' || stored == written));
     }
 
     function ownsStudent(studentId) {
