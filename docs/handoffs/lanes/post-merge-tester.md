@@ -10,6 +10,32 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 #929 was checked with the repository's own two tests on this commit, not by hand: `tests/platform/replacementRecordsNothingClaimed.test.mjs` 6 of 6, and `tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs` 3 of 3 against real functions on emulators. It needs a functions deploy to take effect. Network: nothing outside this machine was requested by the screen walk.
 
+## Patch for fault 2: a reason for a later last day only when one is on record (27 December, for after the release)
+
+`post-merge-tester/patches/case-review-later-date-reason.patch`, on main `7205e19b49f0` (sha256 `c19229dbc8804ae8b77ac43254770180df122ccdbe1962aba8fefea60f95ba02`, tree `faad47de549c2ff50d1734fc99ea7a22b71fd8e1`). It applies with or without the Recovery patch.
+
+**Sentences for the owner:**
+- A Late Pass the student received on [date] and used on [date] set the last day to turn in [lesson] to [date].
+- A Late Pass used on [date] set the last day to turn in [lesson] to [date]. (when the pass record has no receipt date)
+- A Late Pass used on [date] for [lesson] was ended by the student on [date]. The last day to turn in became [date].
+- A Late Pass set the last day to turn in [lesson] to [date]. (when the use date is not on record)
+- A later last day to turn in [lesson] was set: [date].
+- An attendance extension is recorded for [lesson]. (an old extension whose own date can no longer be told)
+- Unchanged: An attendance extension set the student's last day to turn in [lesson] to [date].
+- Tables say "Late Pass" or "Later last day set". The support report and the accommodation panel say "this student's own date" or "own last day", and add "an attendance extension is recorded" only when one is.
+
+| Reader of the date | With the patch |
+|---|---|
+| Facts for parent, ARD and administrator narratives; the timeline; printed page; Completion and Grades tabs; CSV | Extension only when recorded; Late Pass named; otherwise no reason |
+| Support evidence report; accommodation panel on an assignment | No longer call every own date an attendance extension |
+| Built-in AI | Reads none of these facts (it is used for writing lessons) |
+| Recovery wording | "Excused make-up" comes from the recorded Recovery type: no change |
+| Retest wording | No reason sentences in the case review: no change |
+
+**Saved narratives:** MathMaster stores no generated sentence, so nothing stored needs changing. A page already printed, or text a teacher copied elsewhere (the next-steps box in an open tab included), can hold the wrong sentence.
+
+The reason comes from two records, read when a case review is built: the change history of the student's controls and their reward grants. Checked under the real rules on the emulator: the current and original teacher read them, another teacher reads nothing. Six new tests fail without the patch and pass with it; 2040 related tests pass; the site builds. One test fixture now says the history was read and is empty. Not walked in a browser with the patch in place.
+
 ## Patch for fault 1: a Recovery counts without any other answer (27 December, for after the release)
 
 `post-merge-tester/patches/recovery-grade-without-own-answers.patch`, on main `7205e19b49f0` (sha256 `8b968302d7fc9ba013bfa8a791aedb3fecd17e28b989c7490ef8d931a5ea6ff0`, tree `180731d3e41b77c001c1dd1bf11d8d3ee7f1f24d`). One source file and one test. No stored record changes.

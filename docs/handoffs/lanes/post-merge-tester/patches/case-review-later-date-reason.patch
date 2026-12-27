@@ -1,0 +1,611 @@
+From 042d37b008e1504f14bda1925366e4c6800b0a13 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 00:26:36 +0000
+Subject: [PATCH] Case review: name a reason for a later last day only when one
+ is on record
+
+Any student-specific last day was reported as an attendance extension, a Late
+Pass included. The reason now comes from the change history, the recorded
+extension or grant, and the redeemed pass; with none, no reason is given.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnfumM77Ztu4X4jEz3
+---
+ .../teacher/AssignmentSupportLayer.jsx        |  6 +-
+ .../teacher/SupportEvidenceReportView.jsx     |  2 +-
+ .../teacher/caseReview/CaseCompletionTab.jsx  |  3 +-
+ .../teacher/caseReview/CaseGradesTab.jsx      |  3 +-
+ .../teacher/caseReview/CasePrintView.jsx      |  3 +-
+ .../caseReview/StudentCaseReviewView.jsx      |  2 +
+ src/platform/caseReview/caseReviewStore.js    | 41 ++++++++
+ src/platform/caseReview/completionAnalysis.js | 20 +++-
+ src/platform/caseReview/laterDate.js          | 96 ++++++++++++++++++
+ src/platform/caseReview/narrativeFacts.js     | 33 ++++++-
+ src/platform/caseReview/studentCaseReview.js  |  7 ++
+ .../supportEvidence/evidenceAggregation.js    |  1 +
+ tests/platform/caseReviewLaterDate.test.mjs   | 98 +++++++++++++++++++
+ tests/platform/helpers/caseReviewFixture.mjs  |  3 +
+ 14 files changed, 305 insertions(+), 13 deletions(-)
+ create mode 100644 src/platform/caseReview/laterDate.js
+ create mode 100644 tests/platform/caseReviewLaterDate.test.mjs
+
+diff --git a/src/components/teacher/AssignmentSupportLayer.jsx b/src/components/teacher/AssignmentSupportLayer.jsx
+index fe92f34a9..7e99f7c68 100644
+--- a/src/components/teacher/AssignmentSupportLayer.jsx
++++ b/src/components/teacher/AssignmentSupportLayer.jsx
+@@ -66,13 +66,15 @@ export default function AssignmentSupportLayer({
+   const individualDeadlines = useMemo(() => roster
+     .map((student) => {
+       const support = resolveStudentSupportDeadline({ assignment, profile: student.profile });
+-      const attendanceFinal = parseInstant(resolveStudentOverride({ assignment, studentId: student.id })?.lateDueAt, { endOfDay: true });
++      const own = resolveStudentOverride({ assignment, studentId: student.id });
++      const attendanceFinal = parseInstant(own?.lateDueAt, { endOfDay: true });
+       if (!support && attendanceFinal === null) return null;
+       return {
+         id: student.id,
+         name: nameOf(student),
+         support,
+         attendanceFinal,
++        extensionRecorded: Boolean(own?.extension),
+       };
+     })
+     .filter(Boolean), [roster, assignment, nameOf]);
+@@ -119,7 +121,7 @@ export default function AssignmentSupportLayer({
+             <div key={entry.id} className="tw-small">
+               {onOpenStudent ? <button type="button" className="tw-link" onClick={() => onOpenStudent(entry.id)}>{entry.name}</button> : entry.name}
+               {entry.support && <> · due {shortDate(entry.support.supportDueAtMs)} (extra time: {describeDueDateExtension(entry.support.extension)})</>}
+-              {entry.attendanceFinal !== null && <> · attendance extension to {shortDate(entry.attendanceFinal)}</>}
++              {entry.attendanceFinal !== null && <> · own last day {shortDate(entry.attendanceFinal)}{entry.extensionRecorded ? ' (an attendance extension is recorded)' : ''}</>}
+             </div>
+           ))}
+         </div>
+diff --git a/src/components/teacher/SupportEvidenceReportView.jsx b/src/components/teacher/SupportEvidenceReportView.jsx
+index 9968fff4b..c5c22a8dc 100644
+--- a/src/components/teacher/SupportEvidenceReportView.jsx
++++ b/src/components/teacher/SupportEvidenceReportView.jsx
+@@ -73,7 +73,7 @@ function AssignmentCard({ row, expanded }) {
+       <dl className="se-report__facts">
+         <div><dt>Class due</dt><dd>{when(row.classDueAtMs)}</dd></div>
+         <div><dt>Individualized due</dt><dd>{row.individualizedDue ? <>{when(row.individualizedDue.dueAtMs)} <Prov level="derived" /></> : 'None'}</dd></div>
+-        <div><dt>Final cutoff for this student</dt><dd>{when(row.effectiveFinalAtMs)}{row.attendanceFinalAtMs ? ' (attendance extension)' : ''}</dd></div>
++        <div><dt>Final cutoff for this student</dt><dd>{when(row.effectiveFinalAtMs)}{row.attendanceExtensionRecorded ? ' (an attendance extension is recorded)' : row.attendanceFinalAtMs ? ' (this student’s own date)' : ''}</dd></div>
+         <div><dt>Last work</dt><dd>{Number.isFinite(row.attempts.lastAtMs) ? when(row.attempts.lastAtMs) : 'Time not recorded'} · {row.attempts.total} attempt{row.attempts.total === 1 ? '' : 's'}</dd></div>
+         <div><dt>Active time</dt><dd>{row.engagement.activeMinutes !== null ? `${row.engagement.activeMinutes} min` : 'Not recorded'} <Prov level={row.engagement.provenance} /></dd></div>
+         <div><dt>Condition</dt><dd>{row.condition.value === 'modified' ? `Modified: ${row.condition.modifications.map(supportLabel).join(', ') || 'recorded as modified'}` : 'Standard (grade-level)'} <Prov level={row.condition.provenance} /></dd></div>
+diff --git a/src/components/teacher/caseReview/CaseCompletionTab.jsx b/src/components/teacher/caseReview/CaseCompletionTab.jsx
+index 47ddc2027..e1eba7335 100644
+--- a/src/components/teacher/caseReview/CaseCompletionTab.jsx
++++ b/src/components/teacher/caseReview/CaseCompletionTab.jsx
+@@ -1,4 +1,5 @@
+ import { absenceDatesText, extensionAmountText } from '../../../../functions/shared/extensionReasons.mjs';
++import { laterDateLabel } from '../../../platform/caseReview/laterDate.js';
+ import { extensionRowsFor } from '../../../platform/caseReview/completionAnalysis.js';
+ import { CASE_PROVENANCE } from '../../../platform/caseReview/caseProvenance.js';
+ import { Prov, Tile, day, when } from './CaseReviewParts.jsx';
+@@ -91,7 +92,7 @@ export default function CaseCompletionTab({ model }) {
+                     {row.afterDeadline.notCountedAfterClose ? <div className="cr-note">{row.afterDeadline.notCountedAfterClose} answer{row.afterDeadline.notCountedAfterClose === 1 ? '' : 's'} not counted (after the final cutoff)</div> : null}
+                   </td>
+                   <td>{yes(row.resumed)}{row.workDays.length > 1 ? ` (${row.workDays.length} days)` : ''}</td>
+-                  <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery (${recovery.status})`)].filter(Boolean).join(' · ') || '—'}</td>
++                  <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', laterDateLabel(row.reopened.laterDate), ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery (${recovery.status})`)].filter(Boolean).join(' · ') || '—'}</td>
+                   <td>
+                     {row.time.activeMinutes !== null ? `${row.time.activeMinutes} min` : 'Not recorded'} <Prov level={row.time.activeProvenance} />
+                     {row.sessions.ledger.length ? <div className="cr-note">{row.sessions.ledger.length} server-timed session{row.sessions.ledger.length === 1 ? '' : 's'}</div>
+diff --git a/src/components/teacher/caseReview/CaseGradesTab.jsx b/src/components/teacher/caseReview/CaseGradesTab.jsx
+index 78b048128..a4e18dcc6 100644
+--- a/src/components/teacher/caseReview/CaseGradesTab.jsx
++++ b/src/components/teacher/caseReview/CaseGradesTab.jsx
+@@ -1,4 +1,5 @@
+ import { ConditionTag, Prov, day, pct } from './CaseReviewParts.jsx';
++import { laterDateLabel } from '../../../platform/caseReview/laterDate.js';
+ import { CASE_PROVENANCE } from '../../../platform/caseReview/caseProvenance.js';
+ import { gradeItemLabel } from '../../../platform/caseReview/caseReviewExport.js';
+ 
+@@ -78,7 +79,7 @@ export default function CaseGradesTab({ model, onOpenAssignment }) {
+               <div><dt>Assigned</dt><dd>{day(row.releaseAtMs)}</dd></div>
+               <div><dt>Class due</dt><dd>{day(row.classDueAtMs)}</dd></div>
+               <div><dt>Individualized due</dt><dd>{row.individualizedDueAtMs ? <>{day(row.individualizedDueAtMs)} <Prov level={CASE_PROVENANCE.DERIVED} /></> : 'None'}</dd></div>
+-              <div><dt>Final cutoff for this student</dt><dd>{day(row.finalAtMs)}{row.attendanceExtension ? ' (attendance extension)' : ''}</dd></div>
++              <div><dt>Final cutoff for this student</dt><dd>{day(row.finalAtMs)}{[row.attendanceExtension ? 'attendance extension' : '', laterDateLabel(row.laterDate)].filter(Boolean).map((word) => ` (${word})`).join('')}</dd></div>
+               <div><dt>Completed on</dt><dd>{row.completedAtMs ? <>{day(row.completedAtMs)} <Prov level={row.completedAtProvenance} /></> : 'Not complete'}</dd></div>
+               <div><dt>Condition</dt><dd><ConditionTag value={row.condition.value} /> <Prov level={row.condition.caseProvenance} /></dd></div>
+               <div><dt>Overall MathMaster grade</dt><dd>{pct(row.score)}</dd></div>
+diff --git a/src/components/teacher/caseReview/CasePrintView.jsx b/src/components/teacher/caseReview/CasePrintView.jsx
+index 041a9ede3..baf5982df 100644
+--- a/src/components/teacher/caseReview/CasePrintView.jsx
++++ b/src/components/teacher/caseReview/CasePrintView.jsx
+@@ -1,4 +1,5 @@
+ import { absenceDatesText, extensionAmountText } from '../../../../functions/shared/extensionReasons.mjs';
++import { laterDateLabel } from '../../../platform/caseReview/laterDate.js';
+ import { extensionRowsFor } from '../../../platform/caseReview/completionAnalysis.js';
+ import { PRINT_SECTIONS, TEACHER_AUTHORED_LABEL, gradeItemLabel } from '../../../platform/caseReview/caseReviewExport.js';
+ import { CASE_PROVENANCE_LABEL } from '../../../platform/caseReview/caseProvenance.js';
+@@ -198,7 +199,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
+                 <td>{row.opened.recorded ? (row.opened.firstAtMs ? day(row.opened.firstAtMs) : 'Yes') : 'No open record'}</td>
+                 <td>{row.completedAt ? when(row.completedAt.atMs) : '—'}</td>
+                 <td>{row.resumed === null ? 'Not determinable' : row.resumed ? 'Yes' : 'No'}</td>
+-                <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery`)].filter(Boolean).join(', ') || '—'}</td>
++                <td>{[row.reopened.attendanceExtension ? 'Attendance extension' : '', laterDateLabel(row.reopened.laterDate), ...row.reopened.recoveries.map((recovery) => `${recovery.section === 'dol' ? 'DOL' : 'Warm-Up'} Recovery`)].filter(Boolean).join(', ') || '—'}</td>
+                 <td>{row.time.activeMinutes !== null ? `${row.time.activeMinutes} min (${label(row.time.activeProvenance)})` : 'Not recorded'}</td>
+                 <td>{row.practiceMode.loaded === false ? 'Not loaded' : row.practiceMode.recorded ? `${row.practiceMode.questionsPracticed} questions` : '—'}</td>
+               </tr>
+diff --git a/src/components/teacher/caseReview/StudentCaseReviewView.jsx b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+index 09bec7efd..844b711e2 100644
+--- a/src/components/teacher/caseReview/StudentCaseReviewView.jsx
++++ b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+@@ -221,6 +221,8 @@ export default function StudentCaseReviewView({
+       caseEvidence: records.caseEvidence,
+       caseEvidenceError: records.caseEvidenceError,
+       extensionGrants: records.extensionGrants,
++      overrideEvents: records.overrideEvents,
++      rewardGrants: records.rewardGrants,
+       attemptSignals: records.attemptSignals,
+       attemptSignalsMeta: records.attemptSignalsMeta,
+       conductEvidence: records.conductEvidence,
+diff --git a/src/platform/caseReview/caseReviewStore.js b/src/platform/caseReview/caseReviewStore.js
+index 4b4182257..195ad1ec2 100644
+--- a/src/platform/caseReview/caseReviewStore.js
++++ b/src/platform/caseReview/caseReviewStore.js
+@@ -21,6 +21,7 @@
+ import {
+   collection, doc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, where,
+ } from 'firebase/firestore';
++import { ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+ import { httpsCallable } from 'firebase/functions';
+ import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
+ import {
+@@ -107,6 +108,37 @@ export const fetchAttendanceExtensionGrants = async ({ db, studentId, max = 300
+   return snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+ };
+ 
++/**
++ * A student's own history, or grants: the whole of it where the rules allow
++ * (their current teacher, the root administrator), else what names this
++ * teacher (an origin teacher).
++ */
++const readOwnOr = async (db, whole, mine, teacherEmail) => {
++  let snapshot;
++  try {
++    snapshot = await getDocs(query(...whole, limit(500)));
++  } catch (error) {
++    const viewer = clean(teacherEmail).toLowerCase();
++    if (error?.code !== 'permission-denied' || !viewer) throw error;
++    snapshot = await getDocs(query(...mine, where('authorizedTeacherEmails', 'array-contains', viewer), limit(500)));
++  }
++  return snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
++};
++
++export const fetchStudentOverrideEvents = async ({ db, studentId, teacherEmail = '' } = {}) => {
++  const id = clean(studentId);
++  if (!db || !id) return [];
++  const events = collection(db, 'grades', id, ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION);
++  return readOwnOr(db, [events], [events], teacherEmail);
++};
++
++export const fetchStudentRewardGrants = async ({ db, studentId, teacherEmail = '' } = {}) => {
++  const id = clean(studentId);
++  if (!db || !id) return [];
++  const own = [collection(db, 'rewardGrants'), where('studentId', '==', id)];
++  return readOwnOr(db, own, own, teacherEmail);
++};
++
+ /** Save one student's imported rows with their case file. Read-only analysis; changes no grade. */
+ /**
+  * The student's teacher signals (grades/{student}/attemptSignals), reviewed
+@@ -175,6 +207,11 @@ export const loadStudentCaseRecords = async ({
+   });
+ 
+   // Optional: each degrades to "not loaded".
++  // Why a last day moved. Started here so it loads beside the rest.
++  const reasons = Promise.allSettled([
++    fetchStudentOverrideEvents({ db, studentId, teacherEmail }),
++    fetchStudentRewardGrants({ db, studentId, teacherEmail }),
++  ]);
+   const [history, transfer, evidence, saved, grants, signals, conduct] = await Promise.allSettled([
+     fetchStudentSupportHistory({ db, teacherEmail, studentId, supportLimit: 300, sessionLimit: 365 }),
+     fullStudent.classId ? loadTeacherGradeTransferState({ classIds: [fullStudent.classId] }) : Promise.resolve(null),
+@@ -188,6 +225,7 @@ export const loadStudentCaseRecords = async ({
+       ? loadConductEvidence({ functions, studentId, fromDateKey: window.fromDateKey, toDateKey: window.toDateKey })
+       : Promise.reject(new Error('not available')),
+   ]);
++  const [changes, rewards] = await reasons;
+   const historyValue = settledValue(history);
+   const transferValue = settledValue(transfer);
+   const caseEvidence = settledValue(evidence) || null;
+@@ -210,6 +248,9 @@ export const loadStudentCaseRecords = async ({
+     savedSnapshotsError: settledError(saved),
+     // undefined = not loaded (the model then falls back to the shared stub).
+     extensionGrants: grants.status === 'fulfilled' ? grants.value : undefined,
++    // Why a last day moved (laterDate.js); undefined = not loaded.
++    overrideEvents: changes.status === 'fulfilled' ? changes.value : undefined,
++    rewardGrants: rewards.status === 'fulfilled' ? rewards.value : undefined,
+     // The student's teacher signals; undefined = not loaded.
+     attemptSignals: signals.status === 'fulfilled' ? signals.value.signals : undefined,
+     // The earliest signal on record and whether the window held more than was loaded.
+diff --git a/src/platform/caseReview/completionAnalysis.js b/src/platform/caseReview/completionAnalysis.js
+index 1e0ded87c..f2df5748b 100644
+--- a/src/platform/caseReview/completionAnalysis.js
++++ b/src/platform/caseReview/completionAnalysis.js
+@@ -22,6 +22,7 @@
+  * defend. Browser session summaries are listed beside them with their
+  * client-clock caveat.
+  */
++import { describeLaterDate } from './laterDate.js';
+ import { extensionReasonFromGrant, repeatsExtensionGrant } from '../../../functions/shared/extensionReasons.mjs';
+ import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
+ import { CASE_PROVENANCE, fromSupportProvenance } from './caseProvenance.js';
+@@ -88,6 +89,8 @@ export const analyzeAssignmentCompletion = ({
+   receipts = undefined,
+   studentOverride = null,
+   extensionGrants = undefined,
++  overrideEvents = undefined,
++  rewardGrants = undefined,
+   recovery = null,
+   challenge = null,
+   nowValue = Date.now(),
+@@ -169,10 +172,21 @@ export const analyzeAssignmentCompletion = ({
+       completedAtMs: millis(entry.completedAt),
+       recordedScore: finite(entry.recordedScoreAtCompletion),
+     }));
++  // A later last day is not proof of an extension: laterDate.js says what set it.
++  const why = describeLaterDate({
++    assignmentId: row?.assignmentId,
++    studentOverride,
++    grants,
++    events: overrideEvents,
++    rewardGrants,
++    classFinalAtMs: finite(row?.classFinalAtMs),
++    finalAtMs: finite(row?.attendanceFinalAtMs),
++  });
+   const reopened = {
+-    attendanceExtension: studentOverride?.lateDueAt || extension || latestGrant
++    laterDate: why.laterDate,
++    attendanceExtension: why.extensionRecorded
+       ? {
+-        finalAtMs: finite(row?.attendanceFinalAtMs),
++        finalAtMs: why.extensionFinalAtMs,
+         grantedAtMs: latestGrant?.grantedAtMs ?? finite(extension?.grantedAt) ?? millis(extension?.grantedAt),
+         meetingsGranted: latestGrant?.meetingsGranted ?? finite(extension?.meetingsGranted),
+         // The newest grant's reason; an extension from before the grant
+@@ -324,7 +338,7 @@ export const summarizeCompletion = (assignments = []) => {
+     completedLate: count((row) => row.late),
+     resumed: count((row) => row.resumed === true),
+     resumedDeterminable: count((row) => row.resumed !== null),
+-    reopened: count((row) => Boolean(row.reopened.attendanceExtension) || row.reopened.recoveries.length > 0),
++    reopened: count((row) => Boolean(row.reopened.attendanceExtension || row.reopened.laterDate) || row.reopened.recoveries.length > 0),
+     attendanceExtensions: count((row) => Boolean(row.reopened.attendanceExtension)),
+     practiceModeAssignments: count((row) => row.practiceMode.recorded === true),
+     practiceModeLoaded: rows.every((row) => row.practiceMode.loaded !== false),
+diff --git a/src/platform/caseReview/laterDate.js b/src/platform/caseReview/laterDate.js
+new file mode 100644
+index 000000000..7496a43cd
+--- /dev/null
++++ b/src/platform/caseReview/laterDate.js
+@@ -0,0 +1,96 @@
++/*
++ * WHY A STUDENT'S LAST DAY TO TURN IN MOVED — FROM WHAT IS ON RECORD.
++ *
++ * A student's own `lateDueAt` is set by an attendance extension, a Late Pass,
++ * ending a Late Pass early, or a teacher's extra time. The date alone does not
++ * say which, so a report names a reason only when a record does:
++ *
++ *   events        grades/{sid}/assignmentOverrideEvents — what each change set
++ *   grants        grades/{sid}/attendanceExtensionGrants, plus the stub
++ *   rewardGrants  the redeemed Late Pass: when it was received and used
++ *
++ * With nothing on record the answer is `notRecorded`: a later last day was
++ * set, and no reason.
++ */
++export const LATER_DATE_REASON = Object.freeze({
++  ATTENDANCE: 'attendanceExtension',
++  LATE_PASS: 'latePass',
++  LATE_PASS_ENDED: 'latePassEnded',
++  NOT_RECORDED: 'notRecorded',
++});
++
++const clean = (value) => String(value ?? '').trim();
++const list = (value) => (Array.isArray(value) ? value : []);
++const millis = (value) => {
++  if (value === null || value === undefined || value === '') return null;
++  if (typeof value?.toMillis === 'function') return value.toMillis();
++  const parsed = typeof value === 'number' ? value : Date.parse(value);
++  return Number.isFinite(parsed) ? parsed : null;
++};
++
++const REASON_OF_KIND = Object.freeze({
++  attendanceExtension: LATER_DATE_REASON.ATTENDANCE,
++  latePass: LATER_DATE_REASON.LATE_PASS,
++  latePassFinished: LATER_DATE_REASON.LATE_PASS_ENDED,
++  teacherExtension: LATER_DATE_REASON.NOT_RECORDED,
++});
++
++/** The newest recorded change that left the last day where it is now. */
++const settingEvent = (events, assignmentId, lateDueAtMs) => list(events)
++  .filter((event) => clean(event?.assignmentId) === assignmentId && REASON_OF_KIND[event?.kind]
++    && millis(event.after?.lateDueAt) === lateDueAtMs && millis(event.before?.lateDueAt) !== lateDueAtMs)
++  .sort((a, b) => (Number(b.revision) || 0) - (Number(a.revision) || 0))[0] || null;
++
++const redeemedLatePass = (rewardGrants, assignmentId) => list(rewardGrants)
++  .filter((grant) => grant?.rewardCode === 'latePass' && grant.status === 'redeemed'
++    && clean(grant.redemption?.targetId) === assignmentId)
++  .sort((a, b) => (millis(b.redeemedAt) ?? 0) - (millis(a.redeemedAt) ?? 0))[0] || null;
++
++/**
++ * { extensionRecorded, extensionFinalAtMs, laterDate }
++ *
++ * `grants` are this assignment's attendance extension grants, oldest first.
++ * `classFinalAtMs` is the class's own last day. `laterDate` is null when there
++ * is nothing to say beyond the attendance extension itself.
++ */
++export const describeLaterDate = ({
++  assignmentId, studentOverride = null, grants = [], events, rewardGrants, classFinalAtMs = null, finalAtMs = null,
++} = {}) => {
++  const id = clean(assignmentId);
++  const current = millis(studentOverride?.lateDueAt) === null ? null : finalAtMs ?? millis(studentOverride.lateDueAt);
++  const stored = millis(studentOverride?.lateDueAt);
++  const extensionRecorded = grants.length > 0 || Boolean(studentOverride?.extension);
++  const latestGrantFinal = grants.length ? millis(grants[grants.length - 1].finalAtMs) : null;
++  const event = stored === null ? null : settingEvent(events, id, stored);
++  const pass = redeemedLatePass(rewardGrants, id);
++
++  let reason = null;
++  if (stored !== null) {
++    if (event) reason = REASON_OF_KIND[event.kind];
++    else if (latestGrantFinal !== null) reason = latestGrantFinal === stored ? LATER_DATE_REASON.ATTENDANCE : LATER_DATE_REASON.NOT_RECORDED;
++    // An extension from before the grant history: only its stub. It is the
++    // reason only while the history was read and no Late Pass is on record.
++    else if (studentOverride.extension && events !== undefined && !pass) reason = LATER_DATE_REASON.ATTENDANCE;
++    else reason = LATER_DATE_REASON.NOT_RECORDED;
++  }
++
++  const extensionFinalAtMs = reason === LATER_DATE_REASON.ATTENDANCE ? current : latestGrantFinal;
++  const isLatePass = reason === LATER_DATE_REASON.LATE_PASS || reason === LATER_DATE_REASON.LATE_PASS_ENDED;
++  const movedLater = current !== null && (classFinalAtMs === null || current > classFinalAtMs);
++  const laterDate = isLatePass || (reason === LATER_DATE_REASON.NOT_RECORDED && movedLater)
++    ? {
++      reason,
++      finalAtMs: current,
++      receivedAtMs: isLatePass ? millis(pass?.awardedAt) : null,
++      usedAtMs: isLatePass ? millis(pass?.redeemedAt) ?? (reason === LATER_DATE_REASON.LATE_PASS ? millis(event?.at) : null) : null,
++      endedAtMs: reason === LATER_DATE_REASON.LATE_PASS_ENDED ? millis(event?.at) : null,
++    }
++    : null;
++  return { extensionRecorded, extensionFinalAtMs, laterDate };
++};
++
++/** The short words a table puts beside the assignment. */
++export const laterDateLabel = (laterDate) => {
++  if (!laterDate) return '';
++  return laterDate.reason === LATER_DATE_REASON.NOT_RECORDED ? 'Later last day set' : 'Late Pass';
++};
+diff --git a/src/platform/caseReview/narrativeFacts.js b/src/platform/caseReview/narrativeFacts.js
+index 34dd82449..3ed8a79a6 100644
+--- a/src/platform/caseReview/narrativeFacts.js
++++ b/src/platform/caseReview/narrativeFacts.js
+@@ -17,6 +17,7 @@
+  * provided".
+  */
+ import { supportLabel } from '../../../functions/shared/supportCatalog.mjs';
++import { LATER_DATE_REASON } from './laterDate.js';
+ import { absenceDatesText, extensionAmountText } from '../../../functions/shared/extensionReasons.mjs';
+ import { CASE_PROVENANCE, caseFact, caseSource, fromSupportProvenance } from './caseProvenance.js';
+ import { renderNarrativeTemplate } from './narrativeGuard.js';
+@@ -45,6 +46,12 @@ export const TEMPLATES = Object.freeze({
+   individualizedDueCount: 'Individualized due dates derived from the student\'s support profile applied to {count} {assignmentWord} in this period.',
+   attendanceExtension: 'An attendance extension set the student\'s last day to turn in {title} to {date}.',
+   attendanceExtensionWhy: 'The student was marked absent on {days}, and {title} was extended by {amount}, to {date}.',
++  attendanceExtensionNoDate: 'An attendance extension is recorded for {title}.',
++  latePassDate: 'A Late Pass the student received on {received} and used on {used} set the last day to turn in {title} to {date}.',
++  latePassDateUsed: 'A Late Pass used on {used} set the last day to turn in {title} to {date}.',
++  latePassEnded: 'A Late Pass used on {used} for {title} was ended by the student on {ended}. The last day to turn in became {date}.',
++  latePassRecorded: 'A Late Pass set the last day to turn in {title} to {date}.',
++  laterDateNoReason: 'A later last day to turn in {title} was set: {date}.',
+   calculatorRecorded: 'The platform records calculator use on {count} {assignmentWord}.',
+   supportUsed: 'MathMaster records {support} as used {uses} {timesWord} during this period.',
+   staffDocumented: 'Staff documented {support} {count} {timesWord} in MathMaster during this period.',
+@@ -206,12 +213,14 @@ export const buildNarrativeFacts = (model) => {
+       add(`deadline.individualized.${entry.assignmentId}`, 'deadlines', 'individualizedDue', { title: entry.title, date: fmtDate(entry.individualizedDueAtMs) }, CASE_PROVENANCE.DERIVED,
+         [caseSource({ label: 'Support profile extra-time rule (PR #401)', path: 'grades/{student}/supportProfileRevisions', detail: 'Individualized dates are derived from the profile; they are not stored.' })]);
+     }
+-    if (entry.attendanceExtension?.finalAtMs) {
++    if (entry.attendanceExtension) {
+       const days = absenceDatesText(entry.attendanceExtension);
+       const amount = extensionAmountText({ meetings: entry.attendanceExtension.meetingsGranted });
+-      const why = days && amount;
+-      add(`deadline.attendance.${entry.assignmentId}`, 'deadlines', why ? 'attendanceExtensionWhy' : 'attendanceExtension',
+-        { title: entry.title, date: fmtDate(entry.attendanceExtension.finalAtMs), ...(why ? { days, amount } : {}) }, CASE_PROVENANCE.DIRECT,
++      const dated = Number.isFinite(entry.attendanceExtension.finalAtMs);
++      const why = dated && days && amount;
++      const template = why ? 'attendanceExtensionWhy' : dated ? 'attendanceExtension' : 'attendanceExtensionNoDate';
++      add(`deadline.attendance.${entry.assignmentId}`, 'deadlines', template,
++        { title: entry.title, ...(dated ? { date: fmtDate(entry.attendanceExtension.finalAtMs) } : {}), ...(why ? { days, amount } : {}) }, CASE_PROVENANCE.DIRECT,
+         [caseSource({
+           label: 'Attendance extension',
+           // Without the grant history, the date comes from the student's own
+@@ -220,6 +229,22 @@ export const buildNarrativeFacts = (model) => {
+           ids: [entry.assignmentId],
+         })]);
+     }
++    if (entry.laterDate) {
++      const { reason, finalAtMs, receivedAtMs, usedAtMs, endedAtMs } = entry.laterDate;
++      const values = { title: entry.title, date: fmtDate(finalAtMs) };
++      let template = 'laterDateNoReason';
++      if (reason === LATER_DATE_REASON.LATE_PASS_ENDED && usedAtMs && endedAtMs) {
++        template = 'latePassEnded';
++        Object.assign(values, { used: fmtDate(usedAtMs), ended: fmtDate(endedAtMs) });
++      } else if (reason === LATER_DATE_REASON.LATE_PASS && usedAtMs) {
++        template = receivedAtMs ? 'latePassDate' : 'latePassDateUsed';
++        Object.assign(values, { used: fmtDate(usedAtMs), ...(receivedAtMs ? { received: fmtDate(receivedAtMs) } : {}) });
++      } else if (reason !== LATER_DATE_REASON.NOT_RECORDED) {
++        template = 'latePassRecorded';
++      }
++      add(`deadline.later.${entry.assignmentId}`, 'deadlines', template, values, CASE_PROVENANCE.DIRECT,
++        [caseSource({ label: 'This student\'s own last day', path: 'grades/{student}/assignmentOverrideEvents', ids: [entry.assignmentId] })]);
++    }
+   });
+ 
+   // Tools and supports.
+diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
+index 0742b807d..5b5522ccf 100644
+--- a/src/platform/caseReview/studentCaseReview.js
++++ b/src/platform/caseReview/studentCaseReview.js
+@@ -192,6 +192,10 @@ export const buildStudentCaseReview = ({
+   caseEvidence = null,
+   caseEvidenceError = '',
+   extensionGrants = undefined,
++  // The change history of the student's own controls, and their reward
++  // grants: why a last day moved (laterDate.js). undefined = not loaded.
++  overrideEvents = undefined,
++  rewardGrants = undefined,
+   // The student's stored teacher signals (grades/{student}/attemptSignals);
+   // undefined = not loaded.
+   attemptSignals = undefined,
+@@ -254,6 +258,8 @@ export const buildStudentCaseReview = ({
+       // (with a pre-#415 extension's reasons kept for staff, for the fallback below).
+       studentOverride: staffOverrideEntryFor(assignment, student?.id),
+       extensionGrants,
++      overrideEvents,
++      rewardGrants,
+       recovery: student?.sectionRecoveryByAssignment?.[row.assignmentId] || null,
+       challenge: student?.warmupChallengeByAssignment?.[row.assignmentId] || null,
+       nowValue: now,
+@@ -275,6 +281,7 @@ export const buildStudentCaseReview = ({
+       classDueAtMs: row.classDueAtMs,
+       individualizedDueAtMs: row.individualizedDue?.dueAtMs ?? null,
+       attendanceExtension: completion.reopened.attendanceExtension,
++      laterDate: completion.reopened.laterDate,
+       finalAtMs: row.effectiveFinalAtMs,
+       completedAtMs: completion.completedAt?.atMs ?? null,
+       completedAtProvenance: completion.completedAt?.provenance ?? CASE_PROVENANCE.NOT_RECORDED,
+diff --git a/src/platform/supportEvidence/evidenceAggregation.js b/src/platform/supportEvidence/evidenceAggregation.js
+index e87887195..0cfe341c9 100644
+--- a/src/platform/supportEvidence/evidenceAggregation.js
++++ b/src/platform/supportEvidence/evidenceAggregation.js
+@@ -580,6 +580,7 @@ export const buildAssignmentEvidenceRow = ({
+     classDueAtMs,
+     classFinalAtMs,
+     attendanceFinalAtMs,
++    attendanceExtensionRecorded: Boolean(override?.extension),
+     individualizedDue: supportDeadline
+       ? {
+         dueAtMs: supportDeadline.supportDueAtMs,
+diff --git a/tests/platform/caseReviewLaterDate.test.mjs b/tests/platform/caseReviewLaterDate.test.mjs
+new file mode 100644
+index 000000000..ed7c73c16
+--- /dev/null
++++ b/tests/platform/caseReviewLaterDate.test.mjs
+@@ -0,0 +1,98 @@
++// A report names a reason for a student's later last day only when a record
++// does (caseReview/laterDate.js).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { analyzeAssignmentCompletion, extensionRowsFor, summarizeCompletion } from '../../src/platform/caseReview/completionAnalysis.js';
++import { buildNarrativeFacts } from '../../src/platform/caseReview/narrativeFacts.js';
++
++const DAY = 86400000;
++const T0 = Date.parse('2026-09-14T14:00:00Z');
++const iso = (ms) => new Date(ms).toISOString();
++const CLASS_FINAL = T0 + DAY;
++const LATE = T0 + 5 * DAY;
++const row = (finalAtMs) => ({
++  assignmentId: 'a1', title: 'Lesson 1', status: 'in-progress', statusLabel: 'In progress', completedLate: false,
++  releaseAtMs: T0 - DAY, classFinalAtMs: CLASS_FINAL, effectiveDueAtMs: T0, effectiveFinalAtMs: finalAtMs, attendanceFinalAtMs: finalAtMs,
++});
++const event = (kind, beforeMs, afterMs, atMs, revision) => ({
++  kind, assignmentId: 'a1', revision, at: iso(atMs),
++  before: { lateDueAt: beforeMs ? iso(beforeMs) : null }, after: { lateDueAt: iso(afterMs) },
++});
++const passGrant = { rewardCode: 'latePass', status: 'redeemed', awardedAt: iso(T0), redeemedAt: iso(T0 + 2 * DAY), redemption: { targetId: 'a1' } };
++
++const completionFor = ({ lateDueAt = LATE, extension = null, ...rest } = {}) => analyzeAssignmentCompletion({
++  row: row(lateDueAt),
++  studentOverride: { lateDueAt: iso(lateDueAt), ...(extension ? { extension } : {}) },
++  overrideEvents: [],
++  rewardGrants: [],
++  ...rest,
++});
++const sentences = (completion) => buildNarrativeFacts({
++  summary: { assigned: 0 },
++  completion: { assignments: [completion] },
++  assignments: [{ assignmentId: 'a1', title: 'Lesson 1', status: 'in-progress', attendanceExtension: completion.reopened.attendanceExtension, laterDate: completion.reopened.laterDate, questions: [] }],
++}).filter((fact) => fact.category === 'deadlines').map((fact) => fact.text);
++
++test('a Late Pass is named as a Late Pass, with when it was received and used', () => {
++  const completion = completionFor({ overrideEvents: [event('latePass', null, LATE, T0 + 2 * DAY, 1)], rewardGrants: [passGrant] });
++  assert.equal(completion.reopened.attendanceExtension, null);
++  assert.deepEqual(extensionRowsFor([completion]), []);
++  const [text, ...others] = sentences(completion);
++  assert.deepEqual(others, []);
++  assert.match(text, /^A Late Pass the student received on .+ and used on .+ set the last day to turn in Lesson 1 to .+\.$/);
++  assert.doesNotMatch(text, /attendance|absent|extension/i);
++  assert.equal(summarizeCompletion([completion]).attendanceExtensions, 0);
++});
++
++test('a Late Pass the student ended early says so', () => {
++  const ended = T0 + 3 * DAY;
++  const completion = completionFor({
++    lateDueAt: ended,
++    overrideEvents: [event('latePass', null, LATE, T0 + 2 * DAY, 1), event('latePassFinished', LATE, ended, ended, 2)],
++    rewardGrants: [passGrant],
++  });
++  assert.match(sentences(completion)[0], /^A Late Pass used on .+ for Lesson 1 was ended by the student on .+\. The last day to turn in became .+\.$/);
++});
++
++test('with neither on record, a later last day was set and no reason is given', () => {
++  for (const overrideEvents of [[event('teacherExtension', null, LATE, T0, 1)], [], undefined]) {
++    const completion = completionFor({ overrideEvents });
++    assert.equal(completion.reopened.attendanceExtension, null);
++    assert.match(sentences(completion)[0], /^A later last day to turn in Lesson 1 was set: .+\.$/);
++  }
++});
++
++test('a recorded extension or grant is still an attendance extension', () => {
++  const stub = { grantedAt: T0, meetingsGranted: 2 };
++  for (const extra of [
++    { extension: stub },
++    { extension: stub, overrideEvents: [event('attendanceExtension', null, LATE, T0, 1)] },
++    { extensionGrants: [{ assignmentId: 'a1', grantedAtMs: T0, lateDueAt: iso(LATE), meetingsGranted: 2 }] },
++  ]) {
++    const completion = completionFor(extra);
++    assert.equal(completion.reopened.laterDate, null);
++    assert.match(sentences(completion)[0], /^An attendance extension set/);
++  }
++});
++
++test('an extension followed by a Late Pass: each states its own date', () => {
++  const first = T0 + 3 * DAY;
++  const completion = completionFor({
++    extension: { grantedAt: T0, meetingsGranted: 2 },
++    extensionGrants: [{ assignmentId: 'a1', grantedAtMs: T0, lateDueAt: iso(first) }],
++    overrideEvents: [event('attendanceExtension', null, first, T0, 1), event('latePass', first, LATE, T0 + 2 * DAY, 2)],
++    rewardGrants: [passGrant],
++  });
++  assert.equal(completion.reopened.attendanceExtension.finalAtMs, first);
++  const texts = sentences(completion);
++  assert.equal(texts.length, 2);
++  assert.match(texts[0], /^An attendance extension set/);
++  assert.match(texts[1], /^A Late Pass/);
++});
++
++test('an old extension record with no history and a later Late Pass claims no date for the extension', () => {
++  const completion = completionFor({ extension: { grantedAt: T0 }, overrideEvents: undefined, rewardGrants: [passGrant] });
++  assert.equal(completion.reopened.attendanceExtension.finalAtMs, null);
++  assert.equal(sentences(completion)[0], 'An attendance extension is recorded for Lesson 1.');
++});
+diff --git a/tests/platform/helpers/caseReviewFixture.mjs b/tests/platform/helpers/caseReviewFixture.mjs
+index 9281031a5..2d36ac6e1 100644
+--- a/tests/platform/helpers/caseReviewFixture.mjs
++++ b/tests/platform/helpers/caseReviewFixture.mjs
+@@ -230,6 +230,9 @@ export const caseInputs = (overrides = {}) => ({
+   sessionSummaries: sessionSummariesA,
+   exportSnapshots: exportSnapshotsA,
+   practicePassKeys: [],
++  // The change history of the student's own controls, read and empty.
++  overrideEvents: [],
++  rewardGrants: [],
+   caseEvidence: caseEvidenceA,
+   sisSnapshot: sisSnapshotA,
+   nowValue: NOW,
+-- 
+2.43.0
+
