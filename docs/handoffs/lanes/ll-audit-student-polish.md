@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 27 December 2026, 10:15 UTC: the whole unit suite on rows 30 and 60 together, `dca25390fcb3`: 0 red
+
+2,923 files, 27,165 tests: 27,163 pass, 0 fail, 2 skipped (two that call real server functions, in one part of the list; not run here). It is row 60's end tree. Row 30's own, `75540ee679c3`, is that tree without row 60, and its lane runs it. Browser jobs still wait for the lanes lead's word.
+
 ### 27 December 2026, 09:27 UTC: row 60 after row 30, L cut once more, `ee89545d6816`: TAKE
 
 In place of `d0bbeadd6258` when row 30 has landed: only the one ledger record moved. Plain apply on row 30's `75540ee679c3`: A `79b900449b2e`, B `07d5a90a79cb`, Bell `98fc89f86510`, L `5a1b5a4dcd5a`, Bar `dca25390fcb3` (the joined tree below), late answers `22096ca92f4a`. Ledger 0 over each from row 30. So the order is row 30, then row 60, and no three-way apply is needed. The whole unit suite on `dca25390fcb3` is running here.
