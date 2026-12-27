@@ -90,6 +90,8 @@ So a second district's people would not see an error. They would see the built-i
 
 Held by `tests/platform/ownSettings.test.mjs`, `tests/rules/ownSettingsThroughRules.test.mjs` (the screens' own code through the real rules), `tests/platform/sharedSettingsStep3.test.mjs` and `tests/integration/districtSettingsRead/`.
 
+**Run in the real app once, by hand:** this branch merged with the R3 and R4 branch in a throwaway copy, its district journey with students, a teacher and the root administrator. In `saveBoth` and in `readOwn`, with the rules' switch absent and on: 74 of 74 checks each, nothing refused, and after the teacher's save the two bell schedules are equal. The journey cannot be kept here before the two branches meet, because no sign-in here carries a district.
+
 ### For the owner: the words when a read fails
 
 Today a failed read is silent, and the built-in bell times look like the school's. While `OWN_SETTINGS` is on, a teacher is told once, in a notice that stays until it is closed:
@@ -105,4 +107,9 @@ When the first district has read its own copy everywhere for a release, the shar
 
 ## For the R3 and R4 branch
 
-`tests/browser/realRules/districtSwitchesJourney.mjs` there turns the switch on by writing `{ enforced: true }` alone, and reads the draft rules file, which the promotion removes. When the branches meet, the journey needs `firestore.rules` and `sharedSettingsDistrict` with the district's id, or its people see the built-in settings.
+`tests/browser/realRules/districtSwitchesJourney.mjs` there turns the switch on by writing `{ enforced: true }` alone, and reads the draft rules file, which the promotion removes. When the branches meet, whichever is second makes these changes:
+
+- `firestore.rules` for both of the journey's sets of rules, and `sharedSettingsDistrict` with the district's id beside `enforced: true`; without it its people see the built-in settings;
+- in `tests/browser/realRules/vite.config.mjs`, keep both branches' `define` lines: `...ownSettingsConstants(...)` first, then the two switches;
+- in `scripts/lib/districtReadiness.mjs`, `facts.switches.browser` holds every browser switch: theirs and `OWN_SETTINGS`;
+- `REAL_RULES_OWN_SETTINGS=saveBoth` or `readOwn` runs the journey in that position.
