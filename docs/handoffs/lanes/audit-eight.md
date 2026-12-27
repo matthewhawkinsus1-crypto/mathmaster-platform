@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Demo district patches 6 to 11, recut on R2's final commit (`claude/lane-demo-district-rehearsal` at `1eafd117a`): TAKE
+
+The differences only, on R2 `4e2e566c76` (tree `f599d35b223c`). All six checksums match the README, and the tree afterwards is `701c998225a1`, as stated.
+
+- **No line of code, of a test or of a ledger row differs from what I accepted.** I compared each patch with the one I audited, leaving out only line positions and surrounding context. The fifth and sixth are the same files, byte for byte.
+- **Off:** 781 built files compared with R2's, 0 real differences. Ledger 0 after each of the six.
+- **With the after-release set `30a30e5c89` merged on top:** one clash, in `teachingSettingsStore.test.mjs`. The lane's settling is right: it keeps R2's sign-ins with their district and the after-release set's second name, `writeLessonRules`, and loses no check from either side. Settled that way I get the same tree, `03773a7f516a`; lint 0, ledger 0.
+- **Ran:** 4,836 platform tests on the six patches and 4,866 with the after-release set, 0 fail, 0 skipped.
+
+**Not run:** the whole platform suite (the lane is running it), and the demo's browser journey on these trees: it needs files that are only on the lane's branch.
+
 ### The teacher's records read once, with the planner from the teacher kit, alone on main (`claude/lane-demo-school-administrator` at `e69e6ac5d`): TAKE, after one small recut
 
 Asked for by name. On main `7205e19b49f0`: `TEACHER-RECORDS-READ-ONCE` applies. `WEEKLY-PLANNER-FROM-TEACHER-KIT` stops on one file, the ledger's record of `teacherKit.js`: its patch carries a row that belongs to another patch of the fourth set (To review's own retests). With that row left out and the planner's own row kept, the tree is `bd73887123cb`, ledger 0, lint 0. No code is in question.
