@@ -24,6 +24,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { swapModules } from '../emulator/swapModules.mjs';
 import { skipOpenedExample } from './skipOpenedExample.mjs';
+import { demoDistrictPlugin } from './demoDistrictPlugin.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
@@ -51,6 +52,8 @@ export default defineConfig({
     ]),
     react(),
     skipOpenedExample(),
+    // The administrator's page of the demo school: its lessons, compiled here once (demoDistrictLessons.mjs).
+    demoDistrictPlugin(),
   ],
   resolve: {
     alias: [

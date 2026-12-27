@@ -15,7 +15,7 @@
 import { extensionReasonsByAssignment } from '../../../functions/shared/extensionReasons.mjs';
 import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '../../../functions/shared/collapsedQuestionRepair.mjs';
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
-import { TEACHER_EMAIL } from './fixture.js';
+import { TEACHER_EMAIL as FIXTURE_TEACHER_EMAIL } from './fixture.js';
 import { teachingSettings } from './fakeTeachingSettings.js';
 import {
   DisciplineInputError,
@@ -144,6 +144,12 @@ import { LATE_PASS_STAYS_CLOSED, latePassSectionsSentence, latePassTimeWords } f
 import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
 import { withLongGameForStudent, withLongGameOutlook } from '../../platform/fixtures/longGame.mjs';
 import { DEMO_SCHOOL, DEMO_TEACHER } from './demoSchool.js';
+import { DEMO_ADMINISTRATOR, DEMO_ADMINISTRATOR_PAGE } from './demoDistrict.js';
+import { administratorHandlers, administratorTeacherRows } from './fakeAdministrator.js';
+
+// Who is calling: the fixture's teacher, or on the demo school's administrator page its administrator, who is no
+// class's teacher of record, so what only a class's own teacher may change is refused them as the server refuses it.
+const TEACHER_EMAIL = DEMO_ADMINISTRATOR_PAGE ? DEMO_ADMINISTRATOR.email : FIXTURE_TEACHER_EMAIL;
 
 const iso = (value) => (value instanceof Timestamp ? value.toDate().toISOString() : value || null);
 const harness = (typeof window !== 'undefined' && (window.__mmHarness = window.__mmHarness || {})) || {};
@@ -232,7 +238,8 @@ harness.unimplementedCalls = [];
 // `window.__mmHarness.rootAdmin = true` widens the roster the way the real
 // callable does for a root admin.
 harness.rootAdmin = harness.rootAdmin === true
-  || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('rootAdmin') === '1');
+  || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('rootAdmin') === '1')
+  || DEMO_ADMINISTRATOR_PAGE;
 // `?rosterSelect=legacy` replays the roster projection production shipped
 // before the shared identity contract (PR #314's select, which had no
 // googleName, and its copied row) — for reproducing the "numeric id where a
@@ -756,7 +763,7 @@ const handlers = {
       classes,
       authority: { accessLevel: isRootAdmin ? 'rootAdmin' : 'teacher', isRootAdmin, email: TEACHER_EMAIL },
       // Every record, a revoked one too; none unless a check puts one there.
-      teachers: isRootAdmin ? collectionDocs('teacherDirectory').map(({ id, data }) => ({
+      teachers: DEMO_ADMINISTRATOR_PAGE ? administratorTeacherRows() : isRootAdmin ? collectionDocs('teacherDirectory').map(({ id, data }) => ({
         email: id, active: data.active !== false, assignmentRepairer: data.assignmentRepairer === true,
         accessLevel: 'teacher', hasSignedIn: Boolean(data.uid), lastSignInAt: null,
       })) : [],
@@ -1783,6 +1790,7 @@ const handlers = {
 
 // The four administrator / integration screens the accessibility scenes open (fakeAdminScreens.js): a callable
 // this file implements itself is never replaced by them.
+if (DEMO_ADMINISTRATOR_PAGE) Object.assign(handlers, administratorHandlers);
 Object.entries(adminScreenHandlers).forEach(([name, handler]) => { if (!handlers[name]) handlers[name] = handler; });
 
 export const getFunctions = () => ({ region: 'harness' });

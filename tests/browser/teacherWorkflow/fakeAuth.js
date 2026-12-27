@@ -23,6 +23,7 @@
  */
 import { TEACHER_EMAIL } from './fixture.js';
 import { DEMO_SCHOOL, DEMO_TEACHER } from './demoSchool.js';
+import { DEMO_ADMINISTRATOR, DEMO_ADMINISTRATOR_PAGE } from './demoDistrict.js';
 
 const teacher = {
   uid: new URLSearchParams(window.location.search).get('teacherUid') || 'harness-teacher-uid',
@@ -55,7 +56,17 @@ const studentAccount = (id) => ({
 });
 const studentId = params.get('as') === 'student' ? (params.get('studentId') || '910002') : null;
 const student = studentId ? studentAccount(studentId) : null;
-const signedInUser = student || teacher;
+// `&demo=1&as=administrator`: the demo school's administrator (demoDistrict.js), with the claims of the one
+// administrator role there is. They teach no class.
+const administrator = DEMO_ADMINISTRATOR_PAGE ? {
+  uid: DEMO_ADMINISTRATOR.uid,
+  email: DEMO_ADMINISTRATOR.email,
+  displayName: DEMO_ADMINISTRATOR.name,
+  photoURL: null,
+  getIdTokenResult: async () => slowly({ claims: { role: 'teacher', email: DEMO_ADMINISTRATOR.email, rootAdmin: true, admin: true } }),
+  getIdToken: async () => 'harness-token',
+} : null;
+const signedInUser = student || administrator || teacher;
 let current = params.get('signedOut') ? null : signedInUser;
 const observers = new Set();
 const auth = { get currentUser() { return current; } };

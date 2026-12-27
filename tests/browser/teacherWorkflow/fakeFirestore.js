@@ -22,6 +22,7 @@
  * on any write), which the endurance journey uses on purpose.
  */
 import { buildTeacherWorkflowFixture } from './fixture.js';
+import { DEMO_ADMINISTRATOR_PAGE } from './demoDistrict.js';
 
 const STORAGE_KEY = 'mm-teacher-workflow-harness-db-v1';
 
@@ -230,7 +231,9 @@ export const recordHarnessCallable = (name, responseBytes = null) => {
 // `&gradeExport=scale` keeps its school in memory only: writing a real
 // teacher's load to localStorage on every change is the harness's cost, not the
 // app's, and gradeExportPerfProbe.mjs times the app.
-const volatile = new URLSearchParams(window.location.search).get('gradeExport') === 'scale';
+// The demo school's administrator too: that district is larger than the browser stores, and it must not take the
+// place of the teacher's school in a browser that has both open.
+const volatile = new URLSearchParams(window.location.search).get('gradeExport') === 'scale' || DEMO_ADMINISTRATOR_PAGE;
 const persist = () => {
   if (volatile) return;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...store.entries()].map(([path, data]) => [path, serialize(data)]))); } catch { /* quota: harness only */ }
@@ -266,9 +269,12 @@ const demoSchoolPage = new URLSearchParams(window.location.search).get('demo') =
   ? await import('./demoSchoolPage.js')
   : null;
 
+const demoDistrictPage = DEMO_ADMINISTRATOR_PAGE ? await import('./demoDistrictPage.js') : null;
+
 const loadOrSeed = () => {
   const params = new URLSearchParams(window.location.search);
-  const saved = params.get('reset') ? null : localStorage.getItem(STORAGE_KEY);
+  // A district is bigger than the browser's storage: the administrator's page is made fresh each time it opens.
+  const saved = params.get('reset') || DEMO_ADMINISTRATOR_PAGE ? null : localStorage.getItem(STORAGE_KEY);
   store.clear();
   fingerprints.clear();
   versions.clear();
@@ -279,6 +285,8 @@ const loadOrSeed = () => {
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
   if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
   if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now(), Timestamp });
+  // `&as=administrator`: that school widened to a district's (demoDistrict.js).
+  if (demoDistrictPage) demoDistrictPage.addAdministratorDistrict({ fixture, now: Date.now(), Timestamp });
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   persist();
 };
