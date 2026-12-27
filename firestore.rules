@@ -3066,13 +3066,23 @@ service cloud.firestore {
     // A district's own record and its settings beneath it
     // (functions/shared/districtRecord.mjs). The record says which outside
     // systems a district is connected to and what it has switched on, and the
-    // platform alone writes it. No browser reads or writes either today: the
-    // server reads them for a caller. When a screen needs a district's
-    // settings, that reader is added here with its own emulator cases
-    // (tests/rules/districtRecordRules.test.mjs), for that district's people only.
+    // platform alone writes it. No browser reads or writes it, its policy
+    // settings (`settings/policy`) or its `status` documents: the server
+    // reads them for a caller (tests/rules/districtRecordRules.test.mjs).
+    //
+    // A district's OWN copy of the seven documents its screens share (the bell
+    // schedule, the marking periods and the rest) is opened to that district's
+    // own people: whoever is signed in with that district reads one, and its
+    // teachers save it, as they do the shared ones at /settings. Asked of the
+    // sign-in alone, whether the district switch is on or off: a sign-in with
+    // no district, or another one, is refused, the root administrator's too
+    // (tests/rules/districtOwnSettings.test.mjs).
     match /districts/{districtId} {
       allow read, write: if false;
-      match /settings/{settingId} { allow read, write: if false; }
+      match /settings/{settingId} {
+        allow get: if isCallerDistrict(districtId) && teacherManagedSettingsDoc(settingId) && signedIn();
+        allow create, update, delete: if isCallerDistrict(districtId) && teacherManagedSettingsDoc(settingId) && teacher() && noDistrictKey();
+      }
       match /status/{statusId} { allow read, write: if false; }
     }
     // The outside-ids lookup (docs/plans/2026-12-10-outside-ids-lookup-design.md,

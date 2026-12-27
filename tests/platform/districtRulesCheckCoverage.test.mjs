@@ -31,6 +31,7 @@ const READ_LIMIT = 10;
 /** Granting rules on collections that are not a district's, and why they carry no district check. */
 const REVIEWED = Object.freeze({
   settings: 'One document per name, all of them one district\'s: the switch\'s own document names it (sharedSettingsDistrict), and sharedSettingIsCallers refuses every other district (tests/rules/sharedSettingsByDistrict.test.mjs). No record check applies: the documents carry no district. serverGrading is the platform\'s.',
+  'districts/settings': 'A district\'s own copy of the seven documents its screens share. The district is the one in the path, asked of the sign-in itself (isCallerDistrict), whether the switch is on or off (tests/rules/districtOwnSettings.test.mjs).',
   platformFlags: 'The platform\'s switches, the same for every district (the district switch among them); every signed-in user reads them.',
   platformHealthDaily: 'The platform\'s own health counts; the root administrator reads them.',
   platformMigrations: 'Markers of the whole deployment\'s one-time migrations; the root administrator reads them.',

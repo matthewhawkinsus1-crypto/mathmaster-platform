@@ -384,7 +384,8 @@ export const ISOLATION_SEEDS = Object.freeze({
 
   // ---- a district's own record ----
   districts: generic(SERVER_ONLY),
-  'districts/settings': generic(SERVER_ONLY),
+  // The district's own copy of a document its screens share: its own people's (tests/rules/districtOwnSettings.test.mjs).
+  'districts/settings': record({ parent: 'districts/district-a', id: 'classSchedule', data: () => ({ periods: ['1'] }), update: () => ({ periods: ['1', '2'] }) }),
   'districts/status': generic(SERVER_ONLY),
 
   // ---- the rest: server only, or no match at all ----

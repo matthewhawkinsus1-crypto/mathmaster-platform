@@ -152,14 +152,3 @@ test('with the switch absent or off, a district named or not, every signed-in us
     }
   }
 });
-
-test('a district\'s own copy is still the server\'s alone: no browser reads or writes one, with the switch on or off', async () => {
-  await server((db) => setDoc(doc(db, ...districtSettingsPath(DISTRICT_A, 'classSchedule')), { of: 'district a' }));
-  for (const data of [null, ON]) {
-    await flag(data);
-    for (const db of [as('teacher', DISTRICT_A), as('teacher', DISTRICT_B), root(DISTRICT_A)]) {
-      await assertFails(getDoc(doc(db, ...districtSettingsPath(DISTRICT_A, 'classSchedule'))));
-      await assertFails(setDoc(doc(db, ...districtSettingsPath(DISTRICT_A, 'classSchedule')), { of: 'changed' }));
-    }
-  }
-});

@@ -105,7 +105,14 @@ const BROWSER_DISTRICT_KEY_CELLS = Object.freeze({
   walkthroughSessions: { create: ['teacher', 'rootAdministrator'] },
 });
 
-test('with the switch off the district on the sign-in changes nothing, except where a browser\'s `district` must be the caller\'s own', () => {
+// A district's own copy of the seven documents its screens share is opened by the district on the sign-in alone,
+// whatever the switch says (districtOwnSettings.test.mjs): its people read it, its teachers save it, nobody else does.
+const TEACHERS = ['teacher', 'administrator', 'districtAdministrator', 'rootAdministrator'];
+const OWN_COPY_CELLS = Object.freeze({
+  'districts/settings': { get: ['student', ...TEACHERS], create: TEACHERS, update: TEACHERS, delete: TEACHERS },
+});
+
+test('with the switch off the district on the sign-in changes nothing, except where a browser\'s `district` must be the caller\'s own, or the document is that district\'s own copy', () => {
   // The day the switch is turned on, this is measured by districtIsolationMatrixEnforced.test.mjs instead.
   const disagree = [];
   for (const [path, ops] of Object.entries(measured.collections)) {
@@ -115,7 +122,7 @@ test('with the switch off the district on the sign-in changes nothing, except wh
       }
     }
   }
-  const expected = [...Object.entries(KEY_LIST_CELLS), ...Object.entries(BROWSER_DISTRICT_KEY_CELLS)].flatMap(([path, ops]) => Object.entries(ops)
+  const expected = [...Object.entries(KEY_LIST_CELLS), ...Object.entries(BROWSER_DISTRICT_KEY_CELLS), ...Object.entries(OWN_COPY_CELLS)].flatMap(([path, ops]) => Object.entries(ops)
     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
   // The district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) is let in where today's
   // administrator is, on records of their own district only, whatever the switch says: the one person for whom the
