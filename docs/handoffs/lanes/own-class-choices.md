@@ -15,8 +15,22 @@ Branch `claude/lane-teacher-settings-step-1`. The owner's yes to build it: Q587 
 
 To go back: the rules first, then the switch.
 
+## With each district's own settings (the rules lane's `OWN_SETTINGS`)
+
+With `OWN_CLASS_CHOICES` on, the server is the only writer of the three, whatever position `OWN_SETTINGS` is in:
+
+| | Server saves |
+| --- | --- |
+| The first district (the shared documents are its own) | the shared document and its own copy, each changed from what it holds, both or neither |
+| Any other district | its own copy alone |
+
+- **No second rule for it.** The server asks `sharedSettingsDocs`, which already names the places; that lane's change to it gives no shared place for another district, and this save already takes that answer.
+- **The server's dual write is on before either**, as it is today (`dualWriteDistrictSettings`). Without it the first district's own copy would fall behind.
+- **Which goes first:** their branch, then this one on it. The two switches may then go on in either order, and `OWN_CLASS_CHOICES` before a second district's first sign-in is best: a browser then never saves these three.
+- **Part 2 goes last, and is cut again on their rules.** There the same list of names also opens a district's own copy to be read. The three leave the list of what a teacher's browser may save, in both places, and stay in the list of what it may read.
+
 ## What it decides
 
-- A co-teacher who is not the class's teacher of record can no longer change these. Neither can the main administrator from the class's page.
+- A co-teacher who is not the class's teacher of record can no longer change these (Q623, the owner's yes). They see only their own classes on these screens, so they cannot open another's. A page still open when a class changes hands is told: "Only this class's teacher can change its Path, pacing and skills." Neither can the main administrator from the class's page.
 - A choice saved long ago under a period, not a class, is still read, and can no longer be changed or removed by a teacher. Saving for the class replaces it for that class.
 - An archived class cannot be changed.

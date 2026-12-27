@@ -194,12 +194,13 @@ export const sharedSettingsDocs = (db) => {
       return written;
     },
     // Each place is changed from what IT holds: one district's part must not replace the shared document's others.
+    // Where the shared document is another district's (placesFor gives none), only the district's own copy is.
     txChange: async (transaction, name, change) => {
       const { shared, own } = placesFor(db, name, context(), { forWrite: true });
-      const [sharedNow, ownNow] = await Promise.all([transaction.get(shared), own ? transaction.get(own) : null]);
+      const [sharedNow, ownNow] = await Promise.all([shared ? transaction.get(shared) : null, own ? transaction.get(own) : null]);
       const dataOf = (snapshot) => (snapshot?.exists ? snapshot.data() || {} : null);
       if (own) transaction.set(own, change(dataOf(ownNow) ?? dataOf(sharedNow) ?? {}));
-      transaction.set(shared, change(dataOf(sharedNow) ?? {}));
+      if (shared) transaction.set(shared, change(dataOf(sharedNow) ?? {}));
     },
   });
 };
