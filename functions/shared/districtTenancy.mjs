@@ -50,7 +50,7 @@ import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platfor
 
 export { DISTRICT_FIELD };
 
-/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; the rest are off: no sign-in is given a district, and a caller needs no claim. */
+/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); the rest are off: a caller needs no claim. */
 export const DISTRICT_TENANCY = Object.freeze({
   /** Add `district` to the records the wired writers create. */
   stampNewWrites: true,
@@ -60,7 +60,7 @@ export const DISTRICT_TENANCY = Object.freeze({
    * on writes to sign-in accounts as people sign in: the owner's go-ahead
    * (docs/plans/2026-12-10-district-claims-design.md).
    */
-  issueDistrictClaim: false,
+  issueDistrictClaim: true,
   /** Refuse a caller whose sign-in carries no district, instead of reading them as the current district's. */
   claimRequired: false,
   /**
@@ -72,7 +72,7 @@ export const DISTRICT_TENANCY = Object.freeze({
    * is callerDistrictId(auth), exactly, and the wrapper reads nothing
    * (docs/plans/2026-12-11-callers-district-design.md, rules 2 to 4).
    */
-  requestDistrictFromAccount: false,
+  requestDistrictFromAccount: true,
   /**
    * A district is known when its record is active and valid, as well as when
    * it is in the checked-in list (the design's "known", piece 5). The request
@@ -297,7 +297,7 @@ export const callerDistrictId = (auth = null) => {
  */
 export const accountDistrictId = (record = null) => {
   const found = record?.[DISTRICT_FIELD];
-  if (found === undefined || found === null) {
+  if (namesNoDistrict(found)) {
     if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
     return resolveDistrictProfile().id;
   }
@@ -374,6 +374,8 @@ export const COLLECTIONS_NOT_STAMPED = Object.freeze({
 });
 
 const isText = (value) => typeof value === 'string' && value !== '';
+/** Whether a record's `district` names none: no field, null, or an empty text (the integrator's ruling of 2026-12-27). A value that is no text is not this: it is refused. */
+export const namesNoDistrict = (value) => value === undefined || value === null || value === '';
 const isPlainRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** The path a write is going to: a reference's `path`, or a collection's name. */
@@ -413,7 +415,7 @@ export const storedDistrictOf = (stored) => {
   if (stored === null || stored === undefined) return undefined;
   const data = typeof stored.data === 'function' ? (stored.exists === false ? undefined : stored.data()) : stored;
   const found = data?.[DISTRICT_FIELD];
-  return found === null ? undefined : found;
+  return namesNoDistrict(found) ? undefined : found;
 };
 
 export const stampDistrict = (place, record, districtId, options = {}) => {
@@ -446,7 +448,7 @@ export const stampDistrict = (place, record, districtId, options = {}) => {
  * the answer with the request; this asks for it. `auth` is the caller's
  * sign-in when the asker has it, or nothing.
  *
- * Switch `requestDistrictFromAccount` off (as shipped): callerDistrictId(auth),
+ * Switch `requestDistrictFromAccount` off (as shipped before R2): callerDistrictId(auth),
  * exactly, wherever it is asked. On: inside a request the wrapper decided,
  * that request's district (a sign-in whose district could not be worked out
  * is refused here, as callerDistrictId refuses it); outside any request (a

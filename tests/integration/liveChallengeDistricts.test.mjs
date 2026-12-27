@@ -154,7 +154,9 @@ test('LC3: the administrator signed in for district B is not heard as the host o
   // A host last heard an hour ago: a calibration from the host now would record it.
   await db.doc(`liveChallengePrivate/${roomA}`).update({ hostHeardAt: new Date(Date.now() - 3_600_000) });
   const before = await recordsOfA();
-  await call('calibrateLiveChallengeClock', administratorOf(B, { roomId: roomA }));
+  // Refused before the callable runs (functions/lib/administratorDistrict.js), and nothing recorded.
+  const refused = await failureOf(call('calibrateLiveChallengeClock', administratorOf(B, { roomId: roomA })));
+  assert.equal(refused?.code, 'permission-denied', `refused, not ${refused?.code || 'accepted'}`);
   assert.deepEqual(await recordsOfA(), before, 'A\'s room\'s private state is unchanged');
   await call('calibrateLiveChallengeClock', teacherOf(A, { roomId: roomA }));
   assert.notDeepEqual(await recordsOfA(), before, 'the control: A\'s own teacher is heard');

@@ -13,6 +13,8 @@ import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -33,7 +35,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const turn = (on) => { if (on) globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ = true; else delete globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__; };
 after(() => turn(false));
 
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '2', name: 'Fair guessing' });
+// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '2', name: 'Fair guessing' });
 await db.collection('grades').doc(STUDENT).set({ assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '2', firstName: 'Fair', lastName: 'Student' });
 
 const roomRef = (roomId) => db.collection('liveChallengeRooms').doc(roomId);

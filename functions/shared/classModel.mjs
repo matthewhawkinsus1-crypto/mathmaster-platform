@@ -201,6 +201,18 @@ export const membershipFieldsFor = (classRecord) => (classRecord ? {
 });
 
 /**
+ * The teacher a student's record names: the copy of its class's teacher of
+ * record that membershipFieldsFor writes, trimmed and lower-cased as
+ * rosterMembership's teachersOfClass gives a class's teacher, or '' when it
+ * names none. New code asks rosterMembership's teachersOfStudent, which
+ * answers with a list.
+ */
+export const rosterTeacherEmailOf = (student) => {
+  const value = student?.assignedTeacherEmail;
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+};
+
+/**
  * WHEN A STUDENT JOINED THEIR CLASS (F2; the owner, 2026-12-12: "new joiners
  * count from the next week"). The server stamps `classJoinedAt` on
  * the roster row (the server's own time, a Firestore timestamp) when it puts the student into a class they were not already

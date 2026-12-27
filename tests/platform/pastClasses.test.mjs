@@ -9,11 +9,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import { PAST_CLASSES_KEPT, classMoveFields } from '../../functions/shared/classModel.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { FakeFirestore, NOW_ON_THE_SERVER, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
 
 const TEACHER = 'teacher@example.org';
 const SEPTEMBER = { seconds: 1788300000, nanoseconds: 0 };
-const klass = (period, more = {}) => ({ name: `Algebra 1, ${period}`, course: 'algebra1', period, teacherOfRecord: TEACHER, coTeachers: [], status: 'active', ...more });
+// Stamped with the district as the backfill stamps every class: with R2 on, a class is listed in its caller's district.
+const klass = (period, more = {}) => ({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: `Algebra 1, ${period}`, course: 'algebra1', period, teacherOfRecord: TEACHER, coTeachers: [], status: 'active', ...more });
 const CLASSES = { a: klass('Period 1'), b: klass('Period 3'), c: klass('Period 5') };
 const school = (student, classes = CLASSES) => new FakeFirestore({
   classes,

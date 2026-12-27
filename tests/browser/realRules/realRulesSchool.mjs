@@ -38,6 +38,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newSchoolContext, schoolNow } from '../teacherWorkflow/schoolClock.mjs';
 import { buildTeacherWorkflowFixture } from '../teacherWorkflow/fixture.js';
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repo = path.resolve(here, '../../..');
@@ -96,7 +98,9 @@ export async function openRealRulesSchool({ rulesFile = 'firestore.rules', quest
   const seed = async () => {
     await emulatorRequest(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' }, 'emptying the emulator');
     const fixture = buildTeacherWorkflowFixture({ now: schoolNow(), Timestamp, params: new URLSearchParams({ questions }) });
-    await writeDocuments(Object.entries(fixture).map(([docPath, data]) => [docPath, withoutUndefined(data)]));
+    // Each class carries its district, as the backfill stamps every class before R2: a student signs in in their class's.
+    const inDistrict = (docPath) => (/^classes\/[^/]+$/.test(docPath) ? { [DISTRICT_FIELD]: resolveDistrictProfile().id } : {});
+    await writeDocuments(Object.entries(fixture).map(([docPath, data]) => [docPath, { ...withoutUndefined(data), ...inDistrict(docPath) }]));
     await writeDocuments(pinStudents.map((studentId) => [
       `${authLib.CREDENTIALS_COLLECTION}/${authLib.studentIdKey(authLib.normalizeStudentId(studentId))}`,
       { studentIdKey: authLib.studentIdKey(authLib.normalizeStudentId(studentId)), ...authLib.hashPasscode(PIN), resetRequired: false },

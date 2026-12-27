@@ -31,6 +31,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+
 const {
   FieldPath, answerGoogle, db, fns, refusalOf, repo, shutdown, signedIn,
 } = await import('./callableHost.mjs');
@@ -159,6 +162,8 @@ before(async () => {
   for (const [key, teacher] of Object.entries(TEACHER)) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('classes').doc(teacher.classId).set({
+      // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+      [DISTRICT_FIELD]: resolveDistrictProfile().id,
       name: `Reconcile class ${key}`, course: 'algebra1', courseLevel: 'standard', period: 'Period 3',
       teacherOfRecord: teacher.email, status: 'active',
     });
@@ -181,11 +186,11 @@ before(async () => {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('classroomLinks').doc(target.id).set(post(target));
   }
-  await gradeRef(STUDENT.worked).set({ displayName: 'Worked', classId: CLASS.a, status: 'active', gradesByAssignment: { [ASSIGNMENT]: WORK } });
-  await gradeRef(STUDENT.noWork).set({ displayName: 'No work', classId: CLASS.a, status: 'active', gradesByAssignment: { [ASSIGNMENT]: {} } });
-  await gradeRef(STUDENT.coTaught).set({ displayName: 'Co-taught', classId: CLASS.b, status: 'active', gradesByAssignment: { [ASSIGNMENT]: WORK } });
+  await gradeRef(STUDENT.worked).set({ displayName: 'Worked', classId: CLASS.a, assignedTeacherEmail: TEACHER.a.email, status: 'active', gradesByAssignment: { [ASSIGNMENT]: WORK } });
+  await gradeRef(STUDENT.noWork).set({ displayName: 'No work', classId: CLASS.a, assignedTeacherEmail: TEACHER.a.email, status: 'active', gradesByAssignment: { [ASSIGNMENT]: {} } });
+  await gradeRef(STUDENT.coTaught).set({ displayName: 'Co-taught', classId: CLASS.b, assignedTeacherEmail: TEACHER.b.email, status: 'active', gradesByAssignment: { [ASSIGNMENT]: WORK } });
   // The co-teacher's class also has a student who opened the lesson and answered nothing.
-  await gradeRef(STUDENT.coTaughtNoWork).set({ displayName: 'Co-taught, no work', classId: CLASS.b, status: 'active', gradesByAssignment: { [ASSIGNMENT]: {} } });
+  await gradeRef(STUDENT.coTaughtNoWork).set({ displayName: 'Co-taught, no work', classId: CLASS.b, assignedTeacherEmail: TEACHER.b.email, status: 'active', gradesByAssignment: { [ASSIGNMENT]: {} } });
   for (const [studentId, courses] of [
     [STUDENT.worked, [COURSE.a, COURSE.b]], [STUDENT.noWork, [COURSE.a, COURSE.b]], [STUDENT.coTaught, [COURSE.b]], [STUDENT.coTaughtNoWork, [COURSE.b]],
   ]) {

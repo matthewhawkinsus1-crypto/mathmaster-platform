@@ -35,6 +35,8 @@ import {
   db, fns, readRecord, readCorrectionPlan, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL, OTHER_TEACHER_EMAIL,
 } from './testCycleCertificationHarness.mjs';
 import { createRequire } from 'node:module';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 
 // This file's own copy of the certification fixture (CI08). `npm run
@@ -131,6 +133,8 @@ before(async () => {
     return db.collection('pathQuestionBank').doc(id).set(fields);
   }));
   await db.collection('classes').doc(NAV_CLASS_ID).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Navigation Algebra I', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
@@ -569,6 +573,8 @@ test('a course Test: skipped questions are zero over the PLAN, held until releas
 
 test('the answers wait for everyone the Test is assigned to: a period with no sessions open, a student who joins later, a reset', async () => {
   await Promise.all([ROSTER_P1, ROSTER_P3].map((classId, index) => db.collection('classes').doc(classId).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: `Roster Algebra I ${index ? 'P3' : 'P1'}`, course: 'algebra1', courseLevel: 'standard',
     period: index ? 'Period 3' : 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   })));
@@ -937,6 +943,8 @@ test('a record holder past the 400 the teacher\'s table reads is still counted i
 
 test('the roster the review re-check caches only ever holds the answers: a student who joins closes them at once', async () => {
   await db.collection('classes').doc(CACHE_CLASS).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Cache Algebra I', course: 'algebra1', courseLevel: 'standard', period: 'Period 5', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });
   const enroll = (studentId) => db.collection('grades').doc(studentId).set({
@@ -987,6 +995,8 @@ let raceSessions = null;
 const raceSetup = () => {
   raceSessions ||= (async () => {
     await db.collection('classes').doc(RACE_CLASS).set({
+      // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+      [DISTRICT_FIELD]: resolveDistrictProfile().id,
       name: 'Race Algebra I', course: 'algebra1', courseLevel: 'standard', period: 'Period 6', teacherOfRecord: TEACHER_EMAIL, status: 'active',
     });
     await Promise.all([RACE_STARTER, RACE_TAKER].map((studentId) => db.collection('grades').doc(studentId).set({

@@ -86,7 +86,7 @@ test('B2: the plan opens no database; --count only reads; --execute needs every 
   db.put('classes/c-03', { name: 'Period 3', [DISTRICT_FIELD]: CURRENT });
   db.put('classes/c-04', { name: 'Period 4', [DISTRICT_FIELD]: 'north-district' });
   db.calls = [];
-  assert.deepEqual(await countCollection({ db, collection: 'classes', district: CURRENT, pageSize: 2 }), { collection: 'classes', records: 5, alreadyThisDistrict: 1, anotherDistrict: 1, none: 3 });
+  assert.deepEqual(await countCollection({ db, collection: 'classes', district: CURRENT, pageSize: 2 }), { collection: 'classes', records: 5, alreadyThisDistrict: 1, anotherDistrict: 1, none: 3, emptyDistrict: 0, notText: 0, named: { 'north-district': 1 } });
   assert.deepEqual([...new Set(db.calls.map((call) => call.op))], ['query'], 'reads only: pages of the collection');
   await refused(school(), { confirmWrites: false }, /--i-understand-this-writes/);
   // A run missing a typed confirmation does not even read the database.
@@ -253,6 +253,29 @@ test('B5: a record already of this district is counted and left; one of another 
   assert.deepEqual(mixed.dump()['classes/c-03'], before['classes/c-03'], 'another district\'s record is untouched');
   assert.deepEqual([mixed.dump()['classes/c-04'], mixed.dump()['classes/c-05']], [before['classes/c-04'], before['classes/c-05']], 'nothing after it is written');
   assert.match(fs.readFileSync(path.join(outDir, BACKFILL_REPORT_TEXT_FILE), 'utf8'), /STOPPED\*\* at `classes\/c-03`/);
+});
+
+test('B5: a district field that is null or an empty text is no district: counted as none, stamped, and the run goes on; one that is no text stops it', async () => {
+  for (const empty of [null, '']) {
+    const db = school();
+    db.put('classes/c-02', { name: 'Period 2', [DISTRICT_FIELD]: empty });
+    // eslint-disable-next-line no-await-in-loop
+    const counts = await countCollection({ db, collection: 'classes', district: CURRENT });
+    assert.deepEqual([counts.none, counts.emptyDistrict, counts.anotherDistrict, counts.notText], [5, 1, 0, 0], JSON.stringify(empty));
+    const outDir = newDirectory();
+    // eslint-disable-next-line no-await-in-loop
+    const report = await run(db, { batchSize: 2, outDir });
+    assert.deepEqual([report.outcome, report.counters.stamped, report.counters.seen], ['complete', 5, 5], JSON.stringify(empty));
+    assert.deepEqual(db.dump()['classes/c-02'], { name: 'Period 2', [DISTRICT_FIELD]: CURRENT });
+    const listed = fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+    assert.equal(listed.filter((entry) => entry.path === 'classes/c-02').length, 2, 'its intent and its stamp are both on the list the undo reads');
+  }
+  const odd = school();
+  odd.put('classes/c-02', { name: 'Period 2', [DISTRICT_FIELD]: 42 });
+  odd.put('classes/c-03', { name: 'Period 3', [DISTRICT_FIELD]: 'north-district' });
+  const counts = await countCollection({ db: odd, collection: 'classes', district: CURRENT });
+  assert.deepEqual([counts.none, counts.emptyDistrict, counts.anotherDistrict, counts.notText], [3, 0, 2, 1]);
+  assert.deepEqual([(await run(odd)).outcome, odd.dump()['classes/c-02'][DISTRICT_FIELD]], ['stopped', 42]);
 });
 
 test('B6: each write is conditional on the record as read; changed is read again once, deleted is gone', async () => {
@@ -625,7 +648,7 @@ test('--count on assignments tallies the legacy ones the answer-key shadow\'s sh
   db.calls = [];
   const counts = await countCollection({ db, collection: 'assignments', district: CURRENT });
   // a-01 and a-02 (title only), a-03 and a-04 are legacy; a-05 is a version-5 assignment with sections.
-  assert.deepEqual(counts, { collection: 'assignments', records: 5, alreadyThisDistrict: 0, anotherDistrict: 0, none: 5, legacyAssignments: 4 });
+  assert.deepEqual(counts, { collection: 'assignments', records: 5, alreadyThisDistrict: 0, anotherDistrict: 0, none: 5, emptyDistrict: 0, notText: 0, named: {}, legacyAssignments: 4 });
   assert.deepEqual([...new Set(db.calls.map((call) => call.op))], ['query'], 'still reads only');
   assert.equal(Object.hasOwn(await countCollection({ db, collection: 'classes', district: CURRENT }), 'legacyAssignments'), false, 'only for assignments');
   assert.match(backfillPlan().find((entry) => entry.collection === 'assignments').note, /legacy \(not version-5\) assignment[\s\S]*--count tallies them/);

@@ -25,6 +25,8 @@ import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -93,8 +95,9 @@ await Promise.all(bank.map((item) => {
     ...item, id, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, SUITE_ALIGNMENT_KEY],
   });
 }));
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '2', name: 'Hardening Period 2' });
-await db.collection('classes').doc(OTHER_CLASS_ID).set({ teacherOfRecord: 'someone-else@example.com', status: 'active', course: 'algebra1', period: '5', name: 'Elsewhere Period 5' });
+// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '2', name: 'Hardening Period 2' });
+await db.collection('classes').doc(OTHER_CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: 'someone-else@example.com', status: 'active', course: 'algebra1', period: '5', name: 'Elsewhere Period 5' });
 const FIRST = ['Ana', 'Ben', 'Cara', 'Dev', 'Eli', 'Fay', 'Gus', 'Hana', 'Ivy', 'Jon', 'Kai', 'Lia'];
 for (const [index, studentId] of STUDENTS.entries()) {
   // eslint-disable-next-line no-await-in-loop

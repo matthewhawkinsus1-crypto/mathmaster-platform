@@ -43,6 +43,8 @@ import {
 import {
   admin, db, fns, readRecord, readSession, studentRequest, teacherRequest, TEACHER_EMAIL,
 } from '../testCycleCertificationHarness.mjs';
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 const { createRequire } = await import('node:module');
 const require = createRequire(import.meta.url);
@@ -128,6 +130,8 @@ before(async () => {
   }));
   await Promise.all([[PRACTICE_CLASS, 'Period 2'], [COURSE_CLASS, 'Period 3'], [HOLD_CLASS, 'Period 4']].map(([classId, period]) => (
     db.collection('classes').doc(classId).set({
+      // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+      [DISTRICT_FIELD]: resolveDistrictProfile().id,
       name: `Auto-finalize ${period}`, course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord: TEACHER_EMAIL, status: 'active',
     })
   )));

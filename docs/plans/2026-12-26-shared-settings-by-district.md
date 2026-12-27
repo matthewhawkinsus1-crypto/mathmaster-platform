@@ -6,17 +6,17 @@
 
 ## The safe order
 
-Each step waits for the one before it. Nothing here is on today except the server's dual write.
+Each step waits for the one before it. On `main` nothing here is on except the server's dual write; release R2 is step 1.
 
-1. **Sign-ins carry their district:** `issueDistrictClaim` on, the existing accounts labelled (readiness line 6).
+1. **Release R2, then the labels.** `issueDistrictClaim` and `requestDistrictFromAccount` on: each sign-in is given its district, and the server works for the district of whoever asks. Then the existing accounts are labelled (readiness line 6).
 2. **R3 released** (`BROWSER_CARRIES_DISTRICT`): the screens know whose district the person is.
 3. **The rules released, with their switch still off.** They open a district's own copy to its own people. This must be before step 4: a save of both is refused whole where one half is refused.
 4. **`OWN_SETTINGS` to `saveBoth`, released.** The first district reads the shared documents as today and saves both. Wait a full school day, so that no page opened before the release is still saving the shared one alone.
 5. **The one-time copy** (`scripts/copy-district-settings.mjs`): it copies, then compares. It must say "Nothing differs", then again the next day. Readiness line 4 then says READY.
 6. **`OWN_SETTINGS` to `readOwn`, and `readDistrictSettings` on, released together.** The screens and the server read the first district's own copy. Both documents are still saved, so turning either back loses nothing. Compare again after this step and once more just before step 8, "Nothing differs" both times: until the rules' switch is on, a teacher whose sign-in carries no district still saves the shared document alone, and the others would not see that save.
-7. **R4 released** (`QUERIES_ASK_BY_DISTRICT`), after the backfill says every record carries a district and the indexes are built.
-8. **The rules' switch on**, naming the district the shared documents belong to (`scripts/set-district-rules-flag.mjs`).
-9. **`requestDistrictFromAccount`, `claimRequired` and `knownDistrictsFromRecords` on:** the server works for the district of whoever asks.
+7. **R4 released** (`QUERIES_ASK_BY_DISTRICT`), after the backfill says every record carries a district and the indexes are built. An empty label counts as none.
+8. **The rules' switch on**, naming the district the shared documents belong to (`scripts/set-district-rules-flag.mjs`). It waits for readiness line 3, and that line stays NOT READY while a second district is suspended or ended and has records. So the switch goes on **before any demo record is written**: a demo that is written and then ended would hold it back.
+9. **`claimRequired`, then `knownDistrictsFromRecords`, on.** From the second one a class with no district, or a student in no class, is refused: readiness lines 3, 12 and 19 say READY first.
 10. **The demo's record, then its own seven documents, then its people's first sign-in.** Never its record before step 8. With no documents of its own it shows the built-in ones.
 
 ## What the rule does
@@ -36,6 +36,17 @@ Seven documents at `settings/{name}` are one district's: `classSchedule`, `gradi
 - **A district's own copy, `districts/{id}/settings/{name}`, is its own people's** (27 December, `tests/rules/districtOwnSettings.test.mjs`): the seven names only, read one at a time by whoever is signed in with that district, saved by its teachers, the same people as for the shared ones. Refused to every other district and to a sign-in with no district. It does not ask the switch, so turning the switch back does not take it from screens that read it. `policy` and the `status` documents stay the server's.
 
 Held by `tests/rules/sharedSettingsByDistrict.test.mjs` and the two isolation tables: with the switch on, 39 cells of `settings` move, every one a district B cell from allowed to refused. Today's table has no difference.
+
+## A class with no district, or an empty one
+
+R2's rule: while one district is known, such a class is that district's. Checked here, with R2 joined (27 December):
+
+- **Its people sign in with the first district,** so they read the first district's settings: the shared documents, or its own copy in `readOwn`. A teacher saves both, as any other teacher of the district.
+- **The server** gives a record with no district, `null` or an empty text the first district's settings.
+- **The rules, switch absent or off:** nobody who reads or saves today is refused. A record with no label is decided as one with it. An empty text is now read as no label too: before, once the screens send their district (R3), a whole save over such a record would have been refused.
+- **The rules, switch on:** such a record is closed to everybody. That is why the switch waits for readiness line 3, which counts both.
+
+Held by `tests/rules/districtEmptyLabel.test.mjs`, `tests/rules/districtUnlabelledRecords.test.mjs` and `tests/platform/sharedSettingsStep3.test.mjs`.
 
 ## Which screens read them
 
@@ -97,7 +108,7 @@ Held by `tests/platform/ownSettings.test.mjs`, `tests/rules/ownSettingsThroughRu
 The teacher settings lane (`claude/lane-teacher-settings-step-1`) makes the server save `classPacing`, `weeklyPathGoals` and `skillOverrides`, one class at a time. Agreed between the two lanes, 27 December:
 
 - **Where the server saves is decided in one place,** `sharedSettingsDocs`: for the first district the shared document and its own copy, each changed from what it holds, both or neither; for any other district its own copy alone. The screens still read as the table above says, and still save the other four themselves.
-- **This branch merges first,** and theirs is cut again on it. The two switches may go on in either order, and `OWN_CLASS_CHOICES` is best on before a second district's first sign-in. `dualWriteDistrictSettings` stays on throughout. `readDistrictSettings` and `requestDistrictFromAccount` are on before that first sign-in (steps 6 and 9): the server treats another district's copy as its only place only while it reads the copies.
+- **This branch merges first,** and theirs is cut again on it. The two switches may go on in either order, and `OWN_CLASS_CHOICES` is best on before a second district's first sign-in. `dualWriteDistrictSettings` stays on throughout. `readDistrictSettings` and `requestDistrictFromAccount` are on before that first sign-in (steps 6 and 1): the server treats another district's copy as its only place only while it reads the copies.
 - **Their part of the rules goes last,** once no open page is older than their switch, and is cut on these rules. Reading keeps all seven names; a teacher's browser may then save only the other four, in both places.
 
 ### The words when a read fails

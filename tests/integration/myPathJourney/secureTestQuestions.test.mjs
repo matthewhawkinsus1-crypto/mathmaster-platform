@@ -16,6 +16,8 @@ import { TEST_ON_HOLD } from '../../../functions/shared/heldSecureQuestions.mjs'
 import { certAssessmentPolicy, certAssignment } from '../../fixtures/testCycleCertificationFixture.mjs';
 import { publishedSecureFiles, withNewNumbers } from '../support/testGivenBeforeTheHold.mjs';
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { compilePathRecordForStorage } = require(path.join(repo, 'functions/lib/pathFirestoreShape.js'));
@@ -69,7 +71,8 @@ const oldOnesInTheBank = async () => {
 
 /** The Test is published and given to a class, and a student starts it. */
 const aStudentStarts = async () => {
-  await db.collection('classes').doc(CLASS_ID).set({ name: 'Closed', course: 'algebra1', courseLevel: 'standard', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Closed', course: 'algebra1', courseLevel: 'standard', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active' });
   await db.collection('grades').doc(STUDENT).set({
     displayName: STUDENT, classId: CLASS_ID, classPeriod: 'Period 3', assignedTeacherEmail: TEACHER, status: 'active',
     gradesByAssignment: { [ASSIGNMENT]: { 0: { status: 'correct' }, 1: { status: 'correct' } } },
@@ -179,7 +182,7 @@ for (const [where, put, bank, closed] of [
 test('My Math Path and Live Challenge never see the closed collection', async () => {
   await importing(fresh);
   const skill = published[0].alignmentKeys[0];
-  await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '2', name: 'Closed' });
+  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '2', name: 'Closed' });
   await db.collection('grades').doc(STUDENT).set({ studentId: STUDENT, assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '2' });
   const game = await fns.createLiveChallenge.run(asTeacher({ classId: CLASS_ID, roundCount: 1, roundSeconds: 60, questionIds: [ids[0]] })).then(() => null, (error) => error);
   assert.match(String(game?.message), /needs at least 3 usable questions/);

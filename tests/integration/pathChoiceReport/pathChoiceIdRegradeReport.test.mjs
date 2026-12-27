@@ -61,6 +61,7 @@ const db = admin.firestore();
 const { FieldValue } = admin.firestore;
 
 const { runPathChoiceIdRegradeReport } = await import('../../../scripts/report-path-choice-id-regrade.mjs');
+const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
 const { PATH_CHOICE_ID_BASIS, PATH_CHOICE_ID_CLASS, preFixServedChoiceIds } = await import('../../../scripts/lib/pathChoiceIdRegradePlan.mjs');
 
 const CLASS_ID = 'path-choice-report-class';
@@ -116,6 +117,11 @@ const seedSession = async ({ studentId, sessionId, item }) => {
   await db.recursiveDelete(db.collection('grades').doc(studentId)).catch(() => {});
   const prior = await db.collection('pathSubmissions').where('sessionId', '==', sessionId).get();
   await Promise.all(prior.docs.map((entry) => entry.ref.delete()));
+  // The student's class, carrying its district as the backfill stamps every class before R2 (readiness line 3):
+  // with R2 on, a student's district is their class's (functions/lib/districtRequest.js studentRecordFromClass).
+  await db.collection('classes').doc(CLASS_ID).set({
+    name: 'Path choice report — Period 2', period: '2', teacherOfRecord: 'choice-report@example.com', status: 'active', district: CURRENT_DISTRICT_ID,
+  });
   await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: '2', assignedTeacherEmail: 'choice-report@example.com' });
   const now = Date.now();
   await db.collection('pathSessions').doc(sessionId).set({
