@@ -2651,9 +2651,11 @@ function App() {
     if (!studentMayRecordSupport(user.profile, supportId)) return;
     const revisionId = profileRevisionId || user.profile?.supportRevisionId || 'legacy-unversioned';
     const deterministic = eventType !== 'used';
+    // The student first, here and in launchKey: App stays mounted when one signs out and the
+    // next signs in, and a profile from before versioning has no revision to tell them apart.
     const key = deterministic
-      ? `${activeAssignmentId}|${revisionId}|${supportId}|${eventType}|${variant || ''}`
-      : usedRecordKey({ assignmentId: activeAssignmentId, questionIndex, supportId });
+      ? `${user.id}|${activeAssignmentId}|${revisionId}|${supportId}|${eventType}|${variant || ''}`
+      : `${user.id}|${usedRecordKey({ assignmentId: activeAssignmentId, questionIndex, supportId })}`;
     if (supportEvidenceSeenRef.current.has(key)) return;
     supportEvidenceSeenRef.current.add(key);
     saveStudentSupportEvidence({
@@ -2681,7 +2683,7 @@ function App() {
   const launchedSupportKeyRef = useRef('');
   useEffect(() => {
     if (!isStudentAssignment || !activeAssignmentData || isPracticeMode) return;
-    const launchKey = `${activeAssignmentId}|${user?.profile?.supportRevisionId || 'legacy'}`;
+    const launchKey = `${user.id}|${activeAssignmentId}|${user?.profile?.supportRevisionId || 'legacy'}`;
     if (launchedSupportKeyRef.current === launchKey) return;
     launchedSupportKeyRef.current = launchKey;
     // What this student actually received: their own required items, and the
@@ -2703,7 +2705,7 @@ function App() {
     const roles = presentedQuestions.map((question) => resolveQuestionActivityRole({ question, assignment: activeAssignmentData }));
     launchSupportRecords({ profile: user.profile, assignment: activeAssignmentData, roles, questions: presentedQuestions, workload: accommodation })
       .records.forEach((record) => recordStudentSupportEvidence(record));
-  }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.id, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
   // The bell schedule's time-zone arithmetic, once per tick of the clock.
   const activeDOLState = useMemo(() => getDOLState({ assignment: activeAssignmentData, schedule: classSchedule, classId: user?.classId || null, classPeriod: user?.classPeriod, nowValue: now }), [activeAssignmentData, classSchedule, user?.classId, user?.classPeriod, now]);
   const activeQuestionRole = resolveQuestionActivityRole({
