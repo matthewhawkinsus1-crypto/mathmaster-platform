@@ -354,7 +354,7 @@ export default function StudentRewardsCenter({
         {wallet.excusedAssignments.length > 0 && (
           <section aria-labelledby="excused-heading" className="rw-card">
             <h2 id="excused-heading">Practice excused</h2>
-            <p className="rw-muted">You used a Practice Pass on these.{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? ' Their Practice is marked Excused.' : ' In MathMaster their Practice is marked Excused. In TEAMS it counts as 100 where your class sends that Practice.'}</p>
+            <p className="rw-muted">{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? 'You used a Practice Pass on these. Their Practice is marked Excused.' : 'You used a Practice Pass on these. In MathMaster their Practice is marked Excused. In TEAMS it counts as 100 where your class sends that Practice.'}</p>
             <ul className="rw-list">
               {wallet.excusedAssignments.map((redemption) => (
                 <li key={redemption.redemptionId} className="rw-row">

@@ -28,6 +28,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const ONE = CURRENT_DISTRICT_ID;
 const DEMO = 'mathmaster-demo';
 const KID = '900000001';
+const NEW_KID = '900000002';
 const DEMO_TEACHER = 'one@demo.example.org';
 /** The systems and tools the demo does not have, as the screens name them. */
 const NOT_IN_THE_DEMO = /\bTEAMS\b|Frontline|SchoolStatus|Google Classroom|Discipline Tracker/;
@@ -64,6 +65,12 @@ try {
   });
   await put(`studentAliases/${KID}`, { key: KID, studentId: KID, district: DEMO });
   await db.doc(`studentCredentials/${KID}`).set({ district: DEMO }, { merge: true });
+  // One more made-up student, who has never signed in.
+  await put(`grades/${NEW_KID}`, {
+    firstName: 'Marlow', lastName: 'Fairlane', displayName: 'Marlow Fairlane', sisStudentId: NEW_KID, status: 'active', classId: 'demo-class',
+    classPeriod: fixture['classes/c-alg2-p3'].period, assignedTeacherEmail: DEMO_TEACHER, profile: {}, gradesByAssignment: {}, district: DEMO,
+  });
+  await put(`studentAliases/${NEW_KID}`, { key: NEW_KID, studentId: NEW_KID, district: DEMO });
   await put('assignments/demo-lesson', {
     ...fixture['assignments/a-today'], id: 'demo-lesson', title: 'Demo lesson: lines', assignedClassIds: ['demo-class'], createdBy: DEMO_TEACHER, teacherEmail: DEMO_TEACHER, district: DEMO,
     gradingPeriod: { ...fixture['assignments/a-today'].gradingPeriod, id: 'marking-period-4', label: 'Marking Period 4' },
@@ -211,6 +218,28 @@ try {
       check(Object.keys(demos).every((name) => name === 'classSchedule' || demos[name] === after[name]), 'and nothing else of the demo\'s settings moves');
       assert.deepEqual(await settingsOf('settings'), ones, 'district one\'s settings moved');
       check(true, 'district one\'s settings do not move');
+    }
+    /* The guide's steps for a visitor who wants to be a student: a class code from the teacher's screen, then the sign-in page. */
+    if (who === 'demo') {
+      await page.goto(`${school.origin}/teacher/access`, { timeout: 180_000 });
+      await page.getByRole('button', { name: 'Create code' }).first().click({ timeout: 60_000 });
+      const said = page.getByText(/join code is now/).first();
+      await said.waitFor({ timeout: 30_000 });
+      const code = /join code is now (\w+)/.exec(await said.innerText())?.[1];
+      await page.getByText(NEW_KID).first().waitFor({ timeout: 30_000 }).then(() => check(true, 'the Accounts screen shows the made-up student and their ID'), () => check(false, 'the Accounts screen shows the made-up student and their ID'));
+      await shot(page, 'demo-teacher-accounts');
+      const visitor = await newSchoolPage(browser);
+      await visitor.page.goto(`${school.origin}/`, { timeout: 180_000 });
+      await visitor.page.getByText('First time here?').first().click({ timeout: 60_000 });
+      await visitor.page.getByLabel('Student ID').first().fill(NEW_KID);
+      await visitor.page.getByLabel('Class code').first().fill(code);
+      await visitor.page.locator('input.mm-login__pin').nth(0).fill('4826');
+      await visitor.page.locator('input.mm-login__pin').nth(1).fill('4826');
+      await visitor.page.locator('.mm-login__submit').first().click();
+      const inside = await visitor.page.getByText('Demo lesson: lines').first().waitFor({ timeout: 120_000 }).then(() => true, () => false);
+      check(inside, 'a visitor signs in as a made-up student with the code from the teacher\'s screen', inside ? '' : (await visitor.page.locator('body').innerText()).slice(0, 200));
+      await shot(visitor.page, 'demo-visitor-as-student');
+      await visitor.context.close();
     }
     /* What the menu does not open: writing to a family, a lesson's own menu, its editor and its check before publishing. */
     if (who === 'demo') {

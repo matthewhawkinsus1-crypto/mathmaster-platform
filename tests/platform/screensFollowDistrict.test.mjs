@@ -208,7 +208,7 @@ test('no word of a Practice Pass, a grade or a week names a tool the district do
 test('the screens that draw those words read them when they are drawn', () => {
   const center = read('src/components/student/rewards/StudentRewardsCenter.jsx');
   assert.equal(center.match(/\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ \? inDistrictWords\(PRACTICE_PASS\) : PRACTICE_PASS\)\.student/g)?.length, 2);
-  assert.match(center, /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook\(\) \? ' Their Practice is marked Excused\.'/);
+  assert.match(center, /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook\(\) \? 'You used a Practice Pass on these\. Their Practice is marked Excused\.'/);
   assert.match(read('src/components/student/rewards/UsePracticePassDialog.jsx'), /inDistrictWords\(PRACTICE_PASS\) : PRACTICE_PASS\)\.studentDescription/);
   assert.match(read('src/components/student/MyMathPathProgress.jsx'), /!\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\)\) && weekly\.rows\.some/);
   assert.match(read('src/components/student/MyMathPathApp.jsx'), /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? 'The student sees their past weekly goals and grades here\.'/);
