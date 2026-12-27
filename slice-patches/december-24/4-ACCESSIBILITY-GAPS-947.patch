@@ -1,4 +1,4 @@
-From 596b70d299636352d46ab03c690f9c6d419448dd Mon Sep 17 00:00:00 2001
+From 1beced8cbddcfbd5c9ba9c164ca14b5b9cd6adcd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 10:48:43 +0000
 Subject: [PATCH] Lesson notes in a PDF can be read by a screen reader, and
@@ -42,6 +42,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  tests/browser/accessibilityLessonNotesPdf.mjs |  68 +++++
  tests/browser/accessibilityReportGaps.mjs     | 106 ++++++++
  tests/browser/studentShellLargeText.mjs       |   3 +-
+ .../combineSameNumberJourneys.mjs             |   2 +-
  .../browser/teacherWorkflow/fakeFunctions.js  |   3 +
  .../teacherWorkflow/staarModeJourneys.mjs     |   2 +
  ...ccessibilityCertificationContract.test.mjs |  19 +-
@@ -49,7 +50,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
  tests/platform/marksStopBlinking.test.mjs     |  27 ++
  tests/platform/taggedPdf.test.mjs             |  45 ++++
  .../toolWordsNameNoColourAlone.test.mjs       |  27 ++
- 41 files changed, 800 insertions(+), 107 deletions(-)
+ 42 files changed, 801 insertions(+), 108 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/accessibility-lesson-notes-pdf.md
  create mode 100644 docs/plans/switch-ledger/notes/accessibility-report-gaps.md
  create mode 100644 docs/plans/switch-ledger/src/platform/resources/lessonNotesPdf.js.json
@@ -1249,6 +1250,19 @@ index 250ce9db0..475ab72f4 100644
    ...SCREENS,
    // A Graph Feature Rush round and a Graph the Line round, opened as the live-challenge screen opens, on the school's
    // clock (accessibilityCertification.mjs LIVE_CHALLENGE_ROUND_SCREENS, which the forced-colours walk reads too).
+diff --git a/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
+index 7ec6fd66d..6a78746e1 100644
+--- a/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
++++ b/tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
+@@ -47,7 +47,7 @@ for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]
+   await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
+   await page.getByRole('heading', { name: 'MathMaster Administration' }).waitFor({ timeout: 60000 });
+   await page.getByRole('button', { name: 'Accounts & sign-in' }).or(page.getByRole('tab', { name: 'Accounts & sign-in' })).first().click();
+-  const button = page.getByRole('button', { name: /^Combine .* with another account$/ }).first();
++  const button = page.getByRole('button', { name: /^Combine with another account: ./ }).first();
+   await button.waitFor({ timeout: 60000 });
+   await button.click();
+   const dialog = page.getByRole('dialog');
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
 index 887ed83f5..4609e7d62 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js

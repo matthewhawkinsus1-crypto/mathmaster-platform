@@ -300,7 +300,7 @@ Nothing yet. Q531 and Q532 are on main (#1014, Q558).
 
 ## Claim, 27 December 2026 (main `7205e19b49f0`)
 
-The approved work of #970, #971, #972, #947 and #987, cut again, as the integrator asked. Built; `slice-patches/december-24/README.md` has the numbers. The long checks are running; audit six reads it after them.
+The approved work of #970, #971, #972, #947 and #987, cut again, as the integrator asked. Built; `slice-patches/december-24/README.md` has the numbers. The long checks are done but for one nightly step; with audit six since 27 December.
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
