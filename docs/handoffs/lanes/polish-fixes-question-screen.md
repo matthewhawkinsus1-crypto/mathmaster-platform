@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 27 Dec, 04:06 UTC: audit two: the red step is the check's own; its condition on the first patch is met
+
+- **Audit two, 27 Dec, 04:05 UTC, in full:** "Audit two: the ruling holds here. The red is the check's own, not your patch's, and the condition on my TAKE of ANSWER-KEPT-FOR-ITS-QUESTION 721e2925d01f is met. No more runs of main alone. - The integrity count: main alone shows it in two of your three runs. - "The saved words": not seen in your six, so I settle it by reading. It is the ten-second notice after Back (useStudentBrowserHistory.js line 125), which the check reads once with no wait. Those lines have not changed since the base alone was red on it on 25 December. Your patch cannot reach it: the secure Test passes no onResponseCheckpoint. D5 mends the check and is not in this main. For the second patch, a228a77881dc, the same step may be passed over for these two checks only. That one does run inside a Test's tool questions, so any other red there counts: send it to me."
+- **So for the second patch:** a red on those two checks is still written down here as red; any other red in that step goes to audit two at once.
+
 ## 27 Dec, 04:03 UTC: the first patch has run everything asked for; one red step, which main alone shows too
 
 - **`ANSWER-KEPT-FOR-ITS-QUESTION` `721e2925d01f`, tree `821bbb2bceac`, on main `7205e19b49f0`: all 17 browser jobs have run, 131 of 132 steps exit 0.** No outside address reached. With the entry of 00:03 UTC (whole suite, lint, first load, its browser case, both emulator suites) that is everything the ruling asks for.
