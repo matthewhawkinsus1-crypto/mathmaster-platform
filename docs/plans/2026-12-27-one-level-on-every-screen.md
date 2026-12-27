@@ -99,7 +99,9 @@ The long stop that is left is the page reading the records, and it is there with
 - **Nobody is counted twice.** I went Students, Home, Students, Analytics, Weekly Path, Home, Analytics: 165 students were counted on the first opening and none after it. Only a student whose record holds something else, or a lesson they have answers in, is counted again.
 - **The student who answers, and the one who is opened, are counted at once.**
 - **The limit is one student.** Counting one student with 60 lessons takes about 20 ms here, and that piece is not cut up further. A slow Chromebook will take longer over each.
-- **For the owner: two new wordings,** "Counting…" and "Counting this work: 40 of 165 students so far."
+- **An answer does not send a screen back to "Counting".** Audit eight found that it did on a slow computer. Until a newer count is ready, a student's last level stands, so the one who answered can show the level from before that answer for a moment. With the computer slowed six times and 240 students, three answers on each screen: nobody on Students read "Counting" again and Analytics stayed. Without the fix, up to 227 did and Analytics went away each time.
+- **A record that cannot be counted holds up nobody.** That student reads "Could not be counted" and everyone after is counted. The screens that add everyone up put that student with those who have not enough work yet.
+- **For the owner: new wordings,** "Counting…" and "Counting this work: 40 of 165 students so far." (Q632), and now "Could not be counted" and "This student's lessons could not be counted."
 
 **2. "To review" makes its groups from the same levels.** Quillfen, Algebra I Period 2: 4 students "Below Level" on Students, and To review now says "Course-access support, 4 students". It said that no pattern was large enough.
 
@@ -133,7 +135,8 @@ Apply in this order on the fourth set's tree `88e52fb3442d`:
 | `REVIEW-AT-COURSE-LEVEL.patch` (Q619) | `bad27d71802d` | `8fb0a44f0885` |
 | `WEEKLY-PLANNER-FROM-TEACHER-KIT.patch` (Q618) | `d8f6d992a414` | `5c4e1589fea2` |
 | The [five small patches](2026-12-27-administrator-small-patches.md) | `644489e3df95` | |
-| `LEVELS-FILL-IN.patch` | **`1a41ea93fbbb`** | `887c08d78694` |
+| `LEVELS-FILL-IN.patch` | `c92780f6e78f` | `0ab5e16d8589` |
+| `REVIEW-NEVER-REPEATS-A-SKILL-TEST.patch` (a test only, for Q613) | **`439a15e1a474`** | `d48a0dfb4ee1` |
 
 `WEEKLY-PLANNER-FROM-TEACHER-KIT` can also go second, straight after `TEACHER-RECORDS-READ-ONCE`; the last tree is the same. Without Q613 and Q619, the last small patch and `LEVELS-FILL-IN` refuse (their ledger rows sit beside Q613's), and I would cut them again.
 
@@ -257,8 +260,8 @@ Compressed, with the switch off, against the fourth set alone. With every patch 
 
 ## Checks
 
-- New tests: 1 for the records, 2 for the planner, 14 for `EV-2`, 7 for the rule, 14 for Q613 and Q619, 7 for the levels filling in. The switch ledger is complete after every patch.
+- New tests: 1 for the records, 2 for the planner, 14 for `EV-2`, 7 for the rule, 15 for Q613 and Q619, 10 for the levels filling in. The switch ledger is complete after every patch.
 - **Every fault audit eight planted that no test caught** now has a test: the course left out of what a count is kept under, the release's refusal taken out, the explainer's level, and the planner's three.
 - **Full platform run on all patches but `LEVELS-FILL-IN`:** 25,008 tests, 25,006 pass, 2 skipped, none fail. One line of one note has changed since.
-- **Still to run:** the full platform run on the tree with `LEVELS-FILL-IN`.
+- **Going now:** the full platform run on the last tree, `439a15e1a474`. Its result will replace this line.
 - **Emulator suites:** the stored-copy journey (a teacher signs in, opens Grades and signs out), the real-rules lesson journey and the My Math Path journey pass on the first set (built on main). The first and third also pass on every patch together. The other emulator suites do not touch these files and were not run.

@@ -1,4 +1,4 @@
-From 70008fce1bfb0c804bd7f788d86b5d3dbf8a6b81 Mon Sep 17 00:00:00 2001
+From b7a94092ee6880f0f3bf41d12e325451076d3c8b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 09:59:50 +0000
 Subject: [PATCH] The levels fill in, a few students at a time (behind
@@ -6,7 +6,7 @@ Subject: [PATCH] The levels fill in, a few students at a time (behind
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
 ---
- .../switch-ledger/notes/levels-fill-in.md     |  16 ++
+ .../switch-ledger/notes/levels-fill-in.md     |  22 ++
  .../src/TexasStandardsDashboard.jsx.json      |   7 +-
  .../src/app/teacher/TeacherWorkspace.jsx.json |   4 +-
  .../src/app/teacher/levelsShown.js.json       |   2 +-
@@ -17,20 +17,22 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
  .../src/platform/mastery/inSlices.js.json     |   3 +
  .../mastery/lessonEvidenceProfiles.js.json    |   2 +-
  .../src/platform/mastery/useFilledIn.js.json  |   3 +
+ .../teacher/instructionalGroups.js.json       |   2 +-
  src/TexasStandardsDashboard.jsx               |  14 +-
  src/app/teacher/TeacherWorkspace.jsx          |   5 +-
  src/app/teacher/levelsShown.js                |  10 +-
  src/app/teacher/teacherLevels.js              |  15 +-
- src/components/teacher/StudentsRoster.jsx     |  23 ++-
+ src/components/teacher/StudentsRoster.jsx     |  23 +-
  src/components/teacher/next/ToReview.jsx      |   5 +-
- src/platform/mastery/countingLevels.js        |  32 ++++
- src/platform/mastery/inSlices.js              |  66 ++++++++
- .../mastery/lessonEvidenceProfiles.js         |  54 ++++--
- src/platform/mastery/useFilledIn.js           |  21 +++
- tests/platform/lessonWorkOneLevel.test.mjs    |   9 +-
+ src/platform/mastery/countingLevels.js        |  42 ++++
+ src/platform/mastery/inSlices.js              |  67 ++++++
+ .../mastery/lessonEvidenceProfiles.js         |  80 ++++++-
+ src/platform/mastery/useFilledIn.js           |  21 ++
+ src/platform/teacher/instructionalGroups.js   |   2 +-
+ tests/platform/lessonWorkOneLevel.test.mjs    |  16 +-
  tests/platform/lessonWorkScreens.test.mjs     |  12 +-
- tests/platform/levelsFillIn.test.mjs          | 155 ++++++++++++++++++
- 24 files changed, 432 insertions(+), 53 deletions(-)
+ tests/platform/levelsFillIn.test.mjs          | 219 ++++++++++++++++++
+ 26 files changed, 545 insertions(+), 58 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/levels-fill-in.md
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/countingLevels.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/inSlices.js.json
@@ -42,10 +44,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
 
 diff --git a/docs/plans/switch-ledger/notes/levels-fill-in.md b/docs/plans/switch-ledger/notes/levels-fill-in.md
 new file mode 100644
-index 000000000..e4ae413eb
+index 000000000..ec264772d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/levels-fill-in.md
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,22 @@
 +# The levels fill in, a few students at a time (with LESSON_WORK_ON_TEACHER_SCREENS, off)
 +
 +With the switch on, Students and Analytics counted everyone as they first opened, and with 165 students of up to 60 lessons
@@ -59,7 +61,13 @@ index 000000000..e4ae413eb
 +- **One student is counted at once:** the one who answered, and the one who is opened.
 +- **Counted once:** going Home and back, or from one class to all, counts nobody again. Only a student whose record, or a
 +  lesson they have answers in, holds something else is counted.
-+- **The words** "Counting…" and "Counting this work: 40 of 165 students so far." are new, and the owner has not seen them.
++- **After an answer** every record is handed over again, and looking through them takes a slow computer more than one turn.
++  Until then a student's last level stands, so no screen in use goes back to "Counting…". The student who answered can show
++  the level from before that answer for a moment.
++- **A record that cannot be counted** reads "Could not be counted", and everyone after it is still counted. The screens that
++  add everyone up put that student with those who have not enough work yet.
++- **The words** "Counting…", "Counting this work: 40 of 165 students so far.", "Could not be counted" and "This student's
++  lessons could not be counted." are new. The first two are before the owner (Q632); the last two the owner has not seen.
 +- Demand & Complexity uses the workspace's levels. It counted the class again, all as Algebra I.
 +- **With the switch off** nothing is different.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
@@ -234,30 +242,30 @@ index 4a967586b..7bfd13962 100644
  {"key":"e6df722ef502770a","at":"+12,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. To review lists Recoveries held for the teacher"},
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/countingLevels.js.json b/docs/plans/switch-ledger/src/platform/mastery/countingLevels.js.json
 new file mode 100644
-index 000000000..686c7afd5
+index 000000000..4df6582c9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/mastery/countingLevels.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"acf8ddfdca917d07","at":"+1,32 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: the levels fill in a few students at a time, so the page never stands still (notes/levels-fill-in.md)"}
++{"key":"8dbb458a3cd548dd","at":"+1,42 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: the levels fill in a few students at a time, so the page never stands still (notes/levels-fill-in.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/inSlices.js.json b/docs/plans/switch-ledger/src/platform/mastery/inSlices.js.json
 new file mode 100644
-index 000000000..f3d6cbe44
+index 000000000..956520731
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/mastery/inSlices.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c780cf337fd70480","at":"+1,66 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: the levels fill in a few students at a time, so the page never stands still (notes/levels-fill-in.md)"}
++{"key":"41ea906ff948574d","at":"+1,67 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: the levels fill in a few students at a time, so the page never stands still (notes/levels-fill-in.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
-index 9914564ca..a6c3e7a4a 100644
+index 9914564ca..98c32b63a 100644
 --- a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 +++ b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"6ca244027fa9145a","at":"+1,106 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: Above Level only when course-level work holds too (Q605, yes; notes/above-level-needs-course-level.md)"}
-+{"key":"31abda115bdbf273","at":"+1,140 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: the levels fill in a few students at a time, so the page never stands still (notes/levels-fill-in.md)"}
++{"key":"d587274636d30c96","at":"+1,164 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: the levels fill in a few students at a time, so the page never stands still (notes/levels-fill-in.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/useFilledIn.js.json b/docs/plans/switch-ledger/src/platform/mastery/useFilledIn.js.json
 new file mode 100644
@@ -268,6 +276,17 @@ index 000000000..3e7984ab9
 +[
 +{"key":"5a4187010d8d95c5","at":"+1,21 (added)","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: the levels fill in a few students at a time, so the page never stands still (notes/levels-fill-in.md)"}
 +]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
+index 4ac687c21..18b1d1d83 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
+@@ -2,5 +2,5 @@
+ {"key":"2ba40b326b2c40af","at":"+138,2","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: Above Level only when course-level work holds too (Q605, yes; notes/above-level-needs-course-level.md)"},
+ {"key":"a73b1538f1b9993c","at":"+52","box":"a","what":"\"Establishing Baseline\" reads \"Not enough work yet\", words for the owner's yes (notes/not-enough-work-yet-words.md)"},
+ {"key":"a817fa541ca88294","at":"+1","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"},
+-{"key":"e3cb1117880a46bf","at":"+89,2","box":"b","what":"for the owner, off: one level on every teacher screen, and why a student is not in a group (notes/lesson-work-one-level.md)"}
++{"key":"efeac14477653922","at":"+89,2","box":"b","what":"for the owner, off with LESSON_WORK_ON_TEACHER_SCREENS: the levels fill in a few students at a time, so the page never stands still (notes/levels-fill-in.md)"}
+ ]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
 index 359e7924d..ffb375fb7 100644
 --- a/src/TexasStandardsDashboard.jsx
@@ -515,10 +534,10 @@ index 53b1a3f91..67bc02f96 100644
        {(completed.rows.length > 0 || completed.bookkeeping > 0) && (
 diff --git a/src/platform/mastery/countingLevels.js b/src/platform/mastery/countingLevels.js
 new file mode 100644
-index 000000000..b6a9efda6
+index 000000000..a2626233c
 --- /dev/null
 +++ b/src/platform/mastery/countingLevels.js
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,42 @@
 +/**
 + * WHAT STANDS IN A STUDENT'S PLACE WHILE THEIR LESSONS ARE COUNTED (inSlices.js). It has a profile's shape, so a badge draws
 + * it as it is and says "Counting…": not a level, and not "Not enough work yet". A screen that adds everyone up must not add
@@ -533,6 +552,16 @@ index 000000000..b6a9efda6
 +  performanceProjection: 'establishingBaseline',
 +  performanceProjectionLabel: 'Counting…',
 +  baseline: { established: false, events: 0, distinctSkills: 0, distinctSources: 0, requirement: { events: 0, distinctSkills: 0, distinctSources: 0 } },
++});
++
++/** What stands there when a student's lessons could not be counted (a record that cannot be read). Not a level either. */
++export const NOT_COUNTED = /* @__PURE__ */ Object.freeze({
++  instructionalBand: 'establishingBaseline',
++  instructionalBandLabel: 'Could not be counted',
++  performanceProjection: 'establishingBaseline',
++  performanceProjectionLabel: 'Could not be counted',
++  baseline: { established: false, events: 0, distinctSkills: 0, distinctSources: 0, requirement: { events: 0, distinctSkills: 0, distinctSources: 0 } },
++  whatALevelNeeds: 'This student’s lessons could not be counted.',
 +});
 +
 +/** Everyone's place, before their records, or what counts them, are here. */
@@ -553,10 +582,10 @@ index 000000000..b6a9efda6
 +export const isRosterSummary = (student) => Object.hasOwn(student, 'nameMissing');
 diff --git a/src/platform/mastery/inSlices.js b/src/platform/mastery/inSlices.js
 new file mode 100644
-index 000000000..3feeef2fa
+index 000000000..a6209bdc0
 --- /dev/null
 +++ b/src/platform/mastery/inSlices.js
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,67 @@
 +/*
 + * MANY SHORT PIECES OF WORK, WITH THE PAGE FREE BETWEEN THEM.
 + *
@@ -567,6 +596,7 @@ index 000000000..3feeef2fa
 + *   take(key, run)   `run()` now while this turn has done less than SLICE_MS of work, so one student's new answer is counted
 + *                    at once; after that undefined, and the piece waits. Asked for again under the same key, the newer
 + *                    `run` replaces the older. The screen asked last is served first.
++ *                    One that throws while it waits is let go, and the rest go on.
 + *   pending()        whether anything waits.
 + *   clear()          lets go of everything waiting.
 + *
@@ -597,7 +627,7 @@ index 000000000..3feeef2fa
 +      const [batch] = waiting;
 +      const [[key, run]] = batch;
 +      batch.delete(key);
-+      run();
++      try { run(); } catch (error) { console.error('A piece of work failed:', error); }
 +      if (!batch.size) { waiting = waiting.slice(1); tell = true; }
 +    }
 +    if (waiting.length) later();
@@ -624,14 +654,14 @@ index 000000000..3feeef2fa
 +  };
 +};
 diff --git a/src/platform/mastery/lessonEvidenceProfiles.js b/src/platform/mastery/lessonEvidenceProfiles.js
-index cf5a87960..7b305c867 100644
+index cf5a87960..200ad86e7 100644
 --- a/src/platform/mastery/lessonEvidenceProfiles.js
 +++ b/src/platform/mastery/lessonEvidenceProfiles.js
 @@ -21,6 +21,8 @@ import { evidenceRowsToEvents } from '../profile/legacyEvidenceAdapter.js';
  import { adaptLegacyMasteryToPhase5 } from '../profile/legacyMasteryAdapter.js';
  import { buildStudentLearningProfile } from '../profile/studentLearningProfile.js';
  import { courseLevelHoldsToo } from './aboveLevelRule.js';
-+import { COUNTING } from './countingLevels.js';
++import { COUNTING, NOT_COUNTED } from './countingLevels.js';
 +import { inSlices } from './inSlices.js';
  import { sameRecord } from './sameRecord.js';
  import { teksDashboardAssignments } from './teksDashboardAssignments.js';
@@ -664,13 +694,15 @@ index cf5a87960..7b305c867 100644
 -  const answered = lessonsOf(assignments).filter(({ given }) => student.gradesByAssignment?.[given.id]);
 -  const key = `${courseId}|${student.id}`;
 -  const known = counts.get(key);
+-  if (known && known.answered.length === answered.length && known.answered.every((lesson, index) => lesson === answered[index])
 +const keyOf = ({ student, courseId }) => `${courseId}|${student.id}`;
 +const answeredBy = ({ student, assignments }) => lessonsOf(assignments).filter(({ given }) => student.gradesByAssignment?.[given.id]);
 +
 +/** The count held for this student, or null when it was made from something else. */
-+const knownCount = ({ student, assignments, courseId }, answered = answeredBy({ student, assignments })) => {
++const knownCount = ({ student, assignments, courseId }) => {
 +  const known = counts.get(keyOf({ student, courseId }));
-   if (known && known.answered.length === answered.length && known.answered.every((lesson, index) => lesson === answered[index])
++  const answered = known?.answered && answeredBy({ student, assignments });
++  if (answered && known.answered.length === answered.length && known.answered.every((lesson, index) => lesson === answered[index])
      && sameRecord(known.student, student)) {
      known.student = student;
      return known.entry;
@@ -678,15 +710,14 @@ index cf5a87960..7b305c867 100644
 +  return null;
 +};
 +
-+/** { learning, mastery } for one student: a Student Learning Profile, and the per-standard summary it rests on. */
-+export const lessonEvidenceFor = ({ student, assignments, courseId = 'algebra1' }) => {
-+  const answered = answeredBy({ student, assignments });
-+  const known = knownCount({ student, assignments, courseId }, answered);
++const countStudent = ({ student, assignments, courseId = 'algebra1' }) => {
++  const known = knownCount({ student, assignments, courseId });
 +  if (known) return known;
++  const answered = answeredBy({ student, assignments });
    const lessons = answered.map(({ read }) => read);
    const counted = studentAsTeksDashboardReads(student);
    const evidenceRows = collectStudentEvidence({ student: counted, assignments: lessons });
-@@ -85,22 +104,37 @@ export const lessonEvidenceFor = ({ student, assignments, courseId = 'algebra1'
+@@ -85,22 +104,61 @@ export const lessonEvidenceFor = ({ student, assignments, courseId = 'algebra1'
    if (learning !== profile) learning.bandStability.why = whyNotAboveLevel(profile);
    if (!learning.baseline.established) learning.whatALevelNeeds = whatALevelNeeds(learning.baseline);
    const entry = { courseId, learning, mastery };
@@ -695,13 +726,37 @@ index cf5a87960..7b305c867 100644
    return entry;
  };
  
++/** Of a student whose lessons could not be counted: held for this very record and list, so no drawing tries it again. */
++const failedCount = ({ student, assignments, courseId }) => {
++  const known = counts.get(keyOf({ student, courseId }));
++  return known?.failedOn === assignments && known.student === student ? known.entry : null;
++};
++
++/**
++ * { learning, mastery } for one student: a Student Learning Profile, and the per-standard summary it rests on. A record that
++ * cannot be counted reads NOT_COUNTED, and takes nobody else's level and no screen with it.
++ */
++export const lessonEvidenceFor = ({ student, assignments, courseId = 'algebra1' }) => {
++  const failed = failedCount({ student, assignments, courseId });
++  if (failed) return failed;
++  try {
++    return countStudent({ student, assignments, courseId });
++  } catch (error) {
++    console.error('One student\'s lessons could not be counted:', error);
++    const entry = { courseId, learning: NOT_COUNTED, mastery: undefined };
++    counts.set(keyOf({ student, courseId }), { student, failedOn: assignments, entry });
++    return entry;
++  }
++};
++
 +const WAITING = Object.freeze({ learning: COUNTING, mastery: undefined });
 +
  /**
   * The same for a class: { learning: { [id]: profile }, mastery: { [id]: summary } }. Each student is counted when a screen
   * first reads them, so a screen that shows one class of thirteen counts one class, and one that shows no level counts nobody.
-+ * With `fillIn`, a student whose turn has not come reads COUNTING; `waited()` says whether that happened, and `onCounted`
-+ * tells when to ask again.
++ * With `fillIn`, a student whose turn has not come reads what was counted for them last, a moment old, or COUNTING when
++ * nothing was: every answer hands every record over again, and a screen in use must not go back to "Counting…" for it.
++ * `waited()` says whether anyone's turn had not come, and `onCounted` tells when to ask again.
   */
 -export const lessonEvidenceProfiles = ({ students = [], assignments = [], courseIdOf = () => 'algebra1' } = {}) => {
 +export const lessonEvidenceProfiles = ({ students = [], assignments = [], courseIdOf = () => 'algebra1', fillIn = false } = {}) => {
@@ -715,12 +770,12 @@ index cf5a87960..7b305c867 100644
 +    // Back from Home every record is read afresh: comparing 165 of them with the ones counted is work for the slices too.
 +    const atOnce = () => {
 +      const asked = { student, assignments, courseId: courseIdOf(student) };
-+      return counts.get(keyOf(asked))?.student === student ? knownCount(asked) : null;
++      return counts.get(keyOf(asked))?.student === student ? failedCount(asked) || knownCount(asked) : null;
 +    };
 +    const read = () => {
 +      entry ||= fillIn ? atOnce() || slices.take(keyOf({ student, courseId: courseIdOf(student) }), count) : count();
 +      waiting ||= !entry;
-+      return entry || WAITING;
++      return entry || counts.get(keyOf({ student, courseId: courseIdOf(student) }))?.entry || WAITING;
 +    };
      Object.defineProperty(learning, student.id, { enumerable: true, configurable: true, get: () => read().learning });
      Object.defineProperty(mastery, student.id, { enumerable: true, configurable: true, get: () => read().mastery });
@@ -755,8 +810,21 @@ index 000000000..cc6512eb3
 +  }, [counter, levels]);
 +  return levels;
 +};
+diff --git a/src/platform/teacher/instructionalGroups.js b/src/platform/teacher/instructionalGroups.js
+index 2111ab7f7..9a307982f 100644
+--- a/src/platform/teacher/instructionalGroups.js
++++ b/src/platform/teacher/instructionalGroups.js
+@@ -87,7 +87,7 @@ export const groupForStudent = ({ studentId, studentName, profile, classId = nul
+       classId,
+       group: GROUP.BASELINE,
+       // With lessons counted, "19 of 12" is common: what is there, then what is missing (whatALevelNeeds.js).
+-      reason: globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && profile?.baseline?.requirement ? `${whatALevelNeeds(profile.baseline)} Not placed — MathMaster does not group a student it cannot yet describe.` : `${events} of ${needed} pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.`,
++      reason: globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && profile?.baseline?.requirement ? `${profile.whatALevelNeeds || whatALevelNeeds(profile.baseline)} Not placed — MathMaster does not group a student it cannot yet describe.` : `${events} of ${needed} pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.`,
+       findings: [],
+     };
+   }
 diff --git a/tests/platform/lessonWorkOneLevel.test.mjs b/tests/platform/lessonWorkOneLevel.test.mjs
-index 69f4a8eee..5387c15b2 100644
+index 69f4a8eee..f194989c0 100644
 --- a/tests/platform/lessonWorkOneLevel.test.mjs
 +++ b/tests/platform/lessonWorkOneLevel.test.mjs
 @@ -15,6 +15,7 @@ import { GROUP, buildInstructionalGroups } from '../../src/platform/teacher/inst
@@ -767,7 +835,24 @@ index 69f4a8eee..5387c15b2 100644
  import { sameRecord } from '../../src/platform/mastery/sameRecord.js';
  import { CLASS, LESSON, STUDENTS } from './helpers/lessonWorkClass.mjs';
  
-@@ -167,12 +168,14 @@ test('two copies of a record are the same only when everything in them is', () =
+@@ -147,11 +148,14 @@ test('a student counted for one course is counted again for another', () => {
+ });
+ 
+ test('a student is counted when a screen reads them, not before', () => {
+-  const unread = { id: '9005', classId: 'c2', get gradesByAssignment() { throw new Error('counted'); } };
++  let reads = 0;
++  const unread = { id: '9005', classId: 'c2', get gradesByAssignment() { reads += 1; return {}; } };
+   const { learning } = levelsShown(read({ allStudents: [...STUDENTS, unread] }));
+   assert.ok(learning['9001'].baseline);
+   assert.deepEqual(Object.keys(learning), ['9001', '9002', '9003', '9005']);
+-  assert.throws(() => learning['9005'], /counted/);
++  assert.equal(reads, 0);
++  assert.equal(learning['9005'].baseline.events, 0);
++  assert.ok(reads > 0);
+ });
+ 
+ test('two copies of a record are the same only when everything in them is', () => {
+@@ -167,12 +171,14 @@ test('two copies of a record are the same only when everything in them is', () =
  
  let server;
  let Analytics;
@@ -782,7 +867,7 @@ index 69f4a8eee..5387c15b2 100644
    Drawer = (await server.ssrLoadModule('/src/components/teacher/StudentProfileDrawer.jsx')).default;
    Analytics = (await server.ssrLoadModule('/src/components/analytics/TeacherAnalyticsDashboard.jsx')).default;
    ({ useTeacherLevels } = await server.ssrLoadModule('/src/app/teacher/teacherLevels.js'));
-@@ -213,11 +216,13 @@ test('Analytics: a student in no group is told what is counted and what is missi
+@@ -213,11 +219,13 @@ test('Analytics: a student in no group is told what is counted and what is missi
    assert.equal(reason(), '0 of 12 pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.');
  });
  
@@ -823,10 +908,10 @@ index ba9c05981..314c77924 100644
    assert.deepEqual((await labels(true)).sort(), ['Below Level', 'Not enough work yet', 'On Level']);
 diff --git a/tests/platform/levelsFillIn.test.mjs b/tests/platform/levelsFillIn.test.mjs
 new file mode 100644
-index 000000000..43922b571
+index 000000000..a8233a560
 --- /dev/null
 +++ b/tests/platform/levelsFillIn.test.mjs
-@@ -0,0 +1,155 @@
+@@ -0,0 +1,219 @@
 +// THE LEVELS FILL IN: A SCREEN OPENS AT ONCE, AND EVERYONE'S LESSONS ARE COUNTED A FEW AT A TIME
 +// (behind LESSON_WORK_ON_TEACHER_SCREENS, off as shipped).
 +//
@@ -841,7 +926,7 @@ index 000000000..43922b571
 +import { BASELINE } from '../../src/platform/profile/studentLearningProfile.js';
 +import { LESSON, STUDENTS } from './helpers/lessonWorkClass.mjs';
 +import { SLICE_MS, TOLD_EVERY_MS, inSlices } from '../../src/platform/mastery/inSlices.js';
-+import { COUNTING, countingWords, isRosterSummary, stillCounting } from '../../src/platform/mastery/countingLevels.js';
++import { COUNTING, NOT_COUNTED, countingWords, isRosterSummary, stillCounting } from '../../src/platform/mastery/countingLevels.js';
 +import { countingGoesOn, forgetCounts, lessonEvidenceProfiles, onCounted } from '../../src/platform/mastery/lessonEvidenceProfiles.js';
 +
 +const source = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
@@ -892,6 +977,70 @@ index 000000000..43922b571
 +  slices.clear();
 +  while (turns.length) turn();
 +  assert.equal(done.length, 36, 'only the one done at once');
++});
++
++test('one piece of work that fails is let go, and everyone after it is still counted and told of', (t) => {
++  t.mock.method(console, 'error', () => {});
++  const { slices, turns, done, told, turn, ask } = bench();
++  ['s0', 's1', 's2', 's3'].forEach(ask);
++  slices.take('broken', () => { throw new Error('a record that cannot be read'); });
++  ['s5', 's6', 's7', 's8', 's9'].forEach(ask);
++  while (turns.length) turn();
++  assert.deepEqual(done, ['s0', 's1', 's2', 's3', 's5', 's6', 's7', 's8', 's9']);
++  assert.deepEqual(told, [9]);
++  assert.equal(slices.pending(), false);
++});
++
++const counted = () => new Promise((resolve) => { const stop = onCounted(() => { if (!countingGoesOn()) { stop(); resolve(); } }); });
++const crowd = () => Array.from({ length: 60 }, (_, index) => ({ ...structuredClone(STUDENTS[index % 3]), id: `m${index}` }));
++
++test('after an answer nobody goes back to "Counting…", however slow the computer: the last level stands until the new one is counted', async (t) => {
++  forgetCounts();
++  t.after(forgetCounts);
++  const read = (students) => lessonEvidenceProfiles({ students, assignments: [LESSON], courseIdOf: () => 'algebra2', fillIn: true });
++  const levelsOf = (students, { learning }) => students.map(({ id }) => learning[id]);
++  const before = crowd();
++  levelsOf(before, read(before));
++  await counted();
++  const was = levelsOf(before, read(before));
++  // App hands every record over again; the last student now has no work. A clock on which a slice is spent at once.
++  let clock = 0;
++  t.mock.method(performance, 'now', () => { clock += SLICE_MS; return clock; });
++  const after = structuredClone(before);
++  after.at(-1).gradesByAssignment = {};
++  const first = read(after);
++  assert.deepEqual(levelsOf(after, first), was);
++  assert.equal(first.waited(), true, 'and the screen is told when they are counted');
++  assert.equal(stillCounting(after, first.learning), 0, 'so a screen that adds everyone up stays');
++  t.mock.restoreAll();
++  await counted();
++  const then = levelsOf(after, read(after));
++  assert.deepEqual(then.slice(0, -1), was.slice(0, -1));
++  assert.equal(then.at(-1).baseline.events, 0);
++});
++
++test('a student whose record cannot be counted reads so, once, and everyone else has their level', async (t) => {
++  forgetCounts();
++  t.after(forgetCounts);
++  const errors = t.mock.method(console, 'error', () => {});
++  const students = crowd();
++  const broken = students[30];
++  Object.defineProperty(broken, 'gradesByAssignment', { get: () => { throw new Error('a record that cannot be read'); } });
++  let lessons = [LESSON];
++  const read = (fillIn) => lessonEvidenceProfiles({ students, assignments: lessons, courseIdOf: () => 'algebra2', fillIn });
++  students.forEach(({ id }) => read(true).learning[id]);
++  await counted();
++  const { learning, mastery, waited } = read(true);
++  students.forEach((student) => assert.equal(learning[student.id] === NOT_COUNTED, student === broken));
++  assert.deepEqual([stillCounting(students, learning), waited(), mastery[broken.id]], [0, false, undefined]);
++  assert.equal(read(false).learning[broken.id], NOT_COUNTED, 'opened alone too');
++  assert.equal(errors.mock.callCount(), 1);
++  // A new list of lessons may be readable, so it is tried again: as the screen draws, and it must not take the screen.
++  lessons = [LESSON];
++  assert.equal(read(true).learning[broken.id], NOT_COUNTED);
++  assert.equal(errors.mock.callCount(), 2);
++  // To review says why the student is in no group.
++  assert.match(source('src/platform/teacher/instructionalGroups.js'), /profile\.whatALevelNeeds \|\| whatALevelNeeds\(profile\.baseline\)/);
 +});
 +
 +test('a student whose turn has not come reads "Counting…", never a level or "none"; then the level every screen shows', async () => {

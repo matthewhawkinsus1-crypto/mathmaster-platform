@@ -1,0 +1,36 @@
+From 59d47c19844f4ef84ae89948a7a0d941aee1e268 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 11:32:03 +0000
+Subject: [PATCH] My Math Path: a test that the review in a Challenge's place
+ never repeats a skill (Q613)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ tests/platform/aboveLevelRuleInPath.test.mjs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/tests/platform/aboveLevelRuleInPath.test.mjs b/tests/platform/aboveLevelRuleInPath.test.mjs
+index e6866d134..18d7277ab 100644
+--- a/tests/platform/aboveLevelRuleInPath.test.mjs
++++ b/tests/platform/aboveLevelRuleInPath.test.mjs
+@@ -122,6 +122,17 @@ test('a Challenge the teacher pinned stays; with no review left, the same skill
+   assert.equal(reviewInsteadOfChallenge({ sessions: [challenge], candidates: [resting], asReview })[0].skillId, 'a');
+ });
+ 
++test('the review that takes a Challenge\'s place is never a skill already in the week', () => {
++  const session = (skillId, purpose) => ({ skillId, purpose });
++  const review = (skillId, score) => ({ skillId, purpose: 'responsiveReview', score, eligibility: { eligible: true } });
++  const week = reviewInsteadOfChallenge({
++    sessions: [session('a', 'currentLearning'), session('b', 'retention'), session('c', 'extension'), session('d', 'transfer')],
++    candidates: [review('a', 9), review('b', 8), review('d', 7), review('e', 6), review('f', 5)],
++    asReview: (entry) => ({ ...entry, purpose: 'responsiveReview' }),
++  });
++  assert.deepEqual(week.map(({ skillId }) => skillId), ['a', 'b', 'e', 'f']);
++});
++
+ test('too few course-level answers to say: no Challenge in a standard class; Honors keeps its own', () => {
+   assert.ok(!purposes(weekOf({ now: AFTER, work: FEW })).includes('extension'));
+   assert.ok(purposes(weekOf({ now: AFTER, work: FEW, honors: true })).includes('extension'), 'as every Honors week at On Level');
+-- 
+2.43.0
+
