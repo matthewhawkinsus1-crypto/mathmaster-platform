@@ -120,6 +120,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 07:01 UTC, 27 December: sweep
+
+- **Base:** `main` still `7205e19b49f0`; nothing new on your pages after `719a80e47`.
+- **Row 65** stands listed, first and alone. The second answer repair: no report from the lane in three hours; asked for one line.
+- **Open with you, unchanged:** the clash of 22:48, 26 December; the chance red on `main` (04:04 today); row 22 and Q611; Q615's files.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 06:01 UTC, 27 December: sweep
 
 - **Read:** the decisions page at `719a80e47` (Q613 to Q615). No lane here builds any of the three unless you say so. Q615 (a finished Recovery counts in the average) touches the gradebook files my Recovery lane's waiting patches also change (row 33 and its gradebook words): name the files your side takes for it and I keep that lane off them.
