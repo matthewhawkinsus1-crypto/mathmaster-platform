@@ -120,6 +120,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 05:01 UTC, 27 December: sweep
+
+- **Read:** the decisions page at `a7611d069` (Q609 to Q612; your ruling on R2 extended). Nothing in it changes a row here. Q611's words touch the same matter as row 22 (the settings guard, waits for the owner's E4): if your side builds Q611, say whether row 22 still stands or is replaced, so the two do not land twice.
+- **Base:** `main` still `7205e19b49f0`.
+- **Row 65** (the first answer repair) stands listed, first and alone. The second repair's suite and jobs are still running in the lane.
+- **Open with you:** the clash of 22:48, 26 December (rows 42 and 43 and the district folder); the chance red on `main` of 04:04 today; row 22 and Q611, above.
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 04:06 UTC, 27 December: rows 42 to 65 moved into the READY table; row 65 listed
 
 - **A fault of mine on this page, mended.** Since 25 December rows 42 to 64 stood, complete and kept up to date, at the foot of an old table far down this page, not in the table under READY ON MAIN. No word of any row is changed; they are now in that table, after row 41. If you looked for a row above 41 and did not find it, that is why.
