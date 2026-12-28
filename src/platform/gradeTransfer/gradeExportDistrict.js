@@ -31,11 +31,11 @@
  */
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
-/** The district's words for Grade Export; left out, the current district's. */
-export const gradeExportWords = (profile = resolveDistrictProfile()) => Object.freeze({ gradebook: profile.gradebook.name || 'Gradebook' });
+/** The district's words for Grade Export; left out, the current district's, or the signed-in teacher's own when it is another (SCREENS_FOLLOW_DISTRICT). */
+export const gradeExportWords = (profile = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict) || resolveDistrictProfile()) => Object.freeze({ gradebook: profile.gradebook.name || 'Gradebook' });
 
-/** The district's grade file writer, (rows) => text; undefined when its gradebook makes no files. Left out, the current district's. */
-export const gradeExportWriter = async (profile = resolveDistrictProfile()) => {
+/** The district's grade file writer, (rows) => text; undefined when its gradebook makes no files. Left out, as above. */
+export const gradeExportWriter = async (profile = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict) || resolveDistrictProfile()) => {
   const { districtConnector } = await import('../../../functions/shared/districtConnectorCatalog.mjs');
   const connector = districtConnector('gradebook', profile);
   if (connector.capabilities.gradeFiles !== true) return undefined;

@@ -165,6 +165,17 @@ export function AuthProvider({ children }) {
         if (hasLeft()) return;
       }
 
+      // Another district's teacher sees their own district's screens (SCREENS_FOLLOW_DISTRICT, off: folded away).
+      if (globalThis.__SCREENS_FOLLOW_DISTRICT__) {
+        const screens = resolution?.screens || null;
+        const before = globalThis.mathmasterDistrict;
+        if (before !== undefined && JSON.stringify(before) !== JSON.stringify(screens)) {
+          window.location.reload();
+          return;
+        }
+        globalThis.mathmasterDistrict = screens;
+      }
+
       writeLoginHints({ role: claims.role });
       markStartupStage('session', claims.role);
       sessionUidRef.current = firebaseUser.uid;

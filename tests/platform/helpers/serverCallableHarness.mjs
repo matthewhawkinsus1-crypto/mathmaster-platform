@@ -23,6 +23,7 @@ import { noDistrictRecords } from './knownDistricts.mjs';
 import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictContractWiring, withoutEarlyDistrictRefusal, withoutDistrictStamp } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
+const { screensOfAnotherDistrict } = require('../../../functions/lib/districtScreens.js');
 export const authLib = require('../../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): on as shipped since release R1, so a callable's writes carry the district.
 const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
@@ -392,6 +393,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
   const collaborators = {
     onCall: (handler) => handler,
     withCallerDistrict,
+    screensOfAnotherDistrict,
     currentDistrictRequest,
     requestDistrictFromAccountOn,
     settleRequestDistrictFromRecord,

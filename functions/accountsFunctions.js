@@ -21,6 +21,8 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
+// The screens of another district's teacher, told at sign-in.
+const { screensOfAnotherDistrict } = require("./lib/districtScreens");
 const authLib = require("./lib/auth");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 // Loaded only by a permanent deletion (the owner's deletion rule, group 1).
@@ -471,7 +473,9 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       }, { stored: teacherDirectory }),
       { merge: true },
     );
-    return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer };
+    // A teacher of another district than the current one is told which screens theirs has.
+    const screens = await screensOfAnotherDistrict(request.auth);
+    return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer, ...(screens ? { screens } : {}) };
   }
 
   if (email) {

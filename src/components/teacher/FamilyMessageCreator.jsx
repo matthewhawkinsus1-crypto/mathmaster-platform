@@ -312,7 +312,8 @@ export default function FamilyMessageCreator({ classes = [], students = [], api 
       <div className="mm-outreach__controls">
         <label>Class<select value={classId} onChange={(event) => changeClass(event.target.value)}>{myClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.label}{entry.name && entry.name !== entry.label ? ` · ${entry.name}` : ''}</option>)}</select></label>
         <label>Find a student<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Type a name" /></label>
-        <button type="button" className="mm-outreach__button" onClick={pickBelowPassing} disabled={busy === 'outlook'}>{busy === 'outlook' ? 'Reading…' : `Tick students below ${district.passing}`}</button>
+        {/* From the district's gradebook, as last read: only where it is read (SCREENS_FOLLOW_DISTRICT). */}
+        {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features.gradebookSync === false) && <button type="button" className="mm-outreach__button" onClick={pickBelowPassing} disabled={busy === 'outlook'}>{busy === 'outlook' ? 'Reading…' : `Tick students below ${district.passing}`}</button>}
         <button type="button" className="mm-outreach__button" onClick={() => setPicked(new Set())} disabled={!picked.size}>Clear</button>
       </div>
       {notice && <p className="mm-outreach__meta" role="status">{notice}</p>}

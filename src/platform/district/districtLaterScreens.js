@@ -16,15 +16,16 @@
 //     already a file of its own (today: the AI service). Imported by two
 //     screens directly it would become a new file, and every first load
 //     lists the files it may fetch later.
-// When a caller carries its district (tenancy design, section 5.1), the
-// switches come with it and this copy goes.
+// A teacher of another district brings their own switches from the sign-in, and
+// they are read instead of the copy (SCREENS_FOLLOW_DISTRICT,
+// browserCarriesDistrict.js, off as shipped).
 //
 // Like districtProfile.js: a screen is listed with the switch it depends on
 // and asks laterScreenOn('its.id') before it draws. It never asks which
 // district this is.
 
 /** The current district's switches that only later-loaded screens ask about. */
-export const LATER_DISTRICT_SWITCHES = Object.freeze({
+export const LATER_DISTRICT_SWITCHES = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.features) || Object.freeze({
   aiAssist: true,
   // Off, for every district (the recommendations design, 8.3).
   recommendations: false,
