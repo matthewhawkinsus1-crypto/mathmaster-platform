@@ -1,25 +1,25 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 28 Dec 2026 23:06:55 +0000
+Date: Mon, 28 Dec 2026 23:13:15 +0000
 Subject: [PATCH] A student's first sign-in and who may set it up: the screens
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
  .github/workflows/full-platform-suite.yml     |   6 +
- .../switch-ledger/src/LoginScreen.jsx.json    |  11 +-
- .../switch-ledger/src/SignInAccess.jsx.json   |   6 +
+ .../switch-ledger/src/LoginScreen.jsx.json    |  12 +-
+ .../switch-ledger/src/SignInAccess.jsx.json   |   7 +
  .../src/auth/AuthProvider.jsx.json            |   7 +-
  .../src/auth/authService.js.json              |   5 +-
  .../platform/teacher/guides/guides.js.json    |   1 +
  package.json                                  |   1 +
- src/LoginScreen.jsx                           |  50 +++++-
- src/SignInAccess.jsx                          |  17 +-
+ src/LoginScreen.jsx                           |  52 +++++-
+ src/SignInAccess.jsx                          |  19 ++-
  src/auth/AuthProvider.jsx                     |  24 ++-
  src/auth/authService.js                       |   9 +-
  src/platform/teacher/guides/guides.js         |   2 +-
  tests/browser/emulator/firebaseRealRules.js   |   3 +
  .../browser/realRules/studentFirstSignIn.mjs  | 157 ++++++++++++++++++
- 14 files changed, 282 insertions(+), 17 deletions(-)
+ 14 files changed, 286 insertions(+), 19 deletions(-)
  create mode 100644 tests/browser/realRules/studentFirstSignIn.mjs
 
 diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
@@ -40,10 +40,10 @@ index 70c3f71187eeb4f16188e64bda5de86608f915b7..ac944d3ab2d171f0332048baa47880a1
    # lint.
    audits-and-builds:
 diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
-index eaa29e8625274f5f5bf823f1e680f0dec1befbc4..b717b20b7815ec996f8995a1b113516ff95ba5f0 100644
+index eaa29e8625274f5f5bf823f1e680f0dec1befbc4..ecf6579a0317c718c52de517a1c0d5924184c194 100644
 --- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
 +++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
-@@ -5,16 +5,25 @@
+@@ -5,16 +5,26 @@
  {"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
  {"key":"2f509b53ccf71518","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F4: each failed try is counted, so a second one brings the message into view again"},
  {"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
@@ -68,13 +68,14 @@ index eaa29e8625274f5f5bf823f1e680f0dec1befbc4..b717b20b7815ec996f8995a1b113516f
 +{"key":"d54193c4db0e04e0","at":"+85,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 +{"key":"dba6f8400c02c87e","at":"+176,12","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 +{"key":"e768a1aa82d7a407","at":"+23,3","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
++{"key":"edef45eed75859af","at":"+145","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 +{"key":"f29373d8b88615b9","at":"+23","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index a06fc6b5e5b1b85a0c0b4a9b51433aa5961f92ed..c09ee7ec68dd177b93335c47ade713d67576070f 100644
+index a06fc6b5e5b1b85a0c0b4a9b51433aa5961f92ed..4c83f41ae382b5a5a5bfd0626a8dcddb3925cd6b 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-@@ -11,16 +11,22 @@
+@@ -11,16 +11,23 @@
  {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"4fda9cbd126f9e36","at":"+345","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
@@ -82,6 +83,7 @@ index a06fc6b5e5b1b85a0c0b4a9b51433aa5961f92ed..c09ee7ec68dd177b93335c47ade713d6
  {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
 +{"key":"67d92618de3c1daa","at":"+489","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
++{"key":"74713fdefdd240f4","at":"+368","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 +{"key":"74c2ad988e405203","at":"+548","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
@@ -163,7 +165,7 @@ index 81c26158e623db8210829ea6c8177395ac188d94..c157a83e9699217952e1f6b002fe4e15
      "test:callable-isolation:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-isolation --config tests/integration/callableIsolation/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableIsolation/*.test.mjs\"",
      "test:persistence-v3": "node --test tests/platform/persistenceV3.test.mjs",
 diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
-index c0ce4cf8ca4854bbab4c3abb835bdfee362bae01..b433071b9adef47debfbc8d99f911d39a6ec6a0d 100644
+index c0ce4cf8ca4854bbab4c3abb835bdfee362bae01..5433efa63e0f5e7f51ad689406129b4f75f35618 100644
 --- a/src/LoginScreen.jsx
 +++ b/src/LoginScreen.jsx
 @@ -1,7 +1,7 @@
@@ -212,6 +214,15 @@ index c0ce4cf8ca4854bbab4c3abb835bdfee362bae01..b433071b9adef47debfbc8d99f911d39
    // A teacher's two ways in replace each other, and the button pressed goes with
    // the one it was in: the keyboard goes on to the way chosen (WCAG 2.4.3).
    const emailRef = useRef(null);
+@@ -133,7 +142,7 @@ export default function LoginScreen({ launchAssignment }) {
+         auth.clearError();
+         setNotice(
+           error.message
+-            || 'First time here? Enter the class code from your teacher and choose a PIN.',
++            || 'First time here, or was your PIN reset? Enter the class code from your teacher and choose a PIN.',
+         );
+       }
+     }
 @@ -164,7 +173,18 @@ export default function LoginScreen({ launchAssignment }) {
    const handleLinkSubmit = async (event) => {
      event.preventDefault();
@@ -276,7 +287,7 @@ index c0ce4cf8ca4854bbab4c3abb835bdfee362bae01..b433071b9adef47debfbc8d99f911d39
            {auth.busy ? 'Connecting…' : 'Connect my account'}
          </button>
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index d389d1751110f71e1d2a6255caca31b9529f1ab8..2691331c909805e202a544a8d3ca44f53c33a7ec 100644
+index d389d1751110f71e1d2a6255caca31b9529f1ab8..0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
 @@ -79,6 +79,13 @@ const pill = (background, color) => ({
@@ -293,6 +304,15 @@ index d389d1751110f71e1d2a6255caca31b9529f1ab8..2691331c909805e202a544a8d3ca44f5
  /**
   * Everything a teacher needs to get a class signed in, in one tab.
   *
+@@ -358,7 +365,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         <h3 style={{ margin: '0 0 6px' }}>Class join codes</h3>
+         <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
+           Show the class&apos;s code on the board on day one. A student needs it once — to set their PIN or to connect a
+-          Google account. Codes belong to the real class, not just its bell period, so two classes that meet in the same period remain separate. Rotating a code never signs anyone out.
++          Google account. Codes belong to the real class, not just its bell period, so two classes that meet in the same period remain separate. Rotating a code never signs anyone out. If the class is told to wait because too many IDs were typed wrong, a new code ends the wait.
+         </p>
+ 
+         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))', gap: '12px' }}>
 @@ -459,6 +466,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
              return (
                <div

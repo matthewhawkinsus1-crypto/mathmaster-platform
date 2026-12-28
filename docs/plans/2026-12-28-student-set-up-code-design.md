@@ -1,10 +1,8 @@
-# A set-up code for each student (design, nothing built)
+# A set-up code for each student (design)
 
-For the owner to decide. It is about a student's first sign-in and who may set it up.
+The owner said yes on 28 December 2026 (Q670): build it, and his students are loaded after it is live. It is about a student's first sign-in and who may set it up.
 
-**The question, yes or no:** should each student get their own set-up code from their teacher for their first sign-in, in place of the class code on the board?
-
-**Recommended: yes**, starting with new classes at the start of a term, with the class code kept until each teacher has printed their first sheet.
+Each student gets their own set-up code from their teacher for their first sign-in, in place of the class code on the board.
 
 ## What it is
 
@@ -54,6 +52,10 @@ The roster already has each student's school Google address. A student who signs
 
 They need a code only to use a PIN as well, or to connect a different Google account. The teacher makes one from the student's row. The print list leaves these students out unless the teacher ticks "Also print for students who use Google".
 
+## A student who is in no class
+
+They get no code and are not on any sheet. Student Access says "Not in a class yet" on their row, with the way to add them to a class. Once they are in a class, their teacher makes their code. If they try to sign in before that, the page tells them to ask their teacher to add them to their class.
+
 ## How long a code lasts
 
 | | Lasts |
@@ -78,18 +80,13 @@ MathMaster has no sign-in for a substitute, so a substitute sees only paper.
 
 The log says who made codes, for which class or student, and when; and when a student used one. It never shows a code.
 
-## Changing over
+## Going live
 
-1. Released switched off. Nothing changes.
-2. The administrator turns it on. Teachers see Print set-up codes. A class goes on using its class code until its teacher prints its first sheet.
-3. Once a class has a sheet, its class code is no longer asked for and leaves the screen.
-4. When every class has moved, the class code is taken out.
-
-Turning the switch off again brings the class codes back. Students already set up are not affected in either direction.
+It is released switched off, so nothing changes. The administrator turns it on before the owner's students are loaded, so no student meets two ways. While it is on, the class code is not asked for and leaves the screen. Turning it off brings the class code back. Students already set up are not affected either way.
 
 ## What it costs a teacher
 
-One print and handing out slips, once a year, and about one press for each new student. The class code on the board is quicker on day one. That is the trade the owner is asked about.
+One print and handing out slips, once a year, and about one press for each new student. The class code on the board is quicker on day one.
 
 ## Smaller choices, already made unless the owner says otherwise
 
