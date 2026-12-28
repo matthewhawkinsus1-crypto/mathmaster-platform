@@ -36,6 +36,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { commitWrites, createPageRefusals } from '../../support/realRulesPageRefusals.mjs';
 import { newSchoolContext, schoolNow } from '../teacherWorkflow/schoolClock.mjs';
 import { buildTeacherWorkflowFixture } from '../teacherWorkflow/fixture.js';
 import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
@@ -138,7 +139,8 @@ export async function openRealRulesSchool({ rulesFile = 'firestore.rules', quest
 export async function newSchoolPage(browser, options = {}) {
   const context = await newSchoolContext(browser, { viewport: { width: 1280, height: 800 }, ...options });
   const page = await context.newPage();
-  const seen = { blocked: [], pageErrors: [], refusals: [] };
+  const judged = createPageRefusals();
+  const seen = { blocked: [], pageErrors: [], get refusals() { return judged.refusals; } };
   await context.route(() => true, (route) => {
     const { hostname } = new URL(route.request().url());
     if (hostname === '127.0.0.1' || hostname === 'localhost') return route.continue();
@@ -147,10 +149,17 @@ export async function newSchoolPage(browser, options = {}) {
   });
   page.on('pageerror', (error) => seen.pageErrors.push(String(error?.message || error)));
   // What the app itself logs when the rules refuse it something (a refusal, or a rule that could not be
-  // evaluated, which refuses too). A refusal the app swallows without a word is not seen here.
-  page.on('console', (message) => {
-    const text = message.text();
-    if (/permission-denied|insufficient permissions|evaluation error|FirebaseError/i.test(text)) seen.refusals.push(text.replace(/\s+/g, ' ').slice(0, 300));
+  // evaluated, which refuses too). A refusal the app swallows without a word is not seen here. A draft's save that was
+  // already there is judged by what became of it (tests/support/realRulesPageRefusals.mjs).
+  page.on('console', (message) => judged.logged(message.text()));
+  page.on('response', async (response) => {
+    if (!/\/documents:commit\b/.test(response.url())) return;
+    const body = response.request().postData() || '';
+    judged.answered(body, response.status());
+    if (response.status() !== 409) return;
+    const { requestStart, responseStart, connectStart } = response.request().timing();
+    const answer = (await response.text().catch(() => '(not readable)')).replace(/\s+/g, ' ').slice(0, 400);
+    console.log(`     a save was answered 409: ${commitWrites(body)?.join(', ') || body.slice(0, 200)}; ${Math.round(responseStart - requestStart)} ms, on ${connectStart < 0 ? 'a connection already open' : 'a new connection'}; ${answer}`);
   });
   page.realRules = seen;
   return { context, page };
