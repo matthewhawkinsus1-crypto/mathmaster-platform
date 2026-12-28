@@ -4,7 +4,25 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (28 December): main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`** (tree `ed3346ee1ea3`), and the fourth set on it, end tree `f80367512598` (rebuilt here from its files, the same tree). D3 to D8 apply unchanged on both; every sha256 below stands.
+**THE BASE NOW (28 December, 15:03): main `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`** (tree `e852b17dc3d2`). D3 to D9 apply unchanged; every sha256 below stands.
+
+| Patch | sha256 | Tree on main, alone |
+|---|---|---|
+| D3 | `ab985cbd55e3…` | `589416835d02` |
+| D4 | `bc55ca198373…` | `c87d735b1e06` |
+| D5 | `573448a2eeda…` | `7d7691a5b46a` |
+| D6 | `d20ac2f2205d…` | `76a4f3ca00d1` |
+| D7 | `58072d77b664…` | `9532d4682e2f` |
+| D8 | `e2aec1a8308f…` | `fee5b545bf7d` |
+| D3 to D8 | | `b0fb8c6e821e` |
+| D9 | `c536611db0bd…` | `6cb24c969cbb` |
+| D3 to D9 | | `4ebd917cb3a2` |
+
+Ledger 0 in one step from main, measured on commits, for the six and for D9. Near tests: the six 3,741 pass, 0 fail; D9 3,722 pass, 0 fail. No whole suite and no browser job on this main.
+
+**D9 and the CI repair lane's patches 12 and 14 mend the same fault: land one or the other, never both.** Theirs (`slice-patches/ci-set/12-…` and `14-…` on `claude/lane-ci-repair`, cut the day before D9, which I had not seen) change the same lines, so either stops on the other. Both apply on this main without the rest of their set, tree `85eee097d5a8`. Read, not run: theirs also asks that the equation on the board has changed, which is what audit two found missing in D9, and has its own unit test. D9 alone fails any scene whose edit cannot be made again after Undo.
+
+**The base before (28 December, 01:27): main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`** (tree `ed3346ee1ea3`), and the fourth set on it, end tree `f80367512598` (rebuilt here from its files, the same tree). D3 to D8 apply unchanged on both; every sha256 below stands.
 
 | Patch | sha256 | Tree on main, alone | Tree after the fourth set, alone |
 |---|---|---|---|
