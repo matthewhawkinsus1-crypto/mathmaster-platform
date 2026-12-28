@@ -198,14 +198,16 @@ tmux kill-session -t labels6
 
 ## 5. The made-up class under these rules (`R2 check`)
 
-The switch is still off. This shows that the rules themselves refuse nobody.
+The switch is still off. This shows that the rules themselves refuse nobody. **Every Google sign-in is a real click of my own mouse.** A click made by a script is blocked as a pop-up, and then nothing happens and nothing says why.
+
+In the log, `Section grades saved in Classroom but not returned` is right for a student who never turned the work in on Classroom itself.
 
 | | What I do | What I should see |
 |---|---|---|
 | 1 | Sign in: I with Google; student one by PIN; student two with Google | Home, three times |
 | 2 | I make a lesson for `R2 check`, post it to the TEST course, and open Assignments and my classes | The lesson, and every class and lesson I had |
 | 3 | Both students open it; each answers and submits one question; student one types on another until it is saved | Feedback; the typed work is there after loading again |
-| 4 | I open the grades of `R2 check` | Both grades; student two's is in the TEST course a few minutes later |
+| 4 | I open the grades of `R2 check` | Both grades. Student two's reaches the TEST course before the due time only when a quarter of the section's questions are answered (one of four, for instance); otherwise after it. That is not a fault |
 
 **STOP on anything refused or missing.** Then the switch waits, and the integrator looks at the rules.
 

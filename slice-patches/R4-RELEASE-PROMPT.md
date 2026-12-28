@@ -1,6 +1,6 @@
 # R4, the lists ask by district, with the same-day count: the prompt for the owner's terminal
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**Filled in on 28 December**, after R4 was merged. The integrator gives it to the owner.
 
 **For the integrator: R4 is merged only when it is about to be released, on the same day.** From the merge on, every release from `main` turns it on, also one that is made for something else, and then without this page's count.
 **This page is not a yes.** It labels and counts four kinds of records, releases R4 the same day, and counts again. Each writing step has its own typed yes. Not run by anybody yet.
@@ -23,7 +23,7 @@ It comes after R3 with both its parts, the same day if that page allows it, and 
 | | |
 |---|---|
 | Live before it | `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`: website, rules and functions |
-| The commit to release | `<R4_COMMIT>`, merged today |
+| The commit to release | `37c44e455586319b06a3860d5af0a19aafadc1e7`, merged today |
 | Its tree | starts `d2ba6e58b6b9`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests since R3 | `1027` |
 | Functions, rules, index | nothing changes: 287 functions, every definition the same; the same rules and index file. **The terminal compares them on the day** (step 4) |
@@ -79,7 +79,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r4"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='87c8d9fbd69a7d35b280eb47a101fd0fc2474d13'
-export NEW='<R4_COMMIT>'
+export NEW='37c44e455586319b06a3860d5af0a19aafadc1e7'
 export FUNCS='87c8d9fbd69a7d35b280eb47a101fd0fc2474d13'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
@@ -182,6 +182,8 @@ STOP if any of them names `database`. If the plan could not be made, STOP: do no
 
 Expect: `Provenance OK`, exit 0. The steps are the parts of `parts.txt`, `hosting` last. `Plan only.`
 
+**If it says `CI gate: FAILED` or `RUNNING`, or `Deploy refused`: STOP and tell the integrator, who puts it right. Never an override, whatever the tool prints.**
+
 ## 5. The count that decides, and my yes
 
 **The two index commands of step 1 once more: READY twice, or STOP.**
@@ -235,7 +237,7 @@ Expect: Hosting the new commit, `= local HEAD`; Functions the new commit if they
 - `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `indexes,functions,path-admin,rules,hosting`: for the rules `rules,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions and rules.
 - The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
-- `Provenance` refused because `main` moved → STOP. The integrator decides.
+- `Provenance` refused, because `main` moved or its CI gate is not green → STOP. The integrator decides. Never an override.
 
 **At once:**
 

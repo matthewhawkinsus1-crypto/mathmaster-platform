@@ -201,6 +201,8 @@ Expect `Nothing differs.`; no refusal and no error with words. **`SOMETHING DIFF
 
 Expect: only the four files of the table; `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `indexes,functions,path-admin,rules,hosting`; at the end `Plan only.` **STOP on any difference, and if `database` is named.**
 
+**If it says `CI gate: FAILED` or `RUNNING`, or `Deploy refused`: STOP and tell the integrator, who puts it right. Never an override, whatever the tool prints.**
+
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
 `yes, the second settings release (<NUMBER>), nothing differs`
@@ -247,7 +249,7 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 - `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `indexes,functions,path-admin,rules,hosting`: for the rules `rules,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions and rules.
 - The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
-- `Provenance` refused because `main` moved → STOP. The integrator decides.
+- `Provenance` refused, because `main` moved or its CI gate is not green → STOP. The integrator decides. Never an override.
 
 **At once:**
 

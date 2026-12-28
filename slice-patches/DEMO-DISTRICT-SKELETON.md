@@ -169,6 +169,8 @@ Expect `"outcome": "written"`, a `Receipt:`, exit 0. **Keep the folder `record`.
 
 ## 6. Does the real district still work? (at once)
 
+**Every Google sign-in is a real click of my own mouse.** A click made by a script is blocked as a pop-up, and then nothing happens and nothing says why.
+
 | | What I do | What I should see |
 |---|---|---|
 | 1 | I load my teacher window again | The same classes, lessons and students |

@@ -18,7 +18,7 @@ It comes after R4 and before the switch of the two-district rules.
 
 | | |
 |---|---|
-| Live before it | website `<R4_COMMIT>`, functions `<FUNCTIONS_COMMIT>` |
+| Live before it | website `37c44e455586319b06a3860d5af0a19aafadc1e7`, functions `<FUNCTIONS_COMMIT>` |
 | The commit to release | `<SETTINGS1_COMMIT>` |
 | Its tree | starts `5cfc0c4172da`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull request since R4 | `1028` |
@@ -68,7 +68,7 @@ Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-settings1"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<R4_COMMIT>'
+export OLD='37c44e455586319b06a3860d5af0a19aafadc1e7'
 export NEW='<SETTINGS1_COMMIT>'
 export FUNCS='<FUNCTIONS_COMMIT>'
 export DISTRICT=tx-desoto
@@ -93,7 +93,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-settings1/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `5cfc0c4172da`; the log shows exactly `1028`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`OWN_SETTINGS = 'saveBoth'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting runs `<R4_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `5cfc0c4172da`; the log shows exactly `1028`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`OWN_SETTINGS = 'saveBoth'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting runs `37c44e455586319b06a3860d5af0a19aafadc1e7`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. The plan, and my yes (reads only)
 
@@ -128,6 +128,8 @@ STOP if any of them names `database`. If the plan could not be made, STOP: do no
 ```
 
 Expect: one file, `src/platform/district/ownSettingsSwitch.js`; `Provenance OK`, exit 0; the steps are the parts of `parts.txt`, `hosting` last; `Plan only.` STOP on any difference.
+
+**If it says `CI gate: FAILED` or `RUNNING`, or `Deploy refused`: STOP and tell the integrator, who puts it right. Never an override, whatever the tool prints.**
 
 STOP here. Tell me the commit, the pull requests and the time. Then wait until I type exactly:
 
@@ -165,9 +167,9 @@ Expect: Hosting the new commit, `= local HEAD`; Functions the new commit if they
 - `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `indexes,functions,path-admin,rules,hosting`: for the rules `rules,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions and rules.
 - The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
-- `Provenance` refused because `main` moved → STOP. The integrator decides.
+- `Provenance` refused, because `main` moved or its CI gate is not green → STOP. The integrator decides. Never an override.
 
-**The way back:** on a new yes, a release of the website of `<R4_COMMIT>` through the integrator. Nothing is lost: everybody reads the shared settings all the time. The district's copy then goes out of date again, so part two is done anew when this release returns.
+**The way back:** on a new yes, a release of the website of `37c44e455586319b06a3860d5af0a19aafadc1e7` through the integrator. Nothing is lost: everybody reads the shared settings all the time. The district's copy then goes out of date again, so part two is done anew when this release returns.
 
 # Part two: the copy, and the proof
 
