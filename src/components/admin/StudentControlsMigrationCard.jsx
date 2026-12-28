@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { describeAuthError, teacherAdmin } from '../../auth/authService';
 import { getMathMasterBuildInfo } from '../../platform/runtime/buildInfo.js';
+import { controlsAttention } from '../../platform/admin/maintenanceAttention.js';
 import {
   GATE_LABELS,
   describeMigrationStage,
@@ -77,8 +78,9 @@ const readServedBuild = async () => {
   }
 };
 
-export default function StudentControlsMigrationCard() {
+export default function StudentControlsMigrationCard({ onAttention = null }) {
   const [status, setStatus] = useState(null);
+  const [unread, setUnread] = useState('');
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -122,10 +124,15 @@ export default function StudentControlsMigrationCard() {
       const value = await teacherAdmin.readAssignmentOverrideStorage();
       if (ticket === statusTicket.current) setStatus(value);
     } catch (caught) {
-      setError(describeAuthError(caught) || caught?.message || 'The migration status could not be read.');
+      const reason = describeAuthError(caught) || caught?.message || 'The migration status could not be read.';
+      setError(reason);
+      setUnread(reason);
     }
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
+  // This card is in a closed box: the step that waits for a person is said outside it.
+  const attention = controlsAttention({ status, unread });
+  useEffect(() => { onAttention?.(attention); }, [onAttention, attention]);
 
   const readiness = status?.readiness || null;
   const stage = useMemo(() => describeMigrationStage(readiness), [readiness]);

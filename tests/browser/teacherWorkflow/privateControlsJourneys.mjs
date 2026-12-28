@@ -532,6 +532,11 @@ const adminJourney = async (viewport) => {
   const { page, errors, unimplemented } = await openTeacher(context, 'mirror', '&rootAdmin=1');
   await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
   await page.getByRole('heading', { name: 'MathMaster Administration' }).waitFor({ timeout: 15_000 });
+  // The card is in the closed Maintenance box; what waits for a person is said outside it (Q608).
+  const fold = page.getByRole('button', { name: 'Maintenance', exact: true });
+  await page.locator('[data-maintenance-attention]').getByText('the copy into private records is not finished').waitFor({ timeout: 15_000 });
+  expect(label, await fold.getAttribute('aria-expanded') === 'false', 'Maintenance opens closed');
+  await fold.press('Enter');
   const card = page.locator('[data-student-controls-migration]');
   await card.waitFor({ timeout: 15_000 });
   const stage = () => card.getAttribute('data-student-controls-migration');

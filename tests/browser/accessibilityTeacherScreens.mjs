@@ -458,6 +458,8 @@ const openAdministration = (label) => async (page) => {
   }
   await page.getByRole('tab', { name: label, exact: true }).evaluate((tab) => tab.click());
   await page.getByRole('tab', { name: label, exact: true, selected: true }).waitFor({ timeout: 10_000 });
+  // The repair boxes are in a closed box (Q608): opened, so that they are read here as they were.
+  if (label === 'Classes & rosters') await page.getByRole('button', { name: 'Maintenance', exact: true, expanded: false }).evaluate((button) => button.click());
   await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   await page.waitForTimeout(1500);
 };

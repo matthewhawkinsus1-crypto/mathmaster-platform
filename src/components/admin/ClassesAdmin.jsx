@@ -8,7 +8,9 @@ import {
   courseLabel, courseLevelLabel, describeRemovalKinds,
 } from '../../../functions/shared/classModel.mjs';
 import { recordAccessVerdict } from '../../platform/admin/recordAccessVerdict.js';
+import MaintenanceBox from './MaintenanceBox.jsx';
 import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
+import { maintenanceAttention } from '../../platform/admin/maintenanceAttention.js';
 import { accountStatusMessage } from './accountStatusMessage.js';
 
 // Where an administrator establishes the school: classes, who teaches them,
@@ -57,6 +59,8 @@ export default function ClassesAdmin() {
   const [migration, setMigration] = useState(null);
   const [backfill, setBackfill] = useState(null);
   const [privacy, setPrivacy] = useState(null);
+  const [controlsNeed, setControlsNeed] = useState('');
+  const [classesLoaded, setClassesLoaded] = useState(false);
   const [readScope, setReadScope] = useState(null);
   // D10 Phase 0 (P0-3): who may open one assignment by id. Null until read;
   // a functions build without the switch answers without the field.
@@ -72,6 +76,7 @@ export default function ClassesAdmin() {
     try {
       const access = await teacherAdmin.listSignInAccess();
       setClasses(access.classes || []);
+      setClassesLoaded(true);
       setStudents(access.students || []);
       setTeachers((access.teachers || []).filter((entry) => entry.active !== false).map((entry) => entry.email));
     } catch (caught) {
@@ -322,7 +327,8 @@ export default function ClassesAdmin() {
         </p>
       </section>
 
-      {/* One-off checks and repairs, below the work an administrator comes for. */}
+      {/* One-off checks and repairs, below the work an administrator comes for, in one closed box. */}
+      <MaintenanceBox attention={maintenanceAttention({ classesLoaded, classCount: classes.length, migration, backfill, privacy, controls: controlsNeed })}>
       {/* The migration is the deployment gate for the scoped security rule, so
           it reports rather than just runs, and it can be re-run safely. */}
       <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
@@ -527,7 +533,8 @@ export default function ClassesAdmin() {
       {/* Students' own assignment controls — the staged move, from the
           backfill to retiring and stripping the shared copy, with restore
           (docs/architecture/student-assignment-overrides.md §11). */}
-      <StudentControlsMigrationCard />
+      <StudentControlsMigrationCard onAttention={setControlsNeed} />
+      </MaintenanceBox>
     </div>
   );
 }

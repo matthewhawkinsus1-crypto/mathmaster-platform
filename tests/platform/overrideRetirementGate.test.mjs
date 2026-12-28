@@ -304,7 +304,7 @@ test('23. the strip and the restore are separate, typed actions; a strip needs i
   // The admin page shows the card.
   const admin = read('src/components/admin/ClassesAdmin.jsx');
   assert.match(admin, /import StudentControlsMigrationCard from '\.\/StudentControlsMigrationCard\.jsx';/);
-  assert.match(admin, /<StudentControlsMigrationCard \/>/);
+  assert.match(admin, /<StudentControlsMigrationCard onAttention=\{setControlsNeed\} \/>/);
 });
 
 test('every sentence an administrator reads gives a day and a time in the school\'s zone, never a stored instant', () => {

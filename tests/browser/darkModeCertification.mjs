@@ -367,6 +367,8 @@ const ADMIN_STEPS = [
   { id: 'administration-workspace', run: async (page) => {
     await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
     await page.getByRole('heading', { name: 'MathMaster Administration' }).waitFor({ timeout: 15_000 });
+    // The repair boxes are in a closed box (Q608): opened, so that they are read here as they were.
+    await page.getByRole('button', { name: 'Maintenance', exact: true, expanded: false }).click();
   } },
 ];
 
