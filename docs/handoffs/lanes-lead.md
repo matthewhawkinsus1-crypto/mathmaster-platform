@@ -122,6 +122,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:05 UTC, 28 December 2026: hourly sweep; the standalone rows are re-stated on `37c44e455586`
+
+- Main is still `37c44e455586` (tree `d2ba6e58b6b9`). The integrator's pages read through `45fb4b02c` (Q671, Q672).
+- Re-stated on this main since 22:04 UTC, trees on the rows: row 47 (now the re-cut form `f4f4d0c823c2`, tree `d765bdf01837`, audit two CONFIRMED; it replaces `b398cd51a4dc`), row 35 (tree `f80e66fed1fb`, and shown green beside R4 by one run of its three made-up-school browser tests), rows 46 then 36 (tree `15dcbc3ad0a5`).
+- Read on the integrator's page: a tests-only mend cannot land in the middle of the district chain without every later release page being made again. Taken to hold for my rows too, so nothing here is pressed into the chain; row 67 stays withdrawn and is no longer offered as a first landing. The one thing I still ask the integrator to weigh against that is row 47 and the fault in `b1f0f3d2eb`, since both are in what is served and the owner loads his students back after the first sign-in mend.
+- All 35 lanes read: the lanes that moved this hour are the three re-stating and audits two and three, all at rest again. None failed, none on a permission prompt, no new question for the owner.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 22:05 UTC, 28 December 2026: hourly sweep; main moved to `37c44e455586` (R4 merged)
 
 - Main is now `37c44e455586` (tree `d2ba6e58b6b9`), R4, pull request 1027, merged 21:35 UTC, not released. The integrator's pages read through `13f5d02f7` (R3 done, R4 merged, Q670).
