@@ -14,6 +14,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { stepsAllowed } from './helpers/stepsAllowed.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -502,4 +503,15 @@ test('the script: a dry run by default that touches no database, and nothing run
   stopped(['--district', CURRENT, '--export', exportDir, '--i-understand-this-deletes'], /mean nothing without --execute/);
   stopped(['--district', CURRENT, '--export', exportDir, '--execute', '--project', PROJECT, '--i-understand-this-delete'], /Unknown argument "--i-understand-this-delete"/);
   stopped(['--district', CURRENT, '--export', exportDir, '--yes'], /Unknown argument "--yes"/);
+});
+
+test('--during-closing: when the closing runs out it stops before the next batch, and --resume finishes it', async () => {
+  const db = endedSchool();
+  const exportDir = await exportOf(db);
+  const outDir = newDirectory('certificate');
+  const left = () => DISTRICT_PATHS.filter((place) => Object.hasOwn(db.dump(), place)).length;
+  await assert.rejects(purge(db, exportDir, { outDir, beforeStep: stepsAllowed(1) }), /Stopped before the next step/);
+  assert.ok(left() > 0 && left() < DISTRICT_PATHS.length, 'the first batch only');
+  const { outcome, certificate } = await purge(db, exportDir, { outDir, resume: true, beforeStep: stepsAllowed(99) });
+  assert.deepEqual([outcome, certificate.complete, left()], ['purged', true, 0]);
 });

@@ -9257,6 +9257,7 @@
     "listStudentSecureExamSessions": "The caller's own secure exam sessions; takes nothing.",
     "loadMyExtensionReasons": "The caller's own attendance extensions; takes nothing.",
     "lockPreproductionResetForProduction": "Locks that reset for good (the root administrator); takes no record id.",
+    "maintenanceStatus": "Says whether MathMaster is closed for maintenance, and whether the caller is let in; takes no record id.",
     "managePlatformHealthReporting": "The platform's crash-reporting switch (status, set, purge); takes no record id.",
     "migrateAssignmentPrivacy": "A platform migration over every assignment (the root administrator); takes no record id.",
     "migrateClassesFromPeriods": "A platform migration over every roster row (the root administrator); takes no record id.",

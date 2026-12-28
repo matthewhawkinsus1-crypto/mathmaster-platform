@@ -15,6 +15,7 @@
 import { withClassRules } from '../../../functions/shared/classRulesOnLesson.mjs';
 import { extensionReasonsByAssignment } from '../../../functions/shared/extensionReasons.mjs';
 import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '../../../functions/shared/collapsedQuestionRepair.mjs';
+import { MAINTENANCE_FLAG_PATH, PHASE, maintenanceStateOf } from '../../../functions/shared/maintenance.mjs';
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 import { teachingSettings } from './fakeTeachingSettings.js';
@@ -487,6 +488,12 @@ const handlers = {
     role: 'teacher',
     ...(new URLSearchParams(window.location.search).get('serverAdmin') === '1' ? { rootAdmin: true } : {}),
   }),
+  // functions/lib/maintenance.js maintenanceStatusFor, with holdWhileClosed on: the store's record, by this clock.
+  // `window.__mmHarness.maintenanceLetIn = true`: the administrator, or an account on the private list.
+  maintenanceStatus: () => {
+    const state = maintenanceStateOf(harnessStore.get(MAINTENANCE_FLAG_PATH), Date.now());
+    return { ...state, serverNowMs: Date.now(), letIn: state.phase !== PHASE.CLOSED || harness.maintenanceLetIn === true };
+  },
   // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
   applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
     const cls = requireClassTeacher(classId);

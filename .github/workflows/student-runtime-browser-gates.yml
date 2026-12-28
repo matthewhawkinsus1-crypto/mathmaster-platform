@@ -556,6 +556,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/newStudentViewFrame.mjs
+      - name: Closing MathMaster, the notice and the closed screen over open work (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/maintenanceNotice.mjs
 
   # Student pass 3's drivers, continued (see pass3-student-screens).
   pass3-student-screens-2:

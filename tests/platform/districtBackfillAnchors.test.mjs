@@ -5,6 +5,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { stepsAllowed } from './helpers/stepsAllowed.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -525,4 +526,16 @@ test('the undo of a run from anchors: each record\'s district from its own line;
   fs.writeFileSync(path.join(forged, BACKFILL_STAMPED_LIST_FILE), forgedText);
   fs.writeFileSync(path.join(forged, BACKFILL_REPORT_FILE), JSON.stringify({ kind: BACKFILL_REPORT_KIND, mode: 'anchors', project: PROJECT, collection: 'presence', stampedList: { lines: 1, sha256: createHash('sha256').update(forgedText).digest('hex') } }));
   assert.throws(() => readRunForUndo(forged), BackfillUndoRefused);
+});
+
+test('--during-closing: when the closing runs out it stops before the next batch, and --resume finishes it', async () => {
+  const seed = () => new FakeDistrictDatabase({ ...anchorsOfTwo() });
+  const whole = await runAnchors(seed(), { collection: 'assignments', outDir: newDirectory() });
+  const db = seed();
+  const outDir = newDirectory();
+  await assert.rejects(runAnchors(db, { collection: 'assignments', outDir, beforeStep: stepsAllowed(0) }), /Stopped before the next step/);
+  assert.deepEqual(written(db), [], 'not one record');
+  await assert.rejects(runAnchors(db, { collection: 'assignments', outDir, resume: true, beforeStep: stepsAllowed(1) }), /Stopped before the next step/);
+  const resumed = await runAnchors(db, { collection: 'assignments', outDir, resume: true, beforeStep: stepsAllowed(99) });
+  assert.deepEqual([resumed.outcome, resumed.counters, resumed.byDistrict], [whole.outcome, whole.counters, whole.byDistrict], 'as a run never stopped');
 });

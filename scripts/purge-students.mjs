@@ -49,12 +49,16 @@
  * and printed in capitals. It changes nothing about what is deleted, or where. The managed export is recorded as typed, with the day it
  * is kept until (2027-06-30, the owner's decision of 2026-12-12): this tool cannot check Google's
  * export.
+ *
+ * --during-closing (with --execute): work only while MathMaster is closed for data work, and stop
+ * between steps when the closing is about to end (scripts/lib/duringClosing.mjs).
  */
 import './lib/operatorLoadGuard.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 
+import { beforeStepFor } from './lib/duringClosing.mjs';
 import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { readCheckout } from './lib/deploymentVouches.mjs';
 import { knownLiveProjects, liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
@@ -68,7 +72,7 @@ import { LEFTOVER_ACCOUNTS_FILE, leftoverAccountsLine } from './lib/studentPurge
 export const ACTOR_UID = 'operator-tool:purge-students';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--execute', '--verify', '--resume', '--assume-current-district', '--delete-kept-records', '--i-understand-this-deletes'],
+  flags: ['--during-closing', '--execute', '--verify', '--resume', '--assume-current-district', '--delete-kept-records', '--i-understand-this-deletes'],
   values: ['--project', '--confirm-project', '--checkout-vouched-by', '--district', '--class', '--students-file', '--out', '--plan', '--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', '--dry-run-sha256', '--acknowledge-leftover-accounts', '--reviewed-name-matches'],
 });
 const execute = args.flags.has('--execute');
@@ -112,6 +116,7 @@ if (args.values['--students-file']) {
     problems.push('--students-file cannot be read.');
   }
 }
+if (args.flags.has('--during-closing') && !execute) problems.push('--during-closing means nothing without --execute.');
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
   console.error('\nNothing was read, written or deleted. See the top of scripts/purge-students.mjs for the forms of this command.');
@@ -149,6 +154,8 @@ try {
   }
   console.log(decision.notice);
   const { db, auth } = openAccountsAndDatabase(project);
+  const beforeStep = beforeStepFor({ db, duringClosing: args.flags.has('--during-closing') });
+  if (beforeStep) await beforeStep();
   // The rule's batch, and the request wrapper's helper for one district: the deployed code's own, from this
   // checkout, loaded only once the backend is decided (each loads the Admin SDK's Firestore values on load).
   const load = createRequire(import.meta.url);
@@ -181,7 +188,7 @@ try {
   }
   const result = await runStudentPurge({
     db, auth, permanentlyDeleteStudents, rowsTiedToNobody, runInDistrict, project,
-    actor: { uid: ACTOR_UID, email: args.values['--operator-email'] ?? 'not given (planning only)' },
+    beforeStep, actor: { uid: ACTOR_UID, email: args.values['--operator-email'] ?? 'not given (planning only)' },
     district: args.values['--district'], assumeCurrent: args.flags.has('--assume-current-district'),
     classId: args.values['--class'] ?? null, studentIds, outDir: args.values['--out'], execute,
     plan: args.values['--plan'] ?? null,

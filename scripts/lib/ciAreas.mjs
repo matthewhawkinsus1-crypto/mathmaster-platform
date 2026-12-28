@@ -326,6 +326,9 @@ export const CI_AREAS = {
     'tests/browser/newStudentViewQuestion.mjs',
     'tests/browser/teacherWorkflow/questionFormatsLesson.js',
     'tests/browser/newStudentViewFrame.mjs',
+    // Closing MathMaster: the notice and the closed screen (the same job).
+    'tests/browser/maintenanceNotice.mjs',
+    'tests/browser/teacherWorkflow/maintenance.vite.config.mjs',
     'tests/browser/support/newStudentViewHarness.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',

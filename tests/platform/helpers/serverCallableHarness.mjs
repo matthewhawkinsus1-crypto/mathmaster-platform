@@ -40,6 +40,7 @@ const { listingDistrictFor } = require('../../../functions/lib/districtReads.js'
 const { inAnotherDistrictFor } = require('../../../functions/lib/districtRead.js');
 const { standInDistrictsReaderForTest } = require('../../../functions/lib/administratorDistrict.js');
 const accessMoves = require('../../../functions/lib/accessMoves.js');
+const { closedRefusal, onlyToldWhoTheyAre } = require('../../../functions/lib/maintenance.js');
 
 // No district record is active unless a test stands one in: its database has none (helpers/knownDistricts.mjs).
 noDistrictRecords();
@@ -405,6 +406,8 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     classDocsOf,
     inAnotherDistrictFor,
     HttpsError,
+    closedRefusal,
+    onlyToldWhoTheyAre,
     authLib,
     districtStampFor,
     refuseUnissuedDistrict,

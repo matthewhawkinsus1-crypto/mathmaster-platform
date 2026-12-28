@@ -5,6 +5,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { stepsAllowed } from './helpers/stepsAllowed.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -358,4 +359,13 @@ test('C4: what counts as merging only', () => {
   assert.equal(isExactMerge(claims, { ...claims, someFutureClaim: { nested: [1] }, [DISTRICT_FIELD]: CURRENT }, CURRENT), false, 'a claim changed');
   assert.equal(isExactMerge(claims, { ...claims, admin: true, [DISTRICT_FIELD]: CURRENT }, CURRENT), false, 'a claim added besides the district');
   assert.equal(isExactMerge({ assignmentRepairer: undefined, role: 'teacher' }, { role: 'teacher', [DISTRICT_FIELD]: CURRENT }, CURRENT), false, 'a claim that was there is still there');
+});
+
+test('--during-closing: when the closing runs out it stops before the next page of accounts, and --resume finishes it', async () => {
+  const auth = accounts();
+  const outDir = newDirectory();
+  await assert.rejects(withSwitchOn(() => run(auth, school(), { outDir, pageSize: 2, beforeStep: stepsAllowed(2) })), /Stopped before the next step/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, CLAIMS_JOURNAL_FILE), 'utf8')).pageToken, '4');
+  const report = await withSwitchOn(() => run(auth, school(), { outDir, pageSize: 2, resume: true, beforeStep: stepsAllowed(99) }));
+  assert.deepEqual(report.counters, { seen: 9, claimed: 2, alreadyThisDistrict: 1, noRole: 3, noRecord: 2, couldNotBeClaimed: 1 }, 'as a run never stopped');
 });

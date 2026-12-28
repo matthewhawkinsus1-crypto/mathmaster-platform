@@ -1033,7 +1033,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   platformFlags: {
-    holds: 'An operational switch for the whole deployment (for example assignment read scope or crash reporting mode).',
+    holds: 'An operational switch for the whole deployment (for example assignment read scope, crash reporting mode or a maintenance closing).',
     keyedBy: 'flag id',
     studentData: [],
     other: '',

@@ -459,7 +459,7 @@ export const runStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
   outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
   keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null, dryRunSha256Typed = null,
-  programIds = programDistrictIds(), rowsTiedToNobody = null,
+  programIds = programDistrictIds(), rowsTiedToNobody = null, beforeStep = null,
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
@@ -726,7 +726,7 @@ export const runStudentPurge = async ({
   try {
     answer = nothingLeft
       ? { results: [], totals: {}, byCollection: emptyByCollection() }
-      : await deleteStudents(expected, plannedScope, { dryRun: false, onStudentDone });
+      : await deleteStudents(expected, plannedScope, { dryRun: false, onStudentDone, ...(beforeStep ? { beforeStep } : {}) });
   } catch (error) {
     // The rule rejects bad input before it writes, but a throw can also come after writes (a dropped connection): the
     // run ended without answering, so it counts as cut off (interrupted), its writes uncounted.

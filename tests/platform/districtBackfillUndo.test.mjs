@@ -12,6 +12,7 @@
 //   - nothing is written by a dry run, nor while stamping is on.
 
 import assert from 'node:assert/strict';
+import { stepsAllowed } from './helpers/stepsAllowed.mjs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -22,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { BACKFILL_REPORT_FILE, BACKFILL_REPORT_KIND, BACKFILL_STAMPED_LIST_FILE, writeTimeText } from '../../scripts/lib/districtBackfill.mjs';
-import { BackfillUndoRefused, LEFT_REASONS, UNDO_REPORT_FILE, readRunForUndo, typedUndoProblems, undoBackfill } from '../../scripts/lib/districtBackfillUndo.mjs';
+import { BackfillUndoRefused, LEFT_REASONS, UNDO_REPORT_FILE, UNDO_REPORT_TEXT_FILE, readRunForUndo, typedUndoProblems, undoBackfill } from '../../scripts/lib/districtBackfillUndo.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'backfill-undo-unit-'));
@@ -188,4 +189,18 @@ test('the script reads the run before any database, and a missing part is refuse
     assert.match(result.stderr, reason);
     assert.match(result.stderr, /Nothing was read from the database or written/);
   }
+});
+
+test('--during-closing: when the closing runs out it stops, its report says NOT COMPLETE, and a second run finishes', async () => {
+  const db = fakeDb(SIX_RECORDS());
+  const out = path.join(scratch, `undo-${made += 1}`);
+  const report = await undoBackfill({ db, runDir: SIX(), ...executing(out), batchSize: 2, sleep: async () => {}, beforeStep: stepsAllowed(1) });
+  assert.deepEqual(db.writes.map((write) => write.path), ['classes/a'], 'the first batch only');
+  assert.equal(report.complete, false);
+  assert.match(JSON.parse(fs.readFileSync(path.join(out, UNDO_REPORT_FILE), 'utf8')).stoppedBecause, /Stopped before the next step/);
+  assert.match(fs.readFileSync(path.join(out, UNDO_REPORT_TEXT_FILE), 'utf8'), /\*\*NOT COMPLETE\.\*\*.*new --out/);
+  const second = path.join(scratch, `undo-${made += 1}`);
+  const finished = await undoBackfill({ db, runDir: SIX(), ...executing(second), batchSize: 2, sleep: async () => {}, beforeStep: stepsAllowed(9) });
+  assert.equal(finished.complete, undefined);
+  assert.equal(db.writes.at(-1).path, 'classes/f');
 });

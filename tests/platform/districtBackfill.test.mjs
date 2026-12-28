@@ -7,6 +7,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { stepsAllowed } from './helpers/stepsAllowed.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -657,4 +658,16 @@ test('--count on assignments tallies the legacy ones the answer-key shadow\'s sh
   const source = fs.readFileSync(path.join(repoRoot, 'scripts/lib/districtBackfill.mjs'), 'utf8');
   assert.match(source, /assignmentKeyShadow\.planAssignmentKeys\(\{ assignment, existing: null \}\)\)\.outcome === assignmentKeyShadow\.SHADOW_OUTCOME\.NOT_V5/);
   assert.doesNotMatch(source, /schemaVersion\) === 5/);
+});
+
+test('--during-closing: when the closing runs out it stops before the next batch, and --resume finishes it', async () => {
+  const db = school({ classes: 7 });
+  const outDir = newDirectory();
+  await assert.rejects(run(db, { batchSize: 3, outDir, beforeStep: stepsAllowed(1) }), /Stopped before the next step/);
+  assert.deepEqual(updates(db).map((call) => call.path), ['classes/c-01', 'classes/c-02', 'classes/c-03'], 'the first batch, whole');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, BACKFILL_JOURNAL_FILE), 'utf8')).lastId, 'c-03');
+  db.calls = [];
+  const resumed = await run(db, { batchSize: 3, outDir, resume: true, beforeStep: stepsAllowed(9) });
+  assert.deepEqual(updates(db).map((call) => call.path), ['04', '05', '06', '07'].map((n) => `classes/c-${n}`));
+  assert.deepEqual([resumed.outcome, resumed.counters.seen, resumed.counters.stamped], ['complete', 7, 7]);
 });

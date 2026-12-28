@@ -12,6 +12,7 @@ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestor
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
 const { countRun } = require("./lib/scheduledRunRecord");
+const { refuseStartBeforeClosing } = require("./lib/maintenance");
 const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { listingDistrictFor } = require("./lib/districtReads");
 const { classDocsOf } = require("./lib/oneKnownDistrict");
@@ -274,6 +275,8 @@ exports.startSecureExamSession = onCall(withCallerDistrict("startSecureExamSessi
     }
     throw error;
   }
+  // Not begun, and MathMaster closes in a few minutes: its clock would run on while closed (lib/maintenance.js; off: nothing).
+  if (entrySession.status === "not_started") await refuseStartBeforeClosing("a Test");
   const timeMultiplier = entrySession.status === "not_started" ? await secureExamTimeMultiplier(db, studentId) : 1;
   const districtStamp = await districtStampFor(request.auth);
   const session = await db.runTransaction(async (transaction) => {
@@ -1497,6 +1500,11 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
     if (action === "extendTime") {
       const minutes = Math.max(1, Math.min(120, Math.round(Number(request.data?.minutes) || 5)));
       updated = { ...updated, addedTimeSeconds: Number(session.addedTimeSeconds || 0) + minutes * 60 };
+    }
+    // Not in the last minutes before a closing: a clock that goes on again, or time that runs into it (lib/maintenance.js; off: nothing).
+    if (!secureExam.clockPausedSince(updated)) {
+      if (action === "unlock" && secureExam.clockPausedSince(session)) await refuseStartBeforeClosing("a paused Test");
+      if (action === "extendTime") await refuseStartBeforeClosing("the added time", { only: ({ closesAtMs }) => secureExam.deadlineFor(updated, now) + secureExam.AUTO_FINALIZE_GRACE_MS > closesAtMs });
     }
     // A pause, a resume and added time all move the deadline the finalizer reads.
     if (action !== "forceSubmit") updated = { ...updated, autoFinalizeAt: secureExam.autoFinalizeAtFor(updated, now) };

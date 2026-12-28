@@ -41,14 +41,18 @@
  *
  * It writes a certificate to --out. If a run is cut off, run the same command
  * again with --resume: it finishes what it planned and nothing new.
+ *
+ * --during-closing (with --execute): work only while MathMaster is closed for data work, and stop
+ * between steps when the closing is about to end (scripts/lib/duringClosing.mjs).
  */
 import './lib/operatorLoadGuard.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+import { beforeStepFor } from './lib/duringClosing.mjs';
 import { decideBackend, keepOutputPrivate, machineUser, openAdminServices, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { ACCOUNT_CERTIFICATE_TEXT_FILE, DistrictAccountPurgeRefused, purgeDistrictAccounts } from './lib/districtAccountPurge.mjs';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--execute', '--assume-single-district', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--resume'],
+  flags: ['--during-closing', '--execute', '--assume-single-district', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--resume'],
   values: ['--district', '--project', '--bucket', '--export', '--out', '--operator', '--plan', '--acknowledge-unlabelled-accounts'],
 });
 const execute = args.flags.has('--execute');
@@ -80,6 +84,7 @@ if (execute && args.values['--project'] && args.values['--bucket']) {
     problems.push(`--bucket ${args.values['--bucket']} is not project ${project}'s own bucket (${project}.appspot.com or ${project}.firebasestorage.app). Another project's bucket is never touched from here.`);
   }
 }
+if (args.flags.has('--during-closing') && !execute) problems.push('--during-closing means nothing without --execute.');
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
   console.error('\nNothing was read, written or deleted. See the top of scripts/purge-district-accounts.mjs for the two forms of this command.');
@@ -91,8 +96,10 @@ try {
   const bucketName = args.values['--bucket'] ?? '';
   // A dry run with --project opens the database only, to read the district's record; no account or file service.
   const opened = execute ? openAdminServices(project, bucketName) : project ? { ...openDatabase(project), auth: null, bucket: null } : { db: null, auth: null, bucket: null };
+  const beforeStep = beforeStepFor({ db: opened.db, duringClosing: args.flags.has('--during-closing') });
+  if (beforeStep) await beforeStep();
   const result = await purgeDistrictAccounts({
-    ...opened, bucketName, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
+    ...opened, beforeStep, bucketName, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
     confirmDeletes: args.flags.has('--i-understand-this-deletes'), confirmAccountsAndFiles: args.flags.has('--delete-sign-in-accounts-and-files'),
     resume: args.flags.has('--resume'), assumeSingleDistrict: args.flags.has('--assume-single-district'),
     operator: args.values['--operator'] ? `${args.values['--operator']} (${machineUser() || 'unknown machine user'})` : '',

@@ -297,6 +297,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     initializeStarterPathQuestionBank: 'Fills the shared question bank.',
     managePlatformHealthReporting: 'Who may report platform health: a platform setting.',
     platformBuildInfo: 'Which build is deployed.',
+    maintenanceStatus: 'Whether the whole deployment is closed for maintenance.',
     prunePlatformHealth: 'Trims the platform health counters.',
     rebuildPathCoverage: 'Rebuilds the coverage of the shared question bank.',
     refreshBuiltInCoursePathBank: 'Refreshes the shared question bank.',

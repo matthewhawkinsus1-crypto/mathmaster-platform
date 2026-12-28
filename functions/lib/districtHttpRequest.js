@@ -15,7 +15,11 @@
  *
  *   withRequestBeforeSignIn(name, handler)   run handler(req, res) as one request of district null
  *
- * NOTHING IS AWAITED HERE. The handler runs at once, in the same tick, with
+ * While MathMaster is closed for maintenance (functions/lib/maintenance.js
+ * holdWhileClosed, off) the visitor gets a short page that says so, and the
+ * handler does not run: a teacher connects Classroom again afterwards.
+ *
+ * WITH THAT SWITCH OFF NOTHING IS AWAITED HERE. The handler runs at once, in the same tick, with
  * the same arguments and `this`; what it returns is returned. A request
  * inside a request keeps the outer one (the guard's rule).
  *
@@ -24,11 +28,21 @@
  */
 
 const { runWithDistrictRequest } = require("./districtGuard");
+const { closedRefusal, holdIsOn, maintenanceState } = require("./maintenance");
+
+/** Answer "closed" and give true, or false when MathMaster is open. */
+async function answeredClosed(res) {
+  if ((await maintenanceState()).phase !== "closed") return false;
+  res.status(503).type("text/plain").send((await closedRefusal()).message);
+  return true;
+}
 
 function withRequestBeforeSignIn(name, handler) {
   if (typeof handler !== "function") throw new Error("withRequestBeforeSignIn needs the handler it wraps.");
   return function requestBeforeSignInHandler(req, res, ...rest) {
-    return runWithDistrictRequest({ district: null, name }, () => handler.call(this, req, res, ...rest));
+    const run = () => runWithDistrictRequest({ district: null, name }, () => handler.call(this, req, res, ...rest));
+    if (!holdIsOn()) return run();
+    return answeredClosed(res).then((closed) => (closed ? undefined : run()));
   };
 }
 

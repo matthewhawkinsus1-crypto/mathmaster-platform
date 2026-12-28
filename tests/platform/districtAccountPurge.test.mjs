@@ -19,6 +19,7 @@
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { stepsAllowed } from './helpers/stepsAllowed.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -629,4 +630,19 @@ test('--bucket must be the project\'s own unless every service is the emulator, 
   assert.doesNotMatch(emulated.stderr, /is not project/);
   // --plan is a sha256, and only with --execute.
   assert.match(tool(['--project', 'mathmaster-live', '--bucket', 'mathmaster-live.appspot.com', '--plan', 'abc']).stderr, /--plan is the sha256 the planning run printed/);
+});
+
+test('--during-closing: when the closing runs out it stops before the next account or file, and --resume finishes it', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const outDir = newDirectory('certificate');
+  await assert.rejects(run(services, exportDir, { outDir, beforeStep: stepsAllowed(1) }), /Stopped before the next step/);
+  assert.equal(services.auth.calls.filter((call) => call.op === 'deleteUser').length, 1);
+  assert.equal(fs.existsSync(path.join(outDir, ACCOUNT_PURGE_JOURNAL_FILE)), true);
+  // Every account done, no file: stopped between the two.
+  await assert.rejects(run(services, exportDir, { outDir, resume: true, beforeStep: stepsAllowed(2) }), /Stopped before the next step/);
+  assert.ok(OURS.every((uid) => !services.auth.users.has(uid)));
+  assert.equal(services.bucket.writes().length, 0, 'no file yet');
+  const result = await run(services, exportDir, { outDir, resume: true, beforeStep: stepsAllowed(99) });
+  assert.deepEqual([result.outcome, result.certificate.deleted.studentAccounts, result.certificate.deleted.teacherAccounts, result.certificate.deleted.files], ['deleted', 2, 1, 1]);
 });

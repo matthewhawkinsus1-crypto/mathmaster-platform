@@ -145,6 +145,7 @@ const reportText = (report) => [
   `- Carried out by: ${report.operator}`,
   `- Started: ${report.startedAt}; finished: ${report.finishedAt}`,
   '',
+  ...(report.stoppedBecause ? [`**NOT COMPLETE.** ${report.stoppedBecause} Run the same command again with a new --out to go on.`, ''] : []),
   '| Counter | Records |',
   '| --- | ---: |',
   ...UNDO_COUNTERS.map((name) => `| ${name} | ${report.counters[name]} |`),
@@ -160,7 +161,7 @@ const reportText = (report) => [
 export const undoBackfill = async ({
   db, runDir, project, district, collection, execute = false, confirmProject, operator = '', outDir, confirmWrites = false,
   stampingOn = false, deleteField, batchSize = null, pauseMs = null,
-  sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), now = () => new Date(), tool = {},
+  sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), now = () => new Date(), tool = {}, beforeStep = null,
 } = {}) => {
   const run = readRunForUndo(runDir);
   const problems = typedUndoProblems({ report: run.report, project, district, collection, execute, confirmProject, operator, outDir, confirmWrites, stampingOn });
@@ -173,7 +174,18 @@ export const undoBackfill = async ({
   const left = [];
   counters.listed = run.stamped.length;
 
+  // Stopped by --during-closing: this run's report is still written, saying so. Going on is the same command with a
+  // new --out: a record already undone no longer carries the district and is left alone.
+  let stoppedBecause = null;
   for (let start = 0; start < run.stamped.length; start += size) {
+    if (execute && beforeStep) {
+      try {
+        await beforeStep(); // eslint-disable-line no-await-in-loop
+      } catch (error) {
+        stoppedBecause = error.message;
+        break;
+      }
+    }
     const chunk = run.stamped.slice(start, start + size);
     // eslint-disable-next-line no-await-in-loop
     const snapshots = await db.getAll(...chunk.map((entry) => db.doc(entry.path)));
@@ -209,7 +221,7 @@ export const undoBackfill = async ({
   const report = {
     kind: UNDO_REPORT_KIND, execute: Boolean(execute), project, district: run.report.mode === 'anchors' ? 'each line\'s own (a run from anchors)' : district, collection,
     operator: execute ? operator : '', tool, runDirectory: runDir, listSha256: run.report.stampedList.sha256,
-    startedAt, finishedAt: now().toISOString(), counters, left,
+    startedAt, finishedAt: now().toISOString(), counters, left, ...(stoppedBecause ? { complete: false, stoppedBecause } : {}),
   };
   if (execute) {
     fs.mkdirSync(outDir, { recursive: true });

@@ -16,6 +16,7 @@ import { SCREENS_FOLLOW_DISTRICT } from './src/platform/district/browserCarriesD
 import { CURRENT_DISTRICT_ID as SCREENS_DISTRICT } from './functions/shared/districtProfileData.mjs'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+import { SHOW_MAINTENANCE } from './src/platform/maintenance/maintenanceSwitch.js'
 import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
 import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
 import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
@@ -78,6 +79,7 @@ export default defineConfig(() => {
       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+      'globalThis.__SHOW_MAINTENANCE__': JSON.stringify(SHOW_MAINTENANCE),
       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
