@@ -30,7 +30,13 @@ jobs:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',platform-tests,') }}
     name: Platform tests (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # 40, not 25. Node deals the test files to the four parts in name order, so every file added moves the
+    # later ones to another part, and by chance the slow files can fall together. On one tree of 27 December
+    # 2026 the third part held about 44 minutes of test time against 20 to 24 in the others, and was cancelled
+    # at 25 with every test so far passing; its re-run passed in 22.8. Any merge can deal them again. The limit
+    # is for a run that hangs, and costs nothing on a run that passes. A split by measured time would be the
+    # cure. tests/platform/platformSuiteTimeLimit.test.mjs holds the limit.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
