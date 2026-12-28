@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| The maintenance hold, `0e616ccf6` on `main` `87c8d9fbd69a` | **TAKE WITH CHANGES** | Safe to land switched off. Two faults in the closed screen before `SHOW_MAINTENANCE` goes on, one gap for Tests before `holdWhileClosed` goes on. |
 | Design: closing MathMaster for maintenance, `40540bbb887f` (no code) | **TAKE** as the basis to build the hold | Eight points for the design before code; two owner questions to reword, one to add. |
 | District: readiness line 6, an account with no label and no record, `193d1ffe5967` on `3e95be0f4b3d` (tree `8fe81678a998`) | **TAKE** | Nothing owed. For before the rules' switch goes on; see how to find the accounts it counts. |
 | District: a label settles a student with no teacher or no class, on the rules join, `4fa7e0c1b388` on `2559bd02e2ea` (tree `2301068be7b0`) | **TAKE** the code; one ledger file depends on when it lands | In R2's own pull request: as it is. After R2 is on main: six ledger entries back, two out. |
@@ -187,6 +188,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
+- **The maintenance hold:** while closed and past the return time, a page that gets no answer asks again about every 15 seconds. Many open pages would do that at once, just as the server comes back.
 - District R2: no test goes red when a reserved class id ("__x__") is read as an ordinary one (`isDocumentPath`).
 - District R2: a student already signed in keeps an unlabelled sign-in until they sign in again or the claims backfill runs. Only student goals need the label, and they are off.
 - **`functions-path-admin/lib/releaseService.js:48`** adds to `adminAuditLog` with no district label. Older than `d9b7ad8b57e4`; the stamping test does not read that folder.
@@ -1378,6 +1380,38 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## The maintenance hold (28 December): TAKE WITH CHANGES
+
+`claude/lane-maintenance-mode` at `0e616ccf6`, on `main` `87c8d9fbd69a`. Most of it was read and run at `0dc3d5396d71`. The three later commits were read, and what they touch was run again.
+
+**Owed before `SHOW_MAINTENANCE` goes on**
+
+1. **If the closed screen's own file does not load, the whole app goes.** `MaintenanceNotice` has no error boundary of its own in `src/app/shell/AppShell.jsx`, so the failure reaches the last one, around everything. I blocked `Closing.jsx` in a browser: the student's page was replaced by "MathMaster was just updated". With the file let through, the page is as usual. It needs a boundary that shows nothing, and a test that blocks the file.
+2. **If the server stops answering after a closing began, the closed screen never goes.** I ran the watch with a server that answers for ten minutes and then fails, as it would if the functions were rolled back to a release without `maintenanceStatus`. Twenty-four hours later it was still closed, for a release and for data work, and also after the record was removed. The screen has no button. It should go by itself once the closing's own last moment has passed (`opensByItselfAtMs`, the later of the record's and the server's). The server opens itself then, so nothing is let in early.
+
+**Owed before `holdWhileClosed` goes on**
+
+3. **A paused Test can be resumed after the last look.** The look passes over a paused Test, because its clock is stopped. A teacher may still resume it, or unarchive its assignment, up to the closing. Its clock then runs while MathMaster is closed. Tried with the real clock code: a 90-minute Test resumed five minutes before has 65 minutes left at the closing and is over when it reopens. Refuse both in the last minutes, as a Test's start is. `functions/shared/maintenance.mjs` says "nothing timed can start after it", which is not true until then.
+
+**The three places the lane asked about**
+
+- **Jobs held only with an event:** right. All 17 jobs are scheduled ones and go through the wrapper; a tool gives no event. Taking the hold out, and holding tools too, each turned a test red.
+- **The deletion stopped and resumed:** right. The lane stops after 0, 2 and 4 steps. I ran 1 and 3 as well: `--resume` finished both students each time.
+- **The closed screen:** typed work and the focus come back, and no key reaches the page under it. It does not fail open in cases 1 and 2.
+
+**What I ran**
+
+- Ledger 0 with no hunk unboxed, and lint 0, on both commits. No test name removed, 49 added. The changed workflow parses, with the same ten jobs and one step more.
+- Platform: 2,077 related tests passed at the first commit, 887 at the last. The tool on the emulator, 4, on both.
+- Emulator, at the first commit: student purge 53, a Test's start 1, callable isolation 5, callable boundaries 154, export and purge 6. All passed.
+- The browser check: passed twice at the first commit (16 checks), once at the last (20).
+- Switch off: the build is `main`'s but for its time, its commit and the hashes in file names (784 names compared). On: about 0.1 KB more on each first load, within the budget.
+- Faults planted: 15. Eleven turned a test red. Two made the tests run without end, so they do not pass, but nothing says why. Two stayed green, both harmless: asking for the hold with the switch off (it then reads nothing), and one of two checks for "stopped" (the other still holds).
+
+**Not run:** the whole platform suite, the whole rules suite, `build:firebase`, CI.
+
+**The eight points owed by the design** are met in the code, except that point 4 (a tab must time its own reopening) still depends on an answer from the server: that is case 2.
 
 ## Design: closing MathMaster for maintenance (28 December): TAKE as a basis, with eight points owed
 
