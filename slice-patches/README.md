@@ -24,7 +24,15 @@ The mend line gained one tests-only commit (the real-rules journey's tests, `5b8
 | 13 | `before-a-second-district/6-*.patch` | `f12b721639eb44d99622704e20f5e2141e776c49` | `16367fe21e22fec279536515d37255e6a05baa07` |
 | 14 | `r7-t/1-*.patch` | `2e15628c9e26c2a281a92eafcb859269c45324dc` | `e78a1941175cec4c2134ca42a310b79a24f42102` |
 
-Releases, as ruled: R6 = 0 to 4 (the harness mend is its first commit), R5 = 5, R7 = 6 and 7, the small set = 8 to 14. Switch ledger whole from `e0cec7684b19`: exit 0. Everything else measured is in the sections below, on the same content less those four test files. Every step of `student-teacher-journeys.yml` on R6's, R5's and R7's ends: running; the numbers follow here.
+Releases, as ruled: R6 = 0 to 4 (the harness mend is its first commit), R5 = 5, R7 = 6 and 7, the small set = 8 to 14. Switch ledger whole from `e0cec7684b19`: exit 0. Everything else measured is in the sections below, on the same content less those four test files. Every `run` step of `student-teacher-journeys.yml`, job by job, on each release's end (in a container, not on GitHub's runners):
+
+| End | Commit run | Steps that run on a push | Green | Red | Nightly-only, NOT RUN |
+|---|---|---|---|---|---|
+| R6 | `a90dd7daead7` | 199 | 193 | 6 | 9 |
+| R5 | `b9cae584feda` (the same patch on the earlier base `840f1fdcb154`; the two bases differ by four test files) | 199 | 193 | 6 | 9 |
+| R7 | `e9cc70b5e780` | 199 | 193 | 6 | 9 |
+
+The six red steps are the same six on all three ends, and the same six, with the same counts, on the base `840f1fdcb154` with none of these patches (each run again alone there and on R5's commit). Five fail only on files from outside that this container refuses (every failing line is a 403 in the page's console): `teacher` "Recovery answers saved on one Chromebook, submitted from another", `teacher-case-review` "Held Recovery", `app-urls` "Back and a reload inside Recovery, Corrections, a Test review and Tests & Exams", `student-teaching` "Review My Work", `student-representations` "Process Mode journeys". The sixth, `question-editor` "The projector shows every Solver Race equation", stops in its second second on a network error, on the base as on each end. So these six are NOT PROVEN green here on any tree; they need GitHub's runners. In `functions/`, `npm ci` was not run again (packages already installed from the same lockfile). The small set's end on its own: NOT RUN by this lane (the rules lane ran its join on top of it).
 
 ## Before that: a harness mend first, so R5 does not turn a teacher journey red (2026-12-28)
 
