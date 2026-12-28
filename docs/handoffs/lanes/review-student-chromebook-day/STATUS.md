@@ -1,7 +1,27 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-26 22:57 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-28 01:18 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## On main `e621c17f0d0d` (tree `ed3346ee1ea3`), 28 December 2026
+
+Two files cut again in `slice-patches/on-e621c17f/`, ledger rows only; every line of code, test and note is the same. One file of each serves both `main` and the fourth set (`f80367512598`, rebuilt here). Ledger 0 in one step from `main` each time. No browser job has run here: the lanes lead names the row first.
+
+| Patch | sha256 | Tree on `main` | Tree on the fourth set | Near tests on `main` |
+|---|---|---|---|---|
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` (row 47) | `b398cd51a4dc` | `1b57d754512e` | `8d857d4b62cb` | 2,710 of 2,710 |
+| `BELL-OFFLINE-ANSWER-WORDS`, held for the owner | `3876b517a83b` | `cdd192e7bd73` | `8ad997a7571e` | 30 of 30 |
+
+`BOX-BELOW-OPEN-WORK-VIEW` is listed after row 30, so it waits for that tree.
+
+**Main now cures most of what row 47 was for.** `UNCHANGED-QUESTION-KEEPS-WORK` (`2bc5daa2c`) keeps a question that is made again with the same key and content. Measured by running both rules on the app's own question maker, 60 made-up students each time:
+
+| The question has | Main's rule keeps the work | Only row 47 keeps it |
+|---|---|---|
+| Versions enough for the class | 60 of 60 | 0 |
+| Fewer versions than the class needs | 44 of 60 | 16 of 60 |
+
+In those 16 the version handed back says it was not dealt twice (`wrapped`) where the first said it was, so main's comparison sees a different question. Row 47 leaves that out of the comparison. The small set was made small on purpose; how many real questions are like it was not counted. This was not seen in a browser on this `main`.
 
 ## On the new main, `7205e19b49f0` (tree `3e2cb4993522`), 26 December 2026
 
