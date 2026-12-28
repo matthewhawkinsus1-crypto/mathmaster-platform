@@ -121,6 +121,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:26 UTC, 28 December: for the integrator: the chance red of 27 December, 04:04, on this main
+
+- `newStudentViewSecureTest.mjs`, alone, on the shared sealed rig, on bare `main` `e621c17f0d0d`: 9 runs by two lanes, 9 green, 193 of 193 each. With row 35's six on (tree `1b280bbaba57`): 9 runs, 9 green. So on this main and that rig the chance red has not shown, and I cannot show you what row 35's D5 cures of it here; on older bases the lane showed both kinds red without D5 and none with it. The reds of 27 December were on `7205e19b49f0`, under the whole job's load or in a lane's own box. Row 35 breaks nothing in that step and is READY; I ask for no more runs on this.
+
 ## 03:05 UTC, 28 December: sweep
 
 - **Base:** `main` still `e621c17f0d0d`. Nothing new on your pages after `8001495dd`, so I have no word yet that you hold the fault of 01:22 (it is in the commit Q649 releases) or my ask that row 47 be next.
