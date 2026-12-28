@@ -122,6 +122,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:05 UTC, 28 December 2026: hourly sweep; main moved to `37c44e455586` (R4 merged)
+
+- Main is now `37c44e455586` (tree `d2ba6e58b6b9`), R4, pull request 1027, merged 21:35 UTC, not released. The integrator's pages read through `13f5d02f7` (R3 done, R4 merged, Q670).
+- As on the last new main, only the rows that stand alone on bare main are re-stated at once: row 47 (Chromebook lane), row 35 (chance failures lane), rows 46 then 36 (survey lane). Asked at 22:05 UTC; their trees go on the rows when they answer. Every other row stays proved on `e621c17f0d0d` until the integrator names the base, and is then re-based once, in order.
+- Read on the integrator's page and kept clear of by every lane here: the first sign-in mend (Q670) and the two Google sign-in mends are built on its side. No lane of mine touches sign-in screens or their server side until those land. Row 55's two sign-in files (`794615e9dd59`, `228c2edcfe10`) will meet that work and are to be read again against it before they are asked for.
+- All 35 lanes read: none has moved since 20:40 UTC, none failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb` (in what is served; R3 and R4 touch neither file by the pages); row 47 first and alone; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 21:05 UTC, 28 December 2026: hourly sweep; R3 is live, nothing moved for the lanes
 
 - Main is still `87c8d9fbd69a`, and by the integrator's page (`6b29cddda`) that commit is now what the live project serves: R3 released, part one, 20:07 UTC. No merge to main until part one is reported done, so no new base is expected this hour.
