@@ -1,0 +1,616 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 22:24:28 +0000
+Subject: [PATCH] A student's first sign-in and who may set it up: the screens
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .github/workflows/full-platform-suite.yml     |   6 +
+ .../switch-ledger/src/LoginScreen.jsx.json    |  11 +-
+ .../switch-ledger/src/SignInAccess.jsx.json   |   6 +
+ .../src/auth/AuthProvider.jsx.json            |   7 +-
+ .../src/auth/authService.js.json              |   5 +-
+ .../platform/teacher/guides/guides.js.json    |   1 +
+ package.json                                  |   1 +
+ src/LoginScreen.jsx                           |  50 +++++-
+ src/SignInAccess.jsx                          |  17 +-
+ src/auth/AuthProvider.jsx                     |  24 ++-
+ src/auth/authService.js                       |   9 +-
+ src/platform/teacher/guides/guides.js         |   2 +-
+ tests/browser/emulator/firebaseRealRules.js   |   3 +
+ .../browser/realRules/studentFirstSignIn.mjs  | 157 ++++++++++++++++++
+ 14 files changed, 282 insertions(+), 17 deletions(-)
+ create mode 100644 tests/browser/realRules/studentFirstSignIn.mjs
+
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 70c3f71187eeb4f16188e64bda5de86608f915b7..ac944d3ab2d171f0332048baa47880a1da909757 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -527,6 +527,12 @@ jobs:
+         timeout-minutes: 8
+         run: npm run test:late-sign-in-answer-browser:emulator
+ 
++      # The same first sign-in in a real browser: a student's screens and their teacher's.
++      - name: A student's first sign-in and who may set it up, in a real browser
++        if: ${{ !cancelled() }}
++        timeout-minutes: 8
++        run: npm run test:student-first-sign-in-browser:emulator
++
+   # The standalone tool tests, the release and content audits, the builds and
+   # lint.
+   audits-and-builds:
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index eaa29e8625274f5f5bf823f1e680f0dec1befbc4..b717b20b7815ec996f8995a1b113516ff95ba5f0 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -5,16 +5,25 @@
+ {"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"2f509b53ccf71518","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F4: each failed try is counted, so a second one brings the message into view again"},
+ {"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
++{"key":"68c20ae5f34d9b98","at":"+61,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"6d988036cacc574b","at":"+4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"78358f9a55acec0e","at":"+423","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"7cb76acb57633b28","at":"+516","box":"a","what":"NEEDS THE OWNER'S YES. F4, F15a: the error alert has an id and a ref (WCAG 3.3.1)"},
+ {"key":"7f852b55d139b2a3","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the same words, from the constant"},
++{"key":"8062b07799517524","at":"+55","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"81ffa8868716f414","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES. F14: the email box takes focus when email sign-in opens"},
+ {"key":"86c51fa5d43f7443","at":"+61,10","box":"a","what":"NEEDS THE OWNER'S YES. F4: the alert is scrolled into view after a failed try"},
++{"key":"9cfe0be49e8dbe10","at":"+446","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"a9ae726d11a21a29","at":"+267,3","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the repeated PIN box is aria-invalid and described by the alert"},
+ {"key":"ab82529f11ef2bf1","at":"+319","box":"a","what":"NEEDS THE OWNER'S YES. F14: opening email sign-in moves focus into it"},
++{"key":"af6c6fc391a8e0ea","at":"+452,20","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"b56ae911b903092e","at":"+417,13","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"b5b2411c80e7d43e","at":"+462,20","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c19ee68b70f293d0","at":"+70","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"},
+-{"key":"e768a1aa82d7a407","at":"+23,3","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"}
++{"key":"d54193c4db0e04e0","at":"+85,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"dba6f8400c02c87e","at":"+176,12","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"e768a1aa82d7a407","at":"+23,3","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
++{"key":"f29373d8b88615b9","at":"+23","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index a06fc6b5e5b1b85a0c0b4a9b51433aa5961f92ed..c09ee7ec68dd177b93335c47ade713d67576070f 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -11,16 +11,22 @@
+ {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4fda9cbd126f9e36","at":"+345","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"5060ab4dc8621d29","at":"+565","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"67d92618de3c1daa","at":"+489","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
++{"key":"74c2ad988e405203","at":"+548","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"adf7766b4d7a807a","at":"+469","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"d49972cfd8ed704f","at":"+82,7","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"e6675cc73d24665a","at":"+542,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+ {"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"}
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index b71b83945f7035b7acfb0b69a5750b6307a58446..00ca4d7b4c26106a6bf2d216508ec46ba1ac1ce9 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -1,10 +1,14 @@
+ [
+ {"key":"19a874b91d0781e6","at":"+50","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"1e43bd5fdaddf8e2","at":"+275","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"20058e993f723f35","at":"+123","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"285cedd6675f1808","at":"+235","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"2a84dc57ddb090f8","at":"+61","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2ac6ec18fa4003dd","at":"+165","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"5f894c5862f53ff7","at":"+75,3","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"81d159085ad8922c","at":"+190,9","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"9f18e88b291cdc5e","at":"+120,3","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+@@ -12,5 +16,6 @@
+ {"key":"ab83c491062126d4#2","at":"+148","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"ab83c491062126d4#3","at":"+165","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"f664eb43088adfc1","at":"+126","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+-{"key":"f664eb43088adfc1#2","at":"+173","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."}
++{"key":"f664eb43088adfc1#2","at":"+173","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
++{"key":"f7ed236066418ff3","at":"+266,7","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/auth/authService.js.json b/docs/plans/switch-ledger/src/auth/authService.js.json
+index 6a1b691db0adb602a872a360cec7536a00c7a14d..cd9e87da4ebc1c8f214ac9ee141a0d0d3ab6e470 100644
+--- a/docs/plans/switch-ledger/src/auth/authService.js.json
++++ b/docs/plans/switch-ledger/src/auth/authService.js.json
+@@ -1,7 +1,10 @@
+ [
+ {"key":"26c9bccbbaa0bbc5","at":"+366,2","box":"d","what":"Fix: the page waits as long as the server has for a deletion, in place of 70 seconds."},
+ {"key":"523a28ee671d7f7c","at":"+295,3","box":"d","what":"The browser's name for the new callable repairCollapsedQuestions (notes/question-repair-on-the-server.md)"},
++{"key":"78594f738a1f3908","at":"+215,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"8bb523f3dc3c8868","at":"+34","box":"d","what":"The caller helper takes options, so one call can wait longer; every other call is as it was."},
+ {"key":"a21f8e30bff256fe","at":"+384","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"e04b00da6f8b56cd","at":"+28","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
++{"key":"bf4e3717633923f2","at":"+399,5","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"e04b00da6f8b56cd","at":"+28","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"f40d499fe4bc7df9","at":"+220","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
+index 34d28e4e8149a1aced556684ea3939d6e65dffe8..1cde7bcdb59f001d3d739b997dfd19d487abb048 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"17b030c03144a9bf","at":"+1,243 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"},
++{"key":"6c44b67340b21a79","at":"+62","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"8679f89aaa8646c5","at":"+105","box":"a","what":"owner's yes to Q322, 23 December: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"}
+ ]
+diff --git a/package.json b/package.json
+index 81c26158e623db8210829ea6c8177395ac188d94..c157a83e9699217952e1f6b002fe4e1559e74bb2 100644
+--- a/package.json
++++ b/package.json
+@@ -92,6 +92,7 @@
+     "test:stored-copy-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/storedCopyJourney.mjs\"",
+     "test:shared-device-supports-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSupportRecords.mjs\"",
+     "test:late-sign-in-answer-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/lateSignInAnswer.mjs\"",
++    "test:student-first-sign-in-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/studentFirstSignIn.mjs\"",
+     "test:callable-boundaries:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-boundaries --config tests/integration/callableBoundaries/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableBoundaries/*.test.mjs\"",
+     "test:callable-isolation:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-isolation --config tests/integration/callableIsolation/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableIsolation/*.test.mjs\"",
+     "test:persistence-v3": "node --test tests/platform/persistenceV3.test.mjs",
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index c0ce4cf8ca4854bbab4c3abb835bdfee362bae01..b433071b9adef47debfbc8d99f911d39a6ec6a0d 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -1,7 +1,7 @@
+ import { useEffect, useRef, useState } from 'react';
+ import './LoginScreen.css';
+ import { useAuth } from './auth/AuthProvider';
+-import { isSetupRequired, readLoginHints, readRememberDevice, sendTeacherPasswordReset } from './auth/authService';
++import { isPinRequired, isSetupRequired, readLoginHints, readRememberDevice, sendTeacherPasswordReset } from './auth/authService';
+ import { exitTicketInSentence } from './platform/student/studentWords.js';
+ 
+ const GoogleMark = () => (
+@@ -20,6 +20,7 @@ const BRAND_POINTS = [
+ ];
+ 
+ const PINS_DIFFER = 'The two PINs do not match. Type the same one twice.';
++const SIGNED_OUT = 'You were signed out. Sign in again to carry on.';
+ // What was pressed last. This screen is taken down while an account is checked, and a teacher whose email is not
+ // added yet comes back to it: without this it took them for a student.
+ let chosenRole = '';
+@@ -51,12 +52,16 @@ export default function LoginScreen({ launchAssignment }) {
+   const [password, setPassword] = useState('');
+   const [showPasswordForm, setShowPasswordForm] = useState(false);
+ 
+-  const [notice, setNotice] = useState(null);
++  const [notice, setNotice] = useState(() => (auth.endedByItself ? SIGNED_OUT : null));
+   const [localError, setLocalError] = useState(null);
+ 
+   const linking = auth.status === 'linking';
+   const [linkStudentId, setLinkStudentId] = useState('');
+   const [linkClassCode, setLinkClassCode] = useState('');
++  // Shown once the server says this student has a PIN.
++  const [linkAsksPin, setLinkAsksPin] = useState(false);
++  const [linkPasscode, setLinkPasscode] = useState('');
++  const linkPinRef = useRef(null);
+ 
+   const classCodeRef = useRef(null);
+   const errorMessage = localError || auth.error;
+@@ -77,6 +82,10 @@ export default function LoginScreen({ launchAssignment }) {
+     if (setupMode) classCodeRef.current?.focus();
+   }, [setupMode]);
+ 
++  useEffect(() => {
++    if (linkAsksPin) linkPinRef.current?.focus();
++  }, [linkAsksPin]);
++
+   // A teacher's two ways in replace each other, and the button pressed goes with
+   // the one it was in: the keyboard goes on to the way chosen (WCAG 2.4.3).
+   const emailRef = useRef(null);
+@@ -164,7 +173,18 @@ export default function LoginScreen({ launchAssignment }) {
+   const handleLinkSubmit = async (event) => {
+     event.preventDefault();
+     resetMessages();
+-    await auth.linkAccount({ studentId: linkStudentId, classCode: linkClassCode }).catch(() => {});
++    try {
++      await auth.linkAccount({ studentId: linkStudentId, classCode: linkClassCode, passcode: linkAsksPin ? linkPasscode : '' });
++    } catch (error) {
++      if (!isPinRequired(error)) return;
++      if (!linkAsksPin) {
++        // Nothing the student did wrong: the box appears, with why.
++        setLinkAsksPin(true);
++        auth.clearError();
++        setNotice('This student ID has a PIN. Type your PIN too, and your Google account is connected.');
++      }
++      setLinkPasscode('');
++    }
+   };
+ 
+   const rememberToggle = (
+@@ -400,7 +420,7 @@ export default function LoginScreen({ launchAssignment }) {
+             className="mm-login__input"
+             type="text"
+             value={linkStudentId}
+-            onChange={(event) => setLinkStudentId(event.target.value)}
++            onChange={(event) => { setLinkStudentId(event.target.value); setLinkAsksPin(false); setLinkPasscode(''); }}
+             placeholder="e.g. S1042"
+             autoComplete="off"
+             autoCapitalize="characters"
+@@ -423,12 +443,32 @@ export default function LoginScreen({ launchAssignment }) {
+             autoCapitalize="characters"
+             autoCorrect="off"
+             spellCheck="false"
+-            enterKeyHint="go"
++            enterKeyHint={linkAsksPin ? 'next' : 'go'}
+             required
+           />
+           <p className="mm-login__help">Ask your teacher for the code for your class period.</p>
+         </label>
+ 
++        {linkAsksPin && (
++          <label className="mm-login__field">
++            <span className="mm-login__label">PIN</span>
++            <input
++              ref={linkPinRef}
++              className="mm-login__input mm-login__pin"
++              type="password"
++              name="linkPasscode"
++              value={linkPasscode}
++              onChange={(event) => setLinkPasscode(event.target.value.replace(/\D/g, '').slice(0, 8))}
++              placeholder="••••"
++              inputMode="numeric"
++              autoComplete="current-password"
++              enterKeyHint="go"
++              required
++            />
++            <p className="mm-login__help">The PIN you sign in with. Forgot it? Ask your teacher to reset it.</p>
++          </label>
++        )}
++
+         <button type="submit" className="mm-login__submit" disabled={auth.busy}>
+           {auth.busy ? 'Connecting…' : 'Connect my account'}
+         </button>
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index d389d1751110f71e1d2a6255caca31b9529f1ab8..2691331c909805e202a544a8d3ca44f53c33a7ec 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -79,6 +79,13 @@ const pill = (background, color) => ({
+   letterSpacing: '0.04em',
+ });
+ 
++const day = (value) => new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
++/** When the student's PIN and Google account were set. */
++const signInSetWords = (student) => [
++  student.pinSetAt && `PIN set ${day(student.pinSetAt)}`,
++  student.googleLinkedAt && `Google account linked ${day(student.googleLinkedAt)}`,
++].filter(Boolean).join(' · ');
++
+ /**
+  * Everything a teacher needs to get a class signed in, in one tab.
+  *
+@@ -459,6 +466,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+             return (
+               <div
+                 key={student.studentId}
++                data-sign-in-row
+                 style={{
+                   display: 'flex',
+                   justifyContent: 'space-between',
+@@ -478,6 +486,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                     {student.assignedTeacherEmail && (adminMode || student.assignedTeacherEmail.toLowerCase() !== String(signedInEmail || '').toLowerCase()) && <> · Teacher: {student.assignedTeacherEmail}</>}
+                     {student.linkedEmail && <> · {student.linkedEmail}</>}
+                   </div>
++                  {signInSetWords(student) && <div data-sign-in-set style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: '3px' }}>{signInSetWords(student)}</div>}
+                   {/* The district ID is printed only when it is not the
+                       MathMaster ID, so a difference stands out and the same
+                       number never appears twice on one row. */}
+@@ -530,13 +539,13 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                   <button
+                     type="button"
+                     style={{ ...quietButton, opacity: resetting ? 0.6 : 1 }}
+-                    disabled={resetting || !student.hasPasscode}
+-                    title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'This student has no PIN to reset'}
++                    disabled={resetting}
++                    title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'Let this student choose a PIN with the class code'}
+                     onClick={() =>
+                       runAction(
+                         `reset:${student.studentId}`,
+                         () => teacherAdmin.resetStudentPasscode(student.studentId),
+-                        `${studentLabel} can now set a new PIN with the class code.`,
++                        `${studentLabel} can now set a new PIN with the class code, in the next 7 days. They are signed out everywhere within the hour.${student.linkedEmail ? ' Their Google account still works: if your student did not link it, press Unlink Google too.' : ''} If someone else used this account, make a new class code first.`,
+                       )
+                     }
+                   >
+@@ -553,7 +562,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                         runAction(
+                           `unlink:${student.studentId}`,
+                           () => teacherAdmin.unlinkStudentAccount(student.studentId),
+-                          `${studentLabel} is no longer linked to a Google account.`,
++                          `${studentLabel} is no longer linked to a Google account. They are signed out everywhere within the hour.${student.hasPasscode ? ' Their PIN still works: if your student did not choose it, press Reset PIN too.' : ''} If someone else used this account, make a new class code first.`,
+                         )
+                       }
+                     >
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 0e4e6aee7c301729b6a28a54012e5d5e98a01399..563dbf917a465ae3d6dd020fad902845d6142be1 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -72,6 +72,9 @@ export function AuthProvider({ children }) {
+   const resolvingRef = useRef(null);
+   // The account the current session belongs to.
+   const sessionUidRef = useRef(null);
++  // Log Out was pressed on this page: the sign-in screen then has nothing to explain.
++  const loggingOutRef = useRef(false);
++  const [endedByItself, setEndedByItself] = useState(false);
+ 
+   const applyFirebaseUser = useCallback(async (firebaseUser) => {
+     // Each wait below has no time limit; the stages say which one a stuck
+@@ -184,7 +187,15 @@ export function AuthProvider({ children }) {
+     // Surfaces errors from the redirect fallback; the auth listener below is
+     // what actually reacts to a successful one.
+     consumeRedirectResult();
+-    return onAuthStateChanged(auth, applyFirebaseUser);
++    return onAuthStateChanged(auth, (firebaseUser) => {
++      if (!firebaseUser) {
++        // Without Log Out here: a teacher reset the PIN or unlinked the Google
++        // account, the session ran out, or another tab signed out.
++        setEndedByItself(Boolean(sessionUidRef.current) && !loggingOutRef.current);
++        loggingOutRef.current = false;
++      }
++      return applyFirebaseUser(firebaseUser);
++    });
+   }, [applyFirebaseUser]);
+ 
+   /** Wraps a sign-in attempt with the shared busy flag and error surface. */
+@@ -221,6 +232,7 @@ export function AuthProvider({ children }) {
+       status: state.status,
+       session: state.session,
+       linkRequest: state.linkRequest,
++      endedByItself,
+       error,
+       busy,
+       clearError: () => setError(null),
+@@ -251,10 +263,16 @@ export function AuthProvider({ children }) {
+       signOut: async () => {
+         resolvingRef.current = null;
+         setError(null);
+-        await signOutSession();
++        loggingOutRef.current = true;
++        try {
++          await signOutSession();
++        } catch (caught) {
++          loggingOutRef.current = false;
++          throw caught;
++        }
+       },
+     }),
+-    [state, error, busy, attempt, attemptSignIn, applyFirebaseUser],
++    [state, endedByItself, error, busy, attempt, attemptSignIn, applyFirebaseUser],
+   );
+ 
+   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+diff --git a/src/auth/authService.js b/src/auth/authService.js
+index a60a7c7c594f7c6dd518624e448d9deb2db6eadc..d6c050e3d77c525e3bfe46faf302ea59957bfa2d 100644
+--- a/src/auth/authService.js
++++ b/src/auth/authService.js
+@@ -212,10 +212,12 @@ export async function resolveSignedInRole() {
+   return response.data || {};
+ }
+ 
+-export async function linkGoogleAccount({ studentId, classCode }) {
++/** `passcode` is only sent for a student who has a PIN; the server says so with the `needs-pin` reason. */
++export async function linkGoogleAccount({ studentId, classCode, passcode = '' }) {
+   const response = await callable('linkGoogleAccount')({
+     studentId: studentId.trim(),
+     classCode: classCode.trim(),
++    ...(passcode ? { passcode: String(passcode).trim() } : {}),
+   });
+   return response.data || {};
+ }
+@@ -394,4 +396,9 @@ export function isSetupRequired(error) {
+   return error?.details?.reason === 'needs-setup';
+ }
+ 
++/** True when the server is telling us this student has a PIN, to be typed as their Google account is connected. */
++export function isPinRequired(error) {
++  return error?.details?.reason === 'needs-pin';
++}
++
+ export { describeAuthError } from './authErrorText.js';
+diff --git a/src/platform/teacher/guides/guides.js b/src/platform/teacher/guides/guides.js
+index 18fa18c4d598e6da16f5b892f853ae4f30e5f841..9e8be67d4dd4398e0bc2e5c4c2692437cd34986d 100644
+--- a/src/platform/teacher/guides/guides.js
++++ b/src/platform/teacher/guides/guides.js
+@@ -59,7 +59,7 @@ export const GUIDES = Object.freeze([
+     ],
+     after: 'Their work and grades do not change.',
+     wrong: [
+-      { see: 'You press {access.reset} and nothing happens.', fix: 'Look for {access.noPin} on their row. There is no PIN to reset. They only need the class code.' },
++      { see: 'The row says {access.noPin}, and the student uses Google.', fix: 'Press {access.reset}. Then they can choose a first PIN with the class code, in the next 7 days.' },
+       { see: 'The class has no code.', fix: 'Press {access.create} under the class.' },
+       { see: 'The student signs in with the wrong Google account.', fix: 'Press {access.unlink} on their row. Then they can connect the right one.' },
+     ],
+diff --git a/tests/browser/emulator/firebaseRealRules.js b/tests/browser/emulator/firebaseRealRules.js
+index 235848e5a6216b41fecbf5714798362ff4932386..35bcf82e3da5329a8d38314811974a88d10edad7 100644
+--- a/tests/browser/emulator/firebaseRealRules.js
++++ b/tests/browser/emulator/firebaseRealRules.js
+@@ -61,6 +61,9 @@ if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTR
+ const answer = (promise, read) => promise.then(read, (error) => ({ refused: String(error?.code || error) }));
+ window.__realRulesProbe = Object.freeze({
+   signedInAs: () => auth.currentUser?.uid || null,
++  // The SDK asks the account whether this sign-in still stands, as it does when a page opens. The live service also
++  // answers so at the next token refresh, within the hour; the Auth emulator does not.
++  askWhetherSignInStands: () => auth.currentUser?.reload().then(() => 'stands', (error) => String(error?.code)),
+   readOne: (path) => answer(getDoc(doc(db, path)), (snapshot) => ({ exists: snapshot.exists() })),
+   listAll: (name) => answer(getDocs(collection(db, name)), (snapshot) => ({ ids: snapshot.docs.map((entry) => entry.id).sort() })),
+   listLessonsOfClass: (classId) => answer(
+diff --git a/tests/browser/realRules/studentFirstSignIn.mjs b/tests/browser/realRules/studentFirstSignIn.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..26e43d9af6b321706ec5f07f2caa1e8bccafe133
+--- /dev/null
++++ b/tests/browser/realRules/studentFirstSignIn.mjs
+@@ -0,0 +1,157 @@
++// A STUDENT'S FIRST SIGN-IN AND WHO MAY SET IT UP, IN A REAL BROWSER.
++//
++//   npm run test:student-first-sign-in-browser:emulator
++//
++// The real app, its own screens, the real callables and rules
++// (realRulesSchool.mjs): a student with a PIN connects Google; their teacher
++// resets the PIN and the student's open page says so; a student who uses
++// Google is given a first PIN by their teacher.
++//
++// Exit code 1 on any finding. REAL_RULES_SHOTS=<directory> keeps pictures.
++import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { PIN, newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++const PASSWORD = 'made-up-password';
++const CLASS = 'c-alg2-p3';
++const CODE = 'FRSTGN';
++const NEW_PIN = '7391';
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const HAS_PIN = '910001';
++const school = await openRealRulesSchool({ pinStudents: [HAS_PIN] });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++let shots = 0;
++const shot = async (page, name) => { if (process.env.REAL_RULES_SHOTS) await page.screenshot({ path: `${process.env.REAL_RULES_SHOTS}/first-${shots += 1}-${name}.png` }); };
++const said = async (page) => (await page.locator('body').innerText()).replace(/\s+/g, ' ');
++const says = async (page, words, label) => {
++  const seen = await page.getByText(words).first().waitFor({ timeout: 60_000 }).then(() => true, () => false);
++  check(seen, label, seen ? '' : (await said(page)).slice(0, 400));
++};
++const home = (page) => page.locator('section[aria-labelledby="what-now-heading"]').first();
++
++try {
++  const fixture = await school.seed();
++  const teacher = String(fixture[`classes/${CLASS}`].teacherOfRecord);
++  const usesGoogle = Object.entries(fixture).map(([place, data]) => [/^grades\/(\d+)$/.exec(place)?.[1], data])
++    .find(([id, data]) => id && id !== HAS_PIN && data.classId === CLASS && data.assignedTeacherEmail === teacher)[0];
++  await school.db.doc(`teacherDirectory/${teacher}`).set({ email: teacher, active: true, accessLevel: 'teacher' }, { merge: true });
++  await school.db.doc(`classJoinCodes/${CODE}`).set({ code: CODE, classId: CLASS, classPeriod: '3', active: true, [DISTRICT_FIELD]: resolveDistrictProfile().id });
++  // Signed in with an address and password, which the sign-in screen has a form for; to the app it is a verified address, as a Google account's is.
++  const mailOf = (id) => `s${id}@student.example.test`;
++  for (const email of [teacher, mailOf(HAS_PIN), mailOf(usesGoogle)]) await school.adminAuth.createUser({ email, emailVerified: true, password: PASSWORD });
++
++  const withAddress = async (page, email) => {
++    await page.goto(`${school.origin}/`, { timeout: 180_000 });
++    await page.locator('.mm-login__roles button', { hasText: 'teacher' }).click({ timeout: 180_000 });
++    const box = page.getByPlaceholder('you@school.org');
++    if (!await box.isVisible()) await page.locator('.mm-login__link').first().click();
++    await box.fill(email);
++    await page.locator('input[type="password"]').first().fill(PASSWORD);
++    await page.locator('.mm-login__submit').first().click();
++  };
++  const connect = async (page, id) => {
++    await withAddress(page, mailOf(id));
++    await page.locator('.mm-login__roles button', { hasText: 'student' }).click({ timeout: 60_000 });
++    await page.getByPlaceholder('e.g. S1042').fill(id, { timeout: 60_000 });
++    await page.getByPlaceholder('e.g. K7M4QP').fill(CODE);
++    await page.locator('.mm-login__submit').click();
++  };
++
++  console.log('\n== 1. a student with a PIN connects Google');
++  const student = await newSchoolPage(browser, { viewport: { width: 390, height: 844 } });
++  await connect(student.page, HAS_PIN);
++  await says(student.page, 'This student ID has a PIN. Type your PIN too', 'the screen asks for the PIN');
++  const pinBox = student.page.getByLabel('PIN', { exact: false }).last();
++  check(await student.page.evaluate(() => document.activeElement?.name) === 'linkPasscode', 'the PIN box has the cursor');
++  check(!await student.page.locator('#mm-login-error').isVisible(), 'it is not shown as a mistake');
++  await shot(student.page, 'pin-asked');
++  await pinBox.fill('1357');
++  await student.page.locator('.mm-login__submit').click();
++  await says(student.page, 'do not match', 'a wrong PIN is said');
++  await shot(student.page, 'pin-wrong');
++  await pinBox.fill(PIN);
++  await student.page.locator('.mm-login__submit').click();
++  await home(student.page).waitFor({ timeout: 120_000 });
++  check(true, 'the right PIN: their Home');
++
++  console.log('\n== 2. their teacher resets the PIN');
++  const pinPage = await newSchoolPage(browser);
++  await signInStudent(pinPage.page, { studentId: HAS_PIN });
++  await home(pinPage.page).waitFor({ timeout: 120_000 });
++  const desk = await newSchoolPage(browser);
++  await withAddress(desk.page, teacher);
++  await desk.page.getByText('Log Out').first().waitFor({ timeout: 120_000 });
++  const openAccounts = async () => {
++    await desk.page.goto(`${school.origin}/`, { timeout: 180_000 });
++    await desk.page.getByRole('button', { name: /Student Access/ }).first().click({ timeout: 120_000 });
++    await desk.page.getByLabel('Search students').waitFor({ timeout: 120_000 });
++  };
++  await openAccounts();
++  const row = (id) => desk.page.getByLabel('Search students').fill(id).then(() => desk.page.locator('[data-sign-in-row]').first());
++  let theirs = await row(HAS_PIN);
++  check(/Google account linked \w+ \d+, \d{4}/.test(await theirs.innerText()), 'the row says when Google was linked', await theirs.innerText());
++  await shot(desk.page, 'teacher-row');
++  await theirs.getByRole('button', { name: 'Reset PIN' }).click();
++  await says(desk.page, 'signed out everywhere within the hour', 'the teacher is told what happens');
++  await shot(desk.page, 'teacher-reset');
++  for (const [name, { page }] of [['the page with the PIN', pinPage], ['the page with Google', student]]) {
++    const stands = await probe(page, 'askWhetherSignInStands');
++    check(stands !== 'stands', `${name} is out`, stands);
++    await says(page, 'You were signed out. Sign in again to carry on.', `${name} says so`);
++  }
++  await shot(pinPage.page, 'signed-out');
++  const setUp = async (page, id) => {
++    await page.locator('.mm-login__roles button', { hasText: 'student' }).click();
++    await page.getByPlaceholder('e.g. S1042').first().fill(id);
++    await page.getByLabel('PIN', { exact: true }).fill(NEW_PIN);
++    await page.locator('.mm-login__submit').first().click();
++    await page.getByPlaceholder('e.g. K7M4QP').fill(CODE, { timeout: 60_000 });
++    await page.locator('input[name="confirmPasscode"]').fill(NEW_PIN);
++    await page.locator('.mm-login__submit').first().click();
++  };
++  await setUp(pinPage.page, HAS_PIN);
++  await home(pinPage.page).waitFor({ timeout: 120_000 });
++  check(true, 'the student chooses a new PIN and is back at their Home');
++  await pinPage.page.getByRole('button', { name: /Log Out/i }).first().click();
++  await pinPage.page.getByPlaceholder('e.g. S1042').first().waitFor({ timeout: 60_000 });
++  check(!/You were signed out/.test(await said(pinPage.page)), 'after their own Log Out the screen says nothing of it');
++
++  console.log('\n== 3. a student who uses Google wants a PIN');
++  const other = await newSchoolPage(browser);
++  await connect(other.page, usesGoogle);
++  await home(other.page).waitFor({ timeout: 120_000 });
++  check(true, 'connected with no PIN asked: they have none');
++  const wantsPin = await newSchoolPage(browser);
++  await wantsPin.page.goto(`${school.origin}/`, { timeout: 180_000 });
++  await setUp(wantsPin.page, usesGoogle);
++  await says(wantsPin.page, 'This student ID signs in with Google. Press Continue with Google.', 'they are sent to Google, or to their teacher');
++  await shot(wantsPin.page, 'uses-google');
++  await openAccounts();
++  theirs = await row(usesGoogle);
++  check(/No PIN yet/i.test(await theirs.innerText()), 'the teacher sees no PIN yet', await theirs.innerText());
++  await theirs.getByRole('button', { name: 'Reset PIN' }).click();
++  await says(desk.page, 'can now set a new PIN with the class code, in the next 7 days', 'and can press Reset PIN');
++  await wantsPin.page.locator('.mm-login__submit').first().click();
++  await home(wantsPin.page).waitFor({ timeout: 120_000 });
++  check(true, 'the student sets their PIN');
++  for (const [name, { page }] of Object.entries({ student, pinPage, desk, other, wantsPin })) { page.realRules.refusals.forEach((line) => console.log(`note ${name}: ${line}`)); check(page.realRules.pageErrors.length === 0, `no error on the page (${name})`, page.realRules.pageErrors.slice(0, 3).join(' | ')); }
++} catch (error) {
++  for (const context of browser.contexts()) for (const page of context.pages()) await shot(page, 'stopped').catch(() => {});
++  check(false, 'the journey ran to its end', String(error?.stack || error).slice(0, 700));
++} finally {
++  await browser.close();
++  await school.close();
++}
++
++console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nEvery first sign-in went as it should.');
++process.exit(failures.length ? 1 : 0);
+-- 
+2.43.0
+
