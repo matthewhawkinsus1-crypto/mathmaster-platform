@@ -10,6 +10,7 @@
 //     with the bounded read of their evidence (the last six weeks, at most 200), and nothing is written.
 // What the records hold and how a goal is set, settled and deleted is the emulator suite,
 // tests/integration/studentGoals.test.mjs.
+import { DISTRICTS_FROM_THE_LIST } from './helpers/districtsFromTheList.mjs';
 import { noDistrictRecords, withActiveRecords, withSecondDistrict, withStaffDistricts } from './helpers/knownDistricts.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -106,7 +107,9 @@ const GOALS_ON = { ...currentDistrictFeatures(), studentGoals: true };
 const KNOWN = { ...DISTRICT_TENANCY, stampNewWrites: true };
 const call = async (name, auth, data = {}, { switches = null, tenancy = null } = {}) => {
   const restoreSwitches = standInDistrictFeaturesForTest(switches);
-  const restoreTenancy = standInDistrictTenancyForTest(tenancy);
+  // This database holds no district record: the list of districts is the program's own (R7 stood in as off), or the
+  // wrapper would open a real database for the records.
+  const restoreTenancy = standInDistrictTenancyForTest({ ...(tenancy ?? DISTRICT_TENANCY), ...DISTRICTS_FROM_THE_LIST });
   log.reads = [];
   log.writes = 0;
   try {

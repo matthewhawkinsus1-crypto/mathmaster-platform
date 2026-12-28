@@ -5,6 +5,12 @@ import test, { afterEach, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the store is called here outside any request, with nothing that names a district.
+// These cases measure what a pass does, not the claim: it is stood in as off, by name (helpers/claimNotRequired.mjs).
+test.after(standInClaimNotRequired());
+
 const SWITCHES = ['__LESSON_RULES__', '__LATE_POINTS__', '__LATE_PASS_CHOICES__'];
 const switchOn = () => SWITCHES.forEach((name) => { globalThis[name] = true; });
 switchOn();

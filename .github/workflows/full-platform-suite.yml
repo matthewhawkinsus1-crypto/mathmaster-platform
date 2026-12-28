@@ -484,7 +484,7 @@ jobs:
         run: npm run test:callable-boundaries:emulator
 
   # The real app in a real browser, a real sign-in, the real callables and the
-  # repository's firestore.rules, together: what no fake school can show. Six
+  # repository's firestore.rules, together: what no fake school can show. Seven
   # journeys (tests/browser/realRules), each starting its own emulators, one
   # after another because they share ports. About 10 minutes with setup.
   # It is in this suite because the rules, the functions and the app can each
@@ -493,8 +493,8 @@ jobs:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',real-rules-browser,') }}
     name: The app in a browser with the real rules and callables
     runs-on: ubuntu-24.04
-    # The six steps' own limits add up to 52: the job outlasts them all, so a slow run never loses its last step.
-    timeout-minutes: 60
+    # The seven steps' own limits add up to 60: the job outlasts them all, so a slow run never loses its last step.
+    timeout-minutes: 68
     env:
       PLAYWRIGHT_MODULE: playwright
     steps:
@@ -531,6 +531,11 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 8
         run: npm run test:late-sign-in-answer-browser:emulator
+
+      - name: What a shared device keeps of a student goes with the end of their session
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
+        run: npm run test:shared-device-sign-out-browser:emulator
 
   # The standalone tool tests, the release and content audits, the builds and
   # lint.

@@ -20,6 +20,7 @@ import { SKIP_REASONS, exportDistrictData } from '../../scripts/lib/districtExpo
 import { verifyDistrictExport } from '../../scripts/lib/districtExportVerify.mjs';
 import { purgeDistrictData } from '../../scripts/lib/districtPurge.mjs';
 import { WITHOUT_DISTRICT_BY_DESIGN } from '../../scripts/lib/recordsWithoutDistrict.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
 import { FakeDistrictDatabase, FakeTimestamp } from './helpers/fakeDistrictDatabase.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -92,7 +93,9 @@ test('a counter has the fields the list says, as the server writes it', async ()
   let written = null;
   const ref = { path: 'authThrottle/student_ZZ999', id: 'student_ZZ999', parent: { id: 'authThrottle', path: 'authThrottle' } };
   const db = { collection: () => ({ doc: () => ref }), runTransaction: (work) => work({ get: async () => ({ exists: false, data: () => undefined }), set: (_, data) => { written = data; } }) };
-  await requireFunctions('./lib/auth.js').recordFailedAttempt(db, 'student_ZZ999');
+  // Called outside any request, where claimRequired (release R5) refuses a stamp: the fields are the subject here.
+  const restore = standInClaimNotRequired();
+  try { await requireFunctions('./lib/auth.js').recordFailedAttempt(db, 'student_ZZ999'); } finally { restore(); }
   const { district: _label, ...fields } = written;
   assert.deepEqual(Object.keys(fields).sort(), [...WITHOUT_DISTRICT_BY_DESIGN.authThrottle.fields]);
   assert.ok(Object.values(fields).every(Number.isFinite));
