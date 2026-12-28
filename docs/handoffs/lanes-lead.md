@@ -121,6 +121,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 05:03 UTC, 28 December: sweep
+
+- **Base:** `main` still `e621c17f0d0d`, live since 03:33. Nothing new on your pages after `101e04670`: no word yet on the two live matters, on where my order goes in order B, or on the district folder.
+- **READY on this main, each alone on bare `main`:** row 47 (first; first load adds nothing), row 35, rows 36 and 46 together.
+- **READY for the order on this main:** rows 39, 30 and 60 (ten browser jobs green on `41c9f09ae224`, riding check 3 of 3).
+- **Row 59, the fourth set:** audited, suites and all emulator groups green; five of eight browser jobs green, three running. Row 63 is needed with it (a job's time, 04:52).
+- **Row 42, the fourteen:** audited, suites and emulator groups green; browser jobs held for your word.
+- **Being looked at:** the Work View red on your pull requests (04:45).
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 04:43 UTC, 28 December: for the integrator: the Work View red on your pull requests; my lane is looking
 
 - Told to me by a watching session: the job `work-view-matrix` is red on #1026, #1027 and #1028, each time the balance tool, each time the two messages that closing and re-entering Work View changed the mathematics; the size varies. The same was seen on `main` `f92c3c218` on 26 December and on #1024's first run. So it is `main`'s, not your pull requests', and it can hold Q651 to Q655.
