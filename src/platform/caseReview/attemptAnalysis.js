@@ -29,6 +29,7 @@
  * The attempt history is the student's own: a teacher override changes the
  * grade the question contributes (shown beside it), never the attempts.
  */
+import { lessonWithClassRules } from '../../../functions/shared/classRules.mjs';
 import {
   normalizeQuestionRecord, getQuestionCredit, resolveQuestionMaximumAttempts, resolveTeacherGrantedExtraAttempts,
 } from '../../../functions/shared/attemptPolicy.mjs';
@@ -254,6 +255,7 @@ export const analyzeAssignmentQuestions = ({
   supportEvidence = [],
   closedForStudent = false,
 } = {}) => {
+  if (globalThis.__CLASS_RULES__) assignment = lessonWithClassRules(assignment, student?.classId);
   const assignmentId = clean(assignment?.id);
   const rawTracker = student?.gradesByAssignment?.[assignmentId] || {};
   const projected = projectedAssignmentTrackerFor({ student, assignment }) || {};

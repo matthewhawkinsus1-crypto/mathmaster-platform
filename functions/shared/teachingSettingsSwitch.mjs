@@ -73,3 +73,16 @@ export const latePassChoicesOn = () => (globalThis.__LATE_PASS_CHOICES__ ?? LATE
  */
 export const OWN_CLASS_CHOICES = false;
 export const ownClassChoicesOn = () => (globalThis.__OWN_CLASS_CHOICES__ ?? OWN_CLASS_CHOICES) === true;
+
+/*
+ * CLASS_RULES (step 3; Q599 to Q602, 27 December 2026) lets a class choose
+ * rules the code already had: Recovery and the most it can earn, unlimited
+ * tries on Classwork and Practice, the mix of the weekly Path grade, and what a
+ * new Test starts its retest with (classRules.mjs). OFF as shipped: the choices
+ * are not in the list and nobody reads one. It needs LESSON_RULES.
+ *
+ * IT IS NOT TURNED OFF AGAIN once a lesson was given with one of them: a
+ * student on a fourth try would find the question closed.
+ */
+export const CLASS_RULES = false;
+export const classRulesOn = () => (globalThis.__CLASS_RULES__ ?? CLASS_RULES) === true && lessonRulesOn();

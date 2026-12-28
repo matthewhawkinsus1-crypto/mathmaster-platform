@@ -66,7 +66,7 @@ async function getClassTeamsOutlook({ db, classId, teacherOfRecord = "", now = D
     roster: recordsOf(members), sharedWith: recordsOf(teacherRoster), now,
   });
   if (plan.nothing) return empty(plan.nothing);
-  const caps = await myTeamsGradesLib.loadTeamsCaps({ db, assignmentIds: plan.capAssignmentIds, now, cache, modules });
+  const caps = await myTeamsGradesLib.loadTeamsCaps({ db, assignmentIds: plan.capAssignmentIds, classId: id, now, cache, modules });
   // "With your passes" (functions/lib/latePassSteps.js decideClassPasses):
   // the same decision each student's card makes. A failure leaves the column
   // empty, never the list.

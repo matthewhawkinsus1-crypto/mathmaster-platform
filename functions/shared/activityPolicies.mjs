@@ -199,6 +199,11 @@ const UNLIMITED_ACTIVITY_POLICIES = {};
 
 export const getEffectiveActivityPolicy = (role, assignment) => {
   const policy = ACTIVITY_POLICIES[normalizeActivityRole(role)];
+  // The class's choice, not the file's: Classwork and Practice only (classRules.mjs CLASS_UNLIMITED_TRIES).
+  if (globalThis.__CLASS_RULES__ !== false && assignment?.gradingPolicy?.attemptPolicy === 'classworkPracticeUnlimited'
+    && !assignment.assessmentPolicy && (policy.role === ACTIVITY_ROLES.CLASSWORK || policy.role === ACTIVITY_ROLES.PRACTICE)) {
+    return getEffectiveActivityPolicy(role, { gradingPolicy: { attemptPolicy: 'unlimited' } });
+  }
   if (!assignment || !UNLIMITED_ATTEMPT_ROLES.includes(policy.role) || !assignmentDeclaresUnlimitedAttempts(assignment)) return policy;
   return (UNLIMITED_ACTIVITY_POLICIES[policy.role] ??= Object.freeze({
     ...policy,

@@ -3,6 +3,7 @@ import {
   resolveQuestionMaximumAttempts,
   resolveTeacherGrantedExtraAttempts,
 } from '../../attemptPolicy.js';
+import { lessonWithClassRules } from '../../../functions/shared/classRules.mjs';
 import { getEffectiveActivityPolicy } from '../policies/activityPolicies.js';
 import { countedQuestion } from '../generation/shownFamilyQuestion.js';
 import { dealtFamilyQuestion } from '../generation/dealtFamilyQuestion.js';
@@ -50,6 +51,7 @@ const compactRepairHistory = (history, entry) => [
  * assignment or a student (an older caller) the policy still applies.
  */
 const repairAttemptLimit = ({ record, question, questionIndex = 0, assignment = null, studentId = null, classId = null }) => {
+  if (globalThis.__CLASS_RULES__) assignment = lessonWithClassRules(assignment, classId);
   const activityRole = question?.activityRole || null;
   const activityPolicy = getEffectiveActivityPolicy(activityRole, assignment);
   const triesCountedOn = countedQuestion({

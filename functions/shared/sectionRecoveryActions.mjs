@@ -343,6 +343,12 @@ export const runSectionRecoveryAction = ({ context, action, payload = {}, at = D
     refuse('recovery-window-ended', 'The final submission date for this assignment has passed, so Recovery is closed.');
   }
 
+  // A class with Recovery off (classRules.mjs), and an absence that was not excused: their screen could not know.
+  if (globalThis.__CLASS_RULES__ !== false && policy?.excusedOnly && eligibility.reason === 'policy-disabled'
+    && [RECOVERY_ACTION.PRACTICE, RECOVERY_ACTION.UNLOCK].includes(action)) {
+    refuse('practice-not-available', 'In your class, Recovery is only for an excused absence.');
+  }
+
   if (action === RECOVERY_ACTION.PRACTICE) {
     if (![RECOVERY_STATE.LOCKED, RECOVERY_STATE.UNLOCKED].includes(eligibility.state)) {
       refuse('practice-not-available', 'Recovery Practice is not available right now.');

@@ -4,6 +4,7 @@ import {
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
   studentAssignmentView,
 } from '../../../functions/shared/studentAssignmentOverrides.mjs';
+import { lessonsWithClassRules } from '../../../functions/shared/classRules.mjs';
 import { withStudentSupportDates } from '../../../functions/shared/supportDeadline.mjs';
 import { withStudentTimingProfile } from '../../../functions/shared/sectionDeadline.mjs';
 import { studentFacingDol } from './studentAssignmentScope.js';
@@ -136,6 +137,21 @@ export const controlsForStudent = (controls, studentId) => {
 };
 
 /**
+ * The controls with the student's class on them, for its rules (classRules.mjs).
+ * The same object for the same controls and class: App tells by identity that
+ * nothing changed, and that a lesson opened from a link has been read.
+ */
+const withClass = /* @__PURE__ */ new WeakMap();
+export const controlsWithClass = (controls, classId = null) => {
+  if (!classId) return controls;
+  const held = withClass.get(controls);
+  if (held?.classId === classId) return held;
+  const next = { ...controls, classId };
+  withClass.set(controls, next);
+  return next;
+};
+
+/**
  * What to hand the resolver for one assignment:
  *   a record — the student's private controls;
  *   null      — private storage was read and holds nothing for it;
@@ -169,6 +185,12 @@ export const sameTimingProfile = (left, right) => stableJson(left || null) === s
 // apart from `profile`, the normalized copy, which falls back to the whole
 // grade document when the field is missing.
 export const projectStudentAssignments = ({ assignments = [], studentId = null, profile = null, timingProfile = null, controls = EMPTY_STUDENT_CONTROLS } = {}) => {
+  // The class's rules go on here, once, so every screen of the student's reads a lesson that has them
+  // (classRules.mjs). The student's class comes with their controls.
+  if (globalThis.__CLASS_RULES__ && controls?.classId) {
+    const { classId, ...own } = controls;
+    return lessonsWithClassRules(projectStudentAssignments({ assignments, studentId, profile, timingProfile, controls: own }), classId);
+  }
   const owner = clean(studentId);
   if (!owner) return [];
   const own = controlsForStudent(controls, owner);

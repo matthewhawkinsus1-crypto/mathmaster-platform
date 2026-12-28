@@ -20,7 +20,7 @@
  * A LESSON WITH A TEST HAS NO COPY, and one that reached it is not read: a
  * secure Test, its Corrections and its Retest keep their own rules (part 2).
  *
- * Each rule is acted on by the step that adds it (steps 4 and 5 of the plan),
+ * Each rule is acted on by the step that adds it (steps 3, 4 and 5 of the plan),
  * behind that step's own switch. Until then the copy is written and read, and
  * changes nothing. Pure: no Firebase, no clock.
  */
@@ -41,6 +41,11 @@ export const LESSON_RULES_LIST = Object.freeze([
   rule('lateDaysCounted', 'S5', 'school', oneOf('school', 'calendar')),
   rule('latePassDoes', 'S9', 'reopen', oneOf('reopen', 'fullCredit', 'both')),
   rule('latePassHours', 'S10', 24, oneOf(24, 48, 72)),
+  // Step 3: rules the code already had (classRules.mjs acts on them).
+  rule('recoveryOffered', 'S50', true, oneOf(true, false)),
+  rule('recoveryWarmupMost', 'S51', 85, between(50, 100)),
+  rule('recoveryExitTicketMost', 'S51', 90, between(50, 100)),
+  rule('classworkPracticeTries', 'S30', 'three', oneOf('three', 'unlimited')),
   rule('latePassSections', 'S11', 'both', oneOf('both', 'classwork', 'practice')),
 ]);
 

@@ -105,6 +105,10 @@ export const normalizeRecoveryPolicy = (assignmentOrPolicy = null) => {
   const authored = isObject(assignmentOrPolicy?.gradingPolicy) || isObject(assignmentOrPolicy?.recoveryPolicy)
     ? authoredRecoveryPolicy(assignmentOrPolicy)
     : (isObject(assignmentOrPolicy) ? assignmentOrPolicy : {});
+  // The class has no Recovery, except after an excused absence (classRules.mjs).
+  if (globalThis.__CLASS_RULES__ !== false && authored.excusedOnly === true) {
+    return Object.freeze({ ...normalizeRecoveryPolicy({ ...authored, excusedOnly: false }), excusedOnly: true });
+  }
   const mastery = isObject(authored.mastery) ? authored.mastery : {};
   const warmup = isObject(authored.warmup) ? authored.warmup : {};
   const dol = isObject(authored.dol) ? authored.dol : {};

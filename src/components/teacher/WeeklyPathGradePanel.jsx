@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { weeklyMixWords } from '../../../functions/shared/weeklyPathGrade.mjs';
 import {
   SYNC_STATE, classDueDayName, prepareClassroomSync, syncReadiness, weeklyPathGradebookRows,
 } from '../../platform/path/weeklyPathGradebook.js';
@@ -73,6 +74,8 @@ export default function WeeklyPathGradePanel({
   );
 
   const graded = rows.filter((row) => row.goal > 0);
+  // The class's own mix, frozen on its students' weeks (Q601): these words are this week's, not today's choice.
+  const ownGoal = globalThis.__CLASS_RULES__ ? Object.values(goalsByStudentId).find((goal) => goal?.grading) : null;
   const tone = STATE_TONE[readiness.state];
 
   if (!students.length) return null;
@@ -81,11 +84,11 @@ export default function WeeklyPathGradePanel({
     <section style={{ border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', marginBottom: 22, overflow: 'hidden' }}>
       <header style={{ padding: '15px 18px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
         <h3 style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))' }}>Weekly learning path{weekKey ? ` · week of ${weekKey}` : ''}</h3>
-        <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>
+        {ownGoal ? <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>{`A separate grade from assignment work. ${weeklyMixWords(ownGoal)} A student who completes every session scores at least 80%, whatever the quality.`}</p> : <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>
           A separate grade from assignment work: 80% for completing the week&apos;s assigned sessions, 20% for how
           they went. A student who completes every session scores at least 80%, whatever the quality — this grade
           is about doing the practice, and it must not punish a student for finding it hard.
-        </p>
+        </p>}
       </header>
 
       {!progressKnown && (
@@ -146,7 +149,7 @@ export default function WeeklyPathGradePanel({
           type="button"
           disabled={readiness.state !== SYNC_STATE.READY_FOR_REVIEW || !onReviewClassroomSync}
           onClick={() => onReviewClassroomSync?.(prepareClassroomSync({
-            classId, weekKey, rows: graded, weekComplete, progressTruncated, classroomLinked,
+            classId, weekKey, rows: graded, weekComplete, progressTruncated, classroomLinked, ...(ownGoal ? { policy: ownGoal.grading } : null),
           }))}
           style={{
             padding: '8px 13px',

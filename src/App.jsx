@@ -69,6 +69,7 @@ import {
 import useMyExtensionReasons from './platform/student/useMyExtensionReasons.js';
 import useReopenedWork from './app/student/useReopenedWork.js';
 import { EMPTY_STUDENT_CONTROLS, STUDENT_CONTROLS_STATUS, projectStudentAssignments } from './platform/assignments/studentAssignmentControls.js';
+import { controlsWithClass } from './platform/assignments/studentAssignmentControls.js';
 import useStudentAssignmentControls from './platform/assignments/useStudentAssignmentControls.js';
 import {
   EMPTY_TEACHER_CONTROLS,
@@ -1554,12 +1555,13 @@ function App() {
   // sign-in: one subscription, never one per mount pass.
   const [accountListenersReady, setAccountListenersReady] = useState(false);
   useEffect(() => { setAccountListenersReady(true); }, []);
-  const studentAssignmentControls = useStudentAssignmentControls({
+  const ownAssignmentControls = useStudentAssignmentControls({
     db,
     // The SESSION's student, so the listener opens beside sign-in hydration
     // rather than after it; owner-checked on every projection.
     studentId: accountListenersReady && auth.status === 'ready' && auth.session?.role === 'student' ? auth.session.studentId : null,
   });
+  const studentAssignmentControls = globalThis.__CLASS_RULES__ ? controlsWithClass(ownAssignmentControls, user?.classId) : ownAssignmentControls;
   const extensionWords = useMyExtensionReasons({ studentId: user?.role === 'student' ? user.id : null, controls: studentAssignmentControls, assignments });
   // What the server reopened for this student ("Reopened: earn up to 50 until
   // …"), by assignment: {} while nothing is, and then no screen mentions it.
@@ -2369,6 +2371,7 @@ function App() {
         studentPriorWorkAssignmentsRef.current = fetchedAssignments
           .filter((assignment) => !studentClassAssignmentsRef.current.includes(assignment));
         studentViewerRef.current = { studentId, profile: studentProfile, timingProfile: studentData.profile || null };
+        if (globalThis.__CLASS_RULES__) studentControlsRef.current = controlsWithClass(studentControlsRef.current, studentData.classId);
         const projectedAssignments = projectStudentAssignments({
           assignments: fetchedAssignments,
           studentId,
