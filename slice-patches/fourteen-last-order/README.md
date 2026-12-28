@@ -13,3 +13,7 @@ Order: row 47 `b398cd51a4dc`, the fourth set (82), the eleven `c8f34c47dd21`, ro
 End tree **`4abd8cddfc8c`**; in one step with the ALTERNATIVE records `5452de362c1c`. Ledger 0 at each step and in one step from the base; from main 1, for row 60's Bell Schedule only.
 
 `src/platform/district/districtLaterScreens.js`: main `e621c17f0d0d` did not change it, nor anything else in that folder, since `7205e19b49f0`; the lines of `SOLVER-SUPPORT-0` apply there as they are.
+
+**Audit two, 28 December, 02:13 UTC:** all three CONFIRMED; it rebuilt the whole order, every tree the same.
+
+**The whole unit suite, once, on `4abd8cddfc8c`, the last tree of the order, 02:37 UTC:** 2,955 files, 27,522 tests, 27,520 pass, 0 fail, 2 skipped, the same two gradebook tests as before. No browser job and no emulator suite on it.
