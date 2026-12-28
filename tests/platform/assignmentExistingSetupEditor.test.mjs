@@ -56,7 +56,9 @@ test('reviewed policy and output fields persist on existing assignment save', ()
   // changed (classDolFieldPatch), never the tab's whole map — which would
   // carry students' DOL grants with it (platform/assessment/dolAttemptGrantClient.js).
   assert.match(block, /const \{ dol: editedDol, \.\.\.patchWithoutDol \} = patch;/);
-  assert.match(block, /await updateDoc\(doc\(db, 'assignments', existing\.id\), \{\s*\.\.\.patchWithoutDol,\s*\.\.\.classDolFieldPatch\(existing\.dol, editedDol, \{ deleteValue: deleteField\(\) \}\),\s*\}\)/);
+  // Between the two, only this: when the save adds more classes than one save carries, the first of them
+  // (the rest follow in their own saves, assignmentClassSaves.js). Within the limit it adds nothing.
+  assert.match(block, /await updateDoc\(doc\(db, 'assignments', existing\.id\), \{\s*\.\.\.patchWithoutDol,\s*\.\.\.\(classSteps\.length > 1 && \{ assignedClassIds: classSteps\[0\], assignedClassPeriods: periodsOfClassIds\(classSteps\[0\], classes\) \}\),\s*\.\.\.classDolFieldPatch\(existing\.dol, editedDol, \{ deleteValue: deleteField\(\) \}\),\s*\}\)/);
 });
 
 test('library template cannot be silently assigned through setup editing', () => {

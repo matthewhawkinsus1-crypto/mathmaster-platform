@@ -130,7 +130,7 @@ const controls = async (page) => (await page.locator('main').getByRole('button')
   await card.getByRole('button', { name: 'Save Dates' }).click();
   await page.waitForTimeout(1500);
   const told = await page.locator('body').innerText();
-  expect('C8', told.includes('Dates and classes not saved') && told.includes('Only the teacher of this lesson’s first class can change which classes have it.'), 'a refused save says nothing');
+  expect('C8', told.includes('Dates and classes not saved') && told.includes('Only the teacher of this lesson’s first class can change which classes have it, and only by adding classes they teach. Nothing was saved.'), 'a refused save says nothing');
   expect('C8', await card.getByRole('button', { name: 'Save Dates' }).count() === 1, 'a refused save closes the editor');
   await shot(page, 'c8-refused');
   await context.close();

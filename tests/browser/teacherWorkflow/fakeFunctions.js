@@ -401,6 +401,15 @@ const handlers = {
     if (report !== true) throw unimplementedCallableError('getLiveChallengeHostRoster');
     return { roomId, report: harnessStore.get(`liveChallengeReports/${roomId}`) || null };
   },
+  // `&manyClasses=1` (manyClassJourneys.mjs): Google Classroom takes a lesson's post and its later sync, as the
+  // server answers them. Without it both stay unimplemented, as every other journey has them.
+  ...(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('manyClasses') === '1' ? {
+    publishAssignmentToClassrooms: ({ courseIds = [] } = {}) => ({
+      summary: { published: courseIds.length, alreadyPublished: 0, failed: 0 },
+      results: courseIds.map((courseId) => ({ courseId, status: 'published' })),
+    }),
+    updateAssignmentClassroomPublications: () => ({ summary: { updated: 0, failed: 0 }, results: [] }),
+  } : {}),
   advanceSectionRecovery: ({ assignmentId, section, action = 'status', payload = {} } = {}) => {
     const studentId = requireStudent();
     const context = harnessRecoveryContext({ studentId, assignmentId, section, action });
@@ -1793,6 +1802,8 @@ const latePassAnswer = (assignmentId) => {
 
 export const httpsCallable = (_functions, name) => async (data) => {
   harness.calls.push({ name, at: Date.now() });
+  // What Google Classroom was sent about a lesson, for the journeys that check which classes it reached (manyClassJourneys.mjs).
+  if (name === 'publishAssignmentToClassrooms' || name === 'updateAssignmentClassroomPublications') (harness.classroomPosts ||= []).push({ name, assignmentId: data?.assignmentId, courseIds: Array.isArray(data?.courseIds) ? [...data.courseIds] : null });
   if (Number(harness.callableDelayMs) > 0) await new Promise((resolve) => { setTimeout(resolve, Number(harness.callableDelayMs)); });
   if (harness.failCallables?.[name] > 0) {
     harness.failCallables[name] -= 1;

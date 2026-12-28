@@ -66,7 +66,12 @@ const CLASSROOM_COURSES = [
 export const classroomCourseMappings = () => (classroomConnected() ? [{
   id: 'harness-mapping-alg2-p3', mappingId: 'harness-mapping-alg2-p3', courseId: 'course-alg2-p3', courseName: 'Algebra II',
   courseSection: 'Period 3', classId: 'c-alg2-p3', className: 'Algebra II — Period 3', classPeriod: 'Period 3', updatedAtMillis: Date.UTC(2026, 8, 2, 14),
-}] : []);
+},
+// `&manyClasses=1`: each of the teacher's seven more Algebra II sections is mapped to a course of its own (manyClassJourneys.mjs).
+...(new URLSearchParams(window.location.search).get('manyClasses') === '1' ? [2, 4, 6, 7, 8, 9, 10].map((period) => ({
+  id: `harness-mapping-alg2-p${period}`, mappingId: `harness-mapping-alg2-p${period}`, courseId: `course-many-p${period}`, courseName: 'Algebra II',
+  courseSection: `Period ${period}`, classId: `c-alg2-p${period}`, className: `Algebra II — Period ${period}`, classPeriod: `Period ${period}`, updatedAtMillis: Date.UTC(2026, 8, 2, 14),
+})) : [])] : []);
 // What the server's Classroom client throws for an account that has not connected: a plain Error, which reaches the
 // browser as a bare "internal". Google's own answer for a course the account does not teach reaches it the same way.
 const classroomUnavailable = () => Object.assign(new Error('internal'), { code: 'functions/internal' });

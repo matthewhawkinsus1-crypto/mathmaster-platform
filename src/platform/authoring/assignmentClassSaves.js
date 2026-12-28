@@ -1,0 +1,88 @@
+/*
+ * A LESSON'S CLASSES, SAVED IN STEPS WHEN ONE SAVE CANNOT CARRY THEM.
+ *
+ * One save from a browser names a limited number of classes on a lesson: the
+ * security rules look each one up, and a request has a fixed number of
+ * lookups. A lesson with no class takes MOST_CLASSES_IN_ONE_SAVE at once; a
+ * lesson that has some takes MOST_CLASSES_ADDED_IN_ONE_SAVE more at a time.
+ * A teacher with more sections than that in one course and level used to
+ * need nothing special, so the app must not start refusing them: it saves the
+ * first step with everything else in it, then adds the rest a step at a time.
+ *
+ * Within the limit there is one step, the list as asked, and the save is
+ * exactly what it was. Removing a class never needs a step of its own.
+ *
+ * WHOSE LESSON IT IS goes by its first class (firestore.rules), and only that
+ * class's teacher may change which classes a lesson has. So a teacher who
+ * takes their own first class off a lesson they share, and adds more than one
+ * save carries, must still be its first class's teacher at every step: each
+ * step but the last keeps the lesson's stored first class in first place, and
+ * the last step, which is the list as asked, takes it off. Without that the
+ * first step would hand the lesson to the colleague, every later step would be
+ * refused, and so would any try to add the classes again.
+ */
+export const MOST_CLASSES_IN_ONE_SAVE = 6;
+export const MOST_CLASSES_ADDED_IN_ONE_SAVE = 5;
+
+const cleanIds = (ids) => [...new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === 'string' && id))];
+
+/**
+ * The class lists to write, in order. Each is the lesson's whole class list
+ * after that write; the last is `nextClassIds` itself. One entry when one
+ * save can carry the change.
+ */
+export const classSaveSteps = ({ storedClassIds, nextClassIds }) => {
+  const stored = cleanIds(storedClassIds);
+  const next = cleanIds(nextClassIds);
+  const added = next.filter((id) => !stored.includes(id));
+  let room = stored.length ? MOST_CLASSES_ADDED_IN_ONE_SAVE : MOST_CLASSES_IN_ONE_SAVE;
+  if (added.length <= room) return [Array.isArray(nextClassIds) ? nextClassIds : next];
+  const steps = [];
+  const saved = new Set(next.filter((id) => stored.includes(id)));
+  // The stored first class, when the change takes it off: held in first place until the last step.
+  const held = stored.length && !next.includes(stored[0]) ? [stored[0]] : [];
+  for (let at = 0; at < added.length; at += room, room = MOST_CLASSES_ADDED_IN_ONE_SAVE) {
+    added.slice(at, at + room).forEach((id) => saved.add(id));
+    const last = at + room >= added.length;
+    steps.push(last ? next : [...held, ...next.filter((id) => saved.has(id))]);
+  }
+  return steps;
+};
+
+/** The periods of a class list, in the order the app stores them (each once, as the class records give them). */
+export const periodsOfClassIds = (classIds, classes) => [...new Set((Array.isArray(classes) ? classes : [])
+  .filter((entry) => classIds.includes(entry?.classId) && entry?.status !== 'archived')
+  .map((entry) => entry.period)
+  .filter(Boolean))];
+
+/**
+ * Run the steps after the first. `write(classIds)` saves one step. Stops at
+ * the first step that is refused, and says what was saved and what was not:
+ *   { savedClassIds, notSavedClassIds, error }   (error null when every step was saved)
+ */
+export const saveLaterClassSteps = async ({ steps, write }) => {
+  let savedClassIds = steps[0] || [];
+  for (const step of steps.slice(1)) {
+    try {
+      // One after another on purpose: each step is judged against what the one before saved.
+      // eslint-disable-next-line no-await-in-loop
+      await write(step);
+    } catch (error) {
+      const whole = steps.at(-1);
+      return { savedClassIds, notSavedClassIds: whole.filter((id) => !savedClassIds.includes(id)), error };
+    }
+    savedClassIds = step;
+  }
+  return { savedClassIds, notSavedClassIds: [], error: null };
+};
+
+/** Words for the teacher when some classes were not saved. */
+export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, classes, error }) => {
+  const nameOf = (classId) => {
+    const entry = (Array.isArray(classes) ? classes : []).find((item) => item?.classId === classId);
+    return entry?.name || entry?.period || classId;
+  };
+  // Both lists by name: the classes that have it can already open it.
+  const has = savedClassIds.length ? `These classes have it now: ${savedClassIds.map(nameOf).join(', ')}.` : 'No class has it yet.';
+  return `${has} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${notSavedClassIds.length === 1 ? 'that class' : 'those classes'} again.${error?.message ? `\n(${error.message})` : ''}`;
+};

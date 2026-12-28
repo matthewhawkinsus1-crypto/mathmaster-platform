@@ -45,6 +45,8 @@ import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileDa
 
 export const TEACHER_EMAIL = 'teacher@harness.example';
 /** `?colleague=1` / `?colleague=all`: a class taught by someone else (colleagueClassJourneys.mjs). */
+// `?manyClasses=1`: seven more Algebra II sections of this teacher's (manyClassJourneys.mjs).
+export const MANY_CLASSES = Object.freeze([2, 4, 6, 7, 8, 9, 10].map((period) => Object.freeze({ classId: `c-alg2-p${period}`, name: `Algebra II — Period ${period}`, period: `Period ${period}`, course: 'algebra2' })));
 export const COLLEAGUE_CLASS = { classId: 'c-colleague-p3', name: 'Colleague Algebra I', period: 'Period 3', course: 'algebra1', teacherOfRecord: 'second.teacher@harness.example' };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -344,6 +346,10 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   // `?colleague=1`: a second teacher's class, in session now, with a lesson of
   // its own and one shared with this teacher. `?colleague=all`: that teacher
   // teaches every class, and this one none (colleagueClassJourneys.mjs).
+  // `?manyClasses=1`: this teacher has seven more Algebra II sections, eight in all: more classes than one save
+  // of a lesson carries (manyClassJourneys.mjs).
+  const manyClasses = params?.get?.('manyClasses') === '1';
+  if (manyClasses) classes.push(...MANY_CLASSES.map((entry) => ({ ...entry, teacherOfRecord: TEACHER_EMAIL, status: 'active', courseLevel: 'standard' })));
   const colleague = params?.get?.('colleague') || '';
   if (colleague) classes.push({ ...COLLEAGUE_CLASS, status: 'active', courseLevel: 'standard' });
   classes.forEach(({ classId, ...data }) => { fixture[`classes/${classId}`] = data; });

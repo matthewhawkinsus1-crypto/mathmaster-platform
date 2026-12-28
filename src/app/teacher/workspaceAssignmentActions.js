@@ -50,6 +50,7 @@ import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods
 import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
 import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
 import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
+import { classSaveSteps, classesNotSavedMessage, periodsOfClassIds, saveLaterClassSteps } from '../../platform/authoring/assignmentClassSaves.js';
 
 
 // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
@@ -531,6 +532,9 @@ export function createAssignmentActions(scope) {
       // so a payload that cannot be saved stops the publish while nothing exists.
       const planAssignmentVariantWrite = ({ destination, questions, sectionsSource }) => {
         const assignmentRef = doc(collection(db, 'assignments'));
+        // More classes than one save carries (assignmentClassSaves.js): this
+        // commit names the first of them, and the rest are added after it.
+        const classSteps = classSaveSteps({ storedClassIds: [], nextClassIds: destination.classIds || [] });
         const labSuffix = `${destination.course}-${destination.courseLevel}-${assignmentRef.id.slice(0, 8)}`;
         const privateLabWrites = [];
         const variantQuestions = questions.map((question) => {
@@ -550,8 +554,8 @@ export function createAssignmentActions(scope) {
           // Filed in the marking period that is current when it is assigned,
           // so moving to the next period does not drag it into "current".
           ...((destination.classIds || []).length ? currentGradingPeriodStamp(gradingPeriodSettings) : {}),
-          assignedClassPeriods: destination.periods,
-          assignedClassIds: destination.classIds || [],
+          assignedClassPeriods: classSteps.length > 1 ? periodsOfClassIds(classSteps[0], classes) : destination.periods,
+          assignedClassIds: classSteps[0],
           sections: rebuildV5SectionsFromQuestions(sectionsSource, variantQuestions),
           courseProfile: { course: destination.course, courseLevel: destination.courseLevel },
           rigorVariant: destination.courseLevel,
@@ -574,7 +578,7 @@ export function createAssignmentActions(scope) {
         if (recoveryContent) payload.recoveryContent = recoveryContent;
         else delete payload.recoveryContent;
         assertFirestoreSafeAssignmentPayload(payload);
-        return { assignmentRef, payload, privateLabWrites };
+        return { assignmentRef, payload, privateLabWrites, classSteps };
       };
 
       const destinationVariants = destinationGroups.map((destination) => {
@@ -631,6 +635,26 @@ export function createAssignmentActions(scope) {
       });
       await publishBatch.commit();
       committed = true;
+      // The classes the commit could not carry, a step at a time. A step that
+      // is refused leaves the assignment on the classes saved so far, and the
+      // teacher is told which were not added: it is never said to be on a
+      // class it is not on.
+      const classesLeftOff = [];
+      for (const { assignmentRef, payload, classSteps } of plannedWrites) {
+        if (classSteps.length < 2) continue;
+        // eslint-disable-next-line no-await-in-loop
+        const outcome = await saveLaterClassSteps({
+          steps: classSteps,
+          write: (classIds) => updateDoc(assignmentRef, { assignedClassIds: classIds, assignedClassPeriods: periodsOfClassIds(classIds, classes) }),
+        });
+        payload.assignedClassIds = outcome.savedClassIds;
+        payload.assignedClassPeriods = periodsOfClassIds(outcome.savedClassIds, classes);
+        if (outcome.error) {
+          console.error('Published the assignment but could not add every class:', outcome.error);
+          classesLeftOff.push(...outcome.notSavedClassIds);
+          toastWarning('Published, but not for every class', `“${title}”: ${classesNotSavedMessage({ ...outcome, classes })}`);
+        }
+      }
       const createdAssignments = plannedWrites.map(({ assignmentRef, payload }) => ({ id: assignmentRef.id, ...payload }));
 
       // A new folder joins the folder list only once the assignment that names
@@ -716,7 +740,7 @@ export function createAssignmentActions(scope) {
         creationMode === 'library' ? `Saved “${title}” to the library` : `Published “${title}”`,
         creationMode === 'library'
           ? `${sourceMessage} Not assigned to any class yet, so it has no due date. Assign it when you are ready.${folder ? `\nFolder: ${folder}` : ''}${repairMessage}`
-          : `${sourceMessage} Assigned to ${assignedClassPeriods.length} class period(s)${folder ? `\nFolder: ${folder}` : ''}.${repairMessage}`,
+          : `${sourceMessage} Assigned to ${classesLeftOff.length ? periodsOfClassIds(createdAssignments.flatMap((entry) => entry.assignedClassIds || []), classes).length : assignedClassPeriods.length} class period(s)${folder ? `\nFolder: ${folder}` : ''}.${repairMessage}`,
       );
       classroomNotices.forEach((tell) => tell());
 
@@ -902,14 +926,32 @@ export function createAssignmentActions(scope) {
     // `dol` as the fields this edit changed, not the whole map from this tab's
     // copy (which would carry students' grants with it).
     const { dol: editedDol, ...patchWithoutDol } = patch;
+    // More added classes than one save carries: the setup goes with the first
+    // of them, and the rest are added after it (assignmentClassSaves.js).
+    const classSteps = classSaveSteps({ storedClassIds: existing.assignedClassIds, nextClassIds: assignedClassIds });
+    let classesLeftOff = false;
     try {
       await updateDoc(doc(db, 'assignments', existing.id), {
         ...patchWithoutDol,
+        ...(classSteps.length > 1 && { assignedClassIds: classSteps[0], assignedClassPeriods: periodsOfClassIds(classSteps[0], classes) }),
         ...classDolFieldPatch(existing.dol, editedDol, { deleteValue: deleteField() }),
       });
     } catch (error) {
       toastError('Assignment setup not saved', lessonSaveRefusal(error, { storedClassIds: existing.assignedClassIds, savedClassIds: assignedClassIds }));
       return;
+    }
+    if (classSteps.length > 1) {
+      const outcome = await saveLaterClassSteps({
+        steps: classSteps,
+        write: (classIds) => updateDoc(doc(db, 'assignments', existing.id), { assignedClassIds: classIds, assignedClassPeriods: periodsOfClassIds(classIds, classes) }),
+      });
+      if (outcome.error) {
+        console.error('Saved the assignment setup but could not add every class:', outcome.error);
+        classesLeftOff = true;
+        patch.assignedClassIds = outcome.savedClassIds;
+        patch.assignedClassPeriods = periodsOfClassIds(outcome.savedClassIds, classes);
+        toastWarning('Setup saved, but not for every class', classesNotSavedMessage({ ...outcome, classes }));
+      }
     }
     // Then the contract, through the server, which checks the teacher of record
     // and refuses a change that would contradict released results or open
@@ -945,7 +987,8 @@ export function createAssignmentActions(scope) {
       toastWarning('Saved, but the list did not refresh', 'Refresh the page to see the change.');
       return;
     }
-    toastSuccess('Assignment setup updated', `“${patch.title}” passed MathMaster’s assignment checks and the reviewed settings were saved.`);
+    // Not said after "Setup saved, but not for every class": a teacher would believe the second message.
+    if (!classesLeftOff) toastSuccess('Assignment setup updated', `“${patch.title}” passed MathMaster’s assignment checks and the reviewed settings were saved.`);
   };
 
   // Review / Edit Setup opens at once with its question repairs locked, and this
@@ -1550,14 +1593,30 @@ export function createAssignmentActions(scope) {
     // `dol` as the fields this edit changed (enabled, its day), never the
     // whole map from this tab's copy, which would carry students' grants.
     const { dol: editedDol, ...patchWithoutDol } = patch;
+    // More added classes than one save carries: the dates go with the first of
+    // them, and the rest are added after it (assignmentClassSaves.js).
+    const classSteps = classSaveSteps({ storedClassIds: assignment.assignedClassIds, nextClassIds: editedClassIds });
     try {
       await updateDoc(doc(db, 'assignments', assignmentId), {
         ...patchWithoutDol,
+        ...(classSteps.length > 1 && { assignedClassIds: classSteps[0], assignedClassPeriods: periodsOfClassIds(classSteps[0], classes) }),
         ...(editedDol ? classDolFieldPatch(assignment?.dol, editedDol, { deleteValue: deleteField() }) : {}),
       });
     } catch (error) {
       toastError('Dates and classes not saved', lessonSaveRefusal(error, { storedClassIds: assignment.assignedClassIds, savedClassIds: editedClassIds }));
       return;
+    }
+    if (classSteps.length > 1) {
+      const outcome = await saveLaterClassSteps({
+        steps: classSteps,
+        write: (classIds) => updateDoc(doc(db, 'assignments', assignmentId), { assignedClassIds: classIds, assignedClassPeriods: periodsOfClassIds(classIds, classes) }),
+      });
+      if (outcome.error) {
+        console.error('Saved the dates but could not add every class:', outcome.error);
+        patch.assignedClassIds = outcome.savedClassIds;
+        patch.assignedClassPeriods = periodsOfClassIds(outcome.savedClassIds, classes);
+        toastWarning('Dates saved, but not for every class', classesNotSavedMessage({ ...outcome, classes }));
+      }
     }
 
     const nextAssignment = {

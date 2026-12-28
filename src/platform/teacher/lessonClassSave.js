@@ -27,5 +27,6 @@ export const lessonSaveRefusal = (error, { storedClassIds, savedClassIds } = {})
   if (!/permission-denied/.test(String(error?.code || ''))) return error?.message || 'Check your connection and try again.';
   return JSON.stringify(list(storedClassIds)) === JSON.stringify(list(savedClassIds))
     ? 'Only a teacher of one of this lesson’s classes can change it. Nothing was saved.'
-    : 'Only the teacher of this lesson’s first class can change which classes have it. Nothing was saved. To change only the dates, put the classes back as they were.';
+    // True of both refusals of a changed class list: not the first class's teacher, or a class added that is not theirs.
+    : 'Only the teacher of this lesson’s first class can change which classes have it, and only by adding classes they teach. Nothing was saved. To change only the dates, put the classes back as they were.';
 };

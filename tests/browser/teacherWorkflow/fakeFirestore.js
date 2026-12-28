@@ -637,9 +637,16 @@ export const setDoc = async (ref, data, options) => {
   recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify();
 };
 // harnessStore.refuseNextUpdate: the next updateDoc is refused, as the rules refuse one.
+// harnessStore.refuseUpdateOf(path, number): the number-th updateDoc of that one document from now is refused
+// (2: its first save goes through and its second is refused), as the rules refuse a later step of a stepped save.
 let refuseUpdate = false;
+let refuseUpdateOf = null;
 export const updateDoc = async (ref, ...args) => {
   await held;
+  if (refuseUpdateOf && ref.path === refuseUpdateOf.path) {
+    refuseUpdateOf.left -= 1;
+    if (refuseUpdateOf.left === 0) { refuseUpdateOf = null; refuseUpdate = true; }
+  }
   if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' }); }
   recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify();
 };
@@ -731,6 +738,7 @@ export const harnessStore = {
   refuseNextUpdate: () => { refuseUpdate = true; },
   holdWrites,
   refuseNextWrite: (path) => { refuseWrite = path; },
+  refuseUpdateOf: (path, number) => { refuseUpdateOf = { path, left: number }; },
   failNextBatchCommit: (message = 'The harness rejected this batch.', code = 'unavailable') => {
     failingBatchCommits.push(Object.assign(new Error(message), { name: 'FirebaseError', code }));
     return failingBatchCommits.length;
