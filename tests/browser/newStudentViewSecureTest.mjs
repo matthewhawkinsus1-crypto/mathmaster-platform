@@ -127,6 +127,11 @@ const play = async ({ view, width, kind }) => {
   await page.waitForTimeout(500);
 
   const look = async (state) => {
+    // A passing notice is read once it has passed. Each Back above leaves one for five seconds ("Your test is still
+    // open": `seen.held` holds that it was shown), and its second line has the word "saved". On a busy machine it
+    // was still up in one view and gone in the other when the teacher's pause was read, and the saved words differed
+    // (6 of 12 runs under load, 27 December 2026).
+    await waitFor(page, async () => !(await page.locator('.mm-toast-viewport .mm-toast').count()), 20000);
     // The keypad and the boards arrive after the question: two looks alike, a second apart.
     let before = null;
     await waitFor(page, async () => { const now = JSON.stringify(await pressable(page)); const settled = now === before; before = now; if (!settled) await page.waitForTimeout(1000); return settled; }, 20000);
@@ -170,7 +175,14 @@ const play = async ({ view, width, kind }) => {
   }
   page.off('dialog', stay);
   seen.typed = { asked, still: await still() };
-  seen.eventsAfterTries = await events();
+  // The count is read once it has stopped moving: two readings alike, a second apart. The browser's leave-page
+  // question ends full screen (in the headless shell CI runs; not in every Chromium), which is one integrity event
+  // in each view, and it lands a few hundredths of a second after the question. Read at once, one view had it and
+  // the other not yet: "1 against 0", with either view the higher (27 December 2026).
+  let counted = null;
+  await waitFor(page, async () => { const now = await events(); const settled = now === counted; counted = now; if (!settled) await page.waitForTimeout(1000); return settled; }, 20000);
+  seen.eventsAfterTries = counted;
+  seen.fullAfterTries = await page.evaluate(() => Boolean(document.fullscreenElement));
 
   await exam(page, 'proctorExamAction', { examSessionId: id, action: 'lock' });
   seen.teacherPaused = await waitFor(page, async () => /paused/i.test(await page.evaluate(() => document.querySelector('[role="alertdialog"], [role="dialog"]')?.innerText || '')));
@@ -225,6 +237,8 @@ const compare = async (width, kind) => {
     }
     check(next['in progress'].events === 0, `${at}: starting it is no integrity event`, next['in progress'].events);
     same(`${at}: trying every way out is as many integrity events as today`, now.eventsAfterTries, next.eventsAfterTries);
+    // And the count is the full screen's own account: a view the tries took out of full screen has an event for it.
+    for (const [view, seen] of [['today', now], ['new', next]]) check(seen.fullAfterTries || seen.eventsAfterTries >= 1, `${at}, ${view}: out of full screen after the tries is at least one integrity event`, [seen.fullAfterTries, seen.eventsAfterTries]);
     check(next.after, `${at}: the frame is back when it is turned in`);
   } catch (error) { check(false, `${at}: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
 };
