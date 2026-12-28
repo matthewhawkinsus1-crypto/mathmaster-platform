@@ -4,7 +4,21 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (27 December): main `7205e19b49f0f362d16bf3020dc7cd93d21679dd`** (tree `3e2cb4993522`), and the fourth set on it, end tree `88e52fb3442d` (rebuilt here from its files, the same tree). D3 to D8 apply unchanged on both; every sha256 below stands.
+**THE BASE NOW (28 December): main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`** (tree `ed3346ee1ea3`), and the fourth set on it, end tree `f80367512598` (rebuilt here from its files, the same tree). D3 to D8 apply unchanged on both; every sha256 below stands.
+
+| Patch | sha256 | Tree on main, alone | Tree after the fourth set, alone |
+|---|---|---|---|
+| D3 | `ab985cbd55e3…` | `d2f837a8b2f8` | `84e9de35a355` |
+| D4 | `bc55ca198373…` | `6433abc2ecf6` | `8821cfe4753b` |
+| D5 | `573448a2eeda…` | `ad3aa0693611` | `4bb7c4ee0c56` |
+| D6 | `d20ac2f2205d…` | `49b662e6e7e4` | `cfe3360d7e24` |
+| D7 | `58072d77b664…` | `b04f3f7226be` | `3b291a024bbf` |
+| D8 | `e2aec1a8308f…` | `26b71db69b44` | `f5dfef46299b` |
+| All six | | `1b280bbaba57` | `a8fa0df69e93` |
+
+Ledger 0 on both, in one step from main, measured on commits. Near platform and tools tests with all six in: on main 3728 pass, 0 fail; after the fourth set 3742 pass, 0 fail. **Not run, and owed before READY** (the rule of 27 December, 09:01): the whole unit suite once, when the lanes lead names the row. No browser job on this main either. Where READY is written below, it was by the rule before that one.
+
+**The base before (27 December): main `7205e19b49f0f362d16bf3020dc7cd93d21679dd`** (tree `3e2cb4993522`), and the fourth set on it, end tree `88e52fb3442d` (rebuilt here from its files, the same tree). D3 to D8 apply unchanged on both; every sha256 below stands.
 
 | Patch | sha256 | Tree on main, alone | Tree after the fourth set, alone |
 |---|---|---|---|
