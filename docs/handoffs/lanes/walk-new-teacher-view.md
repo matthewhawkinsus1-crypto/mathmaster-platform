@@ -2,6 +2,12 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-28 01:20 UTC: the fourth set mended its test; my files stand; the audit takes all six
+
+- **The fourth set's end tree is `d7fe73f8391b` now** (its file 0060 mended the test I reported). My six files apply there unchanged. Trees after sets 2 to 7: `7bd543337389`, `e51f4d660946`, `dd9be2a6e984`, `ce2979179821`, `1d21e62d93ca`, `11a39bf69f8d`. Ledger in one step from `main`: exit 0. `gradeExportReasonWords.test.mjs` passes there: 3 of 3.
+- **Worksheet audit:** set 4 `9a04cdb7e577` CONFIRMED; set 7 `978250501af2` TAKE, on the owner's yes to W16. So all of sets 2 to 7 have its TAKE. It ran 35 near files on `11a39bf69f8d`: 309 tests, 0 fail.
+- **Open:** only the owner's answers, W3 to W16. **Not run:** any browser job on this base.
+
 ## 2026-12-28 01:10 UTC: sets 2 to 7 on the fourth set, rejoined on main e621c17f0d0d
 
 Base: end tree `f80367512598` (`claude/lane-polish-fixes-assignments-library` at `762f0d3f25de`, `slice-patches/fourth-set-on-main-e621c17f/`, 82 files on `main` `e621c17f0d0d`). Files are in `slice-patches/walk-new-teacher-view/on-fourth-set-on-main-e621c17f/`. **They replace every older cut.**
