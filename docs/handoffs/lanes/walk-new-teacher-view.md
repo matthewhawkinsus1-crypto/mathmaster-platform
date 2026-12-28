@@ -17,7 +17,7 @@ Base: end tree `f80367512598` (`claude/lane-polish-fixes-assignments-library` at
 | `SETS-2-TO-7.patch` | `ccda5f0b018b` | the six in one file | `8b91b90ef3790ca04fe49ba337b0c274bf3c7c0b70f3b72d18bceae93573b24f` |
 
 - **Ledger, one step:** from `main` exit 0; from the fourth set's end tree exit 0, after set 4, 5, 6 and 7 each.
-- **Near platform tests** on `ccda5f0b018b`, 584 files: running.
+- **Near platform tests** on `ccda5f0b018b`, 584 files: 5,623 tests, 5,622 pass, **1 fails, and it is the fourth set's own:** `gradeExportReasonWords.test.mjs`, "the stored reason has plain words…". The bare fourth set fails it too, without my patches. `main`'s commit `b1f0f3d2e` changed the file it reads.
 - **Not run on this tree:** any browser job, by the lanes lead's order.
 
 ## 2026-12-26 22:57 UTC: sets 2 to 7 apply unchanged on the fourth set, rejoined on the new main
