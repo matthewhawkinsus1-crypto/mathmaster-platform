@@ -4,7 +4,7 @@
 //   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
 //   node tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
 //
-//   ONLY=fresh,cancelled,reload,stepped,phone,leftasking   some journeys (names below)
+//   ONLY=fresh,cancelled,reload,stepped,phone,leftasking,leftsaving   some journeys (names below)
 //   REPEAT=<n>       random races of each journey at each speed (default 2)
 //   THROTTLE=1,4,6   CPU throttling rates the races run at (default 1,4), set
 //                    once the question is on screen
@@ -55,6 +55,10 @@
 //              Laptop and phone. In the new student view with
 //              STUDENT_VIEW=new, on the harness that builds it
 //              (newStudentView.vite.config.mjs); the page says which view it is.
+//   leftsaving  the student presses "Keep as written" and leaves the question
+//              while the step settles (0 to 600 ms after), by Next or by Back:
+//              on return the step is on the board and in the work history, and
+//              the server was sent it once, for its own question.
 //
 // Exit code 1 on any failure.
 
@@ -64,7 +68,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
 
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
-const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'leftasking'];
+const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'leftasking', 'leftsaving'];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const REPEAT = Number(process.env.REPEAT ?? 2);
 const THROTTLE = (process.env.THROTTLE || '1,4').split(',').map(Number).filter((rate) => rate >= 1);
@@ -397,8 +401,61 @@ const leftAsking = async (device) => {
 };
 if (wanted('leftasking')) for (const device of ['chromebook', 'phone']) await leftAsking(device);
 
+/* ============================================ left while a step settles */
+
+// Every step the server was sent: which question it was for, what became of
+// it, and its own number (a step sent again keeps it).
+const stepsSent = (page) => page.evaluate((student) => (window.__mmHarnessServer?.deliveries || [])
+  .filter((entry) => entry.studentId === student && entry.envelope?.kind === 'stepSubmission')
+  .map((entry) => ({ step: entry.envelope.actionId, question: entry.envelope.questionId, verdict: entry.receipt?.disposition })), STUDENT);
+const questionShown = (page) => page.evaluate(() => (window.__mmHarnessStore.get('assignments/a-today')?.sections || [])
+  .find((section) => /class/i.test(section.role || section.type || section.id || ''))?.questions?.[2]?.questionId || null);
+const leftSaving = async (way, ms, backAtOnce = false) => {
+  const label = `leftsaving, ${way} ${ms} ms after Keep as written${backAtOnce ? ', and back at once' : ''}`;
+  const { context, page } = await openDevice({ hold: false, view: '&server=1' });
+  await operationButton(page, 'Add').click();
+  await operandBox(page).waitFor();
+  await page.keyboard.type('5');
+  await page.locator('button.algebra-pickup-button').click();
+  await page.locator('[aria-label$="on the left side"]').first().click();
+  await settle(page, 300);
+  await page.locator('[aria-label$="on the right side"]').first().click();
+  await page.locator('[aria-label="plus 5, select to cancel"]').first().click();
+  await page.locator('button.algebra-keep-written').waitFor({ timeout: 30_000 });
+  await settle(page, 400);
+  // Both presses inside the page, so the moment between them is exact.
+  await page.evaluate(([exit, wait]) => new Promise((done) => {
+    const press = (selector) => [...document.querySelectorAll(selector)].find((element) => element.offsetParent).click();
+    press('button.algebra-keep-written');
+    setTimeout(() => { press(exit); done(); }, wait);
+  }), [way === 'Next' ? 'button[aria-label="Next question"]' : 'button.mathmaster-unified-nav-back', ms]);
+  await page.locator('button.algebra-reset-work').waitFor({ state: 'detached', timeout: 30_000 });
+  if (!backAtOnce) await settle(page, 2000);
+  if (way === 'Next') await page.locator('button[aria-label="Previous question"]:visible').first().click();
+  else await page.goBack();
+  await page.locator('[data-math-state]').first().waitFor({ timeout: 60_000 });
+  const kept = await shows(page, '3x=5+10');
+  check(kept, `${label}: the step is on the board (3x = 5 + 10)`, kept ? '' : await equationShown(page));
+  const history = await page.evaluate(() => {
+    const key = Object.keys(window.localStorage).find((name) => name.endsWith(':step-algebra'));
+    return JSON.parse(window.localStorage.getItem(key)).value.workSteps.length;
+  });
+  check(history === 1, `${label}: the step is in the work history once`, String(history));
+  for (let tries = 0; tries < 60 && (await stepsSent(page)).length < 1; tries += 1) await settle(page, 500);
+  await settle(page, 1000);
+  const sent = await stepsSent(page);
+  const own = await questionShown(page);
+  check(Boolean(own) && sent.length === 1 && sent[0].question === own && sent[0].verdict === 'accepted', `${label}: the server was sent the step once, for its own question, and took it`, JSON.stringify({ own, sent }));
+  await context.close();
+};
+if (wanted('leftsaving')) {
+  for (const ms of [0, 150, 400, 600]) await leftSaving('Next', ms);
+  await leftSaving('Back', 150);
+  await leftSaving('Next', 150, true);
+}
+
 for (const journey of JOURNEYS) {
-  if (journey === 'leftasking' || !wanted(journey)) continue;
+  if (journey === 'leftasking' || journey === 'leftsaving' || !wanted(journey)) continue;
   await runJourney(journey);
 }
 

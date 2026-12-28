@@ -519,6 +519,9 @@ export function createGradingControls(
     })();
     return outcome.result;
   };
+  // A step still settling is saved as its board closes, after the next question
+  // is on screen: it is filed for its own (stableCallbacks, renderStability.js).
+  handleStepGrade.stableFor = `${activeAssignmentId} ${currentQuestionIndex}`;
 
   const handleRequestNewQuestion = async (options = {}) => {
     if (!activeAssignmentId) return;

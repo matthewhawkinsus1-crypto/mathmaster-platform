@@ -1,4 +1,5 @@
 [
+{"key":"07a5634c8840fe1a","at":"+522,3","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
 {"key":"11ec21d72237964f","at":"+20","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
 {"key":"2b3b2c8683cad040","at":"+566,3","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
 {"key":"50a551a17e4af2dc","at":"+445,3","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},

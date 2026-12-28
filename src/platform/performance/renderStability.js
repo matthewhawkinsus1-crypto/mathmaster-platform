@@ -19,7 +19,10 @@ import { stableStringify } from '../../utils/idUtils.js';
  *   stale closure. A handler that is null or absent gives null, never a
  *   function that does nothing: a question decides from it whether to offer
  *   the action at all. A handler whose identity means something to the child
- *   (an effect follows it) is handed as itself instead.
+ *   (an effect follows it) is handed as itself instead. A handler marked
+ *   `stableFor` (which question it is for) gets one function for each mark, so
+ *   a call made as its question closes reaches that question's own handler,
+ *   not the one of the question that took its place.
  *
  * renderMemo(name, inputs, compute, same)
  *   compute() again only when one of `inputs` is not Object.is the one before;
@@ -57,13 +60,14 @@ import { stableStringify } from '../../utils/idUtils.js';
 export const createStableCallbacks = () => {
   const latest = new Map();
   const callers = new Map();
-  const caller = (name) => {
-    if (!callers.has(name)) callers.set(name, (...args) => latest.get(name)?.(...args));
-    return callers.get(name);
+  const caller = (slot) => {
+    if (!callers.has(slot)) callers.set(slot, (...args) => latest.get(slot)?.(...args));
+    return callers.get(slot);
   };
   return (handlers) => Object.fromEntries(Object.entries(handlers).map(([name, handler]) => {
-    latest.set(name, typeof handler === 'function' ? handler : null);
-    return [name, latest.get(name) && caller(name)];
+    const slot = handler?.stableFor ? `${name} ${handler.stableFor}` : name;
+    latest.set(slot, typeof handler === 'function' ? handler : null);
+    return [name, latest.get(slot) && caller(slot)];
   }));
 };
 

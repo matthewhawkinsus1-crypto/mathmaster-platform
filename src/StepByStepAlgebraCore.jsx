@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { writeQuestionDraft } from './questionDraftStorage';
 import { readCheckedQuestionDraft } from './platform/persistence/checkedQuestionDraft.js';
 import { draftNormalizer } from './tools/shared/toolDraftShape.js';
-import { ALGEBRA_DRAFT_SHAPE, ALGEBRA_DRAFT_VERSION, makePendingMove, pendingMoveDraft, rehydrateAlgebraDraft } from './algebraDraftState';
+import { ALGEBRA_DRAFT_SHAPE, ALGEBRA_DRAFT_VERSION, draftAfterStep, makePendingMove, pendingMoveDraft, rehydrateAlgebraDraft } from './algebraDraftState';
 import { advanceCancellationProgress } from './algebraCancellationProgress';
 import { buildCancellationModel } from './algebraCancellationModel';
 import { keyboardPlacementSlots, keyboardPlacementStart, moveKeyboardPlacement, placementSideName, stageOperationPlacement } from './algebraOperationPlacement';
@@ -182,6 +182,14 @@ const mathPart = (expression) => {
 };
 const partsText = (parts) => parts.map((part) => (typeof part === 'string' ? part : String(part.text ?? part.latex ?? ''))).join('');
 const describedStep = (kind, parts, after) => ({ kind, parts, description: partsText(parts), after });
+// A committed step's entry in the work history.
+const workStepOf = (before, step, after) => ({
+  kind: step.kind || 'step',
+  description: step.description || 'Algebra step',
+  parts: Array.isArray(step.parts) ? step.parts : [step.description || 'Algebra step'],
+  before: { left: before.left, right: before.right },
+  after,
+});
 const BALANCED_STEP_WORDS = {
   add: ['Added ', ' to both sides'],
   subtract: ['Subtracted ', ' from both sides'],
@@ -534,19 +542,27 @@ export default function StepByStepAlgebra({
   // question still shows how the student got here.
   const initialWorkStepsRef = useRef(Array.isArray(initialWorkSteps) ? initialWorkSteps : []);
   const [workSteps, setWorkSteps] = useState(savedDraft?.workSteps || initialWorkStepsRef.current);
+  // A STEP TAKEN AS THE STUDENT LEAVES. A step settles (its animation) before
+  // it is saved. A board closed in that time settles the step at once
+  // (settleStep), and once it is accepted writes it to the draft
+  // (pushCommittedEquation), so the question reopens with the step taken.
+  const latestDraftRef = useRef(null);
+  const afterClosingRef = useRef(null); // writes the draft, once the board has closed
+  const settleNowRef = useRef(null);
+  const settleStep = (settle, wait) => {
+    const run = () => { settleNowRef.current = null; settle(); };
+    const timer = window.setTimeout(run, wait);
+    settleNowRef.current = () => { window.clearTimeout(timer); run(); };
+  };
   const pushCommittedEquation = (snapshot, step = null) => {
     if (!snapshot?.left || !snapshot?.right) return;
     const copy = JSON.parse(JSON.stringify(snapshot));
     setCommittedHistory((current) => [...current.slice(-59), copy]);
     const after = step?.after?.left && step?.after?.right ? { left: step.after.left, right: step.after.right } : null;
     if (!after) return;
-    setWorkSteps((current) => [...current, {
-      kind: step.kind || 'step',
-      description: step.description || 'Algebra step',
-      parts: Array.isArray(step.parts) ? step.parts : [step.description || 'Algebra step'],
-      before: { left: copy.left, right: copy.right },
-      after,
-    }].slice(-MAX_WORK_STEPS));
+    const workStep = workStepOf(copy, step, after);
+    setWorkSteps((current) => [...current, workStep].slice(-MAX_WORK_STEPS));
+    afterClosingRef.current?.(step.after, workStep);
   };
   // One 1-5 support scale. `resolveSupportLevel` also reads the old
   // rigorous/exploratory values, so saved drafts and old assignment JSON keep
@@ -847,7 +863,19 @@ export default function StepByStepAlgebra({
       // written: a draft that had them was migrated when it opened.
       simplifyTool,
     });
+    latestDraftRef.current = { key: localDraftKey, supportLevel, promptAnswers, workSteps };
   }, [localDraftKey, equation, supportLevel, operand, distributionState, structureTool, workSteps, armedTile, pendingMove, crossedSides, cancelledPairIds, selectedCancellationIndices, simplificationAnswers, promptAnswers, simplifyTool]);
+
+  // The board closes: a step still settling is saved now, and its draft is
+  // written here, because the effect above will not run again.
+  useEffect(() => {
+    afterClosingRef.current = null;
+    return () => {
+      const { key, ...draft } = latestDraftRef.current;
+      afterClosingRef.current = (after, workStep) => writeQuestionDraft(key, draftAfterStep(draft, after, workStep), { edit: true });
+      settleNowRef.current?.();
+    };
+  }, []);
 
   // THE WORK THIS WORKSPACE REPORTS: the committed equation and the typed
   // prompt answers — student work only, never a verdict or the objective.
@@ -1280,7 +1308,7 @@ export default function StepByStepAlgebra({
       });
     };
     // Committed, held for "Apply the step again", or failed: the next commit may begin.
-    window.setTimeout(() => { settle().finally(() => { stepCommitInFlightRef.current = false; }); }, motionDuration(620, reducedMotion, { floor: 40 }));
+    settleStep(() => { settle().finally(() => { stepCommitInFlightRef.current = false; }); }, motionDuration(620, reducedMotion, { floor: 40 }));
   };
 
   const hasPartialCancellationSelection = () => Object.values(selectedCancellationIndices || {})
@@ -1774,7 +1802,7 @@ export default function StepByStepAlgebra({
     setCancelAnimating(true);
     setCollapsingSides([side]);
 
-    window.setTimeout(async () => {
+    settleStep(async () => {
       try {
         if (onStepGrade) {
           setSavingStep(true);

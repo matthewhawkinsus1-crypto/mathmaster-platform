@@ -294,4 +294,11 @@ export const ALGEBRA_DRAFT_SHAPE = draftShape.record({
   likeTermsAnswer: maybe(draftShape.cell()),
 });
 
+/** The draft once a step is accepted: its equation, the step in the work history, and nothing half-done. */
+export const draftAfterStep = (draft, equation, workStep) => withoutLegacyFields({
+  ...cleanTransientState(draft, equation),
+  distributionState: null,
+  workSteps: [...(draft.workSteps || []), workStep].slice(-MAX_WORK_STEPS),
+});
+
 export { sanitizeWorkSteps, MAX_WORK_STEPS };
