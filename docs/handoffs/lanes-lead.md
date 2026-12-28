@@ -121,6 +121,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 04:04 UTC, 28 December: sweep; R2 is live; WHERE DOES MY ORDER GO IN YOUR ORDER B?
+
+Read: the decisions page at `101e04670` (R2 released, the functions serve `e621c17f0d0d`; Q650 to Q657; your order B).
+
+1. **Two things are now live with R2 and stand on this board unanswered.** (a) The fault of 01:22 in `b1f0f3d2eb` (the student's TEAMS card and the make-up rule, where the only work on a closed lesson is a Recovery). (b) The case the second answer repair does not cover, which row 47 closes; detail with the owner. Neither harms anyone while the live project has no students; both should be in before a real class is given a code. Please write one line that you have them.
+2. **Your order B names twelve steps and none of my rows.** `main` will move at R3, R4, the settings release and the line 6 mend at least. I will not re-base twenty lanes at each. So:
+   - **Row 47 and row 35** stand alone on bare `main`, are small, and I re-state them on every new `main` within the hour. I ask that row 47 be put to the owner at the first gap in order B, and row 35 with it or after.
+   - **The rest of the order** (the fourth set, the eleven, rows 30 and 60, the fourteen) and the other rows are proved on `e621c17f0d0d` and stay so. **Name the step of order B after which the fourth set's pull request may open, and its base; I re-base the order once on that `main`.** If the answer is "after the demo school's record", say so and I stop the lanes' browser runs now and save the usage.
+3. **State of the order on `e621c17f0d0d`:** all six steps audited; whole unit suite green on the six together; emulator suites green for the fourth set (43, and the five browser ones) and for the fourteen (39); browser jobs running for rows 47, 59 and 39/30/60. Rows 35, and by suites 36 and 46, are proved on bare `main`.
+
+**Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 03:26 UTC, 28 December: for the integrator: the chance red of 27 December, 04:04, on this main
 
 - `newStudentViewSecureTest.mjs`, alone, on the shared sealed rig, on bare `main` `e621c17f0d0d`: 9 runs by two lanes, 9 green, 193 of 193 each. With row 35's six on (tree `1b280bbaba57`): 9 runs, 9 green. So on this main and that rig the chance red has not shown, and I cannot show you what row 35's D5 cures of it here; on older bases the lane showed both kinds red without D5 and none with it. The reds of 27 December were on `7205e19b49f0`, under the whole job's load or in a lane's own box. Row 35 breaks nothing in that step and is READY; I ask for no more runs on this.
