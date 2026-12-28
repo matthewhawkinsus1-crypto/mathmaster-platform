@@ -2,6 +2,22 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 28 December 2026, 01:10 UTC: the five on main `e621c17f` and the fourth set as rejoined there (tree `f80367512598`). Only patch 2 is cut again, in one ledger file. No browser job has run on this base
+
+They stand directly on the fourth set: main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`, then its 82 files (branch `claude/lane-polish-fixes-assignments-library`, `762f0d3f25de`). Each is applied with `git apply --index`, in order. This replaces the entry below.
+
+| File in `slice-patches/` | sha256 | Tree after it | Since the last cut |
+| --- | --- | --- | --- |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | `7098ca1ca44061bb624e68171fff16ead0fe3a57f70b1ecaadb0c1962671396f` | `ff12400a018a` | Same file |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | `d449ec2fb1c6600627f2d091856cf8c3272a185fff8c387b080d8cc31355f4fa` | `05815fb6391e` | **Records only:** `SignInAccess.jsx.json`, beside main's new Administration records |
+| `3-NEW-VIEWS-FIND-HEARD.patch` | `e2de1f7093a021f534523bbefcfddc8bd8ed4d73497981d5a0922a7b56f75434` | `f1366f0dc08b` | Same file |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | `82a4fdee48bbb35ff17305d450b5ba8a58290885afc2ba763713c6344a8c6cb1` | `c3986c0b17dd` | Same file |
+| `5-NEW-VIEWS-STUDENT-HEARD.patch` | `4eeb704a7174200a46b1f31840e4ff632f8b8c6b0c6575e109c8d06514732ee9` | `cc4b166d53cd` | Same file |
+
+- **On bare main, without the fourth set,** only patch 3 applies. The five are listed after the set, so no second cut is made.
+- **Ran on the end tree `cc4b166d53cd`:** ledger 0 in one step from main `e621c17f`; order test 14 of 14; 1,749 of 1,749 in the 172 near platform test files; lint 0.
+- **Not run on it:** every browser job, first load, tests/tools. They wait for the lanes lead's word.
+
 ## 26 December 2026, 23:08 UTC: all five cut again on main `7205e19b` and the fourth set as rejoined there (tree `88e52fb3442d`). No browser job has run on this base
 
 They stand directly on the fourth set: main `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, then its 82 files (branch `claude/lane-polish-fixes-assignments-library`, `a6d6a54bd4`). The two other lanes' patches and records join the last cut stood on are withdrawn and are not beneath. This replaces the entry below. Each is applied with `git apply --index`, in order.

@@ -36,24 +36,26 @@ index b8b05dc8c..a8bea1164 100644
  {"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 3d916d18d..527a5f6b1 100644
+index a06fc6b5e..588fb9af7 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-@@ -1,7 +1,9 @@
+@@ -1,9 +1,11 @@
  [
  {"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
-+{"key":"0879ec7e20ede760","at":"+546","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
++{"key":"0879ec7e20ede760","at":"+553","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
+ {"key":"1029304d1a2886c5","at":"+231,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
  {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
-+{"key":"243405a8a3b412ba","at":"+528","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
+ {"key":"1d5d717238b38c83","at":"+620","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"243405a8a3b412ba","at":"+535","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
  {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
  {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
-@@ -12,6 +14,7 @@
- {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
- {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+@@ -17,6 +19,7 @@
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
-+{"key":"a62638ed31eb54cd","at":"+381","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
+ {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"a62638ed31eb54cd","at":"+388","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
  {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
  {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
@@ -188,10 +190,10 @@ index 6f0e9ecfa..20d4d8f74 100644
              );
            })}
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index ecf5479cb..042c51cf6 100644
+index d389d1751..d23c99913 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
-@@ -378,6 +378,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -385,6 +385,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                    type="button"
                    style={{ ...quietButton, opacity: busy ? 0.6 : 1 }}
                    disabled={busy}
@@ -199,7 +201,7 @@ index ecf5479cb..042c51cf6 100644
                    onClick={() =>
                      runAction(
                        `code:${classRecord.classId}`,
-@@ -524,6 +525,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -531,6 +532,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                      type="button"
                      style={{ ...quietButton, opacity: resetting ? 0.6 : 1 }}
                      disabled={resetting || !student.hasPasscode}
@@ -207,7 +209,7 @@ index ecf5479cb..042c51cf6 100644
                      title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'This student has no PIN to reset'}
                      onClick={() =>
                        runAction(
-@@ -541,6 +543,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -548,6 +550,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                        type="button"
                        style={{ ...quietButton, opacity: unlinking ? 0.6 : 1 }}
                        disabled={unlinking}
