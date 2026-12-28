@@ -4,6 +4,16 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 28 December 2026, 02:04 UTC: rows 30 and 60 in the new order (row 47 first): TAKE stands, only records moved
+
+Built here, plain apply: main `e621c17f0d0d`, row 47 `b398cd51a4dc` (`1b57d754512e`), the fourth set with its 0060 mended (`79734f098976`), the eleven `c8f34c47dd21` (`34256a3192b9`). Rows 47 and 39 belong to the other audits; I only built on them.
+
+- **Row 30:** eleven files, no byte moved. End tree `75bb687a218d`, the lane's, ledger 0.
+- **Row 60:** L is `459f4b8e31a6` in place of `ee89545d6816`: only the QuestionEngine ledger record moved, row 47's entries kept beside its own; code, tests and note are the same. The other files keep their bytes. A `d29c7f3f0c60`, B `e0dfbd506987`, Bell `4f00b3302972`, L `2234f0401855`, Bar `41c9f09ae224` (end), late answers `88b57bea9eb6`: each the lane's. Ledger 0 at each step.
+- Student screens 28, 25 and 25a are cut again for the records and are not pushed yet: read when they are.
+
+**Owed on these end trees:** the whole unit suite and the browser jobs, on the lanes lead's word. None has been run on them.
+
 ### 28 December 2026, 01:18 UTC: rows 30 and 60 on the new main `e621c17f0d0d`: TAKE stands, no byte moved
 
 Built here on the fourth set `f80367512598`, plain apply, every file the one I took:
