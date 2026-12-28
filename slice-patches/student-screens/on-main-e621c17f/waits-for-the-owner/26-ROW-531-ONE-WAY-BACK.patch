@@ -1,0 +1,167 @@
+From 600b022bd40789a566b44b9a4f2d9c882bebf178 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:46:33 +0000
+Subject: [PATCH] One button back to a skipped question
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-one-way-back.md     | 17 ++++++++++++++
+ .../switch-ledger/src/QuestionEngine.jsx.json |  2 ++
+ .../interaction/closedQuestionEnter.js.json   |  3 ++-
+ src/QuestionEngine.jsx                        | 22 +++++--------------
+ .../interaction/closedQuestionEnter.js        |  1 -
+ .../submitAndFinishJourneys.mjs               |  3 ++-
+ tests/platform/submitAndFinish.test.mjs       |  8 ++++---
+ 7 files changed, 34 insertions(+), 22 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-one-way-back.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-one-way-back.md b/docs/plans/switch-ledger/notes/student-screens-one-way-back.md
+new file mode 100644
+index 000000000..2077b29ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-one-way-back.md
+@@ -0,0 +1,17 @@
++# One button back to a skipped question (lane: polish student screens, walk row 531)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a closed question with nothing left ahead of it and a question skipped before it.
++
++| Today | Proposed |
++| --- | --- |
++| A large card that is a button, "← Go back to Practice Q1 (not answered)", and in the bar just under it the same button again | The button once, in the bar. The card says "Next: Practice Q1 (not answered)" and is not a button |
++
++As row 23 did for "Continue". On a phone the bar's button shows only "← Go back", so the card is where the student reads which question it is.
++
++**What does not change:** where the button goes, Enter, and the words "Shortcut: press Enter again to continue."
++
++**Tests edited:** `submitAndFinish.test.mjs`: the card held a second button with the same words; it now holds the new words, no button in the card, and one way back on the page. The list of buttons that own Enter loses the card. `submitAndFinishJourneys.mjs`: the card's check now also reads its words, and one button is counted.
++
++Held by `tests/platform/submitAndFinish.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 8b22ad719..8f4a268b5 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -20,6 +20,7 @@
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"5fcd747cc96a854e","at":"+3929,3","box":"a","what":"NEEDS THE OWNER'S YES: one button goes back to a skipped question, and the card says which it is (notes/student-screens-one-way-back.md)"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+@@ -32,6 +33,7 @@
+ {"key":"9505a5930edf3c97","at":"+3378","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"a2a783d6eccdc339","at":"+3925,3","box":"a","what":"NEEDS THE OWNER'S YES: one button goes back to a skipped question, and the card says which it is (notes/student-screens-one-way-back.md)"},
+ {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
+index f2debb919..d577941a8 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/closedQuestionEnter.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"652cd5540a50c964","at":"+17,0","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+-{"key":"7154d69b18fa4638","at":"+16,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"}
++{"key":"7154d69b18fa4638","at":"+16,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"b3b9724457520ca3","at":"+16,0","box":"a","what":"NEEDS THE OWNER'S YES: one button goes back to a skipped question, and the card says which it is (notes/student-screens-one-way-back.md)"}
+ ]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index bf6775c77..77e12f13f 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -3922,23 +3922,13 @@ function QuestionEngineBody({
+       {/* ONE WAY ON (polish walk, row 415): Next question is the action bar's
+           button, where Submit was. No card repeats it here. */}
+ 
+-      {/* NOTHING WORKABLE AHEAD, A QUESTION SKIPPED (RUN-12): the way back to
+-          it, and why. */}
++      {/* NOTHING WORKABLE AHEAD, A QUESTION SKIPPED (RUN-12): which one is
++          still to do. The button that goes there is the action bar's, once; a
++          phone's says only "Go back" (polish walk, row 531). */}
+       {locked && closedQuestionWayOn?.kind === 'back' && (
+-        <div role="navigation" aria-label="Go back to a question you skipped" style={{ margin: '16px auto 6px', maxWidth: '700px', position: 'relative', zIndex: 50 }}>
+-          <button
+-            type="button"
+-            onClick={closedQuestionWayOn.onClick}
+-            aria-keyshortcuts="Enter"
+-            className="mathmaster-go-back-question"
+-            style={{ width: '100%', minHeight: '56px', padding: '12px 18px', border: '2px solid var(--mm-primary-border)', borderRadius: '14px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'left', fontWeight: 900, fontSize: 'calc(17 * var(--mm-px))' }}
+-          >
+-            <span aria-hidden="true">←</span>
+-            <span>
+-              {closedQuestionWayOn.label}
+-              <span style={{ display: 'block', marginTop: '3px', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' }}>{ENTER_TO_CONTINUE_HINT}</span>
+-            </span>
+-          </button>
++        <div className="mathmaster-go-back-question" style={{ margin: '16px auto 6px', maxWidth: '700px', boxSizing: 'border-box', padding: '12px 18px', border: '2px solid var(--mm-primary-border)', borderRadius: '14px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', textAlign: 'left', fontWeight: 900, fontSize: 'calc(17 * var(--mm-px))' }}>
++          Next: {closedQuestionWayOn.label.replace(/^Go back to /, '')}
++          <span style={{ display: 'block', marginTop: '3px', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' }}>{ENTER_TO_CONTINUE_HINT}</span>
+         </div>
+       )}
+ 
+diff --git a/src/platform/interaction/closedQuestionEnter.js b/src/platform/interaction/closedQuestionEnter.js
+index 960980f5b..ec8af5c7c 100644
+--- a/src/platform/interaction/closedQuestionEnter.js
++++ b/src/platform/interaction/closedQuestionEnter.js
+@@ -14,7 +14,6 @@
+  */
+ export const CLOSED_QUESTION_WAY_ON_SELECTOR = [
+   '.mathmaster-bar-continue',
+-  '.mathmaster-go-back-question',
+ ].join(', ');
+ 
+ export const ENTER_OWNER_SELECTOR = [
+diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+index 5cd75375f..93603b926 100644
+--- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
++++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+@@ -199,7 +199,8 @@ for (const device of DEVICES) {
+   const back = visibleButton(page, 'Go back to Practice Q1 (not answered)');
+   check(await back.count() === 1, `${device.name}: a skipped question is the way back, not a dead end`);
+   const card = page.locator('.mathmaster-go-back-question:visible');
+-  check(await card.count() === 1, `${device.name}: and a card says so where Next would be`);
++  check(await card.count() === 1 && /^Next: Practice Q1 \(not answered\)/.test((await card.innerText()).trim()), `${device.name}: and a card says which question is next, where Next would be`, await card.count() ? await card.innerText() : 'no card');
++  check(await page.getByRole('button', { name: /^Go back to Practice Q1/ }).filter({ visible: true }).count() === 1, `${device.name}: one button goes back to it`);
+   if (device.isMobile) {
+     const shown = (await page.locator('button.mathmaster-bar-continue:visible').first().innerText()).replace(/\s+/g, ' ').trim();
+     check(shown === '← Go back', `${device.name}: the phone bar shows its short words, the start of its name`, shown);
+diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
+index 36faa7d2f..b8f63e1f0 100644
+--- a/tests/platform/submitAndFinish.test.mjs
++++ b/tests/platform/submitAndFinish.test.mjs
+@@ -397,7 +397,7 @@ test('the complete card counts one question as one', async () => {
+   assert.match(await words(4), /You completed all 4 Practice questions\./);
+ });
+ 
+-test('nothing ahead and a question skipped: the bar and a card offer the way back, with the Enter shortcut', async () => {
++test('nothing ahead and a question skipped: the bar offers the way back once, and a card says which question, with the Enter shortcut', async () => {
+   const label = 'Go back to Practice Q1 (not answered)';
+   const { html } = await renderEngine({
+     role: 'practice',
+@@ -407,7 +407,9 @@ test('nothing ahead and a question skipped: the bar and a card offer the way bac
+   const text = decode(html);
+   assert.match(text, /class="mathmaster-bar-continue" data-way-on="back" aria-label="Go back to Practice Q1 \(not answered\)"/);
+   assert.match(text, /<span class="mathmaster-action-label-short">Go back<\/span>/, 'the phone\'s short words: the start of its name (label in name)');
+-  assert.match(text, /class="mathmaster-go-back-question"[\s\S]*?Go back to Practice Q1 \(not answered\)[\s\S]*?Shortcut: press Enter again to continue\./);
++  const card = text.slice(text.indexOf('class="mathmaster-go-back-question"')).replace(/<!-- -->/g, '');
++  assert.match(card, /^class="mathmaster-go-back-question"[^>]*>Next: Practice Q1 \(not answered\)<span[^>]*>Shortcut: press Enter again to continue\.<\/span><\/div>/, 'words, and no second button (polish walk, row 531)');
++  assert.equal(text.split('<button').slice(1).filter((button) => /Go back to Practice Q1/.test(button.split('</button>')[0])).length, 1, 'one way back');
+   // With a Next, no way back is offered, and Next is one button (polish walk, row 415).
+   const withNext = await renderEngine({ role: 'practice', record: { status: 'correct', attemptCount: 1 }, props: { ...closedProps, onNextQuestion: () => {}, onGoBackToQuestion: () => {}, goBackLabel: label } });
+   assert.doesNotMatch(withNext.html, /mathmaster-go-back-question|data-way-on="back"/);
+@@ -591,7 +593,7 @@ test('Enter on a closed question goes on only from the page or plain content; ev
+     'contenteditable': el('div', { attrs: { contenteditable: 'true' } }),
+   };
+   for (const [name, target] of Object.entries(kept)) assert.equal(closedQuestionEnterAction(target), 'control', name);
+-  for (const className of ['mathmaster-bar-continue', 'mathmaster-go-back-question']) {
++  for (const className of ['mathmaster-bar-continue']) {
+     assert.equal(closedQuestionEnterAction(el('button', { className })), 'own', `${className}: its own click goes on, once`);
+     assert.equal(closedQuestionEnterAction(el('span', { parent: el('button', { className }) })), 'own');
+   }
+-- 
+2.43.0
+
