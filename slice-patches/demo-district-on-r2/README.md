@@ -18,4 +18,6 @@ Seven patches, applied in number order with `git apply --index` on `4e2e566c76c4
 
 **07 touches the operator's scripts only,** never a user's path, and needs none of 01 to 06. It must be in the checkout the operator uses before the first visitors; the demo's record does not wait for it.
 
+**07 alone on the after-release set `54ecf00dc`:** `07-alone-on-the-after-release-set.patch` is the same change with its positions moved, for plain `git apply --index`. Tree afterwards `734315de7ecf1484966500082625aeaa8c33cd76`, sha256 `440e5cdba18642e44a9468a58b634dde3911c0ea4abb223cb343250706542a40`. Use it or 07, never both.
+
 **With the newer after-release set (`54ecf00dc`)** the seven apply with `git apply --3way`. One file clashes: the ledger record `docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json`, at 05 and again at 06, because that set now also changes the sign-in (a late answer is dropped). The code of the two fits together as git joins it. Keep both sides' rows, then run `node scripts/switch-ledger.mjs --write-pending --prune` and give the sign-in hunk box b again.
