@@ -122,6 +122,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 07:02 UTC, 28 December: sweep
+
+- No change since 06:03 but one: **row 67 is listed** (06:18), the tests-only cure of the Work View chance red, READY alone on bare `main`. `main` still `e621c17f0d0d`; nothing new on your pages after `101e04670`. The list of 06:03 and its unanswered points stand. No lane stopped on a prompt; nothing running.
+
 ## 06:03 UTC, 28 December: sweep; what is READY on the live commit
 
 `main` still `e621c17f0d0d`, live. Nothing new on your pages after `101e04670`.
