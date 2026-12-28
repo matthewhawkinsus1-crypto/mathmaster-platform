@@ -435,3 +435,61 @@ part of the test pull request.
 Trees after 16: main `7205e19b49f0` with 12 to 15 and the step-kept patch,
 `d862c7c662421d74f7b69658b78e5f73d7d1e7e6` (before 16: `7eb6510f09dd`); with
 01 to 15 and the step-kept patch, `f51b2a72335ad1637bbe470a43ed39955170e891`.
+
+## 28 December: one more early read, and the platform tests' time limit
+
+**17, the question driver's log-out in full screen: the check read too early.**
+`17-log-out-check-waits-for-full-screen-to-end.patch`, sha256
+`4e7128cff6e231c164c2ac7ca47f267231a7aa83c0bcbbfd22038bb734aed6e8`. The driver
+`tests/browser/newStudentViewQuestion.mjs` and a new platform test. Tests only.
+"On a laptop in full screen, it logs out and leaves nothing of the question
+behind" read as soon as the question was gone; the browser ends full screen a
+moment later (22 to 23 ms, measured by the R3/R4 lane). In CI's headless shell
+it is red on main here too, on the first run. Now the question, full screen
+and the question's layout are all waited for, ten seconds at most, and then
+all three are read and held as before: nothing compared less. Proof, headless
+shell: 30 of 30 under load (six at once, six burners); the whole driver 289
+of 289; planted in the product (log-out no longer ends full screen): red,
+with the same words; three plants against the platform test red (the old
+wait; full screen no longer held; the laptop never put in full screen).
+Lint 0. Trees: main `7205e19b49f0` alone `a33d984725ab837566362baca1b18d163528b780`,
+after 01 to 15 `5fe3e8a6879fc3f2d024647bd90c0d7ff5435cb9`; next main
+`54ecf00dc` alone `027760a31b89a1fa0961109be2ff287434ce112b`, after 01 to 15
+`38815411d298685e83a6d72a68db05fe769488a5`.
+
+**18, A WORKFLOW CHANGE, for the owner's yes by number: the platform tests'
+limit, 25 minutes to 40.**
+`18-platform-tests-time-limit-40.patch`, sha256
+`c88bc737186c2e83250e4940fef420a281afc10b63fae09ff7483c4096163320`. One line
+of `.github/workflows/full-platform-suite.yml` (and its comment), and a new
+platform test. Trees: main alone `f701f37f9ca210aed9f9a2cc8f20450cb2478cfd`,
+after 01 to 15 and 17 `85372ddfe89b1c77bca278e7f146bc63fe604778`; next main
+alone `00e265367c8ea0d4937d793d27ae9c67aa1c1647`, after 01 to 15 and 17
+`0b4b16a6876055dbd06af338e2ef4e7ae96b1a56`.
+
+What happened. On pull request 1024 (run 52179525043) the third quarter of
+the platform tests was cancelled at its 25-minute limit with every test so
+far passing; the re-run passed in 23. No test hung: the two files at the
+point the log stopped end in under 0.3 s with nothing left open, and the
+whole quarter passes here in 14 minutes. The runner was slow. Over fourteen
+runs of 27 December one quarter took 11.0 to 23.2 minutes with the same code.
+
+The two mends, and what each costs.
+
+| | runner minutes on a run that passes | on a run that really hangs | what else changes |
+|---|---|---|---|
+| limit 25 to 40 (this patch) | none | up to 15 more, once, for the part that hangs | one number |
+| five parts instead of four (not cut) | about 1 more each run (a fifth job's checkout, setup and install: 50 to 60 s) | none | job names "(n/5)", the matrix, the tests that pin four; each part about a fifth shorter |
+
+I recommend the limit. Five parts would have brought this run's quarter from
+about 27 minutes to about 22: still within three of 25, so the same thing
+would come back on the next slow runner, and it costs a runner-minute on
+every run for ever. A limit of 40 costs nothing unless a run truly hangs, and
+then fifteen minutes once. Nothing CI runs is shortened or skipped by either.
+
+The test holds: four parts, each run by the suite's script; one limit on the
+job, at least half as much again as the slowest part seen (23.2 minutes, so
+35 or more) and no more than an hour; no shorter limit on the step. Planted,
+5 of 5 red: the limit back at 25; no limit; a part dropped; a ten-minute
+limit on the step; a limit of 400. The workflow tests beside it 58 of 58,
+lint 0. Not run: the workflow itself.
