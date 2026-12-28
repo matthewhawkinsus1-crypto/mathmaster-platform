@@ -15,7 +15,7 @@ Base, by the lanes lead, rebuilt here with every tree the same: row 47 `b398cd51
 | 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`41c9f09ae224c20090aa3cf9afafba91f0ed9e2f`** |
 | 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | **`88b57bea9eb6e4f5269511fd8a08bf51446ae048`** |
 
-Ledger 0 at each step from row 30's tree. Tests that read the changed files: running.
+Ledger 0 at each step from row 30's tree. Tests that read the changed files, 533 files, on `88b57bea9eb6`: 5,265 of 5,265. The audit: TAKE on the new L, 02:04 UTC.
 
 ## Row 60: B moved Gate Rider's ride, and B is cut again, 27 December
 
