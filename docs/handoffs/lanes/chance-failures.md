@@ -18,6 +18,26 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 Ledger 0 on both, in one step from main, measured on commits. Near platform and tools tests with all six in: on main 3728 pass, 0 fail; after the fourth set 3742 pass, 0 fail. **The whole suite, once, on the six on bare main, tree `1b280bbaba57` (28 December, 02:20):** platform 24,947 tests, 24,945 pass, 0 fail, 2 skipped (they need an emulator; neither is in a file of mine); `tests/tools` 2,165 pass, 0 fail. This repository has no `npm test`: these are CI's own two commands. **Not run on this main:** the whole browser jobs. Where READY is written below, it was by the rule before that of 27 December.
 
+### D9, 28 December: the Work View matrix reads the balanced step when the tool has made it (tests only)
+
+- **Patch:** `slice-patches/work-view-matrix-waits-for-the-balanced-step.patch`, sha256 `c536611db0bd8a6a54edcdfcf8d9c59dbcd7af0214e597c7bed4dfe7a74d9b5b`. Base: main `e621c17f0d0d`. Tree after: `5fc39a6a7bf8c5c9c8c254e714131788b3feca20`. It also applies on the six, and on the fourth set with the six. One file: `tests/browser/workViewMatrix.mjs`.
+- **The red:** `work-view-matrix`, `balance-algebra`, "closing Work View changed the mathematics" and "re-entering Work View changed the mathematics".
+- **It is the test's timing. No student's work changes.** "Keep as written" plays the step for 620 ms and then puts it on the board. The test reads "before" 650 ms after that press (measured here: 662 to 698 ms). A machine about 60 ms late is read with the step half made, and the step arriving is taken for Work View changing it. The step is whole on the board after closing, in every red run here and in CI's own pictures.
+- **The cure:** the test waits for the tool to take its "Keep as written" button away, which it does in the same render as the new equation. A step never offered or never finished is now a red of its own, and so is an edit that cannot be made again after Undo (before, nobody looked).
+- **Proof on the sealed rig, that scene alone, at 2039 wide, 1920 wide and a phone on its side:**
+
+| Run | Main | With the patch |
+|---|---|---|
+| As it is, 10 rounds of 3 sizes | 0 red of 30 | 0 red of 30 |
+| The step made 60 ms late | 6 red of 6 | 0 of 6 |
+| The step made 3 s late | not run | 0 of 3 |
+| Processor 4 times slower | 8 red of 9 | 0 of 9 |
+| Planted: closing changes a number | not run | 3 red of 3 |
+| Planted: closing loses the step | not run | 3 red of 3 |
+| Planted: the step is never made | not run | 3 red of 3 |
+
+- **What ran:** near tests 3,709 pass, 0 fail; lint and ledger 0. **Not finished at this writing:** the whole `work-view-matrix` job with the patch, and one more planted fault. **Owner:** Q288.
+
 ### `newStudentViewSecureTest.mjs`, five runs on bare main and five with the six, 28 December, 02:21 to 02:55
 
 Shared sealed rig `308fa23a5`, the seal proved in each run, turn about, one at a time, nothing beside it. The step was put into a small CI job by one changed workflow line in a throwaway checkout.

@@ -1,0 +1,50 @@
+diff --git a/tests/browser/workViewMatrix.mjs b/tests/browser/workViewMatrix.mjs
+index e709d308b..be0fab650 100644
+--- a/tests/browser/workViewMatrix.mjs
++++ b/tests/browser/workViewMatrix.mjs
+@@ -589,6 +589,9 @@ const typeIntoMathField = async (page, selector, value) => {
+   return `typed ${value}`;
+ };
+ 
++const EDIT_TIMEOUT_MS = 10_000;
++const arrives = (locator, state) => locator.waitFor({ state, timeout: EDIT_TIMEOUT_MS }).then(() => true, () => false);
++
+ const makeEdit = async (page, sceneId) => {
+   if (sceneId === 'staged-restricted-linear-analysis') {
+     // The first production-like stage is a MathInput domain response. Editing
+@@ -633,11 +636,18 @@ const makeEdit = async (page, sceneId) => {
+     await sides.nth(1).click();
+     await page.waitForTimeout(300);
+ 
++    // THE STEP IS MADE WHEN THE TOOL HAS MADE IT, NOT AFTER A FIXED WAIT.
++    //
++    // "Keep as written" plays the step for 620ms and only then puts the new
++    // equation on the board, taking its own button away in the same render. The
++    // state checks below read "before" 650ms after this press, so on a busy
++    // machine they read the step half made, and the step arriving was reported
++    // as Work View changing the mathematics. A step that is never offered, or
++    // never finished, is no edit: the caller fails the scene for it.
+     const keep = page.locator('.mathmaster-work-view-host[data-open="true"] .algebra-keep-written').first();
+-    if (await keep.count()) {
+-      await keep.click();
+-      await page.waitForTimeout(350);
+-    }
++    if (!(await arrives(keep, 'visible'))) return null;
++    await keep.click();
++    if (!(await arrives(keep, 'detached'))) return null;
+     return 'committed a balanced Add 1 step';
+   }
+   if (sceneId === 'split-absolute-algebra') {
+@@ -1041,8 +1051,11 @@ for (const device of DEVICES) {
+         }
+         // Make the edit again, so the state checks below have student work to
+         // preserve rather than an empty workspace that would survive anything.
+-        await makeEdit(page, scene.id);
++        const again = await makeEdit(page, scene.id);
+         await page.waitForTimeout(300);
++        if (!again) {
++          problems.push({ rule: 'undo', detail: `after Undo, "${edit}" could not be made again` });
++        }
+       }
+     }
+ 
