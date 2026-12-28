@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-28, 01:20 UTC: A RED ON THE NEW TREE, MENDED; NEW END TREE `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74`
+
+**Use this tree, not `f80367512598`.** The evidence lane found the red; it is real. `gradeExportReasonWords.test.mjs`, test 2 (Set F, 10) looked for a literal line that main's `b1f0f3d2eb` changed. A fault of the join, not of the product: the reason saved for a student with no grade is the same as before.
+
+- **Mended inside its own commit, `0060`; still 82 files, ledger 0 in one step.** The test now holds main's whole new line, with the reason written beside it. No source line changed; the other 81 files are untouched.
+- **Mutation-checked, red each time:** the stored words changed; main's more exact reason taken out; the plain words taken out of `transferReasonWords.js`. The file passes 3 of 3 on the new end tree.
+- **The lead, 01:16 UTC, in full:** "The evidence lane reports a RED on the set's new end tree f80367512598, before your suite ends: tests/platform/gradeExportReasonWords.test.mjs, test 2 ("the stored reason has plain words…", from set F, commit 10). It looks for the literal line reason: 'No finalized canonical grade' in src/platform/gradeTransfer/gradeTransferModel.js; main now writes noGradeReasonFor({ student }) || 'No finalized canonical grade' (main's b1f0f3d2eb). Check it. If so: mend the test in its own commit of the set so it holds main's new line AND still fails if the plain words go (mutation-check both ways; never loosen it), give the set a new end tree, tell audit one exactly what changed, and send me the new end tree at once: the eleven, row 30 and the rest stand on it. Do not publish the other counts as final until then."
+- **Still running, on `f80367512598`:** the whole unit suite, to find any other red.
+
 ## 2026-12-28, 01:10 UTC: THE FOURTH SET IS JOINED ON MAIN AFTER PULL REQUEST 1024
 
 `slice-patches/fourth-set-on-main-e621c17f/`, on main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`. **End tree `f8036751259852319ee5890adbb3f68c416dd892`,** ledger 0 in one step. No code clash. No code, test or note line differs; ledger record lines differ in `0039` (two records) and `0052` (one). The folder's README names every file both sides changed.

@@ -1,4 +1,4 @@
-From 68fe7bdaf06c1848d32794fa7331a946c3adb9a5 Mon Sep 17 00:00:00 2001
+From edc11f9f4998888ea6e37fbaa0368287b3e37928 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:22:48 +0000
 Subject: [PATCH 60/82] Set F, 10: GRADE-EXPORT-REASON-WORDS
@@ -14,9 +14,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  .../gradeTransfer/transferReasonWords.js.json |  3 ++
  .../teacher/GradeTransferCenter.jsx           |  3 +-
  .../gradeTransfer/transferReasonWords.js      | 14 +++++++
- .../platform/gradeExportReasonWords.test.mjs  | 37 +++++++++++++++++++
+ .../platform/gradeExportReasonWords.test.mjs  | 39 +++++++++++++++++++
  .../teacherSurfaceStudentIdentity.test.mjs    |  2 +-
- 7 files changed, 71 insertions(+), 2 deletions(-)
+ 7 files changed, 73 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/grade-export-reason-words.md
  create mode 100644 docs/plans/switch-ledger/src/platform/gradeTransfer/transferReasonWords.js.json
  create mode 100644 src/platform/gradeTransfer/transferReasonWords.js
@@ -112,10 +112,10 @@ index 0000000000..deacf90bc2
 +export const transferReasonWords = (reason) => WORDS[reason] || reason;
 diff --git a/tests/platform/gradeExportReasonWords.test.mjs b/tests/platform/gradeExportReasonWords.test.mjs
 new file mode 100644
-index 0000000000..ecbaa50e62
+index 0000000000..a9f25f3aa0
 --- /dev/null
 +++ b/tests/platform/gradeExportReasonWords.test.mjs
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,39 @@
 +// GRADE EXPORT SAYS A STUDENT HAS NO FINAL GRADE YET.
 +//
 +// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
@@ -147,7 +147,9 @@ index 0000000000..ecbaa50e62
 +  assert.equal(transferReasonWords(TEAMS_NO_GRADE_REASON), 'No final grade yet');
 +  assert.equal(transferReasonWords('Canonical grade needs review'), 'This grade needs your review');
 +  const model = readFileSync(new URL('../../src/platform/gradeTransfer/gradeTransferModel.js', import.meta.url), 'utf8');
-+  assert.ok(model.includes(`reason: '${TEAMS_NO_GRADE_REASON}'`), 'what an export saves is unchanged');
++  // Moved with main's b1f0f3d2eb: a unit left blank after a Recovery gives its own, more exact reason first. For every
++  // other student without a grade, what an export saves is still the reason the server compares.
++  assert.ok(model.includes(`reason: noGradeReasonFor({ student }) || '${TEAMS_NO_GRADE_REASON}'`), 'what an export saves is unchanged');
 +});
 +
 +test('a reason that is already in plain words is shown as it is', () => {

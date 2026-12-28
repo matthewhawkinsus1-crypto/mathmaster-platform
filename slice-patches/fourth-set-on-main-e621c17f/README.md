@@ -3,8 +3,9 @@
 **Use this folder.** `../fourth-set-on-main-7205e19b/` and `../fourth-set-on-main/` are the same 82 on the two mains before it.
 
 - **Base:** main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`, tree `ed3346ee1ea371a98f559f33bb116258a371afc4`.
-- **End tree: `f8036751259852319ee5890adbb3f68c416dd892`.** Ledger 0 in one step. 82 files, plain `git am` in file order.
-- **No code clash, and no code, test or note line differs from the older folder in any of the 82.** The lines of three ledger records differ, because main has a record there now too; every record of both sides is kept:
+- **End tree: `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74`** (01:20 UTC, 28 December; it was `f8036751259852319ee5890adbb3f68c416dd892` for ten minutes, before `0060` was mended). Ledger 0 in one step. 82 files, plain `git am` in file order.
+- **`0060` (Set F, 10) differs in one test, `gradeExportReasonWords.test.mjs`.** Main's `b1f0f3d2eb` now gives a more exact reason first for a unit left blank after a Recovery, so the line the test looks for reads `reason: noGradeReasonFor({ student }) || 'No finalized canonical grade'`. The test holds that whole line. Checked red three ways: the stored words changed, main's reason taken out, the plain words taken out.
+- **No code clash, and no other code, test or note line differs from the older folder.** The lines of three ledger records differ, because main has a record there now too; every record of both sides is kept:
 
 | File | Record |
 | --- | --- |
