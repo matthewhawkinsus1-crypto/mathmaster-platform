@@ -106,7 +106,7 @@ test('the matrix reads a balanced step once the board has committed it, not a co
   // still being played on a busy machine, and the run said "closing Work View changed the mathematics" (6 of 14
   // under load, 27 December 2026) when closing had changed nothing.
   const board = readFileSync('src/StepByStepAlgebraCore.jsx', 'utf8');
-  assert.match(board, /window\.setTimeout\(\(\) => \{ settle\(\)\.finally\(\(\) => \{ stepCommitInFlightRef\.current = false; \}\); \}, motionDuration\(620, reducedMotion, \{ floor: 40 \}\)\);/, 'the step is still committed after its animation: if that goes, so may this wait');
+  assert.match(board, /settleStep\(\(\) => \{ settle\(\)\.finally\(\(\) => \{ stepCommitInFlightRef\.current = false; \}\); \}, motionDuration\(620, reducedMotion, \{ floor: 40 \}\)\);/, 'the step is still committed after its animation: if that goes, so may this wait');
   assert.match(board, /data-math-state=\{equationLatex\}/);
   assert.match(board, /className="algebra-keep-written" onClick=\{keepPendingMoveAsWritten\}/);
 
