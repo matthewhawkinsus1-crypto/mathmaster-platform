@@ -406,6 +406,18 @@ export const saveSkillOverrides = async (overrides) => {
   await writeSharedSetting(db, OVERRIDES_DOC, { overrides: pruneExpiredOverrides(overrides) });
 };
 
+/**
+ * One class's part of one of the three, through the server, which lets only
+ * that class's teacher change it (functions/shared/classChoicesStore.mjs;
+ * behind OWN_CLASS_CHOICES). `all` is what the screen holds for every class.
+ */
+export const saveClassChoice = async (kind, classId, all) => {
+  const value = kind === 'skills'
+    ? pruneExpiredOverrides(all).filter((entry) => entry.classId === classId)
+    : (kind === 'pacing' ? normalizePacingByClass : normalizeWeeklyGoalsByClass)(all)[classId] || null;
+  await httpsCallable(functions, 'teachingSettings')({ action: 'classChoice', kind, classId, value });
+};
+
 export const fetchRouteHistory = async (studentId) => {
   if (!studentId) return [];
   const snapshot = await getDoc(doc(db, HISTORY_COLLECTION, studentId));

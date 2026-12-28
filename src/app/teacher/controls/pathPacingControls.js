@@ -5,7 +5,7 @@
  */
 import { db } from '../../../firebase';
 import { rosterStudentLabel, rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
-import { saveClassPacing, saveSkillOverrides, saveWeeklyGoalSettings, setStudentPathIntervention } from '../../../platform/path/pathStore.js';
+import { saveClassChoice, saveClassPacing, saveSkillOverrides, saveWeeklyGoalSettings, setStudentPathIntervention } from '../../../platform/path/pathStore.js';
 import { refusedInWords } from '../refusedInWords.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../../platform/teacher/supportEventKinds.js';
 
@@ -137,5 +137,29 @@ export function createPathPacingControls(
       setPathInterventionBusyStudentId(null);
     }
   };
+  // Each class's own, through the server. Shown at once, like the saves above, and put back if the server refuses.
+  if (globalThis.__OWN_CLASS_CHOICES__) {
+    const save = (kind, show, setBusy, notSaved) => async (next, classId) => {
+      let before;
+      show((shown) => { before = shown; return next; });
+      setBusy(true);
+      try {
+        await saveClassChoice(kind, classId, next);
+      } catch (error) {
+        show((shown) => (shown === next ? before : shown));
+        toastError(notSaved, refusedInWords(error));
+        console.error(error);
+      } finally {
+        setBusy(false);
+      }
+    };
+    const saveWeeklyGoal = save('weeklyGoal', setWeeklyGoalsByClass, setWeeklyGoalBusy, 'Weekly goal not saved');
+    return [
+      save('pacing', setPacingByClass, setPacingBusy, 'Pacing not saved'),
+      async (classId, config) => { if (classId) await saveWeeklyGoal({ ...weeklyGoalsByClass, [classId]: config }, classId); },
+      save('skills', setSkillOverrides, setPacingBusy, 'Override not saved'),
+      handlePersonalPathRecommendation,
+    ];
+  }
   return [handleSavePacing, handleSaveWeeklyGoal, handleSaveOverrides, handlePersonalPathRecommendation];
 }

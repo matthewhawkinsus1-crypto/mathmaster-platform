@@ -6,6 +6,7 @@
 import { listTeachingSettingsChanges, openTeachingSettings, saveTeachingSettings, undoTeachingSettings } from '../../../functions/shared/teachingSettingsStore.mjs';
 import { useRequestContextForDistrict } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+import { saveClassChoice } from '../../../functions/shared/classChoicesStore.mjs';
 import { harnessStore } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 
@@ -39,7 +40,7 @@ let callsRunning = 0;
 useRequestContextForDistrict(() => (callsRunning > 0 ? { district: CURRENT_DISTRICT_ID } : null));
 
 export const teachingSettings = async ({ action, ...given } = {}) => {
-  const act = { open: openTeachingSettings, changes: listTeachingSettingsChanges, save: saveTeachingSettings, undo: undoTeachingSettings }[action];
+  const act = { open: openTeachingSettings, changes: listTeachingSettingsChanges, save: saveTeachingSettings, undo: undoTeachingSettings, classChoice: saveClassChoice }[action];
   callsRunning += 1;
   try {
     return await act(db, { ...given, teacher: { email: TEACHER_EMAIL } });

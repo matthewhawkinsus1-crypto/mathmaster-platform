@@ -646,7 +646,7 @@ const modulesReachingSettings = () => {
 
 test('every server loader of a store that reaches the settings awaits the binding before it imports', () => {
   const reaching = modulesReachingSettings();
-  assert.deepEqual([...reaching].sort(), ['latePassStore.mjs', 'myTeamsPassFacts.mjs', 'rewardActionStore.mjs']);
+  assert.deepEqual([...reaching].sort(), ['classChoicesStore.mjs', 'latePassStore.mjs', 'myTeamsPassFacts.mjs', 'rewardActionStore.mjs']);
   const loaders = [];
   for (const full of serverFiles()) {
     const file = path.relative(root, full);
@@ -659,7 +659,7 @@ test('every server loader of a store that reaches the settings awaits the bindin
       const before = code.slice(code.lastIndexOf('if (!', match.index), match.index);
       assert.match(before, /sharedSettingsBound\(\)/, `${file} loads ${match[1]} before the server has bound the shared settings`);
     }
-    assert.doesNotMatch(code, /require\([^)]*shared\/(?:latePassStore|rewardActionStore|myTeamsPassFacts)\.mjs/, `${file}: loaded only by import()`);
+    assert.doesNotMatch(code, /require\([^)]*shared\/(?:classChoicesStore|latePassStore|rewardActionStore|myTeamsPassFacts)\.mjs/, `${file}: loaded only by import()`);
   }
   assert.deepEqual(loaders.sort(), [
     'functions/lib/latePassFacts.js latePassStore.mjs',
@@ -667,6 +667,7 @@ test('every server loader of a store that reaches the settings awaits the bindin
     'functions/lib/latePassSteps.js myTeamsPassFacts.mjs',
     'functions/rewardsFunctions.js latePassStore.mjs',
     'functions/rewardsFunctions.js rewardActionStore.mjs',
+    'functions/teachingSettingsFunctions.js classChoicesStore.mjs',
   ]);
 });
 
@@ -718,6 +719,8 @@ const SETTINGS_READING_FUNCTIONS = Object.freeze([
   'startMyMathPathSession', 'issueNextQuestion', 'resolveWeeklyPathGoalSnapshot', 'redeemPracticePass', 'checkPracticePassUse',
   'checkLatePassUse', 'useLatePass', 'getLatePassClassSummary', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice',
   'teamsNoticeOutbox', 'setTeamsNoticeSwitch',
+  // One class's pacing, weekly Path goal or skill choices.
+  'teachingSettings',
 ]);
 
 /** Whether a function's handler runs under the request wrapper, given its own name (read from its code). */

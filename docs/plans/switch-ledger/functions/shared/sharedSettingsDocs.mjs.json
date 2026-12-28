@@ -4,9 +4,11 @@
 {"key":"1ec55f04d7243eb3","at":"+24","box":"b","what":"readDistrictSettings (off): only the district the shared documents belong to falls back to them, or writes them (notes/own-settings.md)"},
 {"key":"491082465ffcc065","at":"+121,5","box":"b","what":"readDistrictSettings (off): only the district the shared documents belong to falls back to them, or writes them (notes/own-settings.md)"},
 {"key":"518804fc7c53cf92","at":"+145","box":"b","what":"readDistrictSettings (off): only the district the shared documents belong to falls back to them, or writes them (notes/own-settings.md)"},
+{"key":"57ab014722236123","at":"+161,2","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
 {"key":"5885bf2102c22209","at":"+19","box":"c","what":"a comment only"},
 {"key":"683e311bf1cd0362","at":"+180,2","box":"b","what":"readDistrictSettings (off): only the district the shared documents belong to falls back to them, or writes them (notes/own-settings.md)"},
 {"key":"6890db4a55970c37","at":"+129,2","box":"b","what":"readDistrictSettings (off): only the district the shared documents belong to falls back to them, or writes them (notes/own-settings.md)"},
 {"key":"91d21f7c5f85bd03","at":"+112,2","box":"c","what":"a comment only"},
+{"key":"d31367bc4409564f","at":"+196,9","box":"b","what":"One class changed in a shared settings document, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
 {"key":"fef36c8acf2486fa","at":"+137,2","box":"b","what":"readDistrictSettings (off): only the district the shared documents belong to falls back to them, or writes them (notes/own-settings.md)"}
 ]

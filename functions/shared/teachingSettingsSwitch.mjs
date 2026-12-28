@@ -61,3 +61,15 @@ export const latePointsOn = () => (globalThis.__LATE_POINTS__ ?? LATE_POINTS) ==
  */
 export const LATE_PASS_CHOICES = false;
 export const latePassChoicesOn = () => (globalThis.__LATE_PASS_CHOICES__ ?? LATE_PASS_CHOICES) === true;
+
+/*
+ * OWN_CLASS_CHOICES (Q587, the owner's T15, 26 December 2026): a class's
+ * pacing, weekly Path goal and skill choices are saved through the server,
+ * which lets only that class's teacher change them (classChoicesStore.mjs).
+ * OFF as shipped: a teacher's browser writes the shared documents, as today.
+ *
+ * The firestore.rules part that takes that browser write away goes live AFTER
+ * this is on and every open page has it: before, it would refuse every save.
+ */
+export const OWN_CLASS_CHOICES = false;
+export const ownClassChoicesOn = () => (globalThis.__OWN_CLASS_CHOICES__ ?? OWN_CLASS_CHOICES) === true;
