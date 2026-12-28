@@ -1,14 +1,14 @@
-# On the fourth set as it stands now: end tree `88e52fb3442d`, on main `7205e19b49f0`, 26 December, 23:00 UTC
+# On the fourth set as it stands now: end tree `f80367512598`, on main `e621c17f0d0d`, 28 December, 01:20 UTC
 
 Every file **unchanged**, `git am` in order. Ledger exit 0 for each and in one step from main. Own and near platform tests on the tree after 3: 1,667 of 1,667. No browser job, full suite or first-load measure on these trees.
 
 | # | Patch | sha256 | Tree after | State |
 | --- | --- | --- | --- | --- |
-| 1 | `1-contacts-and-follow-ups.patch` | `b4cd2cf86389` | `af8b744403bfd8150b05c15a681f87e0c53578d6` | audited; owner's yes to build |
-| 2 | `2-rows-34-35-36-projector-and-medal.patch` | `c384ed976a26` | `d1701d1c33a1eed50d51dc7b9e92579c8f41fe26` | audited; owner's yes |
-| 3 | `3-row-330-progress-brief.patch` | `6a176efab6a8` | `557540db567bc2ad649be6c01e0abcb1c51b92ae` | audited; **OWNER-GATED** |
+| 1 | `1-contacts-and-follow-ups.patch` | `b4cd2cf86389` | `e938d05e01cd1fbd25f206637f65d2e9e19873e0` | audited; owner's yes to build |
+| 2 | `2-rows-34-35-36-projector-and-medal.patch` | `c384ed976a26` | `04f5548b7d9f21b78829ca645f3c08dec7d00d3d` | audited; owner's yes |
+| 3 | `3-row-330-progress-brief.patch` | `6a176efab6a8` | `55254b35837b727de8d710fd1d913dee3ee6d5b3` | audited; **OWNER-GATED** |
 
-After 3, each alone, ledger exit 0 from main, both waiting for the owner: row 374 (`ed79b8c9c809`) gives `84eedd2db250`, row 471 (`6a3e619d6f07`) gives `dc27b451a3ae`.
+After 3, each alone, ledger exit 0 from main, both waiting for the owner: row 374 (`ed79b8c9c809`) gives `cfd2e15abdad`, row 471 (`e592740dbfb2`, cut again) gives `da49a2935881`.
 
 Below: the same files on the set as it stood on the old main.
 

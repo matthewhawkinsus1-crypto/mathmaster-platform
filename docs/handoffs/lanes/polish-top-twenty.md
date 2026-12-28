@@ -4,20 +4,22 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-**26 December, 23:00 UTC: re-based on the fourth set's new end tree `88e52fb3442d` (main `7205e19b49f0`).** Patches 1, 2 and 3 apply unchanged: trees `af8b744403bf`, `d1701d1c33a1`, `557540db567b`; ledger exit 0 in one step from main; own and near tests 1,667 of 1,667. Browser jobs on it wait for the lead's word, so none is READY on this main yet; patch 3 is OWNER-GATED. Table: `slice-patches/polish-top-twenty/on-fourth-set/README.md`.
+**28 December, 01:20 UTC: re-based on the fourth set's end tree `f80367512598` (main `e621c17f0d0d`).** Patches 1, 2 and 3 apply unchanged: trees `e938d05e01cd`, `04f5548b7d9f`, `55254b35837b`; ledger exit 0 in one step from main; own and near tests 1,667 of 1,667. Browser jobs on it wait for the lead's word, so none is READY on this main yet; patch 3 is OWNER-GATED. Table: `slice-patches/polish-top-twenty/on-fourth-set/README.md`.
 
-Waiting for the owner, on bare main `7205e19b49f0`, both files unchanged:
+Waiting for the owner, on bare main `e621c17f0d0d`:
 
 | Row | Patch in `on-main/` | sha256 | Tree after | Ledger | Its own and near tests |
 | --- | --- | --- | --- | --- | --- |
-| 374 | `graded-means-finished.patch` | `ed79b8c9c809` | `2cc85aab1446` | exit 0 | 363 of 363 |
-| 471 | `reset-pin-looks-off.patch` | `6a3e619d6f07` | `d9d0f6719a9f` | exit 0 | 151 of 151 |
+| 374 | `graded-means-finished.patch`, unchanged | `ed79b8c9c809` | `ac1772f369ba` | exit 0 | 377 of 377 |
+| 471 | `reset-pin-looks-off.patch`, cut again | `e592740dbfb2` | `263db60293a4` | exit 0 | 170 of 170; red with the fix out |
+
+Row 471 (was `6a3e619d6f07`): only the place and line number of its one ledger record moved; code, test and note are the same. With audit three.
 
 No browser job run on this main. **What follows was measured on the old main:**
 
 Base: the fourth set's end tree `a03ea60b50c3`. Folder `slice-patches/polish-top-twenty/on-fourth-set/`; the table there has every hash, tree, yes and verdict.
 
-**READY: patch 1 (`b4cd2cf86389`) and patch 2 (`c384ed976a26`), in that order.** Both are audited on this cut. CI's jobs that open their screens, 16:01 UTC: 7 asked, 7 ran, 7 passed, on tree `7d911fa4c3a9`. That tree differs from today's end tree `d4d6e19bb5ba` in patch 1's words, and in one line the fourth set changed in a browser check that none of the seven runs. The full suite has not run on the fourth set with these. Merging needs the owner's own yes. Patch 3 (row 330) is OWNER-GATED; its CI jobs are not run.
+Patch 1 (`b4cd2cf86389`) and patch 2 (`c384ed976a26`), in that order, were READY there. Both are audited on this cut. CI's jobs that open their screens, 16:01 UTC: 7 asked, 7 ran, 7 passed, on tree `7d911fa4c3a9`. That tree differs from that end tree `d4d6e19bb5ba` in patch 1's words, and in one line the fourth set changed in a browser check that none of the seven runs. The full suite has not run on the fourth set with these. Merging needs the owner's own yes. Patch 3 (row 330) is OWNER-GATED; its CI jobs are not run.
 
 ## 2026-12-26, 14:17 UTC: on the fourth set
 

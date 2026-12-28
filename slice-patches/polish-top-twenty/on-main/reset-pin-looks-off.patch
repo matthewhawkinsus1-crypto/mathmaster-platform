@@ -1,6 +1,6 @@
-From 2f7780b6fd6a8dc6be898f3eca0e12f7964b5400 Mon Sep 17 00:00:00 2001
+From 89ba7a2b9a91b1d36919d7230360812787f530ad Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:41:12 +0000
+Date: Mon, 28 Dec 2026 01:09:40 +0000
 Subject: [PATCH] Reset PIN looks switched off when it is
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
@@ -31,22 +31,22 @@ index 000000000..527e079fd
 +
 +**What does not change:** When it is off, its words, and what it does.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 3d916d18d..3a170f448 100644
+index a06fc6b5e..59bd3364d 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-@@ -14,6 +14,7 @@
- {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+@@ -19,6 +19,7 @@
+ {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
  {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
-+{"key":"b113d07a93a426f0","at":"+525","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"},
++{"key":"b113d07a93a426f0","at":"+532","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"},
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
- {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index ecf5479cb..78c73ef8c 100644
+index d389d1751..74ba8a8da 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
-@@ -522,7 +522,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -529,7 +529,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
  
                    <button
                      type="button"
