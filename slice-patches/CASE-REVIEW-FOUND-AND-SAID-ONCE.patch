@@ -1,4 +1,4 @@
-From 4e3a7549c4b54d3543d5d478d547073b261fc78a Mon Sep 17 00:00:00 2001
+From 096ec81d2646c7901ea3d8b98fb695b4f1c5d706 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 21:49:14 +0000
 Subject: [PATCH 1/2] Case review is found from the student's page, and says a
@@ -94,7 +94,7 @@ index f2c183262c..985e6e04de 100644
            </div>
          </div>
 diff --git a/src/components/teacher/SupportEvidenceReportView.jsx b/src/components/teacher/SupportEvidenceReportView.jsx
-index 9968fff4ba..e62b249697 100644
+index c5c22a8dc4..d88467f6b3 100644
 --- a/src/components/teacher/SupportEvidenceReportView.jsx
 +++ b/src/components/teacher/SupportEvidenceReportView.jsx
 @@ -8,7 +8,7 @@ import { fetchStudentSupportHistory } from '../../platform/teacher/studentSuppor
@@ -137,10 +137,10 @@ index da008f1453..5926e0d9c8 100644
        </section>
  
 diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
-index ed4c619f5d..8eb2bdb682 100644
+index 7c4e48e0d6..1a3cd2d5be 100644
 --- a/src/platform/caseReview/studentCaseReview.js
 +++ b/src/platform/caseReview/studentCaseReview.js
-@@ -426,7 +426,7 @@ export const buildStudentCaseReview = ({
+@@ -433,7 +433,7 @@ export const buildStudentCaseReview = ({
      firstAttempt: trendOf(entries
        .filter((entry) => entry.condition.value !== 'modified' && entry.attemptSummary.firstAttemptKnown >= 3)
        .map((entry) => ({ atMs: datedBy(entry), value: entry.attemptSummary.firstAttemptAccuracy }))),
@@ -233,7 +233,7 @@ index 0000000000..40521d89c5
 2.43.0
 
 
-From 74dd2165827b7ecd745ec0c40e459bb20638d1c4 Mon Sep 17 00:00:00 2001
+From eb96ab253efc790411629da78240a0f9682e3f63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 14:13:46 +0000
 Subject: [PATCH 2/2] Ledger: Case review is found from the student's page, and
@@ -298,12 +298,13 @@ index d2532a2055..1fa5c9f2db 100644
  {"key":"e1f9326b9978379a","at":"+360","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
  {"key":"e2a40c8f8b67801d","at":"+191,2","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
-index bba4740bb4..6c85775901 100644
+index 5768508a93..13c704f63c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
-@@ -1,4 +1,6 @@
+@@ -1,5 +1,7 @@
  [
  {"key":"6022d81425fe5b90","at":"+325","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
+ {"key":"b6cb21744d3e6e5d","at":"+76","box":"d","what":"A report names a reason for a later last day only when one is on record."},
 -{"key":"cc3e169d052c2d72","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
 +{"key":"cc3e169d052c2d72","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
 +{"key":"dc4ef228603a3299","at":"+294","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
@@ -321,12 +322,12 @@ index ba071b0d6a..27e92382e6 100644
 +{"key":"9f509384e948d0fd","at":"+4","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-index 40e2659d6c..ce6eacbef5 100644
+index 6c83399ca8..9febead97b 100644
 --- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-@@ -3,6 +3,7 @@
- {"key":"17f2aae8d96d7e71","at":"+261,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
- {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
+@@ -6,6 +6,7 @@
+ {"key":"5f18ce6051c5e7b4","at":"+195,4","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+ {"key":"62ec3b9b14ac4bb1","at":"+284","box":"d","what":"A report names a reason for a later last day only when one is on record."},
  {"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
 +{"key":"7d499325811ee9a5","at":"+429","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
  {"key":"df8b88f2dcb560c6","at":"+284","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},

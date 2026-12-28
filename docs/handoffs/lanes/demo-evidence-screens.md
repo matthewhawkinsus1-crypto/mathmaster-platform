@@ -2,6 +2,22 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: the fourth set rejoined on `main` `e621c17f0d0d`, end tree `f80367512598` (28 December 2026, 01:30 UTC)
+
+`main` is `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`. The set there is `slice-patches/fourth-set-on-main-e621c17f/`, end tree `f8036751259852319ee5890adbb3f68c416dd892`. One file applies unchanged; two are cut again **for ledger records only**: no product, test or note line differs.
+
+| File | sha256 | Tree | Ledger from its base | Ledger in one step from `main` | Near tests |
+| --- | --- | --- | --- | --- | --- |
+| `TEKS-FILES-TEXT-COLUMNS`, unchanged | `28c4a6f51ebef5f941e5da40bfeeec6a15ca5fbef9de3ca8e19d764d2ec56233` | `c77c02903e64` | 0 | 0 | 155 of 155 |
+| `CASE-REVIEW-FOUND-AND-SAID-ONCE`, alone; waits for the owner | `1c0809ab45f46e7e0f37e4af24a7dc079471691a0c986034b766695f2a9466a7` | `85666ca13207` | 0 | 0 | 1,381 of 1,381 |
+| `SET-2-OWNER-GATED-AFTER-ROW-18`, on the text columns; waits for the owner | `68efcdc676daf3dbc9e0ee353022a8eda37b74e0a1a07c876ed4a3494ec06d7d` | `d6c0fcc2c783` | 0 | 1, as before: one more records commit only if it lands in one pull request with the fourth set | 846 of 847 |
+
+**What moved:** the records of one file in the first of the two (`SupportEvidenceReportView.jsx`), and of six Case review files in set 2, beside records that `main` now has for the same files. On bare `main` the first two meet records too, so both are for after the set.
+
+**The one red test is not this lane's:** `gradeExportReasonWords.test.mjs`, "the stored reason has plain words…", is red on the fourth set's end tree with nothing of ours on it. The test came with the fourth set (set F, 10) and looks for one spelling of a line in `gradeTransferModel.js`. `main` now writes that line with a more exact reason first and the same stored reason after it. What is stored when there is no more exact reason is the same. It is told to the lead; not changed here.
+
+**Not run on these trees:** browser jobs, first load, the full platform suite, the emulator's callable checks.
+
 ## BASE: the fourth set rejoined on `main` `7205e19b49f0`, end tree `88e52fb3442d` (26 December 2026, 22:55 UTC)
 
 `main` moved to `7205e19b49f0f362d16bf3020dc7cd93d21679dd`. The set there is `slice-patches/fourth-set-on-main-7205e19b/`, end tree `88e52fb3442db37673e00ba451399255ea9bb9a7`. The three files apply on it **unchanged**.
