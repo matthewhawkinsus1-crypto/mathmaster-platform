@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 28 December 2026, 01:11 UTC: Safari's four on the new main `e621c17f0d0d`: TAKE stands, only records moved
+
+DOWNLOAD was cut again, `b75ecf855e38` (on main, in place of `42eb71fdec0b`) and `cb51ed1052b9` (after the fourth set, in place of `8b2bedea2827`): code, tests and note are line for line what I took. DRAG `f3a7e49ea949`, NO-COUNTDOWN `2f2c7038df15` and BREAK-IT-DOWN `b57b802769e2` apply unchanged. Built here, each the lane's: all four on main `ab935d009c39`, after the set `2647438f5bb5`, ledger 0 at each step and whole. The new main adds no new place that lets a download go early. DOWNLOAD and DRAG: TAKE. NO-COUNTDOWN and BREAK-IT-DOWN: TAKE once the owner says yes. No tests and no browser run here on this base.
+
+The fourth set was also rebuilt on this main: 82 files, `f80367512598`, the lead's, ledger 0.
+
 ### 27 December 2026, 15:19 UTC: row 60 with the new B `00cce05e09a5`: TAKE
 
 The checks owed are green, all run by the lane, none by me. Order after row 30: A `b6ae5fd0eb64`, B `00cce05e09a5`, Bell `3fff83be75b5`, L `ee89545d6816`, Bar `18129a103fb5`; end tree `8575bec480e1`, rebuilt here. `88a72d299186` and `9247c2b076bc` must not land.
