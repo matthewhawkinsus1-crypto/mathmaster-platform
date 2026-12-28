@@ -1,0 +1,10 @@
+[
+{"key":"5006eac318370642","at":"+1154,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    `Check your value: substitute it into $${eq}$ and make sure both sides come out equal.`,"},
+{"key":"753ce3fdec06e138","at":"+1140,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    `Start from $${eq}$: what is being done to $${v}$, and in what order? Undo those operations in reverse order, doing the same thing to b"},
+{"key":"78e5c475396f8780","at":"+1094","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -        return [`${lead('Remove the parentheses')}: with no number in front of them, every term inside keeps its sign.`];"},
+{"key":"82f468e57a1acb89","at":"+1147,2","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -    out.push([`Then collect the $${v}$-terms on one side and the constants on the other, doing the same thing to both sides.`]);"},
+{"key":"83323fc5df414913","at":"+1113","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      const plain = `${lead(`Get the $${v}$-terms on one side`)}: remove the $${v}$-term from the right side by doing the opposite operatio"},
+{"key":"9ae42237f5b53939","at":"+1262","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -  'Check your value: substitute it into the original equation and make sure both sides come out equal.',"},
+{"key":"cf0ab610aa7c4417","at":"+1107","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      const plain = `${lead('Combine like terms on each side')}: add the $${v}$-terms together and the constants together.`;"},
+{"key":"e6760cbb05e2a755","at":"+1118","box":"a","what":"shorter wording of the platform's own hints and tips (owner's yes needed): -      const plain = `${lead(`Undo the constant term on the $${v}$ side`)} by doing the opposite operation to both sides.`;"}
+]

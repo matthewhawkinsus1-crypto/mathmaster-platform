@@ -137,10 +137,10 @@ export const questionDisplayText = (question = {}) => {
 export const FALLBACK_HINTS = Object.freeze({
   systems: Object.freeze([
     'Read every equation before you start. A solution has to make all of them true at the same time.',
-    'When you find a value, check it in an equation you have not used yet. If it does not fit, look back at your last step.',
+    'Check each value in an equation you have not used yet. If it does not fit, look back one step.',
   ]),
   matrix: Object.freeze([
-    'Say what each row and each column of the matrix stands for before you change anything.',
+    'Before you change anything, say what each row and each column stands for.',
     'When you have an answer, put it back into the original equations to check it.',
   ]),
   sort: Object.freeze([
@@ -148,11 +148,11 @@ export const FALLBACK_HINTS = Object.freeze({
     'If two cards look alike, find one thing that is different about them.',
   ]),
   graphChoice: Object.freeze([
-    'Read the labels and the scale on each axis first: how much is one grid square worth?',
+    'Read the labels and the scale on each axis first. How much is one grid square worth?',
     'Rule out one choice that does not fit the graph, and say why.',
   ]),
   graph: Object.freeze([
-    'Read the scale on each axis before you plot: how much is one grid square worth?',
+    'Read the scale on each axis before you plot. How much is one grid square worth?',
     'After you place a point, read its coordinates back from the grid. Is it where you meant to put it?',
   ]),
   build: Object.freeze([
@@ -164,8 +164,8 @@ export const FALLBACK_HINTS = Object.freeze({
     'Rule out one choice you are sure is wrong, and say why.',
   ]),
   general: Object.freeze([
-    'Underline what the question asks you to find, and list the numbers it gives you. Which of them do you need first?',
-    'Write the first step of your work on the scratchpad, then check it before going on: does each step keep the two sides (or the quantities) equal?',
+    'Underline what the question asks you to find. Which of the numbers it gives do you need first?',
+    'Write your first step on the scratchpad. Does it keep the two sides, or the quantities, equal?',
   ]),
 });
 

@@ -1232,33 +1232,33 @@ const featureHint = (spec, equation) => {
   const type = specType(spec);
   const inside = insideText(paramH(spec));
   const plain = {
-    linear: 'This graph is a line: check whether it keeps going (arrows) or stops at endpoints (dots), and whether it rises or falls from left to right.',
-    quadratic: 'Compare the equation with vertex form a(x - h)² + k: the vertex (h, k) is the turning point, and the sign of a tells you whether the parabola opens up or down.',
-    absolute: 'Compare the equation with a|x - h| + k: the vertex (h, k) is the corner of the V, and the sign of a tells you whether the V opens up or down.',
-    squareRoot: 'Which x-values keep the expression under the square root from being negative? The graph exists only for those x-values; where is that expression exactly zero?',
-    cubic: 'Compare the equation with a(x - h)³ + k: the point (h, k) is the center of the curve, and the sign of a tells you whether it rises or falls from left to right.',
-    cubeRoot: 'Compare the equation with a∛(x - h) + k: the point (h, k) is the center of the curve, and the sign of a tells you whether it rises or falls from left to right.',
-    exponential: 'Far to one side the power term gets very close to zero: what are the outputs close to there? The base and the sign in front decide whether the graph rises or falls.',
-    logarithmic: 'Which x-values can go into the logarithm? Look for the vertical asymptote the graph gets close to but never touches.',
-    rational: 'Which x-value would make the denominator zero, and what does the graph do near it? What value do the outputs get close to far to the left and right?',
+    linear: 'Does this line keep going (arrows) or stop at dots? Does it rise or fall, left to right?',
+    quadratic: 'Compare the equation with a(x - h)² + k. (h, k) is the vertex, and a tells up or down.',
+    absolute: 'Compare the equation with a|x - h| + k. (h, k) is the corner, and a tells up or down.',
+    squareRoot: 'Which x-values keep the expression under the square root from being negative? Where is it zero?',
+    cubic: 'Compare the equation with a(x - h)³ + k. (h, k) is the center, and a tells rise or fall.',
+    cubeRoot: 'Compare the equation with a∛(x - h) + k. (h, k) is the center, and a tells rise or fall.',
+    exponential: 'Far to one side, what are the outputs close to? Does the graph rise or fall?',
+    logarithmic: 'Which x-values can the logarithm accept? The graph never touches its vertical asymptote.',
+    rational: 'Which x-value makes the denominator zero? What do the outputs get close to far out?',
   }[type] || 'Find the feature that organizes this graph (a turning point, an endpoint, a center or an asymptote) before reading anything else.';
   if (!equation) return [plain];
   const numbered = {
-    linear: `${equation} is a line: check whether its graph keeps going (arrows) or stops at endpoints (dots), and whether it rises or falls from left to right.`,
-    quadratic: `Compare ${equation} with vertex form a(x - h)² + k: which numbers play the roles of h and k? The vertex (h, k) is the turning point, and the sign of a tells you whether the parabola opens up or down.`,
-    absolute: `Compare ${equation} with a|x - h| + k: which numbers play the roles of h and k? The vertex (h, k) is the corner of the V, and the sign of a tells you whether it opens up or down.`,
-    squareRoot: `In ${equation}, which x-values keep the expression under the square root, ${inside}, from being negative? The graph exists only for those x-values; where is ${inside} exactly zero?`,
-    cubic: `Compare ${equation} with a(x - h)³ + k: which numbers play the roles of h and k? (h, k) is the center of the curve, and the sign of a tells you whether it rises or falls.`,
-    cubeRoot: `Compare ${equation} with a∛(x - h) + k: which numbers play the roles of h and k? (h, k) is the center of the curve, and the sign of a tells you whether it rises or falls.`,
-    exponential: `In ${equation}, far to one side the power term gets very close to zero: what are the outputs close to there? The base and the sign in front decide whether the graph rises or falls.`,
-    logarithmic: `In ${equation}, which values of ${inside} can a logarithm accept, and so which x-values can the graph use? Look for the vertical asymptote the graph gets close to but never touches.`,
-    rational: `In ${equation}, which x-value would make the denominator ${inside} zero, and what does the graph do near it? What value do the outputs get close to far to the left and right?`,
+    linear: `Does ${equation} keep going (arrows) or stop at dots? Does it rise or fall, left to right?`,
+    quadratic: `Compare ${equation} with a(x - h)² + k. (h, k) is the vertex, and a tells up or down.`,
+    absolute: `Compare ${equation} with a|x - h| + k. (h, k) is the corner, and a tells up or down.`,
+    squareRoot: `In ${equation}, which x-values keep ${inside} from being negative? Where is it zero?`,
+    cubic: `Compare ${equation} with a(x - h)³ + k. (h, k) is the center, and a tells rise or fall.`,
+    cubeRoot: `Compare ${equation} with a∛(x - h) + k. (h, k) is the center, and a tells rise or fall.`,
+    exponential: `In ${equation}, far to one side, what are the outputs close to? Does the graph rise or fall?`,
+    logarithmic: `In ${equation}, which x-values can the logarithm accept? The graph never touches its vertical asymptote.`,
+    rational: `In ${equation}, which x-value makes ${inside} zero? What do the outputs get close to far out?`,
   }[type];
   return [numbered, plain];
 };
 
 const NOTATION_HINT = Object.freeze({
-  interval: 'Write each answer in interval notation: a square bracket where an endpoint is included, a parenthesis where it is not and always next to ∞; join separate pieces with ∪.',
+  interval: 'Use a square bracket for an included endpoint, a parenthesis otherwise and next to ∞. Join pieces with ∪.',
   inequality: 'Write each answer as an inequality: ≤ or ≥ where an endpoint is included, < or > where it is not.',
   set: 'Write the answer as a set: list each value once inside braces, from least to greatest.',
 });
@@ -1293,52 +1293,71 @@ const graphHints = (model, guard) => {
   }
 
   const orientation = [];
-  if (has('domain', 'range')) orientation.push('the domain is read along the x-axis (left to right) and the range along the y-axis (bottom to top)');
-  if (has('increasing', 'decreasing', 'constant')) orientation.push('increasing and decreasing describe the graph as you move from left to right, and are written with x-values only');
-  if (has('positive', 'negative')) orientation.push('positive means the graph is above the x-axis and negative means below it, written with x-values');
-  if (points.length) orientation.push('each point you mark is a feature of the graph: read its x-coordinate first, then its y-coordinate');
-  const lead = capitalize(orientation.slice(0, 2).join('; '));
-  out.push(firstSafe(guard, equation && `Work from the graph of ${equation}: ${orientation.slice(0, 2).join('; ')}.`, `${lead}.`));
+  if (has('domain', 'range')) orientation.push('Domain is along the x-axis; range is along the y-axis.');
+  if (has('increasing', 'decreasing', 'constant')) orientation.push('Read increasing and decreasing left to right, in x-values.');
+  if (has('positive', 'negative')) orientation.push('Positive is above the x-axis, negative below, in x-values.');
+  if (points.length) orientation.push('Read each point’s x-coordinate first, then y.');
+  const lead = orientation.slice(0, 2).join(' ');
+  out.push(firstSafe(guard, equation && orientation.length === 1 && `Use the graph of ${equation}. ${lead}`, lead));
 
   const [feature, plainFeature] = featureHint(model.spec, equation);
-  const restricted = isRestricted(model.spec)
-    ? ' The graph is restricted: at each end, a closed dot means that endpoint is included and an open dot means it is not.'
-    : '';
-  out.push(firstSafe(guard, `${feature}${restricted}`, `${plainFeature || feature}${restricted}`, plainFeature, feature));
+  out.push(firstSafe(guard, feature, plainFeature));
 
+  // Each part of the work, said in full when it is the only one and shortly when there are two.
   const procedure = [];
-  const procedurePlain = [];
   if (has('increasing', 'decreasing', 'constant')) {
     const type = specType(model.spec);
-    const text1 = turningOf(model.spec) !== null
-      ? 'Find the x-value where the graph turns around; on each side of it, decide whether the graph rises or falls as x increases. The turning x-value itself belongs to neither open interval.'
-      : type === 'rational'
-        ? 'Treat each branch on its own side of the vertical asymptote: does each one rise or fall as x increases? The asymptote splits the intervals.'
-        : 'Decide whether the graph rises or falls as you move from left to right everywhere it is drawn, and use the x-values where it is drawn for the interval.';
-    procedure.push(text1);
-    procedurePlain.push(text1);
+    procedure.push(type === 'rational'
+      ? { said: ['Take each side of the vertical asymptote separately. Does the graph rise or fall there?'], short: 'Rise or fall on each side of the asymptote?' }
+      : { said: ['Does the graph rise or fall from left to right? Use the x-values where it is drawn.'], short: 'Does the graph rise or fall from left to right?' });
   }
   if (has('positive', 'negative')) {
-    procedure.push(equation
-      ? `Solve ${renderRhs(model.spec)} = 0 to find where the graph meets the x-axis; then test one x-value in each piece to see whether the graph is above or below the axis there.`
-      : 'Find where the graph meets the x-axis; then test one x-value in each piece to see whether the graph is above or below the axis there.');
-    procedurePlain.push('Find where the graph meets the x-axis; then test one x-value in each piece to see whether the graph is above or below the axis there.');
+    procedure.push({
+      said: [
+        equation && `Solve ${renderRhs(model.spec)} = 0 for the x-intercepts. Then test one x-value in each piece: above or below?`,
+        'Find the x-intercepts. Then test one x-value in each piece: above or below?',
+      ],
+      short: 'Find the x-intercepts, then test one x-value in each piece.',
+    });
   }
   if (points.length) {
     const words = [];
-    if (points.includes('point:xIntercepts')) words.push('an x-intercept has y-coordinate zero, so set f(x) equal to zero');
-    if (points.includes('point:yIntercept')) words.push('the y-intercept is the output when x is zero');
+    if (points.includes('point:xIntercepts')) words.push('f(x) is zero at an x-intercept');
+    if (points.includes('point:yIntercept')) words.push('x is zero at the y-intercept');
     if (points.some((kind) => /vertex|localMinimum|localMaximum/.test(kind))) words.push('the vertex, minimum or maximum is the turning point of the graph');
     if (points.includes('point:center')) words.push('the center is where the two asymptotes cross');
-    const sentence = `${capitalize(words.join('; '))}.`;
-    procedure.push(sentence);
-    procedurePlain.push(sentence);
+    const sentence = `${words[0]?.startsWith('t') ? capitalize(words.join('; ')) : words.join('; ')}.`;
+    procedure.push({ said: [sentence], short: sentence });
   }
-  if (procedure.length) out.push(firstSafe(guard, procedure.slice(0, 2).join(' '), procedurePlain.slice(0, 2).join(' ')));
+  if (has('increasing', 'decreasing', 'constant') && turningOf(model.spec) !== null) {
+    // A graph that turns: this hint is word for word as it was, and says which interval has the turning x-value (the
+    // owner, 24 December 2026).
+    const whole = ['Find the x-value where the graph turns around; on each side of it, decide whether the graph rises or falls as x increases. The turning x-value itself belongs to neither open interval.'];
+    const plain = [...whole];
+    if (has('positive', 'negative')) {
+      const rest = 'to find where the graph meets the x-axis; then test one x-value in each piece to see whether the graph is above or below the axis there.';
+      plain.push(rest.replace('to find', 'Find'));
+      whole.push(equation ? `Solve ${renderRhs(model.spec)} = 0 ${rest}` : plain[1]);
+    }
+    if (points.length) {
+      const words = [];
+      if (points.includes('point:xIntercepts')) words.push('an x-intercept has y-coordinate zero, so set f(x) equal to zero');
+      if (points.includes('point:yIntercept')) words.push('the y-intercept is the output when x is zero');
+      if (points.some((kind) => /vertex|localMinimum|localMaximum/.test(kind))) words.push('the vertex, minimum or maximum is the turning point of the graph');
+      if (points.includes('point:center')) words.push('the center is where the two asymptotes cross');
+      whole.push(`${capitalize(words.join('; '))}.`);
+      plain.push(whole.at(-1));
+    }
+    out.push(firstSafe(guard, whole.slice(0, 2).join(' '), plain.slice(0, 2).join(' ')));
+  } else if (procedure.length) out.push(firstSafe(guard, ...(procedure.length > 1 ? [procedure.slice(0, 2).map((part) => part.short).join(' ')] : procedure[0].said)));
 
   const notations = new Set(model.parts.map((part) => text(part.notation)).filter(Boolean));
   const notation = notations.has('interval') ? 'interval' : notations.has('inequality') ? 'inequality' : '';
-  if (notation) out.push(NOTATION_HINT[notation]);
+  if (isRestricted(model.spec)) {
+    out.push(notation === 'interval'
+      ? 'At each end, a closed dot takes a square bracket; an open dot, a parenthesis.'
+      : 'At each end, a closed dot is included; an open dot is not.');
+  } else if (notation) out.push(NOTATION_HINT[notation]);
   return out;
 };
 
@@ -1383,76 +1402,76 @@ const listsItsInputs = (model) => model.recipe !== 'functionModeling'
 const composedGroupHint = (model, group, guard) => {
   const firstStage = model.stages.find((stage) => stageGroup(stage) === group) || {};
   const equation = model.equation;
-  const situation = model.scenario;
   switch (group) {
     case 'xIntercept':
       return firstSafe(guard,
-        equation && `To find where the graph of ${equation} meets the x-axis, solve ${renderRhs(model.spec)} = 0.`,
-        'An x-intercept is a point on the x-axis, so its y-coordinate is zero: look for every place the graph meets that axis and write each as an ordered pair. The zeros are just the x-values of those points.');
+        equation && `To find where ${equation} meets the x-axis, solve ${renderRhs(model.spec)} = 0.`,
+        'Find every place the graph meets the x-axis. Write each as a point with y-coordinate zero.');
     case 'yIntercept':
       return firstSafe(guard,
-        'The y-intercept is the point where the graph meets the y-axis, where x is zero; write it as an ordered pair with x-coordinate zero.');
+        'Find where the graph meets the y-axis. Write it as a point with x-coordinate zero.');
     case 'extreme':
       // Worded so it holds for a graph that never turns (a cubic, an
       // exponential) as well as for a parabola.
-      return 'Look for a turning point: a single highest or lowest point where the graph changes direction. Check first whether the graph ever changes direction; if it does, decide from the shape which kind of point it is, then read its x-coordinate before its y-coordinate.';
+      return 'Look for a turn: see whether the graph ever changes direction. If so, read that point: x first, then y.';
     case 'axis':
-      return 'The axis of symmetry is the vertical line through the turning point: write it as an equation that starts with x =.';
+      return 'The axis of symmetry is the vertical line through the turning point. Its equation starts with x =.';
     case 'asymptote':
       // A logarithm's asymptote is vertical, not horizontal.
       if (specType(model.spec) === 'logarithmic') {
-        return 'Follow the graph down (or up) along its left edge: the vertical line it gets closer and closer to without touching is the asymptote. Write it as an equation that starts with x =.';
+        return 'The asymptote is the vertical line the graph approaches but never touches. Its equation starts with x =.';
       }
-      return 'Follow the graph far to one side: the horizontal line it gets closer and closer to without touching is the asymptote. Write it as an equation that starts with y =.';
+      return 'The asymptote is the horizontal line the graph approaches but never touches. Its equation starts with y =.';
     case 'behavior':
-      return 'Trace the graph from left to right with your finger: are the y-values going up, going down, or changing direction partway? If it changes, note where.';
+      return 'Trace the graph from left to right. Does it go up, go down, or change partway?';
     case 'model':
-      return 'Look at how the y-values change each time x goes up by the same step: do they change by equal differences, by equal ratios, or in some other way?';
+      return 'Go up one step in x at a time. Do the y-values have equal differences, equal ratios or neither?';
     case 'domain':
       if (model.recipe === 'functionModeling') {
+        // Word for word as it was, with the story in it (the owner, 24 December 2026).
         return firstSafe(guard,
-          situation && `Reread the situation: “${situation}” What is the smallest input that makes sense, and what is the largest the situation allows?`,
+          model.scenario && `Reread the situation: “${model.scenario}” What is the smallest input that makes sense, and what is the largest the situation allows?`,
           'Use only the inputs that make sense in the situation: the smallest sensible input and the largest the situation allows.');
       }
       if (firstStage.source || model.groups.includes('table')) {
-        return 'The domain is every x-value your graph uses; for separate points, list those x-values once each.';
+        return 'The domain is every x-value your graph uses. For separate points, list each x-value once.';
       }
-      return 'For the domain, scan the graph from left to right: where does it start and stop along the x-axis? A closed dot is included, an open dot is not, and an arrow means the graph keeps going.';
+      return 'For the domain, scan left to right: where does the graph start and stop? Are the ends dots or arrows?';
     case 'range':
-      if (model.recipe === 'functionModeling') return 'Put the smallest and largest sensible inputs into the rule to get the smallest and largest outputs; the range runs between them.';
-      if (firstStage.source || model.groups.includes('table')) return 'The range is every y-value your graph uses; for separate points, list those y-values once each.';
-      return 'For the range, scan the graph from bottom to top: what is the lowest y-value it reaches, and the highest? A turning point, a dot or an asymptote can limit it.';
+      if (model.recipe === 'functionModeling') return 'Put the smallest and largest inputs into the rule. The range runs between those outputs.';
+      if (firstStage.source || model.groups.includes('table')) return 'The range is every y-value your graph uses. For separate points, list each y-value once.';
+      return 'For the range, scan bottom to top. What are the lowest and highest y-values it reaches?';
     case 'continuity':
       if (listsItsInputs(model)) {
-        return 'Which inputs belong to this relation: every number between the listed values, or only the listed ones? If only the listed inputs belong, the graph is separate points; if every value between them belongs too, it is one connected piece.';
+        return 'Do inputs between the listed values belong? If not, draw separate points; if so, connect them.';
       }
-      return 'Decide whether an input in between makes sense here, for example one and a half of the input. If only whole-number inputs make sense, the graph is separate points; if every value in between makes sense, it is one connected piece.';
+      return 'Does an input of one and a half make sense? If not, draw separate points; if so, connect them.';
     case 'quantities': {
       const labels = sortedQuantityLabels(model);
       return firstSafe(guard,
-        labels.length === 2 && `The output (dependent) quantity depends on the input (independent) one: does “${labels[0]}” depend on “${labels[1]}”, or the other way around?`,
-        'The output (dependent) quantity is the result: it depends on the input (independent) quantity, which you choose or which changes on its own.');
+        labels.length === 2 && `Does “${labels[0]}” depend on “${labels[1]}”, or the reverse? Whatever depends is the output.`,
+        'The output depends on the input. The input is what you choose, or what changes on its own.');
     }
     case 'equation':
-      return 'Find the rate (how much the output changes each time the input goes up by one) and the starting value (the output when the input is zero); a linear model is output = rate · input + starting value.';
+      return 'Find the rate (change per one input) and the starting value. Then output = rate · input + starting value.';
     case 'table': {
       const xs = list(firstStage.xValues).map(finiteNumber).filter((value) => value !== null);
       return firstSafe(guard,
         equation && xs.length && `Substitute each x-value into ${equation}, one row at a time: start with x = ${dec(xs[0])}.`,
         equation && `Substitute each x-value into ${equation}, one row at a time.`,
-        'Substitute each x-value into the rule, one row at a time, and keep the order of operations: multiply before you add.');
+        'Substitute each x-value into the rule, one row at a time. Multiply before you add.');
     }
     case 'graph':
-      if (listsItsInputs(model)) return 'Plot each (x, y) pair from your table; connect the points only if the inputs between them belong to the relation too.';
-      return 'Plot each (x, y) pair from your table; connect the points only if every input in between makes sense.';
+      if (listsItsInputs(model)) return 'Plot each (x, y) pair from your table. Connect them only if inputs between them belong.';
+      return 'Plot each (x, y) pair from your table. Connect them only if every input in between makes sense.';
     case 'mapping':
       return 'Draw one arrow for each ordered pair, from its first number (the input) to its second number (the output).';
     case 'axes':
-      return 'Put the input (independent) quantity on the horizontal axis and the output (dependent) quantity on the vertical axis, each with its unit; choose a scale step that lets the largest value in the situation fit on the grid.';
+      return 'Put the input on the horizontal axis and the output on the vertical axis. Pick a scale that fits.';
     case 'origin':
-      return 'The starting point is where the input is zero: say what the output is at that moment, in the words and units of the situation.';
+      return 'The starting point is where the input is zero. Say what the output is then, with units.';
     case 'isFunction':
-      return 'A relation counts as a function when each input is paired with exactly one output. Check whether any input appears in two pairs with different outputs (a repeated output is allowed).';
+      return 'Each input of a function has exactly one output. Does any input here have two?';
     default:
       return '';
   }
@@ -1462,9 +1481,9 @@ const composedHints = (model, guard) => {
   const out = [];
   const words = model.groups.map((group) => GROUP_WORDS[group]).filter(Boolean);
   if (model.recipe === 'functionModeling' || model.groups[0] === 'quantities') {
-    out.push('Start by naming the input and the output quantities; every later step (rule, table, graph, domain, range) builds on that choice.');
+    out.push('Name the input and the output first. Every later step builds on that choice.');
   } else if (words.length) {
-    out.push(`This question asks about ${joinWords(words.slice(0, 5))}${words.length > 5 ? ', and more' : ''}. Take them one at a time, in that order: each one reads a different feature of the same relationship.`);
+    out.push(`Take one part at a time, in order. Start with ${words[0]}.`);
   }
   model.groups.forEach((group) => {
     if (out.length >= 4) return;
@@ -1480,18 +1499,18 @@ const relationHints = (model, guard) => {
   const out = [];
   const arrows = new Set(model.pairs.map(([x, y]) => `${x}|${y}`)).size;
   out.push(firstSafe(guard,
-    `Each ordered pair in {${pairsText(model.pairs)}} is one input and its output: the first number is the input, the second is the output.`,
-    'Each ordered pair is one input and its output: the first number is the input, the second is the output.'));
+    model.pairs.length > 0 && `In (${dec(model.pairs[0][0])}, ${dec(model.pairs[0][1])}), the first number, ${dec(model.pairs[0][0])}, is the input. The second, ${dec(model.pairs[0][1])}, is the output.`,
+    'In each ordered pair, the first number is the input. The second is the output.'));
   if (model.ask.includes('mapping') || model.ask.includes('plot')) {
     out.push(firstSafe(guard,
-      model.ask.includes('mapping') && `Draw exactly one arrow per pair (${arrows} pairs, so ${arrows} arrows), from the input column to the output column.`,
+      model.ask.includes('mapping') && `Draw one arrow for each pair, from input to output: ${arrows} pairs, so ${arrows} arrows.`,
       model.ask.includes('mapping') ? 'Draw exactly one arrow per pair, from the input column to the output column.' : 'Plot exactly one point per ordered pair.'));
   }
   if (model.ask.includes('domain') || model.ask.includes('range')) {
-    out.push('The domain is the list of first numbers and the range is the list of second numbers; write each value only once, from least to greatest.');
+    out.push('The domain lists the first numbers; the range lists the second. Write each value once, in order.');
   }
   if (model.ask.includes('isFunction')) {
-    out.push('A relation counts as a function when each input is paired with exactly one output. Look down the inputs: does any input appear in two pairs with different outputs? A repeated output is allowed.');
+    out.push('Each input of a function has exactly one output. Does any input here have two?');
   }
   model.fields.slice(0, 1).forEach((field) => out.push(firstSafe(guard, `For “${text(field.label || field.id)}”, use the same pairs: read each one as input first, output second.`)));
   return out;
@@ -1502,11 +1521,11 @@ const tableHints = (model, guard) => {
   const rhs = model.rule ? ruleRhs(model.rule) : '';
   out.push(firstSafe(guard,
     model.ruleVisible && `Each blank is the output y for the x-value in its row: use y = ${rhs} for every row.`,
-    'Each blank is the output for the x-value in its row: put that x-value into the rule.'));
+    'Each blank is the output for its row. Put that row’s x-value into the rule.'));
   const first = model.blanks.find((blank) => blank.x !== null);
   out.push(firstSafe(guard,
-    first && model.ruleVisible && `Start with the row x = ${dec(first.x)}: replace x with (${dec(first.x)}) in ${rhs} and evaluate step by step.`,
-    'Start with the first blank row: replace x with that row’s x-value, in parentheses, and evaluate step by step.'));
+    first && model.ruleVisible && `Start with x = ${dec(first.x)}: put (${dec(first.x)}) in place of x in ${rhs}.`,
+    'Start with the first blank row. Replace x with that row’s x-value, in parentheses.'));
   if (model.rule?.type === 'quadratic') {
     out.push('Square the x-value first (a negative number squared is positive), multiply by its coefficient, then add or subtract the other terms.');
     out.push('Check the column: in a quadratic table the differences of the outputs change by the same amount each time x goes up by the same step.');
@@ -1514,7 +1533,7 @@ const tableHints = (model, guard) => {
     out.push('Multiply the x-value by the slope first, then add or subtract the constant term.');
     out.push('Check the column: for a linear rule the outputs change by the same amount each time x goes up by the same step.');
   } else {
-    out.push('Follow the order of operations in the rule: powers first, then multiplication and division, then addition and subtraction.');
+    out.push('Follow the order of operations: powers, then multiply or divide, then add or subtract.');
   }
   return out;
 };
@@ -1542,16 +1561,16 @@ const sequenceHints = (model, guard) => {
   }
   const spec = model.authored || model.spec;
   const terms = model.authored ? [] : shownTerms(spec);
-  const stepHint = 'Look at how each term is made from the one before it: subtract each term from the next, and also divide each term by the one before. Which of the two stays the same every time?';
+  const stepHint = 'Subtract each term from the next; then divide each by the one before. Which stays the same?';
   if (model.mode === 'analyze' || model.mode === 'missingTerm') {
     out.push(stepHint);
     out.push(firstSafe(guard,
-      terms.length === 3 && `The sequence starts ${terms.map(dec).join(', ')}: use two neighbouring terms to find the step, then check it on a third.`,
-      'Use two neighbouring terms to find the step, then check it on another pair.'));
+      terms.length === 3 && `The sequence starts ${terms.map(dec).join(', ')}. Use two neighboring terms to find the step, then check a third.`,
+      'Use two neighboring terms to find the step. Then check it on another pair.'));
     out.push(model.mode === 'analyze'
       ? firstSafe(guard,
-        `To reach term ${model.targetN} from the first term you take ${model.targetN - 1} equal steps: apply the step that many times, or use the explicit rule.`,
-        'Count how many equal steps lie between the first term and the term you need, then apply the step that many times, or use the explicit rule.')
+        `From the first term to term ${model.targetN} is ${model.targetN - 1} equal steps. Take them all, or use the explicit rule.`,
+        'Count the equal steps from the first term to the one you need. Then take them all.')
       : firstSafe(guard,
         `Find the step from two neighbouring terms you can see, then step forward or back to fill position ${model.missingIndex}.`,
         'Find the step from two neighbouring terms you can see, then step forward or back to fill the gap.'));
@@ -1561,10 +1580,10 @@ const sequenceHints = (model, guard) => {
   // that asks for no rule hands the student the rule and asks for the terms:
   // its hints are about applying the rule one term at a time, not writing one.
   if (buildsTermsOnly(model)) {
-    out.push('A recursive rule builds each term from the term just before it: start at the first term, apply the rule once to get the second term, then apply it again for the third.');
-    out.push('Fill the table in order, one term at a time: each output comes from the output just before it.');
+    out.push('A recursive rule makes each term from the one before it. Start at the first term and repeat.');
+    out.push('Fill the table in order. Each output comes from the one just before it.');
     if (model.actions.includes('analyzeSequence')) out.push(stepHint);
-    if (model.actions.includes('plotSequence')) out.push('Plot each term as the point (n, aₙ): its position n across and its value up. Leave the points unconnected, because n takes only whole-number positions.');
+    if (model.actions.includes('plotSequence')) out.push('Plot each term as the point (n, aₙ). Do not connect them: n is a whole number.');
     return out;
   }
   if (model.mode === 'partialSum') {
@@ -1575,12 +1594,12 @@ const sequenceHints = (model, guard) => {
       'Write out the terms up to the position you are told (or find the last one with the rule), then add them carefully.'));
     return out;
   }
-  out.push('An explicit rule gives any term straight from its position n; a recursive rule gives each term from the one before it, together with the first term.');
+  out.push('An explicit rule goes straight from n to the term. A recursive rule uses the term before it.');
   out.push(stepHint);
   out.push(firstSafe(guard,
     terms.length === 3 && `The sequence starts ${terms.map(dec).join(', ')}: what do you do to one term to get the next? That operation is the recursive rule.`,
     'What do you do to one term to get the next? That operation is the recursive rule.'));
-  out.push('For a constant difference, start at the first term and add the difference once for each step after the first; for a constant ratio, multiply by the ratio once for each step after the first.');
+  out.push('Constant difference: add it once per step after the first term. Constant ratio: multiply instead.');
   return out;
 };
 
@@ -1631,7 +1650,7 @@ const investigationHints = (model, guard) => {
 };
 
 const ATTRIBUTE_DOMAIN_HINT = Object.freeze({
-  squareRoot: 'Which inputs can go under the square root and give a real output? Try a negative input, zero and a positive input.',
+  squareRoot: 'Which inputs can go under the square root? Try a negative input, zero and a positive one.',
   cubeRoot: 'Can you take the cube root of a negative number? Of zero? Of a positive number?',
   rational: 'Which input would make the denominator zero, and can that input be used?',
   logarithmic: 'A logarithm only accepts certain inputs: can you take the logarithm of a negative number, or of zero?',
@@ -1653,44 +1672,44 @@ const attributeHint = (model, kind, guard, fn) => {
     case 'domain': {
       if (fn?.type === 'linear' && fn.restriction) {
         return firstSafe(guard,
-          `The situation limits the input ${fn.variable}: reread where it starts and where it stops (${dec(fn.restriction[0])} and ${dec(fn.restriction[1])}), and decide whether every value in between makes sense or only whole numbers.`,
-          'The situation limits the input: reread where it starts and where it stops, and decide whether every value in between makes sense or only whole numbers.');
+          `The input ${fn.variable} runs from ${dec(fn.restriction[0])} to ${dec(fn.restriction[1])}. Does every value in between make sense, or only whole numbers?`,
+          'Where does the input start and stop in this situation? Does every value in between make sense?');
       }
       const specific = ATTRIBUTE_DOMAIN_HINT[fn?.type];
       return firstSafe(guard,
         specific && equation && `For ${equation}: ${lowerFirst(specific)}`,
         specific,
         equation && `For ${equation}: is there any input you could not substitute into the rule?`,
-        'Is there any input you could not substitute into the rule, or does the situation limit the inputs?');
+        'Is there any input the rule cannot take? Does the situation limit the inputs?');
     }
     case 'range': {
       if (fn?.type === 'linear' && fn.restriction) {
         return firstSafe(guard,
-          `Evaluate the rule at the smallest and largest inputs, ${fn.name}(${dec(fn.restriction[0])}) and ${fn.name}(${dec(fn.restriction[1])}): those give the smallest and largest outputs.`,
-          'Evaluate the rule at the smallest and largest inputs: those give the smallest and largest outputs.');
+          `Find ${fn.name}(${dec(fn.restriction[0])}) and ${fn.name}(${dec(fn.restriction[1])}). Those give the smallest and largest outputs.`,
+          'Put the smallest and largest inputs into the rule. Those give the smallest and largest outputs.');
       }
       const specific = ATTRIBUTE_RANGE_HINT[fn?.type];
       return firstSafe(guard,
         specific && equation && `For ${equation}: ${lowerFirst(specific)}`,
         specific,
-        'Think about the outputs: as the input runs through the domain, which output values can the rule actually give?');
+        'Run the input through the domain. Which outputs can the rule give?');
     }
     case 'continuity':
-      return 'Could the input be any value in between, such as a fraction of a minute, or only whole numbers? That decides whether the graph is one connected piece or separate points.';
+      return 'Can the input be a fraction, or only a whole number? A fraction means one connected piece.';
     case 'family':
       return firstSafe(guard,
-        equation && `In ${equation}, what is done to x: is it raised to a power, under a root sign, inside vertical bars, in an exponent, inside a logarithm, or in a denominator?`,
-        'Look at what is done to x: is it raised to a power, under a root sign, inside vertical bars, in an exponent, inside a logarithm, or in a denominator?');
+        equation && `What is done to x in ${equation}? Look for a power, root, bars, exponent, logarithm or denominator.`,
+        'What is done to x? Look for a power, root, bars, exponent, logarithm or denominator.');
     case 'asymptote':
-      return 'An asymptote is a line the graph approaches but never reaches. A vertical one comes from an input that is not allowed; a horizontal one from an output the function approaches far to the left or right. Check each function separately.';
+      return 'An asymptote is a line the graph approaches but never reaches. A function can have one, two or none.';
     case 'intercept':
       return firstSafe(guard,
-        equation && `The y-intercept is the output when the input is zero: evaluate ${equation} there and write the point as an ordered pair.`,
-        'The y-intercept is the output when the input is zero: evaluate the function there and write the point as an ordered pair.');
+        equation && `At the y-intercept, x is zero. Evaluate ${equation} there and write the point.`,
+        'At the y-intercept, x is zero. Evaluate the function there and write the point.');
     case 'attribute':
       return firstSafe(guard,
-        equation && `Check each statement against ${equation} one at a time: substitute a negative input, zero and a positive input, and look at the outputs.`,
-        'Check each statement one at a time: substitute a negative input, zero and a positive input, and look at the outputs.');
+        equation && `Test each statement on ${equation}. Try a negative input, zero and a positive one.`,
+        'Test each statement. Try a negative input, zero and a positive one.');
     default:
       return '';
   }
@@ -1700,9 +1719,9 @@ const attributesHints = (model, guard) => {
   const out = [];
   const kinds = unique(model.fields.map((entry) => entry.kind));
   if (kinds.includes('domain') || kinds.includes('range')) {
-    out.push('The domain is every input (x-value) the function accepts; the range is every output (y-value) it actually produces.');
+    out.push('The domain is every input the function accepts. The range is every output it produces.');
   } else {
-    out.push('Answer one part at a time, and check each choice against the function itself rather than against the other choices.');
+    out.push('Answer one part at a time. Check each choice against the function, not the other choices.');
   }
   kinds.forEach((kind) => {
     if (out.length >= 4) return;

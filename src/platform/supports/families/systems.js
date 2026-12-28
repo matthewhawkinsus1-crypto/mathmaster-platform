@@ -596,7 +596,7 @@ const substituteText = (display, variable, expression) => {
 
 const GENERIC_LADDER = Object.freeze([
   'A solution of a system has to make both equations true at the same time.',
-  'Pick a method: substitute when one variable is already by itself, or add or subtract the equations so one variable cancels.',
+  'If one variable is already by itself, substitute. If not, add or subtract the equations so one cancels.',
   'Check your pair in both equations before you submit it.',
 ]);
 
@@ -614,18 +614,20 @@ const ladderFor = (question, system, plan) => {
     `Check your pair in both ${math(e1.display)} and ${math(e2.display)}: it has to make each one true.`,
     'Check your pair in both equations: it has to make each one true.',
   ];
+  // That task's solving hint is word for word as it was, and ends with that sentence (the owner, 24 December 2026).
+  const solving = (whole, short) => (special ? whole : short);
   // Each level lists its wordings from most to least specific; hints() keeps
   // the first one that names no answer value.
 
   if (plan.method === 'separate') {
     return [
       [
-        `Look at ${math(e1.display)} and ${math(e2.display)}: each equation has only one variable in it, so there is nothing to substitute. Solve them one at a time.`,
-        'Each equation has only one variable in it, so there is nothing to substitute. Solve them one at a time.',
+        `${math(e1.display)} and ${math(e2.display)} each have only one variable. Solve them one at a time.`,
+        'Each equation has only one variable. Solve them one at a time.',
       ],
       [
-        `Solve ${math(e1.display)} for ${math(X)} and ${math(e2.display)} for ${math(Y)}: undo what is added or subtracted, then divide by the number next to the letter.`,
-        `Solve the first equation for ${math(X)} and the second for ${math(Y)}: undo what is added or subtracted, then divide by the number next to the letter.`,
+        `Solve ${math(e1.display)} for ${math(X)} and ${math(e2.display)} for ${math(Y)}. Undo adding or subtracting first, then divide.`,
+        `Solve the first equation for ${math(X)} and the second for ${math(Y)}. Undo adding or subtracting first, then divide.`,
       ],
       [
         `The two values together are the solution, written as the ordered pair ${math(`(${X}, ${Y})`)}.${special}`,
@@ -638,9 +640,9 @@ const ladderFor = (question, system, plan) => {
     const [l1, l2] = system.equations.map((equation) => equation.line);
     return [
       [
-        `Graph ${math(e1.display)}: plot its y-intercept, ${math(f.num(l1.b))}, on the y-axis, then use the slope ${math(f.num(l1.m))} to find another point.`,
-        `Graph ${math(e1.display)}: plot its y-intercept on the y-axis, then use its slope to find another point.`,
-        'Graph the first line: plot its y-intercept on the y-axis, then use its slope to find another point.',
+        `Graph ${math(e1.display)} from its y-intercept, ${math(f.num(l1.b))}. Use the slope ${math(f.num(l1.m))} to find another point.`,
+        `Graph ${math(e1.display)} from its y-intercept. Use its slope to find another point.`,
+        'Graph the first line from its y-intercept. Use its slope to find another point.',
       ],
       [
         `Graph ${math(e2.display)} the same way: start at its y-intercept, ${math(f.num(l2.b))}, and use the slope ${math(f.num(l2.m))}.`,
@@ -648,12 +650,12 @@ const ladderFor = (question, system, plan) => {
         'Graph the second line the same way, from its y-intercept with its slope.',
       ],
       [
-        `Compare the slopes, ${math(f.num(l1.m))} and ${math(f.num(l2.m))}, and the y-intercepts: decide whether the lines cross at a single point, never meet, or lie on top of each other.`,
-        'Compare the two slopes and the two y-intercepts: decide whether the lines cross at a single point, never meet, or lie on top of each other.',
+        `Compare the slopes, ${math(f.num(l1.m))} and ${math(f.num(l2.m))}, and the y-intercepts. Do the lines cross once, never, or everywhere?`,
+        'Compare the two slopes and the two y-intercepts. Do the lines cross once, never, or everywhere?',
       ],
       [
-        `A solution has to make both ${math(e1.display)} and ${math(e2.display)} true: check any point you read from the graph in both equations.`,
-        'A solution has to make both equations true: check any point you read from the graph in both of them.',
+        `A solution makes both ${math(e1.display)} and ${math(e2.display)} true. Check any point you read in both.`,
+        'A solution makes both equations true. Check any point you read in both.',
       ],
     ];
   }
@@ -672,8 +674,10 @@ const ladderFor = (question, system, plan) => {
         `Since both expressions equal ${math(v)}, set them equal to each other. That equation has only ${math(w)} in it.`,
       ],
       [
-        `Solve ${math(`${E1} = ${E2}`)} for ${math(w)}: get the ${math(w)}-terms on one side and the constants on the other. Then substitute into either equation to find ${math(v)}.${special}`,
-        `Solve that equation for ${math(w)}: get the ${math(w)}-terms on one side and the constants on the other. Then substitute into either equation to find ${math(v)}.${special}`,
+        solving(`Solve ${math(`${E1} = ${E2}`)} for ${math(w)}: get the ${math(w)}-terms on one side and the constants on the other. Then substitute into either equation to find ${math(v)}.${special}`,
+          `Solve ${math(`${E1} = ${E2}`)} for ${math(w)}. Then substitute into either equation to find ${math(v)}.`),
+        solving(`Solve that equation for ${math(w)}: get the ${math(w)}-terms on one side and the constants on the other. Then substitute into either equation to find ${math(v)}.${special}`,
+          `Solve that equation for ${math(w)}. Then substitute into either equation to find ${math(v)}.`),
       ],
       check,
     ];
@@ -684,21 +688,23 @@ const ladderFor = (question, system, plan) => {
     const substituted = plan.otherMentionsV ? substituteText(other.display, v, iso.isolated.expression) : null;
     return [
       [
-        `Start with ${math(iso.display)}: it already tells you what ${math(v)} equals, so substitution is a good first move.`,
-        `One equation already tells you what ${math(v)} equals, so substitution is a good first move.`,
+        `Start with ${math(iso.display)}. It already tells you what ${math(v)} equals, so substitute.`,
+        `One equation already tells you what ${math(v)} equals. Start by substituting it.`,
       ],
       substituted ? [
         `Replace ${math(v)} in ${math(other.display)} with ${math(iso.isolated.expression)}, in parentheses: ${math(substituted)}. Now only ${math(w)} is left.`,
-        `Replace ${math(v)} in ${math(other.display)} with the expression it equals, in parentheses, so only ${math(w)} is left.`,
-        `Replace ${math(v)} in the other equation with ${math(`(${iso.isolated.expression})`)}, so only ${math(w)} is left.`,
-        `Replace ${math(v)} in the other equation with the expression it equals, in parentheses, so only ${math(w)} is left.`,
+        `Replace ${math(v)} in ${math(other.display)} with what it equals, in parentheses. Only ${math(w)} is left.`,
+        `Replace ${math(v)} in the other equation with ${math(`(${iso.isolated.expression})`)}. Only ${math(w)} is left.`,
+        `Replace ${math(v)} in the other equation with what it equals, in parentheses. Only ${math(w)} is left.`,
       ] : [
         `${math(other.display)} has only ${math(w)} in it: solve it first, then use ${math(iso.display)} to find ${math(v)}.`,
         `The other equation has only ${math(w)} in it: solve it first, then use the equation for ${math(v)}.`,
       ],
       [
-        `Solve the new equation for ${math(w)}: distribute, combine like terms, then undo the constant and the coefficient. Put that value back into ${math(iso.display)} to find ${math(v)}.${special}`,
-        `Solve the new equation for ${math(w)}: distribute, combine like terms, then undo the constant and the coefficient. Put that value back in to find ${math(v)}.${special}`,
+        solving(`Solve the new equation for ${math(w)}: distribute, combine like terms, then undo the constant and the coefficient. Put that value back into ${math(iso.display)} to find ${math(v)}.${special}`,
+          `Solve the new equation for ${math(w)}. Put that value back into ${math(iso.display)} to find ${math(v)}.`),
+        solving(`Solve the new equation for ${math(w)}: distribute, combine like terms, then undo the constant and the coefficient. Put that value back in to find ${math(v)}.${special}`,
+          `Solve the new equation for ${math(w)}. Put that value back in to find ${math(v)}.`),
       ],
       check,
     ];
@@ -708,16 +714,18 @@ const ladderFor = (question, system, plan) => {
     const { equation, other, v, w } = plan;
     return [
       [
-        `In ${math(equation.display)} the ${math(v)}-term has no coefficient to divide by, so solve that equation for ${math(v)} first.`,
-        `One equation has ${termArticle(v)} ${math(v)}-term with no coefficient to divide by: solve that equation for ${math(v)} first.`,
+        `In ${math(equation.display)} the ${math(v)}-term has no coefficient to divide by. Solve that equation for ${math(v)} first.`,
+        `One equation has ${termArticle(v)} ${math(v)}-term with no coefficient. Solve that equation for ${math(v)} first.`,
       ],
       [
-        `Then replace ${math(v)} in ${math(other.display)} with that expression, in parentheses, so only ${math(w)} is left.`,
-        `Then replace ${math(v)} in the other equation with that expression, in parentheses, so only ${math(w)} is left.`,
+        `Then replace ${math(v)} in ${math(other.display)} with that expression, in parentheses. Only ${math(w)} is left.`,
+        `Then replace ${math(v)} in the other equation with that expression, in parentheses. Only ${math(w)} is left.`,
       ],
       [
-        `Solve for ${math(w)}, then put that value into your expression for ${math(v)}.${special}`,
-        `Solve for the remaining variable, then put that value into your expression for the first one.${special}`,
+        solving(`Solve for ${math(w)}, then put that value into your expression for ${math(v)}.${special}`,
+          `Solve for ${math(w)}, then put that value into your expression for ${math(v)}.`),
+        solving(`Solve for the remaining variable, then put that value into your expression for the first one.${special}`,
+          'Solve for the remaining variable, then put that value into your expression for the first one.'),
       ],
       check,
     ];
@@ -727,15 +735,16 @@ const ladderFor = (question, system, plan) => {
     const { equation, other, v, w } = plan;
     return [
       [
-        `Substitution starts by solving one equation for one variable. In ${math(equation.display)} the ${math(v)}-term has the smallest coefficient: solve that equation for ${math(v)} (a fraction is fine).`,
-        `Substitution starts by solving one equation for one variable: pick the variable with the smallest coefficient (a fraction is fine).`,
+        `In ${math(equation.display)}, solve for ${math(v)} first: it has the smallest coefficient. A fraction is fine.`,
+        'Solve one equation for one variable first. Pick the one with the smallest coefficient; a fraction is fine.',
       ],
       [
-        `Replace ${math(v)} in ${math(other.display)} with that expression, in parentheses, then multiply every term by the denominator to clear the fraction.`,
-        `Replace ${math(v)} in the other equation with that expression, in parentheses, then multiply every term by the denominator to clear the fraction.`,
+        `Replace ${math(v)} in ${math(other.display)} with that expression, in parentheses. Then multiply every term by the denominator.`,
+        `Replace ${math(v)} in the other equation with that expression, in parentheses. Then multiply every term by the denominator.`,
       ],
       [
-        `Solve for ${math(w)}, then put that value into your expression for ${math(v)}.${special}`,
+        solving(`Solve for ${math(w)}, then put that value into your expression for ${math(v)}.${special}`,
+          `Solve for ${math(w)}, then put that value into your expression for ${math(v)}.`),
       ],
       check,
     ];
@@ -750,8 +759,8 @@ const ladderFor = (question, system, plan) => {
     `Each row is an equation: the first row says ${math(stdTexts[0])} and the second row says ${math(stdTexts[1])}.`,
     'Each row of the augmented matrix is one equation: the x-coefficient, the y-coefficient, then the constant.',
   ] : system.equations.every((equation) => isStandard(equation, system.variables)) ? [
-    `Line up ${math(e1.display)} and ${math(e2.display)} so the ${math(X)}-terms, the ${math(Y)}-terms and the constants sit in columns.`,
-    `Line up the two equations so the ${math(X)}-terms, the ${math(Y)}-terms and the constants sit in columns.`,
+    `Line up ${math(e1.display)} and ${math(e2.display)}. The ${math(X)}-terms, ${math(Y)}-terms and constants each sit in a column.`,
+    `Line up the two equations. The ${math(X)}-terms, ${math(Y)}-terms and constants each sit in a column.`,
   ] : [
     `Write both equations with the variables on the left, in the same order: ${math(stdTexts[0])} and ${math(stdTexts[1])}.`,
     `Write both equations with the variables on the left, in the same order, so like terms sit in columns.`,
@@ -765,8 +774,6 @@ const ladderFor = (question, system, plan) => {
     ];
   } else {
     const { v, u1, u2, k1, k2, op } = move;
-    const scaled = [f.term(u1 * k1, v), f.term(u2 * k2, v)];
-    const combine = op === 'add' ? `add the ${thing}s` : `subtract the second ${thing} from the first`;
     let specific;
     let named;
     if (k1 === 1 && k2 === 1) {
@@ -780,23 +787,27 @@ const ladderFor = (question, system, plan) => {
       const multiply = [k1 !== 1 ? `the first ${thing} by ${math(f.num(k1))}` : null, k2 !== 1 ? `the second ${thing} by ${math(f.num(k2))}` : null]
         .filter(Boolean).join(' and ');
       const which = k1 !== 1 && k2 !== 1 ? `both ${thing}s` : `the ${k1 !== 1 ? 'first' : 'second'} ${thing}`;
-      specific = `Multiply ${multiply} so the ${math(v)}-terms become ${math(scaled[0])} and ${math(scaled[1])}; then ${combine} to eliminate ${math(v)}.`;
-      named = `Multiply ${which} so the ${math(v)}-terms match in size; then ${combine} to eliminate ${math(v)}.`;
+      specific = `Multiply ${multiply}. Then ${op === 'add' ? 'add' : 'subtract'} to eliminate ${math(v)}.`;
+      named = `Multiply ${which} so the ${math(v)}-terms match in size. Then ${op === 'add' ? 'add' : 'subtract'} to eliminate ${math(v)}.`;
     }
     second = [
       specific,
       named,
-      `Find a variable whose terms are opposites (add the ${thing}s) or equal (subtract them); if there is none, multiply one or both ${thing}s first so a pair matches.`,
+      `Look for terms that are opposites (add) or equal (subtract). If there are none, multiply the ${thing}s first.`,
     ];
   }
   const w = move?.w || Y;
   const v = move?.v || X;
   const third = rows ? [
-    `Once a row has only ${math(w)}, solve it, then back-substitute into the first row's equation to find ${math(v)}.${special.replace('both variables cancel', 'a whole row of coefficients becomes zero')}`,
+    solving(`Once a row has only ${math(w)}, solve it, then back-substitute into the first row's equation to find ${math(v)}.${special.replace('both variables cancel', 'a whole row of coefficients becomes zero')}`,
+      `Once a row has only ${math(w)}, solve it. Back-substitute into the first row to find ${math(v)}.`),
   ] : [
-    `Once ${math(v)} cancels, solve the equation that is left for ${math(w)}, then substitute that value into ${math(e1.display)} to find ${math(v)}.${special}`,
-    `Once ${math(v)} cancels, solve the equation that is left for ${math(w)}, then substitute that value into either original equation to find ${math(v)}.${special}`,
-    `Once one variable cancels, solve the equation that is left, then substitute that value into either original equation to find the other variable.${special}`,
+    solving(`Once ${math(v)} cancels, solve the equation that is left for ${math(w)}, then substitute that value into ${math(e1.display)} to find ${math(v)}.${special}`,
+      `Once ${math(v)} cancels, solve for ${math(w)}. Substitute that value into ${math(e1.display)} to find ${math(v)}.`),
+    solving(`Once ${math(v)} cancels, solve the equation that is left for ${math(w)}, then substitute that value into either original equation to find ${math(v)}.${special}`,
+      `Once ${math(v)} cancels, solve for ${math(w)}. Substitute that value into either original equation to find ${math(v)}.`),
+    solving(`Once one variable cancels, solve the equation that is left, then substitute that value into either original equation to find the other variable.${special}`,
+      'Once one variable cancels, solve for the other. Substitute that value into either original equation.'),
   ];
   return [first, second, third, check];
 };
