@@ -1,5 +1,7 @@
 [
 {"key":"2ab9fb76c47e9ab0","at":"+71","box":"a","what":"A visible change, words only, with the owner's yes (Q215): a secure Test's time warning says the answers it has saved are turned in, not the answers entered (test-time-warning-words)"},
+{"key":"70ffcbb533d78596","at":"+16,2","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
 {"key":"aebcd1140c760cfc","at":"+39,0","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"},
-{"key":"ce033fb5e5e3b1f2","at":"+41","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"}
+{"key":"ce033fb5e5e3b1f2","at":"+41","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"},
+{"key":"f1de961509642159","at":"+23","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
 ]

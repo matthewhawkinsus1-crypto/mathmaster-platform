@@ -503,7 +503,7 @@ test('the player draws a move as the board\'s lines, each named in words', async
   assert.equal(slideReadingText(slide), 'Step 1 of 4. Subtract $2 x$ on both sides: $3x+3 = -9$. Why: Collect the x-terms on one side.');
   // The player still imports only React and its slides; the replay runs in the question's chunk.
   const imports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
-  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
+  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
   assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
   assert.ok(isSolvedEquation(parseEquationInput({ equation: 'x = -4' })));
 });

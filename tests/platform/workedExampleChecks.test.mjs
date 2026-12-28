@@ -577,7 +577,7 @@ test('the player asks Why this step? on Classwork with buttons and Skip, and dra
   assert.match(player, /const whyPending = whyHere && !whyAnswer && !whyAnswers\.has\(exampleKey\(example\)\);/);
   // The player still imports React and modules of its own chunk only (MovingBoard.jsx's own imports: workedExamplePlayer.test.mjs).
   const imports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
-  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
+  assert.deepEqual(imports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
 });
 
 test('the words Read aloud and Translate are given', () => {

@@ -7,6 +7,7 @@ import {
   latePassHeldWords,
   latePassOfferFrom,
 } from '../../platform/rewards/latePassCandidates.js';
+import { forOnePerson } from '../../platform/runtime/personMemory.js';
 import { LATE_ANSWER_PRACTICE } from '../../platform/student/lateAnswerReviewWords.js';
 
 // "Practice anyway": the server records it, as it does when Review My Work
@@ -57,7 +58,7 @@ const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
  * questions. (A student with no pass gets "no" once and never sees any of
  * this.)
  */
-const answers = new Map();
+const answers = forOnePerson(new Map());
 // An answer is good for a minute: a pass earned, or a lock a teacher lifted,
 // shows on the next question after that.
 const ANSWER_KEPT_MS = 60_000;
@@ -66,7 +67,7 @@ const ANSWER_KEPT_MS = 60_000;
 // never lets the questions through. Whether they wait is the server's answer
 // alone, so after a teacher allows the pass again the choice comes back, and
 // practising again is recorded again (review of #771).
-const practiced = new Set();
+const practiced = forOnePerson(new Set());
 const askOnce = (assignmentId, onCheck) => {
   const kept = answers.get(assignmentId);
   if (!kept || Date.now() - kept.at > ANSWER_KEPT_MS) {

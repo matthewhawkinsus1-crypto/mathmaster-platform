@@ -11,7 +11,8 @@
  * App's own SessionGate takes over, and the same person comes back to the same
  * App. ANOTHER person signing in gets an App of their own (its key, below), so
  * nothing App remembers, in state or in a ref, passes from one to the next on
- * a shared Chromebook. Work kept for the first is kept under their own id
+ * a shared Chromebook; what a module remembers for them is emptied with it
+ * (platform/runtime/personMemory.js). Work kept for the first is kept under their own id
  * (questionDraftStorage.js, app/student/usePracticeKeptForReturn.js).
  *
  * The address the page opened at is untouched until App reads it
@@ -20,6 +21,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { useToast } from '../../ui/Toast.jsx';
+import { forgetPerson } from '../../platform/runtime/personMemory.js';
 import SessionGate from './SessionGate.jsx';
 import { AfterAnotherPerson } from './afterAnotherPerson.js';
 import { pageTitleFor, useDocumentTitle } from '../../components/common/pageChrome.jsx';
@@ -41,6 +43,7 @@ export default function AppShell() {
   const [person, setPerson] = useState({ uid: null, turn: 0 });
   const signedInUid = accountPresent(auth.status) ? auth.session.uid : null;
   if (signedInUid && signedInUid !== person.uid) setPerson({ uid: signedInUid, turn: person.turn + 1 });
+  useEffect(() => { if (person.turn > 1) forgetPerson(); }, [person.turn]);
   const { clearMessages } = useToast();
   useEffect(() => (signedInUid ? clearMessages : undefined), [signedInUid, clearMessages]);
   const launchAssignment = useClassroomLaunchPreview(!appWanted);

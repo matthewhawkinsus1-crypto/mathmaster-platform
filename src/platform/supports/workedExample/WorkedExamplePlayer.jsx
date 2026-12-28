@@ -29,6 +29,7 @@ import {
   whyThisStepReadingText,
   whyThisStepTranslationText,
 } from './exampleSlides.js';
+import { forOnePerson } from '../../runtime/personMemory.js';
 import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';
 
 /*
@@ -132,7 +133,7 @@ const choiceList = { margin: 0, padding: 0, listStyle: 'none', display: 'grid', 
 // Each example asks "Why this step?" once: Back to that step, or the example
 // opened again (the player drawn anew), keeps the answer it was given. Kept by
 // the example's own words, so a redrawn example is the same example.
-const whyAnswers = new Map();
+const whyAnswers = forOnePerson(new Map());
 const exampleKey = (example) => [example?.prompt, ...(Array.isArray(example?.steps) ? example.steps : []).map((step) => (step && typeof step === 'object' ? step.show : step))].join('\n');
 
 /*

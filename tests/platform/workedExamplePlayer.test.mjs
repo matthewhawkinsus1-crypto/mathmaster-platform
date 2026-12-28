@@ -726,7 +726,7 @@ test('the Hint panel loads the player on demand, and draws nothing of it with no
   // and nothing in the question's chunk imports those slides. (Shared modules are split out by the build, and some
   // of that reached the first load: scripts/check-first-load-budget.mjs.)
   const playerImports = [...read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
-  assert.deepEqual(playerImports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
+  assert.deepEqual(playerImports, ['react', './exampleSlides.js', '../../runtime/personMemory.js', './MovingBoard.jsx']);
   // The moving picture is the chunk's own too: React and its plan, which imports nothing, and only the player loads it.
   const movingImports = [...read('src/platform/supports/workedExample/MovingBoard.jsx').matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
   assert.deepEqual(movingImports, ['react', './movingPlan.js']);

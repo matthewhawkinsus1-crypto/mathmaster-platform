@@ -227,7 +227,7 @@ test('the late and closed notices are one strip each, with a button that puts it
   const view = executableSource(readFileSync(new URL('../../src/app/student/assignmentWorkspaceView.jsx', import.meta.url), 'utf8'));
   for (const [gate, kind] of [['lifecycle.isLate && !preview && (', 'late'], ['lifecycle.isPracticeOnly && !preview && (', 'practice']]) {
     const drawn = region(view, `{${gate}`, '</AssignmentNotice>', `the ${kind} notice`);
-    assert.match(drawn, new RegExp(`<AssignmentNotice assignmentId=\\{assignment\\.id\\} kind="${kind}"`));
+    assert.match(drawn, new RegExp(`<AssignmentNotice studentId=\\{user\\?\\.id\\} assignmentId=\\{assignment\\.id\\} kind="${kind}"`));
   }
   assert.doesNotMatch(view, /<section className="mathmaster-assignment-banner"[^>]*>\s*<strong[^>]*>(Late|\{CLOSED_WORK)/, 'neither is drawn as a banner that cannot be closed');
   const notice = executableSource(readFileSync(new URL('../../src/components/student/AssignmentNotice.jsx', import.meta.url), 'utf8'));
@@ -237,8 +237,8 @@ test('the late and closed notices are one strip each, with a button that puts it
   assert.match(hide, /sessionStorage\.setItem\(key, '1'\)/);
   assert.match(hide, /setState\(\{ key, hidden: true \}\)/);
   assert.match(notice, /<button[\s\S]{0,200}onClick=\{hide\}/);
-  // Kept per assignment and per notice: putting one away hides no other.
-  assert.match(notice, /const storageKey = \(assignmentId, kind\) => `mm:assignment-notice-hidden:\$\{assignmentId\}:\$\{kind\}`;/);
+  // Kept per student, per assignment and per notice: putting one away hides no other.
+  assert.match(notice, /const storageKey = \(studentId, assignmentId, kind\) => `mm:assignment-notice-hidden:\$\{studentId\}:\$\{assignmentId\}:\$\{kind\}`;/);
   // The phone's status panel is closed from inside it too.
   assert.match(region(view, '<div id="mathmaster-assignment-status-panel"', '</div>\n            )}', 'the chip panel'), /data-status-panel-close="" onClick=\{\(\) => setAssignmentStatusOpenFor\(null\)\}/);
 });
