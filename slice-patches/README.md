@@ -2,7 +2,34 @@
 
 Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing here is merged, deployed, or run against any Firebase project. Emulators only. No pull request.
 
-## Where the two sets sit now: on the first settings release with the line 6 mend (2026-12-28, later)
+## Where the two sets sit now: with the teacher harness's batch mend under them (2026-12-28, latest)
+
+The base holds one more commit, the rules lane's `a63acb8bf` (two test files, on the first settings release): the browser harness's stand-in batch gives itself back from `set`, as Firestore's does. Without it three browser journeys are red on the first settings release (`weeklyCountAsSetJourneys`, `sessionsPerWeekNamed`, `refusedControlsInWords`); the product was not at fault.
+
+Base: `840f1fdcb154ffd9a8c47c6e1cf09b6c924adb32`, tree `6baafbb9f974ae753d593b2f4bac9967f3ca17a5` = `fed62b15ee0d` merged with `a63acb8bf`, no file joined by hand. The same fourteen patch files, same sha256, `git am --committer-date-is-author-date`, no conflict:
+
+| # | Patch | Commit | Tree |
+|---|---|---|---|
+| 1 | `district-over-line6/1-*.patch` | `a8a9429f4494e6d975622ffe35dd7d65712e9d59` | `815f10887bf266ef478350aec531cc3b08eb2e5b` |
+| 2 | `district-over-line6/2-*.patch` | `48dc6f0471784bf02cde6dc5663af597bab9d2dc` | `620b2017b8db892105237ed73c2003d94eb09776` |
+| 3 | `district-over-line6/3-*.patch` | `6f771de7af62e7c3da1324c2a3dc625b5a086e16` | `152003d9498d4062ee8e13b541ff2b93b3ece54c` |
+| 4 | `district-over-line6/4-*.patch` | `8dd35cd1c74ea08ff3e292158ebad768c26d6263` | `3ba3e5b80352932fa5a85569256ae7fbd3937251` |
+| 5 | `district-over-line6/5-*.patch` | `19c6fc9d9b0b7cbe756043a7cd06b9fcf20671fb` | `2177274f904300fe860175a84e425158aeab389a` |
+| 6 | `district-over-line6/6-*.patch` | `0ca0dfb9eb111c48da01f61497b0a843a32c265b` | `8f6f46a5ac3fd4aef5e5db2721d74914b7dbd926` |
+| 7 | `district-over-line6/7-*.patch` | `56c47beb58aa52abb91a0477d9fe44d2a8818040` | `d4cbb6f858f246c3436752d8ae4d05b6634a4991` |
+| 8 | `before-a-second-district/1-*.patch` | `f75091669c9df93a2f6bce86299a5356132e9160` | `de308035923b751d7f8a97c9297666febcb73523` |
+| 9 | `before-a-second-district/2-*.patch` | `dd668f00db1c61bc5e4b6932fb25d297febfb177` | `771ca8eed313fe7a4cb959d8534b24d36daaacfe` |
+| 10 | `before-a-second-district/3-*.patch` | `363e1bf22c30d2e43561ab8dcbb154f3aaccdab7` | `d9c719f4d15fbcb2c792fd385cbafaf5e6ab2510` |
+| 11 | `before-a-second-district/4-*.patch` | `f18f944ba4a673e5440e3d12cdd8ea8ce0852e5c` | `d442a6e95a0f57dffb29e486bab16e76b3ba3f82` |
+| 12 | `before-a-second-district/5-*.patch` | `54575d1224a2fb00eea81676fe3077e368139103` | `c0f784b412408a83c92e9338e033f5cc86f68f9b` |
+| 13 | `before-a-second-district/6-*.patch` | `347405ae79606f6c5c0ccf9728d300a87754077a` | `da88d8d3dd6e6998630d83c60d3336b52a17338d` |
+| 14 | `r7-t/1-*.patch` | `1fe6b13c140e442641f450eeddbff11ce05d1179` | `497fbefdfd53889fac8fc021bf40631f25207fbe` |
+
+Releases: R6 = 1 to 4, R5 = 5, R7 = 6 and 7, the small set = 8 to 13 with 14 (tests only). The trees of 4, 5, 7 and 13 are the ones the release-page author computed.
+
+Checked on patch 14's commit here: lint exit 0; `tests/platform/teacherHarnessFakes.test.mjs` 16 of 16; the switch ledger whole from `c48b82cd3` exit 0. Everything in the section below was measured on the same content without the mend's two test files. `polish-screens` on this tree is running; its number follows here.
+
+## Before the harness mend: on the first settings release with the line 6 mend (2026-12-28, later)
 
 The integrator's order of landing: R4, the first settings release (`f1d5170ac`), the readiness line 6 mend (`c48b82cd3`), the rules' switch, then R6, R5, R7, the set "before a second district", and the second settings release on top (joined by the rules lane). So the base moved once more. **The patch files did not change:** the same thirteen files, the same sha256 (`district-over-line6/1` to `7`, `before-a-second-district/1` to `6`), apply with no conflict; patch `0` (the mend's stand-in) is not used, because the base holds the mend itself. Everything the section below says about the patches still holds; only the commit ids and trees are new.
 
