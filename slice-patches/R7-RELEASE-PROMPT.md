@@ -25,9 +25,9 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
 
-Measured on 28 December on the last-three-switches lane's commit `e7d03b9ff29a`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take, on the same patches before they were set on the first settings release. **CHECK, the integrator:** its word on the joined lines, and the lane's full test run on this base, are still to come.
+Measured on 28 December on the last-three-switches lane's commit `56c47beb58aa`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch. The lane's full test run on the set's end, before the last two test files came in: 25,041 tests, none failed.
 
-The tree above is that commit joined with two test files that came onto `main` with the first settings release (`a63acb8bf927`); no other file differs. Tried on the lane's commit, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+Tried on the lane's commit of a few hours before, which differs in two test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
-**CHECK, waiting for confirmation:** the rules lane's commit for this release, `c5297e89e`, stands on the small set for a second district, but the lane has not yet said that its full test run and its audit are finished. This line goes out when it has.
+**CHECK, waiting for confirmation:** the rules lane's commit for this release, `c5297e89e`, stands on the small set for a second district, but the lane has not yet said that its full test run and its audit are finished. It must also be joined again: it stands on earlier commits of the same patches, and in that form it conflicts with `main` once R6 is in. This line goes out when both are done.
 
 **This page is not a yes.** It proves once more that both places hold the same, then releases the website and the functions together. Each writing step has its own typed yes. Not run by anybody yet.
 
