@@ -200,7 +200,7 @@ test('R5-PRE4, the script: --district names the run\'s district; with claimRequi
   assert.equal(parseBonusArgs(['--project', 'p1', '--district', CURRENT_DISTRICT_ID]).district, CURRENT_DISTRICT_ID);
   assert.throws(() => parseBonusArgs(['--project', 'p1', '--district', 'no-such-district']), /--district no-such-district is not a district the program has\. Nothing has been read\./);
   assert.throws(() => parseBonusArgs(['--project', 'p1', '--district']), /--district needs a value/);
-  // claimRequired off (as shipped): no district is asked for.
+  // claimRequired off (as it shipped before release R5): no district is asked for.
   assert.equal(parseBonusArgs(['--project', 'p1'], process.env, { claimRequired: false }).district, null);
   // On: it is needed, typed out.
   assert.throws(() => parseBonusArgs(['--project', 'p1'], process.env, { claimRequired: true }), /--district <id> is required now that every account carries its district \(claimRequired is on\).*Nothing has been read\./);

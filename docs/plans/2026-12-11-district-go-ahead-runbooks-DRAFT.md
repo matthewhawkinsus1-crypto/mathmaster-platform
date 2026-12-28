@@ -186,7 +186,7 @@ Any spell with the switches off since then leaves records without a district: ba
    ```
    node scripts/district-readiness.mjs --district <id> --project <the live project id> --expect issueDistrictClaim=true --json > <report.json>
    ```
-   Before the run, read line 6's counts for staff and students: the accounts that carry another district's label, and the accounts with no record to read. Line 6 can be READY with either above zero, and enforcement refuses those accounts.
+   Before the run, read line 6's counts for staff and students: the accounts that carry another district's label. Line 6 can be READY with that above zero, and with one district enforcement refuses those accounts. An account with neither the label nor a record to read makes line 6 NOT READY: put its record back, or disable or delete the account. A disabled one is counted and not judged.
 3. **The dry run** (reads, writes nothing):
    ```
    node scripts/set-district-rules-flag.mjs --project <the live project id> --district <id> --readiness <report.json>

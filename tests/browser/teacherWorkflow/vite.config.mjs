@@ -25,6 +25,8 @@ import react from '@vitejs/plugin-react';
 import { swapModules } from '../emulator/swapModules.mjs';
 import { skipOpenedExample } from './skipOpenedExample.mjs';
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { OWN_SETTINGS, ownSettingsConstants } from '../../../src/platform/district/ownSettingsSwitch.js';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
@@ -71,6 +73,7 @@ export default defineConfig({
   define: {
     'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
     'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+    ...ownSettingsConstants(OWN_SETTINGS, CURRENT_DISTRICT_ID),
   },
   optimizeDeps: { exclude: ['firebase'] },
   server: { host: '127.0.0.1', port: Number(process.env.TEACHER_HARNESS_PORT || 5188), strictPort: true },

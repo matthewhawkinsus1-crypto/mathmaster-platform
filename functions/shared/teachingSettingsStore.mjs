@@ -20,6 +20,7 @@ import {
   TEACHING_SETTINGS_LIST, classLeftWithoutSections, teachingSetting, teachingSettingAllowedWords, teachingSettingAllows, teachingSettingsProblem,
 } from './teachingSettings.mjs';
 import { districtStamper } from './districtTenancy.mjs';
+import { requestDistrict, storedDistrictOf } from './districtTenancy.mjs';
 
 export const CLASS_TEACHING_SETTINGS = 'classTeachingSettings';
 export const TEACHER_TEACHING_SETTINGS = 'teacherTeachingSettings';
@@ -110,6 +111,19 @@ export async function listTeachingSettingsChanges(db, { level, classId, teacher 
   };
 }
 
+/**
+ * Whether a class names another district than the request's. One that names none, or a request whose district
+ * cannot be told here, is not another's: the save itself is what refuses such a request (its own stamp).
+ */
+const classOfAnotherDistrict = (classSnapshot) => {
+  const named = storedDistrictOf(classSnapshot);
+  if (named === undefined) return false;
+  try {
+    return named !== requestDistrict();
+  } catch {
+    return false;
+  }
+};
 const nameOf = (data) => String(data?.name || data?.period || '').trim() || 'One of your classes';
 /**
  * Why these values cannot be stored: the levels are judged together, never the
@@ -122,7 +136,9 @@ const refusal = async (db, transaction, { at, email, classSnapshot, own, before,
   }
   const problem = teachingSettingsProblem({ teacher: next }, { teacher: before });
   if (problem) return problem;
-  const mine = (await transaction.get(db.collection('classes').where('teacherOfRecord', '==', email))).docs.filter((entry) => entry.data()?.status !== 'archived');
+  // The teacher's own classes in the request's district: a class that names another district is not judged here.
+  const mine = (await transaction.get(db.collection('classes').where('teacherOfRecord', '==', email))).docs
+    .filter((entry) => entry.data()?.status !== 'archived' && !classOfAnotherDistrict(entry));
   const records = await Promise.all(mine.map((entry) => transaction.get(db.collection(CLASS_TEACHING_SETTINGS).doc(entry.id))));
   return classLeftWithoutSections({ classes: mine.map((entry, index) => ({ name: nameOf(entry.data()), values: shown(records[index]).values })), teacher: next, teacherBefore: before });
 };

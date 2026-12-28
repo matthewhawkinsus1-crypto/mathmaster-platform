@@ -73,6 +73,24 @@ async function waitingReceipts(query, { classIds, studentIds, pageSize = 300, ma
   return { waiting: [...found.values()], truncated: finished.includes(false) };
 }
 
+/**
+ * The ids, among `receipts` (`{ id, data }`), of those that are another district's than the request's: the receipt
+ * itself, or its student's roster row, names a district that is not the request's (`isAnother`, the request
+ * wrapper's own recordOfAnotherDistrict; a record naming none is not another's). For the students in no class,
+ * whom no class ties to the caller. `districtField` is read from each roster row, and nothing else.
+ */
+async function ofAnotherDistrict(db, receipts, { isAnother, districtField }) {
+  const ids = unique(receipts.map((receipt) => receipt.data?.studentId));
+  const rows = await getAll(db, ids.map((id) => db.collection("grades").doc(id)), [districtField]);
+  const rowOf = new Map(ids.map((id, index) => [id, rows[index].exists ? rows[index].data() : null]));
+  const elsewhere = new Set();
+  for (const receipt of receipts) {
+    // eslint-disable-next-line no-await-in-loop
+    if (await isAnother(receipt.data) || await isAnother(rowOf.get(validId(receipt.data?.studentId)) || null)) elsewhere.add(receipt.id);
+  }
+  return elsewhere;
+}
+
 /** Map of assignment id to its title, for rows whose page may not have the assignment. */
 async function assignmentTitles(db, assignmentIds) {
   const ids = unique(assignmentIds);
@@ -80,4 +98,4 @@ async function assignmentTitles(db, assignmentIds) {
   return new Map(rows.map((row, index) => [ids[index], (row.exists && String(row.data()?.title || "").trim()) || null]));
 }
 
-module.exports = { assignmentTitles, classesNow, waitingReceipts };
+module.exports = { assignmentTitles, classesNow, ofAnotherDistrict, waitingReceipts };

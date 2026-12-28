@@ -90,7 +90,13 @@ test('C1: the dry run reads the accounts and their records and writes nothing; i
   // (claimRequired, on as shipped since release R5, is stood in as off here and below: these records name no
   // district yet. From a checkout of R5 the count is different; the last test.)
   const counts = await withSwitchOn(() => countClaims({ auth, db, district: CURRENT }));
-  assert.deepEqual(counts, { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, couldNotBeClaimed: 1 });
+  assert.deepEqual(counts, { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, noRecordDisabled: 0, recordNamesNone: 2, couldNotBeClaimed: 1 });
+  // Of those with no record, the disabled ones apart (nobody can sign in with one); a disabled account with a record is not among them.
+  const all = accounts();
+  const list = all.listUsers.bind(all);
+  all.listUsers = async (...args) => { const page = await list(...args); return { ...page, users: page.users.map((user) => (['h-no-student-record', 'b-student'].includes(user.uid) ? { ...user, disabled: true } : user)) }; };
+  const apart = await withSwitchOn(() => countClaims({ auth: all, db: school(), district: CURRENT }));
+  assert.deepEqual([apart.noRecord, apart.noRecordDisabled], [2, 1]);
   assert.deepEqual(auth.writes(), []);
   assert.deepEqual([...new Set(db.calls.map((call) => call.op))], ['getAll'], 'the database is only read');
   // The dry run counts the same with the switch off: it is not a write. Since release R2 the switch is on as
@@ -317,7 +323,9 @@ test('AS SHIPPED (release R5, claimRequired on, no stand-in): the tool labels an
   const bare = accounts();
   const before = bare.dump();
   assert.deepEqual(await countClaims({ auth: accounts(), db: school(), district: CURRENT }),
-    { accounts: 9, wouldClaim: 0, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, couldNotBeClaimed: 3 });
+    // (The two counts beside them, of the mend to readiness line 6: no disabled account; and none "would be labelled
+    // from a record naming no district", because each such account is one that could not be.)
+    { accounts: 9, wouldClaim: 0, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, noRecordDisabled: 0, recordNamesNone: 0, couldNotBeClaimed: 3 });
   const nothing = await run(bare, school());
   assert.equal(nothing.counters.claimed, 0);
   assert.deepEqual(bare.calls.filter((call) => call.op === 'setCustomUserClaims'), []);
@@ -332,7 +340,7 @@ test('AS SHIPPED (release R5, claimRequired on, no stand-in): the tool labels an
     'grades/stu-3': { name: 'Cy', [DISTRICT_FIELD]: 'no-such-district' },
   });
   assert.deepEqual(await countClaims({ auth: accounts(), db: stampedSchool(), district: CURRENT }),
-    { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, couldNotBeClaimed: 1 });
+    { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, noRecordDisabled: 0, recordNamesNone: 0, couldNotBeClaimed: 1 });
   const auth = accounts();
   const report = await run(auth, stampedSchool());
   assert.equal(report.counters.claimed, 2);

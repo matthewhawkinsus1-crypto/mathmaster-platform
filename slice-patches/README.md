@@ -2,7 +2,37 @@
 
 Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing here is merged, deployed, or run against any Firebase project. Emulators only. No pull request.
 
-## The district set over the readiness line 6 mend, and the set "before a second district" (2026-12-28)
+## Where the two sets sit now: on the first settings release with the line 6 mend (2026-12-28, later)
+
+The integrator's order of landing: R4, the first settings release (`f1d5170ac`), the readiness line 6 mend (`c48b82cd3`), the rules' switch, then R6, R5, R7, the set "before a second district", and the second settings release on top (joined by the rules lane). So the base moved once more. **The patch files did not change:** the same thirteen files, the same sha256 (`district-over-line6/1` to `7`, `before-a-second-district/1` to `6`), apply with no conflict; patch `0` (the mend's stand-in) is not used, because the base holds the mend itself. Everything the section below says about the patches still holds; only the commit ids and trees are new.
+
+**Base.** `fed62b15ee0d5767382305f71cc22e3367ebe710`, tree `42b29e6e9f76f11e0391ec730271db9907e2a247`: this lane's join of the claims work (`f383e5cbca1a`) with the rules lane's `c48b82cd3`, a merge with no file joined by hand, reachable from this branch. It differs from the base of the section below (with the mend's stand-in) by exactly the six files of the first settings release.
+
+| # | Patch | Commit | Tree |
+|---|---|---|---|
+| 1 | `district-over-line6/1-R6.patch` | `4d59293a2f0b1d449ce883065c3cf13a83008a1d` | `82b206e225a2aec8f24fe20a9fb21b4783ef542d` |
+| 2 | `2-R6-T.patch` | `b25085233decc77c0cec70b7b8e68847f8d4d934` | `ae80694de5d8a9f303f723623841755d000bd542` |
+| 3 | `3-GUARD.patch` | `c8c719cbdd2de55e50ea078b961fbc8c1fa1c99b` | `5dc25c506f961de383de90ea0691b9eb72bc68d4` |
+| 4 | `4-BASE-SEEDS.patch` | `bf7f6d188581598319931335ee80d47cbb4cb5ce` | `88cbb8f9acc567384b600a563ef416bef1bf28b1` |
+| 5 | `5-R5.patch` | `0ddf5c6441023c6a478324090bb6cb699ce72351` | `aac5067798bf4dbc019d630ac1dbca5bee4d17ab` |
+| 6 | `6-R7.patch` | `fcddb9f68154af9c08e6cbb2f6d3078973a55343` | `9d3fa8bef71435e6400573bb995863effa04da13` |
+| 7 | `7-LEDGER.patch` | `e7d03b9ff29a4d307d066fee130d7ce0e290d50e` | `14812d2f41ba542c4ce6cad0cc98362b0ede8179` |
+| 8 | `before-a-second-district/1-a.patch` | `2fa5986bdacd74aeb7a4c434aa9385dda7deedf6` | `770148da8666627fb6b43c8ff6ad0fa3b99d7c0d` |
+| 9 | `2-b.patch` | `02bf5f854e7878678fd904ad47d44167ac3ad591` | `a9bb9740141fd2aa2614d7af63f2a0ca06b01de0` |
+| 10 | `3-c.patch` | `0b932bfec593a5c5d14a017977068070961c651b` | `d382fb2dca877b7de9e61528d9d9f5ef3c789fce` |
+| 11 | `4-f-tests.patch` | `f31455a5ee78573a09e2f3065daf5a5875b98d4c` | `892c7224645c7209d80c3b31be04e50181c591dd` |
+| 12 | `5-d.patch` | `b47613f37b97c8cd52e501782c6e1caa5a06bb61` | `8cc43a845f0934573b5f6afb7eec6d4992ced5c1` |
+| 13 | `6-note.patch` | `af9181d6a9df076c717e0d06850cc2d0286dd683` | `7db981e375a06c20efa60ae1ed232e2422fa2789` |
+
+**How to rebuild.** `git checkout fed62b15ee0d`, then `git am --committer-date-is-author-date slice-patches/district-over-line6/[1-7]-*.patch slice-patches/before-a-second-district/[1-6]-*.patch`. This branch holds the end tree by a merge.
+
+**Releases.** R6 = patches 1 to 4 (end commit `bf7f6d188581`); R5 = patch 5; R7 = patches 6 and 7 (end commit `e7d03b9ff29a`); the small set = 8 to 13.
+
+**Switch ledger on this base.** The base against `c48b82cd3` exit 0; patches 1 to 6 and 8 to 13 each against its parent exit 0; the district set from `c48b82cd3` in one step exit 0, and both sets from it in one step exit 0. Patch 7 holds ledger records only and is measured that way, over the whole set, not against its parent (a correction: the section below says "each of patches 1 to 7 against its parent").
+
+**The gate on this base.** Running; its numbers follow here. On this base so far: nothing but the ledger above and the clean apply.
+
+## The district set over the readiness line 6 mend, and the set "before a second district" (2026-12-28; the patches stand, the ids are replaced by the section above)
 
 This is the current cut. Every older section below is history, the one on next `main` `54ecf00dc` without the mend included; where this section says "as before", that section still describes it exactly. Nothing here is merged or deployed, and no operator command was run.
 
