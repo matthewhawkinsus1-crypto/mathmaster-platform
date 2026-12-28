@@ -301,7 +301,7 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 - **Anything else without a district still stops the export:** another kind of count, a count with any other field, or any other collection.
 - **A test fails when the server gains a new kind** that is not on the list.
 - **Rehearsed again: 13 of 13,** with an ID mistyped at step 4 and another by group one in step 12. Both counts were still there at the end, unchanged, after every emptying.
-- 16 planted faults each turned a test red. 827 related tests and the export's own emulator test (6 of 6) pass. The whole platform suite and the browser journey were not run again: only the operator's scripts changed.
+- 16 planted faults each turned a test red. 827 related tests and the export's own emulator test (6 of 6) pass. The whole platform suite passes with this patch alone on the after-release set `54ecf00dc`: 24,933 tests. The browser journey was not run again: only the operator's scripts changed.
 
 ## Checks on this branch
 
