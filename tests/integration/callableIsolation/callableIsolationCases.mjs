@@ -150,6 +150,7 @@ const publishTarget = ({ call, A }) => call('publishTeamsSyncTargets', { classId
 /** Callable -> its module and what is done with it. */
 export const CALLABLES = Object.freeze({
   // ---- platformFunctions.js: the platform's own health reporting ----
+  maintenanceStatus: { module: 'platformFunctions.js', ...noRecordId('Says whether MathMaster is closed for maintenance, and whether the caller is let in; takes no record id.') },
   platformBuildInfo: { module: 'platformFunctions.js', ...noRecordId('Says which build is deployed; reads and names no district record.') },
   reportClientCrashes: { module: 'platformFunctions.js', ...noRecordId('Counts crashes into the platform\'s health counters (closed-shape buckets); takes no record id.') },
   managePlatformHealthReporting: { module: 'platformFunctions.js', ...noRecordId('The platform\'s crash-reporting switch (status, set, purge); takes no record id.') },

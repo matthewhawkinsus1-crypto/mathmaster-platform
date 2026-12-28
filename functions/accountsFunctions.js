@@ -10,6 +10,7 @@ const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { countRun } = require("./lib/scheduledRunRecord");
+const { closedRefusal, onlyToldWhoTheyAre } = require("./lib/maintenance");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, currentDistrictRequest, studentRecordFromClass,
@@ -413,6 +414,13 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
   }
 
   const email = callerEmail(request);
+
+  // While MathMaster is closed for maintenance, a teacher who signed in before it closed is only told who they
+  // are (lib/maintenance.js): still a teacher on the server's own list, and nothing written. Switch off: false.
+  if (await onlyToldWhoTheyAre(request)) {
+    if (!(await isAuthorizedTeacher(db, email))) throw await closedRefusal();
+    return { role: "teacher", email, accessLevel: "teacher", rootAdmin: false, assignmentRepairer: token.assignmentRepairer === true };
+  }
 
   // A PLATFORM ADMINISTRATOR (the company-owned account; ROLE_SWITCHES.issueRoleClaims, off as shipped, and
   // PLATFORM_ADMIN_EMAILS, empty as shipped). Before the teacher check, because such an account is never a

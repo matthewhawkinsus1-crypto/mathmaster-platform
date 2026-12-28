@@ -27,6 +27,11 @@
  * suspended, ended) is refused before the handler runs (gap 12;
  * refuseInactiveDistrictOf below). Off: nothing is read and nothing refused.
  *
+ * A SECOND ONE, BEHIND ITS OWN SWITCH (functions/lib/maintenance.js
+ * holdWhileClosed, off): while MathMaster is closed for maintenance a callable
+ * is refused as "unavailable" and a scheduled job returns without working. A
+ * document trigger never is. Off: nothing is read and nothing awaited.
+ *
  *   withCallerDistrict(name, handler)                  a callable (onCall): the caller's district
  *   withRecordDistrict(name, handler)                  a document trigger: the record's district
  *   withEachDistrict(name, listDistricts, handler)     a scheduled job: once per district, in turn
@@ -43,6 +48,7 @@ const logger = require("firebase-functions/logger");
 const { HttpsError } = require("firebase-functions/v2/https");
 const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
 const { recordRefusedPass, recordedPass } = require("./scheduledRunRecord");
+const { holdIsOn, jobIsHeld, refuseWhileClosed } = require("./maintenance");
 
 const {
   DISTRICTS_UNAVAILABLE, isDocumentPath, namesNone, onlyKnownDistrict, programDistrictIds, standInActiveRecordIdsForTest, standInProgramDistrictIdsForTest, unlabelledClassDistrict,
@@ -138,6 +144,7 @@ const ACCOUNT_RECORD_UNAVAILABLE = "Your account's record could not be read just
 function withCallerDistrict(name, handler) {
   if (typeof handler !== "function") throw new Error("withCallerDistrict needs the handler it wraps.");
   return async function callerDistrictHandler(request, ...rest) {
+    if (holdIsOn()) await refuseWhileClosed(name, request);
     let district = null;
     let unknownDistrict = false;
     let awaitingDistrict = false;
@@ -898,6 +905,7 @@ function withEachDistrict(name, listDistricts, handler) {
   if (typeof handler !== "function") throw new Error("withEachDistrict needs the handler it wraps.");
   const list = typeof listDistricts === "function" ? listDistricts : currentDistrictOnly;
   return async function eachDistrictHandler(event, ...rest) {
+    if (holdIsOn() && await jobIsHeld(name)) return undefined;
     const listed = await Promise.resolve().then(() => list()).catch((error) => {
       logger.error(`${name}: the list of districts could not be read; nothing was done.`, { name, message: String(error?.message ?? error).slice(0, 300) });
       throw error;

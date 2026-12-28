@@ -14,6 +14,7 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { countRun } = require("./lib/scheduledRunRecord");
+const { maintenanceStatusFor } = require("./lib/maintenance");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const liveSpotlight = require("./lib/liveSpotlight");
 const studentSessionSummary = require("./lib/studentSessionSummary");
@@ -40,6 +41,13 @@ exports.platformBuildInfo = onCall({ maxInstances: 2 }, withCallerDistrict("plat
   treeClean: deployProvenance.treeClean,
   writtenAt: deployProvenance.writtenAt,
 })));
+
+// IS MATHMASTER CLOSED FOR MAINTENANCE (lib/maintenance.js). What the closed
+// screen asks before it goes away: where things stand, the server's own time
+// (a device's clock can be wrong), and whether this caller is let in. It reads
+// the flag through the hold's short cache and writes nothing; the answer says
+// nothing about anybody but the caller. With the switch off it says "open".
+exports.maintenanceStatus = onCall({ maxInstances: 5 }, withCallerDistrict("maintenanceStatus", (request) => maintenanceStatusFor(request)));
 
 // CRASH COUNTS THE OWNER CAN SEE (lib/platformHealth.js, shared/crashReport.mjs).
 // Off unless the root administrator turns it on. A device sends counts in

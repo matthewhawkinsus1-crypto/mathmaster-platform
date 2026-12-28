@@ -12,6 +12,7 @@ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestor
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
 const { countRun } = require("./lib/scheduledRunRecord");
+const { refuseStartBeforeClosing } = require("./lib/maintenance");
 const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { listingDistrictFor } = require("./lib/districtReads");
 const { classDocsOf } = require("./lib/oneKnownDistrict");
@@ -274,6 +275,8 @@ exports.startSecureExamSession = onCall(withCallerDistrict("startSecureExamSessi
     }
     throw error;
   }
+  // Not begun, and MathMaster closes in a few minutes: its clock would run on while closed (lib/maintenance.js; off: nothing).
+  if (entrySession.status === "not_started") await refuseStartBeforeClosing("a Test");
   const timeMultiplier = entrySession.status === "not_started" ? await secureExamTimeMultiplier(db, studentId) : 1;
   const districtStamp = await districtStampFor(request.auth);
   const session = await db.runTransaction(async (transaction) => {

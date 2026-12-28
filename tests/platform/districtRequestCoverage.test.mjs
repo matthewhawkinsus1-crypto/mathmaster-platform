@@ -33,8 +33,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 export const WRAPPED = Object.freeze([
   // functions/parentNoticeFunctions.js: the seven TEAMS email callables.
   'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault', 'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
-  // functions/platformFunctions.js: four callables, the presence trigger, four scheduled jobs.
-  'managePlatformHealthReporting', 'platformBuildInfo', 'reportClientCrashes', 'setStudentDataCaptureSwitch',
+  // functions/platformFunctions.js: five callables, the presence trigger, four scheduled jobs.
+  'managePlatformHealthReporting', 'maintenanceStatus', 'platformBuildInfo', 'reportClientCrashes', 'setStudentDataCaptureSwitch',
   'archiveStudentPresenceSession',
   'deleteExpiredStudentSpotlightFrames', 'expireStaleStudentPresence', 'prunePlatformHealth', 'reduceStudentAnswerHistory',
   // functions/entry.js: three callables and the answer-key shadow trigger.
@@ -192,7 +192,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 256, wrapped: 256 },
+    callable: { functions: 257, wrapped: 257 },
     event: { functions: 11, wrapped: 10 },
     schedule: { functions: 17, wrapped: 17 },
     https: { functions: 3, wrapped: 1 },
