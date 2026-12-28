@@ -276,7 +276,7 @@ Every page is loaded again first.
 
 (The first now, the other two after the hour.) `Nothing differs.` each time; no refusal and no error with words. A line with `sharedSettingsFallback` is no error: it names a setting nobody has ever saved.
 
-**The way back:** on a new yes, a release of `<SMALL_COMMIT>`, **functions and website together,** through the integrator. Nothing is lost: every save went to both places. **Never put back a website older than the first settings release while the functions read the copies:** it would save where the server no longer looks, and no test can see that.
+**The way back:** on a new yes, a release of `<SMALL_COMMIT>`, **functions and website together,** through the integrator. Nothing is lost: every save went to both places. **Once a second district has a record, even the made-up one, this release stays on.** Without it the server would write that district's family messages, Teams notices and discipline form status over yours, and show it yours. **Never put back a website older than the first settings release while the functions read the copies:** it would save where the server no longer looks, and no test can see that.
 
 ## When may the next step (the record of the demo district) start?
 
