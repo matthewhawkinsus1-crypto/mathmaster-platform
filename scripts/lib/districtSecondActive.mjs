@@ -2,7 +2,7 @@
 // the lead's ruling: close it where it starts).
 //
 // While the rules' district flag (platformFlags/districtTenancy, `enforced`:
-// firestore.rules.district-draft districtEnforced()) is absent or anything but
+// firestore.rules districtEnforced()) is absent or anything but
 // true, the browser rules let a teacher of one district create a roster row
 // naming another district's class and that class's teacher. A second district
 // must therefore not exist while the flag is off. "Exist" is an ACTIVE record:

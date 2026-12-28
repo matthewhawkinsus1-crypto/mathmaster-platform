@@ -13,7 +13,7 @@
 - the break plan, its rehearsal findings (KG13 to KG16) and its corrections;
 - the roster import design;
 - the demo school: `docs/plans/2026-12-12-demo-school.md`, `scripts/demo-school.mjs` and `tests/browser/teacherWorkflow/demoSchool*.js`;
-- the Live Challenge functions and the `liveChallenge*` statements of `firestore.rules.district-draft`.
+- the Live Challenge functions and the `liveChallenge*` statements of `firestore.rules` (the district draft until the rules promotion).
 
 `docs/plans/2026-12-13-owner-tied-lists.md` is not on the spine.
 
@@ -138,7 +138,7 @@ Every Live Challenge callable is wrapped in `withCallerDistrict`. Live Challenge
 
 **What works per district under the break plan's switches:**
 - **Rooms:** the room, its private record, the active pointer and the invites carry the host's district (`liveChallengeFunctions.js:1025-1027`, `1090`, `1154`, `1187`).
-- **Joining:** there is no global join code. A student joins by room id plus a per-student invite that only the host's launch writes. Under the enforced draft rules, a student reads only rooms and invites of their own district (`firestore.rules.district-draft:1763-1864`).
+- **Joining:** there is no global join code. A student joins by room id plus a per-student invite that only the host's launch writes. Under the two-district rules with the flag on, a student reads only rooms and invites of their own district (the `liveChallengeRooms` block of `firestore.rules`).
 - **Class memory and reports:** stamped from the request's district when a callable writes them (`:2312-2317`, `:2356-2360`). Reads are limited to the caller's district by the draft rules only (`:1884-1900`).
 
 **What does not work, the gaps:**

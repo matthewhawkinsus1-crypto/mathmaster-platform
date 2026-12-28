@@ -176,7 +176,9 @@ test('a question is short, about one question of one assignment, and has exactly
   const block = region(rulesSource, 'match /askTeacherQuestions/{questionId} {', 'allow delete: if false;', 'the question rules');
   const studentEdit = new Set(listIn(region(block, '(ownsStudent(resource.data.studentId)', 'request.time)', 'the student edit')).filter((key) => key !== 'open'));
   Object.keys(buildQuestionEdit({ text: 'Better wording', timestamp: 'TS' })).forEach((key) => assert.ok(studentEdit.has(key), `the student edit writes ${key}`));
-  const answerRule = region(block, '(teacherQuestionTeacher()', 'request.time);', 'the teacher answer');
+  // The teacher's branch ends at its own last condition, whatever follows the statement (since the rules promotion,
+  // the whole update is also district-checked: `... && (recordInCallerDistrict());`).
+  const answerRule = region(block, '(teacherQuestionTeacher()', 'request.resource.data.updatedAt == request.time)', 'the teacher answer');
   const answerKeys = new Set(listIn(region(answerRule, '.hasOnly([', '])', 'answer keys')));
   const answer = buildTeacherAnswer({ answer: `  ${'y'.repeat(ANSWER_TEXT_MAX + 5)}`, teacherEmail: 'teacher@school.org', timestamp: 'TS' });
   Object.keys(answer).forEach((key) => assert.ok(answerKeys.has(key), `the answer writes ${key}`));

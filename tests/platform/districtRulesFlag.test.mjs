@@ -10,7 +10,7 @@
 // a write that answers an error is settled by reading again. With more than
 // one district record, a READY report for each district with a record.
 // tests/rules/districtRulesFlagTool.test.mjs runs the real tool against the
-// emulator and the draft rules.
+// emulator and the two-district rules (firestore.rules).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,7 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import {
-  ENABLE_NEEDS_LINES, RULES_FLAG_PATH, RULES_FLAG_RECEIPT_FILE, RULES_FLAG_RECEIPT_TEXT_FILE, RULES_FLAG_SET_NOTE, RulesFlagRefused, WrittenDespiteAnError,
+  ENABLE_NEEDS_LINES, RULES_FLAG_PATH, RULES_FLAG_RECEIPT_FILE, RULES_FLAG_RECEIPT_TEXT_FILE, RULES_FLAG_SET_NOTE, RulesFlagRefused, SHARED_SETTINGS_DISTRICT_FIELD, WrittenDespiteAnError,
   accountsText, applyFlagPlan, districtStatuses, dryRunReadinessLine, planEnable, planTurnBack, readFlag, readinessReasons, readinessReasonsForAll,
 } from '../../scripts/lib/districtRulesFlag.mjs';
 import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH as READINESS_FLAG_PATH } from '../../scripts/lib/districtReadiness.mjs';
@@ -26,6 +26,8 @@ import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH as READINESS_FLAG_PAT
 const PROJECT = 'demo-flag';
 const DISTRICT = 'district-a';
 const RECORDS = [DISTRICT];
+/** What turning it on writes: the switch, and the one district the shared settings documents belong to. */
+const ON = Object.freeze({ enforced: true, sharedSettingsDistrict: DISTRICT });
 const ONE = { records: RECORDS, leftovers: [] };
 const NOW = new Date('2027-01-12T15:00:00.000Z');
 
@@ -113,9 +115,9 @@ test('the lines step 6 names, and the document the rules read', () => {
   assert.equal(RULES_FLAG_RECEIPT_FILE, 'rules-flag-receipt.json');
   assert.equal(RULES_FLAG_RECEIPT_TEXT_FILE, 'rules-flag-receipt.md');
   assert.equal(READINESS_FLAG_PATH, RULES_FLAG_PATH, 'the readiness report reads the same document');
-  const rules = fs.readFileSync(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
+  const rules = fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
   assert.match(rules, /let flag = \/databases\/\$\(database\)\/documents\/platformFlags\/districtTenancy;\s*return exists\(flag\) && get\(flag\)\.data\.get\('enforced', false\) == true;/,
-    'the draft rules enforce only on `enforced` exactly true, the field this writes');
+    'the rules enforce only on `enforced` exactly true, the field this writes');
 });
 
 // ADDING A FEATURE MUST NOT INVALIDATE A STORED RECORD (AGENTS.md, "District records"): a record that does not
@@ -127,7 +129,7 @@ test('a record that does not store a feature: line 1 carries the note as its inf
   assert.deepEqual(readinessReasons({ report: noted(), project: PROJECT, district: DISTRICT, now: NOW }), []);
   const plan = planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [noted()], districtRecords: ONE, now: NOW });
   assert.deepEqual(plan.reasons, []);
-  assert.deepEqual(plan.after, { exists: true, data: { enforced: true } });
+  assert.deepEqual(plan.after, { exists: true, data: ON });
   assert.equal(plan.fingerprint, planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [report()], districtRecords: ONE, now: NOW }).fingerprint, 'the note changes nothing the plan writes');
   // The dry run's line for each district shows its note.
   const [status] = districtStatuses({ reports: [noted()], districts: [DISTRICT] });
@@ -168,16 +170,34 @@ test('the readiness report: accepted only for this project and district, under 3
 test('the plans: on keeps every field and sets enforced; already on, or a value a receipt cannot hold, is refused', () => {
   const on = planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [report()], districtRecords: ONE, now: NOW });
   assert.deepEqual(on.reasons, []);
-  assert.deepEqual(on.after, { exists: true, data: { enforced: true } });
+  assert.deepEqual(on.after, { exists: true, data: ON });
   assert.match(on.fingerprint, /^[0-9a-f]{16}$/);
   const existing = { exists: true, data: { enforced: false, note: 'x' }, updateTime: '100.000000001' };
   const onExisting = planEnable({ project: PROJECT, district: DISTRICT, found: existing, reports: [report()], districtRecords: ONE, now: NOW });
-  assert.deepEqual(onExisting.after.data, { enforced: true, note: 'x' });
+  assert.deepEqual(onExisting.after.data, { ...ON, note: 'x' });
   const later = planEnable({ project: PROJECT, district: DISTRICT, found: { ...existing, updateTime: '100.000000002' }, reports: [report()], districtRecords: ONE, now: NOW });
   assert.notEqual(later.fingerprint, onExisting.fingerprint, 'the update time is in the fingerprint: a nanosecond later is another plan');
   assert.match(planEnable({ project: PROJECT, district: DISTRICT, found: { ...existing, data: { enforced: true } }, reports: [report()], districtRecords: ONE, now: NOW }).reasons.join(' '), /already true/);
   assert.match(planEnable({ project: PROJECT, district: DISTRICT, found: { ...existing, data: { enforced: false, at: new Date() } }, reports: [report()], districtRecords: ONE, now: NOW }).reasons.join(' '), /cannot give back exactly/);
   assert.equal(planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [report({ project: 'x' })], districtRecords: ONE, now: NOW }).fingerprint, null);
+});
+
+test('whose the shared settings documents are: the only district there is; with more, the one typed out, a district with a record', () => {
+  const B = 'district-b';
+  const plan = (districtRecords, reports, sharedSettingsDistrict) => planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports, districtRecords, sharedSettingsDistrict, now: NOW });
+  const both = { records: [DISTRICT, B], leftovers: [] };
+  assert.equal(SHARED_SETTINGS_DISTRICT_FIELD, 'sharedSettingsDistrict');
+  const rules = fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
+  assert.ok(rules.includes(`isCallerDistrict(get(flag).data.get('${SHARED_SETTINGS_DISTRICT_FIELD}', ''))`), 'the rules read the field this writes');
+  assert.deepEqual(plan(ONE, [report()]).after.data, ON, 'one district: its own');
+  assert.match(plan(ONE, [report()], B).reasons.join(' '), /cannot belong to "district-b": it is not a district with a record \(district-a\)/);
+  const two = [report(), otherReport()];
+  const unnamed = plan(both, two);
+  assert.match(unnamed.reasons.join(' '), /say which one the shared settings documents .* belong to/);
+  assert.equal(unnamed.fingerprint, null, 'nothing can be written without it');
+  assert.deepEqual(plan(both, two, DISTRICT).after.data, ON);
+  assert.deepEqual(plan(both, two, B).after.data, { enforced: true, sharedSettingsDistrict: B });
+  assert.notEqual(plan(both, two, B).fingerprint, plan(both, two, DISTRICT).fingerprint, 'the district named is in the fingerprint');
 });
 
 test('turning on, from absent: create, with no other write; the receipt is "pending" before it and records the write\'s time after', async () => {
@@ -187,7 +207,7 @@ test('turning on, from absent: create, with no other write; the receipt is "pend
   const written = await applyFlagPlan({
     db, values, action: 'enable', project: PROJECT, district: DISTRICT, reports: [report()], operator: 'O', outDir: db.outDir, confirmWrites: true, fingerprint: plan.fingerprint, now: () => NOW,
   });
-  assert.deepEqual(state.writes, [{ name: 'create', args: [{ enforced: true }] }]);
+  assert.deepEqual(state.writes, [{ name: 'create', args: [ON] }]);
   assert.deepEqual(state.receiptAtWrite, ['pending'], 'the receipt exists before the write');
   assert.equal(written.status, 'written');
   assert.equal(written.after.updateTime, '2001.000000005');
@@ -213,8 +233,8 @@ test('turning on, from a document: an update of every field, with the update tim
   assert.equal(name, 'update');
   const precondition = args.at(-1);
   assert.deepEqual(precondition, { lastUpdateTime: new Timestamp(100, 7) }, 'the update time it read, to the nanosecond');
-  assert.deepEqual(args.slice(0, -1).map((value) => (value instanceof FieldPath ? value.segments : value)), [['enforced'], true, ['note'], 'x']);
-  assert.deepEqual(state.data, { enforced: true, note: 'x' });
+  assert.deepEqual(args.slice(0, -1).map((value) => (value instanceof FieldPath ? value.segments : value)), [['enforced'], true, ['note'], 'x', ['sharedSettingsDistrict'], DISTRICT]);
+  assert.deepEqual(state.data, { ...ON, note: 'x' });
 });
 
 test('turning back: delete with the enable\'s update time when it was absent; every field back, and the extra ones deleted, when it was not', async () => {
@@ -224,7 +244,7 @@ test('turning back: delete with the enable\'s update time when it was absent; ev
   const receipt = await applyFlagPlan({
     db: one.db, values, action: 'enable', project: PROJECT, district: DISTRICT, reports: [report()], operator: 'O', outDir: one.db.outDir, confirmWrites: true, fingerprint: enablePlan.fingerprint, now: () => NOW,
   });
-  const found = { exists: true, data: { enforced: true }, updateTime: receipt.after.updateTime };
+  const found = { exists: true, data: ON, updateTime: receipt.after.updateTime };
   const back = planTurnBack({ project: PROJECT, found, receipt });
   assert.deepEqual(back.reasons, []);
   one.db.outDir = outDir();
@@ -277,7 +297,7 @@ test('a write that answers an error is settled by reading again: as before, noth
   assert.ok(refused.error instanceof RulesFlagRefused, String(refused.error));
   assert.match(refused.error.reasons[0], /Nothing was written/);
   assert.equal(refused.receipt.status, 'not-written');
-  const landed = await run({ message: 'DEADLINE_EXCEEDED', lands: (state) => { state.data = { enforced: true }; state.updateTime = new Timestamp(9, 9); } });
+  const landed = await run({ message: 'DEADLINE_EXCEEDED', lands: (state) => { state.data = { ...ON }; state.updateTime = new Timestamp(9, 9); } });
   assert.ok(landed.error instanceof WrittenDespiteAnError, String(landed.error));
   assert.equal(landed.receipt.status, 'written');
   assert.equal(landed.receipt.after.updateTime, '9.000000009', 'the turn-back can work from it');
@@ -401,7 +421,7 @@ test('another district with a record: its record valid whatever its status, line
   assert.deepEqual(reasons([report(), otherReport({ district: 'district-c' })], { records: [DISTRICT], leftovers: ['district-c'] }), leftoverOnly);
   assert.deepEqual(readinessReasonsForAll({ reports: [otherReport({ district: 'district-c' })], project: PROJECT, district: 'district-c', districtRecords: { records: [], leftovers: ['district-c'] }, now: NOW }), leftoverOnly);
 
-  const two = planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [report(), otherReport({ status: 'ended' })], districtRecords: both, now: NOW });
+  const two = planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [report(), otherReport({ status: 'ended' })], districtRecords: both, sharedSettingsDistrict: DISTRICT, now: NOW });
   assert.deepEqual(two.reasons, []);
   assert.deepEqual(two.districts, [DISTRICT, B]);
   const one = planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [report()], districtRecords: ONE, now: NOW });
@@ -431,10 +451,10 @@ test('the records are read again at the write; turned back, it turns on again wi
   const ended = () => otherReport({ status: 'ended', checkedAt: new Date(NOW.getTime() - 60 * 1000).toISOString() });
   const enable = async () => {
     const found = await readFlag(db);
-    const plan = planEnable({ project: PROJECT, district: DISTRICT, found, reports: [report(), ended()], districtRecords: { records: [DISTRICT, B], leftovers: [] }, now: NOW });
+    const plan = planEnable({ project: PROJECT, district: DISTRICT, found, reports: [report(), ended()], districtRecords: { records: [DISTRICT, B], leftovers: [] }, sharedSettingsDistrict: DISTRICT, now: NOW });
     assert.deepEqual(plan.reasons, []);
     db.outDir = outDir();
-    return applyFlagPlan({ db, values, action: 'enable', project: PROJECT, district: DISTRICT, reports: [report(), ended()], operator: 'O', outDir: db.outDir, confirmWrites: true, fingerprint: plan.fingerprint, now: () => NOW });
+    return applyFlagPlan({ db, values, action: 'enable', project: PROJECT, district: DISTRICT, sharedSettingsDistrict: DISTRICT, reports: [report(), ended()], operator: 'O', outDir: db.outDir, confirmWrites: true, fingerprint: plan.fingerprint, now: () => NOW });
   };
   const first = await enable();
   assert.deepEqual(first.readiness, [
@@ -449,6 +469,6 @@ test('the records are read again at the write; turned back, it turns on again wi
   await applyFlagPlan({ db, values, action: 'turn-back', project: PROJECT, receipt: first, operator: 'O', outDir: db.outDir, confirmWrites: true, fingerprint: back.fingerprint, now: () => NOW });
   assert.equal(state.data, null);
   await enable();
-  assert.deepEqual(state.data, { enforced: true }, 'turned on again, B still ended');
+  assert.deepEqual(state.data, ON, 'turned on again, B still ended');
   assert.deepEqual(state.writes.map((write) => write.name), ['create', 'delete', 'create']);
 });

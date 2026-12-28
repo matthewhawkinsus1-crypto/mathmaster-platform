@@ -105,7 +105,14 @@ const BROWSER_DISTRICT_KEY_CELLS = Object.freeze({
   walkthroughSessions: { create: ['teacher', 'rootAdministrator'] },
 });
 
-test('with the switch off the district on the sign-in changes nothing, except where a browser\'s `district` must be the caller\'s own', () => {
+// A district's own copy of the seven documents its screens share is opened by the district on the sign-in alone,
+// whatever the switch says (districtOwnSettings.test.mjs): its people read it, its teachers save it, nobody else does.
+const TEACHERS = ['teacher', 'administrator', 'districtAdministrator', 'rootAdministrator'];
+const OWN_COPY_CELLS = Object.freeze({
+  'districts/settings': { get: ['student', ...TEACHERS], create: TEACHERS, update: TEACHERS, delete: TEACHERS },
+});
+
+test('with the switch off the district on the sign-in changes nothing, except where a browser\'s `district` must be the caller\'s own, or the document is that district\'s own copy', () => {
   // The day the switch is turned on, this is measured by districtIsolationMatrixEnforced.test.mjs instead.
   const disagree = [];
   for (const [path, ops] of Object.entries(measured.collections)) {
@@ -115,7 +122,7 @@ test('with the switch off the district on the sign-in changes nothing, except wh
       }
     }
   }
-  const expected = [...Object.entries(KEY_LIST_CELLS), ...Object.entries(BROWSER_DISTRICT_KEY_CELLS)].flatMap(([path, ops]) => Object.entries(ops)
+  const expected = [...Object.entries(KEY_LIST_CELLS), ...Object.entries(BROWSER_DISTRICT_KEY_CELLS), ...Object.entries(OWN_COPY_CELLS)].flatMap(([path, ops]) => Object.entries(ops)
     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
   // The district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) is let in where today's
   // administrator is, on records of their own district only, whatever the switch says: the one person for whom the
@@ -146,7 +153,7 @@ test('the summary: what a district B person could do to a district A record toda
 // SLICE R ADDS NOTHING IN DISTRICT B (the lead's gate, 2026-12-17). In both tables, every district-B cell of the
 // district administrator (the same sign-in carrying district B, and a different person of district B) equals the
 // existing administrator's cell for cell: the label adds nothing there. And none is more open than the teacher's, who
-// owns district A's records: the open ones (110 today, 70 with the switch on) are the teacher role's reach, which the
+// owns district A's records: the open ones (110 today, 60 with the switch on, 70 before the shared settings documents were closed to district B) are the teacher role's reach, which the
 // enforced rules and the rules lane close, not R's.
 test('slice R adds nothing in district B: the district administrator\'s district-B cells are the administrator\'s, and never beyond the teacher\'s', async () => {
   const RANK = { refused: 0, allowedWithoutTheRecord: 1, allowed: 2 };
@@ -165,5 +172,5 @@ test('slice R adds nothing in district B: the district administrator\'s district
       }
     }
   }
-  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 110, 'districtIsolationMatrix.enforced.expected.json': 70 });
+  assert.deepEqual(open, { 'districtIsolationMatrix.expected.json': 110, 'districtIsolationMatrix.enforced.expected.json': 60 });
 });

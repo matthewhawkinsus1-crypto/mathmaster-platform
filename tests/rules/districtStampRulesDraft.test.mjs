@@ -11,12 +11,12 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 // THE KNOWN GAP OF districtStampRules.test.mjs, TURNED ROUND, ON THE RULES DRAFT.
 //
 // A teacher's save could change a record's `district` where the rules do not
-// list the record's keys. The rules-enforcement draft closes it: with its
-// switch on (platformFlags/districtTenancy.enforced), an update may not change
-// a record's district. For a roster row it is closed whatever the switch says
-// (rosterDistrictUnchanged, in firestore.rules too). The draft is its own file, which nothing deploys
-// (firestore.rules.district-draft; firebase.json names
-// firestore.rules only). A DRAFT FOR REVIEW (docs/plans/2026-12-10-rules-enforcement-draft.md).
+// list the record's keys. The district check closes it: with the switch on
+// (platformFlags/districtTenancy.enforced), an update may not change a
+// record's district. For a roster row it is closed whatever the switch says
+// (rosterDistrictUnchanged). The check was a draft in its own file until the
+// rules promotion moved it into firestore.rules
+// (docs/plans/2026-12-10-rules-enforcement-draft.md).
 //
 // Synthetic identities only. Own projectId: node --test runs rules suites in
 // parallel against the same emulator.
@@ -39,7 +39,7 @@ const membership = { classId: 'class-a', classPeriod: 'Period 1', assignedTeache
 before(async () => {
   env = await initializeTestEnvironment({
     projectId: PROJECT,
-    firestore: { rules: await readFile(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
+    firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
   });
   await env.clearFirestore();
   await seed('classes/class-a', { name: 'Algebra 1', teacherOfRecord: TEACHER_A, status: 'active', [DISTRICT_FIELD]: HERE });
@@ -47,14 +47,14 @@ before(async () => {
 
 after(async () => { await env?.cleanup(); });
 
-test('with the draft\'s district switch off, the roster row keeps its district too (rosterDistrictUnchanged)', async () => {
+test('with the rules\' district switch off, the roster row keeps its district too (rosterDistrictUnchanged)', async () => {
   await seed('grades/STUDENT_GAP_OFF', { ...membership, firstName: 'Gap', lastName: 'Testerling', gradesByAssignment: {}, [DISTRICT_FIELD]: HERE });
   const teacherA = env.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A }).firestore();
   await assertFails(setDoc(doc(teacherA, 'grades/STUDENT_GAP_OFF'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
   assert.equal((await stored('grades/STUDENT_GAP_OFF'))[DISTRICT_FIELD], HERE);
 });
 
-test('the same write with the draft\'s district switch on: refused, the field keeps its district', async () => {
+test('the same write with the rules\' district switch on: refused, the field keeps its district', async () => {
   await seed('grades/STUDENT_GAP_ON', { ...membership, firstName: 'Gap', lastName: 'Testerling', gradesByAssignment: {}, [DISTRICT_FIELD]: HERE });
   await seed('platformFlags/districtTenancy', { enforced: true });
   try {

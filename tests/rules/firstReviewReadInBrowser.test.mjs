@@ -1,8 +1,8 @@
 // A TEACHER'S FIRST REVIEW, as the browser reads and saves it
 // (src/platform/preflight/assignmentQuestionReviewStore.js): the by-id read of a
 // review that does not exist may be refused, and the teacher's own list, which
-// the rules allow, says whether there is one. Against the rules in force and
-// the district draft (switch off, and enforced).
+// the rules allow, says whether there is one. With the
+// district switch absent (today), off, and enforced.
 // The emulator only, made-up project ids, synthetic identities.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import { register } from 'node:module';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 
-const CASES = [['firestore.rules', false], ['firestore.rules.district-draft', false], ['firestore.rules.district-draft', true]];
+const CASES = [['', undefined], [', the district switch off', false], [', enforced', true]];
 
 // THE THREE CALLERS, through the store's own load and save, on the real rules:
 // the review panel's opening (TeacherQuestionReviewPanel.jsx reads the review
@@ -27,18 +27,18 @@ export async function resolve(specifier, context, next) {
 }`)}`);
 globalThis.__reviewClients = [];
 
-for (const [index, [file, enforced]] of CASES.entries()) {
-  test(`${file}${enforced ? ', enforced' : ''}: the review panel opens, the Repair Center opens and the first note saves`, async (t) => {
+for (const [index, [label, enforced]] of CASES.entries()) {
+  test(`firestore.rules${label}: the review panel opens, the Repair Center opens and the first note saves`, async (t) => {
     const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
     const env = await initializeTestEnvironment({
       projectId: `demo-first-review-callers-${index}`,
-      firestore: { rules: await readFile(new URL(`../../${file}`, import.meta.url), 'utf8'), host, port: Number(port) },
+      firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host, port: Number(port) },
     });
     t.after(() => env.cleanup());
     await env.clearFirestore();
     await env.withSecurityRulesDisabled(async (context) => {
       const seed = context.firestore();
-      if (enforced) await setDoc(doc(seed, 'platformFlags/districtTenancy'), { enforced: true });
+      if (enforced !== undefined) await setDoc(doc(seed, 'platformFlags/districtTenancy'), { enforced });
       for (const id of ['a', 'b']) await setDoc(doc(seed, 'assignments', id), { title: `Lesson ${id}`, district: 'tx-desoto' });
       await setDoc(doc(seed, 'assignmentQuestionReviews', 't-1__planted'), { ownerUid: 't-2', assignmentId: 'planted', teacherReviewContext: { flags: [{ note: 'theirs' }] }, district: 'tx-desoto' });
       await setDoc(doc(seed, 'assignmentQuestionReviews', 't-1__elsewhere'), { ownerUid: 't-1', assignmentId: 'elsewhere', teacherReviewContext: { flags: [{ note: 'mine' }] }, district: 'tx-other' });
