@@ -1720,3 +1720,82 @@ Checked on the end tree `29415b99c132`:
 - On the earlier base `bbd2fce5a9fd` the same four ended a full gate clean: 25,549 tests, 0 fail, 4 skipped; lint 750, the base's; emulator suites 38 of 38, 1,870 tests, 0 fail.
 
 Not run: the full platform suite and the 38 emulator suites on this base (only the files the set changes, as asked); lint on this base by me (audit nine ran lint, build and first load on it: 0); anything against a real project; the operator's way back outside the emulator.
+
+
+## An operator's run names one district (one patch on the end of the sets, `2e15628c9e26`)
+
+Base: `2e15628c9e26` (tree `e78a1941175c`), the end of the fifteen patches above on `e0cec7684b19`. Rebuild: `git am --committer-date-is-author-date slice-patches/operator-runs-name-one-district/1-ONE-DISTRICT.patch`. It is for the time before a second district's record is made active, not for now. No switch is turned on by it and no rules file is touched.
+
+| Patch | Commit on that base | Tree | sha256 of the patch |
+|---|---|---|---|
+| `1-ONE-DISTRICT.patch` | `c90ab058a8c13d89bcca9288d8a904c232b0b4e8` | `9b6d95ea78e5bc93ca8a014f24b61a49ae22ce61` | `46fb05295014aa334fa69830423090346399abec8f731d1d528c10ddbfe81d44` |
+
+### What it does
+
+Three operator tools take `--district <id>`: the upward regrade (`scripts/apply-upward-regrade.mjs`), the integrity note migration (`scripts/migrate-integrity-override-notes.mjs`) and the student identity repair (`scripts/student-identity-repair.mjs`). One shared file, `scripts/lib/operatorRunDistrict.mjs`, settles the run's district before a student's record is read:
+
+- While one district is known and none is named, the run is as it is today.
+- Once a second district is known (the program's list together with the records marked active), a run that names none is refused with exit code 2 before any student's record is read.
+- A named district must be one that is known; the id is checked for shape first.
+- In a named run, a row of another district is left as it is and counted; a row that names no district is the run's only when the run's district is the single district the program knows. The check is made again inside each write's transaction, so a row that moved after the plan was made is not written. The identity repair does not read the Google profile of another district's student, and its way back leaves another district's rows alone.
+- The run's audit entry and its report carry the district.
+
+Note: `docs/plans/switch-ledger/notes/operator-runs-name-one-district.md`. The runbook has a new section: `docs/handoffs/STUDENT_IDENTITY_REPAIR_RUNBOOK.md`, "One district at a time".
+
+### What a person in the current district sees change
+
+Nothing. No file under `src/` or `functions/` changes. The one difference in today's operator run with no district named is one more read, of the district records, before the run starts.
+
+### Proved on commit `c90ab058a8c1`
+
+- Build exit 0, 830 files; every file's sha256 is the same as the base's build (0 differing lines). First-load check exit 0 on both. `build:firebase` exit 0.
+- Functions manifest: 287 at the base, 287 here, every definition identical.
+- Lint exit 0. Switch ledger from `e0cec7684b19`: exit 0.
+- `test:platform`: 25,053 tests, 25,050 pass, 0 fail, 3 skipped.
+- `test:rules`: 590, 0 fail.
+- Emulator suites: 45 of 45 exit 0; 2,147 tests counted by the node runner, 0 fail.
+- New tests: `tests/platform/operatorRunDistrict.test.mjs` (7); one more in `tests/platform/upwardRegrade.test.mjs` (11 now), in `tests/integration/integrityNoteMigration.test.mjs` (3 now) and in `tests/integration/studentIdentity/studentIdentityRepair.test.mjs` (5 now).
+
+Mutations, each turning a new test red (14 of 14):
+
+1. The regrade plans another district's attempt.
+2. The regrade's entry is written without the district.
+3. The migration plans every row.
+4. The migration's entry is written without the district.
+5. The identity repair keeps every student.
+6. The identity repair's entry is written without the district.
+7. The identity repair's way back takes every stamped row.
+8. No district named with two known is allowed.
+9. A row naming no district is always the run's.
+10. A district nobody knows is accepted.
+11. A tool does not settle its district before the run.
+12. The identity repair reads every Google profile.
+13. The migration writes a row that moved district after the plan.
+14. The identity repair writes a student who moved district after the plan.
+
+NOT RUN: the browser steps of the journeys workflow on this commit (no file a browser loads differs; the build is byte-identical to the base's); the nightly-only steps; anything against a real project; any of the three tools outside the emulator.
+
+### The operator's steps. Nobody has run these.
+
+The flag, as each tool's help prints it (`scripts/lib/operatorRunDistrict.mjs:24-26`):
+
+```
+  --district <id>   the district the run is for: only its students are planned and written, and the
+                    run's audit entry carries it. Left out, the run is as before while one district
+                    is known; once a second is known it is required.
+```
+
+Each tool's own command lines stand as they are on the base; add `--district <id>` to them. Quoted from the patched files:
+
+- Upward regrade, `scripts/apply-upward-regrade.mjs:6-7` (usage again at `:67`):
+  `node scripts/apply-upward-regrade.mjs --project <id> --from <report.json>...                        # DRY RUN (default)`
+  `node scripts/apply-upward-regrade.mjs --project <id> --from <report.json>... --apply --actor <email>`
+- Note migration, `scripts/migrate-integrity-override-notes.mjs:13-14`:
+  `node scripts/migrate-integrity-override-notes.mjs --project <id>                         # DRY RUN (default)`
+  `node scripts/migrate-integrity-override-notes.mjs --project <id> --execute --actor <email>`
+- Identity repair, `scripts/student-identity-repair.mjs:16-18`:
+  `node scripts/student-identity-repair.mjs --project <id>                 # audit (DRY RUN, the default)`
+  `node scripts/student-identity-repair.mjs --project <id> --execute --actor <email>`
+  `node scripts/student-identity-repair.mjs --project <id> --rollback <runId> --actor <email>`
+
+Order for one district: the dry run with `--district <id>` first; read the report's `district` and the count of rows of another district; then the same line with `--execute --actor <email>` (`--apply --actor <email>` for the regrade). The way back of the identity repair takes the same `--district <id>` as the run it undoes.

@@ -1,4 +1,4 @@
-7a9bfe7e8ed8e8e8dae31c9975d1d2276a64756b0c45733480f687063633cdc8  ./README.md
+cba5100ed0e061f5c773f15b26880e426a8062c8deb489365d62e8a40407d31f  ./README.md
 461860fdd6615a242c22c35f3f41927fe31de275371b76f0fdac56f433ad90e1  ./assignment-read-scope/COUNT-READ-SCOPE-STUDENTS.patch
 1a27f6b8c6a477b8a343d10b3df395261fa7c97968fa7b0981fccdd46249c4dc  ./assignment-read-scope/READ-ASSIGNMENT-READ-SCOPE.patch
 a500bff95e4201d15c820127572cf6baba519c1b693d3a371d23d8a9ea49ab9a  ./assignment-read-scope/REAL-RULES-BROWSER-HARNESS.patch
@@ -167,3 +167,4 @@ abaa2ded2bfc99f5233df9f6327399ead12f8c4838d4740bb6f6e923169cd9ff  ./stepped-save
 697daf0ea04b3cc85c004d9825def5c2d997b275428c8e0d21918f65589a18a9  ./r7-t/1-R7-T.patch
 150963167bdffbbdad60676a55a64ee4fef0f32a104075cd258cb729d2d87dd9  ./stepped-save-on-r4/stepped-save-7.patch
 3f759d13d4390d1dcf48165b4abf1ccf9013b2f37ec259cb1b7882f2afdd556b  ./harness-request/0-HARNESS.patch
+46fb05295014aa334fa69830423090346399abec8f731d1d528c10ddbfe81d44  ./operator-runs-name-one-district/1-ONE-DISTRICT.patch

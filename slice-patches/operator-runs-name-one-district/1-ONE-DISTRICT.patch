@@ -1,0 +1,1075 @@
+From c90ab058a8c13d89bcca9288d8a904c232b0b4e8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 21:36:25 +0000
+Subject: [PATCH] An operator's run names one district: --district on the three
+ tools that write one entry for a run
+
+The upward re-grade, the integrity-note migration and the student identity
+repair each make one pass over the whole project and write one adminAuditLog
+entry for it. With --district <id> a run counts, plans and writes only that
+district's students, and its entry carries the district. Left out, a run is as
+before while one district is known, and is refused before any student's record
+is read once a second is known.
+
+No switch is turned on; nothing under src/ or functions/ changes.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../STUDENT_IDENTITY_REPAIR_RUNBOOK.md        |   9 ++
+ .../notes/operator-runs-name-one-district.md  |  52 ++++++++
+ scripts/apply-upward-regrade.mjs              |  38 +++++-
+ scripts/lib/operatorRunDistrict.mjs           |  75 +++++++++++
+ scripts/migrate-integrity-override-notes.mjs  |  33 ++++-
+ scripts/student-identity-repair.mjs           |  98 ++++++++++----
+ .../integrityNoteMigration.test.mjs           |  55 ++++++++
+ .../studentIdentityRepair.test.mjs            |  66 +++++++++
+ tests/platform/operatorRunDistrict.test.mjs   | 126 ++++++++++++++++++
+ tests/platform/upwardRegrade.test.mjs         |  59 +++++++-
+ 10 files changed, 573 insertions(+), 38 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/operator-runs-name-one-district.md
+ create mode 100644 scripts/lib/operatorRunDistrict.mjs
+ create mode 100644 tests/platform/operatorRunDistrict.test.mjs
+
+diff --git a/docs/handoffs/STUDENT_IDENTITY_REPAIR_RUNBOOK.md b/docs/handoffs/STUDENT_IDENTITY_REPAIR_RUNBOOK.md
+index 1d5ba5559..e31219447 100644
+--- a/docs/handoffs/STUDENT_IDENTITY_REPAIR_RUNBOOK.md
++++ b/docs/handoffs/STUDENT_IDENTITY_REPAIR_RUNBOOK.md
+@@ -144,6 +144,15 @@ with counts only.
+   also require `--actor <email>`, and ask you to type the project id unless you
+   pass `--yes`.
+ 
++## One district at a time (`--district <id>`)
++
++Add `--district <id>` to any of the commands below to make the run that district's: only its students are
++counted, planned, written or rolled back, no Google profile of another district's student is read, and the run's
++`adminAuditLog` entry carries the district. While MathMaster knows one district the option can be left out and the
++run is as it always was. Once a second district is known (its record marked active) the option is required, for
++the dry run too, and a run without it stops before any student's record is read. Use the same `--district` for the
++dry run, the execute and any rollback of that run.
++
+ ## Step 1: dry run (always first)
+ 
+ ```bash
+diff --git a/docs/plans/switch-ledger/notes/operator-runs-name-one-district.md b/docs/plans/switch-ledger/notes/operator-runs-name-one-district.md
+new file mode 100644
+index 000000000..a2687232a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/operator-runs-name-one-district.md
+@@ -0,0 +1,52 @@
++# An operator's run names one district
++
++Three operator tools make one pass over the whole project and write one `adminAuditLog` entry for the run:
++
++- `scripts/apply-upward-regrade.mjs` (entry `regrade_upward_d8`)
++- `scripts/migrate-integrity-override-notes.mjs` (entry `integrity_override_notes_migration`)
++- `scripts/student-identity-repair.mjs` (entries `student_identity_backfill` and `student_identity_backfill_rollback`)
++
++With one district that pass is that district's. With two it would cross them, and its entry would belong to
++neither. Each tool now takes `--district <id>` (`scripts/lib/operatorRunDistrict.mjs`).
++
++## What `--district <id>` does
++
++- Only that district's students' roster rows (`grades/{id}`) are counted, planned and written. A row of another
++  district is left as it is and counted (`another-district`, `gradeDocsOfAnotherDistrict`,
++  `studentsOfAnotherDistrict`).
++- The run's own `adminAuditLog` entry carries `district`.
++- The district must be one MathMaster knows: the program's own list, or a record marked active and valid. Else the
++  run is refused before any student's record is read.
++- A row whose district changes between the plan and the write is left as it is.
++- In the identity repair, what is on file for another district's students (a creation audit, a Classroom roster
++  link, an alias, a directory link, a credential) is left out of the plan, and no Google profile of theirs is read.
++  A rollback for a district undoes a run only on that district's students.
++
++## Left out
++
++- While one district is known, a run is exactly as before: every row, no `district` on the report or the entry, no
++  new count. The one new read is the district records, once, before the run.
++- Once a second district is known, a run that names none is refused before any student's record is read, dry runs
++  included. "Known" is the server's own rule (`functions/lib/oneKnownDistrict.js` `onlyKnownDistrict`): the
++  program's list, and every record marked active, valid or not.
++- If the district records cannot be read, the run is refused: a second district is not ruled out.
++
++## A row that names no district
++
++While one district is known it is that district's, as the server takes it. Once a second is known it is nobody's:
++a run for a district leaves it alone and counts it with the other district's. Readiness line 3 counts such rows.
++
++## Not changed
++
++- `scripts/restore-question-repair-copies.mjs`: its run is one lesson's, and its entry already carries that
++  lesson's district.
++- `scripts/pay-late-pass-bonus.mjs` already takes `--district`; its rule for when it is required is its own
++  (`claimRequired`).
++- No switch is turned on, nothing under `src/` or `functions/` changes, and nothing is deployed.
++
++## Tests
++
++`tests/platform/operatorRunDistrict.test.mjs` (the rule, and each tool's argument),
++`tests/platform/upwardRegrade.test.mjs` (the re-grade's run),
++`tests/integration/integrityNoteMigration.test.mjs` and
++`tests/integration/studentIdentity/studentIdentityRepair.test.mjs` (the other two, on the Firestore emulator).
+diff --git a/scripts/apply-upward-regrade.mjs b/scripts/apply-upward-regrade.mjs
+index 52078defd..048e12ea5 100644
+--- a/scripts/apply-upward-regrade.mjs
++++ b/scripts/apply-upward-regrade.mjs
+@@ -26,7 +26,10 @@
+  *   - each attempt is one transaction that reads and plans again, so a teacher
+  *     acting meanwhile is never overwritten;
+  *   - each raise writes a gradeOverrideAudits record beside the grade, and
+- *     the run one adminAuditLog entry naming --actor.
++ *     the run one adminAuditLog entry naming --actor;
++ *   - --district <id> makes the run that district's: an attempt of a student of another is left and counted,
++ *     and the run's entry carries it. Once a second district is known it is required
++ *     (scripts/lib/operatorRunDistrict.mjs).
+  *
+  * GOOGLE CLASSROOM. Nothing here calls it. The override and the
+  * classroomReleaseSignals entry wake syncGradeToClassroom, the platform's own
+@@ -44,6 +47,7 @@ import path from 'node:path';
+ import readline from 'node:readline/promises';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ import { SKIP, candidatesFromReports, planUpwardRegrade, upwardRegradeWrites } from './lib/upwardRegrade.mjs';
++import { DISTRICT_USAGE, isOfRun, runEntryDistrict, settleRunDistrict, typedRunDistrict } from './lib/operatorRunDistrict.mjs';
+ import { responseInspectionEvidenceDocumentId } from '../functions/shared/responseInspector.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+@@ -55,6 +59,8 @@ export const RUN_AUDIT_ACTION = 'regrade_upward_d8';
+ export const REPORT_DIR = 'release-reports';
+ export const UNREADABLE = 'unreadable';
+ export const OUTCOMES = Object.freeze(['raise', ...Object.values(SKIP), UNREADABLE]);
++/** In a run for one district: the student's roster row is not that district's. Left as it is. */
++export const ANOTHER_DISTRICT = 'another-district';
+ 
+ const USAGE = `Re-grade upward only (decision D8): raise the classroom answers a read-only re-grade report listed.
+ 
+@@ -68,11 +74,12 @@ With no --apply this is a DRY RUN: it reads and plans, and writes nothing.
+                     (repeatable; at least one)
+   --apply           write the plan (asks you to type the project id)
+   --actor <email>   who is running it; recorded in the audit (required with --apply)
++${DISTRICT_USAGE}
+   --yes             skip the typed project id; refused unless FIRESTORE_EMULATOR_HOST is set
+   --report <path>   where the JSON outcome goes (default ${REPORT_DIR}/, gitignored)
+   --help            this text`;
+ 
+-const VALUE_FLAGS = new Set(['project', 'from', 'actor', 'report']);
++const VALUE_FLAGS = new Set(['project', 'from', 'actor', 'report', 'district']);
+ const BOOLEAN_FLAGS = new Set(['apply', 'yes', 'help']);
+ 
+ export const parseApplyArgs = (argv, env = process.env) => {
+@@ -107,6 +114,7 @@ export const parseApplyArgs = (argv, env = process.env) => {
+     from: options.from,
+     mode: options.apply ? 'apply' : 'dry-run',
+     actor: options.actor || null,
++    district: options.district === undefined ? null : typedRunDistrict(options.district),
+     yes: Boolean(options.yes),
+     reportPath: options.report || null,
+   };
+@@ -155,21 +163,27 @@ export const runUpwardRegrade = async ({
+   actor = null,
+   now = () => new Date().toISOString(),
+   runId = null,
++  run = null,
+ } = {}) => {
+   if (!['dry-run', 'apply'].includes(mode)) throw new Error(`Unknown mode "${mode}".`);
+   const startedAt = now();
+   const id = runId || `regrade-upward-${startedAt.replace(/[:.]/g, '-')}`;
+-  const byOutcome = Object.fromEntries(OUTCOMES.map((outcome) => [outcome, 0]));
++  // `run`: the district the run is for (settleRunDistrict), or none for a run as before.
++  const byOutcome = Object.fromEntries([...OUTCOMES, ...(run?.district ? [ANOTHER_DISTRICT] : [])].map((outcome) => [outcome, 0]));
++  const planOf = (candidate, snapshots) => (snapshots[0]?.exists && !isOfRun(run, snapshots[0])
++    ? { ...candidate, outcome: ANOTHER_DISTRICT }
++    : planFrom(candidate, snapshots));
+   const planned = [];
+   for (const candidate of candidates) {
+     const { gradeRef, assignmentRef, evidenceRef } = refsFor(db, candidate);
+     // eslint-disable-next-line no-await-in-loop
+-    const plan = planFrom(candidate, await db.getAll(gradeRef, assignmentRef, evidenceRef));
++    const plan = planOf(candidate, await db.getAll(gradeRef, assignmentRef, evidenceRef));
+     byOutcome[plan.outcome] = (byOutcome[plan.outcome] || 0) + 1;
+     planned.push(summary(plan));
+   }
+   const report = {
+     tool: TOOL, version: VERSION, mode, runId: id, startedAt,
++    ...(run?.district ? { district: run.district } : {}),
+     counts: { candidates: candidates.length, byOutcome },
+     attempts: planned,
+     execution: null,
+@@ -187,7 +201,7 @@ export const runUpwardRegrade = async ({
+     // eslint-disable-next-line no-await-in-loop
+     const outcome = await db.runTransaction(async (transaction) => {
+       const snapshots = await transaction.getAll(gradeRef, assignmentRef, evidenceRef);
+-      const plan = planFrom(candidate, snapshots);
++      const plan = planOf(candidate, snapshots);
+       if (plan.outcome !== 'raise') return { outcome: plan.outcome };
+       const gradeData = snapshots[0].data() || {};
+       const assignment = snapshots[1].data() || {};
+@@ -218,6 +232,7 @@ export const runUpwardRegrade = async ({
+   }
+   report.execution = execution;
+   await db.collection('adminAuditLog').add({
++    ...runEntryDistrict(run),
+     action: RUN_AUDIT_ACTION,
+     actorEmail: actor,
+     at: now(),
+@@ -313,9 +328,20 @@ const main = async () => {
+       return typed.trim() === options.project;
+     }
+     : null;
++  const db = app.firestore();
++  let run;
++  try {
++    run = await settleRunDistrict({ named: options.district, db });
++  } catch (error) {
++    console.error(`${TOOL}: ${error.message}`);
++    process.exitCode = 2;
++    await app.delete().catch(() => {});
++    return;
++  }
++  if (run.district) console.log(`  district: ${run.district} (its students only)`);
+   let report;
+   try {
+-    report = await runUpwardRegrade({ db: app.firestore(), FieldPath, candidates, mode: options.mode, confirm, actor: options.actor });
++    report = await runUpwardRegrade({ db, FieldPath, candidates, mode: options.mode, confirm, actor: options.actor, run });
+   } finally {
+     await app.delete().catch(() => {});
+   }
+diff --git a/scripts/lib/operatorRunDistrict.mjs b/scripts/lib/operatorRunDistrict.mjs
+new file mode 100644
+index 000000000..13636ef95
+--- /dev/null
++++ b/scripts/lib/operatorRunDistrict.mjs
+@@ -0,0 +1,75 @@
++/*
++ * THE DISTRICT AN OPERATOR'S RUN IS FOR (--district <id>).
++ *
++ * Three tools make one pass over the whole project and write one adminAuditLog entry for it:
++ * scripts/apply-upward-regrade.mjs, scripts/migrate-integrity-override-notes.mjs and
++ * scripts/student-identity-repair.mjs. With one district that pass is that district's. Once a second is known it
++ * would cross districts, and its entry would belong to neither.
++ *
++ *   --district <id>   the run is for that district: only its students' roster rows (grades/{id}) are planned and
++ *                     written, and the run's entry carries it.
++ *   left out          as before, while one district is known. Once a second is known the run is refused, before
++ *                     any student's record is read.
++ *
++ * "Known" is the server's own rule (functions/lib/oneKnownDistrict.js onlyKnownDistrict): the program's list, and
++ * every record marked active. A roster row that names no district is the one known district's while one is known,
++ * and nobody's after: a run for a district leaves it alone then, and counts it.
++ */
++import { createRequire } from 'node:module';
++import * as tenancy from '../../functions/shared/districtTenancy.mjs';
++
++const { DISTRICT_FIELD, storedDistrictOf } = tenancy;
++const functionsRequire = createRequire(new URL('../../functions/package.json', import.meta.url));
++
++export const DISTRICT_USAGE = `  --district <id>   the district the run is for: only its students are planned and written, and the
++                    run's audit entry carries it. Left out, the run is as before while one district
++                    is known; once a second is known it is required.`;
++
++/** The value typed after --district: an id's shape, or refused before anything is read. */
++export const typedRunDistrict = (value) => {
++  const id = String(value ?? '').trim();
++  if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(id)) throw new Error(`--district ${value} is not a district id (lowercase letters, digits and dashes). Nothing has been read.`);
++  return id;
++};
++
++/** What is known, from `db`: `{ only, known }`. The district records are read once; a failed read throws. */
++export const readKnownDistricts = async (db) => {
++  const { onlyKnownDistrict, programDistrictIds } = functionsRequire('./lib/oneKnownDistrict.js');
++  const records = functionsRequire('./lib/districtRecords.js').districtRecordsFor(db, { ttlMs: 60_000 });
++  const only = await onlyKnownDistrict(tenancy, 'The district records could not be read.', records);
++  const known = [...new Set([...await programDistrictIds(), ...await records.listActiveDistrictIds()])];
++  return { only, known };
++};
++
++/**
++ * Settle the run's district before any student's record is read. Answers `{ district, only }`: `district` is the
++ * one named, or null for a run as before; `only` is the one known district, or null once a second is known.
++ */
++export const settleRunDistrict = async ({ named = null, db, read = readKnownDistricts } = {}) => {
++  let found;
++  try {
++    found = await read(db);
++  } catch (error) {
++    throw new Error(`The district records could not be read (${String(error?.message ?? error).slice(0, 200)}), so the run's district could not be settled. No student's record has been read.`);
++  }
++  const { only = null, known = [] } = found || {};
++  if (named) {
++    if (!known.includes(named)) throw new Error(`--district ${named} is not a district MathMaster knows (its own list, or a record marked active). No student's record has been read.`);
++    return { district: named, only };
++  }
++  if (only) return { district: null, only };
++  throw new Error('--district <id> is required now that more than one district is known: a run for no district would cross them. No student\'s record has been read.');
++};
++
++/** Whether a stored roster row is the run's to plan and write. A run as before: every row. */
++export const isOfRun = (run, stored) => {
++  if (!run?.district) return true;
++  const theirs = storedDistrictOf(stored);
++  return theirs === undefined ? run.only === run.district : theirs === run.district;
++};
++
++/** The district on the run's own audit entry: the one named, or nothing. */
++export const runEntryDistrict = (run) => (run?.district ? { [DISTRICT_FIELD]: run.district } : {});
++
++/** The field to read with a roster row so isOfRun can answer; nothing more for a run as before. */
++export const runReadFields = (run) => (run?.district ? [DISTRICT_FIELD] : []);
+diff --git a/scripts/migrate-integrity-override-notes.mjs b/scripts/migrate-integrity-override-notes.mjs
+index 4a6d9f4c7..48e44f623 100644
+--- a/scripts/migrate-integrity-override-notes.mjs
++++ b/scripts/migrate-integrity-override-notes.mjs
+@@ -38,6 +38,7 @@ import readline from 'node:readline/promises';
+ import { fileURLToPath } from 'node:url';
+ import { currentTeacherList } from '../functions/shared/authorizationContext.mjs';
+ import { DISTRICT_FIELD, storedDistrictOf } from '../functions/shared/districtTenancy.mjs';
++import { DISTRICT_USAGE, isOfRun, runEntryDistrict, runReadFields, settleRunDistrict, typedRunDistrict } from './lib/operatorRunDistrict.mjs';
+ import {
+   INTEGRITY_INCIDENT_COLLECTION,
+   INTEGRITY_OVERRIDE_TEACHER_ONLY_FIELDS,
+@@ -60,12 +61,13 @@ With no mode flag this is a DRY RUN: it reads and reports, and writes nothing.
+   --project <id>    Firebase project (required; there is no default)
+   --execute         write the plan (asks you to type the project id)
+   --actor <email>   who is running it; recorded in adminAuditLog (required with --execute)
++${DISTRICT_USAGE}
+   --yes             skip the typed project-id confirmation
+   --report <path>   write a JSON report (counts; ids only with --list-ids; never notes)
+   --list-ids        add studentId/assignmentId pairs to the report
+   --help            this text`;
+ 
+-const VALUE_FLAGS = new Set(['project', 'actor', 'report']);
++const VALUE_FLAGS = new Set(['project', 'actor', 'report', 'district']);
+ const BOOLEAN_FLAGS = new Set(['execute', 'yes', 'list-ids', 'help']);
+ 
+ export const parseMigrationArgs = (argv) => {
+@@ -94,6 +96,7 @@ export const parseMigrationArgs = (argv) => {
+     project: options.project,
+     mode: options.execute ? 'execute' : 'dry-run',
+     actor: options.actor || null,
++    district: options.district === undefined ? null : typedRunDistrict(options.district),
+     yes: Boolean(options.yes),
+     reportPath: options.report || null,
+     listIds: Boolean(options['list-ids']),
+@@ -198,16 +201,24 @@ export const runIntegrityOverrideNoteMigration = async ({
+   confirm = null,
+   listIds = false,
+   now = () => new Date().toISOString(),
++  run = null,
+ } = {}) => {
+   if (!['dry-run', 'execute'].includes(mode)) throw new Error(`Unknown mode "${mode}".`);
+   const nowIso = now();
+   const counts = emptyCounts();
+   const planned = [];
+   const unresolved = [];
+-  const snapshot = await db.collection(GRADES_COLLECTION).select(...READ_FIELDS).get();
++  // `run`: the district the run is for (scripts/lib/operatorRunDistrict.mjs), or none for a run as before. For a
++  // district, a roster row of another is not planned, and is counted.
++  if (run?.district) counts.gradeDocsOfAnotherDistrict = 0;
++  const snapshot = await db.collection(GRADES_COLLECTION).select(...READ_FIELDS, ...runReadFields(run)).get();
+   counts.gradeDocsScanned = snapshot.size;
+   for (const doc of snapshot.docs) {
+     const gradeData = doc.data() || {};
++    if (!isOfRun(run, gradeData)) {
++      counts.gradeDocsOfAnotherDistrict += 1;
++      continue;
++    }
+     // One malformed document is reported and left untouched; it never stops
+     // the run for every other student.
+     let plan;
+@@ -228,7 +239,7 @@ export const runIntegrityOverrideNoteMigration = async ({
+     plan.unresolved.forEach((entry) => unresolved.push({ studentId: doc.id, ...entry }));
+   }
+ 
+-  const report = { mode, plannedAt: nowIso, counts, execution: null };
++  const report = { mode, ...(run?.district ? { district: run.district } : {}), plannedAt: nowIso, counts, execution: null };
+   if (listIds) report.ids = { planned, unresolved };
+   if (mode !== 'execute' || !planned.length) return report;
+   if (confirm && !(await confirm({ counts }))) {
+@@ -244,6 +255,8 @@ export const runIntegrityOverrideNoteMigration = async ({
+       const [fresh] = await transaction.getAll(gradeRef, { fieldMask: [...READ_FIELDS, DISTRICT_FIELD] });
+       if (!fresh.exists) return 'missing';
+       const gradeData = fresh.data() || {};
++      // Its district changed since the plan: no longer the run's, and left as it is.
++      if (!isOfRun(run, gradeData)) return 'unchanged';
+       const rowDistrict = storedDistrictOf(gradeData);
+       const plan = await planStudent({
+         db, read: (refs) => transaction.getAll(...refs), studentId, gradeData, nowIso,
+@@ -271,6 +284,7 @@ export const runIntegrityOverrideNoteMigration = async ({
+   }
+   report.execution = execution;
+   await db.collection('adminAuditLog').add({
++    ...runEntryDistrict(run),
+     action: MIGRATION_AUDIT_ACTION,
+     actorEmail: actor,
+     at: now(),
+@@ -283,6 +297,7 @@ const printCounts = (report) => {
+   const lines = [`mode: ${report.mode}`];
+   const add = (label, value) => lines.push(`  ${label.padEnd(44)} ${value}`);
+   add('grade docs scanned', report.counts.gradeDocsScanned);
++  if (report.district) add(`  of another district than ${report.district} (left)`, report.counts.gradeDocsOfAnotherDistrict);
+   add('grade docs to change', report.counts.gradeDocsToChange);
+   add('assignments to change', report.counts.assignmentsChanged);
+   add('override entries to strip', report.counts.strippedEntries);
+@@ -344,8 +359,18 @@ const main = async () => {
+     const typed = await askLine(`Type the project id (${options.project}) to write: `);
+     return typed.trim() === options.project;
+   };
++  let run;
++  try {
++    run = await settleRunDistrict({ named: options.district, db });
++  } catch (error) {
++    console.error(`migrate-integrity-override-notes: ${error.message}`);
++    process.exitCode = 2;
++    await app.delete().catch(() => {});
++    return;
++  }
++  if (run.district) console.log(`  district: ${run.district} (its students only)`);
+   const report = await runIntegrityOverrideNoteMigration({
+-    db, FieldPath, mode: options.mode, actor: options.actor, confirm, listIds: options.listIds,
++    db, FieldPath, mode: options.mode, actor: options.actor, confirm, listIds: options.listIds, run,
+   });
+   printCounts(report);
+   if (options.reportPath) writeFileSync(options.reportPath, `${JSON.stringify({ project: options.project, ...report }, null, 2)}\n`);
+diff --git a/scripts/student-identity-repair.mjs b/scripts/student-identity-repair.mjs
+index d7933109e..0f8e49bb0 100644
+--- a/scripts/student-identity-repair.mjs
++++ b/scripts/student-identity-repair.mjs
+@@ -34,6 +34,11 @@
+  * --list-ids (adds studentIds, never names) or --include-names (adds proposed
+  * names: student PII — never commit or share it; identity-reports/ is
+  * gitignored). Runbook: docs/handoffs/STUDENT_IDENTITY_REPAIR_RUNBOOK.md.
++ *
++ * ONE DISTRICT. --district <id> makes the run that district's: only its students' roster rows are counted,
++ * planned, written or rolled back, what is on file for another district's students is left out of the plan, no
++ * Google profile of theirs is read, and the run's adminAuditLog entry carries the district. Once a second
++ * district is known it is required (scripts/lib/operatorRunDistrict.mjs).
+  */
+ 
+ import './lib/operatorLoadGuard.mjs';
+@@ -49,6 +54,7 @@ import {
+   planStudentIdentityRepair,
+   planStudentIdentityRollback,
+ } from '../functions/shared/studentIdentity.mjs';
++import { isOfRun, runEntryDistrict, runReadFields, settleRunDistrict, typedRunDistrict } from './lib/operatorRunDistrict.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+ // firebase-admin and the auth helpers live in functions/ (CommonJS).
+@@ -155,9 +161,9 @@ const readGoogleProfiles = async (auth, directory) => {
+  * Read everything the planner needs, every read projected. No per-student
+  * reads: six collection reads, plus Auth profiles in batches of 100.
+  */
+-export const readIdentityInputs = async ({ db, auth = null }) => {
++export const readIdentityInputs = async ({ db, auth = null, run = null }) => {
+   const [grades, creationAudits, rosterLinks, aliases, directory, credentials] = await Promise.all([
+-    db.collection(GRADES_COLLECTION).select(...STUDENT_READ_FIELDS).get(),
++    db.collection(GRADES_COLLECTION).select(...STUDENT_READ_FIELDS, ...runReadFields(run)).get(),
+     db.collection(authLib.ADMIN_AUDIT_COLLECTION)
+       .where('action', '==', ACCOUNT_CREATED_ACTION)
+       .select('target', 'details')
+@@ -168,18 +174,24 @@ export const readIdentityInputs = async ({ db, auth = null }) => {
+     db.collection(authLib.CREDENTIALS_COLLECTION).select().get(),
+   ]);
+ 
++  // A run for one district: the roster rows of another are not its students, and what is on file for them (an
++  // audit, a roster link, an alias, a directory link, a credential) is left out, so it is neither read into the
++  // plan nor counted as belonging to nobody. What belongs to no roster row at all stays, as before.
++  const theirs = new Set(grades.docs.filter((entry) => !isOfRun(run, entry.data() || {})).map((entry) => entry.id));
++  const theirKeys = new Set([...theirs].map((studentId) => safeStudentIdKey(studentId)));
++  const ours = (studentId) => !theirs.has(String(studentId ?? ''));
+   const directoryEntries = directory.docs.map((entry) => ({
+     email: entry.id,
+     studentId: entry.get('studentId') || null,
+     uid: entry.get('uid') || null,
+-  }));
++  })).filter((entry) => ours(entry.studentId));
+   const google = auth
+     ? await readGoogleProfiles(auth, directoryEntries)
+     : { profiles: [], linkedAccounts: null, accountsNotFound: null };
+ 
+   return {
+-    students: grades.docs.map((entry) => ({ studentId: entry.id, data: entry.data() || {} })),
+-    creationAudits: creationAudits.docs.map((entry) => {
++    students: grades.docs.filter((entry) => ours(entry.id)).map((entry) => ({ studentId: entry.id, data: entry.data() || {} })),
++    creationAudits: creationAudits.docs.filter((entry) => ours(entry.get('target'))).map((entry) => {
+       const details = entry.get('details') || {};
+       return {
+         studentId: entry.get('target') || null,
+@@ -188,24 +200,25 @@ export const readIdentityInputs = async ({ db, auth = null }) => {
+         displayName: details.displayName || null,
+       };
+     }),
+-    rosterLinks: rosterLinks.docs.map((entry) => ({
++    rosterLinks: rosterLinks.docs.filter((entry) => ours(entry.get('studentId'))).map((entry) => ({
+       studentId: entry.get('studentId') || null,
+       name: entry.get('name') || null,
+       googleUserId: entry.get('googleUserId') || null,
+       courseId: entry.get('courseId') || null,
+     })),
+     googleProfiles: google.profiles,
+-    aliases: aliases.docs.map((entry) => ({ key: entry.get('key') || entry.id, studentId: entry.get('studentId') || null })),
++    aliases: aliases.docs.filter((entry) => ours(entry.get('studentId'))).map((entry) => ({ key: entry.get('key') || entry.id, studentId: entry.get('studentId') || null })),
+     directory: directoryEntries.map(({ email, studentId }) => ({ email, studentId })),
+-    credentialKeys: credentials.docs.map((entry) => entry.id),
++    credentialKeys: credentials.docs.map((entry) => entry.id).filter((key) => !theirKeys.has(key)),
+     studentIdKey: safeStudentIdKey,
+     sources: {
+-      students: grades.size,
+-      accountCreationAudits: creationAudits.size,
+-      classroomRosterLinks: rosterLinks.size,
+-      aliases: aliases.size,
+-      directoryLinks: directory.size,
+-      credentials: credentials.size,
++      students: grades.size - theirs.size,
++      ...(run?.district ? { studentsOfAnotherDistrict: theirs.size } : {}),
++      accountCreationAudits: creationAudits.docs.filter((entry) => ours(entry.get('target'))).length,
++      classroomRosterLinks: rosterLinks.docs.filter((entry) => ours(entry.get('studentId'))).length,
++      aliases: aliases.docs.filter((entry) => ours(entry.get('studentId'))).length,
++      directoryLinks: directoryEntries.length,
++      credentials: credentials.docs.filter((entry) => !theirKeys.has(entry.id)).length,
+       googleProfiles: auth
+         ? { linkedAccounts: google.linkedAccounts, withDisplayName: google.profiles.length, accountsNotFound: google.accountsNotFound }
+         : 'skipped',
+@@ -238,6 +251,7 @@ export const applyIdentityUpdates = async ({
+   runId,
+   chunkSize = TRANSACTION_CHUNK_SIZE,
+   log = noop,
++  run = null,
+ }) => {
+   const outcome = {
+     attempted: plan.updates.length,
+@@ -254,7 +268,7 @@ export const applyIdentityUpdates = async ({
+     // the attempt that committed is counted.
+     const result = await db.runTransaction(async (transaction) => {
+       const refs = chunk.map((update) => db.collection(GRADES_COLLECTION).doc(update.studentId));
+-      const snapshots = await transaction.getAll(...refs, { fieldMask: [...STUDENT_READ_FIELDS] });
++      const snapshots = await transaction.getAll(...refs, { fieldMask: [...STUDENT_READ_FIELDS, ...runReadFields(run)] });
+       const fresh = planStudentIdentityRepair({
+         ...inputs,
+         students: snapshots
+@@ -269,6 +283,11 @@ export const applyIdentityUpdates = async ({
+           skipped.push({ studentId: planned.studentId, reason: 'deleted' });
+           return;
+         }
++        // Its district changed since the plan: no longer the run's, and left as it is.
++        if (!isOfRun(run, snapshots[index].data() || {})) {
++          skipped.push({ studentId: planned.studentId, reason: 'planChanged' });
++          return;
++        }
+         const current = freshByStudent.get(planned.studentId);
+         if (!current) {
+           skipped.push({ studentId: planned.studentId, reason: 'noLongerNeeded' });
+@@ -319,15 +338,17 @@ export const rollbackIdentityRun = async ({
+   runId,
+   chunkSize = TRANSACTION_CHUNK_SIZE,
+   log = noop,
++  run = null,
+ }) => {
+   const target = String(runId || '').trim();
+   if (!target) throw new Error('rollback needs the runId of the backfill to undo.');
+   const stamped = await db.collection(GRADES_COLLECTION)
+     .where('identityBackfill.runId', '==', target)
+-    .select(...ROLLBACK_READ_FIELDS)
++    .select(...ROLLBACK_READ_FIELDS, ...runReadFields(run))
+     .get();
++  // A rollback for one district undoes that run only on its students; another's stay as they are.
+   const plan = planStudentIdentityRollback({
+-    students: stamped.docs.map((entry) => ({ studentId: entry.id, data: entry.data() || {} })),
++    students: stamped.docs.filter((entry) => isOfRun(run, entry.data() || {})).map((entry) => ({ studentId: entry.id, data: entry.data() || {} })),
+     runId: target,
+   });
+   const outcome = {
+@@ -343,10 +364,10 @@ export const rollbackIdentityRun = async ({
+   for (const [chunkIndex, chunk] of chunks.entries()) {
+     const result = await db.runTransaction(async (transaction) => {
+       const refs = chunk.map((entry) => db.collection(GRADES_COLLECTION).doc(entry.studentId));
+-      const snapshots = await transaction.getAll(...refs, { fieldMask: [...ROLLBACK_READ_FIELDS] });
++      const snapshots = await transaction.getAll(...refs, { fieldMask: [...ROLLBACK_READ_FIELDS, ...runReadFields(run)] });
+       const fresh = new Map(planStudentIdentityRollback({
+         students: snapshots
+-          .filter((snapshot) => snapshot.exists)
++          .filter((snapshot) => snapshot.exists && isOfRun(run, snapshot.data() || {}))
+           .map((snapshot) => ({ studentId: snapshot.id, data: snapshot.data() || {} })),
+         runId: target,
+       }).map((entry) => [entry.studentId, entry]));
+@@ -386,8 +407,9 @@ export const rollbackIdentityRun = async ({
+   return outcome;
+ };
+ 
+-const writeRunAudit = async ({ db, FieldValue, actor, action, target, details }) => {
++const writeRunAudit = async ({ db, FieldValue, actor, action, target, details, run = null }) => {
+   const ref = await db.collection(authLib.ADMIN_AUDIT_COLLECTION).add({
++    ...runEntryDistrict(run),
+     actorUid: null,
+     actorEmail: actor || null,
+     action,
+@@ -422,6 +444,7 @@ export const runStudentIdentityRepair = async ({
+   FieldValue = null,
+   chunkSize = TRANSACTION_CHUNK_SIZE,
+   log = noop,
++  run = null,
+ } = {}) => {
+   if (!db) throw new Error('runStudentIdentityRepair needs a Firestore instance.');
+   if (!['audit', 'execute', 'rollback'].includes(mode)) throw new Error(`Unknown mode "${mode}".`);
+@@ -431,6 +454,7 @@ export const runStudentIdentityRepair = async ({
+     backfillVersion: IDENTITY_BACKFILL_VERSION,
+     mode,
+     dryRun: mode === 'audit',
++    ...(run?.district ? { district: run.district } : {}),
+     runId: null,
+     actor: actor || null,
+     startedAt,
+@@ -447,17 +471,18 @@ export const runStudentIdentityRepair = async ({
+     if (confirm) {
+       const stamped = await db.collection(GRADES_COLLECTION)
+         .where('identityBackfill.runId', '==', target)
+-        .select()
++        .select(...runReadFields(run))
+         .get();
+-      report.rollback = { stampedStudents: stamped.size };
+-      if (!(await confirm({ mode, counts: { stampedStudents: stamped.size } }))) {
++      const stampedStudents = stamped.docs.filter((entry) => isOfRun(run, entry.data() || {})).length;
++      report.rollback = { stampedStudents };
++      if (!(await confirm({ mode, counts: { stampedStudents } }))) {
+         report.aborted = true;
+         report.finishedAt = new Date().toISOString();
+         return report;
+       }
+     }
+     log(`Rolling back ${target}…`);
+-    const outcome = await rollbackIdentityRun({ db, FieldValue: fieldValue, runId: target, chunkSize, log });
++    const outcome = await rollbackIdentityRun({ db, FieldValue: fieldValue, runId: target, chunkSize, log, run });
+     const summary = {
+       stampedStudents: outcome.stampedStudents,
+       rolledBack: outcome.rolledBack,
+@@ -473,6 +498,7 @@ export const runStudentIdentityRepair = async ({
+       action: ROLLBACK_AUDIT_ACTION,
+       target,
+       details: { rolledBack: summary.rolledBack, fieldsRemoved: summary.fieldsRemoved, skipped: summary.skipped },
++      run,
+     });
+     if (includeStudentIds) {
+       report.studentIds = { rolledBack: outcome.rolledBackStudentIds, skipped: outcome.skippedStudents };
+@@ -481,7 +507,7 @@ export const runStudentIdentityRepair = async ({
+     return report;
+   }
+ 
+-  const inputs = await readIdentityInputs({ db, auth });
++  const inputs = await readIdentityInputs({ db, auth, run });
+   const plan = planIdentityRepair(inputs);
+   report.sources = inputs.sources;
+   report.counts = plan.counts;
+@@ -520,7 +546,7 @@ export const runStudentIdentityRepair = async ({
+   }
+   log(`Writing ${plan.updates.length} planned update(s) as ${report.runId}…`);
+   const outcome = await applyIdentityUpdates({
+-    db, FieldValue: fieldValue, inputs, plan, runId: report.runId, chunkSize, log,
++    db, FieldValue: fieldValue, inputs, plan, runId: report.runId, chunkSize, log, run,
+   });
+   report.execution = {
+     attempted: outcome.attempted,
+@@ -536,6 +562,7 @@ export const runStudentIdentityRepair = async ({
+     action: BACKFILL_AUDIT_ACTION,
+     target: report.runId,
+     details: { counts: plan.counts, applied: outcome.applied, skipped: outcome.skipped },
++    run,
+   });
+   if (includeStudentIds) {
+     report.studentIds.applied = outcome.appliedStudentIds;
+@@ -560,6 +587,10 @@ With no mode flag this is a DRY RUN: it reads and reports, and writes nothing.
+   --rollback <runId>      remove exactly what that run filled, where its stamp remains
+   --actor <email>         who is running it; recorded in adminAuditLog
+                           (required with --execute and --rollback)
++  --district <id>         the district the run is for: only its students are counted, planned,
++                          written or rolled back, and the run's audit entry carries it. Left out,
++                          the run is as before while one district is known; once a second is
++                          known it is required.
+   --yes                   skip the typed project-id confirmation
+   --report <path>         report file (default identity-reports/student-identity-<mode>-<time>.json)
+   --list-ids              add studentIds of planned/unresolved/conflicting students to
+@@ -571,7 +602,7 @@ With no mode flag this is a DRY RUN: it reads and reports, and writes nothing.
+ 
+ Standard output is counts only. Runbook: docs/handoffs/STUDENT_IDENTITY_REPAIR_RUNBOOK.md`;
+ 
+-const VALUE_FLAGS = new Set(['project', 'rollback', 'actor', 'report']);
++const VALUE_FLAGS = new Set(['project', 'rollback', 'actor', 'report', 'district']);
+ const BOOLEAN_FLAGS = new Set(['execute', 'yes', 'list-ids', 'include-names', 'skip-google-profiles', 'help']);
+ 
+ export const parseRepairArgs = (argv) => {
+@@ -603,6 +634,7 @@ export const parseRepairArgs = (argv) => {
+     mode,
+     rollbackRunId: options.rollback || null,
+     actor: options.actor || null,
++    district: options.district === undefined ? null : typedRunDistrict(options.district),
+     yes: Boolean(options.yes),
+     reportPath: options.report || null,
+     includeStudentIds: Boolean(options['list-ids']),
+@@ -720,10 +752,22 @@ const main = async () => {
+       return answer.trim() === options.project;
+     };
+ 
++  let run;
++  try {
++    run = await settleRunDistrict({ named: options.district, db });
++  } catch (error) {
++    console.error(`student-identity-repair: ${error.message}`);
++    process.exitCode = 2;
++    await app.delete().catch(() => {});
++    return;
++  }
++  if (run.district) console.log(`  district: ${run.district} (its students only)`);
++
+   let report;
+   try {
+     report = await runStudentIdentityRepair({
+       db,
++      run,
+       auth,
+       mode: options.mode,
+       runId: options.rollbackRunId,
+diff --git a/tests/integration/integrityNoteMigration.test.mjs b/tests/integration/integrityNoteMigration.test.mjs
+index fc59b2c86..856f41aff 100644
+--- a/tests/integration/integrityNoteMigration.test.mjs
++++ b/tests/integration/integrityNoteMigration.test.mjs
+@@ -72,3 +72,58 @@ test('an incident the migration creates carries its student\'s district when the
+   assert.equal(none.kind, 'academicIntegrityIncident');
+   assert.equal('district' in none, false);
+ });
++
++test('a run for one district migrates only its students\' rows, counts the others, and its entry carries the district', async () => {
++  const { migratedIncidentId } = await import(path.join(repo, 'functions/shared/integrityOverridePrivacy.mjs'));
++  const { MIGRATION_AUDIT_ACTION } = await import(path.join(repo, 'scripts/migrate-integrity-override-notes.mjs'));
++  const zero = { active: true, score: 0, reasonCode: 'academicDishonesty', reason: 'Unauthorized assistance / cheating', note: 'A NOTE', source: 'teacher-assignment-zero', participantRole: 'received', actor: ACTOR, at: NOW };
++  const rows = { 'inm-run-second': { district: 'second-isd' }, 'inm-run-here': { district: 'tx-desoto' }, 'inm-run-none': {} };
++  for (const [studentId, label] of Object.entries(rows)) {
++    await db.collection('grades').doc(studentId).set({ ...label, classId: 'inm-class', assignedTeacherEmail: 'teacher@example.test', teacherGradeOverridesByAssignment: { A9: { __assignment: zero } } });
++  }
++  const noteOf = async (studentId) => (await db.collection('grades').doc(studentId).get()).data().teacherGradeOverridesByAssignment.A9.__assignment.note;
++  const created = async (studentId) => (await db.collection('studentSupportEvents').doc(migratedIncidentId({ studentId, assignmentId: 'A9', groupKey: 'assignment' })).get()).exists;
++  const entryAt = async (at) => (await db.collection('adminAuditLog').where('action', '==', MIGRATION_AUDIT_ACTION).get()).docs.map((doc) => doc.data()).filter((entry) => entry.at === at);
++  const scanned = (await db.collection('grades').get()).size;
++
++  // A second district known: a row that names none is nobody's.
++  const AT = '2026-11-01T12:00:00.000Z';
++  const report = await runIntegrityOverrideNoteMigration({ db, FieldPath, mode: 'execute', actor: 'ops@example.test', listIds: true, now: () => AT, run: { district: 'second-isd', only: null } });
++  assert.equal(report.district, 'second-isd');
++  assert.equal(report.counts.gradeDocsScanned, scanned);
++  assert.equal(report.counts.gradeDocsOfAnotherDistrict, scanned - 1);
++  assert.deepEqual(report.ids.planned, ['inm-run-second']);
++  assert.equal(report.execution.applied, 1);
++  assert.deepEqual([await created('inm-run-second'), await created('inm-run-here'), await created('inm-run-none')], [true, false, false]);
++  assert.deepEqual([await noteOf('inm-run-second'), await noteOf('inm-run-here'), await noteOf('inm-run-none')], [undefined, 'A NOTE', 'A NOTE']);
++  assert.deepEqual((await entryAt(AT)).map((entry) => entry.district), ['second-isd']);
++
++  // One district known: a row that names none is that district's.
++  const LATER = '2026-11-02T12:00:00.000Z';
++  const alone = await runIntegrityOverrideNoteMigration({ db, FieldPath, mode: 'execute', actor: 'ops@example.test', listIds: true, now: () => LATER, run: { district: 'tx-desoto', only: 'tx-desoto' } });
++  assert.ok(alone.ids.planned.includes('inm-run-here') && alone.ids.planned.includes('inm-run-none'));
++  assert.deepEqual([await noteOf('inm-run-here'), await noteOf('inm-run-none')], [undefined, undefined]);
++  assert.deepEqual((await entryAt(LATER)).map((entry) => entry.district), ['tx-desoto']);
++
++  // A row that moves to another district between the plan and the write is left as it is.
++  await db.collection('grades').doc('inm-run-moves').set({ district: 'second-isd', classId: 'inm-class', assignedTeacherEmail: 'teacher@example.test', teacherGradeOverridesByAssignment: { A9: { __assignment: zero } } });
++  const moved = await runIntegrityOverrideNoteMigration({
++    db, FieldPath, mode: 'execute', actor: 'ops@example.test', listIds: true, now: () => LATER, run: { district: 'second-isd', only: null },
++    confirm: async () => { await db.collection('grades').doc('inm-run-moves').update({ district: 'third-isd' }); return true; },
++  });
++  assert.deepEqual(moved.ids.planned, ['inm-run-moves']);
++  assert.deepEqual([moved.execution.applied, moved.execution.unchanged], [0, 1]);
++  assert.equal(await noteOf('inm-run-moves'), 'A NOTE');
++  assert.equal(await created('inm-run-moves'), false);
++  await db.collection('grades').doc('inm-run-moves').delete();
++
++  // A run that names none is as it was: no district on the report or its entry, and no new count.
++  await db.collection('grades').doc('inm-run-again').set({ district: 'second-isd', classId: 'inm-class', assignedTeacherEmail: 'teacher@example.test', teacherGradeOverridesByAssignment: { A9: { __assignment: zero } } });
++  const LAST = '2026-11-03T12:00:00.000Z';
++  const asBefore = await runIntegrityOverrideNoteMigration({ db, FieldPath, mode: 'execute', actor: 'ops@example.test', listIds: true, now: () => LAST });
++  assert.ok(asBefore.ids.planned.includes('inm-run-again'));
++  assert.equal('district' in asBefore, false);
++  assert.equal('gradeDocsOfAnotherDistrict' in asBefore.counts, false);
++  const [entry] = await entryAt(LAST);
++  assert.equal('district' in entry, false);
++});
+diff --git a/tests/integration/studentIdentity/studentIdentityRepair.test.mjs b/tests/integration/studentIdentity/studentIdentityRepair.test.mjs
+index 4e04a72b6..a40d22f51 100644
+--- a/tests/integration/studentIdentity/studentIdentityRepair.test.mjs
++++ b/tests/integration/studentIdentity/studentIdentityRepair.test.mjs
+@@ -369,3 +369,69 @@ test('rollback removes exactly what the run filled; a teacher\'s later correctio
+   const again = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId, actor: ACTOR });
+   assert.equal(again.rollback.rolledBack, 0, 'a second rollback finds nothing stamped');
+ });
++
++test('a run for one district counts, plans, writes and rolls back only its students, reads no profile of another\'s, and its entries carry the district', { skip: SKIP }, async () => {
++  await clearProject();
++  await seed();
++  const SECOND = 'second-isd';
++  const HERE = 'tx-desoto';
++  for (const [id, district] of Object.entries({ 'IR-ROWAN': SECOND, 'IR-AVERY': SECOND, 'IR-QUINN': HERE, 'IR-MARLO': HERE })) {
++    await db.collection('grades').doc(id).update({ district });
++  }
++  const asked = [];
++  const auth = { getUsers: async (identifiers) => { asked.push(...identifiers.map(({ uid }) => uid)); return fakeAuth.getUsers(identifiers); } };
++  const theirs = { district: SECOND, only: null };
++
++  const audit = await repair.runStudentIdentityRepair({ FieldValue, db, auth, mode: 'audit', actor: ACTOR, run: theirs });
++  assert.equal(audit.district, SECOND);
++  assert.equal(audit.sources.students, 2);
++  assert.equal(audit.sources.studentsOfAnotherDistrict, 9);
++  assert.equal(audit.sources.directoryLinks, 1);
++  assert.deepEqual(asked, ['uid-rowan'], 'no Google profile of another district\'s student is read');
++  assert.equal(audit.counts.totalStudents, 2);
++  assert.equal(audit.counts.plannedUpdates, 2);
++  const { aliasesWithoutRoster, directoryLinksWithoutRoster, rosterLinksWithoutRoster, credentialsWithoutRoster } = audit.counts.identityRecordMismatches;
++  assert.deepEqual({ aliasesWithoutRoster, directoryLinksWithoutRoster, rosterLinksWithoutRoster, credentialsWithoutRoster },
++    { aliasesWithoutRoster: 0, directoryLinksWithoutRoster: 0, rosterLinksWithoutRoster: 0, credentialsWithoutRoster: 0 },
++    'what is on file for another district\'s students is not counted as belonging to nobody');
++
++  const before = await snapshotAll();
++  const done = await repair.runStudentIdentityRepair({ FieldValue, db, auth, mode: 'execute', actor: ACTOR, now: new Date('2026-11-01T12:00:00Z'), run: theirs });
++  assert.equal(done.execution.applied, 2);
++  assert.equal((await student('IR-ROWAN')).displayName, 'Rowan Exampleton');
++  assert.equal((await student('IR-AVERY')).displayName, 'Avery Fixtureton');
++  const after = await snapshotAll();
++  const written = [...after.keys()].filter((key) => key.startsWith('grades/') && JSON.stringify(after.get(key)) !== JSON.stringify(before.get(key)));
++  assert.deepEqual(written, ['grades/IR-AVERY', 'grades/IR-ROWAN'], 'no other student is written');
++  const entryOf = async (action) => (await db.collection('adminAuditLog').where('action', '==', action).get()).docs.map((doc) => doc.data());
++  assert.deepEqual((await entryOf(repair.BACKFILL_AUDIT_ACTION)).map((entry) => [entry.target, entry.district]), [[done.runId, SECOND]]);
++
++  // The other district's rollback of that run finds nothing of its own; the run's own district undoes it.
++  const notTheirs = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId: done.runId, actor: ACTOR, run: { district: HERE, only: null } });
++  assert.equal(notTheirs.rollback.stampedStudents, 0);
++  assert.equal(notTheirs.rollback.rolledBack, 0);
++  assert.equal((await student('IR-ROWAN')).displayName, 'Rowan Exampleton');
++  const undone = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId: done.runId, actor: ACTOR, run: theirs });
++  assert.equal(undone.rollback.rolledBack, 2);
++  assert.equal('displayName' in (await student('IR-ROWAN')), false);
++  assert.deepEqual((await entryOf(repair.ROLLBACK_AUDIT_ACTION)).map((entry) => entry.district).sort(), [SECOND, HERE].sort());
++
++  // A student who moves to another district between the plan and the write is left as they are.
++  const late = await repair.runStudentIdentityRepair({
++    FieldValue, db, auth, mode: 'execute', actor: ACTOR, now: new Date('2026-11-01T18:00:00Z'), run: theirs,
++    confirm: async () => { await db.collection('grades').doc('IR-AVERY').update({ district: 'third-isd' }); return true; },
++  });
++  assert.deepEqual([late.execution.attempted, late.execution.applied, late.execution.skipped.planChanged], [2, 1, 1]);
++  assert.equal('displayName' in (await student('IR-AVERY')) && (await student('IR-AVERY')).displayName !== null, false);
++  await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId: late.runId, actor: ACTOR, run: theirs });
++  await db.collection('grades').doc('IR-AVERY').update({ district: SECOND });
++
++  // A run that names none is as it was: every student, and no district on the report or its entry.
++  const asBefore = await repair.runStudentIdentityRepair({ FieldValue, db, auth: fakeAuth, mode: 'execute', actor: ACTOR, now: new Date('2026-11-02T12:00:00Z'), run: { district: null, only: HERE } });
++  assert.equal(asBefore.sources.students, 11);
++  assert.equal('studentsOfAnotherDistrict' in asBefore.sources, false);
++  assert.equal('district' in asBefore, false);
++  assert.equal(asBefore.counts.plannedUpdates, 7);
++  const own = (await entryOf(repair.BACKFILL_AUDIT_ACTION)).find((entry) => entry.target === asBefore.runId);
++  assert.equal('district' in own, false);
++});
+diff --git a/tests/platform/operatorRunDistrict.test.mjs b/tests/platform/operatorRunDistrict.test.mjs
+new file mode 100644
+index 000000000..1add6ba0e
+--- /dev/null
++++ b/tests/platform/operatorRunDistrict.test.mjs
+@@ -0,0 +1,126 @@
++// THE DISTRICT AN OPERATOR'S RUN IS FOR (scripts/lib/operatorRunDistrict.mjs): --district on the three tools
++// that make one pass over the whole project and write one adminAuditLog entry for it. Left out, a run is as
++// before while one district is known, and refused once a second is. The runs themselves:
++// tests/platform/upwardRegrade.test.mjs, tests/integration/integrityNoteMigration.test.mjs and
++// tests/integration/studentIdentity/studentIdentityRepair.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
++import { DISTRICT_USAGE, isOfRun, readKnownDistricts, runEntryDistrict, runReadFields, settleRunDistrict, typedRunDistrict } from '../../scripts/lib/operatorRunDistrict.mjs';
++import { parseApplyArgs } from '../../scripts/apply-upward-regrade.mjs';
++import { parseMigrationArgs } from '../../scripts/migrate-integrity-override-notes.mjs';
++import { parseRepairArgs } from '../../scripts/student-identity-repair.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const HERE = CURRENT_DISTRICT_ID;
++const SECOND = 'second-isd';
++const NOTHING_READ = /No student's record has been read\.$/;
++
++/** The district records of a database, as functions/lib/districtRecords.js reads them. */
++const recordsDb = (statuses = {}) => {
++  const documents = {};
++  Object.entries(statuses).forEach(([id, status]) => {
++    const { record, settings } = districtRecordFromProfile(resolveDistrictProfile(), { status });
++    documents[`districts/${id}`] = { ...record, id };
++    documents[`districts/${id}/settings/policy`] = settings;
++  });
++  const snapshot = (id, data) => ({ id, exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)) });
++  return {
++    doc: (where) => ({ get: async () => snapshot(where.split('/').pop(), documents[where]) }),
++    collection: (name) => ({
++      where: (field, op, value) => ({
++        get: async () => ({
++          docs: Object.entries(documents)
++            .filter(([where, data]) => where.split('/').length === 2 && where.startsWith(`${name}/`) && data?.[field] === value)
++            .map(([where, data]) => snapshot(where.split('/')[1], data)),
++        }),
++      }),
++    }),
++  };
++};
++
++test('what is typed after --district is an id or is refused before anything is read', () => {
++  assert.equal(typedRunDistrict(' tx-desoto '), 'tx-desoto');
++  for (const bad of ['', 'TX-Desoto', 'a', '-isd', 'two words', 'a/b', '--execute']) {
++    assert.throws(() => typedRunDistrict(bad), /is not a district id .* Nothing has been read\.$/, JSON.stringify(bad));
++  }
++});
++
++test('what is known is read from the database: the program\'s own list and every record marked active', async () => {
++  assert.deepEqual(await readKnownDistricts(recordsDb()), { only: HERE, known: [HERE] }, 'no record yet');
++  assert.deepEqual(await readKnownDistricts(recordsDb({ [HERE]: 'active' })), { only: HERE, known: [HERE] });
++  assert.deepEqual(await readKnownDistricts(recordsDb({ [HERE]: 'active', [SECOND]: 'setup' })), { only: HERE, known: [HERE] }, 'a record still being set up is not a second district');
++  assert.deepEqual(await readKnownDistricts(recordsDb({ [HERE]: 'active', [SECOND]: 'active' })), { only: null, known: [HERE, SECOND] });
++  assert.deepEqual(await readKnownDistricts(recordsDb({ [SECOND]: 'active' })), { only: null, known: [HERE, SECOND] }, 'another\'s alone');
++});
++
++test('a run that names no district is as before while one is known, and refused once a second is', async () => {
++  const one = async () => ({ only: HERE, known: [HERE] });
++  const two = async () => ({ only: null, known: [HERE, SECOND] });
++  assert.deepEqual(await settleRunDistrict({ read: one }), { district: null, only: HERE });
++  await assert.rejects(settleRunDistrict({ read: two }), (error) => /--district <id> is required now that more than one district is known/.test(error.message) && NOTHING_READ.test(error.message));
++  // Over the records themselves.
++  assert.deepEqual(await settleRunDistrict({ db: recordsDb({ [HERE]: 'active' }) }), { district: null, only: HERE });
++  await assert.rejects(settleRunDistrict({ db: recordsDb({ [HERE]: 'active', [SECOND]: 'active' }) }), /--district <id> is required/);
++});
++
++test('a run for a district: one MathMaster knows, or refused; and never settled on records that could not be read', async () => {
++  const one = async () => ({ only: HERE, known: [HERE] });
++  const two = async () => ({ only: null, known: [HERE, SECOND] });
++  assert.deepEqual(await settleRunDistrict({ named: HERE, read: one }), { district: HERE, only: HERE });
++  assert.deepEqual(await settleRunDistrict({ named: SECOND, read: two }), { district: SECOND, only: null });
++  await assert.rejects(settleRunDistrict({ named: SECOND, read: one }), (error) => /--district second-isd is not a district MathMaster knows/.test(error.message) && NOTHING_READ.test(error.message));
++  const failing = async () => { throw new Error('the database could not be reached'); };
++  for (const named of [null, HERE]) {
++    await assert.rejects(settleRunDistrict({ named, read: failing }), (error) => /could not be read \(the database could not be reached\)/.test(error.message) && NOTHING_READ.test(error.message));
++  }
++});
++
++test('whose a roster row is: the run\'s district\'s own; one naming none only while that district is the one known', () => {
++  const rows = { here: { district: HERE }, second: { district: SECOND }, none: {}, empty: { district: '' } };
++  const of = (run) => Object.fromEntries(Object.entries(rows).map(([name, row]) => [name, isOfRun(run, row)]));
++  assert.deepEqual(of(null), { here: true, second: true, none: true, empty: true }, 'a run as before: every row');
++  assert.deepEqual(of({ district: null, only: HERE }), { here: true, second: true, none: true, empty: true });
++  assert.deepEqual(of({ district: HERE, only: HERE }), { here: true, second: false, none: true, empty: true });
++  assert.deepEqual(of({ district: HERE, only: null }), { here: true, second: false, none: false, empty: false }, 'a second known: a row naming none is nobody\'s');
++  assert.deepEqual(of({ district: SECOND, only: null }), { here: false, second: true, none: false, empty: false });
++  // A snapshot answers as its data does.
++  assert.equal(isOfRun({ district: SECOND, only: null }, { exists: true, data: () => ({ district: SECOND }) }), true);
++  assert.equal(isOfRun({ district: SECOND, only: null }, { exists: true, data: () => ({ district: HERE }) }), false);
++});
++
++test('the run\'s own entry carries the district named and nothing for a run as before; the row\'s district is read only for a named run', () => {
++  assert.deepEqual(runEntryDistrict({ district: SECOND, only: null }), { district: SECOND });
++  assert.deepEqual(runEntryDistrict({ district: null, only: HERE }), {});
++  assert.deepEqual(runEntryDistrict(null), {});
++  assert.deepEqual(runReadFields({ district: SECOND, only: null }), ['district']);
++  assert.deepEqual(runReadFields({ district: null, only: HERE }), []);
++  assert.deepEqual(runReadFields(null), []);
++});
++
++test('each of the three tools takes --district, refuses a value that is no id, and settles it before its run', () => {
++  const parsers = {
++    'scripts/apply-upward-regrade.mjs': (extra) => parseApplyArgs(['--project', 'p', '--from', 'r.json', ...extra], {}),
++    'scripts/migrate-integrity-override-notes.mjs': (extra) => parseMigrationArgs(['--project', 'p', ...extra]),
++    'scripts/student-identity-repair.mjs': (extra) => parseRepairArgs(['--project', 'p', ...extra]),
++  };
++  assert.match(DISTRICT_USAGE, /^ {2}--district <id> {2,}/);
++  for (const [file, parse] of Object.entries(parsers)) {
++    assert.equal(parse([]).district, null, `${file}: left out`);
++    assert.equal(parse(['--district', SECOND]).district, SECOND, file);
++    assert.throws(() => parse(['--district', 'Second ISD']), /is not a district id/, file);
++    assert.throws(() => parse(['--district']), /--district needs a value/, file);
++    const source = fs.readFileSync(path.join(repoRoot, file), 'utf8');
++    const settled = source.indexOf('run = await settleRunDistrict({ named: options.district, db });');
++    const started = source.search(/await run(UpwardRegrade|IntegrityOverrideNoteMigration|StudentIdentityRepair)\(\{/);
++    assert.ok(settled > 0 && started > settled, `${file}: the district is settled before the run starts`);
++    assert.match(source.slice(settled, started), /process\.exitCode = 2;[\s\S]*return;/, `${file}: a refusal ends the tool`);
++    assert.match(source, /^\$\{DISTRICT_USAGE\}$|^ {2}--district <id> {2,}/m, `${file}: its --help says so`);
++  }
++});
+diff --git a/tests/platform/upwardRegrade.test.mjs b/tests/platform/upwardRegrade.test.mjs
+index 46642be1e..21b147249 100644
+--- a/tests/platform/upwardRegrade.test.mjs
++++ b/tests/platform/upwardRegrade.test.mjs
+@@ -32,7 +32,7 @@ import {
+   questionCredit,
+   teacherOverrideApplies,
+ } from '../../scripts/lib/upwardRegrade.mjs';
+-import { parseApplyArgs, runUpwardRegrade } from '../../scripts/apply-upward-regrade.mjs';
++import { ANOTHER_DISTRICT, parseApplyArgs, runUpwardRegrade } from '../../scripts/apply-upward-regrade.mjs';
+ import { FakeFieldPath, FakeFirestore, topLevelFunction } from './helpers/serverCallableHarness.mjs';
+ import { readOnlyStore } from './helpers/readOnlyFirestore.mjs';
+ import { FIXTURES, STORED, oldGradingFor, storedAttempt, toolResponseFor } from './helpers/classroomRegradeFixtures.mjs';
+@@ -281,6 +281,63 @@ test('apply raises exactly the planned attempts as "Apply Corrected Grade" would
+   assert.equal(again.execution, null);
+ });
+ 
++test('a run for one district raises only its students\' attempts, counts the others, and its one entry carries the district', async () => {
++  const HERE = 'tx-desoto';
++  const SECOND = 'second-isd';
++  const districts = { 'd-right': HERE, 'c-mirror-right': SECOND, 'd-lower': HERE };
++  const world = () => {
++    const collections = seed();
++    Object.entries(districts).forEach(([tag, district]) => { collections.grades[studentOf(tag)].district = district; });
++    return collections;
++  };
++  const apply = (db, run, extra = {}) => runUpwardRegrade({ db, FieldPath: FakeFieldPath, candidates: CANDIDATES, mode: 'apply', actor: 'ops@example.com', now: () => NOW, confirm: async () => true, run, ...extra });
++  const raisedIn = (db) => ['d-right', 'c-mirror-right', 'e-right'].filter((tag) => db.data('grades', studentOf(tag)).teacherGradeOverridesByAssignment?.[ASSIGNMENT_ID]);
++
++  // A second district known: a row that names none is nobody's.
++  const two = new FakeFirestore(world());
++  const before = two.dump();
++  const report = await apply(two, { district: HERE, only: null });
++  assert.equal(report.district, HERE);
++  assert.deepEqual({ raise: report.counts.byOutcome.raise, another: report.counts.byOutcome[ANOTHER_DISTRICT], right: report.counts.byOutcome[SKIP.ALREADY_RIGHT] }, { raise: 1, another: 3, right: 1 });
++  assert.equal(report.execution.raised, 1);
++  assert.deepEqual(raisedIn(two), ['d-right']);
++  for (const tag of ['c-mirror-right', 'e-right', 'd-wrong']) assert.deepEqual(two.data('grades', studentOf(tag)), before.grades[studentOf(tag)], `${tag}: another's, untouched`);
++  assert.deepEqual(Object.values(two.dump().adminAuditLog).map((entry) => [entry.action, entry.district]), [['regrade_upward_d8', HERE]]);
++  // The other district's own run raises its own, and only its own.
++  const theirs = await apply(two, { district: SECOND, only: null });
++  assert.equal(theirs.execution.raised, 1);
++  assert.deepEqual(raisedIn(two), ['d-right', 'c-mirror-right']);
++  assert.deepEqual(Object.values(two.dump().adminAuditLog).map((entry) => entry.district).sort(), [SECOND, HERE].sort());
++
++  // One district known: a row that names none is that district's, as the server takes it.
++  const one = new FakeFirestore(world());
++  const alone = await apply(one, { district: HERE, only: HERE });
++  assert.deepEqual({ raise: alone.counts.byOutcome.raise, another: alone.counts.byOutcome[ANOTHER_DISTRICT] }, { raise: 2, another: 1 });
++  assert.deepEqual(raisedIn(one), ['d-right', 'e-right']);
++
++  // A run that names none is as it was: every attempt, no district on the report or the entry, no new count.
++  for (const run of [null, { district: null, only: HERE }]) {
++    const db = new FakeFirestore(world());
++    const asBefore = await apply(db, run);
++    assert.equal(asBefore.execution.raised, 3);
++    assert.equal('district' in asBefore, false);
++    assert.equal(ANOTHER_DISTRICT in asBefore.counts.byOutcome, false);
++    assert.equal(Object.values(db.dump().adminAuditLog).some((entry) => 'district' in entry), false);
++  }
++
++  // The row moves to another district between the plan and the write: left as it is.
++  const moved = new FakeFirestore(world());
++  const late = await apply(moved, { district: HERE, only: null }, {
++    confirm: async () => {
++      moved.docsOf('grades').set(studentOf('d-right'), { ...moved.data('grades', studentOf('d-right')), district: SECOND });
++      return true;
++    },
++  });
++  assert.equal(late.execution.raised, 0);
++  assert.deepEqual(late.execution.changedSincePlan, { [ANOTHER_DISTRICT]: 1 });
++  assert.deepEqual(raisedIn(moved), []);
++});
++
+ test('not confirmed: nothing is written; a teacher who acts between the plan and the write is not overwritten', async () => {
+   const declined = new FakeFirestore(seed());
+   const declinedReport = await runUpwardRegrade({ db: declined, FieldPath: FakeFieldPath, candidates: CANDIDATES, mode: 'apply', actor: 'ops@example.com', now: () => NOW, confirm: async () => false });
+-- 
+2.43.0
+
