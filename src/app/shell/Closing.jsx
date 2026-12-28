@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../../firebase.js';
+import { useModalDialog } from '../../ui/Dialog.jsx';
 import { createMaintenanceWatch } from '../../platform/maintenance/maintenanceWatch.js';
 import { MAINTENANCE_FLAG_PATH, PHASE, clockText } from '../../../functions/shared/maintenance.mjs';
 
@@ -24,10 +25,13 @@ const NOTHING = { show: 'nothing' };
 
 export function ClosedScreen({ state, nowMs }) {
   const dialogRef = useRef(null);
+  const [before] = useState(() => document.activeElement);
+  // Counted among the app's own dialogs, so that one open under it leaves the focus alone.
+  // First, so that it has let go before the effect below gives the focus back.
+  useModalDialog(dialogRef, { closeOnEscape: false, returnFocus: false });
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog?.showModal) return undefined;
-    const before = document.activeElement;
     const open = () => { if (dialog.isConnected && !dialog.open) dialog.showModal(); };
     open();
     // Escape asks a modal dialog to close, and the browser may not take no for an answer: it opens again.
@@ -49,7 +53,7 @@ export function ClosedScreen({ state, nowMs }) {
       if (dialog.open) dialog.close();
       if (before?.isConnected && before !== document.body) before.focus({ preventScroll: true });
     };
-  }, []);
+  }, [before]);
   return (
     <dialog
       ref={dialogRef}

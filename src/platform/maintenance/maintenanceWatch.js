@@ -85,7 +85,6 @@ export const createMaintenanceWatch = ({ ask, onView, clock = () => Date.now(), 
       status = await ask();
     } catch { /* no answer: what shows stays, and it is asked again */ }
     asking = false;
-    if (ended) return;
     if (!status || !Number.isFinite(status.serverNowMs)) {
       askIn(ASK_AGAIN_MS);
     } else {
@@ -99,7 +98,9 @@ export const createMaintenanceWatch = ({ ask, onView, clock = () => Date.now(), 
         closed = null;
         letIn = false;
         const state = maintenanceStateOf(known, now());
-        openAsOf = state.phase === PHASE.CLOSED ? state.closesAtMs : null;
+        // Asked just before it closed, the server says when, not that it is open.
+        const closingToo = status.closesAtMs === state.closesAtMs;
+        openAsOf = state.phase === PHASE.CLOSED && !closingToo ? state.closesAtMs : null;
       }
     }
     look();

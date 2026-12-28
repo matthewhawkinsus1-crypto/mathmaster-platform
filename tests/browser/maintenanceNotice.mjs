@@ -140,6 +140,27 @@ try {
     check(errors.length === 0, 'let in: no page error', errors);
     await context.close();
   }
+  {
+    // One of the app's own dialogs is open, and typed in, when MathMaster closes.
+    const { context, page, errors } = await open({ params: {}, ready: '#root main, #root nav', viewport: { width: 1366, height: 768 }, colorScheme: 'light' });
+    await page.keyboard.press('Control+k');
+    const box = page.locator('[aria-modal="true"] input').first();
+    await box.waitFor();
+    await box.fill('elim');
+    await closeIn(page, -60);
+    await page.waitForSelector(CLOSED, { timeout: 30000 });
+    for (const key of ['Tab', '7', 'Escape', '8']) await page.keyboard.press(key); // eslint-disable-line no-await-in-loop
+    const inside = () => page.evaluate((selector) => ({ open: document.querySelector(selector)?.open, focusUnder: Boolean(document.activeElement?.closest('#root, [aria-modal="true"]:not(dialog)')) }), CLOSED);
+    const now = await inside();
+    check(now.open === true && !now.focusUnder && await box.inputValue() === 'elim', 'a dialog open under it: it stays as it was, and does not take the focus', now);
+    await page.evaluate(() => document.querySelector('[aria-modal="true"]:not(dialog) input').focus());
+    check(!(await inside()).focusUnder, 'a dialog open under it: it cannot be given the focus');
+    await reopen(page);
+    await page.waitForSelector(CLOSED, { state: 'detached', timeout: 45000 });
+    check(await box.inputValue() === 'elim' && await box.evaluate((input) => input === document.activeElement), 'a dialog open under it: opened again with its words and the focus');
+    check(errors.length === 0, 'a dialog open under it: no page error', errors);
+    await context.close();
+  }
 } finally {
   await browser.close();
 }

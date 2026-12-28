@@ -17,7 +17,7 @@ const at = (ms) => ({ toMillis: () => ms });
 const flagOf = (more = {}) => ({ closed: true, kind: 'release', setAt: at(CLOSES - 25 * HOUR), noticeFrom: at(CLOSES - 25 * HOUR), closesAt: at(CLOSES), reopensAt: at(REOPENS), confirmedAt: at(CLOSES - 5 * MIN), ...more });
 
 /** A page: `startsAt` the server's time, `wrongBy` the device's error. `server.flag` is what the server believes. */
-const page = ({ startsAt, wrongBy = 0, random = 0.5, letIn = false, sameServer = null }) => {
+const page = ({ startsAt, wrongBy = 0, random = 0.5, letIn = false, sameServer = null, answerTakes = 0 }) => {
   let real = startsAt;
   const timers = new Map();
   let ids = 0;
@@ -28,7 +28,9 @@ const page = ({ startsAt, wrongBy = 0, random = 0.5, letIn = false, sameServer =
       seen.asked.push(real);
       if (server.down) throw new Error('unavailable');
       const state = maintenanceStateOf(server.flag, real);
-      return { ...state, serverNowMs: real, letIn: state.phase !== 'closed' || letIn };
+      const status = { ...state, serverNowMs: real, letIn: state.phase !== 'closed' || letIn };
+      real += answerTakes;
+      return status;
     },
     onView: (view) => { if (seen.views.at(-1)?.show !== view.show) seen.views.push({ ...view, at: real }); seen.last = view; seen.told += 1; },
     clock: () => real + wrongBy,
@@ -62,6 +64,18 @@ test('nothing is asked, shown or timed while there is no closing', async () => {
   await it.until(CLOSES + 5 * HOUR);
   assert.equal(it.show(), 'nothing');
   assert.deepEqual([it.seen.asked.length, it.timers.size], [0, 0]);
+});
+
+test('asked just before the closing and answered just after: it closes at once, not at the next asking', async () => {
+  const it = page({ startsAt: CLOSES - 40, answerTakes: 100, random: 0 });
+  await it.record(flagOf());
+  assert.equal(it.show(), 'closed');
+  await it.until(CLOSES + 1000);
+  assert.equal(it.show(), 'closed', 'and the server, asked again, says so too');
+  // A server that says there is no closing at all is still believed over the record.
+  const other = page({ startsAt: CLOSES - 40, answerTakes: 100, random: 0 });
+  await other.record(flagOf(), { believed: null });
+  assert.equal(other.show(), 'nothing');
 });
 
 test('the notice, the closed screen at the server\'s time, and gone once the server says open: with the device\'s clock right, slow and fast', async () => {
