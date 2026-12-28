@@ -122,6 +122,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:05 UTC, 28 December 2026: hourly sweep, nothing moved for the lanes
+
+- Main is still `87c8d9fbd69a`. The integrator's pages read through `0bffdceb3` (Q661 to Q669: the maintenance mode's design, built on the integrator's side on `claude/lane-maintenance-mode`). No lane of mine builds it. Nothing in it names a row or a base.
+- Noted for the lanes when that work lands: it adds a few bytes to the first load on sign-in and both Homes by the owner's yes (Q661), so the first-load measure of every row here is taken again on the base that carries it.
+- All 35 lanes read: no lane has moved since 18:55 UTC, none failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47 first and alone; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 19:05 UTC, 28 December 2026: hourly sweep, nothing moved for the lanes
 
 - Main is still `87c8d9fbd69a`. The integrator's pages read through `60422d9da` (Q660: main's gate green on a re-run of the Work View check). Nothing in it names a lane, a row or a base.
