@@ -18,16 +18,16 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 |---|---|
 | Live before it | `<SETTINGS1_COMMIT>`: the first settings release, website only; functions `<FUNCTIONS_COMMIT>`. The mended line 6 came onto `main` after it, but was never released: it is a tool |
 | The commit to release | `<R6_COMMIT>` |
-| Its tree | starts `181be6c815a0`. **Another tree means `main` holds something else: this page is measured again first** |
+| Its tree | starts `4da7f16bd098`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `<R6_PULL_REQUESTS>` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), and `functions/lib/districtRequest.js`, which changes only what R7 turns on later |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
 
-Measured on 28 December on the last-three-switches lane's commit `3ba12ca48e55`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. **CHECK, the integrator:** its word on the one test file that came in last (the lane's patch 0) is still to come. The lane's full test run on the set's end, before the last three test files came in: 25,041 tests, none failed.
+Measured on 28 December on the last-three-switches lane's commit `a90dd7daead7`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
 
-Tried on the lane's commit of a few hours before, which differs in three test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -87,7 +87,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r6/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `181be6c815a0`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting runs `<SETTINGS1_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `4da7f16bd098`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting runs `<SETTINGS1_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 

@@ -81,7 +81,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-first.txt" ; grep -E '^[A-Z ]+ +(1|2|6|7|23|24)\.' "$NOTES/ready-first.txt"
 ```
 
-Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_SETTINGS1>` (the mended line 6); Hosting `<SETTINGS1_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 (both) READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
+Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_SETTINGS1>` (the mended line 6 and one tests-only change); Hosting `<SETTINGS1_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 (both) READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
 
 ```
 . ~/mathmaster-flag/names.sh && git diff --stat "$OLD" "$NEW" -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json package-lock.json functions/package-lock.json ; echo "looked"
