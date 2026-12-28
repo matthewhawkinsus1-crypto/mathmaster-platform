@@ -2,7 +2,31 @@
 
 Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing here is merged, deployed, or run against any Firebase project. Emulators only. No pull request.
 
-## Where the two sets sit now: a harness mend first, so R5 does not turn a teacher journey red (2026-12-28, the cut that stands)
+## Where the two sets sit now: on the mend line's `e0cec7684b19` (2026-12-28, the cut that stands)
+
+The mend line gained one tests-only commit (the real-rules journey's tests, `5b8c6bb9e5df`), so the base moved; nothing else did. Base: `09c376ab73708c28113a9515ae28fad3d6b8c011`, tree `84dd599695a00e158e2da66b4831c063f6622177` = the base of the next section (`840f1fdcb154`) merged with the rules lane's `e0cec7684b19`, no file joined by hand; it differs from that base by four test files. The same fifteen patch files, same sha256, `git am --committer-date-is-author-date`, no conflict:
+
+| # | Patch | Commit | Tree |
+|---|---|---|---|
+| 0 | `harness-request/0-HARNESS.patch` | `6ab37959e086c241b78e79fb37848dcd2a601da8` | `e7e9073e4c5bb48ac633ed18ef5a14f52bf2b38f` |
+| 1 | `district-over-line6/1-*.patch` | `8b64e8071e483ade9f49479fb5589be7d20a0184` | `3a823abb515fedb341cc7af7f56a0c0aec0fc57e` |
+| 2 | `district-over-line6/2-*.patch` | `5a329a6a4c6a76d9b07aa44ca6b749764eabd97c` | `bb94a5599512198d03646a4593fddbfd108aba98` |
+| 3 | `district-over-line6/3-*.patch` | `0235000efb3d69af41301e0a20b6d971904a5100` | `a5037705dc11a5215f8cc61d3a5f81adae1c2b71` |
+| 4 | `district-over-line6/4-*.patch` | `a90dd7daead737cdbd6a45ebe9aaa56473def9cb` | `4da7f16bd0987b8a75b14ff098cda7e943d3e8bc` |
+| 5 | `district-over-line6/5-*.patch` | `d6fdd3328e85fdab1a962afa135134bbdb4d8ca1` | `e0804bfd27facb16c1ad0c8038b5ea586507c26a` |
+| 6 | `district-over-line6/6-*.patch` | `59ac2535a91fc15585da6b8c49a3b929bb68e0b9` | `11817218d8e49516fce7ff280af91e33121b24be` |
+| 7 | `district-over-line6/7-*.patch` | `e9cc70b5e780e72ef59ecaf2a6b862728d234b98` | `8314b5fc5632ad34d290db01f5388279293df6c0` |
+| 8 | `before-a-second-district/1-*.patch` | `f65c56dd35ba1d5e3fff0c3f1b7ac18f8785a24a` | `046998e213f22929082b78288b5e309003450fb4` |
+| 9 | `before-a-second-district/2-*.patch` | `7403db6a4da617827067c597ce30f09771d31575` | `da7b998c46d7994a484cc86bf0ae32585b395313` |
+| 10 | `before-a-second-district/3-*.patch` | `ae53607c12bfe4a60e7f7e238e1de869a2be4ba4` | `c8a0b72ce99be0b5f3ab8272d2dd173136b08b8a` |
+| 11 | `before-a-second-district/4-*.patch` | `864396cae00e297d46ecae2b524fba68cdbef4c3` | `131a1d5fd150cd9fe19c55f57e6418cbcd336071` |
+| 12 | `before-a-second-district/5-*.patch` | `d1d20dac132a70459c20919e4d40d73f2b049e15` | `6361b89da3419e30067070e69d548ebbffce57bd` |
+| 13 | `before-a-second-district/6-*.patch` | `f12b721639eb44d99622704e20f5e2141e776c49` | `16367fe21e22fec279536515d37255e6a05baa07` |
+| 14 | `r7-t/1-*.patch` | `2e15628c9e26c2a281a92eafcb859269c45324dc` | `e78a1941175cec4c2134ca42a310b79a24f42102` |
+
+Releases, as ruled: R6 = 0 to 4 (the harness mend is its first commit), R5 = 5, R7 = 6 and 7, the small set = 8 to 14. Switch ledger whole from `e0cec7684b19`: exit 0. Everything else measured is in the sections below, on the same content less those four test files. Every step of `student-teacher-journeys.yml` on R6's, R5's and R7's ends: running; the numbers follow here.
+
+## Before that: a harness mend first, so R5 does not turn a teacher journey red (2026-12-28)
 
 **Found by the rules lane, and missed by this lane's gate:** the gate ran the CI job `polish-screens`, not every browser step of `student-teacher-journeys.yml`. The step "How new lessons start" (`tests/browser/teacherWorkflow/startingValuesJourneys.mjs`, its own server on port 5294) goes red at R5: the harness's stand-in for the `teachingSettings` callable (`fakeTeachingSettings.js`) runs the server's own store in the page, outside any request, and with `claimRequired` on the store's ask for the request's district is refused there. The deployed callable runs in a request; the product is not at fault.
 
