@@ -1724,39 +1724,47 @@ Not run: the full platform suite and the 38 emulator suites on this base (only t
 
 ## An operator's run names one district (one patch on the end of the sets, `2e15628c9e26`)
 
-Base: `2e15628c9e26` (tree `e78a1941175c`), the end of the fifteen patches above on `e0cec7684b19`. Rebuild: `git am --committer-date-is-author-date slice-patches/operator-runs-name-one-district/1-ONE-DISTRICT.patch`. It is for the time before a second district's record is made active, not for now. No switch is turned on by it and no rules file is touched.
+Base: `2e15628c9e26` (tree `e78a1941175c`), the end of the fifteen patches above on `e0cec7684b19`. Rebuild: `git am --committer-date-is-author-date slice-patches/operator-runs-name-one-district/1-ONE-DISTRICT.patch`. It is for the time before a second district's record is made, not for now. No switch is turned on by it and no rules file is touched.
 
 | Patch | Commit on that base | Tree | sha256 of the patch |
 |---|---|---|---|
-| `1-ONE-DISTRICT.patch` | `c90ab058a8c13d89bcca9288d8a904c232b0b4e8` | `9b6d95ea78e5bc93ca8a014f24b61a49ae22ce61` | `46fb05295014aa334fa69830423090346399abec8f731d1d528c10ddbfe81d44` |
+| `1-ONE-DISTRICT.patch` | `fced87a0ae8440deaeb9a82d68af6c2460824aba` | `a96dbf1146bdca5b11eeec3cd7e9b35dc40c304e` | `f0000eba5b880549f78ca90b4a972b033f61e0b933de79b8769bb6306f6dbe09` |
 
 ### What it does
 
-Three operator tools take `--district <id>`: the upward regrade (`scripts/apply-upward-regrade.mjs`), the integrity note migration (`scripts/migrate-integrity-override-notes.mjs`) and the student identity repair (`scripts/student-identity-repair.mjs`). One shared file, `scripts/lib/operatorRunDistrict.mjs`, settles the run's district before a student's record is read:
+Three operator tools take `--district <id>`: the upward regrade (`scripts/apply-upward-regrade.mjs`), the integrity note migration (`scripts/migrate-integrity-override-notes.mjs`) and the student identity repair (`scripts/student-identity-repair.mjs`). One shared file, `scripts/lib/operatorRunDistrict.mjs`, settles the run's district before a student's record is read. There are two rules, on purpose:
 
-- While one district is known and none is named, the run is as it is today.
-- Once a second district is known (the program's list together with the records marked active), a run that names none is refused with exit code 2 before any student's record is read.
-- A named district must be one that is known; the id is checked for shape first.
-- In a named run, a row of another district is left as it is and counted; a row that names no district is the run's only when the run's district is the single district the program knows. The check is made again inside each write's transaction, so a row that moved after the plan was made is not written. The identity repair does not read the Google profile of another district's student, and its way back leaves another district's rows alone.
+- Whose a row naming no district is follows the server's own rule: the one known district's while the program's list and the records marked active (valid or not) come to one district, and nobody's after.
+- Whether a pass over the whole project may run is stricter. A run that names no district is as it is today only while one district is known and no other district has a record of any status (still being set up, active, suspended, ended). After that it is refused with exit code 2 before any student's record is read.
+
+In a named run:
+
+- The district must be one that is known (the program's list, or a record marked active); the id is checked for shape first. A district whose record is still being set up, suspended or ended cannot be named.
+- A row of another district is left as it is and counted. A row naming no district, once a second district is known, is left and counted apart. Each tool prints both counts.
+- The check is made again inside each write's transaction, so a row that moved after the plan was made is not written.
+- The identity repair reads no Google profile of a student on another district's roster. Its six collections are still read whole, projected, and another district's rows are dropped in memory. A directory link with no roster row at all is kept, and its profile is read as before.
+- The identity repair's way back reads the entry of the run it undoes. Where that entry carries the same district it takes back every row that run stamped, a row naming none included, unless the row now names another district. Where the entry carries another district it is refused. It counts the stamped rows it leaves, apart (of another district, naming none), in the prompt, the summary, the report and its entry. The printed `Undo:` line carries `--district`.
 - The run's audit entry and its report carry the district.
 
 Note: `docs/plans/switch-ledger/notes/operator-runs-name-one-district.md`. The runbook has a new section: `docs/handoffs/STUDENT_IDENTITY_REPAIR_RUNBOOK.md`, "One district at a time".
 
 ### What a person in the current district sees change
 
-Nothing. No file under `src/` or `functions/` changes. The one difference in today's operator run with no district named is one more read, of the district records, before the run starts.
+Nothing. No file under `src/` or `functions/` changes. The one difference in today's operator run with no district named is a few more reads, of the district records, before the run starts.
 
-### Proved on commit `c90ab058a8c1`
+### Proved
 
-- Build exit 0, 830 files; every file's sha256 is the same as the base's build (0 differing lines). First-load check exit 0 on both. `build:firebase` exit 0.
-- Functions manifest: 287 at the base, 287 here, every definition identical.
+On commit `fced87a0ae84`:
+
 - Lint exit 0. Switch ledger from `e0cec7684b19`: exit 0.
-- `test:platform`: 25,053 tests, 25,050 pass, 0 fail, 3 skipped.
-- `test:rules`: 590, 0 fail.
-- Emulator suites: 45 of 45 exit 0; 2,147 tests counted by the node runner, 0 fail.
-- New tests: `tests/platform/operatorRunDistrict.test.mjs` (7); one more in `tests/platform/upwardRegrade.test.mjs` (11 now), in `tests/integration/integrityNoteMigration.test.mjs` (3 now) and in `tests/integration/studentIdentity/studentIdentityRepair.test.mjs` (5 now).
+- The platform test files that name these tools or their shared file: 10 files, 105 tests, 0 fail.
+- `tests/platform/operatorRunDistrict.test.mjs` 9 of 9 and `tests/platform/upwardRegrade.test.mjs` 11 of 11.
+- `npm run test:identity-repair:emulator`: 6 of 6. It now holds `tests/integration/studentIdentity/operatorToolsAsProcesses.test.mjs`, which runs each of the three tools as a process on the emulator: no district named with the other district's record at `setup`, `suspended` and `ended` (exit 2, no row and no entry written), a named run of each tool, and the way back after a second district becomes active.
+- `tests/integration/integrityNoteMigration.test.mjs` on the emulator: 3 of 3. No package script or workflow runs this file; it is run by hand with the command in its header.
 
-Mutations, each turning a new test red (14 of 14):
+The patch changes only files under `scripts/`, `tests/` and `docs/`. On the earlier cut of this patch, `c90ab058a8c1` (the same base, the same files apart from one new test file): build 830 files, every sha256 the same as the base's; first-load check exit 0; `build:firebase` exit 0; functions manifest 287, identical; `test:rules` 590, 0 fail; emulator suites 45 of 45.
+
+Mutations, each turning a test red (31 of 31; five of them are also held by a second test, named in brackets):
 
 1. The regrade plans another district's attempt.
 2. The regrade's entry is written without the district.
@@ -1772,22 +1780,39 @@ Mutations, each turning a new test red (14 of 14):
 12. The identity repair reads every Google profile.
 13. The migration writes a row that moved district after the plan.
 14. The identity repair writes a student who moved district after the plan.
+15. No district named, with another district's record not active, is allowed (the rule's test, and each tool as a process).
+16. A record marked active and not valid is not taken as known.
+17. The regrade does not pass its district on to its run (as a process, and the source check).
+18. The migration does not pass its district on to its run (as a process, and the source check).
+19. The identity repair does not pass its district on to its run (as a process, and the source check).
+20. The identity repair keeps another district's aliases.
+21. The identity repair keeps another district's credentials.
+22. The way back writes a row that moved district after its plan.
+23. The way back's prompt counts every stamped row.
+24. The way back leaves its own run's rows that name no district (as a process, and the rule's test).
+25. Another district may undo a run.
+26. The `Undo:` line leaves the district out.
+27. The migration counts rows naming none with another district's.
+28. The regrade counts rows naming none with another district's.
+29. The identity repair counts rows naming none with another district's.
+30. The way back does not say what it left.
+31. The identity repair's summary does not print the students left out.
 
-NOT RUN: the browser steps of the journeys workflow on this commit (no file a browser loads differs; the build is byte-identical to the base's); the nightly-only steps; anything against a real project; any of the three tools outside the emulator.
+NOT RUN on `fced87a0ae84`: the whole of `test:platform` (25,053 tests, 0 fail on the earlier cut; on this commit it is running and its numbers will be added here); both builds, the first-load check, the functions manifest, `test:rules` and the 45 emulator suites other than the identity repair's (run on the earlier cut, above; no file they read differs). NOT RUN at all: the browser steps of the journeys workflow on this patch; the nightly-only steps; anything against a real project; any of the three tools outside the emulator; the regrade tool's `--apply` as a process (its dry run is; its apply is held with a stand-in database).
 
 ### The operator's steps. Nobody has run these.
 
-The flag, as each tool's help prints it (`scripts/lib/operatorRunDistrict.mjs:24-26`):
+The flag, as each tool's help prints it (`scripts/lib/operatorRunDistrict.mjs:27-29`):
 
 ```
   --district <id>   the district the run is for: only its students are planned and written, and the
                     run's audit entry carries it. Left out, the run is as before while one district
-                    is known; once a second is known it is required.
+                    is known; once another district has a record it is required.
 ```
 
 Each tool's own command lines stand as they are on the base; add `--district <id>` to them. Quoted from the patched files:
 
-- Upward regrade, `scripts/apply-upward-regrade.mjs:6-7` (usage again at `:67`):
+- Upward regrade, `scripts/apply-upward-regrade.mjs:6-7`:
   `node scripts/apply-upward-regrade.mjs --project <id> --from <report.json>...                        # DRY RUN (default)`
   `node scripts/apply-upward-regrade.mjs --project <id> --from <report.json>... --apply --actor <email>`
 - Note migration, `scripts/migrate-integrity-override-notes.mjs:13-14`:
@@ -1798,4 +1823,4 @@ Each tool's own command lines stand as they are on the base; add `--district <id
   `node scripts/student-identity-repair.mjs --project <id> --execute --actor <email>`
   `node scripts/student-identity-repair.mjs --project <id> --rollback <runId> --actor <email>`
 
-Order for one district: the dry run with `--district <id>` first; read the report's `district` and the count of rows of another district; then the same line with `--execute --actor <email>` (`--apply --actor <email>` for the regrade). The way back of the identity repair takes the same `--district <id>` as the run it undoes.
+Order for one district: give the rows that name no district their district first (the backfill), before the second district's record is made active. Then the dry run with `--district <id>`; read the report's `district` and the two counts of rows left; then the same line with `--execute --actor <email>` (`--apply --actor <email>` for the regrade). The way back of the identity repair takes the same `--district <id>` as the run it undoes; the tool prints that line after an execute.
