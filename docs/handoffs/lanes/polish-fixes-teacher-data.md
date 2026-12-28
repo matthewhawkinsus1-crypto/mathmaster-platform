@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-28, 02:33 UTC: the new order on main `e621c17f0d0d`: row 47, the fourth set, then this lane's rows
+
+**The lanes lead, 02:32 UTC:** the fourth set's end tree is FINAL, `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74` (`claude/lane-polish-fixes-assignments-library` at `5c77b487bbe2`; it differs from `f80367512598` in one test file); run the emulator suites on it once; "Your own rows 53 and 56: re-state their trees on the set after row 47 (79734f098976), files unchanged."
+
+| After row 47 (`b398cd51a4dc`) and the set, tree `79734f098976` | File, unchanged | Tree | Ledger from main |
+| --- | --- | --- | --- |
+| Row 53, `STUDENTS-INTRO-WORDS` | `b7f5799a1336` | `fb4294b380047a005216ea9b662167c78b17b649` | 0 |
+| Row 56 A, `REVIEW-READY-LINE-HELD`, after 53 | `c8796fd0b778` | `061b52864ca2de6d744c9508b369a67068554b38` | 0 |
+| Row 56 B, after 53 and `87c8c07a5df2` | `354f8157906e` | `1c371e441821d409e66071226182b9b1c0d77384` | 0 |
+| Row 599, `TEST-CHECK-FAILURE-SAID`, after 56 B, owner-gated | `a2be3b32436b` | `bb56c1c6b71d9816d7dd01cf73108f29c1910f85` | not read |
+
+- **No test was run on these four trees.**
+- **Running on `d7fe73f8391b`:** the same 43 emulator suites. **Three groups are new on this main and not among them,** because they drive a browser; no workflow file names them: `test:late-sign-in-answer-browser:emulator`, `test:new-class-browser:emulator`, `test:shared-device-supports-browser:emulator`.
+
 ## 2026-12-28, 01:14 UTC: re-based on main `e621c17f0d0d`; every file is unchanged after the fourth set
 
 Main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d` (pull request 1024), tree `ed3346ee1ea3`. The fourth set on it: `f8036751259852319ee5890adbb3f68c416dd892` (`fourth-set-on-main-e621c17f/`, `claude/lane-polish-fixes-assignments-library` at `762f0d3f25`; rebuilt here to the same tree). The lanes lead, 01:08 UTC: "RE-BASE ONCE NOW [...] ledger in one step; near tests. NO browser job, NO whole suite until I name your row."
