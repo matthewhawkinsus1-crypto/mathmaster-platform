@@ -59,7 +59,7 @@ Each was checked against the server's own function in the emulator, and each has
 
 - **`REPORT-SAVED-PATH-SETTINGS-ON-E621C17F.patch`**, sha256 `5a0c11f74073645811657fd410e0cbf50c6f5d45f2d250e60645a93c90f4ff09`, replaces `49de86155e80…`. `main` added a line beside this patch's one line in `tests/platform/operatorToolDefaults.test.mjs`. That line goes back in. Every added line is the same as in the audited cut. For audit two.
 - **After the fourth set:** it changes no file of these patches.
-- **The near tests and the emulator suite are under way** on tree `d8db578a5863`, the first six patches together.
+- **Ran on tree `d8db578a5863`, the first six patches together:** 2,219 near platform tests pass, 0 fail, in 176 files. The My Math Path emulator suite: 56 pass, 0 fail. Ledger, writing check and lint exit 0.
 - **The four that wait:** 48 of 48 of their own tests pass.
 - **Not run on this `main`:** any browser job, and the full platform suite.
 
