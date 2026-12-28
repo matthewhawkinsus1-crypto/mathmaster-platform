@@ -4,6 +4,16 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 28 December 2026, 01:18 UTC: rows 30 and 60 on the new main `e621c17f0d0d`: TAKE stands, no byte moved
+
+Built here on the fourth set `f80367512598`, plain apply, every file the one I took:
+
+- The eleven `116dc19acbfa`: `aaafa3b92db7`. **Row 30**, 11 to 20b: end tree `5f04b5f8527c`, the lane's. Ledger 0 in one step (18 alone is 1, and 0 with its neighbour, as before).
+- **Row 60** after it, with B `00cce05e09a5`: A `d1558cc5fee3`, B `417cf3c5f3f5`, Bell `46601b83486a`, L `392e860dbf3b`, Bar `0a68cbcbf368` (end). Ledger 0 at each step. Late answers `68022000fd87`. These six trees are mine; the lane has not sent its own yet.
+- Student screens 21 to 28, for the owner: `d0fcb409550c`, the lane's. **26b goes in only if row 30 and 26 land in one pull request.** With row 30 already in main, leave 26b out: then the ledger is 0, and with it 1. The held-Enter pair (25, 25a) was not built here.
+
+**Owed again on these trees:** the whole unit suite (row 30's is running with its lane; row 60's `0a68cbcbf368` has not been run) and the browser jobs, on the lanes lead's word.
+
 ### 28 December 2026, 01:11 UTC: Safari's four on the new main `e621c17f0d0d`: TAKE stands, only records moved
 
 DOWNLOAD was cut again, `b75ecf855e38` (on main, in place of `42eb71fdec0b`) and `cb51ed1052b9` (after the fourth set, in place of `8b2bedea2827`): code, tests and note are line for line what I took. DRAG `f3a7e49ea949`, NO-COUNTDOWN `2f2c7038df15` and BREAK-IT-DOWN `b57b802769e2` apply unchanged. Built here, each the lane's: all four on main `ab935d009c39`, after the set `2647438f5bb5`, ledger 0 at each step and whole. The new main adds no new place that lets a download go early. DOWNLOAD and DRAG: TAKE. NO-COUNTDOWN and BREAK-IT-DOWN: TAKE once the owner says yes. No tests and no browser run here on this base.
