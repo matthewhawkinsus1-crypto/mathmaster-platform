@@ -16,7 +16,7 @@ import {
 // workspaceAssignmentActions.js: each version's lesson, and for a version with a modeling lab its private lab
 // criteria naming that lesson), and then every later step, until each version has every class it asked for.
 //
-// Run against the rules as shipped and against the district draft, with district enforcement off and on: the
+// Run against the rules as shipped (the district draft is their text since the promotion), with district enforcement off and on: the
 // app cannot know which is live, so the one count must fit them all. Synthetic identities only.
 
 const DISTRICT = 'district-a';
@@ -38,7 +38,6 @@ const SHAPES = {
 
 for (const [label, file, projectId] of [
   ['the rules as shipped', 'firestore.rules', 'mathmaster-publish-commit'],
-  ['the district draft', 'firestore.rules.district-draft', 'mathmaster-publish-commit-draft'],
 ]) {
   let env;
   const teacher = () => env.authenticatedContext('uid-maker', { email_verified: true, role: 'teacher', email: TEACHER, district: DISTRICT }).firestore();
