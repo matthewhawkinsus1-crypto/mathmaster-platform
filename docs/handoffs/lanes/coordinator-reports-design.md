@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 28 December 2026, 01:06 UTC: main moved again; wait for the fourth set's new end tree
+
+**The lanes lead, 01:06, to every lane:**
+
+> MAIN MOVED: e621c17f0d0d38ef8997d5f501265dc174d9cd1d, tree ed3346ee1ea371a98f559f33bb116258a371afc4 (pull request 1024). The two answer repairs (721e2925d01f, a228a77881dc) are now IN main, with six of the integrator's pull requests (R2, job records, support records, teacher records with the weekly planner, Administration forms, the after-release set). DO NOT RE-BASE YET. The finisher rebuilds the fourth set on this main first; I send its new end tree; then each lane re-bases ONCE. Until that message: start nothing, cut nothing. The rules are on branch claude/lanes-lead, docs/handoffs/lanes/lane-rules.md, last section. No reply is needed.
+
+The trees in `slice-patches/README.md` are on `88e52fb3442d` and are given again after that message.
+
 ## 27 December 2026, 04:02 UTC: EV-1 is held until EV-2 lands with it
 
 **The lanes lead, 04:02, from the integrator's note of 03:30:**
