@@ -6,6 +6,7 @@ import {
   ASSESSMENT_COVERAGE_MISMATCH,
   buildAssessmentCoverageAudit,
   classifyAssessmentCoverage,
+  publishedNotMatchedWords,
 } from '../../src/platform/ccmr/assessmentCoverageAudit.js';
 
 const record = (published, authoredCount = published ? 1 : 0) => ({
@@ -85,4 +86,18 @@ test('the observed A.12C Digital SAT crosswalk with no authored bank content is 
 
   assert.equal(satMismatch, undefined);
   assert.equal(satGap?.gap, ASSESSMENT_COVERAGE_GAP.CROSSWALK_ONLY);
+});
+
+test('the number of questions said is the questions, not their families', () => {
+  // A standard matched to no test: three questions of one family are published for the ASVAB all the same.
+  const index = {
+    schemaVersion: 2,
+    skills: { 'Z.1A': { studentReady: true } },
+    frameworks: frameworks({ code: 'Z.1A', overrides: { asvab: { ...record(true, 3), activeCount: 3, familyCount: 1, issuableCount: 3 } } }),
+  };
+  const [row, ...others] = buildAssessmentCoverageAudit(index).rows;
+  assert.equal(others.length, 0);
+  assert.equal(row.mismatch, ASSESSMENT_COVERAGE_MISMATCH.PUBLISHED_WITHOUT_CROSSWALK);
+  assert.equal(publishedNotMatchedWords(row), 'The bank has 3 questions published for this test, but the standard is not matched to it.');
+  assert.match(publishedNotMatchedWords({ issuableCount: 1 }), /has 1 question published/);
 });

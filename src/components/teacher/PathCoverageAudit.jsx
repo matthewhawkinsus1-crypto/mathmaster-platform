@@ -6,7 +6,7 @@ import {
   COVERAGE_STATE, COVERAGE_STATE_LABELS, summarizeCoverage,
 } from '../../../functions/shared/pathCoverage.mjs';
 import {
-  CONTENT_STATE, CONTENT_STATE_LABELS,
+  CONTENT_STATE,
 } from '../../../functions/shared/pathStandardQuality.mjs';
 import { getExecutionModeDiagnostics } from '../../config/executionMode.js';
 import { COURSES } from '../../../functions/shared/classModel.mjs';
@@ -14,7 +14,7 @@ import { PATH_WEB_RELEASE } from '../../platform/path/pathRelease.js';
 import { COMPAT, COMPAT_LABEL, buildToolSupportMatrix } from '../../platform/supports/toolSupportMatrix.js';
 import { PATH_TOOL_IDS } from '../../../functions/shared/pathToolContracts.mjs';
 import { SUPPORT } from '../../../functions/shared/supportEntitlements.mjs';
-import { buildAssessmentCoverageAudit, ASSESSMENT_COVERAGE_MISMATCH } from '../../platform/ccmr/assessmentCoverageAudit.js';
+import { buildAssessmentCoverageAudit, ASSESSMENT_COVERAGE_MISMATCH, publishedNotMatchedWords } from '../../platform/ccmr/assessmentCoverageAudit.js';
 import { toneTextColor } from '../../theme/themeColorRoles.js';
 
 // Which standards My Math Path can actually teach.
@@ -61,7 +61,17 @@ const contentPill = (state) => ({
   ...(CONTENT_STATE_STYLE[state] || CONTENT_STATE_STYLE[CONTENT_STATE.NONE]),
 });
 
-const listOrDash = (values) => (values && values.length ? values.join(', ') : '—');
+// The bank's own names, in words: orderedPairs is "ordered pairs".
+const listOrDash = (values) => (values && values.length ? values.map((value) => String(value).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()).join(', ') : '—');
+
+// How finished a standard's questions are, for an administrator (pathStandardQuality.mjs keeps the states and its own labels).
+const FINISHED_WORDS = Object.freeze({
+  [CONTENT_STATE.PRODUCTION_READY]: 'Finished',
+  [CONTENT_STATE.CANDIDATE]: 'In progress',
+  [CONTENT_STATE.MINIMUM_OPERATIONAL]: 'Placeholders only',
+  [CONTENT_STATE.AUTHORED_UNUSABLE]: 'Cannot be given',
+  [CONTENT_STATE.NONE]: 'No questions',
+});
 
 const REJECTION_REASON_HELP = Object.freeze({
   missing_id: 'The document has no stable question ID.',
@@ -489,12 +499,12 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
           <>
             {assessmentCoverageAudit.rows.length === 0 ? (
               <p style={{ margin: 0, color: 'var(--mm-success-text)', fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))' }}>
-                No authored-bank publication defects were found for this course.
+                No mismatch was found for this course.
               </p>
             ) : (
               <>
                 <p role="alert" style={{ margin: '0 0 10px', color: 'var(--mm-error-text)', fontWeight: 850, fontSize: 'calc(13 * var(--mm-px))' }}>
-                  {assessmentCoverageAudit.rows.length} authored-bank publication mismatch{assessmentCoverageAudit.rows.length === 1 ? '' : 'es'} need review.
+                  {assessmentCoverageAudit.rows.length === 1 ? '1 mismatch needs a look.' : `${assessmentCoverageAudit.rows.length} mismatches need a look.`}
                 </p>
                 <div style={{ display: 'grid', gap: 8 }}>
                   {assessmentCoverageAudit.rows.map((row) => (
@@ -507,8 +517,8 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
                       </div>
                       <div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
                         {row.mismatch === ASSESSMENT_COVERAGE_MISMATCH.CROSSWALK_WITHOUT_PUBLISHED_PRACTICE
-                          ? `The bank contains ${row.authoredCount} authored item(s) for this pair, but none are currently publishable.`
-                          : `The active secure bank has ${row.familyCount} published family/families, but the authored crosswalk says this assessment does not apply.`}
+                          ? `The standard is matched to this test, and ${row.authoredCount === 1 ? '1 question is' : `${row.authoredCount} questions are`} written for it, but none can be given to a student yet.`
+                          : publishedNotMatchedWords(row)}
                       </div>
                     </div>
                   ))}
@@ -517,7 +527,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
             )}
             {assessmentCoverageAudit.gaps?.length ? (
               <p style={{ margin: assessmentCoverageAudit.rows.length ? '10px 0 0' : '8px 0 0', color: 'var(--mm-warning-text)', fontWeight: 700, fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
-                {assessmentCoverageAudit.gaps.length} crosswalk relationship{assessmentCoverageAudit.gaps.length === 1 ? '' : 's'} have no authored bank content in this release. They remain unavailable to students, but they are informational coverage gaps rather than publication defects.
+                {assessmentCoverageAudit.gaps.length === 1 ? '1 match between a standard and a test has' : `${assessmentCoverageAudit.gaps.length} matches between a standard and a test have`} no practice written yet. Students are not offered {assessmentCoverageAudit.gaps.length === 1 ? 'it' : 'them'}. This is not a fault.
               </p>
             ) : null}
           </>
@@ -832,8 +842,8 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
         <section style={{ ...card, background: summary.fullyCovered ? 'var(--mm-success-bg)' : 'var(--mm-surface)' }}>
           <div style={{ display: 'flex', gap: 26, flexWrap: 'wrap' }}>
             {[
-              ['Wheel standards', summary.wheelSkills],
-              ['Students can practise', summary.studentReady],
+              ['Standards in this course', summary.wheelSkills],
+              ['Students can practice', summary.studentReady],
               ['Ready', summary.adequate],
               ['Usable but thin', summary.minimal],
               ['Authored but unusable', summary.authoredUnusable],
@@ -841,7 +851,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
               // The higher bar, reported beside the launch bar rather than
               // instead of it: "a session can run" and "a session is worth
               // running" are different facts and both matter.
-              ['Production quality', summary.productionReady ?? 0],
+              ['Finished', summary.productionReady ?? 0],
             ].map(([label, value]) => (
               <div key={label}>
                 <div style={{ fontSize: 'calc(26 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-strong)' }}>{value}</div>
@@ -851,17 +861,17 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
           </div>
           <p style={{ margin: '14px 0 0', fontWeight: 900, color: summary.fullyCovered ? 'var(--mm-success-text)' : 'var(--mm-error-text)', lineHeight: 1.5 }}>
             {summary.fullyCovered
-              ? 'Every canonical course standard has launchable practice content.'
-              : `${summary.wheelSkills - summary.studentReady} standard${summary.wheelSkills - summary.studentReady === 1 ? '' : 's'} cannot be practised yet, and ${summary.wheelSkills - summary.studentReady === 1 ? 'is' : 'are'} hidden from students until content exists.`}
+              ? 'Students can practice every standard in this course.'
+              : `${summary.wheelSkills - summary.studentReady} standard${summary.wheelSkills - summary.studentReady === 1 ? '' : 's'} cannot be practiced yet, and ${summary.wheelSkills - summary.studentReady === 1 ? 'is' : 'are'} hidden from students until content exists.`}
           </p>
           {summary.quality && (
             <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6 }}>
-              Content quality across this course: <strong>{summary.quality.productionReady}</strong> production ·{' '}
-              <strong>{summary.quality.candidate}</strong> candidate ·{' '}
-              <strong>{summary.quality.minimumOperational}</strong> operational placeholders ·{' '}
-              <strong>{summary.quality.authoredUnusable}</strong> unusable ·{' '}
-              <strong>{summary.quality.none}</strong> empty.
-              {' '}A standard is not finished because five text boxes exist for it.
+              The questions for these standards: <strong>{summary.quality.productionReady}</strong> finished ·{' '}
+              <strong>{summary.quality.candidate}</strong> in progress ·{' '}
+              <strong>{summary.quality.minimumOperational}</strong> placeholders only ·{' '}
+              <strong>{summary.quality.authoredUnusable}</strong> cannot be given ·{' '}
+              <strong>{summary.quality.none}</strong> no questions.
+              {' '}A standard is finished when it has at least five good questions, in at least three forms and three kinds of thinking, at more than one level.
             </p>
           )}
           {index?.generatedAt && (
@@ -882,18 +892,19 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
             </label>
           </div>
           <div role="region" aria-label="Path coverage by standard" tabIndex={0} style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
+            {/* The page breaks a long word anywhere, for a phone; ten narrow columns would then read "Prod uctio n". */}
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))', overflowWrap: 'normal', wordBreak: 'normal' }}>
               <thead>
                 <tr style={{ background: 'var(--mm-surface-control)', textAlign: 'left' }}>
                   <th style={{ padding: 9 }}>Standard</th>
-                  <th style={{ padding: 9 }}>Issuable</th>
-                  <th style={{ padding: 9 }}>Production</th>
-                  <th style={{ padding: 9 }}>Representations</th>
-                  <th style={{ padding: 9 }}>Thinking</th>
-                  <th style={{ padding: 9 }}>Bands / DOK</th>
-                  <th style={{ padding: 9 }}>Reviews · Tools</th>
-                  <th style={{ padding: 9 }}>Can run</th>
-                  <th style={{ padding: 9 }}>Content quality</th><th style={{ padding: 9 }}>Diagnose</th>
+                  <th style={{ padding: 9 }}>Can be given</th>
+                  <th style={{ padding: 9 }}>Finished</th>
+                  <th style={{ padding: 9 }}>Forms</th>
+                  <th style={{ padding: 9 }}>Kinds of thinking</th>
+                  <th style={{ padding: 9 }}>Difficulty / DOK</th>
+                  <th style={{ padding: 9 }}>Worked solutions · Tools</th>
+                  <th style={{ padding: 9 }}>Practice</th>
+                  <th style={{ padding: 9 }}>Questions</th><th style={{ padding: 9 }}>Check</th>
                 </tr>
               </thead>
               <tbody>
@@ -902,23 +913,23 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
                   return (
                     <React.Fragment key={row.displayCode}>
                       <tr style={{ borderBottom: quality?.warnings?.length || quality?.blockers?.length ? 0 : '1px solid var(--mm-border-soft)' }}>
-                        <td style={{ padding: 9, fontWeight: 900 }}>{row.displayCode}</td>
+                        <td style={{ padding: 9, fontWeight: 900, whiteSpace: 'nowrap' }}>{row.displayCode}</td>
                         <td style={{ padding: 9, fontWeight: 900, color: row.issuableCount ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{row.issuableCount}</td>
                         <td style={{ padding: 9, fontWeight: 900, color: (quality?.productionCount || 0) >= 5 ? 'var(--mm-success-text)' : 'var(--mm-warning-text)' }}>{quality?.productionCount ?? 0}</td>
                         <td style={{ padding: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{listOrDash(quality?.representations)}</td>
                         <td style={{ padding: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{listOrDash(quality?.taskTypes)}</td>
                         <td style={{ padding: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
                           {Object.keys(row.byBand).length
-                            ? Object.entries(row.byBand).sort().map(([band, count]) => `B${band}×${count}`).join(' · ')
+                            ? Object.entries(row.byBand).sort().map(([band, count]) => `Band ${band}: ${count}`).join(' · ')
                             : '—'}
-                          {quality?.dokLevels?.length ? ` / DOK ${quality.dokLevels.join(',')}` : ''}
+                          {quality?.dokLevels?.length ? ` / DOK ${quality.dokLevels.join(', ')}` : ''}
                         </td>
                         <td style={{ padding: 9, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
-                          {quality ? `${quality.solutionReviewCount}/${quality.issuableCount}` : '—'}
-                          {quality ? ` · ${quality.toolBackedCount} tool` : ''}
+                          {quality ? `${quality.solutionReviewCount} of ${quality.issuableCount}` : '—'}
+                          {quality ? ` · ${quality.toolBackedCount} with a tool` : ''}
                         </td>
-                        <td style={{ padding: 9 }}><span style={pill(row.state)}>{COVERAGE_STATE_LABELS[row.state]}</span></td>
-                        <td style={{ padding: 9 }}><span style={contentPill(row.contentState)}>{CONTENT_STATE_LABELS[row.contentState] || '—'}</span></td>
+                        <td style={{ padding: 9 }}><span style={{ ...pill(row.state), whiteSpace: 'nowrap' }}>{COVERAGE_STATE_LABELS[row.state]}</span></td>
+                        <td style={{ padding: 9 }}><span style={{ ...contentPill(row.contentState), whiteSpace: 'nowrap' }}>{FINISHED_WORDS[row.contentState] || '—'}</span></td>
                         <td style={{ padding: 9 }}><button type="button" style={{ ...quiet, minHeight: 32, padding: '0 9px', fontSize: 'calc(11 * var(--mm-px))' }} onClick={() => { setDiagnosticTarget(row.displayCode); setDiagnosticFramework(''); runDiagnostic(row.displayCode, ''); }} disabled={diagnosticBusy}>Check</button></td>
                       </tr>
                       {(quality?.blockers?.length || quality?.warnings?.length) ? (

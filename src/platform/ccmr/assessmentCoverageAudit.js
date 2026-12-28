@@ -141,3 +141,6 @@ export const buildAssessmentCoverageAudit = (index) => {
 };
 
 export default buildAssessmentCoverageAudit;
+
+/** Questions are published for a test the standard is not matched to. The questions are counted, not their families, which several can share. */
+export const publishedNotMatchedWords = ({ issuableCount = 0 } = {}) => `The bank has ${issuableCount === 1 ? '1 question' : `${issuableCount} questions`} published for this test, but the standard is not matched to it.`;
