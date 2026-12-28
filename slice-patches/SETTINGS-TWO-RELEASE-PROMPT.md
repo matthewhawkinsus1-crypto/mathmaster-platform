@@ -2,7 +2,7 @@
 
 **It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
-**CHECK, waiting for confirmation:** the rules lane's commit for this release, `c5297e89e`, stands on the small set for a second district, but the lane has not yet said that its full test run and its audit are finished. It must also be joined again: it stands on earlier commits of the same patches, and in that form it conflicts with `main` once R6 is in. This line goes out when both are done.
+**Its pull request opens only once R6, R5, R7 and the small set are on `main`** (the rules lane's word of 28 December: before that, one of its checks is red).
 
 **This page is not a yes.** It proves once more that both places hold the same, then releases the website and the functions together. Each writing step has its own typed yes. Not run by anybody yet.
 
@@ -22,14 +22,16 @@ It comes after the small set for a second district (`BEFORE-SECOND-DISTRICT-RELE
 |---|---|
 | Live before it | `<SMALL_COMMIT>`, website and functions |
 | The commit to release | `<SETTINGS2_COMMIT>` |
-| Its tree | starts `b13be43b1c7a` |
+| Its tree | starts `3e6118ccb1e2` |
 | Pull requests | `<SETTINGS2_PULL_REQUESTS>` |
 | Program files changed | four: `functions/shared/districtTenancy.mjs` (the switch `readDistrictSettings`), `src/platform/district/ownSettingsSwitch.js` (`readOwn`), and notes in `functions/lib/sharedSettings.js` and `functions/shared/sharedSettingsDocs.mjs` |
 | Functions, rules, index | 287 functions, every definition the same; no rule and no index changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours: the functions first, the website last |
 | The owner's yes | `<NUMBER>` |
 
-Tried on 28 December on `c5297e89e`, on the test emulators with made-up settings: every copy, compare and readiness command below; the functions' definitions are the small set's. **Not tried:** the release tool, the walk by a person, and anything against the real project.
+Measured on 28 December on the rules lane's commit `9c9f13f819e7`, which stands on the small set. Audit four: take. The lane's full test run, one line of a test file earlier: 27,223 tests, none failed; one of its 42 emulator jobs did not pass there and passes on this commit.
+
+Tried on an earlier commit with the same program files and tools (only tests differ), on the test emulators with made-up settings: every copy, compare and readiness command below; the functions' definitions are the small set's. **Not tried:** the release tool, the walk by a person, and anything against the real project.
 
 ---
 
@@ -89,7 +91,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-settings2/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `b13be43b1c7a`; the log shows exactly `<SETTINGS2_PULL_REQUESTS>`. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `<SMALL_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `3e6118ccb1e2`; the log shows exactly `<SETTINGS2_PULL_REQUESTS>`. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `<SMALL_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Before the copy (reads only)
 
