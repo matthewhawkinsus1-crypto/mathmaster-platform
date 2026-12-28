@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-28 15:24 UTC. Rows 46 and 36 on main `87c8d9fbd69a` (#1026 merged): no file changed, ledger 0 in one step.** `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc` alone: tree `87a06a730e07`. `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` alone: `e8578d49a450`. Both: `560b0e90982bc4b4ea7a6e43ee90ceb6d1d75a5e`.
+  - Own and near tests on both together, once: 7,248 in 614 files, 0 fail, 0 skipped. The whole suite and the browser jobs were run on main `e621c17f0d0d`, not here: the lead says when.
 - **2026-12-28 04:21 UTC. Rows 46 and 36 together on bare main, tree `19c6d70847f9`: browser jobs at the lead's word, 4 asked, 4 ran, 4 passed, once.** Shared sealed rig `308fa23a5`; the seal proved in each job, no outside address reached, 70 commands, every one exit 0.
 
   | Job | Commands | Minutes | Why this one |
