@@ -230,6 +230,24 @@ test('reads are counted as Firestore bills them, once per target however many re
   fresh.stop();
 });
 
+test('a batch gives itself back from set, update and delete, as Firestore\'s does, and lands whole or not at all', async () => {
+  const db = fs.getFirestore();
+  const at = (id) => fs.doc(db, 'harnessBatch', id);
+  const own = fs.doc(db, 'districts', 'd', 'harnessBatch', 'own');
+  await fs.setDoc(at('gone'), { value: 1 });
+  // One after another, as writeSharedSetting saves both copies of a setting (src/platform/district/districtSettings.js).
+  await fs.writeBatch(db).set(own, { value: 1 }).set(at('shared'), { value: 1 }).update(at('shared'), { more: 2 }).delete(at('gone')).commit();
+  const read = async (ref) => { const found = await fs.getDoc(ref); return found.exists() ? found.data() : null; };
+  assert.deepEqual([await read(own), await read(at('shared')), await read(at('gone'))], [{ value: 1 }, { value: 1, more: 2 }, null]);
+  // One set refused by the rules refuses the batch, once.
+  fs.harnessStore.refuseNextWrite('harnessBatch/');
+  const both = () => fs.writeBatch(db).set(own, { value: 5 }).set(at('shared'), { value: 5 }).commit();
+  await assert.rejects(both(), (error) => error.code === 'permission-denied');
+  assert.deepEqual([await read(own), await read(at('shared'))], [{ value: 1 }, { value: 1, more: 2 }], 'nothing of it landed');
+  await both();
+  assert.deepEqual([await read(own), await read(at('shared'))], [{ value: 5 }, { value: 5 }], 'the next try lands');
+});
+
 test('presence heartbeats come on the harness\'s timer, or with ?presenceBeat=manual only when a driver beats', async () => {
   const timers = [];
   const load = async (search, tag) => {
