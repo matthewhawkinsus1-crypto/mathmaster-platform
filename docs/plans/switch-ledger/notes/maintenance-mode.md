@@ -32,3 +32,11 @@ One change in the server's check: a closing happens only if the tool looked agai
 |---|---|
 | The student deletion takes an optional check, asked before each student is begun, before the shared records, and before each is finished (`functions/accountsFunctions.js`, `functions/lib/studentDeletionBatch.js`) | b: only the purge tool gives one |
 | A tool that runs its work through the jobs' wrapper is not a held job (`functions/lib/districtRequest.js`): a scheduled run always has its event, a tool gives none | b: behind `holdWhileClosed` |
+
+## Piece 3: what people see
+
+**Switch:** `SHOW_MAINTENANCE` in `src/platform/maintenance/maintenanceSwitch.js`, **off**. Off, the built files are the same as without it (770 files compared; only the time of the build differs). On, +64 bytes on each first load (Q661 allows 68, 93 and 90). Box (b).
+
+**Order for turning it on:** the server first (`holdWhileClosed`), then this. The closed screen shows only when the server answers, and goes only when the server says open.
+
+**In a browser:** `tests/browser/maintenanceNotice.mjs`, on the real app with made-up people.

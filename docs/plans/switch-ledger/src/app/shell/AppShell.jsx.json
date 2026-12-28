@@ -1,0 +1,4 @@
+[
+{"key":"5784fedf06dae775","at":"+25,2","box":null,"what":"NEEDS A BOX: +const MaintenanceNotice = globalThis.__SHOW_MAINTENANCE__ ? lazy(() => import('./Closing.jsx')) : null;"},
+{"key":"5ac4e87febdca309","at":"+75,4","box":"b","what":"Draws the notice beside the app with SHOW_MAINTENANCE on (off: the built code is the same as before)"}
+]

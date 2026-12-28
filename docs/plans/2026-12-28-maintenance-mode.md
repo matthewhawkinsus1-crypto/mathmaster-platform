@@ -144,6 +144,8 @@ While MathMaster is open, the ordinary rules are in place, unchanged. The price 
 
 The notice itself is about half a kilobyte and loads after the first screen. Final wording should not change the table much, but the real build must be measured again.
 
+**The real notice and closed screen, as built:** **+64 bytes on each of the three screens.** Any two builds differ by some bytes by chance (file names, the time of the build), so both builds were measured with those made the same. The trial, measured that way, is +75 on each. About 3 kilobytes more load after the first screen. With the switch off, the build is the same as without it.
+
 ---
 
 ## 5. The designs, smallest first
