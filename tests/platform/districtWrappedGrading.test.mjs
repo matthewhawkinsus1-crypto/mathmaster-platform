@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings, OWN_SETTINGS_RUNS } from './helpers/wrappedFunctionsProof.mjs';
 import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument } from '../../functions/shared/workspaceDraftSchema.mjs';
 import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
 import { recordAssignmentActivity } from '../../src/assignmentLifecycle.js';
@@ -343,12 +343,13 @@ test('gradingFunctions: every writer reaches its write, wrapped, exactly as befo
     (answer) => answer?.signName);
 
   // RELEASE R5 for this teacher, whose sign-in and staff record name no district: while one district is known the
-  // write is as with claimRequired off; once a second is known the callable answers, each item it would have written
-  // is refused inside it, logged, and left unwritten.
+  // write is as with claimRequired off; once a second is known the callable is refused whole and writes nothing. (Until
+  // the second settings release it answered, with each item refused inside it: now it first reads a shared settings
+  // document, the request's district's own copy, which a request with no district has not.)
   const teacherUnderClaimRequired = async (name, data, seed) => {
     const { oneKnown, secondKnown } = await besideClaimRequired(GRADING, name, asked(data, TEACHER_OF_RECORD), seed);
     assert.deepEqual([oneKnown.finding, Boolean(oneKnown.on.outcome.answered), oneKnown.on.wrote], [null, true, true], `${name}, one district known`);
-    assert.equal(secondKnown.finding, 'Answered. Wrote nothing. Differs: answer, database, log, requests, touches.', `${name}, a second district known`);
+    assert.equal(secondKnown.finding, 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, log, requests, touches.', `${name}, a second district known`);
   };
 
   // The teacher sweeps the class's answers: Ada's Warm-Up answer, due a minute ago.
@@ -512,4 +513,12 @@ test('gradingFunctions as shipped (R2 on), one district: every case above answer
     // The refusal is logged by the wrapper, outside any request: the handler never runs.
     districts: [null],
   }, where));
+});
+
+test('gradingFunctions with the district\'s own settings read (the second settings release): every case the same, and a caller whose district is unknown is refused', () => {
+  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings); the bell schedule and
+  // the rest are stored in this proof's database, so the copies are what is read.
+  assert.ok(OWN_SETTINGS_RUNS.withCopies > 900, String(OWN_SETTINGS_RUNS.withCopies));
+  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), ['applyWorkspaceDraftRecovery', 'getStudentPersistenceRecoveryReport', 'sweepStudentResponseCheckpoints']
+    .flatMap((name) => ['root administrator', 'teacher'].map((caller) => `${name} its own input, ${caller}, unknown district`)));
 });

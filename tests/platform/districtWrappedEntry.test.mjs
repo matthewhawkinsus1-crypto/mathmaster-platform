@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CURRENT, RAN, TEACHER, WROTE, asShippedSummaryOf, compareCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, tableOf, uidOf, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CURRENT, RAN, TEACHER, WROTE, asShippedSummaryOf, compareCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, tableOf, uidOf, expectClaimRequiredFindings, OWN_SETTINGS_RUNS } from './helpers/wrappedFunctionsProof.mjs';
 import { fakeGoogle, passbackFirestore, requireFromFunctions } from './helpers/sectionPassbackHarness.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
@@ -338,4 +338,10 @@ test('as shipped (R2 on), one district: every case above answers the same, but f
     assert.ok(now.requests.length > 0);
     now.requests.forEach((seen) => assert.deepEqual(seen, { district: CURRENT, name, unknownDistrict: false }, label));
   }
+});
+
+test('the same cases with the district\'s own settings read (the second settings release): each the same, and nobody is newly refused', () => {
+  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings).
+  assert.ok(OWN_SETTINGS_RUNS.same > 0);
+  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), []);
 });
