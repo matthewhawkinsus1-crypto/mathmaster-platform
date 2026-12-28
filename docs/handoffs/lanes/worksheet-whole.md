@@ -2,6 +2,28 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-28: on main `e621c17f0d0d`, and on the fourth set `f80367512598`
+
+**Every file is unchanged.** Ledger 0 for each, in one step from main. No browser job, by the lead's word. The trees below this section no longer count.
+
+| File | Alone on main | On the set, in this order |
+| --- | --- | --- |
+| 4D `382750f9` | after the set | `ee5fc71c5565` |
+| 22.R8 `c6e06b67` | after the set | `b8b8844cd659` |
+| WORKFLOW `62ae933e` | `8abbce5ef3b1` | `d549bd0ca3e8` |
+| WORKFLOW split `244fc55b` | after the set and the one above | `03c38e3a717e` |
+| `OPENS-AT-ITS-TOP.R3` `6c803a93` | `a8200ab0fe6d` | `46895a6375fa` |
+| `GRADE-CARD` `5dbf8648`; on the set `c88e6fcc` | `0d9884b3f6df` | `584b82ef1559` |
+| `HEADING-WEARS-OUR-RING` `372e0a1e` | `f525c6a302df` | `4ac8c0f68081` |
+| Owner: `CAN-REOPEN` `582bdfe7` | `e4ddc62e86cd` | `7135a628f57b` |
+| Owner: `WHY-THIS-STEP` `8998b952` | `071b1997985c` | `bb0c45117f2c` |
+| Owner: 24.R2 `680fbd93`; after 22 `ffc3d843` | `aae301a3e294` | `1d14d006b89a` |
+| Owner: 25 `9d4d0e14`; after 22 `c87a4efe` | `951d65b30582` | `13330cafdb83` |
+
+Near platform tests, everything together: on the set, tree `13330cafdb83`, 411 files, 4,312 tests, 0 fail. On main, tree `5432933a4762`, 403 files, 4,266 tests, 0 fail.
+
+**4D has a yes:** the lead ruled on 26 December that O61 covers it as a fault; the owner can overrule.
+
 ## 2026-12-26, 23:20 UTC: on main `7205e19b49f0`, and on the fourth set `88e52fb3442d`
 
 **Every file is unchanged.** Ledger 0 for each, in one step from main. No browser job was run, by the lead's word. No patch here adds a callable, a trigger, a server write or a browser list.
