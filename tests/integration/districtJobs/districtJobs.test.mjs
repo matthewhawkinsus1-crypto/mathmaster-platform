@@ -1056,7 +1056,7 @@ const oneDistrictAsShipped = async (switches, { prepare = null } = {}) => {
     const unstampedWrites = pass.changed.filter((entry) => entry.how !== 'deleted' && placeIsStamped(entry.where) && entry.stampedAfter !== A);
     assert.deepEqual(unstampedWrites.filter((entry) => entry.how === 'created').map((entry) => entry.where), [], `${name}: what it creates carries the current district`);
     assert.deepEqual(pass.changed.filter((entry) => entry.stampedAfter !== null && entry.stampedAfter !== A).map((entry) => entry.where), [], `${name}: nothing is left carrying another district`);
-    assert.deepEqual(alike(onlyA(shipped)), alike(onlyA(off)), `${name}: the same queries and the same records changed as with every switch off`);
+    assert.deepEqual(onlyA(shipped), onlyA(off), `${name}: the same queries and the same records changed as with every switch off`);
     const offCreated = new Map(off.passes[0].changed.filter((entry) => entry.how === 'created').map((entry) => [entry.where, entry.stampedAfter]));
     pass.changed.filter((entry) => entry.how === 'created' && entry.stampedAfter === A && offCreated.get(entry.where) === null)
       .forEach((entry) => stampedOnlyAsShipped.push(`${name}: ${named(entry.where)}`));
