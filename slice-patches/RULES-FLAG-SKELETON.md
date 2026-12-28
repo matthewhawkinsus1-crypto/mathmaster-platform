@@ -49,11 +49,12 @@ Ask me to confirm, and wait: R4's page says yes to all its five points; nobody a
 
 ```
 mkdir -m 700 ~/mathmaster-flag
-command -v gcloud ; command -v node ; node --version
+grep '^export PATH=' ~/mathmaster-next-release/names.sh ; ls ~/google-cloud-sdk/bin/gcloud
+command -v node ; node --version
 env | grep -E 'EMULATOR|MATHMASTER_|FIREBASE_'
 ```
 
-Expect a path for each, Node 22, and **nothing** from `env`. Write `~/mathmaster-flag/names.sh`; GCLOUD_DIR is the folder of the path `gcloud` printed. Do not add a `umask`.
+Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not found by its name in a new terminal here:** the `grep` shows the line of the last release that names its folder, like `/home/…/google-cloud-sdk/bin`, and `ls` finds the program there. STOP if neither shows it. Write `~/mathmaster-flag/names.sh`; GCLOUD_DIR is that folder. Do not add a `umask`.
 
 ```
 export PATH="GCLOUD_DIR:$PATH"

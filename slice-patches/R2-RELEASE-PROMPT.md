@@ -1,5 +1,7 @@
 # R2, the district label on every sign-in: the prompt for the owner's terminal
 
+> **Not used.** Since 28 December `main` holds R2 and the seven together. The page is `R2-WITH-THE-SEVEN-RELEASE-PROMPT.md`.
+
 **This page is not a yes.** It labels the records made since the last labels, brings the district's copy of the settings up to date, releases R2, tries it with a made-up class, and reads the log the next morning. Each writing step asks for its own typed yes. Not run by anybody yet.
 
 **This page is for R2 alone.** If `main` holds the seven waiting pull requests too, use `R2-WITH-THE-SEVEN-RELEASE-PROMPT.md`. Never run both.

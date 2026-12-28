@@ -50,11 +50,12 @@ Ask me to confirm, and wait: the page before this one says yes to all its points
 
 ```
 mkdir -m 700 ~/mathmaster-r7
-command -v gcloud ; command -v node ; node --version
+grep '^export PATH=' ~/mathmaster-next-release/names.sh ; ls ~/google-cloud-sdk/bin/gcloud
+command -v node ; node --version
 env | grep -E 'EMULATOR|MATHMASTER_|FIREBASE_'
 ```
 
-Expect a path for each, Node 22, and **nothing** from `env`. Write `~/mathmaster-r7/names.sh`; GCLOUD_DIR is the folder of the path `gcloud` printed. Do not add a `umask`.
+Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not found by its name in a new terminal here:** the `grep` shows the line of the last release that names its folder, like `/home/…/google-cloud-sdk/bin`, and `ls` finds the program there. STOP if neither shows it. Write `~/mathmaster-r7/names.sh`; GCLOUD_DIR is that folder. Do not add a `umask`.
 
 ```
 export PATH="GCLOUD_DIR:$PATH"
@@ -145,7 +146,16 @@ STOP here. Tell me the commit, the pull requests, about how long, and the time. 
 tmux send-keys -t release7 '. ~/mathmaster-r7/names.sh && node scripts/release-firebase.mjs --execute --only indexes,functions,path-admin,rules,hosting' Enter
 ```
 
-It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts, and `Live site started cleanly.` or `Live-site check skipped: …` (then the private window below is that check). **STOP on `Live site did NOT start cleanly`.** Then:
+It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts.
+
+**My computer has no browser that the tool can use, so it cannot look at the live site itself. That is expected, not a fault:**
+
+- `Live-site check skipped: … Playwright is not installed here.` → go on.
+- `Live site did NOT start cleanly`, **and the lines under it speak only of a browser that is missing or cannot start** (`browserType.launch`, `Executable doesn't exist`, missing libraries) → go on too. The release itself is complete. Install nothing, and do not run the `Roll back Hosting` command it prints.
+- Either way I look myself, at once: I open the site in a private window, and the sign-in screen must come.
+- **STOP on `Live site did NOT start cleanly` with any other words, or if the sign-in screen does not come.**
+
+Then:
 
 ```
 . ~/mathmaster-r7/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-end.txt"

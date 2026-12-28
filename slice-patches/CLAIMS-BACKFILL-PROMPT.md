@@ -2,7 +2,7 @@
 
 **This page is not a yes.** R2 marks a sign-in when somebody signs in. Many people stay signed in for weeks. This gives every account that exists its mark now. Nothing is released. Not run by anybody yet.
 
-**It is not ready to paste** until the integrator has filled in `<R2_COMMIT>` and says so. It comes after R2, on the same day if R2's page allows it, and before R3. It takes about half an hour, outside class hours.
+**It is not ready to paste** until the integrator says so (R2 is `e621c17f0d0d`, on `main` since 28 December; it must be live first). It comes after R2, on the same day if R2's page allows it, and before R3. It takes about half an hour, outside class hours.
 
 ## For the owner: what changes
 
@@ -40,18 +40,19 @@ Ask me to confirm, and wait: R2's page says yes to all six points of "When may t
 
 ```
 mkdir -m 700 ~/mathmaster-claims
-command -v gcloud ; command -v node ; node --version
+grep '^export PATH=' ~/mathmaster-next-release/names.sh ; ls ~/google-cloud-sdk/bin/gcloud
+command -v node ; node --version
 env | grep -E 'EMULATOR|MATHMASTER_|FIREBASE_'
 ```
 
-Expect a path for each, Node 22, and **nothing** from `env`. Write `~/mathmaster-claims/names.sh`; GCLOUD_DIR is the folder of the path `gcloud` printed. Do not add a `umask`.
+Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not found by its name in a new terminal here:** the `grep` shows the line of the last release that names its folder, like `/home/…/google-cloud-sdk/bin`, and `ls` finds the program there. STOP if neither shows it. Write `~/mathmaster-claims/names.sh`; GCLOUD_DIR is that folder. Do not add a `umask`.
 
 ```
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-claims"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<R2_COMMIT>'
-export NEW='<R2_COMMIT>'
+export OLD='e621c17f0d0d38ef8997d5f501265dc174d9cd1d'
+export NEW='e621c17f0d0d38ef8997d5f501265dc174d9cd1d'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -68,7 +69,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-claims/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');console.log(t.issueDistrictClaim, t.claimRequired)"
 ```
 
-Expect: nothing from `status`; HEAD is `<R2_COMMIT>`, and Hosting and Functions run it; `true false`. STOP otherwise: written before R2 is live, the marks would be lost at the next sign-in.
+Expect: nothing from `status`; HEAD is `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`, and Hosting and Functions run it; `true false`. STOP otherwise: written before R2 is live, the marks would be lost at the next sign-in.
 
 ## 2. Count (reads only)
 

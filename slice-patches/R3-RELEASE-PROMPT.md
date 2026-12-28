@@ -17,7 +17,7 @@ It comes after R2 and after the marks on the existing sign-ins (`CLAIMS-BACKFILL
 
 | | |
 |---|---|
-| Live before it | `<R2_COMMIT>` |
+| Live before it | `e621c17f0d0d38ef8997d5f501265dc174d9cd1d` |
 | The commit to release | `<R3_COMMIT>` |
 | Its tree | starts `e852b17dc3d2`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests since R2, in order | `<R3_PULL_REQUESTS>` (880 is in it: the two-district rules) |
@@ -62,19 +62,20 @@ Ask me to confirm, and wait: the marks' page says yes to all its five points; no
 
 ```
 mkdir -m 700 ~/mathmaster-r3
-command -v gcloud ; command -v node ; node --version
+grep '^export PATH=' ~/mathmaster-next-release/names.sh ; ls ~/google-cloud-sdk/bin/gcloud
+command -v node ; node --version
 env | grep -E 'EMULATOR|MATHMASTER_|FIREBASE_'
 ```
 
-Expect a path for each, Node 22, and **nothing** from `env`. Write `~/mathmaster-r3/names.sh`; GCLOUD_DIR is the folder of the path `gcloud` printed. Do not add a `umask`.
+Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not found by its name in a new terminal here:** the `grep` shows the line of the last release that names its folder, like `/home/…/google-cloud-sdk/bin`, and `ls` finds the program there. STOP if neither shows it. Write `~/mathmaster-r3/names.sh`; GCLOUD_DIR is that folder. Do not add a `umask`.
 
 ```
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r3"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<R2_COMMIT>'
+export OLD='e621c17f0d0d38ef8997d5f501265dc174d9cd1d'
 export NEW='<R3_COMMIT>'
-export FUNCS='<R2_COMMIT>'
+export FUNCS='e621c17f0d0d38ef8997d5f501265dc174d9cd1d'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -97,7 +98,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r3/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `e852b17dc3d2`; the log shows exactly `<R3_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`BROWSER_CARRIES_DISTRICT = true`**, `OWN_SETTINGS` is `off`, and the other four are `false`. Hosting and Functions both run `<R2_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `e852b17dc3d2`; the log shows exactly `<R3_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`BROWSER_CARRIES_DISTRICT = true`**, `OWN_SETTINGS` is `off`, and the other four are `false`. Hosting and Functions both run `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ```
 . ~/mathmaster-r3/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-before.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-before.txt"
@@ -171,7 +172,16 @@ STOP here. Tell me the commit, the pull requests, what is sent and why, about ho
 tmux send-keys -t release3 '. ~/mathmaster-r3/names.sh && node scripts/release-firebase.mjs --execute --only "$(cat "$NOTES/parts.txt")"' Enter
 ```
 
-It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts, and `Live site started cleanly.` or `Live-site check skipped: …` (then the private window below is that check). **STOP on `Live site did NOT start cleanly`.** Then:
+It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts.
+
+**My computer has no browser that the tool can use, so it cannot look at the live site itself. That is expected, not a fault:**
+
+- `Live-site check skipped: … Playwright is not installed here.` → go on.
+- `Live site did NOT start cleanly`, **and the lines under it speak only of a browser that is missing or cannot start** (`browserType.launch`, `Executable doesn't exist`, missing libraries) → go on too. The release itself is complete. Install nothing, and do not run the `Roll back Hosting` command it prints.
+- Either way I look myself, at once: I open the site in a private window, and the sign-in screen must come.
+- **STOP on `Live site did NOT start cleanly` with any other words, or if the sign-in screen does not come.**
+
+Then:
 
 ```
 . ~/mathmaster-r3/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-end.txt"
@@ -180,7 +190,7 @@ It prints the plan again and asks for the project's id. If it is the plan I said
 . ~/mathmaster-r3/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | diff "$NOTES/jobs-before.txt" - && echo "JOBS SAME"
 ```
 
-Expect: Hosting the new commit, `= local HEAD`; exit 0; `JOBS SAME`. Functions: the new commit too if they were sent, with `Functions verified` and `Browser access verified` above; **otherwise still `<R2_COMMIT>`, `≠ local HEAD`, which is right then**.
+Expect: Hosting the new commit, `= local HEAD`; exit 0; `JOBS SAME`. Functions: the new commit too if they were sent, with `Functions verified` and `Browser access verified` above; **otherwise still `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`, `≠ local HEAD`, which is right then**.
 
 **Are these the rules that are live?** No command shows it. I open the Firebase console, Firestore, Rules: the newest version is from the time of this release, and a search finds `function districtEnforced()`. STOP if not.
 

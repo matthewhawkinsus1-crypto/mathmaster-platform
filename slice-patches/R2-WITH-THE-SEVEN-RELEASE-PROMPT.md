@@ -2,11 +2,11 @@
 
 **This page is not a yes.** It labels the records made since the last labels, brings the district's copy of the settings up to date, releases R2 with the seven pull requests that waited for it, tries it with a made-up class, and reads the log the next morning. Each writing step asks for its own typed yes. Not run by anybody yet.
 
-**Use this page if `main` holds R2 and all seven.** `R2-RELEASE-PROMPT.md` is for R2 alone. Never run both.
+**`main` holds R2 and all seven since 28 December (pull request 1024).** So this is the page; `R2-RELEASE-PROMPT.md`, for R2 alone, is not used.
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once everything is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**It is filled in. It starts when the integrator says so,** and not before the settings copy and the labels of the last release are done.
 
-It comes after the last release and its labels (`NEXT-RELEASE-PROMPT.md`, both parts done). It may be the same day. Parts one and two are one sitting; part three is the next morning after 07:35. **When the next step may start is at the end of part two:** it need not wait for the morning.
+It comes after the last release and its labels (`NEXT-RELEASE-PROMPT.md`, both parts done; part one is). **Part two of that page runs on the old checkout, `7205e19b49f0`:** nobody pulls `main` before it is finished. This page pulls, in step 1. It may be the same day. Parts one and two are one sitting; part three is the next morning after 07:35. **When the next step may start is at the end of part two:** it need not wait for the morning.
 
 ## For the owner: what changes
 
@@ -29,28 +29,29 @@ It comes after the last release and its labels (`NEXT-RELEASE-PROMPT.md`, both p
 
 **What goes out and shows nothing yet:** a lesson keeping the rules it was given with (off), a record of each scheduled job's run (off), the tools for the demo district, and better counting in the student deletion's certificate. The My Math Path package goes to the server too; students get it only when you publish it, which is not on this page.
 
-## What the integrator fills in
+## What is released
 
 | | |
 |---|---|
-| The commit to release | `<R2_COMMIT>` |
+| The commit to release | `e621c17f0d0d` |
 | Its tree | starts `ed3346ee1ea3`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests since the live build, in order | `<R2_PULL_REQUESTS>` (without 880 and 840: the two-district rules must not be in it) |
+| Pull requests since the live build | one merge, **1024**. It holds 870 (R2), 1018, 1019, 1020, 1021, 1022 and 1023. Not 880 and 840: the two-district rules must not be in it |
 | Functions | 286 live, **287** now. Added: `writeLessonRules`, which runs when a lesson is saved and ends at once while its switch is off. None removed, every other definition the same |
 | Functions sent, and the tool's own estimate | **all 287**, in 39 groups, 88 minutes. The index, Path admin, the rules and the website come on top: allow two and a half hours |
-| Path admin | 4 functions, the same 4. The package it carries is `course-path-v2-65a44afd38ab611f`, 1178 questions, the one that was on `main` before. **Sending it publishes nothing to students** |
+| **Path admin rides inside this release** | It is still on `2bd2bc82a449`, the build before the last release, so it comes up two releases at once: the same 4 functions, every definition the same. New in it: the shared program files, the check of the main administrator without the address in the code, and the package `course-path-v2-65a44afd38ab611f` (1178 questions) in the place of `course-path-v2-6e3353892414f158` |
+| **The My Math Path publish stays apart** | Sending Path admin publishes nothing: students keep the questions they have until I press the button, on a yes of its own. Not before this release: until then the server holds the older package |
 | Rules | two lines added, beside comments: no browser may write `lessonRules` on a lesson. They only refuse. None removed |
 | Index | two entries for `scheduledJobRuns`: `expireAt` (old records are deleted by themselves) and `counts` (not indexed). Nothing writes there while its switch is off, so nobody waits for them |
 | Database rules, package lists of the functions | nothing changes |
 | First load, before and after | student 650.1 KB, then 650.3 KB; teacher 765.8 KB, then 768.1 KB. Within the budget |
 
-The numbers were measured on 27 December, on `54ecf00dcbd106149eb47736d9353b26097b3d36` (tree `ed3346ee1ea371a98f559f33bb116258a371afc4`: R2 and the seven, joined) against `7205e19b49f0`, the build that is live when this page is used. The release itself is a merge commit with the same tree.
+The numbers were measured on 27 December on the joined branch, against `7205e19b49f0`, the live build. The merge commit has the same tree, `ed3346ee1ea371a98f559f33bb116258a371afc4`, so it is the same program, file for file. On 28 December the functions, the switches, the rules and the index were measured once more on the merge commit itself, and Path admin against its own older build, `2bd2bc82a449`.
 
 **The order in which the parts go out** is the tool's own, in one run: the index; the Live Challenge clock by itself; **the two Classroom grade functions**, together with the one that reads a student's answer, and if one of them fails no later function goes; all other functions; the two checks; Path admin; the rules; the website last.
 
 ## What was tried, and what was not
 
-Tried on 27 December on that joined commit: the two switches read `true`; the functions' definitions are the same, but for the one added; the label commands, the settings copy with and without `--overwrite`, and the readiness report ran on the test emulators with made-up documents (students in no class, in a deleted class and naming no teacher, and wrong labels, among them), and the lines quoted below are what they printed. `night.sh` ran against a stand-in for `gcloud`, with a good night, a bad one and a good evening of 70 minutes. The words to look for in the log were read out of the code of all 17 jobs.
+Tried on 27 December on the joined branch (the same files): the two switches read `true`; the functions' definitions are the same, but for the one added; the label commands, the settings copy with and without `--overwrite`, and the readiness report ran on the test emulators with made-up documents (students in no class, in a deleted class and naming no teacher, and wrong labels, among them), and the lines quoted below are what they printed. `night.sh` ran against a stand-in for `gcloud`, with a good night, a bad one and a good evening of 70 minutes. The words to look for in the log were read out of the code of all 17 jobs.
 
 Not tried: anything against the real project. The release tool was not run, not even its plan: the step order and the counts below are read out of its code. The first look at a real plan is step 6. So these are not known: the exact look of Google's own columns, and whether its log keeps a line for every run (step 3 of part three says what to do if not).
 
@@ -75,22 +76,23 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: nobody is working on the site for the next four hours; no Live Challenge round is open; nobody merges to `main` until part one is done; automatic TEAMS sync is off everywhere; no real student has a class code.
+Ask me to confirm, and wait: the settings copy and the labels of the last release (part two of its page) are done; nobody is working on the site for the next four hours; no Live Challenge round is open; nobody merges to `main` until part one is done; automatic TEAMS sync is off everywhere; no real student has a class code.
 
 ```
 mkdir -m 700 ~/mathmaster-r2
-command -v gcloud ; command -v node ; node --version
+grep '^export PATH=' ~/mathmaster-next-release/names.sh ; ls ~/google-cloud-sdk/bin/gcloud
+command -v node ; node --version
 env | grep -E 'EMULATOR|MATHMASTER_|FIREBASE_'
 ```
 
-Expect a path for each, Node 22, and **nothing** from `env`. Write `~/mathmaster-r2/names.sh`; GCLOUD_DIR is the folder of the path `gcloud` printed. Do not add a `umask`: the files sent to Google must stay readable there.
+Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not found by its name in a new terminal here:** the `grep` shows the line of the last release that names its folder, like `/home/…/google-cloud-sdk/bin`, and `ls` finds the program there. STOP if neither shows it. Write `~/mathmaster-r2/names.sh`; GCLOUD_DIR is that folder. Do not add a `umask`: the files sent to Google must stay readable there.
 
 ```
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r2"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD=7205e19b49f0f362d16bf3020dc7cd93d21679dd
-export NEW='<R2_COMMIT>'
+export NEW='e621c17f0d0d38ef8997d5f501265dc174d9cd1d'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -110,7 +112,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r2/names.sh && git log --format='%s' "$OLD..HEAD" | grep -E '#(880|840)([^0-9]|$)'
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `<R2_COMMIT>` are the same, and the tree starts `ed3346ee1ea3`. The third shows exactly `<R2_PULL_REQUESTS>`. **The last prints nothing.** STOP on any difference.
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same, `e621c17f0d0d…`, and the tree starts `ed3346ee1ea3`. The third shows exactly one line: `Merge pull request #1024 …`. **The last prints nothing.** STOP on any difference.
 
 **b. The switches.**
 
@@ -132,7 +134,7 @@ Expect: **four** `true`: `stampNewWrites`, `dualWriteDistrictSettings`, `issueDi
 . ~/mathmaster-r2/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: Hosting and Functions both `7205e19b49f0`. Path admin may be older. 17 jobs, all `ENABLED`. STOP if anything else is live: if it is older, the last release was turned back, and it and its labels come first again.
+Expect: Hosting and Functions both `7205e19b49f0`; under `Labels`, 286 there and the 4 of Path admin still at `2bd2bc82a449`. 17 jobs, all `ENABLED`. STOP if anything else is live: if it is older, the last release was turned back, and it and its labels come first again.
 
 ## 2. Count again (reads only)
 
@@ -299,7 +301,16 @@ tmux send-keys -t release2 '. ~/mathmaster-r2/names.sh && node scripts/release-f
 
 If the session needs it, set `GH_TOKEN` inside it first, as in step 6. It prints the plan again and asks for the project's id. Read the plan. If it is the one I said yes to, type the id. Then touch nothing.
 
-Expect `Release complete:` with the index, the functions, Path admin, the rules and hosting, then `Functions verified`, `Browser access verified`, and one of these two: `Live site started cleanly.`, or `Live-site check skipped: … Playwright is not installed here.` (then the private window in part two is that check). **STOP on `Live site did NOT start cleanly`.** Then write down the end:
+Expect `Release complete:` with the index, the functions, Path admin, the rules and hosting, then `Functions verified` and `Browser access verified`.
+
+**My computer has no browser that the tool can use, so it cannot look at the live site itself. That is expected, not a fault:**
+
+- `Live-site check skipped: … Playwright is not installed here.` → go on.
+- `Live site did NOT start cleanly`, **and the lines under it speak only of a browser that is missing or cannot start** (`browserType.launch`, `Executable doesn't exist`, missing libraries) → go on too. The release itself is complete. Install nothing, and do not run the `Roll back Hosting` command it prints.
+- Either way I look myself, at once: I open the site in a private window, and the sign-in screen must come.
+- **STOP on `Live site did NOT start cleanly` with any other words, or if the sign-in screen does not come.**
+
+Then write down the end:
 
 ```
 . ~/mathmaster-r2/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-end.txt"
@@ -313,7 +324,7 @@ Expect `Release complete:` with the index, the functions, Path admin, the rules 
   - Path admin: `node scripts/release-firebase.mjs --execute --only path-admin,rules,hosting`;
   - the rules: `node scripts/release-firebase.mjs --execute --only rules,hosting`;
   - the website: `node scripts/release-firebase.mjs --execute --only hosting`.
-- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is `<R2_COMMIT>`, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
+- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` starts `e621c17f0d0d`, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
 - `Provenance` refused because `main` moved → STOP. Nobody deploys around it: the integrator decides.
 
@@ -327,7 +338,7 @@ Expect `Release complete:` with the index, the functions, Path admin, the rules 
 
 Expect: Hosting and Functions the new commit, `= local HEAD`; under `Labels` **one** row, 291 at the new commit (`default 287, path-admin 4`); exit 0; `JOBS SAME`. STOP on a second row: a function was left behind.
 
-Then I open Administration → My Math Path content coverage. It opens. **I press nothing there:** the publish is its own yes. Go on to part two in the same sitting.
+Then I open Administration → My Math Path content coverage. It opens. The release on the server and the one of the website are now the same, `course-path-v2-65a44afd38ab611f`. **I press nothing there:** the publish is its own yes. Go on to part two in the same sitting.
 
 # Part two: the made-up class
 
@@ -431,7 +442,7 @@ After **07:35** Chicago time, so that the two morning jobs have run too. If anot
 . ~/mathmaster-r2/names.sh && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")" | tee "$NOTES/night.txt"
 ```
 
-Expect: `<R2_COMMIT>` live, or the commit of the release that followed. 17 jobs, all `ENABLED`; the last column empty or 0; `lastAttemptTime` within the last few minutes for those that run every 1, 5 or 15 minutes.
+Expect: `e621c17f0d0d` live, or the commit of the release that followed. 17 jobs, all `ENABLED`; the last column empty or 0; `lastAttemptTime` within the last few minutes for those that run every 1, 5 or 15 minutes.
 
 ## 2. What a good night looks like
 
