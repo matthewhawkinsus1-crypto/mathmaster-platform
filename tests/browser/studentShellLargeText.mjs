@@ -59,7 +59,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
-import { LIVE_CHALLENGE_ROUND_SCREENS, SCREENS, sceneLabel, newScreenContext } from './accessibilityCertification.mjs';
+import { LIVE_CHALLENGE_ROUND_SCREENS, SCREENS, SIGN_IN_SCREEN, sceneLabel, newScreenContext } from './accessibilityCertification.mjs';
 import { MATH_TOOLS_LAB_WORK_VIEW_TOOLS, TEACHER_SCREENS, openLabWorkView, openTeacherApp } from './accessibilityTeacherScreens.mjs';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 import { collectTargetBoxes, smallTargetsOf } from './support/targetSize.mjs';
@@ -282,6 +282,7 @@ const REGISTRY_TOOLS = (() => {
 const REGISTRY_QUESTION_IDS = { expressionMeaning: 'preview-expression-meaning', matrixLab: 'preview-matrix-lab' };
 
 export const LARGE_TEXT_SCREENS = [
+  SIGN_IN_SCREEN,
   ...SCREENS,
   // A Graph Feature Rush round and a Graph the Line round, opened as the live-challenge screen opens, on the school's
   // clock (accessibilityCertification.mjs LIVE_CHALLENGE_ROUND_SCREENS, which the forced-colours walk reads too).

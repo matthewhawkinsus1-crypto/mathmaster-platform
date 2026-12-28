@@ -1,9 +1,11 @@
 [
 {"key":"030e02b5bc4ca9ba","at":"+501","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+{"key":"057d1a210235c1a3","at":"+1081","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
 {"key":"12653972071fa70e","at":"+1054","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
 {"key":"200d21d68cf01e57","at":"+471","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
 {"key":"52b80fb64d403efb","at":"+734","box":"d","what":"Graph the Line projector: says what the round asks"},
 {"key":"5ef32cfa12b3ac30","at":"+601,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+{"key":"67dc6bdac5ede3b5","at":"+1094","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
 {"key":"6c6ef5c433e6de23","at":"+464,2","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
 {"key":"78984d433d5ef50c","at":"+439,5","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
 {"key":"79d1a11f0a856889","at":"+312,0","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},

@@ -302,7 +302,7 @@ ${arenaLayerCss('.mm-rush-shell')}
 /* The clock redraws every second: crisp edges only (a blur here would be redrawn with it). */
 .mm-rush-clock { display: inline-grid; align-items: center; justify-items: end; margin-left: auto; font-size: calc(30 * var(--mm-px)); font-weight: 1000; font-style: italic; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 2px 2px 0 rgba(53,227,255,.45); }
 /* The last ten seconds: red, and a pulse (a transform: the compositor's). */
-.mm-rush-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out infinite; }
+.mm-rush-clock-low { color: #ff5d73; text-shadow: 2px 2px 0 rgba(255,63,209,.4); animation: mmGpPulse 1s ease-in-out 4; }
 /* "Reconnecting…" sits on the bar's lower edge and takes no room in it. In the
    bar's row it wrapped a phone's bar onto more rows (57 to 122 px high at 390 px
    wide), so the graph jumped down under the student's finger as the connection

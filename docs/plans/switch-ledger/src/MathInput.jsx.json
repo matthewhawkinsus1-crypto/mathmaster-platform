@@ -1,5 +1,6 @@
 [
 {"key":"0ba4a6ae8fda1e7b","at":"+319,6","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
+{"key":"38393e7b6e91e8b9","at":"+917","box":"a","what":"NEEDS THE OWNER'S YES. RG4: a math box marked wrong says so to a screen reader (WCAG 3.3.1, 4.1.2)"},
 {"key":"460a99187e46682d","at":"+590,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
 {"key":"5a8716a82977e1d3","at":"+869,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},
 {"key":"8c1ef6b234f62e78","at":"+26,2","box":"a","what":"Absolute value bars typed with spaces are read as one absolute value, also in a set (audit ten's finding on rows 533, 534); waits for the owner's yes; notes/bars-typed-with-spaces.md"},

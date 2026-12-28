@@ -25,6 +25,7 @@
 {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
 {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
 {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+{"key":"ef0ec4c430f7c2c6","at":"+541","box":"a","what":"NEEDS THE OWNER'S YES. RG1: \"Combine with another account\" is said as it is shown, then the student (WCAG 2.5.3)"},
 {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
 {"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"}
 ]

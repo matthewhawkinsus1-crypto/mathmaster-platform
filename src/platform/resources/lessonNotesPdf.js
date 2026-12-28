@@ -1,13 +1,19 @@
 import html2canvas from 'html2canvas';
 import { convertLatexToMarkup } from 'mathlive';
 import 'mathlive/static.css';
+import { mathSpeechLabel } from '../language/mathSpeechLabel.js';
 import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
+import { buildTaggedPdf, readPageText } from './taggedPdf.js';
 
 const PAGE_WIDTH = 816;
 const PAGE_HEIGHT = 1056;
 const PAGE_PADDING = 56;
 const CONTENT_WIDTH = PAGE_WIDTH - PAGE_PADDING * 2;
 const PAGE_CONTENT_HEIGHT = PAGE_HEIGHT - PAGE_PADDING * 2 - 46;
+
+// The quiet words on the page. Not a theme token: the page is a white sheet whatever theme the app is in, and on the dark
+// theme the token is a pale grey.
+const QUIET = { color: '#5f6368' };
 
 const clean = (value) => String(value ?? '').trim();
 const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
@@ -30,6 +36,8 @@ const addMath = (parent, latex, block = true) => {
   // \frac syntax; stack it the same as everywhere else so a teacher/answer
   // key PDF never shows a raw slash fraction.
   wrapper.innerHTML = convertLatexToMarkup(stackDivisions(clean(latex)));
+  // What the PDF's text says where the picture shows the formula: the words the app's own screens give a screen reader.
+  wrapper.dataset.pdfWords = mathSpeechLabel({ value: stackDivisions(clean(latex)) });
   parent.appendChild(wrapper);
   return wrapper;
 };
@@ -62,7 +70,9 @@ const sectionNode = (section) => {
     const box = el('div', {
       border: '1px solid #d7e3f6', background: '#fbfdff', borderRadius: '9px', padding: '10px 12px', marginTop: '8px',
     });
-    box.appendChild(el('div', { fontWeight: '800', fontSize: '13px', color: '#174ea6', marginBottom: '5px' }, section.workedExample.title || 'Worked Example'));
+    const title = el('div', { fontWeight: '800', fontSize: '13px', color: '#174ea6', marginBottom: '5px' }, section.workedExample.title || 'Worked Example');
+    title.dataset.pdfTag = 'H3';
+    box.appendChild(title);
     if (section.workedExample.problem) box.appendChild(el('div', { fontSize: '13px', lineHeight: '1.4', marginBottom: '5px' }, section.workedExample.problem));
     if (section.workedExample.steps?.length) {
       const ol = el('ol', { margin: '4px 0 0', paddingLeft: '22px' });
@@ -71,6 +81,7 @@ const sectionNode = (section) => {
     }
     if (section.workedExample.answerLatex) {
       const answerRow = el('div', { marginTop: '7px', fontSize: '13px' });
+      answerRow.dataset.pdfTag = 'P';
       answerRow.appendChild(el('strong', {}, 'Result: '));
       addMath(answerRow, section.workedExample.answerLatex, false);
       box.appendChild(answerRow);
@@ -84,9 +95,9 @@ const sectionNode = (section) => {
 
 const headerNode = ({ assignment, notes }) => {
   const header = el('header', { marginBottom: '15px', paddingBottom: '12px', borderBottom: '2px solid #1a73e8' });
-  header.appendChild(el('div', { fontSize: '11px', letterSpacing: '.09em', fontWeight: '800', color: '#5f6368', textTransform: 'uppercase' }, 'MathMaster Student Notes'));
+  header.appendChild(el('div', { fontSize: '11px', letterSpacing: '.09em', fontWeight: '800', ...QUIET, textTransform: 'uppercase' }, 'MathMaster Student Notes'));
   header.appendChild(el('h1', { fontSize: '25px', lineHeight: '1.15', margin: '4px 0 4px', color: '#202124' }, notes.title || assignment?.title || 'Lesson Notes'));
-  if (notes.subtitle) header.appendChild(el('div', { fontSize: '13px', color: '#5f6368', lineHeight: '1.35' }, notes.subtitle));
+  if (notes.subtitle) header.appendChild(el('div', { fontSize: '13px', ...QUIET, lineHeight: '1.35' }, notes.subtitle));
   if (notes.learningGoal) {
     const goal = el('div', { marginTop: '8px', padding: '8px 10px', background: '#e8f0fe', borderRadius: '7px', fontSize: '13px', lineHeight: '1.38' });
     goal.appendChild(el('strong', {}, 'Learning goal: '));
@@ -107,9 +118,10 @@ const pageNode = ({ assignment, notes, pageNumber, pageCount, firstPage }) => {
   page.appendChild(content);
   const footer = el('footer', {
     position: 'absolute', left: `${PAGE_PADDING}px`, right: `${PAGE_PADDING}px`, bottom: '30px',
-    display: 'flex', justifyContent: 'space-between', color: '#80868b', fontSize: '10px',
+    display: 'flex', justifyContent: 'space-between', ...QUIET, fontSize: '10px',
     borderTop: '1px solid #e8eaed', paddingTop: '7px',
   });
+  footer.dataset.pdfArtifact = '';
   footer.appendChild(el('span', {}, notes.footer || 'MathMaster • Student Notes'));
   footer.appendChild(el('span', {}, `Page ${pageNumber} of ${pageCount}`));
   page.appendChild(footer);
@@ -186,68 +198,11 @@ const dataUrlBytes = (dataUrl) => {
   return out;
 };
 
-const asciiBytes = (value) => new TextEncoder().encode(value);
-
-const concatBytes = (chunks) => {
-  const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-  const out = new Uint8Array(total);
-  let offset = 0;
-  chunks.forEach((chunk) => { out.set(chunk, offset); offset += chunk.length; });
-  return out;
-};
-
-const buildImagePdf = (images) => {
-  const chunks = [];
-  const offsets = [0];
-  let byteLength = 0;
-  const push = (chunk) => {
-    const bytes = typeof chunk === 'string' ? asciiBytes(chunk) : chunk;
-    chunks.push(bytes);
-    byteLength += bytes.length;
-  };
-  push('%PDF-1.4\n%MM\n');
-
-  const objectCount = 2 + images.length * 3;
-  const addObject = (id, bodyParts) => {
-    offsets[id] = byteLength;
-    push(`${id} 0 obj\n`);
-    bodyParts.forEach(push);
-    push('\nendobj\n');
-  };
-
-  addObject(1, [`<< /Type /Catalog /Pages 2 0 R >>`]);
-  const pageObjectIds = images.map((_, index) => 3 + index * 3);
-  addObject(2, [`<< /Type /Pages /Count ${images.length} /Kids [${pageObjectIds.map((id) => `${id} 0 R`).join(' ')}] >>`]);
-
-  images.forEach((image, index) => {
-    const pageId = 3 + index * 3;
-    const imageId = pageId + 1;
-    const contentId = pageId + 2;
-    addObject(pageId, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im${index + 1} ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>`]);
-    addObject(imageId, [
-      `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>\nstream\n`,
-      image.bytes,
-      '\nendstream',
-    ]);
-    const command = `q\n612 0 0 792 0 0 cm\n/Im${index + 1} Do\nQ\n`;
-    addObject(contentId, [`<< /Length ${asciiBytes(command).length} >>\nstream\n${command}endstream`]);
-  });
-
-  const xrefOffset = byteLength;
-  push(`xref\n0 ${objectCount + 1}\n`);
-  push('0000000000 65535 f \n');
-  for (let id = 1; id <= objectCount; id += 1) {
-    push(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
-  }
-  push(`trailer\n<< /Size ${objectCount + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
-  return concatBytes(chunks);
-};
-
 export const generateLessonNotesPdfBlob = async ({ assignment = {}, notesPdf = {} } = {}) => {
   if (typeof document === 'undefined') throw new Error('PDF notes can only be generated in the teacher browser.');
   const { host, pages } = await buildRenderedPages({ assignment, notes: notesPdf });
   try {
-    const images = [];
+    const rendered = [];
     for (const page of pages) {
       // A 2x raster keeps equations/fractions crisp when Classroom opens the PDF.
       const canvas = await html2canvas(page, {
@@ -258,16 +213,17 @@ export const generateLessonNotesPdfBlob = async ({ assignment = {}, notesPdf = {
         width: PAGE_WIDTH,
         height: PAGE_HEIGHT,
       });
-      images.push({
+      rendered.push({
         width: canvas.width,
         height: canvas.height,
         bytes: dataUrlBytes(canvas.toDataURL('image/jpeg', 0.96)),
+        text: readPageText(page),
       });
     }
-    const pdfBytes = buildImagePdf(images);
+    const pdfBytes = buildTaggedPdf({ pages: rendered, title: clean(notesPdf.title) || clean(assignment.title) || 'Lesson Notes' });
     return {
       blob: new Blob([pdfBytes], { type: 'application/pdf' }),
-      pageCount: images.length,
+      pageCount: rendered.length,
       byteLength: pdfBytes.length,
     };
   } finally {

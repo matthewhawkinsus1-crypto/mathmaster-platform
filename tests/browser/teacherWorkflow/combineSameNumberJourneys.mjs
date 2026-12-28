@@ -47,7 +47,7 @@ for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]
   await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
   await page.getByRole('heading', { name: 'MathMaster Administration' }).waitFor({ timeout: 60000 });
   await page.getByRole('button', { name: 'Accounts & sign-in' }).or(page.getByRole('tab', { name: 'Accounts & sign-in' })).first().click();
-  const button = page.getByRole('button', { name: /^Combine .* with another account$/ }).first();
+  const button = page.getByRole('button', { name: /^Combine with another account: ./ }).first();
   await button.waitFor({ timeout: 60000 });
   await button.click();
   const dialog = page.getByRole('dialog');

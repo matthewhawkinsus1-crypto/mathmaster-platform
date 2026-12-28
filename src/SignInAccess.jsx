@@ -563,7 +563,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                     </button>
                   )}
                   {adminMode && isRootAdmin && !student.mergedInto && (
-                    <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine ${studentLabel} with another account`} style={quietButton}>Combine with another account…</button>
+                    <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine with another account: ${studentLabel}`} style={quietButton}>Combine with another account…</button>
                   )}
                   {adminMode && isRootAdmin && (
                     <button type="button" aria-expanded={moreFor === student.studentId} aria-label={`More for ${studentLabel}`} onClick={() => setMoreFor(moreFor === student.studentId ? '' : student.studentId)} style={quietButton}>More…</button>
