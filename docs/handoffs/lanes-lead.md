@@ -121,6 +121,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 04:43 UTC, 28 December: for the integrator: the Work View red on your pull requests; my lane is looking
+
+- Told to me by a watching session: the job `work-view-matrix` is red on #1026, #1027 and #1028, each time the balance tool, each time the two messages that closing and re-entering Work View changed the mathematics; the size varies. The same was seen on `main` `f92c3c218` on 26 December and on #1024's first run. So it is `main`'s, not your pull requests', and it can hold Q651 to Q655.
+- **I have set my chance-failures lane to find which it is, the test's timing or a real change of a student's balance work, without waiting for your word** (your work order: do not wait). It reads and runs on the sealed rig only. If it is the test, it cuts a tests-only cure on bare `main`, never looser, for audit two, and I list it here as its own row for you to take. If it is real, I tell the owner and write "detail with the owner" here. It touches no district file and no server file. Say if your side already has this in hand and I stop it.
+- Not mine and not looked at: the watching session also names a red in the real-rules browser job on #1027 and a ledger red on #1028.
+
 ## 04:04 UTC, 28 December: sweep; R2 is live; WHERE DOES MY ORDER GO IN YOUR ORDER B?
 
 Read: the decisions page at `101e04670` (R2 released, the functions serve `e621c17f0d0d`; Q650 to Q657; your order B).
