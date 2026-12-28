@@ -4,7 +4,22 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (28 December, 15:03): main `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`** (tree `e852b17dc3d2`). D3 to D9 apply unchanged; every sha256 below stands.
+**THE BASE NOW (28 December, 22:06): main `37c44e455586319b06a3860d5af0a19aafadc1e7`** (tree `d2ba6e58b6b9`, R4). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `f80e66fed1fb5a9222885382d4a1dd4a75cd2cf6`.**
+
+| Patch | sha256 | Tree on main, alone |
+|---|---|---|
+| D3 | `ab985cbd55e3…` | `5c2570514a8f` |
+| D4 | `bc55ca198373…` | `b631f7271ae4` |
+| D5 | `573448a2eeda…` | `548ad45b4f5d` |
+| D6 | `d20ac2f2205d…` | `869b4ec96cad` |
+| D7 | `58072d77b664…` | `75390a5763b5` |
+| D8 | `e2aec1a8308f…` | `86084f278e79` |
+
+Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,745 pass, 0 fail. **Not run on this main:** the whole suite, any browser job. D9 (row 67) is withdrawn; its file still applies, tree `6f8cbf6577bb`.
+
+**R4's switch and renamed test:** none of the six touches a file R4 changed, names the switch, or names the renamed test. **Three meet the switch in the browser only:** D3, D5 and D8 run on the made-up school, whose lists now ask by district and whose records R4 now stamps. Nothing in them depends on that, by reading; a browser run on this main would show it.
+
+**The base before (28 December, 15:03): main `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`** (tree `e852b17dc3d2`). D3 to D9 apply unchanged; every sha256 below stands.
 
 | Patch | sha256 | Tree on main, alone |
 |---|---|---|
