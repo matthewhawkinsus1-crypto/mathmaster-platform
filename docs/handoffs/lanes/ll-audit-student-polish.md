@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 28 December 2026, 03:07 UTC: on main `e621c17f0d0d`, by their own pages, nothing moved in three more lanes
+
+The student walk, the worksheet lane and the sheet's four (`5aec4bd0007f`) say every file I took applies with the same bytes on the new main and after the set, ledger 0. So there is nothing new to read, and my words stand. **Their trees were not rebuilt by me,** and the walk's and the worksheet lane's are after the set alone, not in the new order with row 47 and the eleven under them: each is to be tried once where it lands. The walk's 17 still owes its browser jobs.
+
 ### 28 December 2026, 02:09 UTC: student screens 28, 25 and 25a after row 47: only records moved; row 30's counts
 
 28 `b431a81a1111` (was `df2c88b2d3e0`), 25a `45b1c8748b8e` (was `742353390b57`), 25 `3ccd8c0ddadd` (was `a4ce25c32c18`): one ledger record each; code, tests and notes the same. My words stand: TAKE once the owner says yes; 25 with 25a only after held-Enter `917bf5edc868` has its own audit's word. Built here after row 30's `75bb687a218d`: 21, 22, 23, 24, 26, 27, 26b, 28 `800f1c43f499`; held-Enter without its QuestionEngine record, then 25a, 25 `cfa5262901af`. Each the lane's, ledger 0 in one step from main.
