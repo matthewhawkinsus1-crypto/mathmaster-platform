@@ -26,6 +26,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { watchUnimplementedCallables } from './journeyChecks.mjs';
+import { describeStop, keepStopPicture } from './journeyStop.mjs';
 import { newSchoolContext } from './schoolClock.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -174,8 +175,7 @@ for (const viewport of VIEWPORTS) {
     await run(page);
     expect(label, !unimplemented().length, `reached a callable the harness does not implement: ${unimplemented().join(', ')}`);
   } catch (error) {
-    findings.push({ journey: label, detail: `stopped: ${String(error?.stack || error).split('\n').slice(0, 4).join(' / ')}` });
-    await shot(page, 'stopped');
+    findings.push({ journey: label, detail: `${describeStop(error, import.meta.url)} | ${await keepStopPicture(page, path.join(ARTIFACTS, `stopped-${page.viewportSize().width}.png`), { repo })}` });
   }
   expect(label, !errors.length, `page errors: ${errors.join(' | ')}`);
   await context.close();

@@ -42,6 +42,7 @@ import { inflateRawSync } from 'node:zlib';
 
 import { DISTRICT_ID_CORRECTION as CASE, TEACHER_EMAIL } from './fixture.js';
 import { watchUnimplementedCallables } from './journeyChecks.mjs';
+import { describeStop, keepStopPicture } from './journeyStop.mjs';
 import { newSchoolContext } from './schoolClock.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -335,8 +336,7 @@ for (const viewport of VIEWPORTS) {
     await run(page, context, viewport);
     expect(label, !unimplemented().length, `reached a callable the harness does not implement: ${unimplemented().join(', ')}`);
   } catch (error) {
-    findings.push({ journey: label, detail: `stopped: ${error.message.split('\n')[0]}` });
-    await shot(page, 'stopped');
+    findings.push({ journey: label, detail: `${describeStop(error, import.meta.url)} | ${await keepStopPicture(page, path.join(ARTIFACTS, `stopped-${page.viewportSize().width}.png`), { repo })}` });
   }
   errors.forEach((message) => findings.push({ journey: label, detail: `page error: ${message}` }));
   if (findings.length === before) passed.push(label);
