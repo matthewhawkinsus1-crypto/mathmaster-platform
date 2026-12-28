@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { SECOND_DISTRICT_ACTIVE } from './helpers/knownDistricts.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, REFUSED_WROTE_NOTHING, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, REFUSED_WROTE_NOTHING, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, modulesOf, proveIdentical, runAsShipped, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused, expectClaimRequiredFindings, OWN_SETTINGS_RUNS } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -626,4 +626,10 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
   });
   // Nothing else differs.
   assert.equal(signIns.length + 2 + STUDENT_AT_A_STAFF_CALLABLE.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
+});
+
+test('the same cases with the district\'s own settings read (the second settings release): each the same, and nobody is newly refused', () => {
+  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings).
+  assert.ok(OWN_SETTINGS_RUNS.same > 0);
+  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), []);
 });

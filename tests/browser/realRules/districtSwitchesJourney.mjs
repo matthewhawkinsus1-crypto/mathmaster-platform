@@ -18,6 +18,11 @@
 //   T  the teacher opens every page of the menu, and records a contact with a family
 //   A  the root administrator opens every page of the menu
 //
+// And the district's settings (src/platform/district/ownSettingsSwitch.js), in the position the build ships, or
+// REAL_RULES_OWN_SETTINGS=saveBoth|readOwn: the district's own bell schedule carries a mark the shared one does not, so
+// who reads it is seen; the teacher then saves the schedule, and both documents are equal, with the mark of the one
+// that was read.
+//
 // Then, for everyone: nothing refused, no error on a page, and no request off this machine. Nothing of the made-up
 // district is in the browser's own store, whichever rules are loaded: its lesson names the first district's class, which
 // any browser of that district could write. Nor is it on any page, or in anything the server answers: release R2 holds
@@ -26,15 +31,20 @@
 //
 // Exit code 1 on any finding. REAL_RULES_SHOTS=<dir> saves screenshots; DISTRICT_JOURNEY_RULES=today|district runs one.
 import { mkdirSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { TEACHER_EMAIL } from '../teacherWorkflow/fixture.js';
 import { newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { OWN_SETTINGS } from '../../../src/platform/district/ownSettingsSwitch.js';
 import { DISTRICT_FIELD, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 
+// The position the built app runs in (vite.config.mjs).
+const POSITION = process.env.REAL_RULES_OWN_SETTINGS || OWN_SETTINGS;
+if (!['saveBoth', 'readOwn'].includes(POSITION)) throw new Error('This journey is for a build that saves the district\'s own settings.');
 if (!BROWSER_CARRIES_DISTRICT || !QUERIES_ASK_BY_DISTRICT) throw new Error('This journey is for a build that ships both district switches on.');
 // The sign-in labels each account, and each request goes by its account's district: what release R2 turns on.
 standInDistrictTenancyForTest({ issueDistrictClaim: true, requestDistrictFromAccount: true });
@@ -47,6 +57,8 @@ const ASKER = '910020';
 const LESSON = 'a-today';
 const NEIGHBOUR = 'made-up-neighbour';
 const NEIGHBOUR_WORDS = 'Neighbour District';
+// The district's own bell schedule.
+const OWN_SCHEDULE = `districts/${CURRENT_DISTRICT_ID}/settings/classSchedule`;
 const MISSING = { refused: 'permission-denied' };
 
 /** The made-up district: its lesson names the first district's class, and its class and student sit beside theirs. */
@@ -175,6 +187,12 @@ const PEOPLE = {
       if (!stored.length) await page.waitForTimeout(500);
     }
     say(stored.length === 1 && stored[0].data()[DISTRICT_FIELD] === CURRENT_DISTRICT_ID, 'the teacher records a contact with a family, and it is stored with the district', `${stored.length} stored`);
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.evaluate(() => [...document.querySelectorAll('nav button, aside button')].find((button) => /Class.*(Setting|Schedule)|Bell/i.test(button.innerText))?.click());
+    await page.getByRole('button', { name: /^Save.*Schedule/i }).first().click({ timeout: 20_000 });
+    await page.getByText('A/B schedule saved').first().waitFor({ timeout: 20_000 });
+    const [own, shared] = (await Promise.all([OWN_SCHEDULE, 'settings/classSchedule'].map((path) => school.db.doc(path).get()))).map((entry) => entry.data());
+    say(isDeepStrictEqual(own, shared) && own.ownMark === (POSITION === 'readOwn' ? 'own' : undefined), `the teacher saves the bell schedule, and the district's own copy and the shared one are equal (${POSITION})`, JSON.stringify([own?.ownMark, shared?.ownMark]));
   },
   administrator: async (page, say) => {
     await signInStaff(page, ROOT_ADMIN_EMAIL);
@@ -214,6 +232,7 @@ try {
       // The harness gives each student a PIN as it was before stamping: labelled here, as the backfill labels it.
       ...(await school.db.collection('studentCredentials').get()).docs.map((entry) => entry.ref.update({ [DISTRICT_FIELD]: CURRENT_DISTRICT_ID })),
       school.db.doc('platformFlags/districtTenancy').set(rules.flag),
+      school.db.doc(OWN_SCHEDULE).set({ ...JSON.parse(JSON.stringify(fixture['settings/classSchedule'])), ownMark: 'own' }),
     ]);
     const before = new Set((await everyRecord()).map(([path]) => path));
     await Promise.all(Object.entries(PEOPLE).map(async ([who, run]) => {
@@ -228,6 +247,8 @@ try {
         await run(page, say);
         const paths = await kept(page);
         say(paths.some((path) => path.startsWith('assignments/')) && !paths.some((path) => /(^|\/)(nb-|990001)/.test(path)), `${who}: the browser keeps lessons, and nothing of the made-up district`, `${paths.length} records; ${paths.filter((path) => /(^|\/)(nb-|990001)/.test(path)).join(', ')}`);
+        // A teacher's browser keeps what it saved, in either position.
+        say(paths.includes(OWN_SCHEDULE) === (POSITION === 'readOwn' || who === 'teacher'), `${who}: the district's own bell schedule is read exactly in readOwn (${POSITION})`, paths.filter((path) => /settings\//.test(path)).join(', '));
         say(answered.size === 0, `${who}: the server answers with nothing of the made-up district`, [...answered].join(', '));
         // The rules in force, asked with this browser's own token: the made-up district's lesson.
         if (who === 'student') {
