@@ -195,7 +195,7 @@ Show me the list, each with yes or no:
 2. Step 5: every row is right, and the report after it too.
 3. `. ~/mathmaster-r7/names.sh && cp ~/mathmaster-r2/night.sh "$NOTES/" && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")"`, at least one hour after the release's end and fifteen minutes after DUE, shows no refusal and no error with words.
 4. Nobody reported that they cannot sign in, or that something is missing.
-5. The integrator says what comes next. **A second district is not made active by this page.** Next are the small set for a second district (six patches, no switch, a release of its own; no page yet) and the two settings releases (`OWN_SETTINGS`, `readDistrictSettings`; no page yet), then the record of the demo district, `DEMO-DISTRICT-SKELETON.md`: the settings copy is refused as soon as a second record exists. Before that record, lines 12, 13, 19, 21, 22, 23 and 24 must be READY too.
+5. The integrator says what comes next. **A second district is not made active by this page.** Next is the small set for a second district (`BEFORE-SECOND-DISTRICT-RELEASE-PROMPT.md`, no switch), then the two settings releases (`OWN_SETTINGS`, `readDistrictSettings`; no page yet), then the record of the demo district, `DEMO-DISTRICT-SKELETON.md`: the settings copy is refused as soon as a second record exists. Before that record, lines 12, 13, 19, 21, 22, 23 and 24 must be READY too.
 
 The same day, when all five say yes.
 

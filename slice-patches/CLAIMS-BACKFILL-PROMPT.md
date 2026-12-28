@@ -2,7 +2,7 @@
 
 **This page is not a yes.** R2 marks a sign-in when somebody signs in. Many people stay signed in for weeks. This gives every account that exists its mark now. Nothing is released. Not run by anybody yet.
 
-**It is not ready to paste** until the integrator says so (R2 is `e621c17f0d0d`, on `main` since 28 December; it must be live first). It comes after R2, on the same day if R2's page allows it, and before R3. It takes about half an hour, outside class hours.
+**It is not ready to paste** until the integrator says so. R2, `e621c17f0d0d`, is live since 28 December, 03:33 UTC. It comes after R2, on the same day if R2's page allows it, and before R3. It takes about half an hour, outside class hours.
 
 ## For the owner: what changes
 
