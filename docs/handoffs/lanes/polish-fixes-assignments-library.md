@@ -2,6 +2,33 @@
 
 Newest first.
 
+## 2026-12-28, 01:42 UTC: every reason a grade export can store reads plainly; one question about main's new reason elsewhere
+
+**The lead, 01:41 UTC, in full:** "one more check on the set before "final", raised by the empty-states lane: main's b1f0f3d2e adds new, more exact reasons (noGradeReasonFor; e.g. "Only a Recovery is on record: left blank, no zero sent"). Set F gives each stored reason plain words (transferReasonWords). Check that every reason main can now store has plain words there, or falls back in a way a teacher can read; if one is missing, say which and what a teacher would see, and do not add words yourself: new words on a screen are the owner's. Tell audit one the result."
+
+**None is missing. No change to the set.** Main can store eleven reasons; each was read in the code, and `transferReasonWords` was run on all but the last. A reason without words of its own is shown as it is stored.
+
+| Stored | A teacher sees |
+| --- | --- |
+| No finalized canonical grade | **No final grade yet** |
+| Canonical grade needs review | **This grade needs your review** |
+| Only a Recovery is on record: left blank, no zero sent (**the one new reason**) | the same |
+| Recovery held for teacher review | the same |
+| Missing or invalid SIS Student ID | the same |
+| SIS Student ID shared with another student | the same |
+| Student explicitly reopened | the same |
+| Active individual extension | the same |
+| Practice Pass | the same |
+| Not required (fewer items, same rigor) | the same |
+| Review waived | the same |
+
+**Found on the way, on bare main, not in the set; read in the code, not run.** Two shared files treat "No finalized canonical grade", letter for letter, as "nothing turned in". Main's new reason for a part left blank after a Recovery does not match it, so on a closed lesson:
+
+- `functions/shared/myTeamsGrades.mjs:206`: the student's own TEAMS card takes the part as held for the teacher, and its status becomes "turned in, not in TEAMS", for a part the student did not answer. Before, it was "missing".
+- `functions/shared/teamsMakeupRules.mjs:722`: a finished make-up no longer gives that part a grade. Before, it did.
+
+It may be meant (the owner's Q598 says the part stays blank), but no test of main's change covers either place. The integrator's to decide: it is grading code.
+
 ## 2026-12-28, 01:20 UTC: A RED ON THE NEW TREE, MENDED; NEW END TREE `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74`
 
 **Use this tree, not `f80367512598`.** The evidence lane found the red; it is real. `gradeExportReasonWords.test.mjs`, test 2 (Set F, 10) looked for a literal line that main's `b1f0f3d2eb` changed. A fault of the join, not of the product: the reason saved for a student with no grade is the same as before.
