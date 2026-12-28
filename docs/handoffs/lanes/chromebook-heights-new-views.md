@@ -2,6 +2,20 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 28 December 2026, 01:23 UTC: all five, unchanged, on the fourth set on main `e621c17f0d0d`
+
+The fourth set (`slice-patches/fourth-set-on-main-e621c17f/`, `762f0d3f25de`) ends at `f8036751259852319ee5890adbb3f68c416dd892`, rebuilt here to the same tree. All five files apply plainly, **unchanged**, in this order:
+
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `NEW-VIEWS-SCHOOL-HEIGHTS` | `6793c52d6efd` | `93674ea459a3ddd356a4d030ad90d4f0cc259dc2` |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW) | `d0784914aeff` | `cb8cb4a0893aa572bfc395890887f925437b2705` |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT` | `e8613c59bdd2` | `65521a0dc187295e531f42a28202a102154ec0ba` |
+| `SUBMIT-PUTS-THE-KEYPAD-AWAY` | `60a43348fc3f` | `111c5298b625f61a5920122397ebe65443ff4af1` |
+| `TEST-NOTICE-HIDES-NOTHING` | `ae34bf490498` | `242b2cc39e5895ea57587c457a44400c22404630` |
+
+Ledger 0 in one step from main, and from the set. 4,225 of 4,225 tests in the files that read a changed file or scan the source tree. On bare main, without the set, four apply plainly and the heights file needs one ledger record joined (`teacherNext.css.json`; `git apply --3way` does it, no conflict). **Not run, by the lanes lead's word:** browser jobs, the whole suite.
+
 ## 26 December 2026, 23:03 UTC: all five, unchanged, on the fourth set on the new main
 
 Main is `7205e19b49f0`. The fourth set on it (`slice-patches/fourth-set-on-main-7205e19b/`, `a6d6a54bd4`) ends at `88e52fb3442db37673e00ba451399255ea9bb9a7`, rebuilt here to the same tree. All five files apply plainly, **unchanged**, in this order:
