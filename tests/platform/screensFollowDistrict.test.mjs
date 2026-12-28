@@ -168,6 +168,10 @@ test('a student: one of the current district is answered as before, one of anoth
   });
 });
 
+test('a student whose district has no record still signs in, with the usual words', async () => {
+  assert.deepEqual(await studentAsks('no-such-district'), { role: 'student', studentId: STUDENT, classPeriod: '3' });
+});
+
 /** What a person reads of passes and grades. The modules start BEFORE the sign-in, as App.jsx does behind the sign-in screen. */
 const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
   globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
@@ -277,6 +281,8 @@ test('the sentences a teacher reads on the screens ask the district first', () =
     [`${T}TestCycleManagement.jsx`, 'Classroom', 'Google Classroom follows the recorded grade'],
     [`${T}caseReview/CaseGradebookTab.jsx`, 'Gradebook', '(TEAMS, Skyward or similar)'],
     [`${T}DistrictIdEditor.jsx`, 'Gradebook', 'DISTRICT_ID_COPY.districtIdHelp'],
+    [`${T}StudentPersistenceRecoveryPanel.jsx`, 'Classroom', 'the final Google Classroom passback is released'],
+    ['src/platform/caseReview/sisGradebookImport.js', 'Gradebook', 'grade export (a TEAMS upload file)'],
     ['src/platform/supportEvidence/supportEvidenceReport.js', 'Gradebook', 'a separate gradebook entry in TEAMS'],
     ['src/platform/teacher/testCycleTeacherRows.js', 'Classroom', '(and Google Classroom)'],
     ['src/platform/recovery/teacherRecoveryAudit.js', 'Classroom', 'sent on to Classroom and Grade Transfer.'],
@@ -290,6 +296,10 @@ test('the sentences a teacher reads on the screens ask the district first', () =
     assert.ok(asked.includes(' : '), `${file}: ${words}`);
   }
   assert.match(read('src/platform/recovery/teacherRecoveryAudit.js'), /lacksClassroom\(\) \? recommendedActionFor\([^)]*\)\.replace\('Classroom and Grade Transfer wait', 'Grade Export waits'\) : recommendedActionFor\(/);
+});
+
+test('a two-column grade file is named without TEAMS where the district has none', () => {
+  assert.match(read('src/components/teacher/caseReview/CaseGradebookTab.jsx'), /Read as: \{globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook\(\) && layout\.layout === 'mathmaster-teams' \? 'MathMaster grade file' : LAYOUT_LABEL\[layout\.layout\]\}/);
 });
 
 test('without Google Classroom a teacher is offered no post, no topic and no sync', () => {

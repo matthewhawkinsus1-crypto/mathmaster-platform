@@ -83,7 +83,7 @@ function ImportPanel({ student, onUse, onSave, saving, saveError }) {
       <h3>{draft.fileName}</h3>
       {layout.layout === GRADEBOOK_LAYOUT.UNKNOWN
         ? <div className="tw-notice" data-tone="warning">{layout.reason}</div>
-        : <p className="cr-note" style={{ margin: 0 }}>Read as: {LAYOUT_LABEL[layout.layout]}{layout.headerIndex >= 0 ? ` · header on row ${layout.headerIndex + 1}` : ''} · {extracted.otherStudentRowsDiscarded} other student row{extracted.otherStudentRowsDiscarded === 1 ? '' : 's'} dropped.</p>}
+        : <p className="cr-note" style={{ margin: 0 }}>Read as: {globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() && layout.layout === 'mathmaster-teams' ? 'MathMaster grade file' : LAYOUT_LABEL[layout.layout]}{layout.headerIndex >= 0 ? ` · header on row ${layout.headerIndex + 1}` : ''} · {extracted.otherStudentRowsDiscarded} other student row{extracted.otherStudentRowsDiscarded === 1 ? '' : 's'} dropped.</p>}
       {roleOptions.length > 0 && (
         <details>
           <summary>How each column was read (correct it if needed)</summary>
