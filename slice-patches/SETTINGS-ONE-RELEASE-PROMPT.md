@@ -20,7 +20,7 @@ It comes after R4 and before the switch of the two-district rules.
 |---|---|
 | Live before it | website `<R4_COMMIT>`, functions `<FUNCTIONS_COMMIT>` |
 | The commit to release | `<SETTINGS1_COMMIT>` |
-| Its tree | starts `a58eea2a5246`. **Another tree means `main` holds something else: this page is measured again first** |
+| Its tree | starts `5cfc0c4172da`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull request since R4 | `1028` |
 | Program files changed | one: `src/platform/district/ownSettingsSwitch.js` |
 | Functions, rules, index | nothing changes: 287 functions, every definition the same. **The terminal compares them on the day** (step 2) |
@@ -28,9 +28,9 @@ It comes after R4 and before the switch of the two-district rules.
 | First load, before and after (the lane's measure) | student 651.1 KB, then 651.8 KB; teacher 766.9 KB, then 769.6 KB |
 | The owner's yes | Q655 (merge, release and copy) |
 
-Measured on 28 December on the rules lane's commit `f1d5170aca4b` (its audit: take), against R4's program files.
+Measured on 28 December on the rules lane's commit `f1d5170aca4b` (tree `a58eea2a5246`; its audit: take), against R4's program files. The commit to be merged, `a63acb8bf927`, adds two test files and nothing else (audit: take).
 
-Tried on that commit, on the test emulators with made-up settings: every copy, compare and readiness command of part two, with a copy that was out of date, settings nobody had ever saved, a save to both places, and a save to the shared place alone. **Not tried:** the release tool, not even its plan, the walk in step 6 by a person, and anything against the real project.
+Tried on `f1d5170aca4b`, on the test emulators with made-up settings: every copy, compare and readiness command of part two, with a copy that was out of date, settings nobody had ever saved, a save to both places, and a save to the shared place alone. **Not tried:** the release tool, not even its plan, the walk in step 6 by a person, and anything against the real project.
 
 ---
 
@@ -93,7 +93,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-settings1/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `a58eea2a5246`; the log shows exactly `1028`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`OWN_SETTINGS = 'saveBoth'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting runs `<R4_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `5cfc0c4172da`; the log shows exactly `1028`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`OWN_SETTINGS = 'saveBoth'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting runs `<R4_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. The plan, and my yes (reads only)
 

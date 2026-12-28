@@ -2,7 +2,7 @@
 
 **It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
-**CHECK, waiting for confirmation:** the rules lane's commit for this release (`24a86641d58d`) is provisional. Its full test run and its audit are not finished, and it is still to be joined on top of the small set for a second district. This line goes out when both are done and this page is measured again.
+**CHECK, waiting for confirmation:** the rules lane's commit for this release, `c5297e89e`, stands on the small set for a second district, but the lane has not yet said that its full test run and its audit are finished. This line goes out when it has.
 
 **This page is not a yes.** It proves once more that both places hold the same, then releases the website and the functions together. Each writing step has its own typed yes. Not run by anybody yet.
 
@@ -22,14 +22,14 @@ It comes after the small set for a second district (`BEFORE-SECOND-DISTRICT-RELE
 |---|---|
 | Live before it | `<SMALL_COMMIT>`, website and functions |
 | The commit to release | `<SETTINGS2_COMMIT>` |
-| Its tree | starts `<SETTINGS2_TREE>` |
+| Its tree | starts `b13be43b1c7a` |
 | Pull requests | `<SETTINGS2_PULL_REQUESTS>` |
 | Program files changed | four: `functions/shared/districtTenancy.mjs` (the switch `readDistrictSettings`), `src/platform/district/ownSettingsSwitch.js` (`readOwn`), and notes in `functions/lib/sharedSettings.js` and `functions/shared/sharedSettingsDocs.mjs` |
 | Functions, rules, index | 287 functions, every definition the same; no rule and no index changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours: the functions first, the website last |
 | The owner's yes | `<NUMBER>` |
 
-Tried on 28 December on `24a86641d58d`, on the test emulators with made-up settings: every copy, compare and readiness command below. **Not tried:** the same on the joined commit, the release tool, the walk by a person, and anything against the real project.
+Tried on 28 December on `c5297e89e`, on the test emulators with made-up settings: every copy, compare and readiness command below; the functions' definitions are the small set's. **Not tried:** the release tool, the walk by a person, and anything against the real project.
 
 ---
 
@@ -89,7 +89,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-settings2/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<SETTINGS2_TREE>`; the log shows exactly `<SETTINGS2_PULL_REQUESTS>`. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `<SMALL_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `b13be43b1c7a`; the log shows exactly `<SETTINGS2_PULL_REQUESTS>`. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `<SMALL_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Before the copy (reads only)
 

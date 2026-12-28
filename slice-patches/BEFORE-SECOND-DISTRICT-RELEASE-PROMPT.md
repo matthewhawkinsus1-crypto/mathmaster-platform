@@ -20,7 +20,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 |---|---|
 | Live before it | `<R7_COMMIT>`: R7 |
 | The commit to release | `<SMALL_COMMIT>` |
-| Its tree | starts `7db981e375a0`. **Another tree means `main` holds something else: this page is measured again first** |
+| Its tree | starts `da88d8d3dd6e`. **Another tree means `main` holds something else: this page is measured again first** (`497fbefdfd53` when the lane's tests-only patch 14 is in it; the integrator then puts that one here and in step 1) |
 | Pull requests, in order | `<SMALL_PULL_REQUESTS>` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/gradingFunctions.js`, `functions/lib/lateAnswerClasses.js`, `functions/shared/lessonRulesStore.mjs`, `functions/shared/teachingSettingsStore.mjs` |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
@@ -29,7 +29,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 
 Measured on 28 December on the last-three-switches lane's commit `af9181d6a9df`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take, on the same patches before they were set on the first settings release. **CHECK, the integrator:** its word on the joined lines, and the lane's full test run on this base, are still to come.
 
-Tried on that same tree, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+The tree above is that commit joined with two test files that came onto `main` with the first settings release (`a63acb8bf927`); no other file differs. Tried on the lane's commit, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -89,7 +89,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-small/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `7db981e375a0`; the log shows exactly `<SMALL_PULL_REQUESTS>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `<R7_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `da88d8d3dd6e`; the log shows exactly `<SMALL_PULL_REQUESTS>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `<R7_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
