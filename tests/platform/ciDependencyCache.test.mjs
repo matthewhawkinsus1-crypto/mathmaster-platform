@@ -21,11 +21,18 @@
  *   3. `npm ci` on every miss, and the tree saved straight after it, before
  *      Playwright is added on top;
  *   4. the browser builds keyed on the Playwright version, restored before
- *      install-chromium.sh, which still runs `npx playwright install chromium`.
+ *      install-chromium.sh, which still runs `npx playwright install chromium`;
+ *   5. Playwright's own two packages, which took about 20 s to add in every
+ *      browser job (docs/audits/2026-12-23-ci-queue.md), restored
+ *      under a key naming that version and everything node_modules is keyed
+ *      on, and used only when both are there at exactly that version with
+ *      their commands; anything else is removed and npm installs them as
+ *      before. The lockfile check runs either way, and a failed job saves
+ *      nothing (run here, on real trees with a stand-in npm).
  */
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -159,4 +166,163 @@ test('a restored tree that is not the lockfile\'s is deleted, and the step says 
     assert.equal(existsSync(path.join(dir, 'node_modules')), false, 'the restored tree is gone');
     assert.match(run.stdout, /not the lockfile's: installing it again/);
   }
+});
+
+/* --- Playwright's packages from a cache ---------------------------------- */
+
+const PLAYWRIGHT_PATHS = ['node_modules/playwright', 'node_modules/playwright-core', 'node_modules/.bin/playwright', 'node_modules/.bin/playwright-core'];
+const pathsOf = (step) => step.split(/^ {8}path: \|\n/m)[1].split('\n').filter((line) => /^ {10}\S/.test(line)).map((line) => line.trim());
+const keyOf = (step) => /^ {8}key: (.*)$/m.exec(step)?.[1];
+
+test('Playwright\'s packages are restored under a key naming its version and everything node_modules is keyed on, just before the step that uses or installs them', () => {
+  const restore = indexOf(/id: playwright-modules\n/, 'restoring Playwright\'s packages');
+  const use = indexOf(/id: playwright\n/, 'using or installing Playwright');
+  assert.equal(use, restore + 1, 'nothing runs between the restore and the decision');
+  assert.match(steps[restore], /if: inputs\.browser == 'true'\n/);
+  assert.match(steps[restore], /uses: actions\/cache\/restore@v4/);
+  assert.deepEqual(pathsOf(steps[restore]), PLAYWRIGHT_PATHS);
+  // An exact key only: a copy for another version or another lockfile is never a starting point.
+  assert.doesNotMatch(steps[restore], /restore-keys/);
+  const key = keyOf(steps[restore]);
+  const version = /^playwright-modules-(\d+\.\d+\.\d+)-\$\{\{ steps\.modules-key\.outputs\.key \}\}$/.exec(key)?.[1];
+  assert.ok(version, `the key is the version and the node_modules key: ${key}`);
+  // One version everywhere: the key, what the script accepts and what npm installs.
+  assert.deepEqual([...new Set(action.match(/\b\d+\.\d+\.\d+\b/g))], [version], 'every version named in the action is the one in the key');
+  assert.match(steps[use], new RegExp(`npm install --no-save playwright@${version.replaceAll('.', '\\.')} `));
+  // The node_modules tree is settled first: restored and checked, or installed and saved.
+  const saveModules = indexOf(/uses: actions\/cache\/save@v4\n(?:.*\n)*?\s+path: node_modules\n/, 'saving node_modules');
+  assert.ok(saveModules < restore, 'after node_modules is saved without Playwright');
+});
+
+test('the packages are saved under the same key and paths, only when the key was not there, and only by a job that got past the install and the lockfile check', () => {
+  const restore = stepWith(/id: playwright-modules\n/, 'restoring Playwright\'s packages');
+  const use = indexOf(/id: playwright\n/, 'using or installing Playwright');
+  const save = indexOf(/uses: actions\/cache\/save@v4\n(?:.*\n)*?\s+node_modules\/playwright\n/, 'saving Playwright\'s packages');
+  assert.equal(save, use + 1);
+  assert.deepEqual(pathsOf(steps[save]), PLAYWRIGHT_PATHS);
+  assert.equal(keyOf(steps[save]), keyOf(restore));
+  assert.match(steps[save], /if: inputs\.browser == 'true' && steps\.playwright-modules\.outputs\.cache-hit != 'true'\n/);
+  // No always() or failure(): after a step that failed (npm, or the lockfile check) nothing is saved.
+  assert.doesNotMatch(steps[save], /always\(\)|failure\(\)|cancelled\(\)/);
+  assert.doesNotMatch(steps[use], /continue-on-error/);
+  assert.match(steps[save], /continue-on-error: true/);
+  // On both paths the lockfile check is the last command, so its result is the
+  // step's: the restored path hands over to it, and the install is one list
+  // with it, the script's last line (a failure earlier in a list would not
+  // stop a script that went on).
+  const script = steps[use].split(/^ {6}run: \|\n/m)[1].split('\n').filter((line) => /^ {8}/.test(line)).map((line) => line.trim());
+  assert.equal(script.at(-1), 'npm install --no-save playwright@1.55.0 && node scripts/check-lockfile-install.mjs');
+  assert.deepEqual(script.slice(script.indexOf('fi') - 1, script.indexOf('fi') + 1), ['exec node scripts/check-lockfile-install.mjs', 'fi']);
+});
+
+// The `run:` of the Playwright step, with the lockfile check taken from this
+// repository and a stand-in `npm` first on PATH: it records its arguments and
+// does what `npm install --no-save playwright@X` leaves behind (or fails).
+const playwrightScript = () => stepWith(/id: playwright\n/, 'using or installing Playwright')
+  .split(/^ {6}run: \|\n/m)[1]
+  .split('\n')
+  .map((line) => line.replace(/^ {8}/, ''))
+  .join('\n')
+  .replaceAll('node scripts/check-lockfile-install.mjs', `node ${JSON.stringify(path.join(root, 'scripts/check-lockfile-install.mjs'))}`);
+
+const addPlaywright = (dir, { playwright = '1.55.0', core = '1.55.0', bins = ['playwright', 'playwright-core'], mode = 0o755 } = {}) => {
+  if (playwright) install(dir, 'playwright', playwright);
+  if (core) install(dir, 'playwright-core', core);
+  mkdirSync(path.join(dir, 'node_modules/.bin'), { recursive: true });
+  for (const bin of bins) {
+    writeFileSync(path.join(dir, 'node_modules/.bin', bin), '#!/bin/sh\n');
+    chmodSync(path.join(dir, 'node_modules/.bin', bin), mode);
+  }
+};
+const runPlaywrightStep = (dir, { npmFails = false } = {}) => {
+  const bin = path.join(dir, 'stand-in-bin');
+  mkdirSync(bin, { recursive: true });
+  const calls = path.join(dir, 'npm-calls');
+  writeFileSync(calls, '');
+  writeFileSync(path.join(bin, 'npm'), [
+    '#!/bin/bash',
+    `echo "$*" >> ${JSON.stringify(calls)}`,
+    npmFails ? 'echo "npm ERR! network" >&2; exit 1' : [
+      'version="${3#playwright@}"',
+      'for name in playwright playwright-core; do',
+      '  mkdir -p "node_modules/$name" node_modules/.bin',
+      '  echo "{\\"name\\":\\"$name\\",\\"version\\":\\"$version\\"}" > "node_modules/$name/package.json"',
+      '  printf "#!/bin/sh\\n" > "node_modules/.bin/$name"; chmod 755 "node_modules/.bin/$name"',
+      'done',
+    ].join('\n'),
+    '',
+  ].join('\n'));
+  chmodSync(path.join(bin, 'npm'), 0o755);
+  // As GitHub runs a composite step's `shell: bash`.
+  const run = spawnSync('bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', playwrightScript()], {
+    cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+  });
+  return { status: run.status, npm: readFileSync(calls, 'utf8').trim(), stdout: run.stdout, stderr: run.stderr };
+};
+const versionAt = (dir, name) => JSON.parse(readFileSync(path.join(dir, 'node_modules', name, 'package.json'), 'utf8')).version;
+const lockedTree = (t) => {
+  const dir = repoWithLock(t);
+  install(dir, 'react', '19.2.8');
+  install(dir, 'react-dom', '19.2.8');
+  return dir;
+};
+
+test('restored packages at exactly the version, with their commands, are used as they are: npm is not run, and the lockfile check is', (t) => {
+  const dir = lockedTree(t);
+  addPlaywright(dir);
+  const run = runPlaywrightStep(dir);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.npm, '', 'npm was not run');
+  assert.match(run.stdout, /restored from the cache/);
+  assert.match(run.stdout, /node_modules matches package-lock\.json/);
+});
+
+test('with nothing restored, or anything short of both packages at that version with both commands, the leftovers are removed and npm installs them as before', (t) => {
+  for (const [label, restored] of [
+    ['nothing restored', null],
+    ['another version of playwright', { playwright: '1.54.0' }],
+    ['another version of playwright-core', { core: '1.56.1' }],
+    ['playwright-core missing', { core: null }],
+    ['playwright missing', { playwright: null }],
+    ['the playwright command missing', { bins: ['playwright-core'] }],
+    ['the playwright-core command missing', { bins: ['playwright'] }],
+    ['commands that cannot be run', { mode: 0o644 }],
+  ]) {
+    const dir = lockedTree(t);
+    if (restored) addPlaywright(dir, restored);
+    // Something only a rejected copy holds: the stand-in npm, like npm on a
+    // package folder it thinks it knows, would leave it where it is.
+    const leftovers = ['playwright', 'playwright-core'].map((name) => path.join(dir, 'node_modules', name, 'from-the-rejected-copy.js')).filter((file) => existsSync(path.dirname(file)));
+    for (const file of leftovers) writeFileSync(file, '');
+    const run = runPlaywrightStep(dir);
+    assert.equal(run.status, 0, `${label}: ${run.stderr}`);
+    for (const file of leftovers) assert.equal(existsSync(file), false, `${label}: the rejected copy is removed before npm adds the packages`);
+    assert.equal(run.npm, 'install --no-save playwright@1.55.0', label);
+    assert.deepEqual([versionAt(dir, 'playwright'), versionAt(dir, 'playwright-core')], ['1.55.0', '1.55.0'], label);
+    assert.match(run.stdout, /node_modules matches package-lock\.json/, label);
+  }
+});
+
+test('the step fails when the lockfile check fails, from the cache as much as from npm, and when npm fails', (t) => {
+  // A tree that is not the lockfile's, with Playwright restored: the cached path must not skip the check.
+  const drifted = repoWithLock(t);
+  install(drifted, 'react', '19.3.1');
+  install(drifted, 'react-dom', '19.2.8');
+  addPlaywright(drifted);
+  const fromCache = runPlaywrightStep(drifted);
+  assert.equal(fromCache.npm, '');
+  assert.notEqual(fromCache.status, 0, 'the restored path ran the check and failed on it');
+  assert.match(fromCache.stderr, /does not match package-lock\.json/);
+
+  const driftedInstall = repoWithLock(t);
+  install(driftedInstall, 'react', '19.2.8');
+  const fromNpm = runPlaywrightStep(driftedInstall);
+  assert.equal(fromNpm.npm, 'install --no-save playwright@1.55.0');
+  assert.notEqual(fromNpm.status, 0);
+
+  const offline = lockedTree(t);
+  const failed = runPlaywrightStep(offline, { npmFails: true });
+  assert.equal(failed.npm, 'install --no-save playwright@1.55.0');
+  assert.notEqual(failed.status, 0, 'npm failing fails the step, so nothing after it saves a cache');
+  assert.doesNotMatch(failed.stdout, /node_modules matches/, 'and the check is not reached');
 });
