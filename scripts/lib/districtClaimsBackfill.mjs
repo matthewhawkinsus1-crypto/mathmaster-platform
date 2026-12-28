@@ -171,7 +171,7 @@ const reportText = (report) => [
 export const backfillClaims = async ({
   auth = null, db = null, district, project = '', operator = '', outDir = '', confirmWrites = false, claimSwitchOn = false,
   pageSize = DEFAULT_CLAIMS_PACING.pageSize, pauseMs = DEFAULT_CLAIMS_PACING.pauseMs, resume = false,
-  sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), now = () => new Date(), tool = {},
+  sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), now = () => new Date(), tool = {}, beforeStep = null,
 } = {}) => {
   const reasons = [];
   if (!confirmWrites) reasons.push('This writes to sign-in accounts. It runs only with --i-understand-this-writes typed out.');
@@ -262,6 +262,7 @@ export const backfillClaims = async ({
   let stoppedBecause = null;
   try {
     for await (const { users, next } of pagesOf(auth, pageSize, pageToken ?? undefined)) {
+      if (beforeStep) await beforeStep(); // eslint-disable-line no-await-in-loop
       for (const user of users) {
         counters.seen += 1;
         // eslint-disable-next-line no-await-in-loop

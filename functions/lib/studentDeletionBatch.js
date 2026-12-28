@@ -39,6 +39,9 @@
  *                      identity records, the roster row last, deleted), never before, and
  *                      never in a dry run. If it throws, the student is still done and the
  *                      error is kept on their result as onStudentDoneError.
+ *   beforeStep         optional (): awaited in a real run before each student is begun, before the records they
+ *                      share, and before each student is finished. If it throws, nothing more is begun: every
+ *                      student not finished is failed with its error, and a later run finishes them.
  *   No district is taken: records are stamped through districtStampFor() as everywhere
  *   (nothing is stamped while stamping is off); run it inside the request wrapper's
  *   helper for the district named in the plan.
@@ -192,12 +195,13 @@ function outsideTheScope(row, scope) {
 }
 
 async function permanentlyDeleteStudents({
-  db, auth, actor, studentIds, deleteKeptRecords = false, dryRun = false, onStudentDone = null, expectedScope = null,
+  db, auth, actor, studentIds, deleteKeptRecords = false, dryRun = false, onStudentDone = null, beforeStep = null, expectedScope = null,
 } = {}) {
   if (!db || typeof db.collection !== "function") throw new Error("permanentlyDeleteStudents needs a Firestore instance (db).");
   if (!auth || typeof auth.deleteUser !== "function") throw new Error("permanentlyDeleteStudents needs an Auth instance (auth).");
   if (!actor || !String(actor.uid || "").trim()) throw new Error("permanentlyDeleteStudents needs the actor ({ uid, email }) for the audit entries.");
   if (onStudentDone !== null && typeof onStudentDone !== "function") throw new Error("onStudentDone must be a function.");
+  if (beforeStep !== null && typeof beforeStep !== "function") throw new Error("beforeStep must be a function.");
   const scope = scopeFrom(expectedScope);
   const given = studentsFrom(studentIds);
   // A RUN STARTED FOR NO DISTRICT, ONCE claimRequired IS ON (R5-PRE3): refused here, before anything is read or
@@ -263,7 +267,7 @@ async function permanentlyDeleteStudents({
 
   // The caller's own work when a student is done is not the deletion's: it is not counted.
   const reportDone = onStudentDone && ((...args) => dryRunWrites.outsideTheRecord(() => onStudentDone(...args)));
-  const { result: outcome, writes } = await dryRunWrites.recordWhileWriting(() => run({ db, auth, actor: auditActor, students, deleteKept, onStudentDone: reportDone, shared }));
+  const { result: outcome, writes } = await dryRunWrites.recordWhileWriting(() => run({ db, auth, actor: auditActor, students, deleteKept, onStudentDone: reportDone, beforeStep: beforeStep && (() => dryRunWrites.outsideTheRecord(beforeStep)), shared }));
   const done = new Map(outcome.results.map((result) => [result.studentId, result]));
   const failed = new Map(outcome.failed.map(({ studentId, error }) => [studentId, error]));
   const notFound = new Set(outcome.notFound);

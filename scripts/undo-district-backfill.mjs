@@ -19,17 +19,21 @@
  * names the district that record was given, and a record is undone only while it still names that one.
  *
  * The run's directory holds document ids (for grades, student numbers): keep it, and destroy it, as an export.
+ *
+ * --during-closing (with --execute): work only while MathMaster is closed for data work, and stop
+ * between steps when the closing is about to end (scripts/lib/duringClosing.mjs).
  */
 import './lib/operatorLoadGuard.mjs';
 import path from 'node:path';
 
 import { DISTRICT_TENANCY } from '../functions/shared/districtTenancy.mjs';
+import { beforeStepFor } from './lib/duringClosing.mjs';
 import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { stampingForRun } from './lib/districtBackfill.mjs';
 import { BackfillUndoRefused, UNDO_COUNTERS, UNDO_REPORT_FILE, UNDO_REPORT_TEXT_FILE, readRunForUndo, typedUndoProblems, undoBackfill } from './lib/districtBackfillUndo.mjs';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--execute', '--i-understand-this-writes'],
+  flags: ['--during-closing', '--execute', '--i-understand-this-writes'],
   values: ['--from', '--project', '--confirm-project', '--district', '--collection', '--operator', '--out', '--batch-size', '--pause-ms'],
 });
 const execute = args.flags.has('--execute');
@@ -67,6 +71,7 @@ if (!problems.length) {
     problems.push(...error.reasons);
   }
 }
+if (args.flags.has('--during-closing') && !execute) problems.push('--during-closing means nothing without --execute.');
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
   console.error('\nNothing was read from the database or written. See the top of scripts/undo-district-backfill.mjs for the two forms of this command.');
@@ -75,20 +80,23 @@ if (problems.length) {
 
 try {
   const { db } = openDatabase(project);
+  const beforeStep = beforeStepFor({ db, duringClosing: args.flags.has('--during-closing') });
+  if (beforeStep) await beforeStep();
   const report = await undoBackfill({
     db, runDir: args.values['--from'], ...typed,
-    operator: typed.operator ? `${typed.operator} (${machineUser() || 'unknown machine user'})` : '',
+    beforeStep, operator: typed.operator ? `${typed.operator} (${machineUser() || 'unknown machine user'})` : '',
     deleteField: firestoreValues().FieldValue.delete(), batchSize, pauseMs,
     tool: toolVersion('scripts/undo-district-backfill.mjs'),
   });
-  console.log(`${execute ? 'UNDONE' : 'DRY RUN. READ ONLY'}: ${report.collection}. ${UNDO_COUNTERS.map((name) => `${name} ${report.counters[name]}`).join(', ')}.`);
+  if (report.stoppedBecause) console.error(`NOT COMPLETE. ${report.stoppedBecause} Run the same command again with a new --out to go on.`);
+  console.log(`${report.stoppedBecause ? 'UNDONE SO FAR' : execute ? 'UNDONE' : 'DRY RUN. READ ONLY'}: ${report.collection}. ${UNDO_COUNTERS.map((name) => `${name} ${report.counters[name]}`).join(', ')}.`);
   // Finding 11: reasons and counts on the terminal; which records, only in the report (0600).
   const leftBecause = new Map();
   report.left.forEach((entry) => leftBecause.set(entry.reason, (leftBecause.get(entry.reason) ?? 0) + 1));
   leftBecause.forEach((count, reason) => console.log(`  left: ${count} record(s): ${reason}`));
   if (report.left.length) console.log(`  Which records: ${execute ? path.join(args.values['--out'], UNDO_REPORT_FILE) : 'in the report an execution writes'}.`);
   if (execute) console.log(`Report: ${path.join(args.values['--out'], UNDO_REPORT_TEXT_FILE)} (and .json)`);
-  process.exit(report.counters.couldNotBeRemoved ? 1 : 0);
+  process.exit(report.counters.couldNotBeRemoved || report.stoppedBecause ? 1 : 0);
 } catch (error) {
   if (error instanceof BackfillUndoRefused) {
     console.error('REFUSED. Nothing was written.');

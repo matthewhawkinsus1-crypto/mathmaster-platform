@@ -288,7 +288,7 @@ export const purgeDistrictAccounts = async ({
   db = null, auth = null, bucket = null, bucketName = '', district, project = '', exportDir = '', outDir = '', execute = false,
   confirmDeletes = false, confirmAccountsAndFiles = false, operator = '', assumeSingleDistrict = false, resume = false,
   now = () => new Date(), currentDistrictId = null, tool = {}, plan = null, backend = null, readRecord = false,
-  acknowledgedUnlabelled = null,
+  acknowledgedUnlabelled = null, beforeStep = null,
 } = {}) => {
   if (!isText(district)) throw new DistrictAccountPurgeRefused(['A district id is needed, typed out: this step is for ONE district.']);
   if (!isText(exportDir)) throw new DistrictAccountPurgeRefused(['A completed export of the district is needed (its directory). It is what proves which accounts and files are the district\'s.']);
@@ -443,6 +443,7 @@ export const purgeDistrictAccounts = async ({
     fs.writeFileSync(journalFile, `${JSON.stringify(journal, null, 2)}\n`, { flag: 'wx' });
   }
   for (const entry of found.accounts) {
+    if (beforeStep) await beforeStep(); // eslint-disable-line no-await-in-loop
     // Proven once more at the point of deleting, from the account as it is now.
     let current;
     try {
@@ -461,6 +462,7 @@ export const purgeDistrictAccounts = async ({
     await auth.deleteUser(current.uid);
   }
   for (const entry of found.files) {
+    if (beforeStep) await beforeStep(); // eslint-disable-line no-await-in-loop
     if (fileVerdict(entry.file, identities).verdict !== 'district') throw new Error(`Stopped before deleting the file ${entry.file.name}: it is not provably the district's.`);
     try {
       // eslint-disable-next-line no-await-in-loop

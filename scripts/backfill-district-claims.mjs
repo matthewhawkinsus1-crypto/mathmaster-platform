@@ -15,15 +15,19 @@
  *       # district is switched on (the owner's go-ahead) and the district's
  *       # record is the only one and says "active". Every claim an account
  *       # has is kept; only `district` is added, from the account's own record.
+ *
+ * --during-closing (with --execute): work only while MathMaster is closed for data work, and stop
+ * between steps when the closing is about to end (scripts/lib/duringClosing.mjs).
  */
 import './lib/operatorLoadGuard.mjs';
 import { DISTRICT_TENANCY, standInDistrictTenancyForTest } from '../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+import { beforeStepFor } from './lib/duringClosing.mjs';
 import { keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { CLAIMS_COUNTERS, CLAIMS_REPORT_TEXT_FILE, DistrictClaimsRefused, backfillClaims, claimSwitchForRun, countClaims } from './lib/districtClaimsBackfill.mjs';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--execute', '--i-understand-this-writes', '--resume'],
+  flags: ['--during-closing', '--execute', '--i-understand-this-writes', '--resume'],
   values: ['--project', '--confirm-project', '--district', '--operator', '--out', '--page-size', '--pause-ms'],
 });
 const execute = args.flags.has('--execute');
@@ -52,6 +56,7 @@ if (execute) {
 }
 const claimSwitch = claimSwitchForRun({ shipped: DISTRICT_TENANCY.issueDistrictClaim, env: process.env, project });
 if (claimSwitch.problem) problems.push(claimSwitch.problem);
+if (args.flags.has('--during-closing') && !execute) problems.push('--during-closing means nothing without --execute.');
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
   console.error('\nNothing was read or written. See the top of scripts/backfill-district-claims.mjs for the two forms of this command.');
@@ -68,6 +73,8 @@ if (claimSwitch.standIn) standInDistrictTenancyForTest({ issueDistrictClaim: tru
 
 try {
   const { auth, db } = openAccountsAndDatabase(project);
+  const beforeStep = beforeStepFor({ db, duringClosing: args.flags.has('--during-closing') });
+  if (beforeStep) await beforeStep();
   const district = args.values['--district'] ?? resolveDistrictProfile().id;
   if (!execute) {
     const counts = await countClaims({ auth, db, district, ...(pageSize !== null ? { pageSize } : {}) });
@@ -76,7 +83,7 @@ try {
     process.exit(counts.anotherDistrict ? 1 : 0);
   }
   const report = await backfillClaims({
-    auth, db, district, project, outDir: args.values['--out'], claimSwitchOn: claimSwitch.on,
+    auth, db, district, project, beforeStep, outDir: args.values['--out'], claimSwitchOn: claimSwitch.on,
     operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`,
     confirmWrites: args.flags.has('--i-understand-this-writes'), resume: args.flags.has('--resume'),
     ...(pageSize !== null ? { pageSize } : {}), ...(pauseMs !== null ? { pauseMs } : {}),

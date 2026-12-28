@@ -42,6 +42,9 @@
  *
  * Run `grades` and `assignments` last and outside class hours: each has
  * triggers that run on every write (the plan says so).
+ *
+ * --during-closing (with --execute): work only while MathMaster is closed for data work, and stop
+ * between steps when the closing is about to end (scripts/lib/duringClosing.mjs).
  */
 import './lib/operatorLoadGuard.mjs';
 import path from 'node:path';
@@ -50,6 +53,7 @@ import fs from 'node:fs';
 
 import { DISTRICT_TENANCY } from '../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+import { beforeStepFor } from './lib/duringClosing.mjs';
 import { firestoreValues, keepOutputPrivate, machineUser, openAccountsAndDatabase, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   BACKFILL_REPORT_TEXT_FILE, COUNTERS, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
@@ -58,7 +62,7 @@ import { EXPECTED_WITHOUT_DISTRICT, countAllCollections } from './lib/districtCo
 import { anchorsDryRun, anchorsSummaryLines, backfillFromAnchors, parseExpectedDistricts } from './lib/districtBackfillAnchors.mjs';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--count', '--count-all', '--execute', '--i-understand-this-writes', '--browser-carries-district', '--resume', '--district-from-anchors'],
+  flags: ['--during-closing', '--count', '--count-all', '--execute', '--i-understand-this-writes', '--browser-carries-district', '--resume', '--district-from-anchors'],
   values: ['--project', '--confirm-project', '--district', '--collection', '--operator', '--out', '--batch-size', '--pause-ms', '--expect-districts'],
 });
 const fromAnchors = args.flags.has('--district-from-anchors');
@@ -107,6 +111,7 @@ if (execute) {
 } else if (['--i-understand-this-writes', '--resume', '--browser-carries-district'].some((flag) => args.flags.has(flag)) || batchSize !== null || pauseMs !== null) {
   problems.push('--i-understand-this-writes, --resume, --browser-carries-district, --batch-size and --pause-ms mean nothing without --execute.');
 }
+if (args.flags.has('--during-closing') && !execute) problems.push('--during-closing means nothing without --execute.');
 // The stamping environment is checked before anything opens, for --count-all too (operator tools safety audit, finding 13).
 const stamping = stampingForRun({ shipped: DISTRICT_TENANCY.stampNewWrites, env: process.env, project });
 if (stamping.problem) problems.push(stamping.problem);
@@ -150,6 +155,8 @@ try {
   if (fromAnchors) {
     // Auth is read for the anchors that are accounts (a uid -> its email -> the staff record).
     const { db, auth } = openAccountsAndDatabase(project);
+    const beforeStep = beforeStepFor({ db, duringClosing: args.flags.has('--during-closing') });
+    if (beforeStep) await beforeStep();
     const documentId = firestoreValues().FieldPath.documentId();
     if (count) {
       const found = await anchorsDryRun({ db, auth, collection, project, outDir: args.values['--out'], expectDistricts, documentId });
@@ -160,7 +167,7 @@ try {
     }
     const report = await backfillFromAnchors({
       db, auth, collection, project, outDir: args.values['--out'], expectDistricts,
-      operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`,
+      beforeStep, operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`,
       confirmWrites: args.flags.has('--i-understand-this-writes'), stampingOn: stamping.on,
       browserCarriesDistrict: args.flags.has('--browser-carries-district'), resume: args.flags.has('--resume'),
       batchSize, pauseMs, documentId, tool: toolVersion('scripts/backfill-district.mjs'),
@@ -171,6 +178,8 @@ try {
     process.exit(report.outcome === 'complete' ? 0 : 1);
   }
   const { db } = openDatabase(project);
+  const beforeStep = beforeStepFor({ db, duringClosing: args.flags.has('--during-closing') });
+  if (beforeStep) await beforeStep();
   const documentId = firestoreValues().FieldPath.documentId();
   if (count) {
     const counts = await countCollection({ db, collection, district: args.values['--district'] ?? resolveDistrictProfile().id, documentId });
@@ -182,7 +191,7 @@ try {
   if (problem) throw new DistrictBackfillRefused([problem]);
   const report = await backfillCollection({
     db, collection, district: args.values['--district'], project, outDir: args.values['--out'],
-    operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`,
+    beforeStep, operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`,
     confirmWrites: args.flags.has('--i-understand-this-writes'), stampingOn: stamping.on,
     browserCarriesDistrict: args.flags.has('--browser-carries-district'), resume: args.flags.has('--resume'),
     batchSize, pauseMs, documentId, tool: toolVersion('scripts/backfill-district.mjs'),

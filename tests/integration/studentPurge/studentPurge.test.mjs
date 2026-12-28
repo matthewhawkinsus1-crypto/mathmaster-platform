@@ -41,6 +41,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { stepsAllowed } from '../../platform/helpers/stepsAllowed.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -1631,4 +1632,35 @@ test('47. old games whose rows no record ties to a student: counted in the plan 
   assert.equal(run([...EXECUTE(planned.sha), '--out', out]).status, 0);
   assert.deepEqual(await old(), before);
   assert.match(run([...VERIFY(planned.sha), '--out', out]).stdout, /information: Live Challenge players that could not be tied to a student: 4 player\(s\) in 2 game\(s\) \(at the plan: 4 player\(s\) in 2 game\(s\)\)\./);
+});
+
+test('27. --during-closing: refused while open; when the closing runs out nothing more is begun, and --resume finishes it', async () => {
+  const before = await seedWorld();
+  const open = path.join(scratch(), 'plan');
+  const openSha = plan(open).sha;
+  const refused = run([...EXECUTE(openSha), '--during-closing', '--out', open]);
+  assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /Stopped before the next step \(--during-closing\): MathMaster is not closed\./);
+  assert.deepEqual(await everything(), before, 'nothing was deleted');
+  // Before a student is begun, before the records they share, and before each is finished: 2 students make 5 steps.
+  for (const [allowed, finished] of [[0, 0], [2, 0], [4, 1]]) {
+    /* eslint-disable no-await-in-loop */
+    await seedWorld();
+    const out = path.join(scratch(), 'plan');
+    const { sha } = plan(out);
+    const result = await runStudentPurge({
+      db, auth, permanentlyDeleteStudents, runInDistrict: (district, work) => withEachDistrict('purge-students-test', async () => [district], () => work())(),
+      actor: { uid: 'operator-tool:purge-students', email: 'operator@example.test' }, project: PROJECT, district: CURRENT_DISTRICT_ID, assumeCurrent: true,
+      outDir: out, execute: true, plan: sha, operator: 'Made Up Operator', managedExport: 'projects/demo/operations/made-up-export', beforeStep: stepsAllowed(allowed),
+    });
+    assert.deepEqual([result.outcome, result.finishedStudents, result.failures], ['incomplete', finished, { 'maintenance-closing': 2 - finished }], `${allowed} steps`);
+    if (allowed === 0) assert.deepEqual(await everything(), before, 'not one record');
+    // Closed for data work, as the tool leaves it: the same command finishes.
+    const minutesAgo = (minutes) => new Date(Date.now() - minutes * 60 * 1000);
+    await db.doc('platformFlags/maintenance').set({ closed: true, kind: 'data', noticeFrom: minutesAgo(1500), closesAt: minutesAgo(60), reopensAt: minutesAgo(-120), setAt: minutesAgo(1500), confirmedAt: minutesAgo(65) });
+    const resumed = run([...EXECUTE(sha), '--resume', '--during-closing', '--out', out]);
+    assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+    assert.match(resumed.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+    /* eslint-enable no-await-in-loop */
+  }
 });

@@ -22,14 +22,18 @@
  * same command again with --resume.
  *
  * The operator's steps, in order: docs/commercial/data-export-and-deletion.md
+ *
+ * --during-closing (with --execute): work only while MathMaster is closed for data work, and stop
+ * between steps when the closing is about to end (scripts/lib/duringClosing.mjs).
  */
 import './lib/operatorLoadGuard.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+import { beforeStepFor } from './lib/duringClosing.mjs';
 import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { DistrictPurgeRefused, purgeDistrictData } from './lib/districtPurge.mjs';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--execute', '--assume-single-district', '--i-understand-this-deletes', '--resume'],
+  flags: ['--during-closing', '--execute', '--assume-single-district', '--i-understand-this-deletes', '--resume'],
   values: ['--district', '--project', '--export', '--out', '--operator'],
 });
 const execute = args.flags.has('--execute');
@@ -42,6 +46,7 @@ if (!args.values['--export']) problems.push('--export <export-directory> is need
 if (execute && !args.values['--project']) problems.push('--execute needs --project <project-id>, typed out.');
 if (execute && !args.flags.has('--i-understand-this-deletes')) problems.push('--execute needs --i-understand-this-deletes, typed out.');
 if (!execute && (args.flags.has('--i-understand-this-deletes') || args.flags.has('--resume'))) problems.push('--i-understand-this-deletes and --resume mean nothing without --execute.');
+if (args.flags.has('--during-closing') && !execute) problems.push('--during-closing means nothing without --execute.');
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
   console.error('\nNothing was read, written or deleted. See the top of scripts/purge-district-data.mjs for the two forms of this command.');
@@ -52,8 +57,10 @@ try {
   const project = args.values['--project'] ?? '';
   // A dry run with --project reads the district's record, and nothing else from the database.
   const opened = execute || project ? openDatabase(project) : { db: null, emulator: '' };
+  const beforeStep = beforeStepFor({ db: opened.db, duringClosing: args.flags.has('--during-closing') });
+  if (beforeStep) await beforeStep();
   const result = await purgeDistrictData({
-    db: opened.db, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
+    db: opened.db, beforeStep, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
     confirmDeletes: args.flags.has('--i-understand-this-deletes'), resume: args.flags.has('--resume'),
     assumeSingleDistrict: args.flags.has('--assume-single-district'),
     operator: args.values['--operator'] ? `${args.values['--operator']} (${machineUser() || 'unknown machine user'})` : '',

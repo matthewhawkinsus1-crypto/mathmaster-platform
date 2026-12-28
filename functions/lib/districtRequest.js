@@ -905,7 +905,8 @@ function withEachDistrict(name, listDistricts, handler) {
   if (typeof handler !== "function") throw new Error("withEachDistrict needs the handler it wraps.");
   const list = typeof listDistricts === "function" ? listDistricts : currentDistrictOnly;
   return async function eachDistrictHandler(event, ...rest) {
-    if (holdIsOn() && await jobIsHeld(name)) return undefined;
+    // A scheduled run always has its event. An operator's tool runs its work through here with none, and may work while closed.
+    if (event && holdIsOn() && await jobIsHeld(name)) return undefined;
     const listed = await Promise.resolve().then(() => list()).catch((error) => {
       logger.error(`${name}: the list of districts could not be read; nothing was done.`, { name, message: String(error?.message ?? error).slice(0, 300) });
       throw error;

@@ -213,6 +213,9 @@ test('jobs wait and say so; a saved record\'s program always runs; Google\'s ret
     assert.equal(await job({}), undefined);
     assert.equal(ran, 0);
     assert.deepEqual(said.map(([, fields]) => [fields.name, fields.held]), [['aJob', true]]);
+    // An operator's tool runs its work through the same wrapper, with no event: it may work while closed (--during-closing).
+    assert.equal(await job(), 'worked');
+    ran = 0;
     assert.equal(await withRecordDistrict('aTrigger', async () => 'ran')({ data: null }), 'ran');
     const sent = {};
     const res = { status(code) { sent.code = code; return this; }, type() { return this; }, send(body) { sent.body = body; } };

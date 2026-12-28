@@ -324,7 +324,7 @@ const reportText = (report) => [
 export const backfillCollection = async ({
   db = null, collection, district, project = '', operator = '', outDir = '', confirmWrites = false, stampingOn = false,
   browserCarriesDistrict = false, batchSize = null, pauseMs = null, resume = false, documentId = '__name__',
-  sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), now = () => new Date(), tool = {},
+  sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), now = () => new Date(), tool = {}, beforeStep = null,
 } = {}) => {
   const reasons = [];
   if (!confirmWrites) reasons.push('A backfill writes to records. It runs only with --i-understand-this-writes typed out.');
@@ -470,6 +470,7 @@ export const backfillCollection = async ({
   let stoppedAt = null;
   try {
     for (;;) {
+      if (beforeStep) await beforeStep(); // eslint-disable-line no-await-in-loop
       // eslint-disable-next-line no-await-in-loop
       const docs = await pageOf(db, collection, { cursor, limit: pacing.batchSize, documentId });
       list(docs.filter((doc) => namesNoDistrict(doc.data()?.[DISTRICT_FIELD])).map((doc) => ({ path: doc.ref.path, intent: true })));

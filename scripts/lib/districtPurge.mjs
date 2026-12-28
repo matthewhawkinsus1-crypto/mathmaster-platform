@@ -238,7 +238,7 @@ const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSy
 export const purgeDistrictData = async ({
   db = null, district, project = '', exportDir = '', outDir = '', execute = false, confirmDeletes = false, operator = '',
   assumeSingleDistrict = false, resume = false, inventory = DEFAULT_INVENTORY, now = () => new Date(), currentDistrictId = null, tool = {}, timestampClass = null, backend = null,
-  readRecord = false,
+  readRecord = false, beforeStep = null,
 } = {}) => {
   if (!isText(district)) throw new DistrictPurgeRefused(['A district id is needed, typed out: the purge is of ONE district.']);
   if (!isText(exportDir)) throw new DistrictPurgeRefused(['A completed export of the district is needed (its directory). Nothing is deleted that was not exported first.']);
@@ -367,6 +367,7 @@ export const purgeDistrictData = async ({
     records.filter((record) => !record.updateTime).forEach((record) => changedSinceExport.push(record.path));
     const deletable = records.filter((record) => record.updateTime);
     for (let start = 0; start < deletable.length; start += DELETE_BATCH) {
+      if (beforeStep) await beforeStep(); // eslint-disable-line no-await-in-loop
       const slice = deletable.slice(start, start + DELETE_BATCH);
       const batch = db.batch();
       slice.forEach((record) => {

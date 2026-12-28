@@ -3193,11 +3193,13 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
  * the shared phase (the class's shared records, read once for all) stops the batch:
  * every student not yet finished is failed with it. Every stage is safe to run again.
  * `onStudentDone(studentId, { receipt, counts })` is called once a student is fully
- * done (audit entry written, identity records deleted), never before. `shared`, optional
+ * done (audit entry written, identity records deleted), never before. `beforeStep`, optional (a tool's own check),
+ * is awaited before each student is begun, before the shared phase and before each is finished: once it throws,
+ * nothing more is begun and every student not finished is failed with it. `shared`, optional
  * (functions/lib/studentDeletionShared.js, the batch's), is told of each record the
  * students share that this changes.
  */
-async function runPermanentDeletions({ db, auth = getAuth(), actor, students, deleteKept, onStudentDone = null, shared = null }) {
+async function runPermanentDeletions({ db, auth = getAuth(), actor, students, deleteKept, onStudentDone = null, beforeStep = null, shared = null }) {
   const found = [];
   const notFound = [];
   const failed = [];
@@ -3223,6 +3225,7 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
   }
   for (const student of found) {
     try {
+      if (beforeStep) await beforeStep(); // eslint-disable-line no-await-in-loop
       // eslint-disable-next-line no-await-in-loop
       states.push(await beginPermanentDeletion({ db, auth, ...student, shared }));
     } catch (error) {
@@ -3231,6 +3234,7 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
   }
   if (states.length) {
     try {
+      if (beforeStep) await beforeStep();
       const stage = studentDeletionStages().deletionStage;
       // Their own work and what it produced, inside records that are not theirs alone
       // (the owner's deletion rule, group 1): the district number from the roster row and
@@ -3268,6 +3272,7 @@ async function runPermanentDeletions({ db, auth = getAuth(), actor, students, de
   for (const state of states) {
     let result;
     try {
+      if (beforeStep) await beforeStep(); // eslint-disable-line no-await-in-loop
       // eslint-disable-next-line no-await-in-loop
       result = await finishPermanentDeletion({ db, actor, deleteKept, state });
     } catch (error) {
