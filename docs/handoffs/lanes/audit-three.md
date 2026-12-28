@@ -2,6 +2,22 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 28 December 2026, 01:13 UTC: the keyboard lane's five on main `e621c17f0d0d`: CONFIRMED
+
+**Covers:** `claude/lane-keyboard-names-new-views` at `c9af5cf32`, base main `e621c17f0d0d` with the 82 files of the fourth set as rejoined there. I built that set: tree `f80367512598`, ledger 0. Every tree below is the lane's. This replaces the entry of 26 December for the base; the reading there still holds.
+
+| Patch | sha256 | Tree | |
+|---|---|---|---|
+| 1 | `7098ca1ca44061bb624e68171fff16ead0fe3a57f70b1ecaadb0c1962671396f` | `ff12400a018a` | same bytes |
+| 2 | `d449ec2fb1c6600627f2d091856cf8c3272a185fff8c387b080d8cc31355f4fa` | `05815fb6391e` | was `a5a14b2c51a6`: three ledger records moved, no code line changed |
+| 3 | `e2de1f7093a021f534523bbefcfddc8bd8ed4d73497981d5a0922a7b56f75434` | `f1366f0dc08b` | same bytes |
+| 4 | `82a4fdee48bbb35ff17305d450b5ba8a58290885afc2ba763713c6344a8c6cb1` | `c3986c0b17dd` | same bytes |
+| 5 | `4eeb704a7174200a46b1f31840e4ff632f8b8c6b0c6575e109c8d06514732ee9` | `cc4b166d53cd` | same bytes |
+
+**All five CONFIRMED.** Ledger 0 for the five in one step, from main and from the set. 1,750 of 1,750 near tests in 169 files, none skipped. The owner's words are owed as before; 5 stays **TAKE once the owner says yes.**
+
+**Not run by me on this base:** any browser job, first load, `tests/tools` beyond the near ones, CI's plain checks.
+
 ## 26 December 2026, 23:25 UTC: the keyboard lane's five on the new main: CONFIRMED
 
 **Covers:** `claude/lane-keyboard-names-new-views` at `f09be7bfa`, base main `7205e19b49f0` with the 82 files of the rejoined fourth set (tree `88e52fb3442d`, built by me). Every tree is the lane's.
