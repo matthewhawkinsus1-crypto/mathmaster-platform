@@ -124,10 +124,12 @@ const play = async ({ view, width, kind }) => {
     await page.getByRole('button', { name: /^Start/ }).last().click();
   }
   seen.started = await waitFor(page, () => inTest(page));
+  // Whether the Test took the full screen: a browser may refuse it, and then leaving it is nobody's event.
+  seen.fullAtStart = await page.evaluate(() => Boolean(document.fullscreenElement));
   await page.waitForTimeout(500);
 
   const look = async (state) => {
-    // A passing notice is read once it has passed. Each Back above leaves one for five seconds ("Your test is still
+    // A passing notice is read once it has passed. Each Back above leaves one for ten seconds ("Your test is still
     // open": `seen.held` holds that it was shown), and its second line has the word "saved". On a busy machine it
     // was still up in one view and gone in the other when the teacher's pause was read, and the saved words differed
     // (6 of 12 runs under load, 27 December 2026).
@@ -157,6 +159,8 @@ const play = async ({ view, width, kind }) => {
     seen.back.push(await still());
   }
   seen.held = /Your test is still open/.test(await page.evaluate(() => document.body.innerText));
+  // The notice's own words, read now, while it is certainly up: the looks below wait for it to go.
+  seen.notices = await page.evaluate(() => [...new Set([...document.querySelectorAll('.mm-toast-viewport .mm-toast .mm-toast__body')].map((node) => node.innerText.trim().replace(/\s+/g, ' ')))].sort());
   await page.evaluate(() => document.activeElement?.blur?.());
   for (const key of ['Escape', '/', '?', 'g', 'h', 'Control+k', 'Control+/', 'Alt+1', 'Alt+ArrowUp']) await page.keyboard.press(key);
   await page.waitForTimeout(500);
@@ -225,6 +229,8 @@ const compare = async (width, kind) => {
       check(seen.typed.asked === 3 && seen.typed.still, `${at}, ${view}: a typed address is asked about, and No stays`, seen.typed);
       check(seen.errors.length === 0, `${at}, ${view}: no page error`, seen.errors);
     }
+    check(now.notices.length > 0, `${at}: the notice a Back leaves is on the page when it is read`, now.notices);
+    same(`${at}: the notice a Back leaves has today's words`, now.notices, next.notices);
     for (const state of ['in progress', 'paused by the teacher', 'paused by integrity events']) {
       check(next[state].frame.length === 0 && next[state].under === 0, `${at}, ${state}: no part of the frame, on the page or under the pointer`, [next[state].frame, next[state].under]);
       for (const [view, seen] of [['today', now], ['new', next]]) check(seen[state].nav === 0 && !seen[state].tab.includes('a place'), `${at}, ${view}, ${state}: no place, by pointer or by Tab`, [seen[state].nav, seen[state].tab]);
@@ -238,7 +244,7 @@ const compare = async (width, kind) => {
     check(next['in progress'].events === 0, `${at}: starting it is no integrity event`, next['in progress'].events);
     same(`${at}: trying every way out is as many integrity events as today`, now.eventsAfterTries, next.eventsAfterTries);
     // And the count is the full screen's own account: a view the tries took out of full screen has an event for it.
-    for (const [view, seen] of [['today', now], ['new', next]]) check(seen.fullAfterTries || seen.eventsAfterTries >= 1, `${at}, ${view}: out of full screen after the tries is at least one integrity event`, [seen.fullAfterTries, seen.eventsAfterTries]);
+    for (const [view, seen] of [['today', now], ['new', next]]) check(!seen.fullAtStart || seen.fullAfterTries || seen.eventsAfterTries >= 1, `${at}, ${view}: taken out of full screen by the tries is at least one integrity event`, [seen.fullAtStart, seen.fullAfterTries, seen.eventsAfterTries]);
     check(next.after, `${at}: the frame is back when it is turned in`);
   } catch (error) { check(false, `${at}: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
 };
