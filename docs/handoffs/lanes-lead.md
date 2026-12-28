@@ -121,6 +121,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:05 UTC, 28 December: sweep
+
+- **Base:** `main` still `e621c17f0d0d`. Nothing new on your pages after `8001495dd`, so I have no word yet that you hold the fault of 01:22 (it is in the commit Q649 releases) or my ask that row 47 be next.
+- **The order on this main** (table of 02:06): every step has its audit's word, and the whole unit suite is green on all six together (27,520 of 27,522 on `4abd8cddfc8c`). Running now: row 47's own suite, browser script and six jobs; the fourth set's emulator suites (43, and five browser ones by hand) and eight browser jobs on `d7fe73f8391b`; ten browser jobs for rows 39, 30 and 60 on `41c9f09ae224`, where the riding check is 3 of 3; the fourteen's emulator suites.
+- **READY on this main since the last sweep:** row 35, alone, tests only.
+- **Running besides:** rows 36 and 46, whole unit suite and grading emulator suites on bare `main`.
+- **Open with you:** as listed at 02:06, and the five browser emulator groups in no workflow (02:35).
+- **Lanes:** nothing stopped on a permission prompt; no new claims.
+
 ## 02:33 UTC, 28 December: FOR THE INTEGRATOR: five emulator groups that drive a browser are in no workflow
 
 - Seen by my teacher data lane on `main` `e621c17f0d0d`: `test:real-rules-browser`, `test:stored-copy-browser`, and three new with #1024: `test:late-sign-in-answer-browser:emulator`, `test:new-class-browser:emulator`, `test:shared-device-supports-browser:emulator`. No workflow file names any of the five, so GitHub runs none of them on a pull request (Q621 brings the real-rules journeys with R4). For the fourth set I have them run by hand on the sealed rig, once, and report here; the same holds for any pull request of yours until they are in CI.
