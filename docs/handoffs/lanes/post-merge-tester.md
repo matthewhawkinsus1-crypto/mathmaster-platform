@@ -2,6 +2,12 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Loading walk, second tree: chain's end `2e15628c9e26` (R4 to R7), rules' switch on
+
+Same ten ways, the switch set by `set-district-rules-flag.mjs` and a district record written first (`load/seed-chain-end.mjs`). **Same results as on R3 below, row by row**, Fault A included. No rules refusal seen on screen or in the console. Every record made carries the district (`districts` and `platformFlags` are not stamped collections). Readiness READY at the end, lines 6, 12, 19 and 22 all READY.
+
+**One thing to know before the switch: with no student account yet, the flag tool refuses** ("Readiness line 6 (accounts: students) is NOTED: no accounts yet"). After the purge there are only staff accounts, so the switch cannot be turned on until a student has an account. Here one made-up placeholder was added first.
+
 ## Loading walk: main `87c8d9fbd` (R3), 28 December
 
 Every way a teacher brings students in, on emulators with made-up people, rules' switch off. Scripts for the setup: `post-merge-tester/load/`. The throwaway checkout names a made-up root administrator, answers Google Classroom from memory, and has a made-up lesson written straight to the database.
