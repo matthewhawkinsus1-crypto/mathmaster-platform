@@ -29,6 +29,7 @@
 import { createHash } from 'node:crypto';
 
 import { backfillPlan, countCollection, districtStatusById } from './districtBackfill.mjs';
+import { WITHOUT_DISTRICT_BY_DESIGN } from './recordsWithoutDistrict.mjs';
 
 export const COMPLETENESS_REPORT_KIND = 'mathmaster-district-completeness-report';
 /** How fresh a report must be: long enough to count every collection and then write, short enough that a count of last week cannot wave a second district in. */
@@ -49,13 +50,9 @@ export const completenessFingerprint = (report) => {
  * The collections whose records may carry no district by design, each with why (the lead's ruling on R5-PRE,
  * 2026-12-20). They are counted, and reported apart (expectedWithoutDistrict), but never make a report
  * incomplete. Every other collection stays strict.
- *   authThrottle: once claimRequired is on, a wrong guess at a student ID on no roster is counted in a throttle
- *                 record with no district (the typed ID and a counter only): nothing says which district a
- *                 mistyped ID belongs to.
+ * The list is recordsWithoutDistrict.mjs's, which the export reads too.
  */
-export const EXPECTED_WITHOUT_DISTRICT = Object.freeze({
-  authThrottle: 'a wrong guess at a student ID on no roster is counted with no district: nothing says which district a mistyped ID belongs to',
-});
+export const EXPECTED_WITHOUT_DISTRICT = Object.freeze(Object.fromEntries(Object.entries(WITHOUT_DISTRICT_BY_DESIGN).map(([collection, { why }]) => [collection, why])));
 const expectedWithoutDistrict = (collection) => Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, collection);
 
 /** READS ONLY: every planned collection, counted. */

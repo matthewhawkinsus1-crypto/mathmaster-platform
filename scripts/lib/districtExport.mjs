@@ -22,7 +22,8 @@
 // "every record of a district's collection belongs to the one current
 // district", and the manifest says that this was assumed. Without it an
 // unstamped record is nobody's: it is counted, left out, and the export is
-// marked incomplete. A record stamped with ANOTHER district is never taken,
+// marked incomplete, but for the kinds the server never labels, on purpose
+// (recordsWithoutDistrict.mjs). A record stamped with ANOTHER district is never taken,
 // and under the assumption it proves the assumption false (incomplete).
 //
 // WHAT IS NEVER READ: a platform collection (the shared question bank, the
@@ -53,6 +54,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { DISTRICT_FIELD, DISTRICT_MATCH, districtMatch } from '../../functions/shared/districtScope.mjs';
+import { LEFT_OUT, THE_DISTRICTS, withoutDistrictJudge } from './recordsWithoutDistrict.mjs';
 import {
   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
 } from '../../tests/platform/tenancy/tenancyInventory.mjs';
@@ -82,6 +84,7 @@ export const SKIP_REASONS = Object.freeze({
   SHARED_DOCUMENT: 'one-document-for-the-whole-deployment',
   SHARED_DOCUMENT_UNCLEAR: 'one-document-for-the-whole-deployment-that-says-a-district-or-holds-records',
   UNSTAMPED: 'no-district-on-record',
+  BY_DESIGN: 'no-district-on-record-by-design',
   PARENT_MISSING_UNSTAMPED: 'parent-missing-and-no-district-on-record',
   OTHER_DISTRICT: 'another-districts-record',
 });
@@ -95,6 +98,7 @@ export const SKIP_REASON_TEXT = Object.freeze({
   [SKIP_REASONS.SHARED_DOCUMENT]: 'One document for the whole deployment, which never says a district: the settings the real districts use. The demo district leaves it as it is; its own copies sit under its own record and are taken.',
   [SKIP_REASONS.SHARED_DOCUMENT_UNCLEAR]: 'One document for the whole deployment that says a district, or has records under it, which it never should. Left where it is: look at it by hand.',
   [SKIP_REASONS.UNSTAMPED]: 'The record does not say which district it belongs to, and the export was not told to assume one district.',
+  [SKIP_REASONS.BY_DESIGN]: 'A count of wrong sign-in guesses, which the platform keeps with no district on purpose. It names nobody of this district, so it is not the district\'s: left where it is.',
   [SKIP_REASONS.PARENT_MISSING_UNSTAMPED]: 'The record sits under a document that no longer exists, and does not itself say which district it belongs to.',
   [SKIP_REASONS.OTHER_DISTRICT]: 'The record says it belongs to another district.',
 });
@@ -258,7 +262,7 @@ export const planDistrictExport = ({ district, assumeSingleDistrict = false, inv
     ownership: assumeSingleDistrict ? OWNERSHIP_MODES.ASSUMED_SINGLE_DISTRICT : OWNERSHIP_MODES.STAMPED,
     ownershipNote: assumeSingleDistrict
       ? 'Every record of a district\'s collection is taken to belong to this district, whether or not it says so. Right only while the platform has one district.'
-      : `Only records whose "${DISTRICT_FIELD}" field names this district are taken. A record with no "${DISTRICT_FIELD}" field is counted and left out.`,
+      : `Only records whose "${DISTRICT_FIELD}" field names this district are taken. A record with no "${DISTRICT_FIELD}" field is counted and left out, but for a count of wrong sign-in guesses that names one of this district's own people: that is taken with them.`,
     read,
     skipped,
     collectionsToRead: read.length,
@@ -291,6 +295,7 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
     tally.set(key, (tally.get(key) ?? 0) + count);
   };
   const warnings = new Set();
+  const judge = withoutDistrictJudge({ db, district });
 
   /** OWNED: the documents here are the district's. DECIDE: each document says for itself. */
   const walkCollection = async (collectionRef, collectionPath, mode, onlyIds = null) => {
@@ -325,8 +330,11 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
           // No document here, only subcollections under where one was.
           childMode = mode === 'OWNED' || assumeSingleDistrict ? 'OWNED' : 'DECIDE';
         } else if (match === DISTRICT_MATCH.UNSTAMPED && mode !== 'OWNED' && !assumeSingleDistrict) {
-          skip(collectionPath, collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
-          continue;
+          const whose = await judge({ collection: collectionPath, id: ref.id, data, hasRecordsUnder: subcollections[index].length > 0 });
+          if (whose !== THE_DISTRICTS) {
+            skip(collectionPath, whose === LEFT_OUT ? SKIP_REASONS.BY_DESIGN : collectionPath.includes('/') ? SKIP_REASONS.PARENT_MISSING_UNSTAMPED : SKIP_REASONS.UNSTAMPED);
+            continue;
+          }
         }
         if (exists) await visit({ collectionPath, path: ref.path, id: ref.id, data, createTime: snapshot.createTime ?? null, updateTime: snapshot.updateTime ?? null });
         for (const sub of sortedById(subcollections[index])) await walkCollection(sub, `${collectionPath}/${sub.id}`, childMode);
