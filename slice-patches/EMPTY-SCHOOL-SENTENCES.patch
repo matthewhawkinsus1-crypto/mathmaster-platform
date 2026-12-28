@@ -10,17 +10,17 @@ index 000000000..bb325f8cf
 +
 +Signed in with no connection and nothing kept on the device, the assignments were not read either: the top bar, Library, Assignments and the Gradebook say so, with Try again (audit one's finding).
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index fd7afd7ae..fcebcfc55 100644
+index 8c80d437b..ad71319d3 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -41,6 +41,7 @@
+@@ -52,6 +52,7 @@
  {"key":"ab20b91a7260b658","at":"+2301","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"b6601a9f4bf039fd","at":"+1326","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
 +{"key":"bafc5edef04fcf31","at":"+1848,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"bbe39d347621d2a3","at":"+3687","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
- {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
 diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
 index 13e4d4911..2b944a66e 100644
 --- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
@@ -127,7 +127,7 @@ index 9608b86a5..5f6a337a6 100644
 +{"key":"a1f702bbbe62e9b3","at":"+1,27 (added)","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
  ]
 diff --git a/src/App.jsx b/src/App.jsx
-index 44d670b60..6c7029cfe 100644
+index ab9fdd18a..86b6500fb 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -1845,6 +1845,8 @@ function App() {

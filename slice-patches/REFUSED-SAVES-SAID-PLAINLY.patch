@@ -14,23 +14,25 @@ index 000000000..52599b20f
 +- An attendance mark says "Saving…" while it is being saved.
 +- Home and the live room do not count a student as "not started" before the students' statuses arrived.
 diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
-index 81c206e74..b873f110c 100644
+index 7e2242138..67f758373 100644
 --- a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
 +++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
 @@ -8,6 +8,7 @@
  {"key":"3a41b3912002e563","at":"+303","box":"a","what":"NEEDS THE OWNER'S YES (new words): the manager's status line says the notes and the post are ready, not that AI prepared them (notes/who-wrote-the-lesson.md)"},
- {"key":"40fdfe1f2836bf78","at":"+248,5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"40fdfe1f2836bf78","at":"+249,5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"4ca90308ab5194c3","at":"+524","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
-+{"key":"507e570d800d42d7","at":"+261","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
++{"key":"507e570d800d42d7","at":"+262","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"51553083ff70487c","at":"+1140","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"5224bfdad72c3e81","at":"+1127,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"5459f9d6a5bcca22","at":"+1049","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
-@@ -30,5 +31,7 @@
+@@ -31,7 +32,9 @@
  {"key":"cd361b2cab3e7460","at":"+241","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"cd693aef8250a90f","at":"+747","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
  {"key":"d11d5cfb531710b1","at":"+900","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
-+{"key":"d13f1b551e8ddbbe","at":"+282","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-+{"key":"ddb212c6818e529d","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
++{"key":"d13f1b551e8ddbbe","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
+ {"key":"d439c5ca21cc7de0","at":"+1183","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
++{"key":"ddb212c6818e529d","at":"+317","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
+ {"key":"e13f086fb862644e","at":"+1181","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
  {"key":"e7767bdc498f1de5","at":"+765","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
@@ -233,15 +235,18 @@ index ceb02d826..cb5ee49b4 100644
  {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"f5aa0c4c64d4ec52","at":"+201","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json
-new file mode 100644
-index 000000000..0b228da2a
---- /dev/null
+index d5e84d219..ea75ccee0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentSupportLayer.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"625bd692165d81ee","at":"+105","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
+@@ -1,5 +1,7 @@
+ [
+ {"key":"30241f4cfcf6f004","at":"+69,2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+ {"key":"5cd7977d04b2383f","at":"+124","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+-{"key":"91e6c849d74b4ca5","at":"+77","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++{"key":"625bd692165d81ee","at":"+107","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
++{"key":"91e6c849d74b4ca5","at":"+77","box":"d","what":"A report names a reason for a later last day only when one is on record."},
 +{"key":"c35965fa5fb9d81b","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassTechniqueStages.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassTechniqueStages.jsx.json
 new file mode 100644
 index 000000000..8fcfa0ded
@@ -481,14 +486,15 @@ index 000000000..b9a748c92
 +{"key":"d08a5afbe279224c","at":"+24","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
-index bba4740bb..ea943bdeb 100644
+index 5768508a9..5991dc307 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
-@@ -1,4 +1,6 @@
+@@ -1,5 +1,7 @@
  [
 +{"key":"56825dafbc7682b9","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"6022d81425fe5b90","at":"+325","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
 +{"key":"b01c72f7879d202a","at":"+227","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
+ {"key":"b6cb21744d3e6e5d","at":"+76","box":"d","what":"A report names a reason for a later last day only when one is on record."},
  {"key":"cc3e169d052c2d72","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SupportProfileEditor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SupportProfileEditor.jsx.json
@@ -605,17 +611,18 @@ index c3f9c20d8..3821383db 100644
  {"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
-index 9029862d2..aec7b71fa 100644
+index e117be836..68d71155a 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
-@@ -2,5 +2,8 @@
+@@ -2,6 +2,9 @@
  {"key":"459e61f5bdaeb0aa","at":"+199","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
  {"key":"653040a1d3e93328","at":"+188,4","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
  {"key":"6adfcfd5d54ab6f1","at":"+7","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
 +{"key":"80bace14553dd76b","at":"+34","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-+{"key":"83138bfd50f9728b","at":"+328","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-+{"key":"8f267c541748e31f","at":"+310","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
- {"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++{"key":"83138bfd50f9728b","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
++{"key":"8f267c541748e31f","at":"+312","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
+ {"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"f13f53f6be7665ef","at":"+224,2","box":"d","what":"A report names a reason for a later last day only when one is on record."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassAttendance.jsx.json
 index 4492e5852..3c8866783 100644
@@ -740,10 +747,10 @@ index f07ed6dfd..9608b86a5 100644
 +{"key":"187ac9946afca889","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
  ]
 diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
-index 1d9ab1f7d..232e89571 100644
+index 23cf30af5..01bad7c2d 100644
 --- a/src/ClassroomManagerV2.jsx
 +++ b/src/ClassroomManagerV2.jsx
-@@ -258,7 +258,7 @@ export default function ClassroomManagerV2({
+@@ -259,7 +259,7 @@ export default function ClassroomManagerV2({
      const signIn = takeClassroomSignInReturn();
      if (signIn.connected) setStatus('Google Classroom reconnected successfully.');
      if (signIn.error) setError(`Google Classroom connection failed: ${signIn.error}`);
@@ -752,7 +759,7 @@ index 1d9ab1f7d..232e89571 100644
    }, []);
  
    useEffect(() => {
-@@ -279,7 +279,7 @@ export default function ClassroomManagerV2({
+@@ -280,7 +280,7 @@ export default function ClassroomManagerV2({
          if (!rosterCourseId && loaded[0]) setRosterCourseId(String(loaded[0].id));
        })
        .catch((err) => {
@@ -761,7 +768,7 @@ index 1d9ab1f7d..232e89571 100644
        });
      return () => { cancelled = true; };
    }, [connection.connected, connection.needsReconnect]);
-@@ -313,7 +313,7 @@ export default function ClassroomManagerV2({
+@@ -314,7 +314,7 @@ export default function ClassroomManagerV2({
      try {
        await work();
      } catch (err) {
@@ -1155,7 +1162,7 @@ index 2935ef3af..9b519bfe9 100644
    };
    // A lesson whose final deadline has passed is visited for its grades, work
 diff --git a/src/components/teacher/AssignmentSupportLayer.jsx b/src/components/teacher/AssignmentSupportLayer.jsx
-index fe92f34a9..19948a795 100644
+index 7e99f7c68..f6b872e6a 100644
 --- a/src/components/teacher/AssignmentSupportLayer.jsx
 +++ b/src/components/teacher/AssignmentSupportLayer.jsx
 @@ -13,6 +13,7 @@ import {
@@ -1166,7 +1173,7 @@ index fe92f34a9..19948a795 100644
  import './teacherWorkspace.css';
  import './supportEvidence.css';
  
-@@ -101,7 +102,7 @@ export default function AssignmentSupportLayer({
+@@ -103,7 +104,7 @@ export default function AssignmentSupportLayer({
        }));
        setLoaded({ rows: Object.fromEntries(entries), at: Date.now(), loading: false, error: '' });
      } catch (error) {
@@ -1653,7 +1660,7 @@ index 0aa7c0c15..327f58d7a 100644
      return () => { cancelled = true; };
    }, [studentId, reloadKey]);
 diff --git a/src/components/teacher/SupportEvidenceReportView.jsx b/src/components/teacher/SupportEvidenceReportView.jsx
-index 9968fff4b..8f5652fe6 100644
+index c5c22a8dc..df89e26e3 100644
 --- a/src/components/teacher/SupportEvidenceReportView.jsx
 +++ b/src/components/teacher/SupportEvidenceReportView.jsx
 @@ -13,6 +13,7 @@ import {
@@ -1999,7 +2006,7 @@ index 97de7c018..6fb0d8f69 100644
      } finally {
        if (alive.current) setWorking(null);
 diff --git a/src/components/teacher/caseReview/StudentCaseReviewView.jsx b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
-index 09bec7efd..85a033efb 100644
+index 844b711e2..b3ede5b17 100644
 --- a/src/components/teacher/caseReview/StudentCaseReviewView.jsx
 +++ b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
 @@ -31,6 +31,7 @@ import CasePrintView, { CASE_PRINT_TITLE } from './CasePrintView.jsx';
@@ -2010,7 +2017,7 @@ index 09bec7efd..85a033efb 100644
  import '../teacherWorkspace.css';
  import '../supportEvidence.css';
  import './caseReview.css';
-@@ -306,7 +307,7 @@ export default function StudentCaseReviewView({
+@@ -308,7 +309,7 @@ export default function StudentCaseReviewView({
        setSelectionOpen(false);
        scrollByTab.current = {};
      } catch (error) {
@@ -2019,7 +2026,7 @@ index 09bec7efd..85a033efb 100644
      }
    };
  
-@@ -324,7 +325,7 @@ export default function StudentCaseReviewView({
+@@ -326,7 +327,7 @@ export default function StudentCaseReviewView({
        setSaving({ busy: false, error: '' });
        return true;
      } catch (error) {

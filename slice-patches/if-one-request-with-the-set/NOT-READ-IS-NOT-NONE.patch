@@ -42,68 +42,69 @@ index b8b05dc8c..14889e714 100644
 +{"key":"e0e09a396e77c225","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
-index a84ac817f..81c206e74 100644
+index 2da00082b..7e2242138 100644
 --- a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
 +++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
 @@ -1,9 +1,12 @@
  [
  {"key":"10656dbbf9c7014c","at":"+1198","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"14db6ad01333570c","at":"+981","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
-+{"key":"1d5c0c78d8a92e74","at":"+653","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"1d5c0c78d8a92e74","at":"+654","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"202b6daf619de043","at":"+718","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"2a0785dfe2862780","at":"+1130","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
-+{"key":"31fd5b2ec774fe8e","at":"+166,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"31fd5b2ec774fe8e","at":"+167,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"3a41b3912002e563","at":"+303","box":"a","what":"NEEDS THE OWNER'S YES (new words): the manager's status line says the notes and the post are ready, not that AI prepared them (notes/who-wrote-the-lesson.md)"},
-+{"key":"40fdfe1f2836bf78","at":"+248,5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"40fdfe1f2836bf78","at":"+249,5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"4ca90308ab5194c3","at":"+524","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
  {"key":"51553083ff70487c","at":"+1140","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"5224bfdad72c3e81","at":"+1127,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
-@@ -12,12 +15,18 @@
+@@ -12,13 +15,19 @@
  {"key":"68fa7969ce80d589","at":"+653","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"73b9c3b96a84b066","at":"+1154","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"7582c69ae1b0b13d","at":"+542","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
-+{"key":"76fdf3cd426a87e4","at":"+658","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"76fdf3cd426a87e4","at":"+659","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"87bd14ead62f2b7e","at":"+1267","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
-+{"key":"88129e863c966727","at":"+1207","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"88129e863c966727","at":"+1209","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 +{"key":"8d62ce2a00c89fa0","at":"+47","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"93d0e4e0f244f30c","at":"+639","box":"a","what":"Not connected starts where its heading starts, for the owner's yes (notes/status-under-its-heading.md)"},
  {"key":"96d91fce60ec933c","at":"+408,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"a4960341f28d16e9","at":"+378","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"ae7387088671f774","at":"+56","box":"d","what":"No automatic zero for the untouched parts of a student who only finished a Recovery (Q603)."},
  {"key":"b77184d094f39fbd","at":"+630","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"b78b00d25e13f052","at":"+577","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
-+{"key":"bb61bdb67348c391","at":"+639,6","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"bc0602cf10ff3ad2","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"c9dcd2d551fea480","at":"+651","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"bb61bdb67348c391","at":"+640,6","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"bc0602cf10ff3ad2","at":"+657","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"c9dcd2d551fea480","at":"+652","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"cd361b2cab3e7460","at":"+241","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
  {"key":"cd693aef8250a90f","at":"+747","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
  {"key":"d11d5cfb531710b1","at":"+900","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 3d916d18d..026851b38 100644
+index a06fc6b5e..ba4701549 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 @@ -1,5 +1,6 @@
  [
  {"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
-+{"key":"0d0fd7b6774e2f2f","at":"+411","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"0d0fd7b6774e2f2f","at":"+418","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"1029304d1a2886c5","at":"+231,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
  {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
- {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
-@@ -9,6 +10,7 @@
- {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+@@ -12,6 +13,7 @@
  {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4fda9cbd126f9e36","at":"+345","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
 +{"key":"586ccc8b6918ff36","at":"+147","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
  {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
- {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
-@@ -16,5 +18,7 @@
- {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+@@ -22,6 +24,8 @@
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
--{"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
-+{"key":"eee9fe4df2693cf3","at":"+360","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
-+{"key":"f47e3d45492809fb","at":"+98,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
++{"key":"eee9fe4df2693cf3","at":"+367","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
++{"key":"f47e3d45492809fb","at":"+98,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 index efb7ff0ea..3a843c95e 100644
@@ -209,21 +210,23 @@ index 000000000..e01d821e7
 +{"key":"e28842a3f654b80c","at":"+54,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherRosterData.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherRosterData.js.json
-new file mode 100644
-index 000000000..c5ec88f94
---- /dev/null
+index ee22d6969..332b8b9a8 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useTeacherRosterData.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherRosterData.js.json
-@@ -0,0 +1,10 @@
-+[
-+{"key":"3727b165016c78fe","at":"+115","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"3ef0c4720d956060","at":"+77,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"3f4dc01d7dbd2836","at":"+73,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"4bca58f98afb0b3d","at":"+98","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+@@ -1,4 +1,12 @@
+ [
++{"key":"3727b165016c78fe","at":"+121","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"3bb4ee69bb0c9343","at":"+48,4","box":"d","what":"a fix, for every teacher: one student's answer reads that student's record again, not everyone's (notes/teacher-records-read-once.md)"},
+-{"key":"99379c33112f7d77","at":"+77,3","box":"d","what":"a fix, for every teacher: one student's answer reads that student's record again, not everyone's (notes/teacher-records-read-once.md)"}
++{"key":"3f4dc01d7dbd2836","at":"+77,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"4bca58f98afb0b3d","at":"+104","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 +{"key":"83e7c02294918c75","at":"+42,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"911913511436d615","at":"+100,7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"911913511436d615","at":"+106,7","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"99379c33112f7d77","at":"+77,3","box":"d","what":"a fix, for every teacher: one student's answer reads that student's record again, not everyone's (notes/teacher-records-read-once.md)"},
 +{"key":"9f7f67688ede3430","at":"+12","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"cd066638430c77c8","at":"+108,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
-+]
++{"key":"a371cc056b0a09ec","at":"+81,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
++{"key":"cd066638430c77c8","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
 index a70de4cb8..4fc68e664 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
@@ -573,7 +576,7 @@ index 6f0e9ecfa..3bea46cae 100644
                    </div>
                    {active && <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{presence.assignmentTitle || 'Assignment'} · {String(presence.activityRole || 'activity').toUpperCase()} · Q{Number(presence.sectionQuestionIndex ?? presence.questionIndex ?? 0) + 1}</div>}
 diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
-index 8b85d6788..1d9ab1f7d 100644
+index 9e6de54ec..23cf30af5 100644
 --- a/src/ClassroomManagerV2.jsx
 +++ b/src/ClassroomManagerV2.jsx
 @@ -44,6 +44,7 @@ import {
@@ -584,7 +587,7 @@ index 8b85d6788..1d9ab1f7d 100644
  import ClassroomSectionGradeSelector from './components/ClassroomSectionGradeSelector';
  import ClassroomForceRepublishPreview from './components/ClassroomForceRepublishPreview';
  import {
-@@ -162,6 +163,9 @@ export default function ClassroomManagerV2({
+@@ -163,6 +164,9 @@ export default function ClassroomManagerV2({
    const [busy, setBusy] = useState(false);
    const [status, setStatus] = useState('');
    const [error, setError] = useState('');
@@ -594,7 +597,7 @@ index 8b85d6788..1d9ab1f7d 100644
  
    const classById = useMemo(
      () => new Map(classes.map((record) => [classIdOf(record), record])),
-@@ -241,12 +245,11 @@ export default function ClassroomManagerV2({
+@@ -242,12 +246,11 @@ export default function ClassroomManagerV2({
        ['Grades sent to Google Classroom', gradeResult],
      ].filter(([, result]) => result.status === 'rejected');
  
@@ -612,7 +615,7 @@ index 8b85d6788..1d9ab1f7d 100644
      return { failures: failures.length };
    };
  
-@@ -633,20 +636,26 @@ export default function ClassroomManagerV2({
+@@ -634,20 +637,26 @@ export default function ClassroomManagerV2({
  
        {status && <div style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>{status}</div>}
        {error && <div style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>{error}</div>}
@@ -643,7 +646,7 @@ index 8b85d6788..1d9ab1f7d 100644
          </div>
          {connection.missingScopes?.length > 0 && (
            <p style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>
-@@ -1195,7 +1204,7 @@ export default function ClassroomManagerV2({
+@@ -1197,7 +1206,7 @@ export default function ClassroomManagerV2({
            </div>
          )}
          {gradeSyncs.length === 0 ? (
@@ -653,7 +656,7 @@ index 8b85d6788..1d9ab1f7d 100644
            <div role="region" aria-label="Recent grade syncs to Google Classroom" tabIndex={0} style={{ overflowX: 'auto' }}>
              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}>
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index ecf5479cb..26d4f1d5b 100644
+index d389d1751..3fd5f7f35 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
 @@ -95,6 +95,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
@@ -673,7 +676,7 @@ index ecf5479cb..26d4f1d5b 100644
        if (mode === 'admin' && accessResult.authority?.isRootAdmin === true) {
          const audit = await teacherAdmin.listAdminAuditLog(40);
          setAuditEvents(audit.events || []);
-@@ -354,6 +357,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -361,6 +364,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
            Google account. Codes belong to the real class, not just its bell period, so two classes that meet in the same period remain separate. Rotating a code never signs anyone out.
          </p>
  
@@ -681,7 +684,7 @@ index ecf5479cb..26d4f1d5b 100644
          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))', gap: '12px' }}>
            {activeClasses.map((classRecord) => {
              const code = codeByClassId[classRecord.classId];
-@@ -404,7 +408,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -411,7 +415,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
          <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
            {loading
              ? 'Loading roster…'
@@ -870,7 +873,7 @@ index fe959fb48..deac9f98d 100644
    }, [user?.role, teacherPresenceScreen, presenceRosterKey, teacherPreviewRuntimeActive]);
  }
 diff --git a/src/app/teacher/useTeacherRosterData.js b/src/app/teacher/useTeacherRosterData.js
-index 1fbd9dd73..810d1226d 100644
+index 21040dc60..2a54d78c4 100644
 --- a/src/app/teacher/useTeacherRosterData.js
 +++ b/src/app/teacher/useTeacherRosterData.js
 @@ -9,6 +9,7 @@ import { db } from '../../firebase';
@@ -891,7 +894,7 @@ index 1fbd9dd73..810d1226d 100644
      // Each record's detail (parts, steps, last response, support flags) is
      // stored beside its student's grades document (gradeEntryStorage.mjs):
      // every student whose records are stored that way is followed there too,
-@@ -68,9 +70,12 @@ export function useTeacherRosterData(
+@@ -72,9 +74,12 @@ export function useTeacherRosterData(
        setAllStudents(studentData);
        setTeacherStudentDataMode('full');
      };
@@ -899,13 +902,13 @@ index 1fbd9dd73..810d1226d 100644
 +    let stopGrades = () => {};
 +    const listen = () => { stopGrades = onSnapshot(
        studentGradeSourceForViewer(viewer),
-       (snapshot) => {
+       (latest) => {
 +        // No connection, and none of it kept on this device: nothing was read yet, which is not "no students".
-+        if (snapshot.metadata?.fromCache && snapshot.empty && teacherRosterSummaries.length) return;
++        if (latest.metadata?.fromCache && latest.empty && teacherRosterSummaries.length) return;
+         latest.docChanges().forEach(({ doc: changed }) => records.set(changed.id, changed.data()));
+         const snapshot = { docs: latest.docs.map(({ id }) => ({ id, data: () => records.get(id) })) };
          latestStudents = collectStudentGradeSnapshot(snapshot);
-         const ids = latestStudents.map((student) => String(student.id)).sort();
-         const key = ids.join('|');
-@@ -90,15 +95,24 @@ export function useTeacherRosterData(
+@@ -96,15 +101,24 @@ export function useTeacherRosterData(
        },
        (error) => {
          console.error('Could not watch live student grades:', error);
@@ -1805,6 +1808,91 @@ index 000000000..48eaa0e3b
 +  status.noteParentContactsReadFailed();
 +  assert.match(text(mount(Center, { contacts: [] }).output), /The contact history could not be read\./);
 +  status.noteParentContactsReadStarted();
++});
+diff --git a/tests/platform/gradesNotReadOnThisDevice.test.mjs b/tests/platform/gradesNotReadOnThisDevice.test.mjs
+new file mode 100644
+index 000000000..3e039bd87
+--- /dev/null
++++ b/tests/platform/gradesNotReadOnThisDevice.test.mjs
+@@ -0,0 +1,79 @@
++// NO CONNECTION, AND NO GRADES KEPT ON THIS DEVICE, IS NOT "NO STUDENTS".
++//
++// Firestore then answers with an empty snapshot from its cache. While the roster has students, the page goes on waiting
++// for the grades. And a read that failed is asked for again on the teacher's word, and then shows every student.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let useTeacherRosterData;
++let failedRead;
++let listeners = [];
++before(async () => {
++  globalThis.__gradesTest = { listen: (next, fail) => { listeners.push({ next, fail }); return () => {}; } };
++  loader = await startRerenderingLoader({
++    standIns: [{ find: /^(firebase\/firestore|.*\/firebase|.*\/responseDetailStore\.js)$/, replacement: '/grades-test-services' }],
++    plugins: [{
++      name: 'grades-test-services',
++      enforce: 'pre',
++      resolveId: (id) => (id === '/grades-test-services' ? '\0grades-test-services' : null),
++      load: (id) => (id === '\0grades-test-services' ? `
++        export const db = {}; export const doc = () => ({}); export class FieldPath {} export const runTransaction = async () => {};
++        export const onSnapshot = (target, next, fail) => globalThis.__gradesTest.listen(next, fail);
++        export const needsResponseDetail = () => false; export const withResponseDetail = (student) => student;
++        export const subscribeResponseDetailRoster = () => () => {};` : null),
++    }],
++  });
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  ({ useTeacherRosterData } = await loader.ssrLoadModule('/src/app/teacher/useTeacherRosterData.js'));
++  ({ failedRead } = await loader.ssrLoadModule('/src/platform/teacher/failedReads.js'));
++});
++after(async () => { delete globalThis.__gradesTest; await loader?.close(); });
++
++const open = (roster) => {
++  listeners = [];
++  const page = { shown: null, mode: null };
++  const Page = () => {
++    useTeacherRosterData(
++      { role: 'teacher', email: null, isRootAdmin: true }, false, 'weeklyPath', 'teacher', { current: true }, [], { current: [] },
++      [], (students) => { page.shown = students; }, roster, (next) => { page.mode = typeof next === 'function' ? next(page.mode) : next; },
++      async () => {}, ({ docs }) => docs.map((entry) => ({ id: entry.id, ...entry.data() })), () => 'grades',
++    );
++    return null;
++  };
++  mount(Page, {});
++  assert.equal(listeners.length, 1);
++  return page;
++};
++const snapshot = (docs, fromCache) => ({ docs, empty: docs.length === 0, metadata: { fromCache }, docChanges: () => docs.map((doc) => ({ type: 'added', doc })) });
++const ana = { id: '1', data: () => ({ right: 4 }) };
++
++test('an empty answer from this device\'s cache is still waiting, not a class with no students', () => {
++  const page = open([{ id: '1' }]);
++  listeners[0].next(snapshot([], true));
++  assert.deepEqual([page.shown, page.mode], [null, 'loading-full']);
++  listeners[0].next(snapshot([ana], false));
++  assert.deepEqual([page.shown.map(({ right }) => right), page.mode], [[4], 'full']);
++});
++
++test('an empty answer is taken from the server, and from the cache when the roster has nobody either', () => {
++  const fromServer = open([{ id: '1' }]);
++  listeners[0].next(snapshot([], false));
++  assert.equal(fromServer.mode, 'full');
++  const nobody = open([]);
++  listeners[0].next(snapshot([], true));
++  assert.equal(nobody.mode, 'full');
++});
++
++test('grades that could not be read are asked for again, and then every student is shown', (t) => {
++  t.mock.method(console, 'error', () => {});
++  const page = open([{ id: '1' }]);
++  listeners[0].fail(new Error('refused'));
++  assert.equal(page.mode, 'failed');
++  failedRead('studentRecords')();
++  assert.deepEqual([page.mode, listeners.length], ['loading-full', 2]);
++  listeners[1].next(snapshot([ana], false));
++  assert.deepEqual([page.shown.map(({ right }) => right), page.mode], [[4], 'full']);
 +});
 diff --git a/tests/platform/gradesWaitStaysInItsPlace.test.mjs b/tests/platform/gradesWaitStaysInItsPlace.test.mjs
 new file mode 100644

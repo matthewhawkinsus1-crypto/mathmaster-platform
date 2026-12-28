@@ -2,6 +2,42 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
+## 28 December 2026, 01:40 UTC: cut again on the fourth set on `main` `e621c17f0`
+
+`main` is `e621c17f0d0d` (tree `ed3346ee1ea3`). The fourth set on it ends at tree `f80367512598`. The goal lane's 437 (tree after `d5775fc802ef`) and 417 (`de4b2b2c1713`) apply unchanged, then these six, each with a plain `git apply`. The trees in the entries below no longer count.
+
+**The settings guard is ready to be read now, on bare `main`: ledger records only. The other files wait for the fourth set's final tree;** the trees below show that they apply on the set as it stands.
+
+**A. If the fourth set lands first, as its own pull request.** The ledger exits 0 at each step measured from the set's end tree.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` | `1215e034a5bf0fbbe326d252572e7ec5f9e80768d26db66ca138536303313f3d` | `da6a1d2611f4e3b14a1ba5a1e53e19a530b8b273` |
+| `slice-patches/if-437-lands/WEEKLY-GOAL-JOURNEY.patch` | `3c5eb8064dee59d0b1849b376533aa1ddfb2ae6d190f83e8ba911354d8cc66a8` | `ce126a62c5b8d2fb16b4c1ebf5fb6a10cae61609` |
+| `slice-patches/NOT-READ-IS-NOT-NONE.patch` | `efae6a5bdbd9767e93944e7cfecd2dd135418c8647fe84b6f8c1d10c63993c55` | `793354763497b5484a6a4df4dc791e9c31387523` |
+| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` | `4e950d8e4f29519e0d6381e2135912b7a6fe42f0d9769c08dcddb35025ae2000` | `efde8d08f9425fc9b826451b88be1997e2b2aef5` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` | `753100784fbe3a4b623cde67e8e7d51b102bb955b6fae4f3908908124d3a6815` | `90417dd88fa21b26f72e5e855fc57bd9f6f6ee4b` |
+| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` | `d7c2655b06f3b31790a32a2facdb144245edb85abcc64da5b3e7cfa152e4d6f2` | `14dc29856b4ce766e8a480a8544a1534e1767c89` |
+
+**B. If they go in one pull request with the fourth set.** The guard and the journey as above, then these four. The ledger exits 0 at each step measured from `main` in one step. The end trees of A and B differ in three ledger record files only.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `slice-patches/if-one-request-with-the-set/NOT-READ-IS-NOT-NONE.patch` | `4f0b68211a8ab2c99896ec4e6ef30778c497975c20560fc5db39ca67b8c67c28` | `3128130909b8fb885542945f063d25c4fb145923` |
+| `slice-patches/if-one-request-with-the-set/STUDENT-NOT-READ-IS-NOT-NONE.patch` | `4e950d8e4f29519e0d6381e2135912b7a6fe42f0d9769c08dcddb35025ae2000` | `aeadd2c2301760aab6cfad4188dca309b60dd1b9` |
+| `slice-patches/if-one-request-with-the-set/REFUSED-SAVES-SAID-PLAINLY.patch` | `fedd2e2d7a16ba11e69e951de2c184e26431829a4d6a72a471d6bd8442cac363` | `a5201b87a807fb8b9aec85de9a4393403c79f9c7` |
+| `slice-patches/if-one-request-with-the-set/EMPTY-SCHOOL-SENTENCES.patch` | `74a0a095ac9ff57ba111f557e8a58a77884377ceefb5d317abd040fab167a97b` | `5c25b24f87006d7869611054ccdc2faa56dd1f08` |
+
+The guard alone applies on bare `main` (tree `965747edf1a8`) and on the set without 437 and 417 (`5835c08c9771`).
+
+**What moved.**
+
+- The settings guard, `REFUSED-SAVES-SAID-PLAINLY` and `EMPTY-SCHOOL-SENTENCES`: ledger records only. The journey and `STUDENT-NOT-READ-IS-NOT-NONE`: the same files as before.
+- `NOT-READ-IS-NOT-NONE`: ledger records, **one line of code** and one new test file. In `useTeacherRosterData.js` `main` now reads again only the records that changed, on the lines where this lane adds its check. The check ("no connection, and nothing kept on this device, is not no students") stands first and reads `latest`, `main`'s new name for the snapshot; `main`'s lines follow it unchanged.
+- No test held that line, before or after: `tests/platform/gradesNotReadOnThisDevice.test.mjs` is new and holds it, and "Try again" after a failed read (3 tests; each of the two fails without its line).
+
+**What ran:** near tests of 1,341 files on A's end tree before the new test file was added: 12,706 of 12,707. The one failure is the fourth set's own check `gradeExportReasonWords.test.mjs`, which fails the same way on the set alone; the lanes lead has the cause. The new test file 3 of 3, lint 0. The guard alone on bare `main`: ledger 0 (44 hunks in 9 files), lint 0, near tests of 994 files RUNNING. No browser job and no whole unit suite: the lanes lead names the rows. No callable, trigger, server write or new list read is added; no file under `functions/`, no rule and no district file is touched.
+
 ## 26 December 2026, 23:11 UTC: re-based on the fourth set on the new `main`; every file unchanged
 
 `main` is `7205e19b49f0` (tree `3e2cb4993522`). The fourth set on it ends at tree `88e52fb3442d`. The goal lane's 437 (tree after `3f9c53bbb000`) and 417 (`d0a63a46571c`) apply unchanged, then these six, each with a plain `git apply`, no line moved. The trees in the entries below are on the old `main` and no longer count.
