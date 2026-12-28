@@ -55,6 +55,9 @@ export const randomInt = (low, high) => {
   return from + Math.floor(Math.random() * (to - from));
 };
 
+/** Buffer.byteLength, which newer server code asks for (scripts/lib/previewLiveChallenge.mjs puts this name in its place). */
+globalThis.previewByteLength = (text) => new TextEncoder().encode(String(text)).length;
+
 /** Enough for one call at a time, which is all the preview runs. */
 export class AsyncLocalStorage {
   getStore() { return this.store; }

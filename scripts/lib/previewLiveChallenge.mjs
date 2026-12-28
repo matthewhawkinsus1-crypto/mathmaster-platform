@@ -28,7 +28,8 @@ export const previewLiveChallenge = async (root) => {
     configFile: false,
     logLevel: 'error',
     publicDir: false,
-    define: { 'process.env': '({})' },
+    // The server measures a text with Node's Buffer; a page has none, and node.js there does that one thing.
+    define: { 'process.env': '({})', 'Buffer.byteLength': 'globalThis.previewByteLength' },
     plugins: [{
       name: 'mathmaster-preview-stand-ins',
       enforce: 'pre',
