@@ -26,7 +26,11 @@ const page = ({ startsAt, wrongBy = 0, random = 0.5, letIn = false, sameServer =
   const watch = createMaintenanceWatch({
     ask: async () => {
       seen.asked.push(real);
-      if (server.down) throw new Error('unavailable');
+      if (seen.asked.length > 2000) return new Promise(() => {}); // a rush ends here, and the count says so
+      if (server.down) {
+        await new Promise((resolve) => { setImmediate(resolve); });
+        throw new Error('unavailable');
+      }
       const state = maintenanceStateOf(server.flag, real);
       const status = { ...state, serverNowMs: real, letIn: state.phase !== 'closed' || letIn };
       real += answerTakes;
@@ -38,7 +42,9 @@ const page = ({ startsAt, wrongBy = 0, random = 0.5, letIn = false, sameServer =
     setTimer: (work, ms) => { ids += 1; timers.set(ids, { work, at: real + ms }); return ids; },
     clearTimer: (id) => timers.delete(id),
   });
-  const settle = async () => { for (let i = 0; i < 6; i += 1) await Promise.resolve(); };
+  const settle = async () => {
+    for (let i = 0; i < 6; i += 1) await new Promise((resolve) => { setImmediate(resolve); });
+  };
   const until = async (ms) => {
     await settle();
     for (;;) {
@@ -149,6 +155,70 @@ test('while closed, no answer keeps the screen; opened by hand it goes; an old r
   assert.equal(it.show(), 'nothing', 'opened by hand');
 });
 
+test('no answer is never asked again in a rush: before a closing, during it, and after it was opened by hand', async () => {
+  const most = (minutes) => 2 + (minutes * MIN) / ASK_AGAIN_MS;
+  for (const random of [0, 0.5]) {
+    const announced = page({ startsAt: CLOSES - HOUR, random });
+    announced.server.down = true;
+    await announced.record(flagOf());
+    await announced.until(CLOSES - 50 * MIN);
+    assert.ok(announced.seen.asked.length <= most(10), `${announced.seen.asked.length} asks in 10 minutes, announced`);
+    // Opened while closed, with a server that has never answered.
+    const during = page({ startsAt: CLOSES + MIN, random });
+    during.server.down = true;
+    await during.record(flagOf());
+    await during.until(CLOSES + 11 * MIN);
+    assert.ok(during.seen.asked.length > 2 && during.seen.asked.length <= most(10), `${during.seen.asked.length} asks in 10 minutes, closed`);
+    // The record is gone, and the server does not answer yet.
+    const after = page({ startsAt: CLOSES + MIN, random });
+    await after.record(flagOf({ kind: 'data' }));
+    await after.until(CLOSES + 2 * MIN);
+    after.server.down = true;
+    after.seen.asked.length = 0;
+    await after.record(null);
+    await after.until(CLOSES + 12 * MIN);
+    assert.ok(after.seen.asked.length > 2 && after.seen.asked.length <= most(10), `${after.seen.asked.length} asks in 10 minutes, record gone`);
+  }
+  // After a closing that nobody answered about, the next one is asked about as usual.
+  const later = page({ startsAt: CLOSES - 5 * MIN });
+  later.server.down = true;
+  await later.record(flagOf());
+  await later.until(CLOSES + 3 * HOUR);
+  later.server.down = false;
+  const again = CLOSES + 48 * HOUR;
+  await later.record(flagOf({ setAt: at(CLOSES + 3 * HOUR), noticeFrom: at(CLOSES + 3 * HOUR), closesAt: at(again), reopensAt: at(again + HOUR), confirmedAt: at(again - MIN) }));
+  await later.until(again + 5 * MIN);
+  assert.equal(later.show(), 'closed');
+});
+
+test('a server that never answers again: the closed screen goes once the closing\'s own last moment has passed, not before', async () => {
+  for (const [kind, last] of [['release', REOPENS], ['data', CLOSES + 12 * HOUR]]) {
+    for (const recordGone of [false, true]) {
+      const it = page({ startsAt: CLOSES + MIN });
+      await it.record(flagOf({ kind }));
+      await it.until(CLOSES + 10 * MIN);
+      it.server.down = true;
+      if (recordGone) await it.record(null);
+      await it.until(last - 1);
+      assert.equal(it.show(), 'closed', `${kind}, until its last moment`);
+      await it.until(last + 6 * MIN);
+      assert.equal(it.show(), 'nothing', `${kind}, record gone: ${recordGone}`);
+    }
+  }
+  // Made longer while the server is silent: the record's later time counts.
+  for (const letIn of [false, true]) {
+    const longer = page({ startsAt: CLOSES + MIN, letIn });
+    await longer.record(flagOf());
+    await longer.until(CLOSES + 10 * MIN);
+    longer.server.down = true;
+    await longer.record(flagOf({ reopensAt: at(REOPENS + HOUR) }));
+    await longer.until(REOPENS + 30 * MIN);
+    assert.equal(longer.show(), letIn ? 'let-in' : 'closed');
+    await longer.until(REOPENS + HOUR + 6 * MIN);
+    assert.equal(longer.show(), 'nothing');
+  }
+});
+
 test('work on records that runs late: still closed after the return time, and it says it is late', async () => {
   const it = page({ startsAt: CLOSES + MIN });
   await it.record(flagOf({ kind: 'data' }));
@@ -187,8 +257,7 @@ test('it is off as shipped, and the build leaves it out: the screen is reached o
   assert.equal(SHOW_MAINTENANCE, false);
   const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
   assert.match(read('vite.config.js'), /'globalThis\.__SHOW_MAINTENANCE__': JSON\.stringify\(SHOW_MAINTENANCE\)/);
-  const shell = read('src/app/shell/AppShell.jsx');
-  assert.match(shell, /globalThis\.__SHOW_MAINTENANCE__ \? lazy\(\(\) => import\('\.\/Closing\.jsx'\)\) : null/);
-  assert.equal(shell.match(/Closing\.jsx/g).length, 1);
-  assert.match(shell, /\n {2}if \(globalThis\.__SHOW_MAINTENANCE__\) return <Suspense fallback=\{loading\}><Suspense><MaintenanceNotice auth=\{auth\} \/><\/Suspense><App \/><\/Suspense>;\n {2}return <Suspense fallback=\{loading\}><App \/><\/Suspense>;\n/);
+  const app = read('src/App.jsx');
+  assert.equal(app.match(/Closing\.jsx/g).length, 1);
+  assert.match(app, /\nif \(globalThis\.__SHOW_MAINTENANCE__\) import\('\.\/app\/shell\/Closing\.jsx'\)\.catch\(\(\) => \{\}\);\n/);
 });

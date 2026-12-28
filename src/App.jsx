@@ -4837,4 +4837,7 @@ function App() {
   return null;
 }
 
+// The notice before a closing and the closed screen (platform/maintenance/maintenanceSwitch.js, off). It stands apart from the app: if it does not load, the app is as usual.
+if (globalThis.__SHOW_MAINTENANCE__) import('./app/shell/Closing.jsx').catch(() => {});
+
 export default App;

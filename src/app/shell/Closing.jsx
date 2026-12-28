@@ -9,21 +9,23 @@
  * the focus. It offers no reload: a page that reloads while closed loses what
  * was not saved, and it opens again by itself.
  *
- * It loads after sign-in, on its own, and only while SHOW_MAINTENANCE is on.
- * The file's name is short because the sign-in screen's code carries it.
+ * App.jsx loads it, and only while SHOW_MAINTENANCE is on. It speaks only to
+ * somebody signed in.
  */
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { onAuthStateChanged } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { db, functions } from '../../firebase.js';
+import { auth, db, functions } from '../../firebase.js';
 import { useModalDialog } from '../../ui/Dialog.jsx';
 import { createMaintenanceWatch } from '../../platform/maintenance/maintenanceWatch.js';
+import { recordClientDiagnostic } from '../../platform/runtime/clientDiagnostics.js';
 import { MAINTENANCE_FLAG_PATH, PHASE, clockText } from '../../../functions/shared/maintenance.mjs';
 
 const NOTHING = { show: 'nothing' };
 
-export function ClosedScreen({ state, nowMs }) {
+function ClosedScreen({ state, nowMs }) {
   const dialogRef = useRef(null);
   const [before] = useState(() => document.activeElement);
   // Counted among the app's own dialogs, so that one open under it leaves the focus alone.
@@ -87,7 +89,7 @@ const sentenceFor = ({ show, state, nowMs }) => {
     : `${hours} Submit or save your work before then.`;
 };
 
-export function NoticeBar({ view, onHide }) {
+function NoticeBar({ view, onHide }) {
   return (
     <div
       role="status"
@@ -111,20 +113,20 @@ export function NoticeBar({ view, onHide }) {
 }
 
 /** What the watch says to show. A hidden notice comes back when it says something new (the last 15 minutes, another time). */
-export function MaintenanceView({ view }) {
+function MaintenanceView({ view }) {
   const [hidden, setHidden] = useState(null);
   if (view.show === 'nothing') return null;
-  if (view.show === 'closed') return createPortal(<ClosedScreen state={view.state} nowMs={view.nowMs} />, document.body);
+  if (view.show === 'closed') return <ClosedScreen state={view.state} nowMs={view.nowMs} />;
   const said = `${view.show} ${view.state.phase} ${view.state.closesAtMs} ${view.state.reopensAtMs}`;
   return hidden === said ? null : <NoticeBar view={view} onHide={() => setHidden(said)} />;
 }
 
 const askServer = () => httpsCallable(functions, 'maintenanceStatus')().then((result) => result.data);
 
-/** `auth`: who is signed in, from the shell. Asking for it here would cut the sign-in screen's files into more pieces. */
-export default function MaintenanceNotice({ auth }) {
-  const uid = auth.session?.uid;
+function MaintenanceNotice() {
+  const [uid, setUid] = useState(null);
   const [view, setView] = useState(NOTHING);
+  useEffect(() => onAuthStateChanged(auth, (user) => setUid(user?.uid ?? null)), []);
   useEffect(() => {
     if (!uid) return undefined;
     const watch = createMaintenanceWatch({ ask: askServer, onView: setView });
@@ -143,3 +145,13 @@ export default function MaintenanceNotice({ auth }) {
   }, [uid]);
   return <MaintenanceView view={view} />;
 }
+
+/*
+ * A PAGE PART OF ITS OWN, above the app and not in it: nothing about a closing
+ * may stop the app, and an error in here takes away only this.
+ */
+const place = document.createElement('div');
+document.body.prepend(place);
+createRoot(place, {
+  onUncaughtError: (error) => recordClientDiagnostic({ kind: 'render-error', message: error?.message || String(error), source: 'maintenance' }),
+}).render(<MaintenanceNotice />);

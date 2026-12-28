@@ -46,12 +46,13 @@ const check = (ok, words, detail = '') => {
   if (!ok) failures.push(words);
 };
 
-const open = async ({ params, ready, ...options }) => {
+const open = async ({ params, ready, before = null, ...options }) => {
   const context = await newSchoolContext(browser, { reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1, ...options });
   await context.route('**/*', (route) => {
     const url = route.request().url();
     return /^(https?|wss?):\/\/127\.0\.0\.1[:/]/.test(url) || /^(data|blob):/.test(url) ? route.continue() : route.abort();
   });
+  if (before) await before(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -159,6 +160,19 @@ try {
     await page.waitForSelector(CLOSED, { state: 'detached', timeout: 45000 });
     check(await box.inputValue() === 'elim' && await box.evaluate((input) => input === document.activeElement), 'a dialog open under it: opened again with its words and the focus');
     check(errors.length === 0, 'a dialog open under it: no page error', errors);
+    await context.close();
+  }
+  // The closed screen's own file does not load, or breaks: the app is as on any day.
+  for (const [words, file, body] of [
+    ['its file does not load', /\/src\/app\/shell\/Closing\.jsx/, null],
+    ['it breaks', /\/src\/platform\/maintenance\/maintenanceWatch\.js/, "export const createMaintenanceWatch = () => { throw new Error('broken on purpose'); };"],
+  ]) {
+    let asked = 0;
+    const before = (context) => context.route(file, (route) => { asked += 1; return body ? route.fulfill({ contentType: 'text/javascript', body }) : route.abort(); });
+    const { context, page } = await open({ params: { as: 'student', studentId: '910004', p3StartMin: '2' }, ready: '.mm-student-nav', viewport: { width: 1366, height: 768 }, colorScheme: 'light', before });
+    await closeIn(page, -60);
+    await page.waitForTimeout(3000);
+    check(asked > 0 && await page.locator('.mm-student-nav').isVisible() && await page.locator('[data-maintenance]').count() === 0, `${words}: the student's page is as usual`, { asked });
     await context.close();
   }
 } finally {

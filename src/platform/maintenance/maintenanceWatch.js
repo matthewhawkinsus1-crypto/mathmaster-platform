@@ -10,7 +10,8 @@
  *     it never does, only the notice shows: a fault here must not lock anybody
  *     out;
  *   - it goes away only when the server says MathMaster is open, whatever the
- *     record or the clock says (a restore can put back an old record);
+ *     record or the clock says (a restore can put back an old record), or, with
+ *     no answer, once the closing's own last moment has passed;
  *   - the pages ask at slightly different moments, so that they do not all
  *     arrive at once.
  */
@@ -38,6 +39,7 @@ export const createMaintenanceWatch = ({ ask, onView, clock = () => Date.now(), 
   let letIn = false;
   let openAsOf = null; // the closing the server said is NOT running, though the record says so
   let asking = false;
+  let unanswered = false; // the last asking got no answer: the next has its own time, and nothing brings it forward
   let askAt = null;
   let timer = null;
   let ended = false;
@@ -61,10 +63,11 @@ export const createMaintenanceWatch = ({ ask, onView, clock = () => Date.now(), 
   const look = () => {
     if (ended) return;
     const state = maintenanceStateOf(known, now());
-    if (state.phase === PHASE.CLOSED && !closed) askIn(ahead === null ? 0 : openAsOf === state.closesAtMs ? ASK_AGAIN_MS : within(ASK_WITHIN_MS.closing));
+    if (unanswered && (closed || state.phase !== PHASE.OPEN)) { /* asked again at its own time */ }
+    else if (state.phase === PHASE.CLOSED && !closed) askIn(ahead === null ? 0 : openAsOf === state.closesAtMs ? ASK_AGAIN_MS : within(ASK_WITHIN_MS.closing));
     else if (closed && state.phase !== PHASE.CLOSED) askIn(within(ASK_WITHIN_MS.opening));
     else if (state.phase !== PHASE.OPEN && ahead === null) askIn(within(ASK_WITHIN_MS.announced));
-    else if (state.phase === PHASE.OPEN && !closed) askAt = null;
+    else if (state.phase === PHASE.OPEN && !closed) { askAt = null; unanswered = false; }
     onView(viewOf(state));
     if (askAt !== null && askAt <= clock() && !asking) { answer(); return; }
     clearTimer(timer);
@@ -85,8 +88,11 @@ export const createMaintenanceWatch = ({ ask, onView, clock = () => Date.now(), 
       status = await ask();
     } catch { /* no answer: what shows stays, and it is asked again */ }
     asking = false;
-    if (!status || !Number.isFinite(status.serverNowMs)) {
-      askIn(ASK_AGAIN_MS);
+    unanswered = !status || !Number.isFinite(status.serverNowMs);
+    if (unanswered) {
+      askIn(ASK_AGAIN_MS + within(ASK_AGAIN_MS));
+      // Past the closing's own last moment the server opens by itself: the screen does not wait for an answer that may never come.
+      if (closed && now() >= closed.opensByItselfAtMs && maintenanceStateOf(known, now()).phase !== PHASE.CLOSED) closed = null;
     } else {
       ahead = status.serverNowMs - (sent + clock()) / 2;
       if (status.phase === PHASE.CLOSED) {

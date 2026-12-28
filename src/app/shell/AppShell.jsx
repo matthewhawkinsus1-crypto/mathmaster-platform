@@ -22,8 +22,6 @@ import { useClassroomLaunchPreview } from './useClassroomLaunchPreview.js';
 
 export const loadApp = () => import('../../App.jsx');
 const App = lazy(loadApp);
-// Before and during a closing (platform/maintenance/maintenanceSwitch.js, off): loads by itself after sign-in, beside the app.
-const MaintenanceNotice = globalThis.__SHOW_MAINTENANCE__ ? lazy(() => import('./Closing.jsx')) : null;
 
 const accountPresent = (status) => status === 'ready';
 
@@ -72,8 +70,9 @@ export default function AppShell() {
     />
   );
   if (!appWanted) return gate;
-  const loading = <SessionGate authStatus="loading" hydrationError={null} hydrating launchAssignment={null} onSignOut={() => auth.signOut()} />;
-  // Written twice, so that with the switch off the build is exactly the one without it.
-  if (globalThis.__SHOW_MAINTENANCE__) return <Suspense fallback={loading}><Suspense><MaintenanceNotice auth={auth} /></Suspense><App /></Suspense>;
-  return <Suspense fallback={loading}><App /></Suspense>;
+  return (
+    <Suspense fallback={<SessionGate authStatus="loading" hydrationError={null} hydrating launchAssignment={null} onSignOut={() => auth.signOut()} />}>
+      <App />
+    </Suspense>
+  );
 }
