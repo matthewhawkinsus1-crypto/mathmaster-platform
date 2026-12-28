@@ -212,6 +212,13 @@ The notice itself is about half a kilobyte and loads after the first screen. Fin
 
 **Closing:** the notice goes up a day ahead if planned, and never less than 30 minutes ahead (question 7). For the last 15 minutes no new Test or Live Challenge can start. Then the tool looks once more, and closes.
 
+*As built, that is two commands* (`scripts/maintenance-mode.mjs`; each only shows what it would do until it is told to write):
+
+1. `--close` puts the notice up.
+2. `--confirm`, in the last 15 minutes, looks again and confirms. **Without it, nothing closes at the time:** MathMaster stays open and the notice goes. So nobody can close it a day ahead and forget to look.
+
+A planned closing cannot be put over a deadline, a class period or an open Live Challenge room at all. A typed reason passes those only in an emergency, and never a running Test.
+
 **Proved on.** Three waits, one after the other:
 
 1. **30 seconds,** for every server program to notice the flag. The build must hold to this figure.
@@ -263,11 +270,11 @@ An import is not stopped by our tools and has no half-way point of ours. If it f
 
 ### How each purge and label tool goes on after stopping
 
-All of them write in small steps. With `--during-closing`, each asks before every step: is MathMaster closed for data work, and are at least 15 minutes left? If not, it stops before that step, says so, and exits with an error. Without that word they work as they do today and read nothing more.
+All of them write in small steps. With `--during-closing`, each asks before every step: is MathMaster closed for data work, did it close at least 19 minutes ago (the three waits above), and are at least 15 minutes left? If not, it stops before that step, says so, and exits with an error. Without that word they work as they do today and read nothing more.
 
 | Tool | One step | What it leaves | How it goes on |
 |---|---|---|---|
-| Student purge (`scripts/lib/studentPurge.mjs`) | One student | A journal naming every finished student | The same command with `--resume`. Only unfinished students are sent |
+| Student purge (`scripts/lib/studentPurge.mjs`) | Starting one student, or finishing one. Between the two, the records students share are cleaned **for all of them in one step**, which is not stopped halfway | A journal naming every finished student | The same command with `--resume`. Only unfinished students are sent |
 | District purge (`scripts/lib/districtPurge.mjs:353`) | Up to 250 records | A journal, and the export it works from | `--resume` with the same export. It checks the database again: gone is fine, anything new or changed stops it |
 | Sign-in account purge (`scripts/lib/districtAccountPurge.mjs:445`) | One account or file | A journal of the reviewed list | `--resume`. An account already gone is passed over |
 | Labelling records, both ways (`scripts/lib/districtBackfill.mjs`, `districtBackfillAnchors.mjs`) | One batch (25 or 200 records) | A journal with the last record done, and a list of what was stamped | `--resume` goes on from there. A stamped record is never stamped twice |

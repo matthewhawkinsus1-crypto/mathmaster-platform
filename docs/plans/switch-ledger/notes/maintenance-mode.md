@@ -17,3 +17,18 @@ The design is `docs/plans/2026-12-28-maintenance-mode.md`. The owner said yes to
 **Off is proved by** "AS SHIPPED the hold is off" in `tests/platform/maintenanceHold.test.mjs`: with a closing in force, a callable, a job, Google's return, a Test's start and the sign-in check all go on, and the flag is not read once.
 
 **One new deployed function,** `maintenanceStatus`: 257 callables instead of 256. Nothing calls it until piece 3. With the switch off it reads nothing and says "open".
+
+## Piece 2: the tool
+
+`scripts/maintenance-mode.mjs` and `scripts/lib/maintenanceMode.mjs`. Every command only shows what it would do; writing needs `--execute`, the project typed twice, the fingerprint of the plan it showed, who is doing it and (but for opening) the owner's yes. It has no switch: no app or server code loads it. While `holdWhileClosed` is off, a flag it writes closes nothing.
+
+One change in the server's check: a closing happens only if the tool looked again in the last 15 minutes before it (`confirmedAt`). Box (b).
+
+## Piece 4: the purge and label tools
+
+`--during-closing`, in the six tools of the design's section 6 (`scripts/lib/duringClosing.mjs`). Without the word they do what they did and read nothing more. In the server's code:
+
+| Hunk | Box |
+|---|---|
+| The student deletion takes an optional check, asked before each student is begun, before the shared records, and before each is finished (`functions/accountsFunctions.js`, `functions/lib/studentDeletionBatch.js`) | b: only the purge tool gives one |
+| A tool that runs its work through the jobs' wrapper is not a held job (`functions/lib/districtRequest.js`): a scheduled run always has its event, a tool gives none | b: behind `holdWhileClosed` |
