@@ -101,6 +101,19 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-28 01:43 UTC. Everything waiting, on main `e621c17f0d0d` (#1024 merged) and after the fourth set rejoined there (end tree `f80367512598`). No file changed, ledger 0 in one step from main on every tree.**
+
+  | Patch | On main | After the fourth set |
+  | --- | --- | --- |
+  | `BLANK-SUBMIT-INEQUALITY-REWRITE` | `.on-28507a816` `95e9757c70fc`: `813061fc4bba` | `.after-fourth-set` `eadf7b724f84`: `47607d172418` |
+  | `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` | `20a9d2f81a94` | `9976d0102261` |
+  | `NUMBER-BOX-KEEPS-TYPED-WORDS-CI` | `f3568bda05f1`: `dc45dc01ec02` | `.after-fourth-set` `97b8fb2d3812`: `6c726c745c26` |
+  | `COMPARE-ROBOTS-UNIT.on-28507a816` `8100db9699ef` (OWNER-GATED, N57) | `ab0a53b0d02b` | `7eea83991f0c` |
+  | Regression, robots after it, and their join, in one | `a25a18bcfcb0` | `cf76a37b4f37` |
+  | The first three in one | `80947e19e318` | `3beafa55dc0c` |
+
+  - Own and near tests, once each, 0 fail, 0 skipped. The first three in one: 7,077 on main and 7,079 after the set, 597 files each. Regression, robots and join: 22 on each.
+  - Not run: the whole unit suite and any browser job; the lead names the row first.
 - **2026-12-26 23:31 UTC. Everything waiting, on the new main `7205e19b49f0` (#869 merged) and after the fourth set rejoined there (end tree `88e52fb3442d`). No file changed, ledger 0 in one step from main on every tree.** No patch adds a callable, trigger, server write or role-wide browser list.
 
   | Patch | On main | After the fourth set |
