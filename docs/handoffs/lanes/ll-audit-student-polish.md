@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 28 December 2026, 02:09 UTC: student screens 28, 25 and 25a after row 47: only records moved; row 30's counts
+
+28 `b431a81a1111` (was `df2c88b2d3e0`), 25a `45b1c8748b8e` (was `742353390b57`), 25 `3ccd8c0ddadd` (was `a4ce25c32c18`): one ledger record each; code, tests and notes the same. My words stand: TAKE once the owner says yes; 25 with 25a only after held-Enter `917bf5edc868` has its own audit's word. Built here after row 30's `75bb687a218d`: 21, 22, 23, 24, 26, 27, 26b, 28 `800f1c43f499`; held-Enter without its QuestionEngine record, then 25a, 25 `cfa5262901af`. Each the lane's, ledger 0 in one step from main.
+
+**Row 30, by the lane's word:** on the end tree `75bb687a218d`, every test that names a file it changes, 4,284 of 4,284. The whole unit suite ran on the earlier tree `5f04b5f8527c` (the same eleven files): 27,361 tests, 27,358 pass, 2 skipped, 1 red, which was the fourth set's own `gradeExportReasonWords`, since mended and green on the new tree. The whole suite on `75bb687a218d` itself has not been run.
+
 ### 28 December 2026, 02:04 UTC: rows 30 and 60 in the new order (row 47 first): TAKE stands, only records moved
 
 Built here, plain apply: main `e621c17f0d0d`, row 47 `b398cd51a4dc` (`1b57d754512e`), the fourth set with its 0060 mended (`79734f098976`), the eleven `c8f34c47dd21` (`34256a3192b9`). Rows 47 and 39 belong to the other audits; I only built on them.
