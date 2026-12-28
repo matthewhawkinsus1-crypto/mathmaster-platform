@@ -621,7 +621,7 @@ const holdWrites = (on) => {
   held = null;
   sendHeld?.();
 };
-// harnessStore.refuseNextWrite('settings/'): the next setDoc or addDoc there is refused, as the rules refuse one.
+// harnessStore.refuseNextWrite('settings/'): the next setDoc, addDoc or batch with a set there is refused, as the rules refuse one.
 let refuseWrite = '';
 const refusedWrite = (path) => {
   if (!refuseWrite || !path.startsWith(refuseWrite)) return;
@@ -644,21 +644,26 @@ export const addDoc = async (collectionRef, data) => { await held; const ref = d
 export const deleteDoc = async (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
 
 // harnessStore.failNextBatchCommit: the next batch commit is rejected, as
-// Firestore rejects a whole batch — none of its writes land.
+// Firestore rejects a whole batch — none of its writes land. refuseNextWrite
+// refuses a batch the same way when one of its sets is there. As in Firestore,
+// set, update and delete give the batch back, so one can follow another.
 const failingBatchCommits = [];
 export const writeBatch = () => {
   const ops = [];
-  return {
-    set: (ref, data, options) => { ops.push(() => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); }); },
-    update: (ref, ...args) => { ops.push(() => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }); },
-    delete: (ref) => { ops.push(() => { recordClientWrite('delete', ref.path); remove(ref.path); }); },
+  const setPaths = [];
+  const batch = {
+    set: (ref, data, options) => { setPaths.push(ref.path); ops.push(() => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); }); return batch; },
+    update: (ref, ...args) => { ops.push(() => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }); return batch; },
+    delete: (ref) => { ops.push(() => { recordClientWrite('delete', ref.path); remove(ref.path); }); return batch; },
     commit: async () => {
       await held;
+      setPaths.forEach(refusedWrite);
       if (failingBatchCommits.length) throw failingBatchCommits.shift();
       ops.forEach((op) => op());
       notify();
     },
   };
+  return batch;
 };
 
 export const runTransaction = async (_db, fn) => {
