@@ -2,6 +2,17 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-28, 01:09 UTC: the four on main `e621c17f0d0d`; one cut again, ledger records only
+
+| Patch | File, sha256 | Alone on main | Alone after the fourth set (`f80367512598`) | State |
+|---|---|---|---|---|
+| SAFARI-KEEPS-THE-DOWNLOAD | `on-main-e621/`, `b75ecf855e389da7de9ce6690caab3ba6804764a0b48584f68a8366585e791c7`; after the fourth set `after-fourth-set-e621/`, `cb51ed1052b9b24b9f16616f6814947128e51c873a2b5cbc726752e3f58618aa` | `2b6b247b06b4` | `a62ecaf7d7f8` | READY; ledger records only moved |
+| SAFARI-DRAG-SELECTS-NO-WORDS | `on-main-f92c/`, `f3a7e49ea949` | `3ccc5e0eabd0` | `6aa99cba8ab8` | READY; unchanged |
+| NO-COUNTDOWN-IS-KEPT | `on-main-f92c/`, `2f2c7038df15` | `ac315f395798` | `9841d8d97af6` | N59, no yes yet; unchanged |
+| BREAK-IT-DOWN-IN-SIGHT | `on-main-f92c/`, `b57b802769e2` | `9831bf989a40` | `95f466db763e` | N58, no yes yet; unchanged |
+
+All four together: main `ab935d009c39`, after the fourth set `2647438f5bb5`. Ledger 0 on every one, in one step from main too. The near platform tests are running on `ab935d009c39`. No browser job and no whole suite, by the lanes lead's word.
+
 ## 2026-12-26, 23:02 UTC: all four apply unchanged on main `7205e19b49f0`
 
 Nothing was cut again. Ledger 0 on every tree below, and in one step from main after the fourth set.
