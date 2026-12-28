@@ -10,6 +10,8 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The page is corrected.
 
+**28 December, 01:27 UTC. Re-based once on main `e621c17f0d0d` (#1024) and the fourth set as joined there (`f80367512598`): `slice-patches/ON-MAIN-e621c17f.md`.** Four files unchanged; the co-teacher patch has a new file, `e84d15021070`, only the places of its ledger records moved. End tree `bf4d6d8274aa`; 4,395 of 4,395 own and near tests. The lanes lead, 01:08 UTC: no browser job and no whole suite until it names the row.
+
 **26 December, 23:12 UTC. Re-based once, on the fourth set as joined on the new main (`88e52fb3442d`): `slice-patches/ON-MAIN-7205e19b.md`.** All five files unchanged; end tree `e9ff76d9afeb`; 4,345 of 4,345 own and near tests. The trees there count; those on other pages are of older mains.
 
 **26 December, 22:46 UTC. Main moved: `7205e19b49f0`, tree `3e2cb4993522` (District R1, #869).** The lanes lead: work that lands after the fourth set waits; the finisher joins the set again, its end tree is sent, then each lane re-bases once. Browser jobs only when the lead says, row by row. No new claim; nothing new in `src/QuestionEngine.jsx`; keep clear of `functions/shared/districtTenancy.mjs`, `functions/accountsFunctions.js`, `firestore.rules` and `src/platform/district/`. A test that means every switch off names the switch. A new callable, trigger, server write or role-wide list follows the district helpers and is named to the lead. Nothing merges until the release of 27 December is done.

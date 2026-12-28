@@ -1,7 +1,8 @@
 # A lesson two teachers share
 
-`A-LESSON-TWO-TEACHERS-SHARE.patch`, sha256 `3c740599bb19c021084cdf3206b137cb2c6f782652d13dc60a1edd0e1493fb74`. Box a: visible, no switch, in both teacher views. **OWNER-GATED**, one line each below. Audit one: TAKE on the owner's yes, for the form before this one (`9550c4615dd4`, 20:56 UTC). This form mends its two small points and is with it again: a class with no teacher is said to have none, not "another teacher"; and Grades opens a class in use before an archived one.
+`A-LESSON-TWO-TEACHERS-SHARE.patch`, sha256 `e84d15021070df8da99ca3f2eb4eae6173af6f51af217cc45496df1f75ef87e8`. Box a: visible, no switch, in both teacher views. **OWNER-GATED**, one line each below. Audit one: TAKE on the owner's yes, for the form before this one (`9550c4615dd4`, 20:56 UTC). This form mends its two small points and is with it again: a class with no teacher is said to have none, not "another teacher"; and Grades opens a class in use before an archived one.
 
+- **On main `e621c17f0d0d` (28 December): `../ON-MAIN-e621c17f.md`; the trees below are of an older main.**
 - **Cut on** main `f92c3c2183ee`; tree after `252db770a793c24a6be5dda37fe8640361913430`; ledger 0. On the fourth set (`25d7b23ae8eb`), unchanged: `f14deb1ae307253f03b9602791f90eb079882436`, ledger 0.
 - **What changed against `547e6974ee45`, which audit one had for its second look: where the code stands, not what it does.** The form before applied on this main, but its first load had never been measured, and it added 230 bytes to student Home and 231 to teacher Home. The words and the choice of class now stand in a file of their own, `src/platform/teacher/sharedLessonWords.js`, fetched with the assignment screens. First load against main: **0, -92, -81 bytes** (sign-in, student Home, teacher Home).
 - **Audit one: TAKE on the owner's yes** for this form (16:04 UTC, 26 December), on the fourth set `a03ea60b50c3`: `3e802e2ff9db`.
