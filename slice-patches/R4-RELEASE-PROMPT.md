@@ -24,15 +24,15 @@ It comes after R3 with both its parts, the same day if that page allows it, and 
 |---|---|
 | Live before it | `<R3_COMMIT>`: website, rules and functions |
 | The commit to release | `<R4_COMMIT>`, merged today |
-| Its tree | starts `2e2e6b2ad5ee`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests since R3, in order | `<R4_PULL_REQUESTS>` |
+| Its tree | starts `d2ba6e58b6b9`. **Another tree means `main` holds something else: this page is measured again first** |
+| Pull requests since R3 | `1027` |
 | Functions, rules, index | nothing changes: 287 functions, every definition the same; the same rules and index file. **The terminal compares them on the day** (step 4) |
 | What is sent | nothing changed → `hosting` alone. Anything changed → `indexes,functions,path-admin,rules,hosting`, about two and a half hours; the count of step 5 is still the last thing before it |
 | The two indexes | on `main` since an earlier release: `assignments` (`assignedClassIds`, `district`) and `studentAssignmentOverrides` (`classId`, `district`) |
 | First load, before and after (the lane's measure) | student 650.9 KB, then 651.1 KB; teacher 768.7 KB, then 768.9 KB. Within the budget |
-| The owner's yes | R4 has no G number yet: `<NUMBER>` |
+| The owner's yes | Q654 (the merge was Q653) |
 
-Measured on 27 December on R4's commit `6506abec7588` (tree `2e2e6b2ad5ee7a64b4d322e1876a5a0230560c3a`) against R3's, `6a4b21a32cb2`. **CHECK, the integrator:** the lane's full suites on it are green.
+Measured on 27 December on R4's commit `6506abec7588` (tree `2e2e6b2ad5ee7a64b4d322e1876a5a0230560c3a`) against R3's, `6a4b21a32cb2`. Its last commit `ed4c212c7b93` (tree `d2ba6e58b6b98e6b853253a1eb6290dd3292d615`) adds one page of the plan and one test, no program file; compared again on 28 December. The lane's own full test run on R4: 24,961 tests, none failed; its audit: take.
 
 ## What was tried, and what was not
 
@@ -103,7 +103,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r4/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `2e2e6b2ad5ee`; the log shows exactly `<R4_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and **`QUERIES_ASK_BY_DISTRICT`** are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting runs `<R3_COMMIT>`, Functions the same. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `d2ba6e58b6b9`; the log shows exactly `1027`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and **`QUERIES_ASK_BY_DISTRICT`** are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting runs `<R3_COMMIT>`, Functions the same. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 **The two indexes must be READY before the website goes out:**
 
@@ -199,7 +199,7 @@ Expect: `Provenance OK`, exit 0. The steps are the parts of `parts.txt`, `hostin
 
 STOP here. Tell me the four numbers, the commit and the time. Then, within 30 minutes of `count-time.txt`, I type exactly:
 
-`yes, release R4 (<NUMBER>), all four counts at zero: <what parts.txt says>`
+`yes, release R4 (Q654), all four counts at zero: <what parts.txt says>`
 
 Later than 30 minutes: count again first.
 

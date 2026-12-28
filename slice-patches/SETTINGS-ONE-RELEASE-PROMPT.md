@@ -26,7 +26,7 @@ It comes after R4 and before the switch of the two-district rules.
 | Functions, rules, index | nothing changes: 287 functions, every definition the same. **The terminal compares them on the day** (step 2) |
 | What is sent | nothing but the website changed → `hosting` alone |
 | First load, before and after (the lane's measure) | student 651.1 KB, then 651.8 KB; teacher 766.9 KB, then 769.6 KB |
-| The owner's yes | `<NUMBER>` |
+| The owner's yes | Q655 (merge, release and copy) |
 
 Measured on 28 December on the rules lane's commit `f1d5170aca4b` (its audit: take), against R4's program files.
 
@@ -131,7 +131,7 @@ Expect: one file, `src/platform/district/ownSettingsSwitch.js`; `Provenance OK`,
 
 STOP here. Tell me the commit, the pull requests and the time. Then wait until I type exactly:
 
-`yes, the first settings release (<NUMBER>): <what parts.txt says>`
+`yes, the first settings release (Q655): <what parts.txt says>`
 
 ## 3. The release (this changes the live site)
 

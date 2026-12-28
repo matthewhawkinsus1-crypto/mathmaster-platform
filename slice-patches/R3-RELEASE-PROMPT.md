@@ -20,16 +20,16 @@ It comes after R2 and after the marks on the existing sign-ins (`CLAIMS-BACKFILL
 | Live before it | `e621c17f0d0d38ef8997d5f501265dc174d9cd1d` |
 | The commit to release | `<R3_COMMIT>` |
 | Its tree | starts `e852b17dc3d2`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests since R2, in order | `<R3_PULL_REQUESTS>` (880 is in it: the two-district rules) |
+| Pull requests since R2 | `1026` (it holds 880, the two-district rules) |
 | Functions | 287 live, 287 now. None added, none removed, every definition the same. Two files they read are changed (`functions/lib/sharedSettings.js`, `functions/shared/sharedSettingsDocs.mjs`), so they are sent |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours. **The rules go before the website, always.** The terminal still compares on the day (step 2) |
 | Rules | the two-district rules (880 is in it), 181,685 bytes instead of 163,550, sha256 `e67c1326fb397a8ecfd9142b15b933bb900f4733ac5b83b62427cc3c47249c93` |
 | New switch | `OWN_SETTINGS`, `off` |
 | Index | none |
 | First load, before and after (the lane's measure) | student 650.4 KB, then 650.9 KB; teacher 768.1 KB, then 768.7 KB. Within the budget |
-| The owner's yes | R3 has no G number yet: `<NUMBER>` |
+| The owner's yes | Q652 (the merge was Q651) |
 
-Measured on 27 December on R3's commit `6a4b21a32cb2` (tree `e852b17dc3d27473c869d4f729ff32cd2c1c11e5`: R2, the seven, the promoted rules and R3) against `54ecf00dc`, which has the tree of R2's release. **CHECK, the integrator:** the lane's full suites on it are green.
+Measured on 27 December on R3's commit `6a4b21a32cb2` (tree `e852b17dc3d27473c869d4f729ff32cd2c1c11e5`: R2, the seven, the promoted rules and R3) against `54ecf00dc`, which has the tree of R2's release. The lane's own full test run on it: 24,948 tests, none failed; its audit: take.
 
 ## What was tried, and what was not
 
@@ -98,7 +98,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r3/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `e852b17dc3d2`; the log shows exactly `<R3_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`BROWSER_CARRIES_DISTRICT = true`**, `OWN_SETTINGS` is `off`, and the other four are `false`. Hosting and Functions both run `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `e852b17dc3d2`; the log shows exactly `1026`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`BROWSER_CARRIES_DISTRICT = true`**, `OWN_SETTINGS` is `off`, and the other four are `false`. Hosting and Functions both run `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ```
 . ~/mathmaster-r3/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-before.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-before.txt"
@@ -162,7 +162,7 @@ Expect: `Every function's definition is identical.`; only `firestore.rules` in t
 
 STOP here. Tell me the commit, the pull requests, what is sent and why, about how long, and the time. Then wait until I type exactly:
 
-`yes, release R3 (<NUMBER>) with the two-district rules switched off: <what parts.txt says>`
+`yes, release R3 (Q652) with the two-district rules switched off: <what parts.txt says>`
 
 ## 3. The release (this changes the live site)
 
