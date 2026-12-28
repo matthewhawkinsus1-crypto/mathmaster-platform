@@ -68,6 +68,9 @@ for (const [label, width, height] of [['laptop', 1366, 768], ['tablet', 820, 118
   check(named.some((box) => box.seen), `${label}: a saved name says so on the screen`, JSON.stringify(named));
   await shot(page, `named-${label}`);
   // A student erased for good: the dialog closes, and the words are on the screen.
+  // The deletion is behind the student's own "More…", so it is not a button beside "Edit name".
+  check(await page.getByRole('button', { name: 'Permanently delete', exact: true }).count() === 0, `${label}: no student row offers a permanent deletion at once`);
+  await page.getByRole('button', { name: /^More for / }).last().evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
   const erase = page.getByRole('button', { name: 'Permanently delete', exact: true }).last();
   await erase.evaluate((node) => { node.scrollIntoView({ block: 'center' }); node.click(); });
   const dialog = page.getByRole('dialog', { name: 'Permanent student deletion' });

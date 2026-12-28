@@ -116,6 +116,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const [newStudent, setNewStudent] = useState({ studentId: '', firstName: '', lastName: '', classId: '' });
   const [assignmentDrafts, setAssignmentDrafts] = useState({});
   const [deleteTarget, setDeleteTarget] = useState(null);
+  // The student whose "More…" is open: the way to a permanent deletion is behind it, not among the everyday buttons.
+  const [moreFor, setMoreFor] = useState('');
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
   // The one row whose name is being added or corrected: { studentId, firstName, lastName, error }.
   const [nameEditor, setNameEditor] = useState(null);
@@ -564,9 +566,18 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                     <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine ${studentLabel} with another account`} style={quietButton}>Combine with another account…</button>
                   )}
                   {adminMode && isRootAdmin && (
-                    <button type="button" onClick={() => { setDeleteTarget(student); setDeleteConfirmation(''); }} style={{ ...quietButton, borderColor: '#d93025', color: 'var(--mm-error-text)' }}>Permanently delete</button>
+                    <button type="button" aria-expanded={moreFor === student.studentId} aria-label={`More for ${studentLabel}`} onClick={() => setMoreFor(moreFor === student.studentId ? '' : student.studentId)} style={quietButton}>More…</button>
                   )}
                 </div>
+
+                {adminMode && isRootAdmin && moreFor === student.studentId && (
+                  <div style={{ flex: '1 1 100%', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTop: '1px solid var(--mm-border)' }}>
+                    <p style={{ flex: '1 1 320px', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+                      Deleting erases the student’s account and their work, and cannot be undone. To only take them out of a class or stop their sign-in, use Classes &amp; rosters.
+                    </p>
+                    <button type="button" onClick={() => { setDeleteTarget(student); setDeleteConfirmation(''); }} style={{ ...quietButton, borderColor: '#d93025', color: 'var(--mm-error-text)' }}>Permanently delete</button>
+                  </div>
+                )}
 
                 {editingName && (
                   <form

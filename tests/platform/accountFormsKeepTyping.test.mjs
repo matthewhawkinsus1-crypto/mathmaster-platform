@@ -133,9 +133,16 @@ test('a second "Permanently delete" window opened while the list reloads stays o
   const confirmation = () => all(windowOpen(), (node) => node.type === 'input')[0];
   const buttons = (node) => all(node, (inner) => inner.type === 'button');
   const openFor = (studentId) => {
-    const opener = buttons(view.output).filter((node) => /setDeleteTarget\(student\)/.test(String(node.props.onClick)));
-    assert.equal(opener.length, 2, 'one for each student');
-    for (const node of opener) { node.props.onClick(); if (JSON.stringify(windowOpen().props.children).includes(`"${studentId}"`)) return; }
+    // Behind each row's own "More…" (deleteBehindMore.test.mjs).
+    const more = () => buttons(view.output).filter((node) => /^More for /.test(node.props['aria-label'] || ''));
+    assert.equal(more().length, 2, 'one for each student');
+    for (const row of [0, 1]) {
+      if (!more()[row].props['aria-expanded']) more()[row].props.onClick();
+      const opener = buttons(view.output).filter((node) => /setDeleteTarget\(student\)/.test(String(node.props.onClick)));
+      assert.equal(opener.length, 1, 'its own row only');
+      opener[0].props.onClick();
+      if (JSON.stringify(windowOpen().props.children).includes(`"${studentId}"`)) return;
+    }
     assert.fail(`no window for ${studentId}`);
   };
   openFor('1500001');
