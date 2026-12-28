@@ -94,6 +94,7 @@ import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPo
 import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
 import LatePassAssignmentSwitch from './LatePassAssignmentSwitch.jsx';
 import { REWARD_DEFINITIONS } from '../../../functions/shared/rewardGrants.mjs';
+import { inDistrictWords } from '../../platform/rewards/practicePassWords.js';
 import { buildQuestionRepairRequest, parseQuestionRepairResponse } from '../../platform/contract/questionRepairRequest.js';
 import { CONTRACT_SLICES, buildContractSlice } from '../../platform/contract/authoringContract.js';
 import { parseExternalAiJson } from '../../platform/contract/externalAiJson.js';
@@ -1947,11 +1948,11 @@ export const LessonPreflightModal = ({
             />
             <span>
               <strong style={{ display: 'block', color: 'var(--mm-text-strong)' }}>Students can use a Practice Pass on this assignment</strong>
-              <span style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{REWARD_DEFINITIONS.practicePass.teacherDescription}</span>
+              <span style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(REWARD_DEFINITIONS.practicePass).teacherDescription : REWARD_DEFINITIONS.practicePass.teacherDescription}</span>
             </span>
           </label>
           <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
-            {REWARD_DEFINITIONS.practicePass.gradeEffect} A pass is never available on a quiz, a test or a Test Cycle, or once a student has started Practice, whatever this says. Turning this off does not undo a pass a student has already used; undo that from the student&apos;s rewards.
+            {globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(REWARD_DEFINITIONS.practicePass).gradeEffect : REWARD_DEFINITIONS.practicePass.gradeEffect} A pass is never available on a quiz, a test or a Test Cycle, or once a student has started Practice, whatever this says. Turning this off does not undo a pass a student has already used; undo that from the student&apos;s rewards.
           </p>
         </fieldset>
       )}

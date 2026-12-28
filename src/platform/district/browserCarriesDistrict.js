@@ -75,6 +75,8 @@ export const QUERIES_ASK_BY_DISTRICT = true;
  * teacher's screens are fetched, so the modules that hold the list
  * (districtProfile.js, districtLaterScreens.js, districtWords.js) read theirs
  * as they start, and every gate on a screen follows with no change of its own.
+ * A student of another district asks for theirs as they sign in; their words
+ * are read when a screen is drawn (practicePassWords.js).
  * A page those modules have already started on is loaded again when the next
  * account's list is another one.
  *

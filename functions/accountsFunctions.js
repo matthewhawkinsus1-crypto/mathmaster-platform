@@ -21,7 +21,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
-// The screens of another district's teacher, told at sign-in.
+// The screens of another district's teacher or student, told at sign-in.
 const { screensOfAnotherDistrict } = require("./lib/districtScreens");
 const authLib = require("./lib/auth");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
@@ -411,7 +411,10 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
     if (!record.exists) throw new HttpsError("failed-precondition", STUDENT_NOT_ON_ROSTER_MESSAGE);
     // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message).
     if (record.status === (await classModel()).ACCOUNT_STATUS.DISABLED) throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
-    return { role: "student", studentId: token.studentId, classPeriod: record.classPeriod || "Unassigned" };
+    // A student of another district than the current one is told which screens theirs has. It draws screens only:
+    // a district nobody knows is answered as before.
+    const screens = await screensOfAnotherDistrict(request.auth).catch(() => null);
+    return { role: "student", studentId: token.studentId, classPeriod: record.classPeriod || "Unassigned", ...(screens ? { screens } : {}) };
   }
 
   const email = callerEmail(request);

@@ -25,6 +25,7 @@ import { resolveStudentOverride } from '../../../functions/shared/studentAssignm
 import { heldSectionRecoveries } from '../../../functions/shared/sectionRecoveryProjection.mjs';
 import { assignmentGradeOverrideFor } from '../grading/canonicalGradeProjection.js';
 import { teacherClosedNotice, teacherClosedState } from './studentOpenGate.js';
+import { lacksClassroom } from '../rewards/practicePassWords.js';
 
 /*
  * THE STUDENT GRADE CENTER, AS A MODEL.
@@ -416,7 +417,7 @@ export const describeGradeMath = (summary = {}) => {
      * out of this number. Unfinished work that was started is sent at the
      * due date, as it always was.
      */
-    lines.push(`Not counted in this grade: ${notCounted.join(', ')}. These aren't in this MathMaster average. In Google Classroom, work with nothing done shows as Missing after the due date, and is recorded as 0 once the final deadline passes.`);
+    lines.push(`Not counted in this grade: ${notCounted.join(', ')}. These aren't in this MathMaster average.${globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? '' : ' In Google Classroom, work with nothing done shows as Missing after the due date, and is recorded as 0 once the final deadline passes.'}`);
   }
   return {
     headline,
