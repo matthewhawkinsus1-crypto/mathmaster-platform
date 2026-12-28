@@ -2,6 +2,21 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## On main `e621c17f0d0d`: the order in force, 28 December, 02:00 UTC
+
+Base, by the lanes lead, rebuilt here with every tree the same: row 47 `b398cd51a4dc` (`1b57d754512e`), the fourth set's 82 files (`79734f098976`), the eleven `c8f34c47dd21` (`34256a3192b9`), row 30 (`75bb687a218d`). **L is cut again, for the ledger record of `QuestionEngine.jsx` only;** no code line moves.
+
+| # | Patch in `slice-patches/` | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| 1 | A, `VERDICT-READABLE-IN-DARK-AFTER-THE-ELEVEN` | `b6ae5fd0eb64` | `d29c7f3f0c60` |
+| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE-NOT-BESIDE-GATE-RIDER` | `00cce05e09a5` | `e0dfbd506987` |
+| 3 | `BELL-SCHEDULE-PHONE-AFTER-SET-4-3` | `3fff83be75b5` | `4f00b3302972` |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-AFTER-ROW-47`, **cut again** | `459f4b8e31a6d5df2abae7374881bc620b8c8bea7592a63127bc6658e3db0b77` | `2234f0401855` |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb5` | **`41c9f09ae224c20090aa3cf9afafba91f0ed9e2f`** |
+| 6 | Late answers, row 583 (needs the owner's yes) | `f9eabcce2147` | **`88b57bea9eb6e4f5269511fd8a08bf51446ae048`** |
+
+Ledger 0 at each step from row 30's tree. Tests that read the changed files: running.
+
 ## Row 60: B moved Gate Rider's ride, and B is cut again, 27 December
 
 **The fault was B's.** `gateRiderApp.mjs`, `ONLY=RIDING SIZE=844x390`, three rounds each by the student screens lane: green 9 of 9 on the three trees before B, red 3 of 3 on B. After a last miss on a phone held sideways, B put the page at the verdict and left 25% of the ride's picture in view. **`88a72d299186` must not land.** The cure is inside the new B: beside Gate Rider, which places the page itself, the closed card is revealed as before B. The cost: beside that tool, on a phone, the verdict still goes off the top, as today. Everywhere else B is as it was. The files after B apply unchanged.
