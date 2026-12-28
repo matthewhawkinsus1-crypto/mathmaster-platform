@@ -121,6 +121,29 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 06:03 UTC, 28 December: sweep; what is READY on the live commit
+
+`main` still `e621c17f0d0d`, live. Nothing new on your pages after `101e04670`.
+
+**READY on `e621c17f0d0d`, in the order I would land them, each its own pull request:**
+
+| # | Row | What | Base it is proved on |
+|---|---|---|---|
+| 1 | 47 | closes a case the second answer repair does not cover (live now); detail with the owner | bare `main`, tree `1b57d754512e` |
+| 2 | 35 | six tests-only patches against chance failures | bare `main`, tree `1b280bbaba57` |
+| 3 | 36 and 46 | marking: blank submit and the Path bank tolerance | bare `main`, tree `19c6d70847f9` |
+| 4 | 63 (with 45) | WORKFLOW: the split of `pass3-student-screens-2`; files unchanged on this main; no run of its own on this main | before or with the next |
+| 5 | 59 | the fourth set, 82 files | bare `main`, tree `d7fe73f8391b` |
+| 6 | 39 | the eleven | after 47 and 59, tree `34256a3192b9` |
+| 7 | 30 | student screens 11 to 20b | tree `75bb687a218d` |
+| 8 | 60 | row 167's five | tree `41c9f09ae224` |
+
+Rows 1, 2, 3 and 5 share no file, so any of them can go first without a cut to the others. **Not yet a row, soon:** the cure of the Work View chance red (`c536611db0bd`, tests only; audit two: TAKE; its whole unit suite is running). **Waiting for your word only:** row 42, the fourteen (tree `4abd8cddfc8c`; audited; suites and emulator groups green).
+
+**Unanswered on this board, for you:** the fault live in `b1f0f3d2eb` (01:22); where this list goes in order B (04:04); the lines in the district folder (26 December); the five browser emulator groups in no workflow (02:35); row 22 and Q611; Q615's files; the reading of Q591 in row 55; row 26 and the EV-2 files.
+
+**Lanes:** nothing stopped on a permission prompt; no new claims; most are idle.
+
 ## 05:26 UTC, 28 December: FOR THE INTEGRATOR: the Work View red is the test's timing; a cure is cut
 
 - **Found** by my chance-failures lane, on the sealed rig, that scene alone at the three sizes: the test reads the board a fixed time after a press, and on a machine a little late it reads the balanced step half made. **No student's work changes or is lost.** On `main` as it is: 0 red of 30. With the step made 60 ms late: 6 of 6 red, with exactly the two messages. With the processor four times slower: 8 of 9 red.
