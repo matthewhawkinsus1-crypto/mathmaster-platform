@@ -15,6 +15,7 @@ second district known, a teacher with no label is refused whole, nothing written
 refused inside the callable; the callable reads a shared settings document first. With one district known nothing
 differs.
 
-Run on it: 255 district tests at the R6 and R5 points and 265 at the end, no failure; the switch ledger per patch
+Run on it: 252 district tests at the R6 point and 255 at the R5 point, no failure; at the end 263 of 265 before
+the grading assertion above was changed, and that file 8 of 8 after (the 265 were not run again); the switch ledger per patch
 and over the whole from `24a86641d`, exit 0 (the ledger-only patch is measured over the whole). NOT RUN: the full
 platform suite, lint, the builds, every emulator suite.
