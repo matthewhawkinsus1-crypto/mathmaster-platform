@@ -2,6 +2,24 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 28 December 2026, 02:09 UTC: the first-hour fifteen on the fourth set at main `e621c17f0d0d`: CONFIRMED, two of them read again
+
+**Covers:** `claude/lane-review-teacher-first-hour` at `6b5af5981`, the fifteen files of `FIFTEEN-AFTER-THE-FOURTH-SET.sha256` in its order, on the fourth set's end tree `f80367512598`, which I built. End tree **`04f5d47c575c`, the lane's.** All fifteen checksums match the list. Ledger 0 in one step, from the set and from main. Thirteen files are the bytes I took.
+
+**1. `sign-in-no-library-text-after-q591`, sha256 `794615e9dd59f131d556dae6053cf8d409a57c17a0637b2cf8adabccac36c49f`, tree alone `9a20065267f3`: TAKE.** Read as a change. Main now holds the owner's sign-in words of Q591, for a failure where the sign-in library gives only its code. This patch widens that to every message the library writes, and keeps the owner's sentence. So one thing a person reads differs from the form I took: a library failure with no sentence of its own says "Sign-in did not work. Try again. If it keeps happening, tell your teacher." (Q591) where it said "Something went wrong. Try again." (Q347). Both are the owner's words, and the newer one wins, which is right. The older one stays for errors that are not the library's.
+
+- **Could it hide a sentence the app wrote itself?** Anything with no server code now gets the plain sentence. I looked in every file that calls it, and in every file those bring in, for errors thrown with a sentence for people: there is none in reach. What the server writes is still shown as written.
+- **The lane changed two expectations of its own test,** to Q591's sentence and to main's log line. Both follow main; nothing is loosened: the log is now asked for on every code, where before it was asked for on some.
+- **Breaks of mine, each red:** the empty-password sentence out, the wide match narrowed to "Error", the library's message let through as the server's, the raw message shown at the end, the web-filter rule out.
+
+**2. `sign-in-numeric-error-code-after-q591`, sha256 `228c2edcfe103c665d0bb271ab01d59f4d0bad8629e25b36ff1427b8f93237a6`: CONFIRMED.** The same lines on the new file. Red without its line.
+
+The two notes files the older forms carried are not in the new ones. Nothing needs them, but the first held one fact worth keeping on the lane's page: if password rules are ever enforced at sign-in, the library's text naming the missing rule is no longer shown.
+
+**Near tests, all fifteen together:** 11,050 of 11,051 in 970 files, none skipped. The one red is `gradeExportReasonWords.test.mjs`, red on the fourth set by itself.
+
+**Not run by me on this base:** any browser job, first load (the lane says it is smaller; not checked), `tests/tools` beyond the near ones, CI's plain checks.
+
 ## 28 December 2026, 01:59 UTC: the Chromebook lane's own numbers and bell words on main `e621c17f0d0d`: CONFIRMED
 
 **Covers:** `claude/lane-review-student-chromebook-day` at `9335530397`, `slice-patches/on-e621c17f/`. Every tree is the lane's.
