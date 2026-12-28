@@ -21,7 +21,7 @@ Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructiona
 - **Where only records moved,** every added and removed line of code and tests is the same as in the cut before.
 - The three older files of STUDENT-RECORDS, CASE-REVIEW and MASTERY for bare `main` are taken off this branch: the fourth set lands first.
 - **Ledger in one step from `main`:** exit 0 on both end trees; `switchLedger.test.mjs` 14 of 14; lint exit 0.
-- **Near platform tests, own included:** the five on bare `main`: running; the eight on the fourth set: **running**.
+- **Near platform tests, own included:** 1295 pass, 0 fail with the five on bare `main`; 1365 pass, 0 fail with the eight on the fourth set.
 - **No browser job on this `main`,** by the lanes lead's order.
 
 ## 26 December 2026, 22:50 UTC: all eight on the new `main` and on the rejoined fourth set, unchanged
