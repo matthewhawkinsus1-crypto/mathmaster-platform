@@ -26,6 +26,7 @@ import { currentDistrictFeatures } from '../../functions/shared/districtFeatures
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+import { DISTRICTS_FROM_THE_LIST } from './helpers/districtsFromTheList.mjs';
 import { TEST_CYCLE_CONTRACT } from '../integration/callableIsolation/callableIsolationWorld.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -131,7 +132,8 @@ const seed = () => {
 const recommendationsOn = { ...currentDistrictFeatures(), recommendations: true };
 const call = async (name, auth, data, { switches = recommendationsOn, tenancy = null } = {}) => {
   const restoreSwitches = standInDistrictFeaturesForTest(switches);
-  const restoreTenancy = standInOver(tenancy ?? {});
+  // No district record is held here: the program's own list (R7 stood in as off), or the wrapper would open a real database.
+  const restoreTenancy = standInOver({ ...DISTRICTS_FROM_THE_LIST, ...tenancy });
   const accountReads = [];
   // Installed afresh for each call, so nothing a call before kept is used: each call reads as a first one does.
   const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => {
