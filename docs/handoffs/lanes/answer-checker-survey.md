@@ -101,6 +101,16 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-28 04:21 UTC. Rows 46 and 36 together on bare main, tree `19c6d70847f9`: browser jobs at the lead's word, 4 asked, 4 ran, 4 passed, once.** Shared sealed rig `308fa23a5`; the seal proved in each job, no outside address reached, 70 commands, every one exit 0.
+
+  | Job | Commands | Minutes | Why this one |
+  | --- | --- | --- | --- |
+  | `student-runtime-3` | 9 | 10 | blanks and inequalities left unanswered (`unansweredChoiceGates.mjs`) |
+  | `student-runtime-4` | 9 | 12 | typed answers the box refuses (`typedEntryRefusal.mjs`) |
+  | `pass3-student-screens-2` | 21 | 25 | `blankSubmit.mjs`; My Math Path screens |
+  | `polish-screens-2` | 31 | 11 | a marked My Math Path question (`pathMarkedChoiceJourneys.mjs`) |
+
+  The plan names 75 browser jobs; the other 71 are left to CI. The known chance red (`newStudentViewSecureTest.mjs`) did not show.
 - **2026-12-28 03:22 UTC. Rows 46 and 36 together on bare main `e621c17f0d0d`: the whole suite, once, at the lead's word. All green.** `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc`, then `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7`; tree `19c6d70847f90588ae43cb23cd6b3f3c2d000a81`, ledger 0 in one step.
   - `npm run test:platform`: 24,934 tests, 24,932 pass, 0 fail, 2 skipped. The two need an emulator (`retroactiveAccommodationEmulator.test.mjs`) and pass there. `tests/tools`: 2,165, 0 fail, 0 skipped.
   - Emulator suites the CI plan names for `functions/shared/serverGrading/blankRules.mjs` in the full platform workflow: 39 asked, 39 ran, 39 exit 0, 2,031 tests, 0 fail, 0 skipped. Run one at a time in a network with loopback only.
