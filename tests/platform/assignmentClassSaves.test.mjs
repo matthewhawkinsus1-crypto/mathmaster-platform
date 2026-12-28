@@ -10,6 +10,9 @@
 //   - a step that is refused stops the rest, and the classes that have the lesson and the classes that do not
 //     are both said, by name;
 //   - the three saves use it, and the Dates & Classes save says so when it is refused;
+//   - A PUBLISH WRITES EVERY VERSION IN ONE COMMIT, and the rules count the whole commit: the first commit gives
+//     each version its share of what one commit carries (one more counted for a version with a modeling lab), a
+//     publish that fitted before is the commit it was, and the classes left over go in the later steps;
 //   - a save that stopped can be finished: the teacher is asked, and "Try the rest again" writes only the steps
 //     that were not saved, to the same lesson; it never makes another (the owner's yes to Q408).
 import assert from 'node:assert/strict';
@@ -19,8 +22,8 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
-  CLASSES_CHANGED_MEANWHILE, MOST_CLASSES_ADDED_IN_ONE_SAVE, MOST_CLASSES_IN_ONE_SAVE, TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion,
-  periodsOfClassIds, saveLaterClassSteps, saveLaterClassStepsOrAsk,
+  CLASSES_CHANGED_MEANWHILE, LOOKUPS_ONE_COMMIT_CARRIES, MOST_CLASSES_ADDED_IN_ONE_SAVE, MOST_CLASSES_IN_ONE_SAVE, TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage,
+  classesNotSavedQuestion, periodsOfClassIds, publishFirstRooms, saveLaterClassSteps, saveLaterClassStepsOrAsk,
 } from '../../src/platform/authoring/assignmentClassSaves.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
@@ -178,7 +181,13 @@ test('the three saves that name a lesson\'s classes use the steps, and a refusal
   const source = executableSource(readFileSync(path.join(repoRoot, 'src/app/teacher/workspaceAssignmentActions.js'), 'utf8'));
   // Every write of assignedClassIds to an assignment in this file: the create payload, and the two edits.
   assert.equal(source.match(/classSaveSteps\(\{/g).length, 3);
-  assert.match(source, /const classSteps = classSaveSteps\(\{ storedClassIds: \[\], nextClassIds: destination\.classIds \|\| \[\] \}\);/);
+  // The create names this version's share of the one commit (publishFirstRooms, below), counted from the classes
+  // it asks for and whether it has a modeling lab.
+  assert.match(source, /const classSteps = classSaveSteps\(\{ storedClassIds: \[\], nextClassIds: destination\.classIds \|\| \[\], firstRoom \}\);/);
+  assert.match(source, /const firstRooms = publishFirstRooms\(destinationVariants\.map\(\(\{ destination, questions \}\) => \(\{\n\s+classCount: new Set\(\(destination\.classIds \|\| \[\]\)\.filter\(\(id\) => typeof id === 'string' && id\)\)\.size,\n\s+hasLab: questions\.some\(\(question\) => question\?\.type === 'modelingLab' && question\.labDefinition\?\.labId\),\n\s+\}\)\)\);/);
+  assert.match(source, /return destinationVariants\.map\(\(variant, at\) => planAssignmentVariantWrite\(\{ \.\.\.variant, firstRoom: firstRooms\[at\] \}\)\);/);
+  assert.equal(source.match(/publishFirstRooms\(/g).length, 1);
+  assert.equal(source.match(/planAssignmentVariantWrite\(\{/g).length, 2, 'the library copy (no class, no version) and the versions');
   assert.match(source, /assignedClassIds: classSteps\[0\],\n\s+sections:/, 'the create commit names the first step');
   assert.match(source, /assignedClassPeriods: classSteps\.length > 1 \? periodsOfClassIds\(classSteps\[0\], classes\) : destination\.periods,/, 'and within the limit, the periods it always named');
   assert.match(source, /classSaveSteps\(\{ storedClassIds: existing\.assignedClassIds, nextClassIds: assignedClassIds \}\)/);
@@ -373,4 +382,101 @@ test('each of the three saves asks with the confirm dialog, and says the stopped
   const module = readFileSync(path.join(repoRoot, 'src/platform/authoring/assignmentClassSaves.js'), 'utf8');
   assert.doesNotMatch(module, /^import /m);
   assert.doesNotMatch(executableSource(module), /addDoc|setDoc|collection\(/);
+});
+
+// ONE COMMIT FOR EVERY VERSION OF A LESSON. What the commit costs, counted at the most the rules can ask
+// (tests/rules/publishFirstCommitFits.test.mjs sends these very commits to both rules files).
+const commitCost = (versions, rooms) => rooms.reduce((sum, room) => sum + room, 0) + versions.length + versions.filter((version) => version.hasLab).length;
+const version = (classCount, hasLab = false) => ({ classCount, hasLab });
+
+// The rules allow 20 lookups in a commit; the app counts the most the rules can ask and keeps two in hand.
+test('one commit carries eighteen lookups: classes named, plus one for each version, plus one for each version with a modeling lab', () => {
+  assert.equal(LOOKUPS_ONE_COMMIT_CARRIES, 18);
+});
+
+test('a publish that fits in one commit is the commit it was: every version names every class it asked for, up to six', () => {
+  // One version, with or without a lab, any number of classes: what a single save gives.
+  for (let count = 0; count <= 12; count += 1) {
+    for (const hasLab of [false, true]) assert.deepEqual(publishFirstRooms([version(count, hasLab)]), [Math.min(count, MOST_CLASSES_IN_ONE_SAVE)]);
+  }
+  // Standard and Honors, six each, with labs or without: both whole.
+  assert.deepEqual(publishFirstRooms([version(6), version(6)]), [6, 6]);
+  assert.deepEqual(publishFirstRooms([version(6, true), version(6, true)]), [6, 6]);
+  assert.deepEqual(publishFirstRooms([version(9, true), version(7, true)]), [6, 6]);
+  // Three versions that fit: five each, or four each with labs; fewer asked, fewer named.
+  assert.deepEqual(publishFirstRooms([version(5), version(5), version(5)]), [5, 5, 5]);
+  assert.deepEqual(publishFirstRooms([version(4, true), version(4, true), version(4, true)]), [4, 4, 4]);
+  assert.deepEqual(publishFirstRooms([version(1), version(2), version(3), version(4)]), [1, 2, 3, 4]);
+  assert.deepEqual(publishFirstRooms([]), []);
+  assert.deepEqual(publishFirstRooms(null), []);
+});
+
+test('past what one commit carries, each version names its share and no commit costs more than eighteen', () => {
+  // The teacher this was built for: one lesson, three versions, six classes each, with a modeling lab.
+  assert.deepEqual(publishFirstRooms([version(6, true), version(6, true), version(6, true)]), [4, 4, 4]);
+  // The same without a lab.
+  assert.deepEqual(publishFirstRooms([version(6), version(6), version(6)]), [5, 5, 5]);
+  // Only the version with the lab pays for it; shares are given in turn, a class at a time.
+  assert.deepEqual(publishFirstRooms([version(6, true), version(6), version(6)]), [5, 5, 4]);
+  // What a small version does not use goes to the others.
+  assert.deepEqual(publishFirstRooms([version(2), version(9), version(9), version(0)]), [2, 6, 6, 0]);
+  assert.deepEqual(publishFirstRooms([version(1, true), version(8, true), version(8, true)]), [1, 6, 5]);
+  // Every shape of up to five versions, each asking for 0 to 8 classes, with and without labs.
+  const counts = [0, 1, 3, 6, 8];
+  let shapes = 0;
+  const walk = (versions) => {
+    if (versions.length) {
+      const rooms = publishFirstRooms(versions);
+      shapes += 1;
+      assert.equal(rooms.length, versions.length);
+      rooms.forEach((room, at) => {
+        assert.ok(Number.isInteger(room) && room >= Math.min(1, versions[at].classCount) && room <= Math.min(versions[at].classCount, MOST_CLASSES_IN_ONE_SAVE), JSON.stringify([versions, rooms]));
+      });
+      const cost = commitCost(versions, rooms);
+      const least = commitCost(versions, versions.map((entry) => Math.min(1, entry.classCount)));
+      assert.ok(cost <= Math.max(LOOKUPS_ONE_COMMIT_CARRIES, least), JSON.stringify([versions, rooms, cost]));
+      // Nothing held back that the commit could have carried: either every version has all it may name, or the commit is full.
+      const allGiven = rooms.every((room, at) => room === Math.min(versions[at].classCount, MOST_CLASSES_IN_ONE_SAVE));
+      assert.ok(allGiven || cost >= LOOKUPS_ONE_COMMIT_CARRIES, JSON.stringify([versions, rooms, cost]));
+      // And fairly: no version that still wants a class is two behind another.
+      rooms.forEach((room, at) => rooms.forEach((other) => {
+        if (room < Math.min(versions[at].classCount, MOST_CLASSES_IN_ONE_SAVE)) assert.ok(other - room <= 1, JSON.stringify([versions, rooms]));
+      }));
+    }
+    if (versions.length === 5) return;
+    for (const count of counts) for (const hasLab of [false, true]) walk([...versions, version(count, hasLab)]);
+  };
+  walk([]);
+  assert.ok(shapes > 100000, `shapes walked: ${shapes}`);
+});
+
+test('a version that asked for a class always names one, even when the commit is past what it carries', () => {
+  // Seven versions with labs cost 21 with one class each: more than a commit carries. The app does not drop a
+  // version's first class (it says whose lesson it is); the rules decide, as they did before.
+  assert.deepEqual(publishFirstRooms(Array.from({ length: 7 }, () => version(3, true))), [1, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(publishFirstRooms(Array.from({ length: 20 }, () => version(2))), Array.from({ length: 20 }, () => 1));
+});
+
+test('the steps of a version that names fewer than six first: the first step is its share, the rest five at a time, the last the list asked', () => {
+  const asked = ids(13);
+  for (let firstRoom = 1; firstRoom <= 6; firstRoom += 1) {
+    const steps = classSaveSteps({ storedClassIds: [], nextClassIds: asked, firstRoom });
+    assert.deepEqual(steps[0], asked.slice(0, firstRoom));
+    assert.deepEqual(steps.at(-1), asked);
+    steps.forEach((step, at) => {
+      assert.deepEqual(step, asked.slice(0, step.length), 'the order asked');
+      if (at) assert.ok(step.length - steps[at - 1].length <= MOST_CLASSES_ADDED_IN_ONE_SAVE && step.length > steps[at - 1].length);
+    });
+    assert.equal(steps.length, 1 + Math.ceil((13 - firstRoom) / MOST_CLASSES_ADDED_IN_ONE_SAVE));
+  }
+  // Within its share: one step, the very list asked.
+  const few = ids(3);
+  assert.equal(classSaveSteps({ storedClassIds: [], nextClassIds: few, firstRoom: 4 })[0], few);
+  assert.equal(classSaveSteps({ storedClassIds: [], nextClassIds: few, firstRoom: 3 }).length, 1);
+  // No share given, or a share that is not a count: what a single save carries, as before.
+  for (const firstRoom of [undefined, null, 0, -2, 'x', 99, Number.NaN]) {
+    assert.deepEqual(classSaveSteps({ storedClassIds: [], nextClassIds: asked, firstRoom }).map((step) => step.length), [6, 11, 13], String(firstRoom));
+  }
+  // A lesson that already has classes is not a publish: the share is not looked at.
+  assert.deepEqual(classSaveSteps({ storedClassIds: ['c1'], nextClassIds: asked, firstRoom: 2 }).map((step) => step.length), [6, 11, 13]);
 });

@@ -51,7 +51,7 @@ import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/auto
 import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
 import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
 import {
-  TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion, periodsOfClassIds, saveLaterClassStepsOrAsk,
+  TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion, periodsOfClassIds, publishFirstRooms, saveLaterClassStepsOrAsk,
 } from '../../platform/authoring/assignmentClassSaves.js';
 
 
@@ -532,11 +532,12 @@ export function createAssignmentActions(scope) {
 
       // Every document this publish writes, built before anything is written,
       // so a payload that cannot be saved stops the publish while nothing exists.
-      const planAssignmentVariantWrite = ({ destination, questions, sectionsSource }) => {
+      const planAssignmentVariantWrite = ({ destination, questions, sectionsSource, firstRoom }) => {
         const assignmentRef = doc(collection(db, 'assignments'));
         // More classes than one save carries (assignmentClassSaves.js): this
         // commit names the first of them, and the rest are added after it.
-        const classSteps = classSaveSteps({ storedClassIds: [], nextClassIds: destination.classIds || [] });
+        // `firstRoom` is this version's share of what the one commit carries.
+        const classSteps = classSaveSteps({ storedClassIds: [], nextClassIds: destination.classIds || [], firstRoom });
         const labSuffix = `${destination.course}-${destination.courseLevel}-${assignmentRef.id.slice(0, 8)}`;
         const privateLabWrites = [];
         const variantQuestions = questions.map((question) => {
@@ -615,7 +616,16 @@ export function createAssignmentActions(scope) {
           questions: parsedQuestions,
           sectionsSource: reviewedV5,
         })]
-        : destinationVariants.map(planAssignmentVariantWrite);
+        // Every version is written in the one commit below, and the rules count
+        // the whole commit: each version names its share of the classes in it
+        // (publishFirstRooms), one more counted for a version with a modeling lab.
+        : (() => {
+          const firstRooms = publishFirstRooms(destinationVariants.map(({ destination, questions }) => ({
+            classCount: new Set((destination.classIds || []).filter((id) => typeof id === 'string' && id)).size,
+            hasLab: questions.some((question) => question?.type === 'modelingLab' && question.labDefinition?.labId),
+          })));
+          return destinationVariants.map((variant, at) => planAssignmentVariantWrite({ ...variant, firstRoom: firstRooms[at] }));
+        })();
 
       // ONE COMMIT FOR EVERY DESTINATION. The Standard and Honors versions and
       // their private lab definitions are written together or not at all, so a

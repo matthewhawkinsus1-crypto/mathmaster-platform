@@ -626,7 +626,9 @@ test('K2: the browser\'s publish names its classes and no owner (what the assign
   // The classes it names are the destination's: all of them in the one write, unless there are more than one
   // write carries, when it names the first of them and the rest follow (assignmentClassSaves.js).
   assert.match(payload, /assignedClassIds: classSteps\[0\]/);
-  assert.match(source, /const classSteps = classSaveSteps\(\{ storedClassIds: \[\], nextClassIds: destination\.classIds \|\| \[\] \}\);/);
+  // `firstRoom` is the version's share of the one commit when a publish writes several versions
+  // (assignmentClassSaves.js publishFirstRooms); one version has the whole of what a write carries.
+  assert.match(source, /const classSteps = classSaveSteps\(\{ storedClassIds: \[\], nextClassIds: destination\.classIds \|\| \[\], firstRoom \}\);/);
   const named = ['c-1', 'c-2', 'c-3', 'c-4', 'c-5', 'c-6'];
   assert.equal(classSaveSteps({ storedClassIds: [], nextClassIds: named })[0], named, 'within the limit, the very list');
   for (const part of [base, payload]) assert.doesNotMatch(part, /\b(ownerEmail|teacherEmail|archivedBy|unpublishedBy)\b/, 'a published assignment names no teacher');

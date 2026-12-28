@@ -100,3 +100,36 @@ When a save in steps stops part-way, the teacher is now asked before the warning
 Before each try the lesson is read again (audit nine's change). A try writes each remaining step as the lesson's whole class list, so written after a colleague changed that list it would undo their change. If the stored list is not exactly what this save last wrote, or it cannot be read, nothing more is written: the teacher gets the same warning, naming the classes the lesson has now, ending "This lesson’s classes were changed while the question was open, so nothing more was saved." A class a colleague put on is never called one still to come off. What is left: the read and the write are two steps, so a change that lands between them (a fraction of a second, not the minutes the question can stand open) is still written over where the rules allow it. Tested in `tests/platform/assignmentClassSaves.test.mjs` and by journey M11 in `tests/browser/teacherWorkflow/manyClassJourneys.mjs`.
 
 Held by `tests/platform/assignmentClassSaves.test.mjs` (the retry, the question's words, the three saves) and by `tests/browser/teacherWorkflow/manyClassJourneys.mjs` M8 to M10 (each save with its second write refused once and the button pressed) and M2, M4, M6 ("Not now").
+
+## A publish with several versions shares its first commit
+
+A publish writes every version of a lesson (Standard, Honors, each course) in
+one commit, so that a failed publish leaves nothing half-made. The rules count
+the lookups of the whole commit, 20 at most, as well as of each lesson in it.
+Each version used to name up to six classes in that commit whatever the others
+named; with three or more versions that can be more than the commit carries,
+and the whole publish would be refused.
+
+Now the first commit is shared (`publishFirstRooms` in
+`src/platform/authoring/assignmentClassSaves.js`): one lookup is counted for
+each class named, one for each version, and one more for a version with a
+modeling lab, whose criteria are written in the same commit; the sum is kept
+to 18, two under the rules' 20. The versions take their shares in turn, a
+class at a time, never more than six and never more than they asked for. The
+classes left over are added by the later steps a lesson already has, five at
+a time, with the same question to the teacher if a step is refused.
+
+- One version, or Standard and Honors with six classes each, with or without
+  labs: the commit is the one it was.
+- Three versions of six classes each name five each first (four each when
+  each has a modeling lab), and the rest in one later step each.
+- A version that asked for a class always names one in the commit, since a
+  lesson's first class says whose lesson it is. Seven or more versions that
+  each have a lab cost more than a commit carries even so; the app does not
+  split a publish into several commits, and the rules decide as before.
+- Nothing is stored for this and no rule changes.
+
+Tests: `tests/platform/assignmentClassSaves.test.mjs` (the shares, over every
+shape of up to five versions; the steps from a share) and
+`tests/rules/publishFirstCommitFits.test.mjs` (the planned commits and every
+later step, sent to both rules files, with district enforcement off and on).

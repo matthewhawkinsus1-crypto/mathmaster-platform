@@ -24,6 +24,52 @@
 export const MOST_CLASSES_IN_ONE_SAVE = 6;
 export const MOST_CLASSES_ADDED_IN_ONE_SAVE = 5;
 
+/*
+ * A PUBLISH WRITES EVERY VERSION OF A LESSON IN ONE COMMIT (Standard, Honors,
+ * each course), and the rules count the lookups of the whole commit as well as
+ * of each lesson in it. So the first commit of a publish cannot give every
+ * version its six classes once there are several versions: what it can carry
+ * is shared between them, and the classes left over go in the later steps a
+ * lesson already has.
+ *
+ * WHAT ONE COMMIT CARRIES. The rules allow 20 lookups in one commit. Counted
+ * here at the most the rules can ask: one for each class named, one for each
+ * version, and one more for a version with a modeling lab, whose criteria are
+ * written in the same commit. The app cannot know which rules are live, so it
+ * keeps to that count everywhere, with two in hand: 18.
+ * tests/rules/publishFirstCommitFits.test.mjs sends the commits planned here,
+ * and every later step, to both rules files.
+ */
+export const LOOKUPS_ONE_COMMIT_CARRIES = 18;
+
+/**
+ * How many classes each version of a lesson names in the first commit of a
+ * publish. `versions` are `{ classCount, hasLab }` in the order they are
+ * written. Each gets its share in turn, one class at a time, up to
+ * MOST_CLASSES_IN_ONE_SAVE and to what it asked for; a version that asked for
+ * any always gets one, since a lesson's first class says whose lesson it is.
+ * One version, or several that fit together, get what a single save gives:
+ * nothing changes for them.
+ */
+export const publishFirstRooms = (versions) => {
+  const list = (Array.isArray(versions) ? versions : []).map((version) => ({
+    wanted: Math.min(MOST_CLASSES_IN_ONE_SAVE, Math.max(0, Math.floor(Number(version?.classCount) || 0))),
+    hasLab: Boolean(version?.hasLab),
+  }));
+  const rooms = list.map((version) => Math.min(1, version.wanted));
+  let left = LOOKUPS_ONE_COMMIT_CARRIES - list.length - list.filter((version) => version.hasLab).length - rooms.reduce((sum, room) => sum + room, 0);
+  for (let gave = true; gave && left > 0;) {
+    gave = false;
+    for (let at = 0; at < list.length && left > 0; at += 1) {
+      if (rooms[at] >= list[at].wanted) continue;
+      rooms[at] += 1;
+      left -= 1;
+      gave = true;
+    }
+  }
+  return rooms;
+};
+
 const cleanIds = (ids) => [...new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === 'string' && id))];
 
 /**
@@ -31,11 +77,14 @@ const cleanIds = (ids) => [...new Set((Array.isArray(ids) ? ids : []).filter((id
  * after that write; the last is `nextClassIds` itself. One entry when one
  * save can carry the change.
  */
-export const classSaveSteps = ({ storedClassIds, nextClassIds }) => {
+export const classSaveSteps = ({ storedClassIds, nextClassIds, firstRoom = MOST_CLASSES_IN_ONE_SAVE }) => {
   const stored = cleanIds(storedClassIds);
   const next = cleanIds(nextClassIds);
   const added = next.filter((id) => !stored.includes(id));
-  let room = stored.length ? MOST_CLASSES_ADDED_IN_ONE_SAVE : MOST_CLASSES_IN_ONE_SAVE;
+  // `firstRoom`: what the first save of a NEW lesson may name when it shares its commit with other versions
+  // (publishFirstRooms). Never more than one save carries; anything that is not a count of one or more is no share.
+  const share = Math.floor(Number(firstRoom));
+  let room = stored.length ? MOST_CLASSES_ADDED_IN_ONE_SAVE : (share >= 1 ? Math.min(MOST_CLASSES_IN_ONE_SAVE, share) : MOST_CLASSES_IN_ONE_SAVE);
   if (added.length <= room) return [Array.isArray(nextClassIds) ? nextClassIds : next];
   const steps = [];
   const saved = new Set(next.filter((id) => stored.includes(id)));
