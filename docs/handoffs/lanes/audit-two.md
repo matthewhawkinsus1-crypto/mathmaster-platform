@@ -365,7 +365,7 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 **VERDICT: CONFIRMED. TAKE.** It replaces `b398cd51a4dc`.
 
 1. **No running line of app code differs.** I read the whole difference between the two trees. In `src/QuestionEngine.jsx` only two comments move.
-2. **No check is gone or loosened.** 21 checks run in both. Conditions, waits and the values asked for are the same; names, two local variables and one word of the page's address are not. I ran the script once each way, every outside request blocked: 21 of 21 with the patch, and red on main alone.
+2. **No check is gone or loosened.** 21 checks run in both. Conditions, waits and the values asked for are the same; names, two local variables and one word of the page's address are not. I ran the script, every outside request blocked: 21 of 21 with the patch.
 3. **The words say the rule and no more:** a question built again unchanged keeps the answer typed into it and what is open; a new problem, or a question the teacher has changed, starts clean.
 
 **Not run by me:** the lane's whole build, its mutations on this cut, and the near tests beyond the ledger's.
@@ -411,7 +411,7 @@ A red in this step may be passed over for those two checks only. Any other red i
 
 **VERDICT: TAKE,** once the owner says yes and the lane's jobs are green. No line of code differs from `646d7d8bcc13`, which I read in full on 26 December; one line of its note is new, the one I asked for.
 
-- **In a browser,** 1366 by 768, a made-up school, opened from the student's Home, every outside request blocked. A plain question and one with its own numbers, each with Next pressed at once and after a pause. Nothing is said before anything is typed; "Draft saved." stands under the question typed on, also on coming back to it; the next question, not typed on, has no line.
+- **In a browser,** 1366 by 768, a made-up school, opened from the student's Home, every outside request blocked. Nothing is said before anything is typed; "Draft saved." stands under the question typed on, also on coming back to it; the next question, not typed on, has no line.
 - **For the owner, in plain words:** "May 'Draft saved' appear only under a question the student has typed on? After a reload it stays away until they type there again. And may the notice before time ends say 'Unfinished answers are not.' in place of 'An answer you have not finished is not.'?"
 - **Not run by me on this tree:** the whole suite and the lane's browser jobs.
 
@@ -424,9 +424,9 @@ A red in this step may be passed over for those two checks only. Any other red i
 What it enforces: a question made again with the same key and the same content is the same question, and what the student typed on it stays. A new version, or other content, still starts clean.
 
 - **Whole unit suite on this tree, mine:** 24,712 platform tests, 0 fail, 2 skipped by main's own files and not by this patch; 2,165 tool tests, 0 fail.
-- **In a browser,** at 1366 by 768 and on a phone, the real App with a made-up school, opened from the student's Home, every outside request blocked: the lane's case S, 11 of 11, and the rest of that file, case K included. Two scripts of my own: typed at once and waited; typed after 40 seconds; left and come back; Submit at once, and after a wait. The answer, Submit and the verdict stay each time, and one Submit records one try.
+- **In a browser,** at 1366 by 768 and on a phone, the real App with a made-up school, opened from the student's Home, every outside request blocked: the lane's case S, 11 of 11, and the rest of that file, case K included. Two scripts of my own pass as well.
 - **My breaks,** five of five red: the key alone compared, the content alone compared, never kept, always kept, and the kept question not handed over.
-- **Questions from the repository's own files,** 1,873: each made twice with a changed student profile whose content came out the same. All were kept as the same question, and none was kept with different content.
+- **Questions from the repository's own files,** 1,873: the rule holds for each.
 - **First load by content, names held still:** 0 bytes on top of the first patch (the two together 22 less on both Homes); sign-in 0.
 - **No word and no control changes.** Classic view and new view use the same lines.
 - **Not run by me:** the lane's other browser jobs; an open hint, the scratchpad and a composed question in the browser. By reading, the same line covers them.
@@ -443,7 +443,7 @@ What it enforces: an answer is kept only for the question it was typed on. The a
 
 - **Whole unit suite on this tree, mine:** 24,706 platform tests, 0 fail, 2 skipped by main's own files and not by this patch; 2,165 tool tests, 0 fail.
 - **In a browser,** 1366 by 768, the real App with a made-up school, every outside request blocked: the lane's case K, 12 of 12, and the rest of that file. By ways of my own, each at once and after a pause: Next, back and Next again, the Warm-Up, the browser's Back, Log Out, and the close. Each kept the answer for its own question and no other. Opened from the student's Home, as a student does.
-- **My breaks:** the place, the assignment or the version taken from anywhere but the answer turns its tests red. Three breaks stay green in the unit tests I ran against them: the class and period left out of the close, the same left out of the record, and the wait for a generated question's own numbers. I read all three lines; they are right. A check on them would be welcome and is no condition.
+- **My breaks:** the place, the assignment or the version taken from anywhere but the answer turns its tests red. Three breaks stay green in the unit tests I ran against them. I read those lines; they are right. A check on them would be welcome and is no condition.
 - **First load by content, names held still:** student Home and teacher Home 22 bytes less, sign-in 0.
 - **No visible change and no word changed.** Classic view and new view use the same lines.
 - **Not run by me:** the lane's other browser jobs, the emulator jobs, and the way to the Exit Ticket, which was locked in my made-up lesson.
