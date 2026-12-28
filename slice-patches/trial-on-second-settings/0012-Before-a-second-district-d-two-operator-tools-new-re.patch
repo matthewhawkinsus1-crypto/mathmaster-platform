@@ -1,0 +1,151 @@
+From 0851755ed389fe74c8c4ed4ce3dabefa8f7cfa6c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:40:42 +0000
+Subject: [PATCH 12/13] Before a second district, d: two operator tools' new
+ records carry a district
+
+The question-repair restore's audit entry carries its lesson's district, and an
+incident the integrity-note migration creates carries its student's roster
+row's district. A lesson or a row that names none gives none, as before.
+Neither tool changes anything else it writes.
+
+Note: docs/plans/switch-ledger/notes/before-a-second-district.md
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../notes/before-a-second-district.md            | 14 ++++++++++++++
+ scripts/lib/questionRepairRestore.mjs            |  4 ++++
+ scripts/migrate-integrity-override-notes.mjs     |  7 +++++--
+ .../integration/integrityNoteMigration.test.mjs  | 16 ++++++++++++++++
+ .../repairCollapsedQuestions.test.mjs            |  5 ++++-
+ 5 files changed, 43 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/before-a-second-district.md b/docs/plans/switch-ledger/notes/before-a-second-district.md
+index ce8e51d2c..4f56d4df9 100644
+--- a/docs/plans/switch-ledger/notes/before-a-second-district.md
++++ b/docs/plans/switch-ledger/notes/before-a-second-district.md
+@@ -37,3 +37,17 @@ districts cannot be read just then, the event fails and is tried again. With bot
+ 
+ Test: `tests/platform/lessonRules.test.mjs`, one case (one known district; the other side naming another; a second
+ district known; the districts unreadable).
++
++## d. Two operator tools whose new records carried no district
++
++- `scripts/restore-question-repair-copies.mjs` (`scripts/lib/questionRepairRestore.mjs`): a run is one lesson's,
++  and its one `adminAuditLog` entry now carries that lesson's district; a lesson that names none gives it none.
++- `scripts/migrate-integrity-override-notes.mjs`: an incident it creates (`studentSupportEvents`) carries its
++  student's district, the roster row's own; a row that names none gives it none. The row's district is read with
++  the fields the tool already reads.
++
++Neither changes what either tool does to a grade. Not changed, and with the integrator as a question: the migration's
++own run entry in `adminAuditLog`, which is one entry for a run over the whole project and so has no one district.
++
++Tests: `tests/integration/repairCollapsedQuestions.test.mjs` (the entry's district is the lesson's) and
++`tests/integration/integrityNoteMigration.test.mjs` (a row that names a district, and one that names none).
+diff --git a/scripts/lib/questionRepairRestore.mjs b/scripts/lib/questionRepairRestore.mjs
+index aa625fac1..110c0a05b 100644
+--- a/scripts/lib/questionRepairRestore.mjs
++++ b/scripts/lib/questionRepairRestore.mjs
+@@ -21,6 +21,7 @@
+  * (assignmentVersionEvents/{event}: copiesKept), every student's record is asked for a copy of this event, and the
+  * count says how many were reached that way and how many were not reached at all.
+  */
++import { DISTRICT_FIELD, storedDistrictOf } from '../../functions/shared/districtTenancy.mjs';
+ import { storedLessonQuestions } from '../../functions/shared/collapsedQuestionRepair.mjs';
+ import { mergeTracker, isSplitSummary, trackerForStorage, RESPONSE_DETAIL_COLLECTION } from '../../functions/shared/gradeEntryStorage.mjs';
+ 
+@@ -255,7 +256,10 @@ export const restoreRepairCopies = async ({
+     }
+   }
+   report.execution = execution;
++  // The run is one lesson's, so its entry is that lesson's district's; a lesson that names none gives it none.
++  const lessonDistrict = storedDistrictOf(lesson);
+   await db.collection('adminAuditLog').add({
++    ...(lessonDistrict === undefined ? {} : { [DISTRICT_FIELD]: lessonDistrict }),
+     action: RUN_AUDIT_ACTION,
+     actorEmail: null,
+     operator: String(operator),
+diff --git a/scripts/migrate-integrity-override-notes.mjs b/scripts/migrate-integrity-override-notes.mjs
+index 2ea841b3e..4a6d9f4c7 100644
+--- a/scripts/migrate-integrity-override-notes.mjs
++++ b/scripts/migrate-integrity-override-notes.mjs
+@@ -37,6 +37,7 @@ import { createRequire } from 'node:module';
+ import readline from 'node:readline/promises';
+ import { fileURLToPath } from 'node:url';
+ import { currentTeacherList } from '../functions/shared/authorizationContext.mjs';
++import { DISTRICT_FIELD, storedDistrictOf } from '../functions/shared/districtTenancy.mjs';
+ import {
+   INTEGRITY_INCIDENT_COLLECTION,
+   INTEGRITY_OVERRIDE_TEACHER_ONLY_FIELDS,
+@@ -240,9 +241,10 @@ export const runIntegrityOverrideNoteMigration = async ({
+     const gradeRef = db.collection(GRADES_COLLECTION).doc(studentId);
+     // eslint-disable-next-line no-await-in-loop
+     const outcome = await db.runTransaction(async (transaction) => {
+-      const [fresh] = await transaction.getAll(gradeRef, { fieldMask: [...READ_FIELDS] });
++      const [fresh] = await transaction.getAll(gradeRef, { fieldMask: [...READ_FIELDS, DISTRICT_FIELD] });
+       if (!fresh.exists) return 'missing';
+       const gradeData = fresh.data() || {};
++      const rowDistrict = storedDistrictOf(gradeData);
+       const plan = await planStudent({
+         db, read: (refs) => transaction.getAll(...refs), studentId, gradeData, nowIso,
+       });
+@@ -255,7 +257,8 @@ export const runIntegrityOverrideNoteMigration = async ({
+       // Teacher-only copy first, in the same transaction as the strip.
+       plan.incidentWrites.forEach((write) => {
+         const ref = db.collection(INTEGRITY_INCIDENT_COLLECTION).doc(write.incidentId);
+-        if (write.op === 'create') transaction.create(ref, write.data);
++        // A new incident is its student's district's: the roster row's own, when it names one.
++        if (write.op === 'create') transaction.create(ref, rowDistrict === undefined ? write.data : { ...write.data, [DISTRICT_FIELD]: rowDistrict });
+         else transaction.set(ref, write.data, { merge: true });
+       });
+       const updates = plan.assignments.flatMap(({ assignmentId, nextOverrides }) => [
+diff --git a/tests/integration/integrityNoteMigration.test.mjs b/tests/integration/integrityNoteMigration.test.mjs
+index d37ca7ba9..fc59b2c86 100644
+--- a/tests/integration/integrityNoteMigration.test.mjs
++++ b/tests/integration/integrityNoteMigration.test.mjs
+@@ -56,3 +56,19 @@ test('a section zero\'s saved correction survives the migration verbatim and nev
+   const reasons = report.ids.unresolved.filter((entry) => entry.studentId === studentId).map((entry) => entry.reason).sort();
+   assert.deepEqual(reasons, ['not-an-integrity-override', 'saved-previous-override']);
+ });
++
++test('an incident the migration creates carries its student\'s district when the roster row names one, and none when it names none', async () => {
++  const { migratedIncidentId } = await import(path.join(repo, 'functions/shared/integrityOverridePrivacy.mjs'));
++  const zero = { active: true, score: 0, reasonCode: 'academicDishonesty', reason: 'Unauthorized assistance / cheating', note: 'A NOTE', source: 'teacher-assignment-zero', participantRole: 'received', actor: ACTOR, at: NOW };
++  const rows = { 'inm-district-named': { district: 'district-of-the-row' }, 'inm-district-none': {} };
++  for (const [studentId, label] of Object.entries(rows)) {
++    await db.collection('grades').doc(studentId).set({ ...label, classId: 'inm-class', assignedTeacherEmail: 'teacher@example.test', teacherGradeOverridesByAssignment: { A9: { __assignment: zero } } });
++  }
++  await runIntegrityOverrideNoteMigration({ db, FieldPath, mode: 'execute', actor: 'ops@example.test', now: () => NOW });
++  const created = async (studentId) => (await db.collection('studentSupportEvents').doc(migratedIncidentId({ studentId, assignmentId: 'A9', groupKey: 'assignment' })).get()).data();
++  const [named, none] = [await created('inm-district-named'), await created('inm-district-none')];
++  assert.equal(named.kind, 'academicIntegrityIncident');
++  assert.equal(named.district, 'district-of-the-row');
++  assert.equal(none.kind, 'academicIntegrityIncident');
++  assert.equal('district' in none, false);
++});
+diff --git a/tests/integration/repairCollapsedQuestions.test.mjs b/tests/integration/repairCollapsedQuestions.test.mjs
+index 3eb4c4c35..9aa7e1832 100644
+--- a/tests/integration/repairCollapsedQuestions.test.mjs
++++ b/tests/integration/repairCollapsedQuestions.test.mjs
+@@ -343,7 +343,7 @@ const auditEntries = async (world) => (await db.collection('adminAuditLog').wher
+   .map((doc) => doc.data()).filter((entry) => entry.details?.assignmentId === world.lessonId);
+ 
+ test('the way back: a dry run writes nothing; told to write, each untouched student has their records back, and a student who has worked since is left alone', async () => {
+-  const world = await seed('restore');
++  const world = await seed('restore', { lesson: { district: resolveDistrictProfile().id } });
+   const original = await stored(world);
+   const { eventId } = await call(teacherRequest(data(world), T1));
+   const repaired = await stored(world);
+@@ -391,6 +391,9 @@ test('the way back: a dry run writes nothing; told to write, each untouched stud
+   const audit = await auditEntries(world);
+   assert.equal(audit.length, 1);
+   assert.equal(audit[0].operator, 'Test Operator');
++  // The entry is the lesson's district's.
++  assert.ok(after.lesson.district, 'the lesson names its district');
++  assert.equal(audit[0].district, after.lesson.district);
+   assert.deepEqual(audit[0].details.execution, { restored: 1, changedSincePlan: 0, failed: 0, ...RAN_THROUGH });
+   assert.doesNotMatch(JSON.stringify(audit[0]), /cqr-restore-s-/);
+ 
+-- 
+2.43.0
+

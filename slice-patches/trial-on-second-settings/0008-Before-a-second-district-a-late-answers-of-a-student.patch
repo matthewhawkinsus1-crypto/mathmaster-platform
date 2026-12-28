@@ -1,0 +1,248 @@
+From 80278a08efec3e058de905c1a394443aa01c0867 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:34:06 +0000
+Subject: [PATCH 08/13] Before a second district, a: late answers of a student
+ in no class go by district
+
+For a student in no class, whom no class ties to the administrator,
+reviewLateAnswers compares the receipt and the student's roster row with the
+request's district: one that names another district is not listed, and a
+decision on it is answered as an answer not in the list, with nothing written.
+A record naming no district, or the request's own, is served as before, so
+nothing changes while one district is known. No switch is turned.
+
+Note: docs/plans/switch-ledger/notes/before-a-second-district.md
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../functions/gradingFunctions.js.json        |  6 +++++
+ .../functions/lib/lateAnswerClasses.js.json   |  2 ++
+ .../notes/before-a-second-district.md         | 18 +++++++++++++
+ functions/gradingFunctions.js                 | 19 +++++++++++---
+ functions/lib/lateAnswerClasses.js            | 20 ++++++++++++++-
+ .../callableBoundaries/lateArrivals.test.mjs  | 25 ++++++++++++++++++-
+ 6 files changed, 85 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/before-a-second-district.md
+
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 1592ac2f8..686b43b6c 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -2,6 +2,7 @@
+ {"key":"0270905d230b990b","at":"+603,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"0271170d5af7a975","at":"+1782,3","box":"a","what":"Q205: a held Recovery given a replacement question is marked, so its saved answers are turned in (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
+ {"key":"0b0c13297ab105f7","at":"+710,31","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a date moved either way wakes its rows, those given up on included; only when to look moves (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"0eb7cd58e92e2354","at":"+4034,2","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
+ {"key":"0ecdac16e94ca871","at":"+1642","box":"c","what":"loads the turn-in module beside the others; reads and writes nothing itself"},
+ {"key":"107de673a18239f6","at":"+1505,2","box":"c","what":"the row this Recovery is found by, named once"},
+ {"key":"107de673a18239f6#2","at":"+1671,2","box":"c","what":"the row this Recovery is found by, named once"},
+@@ -42,6 +43,7 @@
+ {"key":"670365ac5f6401ea","at":"+593,7","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
+ {"key":"69783cc783275c0c","at":"+1797,3","box":"a","what":"Q205: the replacement question puts the row back to waiting (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
++{"key":"6ca0461bdc4895c9","at":"+4028","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
+ {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
+ {"key":"70e0cea3e1db079c","at":"+11","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"79f5a877d79d0efd","at":"+923,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -50,6 +52,7 @@
+ {"key":"802627a7e01599dd","at":"+1297","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"81623983d5cee8ca","at":"+3681,11","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"8559b64ec0c2f9a8","at":"+742,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the assignment trigger calls it, and an error there stops nothing else (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"877eda9a037a9154","at":"+3978,5","box":"c","what":"Before a second district, a: the comment says how a student in no class is compared with the request's district"},
+ {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"8c2de76525c1b045","at":"+7","box":"c","what":"imports Timestamp for the read as of the close"},
+@@ -63,6 +66,7 @@
+ {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"a0380e6916c5ed8b","at":"+2263,12","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too; off, one place as before"},
+ {"key":"a05e6c3b496348d3","at":"+3633","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"a0702dd8f8656186","at":"+4032","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
+ {"key":"a4ba52d54f5724a4","at":"+3665,5","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"a60d1afc28a4e951","at":"+3895","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"a6429c0866be3225","at":"+3644,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -77,6 +81,7 @@
+ {"key":"bc2d252cd10ae29e","at":"+829,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"bc4de47d4c740a53","at":"+781,3","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"c2878b61d2c24ff1","at":"+3627,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"c376b5e24882ec9a","at":"+4015,4","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
+ {"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
+ {"key":"c8311366db7a514d","at":"+1335,3","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the submission writer asks where the record goes; off, evidenceEvents as before"},
+ {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+@@ -87,6 +92,7 @@
+ {"key":"d65979a1d53a068f","at":"+835","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"d95a4e0b3ade0c7f","at":"+833","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"d9d9f4d080552b77","at":"+3887","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
++{"key":"d9fb2a9881d817c2","at":"+4065,3","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
+ {"key":"db62b4a5e83c742e","at":"+1677","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
+ {"key":"e27952fd8c0bde49","at":"+1646","box":"c","what":"loads the turn-in module"},
+ {"key":"e33268791bbd68be","at":"+1578,4","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: Start writes the row the minute job finds it by (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/functions/lib/lateAnswerClasses.js.json b/docs/plans/switch-ledger/functions/lib/lateAnswerClasses.js.json
+index c37faccfc..903a04c94 100644
+--- a/docs/plans/switch-ledger/functions/lib/lateAnswerClasses.js.json
++++ b/docs/plans/switch-ledger/functions/lib/lateAnswerClasses.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"74efcc8006254266","at":"+101","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
++{"key":"99aaa2988ccba296","at":"+76,18","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
+ {"key":"c0147ce41372c86a","at":"+1,83 (added)","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/before-a-second-district.md b/docs/plans/switch-ledger/notes/before-a-second-district.md
+new file mode 100644
+index 000000000..bf638a958
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/before-a-second-district.md
+@@ -0,0 +1,18 @@
++# Before a second district
++
++A small set on top of release R7, each its own commit. None changes what the one known district sees or can do:
++each compares a record's district with the request's, and a record that names no district, or the request's own,
++is served as before. They matter from the day a second district's record is made active. No switch is turned.
++The go-ahead for each is the owner's, asked through the integrator; none is given yet.
++
++## a. Late answers of a student in no class (`reviewLateAnswers`)
++
++A waiting late answer is listed and decided by the teacher of the class its student is in now; for a student in no
++class, by the administrator. A class ties its students to its teacher's district. No class ties a student in no
++class to the administrator, so there the receipt and the student's roster row are each compared with the request's
++district (`functions/lib/lateAnswerClasses.js` `ofAnotherDistrict`, asking the request wrapper's own
++`recordOfAnotherDistrict`): one that names another district is not listed, and a decision on it is answered as an
++answer that is not in the list, with nothing written. The list reads one more field of each receipt (its district).
++
++Tests: `tests/integration/callableBoundaries/lateArrivals.test.mjs`, two cases (the name on the roster row; the name
++on the receipt), each ending with the label put back and the administrator deciding as before.
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 5453c0ca4..06d54b0e6 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -3988,6 +3988,11 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
+  * them, so attempts, credit and a newer answer are judged as for any
+  * submission, by the class the answer was held in; not counting writes only
+  * the receipt, which keeps the answer.
++ *
++ * A student in no class is tied to the administrator by no class, so there the
++ * receipt and the student's roster row are each compared with the request's
++ * district (lib/lateAnswerClasses.js ofAnotherDistrict): one that names another
++ * district is not listed, and is answered as an answer not in the list.
+  */
+ const LATE_ANSWERS_LIST_LIMIT = 2000;
+ const LATE_ANSWERS_DECIDE_LIMIT = 100;
+@@ -4021,7 +4026,10 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
+     await requireClassTeacher(request, id);
+   }
+   const db = getFirestore();
+-  const { assignmentTitles, classesNow, waitingReceipts } = require("./lib/lateAnswerClasses");
++  const { assignmentTitles, classesNow, ofAnotherDistrict, waitingReceipts } = require("./lib/lateAnswerClasses");
++  const { recordOfAnotherDistrict } = require("./lib/districtSignIn");
++  const { DISTRICT_FIELD } = await import("./shared/districtTenancy.mjs");
++  const anotherDistricts = (receipts) => ofAnotherDistrict(db, receipts, { isAnother: recordOfAnotherDistrict, districtField: DISTRICT_FIELD });
+   const dispositions = await submissionDisposition();
+   const lateArrivals = await import("./shared/lateArrivals.mjs");
+   const HELD = dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER;
+@@ -4031,12 +4039,14 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
+     const { waiting, truncated } = await waitingReceipts(
+       // Only what a row needs: the answer each receipt keeps can be large, and stays unread.
+       db.collection(SUBMISSION_RECEIPT_COLLECTION).where("disposition", "==", HELD)
+-        .select("classId", "studentId", "assignmentId", "questionIndex", "issuedAt", "capturedAt", "closedAt"),
++        .select("classId", "studentId", "assignmentId", "questionIndex", "issuedAt", "capturedAt", "closedAt", DISTRICT_FIELD),
+       { classIds, studentIds: named.slice(0, LATE_ANSWERS_STUDENT_LIMIT) },
+     );
+     const classOf = await classesNow(db, waiting.map((entry) => entry.data().studentId), { known: classIds });
+-    const rows = waiting.map((entry) => ({ receiptId: entry.id, data: entry.data(), now: classOf.get(entry.data().studentId)?.classId }))
++    const here = waiting.map((entry) => ({ receiptId: entry.id, data: entry.data(), now: classOf.get(entry.data().studentId)?.classId }))
+       .filter(({ now }) => (now === null ? noClass : classIds.includes(now)));
++    const elsewhere = await anotherDistricts(here.filter(({ now }) => now === null).map(({ receiptId, data }) => ({ id: receiptId, data })));
++    const rows = here.filter(({ receiptId }) => !elsewhere.has(receiptId));
+     const titles = await assignmentTitles(db, rows.filter(({ data, now }) => (data.classId || null) !== now).map(({ data }) => data.assignmentId));
+     return {
+       truncated: truncated || named.length > LATE_ANSWERS_STUDENT_LIMIT || rows.length > LATE_ANSWERS_LIST_LIMIT,
+@@ -4066,6 +4076,9 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
+     throw new HttpsError("not-found", "An answer in this list is not from this class. Load the list again.");
+   }
+   if (!mine.every(isHere)) throw new HttpsError("permission-denied", "A student in this list is no longer in this class.");
++  if (!classId && (await anotherDistricts(mine.map((entry) => ({ id: entry.id, data: entry.data() })))).size) {
++    throw new HttpsError("not-found", "An answer in this list is not from this class. Load the list again.");
++  }
+ 
+   const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
+   const teacherReview = { classId, count, reviewedByEmail: email };
+diff --git a/functions/lib/lateAnswerClasses.js b/functions/lib/lateAnswerClasses.js
+index 6e0937858..93942b5f9 100644
+--- a/functions/lib/lateAnswerClasses.js
++++ b/functions/lib/lateAnswerClasses.js
+@@ -73,6 +73,24 @@ async function waitingReceipts(query, { classIds, studentIds, pageSize = 300, ma
+   return { waiting: [...found.values()], truncated: finished.includes(false) };
+ }
+ 
++/**
++ * The ids, among `receipts` (`{ id, data }`), of those that are another district's than the request's: the receipt
++ * itself, or its student's roster row, names a district that is not the request's (`isAnother`, the request
++ * wrapper's own recordOfAnotherDistrict; a record naming none is not another's). For the students in no class,
++ * whom no class ties to the caller. `districtField` is read from each roster row, and nothing else.
++ */
++async function ofAnotherDistrict(db, receipts, { isAnother, districtField }) {
++  const ids = unique(receipts.map((receipt) => receipt.data?.studentId));
++  const rows = await getAll(db, ids.map((id) => db.collection("grades").doc(id)), [districtField]);
++  const rowOf = new Map(ids.map((id, index) => [id, rows[index].exists ? rows[index].data() : null]));
++  const elsewhere = new Set();
++  for (const receipt of receipts) {
++    // eslint-disable-next-line no-await-in-loop
++    if (await isAnother(receipt.data) || await isAnother(rowOf.get(validId(receipt.data?.studentId)) || null)) elsewhere.add(receipt.id);
++  }
++  return elsewhere;
++}
++
+ /** Map of assignment id to its title, for rows whose page may not have the assignment. */
+ async function assignmentTitles(db, assignmentIds) {
+   const ids = unique(assignmentIds);
+@@ -80,4 +98,4 @@ async function assignmentTitles(db, assignmentIds) {
+   return new Map(rows.map((row, index) => [ids[index], (row.exists && String(row.data()?.title || "").trim()) || null]));
+ }
+ 
+-module.exports = { assignmentTitles, classesNow, waitingReceipts };
++module.exports = { assignmentTitles, classesNow, ofAnotherDistrict, waitingReceipts };
+diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
+index ccdd5e8ac..a1a669fb8 100644
+--- a/tests/integration/callableBoundaries/lateArrivals.test.mjs
++++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
+@@ -31,7 +31,7 @@ const CLOSED = 'late-arrivals-closed';
+ const JUST_CLOSED = 'late-arrivals-just-closed';
+ const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'again', 'elsewhere', 'moretime', 'extended', 'quick', 'moved', 'opens',
+   'newteacher', 'sameteacher', 'noclass', 'back', 'later', 'latercounted', 'pass', 'newpass', 'lostclass', 'noteacher', 'plainlist',
+-  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice', 'later31', 'empty'];
++  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice', 'later31', 'empty', 'elsewhere1', 'elsewhere2'];
+ const idOf = (name) => `late-arrivals-${name}`;
+ const people = {};
+ const RIGHT = { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] };
+@@ -309,6 +309,29 @@ test('the administrator decides for a student in no class, and no teacher does',
+   await decideIn('teacher', CLASS_ID, inClass, false);
+ });
+ 
++// No class ties a student in no class to the administrator, so the receipt and the roster row are each compared with
++// the request's district. With the label taken off again, or the request's own, the administrator decides as before.
++for (const [name, where] of [['elsewhere1', 'the roster row'], ['elsewhere2', 'the receipt']]) test(`a student in no class with another district's name on ${where} is not the administrator's to list or decide`, async () => {
++  const rows = await holdOne(name);
++  await move(name, null);
++  const labelled = where === 'the roster row' ? db.collection('grades').doc(idOf(name)) : db.collection('studentSubmissionReceipts').doc(rows[0].receiptId);
++  const own = (await labelled.get()).data()[DISTRICT_FIELD];
++  assert.deepEqual((await listed('administrator', name, [], { noClass: true })).map((row) => row.receiptId), [rows[0].receiptId], 'as labelled by the server: listed');
++
++  await labelled.update({ [DISTRICT_FIELD]: 'another-district-entirely' });
++  const was = await projectSnapshot();
++  // A named student whose row names another district is refused by the request wrapper itself, before the handler.
++  if (where === 'the roster row') await refused(listed('administrator', name, [], { noClass: true }), 'permission-denied');
++  else assert.deepEqual(await listed('administrator', name, [], { noClass: true }), [], 'not listed');
++  await refused(decideIn('administrator', null, rows, false), 'not-found');
++  await refused(decideIn('administrator', null, rows, true), 'not-found');
++  assert.deepEqual(changesBetween(was, await projectSnapshot()), { added: [], removed: [], changed: [] }, 'and nothing was written');
++  assert.equal((await receiptOf(rows[0])).disposition, 'held-for-teacher', 'the answer still waits');
++
++  await labelled.update({ [DISTRICT_FIELD]: own ?? resolveDistrictProfile().id });
++  assert.deepEqual(await decideIn('administrator', null, rows, false), ['permanently-invalid'], 'its own district again: decided as before');
++});
++
+ test('a class that no longer exists, or that has no teacher, is no class', async () => {
+   await db.collection('classes').doc('late-arrivals-no-teacher').set({ name: 'No teacher', period: 'Period 3', teacherOfRecord: '', status: 'active' });
+   for (const [name, classId] of [['lostclass', 'late-arrivals-gone'], ['noteacher', 'late-arrivals-no-teacher']]) {
+-- 
+2.43.0
+
