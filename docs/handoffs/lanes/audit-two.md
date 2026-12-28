@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `37c44e455586`:** Chromebook-day lane, row 47, HELD-OWN-NUMBERS-KEEP-THE-ANSWER, words only `f4f4d0c823c2…`, tree `d765bdf01837` | **CONFIRMED: TAKE.** Replaces `b398cd51a4dc` |
 | **On main `e621c17f0d0d`:** chance failures, D9, work-view-matrix-waits-for-the-balanced-step `c536611db0bd…`, tree `5fc39a6a7bf8`; on the fourth set `a787495c6392`; tests only | **TAKE** |
 | **Straight after the eleven in that order** (tree `34256a3192b9`)**:** row 257, QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT-AND-THE-ELEVEN `b8a860cf82e9…`, tree `cf162b9750a1`, branch `claude/lane-secure-test-squeeze` | **CONFIRMED: TAKE**, once the owner says yes. Replaces `2717bcda917d`; line numbers in its records and nothing else. Ledger 0 from main `e621c17f0d0d` in one step |
 | **In the last order, main `e621c17f0d0d`: row 47, the fourth set, the eleven, row 30, row 60** (tree `41c9f09ae224`)**:** solver lane, SOLVER-SUPPORT-0 `ff7b7a35599a…`, 3B `896fde63afac…`, 5C `848a0dd598ae…`, head `732336c51c`; the fourteen end at `4abd8cddfc8c`, in one step `5452de362c1c` | **CONFIRMED,** all three. Every tree of the order is mine and the lane's. No added or removed line of code, test, note or record differs from the last cuts; in 0 and 3B and 5C only the lines around them moved. Main's new row and tests stand whole beside slice 0's. Ledger 0 at each step and in one step from that base; 319 of their own tests and 962 that read the district files, 0 fail |
@@ -356,6 +357,18 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 28 December, 22:50 UTC: HELD-OWN-NUMBERS-KEEP-THE-ANSWER, row 47, words only (Chromebook-day lane)
+
+**COVERS** branch `claude/lane-review-student-chromebook-day` at `e30bab0eb7`; patch sha256 `f4f4d0c823c2c4abcfb679fa9229acc32bb0cab87723a612eed133217782f922`; base main `37c44e455586`. My tree, applied from scratch, is `d765bdf01837`, the lane's. The cut I confirmed before, `b398cd51a4dc`, gives `988a5217835c` on the same main. Ledger 0.
+
+**VERDICT: CONFIRMED. TAKE.** It replaces `b398cd51a4dc`.
+
+1. **No running line of app code differs.** I read the whole difference between the two trees. In `src/QuestionEngine.jsx` only two comments move.
+2. **No check is gone or loosened.** 21 checks run in both. Conditions, waits and the values asked for are the same; names, two local variables and one word of the page's address are not. I ran the script once each way, every outside request blocked: 21 of 21 with the patch, and red on main alone.
+3. **The words say the rule and no more:** a question built again unchanged keeps the answer typed into it and what is open; a new problem, or a question the teacher has changed, starts clean.
+
+**Not run by me:** the lane's whole build, its mutations on this cut, and the near tests beyond the ledger's.
 
 ## 28 December, 05:50 UTC: D9, the Work View matrix waits for the balanced step (chance failures)
 
