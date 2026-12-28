@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Design: closing MathMaster for maintenance, `40540bbb887f` (no code) | **TAKE** as the basis to build the hold | Eight points for the design before code; two owner questions to reword, one to add. |
 | District: readiness line 6, an account with no label and no record, `193d1ffe5967` on `3e95be0f4b3d` (tree `8fe81678a998`) | **TAKE** | Nothing owed. For before the rules' switch goes on; see how to find the accounts it counts. |
 | District: a label settles a student with no teacher or no class, on the rules join, `4fa7e0c1b388` on `2559bd02e2ea` (tree `2301068be7b0`) | **TAKE** the code; one ledger file depends on when it lands | In R2's own pull request: as it is. After R2 is on main: six ledger entries back, two out. |
 | District: a label settles a student with no teacher or no class, remade, `6769bba802f8` on `4e2e566c76c4` (tree `166a728a6301`) | **TAKE** | All that was owed is in. For after R2, and before the demo district's record. |
@@ -1377,6 +1378,38 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## Design: closing MathMaster for maintenance (28 December): TAKE as a basis, with eight points owed
+
+`docs/plans/2026-12-28-maintenance-mode.md` at `40540bbb887f`, read against `main` `87c8d9fbd`. The hold first and the rules later is the right order.
+
+**What holds up**
+
+- All 256 functions a browser calls in the main server package, and all 17 jobs, pass the two wrappers. The coverage test names them.
+- Locking the rules does throw away an offline save. I ran it with controls: reconnecting while locked, the save is refused and gone; with no lock, or reconnecting afterwards, it is saved.
+- The rules have no room. With the closing flag in a record of its own, the six-class lesson is refused. In the record the rules already read, nothing is refused, and the same two requests pass the 850 mark.
+
+**Owed in the design before code**
+
+1. **New sign-ins are not all refused.** A student who has signed in with Google before calls no server function on signing in again (`src/auth/AuthProvider.jsx:131-135`). Only the closed screen stops them. And if the server keeps answering "who am I" for a teacher who reloads, it answers a teacher signing in afresh too, unless it looks at when they signed in.
+2. **The tool must also look back 10 minutes before closing.** Due 21:25, finished 21:24, closed 21:30 to 00:30: the answer arrives at 00:31 and is held for the teacher unless the server already had it saved. Without the closing, arriving at 21:33, it counts.
+3. **Deadlines are each student's own.** Extensions and extra time move them, so the tool has to look at those as well as the lesson's date.
+4. **Reopening at the stated time writes nothing, so open tabs hear nothing.** Tried: 8 seconds after the time, a tab watching the flag had heard only the closing. The screen must time itself, and not by a device clock that may be wrong.
+5. **The 4-hour limit belongs in the check itself.** In the tool only, a date typed in the console could close MathMaster for a year.
+6. **"Proved on" looks only at jobs.** A function called just before closing can run for up to 9 minutes, and each server program may use its old answer for 15 to 30 seconds. Wait for both, and for programs that run on a saved record.
+7. **For step 2, not in the district rules' record.** That flag's turn-back refuses if anything else has changed the record (`scripts/lib/districtRulesFlag.mjs`, `planTurnBack`), so a closing would block it. In a record of its own it breaks the six-class lesson. Step 2 has no home for the flag yet.
+8. **What the two wrappers do not cover, to be named:** the four Path release functions in the second server package (root administrator only); the return from Google's Classroom permission page, which has a third wrapper; the two redirect links; 11 programs that run on a saved record; and everything a page saves directly.
+
+**Reopening with a data job half done is not safe on a page's instruction alone.** The purge, restore and label tools should check the hold themselves before each batch and stop when too little time is left. Going back to a release from before the hold also opens MathMaster at once.
+
+**The owner's questions**
+
+- **2** is really two: for a release, reopen on time; for a purge or restore, reopen on time or stay closed until the owner says?
+- **3** puts four things under one override. A running Test should have none until Tests can be paused: its clock runs on and saves are refused.
+- **4** should say that the administrator let in is the owner's own teaching account, so their open tabs keep saving too.
+- **Missing:** on which days and hours may it be closed, and with how much notice? Thirty minutes on a school evening is short for homework.
+
+**Not checked:** the release pages it quotes, the first-load bytes, the live site.
 
 ## District: readiness line 6, an account with no label and no record (27 December): TAKE
 
