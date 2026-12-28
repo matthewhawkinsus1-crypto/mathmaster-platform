@@ -600,9 +600,11 @@ const typeIntoMathField = async (page, selector, value) => {
  * 2026, when closing had changed nothing. Left open, the same board reached the same equation by itself.
  *
  * So the edit is finished when the equation the board states has moved on from the one before the edit and the
- * step's own box is gone. If that never comes, the wait ends and the rules below judge what is on the screen, as
- * they always did: a step that is never committed still fails "changed nothing the student can see".
+ * step's own box is gone. If that never comes the wait ends, and the scene fails by name: "the board never
+ * committed the step" (`uncommittedSteps`, read where the scene's page errors are). The other rules would not say
+ * so: the open simplification box already counts as a change a student can see (audit seven planted it).
  */
+const uncommittedSteps = [];
 const READ_COMMITTED_EQUATION = new Function(`
   const host = document.querySelector('.mathmaster-work-view-host[data-open="true"]') || document;
   const stated = host.querySelector('[data-math-state]');
@@ -669,7 +671,7 @@ const makeEdit = async (page, sceneId) => {
       await keep.click();
       await page.waitForTimeout(350);
     }
-    await stepCommitted(page, equationBefore);
+    if (!(await stepCommitted(page, equationBefore))) uncommittedSteps.push(`the board never committed the step: ${STEP_COMMIT_TIMEOUT_MS / 1000}s after "Keep as written" it still states ${equationBefore}`);
     return 'committed a balanced Add 1 step';
   }
   if (sceneId === 'split-absolute-algebra') {
@@ -1011,6 +1013,15 @@ for (const device of DEVICES) {
     // 5. A real edit, and the Undo that has to follow it.
     const beforeEdit = await page.evaluate(READ_MATH_STATE);
     const edit = await makeEdit(page, scene.id);
+    if (uncommittedSteps.length) {
+      // Nothing further can be measured on a board that is still playing its step: the scene fails here, by name.
+      uncommittedSteps.splice(0).forEach((detail) => problems.push({ rule: 'undo', detail }));
+      await shoot(page, `${tag}__5-step-never-committed`);
+      await page.evaluate(CLOSE_WORK_VIEW);
+      rows.push({ device: device.id, scene: scene.id, opened: true });
+      findings.push({ device: device.id, scene: scene.id, problems });
+      continue;
+    }
     await page.waitForTimeout(350);
     await shoot(page, `${tag}__5-after-edit`);
     const edited = await page.evaluate(READ_MATH_STATE);
@@ -1117,6 +1128,7 @@ for (const device of DEVICES) {
     if (pageErrors.length) {
       problems.push({ rule: 'controls', detail: `page error: ${pageErrors.splice(0).join(' | ')}` });
     }
+    uncommittedSteps.splice(0).forEach((detail) => problems.push({ rule: 'undo', detail }));
 
     rows.push({
       device: device.id,

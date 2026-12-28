@@ -117,7 +117,7 @@ test('the matrix reads a balanced step once the board has committed it, not a co
   const before = edit.indexOf('const equationBefore = await page.evaluate(READ_COMMITTED_EQUATION);');
   const firstPress = edit.indexOf('await chooseAdd.click();');
   const keep = edit.indexOf('await keep.click();');
-  const wait = edit.indexOf('await stepCommitted(page, equationBefore);');
+  const wait = edit.indexOf('if (!(await stepCommitted(page, equationBefore))) uncommittedSteps.push(');
   const done = edit.indexOf("return 'committed a balanced Add 1 step';");
   for (const [name, at] of Object.entries({ before, firstPress, keep, wait, done })) assert.notEqual(at, -1, name);
   assert.ok(before < firstPress, 'the equation before the edit is read before anything is pressed');
@@ -125,6 +125,11 @@ test('the matrix reads a balanced step once the board has committed it, not a co
   // What it checks is unchanged: before and after closing are still read and compared, with nothing between
   // the first reading and the close.
   assert.match(driver, /const keptIn = await page\.evaluate\(READ_MATH_STATE\);\s*await page\.evaluate\(CLOSE_WORK_VIEW\);\s*await page\.waitForTimeout\(350\);\s*await shoot\(page, `\$\{tag\}__7-closed`\);\s*const keptOut = await page\.evaluate\(READ_MATH_STATE\);\s*if \(JSON\.stringify\(keptOut\) !== JSON\.stringify\(keptIn\)\) \{\s*problems\.push\(\{ rule: 'state', detail: 'closing Work View changed the mathematics' \}\);/);
-  // A step that is never committed is still a failure: the edit must have changed something a student can see.
-  assert.match(driver, /\} else if \(JSON\.stringify\(edited\) === JSON\.stringify\(beforeEdit\)\) \{\s*problems\.push\(\{ rule: 'undo', detail: `"\$\{edit\}" changed nothing the student can see` \}\);/);
+  // A step that is never committed fails the scene by name. No other rule says it: the open simplification box
+  // already counts as a change a student can see.
+  assert.match(edit, /if \(!\(await stepCommitted\(page, equationBefore\)\)\) uncommittedSteps\.push\(`the board never committed the step: /);
+  // Straight after the edit, before Undo and the second edit, which a board still playing its step would only crash.
+  assert.match(driver, /const edit = await makeEdit\(page, scene\.id\);\s*if \(uncommittedSteps\.length\) \{\s*uncommittedSteps\.splice\(0\)\.forEach\(\(detail\) => problems\.push\(\{ rule: 'undo', detail \}\)\);[\s\S]*?findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;\s*\}/);
+  // And after the second edit, with the rest of the scene's findings.
+  assert.match(driver, /uncommittedSteps\.splice\(0\)\.forEach\(\(detail\) => problems\.push\(\{ rule: 'undo', detail \}\)\);\s*rows\.push\(\{/);
 });
