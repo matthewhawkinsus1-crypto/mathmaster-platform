@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-28, 01:10 UTC: THE FOURTH SET IS JOINED ON MAIN AFTER PULL REQUEST 1024
+
+`slice-patches/fourth-set-on-main-e621c17f/`, on main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`. **End tree `f8036751259852319ee5890adbb3f68c416dd892`,** ledger 0 in one step. No code clash. No code, test or note line differs; ledger record lines differ in `0039` (two records) and `0052` (one). The folder's README names every file both sides changed.
+
+- **The lead, 01:06 UTC, in full:** "MAIN MOVED: e621c17f0d0d38ef8997d5f501265dc174d9cd1d, tree ed3346ee1ea371a98f559f33bb116258a371afc4 (pull request 1024: the two answer repairs and six of the integrator's pull requests, among them R2, the job records, support records, teacher records with the weekly planner). You go FIRST: rebuild the fourth set (the 82 files) on it, as you did on 7205e19b49f0: join what git joins, cut records only where needed, name every file whose added or removed lines differ. Ledger in one step. Publish in a new folder and send me the end tree and branch commit AT ONCE, before any run: five lanes wait on it. Then: whole unit suite, tests/tools, lint, first load against the new main (the planner moved out of the student's first load, so measure, do not carry over). Emulator suites and browser jobs on my word after that. Tell audit one what moved."
+- **Not run on this tree yet:** everything.
+
 ## 2026-12-27, 02:05 UTC: THE FOURTH SET HAS PASSED ALL ITS RUNS ON MAIN AFTER R1; this lane's own pieces apply on it as they are
 
 **The set, tree `88e52fb3442db37673e00ba451399255ea9bb9a7` on main `7205e19b49f0`.** Main had not moved at 01:39 UTC.
