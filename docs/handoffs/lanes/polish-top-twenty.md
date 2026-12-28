@@ -13,7 +13,7 @@ Waiting for the owner, on bare main `e621c17f0d0d`:
 | 374 | `graded-means-finished.patch`, unchanged | `ed79b8c9c809` | `ac1772f369ba` | exit 0 | 377 of 377 |
 | 471 | `reset-pin-looks-off.patch`, cut again | `e592740dbfb2` | `263db60293a4` | exit 0 | 170 of 170; red with the fix out |
 
-Row 471 (was `6a3e619d6f07`): only the place and line number of its one ledger record moved; code, test and note are the same. With audit three.
+Row 471 (was `6a3e619d6f07`): only the place and line number of its one ledger record moved; code, test and note are the same. Audit three: this cut CONFIRMED, 28 December, 01:32 UTC.
 
 No browser job run on this main. **What follows was measured on the old main:**
 
