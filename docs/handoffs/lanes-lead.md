@@ -122,6 +122,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:05 UTC, 28 December 2026: hourly sweep; R3 is live, nothing moved for the lanes
+
+- Main is still `87c8d9fbd69a`, and by the integrator's page (`6b29cddda`) that commit is now what the live project serves: R3 released, part one, 20:07 UTC. No merge to main until part one is reported done, so no new base is expected this hour.
+- What that means for the two live points raised here: the fault in `b1f0f3d2eb` and the case row 47 closes are both still in what is served, since R3 touches neither. Row 47 stands READY on this exact commit (tree `7cd46d3a7764`).
+- All 35 lanes read: audit two's queue is empty (next look 20:40 UTC, 29 December); the student-polish audit is watching for browser jobs on one patch; the rest have not moved. None failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47 first and alone; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 20:05 UTC, 28 December 2026: hourly sweep, nothing moved for the lanes
 
 - Main is still `87c8d9fbd69a`. The integrator's pages read through `0bffdceb3` (Q661 to Q669: the maintenance mode's design, built on the integrator's side on `claude/lane-maintenance-mode`). No lane of mine builds it. Nothing in it names a row or a base.
