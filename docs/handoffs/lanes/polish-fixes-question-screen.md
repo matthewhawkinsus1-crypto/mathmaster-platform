@@ -13,6 +13,8 @@
 
 - **So this does not show what D5 cures.** Main alone did not go red, and there was nothing to cure. It shows only that the six break nothing in this step.
 - **What differs from the red runs here:** those of 27 December (main alone 2 of 3) were on main `7205e19b49f0` and in this lane's own sealed box, not the shared rig. Which of the two matters, or whether it was chance, is not known.
+- **The lanes lead, 03:28 UTC, in full:** "thank you; that is enough. Do not run it in your own box: the shared rig is the one that counts. I tell the integrator the chance red did not show on this main in nine runs on the shared rig." The nine are five of the chance-failures lane's and four of these.
+- **Nothing is running.** Row 66 is held.
 
 ## 28 Dec, 02:15 UTC: the eleven on the new order is green and audited; my later patches follow it unchanged
 
