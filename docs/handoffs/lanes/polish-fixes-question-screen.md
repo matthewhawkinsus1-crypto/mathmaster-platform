@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 28 Dec, 01:53 UTC: the eleven's whole suite on the new main: one red, and it is the fourth set's
+
+- **Tree `aaafa3b92db7`** (main `e621c17f0d0d`, the fourth set, the eleven): lint exit 0; 2,940 files, 27,356 tests, 27,353 pass, 2 skipped, **1 red:** `gradeExportReasonWords.test.mjs`, "the stored reason has plain words, and is itself still the one the server compares".
+- **Whose it is:** red the same way on the fourth set alone, `f80367512598`. The file is not on main; it comes with the set's `0060`, Set F 10, `GRADE-EXPORT-REASON-WORDS`. None of the eleven's files is near it.
+- **Why:** the check looks for the exact text `reason: 'No finalized canonical grade'` in `gradeTransferModel.js`. The new main writes `reason: noGradeReasonFor({ student }) || 'No finalized canonical grade'`. The value kept when no more exact reason is known is the same, so the words on screen and the server's comparison still agree. The line of the check has fallen behind main's code.
+- **Not changed here:** the file is the fourth set's. Raised with the lanes lead.
+- **No browser job has run on this base.**
+
 ## 28 Dec, 01:10 UTC: on the new main nothing had to be cut; the eleven's whole suite is running
 
 - **The lanes lead, 28 Dec, 01:08 UTC, in full:** "Both your repairs are IN main (e621c17f0d0d, tree ed3346ee1ea3). The fourth set is rejoined on it: end tree f8036751259852319ee5890adbb3f68c416dd892 (branch claude/lane-polish-fixes-assignments-library at 762f0d3f25de, folder slice-patches/fourth-set-on-main-e621c17f/). YOUR TURN, step 4: put the eleven (116dc19acbfa) on that tree, no repairs by hand any more. Cut records only if needed; ledger in one step; send me the end tree AT ONCE (the student screens lane waits on it), then the whole unit suite once and what moved to audit two. Rows 70 and 71 after, apply and ledger only. No browser jobs."
