@@ -11,7 +11,7 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 | NO-COUNTDOWN-IS-KEPT | `on-main-f92c/`, `2f2c7038df15` | `ac315f395798` | `9841d8d97af6` | N59, no yes yet; unchanged |
 | BREAK-IT-DOWN-IN-SIGHT | `on-main-f92c/`, `b57b802769e2` | `9831bf989a40` | `95f466db763e` | N58, no yes yet; unchanged |
 
-All four together: main `ab935d009c39`, after the fourth set `2647438f5bb5`. Ledger 0 on every one, in one step from main too. The near platform tests are running on `ab935d009c39`. No browser job and no whole suite, by the lanes lead's word.
+All four together: main `ab935d009c39`, after the fourth set `2647438f5bb5`. Ledger 0 on every one, in one step from main too. The audit: its words stand. Their own and the near platform tests on `ab935d009c39`: 5,816 tests, 5,816 pass, 0 fail, 0 skipped. No browser job and no whole suite, by the lanes lead's word.
 
 ## 2026-12-26, 23:02 UTC: all four apply unchanged on main `7205e19b49f0`
 
