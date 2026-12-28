@@ -42,6 +42,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
 
+
+## 2026-12-28 UTC: re-based on the fourth set on main e621c17f0d0d
+
+Base: main `e621c17f0d0d`, then the fourth set's 82 files, end tree `f8036751259852319ee5890adbb3f68c416dd892` (rebuilt here, the same). Files 1 to 4 are unchanged. File 5 is cut again.
+
+| | Row | sha256 | New tree, in order | Ledger, one step from main |
+|---|---|---|---|---|
+| 1 | 437 | `e3b380449bdf` | `d5775fc802efd401f0e5f2e89e54e48a85a92b29` | not run alone |
+| 2 | 417 | `fe3984b095ae` | `de4b2b2c171303273f351a09407a472ca998bf66` | not run alone |
+| 3 | O44 | `92e732f06b3f` | `b58def8e4f19058ff9253ed147649fd86b8c13bc` | 0 |
+| 4 | 156, owner-gated | `fdff737600b1` | `bdcc765118ee4c7d338d1f023701672d61b8068e` | 0 |
+| 5 | 26, owner-gated | `c352c28d341e4d337be1d9556dcc5d90489c44fae161802f494e1588b6d1c579` | `64cbeb1ce0032852d76e3b18c5fb4c9694519e00` | 0 |
+| 5b | 26, once 1 to 4 are on main | `a2288a5e2cf35f607652ee5fe6e30bb02d84fd4ed24bb18a5294ceac6a0f8749` | `52fc8306e3799b04820a3632ac7785c553451c29` | 0, measured from 1 to 4 |
+
+- **What moved in 5:** only what stands around it. Main now takes the weekly planner from the teacher kit in `src/app/teacher/useTeacherLearningPaths.js`, beside this row's lines, and has three more records in that file's ledger. No added or removed line of this row differs from the last cut, records and note included. Both forms are in `slice-patches/on-fourth-set-e621c17f/`; the two in `on-fourth-set/` no longer apply.
+- **To measure again when the row is named:** first load. The note's 34 bytes are of the older base it names, and its reason (the planner is in both Homes' first load) may no longer hold for a student.
+- **Tests**, with 1 to 5 on: own and near, 100 files, 905 tests, 905 pass, 0 skipped. No browser job, no whole suite.
+
 ## 2026-12-26 23:02 UTC: all five re-based on the fourth set on the new main
 
 Base: main `7205e19b49f0`, then the fourth set's 82 files, end tree `88e52fb3442db37673e00ba451399255ea9bb9a7` (rebuilt here, the same). **All five files are unchanged**: each applies in order as it is. The merge of 22:26 UTC touched none of the code or test files they change. No callable, trigger, server write or role-wide browser list is added.
