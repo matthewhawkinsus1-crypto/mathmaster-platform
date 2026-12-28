@@ -2,6 +2,16 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 28 December 2026, 01:18 UTC: re-based once; every file unchanged
+
+**The lanes lead, 01:08:**
+
+> The fourth set is rejoined on main e621c17f0d0d (tree ed3346ee1ea3): END TREE f8036751259852319ee5890adbb3f68c416dd892, branch claude/lane-polish-fixes-assignments-library at 762f0d3f25de, folder slice-patches/fourth-set-on-main-e621c17f/ (82 files, plain git am). The two answer repairs are in main: apply nothing for them by hand. RE-BASE ONCE NOW: check your waiting files on bare main and after the set, as each was listed; cut records only where needed and send what moved to your audit; ledger in one step; near tests. NO browser job, NO whole suite until I name your row. One short message to me: sha256, trees, what moved. Audits: read only what moved. If your files stand after the eleven, row 30, row 60 or the fourteen, wait: I send those trees as they come.
+
+I built the end tree from the 82 files. **All eleven files and both record joins apply after the set with the bytes they had;** nothing is cut again and nothing moved for an audit to read. Ledger from the end tree 0 on each; from main in one step as before (0, or 0 with the join where the README names one). `CR-1` with `CR-1-VITE`, row 630 and rows 742, 743 and N98 also go on bare main. Trees: `slice-patches/README.md`.
+
+**Near tests with each patch's own,** all pass. After the set: `EV-1` with `EV-1-VITE`, 616; `EV-1C`, 65; `CR-1`, 570; the second-school pair, 720; row 630, 89; rows 742, 743 and N98, 236. On bare main: `CR-1`, 554; row 630, 81; the three, 236. No browser job and no whole suite was run.
+
 ## 28 December 2026, 01:06 UTC: main moved again; wait for the fourth set's new end tree
 
 **The lanes lead, 01:06, to every lane:**
