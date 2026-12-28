@@ -103,7 +103,7 @@ District R1 (#869) is merged. main is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`
 
 ## Since 09:01 UTC, 27 December: the whole unit suite before READY
 
-Near tests are not enough. Before a row is called READY, its lane or its audit runs the whole unit suite (`npm test`, and `tests/tools`) on the row's own end tree and reports the count. A row listed on near tests alone is read as waiting for that run. Run it once, when the lead names the row or its order of landing is fixed; not on every re-base.
+Near tests are not enough. Before a row is called READY, its lane or its audit runs the whole unit suite (the two commands CI itself uses in `full-platform-suite.yml`: `npm run test:platform` with all files, and the `tests/tools` run; there is no `npm test` script) on the row's own end tree and reports the count. A row listed on near tests alone is read as waiting for that run. Run it once, when the lead names the row or its order of landing is fixed; not on every re-base.
 
 ## Base since 00:45 UTC, 28 December: main `e621c17f0d0d`, tree `ed3346ee1ea3`
 
