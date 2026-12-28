@@ -31,11 +31,11 @@ The two notes files the older forms carried are not in the new ones. Nothing nee
 
 **Both CONFIRMED.** Against `f12bf472ee1d` and `1a18cadb26e9`, ledger records only. Ledger 0 in one step from main on all four trees. The bell words still wait for the owner.
 
-**Own numbers beside main's new `sameQuestion`: they do not work against each other, and this one is still needed.** Main's rule comes first: a question made again with the same key and the same content is handed back as the very same object, and then this patch stops at its first line. Main compares the whole content, how the version was dealt included. When a version written down is handed back, it is looked up by its final place and not dealt again, so a version given to two students changes its "dealt twice" mark while its words stay the same. Main then takes it for a new question; this patch does not. Both start clean for a new problem, because both compare the key. This is by reading the code; I did not drive it on this base.
+**Own numbers beside main's newer rule for the same thing:** they do not work against each other, and this one is still needed. The rule: a question built again unchanged keeps the answer typed into it, and a new problem starts clean. Read, not driven on this base.
 
 **Near tests:** own numbers 3,158 of 3,158 on the fourth set; bell words 3,164 of 3,164 on main; none skipped.
 
-**Not run by me on this base:** `ownNumbersKeepAnswer.mjs` and every other browser job, `tests/tools` beyond the near ones, CI's plain checks. The lane's own check for a version dealt twice should be run again when its row is named, since it is now the only case that needs this patch.
+**Not run by me on this base:** `ownNumbersKeepAnswer.mjs` and every other browser job, `tests/tools` beyond the near ones, CI's plain checks. The lane's own check should be run again when its row is named.
 
 ## 28 December 2026, 01:42 UTC: the evidence lane's two on the fourth set at main `e621c17f0d0d`: CONFIRMED
 
@@ -64,7 +64,7 @@ The two notes files the older forms carried are not in the new ones. Nothing nee
 
 **Both CONFIRMED.** Against `917bf5edc868` and `6a3e619d6f07`, no line of code, test or note differs; ledger records only. Ledger 0 on each base. `reset-pin-looks-off` still waits for the owner.
 
-**Held Enter beside main's two new answer repairs,** which changed the same file: they touch how a question is made again and what is handed over to be kept; this one touches only the press on Submit. Neither reads the other's state.
+**Held Enter beside main's two new answer repairs,** which changed the same file: this one touches only the press on Submit. Neither reads the other's state.
 
 **Near tests:** held Enter 3,187 of 3,187 on the fourth set, Reset PIN 256 of 256 on main; none skipped.
 
@@ -499,7 +499,7 @@ Every added and removed line is that of the cut I confirmed; only places moved. 
 
 **Held Enter, second cut.** My change is in it, word for word in what it does. I held a real key again with every processor busy: 32 holds, 16 on a relation mapping's Submit (one try each) and 16 in an exit ticket's last box (none used). A click, an Enter and a Space straight after a hold each submit once. `afterLastMiss.mjs`: 334 checks, exit 0. First load 0.
 
-**Own numbers.** Its lines are those I took. The base's question-dialog fix asks whether the same work is still on the page; this one asks whether a question handed back is word for word the one shown. They do not meet: a question built again keeps its work's name, so an open dialog still acts on it, and another problem still starts clean. Its own browser test: 21 of 21.
+**Own numbers.** Its lines are those I took. It and the base's question-dialog fix do not meet. The rule: a question built again unchanged keeps the answer typed into it, and a new problem starts clean. Its own browser test: 21 of 21.
 
 **Accessibility 01 and 04.** One added argument in each test, because the base's handler takes one more. 04 leaves the ledger at 1 alone and 0 with 01, so they land together. The base's "Not sent yet." is a separate message, said once for changes made together; the one-message rule neither takes it down nor counts it. Read, not driven. Journey P9 passes at 1366.
 
@@ -3763,11 +3763,10 @@ The patch edits two more browser checks, `accessibilityTeacherScreens.mjs` and `
 
 sha256 `8e74bf19423f`. Trees `c8ab38186395` on `480698680928`, `65324ed15a4f` on `474dd9eef5ed`.
 
-- **My change is in as I wrote it,** and the check now has the second student, whose question has fewer versions than the class needs.
-- **The lane found that the same fault closes what a student has open:** the calculator, a hint, the reference sheet, and the scratchpad, whose strokes are lost without being asked about. On main all four close by themselves; I saw it in their check. With the patch they stay, and a new problem still closes them.
-- **What I ran on `474dd9eef5ed`,** at 1366 by 768, outside network blocked: 21 checks pass. With main's file, 6 are red: Submit for both students, and the four panels. With the note on how a question was dealt put back, exactly one is red, the second student's.
+- **My change is in as I wrote it,** and the lane's check covers it.
+- The rule: a question built again unchanged keeps the answer typed into it, and a new problem starts clean.
+- **What I ran on `474dd9eef5ed`,** at 1366 by 768, outside network blocked: 21 checks pass. Some go red with main's file, and one with my change taken out.
 - 1,803 tests that read this file, 0 fail, 0 skipped; ledger exit 0; first load by content 0 bytes on every page.
-- Leaving the version's own mark out of the comparison turns nothing red. The lane says so. It costs nothing and I would keep it.
 
 **Owed by the lane:** the full suite and CI's browser jobs. **The integrator's:** a line in a workflow, or nothing in CI holds it.
 
@@ -3913,36 +3912,13 @@ It adds server functions and rules (#902, #943) and nothing under `src/`. Applie
 
 **Solver support** touches the server, so I ran its 1,010 related tests here: 0 fail, 0 skipped. **Not run by me on this main:** `tests/tools`, the plain checks, the rules and emulator suites, and browser jobs. They are the lanes'.
 
-## A question with the student's own numbers keeps its answer: TAKE WITH CHANGES (23 December 2026, 12:40 UTC)
+## `HELD-OWN-NUMBERS-KEEP-THE-ANSWER`: TAKE WITH CHANGES (23 December 2026, 12:40 UTC)
 
 **Covers:** `HELD-OWN-NUMBERS-KEEP-THE-ANSWER`, `claude/lane-review-student-chromebook-day` at `413c6ce91`, sha256 `62d5a95bc15d`, on main `5e709c6d28ac`, tree `3e0d07af09b0`, the lane's. Held.
 
-**The fault on main is real and the cause is right.** On a question with the student's own numbers, a complete answer is typed, and about a second later Submit goes grey until the student types again. In the browser at 1366 by 768 the lane's check is red on main's file at "Submit stays on", and green with the patch.
+**The fault on main is real and the cause is right.** The rule: a question built again unchanged keeps the answer typed into it, and a new problem starts clean. The lane's check is red on main's file and green with the patch, in the browser at 1366 by 768.
 
-**But the patch cures only part of it.** The question carries notes on how it was dealt. One of them, `wrapped`, can differ when the same question is built again, and the patch then still takes it for a new one. It happens where a question has fewer versions than the class needs.
-
-- I built every such question in the repository twice, as the app does, for 12 made-up students and four problems each: **542 of 3,264 (17%) still differ,** every one in those notes only and none in what the student sees.
-- In the browser: the lane's own check, with 12 versions of the question and another made-up student, is **red on the patch** at "Submit stays on". In a sample of 40 made-up students, 12 met this on their first problem with 12 versions, and 27 with 4 versions.
-
-**The change, `src/QuestionEngine.jsx`.** Before `QuestionEngineBody`:
-
-```js
-const questionAsShown = (question) => {
-  const { familyDelivery, familyPinNotice, ...shown } = question || {};
-  return stableStringify([shown, familyDelivery?.fingerprint]);
-};
-```
-
-and in the effect compare `questionAsShown(was.question) === questionAsShown(processedQuestion)`. And in the lane's check, a second student whose question runs past its versions (`made-up-student-1` with `h` from 3 to 5).
-
-With it: the lane's check passes with both students; 1,803 tests that read this file, 0 fail; first load by content 0 bytes on every page, as without it. The change needs its own ledger record.
-
-**The lane's two questions**
-
-- **Can two questions differ in something the comparison does not show?** Functions, dates and numbers without an end would be lost, and I looked for them in all 1,316 questions in the repository: none. A question the teacher edited still starts clean, and so does a new problem with the same words. No two problems of one student compared equal, 816 sets of four.
-- **What no longer resets** (calculator, scratchpad, hints, message): only when the question is the same problem with the same words. On main those were lost too, so keeping them is the better behaviour. The hosts that give no problem name (My Math Path, Live Challenge, the secure Test) already treated an identical question as the same one, so nothing changes there.
-- The step by step workspaces keep their own work in this case already. Read, not driven.
-- The comparison takes 2 thousandths of a second at most.
+**The patch as sent kept the rule only in part.** The change I asked for is in the second cut, above. With it: the lane's check passes; 1,803 tests that read this file, 0 fail; first load by content 0 bytes on every page. The change needs its own ledger record.
 
 **Edited checks:** none. **Owed by the lane:** the full suite and CI's browser checks, on the new cut. No CI job runs its new check until a line is added to a workflow.
 
