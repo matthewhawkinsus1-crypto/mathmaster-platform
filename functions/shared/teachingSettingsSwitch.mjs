@@ -40,6 +40,24 @@ export const lessonRulesOn = () => (globalThis.__LESSON_RULES__ ?? LESSON_RULES)
  * IT IS NOT TURNED OFF AGAIN once an answer was marked under it: the server
  * reads late points off the record whatever the switch says (a stored grade
  * does not move), and a build with it off would show those answers in full.
+ *
+ * IT GOES ON TOGETHER WITH LATE_PASS_CHOICES (below), never alone: the settings
+ * page says a Late Pass never costs points, and only that step makes it true of
+ * an answer already marked late (tests/platform/latePassChoices.test.mjs).
  */
 export const LATE_POINTS = false;
 export const latePointsOn = () => (globalThis.__LATE_POINTS__ ?? LATE_POINTS) === true && lessonRulesOn();
+
+/*
+ * LATE_PASS_CHOICES (step 5; Q581 to Q583, 26 December 2026) lets a class
+ * choose what a Late Pass does, for how long, and in which sections
+ * (latePassChoices.mjs). OFF as shipped: whatever a class has stored, a pass
+ * reopens closed Classwork and Practice for 24 hours, and the choices are not
+ * drawn or saved. Full credit on late work also needs LATE_POINTS: with no
+ * points off, there is nothing to give back. The two go on together.
+ *
+ * IT IS NOT TURNED OFF AGAIN while a pass used under a choice is running: the
+ * student's screen would show a section open that the server keeps closed.
+ */
+export const LATE_PASS_CHOICES = false;
+export const latePassChoicesOn = () => (globalThis.__LATE_PASS_CHOICES__ ?? LATE_PASS_CHOICES) === true;

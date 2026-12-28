@@ -53,7 +53,9 @@ import {
 import {
   LATE_PASS_FALLBACK_PERIOD_START,
   LATE_PASS_FINISH,
+  LATE_PASS_INELIGIBLE,
   LATE_PASS_MIN_WINDOW_MS,
+  LATE_PASS_REOPENS,
   LATE_PASS_REWARD_CODE,
   LATE_PASS_TIME_ZONE,
   LATE_PASS_PER_ASSIGNMENT_MAX,
@@ -64,6 +66,23 @@ import {
   latePassTimeWords,
   latePassWindow,
 } from './latePass.mjs';
+import {
+  LATE_PASS_CHOICE_KEYS,
+  LATE_PASS_CLOSED_FOR_GOOD, LATE_PASS_EXCUSED,
+  LATE_PASS_DOES,
+  LATE_PASS_NOTHING_LOST,
+  latePassChoiceAllowed,
+  latePassChoicesFor,
+  latePassFullCreditSentence,
+  latePassGivesFullCredit,
+  latePassOpensRoles,
+  latePassReopens,
+  latePassSectionNames,
+} from './latePassChoices.mjs';
+import { LATE_POINTS_ROLES, onTimeUntil } from './latePoints.mjs';
+import { lessonRulesFor } from './lessonRules.mjs';
+import { returnLatePoints } from './studentAssignmentOverrideStore.mjs';
+import { latePassChoicesOn, latePointsOn } from './teachingSettingsSwitch.mjs';
 import {
   OVERRIDE_CHANGE,
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
@@ -79,6 +98,7 @@ import {
 } from './studentAssignmentOverrides.mjs';
 import { withStudentSupportDates } from './supportDeadline.mjs';
 import {
+  creditAfterLate,
   getQuestionCredit,
   normalizeQuestionRecord,
   resolveQuestionMaximumAttempts,
@@ -105,6 +125,7 @@ export const LATE_PASS_USE_SCHEMA_VERSION = 1;
 export const LATE_PASS_USE_STATUS = Object.freeze({ REDEEMED: 'redeemed', REVERSED: 'reversed' });
 const RESTORED_PASS_MIN_DAYS = 7;
 const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
 
 export class LatePassError extends Error {
   constructor(code, message, detail = null) {
@@ -313,10 +334,14 @@ export const pickLatePassToSpend = (usable = [], nowMs) => {
   return pickGrantToSpend(longEnough, LATE_PASS_REWARD_CODE, nowMs) || pickGrantToSpend(usable, LATE_PASS_REWARD_CODE, nowMs);
 };
 
+/** Late points stand on an answer here: a pass can still give them back, so the section is not finished with. */
+const hasLatePoints = (tracker, indices) => indices.some((index) => Boolean((tracker?.[String(index)] ?? tracker?.[index])?.latePoints));
+
 /** What each question in the reopened sections has earned so far, for the record (keep-higher). */
 const creditSnapshot = (tracker = {}, indices = []) => Object.fromEntries(indices.slice(0, 200).map((index) => {
   const record = normalizeQuestionRecord(tracker?.[String(index)] ?? tracker?.[index]);
-  return [String(index), Math.max(0, Math.min(100, Number(record.bestPartialCredit) || 0))];
+  const earned = Math.max(0, Math.min(100, Number(record.bestPartialCredit) || 0));
+  return [String(index), record.latePoints ? Math.round(creditAfterLate(earned / 100, record) * 100) : earned];
 }));
 
 
@@ -364,14 +389,19 @@ export const decideLatePassUse = ({
   const tracker = gradeData?.gradesByAssignment?.[assignmentKey] || {};
   // A Practice Pass already excused Practice: there is nothing to reopen there.
   const practiceExcused = isActivePracticePassRedemption(practicePassRedemption);
+  // What a pass does in this class (latePassChoices.mjs): today's, unless it chose.
+  const choices = latePassChoicesFor(policy);
+  const chosenOn = latePassChoicesOn();
+  const chosenRoles = latePassOpensRoles(choices);
   const sections = Object.entries(indicesByRole)
-    .filter(([, indices]) => Array.isArray(indices) && indices.length)
+    .filter(([role, indices]) => Array.isArray(indices) && indices.length && (chosenRoles.includes(role) || !LATE_PASS_REOPENS.includes(role)))
     .map(([role, indices]) => ({
       role,
       manuallyClosed: (facts.manuallyClosedRoles || []).includes(role),
       complete: (role === 'practice' && practiceExcused)
         || practiceGradedByTeacher(gradeData, assignmentKey, role, indices)
-        || sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment, questions: runtimeQuestions, role, indices })),
+        || (sectionAtFullCredit(tracker, indices, latePassQuestionLimits({ assignment, questions: runtimeQuestions, role, indices }))
+          && !(chosenOn && hasLatePoints(tracker, indices))),
     }));
 
   const timeZone = LATE_PASS_TIME_ZONE;
@@ -385,7 +415,16 @@ export const decideLatePassUse = ({
   const periodStartKey = teamsCurrentPeriodStart(syncState, zonedDateKey(nowMs, timeZone))
     || LATE_PASS_FALLBACK_PERIOD_START;
 
-  const decision = evaluateLatePassEligibility({
+  // Late work on a lesson still open, where late points come off: what closed
+  // for this student is full credit, so that is the close the rules read.
+  // Each section has its own: an earlier pass may have been for one of them.
+  const onTimeByRole = Object.fromEntries(LATE_POINTS_ROLES.map((role) => [role, onTimeUntil({ assignment, studentId: student, profile: gradeData.profile, privateOverride: existingOverride, role }).untilMs]));
+  const onTimeUntilMs = onTimeByRole[chosenRoles[0]] === null ? null : Math.min(...chosenRoles.map((role) => onTimeByRole[role]));
+  const closed = deadlines.finalCloseAtMs !== null && deadlines.finalCloseAtMs < nowMs;
+  const forFullCredit = chosenOn && !closed && latePassGivesFullCredit(choices) && latePointsOn()
+    && lessonRulesFor(assignment, text(gradeData.classId, 120)).latePointsEachDay > 0
+    && onTimeUntilMs !== null && onTimeUntilMs < nowMs;
+  let decision = evaluateLatePassEligibility({
     assignedToClass: Boolean(facts.assignedToClass),
     policy,
     assignment,
@@ -401,7 +440,7 @@ export const decideLatePassUse = ({
       dueAtMs: deadlines.classDueAtMs, periodStartKey, timeZone,
     }),
     classDueAtMs: deadlines.classDueAtMs,
-    finalCloseAtMs: deadlines.finalCloseAtMs,
+    finalCloseAtMs: forFullCredit ? onTimeUntilMs : deadlines.finalCloseAtMs,
     solutionsViewed: solutionsViewed === true,
     sections,
     uses: useFacts,
@@ -410,24 +449,44 @@ export const decideLatePassUse = ({
     nowMs,
     timeZone,
   });
-  const window = latePassWindow({ usedAtMs: nowMs, currentFinalCloseAtMs: deadlines.finalCloseAtMs, passExpiresAtMs });
+  if (chosenOn && closed && decision.eligible && !latePassReopens(choices)) {
+    decision = { ...decision, eligible: false, ...LATE_PASS_CLOSED_FOR_GOOD, reopens: [], staysClosed: [] };
+  }
+  // An excused lesson counts for nothing, so the pass would be spent for nothing.
+  if (forFullCredit && decision.eligible && override?.excused) {
+    decision = { ...decision, eligible: false, ...LATE_PASS_EXCUSED, reopens: [], staysClosed: [] };
+  }
+  if (forFullCredit && decision.code === LATE_PASS_INELIGIBLE.NOTHING_REOPENS) decision = { ...decision, message: LATE_PASS_NOTHING_LOST };
+  const window = latePassWindow({ usedAtMs: nowMs, currentFinalCloseAtMs: deadlines.finalCloseAtMs, passExpiresAtMs, windowMs: choices.hours * HOUR_MS });
+  const unopened = LATE_PASS_REOPENS.filter((role) => !chosenRoles.includes(role) && (indicesByRole[role] || []).length > 0);
+  const openSentence = () => (forFullCredit
+    ? latePassFullCreditSentence(decision.reopens, window.windowEndsAtMs)
+    : `${latePassSectionsSentence(decision)}${unopened.length ? ` ${latePassSectionNames(unopened)} stays closed.` : ''}`);
   const answer = {
     allowed: decision.eligible,
     reason: decision.code,
     message: decision.message,
     reopens: decision.reopens,
     staysClosed: decision.staysClosed,
-    sentence: decision.eligible ? latePassSectionsSentence(decision) : null,
+    sentence: decision.eligible ? openSentence() : null,
     windowEndsAt: decision.eligible ? new Date(window.windowEndsAtMs).toISOString() : null,
     windowEndsWords: decision.eligible ? latePassTimeWords(window.windowEndsAtMs, timeZone) : null,
     // The marking period ends first: the window is shorter than 24 hours (S9).
     windowCutShort: decision.eligible && window.cutShort,
     // Doing the Practice can unlock the Warm-Up or exit ticket's second try.
-    recoveryMayOpen: decision.eligible && decision.reopens.includes('practice') && decision.staysClosed.length > 0,
+    recoveryMayOpen: decision.eligible && !forFullCredit && decision.reopens.includes('practice') && decision.staysClosed.length > 0,
     passesHeld: usable.length,
+    ...(chosenOn && decision.eligible ? { windowHours: choices.hours, gives: forFullCredit ? LATE_PASS_DOES.FULL_CREDIT : LATE_PASS_DOES.REOPEN } : {}),
   };
+  // What the student's record says of a pass used under a choice (studentAssignmentOverrides.mjs latePassMarkerFor).
+  const marker = decision.eligible && (forFullCredit || unopened.length) ? {
+    opens: forFullCredit ? decision.reopens : chosenRoles,
+    reopened: !forFullCredit,
+    onTimeUntil: new Date(window.windowEndsAtMs).toISOString(),
+    onTimeBefore: Object.fromEntries(Object.entries(onTimeByRole).filter(([, atMs]) => atMs !== null).map(([role, atMs]) => [role, new Date(atMs).toISOString()])),
+  } : null;
   return {
-    decision, window, answer, chosen, usable, deadlines, indicesByRole, tracker,
+    decision, window, answer, chosen, usable, deadlines, indicesByRole, tracker, marker,
   };
 };
 
@@ -523,7 +582,7 @@ export async function spendLatePass(db, {
     const facts = assess({ assignment, classId }) || {};
     const held = passesSnap.docs.map((entry) => ({ grantId: entry.id, ...entry.data() }));
     const {
-      decision, window, answer, chosen, deadlines, indicesByRole, tracker,
+      decision, window, answer, chosen, deadlines, indicesByRole, tracker, marker,
     } = decideLatePassUse({
       assignment,
       gradeData,
@@ -567,6 +626,7 @@ export async function spendLatePass(db, {
         lateDueAt,
         // What the Warm-Up and exit ticket keep (N3): the cutoff before the pass.
         cutoffBefore: deadlines.finalCloseAtMs === null ? null : new Date(deadlines.finalCloseAtMs).toISOString(),
+        ...(marker ? { choices: marker } : {}),
         reason: 'late-pass',
       },
       authorization,
@@ -590,6 +650,7 @@ export async function spendLatePass(db, {
       cutoffBefore: deadlines.finalCloseAtMs === null ? null : new Date(deadlines.finalCloseAtMs).toISOString(),
       reopens: decision.reopens,
       creditBefore: creditSnapshot(tracker, reopenedIndices),
+      ...(latePassChoicesOn() ? { gives: answer.gives } : {}),
       markingPeriodId: text(assignment?.gradingPeriod?.id, 120) || null,
       reversal: null,
       previousUses: existing ? [...(Array.isArray(existing.previousUses) ? existing.previousUses : []), summarizeUse(existing)] : [],
@@ -604,6 +665,8 @@ export async function spendLatePass(db, {
     transaction.set(overrideRef, districtStamp(overrideRef, { ...overridePlan.record, updatedAt: stamp }, { stored: overrideSnap }));
     transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), districtStamp(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp }));
     applySharedWrites(transaction, assignmentRef, overridePlan.sharedWrites);
+    // Full credit is what a Late Pass is: what was done late in its sections gets its points back.
+    if (latePassChoicesOn()) returnLatePoints({ transaction, gradeRef, gradeData, assignment, untilMsOf: () => nowMs, onlyIndices: reopenedIndices });
     // Lazy expiry, as the Practice Pass does: passes past their end are recorded in the same commit.
     grantsDueToExpire(held, nowMs).forEach((stale) => {
       const expiry = planGrantTransition(stale, { to: REWARD_GRANT_STATUS.EXPIRED, at: grantExpiryTime(stale) }, nowMs);
@@ -925,6 +988,10 @@ const wholeIn = (value, { min, max }, words) => {
  * class that never stored one stores none: its document, and this answer,
  * are exactly what they were before the setting existed (latePass.mjs reads
  * no value as 1).
+ *
+ * `choices` (latePassChoices.mjs: `does`, `hours`, `opens`) work the same way:
+ * given, they are checked; left out, what the class stored is kept. Ignored
+ * while LATE_PASS_CHOICES is off.
  */
 export async function setLatePassClassPolicy(db, {
   classId,
@@ -932,6 +999,7 @@ export async function setLatePassClassPolicy(db, {
   openAtOnce,
   perWeek,
   perAssignment = undefined,
+  choices = {},
   pricePoints = null,
   teacher = {},
   nowMs = Date.now(),
@@ -944,6 +1012,10 @@ export async function setLatePassClassPolicy(db, {
   const perAssignmentGiven = perAssignment !== undefined;
   const uses = perAssignmentGiven ? wholeIn(perAssignment, LATE_PASS_POLICY_LIMITS.perAssignment, 'Uses on one assignment') : null;
   if (pricePoints !== null && pricePoints !== undefined) fail('invalid-argument', 'Late Passes are not sold for Class Points.');
+  const given = latePassChoicesOn() ? choices : {};
+  Object.entries(given).forEach(([key, value]) => {
+    if (!latePassChoiceAllowed(key, value)) fail('invalid-argument', 'That is not one of the Late Pass choices.');
+  });
   const teacherEmail = text(teacher.email).toLowerCase();
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
   const classRef = db.collection('classes').doc(cls);
@@ -957,6 +1029,9 @@ export async function setLatePassClassPolicy(db, {
     const keptUses = Number.isInteger(previous.perAssignment) && previous.perAssignment >= LATE_PASS_POLICY_LIMITS.perAssignment.min
       && previous.perAssignment <= LATE_PASS_POLICY_LIMITS.perAssignment.max ? previous.perAssignment : null;
     const perAssignmentSaved = perAssignmentGiven ? uses : keptUses;
+    const choicesSaved = Object.fromEntries(LATE_PASS_CHOICE_KEYS
+      .map((key) => [key, given[key] ?? previous[key]])
+      .filter(([key, value]) => latePassChoiceAllowed(key, value)));
     const policy = {
       schemaVersion: 1,
       classId: cls,
@@ -964,6 +1039,7 @@ export async function setLatePassClassPolicy(db, {
       openAtOnce: open,
       perWeek: week,
       ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),
+      ...choicesSaved,
       pricePoints: null,
       revision: (Number(previous.revision) || 0) + 1,
       updatedAt: new Date(nowMs).toISOString(),
@@ -976,6 +1052,7 @@ export async function setLatePassClassPolicy(db, {
         ...normalizeLatePassPolicy(policy),
         revision: policy.revision,
         ...(perAssignmentSaved === null ? {} : { perAssignment: perAssignmentSaved }),
+        ...choicesSaved,
       },
     };
   });
@@ -1016,7 +1093,7 @@ export const describeLatePassUseForTeacher = (use = {}, gradeData = null, nowMs 
   const workedInWindow = usedAtMs !== null && windowEndsAtMs !== null && records.some((record) => {
     const at = toMs(record.lastAttemptAt);
     return at !== null && at >= usedAtMs && at <= windowEndsAtMs;
-  });
+  }) || (use.gives === LATE_PASS_DOES.FULL_CREDIT && afterCredits.some((credit, position) => credit > beforeCredits[position]));
   const active = isActiveLatePassUse(use);
   let state;
   if (!active) state = LATE_PASS_USE_STATE.UNDONE;

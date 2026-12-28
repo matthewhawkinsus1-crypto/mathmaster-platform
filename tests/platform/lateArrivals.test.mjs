@@ -72,7 +72,7 @@ test('a checkpoint was saved when the database last wrote it, and saved work is 
 
 test('ingestion asks with the stored checkpoint, for a late answer only', () => {
   const body = executableSource(topLevelDeclaration(functionsBackendSource(), 'function ingestOneSubmission'));
-  assert.match(body, /saved: late && await lateArrivals\.answerSavedBeforeClose\(\{\s*envelope, finalCloseAtMs, checkpointSnapshot,/);
+  assert.match(body, /saved: late && await lateArrivals\.answerSavedBeforeClose\(\{\s*envelope, finalCloseAtMs: sectionCloseAtMs, checkpointSnapshot,/);
 });
 
 test("an answer's parts are compared, not the page's notes about them", () => {

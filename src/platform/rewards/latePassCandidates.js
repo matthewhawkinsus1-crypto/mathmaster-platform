@@ -30,7 +30,19 @@ export const latePassLooksPossible = ({ assignment, classId, classPeriod, nowVal
   if (!(assignment.dueAt || assignment.dueDate)) return false;
   const roles = new Set(projectCurrentAssignmentContent(assignment).entries.map((entry) => entry.logicalRole));
   if (!roles.has('classwork') && !roles.has('practice')) return false;
+  if (globalThis.__LATE_PASS_CHOICES__) return true;
   return getAssignmentLifecycle(assignment, nowValue, { studentId }).isClosed === true;
+};
+
+/*
+ * With the class's own choices (latePassChoices.mjs): closed work where a pass
+ * reopens it, late work that is still open where a pass gives it full credit.
+ * The stored values as they are: a guess, like the rest of this list.
+ */
+const fitsClassChoices = ({ assignment, classId, nowValue, studentId, policy }) => {
+  const { isClosed, isLate } = getAssignmentLifecycle(assignment, nowValue, { studentId });
+  if (isClosed) return policy?.does !== 'fullCredit';
+  return isLate && ['fullCredit', 'both'].includes(policy?.does) && assignment.lessonRules?.byClassId?.[classId]?.rules?.latePointsEachDay > 0;
 };
 
 const stands = (use) => clean(use?.status || 'redeemed') === 'redeemed';
@@ -58,6 +70,7 @@ export const latePassCandidates = ({
   const usedAssignmentIds = new Set((Array.isArray(uses) ? uses : [])
     .filter((use) => usedUp(use, perAssignment, nowValue))
     .map((use) => clean(use.assignmentId)));
+  if (globalThis.__LATE_PASS_CHOICES__) assignments = (Array.isArray(assignments) ? assignments : []).filter((assignment) => fitsClassChoices({ assignment, classId, nowValue, studentId, policy }));
   return (Array.isArray(assignments) ? assignments : [])
     .filter((assignment) => latePassLooksPossible({ assignment, classId, classPeriod, nowValue, studentId, usedAssignmentIds }))
     .map((assignment) => ({ assignmentId: assignment.id, title: assignment.title || 'MathMaster assignment', dueAt: assignment.dueAt || assignment.dueDate || null }))

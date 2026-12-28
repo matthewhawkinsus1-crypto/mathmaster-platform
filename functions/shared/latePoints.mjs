@@ -63,12 +63,27 @@ export const lateDaysBetween = (onTimeUntilMs, answeredAtMs, { counted = 'school
 /** The share of its credit, in percent, an answer this many days late keeps. */
 export const shareKept = ({ latePointsEachDay, lateLowestCredit }, days) => Math.max(lateLowestCredit, 100 - latePointsEachDay * days, 0);
 
+/**
+ * Where a Late Pass says how far its full credit goes (latePassChoices.mjs):
+ * to the end of its window in the sections it was used for. A section also
+ * keeps the best date it had before (`onTimeBefore`, by section), so a second
+ * pass never takes away what the first gave. Any other extension counts to its
+ * own end.
+ */
+const latePassOnTimeUntil = ({ marker, role, extensionMs }) => {
+  if (!marker?.onTimeUntil || extensionMs === null || Date.parse(marker.lateDueAt) !== extensionMs) return extensionMs;
+  const dates = [(marker.opens || []).includes(role) ? marker.onTimeUntil : null, marker.onTimeBefore?.[role]]
+    .map((date) => Date.parse(date || '')).filter(Number.isFinite);
+  return dates.length ? Math.max(...dates) : null;
+};
+
 /** When this student was last on time, and when the lesson closes for them. */
-export const onTimeUntil = ({ assignment, studentId, profile = null, privateOverride = undefined }) => {
+export const onTimeUntil = ({ assignment, studentId, profile = null, privateOverride = undefined, role = null }) => {
   const view = profile ? withStudentSupportDates(assignment, studentId, profile) : assignment;
   const override = resolveStudentOverride({ assignment: view, studentId, privateOverride });
   const { dueAtMs, extensionFinalAtMs, finalCloseAtMs } = resolveStudentDeadlines({ assignment: view, override, timeZone: SUPPORT_DEADLINE_TIME_ZONE });
-  return { untilMs: dueAtMs === null ? null : Math.max(dueAtMs, extensionFinalAtMs ?? dueAtMs), finalCloseAtMs };
+  const extended = latePassOnTimeUntil({ marker: privateOverride?.latePass, role, extensionMs: extensionFinalAtMs });
+  return { untilMs: dueAtMs === null ? null : Math.max(dueAtMs, extended ?? dueAtMs), finalCloseAtMs };
 };
 
 /** Whether a late answer in this section, in this class, can lose points at all. */
@@ -82,7 +97,7 @@ export const canLoseLatePoints = ({ assignment, role, classId }) => latePointsOn
 export const latePointsForAnswer = ({ assignment, role, classId, studentId, profile, privateOverride, previous, answeredAtMs }) => {
   if (!canLoseLatePoints({ assignment, role, classId })) return null;
   const rules = lessonRulesFor(assignment, classId);
-  const { untilMs, finalCloseAtMs } = onTimeUntil({ assignment, studentId, profile, privateOverride });
+  const { untilMs, finalCloseAtMs } = onTimeUntil({ assignment, studentId, profile, privateOverride, role });
   if (untilMs === null || (finalCloseAtMs !== null && answeredAtMs > finalCloseAtMs)) return null;
   const days = lateDaysBetween(untilMs, answeredAtMs, { counted: rules.lateDaysCounted });
   if (!days) return null;

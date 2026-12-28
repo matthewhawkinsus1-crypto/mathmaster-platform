@@ -113,6 +113,7 @@ const moveOf = (raw) => {
       // The passes end before 24 hours are up: the window is that much shorter.
       windowCutShort: raw.latePass?.windowCutShort === true,
       recoveryMayOpen: raw.latePass?.recoveryMayOpen === true,
+      ...(globalThis.__LATE_PASS_CHOICES__ ? { windowHours: finite(raw.latePass?.windowHours) ?? 24 } : null),
     } : null,
   };
 };
@@ -187,10 +188,10 @@ const latePassStepView = (move, { now }) => {
   const opens = reopens.map((role) => SECTION_NAMES[role]);
   const notes = [
     opens.length && windowCutShort && windowEndsWords
-      ? `Reopens ${opens.join(' and ')} until ${windowEndsWords}. That is less than 24 hours: your Late Passes end with the marking period. Finish it and it counts as on time.`
+      ? `Reopens ${opens.join(' and ')} until ${windowEndsWords}. That is less than ${globalThis.__LATE_PASS_CHOICES__ ? move.latePass.windowHours : 24} hours: your Late Passes end with the marking period. Finish it and it counts as on time.`
       : null,
     opens.length && !(windowCutShort && windowEndsWords)
-      ? `Reopens ${opens.join(' and ')} for 24 hours${windowEndsWords ? `, until ${windowEndsWords}` : ''}. Finish it and it counts as on time.`
+      ? `Reopens ${opens.join(' and ')} for ${globalThis.__LATE_PASS_CHOICES__ ? move.latePass.windowHours : 24} hours${windowEndsWords ? `, until ${windowEndsWords}` : ''}. Finish it and it counts as on time.`
       : null,
     recoveryMayOpen ? 'Doing the Practice can unlock its Recovery too.' : null,
     passesHeld ? `You have ${passesHeld} Late ${passesHeld === 1 ? 'Pass' : 'Passes'}. Each one can be used once.` : null,

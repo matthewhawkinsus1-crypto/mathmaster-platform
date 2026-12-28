@@ -467,6 +467,16 @@ jobs:
           npx vite --config tests/browser/teacherWorkflow/latePoints.vite.config.mjs --host 127.0.0.1 --port 5295 --strictPort >/tmp/late-points-harness.log 2>&1 &
           for i in {1..120}; do curl -fsS http://127.0.0.1:5295/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
           node tests/browser/teacherWorkflow/latePointsJourneys.mjs || { cat /tmp/late-points-harness.log; exit 1; }
+      # Its switch is off in the app too.
+      - name: What a Late Pass does in a class, switched on, read before one is used
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5296
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/latePassChoices.vite.config.mjs --host 127.0.0.1 --port 5296 --strictPort >/tmp/late-pass-choices-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5296/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+          node tests/browser/teacherWorkflow/latePassChoicesJourneys.mjs || { cat /tmp/late-pass-choices-harness.log; exit 1; }
       - name: Held Recovery — a question MathMaster could not grade
         if: ${{ !cancelled() }}
         env:

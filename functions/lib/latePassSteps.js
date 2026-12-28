@@ -66,8 +66,9 @@ function stepModules() {
       import("../shared/myTeamsPassFacts.mjs"),
       import("../shared/myTeamsGrades.mjs"),
       import("../shared/classPoints.mjs"),
-    ]).then(([store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points]) => ({
-      store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points,
+      import("../shared/latePassChoices.mjs"),
+    ]).then(([store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points, choices]) => ({
+      store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points, choices,
     })));
   }
   return modulesPromise;
@@ -247,6 +248,7 @@ async function addLatePassSteps({
     uses: m.store.latePassUsesAsFacts(uses),
     policy: classFacts.policy,
     nowMs: now,
+    windowMs: m.choices.latePassChoicesFor(classFacts.policy).hours * 3_600_000,
   });
   const limit = Math.min(usable.length, startable, m.steps.LATE_PASS_STEPS_MAX);
   const steps = prospects.slice(0, limit).map((prospect) => {
@@ -259,6 +261,7 @@ async function addLatePassSteps({
       windowEndsWords: verdict.windowEndsWords,
       windowCutShort: verdict.windowCutShort,
       recoveryMayOpen: verdict.recoveryMayOpen,
+      ...(verdict.windowHours ? { windowHours: verdict.windowHours } : {}),
     };
   });
   return m.steps.withLatePassSteps(withPasses, steps);

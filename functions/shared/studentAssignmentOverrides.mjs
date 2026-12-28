@@ -593,6 +593,12 @@ export const studentAssignmentView = (assignment, { studentId = null, privateOve
   delete view.excusedStudentIds;
   delete view.reopenedStudentIds;
   if (entry) view.studentOverrides = { [id]: entry };
+  // A section their Late Pass did not open reads as closed, as the server has it.
+  if (globalThis.__LATE_PASS_CHOICES__ !== false) {
+    latePassLeavesClosed(privateOverride?.latePass, resolved?.lateDueAt).forEach((role) => {
+      view.sectionAccess = { ...view.sectionAccess, [role]: { defaultState: 'closed' } };
+    });
+  }
   if (isObject(view.dol)) {
     const dol = { ...view.dol };
     delete dol.attemptGrantsByStudentId;
@@ -712,14 +718,31 @@ export const overrideActorMarker = (value, fallback = 'teacher') => {
  * ticket use `cutoffBefore`. A later change by the teacher that moves
  * `lateDueAt` drops the marker, and the teacher's cutoff applies to every
  * section as before.
+ *
+ * A pass used under the class's own choices (latePassChoices.mjs) also says
+ * which sections it was for (`opens`), whether it reopened a closed lesson, and
+ * how far full credit goes in those (`onTimeUntil`), and the best date each
+ * section had before it (`onTimeBefore`, by section).
  */
 export const latePassMarkerFor = (marker, lateDueAt) => {
   if (!isObject(marker)) return null;
   const set = deadlineMs(marker.lateDueAt);
   if (set === null || set !== deadlineMs(lateDueAt)) return null;
   const before = deadlineMs(marker.cutoffBefore);
-  return { lateDueAt: deadlineValue(marker.lateDueAt), cutoffBefore: before === null ? null : new Date(before).toISOString() };
+  return {
+    lateDueAt: deadlineValue(marker.lateDueAt),
+    cutoffBefore: before === null ? null : new Date(before).toISOString(),
+    ...(marker.onTimeUntil ? { opens: list(marker.opens).map(clean), reopened: marker.reopened === true, onTimeUntil: marker.onTimeUntil, onTimeBefore: marker.onTimeBefore ?? null } : {}),
+  };
 };
+
+/**
+ * The sections a Late Pass left closed, because the class chose only one of
+ * Classwork and Practice (latePassChoices.mjs): `cutoff` is the close in force.
+ */
+export const latePassLeavesClosed = (marker, cutoff) => (marker?.reopened === true && deadlineMs(marker.lateDueAt) === deadlineMs(cutoff)
+  ? ['classwork', 'practice'].filter((role) => !list(marker.opens).includes(role))
+  : []);
 
 export const buildStudentOverrideRecord = ({
   studentId,
@@ -942,8 +965,11 @@ export const planStudentOverrideChange = ({
     // A Late Pass records what it set; any other change keeps the record's
     // marker only while lateDueAt is still what the pass set.
     latePass: change.kind === OVERRIDE_CHANGE.LATE_PASS
-      ? { lateDueAt: change.lateDueAt, cutoffBefore: change.cutoffBefore ?? null }
-      : existingPrivate?.latePass,
+      ? { lateDueAt: change.lateDueAt, cutoffBefore: change.cutoffBefore ?? null, ...change.choices }
+      : change.kind === LATE_PASS_FINISHED_CHANGE && existingPrivate?.latePass?.onTimeUntil
+        // Ended early: full credit ends now, whenever the lesson closes.
+        ? { ...existingPrivate.latePass, lateDueAt: change.lateDueAt, onTimeUntil: iso(nowMs) }
+        : existingPrivate?.latePass,
   });
   return {
     before,

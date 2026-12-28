@@ -180,6 +180,7 @@ test('time given afterwards counts the days again: all of it back, part of it, o
   assert.deepEqual(give('2027-01-15T23:59:00'), { 0: null, 1: [2, 80, 0, 'classwork'], 3: [1, 90, 0, 'classwork'] });
   assert.deepEqual(give('2027-01-19T23:59:00'), { 0: null, 1: [1, 90, 0, 'classwork'], 3: null });
   assert.deepEqual(give(null), { 0: null, 1: null, 3: null }, 'the due date taken off');
+  assert.deepEqual(give('2027-01-19T23:59:00', { onlyIndices: [0, 3] }), { 0: null, 3: null });
   // What it had already earned stays the least it keeps, and the credit goes up, never down.
   const partly = { ...tracker[1], latePoints: { ...tracker[1].latePoints, floor: 60 } };
   const [[, late]] = latePointsAfterTime({ assignment: lesson(), tracker: { 1: partly }, untilMsOf: () => at('2027-01-19T23:59:00') });

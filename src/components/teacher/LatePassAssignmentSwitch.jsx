@@ -34,8 +34,9 @@ export default function LatePassAssignmentSwitch({ applies, choice, onChange, fi
             {OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
           <p style={{ margin: '10px 0 0', ...muted }}>
-            A Late Pass reopens Classwork and Practice for one student for 24 hours. The Warm-Up and exit ticket stay closed.
-            Make-ups are off unless you choose &ldquo;even as a make-up&rdquo;. Turning this off does not undo a pass already used.
+            {globalThis.__LATE_PASS_CHOICES__
+              ? 'A Late Pass gives one student more time on Classwork and Practice, as the class settings say. The Warm-Up and exit ticket stay closed. Make-ups are off unless you choose “even as a make-up”. Turning this off does not undo a pass already used.'
+              : 'A Late Pass reopens Classwork and Practice for one student for 24 hours. The Warm-Up and exit ticket stay closed. Make-ups are off unless you choose “even as a make-up”. Turning this off does not undo a pass already used.'}
           </p>
         </>
       ) : (

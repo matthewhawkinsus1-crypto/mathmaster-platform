@@ -133,11 +133,12 @@ export const REWARD_DEFINITIONS = Object.freeze({
     teacherAwardable: true,
     released: true,
     redeemsAgainst: 'assignmentReopen',
-    studentDescription: 'Reopens one closed assignment for 24 hours. Finish it and it counts as on time.',
-    studentHowToUse: 'Pick a closed assignment. Its Classwork and Practice open for 24 hours. The Warm-Up and exit ticket stay closed, and their Recovery opens too.',
-    teacherDescription: 'Reopens one closed assignment for this student for 24 hours, as an individual extension they start themselves.',
-    gradeEffect: 'Work finished in the 24 hours counts as on time, at full credit. A grade only goes up. '
-      + 'TEAMS, Google Classroom and Grade Transfer get the grade once the 24 hours end. '
+    studentDescription: globalThis.__LATE_PASS_CHOICES__ ? 'One more chance on one assignment. Finish it in time and it counts as on time.' : 'Reopens one closed assignment for 24 hours. Finish it and it counts as on time.',
+    studentHowToUse: globalThis.__LATE_PASS_CHOICES__ ? 'Pick an assignment. You see what the pass does, and until when, before you use it. The Warm-Up and exit ticket stay closed.' : 'Pick a closed assignment. Its Classwork and Practice open for 24 hours. The Warm-Up and exit ticket stay closed, and their Recovery opens too.',
+    teacherDescription: globalThis.__LATE_PASS_CHOICES__ ? 'One more chance on one assignment for this student, as the class settings say. They start it themselves.' : 'Reopens one closed assignment for this student for 24 hours, as an individual extension they start themselves.',
+    gradeEffect: (globalThis.__LATE_PASS_CHOICES__
+      ? 'Work finished while the pass runs counts as on time, at full credit. A grade only goes up. TEAMS, Google Classroom and Grade Transfer get the grade once it ends. '
+      : 'Work finished in the 24 hours counts as on time, at full credit. A grade only goes up. TEAMS, Google Classroom and Grade Transfer get the grade once the 24 hours end. ')
       + 'Never on a quiz, a test or a Test Cycle; Warm-Ups and exit tickets do not reopen.',
   }),
   badge: Object.freeze({

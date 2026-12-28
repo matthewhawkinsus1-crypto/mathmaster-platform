@@ -668,6 +668,8 @@ exports.setLatePassClassPolicy = onCall(withCallerDistrict("setLatePassClassPoli
       perWeek: data.perWeek,
       // LP1 (owner 2026-12-18): uses on one assignment, 1 or 2. Left out: the stored value is kept.
       ...(Object.prototype.hasOwnProperty.call(data, "perAssignment") ? { perAssignment: data.perAssignment } : {}),
+      // What a pass does, its hours and its sections (latePassChoices.mjs): kept when left out.
+      choices: Object.fromEntries(["does", "hours", "opens"].filter((key) => Object.prototype.hasOwnProperty.call(data, key)).map((key) => [key, data[key]])),
       pricePoints: data.pricePoints ?? null,
       teacher,
     });

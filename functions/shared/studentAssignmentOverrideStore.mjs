@@ -117,10 +117,11 @@ const storageModeFrom = (snapshot) => resolveOverrideStorageMode(snapshot?.exist
  * Time given after a late answer was marked: what its new count takes off its
  * late points is given back, in the transaction that gives the time (latePoints.mjs
  * latePointsAfterTime). Writes nothing when no answer gets any back; answers how
- * many did.
+ * many did. `onlyIndices`: the questions a Late Pass was used for.
  */
-export const returnLatePoints = ({ transaction, gradeRef, gradeData, assignment, untilMsOf }) => {
-  const changes = latePointsAfterTime({ assignment, tracker: gradeData?.gradesByAssignment?.[assignment.id], untilMsOf });
+export const returnLatePoints = ({ transaction, gradeRef, gradeData, assignment, untilMsOf, onlyIndices = null }) => {
+  const changes = latePointsAfterTime({ assignment, tracker: gradeData?.gradesByAssignment?.[assignment.id], untilMsOf })
+    .filter(([index]) => !onlyIndices || onlyIndices.map(String).includes(index));
   const args = changes.flatMap(([index, late]) => [new FieldPath('gradesByAssignment', assignment.id, index, 'latePoints'), late || FieldValue.delete()]);
   if (args.length) transaction.update(gradeRef, ...args);
   return changes.length;
