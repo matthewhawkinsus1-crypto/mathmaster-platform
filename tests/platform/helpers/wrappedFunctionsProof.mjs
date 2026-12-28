@@ -235,6 +235,9 @@ export const asShippedWithClassUnstamped = async (spec, name, data, auth, seed, 
 export const compareCase = async (spec, name, input, setup, expected, where, { dump = dumpStore, extra = null } = {}) => {
   dump ??= dumpStore;
   const modules = modulesOf(spec);
+  // A hand-made spec.modules must hold every copy a run asks for: a missing one fails both runs of a pair alike,
+  // and they would compare equal with nothing measured.
+  for (const copy of ['wrapped', 'unwrapped', 'shipped', 'required', 'unscoped', 'scoped', 'listed', 'fromRecords']) assert.ok(modules[copy], `${where}: the proof has no "${copy}" copy of the module`);
   const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0 };
   // Each run starts with no answer-history capture switch kept from the run before it (harness forgetKeptCaptureSwitch):
   // the copies share that store, so otherwise only the first would read the switch, and the as-shipped run's reads
