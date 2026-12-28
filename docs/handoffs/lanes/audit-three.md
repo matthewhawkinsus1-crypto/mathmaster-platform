@@ -2,6 +2,23 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 28 December 2026, 01:59 UTC: the Chromebook lane's own numbers and bell words on main `e621c17f0d0d`: CONFIRMED
+
+**Covers:** `claude/lane-review-student-chromebook-day` at `9335530397`, `slice-patches/on-e621c17f/`. Every tree is the lane's.
+
+| File | sha256 | Tree on main | Tree on the fourth set `f80367512598` |
+|---|---|---|---|
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` | `b398cd51a4dc90d83627ad9f0bd0cf616c3b43ee5872a800ff6fe80bdbc59e6f` | `1b57d754512e` | `8d857d4b62cb` |
+| `BELL-OFFLINE-ANSWER-WORDS` | `3876b517a83b621cc3e39d16c1a260f82c1520b959d89eab5ab20f4bc3de2620` | `cdd192e7bd73` | `8ad997a7571e` |
+
+**Both CONFIRMED.** Against `f12bf472ee1d` and `1a18cadb26e9`, ledger records only. Ledger 0 in one step from main on all four trees. The bell words still wait for the owner.
+
+**Own numbers beside main's new `sameQuestion`: they do not work against each other, and this one is still needed.** Main's rule comes first: a question made again with the same key and the same content is handed back as the very same object, and then this patch stops at its first line. Main compares the whole content, how the version was dealt included. When a version written down is handed back, it is looked up by its final place and not dealt again, so a version given to two students changes its "dealt twice" mark while its words stay the same. Main then takes it for a new question; this patch does not. Both start clean for a new problem, because both compare the key. This is by reading the code; I did not drive it on this base.
+
+**Near tests:** own numbers 3,158 of 3,158 on the fourth set; bell words 3,164 of 3,164 on main; none skipped.
+
+**Not run by me on this base:** `ownNumbersKeepAnswer.mjs` and every other browser job, `tests/tools` beyond the near ones, CI's plain checks. The lane's own check for a version dealt twice should be run again when its row is named, since it is now the only case that needs this patch.
+
 ## 28 December 2026, 01:42 UTC: the evidence lane's two on the fourth set at main `e621c17f0d0d`: CONFIRMED
 
 **Covers:** `claude/lane-demo-evidence-screens` at `ccb3224184`, on the fourth set's end tree `f80367512598`, which I built. Every tree is the lane's.
