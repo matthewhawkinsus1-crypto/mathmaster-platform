@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| The maintenance hold, second reading, `335b76324f7f` on `main` `87c8d9fbd69a` | **TAKE** | All three points fixed. Nothing owed. Waits for the long runs the lane has under way, and CI. |
 | The maintenance hold, `0e616ccf6` on `main` `87c8d9fbd69a` | **TAKE WITH CHANGES** | Safe to land switched off. Two faults in the closed screen before `SHOW_MAINTENANCE` goes on, one gap for Tests before `holdWhileClosed` goes on. |
 | Design: closing MathMaster for maintenance, `40540bbb887f` (no code) | **TAKE** as the basis to build the hold | Eight points for the design before code; two owner questions to reword, one to add. |
 | District: readiness line 6, an account with no label and no record, `193d1ffe5967` on `3e95be0f4b3d` (tree `8fe81678a998`) | **TAKE** | Nothing owed. For before the rules' switch goes on; see how to find the accounts it counts. |
@@ -188,7 +189,6 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
-- **The maintenance hold:** while closed and past the return time, a page that gets no answer asks again about every 15 seconds. Many open pages would do that at once, just as the server comes back.
 - District R2: no test goes red when a reserved class id ("__x__") is read as an ordinary one (`isDocumentPath`).
 - District R2: a student already signed in keeps an unlabelled sign-in until they sign in again or the claims backfill runs. Only student goals need the label, and they are off.
 - **`functions-path-admin/lib/releaseService.js:48`** adds to `adminAuditLog` with no district label. Older than `d9b7ad8b57e4`; the stamping test does not read that folder.
@@ -1380,6 +1380,21 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## The maintenance hold, second reading (28 December): TAKE
+
+`claude/lane-maintenance-mode` at `335b76324f7f`: the four commits after `0e616ccf6`.
+
+- **Its file not loading:** fixed. The closed screen has a root of its own, apart from the app. With the file blocked, and with the watch inside it broken, the student's page is as usual.
+- **Never going:** fixed. In my own trial, the same one as before, a release's screen is gone after its return time and a data closing's after 12 hours, with the server silent throughout.
+- **A paused Test:** fixed. In the last 15 minutes the unlock, and an unarchive or publish that would restart a Test's clock, are refused. So is added time that would run into the closing.
+- **Asking again:** a page waits 30 to 60 seconds after each failed answer. The polish note about 15 seconds is settled.
+
+**The check before the write (`openingRestartsATest`):** it can be passed, and I would leave it. I ran it on the emulator. It takes one assignment both archived and unpublished, with a paused Test, and one person unarchiving it in the same instant as another publishes it, in those 15 minutes. Both went through and the clock went on. To close it for certain, ask again inside `holdCourseTestClocks`, where the clock is restarted.
+
+**What I ran:** ledger 0 with nothing unboxed; lint 0; 3,014 related platform tests; the Test-start file on the emulator, 3; the browser check, 22 checks. No test name removed, 53 added since `main`; the edited tests are as strict or stricter. Four faults planted in the new server lines, all red. Switch off, the build is `main`'s but for its time, its commit and file-name hashes (and the order of the manifest that lists them). Switch on, first load is within the budget.
+
+**Not run:** the whole platform suite, the rules suite, the other emulator suites again (their code did not change), `build:firebase`, CI.
 
 ## The maintenance hold (28 December): TAKE WITH CHANGES
 
