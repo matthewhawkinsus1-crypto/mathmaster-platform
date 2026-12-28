@@ -487,6 +487,16 @@ jobs:
           npx vite --config tests/browser/teacherWorkflow/ownClassChoices.vite.config.mjs --host 127.0.0.1 --port 5297 --strictPort >/tmp/own-class-choices-harness.log 2>&1 &
           for i in {1..120}; do curl -fsS http://127.0.0.1:5297/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
           node tests/browser/teacherWorkflow/ownClassChoicesJourneys.mjs || { cat /tmp/own-class-choices-harness.log; exit 1; }
+      # Its switch is off in the app too.
+      - name: A class's own Recovery, tries, weekly mix and retest, switched on
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5298
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/classRules.vite.config.mjs --host 127.0.0.1 --port 5298 --strictPort >/tmp/class-rules-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5298/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+          node tests/browser/teacherWorkflow/classRulesJourneys.mjs || { cat /tmp/class-rules-harness.log; exit 1; }
       - name: Held Recovery — a question MathMaster could not grade
         if: ${{ !cancelled() }}
         env:
