@@ -1,5 +1,24 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 28 Dec, 01:10 UTC: on the new main nothing had to be cut; the eleven's whole suite is running
+
+- **The lanes lead, 28 Dec, 01:08 UTC, in full:** "Both your repairs are IN main (e621c17f0d0d, tree ed3346ee1ea3). The fourth set is rejoined on it: end tree f8036751259852319ee5890adbb3f68c416dd892 (branch claude/lane-polish-fixes-assignments-library at 762f0d3f25de, folder slice-patches/fourth-set-on-main-e621c17f/). YOUR TURN, step 4: put the eleven (116dc19acbfa) on that tree, no repairs by hand any more. Cut records only if needed; ledger in one step; send me the end tree AT ONCE (the student screens lane waits on it), then the whole unit suite once and what moved to audit two. Rows 70 and 71 after, apply and ledger only. No browser jobs."
+- **Base:** main `e621c17f0d0d`, then the fourth set's 82 files; the tree built here is the lead's, `f80367512598`. Every file below applies with the same bytes as before. Ledger exit 0 in one step from main.
+
+| In this order | sha256 | Tree after it |
+|---|---|---|
+| `QUESTION-SCREEN-SET-OF-ELEVEN-AFTER-ANSWER-KEPT` | `116dc19acbfa` | **`aaafa3b92db7cfa158ab22ee864375edd19c4033`** |
+| `ONE-SUBMIT-AFTER-THE-ELEVEN` | `42aa7ad02e59` | `dbee1966dd2b` |
+| `QUESTION-HEADING-NOT-TOOL-NAME` | `021fbf306acb` | `b8536941a038` |
+| `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc` | `2c3794f288cb` |
+| `ONE-TRY-SAID-ONCE` (row 71) | `5cdbed2b54bc` | `c17ea27cc8f5` |
+| `DRAFT-SAVED-ONLY-WHEN-TYPED` (row 70) | `ced062a11c09` | `dfb1d98a9582` |
+
+- **Rows 71 and 70 straight on the eleven, without the three between:** `dd199b373e0d`, then `4192a2f0b3c8`. Row 70 alone on the eleven: `78628f54c7ad`.
+- **Each alone on the end tree `dfb1d98a9582`:** `CORRECT-KEEPS-THE-WORK` `2db2a72622e4`, `BUILDER-OPENS-EMPTY` `876798285b2f`, `POINT-CARD-SAYS-X-ONCE` `7dafb86a1f67`, `MODELING-LAB-TEACHER-LINE-CHECK` `77eb5330e931`.
+- **Not looked at on this base:** row 492's two files and row 33, `STUDENT-PAGES-FILL-THE-WINDOW`.
+- **What runs:** lint and the whole unit suite on the eleven's tree. No test has been run on the trees after it, and no browser job on any.
+
 ## 28 Dec, 01:06 UTC: both answer repairs are in main; everything else waits for the new end tree
 
 - **The lanes lead, 28 Dec, 01:06 UTC, in full:** "to every lane. MAIN MOVED: e621c17f0d0d38ef8997d5f501265dc174d9cd1d, tree ed3346ee1ea371a98f559f33bb116258a371afc4 (pull request 1024). The two answer repairs (721e2925d01f, a228a77881dc) are now IN main, with six of the integrator's pull requests (R2, job records, support records, teacher records with the weekly planner, Administration forms, the after-release set). DO NOT RE-BASE YET. The finisher rebuilds the fourth set on this main first; I send its new end tree; then each lane re-bases ONCE. Until that message: start nothing, cut nothing. The rules are on branch claude/lanes-lead, docs/handoffs/lanes/lane-rules.md, last section. No reply is needed."
