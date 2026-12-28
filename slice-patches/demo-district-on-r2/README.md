@@ -12,7 +12,7 @@ Seven patches, applied in number order with `git apply --index` on `4e2e566c76c4
 | `04-the-last-three-sentences.patch` | 9 | `d6db132b3ee0694ad113f9f03505ec21d3d9af65ad8fb65109525bbf749eca2a` |
 | `05-a-limit-on-the-students-wait.patch` | 10 | `fb6319ff4061ec22a2f5fc5a82c097776d954714f8b447c9d53ed846b7b10e81` |
 | `06-the-second-student-keeps-the-page.patch` | 11 | `6b1c27f14eadac53e9274eb4f28678e94b5401fabcc84f247e565208e4ea5faa` |
-| `07-a-mistyped-id-does-not-hold-up-the-emptying.patch` | new, 28 December | `61c878ec44851b623b539846a1ec2527c692e65649ce634f580397f06fdf1dda` |
+| `07-a-mistyped-id-does-not-hold-up-the-emptying.patch` | new, 27 December | `61c878ec44851b623b539846a1ec2527c692e65649ce634f580397f06fdf1dda` |
 
 **With the after-release set** (`claude/lane-after-release-set`, `30a30e5c8`) merged on top, one file clashes, and it clashes with R2 alone too: `tests/platform/teachingSettingsStore.test.mjs`. Take R2's side, with the callables listed as `['teachingSettings', 'writeLessonRules']`. The tree is then `03773a7f516a0c7648ef3232283994938e64d641`.
 

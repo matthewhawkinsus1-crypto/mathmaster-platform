@@ -292,7 +292,7 @@ In `slice-patches/demo-district/`, for audit eight. All that touches the server 
 
 Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so the rehearsal runs on it.
 
-## A mistyped student ID, 28 December (gap 19)
+## A mistyped student ID, 27 December (gap 19)
 
 - **Seen first:** with one ID mistyped on the sign-in screen, the rehearsal failed at steps 10, 11 and 12, at the export.
 - **The mend:** the export and the counting tools now read one list of the records that carry no district by design, `scripts/lib/recordsWithoutDistrict.mjs`. It holds two kinds, both counts of wrong guesses: at a typed student ID, and by a Google account not linked yet.

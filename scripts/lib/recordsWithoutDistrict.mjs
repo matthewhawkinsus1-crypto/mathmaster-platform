@@ -15,6 +15,8 @@ const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 
 /** The records about whoever signs in with this ID (the typed ID in capitals, functions/lib/auth.js studentIdKey). */
 const peopleOfStudentKey = async ({ db, key }) => {
+  // No record can have such an id, and asking for one is refused by the database.
+  if (/^(?:\.{1,2}|__.*__)$/.test(key)) return [];
   const snapshots = await db.getAll(...['studentAliases', 'studentCredentials', 'grades'].map((name) => db.doc(`${name}/${key}`)));
   return snapshots.filter((snapshot) => snapshot.exists).map((snapshot) => snapshot.data());
 };

@@ -20,6 +20,7 @@
 import { createHash } from 'node:crypto';
 
 import { backfillPlan, countCollection } from './districtBackfill.mjs';
+import { WITHOUT_DISTRICT_BY_DESIGN } from './recordsWithoutDistrict.mjs';
 
 export const COMPLETENESS_REPORT_KIND = 'mathmaster-district-completeness-report';
 /** How fresh a report must be: long enough to count every collection and then write, short enough that a count of last week cannot wave a second district in. */
@@ -35,6 +36,9 @@ export const completenessFingerprint = (report) => {
   const { fingerprint: _left, ...rest } = report;
   return createHash('sha256').update(canonical(rest)).digest('hex');
 };
+
+/** The records that may carry no district by design. On this branch's older base the count does not use it yet: release R2's does. */
+export const EXPECTED_WITHOUT_DISTRICT = Object.freeze(Object.fromEntries(Object.entries(WITHOUT_DISTRICT_BY_DESIGN).map(([collection, { why }]) => [collection, why])));
 
 /** READS ONLY: every planned collection, counted. */
 export const countAllCollections = async ({ db, district, project, documentId = '__name__', now = () => new Date() } = {}) => {
