@@ -2,6 +2,20 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-28 01:31 UTC: Gate Rider lane's five patches on the fourth set's end tree d7fe73f8391b: the words stand
+
+claude/lane-build-gate-rider at 6a8f544f18. Each rebuilt by me alone on that tree (main e621c17f0d0d), ledger 0. All wait for the owner's yes.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| A-LESSON-TWO-TEACHERS-SHARE, new cut | e84d15021070df8da99ca3f2eb4eae6173af6f51af217cc45496df1f75ef87e8 | 89ba5b80dde0 |
+| NOT-READ-IS-NOT-NONE-HOME-AND-STUDENTS | 3a112228179f | 9b0cd2a7a63e |
+| QUESTIONS-KEPT-CLOSED-IN-CLASS | 20909417ab59 | ae845f1e15d1 |
+| TOP-BAR-FOLLOWS-ITS-OWN-WIDTH | dc93437f9f2e | 9c214f6b50a6 |
+| GRADEBOOK-ROWS-ON-A-TABLET, by itself | 04cf5b94b440 | d523fb29ddca |
+
+Only the first is a new file, against 3c740599bb19: the place of its ledger records moved. No added or removed line differs. 258 of 258 of its nearest tests, 17 of 17 plain checks. No test was run again for the other four.
+
 ## 2026-12-28 01:21 UTC: ON MAIN e621c17f0d0d (#1024): the fourth set, TAKE AS A WHOLE stands; one fault on main told to the lead
 
 **The fourth set.** claude/lane-polish-fixes-assignments-library at 5c77b487bb, slice-patches/fourth-set-on-main-e621c17f/, 82 files. End tree d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74, rebuilt by me, ledger 0. The tree f80367512598 is void.
