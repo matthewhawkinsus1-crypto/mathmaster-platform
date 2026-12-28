@@ -75,11 +75,18 @@ test('only the class\'s own teacher, and nothing is written when it is refused',
 test('a district\'s own copy keeps to its own content', async () => {
   const db = await world();
   await db.doc('districts/a/settings/classPacing').set({ byClass: { c1: { week: 1 } } });
-  bindSharedSettingsServer(() => ({ dualWrite: true, readDistrict: true, district: () => 'a' }));
+  bindSharedSettingsServer(() => ({ dualWrite: true, readDistrict: true, district: () => 'a', sharedDistrict: 'a' }));
   try {
     await saveClassChoice(db, { kind: 'pacing', classId: 'c1', value: { week: 4 }, teacher: ME });
   } finally { bindSharedSettingsServer(null); }
   assert.deepEqual(await stored(db, 'districts/a/settings/classPacing'), { byClass: { c1: { week: 4 } } });
+  assert.deepEqual(await stored(db, 'settings/classPacing'), { byClass: { c2: { week: 9 }, c1: { week: 4 } } });
+  // Another district's save reaches its own copy alone: the shared documents are not its own to change (the second settings release).
+  bindSharedSettingsServer(() => ({ dualWrite: true, readDistrict: true, district: () => 'b', sharedDistrict: 'a' }));
+  try {
+    await saveClassChoice(db, { kind: 'pacing', classId: 'c1', value: { week: 7 }, teacher: ME });
+  } finally { bindSharedSettingsServer(null); }
+  assert.deepEqual(await stored(db, 'districts/b/settings/classPacing'), { byClass: { c1: { week: 7 } } });
   assert.deepEqual(await stored(db, 'settings/classPacing'), { byClass: { c2: { week: 9 }, c1: { week: 4 } } });
 });
 

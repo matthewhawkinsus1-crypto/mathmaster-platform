@@ -38,9 +38,12 @@ import { fileURLToPath } from 'node:url';
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { repairKnownFirestoreNestedArrays } from '../../src/platform/persistence/firestoreAssignmentSafety.js';
 import { ASSIGNMENT_KEYS_COLLECTION } from '../../functions/shared/assignmentKeySplit.mjs';
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+import { standInOver } from './helpers/claimNotRequired.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+import { noDistrictRecords } from './helpers/knownDistricts.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -69,6 +72,11 @@ const backend = {
   ...functionsRequire('./teachingSettingsFunctions.js'),
 };
 Module._load = loadModule;
+// Which districts are known is not this file's subject, and its database holds no district record: R7's read of
+// the records before each trigger is stood in as off, and the reader of the active ones answers none. Left to
+// themselves, both open a real database, which a test may not reach (helpers/outsideConnectionsGuard.mjs).
+test.after(standInDistrictsFromTheList());
+test.after(noDistrictRecords());
 // The rules on a lesson (writeLessonRules) are off as shipped: on here, so that its trigger is really run.
 globalThis.__LESSON_RULES__ = true;
 
@@ -269,7 +277,7 @@ async function shadowCopyOnAStamp(mode) {
 
 for (const [mode, switches] of shadowStampCases) {
   test(`the answer-key shadow copy, ${mode}: a stamp costs one read of its copy and writes nothing`, async () => {
-    const restore = standInDistrictTenancyForTest(switches);
+    const restore = standInOver(switches);
     try {
       await shadowCopyOnAStamp(mode);
     } finally {
