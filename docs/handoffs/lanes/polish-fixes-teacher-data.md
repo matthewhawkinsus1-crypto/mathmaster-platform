@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-28, 03:31 UTC: the five browser emulator suites pass on the fourth set's final tree, under the sealed rig
+
+**Tree `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74`.** Shared rig `308fa23a5` with the audited cure for the made-up administrator (`18a5faafce7c`); each suite once, by its own npm command, in the rig's own sealed job machine (`ci-job.sh`, unchanged), started by a small launcher of this lane's because no workflow names these suites. The alarm's self-test ended "the alarm is proved"; before each suite the page block was proved by a refused and logged call.
+
+| Suite | Exit | Its checks | Alarms |
+| --- | --- | --- | --- |
+| `test:real-rules-browser:emulator` | 0 | 25 ok, 0 fail | 0 |
+| `test:stored-copy-browser:emulator` | 0 | 25 ok, 0 fail | 0 |
+| `test:late-sign-in-answer-browser:emulator` | 0 | 18 ok, 0 fail | 0 |
+| `test:new-class-browser:emulator` | 0 | 17 ok, 0 fail | 0 |
+| `test:shared-device-supports-browser:emulator` | 0 | 9 ok, 0 fail | 0 |
+
+- **5 asked, 5 ran, 5 pass.** In all five logs the only refused request is the rig's own proof call: the app asked for nothing off the machine. None was red, so none was run on bare main.
+- **No workflow file names any of the five,** so CI will not catch a later break in them. Raised with the lanes lead; a workflow change is the integrator's.
+
 ## 2026-12-28, 03:25 UTC: the fourth set, final, on main `e621c17f0d0d`: 43 of 43 emulator suites pass; the five browser ones are starting
 
 **Tree `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74`**, rebuilt here from the 82 files: 43 asked, 43 ran, 43 pass, 0 red, 2,154 tests, 0 skipped. Every group of `full-platform-suite.yml` is among them.
