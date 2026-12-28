@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-28, 01:14 UTC: re-based on main `e621c17f0d0d`; every file is unchanged after the fourth set
+
+Main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d` (pull request 1024), tree `ed3346ee1ea3`. The fourth set on it: `f8036751259852319ee5890adbb3f68c416dd892` (`fourth-set-on-main-e621c17f/`, `claude/lane-polish-fixes-assignments-library` at `762f0d3f25`; rebuilt here to the same tree). The lanes lead, 01:08 UTC: "RE-BASE ONCE NOW [...] ledger in one step; near tests. NO browser job, NO whole suite until I name your row."
+
+| In this order, after the set | sha256 | Tree after it | Ledger from main in one step |
+| --- | --- | --- | --- |
+| `fourth-set/0012-STUDENTS-INTRO-WORDS.patch` (row 53) | `b7f5799a1336`, unchanged | `7001ee077252cbb20c5ce22e5f44de6819475e59` | 0 |
+| `REVIEW-READY-LINE-HELD.patch` (row 56, form A) | `c8796fd0b778`, unchanged | `28611440fb044be2b4b76f745368653107eaa62c` | 0 |
+| or: the assignments lane's `87c8c07a5df2`, then `REVIEW-READY-LINE-HELD.AFTER-REVIEW-SAYS.patch` (form B) | `354f8157906e`, unchanged | `15f9c5818e34664285b0d1a9f16aaba42d59d3eb` | 0 |
+| `TEST-CHECK-FAILURE-SAID.patch`, after form B, owner-gated | `a2be3b32436b`, unchanged | `772d443ee74726655012b5ec79cfa3eb2437399f` | not asked in one step: it lands once the set is on main; 0 from the tree under it |
+
+- **On bare main:** `STUDENTS-INTRO-WORDS` applies (`d3e11afc57d01d5ae3e059b9b61e18949c8d6486`, ledger 0). `REVIEW-READY-LINE-HELD` stops at one ledger record; it is listed after the set, so it is not cut for bare main.
+- **Own and near tests:** 943 of 943 (90 files) with form A; 955 of 955 (92 files) with form B and row 599. **Not run:** any browser job, first load, the emulator suites, the whole platform suite.
+
 ## 2026-12-26, 23:44 UTC: the fourth set on main `7205e19b49f0`: 43 of 43 emulator suites pass
 
 **Tree `88e52fb3442db37673e00ba451399255ea9bb9a7`**, rebuilt here from the 82 files: 43 asked, 43 ran, 43 pass, 2,116 tests, 0 fail, 0 skipped. No suite was red, so none was run on bare main. CI's 39 are among them; `test:real-rules-browser:emulator` and `test:stored-copy-browser:emulator` are not.
