@@ -7,6 +7,11 @@ import { buildWorkloadReceipt } from '../../functions/shared/workloadReceipt.mjs
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
+// The Admin SDK, finding no credentials, asks the cloud's metadata address
+// (169.254.169.254) who it is. Against the emulator it needs no answer, and on
+// a runner that address is the host's own metadata service: do not ask.
+process.env.METADATA_SERVER_DETECTION ||= 'none';
+
 // CI runs this against the emulator (the accommodation-review job, before its
 // browser driver): its transactions are re-run as production re-runs them, as
 // the integration suites' are. Without the emulator the module patches nothing.

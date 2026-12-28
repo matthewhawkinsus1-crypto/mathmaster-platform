@@ -12,7 +12,16 @@ import { hostOf, isThisMachine } from '../../scripts/lib/testNetworkGuard.mjs';
 const GUARD = new URL('../../scripts/lib/testNetworkGuard.mjs', import.meta.url).href;
 // `.invalid` is a name that can never exist (RFC 2606), so even with the guard gone these reach nobody.
 const HOST = 'ai-provider.invalid';
-const runGuarded = (body) => spawnSync(process.execPath, ['--import', GUARD, '--input-type=module', '-e', body], { encoding: 'utf8', timeout: 30_000 });
+// This guard alone, as the cases below are written: a child started with what this process inherited would also load
+// the guard that fails the test that tried (tests/platform/helpers/outsideConnectionsGuard.mjs), and would report
+// what it tried to this file's own tests. With both loaded the refusal is still this guard's: the last case but one.
+const alone = () => {
+  const env = { ...process.env };
+  delete env.NODE_OPTIONS;
+  delete env.MATHMASTER_OUTSIDE_CONNECTIONS_LOG;
+  return env;
+};
+const runGuarded = (body) => spawnSync(process.execPath, ['--import', GUARD, '--input-type=module', '-e', body], { encoding: 'utf8', timeout: 30_000, env: alone() });
 
 const WAYS = {
   'https.request, as the lesson draft\'s provider client opens it': `import https from 'node:https'; https.request('https://${HOST}/v1', { method: 'POST' }).on('error', (e) => console.log(e.code)).end('{}');`,
@@ -63,12 +72,14 @@ test('reaches', async () => {
   console.log('IN ITS CHILD ' + spawnSync(process.execPath, ['-e', reach], { encoding: 'utf8' }).stdout.trim());
 });`);
   try {
-    const env = { ...process.env };
+    const env = alone();
     delete env.NODE_TEST_CONTEXT;
-    delete env.NODE_OPTIONS;
-    const { stdout } = spawnSync(process.execPath, ['scripts/explain-test-failures.mjs', file], { encoding: 'utf8', env });
+    const { stdout, status } = spawnSync(process.execPath, ['scripts/explain-test-failures.mjs', file], { encoding: 'utf8', env });
     assert.match(stdout, /IN THE FILE ETESTNETWORK/);
     assert.match(stdout, /IN ITS CHILD ETESTNETWORK/);
+    // The suite loads the second guard too, and that one fails the test that tried, by name.
+    assert.match(stdout, /Outside connections? tried and refused:\n\s+a connection to ai-provider\.invalid:443/);
+    assert.notEqual(status, 0, 'a test that reached outside did not pass');
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 
