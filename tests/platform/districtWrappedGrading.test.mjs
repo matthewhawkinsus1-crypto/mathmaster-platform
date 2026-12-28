@@ -343,12 +343,13 @@ test('gradingFunctions: every writer reaches its write, wrapped, exactly as befo
     (answer) => answer?.signName);
 
   // RELEASE R5 for this teacher, whose sign-in and staff record name no district: while one district is known the
-  // write is as with claimRequired off; once a second is known the callable answers, each item it would have written
-  // is refused inside it, logged, and left unwritten.
+  // write is as with claimRequired off; once a second is known the callable is refused whole and writes nothing. (Until
+  // the second settings release it answered, with each item refused inside it: now it first reads a shared settings
+  // document, the request's district's own copy, which a request with no district has not.)
   const teacherUnderClaimRequired = async (name, data, seed) => {
     const { oneKnown, secondKnown } = await besideClaimRequired(GRADING, name, asked(data, TEACHER_OF_RECORD), seed);
     assert.deepEqual([oneKnown.finding, Boolean(oneKnown.on.outcome.answered), oneKnown.on.wrote], [null, true, true], `${name}, one district known`);
-    assert.equal(secondKnown.finding, 'Answered. Wrote nothing. Differs: answer, database, log, requests, touches.', `${name}, a second district known`);
+    assert.equal(secondKnown.finding, 'This account is not assigned to a district. Wrote nothing. Differs: answer, database, log, requests, touches.', `${name}, a second district known`);
   };
 
   // The teacher sweeps the class's answers: Ada's Warm-Up answer, due a minute ago.

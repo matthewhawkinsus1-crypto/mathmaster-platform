@@ -200,11 +200,11 @@ export const asShippedSummaryOf = (where) => {
   };
 };
 /**
- * One run of `name` with the R2 switches as shipped (runOnce's options): wrapped (the shipped copy of the module),
+ * One run of `name` with the R2 switches and the settings read as shipped (runOnce's options): wrapped (the shipped copy of the module),
  * or, `unwrapped: true`, the module as it was before the wrapper, outside any request.
  */
 export const runAsShipped = async (spec, name, request, options, { unwrapped = false } = {}) => {
-  const restore = standInSwitches(R2_SWITCHES_AS_SHIPPED);
+  const restore = standInSwitches({ ...R2_SWITCHES_AS_SHIPPED, readDistrictSettings: DISTRICT_TENANCY.readDistrictSettings });
   try {
     return await runOnce(modulesOf(spec)[unwrapped ? 'unwrapped' : 'shipped'], name, request, { nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), dump: dumpStore, fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0, ...options });
   } finally {
