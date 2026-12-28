@@ -1,0 +1,35 @@
+From e1275523d32021257ead4613eb306af01b912cf1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:41:03 +0000
+Subject: [PATCH 6/6] Before a second district: what was read and left as it is
+
+Adds to the note the four places read for this set that need no change, and why.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../switch-ledger/notes/before-a-second-district.md  | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/before-a-second-district.md b/docs/plans/switch-ledger/notes/before-a-second-district.md
+index 4f56d4df9..60a2a2180 100644
+--- a/docs/plans/switch-ledger/notes/before-a-second-district.md
++++ b/docs/plans/switch-ledger/notes/before-a-second-district.md
+@@ -51,3 +51,15 @@ own run entry in `adminAuditLog`, which is one entry for a run over the whole pr
+ 
+ Tests: `tests/integration/repairCollapsedQuestions.test.mjs` (the entry's district is the lesson's) and
+ `tests/integration/integrityNoteMigration.test.mjs` (a row that names a district, and one that names none).
++
++## Read, and left as they are
++
++- **e. The reward grants a case review reads** (`src/platform/caseReview/caseReviewStore.js`
++  `fetchStudentRewardGrants`): the query names the student and the teacher; `firestore.rules` lets a teacher list
++  grants that name them, and decides a single read by district. Nothing under `src/` is changed: a district filter
++  there would need a new index and would change the built app.
++- `functions/authoringFunctions.js` `assignmentEvidenceSummary` reads every roster row for work on one lesson and
++  returns a count for that lesson only: no change.
++- `functions/lib/studentLiveChallengeErasure.js` `rowsTiedToNobody` is a count the deletion tool prints, over the
++  whole program: no change; the number is the program's, not one district's.
++- `scripts/scheduled-runs-report.mjs` reads only, and prints each named district's runs: no change.
+-- 
+2.43.0
+

@@ -1,0 +1,145 @@
+From b757201616f52f3ca7aad57d8f6d7d43af54e8ba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:37:01 +0000
+Subject: [PATCH 3/6] Before a second district, c: a lesson and a class with no
+ district are the one known district's
+
+writeLessonRules gives a lesson a class's rules only when the two are of one
+district. A lesson or a class that names none is the one known district's, as
+for every request; once a second district is known it is no district's and
+gives or gets no rules. If the districts cannot be read, the event fails and
+is tried again. Nothing changes while one district is known. No switch is turned.
+
+Note: docs/plans/switch-ledger/notes/before-a-second-district.md
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../shared/lessonRulesStore.mjs.json          |  5 ++-
+ .../notes/before-a-second-district.md         | 10 ++++++
+ functions/shared/lessonRulesStore.mjs         | 22 +++++++++++--
+ tests/platform/lessonRules.test.mjs           | 31 +++++++++++++++++++
+ 4 files changed, 64 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json
+index 9fc234c9a..8d14ac6fa 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonRulesStore.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"4f3056b5c182555f","at":"+1,90 (added)","box":"b","what":"A lesson's rules are those of the first time it was given to the class, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"}
++{"key":"3ae280ebe7ee6669","at":"+26","box":"a","what":"Before a second district, c (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): a lesson or a class that names no district is the one known district's when a class's rules are written onto a lesson, and no district's once a second is known; nothing changes while one district is known"},
++{"key":"432145ead0c0345a","at":"+21,3","box":"a","what":"Before a second district, c (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): a lesson or a class that names no district is the one known district's when a class's rules are written onto a lesson, and no district's once a second is known; nothing changes while one district is known"},
++{"key":"4f3056b5c182555f","at":"+1,90 (added)","box":"b","what":"A lesson's rules are those of the first time it was given to the class, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
++{"key":"ff107c66ba9a81a8","at":"+33,15","box":"a","what":"Before a second district, c (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): a lesson or a class that names no district is the one known district's when a class's rules are written onto a lesson, and no district's once a second is known; nothing changes while one district is known"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/before-a-second-district.md b/docs/plans/switch-ledger/notes/before-a-second-district.md
+index 3d2e78e9e..ce8e51d2c 100644
+--- a/docs/plans/switch-ledger/notes/before-a-second-district.md
++++ b/docs/plans/switch-ledger/notes/before-a-second-district.md
+@@ -27,3 +27,13 @@ district of their own, as no record under a parent does: they are their parent's
+ 
+ Test: `tests/platform/teachingSettingsStore.test.mjs`, one case (another district's class is not in the way; a
+ class naming the request's district, or none, is).
++
++## c. A class's rules written onto a lesson given to it (`writeLessonRules`)
++
++A class gives a lesson its rules only when the two are of one district. A lesson or a class that names no district
++is the one known district's (`accountDistrictId`, the same answer every request uses); once a second district is
++known it is no district's, and gives or gets no rules, where before a missing name on either side passed. If the
++districts cannot be read just then, the event fails and is tried again. With both named, nothing changes.
++
++Test: `tests/platform/lessonRules.test.mjs`, one case (one known district; the other side naming another; a second
++district known; the districts unreadable).
+diff --git a/functions/shared/lessonRulesStore.mjs b/functions/shared/lessonRulesStore.mjs
+index 398dcc0d9..31015cbef 100644
+--- a/functions/shared/lessonRulesStore.mjs
++++ b/functions/shared/lessonRulesStore.mjs
+@@ -18,17 +18,33 @@
+  * copy, for when it is given the lesson again.
+  *
+  * The lesson's own `district` is not touched, and a class of another district
+- * gives a lesson no rules.
++ * gives a lesson no rules. A lesson or a class that names no district is the one
++ * known district's (districtTenancy.mjs accountDistrictId); once a second
++ * district is known it is no district's, and gives or gets no rules.
+  */
+ import { FieldPath } from 'firebase-admin/firestore';
+-import { storedDistrictOf } from './districtTenancy.mjs';
++import { DistrictTenancyError, accountDistrictId, storedDistrictOf } from './districtTenancy.mjs';
+ import { LESSON_RULES_FIELD, LESSON_RULES_VERSION, TODAY_RULES, lessonKeepsTodaysRules, lessonRulesInForce } from './lessonRules.mjs';
+ import { CLASS_TEACHING_SETTINGS, TEACHER_TEACHING_SETTINGS, TEACHING_SETTINGS_CHANGES } from './teachingSettingsStore.mjs';
+ 
+ const classesOf = (assignment) => new Set((Array.isArray(assignment?.assignedClassIds) ? assignment.assignedClassIds : [])
+   // An id no document can have would fail the whole event, and the other classes with it.
+   .filter((id) => typeof id === 'string' && id.trim() && !id.includes('/') && !/^(\.\.?|__.*__)$/.test(id)));
+-const sameDistrict = (one, other) => one === undefined || other === undefined || one === other;
++/** The district of a record that names none: the one known district, or null once a second is known. */
++const districtOfNoLabel = () => {
++  try {
++    return accountDistrictId(null);
++  } catch (error) {
++    // The districts could not be read just now: the event fails, and is tried again.
++    if (error instanceof DistrictTenancyError && error.code !== 'unavailable') return null;
++    throw error;
++  }
++};
++const sameDistrict = (one, other) => {
++  if (one !== undefined && other !== undefined) return one === other;
++  const only = districtOfNoLabel();
++  return only !== null && (one ?? only) === only && (other ?? only) === only;
++};
+ 
+ /** Which classes a write gave the lesson to, and which it took it from. */
+ export const classesGivenAndTaken = (before, after) => {
+diff --git a/tests/platform/lessonRules.test.mjs b/tests/platform/lessonRules.test.mjs
+index 22e40a340..8e28a8797 100644
+--- a/tests/platform/lessonRules.test.mjs
++++ b/tests/platform/lessonRules.test.mjs
+@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
+ 
+ import { FakeFirestore } from './helpers/fakeFirestore.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { setOnlyKnownDistrict } from '../../functions/shared/districtTenancy.mjs';
+ import { LESSON_RULES_LIST, TODAY_RULES, lessonRulesFor, lessonRulesInForce, storedLessonRules } from '../../functions/shared/lessonRules.mjs';
+ import { classesGivenAndTaken, writeLessonRules } from '../../functions/shared/lessonRulesStore.mjs';
+ import { LESSON_RULES, lessonRulesOn } from '../../functions/shared/teachingSettingsSwitch.mjs';
+@@ -210,6 +211,36 @@ test('nothing is written for a lesson with a Test, one that is gone, or a class
+   assert.equal(now(db).district, 'north-district');
+ });
+ 
++// A lesson or a class that names no district is the one known district's; once a second is known it is no district's.
++// In production the trigger's wrapper hands the one known district in; here the test does, and takes it away.
++test('a lesson or a class that names no district: the one known district\'s while one is known, no district\'s once a second is', async (t) => {
++  t.after(() => setOnlyKnownDistrict(null));
++  const ONLY = resolveDistrictProfile().id;
++  const tried = async ({ ofClass, ofLesson }) => {
++    const stored = lesson();
++    if (ofLesson === undefined) delete stored.district; else stored.district = ofLesson;
++    const db = await world({ c1: LATE }, { stored });
++    await db.doc('classes/c1').set({ teacherOfRecord: 'rowan.teacher@example.test', ...(ofClass === undefined ? {} : { district: ofClass }) });
++    return give(db, null);
++  };
++  setOnlyKnownDistrict(ONLY);
++  for (const [ofClass, ofLesson] of [[undefined, undefined], [undefined, ONLY], [ONLY, undefined], [ONLY, ONLY]]) {
++    assert.deepEqual(await tried({ ofClass, ofLesson }), { written: ['c1'] }, `one known district: class ${ofClass}, lesson ${ofLesson}`);
++  }
++  for (const [ofClass, ofLesson] of [[undefined, 'north-district'], ['north-district', undefined], [ONLY, 'north-district']]) {
++    assert.deepEqual(await tried({ ofClass, ofLesson }), { written: [] }, `the other names another district: class ${ofClass}, lesson ${ofLesson}`);
++  }
++  // A second district is known: the wrapper hands none in.
++  setOnlyKnownDistrict(null);
++  for (const [ofClass, ofLesson] of [[undefined, undefined], [undefined, ONLY], [ONLY, undefined]]) {
++    assert.deepEqual(await tried({ ofClass, ofLesson }), { written: [] }, `a second district known: class ${ofClass}, lesson ${ofLesson}`);
++  }
++  assert.deepEqual(await tried({ ofClass: ONLY, ofLesson: ONLY }), { written: ['c1'] }, 'both named and the same: as ever');
++  // The districts could not be read: the event fails and is tried again, and nothing is taken as "one" or "none".
++  setOnlyKnownDistrict(null, { unavailable: 'Try again in a moment.' });
++  await assert.rejects(tried({ ofClass: undefined, ofLesson: ONLY }), /Try again in a moment/);
++});
++
+ test('which classes a write gave the lesson to, and took it from', () => {
+   assert.deepEqual(classesGivenAndTaken(null, { assignedClassIds: ['a', 'b', 'a', '', null, 'x/y'] }), { given: ['a', 'b'], taken: [] });
+   assert.deepEqual(classesGivenAndTaken({ assignedClassIds: ['a', 'b'] }, { assignedClassIds: ['b', 'c'] }), { given: ['c'], taken: ['a'] });
+-- 
+2.43.0
+

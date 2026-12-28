@@ -1,0 +1,44 @@
+From 08468b3ce4e0e68087dd98456446be499b375a4d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:38:06 +0000
+Subject: [PATCH 4/6] Tests: two comments say what ships now
+
+The callable harness's comment on the district stamp and the late-pass bonus
+test's comment on claimRequired each said "off as shipped"; both are on.
+Comments only, in tests.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ tests/platform/helpers/serverCallableHarness.mjs | 2 +-
+ tests/platform/latePassBonus.test.mjs            | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 3f53af609..12028148a 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -24,7 +24,7 @@ import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictCo
+ 
+ const require = createRequire(import.meta.url);
+ export const authLib = require('../../../functions/lib/auth.js');
+-// The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
++// The real district stamp (functions/lib/districtStamp.js): on as shipped since release R1, so a callable's writes carry the district.
+ const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
+ const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
+ // The district request wrapper, as deployed: a wrapped callable runs through it here too.
+diff --git a/tests/platform/latePassBonus.test.mjs b/tests/platform/latePassBonus.test.mjs
+index 3a90ac573..a8329e735 100644
+--- a/tests/platform/latePassBonus.test.mjs
++++ b/tests/platform/latePassBonus.test.mjs
+@@ -200,7 +200,7 @@ test('R5-PRE4, the script: --district names the run\'s district; with claimRequi
+   assert.equal(parseBonusArgs(['--project', 'p1', '--district', CURRENT_DISTRICT_ID]).district, CURRENT_DISTRICT_ID);
+   assert.throws(() => parseBonusArgs(['--project', 'p1', '--district', 'no-such-district']), /--district no-such-district is not a district the program has\. Nothing has been read\./);
+   assert.throws(() => parseBonusArgs(['--project', 'p1', '--district']), /--district needs a value/);
+-  // claimRequired off (as shipped): no district is asked for.
++  // claimRequired off (as it shipped before release R5): no district is asked for.
+   assert.equal(parseBonusArgs(['--project', 'p1'], process.env, { claimRequired: false }).district, null);
+   // On: it is needed, typed out.
+   assert.throws(() => parseBonusArgs(['--project', 'p1'], process.env, { claimRequired: true }), /--district <id> is required now that every account carries its district \(claimRequired is on\).*Nothing has been read\./);
+-- 
+2.43.0
+

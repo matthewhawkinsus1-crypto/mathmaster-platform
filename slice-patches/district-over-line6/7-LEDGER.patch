@@ -1,0 +1,115 @@
+From a0745d59fb77509e23e957ad150392634ee023ce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 16:49:13 +0000
+Subject: [PATCH 7/7] Switch ledger: the district set measured from next main
+ in one step
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../functions/lib/districtRecords.js.json             |  6 ++----
+ .../functions/lib/districtRequest.js.json             |  5 ++---
+ .../functions/lib/oneKnownDistrict.js.json            | 11 +++++------
+ .../functions/shared/districtTenancy.mjs.json         |  9 +++------
+ 4 files changed, 12 insertions(+), 19 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRecords.js.json b/docs/plans/switch-ledger/functions/lib/districtRecords.js.json
+index ec166f469..a54edc90a 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtRecords.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtRecords.js.json
+@@ -1,6 +1,4 @@
+ [
+-{"key":"0b4b9102e0eb2b1f","at":"+24","box":"c","what":"R7: comment only, the reader is loaded behind one switch that is on and one that is off; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+-{"key":"456650ddf1caaafe","at":"+29,3","box":"c","what":"R2: the comment on what loads this reader (onlyKnownDistrict too); a comment only"},
+-{"key":"9042bbc0e41c5cb7","at":"+24","box":"c","what":"R2: the comment on what loads this reader (onlyKnownDistrict too); a comment only"},
+-{"key":"97fe2df747de1718","at":"+29,9","box":"c","what":"R7: comment only, who calls the reader; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"}
++{"key":"0b4b9102e0eb2b1f","at":"+24","box":"c","what":"The whole set from next main: comment only, which switches load the district-records reader"},
++{"key":"97fe2df747de1718","at":"+29,9","box":"c","what":"The whole set from next main: comment only, who calls the district-records reader"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+index acff6e0c1..f9fdea1d5 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -12,6 +12,7 @@
+ {"key":"1e67169a633206a0","at":"+569","box":"b","what":"Design (C), slice 1, joined: assignmentAnchorsDistrict takes the record's own district; read only with knownDistrictsFromRecords on"},
+ {"key":"1f92571117825927","at":"+224,3","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): accountRecordFor passes a roster row through studentRecordFromClass; reads only with requestDistrictFromAccount on"},
+ {"key":"231f69099613e520","at":"+65","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the tenancy module is handed the provider of a request's own answer"},
++{"key":"353c780d9b9ad22e","at":"+598,5","box":"a","what":"The whole set from next main, measured in one step (releases R5 and R7, each with the owner's go-ahead named in its own note): an assignment in no class is the one known district's while one is known, and with a second known its own district only while the rules are enforced (R7); docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+ {"key":"359667bd86d74800","at":"+468,6","box":"b","what":"R2: anchorEntry's comment: district, whether the record exists, and a class's teachers from one read; reached only with an R2 switch on"},
+ {"key":"39405aadf0a7c2ee","at":"+729","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"3a6dfbc2a27b74f0","at":"+189,3","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the districts unreadable and no label: the handler still runs, and one that asks for the district is told 'try again'"},
+@@ -37,14 +38,13 @@
+ {"key":"94970a82e389fc85","at":"+155,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the decide step no longer reads; same answer off"},
+ {"key":"96754f5edf355095","at":"+493,3","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): an anchor's teachers, whether its record exists, and whether it has no label; reached only with an R2 switch on"},
+ {"key":"9b07dcff9a719047","at":"+898,2","box":"c","what":"R7: comment only, the scheduled jobs' list of districts as shipped; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+-{"key":"9eed4a55a71035d3","at":"+594,5","box":"a","what":"R7 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): an assignment in no class is the one known district's with the switch on or off; design (C) applies only once a second is known; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+ {"key":"a353f2c7cfcf4688","at":"+758","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
+ {"key":"a48221b8e9ba4899","at":"+48","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the import of RECORDS_UNAVAILABLE"},
+ {"key":"a5e0fc1e5d51e918","at":"+500,4","box":"b","what":"R2: the anchor read is kept whole, for a class's teachers and whether the record exists; a class id no document can have is a class that is gone; reached only with an R2 switch on"},
+-{"key":"a73c8103d79c1ad9","at":"+600,0","box":"a","what":"R7 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): the same change, its second half; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+ {"key":"b327fe4cb4f5217a","at":"+866","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the scheduled jobs' check asks that same reader; the same answer"},
+ {"key":"b39ba91806bd8382","at":"+715","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"b86c06dadf588a23","at":"+815,2","box":"b","what":"R2: withRecordDistrict holds the record so a grade in no class can be judged by it; inside the requestDistrictFromAccount branch"},
++{"key":"bfeac2fb2dee4727","at":"+595,2","box":"c","what":"The whole set from next main: comment only, an assignment in no class"},
+ {"key":"d37daf861a333568","at":"+217","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the request runs with its own answer and its 'try again' words"},
+ {"key":"d709ca2aef70949a","at":"+979,9","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the refusals and helpers exported"},
+ {"key":"d9e9d822a3ad1f53","at":"+182,3","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the decision is made on this request's own answer, handed in again with no await before it"},
+@@ -52,7 +52,6 @@
+ {"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"},
+ {"key":"dec0e29b728b2ad1","at":"+712","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"e7630b78c2462f24","at":"+596,16","box":"b","what":"Design (C), slice 1, joined: readRulesEnforced reads platformFlags/districtTenancy; called only with knownDistrictsFromRecords on"},
+-{"key":"eff8e95f5332ba3c","at":"+581,7","box":"b","what":"Design (C), slice 1, joined: an assignment in no class is the one known district while knownDistrictsFromRecords is off (as R2 has it), and with it on its own district only while the rules are enforced"},
+ {"key":"f63b79d8c7b20abc","at":"+559,9","box":"b","what":"Design (C), slice 1, joined: the comment on an assignment in no class"},
+ {"key":"f74c9eab8a0a89d7","at":"+45,6","box":"b","what":"R2, a class that names no district: the one-known-district rule's imports, and the administrator's check beside it; asked only with an R2 switch on. Beside them the import for the run record; loading it reads and writes nothing."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/oneKnownDistrict.js.json b/docs/plans/switch-ledger/functions/lib/oneKnownDistrict.js.json
+index 29fc941de..e567b37a5 100644
+--- a/docs/plans/switch-ledger/functions/lib/oneKnownDistrict.js.json
++++ b/docs/plans/switch-ledger/functions/lib/oneKnownDistrict.js.json
+@@ -1,8 +1,7 @@
+ [
+-{"key":"14c3620eeca7ea68","at":"+50","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): the helper reads through the reader it is given; the server gives none; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+-{"key":"23267b4c142cc7a0","at":"+1,146 (added)","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): one known district, the classes a list or check counts as its own (not one whose teacher belongs to another), the log line with the class id only, which ids a document can have"},
+-{"key":"306ad6e403c5096e","at":"+41,2","box":"c","what":"R5: comment only, the helper's optional reader; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+-{"key":"32cd7f8249b45b77","at":"+37,4","box":"c","what":"R7: comment only, one known district with the switch on; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+-{"key":"e8cb5c93132bdb49","at":"+46,0","box":"a","what":"R7 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): onlyKnownDistrict answers the one district whenever the program's list and the active records come to one, with this switch on as well; a failed read is still \"try again\"; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+-{"key":"efdd23796e0f314a","at":"+32","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): the active-record reader takes the reader to use, the server's own by default; docs/plans/switch-ledger/notes/r5-claim-required.md"}
++{"key":"14c3620eeca7ea68","at":"+51","box":"a","what":"The whole set from next main, measured in one step (releases R5 and R7, each with the owner's go-ahead named in its own note): the one-known-district helper reads the records handed to it (R5); docs/plans/switch-ledger/notes/r5-claim-required.md"},
++{"key":"306ad6e403c5096e","at":"+43,2","box":"c","what":"The whole set from next main: comment only, the one-known-district helper"},
++{"key":"32cd7f8249b45b77","at":"+37,4","box":"c","what":"The whole set from next main: comment only, the one-known-district helper's heading"},
++{"key":"aaa242dc2fe1f569","at":"+46","box":"a","what":"The whole set from next main, measured in one step (releases R5 and R7, each with the owner's go-ahead named in its own note): the one-known-district helper takes the records reader as a third argument, for the operator script (R5), and with knownDistrictsFromRecords on it no longer gives up: it answers from the active records and the program's list (R7); docs/plans/switch-ledger/notes/r5-claim-required.md, docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
++{"key":"efdd23796e0f314a","at":"+32","box":"a","what":"The whole set from next main, measured in one step (releases R5 and R7, each with the owner's go-ahead named in its own note): the active-records reader takes the records module (R5); docs/plans/switch-ledger/notes/r5-claim-required.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+index 93e2a6d39..378b26613 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -3,23 +3,20 @@
+ {"key":"12d554ba18bc169d","at":"+501","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: the tenancy module is told where a request's own answer is kept"},
+ {"key":"23b4cfa2a0eb4687","at":"+300","box":"b","what":"R2: an empty district on an account's record is none (the integrator's ruling of 2026-12-27); asked only with issueDistrictClaim or requestDistrictFromAccount on"},
+ {"key":"27508417342d5f95","at":"+75","box":"a","what":"R2: requestDistrictFromAccount on (with issueDistrictClaim): each request is in its caller's own record's district; the owner's go-ahead G4 is NOT yet given, so this is cut on the lead's order \"Cut R2\" (2026-12-19) and held until G4; docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
+-{"key":"2bc41d9aa30c13ec","at":"+53","box":"c","what":"R2: a comment only, the shipped switches' comment names what R1 and R2 turn on"},
+-{"key":"2c0900ac245def9e","at":"+63","box":"a","what":"R2: issueDistrictClaim on, G4 \"Switch on the district label on every sign-in\" (not yet asked; cut on the lead's order \"Cut R2\", 2026-12-19, held until the owner's yes); docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
+ {"key":"2ff63dd1db1486c9","at":"+133","box":"a","what":"R6: scopeJobWalks on (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). Each scheduled job's pass walks only its own district's records; with one district and every walked record stamped it finds the same records and changes the same ones (wrappedFunctionsProof.mjs RELEASE R6; districtJobs.test.mjs \"as shipped (R6)\"); readiness lines 3, 9, 10 and 11 read READY first; docs/plans/switch-ledger/notes/r6-scope-job-walks.md"},
+-{"key":"432c70ef362c5707","at":"+336","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): a record naming no district is decided the same way as a caller with no label; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+-{"key":"490ebd54489d0ba2","at":"+64,12","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): claimRequired on, with its comment; docs/plans/switch-ledger/notes/r5-claim-required.md"},
++{"key":"432c70ef362c5707","at":"+347","box":"a","what":"The whole set from next main, measured in one step (releases R5 and R7, each with the owner's go-ahead named in its own note): a record naming no district is decided by the one known district (R5); docs/plans/switch-ledger/notes/r5-claim-required.md"},
++{"key":"490ebd54489d0ba2","at":"+64,12","box":"a","what":"The whole set from next main, measured in one step (releases R5 and R7, each with the owner's go-ahead named in its own note): claimRequired on, with its comment (R5); docs/plans/switch-ledger/notes/r5-claim-required.md"},
+ {"key":"4d26a52dadfd6559","at":"+9,2","box":"c","what":"R1: a comment only, the module header says the switch is on since release R1"},
+ {"key":"549b5560a51a3cc1","at":"+499","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: useRequestContextForDistrict takes the request's own answer as a second provider"},
+ {"key":"59ec21c0883605e3","at":"+139","box":"a","what":"the new scheduled job's collection joins the list the jobs walk (tests/platform/districtJobWalksSwitch.test.mjs)"},
+ {"key":"6189cde0f9f850e6","at":"+318","box":"a","what":"R5 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): a caller with no label, or an empty one with the switch on, is decided by the one known district; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+ {"key":"6bde009b5ba43308","at":"+285,30","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: no label is the one known district's while one is known; a request decides on its own answer, never on one a later request handed in; a failed read is 'try again'"},
+ {"key":"7663bb063691fcbb","at":"+449","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
+-{"key":"76c6588c3e6dd7b5","at":"+53","box":"c","what":"R7: comment only, the shipped switches' summary line; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+-{"key":"8ac553135df64e88","at":"+53","box":"c","what":"R6: a comment only, the shipped switches' comment names scopeJobWalks, on since release R6"},
+ {"key":"8c6df3ac0045fa31","at":"+91,13","box":"c","what":"R7: comment only, the switch's own description now says on; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
+ {"key":"9cad4dc634a9a5e0","at":"+100","box":"a","what":"R1: dualWriteDistrictSettings on, with stampNewWrites (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); docs/plans/switch-ledger/notes/r1-stamping.md"},
+ {"key":"a88f1e6a61c20ad0","at":"+363","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"a8b4cfec0b13684c","at":"+105","box":"a","what":"R7 (the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; the integrator's ruling of 2026-12-27): knownDistrictsFromRecords on; docs/plans/switch-ledger/notes/r7-known-districts-from-records.md"},
++{"key":"bde78cbcdfe529dc","at":"+53","box":"c","what":"The whole set from next main: comment only, the shipped switches' summary line"},
+ {"key":"cfcf028b9465bdb2","at":"+129,3","box":"c","what":"R6: a comment only, the switch's comment says the way back is a release with it off and which tests hold it off"},
+ {"key":"d159bed5468d6277","at":"+115,3","box":"c","what":"R6: a comment only, \"it must not go on yet\" becomes \"on since release R6\" and what had to be true first"},
+ {"key":"d53c27d784502e38","at":"+503,2","box":"a","what":"R5 (claimRequired on; the owner's go-ahead is named in docs/plans/switch-ledger/notes/r5-claim-required.md), with audit four's two changes: where a request's own answer is found; null until the wrapper says"},
+-- 
+2.43.0
+

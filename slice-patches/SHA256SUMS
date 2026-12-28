@@ -144,3 +144,17 @@ cf0807b75727d3d44bf87d714a8b190747fc3820f1c0398c0a5b33f2477ae143  ./stepped-save
 cb118550f73ee991fa882d74bfbece0d3cb7df7700817a4710f1b89b91e2c78b  ./stepped-save/stepped-save-4.patch
 0d1d408450389fe758b112b36fa536a4dcad844069fe0fbe10fd6502f049c115  ./stepped-save/stepped-save-5.patch
 8389cd77b01e436a284b498e92b0dc2d950013954d12be7eaf57d94e35b11ffc  ./stepped-save/stepped-save-6.patch
+6a29345668ec8b60b3f2772afd28418f8d21bfb96cdf193a950fc24874807070  ./district-over-line6/0-LINE6-MEND.patch
+e131aac941184e2d5f02f13f86141fc6411760e0e4e44dc2221eb6c3de193efc  ./district-over-line6/1-R6.patch
+b251a052c7b8c3bc6c7e081bbc4b9f153e46ded3df6121965522cdf7280587fb  ./district-over-line6/2-R6-T.patch
+6ec811158f708ea5ebce350028d0898ad8e0010ae65b95b02d9da9ea3eb678ae  ./district-over-line6/3-GUARD.patch
+0aa1923ec0c23b18e94d6bea732045d4616a6d53b0daa29e0ef79ee9a5d1de70  ./district-over-line6/4-BASE-SEEDS.patch
+8a806475a7be0522d0b8589c3611b42ca01e77d9dcd81d0ce8556cee7f18acb2  ./district-over-line6/5-R5.patch
+18e6d190c334302eb13fd97b74f9917647a4d07e5099db0fc6f9a34083684162  ./district-over-line6/6-R7.patch
+0d8cbc92a368f7adbfd09c7772fb1f8baed7d0930e06bc0e024774374b65270c  ./district-over-line6/7-LEDGER.patch
+62cfbbaa48ed1db34bb46fe9bb812522d21c10dab990e96eff4c03f02869dc64  ./before-a-second-district/1-a.patch
+caa308c6a94192a1f8872d3463ee00311634ac25288cec441f9824d7d7001558  ./before-a-second-district/2-b.patch
+3eeb04e8fe900f951097a8f22fbe3bbb1d043191885f5d60f44c6dccee6ab9d7  ./before-a-second-district/3-c.patch
+5b85a27aae0880c8853e414caae28b5637a30ec6b2bfd72629b98f77cc395883  ./before-a-second-district/4-f-tests.patch
+0ec414250d91739e5335ecf3bc61de73036e2da52fbd1951adc3429f9c5ec34f  ./before-a-second-district/5-d.patch
+6d211fe4a3b1f002a2869ca8e1ade5f0428c89f24f1dd2e6fcbfb24b05e65a44  ./before-a-second-district/6-note.patch
