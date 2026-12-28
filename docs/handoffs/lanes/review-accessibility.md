@@ -2328,6 +2328,18 @@ Pictures, before on the left, in the classic view: [Path, laptop](review-accessi
 
 What ran: `F38-pages`, new, passes with the patch and fails without it; the job browser-accessibility-ratchet passed with it on `1d0c8fcc1c88` (1 of 1, 3 commands). Its platform test 3 of 3, four deliberate breaks each turn it red. First load +0 on `1d0c8fcc1c88`.
 
+# The base of 28 December: main `e621c17f0d0d` (tree `ed3346ee1ea3`), and the fourth set on it (`f80367512598`)
+
+Re-based once, 01:12 UTC. Ledger 0 in one step from main for every tree. Own and near platform tests only; no browser job, as the lead asked.
+
+| Patch | On main | On the fourth set | Tests |
+|---|---|---|---|
+| HELD-ENTER-ONE-SUBMIT, cut again: `on-main-e621c17f/`, sha256 `8a03ecc4083e`. Only the line numbers in five ledger records moved. `917bf5edc868` does not apply here | `0b78a6f48d1c` | `e56e4b2c3a8c` | 459 of 459 on main |
+| The seven, unchanged | | `12192887600d` | 488 of 488 |
+| PATH-PAGES-HIGH-CONTRAST, unchanged, waits for N62 | `858731d662cf` | `784e00cde443` | 436 of 436 on main |
+| ONE-HOLD, `after-fourth-set/`, unchanged, waits for N33 | | `65cc7e1872ae` | 79 of 79 |
+| DISCIPLINE 2 and 3, unchanged, wait for the owner | | `484682d32072` | 1,089 of 1,089 |
+
 # The base of 26 December, 22:26 UTC: main `7205e19b49f0` (tree `3e2cb4993522`)
 
 Re-based at 22:48 UTC: HELD-ENTER-ONE-SUBMIT `917bf5edc868` applies unchanged, tree `8cc130c7b90d`, ledger 0, 459 of 459 near platform tests. PATH-PAGES-HIGH-CONTRAST `2d057cb9e6d8` (waits for the owner) applies unchanged, tree `056c76f05dd4`, ledger 0, 436 of 436. No browser job, as the lead asked. 
