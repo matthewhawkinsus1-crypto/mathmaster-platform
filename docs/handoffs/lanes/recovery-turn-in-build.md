@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-28, 01:49 UTC: audit one: TAKE stands on O80 `b835aa88756a`
+
+Main's new label (`typedOn`) does not reach what a Recovery saves: what is kept is byte for byte the same with it and without it. The audit ran `recoveryDraftCrossDeviceJourneys` with O80, its test-only patch and the phone patch on top: 160 checks, no failure. So O80 has been seen on a screen with that repair, by the audit, not by me. The whole job `teacher` has not run on this main.
+
+**The fourth set's end tree is now `d7fe73f8391b`** (one test file differs), by the audit; the set trees in the entry below are void. The audit's trees there: O80 `b12b8277eb22`, test-only `a49586fdf36c`, phone `f0b546937ce9`, ledger 0 on each. My other files' trees there are not made yet.
+
 ## 2026-12-28, 01:41 UTC: everything held on main `e621c17f0d0d` and on the fourth set there (`f80367512598`)
 
 The set: `claude/lane-polish-fixes-assignments-library` at `762f0d3f25de`, `slice-patches/fourth-set-on-main-e621c17f/`. "Tests": the platform tests that name a changed file, and the ledger's order test; every run exit 0. Ledger from main in one step 0, but for the gradebook words. No browser job (the lead's order).
