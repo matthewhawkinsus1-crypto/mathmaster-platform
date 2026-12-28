@@ -83,6 +83,51 @@ export const saveLaterClassSteps = async ({ steps, write }) => {
   return { savedClassIds, notSavedClassIds: [], error: null };
 };
 
+/** The button that finishes a save that stopped (the owner's yes to Q408). */
+export const TRY_THE_REST_AGAIN = 'Try the rest again';
+
+/** Said when a try finds the lesson's classes are no longer what this save last wrote. */
+export const CLASSES_CHANGED_MEANWHILE = 'This lesson’s classes were changed while the question was open, so nothing more was saved.';
+
+/**
+ * The later steps, and when one is refused the teacher is asked (`ask(outcome)`, answering true to try again).
+ * A try writes only the steps that were not saved, from the first of them, with the same `write`: so it is the
+ * same lesson, and the rules judge each step as they did. Asked after every refusal; "not now", or no way to
+ * ask, gives the stopped save's outcome exactly as saveLaterClassSteps does.
+ * Before each try the lesson's stored class list is read again; changed, or unreadable, and nothing is written.
+ */
+export const saveLaterClassStepsOrAsk = async ({ steps, write, ask, readStored }) => {
+  let outcome = await saveLaterClassSteps({ steps, write });
+  while (outcome.error && typeof ask === 'function') {
+    // eslint-disable-next-line no-await-in-loop
+    if (!(await ask(outcome))) break;
+    // The question can stand open for minutes, and each step is the lesson's WHOLE class list: written after a
+    // colleague changed the list, it would undo their change. So the lesson is read again (`readStored`), and
+    // unless it holds exactly what the last saved step wrote, nothing more is written.
+    if (typeof readStored === 'function') {
+      let stored;
+      // eslint-disable-next-line no-await-in-loop
+      try { stored = await readStored(); } catch { break; }
+      const now = Array.isArray(stored) ? stored : [];
+      const wrote = outcome.savedClassIds;
+      if (!Array.isArray(stored) || now.length !== wrote.length || now.some((id, index) => id !== wrote[index])) {
+        const whole = steps.at(-1);
+        return {
+          savedClassIds: now,
+          notSavedClassIds: whole.filter((id) => !now.includes(id)),
+          // Only a class this save was holding: one a colleague put on is theirs, not one to take off.
+          stillOnClassIds: (outcome.stillOnClassIds || []).filter((id) => now.includes(id)),
+          error: new Error(CLASSES_CHANGED_MEANWHILE),
+        };
+      }
+    }
+    // The steps from the last one saved: saveLaterClassSteps takes the first as saved and writes the rest.
+    // eslint-disable-next-line no-await-in-loop
+    outcome = await saveLaterClassSteps({ steps: steps.slice(Math.max(steps.indexOf(outcome.savedClassIds), 0)), write });
+  }
+  return outcome;
+};
+
 /** Words for the teacher when some classes were not saved. */
 export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, stillOnClassIds, classes, error }) => {
   const nameOf = (classId) => {
@@ -99,4 +144,22 @@ export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, stillO
   const one = notSavedClassIds.length === 1;
   // Adding them again there makes a second lesson for them; the teacher is told before they find two.
   return `${has}${still} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${one ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${one ? 'it' : 'them'}.${error?.message ? `\n(${error.message})` : ''}`;
+};
+
+/**
+ * The question put to the teacher when a save stopped and can be tried again. It never sends them to add the
+ * classes again, which makes a second lesson (classesNotSavedMessage says that, for a teacher who says not now).
+ */
+export const classesNotSavedQuestion = ({ notSavedClassIds, savedClassIds, stillOnClassIds, classes, error }) => {
+  const nameOf = (classId) => {
+    const entry = (Array.isArray(classes) ? classes : []).find((item) => item?.classId === classId);
+    return entry?.name || entry?.period || classId;
+  };
+  const has = savedClassIds.length ? `These classes have it now: ${savedClassIds.map(nameOf).join(', ')}.` : 'No class has it yet.';
+  const stillOn = (Array.isArray(stillOnClassIds) ? stillOnClassIds : []).map(nameOf);
+  const still = !stillOn.length ? ''
+    : stillOn.length === 1 ? ` ${stillOn[0]} is still on it and comes off when the rest is saved.`
+      : ` ${stillOn.slice(0, -1).join(', ')} and ${stillOn.at(-1)} are still on it and come off when the rest is saved.`;
+  const not = `${notSavedClassIds.length === 1 ? 'This one does' : 'These do'} NOT have it yet: ${notSavedClassIds.map(nameOf).join(', ')}.`;
+  return `${has}${still} ${not} Try the rest again? It finishes this same lesson; no copy is made.${error?.message ? `\n(${error.message})` : ''}`;
 };

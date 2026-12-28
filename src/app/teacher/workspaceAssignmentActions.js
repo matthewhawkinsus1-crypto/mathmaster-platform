@@ -17,7 +17,7 @@
  * action that comes first. Once here, an action runs at once, as before; a
  * request that fails reaches AppErrorBoundary, as the authoring code's does.
  */
-import { addDoc, collection, deleteField, doc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
+import { addDoc, collection, deleteField, doc, getDoc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
 import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform/grades/responseDetailStore.js';
 import { db } from '../../firebase';
 import { inLessonClassOrder, lessonSaveRefusal } from '../../platform/teacher/lessonClassSave.js';
@@ -50,7 +50,9 @@ import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods
 import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
 import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
 import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
-import { classSaveSteps, classesNotSavedMessage, periodsOfClassIds, saveLaterClassSteps } from '../../platform/authoring/assignmentClassSaves.js';
+import {
+  TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion, periodsOfClassIds, saveLaterClassStepsOrAsk,
+} from '../../platform/authoring/assignmentClassSaves.js';
 
 
 // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
@@ -643,9 +645,11 @@ export function createAssignmentActions(scope) {
       for (const { assignmentRef, payload, classSteps } of plannedWrites) {
         if (classSteps.length < 2) continue;
         // eslint-disable-next-line no-await-in-loop
-        const outcome = await saveLaterClassSteps({
+        const outcome = await saveLaterClassStepsOrAsk({
           steps: classSteps,
           write: (classIds) => updateDoc(assignmentRef, { assignedClassIds: classIds, assignedClassPeriods: periodsOfClassIds(classIds, classes) }),
+          readStored: async () => (await getDoc(assignmentRef)).data()?.assignedClassIds,
+          ask: (stopped) => confirmAction({ title: 'Published, but not for every class', message: `“${title}”: ${classesNotSavedQuestion({ ...stopped, classes })}`, confirmLabel: TRY_THE_REST_AGAIN, cancelLabel: 'Not now' }),
         });
         payload.assignedClassIds = outcome.savedClassIds;
         payload.assignedClassPeriods = periodsOfClassIds(outcome.savedClassIds, classes);
@@ -941,9 +945,11 @@ export function createAssignmentActions(scope) {
       return;
     }
     if (classSteps.length > 1) {
-      const outcome = await saveLaterClassSteps({
+      const outcome = await saveLaterClassStepsOrAsk({
         steps: classSteps,
         write: (classIds) => updateDoc(doc(db, 'assignments', existing.id), { assignedClassIds: classIds, assignedClassPeriods: periodsOfClassIds(classIds, classes) }),
+        readStored: async () => (await getDoc(doc(db, 'assignments', existing.id))).data()?.assignedClassIds,
+        ask: (stopped) => confirmAction({ title: 'Setup saved, but not for every class', message: classesNotSavedQuestion({ ...stopped, classes }), confirmLabel: TRY_THE_REST_AGAIN, cancelLabel: 'Not now' }),
       });
       if (outcome.error) {
         console.error('Saved the assignment setup but could not add every class:', outcome.error);
@@ -1607,9 +1613,11 @@ export function createAssignmentActions(scope) {
       return;
     }
     if (classSteps.length > 1) {
-      const outcome = await saveLaterClassSteps({
+      const outcome = await saveLaterClassStepsOrAsk({
         steps: classSteps,
         write: (classIds) => updateDoc(doc(db, 'assignments', assignmentId), { assignedClassIds: classIds, assignedClassPeriods: periodsOfClassIds(classIds, classes) }),
+        readStored: async () => (await getDoc(doc(db, 'assignments', assignmentId))).data()?.assignedClassIds,
+        ask: (stopped) => confirmAction({ title: 'Dates saved, but not for every class', message: classesNotSavedQuestion({ ...stopped, classes }), confirmLabel: TRY_THE_REST_AGAIN, cancelLabel: 'Not now' }),
       });
       if (outcome.error) {
         console.error('Saved the dates but could not add every class:', outcome.error);

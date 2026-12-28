@@ -25,6 +25,11 @@
 //       and then seven; the Classroom post is sent seven courses
 //   M6  the same with the second save refused: one lesson, six classes, the
 //       teacher reads which have it and which do not, six courses
+//   M8 to M10  M2, M4 and M6 with the teacher pressing "Try the rest again": the refused save is tried once
+//       more and taken, and each ends as its whole save does (M1, M3, M5); in M2, M4 and M6 the teacher
+//       says "Not now" to the same question
+//   M11  M8, but a colleague changes the lesson's classes while the question is open: nothing more is written
+//       and the teacher is told why
 //   M7  Dates & Classes, seven classes added and the lesson's own class kept:
 //       as on main, that is a new delivery, reviewed and made by Create &
 //       Assign; the lesson is unchanged and ONE more is made, for the seven
@@ -139,6 +144,19 @@ const partWordsOf = (stepOne, whole) => {
   return `These classes have it now: ${stepOne.map(nameOf).join(', ')}.${still} These do NOT have it: ${notSaved.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${notSaved.length === 1 ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${notSaved.length === 1 ? 'it' : 'them'}.`;
 };
 
+// A save that stopped asks before it gives up (the owner's yes to Q408): the question never sends the teacher to add
+// the classes again, and the answer is one of two buttons.
+const QUESTION = 'Try the rest again? It finishes this same lesson; no copy is made.';
+const answerStopped = async (journey, page, button) => {
+  const dialog = page.getByRole('alertdialog');
+  const asked = await dialog.waitFor({ timeout: 20_000 }).then(() => true, () => false);
+  if (!expect(journey, asked, 'a save that stopped does not ask whether to try the rest again')) return;
+  const text = (await dialog.innerText()).replace(/\s+/g, ' ');
+  expect(journey, text.includes(QUESTION) && text.includes('NOT have it yet') && !text.includes('separate copy') && !text.includes('Dates & Classes'), `the question reads: ${text}`);
+  await dialog.getByRole('button', { name: button, exact: true }).click();
+  await dialog.waitFor({ state: 'detached', timeout: 20_000 }).catch(() => expect(journey, false, 'the question stays open after it is answered'));
+};
+
 const check = async (journey, page, key, { refused, before, whole = WHOLE, stepOne = whole.slice(0, 6), posted = true }) => {
   const id = key.split('/')[1];
   const record = await store(page, key);
@@ -161,10 +179,14 @@ const check = async (journey, page, key, { refused, before, whole = WHOLE, stepO
   return text;
 };
 
-for (const refused of [false, true]) {
+// Each save three ways: whole; the second write refused and the teacher saying "Not now"; the second write refused
+// once and the teacher pressing "Try the rest again" (M8 to M10), which must end as a whole save does: the same
+// lesson, every class, no second lesson, and nothing said of a class left off.
+for (const [armed, again] of [[false, false], [true, false], [true, true]]) {
+  const refused = armed && !again;
   // Dates & Classes ----------------------------------------------------------
   dates: {
-    const journey = refused ? 'M2' : 'M1';
+    const journey = again ? 'M8' : refused ? 'M2' : 'M1';
     if (!wanted(journey)) break dates;
     const { context, page, key, menu } = await openWithLesson();
     const card = page.locator('article').filter({ has: menu }).first();
@@ -175,8 +197,9 @@ for (const refused of [false, true]) {
     for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
     const before = await lessons(page);
     await begin(page);
-    if (refused) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
+    if (armed) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
     await card.getByRole('button', { name: 'Save Dates' }).click();
+    if (armed) await answerStopped(journey, page, again ? 'Try the rest again' : 'Not now');
     await page.waitForTimeout(2500);
     const text = await check(journey, page, key, { refused, before, whole: ADDED, stepOne: SWAP_STEP_ONE });
     expect(journey, text.includes('Dates saved, but not for every class') === refused, 'the heading of a part save');
@@ -187,7 +210,7 @@ for (const refused of [false, true]) {
   }
   // Review / Edit Setup ------------------------------------------------------
   setup: {
-    const journey = refused ? 'M4' : 'M3';
+    const journey = again ? 'M9' : refused ? 'M4' : 'M3';
     if (!wanted(journey)) break setup;
     const { context, page, key, menu } = await openWithLesson();
     await menu.click();
@@ -198,8 +221,9 @@ for (const refused of [false, true]) {
     for (const classId of ADDED) await review.locator('label', { hasText: nameOf(classId) }).locator('input[type="checkbox"]').check({ timeout: REVIEW_MS });
     const before = await lessons(page);
     await begin(page);
-    if (refused) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
+    if (armed) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
     await review.locator('footer').getByRole('button', { name: /^Save Setup$/ }).click({ timeout: REVIEW_MS });
+    if (armed) await answerStopped(journey, page, again ? 'Try the rest again' : 'Not now');
     await review.waitFor({ state: 'detached', timeout: REVIEW_MS }).catch(() => {});
     await page.waitForTimeout(2500);
     const text = await check(journey, page, key, { refused, before, posted: false });
@@ -212,7 +236,7 @@ for (const refused of [false, true]) {
   }
   // Create & Assign ----------------------------------------------------------
   create: {
-    const journey = refused ? 'M6' : 'M5';
+    const journey = again ? 'M10' : refused ? 'M6' : 'M5';
     if (!wanted(journey)) break create;
     const { context, page } = await open();
     const review = await importLesson(page);
@@ -222,8 +246,9 @@ for (const refused of [false, true]) {
     for (const classId of picked) await review.locator('label', { hasText: nameOf(classId) }).locator('input[type="checkbox"]').check({ timeout: REVIEW_MS });
     const before = await lessons(page);
     await begin(page);
-    if (refused) await page.evaluate(() => window.__mmHarnessStore.refuseNextUpdate());
+    if (armed) await page.evaluate(() => window.__mmHarnessStore.refuseNextUpdate());
     await review.locator('footer').getByRole('button', { name: /^Create & Assign$/ }).click({ timeout: REVIEW_MS });
+    if (armed) await answerStopped(journey, page, again ? 'Try the rest again' : 'Not now');
     await review.waitFor({ state: 'detached', timeout: REVIEW_MS }).catch(() => {});
     await page.waitForTimeout(3000);
     const made = (await lessons(page)).filter((entry) => !before.includes(entry));
@@ -245,6 +270,43 @@ for (const refused of [false, true]) {
     await shot(page, journey.toLowerCase());
     await context.close();
   }
+}
+
+// M11: the question stands open, a colleague changes the lesson's classes, and the teacher presses "Try the rest
+// again": the lesson is read again, nothing more is written (the colleague's class is still on it), and the teacher
+// is told why.
+if (wanted('M11')) {
+  const journey = 'M11';
+  const { context, page, key, menu } = await openWithLesson();
+  const card = page.locator('article').filter({ has: menu }).first();
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
+  await page.waitForTimeout(500);
+  await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)} ·`) }).uncheck();
+  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
+  const before = await lessons(page);
+  await begin(page);
+  await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
+  await card.getByRole('button', { name: 'Save Dates' }).click();
+  const dialog = page.getByRole('alertdialog');
+  if (expect(journey, await dialog.waitFor({ timeout: 20_000 }).then(() => true, () => false), 'a save that stopped does not ask')) {
+    const theirs = [...SWAP_STEP_ONE, 'c-colleague'];
+    await page.evaluate(([target, classIds]) => {
+      const stored = window.__mmHarnessStore.exportDoc(target);
+      window.__mmHarnessStore.importDoc(target, { ...stored, assignedClassIds: classIds });
+    }, [key, theirs]);
+    await dialog.getByRole('button', { name: 'Try the rest again', exact: true }).click();
+    await page.waitForTimeout(2500);
+    const record = await store(page, key);
+    const text = await said(page);
+    expect(journey, same(record.assignedClassIds, theirs), `the lesson's classes are ${JSON.stringify(record.assignedClassIds)}: the colleague's change was written over`);
+    expect(journey, same(await classSaves(page, key), [SWAP_STEP_ONE]), `the saves of its classes were ${JSON.stringify(await classSaves(page, key))}`);
+    expect(journey, same(await lessons(page), before), 'the number of lessons changed');
+    expect(journey, await page.getByRole('alertdialog').count() === 0, 'the teacher is asked again after the lesson was found changed');
+    expect(journey, text.includes('Dates saved, but not for every class') && text.includes('This lesson’s classes were changed while the question was open, so nothing more was saved.'), `the teacher is not told why nothing more was saved (${text.slice(-500)})`);
+  }
+  await shot(page, 'm11');
+  await context.close();
 }
 
 if (wanted('M7')) {

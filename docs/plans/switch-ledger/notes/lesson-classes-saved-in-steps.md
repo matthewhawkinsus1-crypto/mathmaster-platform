@@ -87,3 +87,16 @@ Two things the first words left unsaid, raised by the audit that read this chang
 - Adding the left-off classes again in Dates & Classes makes a second lesson for them. The message now says so before the teacher finds two: "MathMaster will make a separate copy of this lesson for them." (for one class, "for it").
 
 Words only. What is saved, in what order, and what is refused are unchanged. Making "add again" finish the same lesson, so that there is one lesson and not two, is a separate change with its own design and is not here.
+
+## "Try the rest again" (owner's yes to Q408, 24 December)
+
+When a save in steps stops part-way, the teacher is now asked before the warning is shown. The question is the confirm dialog the app already has (the passing message at the corner cannot carry a button and goes away after ten seconds); nothing is added to the file every student loads first.
+
+- The question keeps the heading the warning has ("Published / Setup saved / Dates saved, but not for every class") and says, by name, which classes have the lesson and which do not yet, then: "Try the rest again? It finishes this same lesson; no copy is made." A class the teacher took off that is still on it is said too: "Period 1 is still on it and comes off when the rest is saved."
+- "Try the rest again" writes only the steps that were not saved, starting at the first of them, to the same lesson and with the same writes as before, so the rules judge each one exactly as they did. It never makes a lesson. If it is refused again the teacher is asked again.
+- "Not now" (where the dialog opens, and what Escape does) leaves things as they were before this change: the warning with the Q371 words, which still say that adding the classes again in Dates & Classes makes a separate copy.
+- After a try that finishes, the save goes on as a whole save does: the same success message, the same Google Classroom step for the classes it now has.
+
+Before each try the lesson is read again (audit nine's change). A try writes each remaining step as the lesson's whole class list, so written after a colleague changed that list it would undo their change. If the stored list is not exactly what this save last wrote, or it cannot be read, nothing more is written: the teacher gets the same warning, naming the classes the lesson has now, ending "This lesson’s classes were changed while the question was open, so nothing more was saved." A class a colleague put on is never called one still to come off. What is left: the read and the write are two steps, so a change that lands between them (a fraction of a second, not the minutes the question can stand open) is still written over where the rules allow it. Tested in `tests/platform/assignmentClassSaves.test.mjs` and by journey M11 in `tests/browser/teacherWorkflow/manyClassJourneys.mjs`.
+
+Held by `tests/platform/assignmentClassSaves.test.mjs` (the retry, the question's words, the three saves) and by `tests/browser/teacherWorkflow/manyClassJourneys.mjs` M8 to M10 (each save with its second write refused once and the button pressed) and M2, M4, M6 ("Not now").

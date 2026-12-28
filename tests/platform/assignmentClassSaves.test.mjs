@@ -9,7 +9,9 @@
 //   - removing classes never takes a step of its own, and a kept class is never dropped on the way;
 //   - a step that is refused stops the rest, and the classes that have the lesson and the classes that do not
 //     are both said, by name;
-//   - the three saves use it, and the Dates & Classes save says so when it is refused.
+//   - the three saves use it, and the Dates & Classes save says so when it is refused;
+//   - a save that stopped can be finished: the teacher is asked, and "Try the rest again" writes only the steps
+//     that were not saved, to the same lesson; it never makes another (the owner's yes to Q408).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -17,7 +19,8 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
-  MOST_CLASSES_ADDED_IN_ONE_SAVE, MOST_CLASSES_IN_ONE_SAVE, classSaveSteps, classesNotSavedMessage, periodsOfClassIds, saveLaterClassSteps,
+  CLASSES_CHANGED_MEANWHILE, MOST_CLASSES_ADDED_IN_ONE_SAVE, MOST_CLASSES_IN_ONE_SAVE, TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion,
+  periodsOfClassIds, saveLaterClassSteps, saveLaterClassStepsOrAsk,
 } from '../../src/platform/authoring/assignmentClassSaves.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
@@ -181,7 +184,8 @@ test('the three saves that name a lesson\'s classes use the steps, and a refusal
   assert.match(source, /classSaveSteps\(\{ storedClassIds: existing\.assignedClassIds, nextClassIds: assignedClassIds \}\)/);
   assert.match(source, /classSaveSteps\(\{ storedClassIds: assignment\.assignedClassIds, nextClassIds: editedClassIds \}\)/);
   assert.equal(source.match(/\.\.\.\(classSteps\.length > 1 && \{ assignedClassIds: classSteps\[0\], assignedClassPeriods: periodsOfClassIds\(classSteps\[0\], classes\) \}\),/g).length, 2, 'an edit within the limit writes the patch it always wrote');
-  assert.equal(source.match(/await saveLaterClassSteps\(\{/g).length, 3);
+  assert.equal(source.match(/await saveLaterClassStepsOrAsk\(\{/g).length, 3);
+  assert.doesNotMatch(source, /await saveLaterClassSteps\(\{/, 'each of the three asks before it gives up');
   // Each of the three says so when a class was left off.
   for (const title of ['Published, but not for every class', 'Setup saved, but not for every class', 'Dates saved, but not for every class']) assert.ok(source.includes(`toastWarning('${title}'`), title);
   // The later steps of a create run after the one commit, never inside it, and what is reported is what was saved.
@@ -211,4 +215,162 @@ test('a refused class list is worded once, and the words hold for both reasons t
   );
   // The class list unchanged: the other sentence, as it was.
   assert.equal(lessonSaveRefusal(refused, { storedClassIds: ['a', 't1'], savedClassIds: ['a', 't1'] }), 'Only a teacher of one of this lesson’s classes can change it. Nothing was saved.');
+});
+
+test('a save that stopped can be finished: "Try the rest again" writes only the steps not saved, to the same lesson', async () => {
+  const steps = classSaveSteps({ storedClassIds: [], nextClassIds: ids(17) });
+  assert.equal(steps.length, 4);
+  const refused = new Error('Missing or insufficient permissions.');
+  // The second write fails once, then is taken.
+  let failures = 1;
+  const written = [];
+  const asked = [];
+  const finished = await saveLaterClassStepsOrAsk({
+    steps,
+    write: async (classIds) => { written.push(classIds); if (classIds.length === 16 && failures) { failures -= 1; throw refused; } },
+    ask: async (outcome) => { asked.push(outcome); return true; },
+  });
+  assert.deepEqual(finished, { savedClassIds: ids(17), notSavedClassIds: [], error: null });
+  assert.deepEqual(written, [steps[1], steps[2], steps[2], steps[3]], 'the step that was saved is not written again; the first step never is');
+  assert.equal(asked.length, 1);
+  assert.deepEqual(asked[0], { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), stillOnClassIds: [], error: refused }, 'the teacher is asked with what was and was not saved');
+  // "Not now": nothing more is written, and the outcome is the stopped save's.
+  const tried = [];
+  const left = await saveLaterClassStepsOrAsk({ steps, write: async (classIds) => { tried.push(classIds.length); if (classIds.length > 11) throw refused; }, ask: async () => false });
+  assert.deepEqual(tried, [11, 16]);
+  assert.deepEqual(left, { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), stillOnClassIds: [], error: refused });
+  // Refused again: asked again, each time with where it stands; it stops when the teacher does.
+  const again = [];
+  let answers = 2;
+  const still = await saveLaterClassStepsOrAsk({
+    steps,
+    write: async (classIds) => { again.push(classIds.length); if (classIds.length > 11) throw refused; },
+    ask: async (outcome) => { assert.deepEqual(outcome.savedClassIds, ids(11)); answers -= 1; return answers >= 0; },
+  });
+  assert.deepEqual(again, [11, 16, 16, 16], 'each try starts at the first step not saved');
+  assert.equal(answers, -1, 'asked after every refusal');
+  assert.deepEqual(still.notSavedClassIds, ids(17).slice(11));
+  // The very first later step refused: the retry starts there, and the save itself (step one) is never repeated.
+  let once = 1;
+  const early = [];
+  const fromFirst = await saveLaterClassStepsOrAsk({ steps, write: async (classIds) => { early.push(classIds.length); if (once) { once -= 1; throw refused; } }, ask: async () => true });
+  assert.deepEqual(early, [11, 11, 16, 17]);
+  assert.equal(fromFirst.error, null);
+  // Nothing refused: nobody is asked. No way to ask: the stopped save's outcome, as before.
+  let never = 0;
+  assert.deepEqual(await saveLaterClassStepsOrAsk({ steps, write: async () => {}, ask: async () => { never += 1; return true; } }), { savedClassIds: ids(17), notSavedClassIds: [], error: null });
+  assert.equal(never, 0);
+  const plain = await saveLaterClassStepsOrAsk({ steps, write: async () => { throw refused; } });
+  assert.deepEqual(plain.savedClassIds, ids(6));
+  assert.equal(plain.error, refused);
+  // A class taken off and held in first place comes off with the last step of the retry.
+  const shared = classSaveSteps({ storedClassIds: ['mine', 'theirs'], nextClassIds: ['theirs', ...ids(7)] });
+  let fail = 1;
+  const held = [];
+  const done = await saveLaterClassStepsOrAsk({
+    steps: shared,
+    write: async (classIds) => { held.push(classIds); if (fail) { fail -= 1; throw refused; } },
+    ask: async (outcome) => { assert.deepEqual(outcome.stillOnClassIds, ['mine']); return true; },
+  });
+  assert.deepEqual(done.savedClassIds, ['theirs', ...ids(7)]);
+  assert.equal(held.at(-1).includes('mine'), false);
+});
+
+test('before a try the lesson is read again: if its classes are not the ones the last saved step wrote, nothing is written', async () => {
+  const steps = classSaveSteps({ storedClassIds: [], nextClassIds: ids(17) });
+  const refused = new Error('Missing or insufficient permissions.');
+  // A yes that gives up: a fault that lets the try go on fails here instead of asking for ever.
+  const yesAFewTimes = () => { let left = 3; return async () => { left -= 1; return left >= 0; }; };
+  const failing = (log) => async (classIds) => { log.push(classIds.length); if (classIds.length > 11) throw refused; };
+  // Unchanged: the try goes on as before, and the lesson is read once for each try.
+  let reads = 0;
+  let failures = 1;
+  const written = [];
+  const fine = await saveLaterClassStepsOrAsk({
+    steps,
+    write: async (classIds) => { written.push(classIds.length); if (classIds.length === 16 && failures) { failures -= 1; throw refused; } },
+    ask: yesAFewTimes(),
+    readStored: async () => { reads += 1; return [...ids(11)]; },
+  });
+  assert.equal(fine.error, null);
+  assert.deepEqual(written, [11, 16, 16, 17]);
+  assert.equal(reads, 1);
+  // A colleague put a class on while the question stood open: no write, no second question, and what is said
+  // is what the lesson has NOW, with the reason.
+  const tried = [];
+  let asked = 0;
+  const changed = await saveLaterClassStepsOrAsk({
+    steps, write: failing(tried), ask: async () => { asked += 1; return asked < 4; }, readStored: async () => [...ids(11), 'theirs'],
+  });
+  assert.deepEqual(tried, [11, 16], 'nothing is written after the lesson was found changed');
+  assert.equal(asked, 1);
+  assert.deepEqual(changed.savedClassIds, [...ids(11), 'theirs']);
+  assert.deepEqual(changed.notSavedClassIds, ids(17).slice(11));
+  assert.deepEqual(changed.stillOnClassIds, [], 'a class a colleague put on is never called one to take off');
+  assert.equal(changed.error.message, CLASSES_CHANGED_MEANWHILE);
+  assert.equal(CLASSES_CHANGED_MEANWHILE, 'This lesson’s classes were changed while the question was open, so nothing more was saved.');
+  // A colleague took one off, or the order is another: changed all the same.
+  for (const stored of [ids(10), [...ids(11)].reverse(), [], null, undefined, 'c1']) {
+    const log = [];
+    // eslint-disable-next-line no-await-in-loop
+    const outcome = await saveLaterClassStepsOrAsk({ steps, write: failing(log), ask: yesAFewTimes(), readStored: async () => stored });
+    assert.deepEqual(log, [11, 16], JSON.stringify(stored));
+    assert.equal(outcome.error.message, CLASSES_CHANGED_MEANWHILE);
+    assert.deepEqual(outcome.savedClassIds, Array.isArray(stored) ? stored : []);
+  }
+  // The held first class: still said when it is still there, not when the colleague's change took it off.
+  const shared = classSaveSteps({ storedClassIds: ['mine', 'theirs'], nextClassIds: ['theirs', ...ids(7)] });
+  const heldThere = await saveLaterClassStepsOrAsk({ steps: shared, write: async () => { throw refused; }, ask: yesAFewTimes(), readStored: async () => [...shared[0], 'new'] });
+  assert.deepEqual(heldThere.stillOnClassIds, ['mine']);
+  const heldGone = await saveLaterClassStepsOrAsk({ steps: shared, write: async () => { throw refused; }, ask: yesAFewTimes(), readStored: async () => shared[0].filter((id) => id !== 'mine') });
+  assert.deepEqual(heldGone.stillOnClassIds, []);
+  // The read itself fails: it cannot be known, so nothing is written and the stopped save's outcome stands.
+  const blind = [];
+  const unread = await saveLaterClassStepsOrAsk({ steps, write: failing(blind), ask: yesAFewTimes(), readStored: async () => { throw new Error('offline'); } });
+  assert.deepEqual(blind, [11, 16]);
+  assert.deepEqual(unread, { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), stillOnClassIds: [], error: refused });
+  // "Not now" reads nothing.
+  let none = 0;
+  await saveLaterClassStepsOrAsk({ steps, write: failing([]), ask: async () => false, readStored: async () => { none += 1; return ids(11); } });
+  assert.equal(none, 0);
+  // Each of the three saves gives the retry a read of that same lesson.
+  const source = executableSource(readFileSync(path.join(repoRoot, 'src/app/teacher/workspaceAssignmentActions.js'), 'utf8'));
+  assert.equal(source.match(/readStored: async \(\) => \(await getDoc\([^\n]+\)\)\.data\(\)\?\.assignedClassIds,/g).length, 3);
+  assert.match(source, /readStored: async \(\) => \(await getDoc\(assignmentRef\)\)/);
+  assert.match(source, /readStored: async \(\) => \(await getDoc\(doc\(db, 'assignments', existing\.id\)\)\)/);
+  assert.match(source, /readStored: async \(\) => \(await getDoc\(doc\(db, 'assignments', assignmentId\)\)\)/);
+});
+
+test('the question after a stopped save: what has it, what does not, and that trying again finishes this lesson', () => {
+  assert.equal(TRY_THE_REST_AGAIN, 'Try the rest again');
+  const classes = [{ classId: 'c1', name: 'Algebra I, 1st' }, { classId: 'c7', name: 'Algebra I, 7th' }, { classId: 'c8', name: 'Algebra I, 8th' }, { classId: 'old', name: 'Geometry, 2nd' }];
+  const refused = new Error('Missing or insufficient permissions.');
+  assert.equal(
+    classesNotSavedQuestion({ savedClassIds: ['c1'], notSavedClassIds: ['c7', 'c8'], stillOnClassIds: [], classes, error: refused }),
+    'These classes have it now: Algebra I, 1st. These do NOT have it yet: Algebra I, 7th, Algebra I, 8th. Try the rest again? It finishes this same lesson; no copy is made.\n(Missing or insufficient permissions.)',
+  );
+  assert.equal(
+    classesNotSavedQuestion({ savedClassIds: ['old', 'c1'], notSavedClassIds: ['c7'], stillOnClassIds: ['old'], classes, error: null }),
+    'These classes have it now: Geometry, 2nd, Algebra I, 1st. Geometry, 2nd is still on it and comes off when the rest is saved. This one does NOT have it yet: Algebra I, 7th. Try the rest again? It finishes this same lesson; no copy is made.',
+  );
+  assert.equal(
+    classesNotSavedQuestion({ savedClassIds: [], notSavedClassIds: ['c7'], classes: null, error: null }),
+    'No class has it yet. This one does NOT have it yet: c7. Try the rest again? It finishes this same lesson; no copy is made.',
+  );
+  // The question never tells the teacher to add the classes again, which would make a second lesson.
+  assert.doesNotMatch(classesNotSavedQuestion({ savedClassIds: ['c1'], notSavedClassIds: ['c7'], classes, error: null }), /Dates & Classes|separate copy/);
+});
+
+test('each of the three saves asks with the confirm dialog, and says the stopped save\'s words only when the teacher says not now', () => {
+  const source = executableSource(readFileSync(path.join(repoRoot, 'src/app/teacher/workspaceAssignmentActions.js'), 'utf8'));
+  const asks = source.match(/ask: \(stopped\) => confirmAction\(\{ title: '[^']+', message: [^\n]*classesNotSavedQuestion\(\{ \.\.\.stopped, classes \}\)[^\n]*, confirmLabel: TRY_THE_REST_AGAIN, cancelLabel: 'Not now' \}\),/g) || [];
+  assert.equal(asks.length, 3);
+  for (const title of ['Published, but not for every class', 'Setup saved, but not for every class', 'Dates saved, but not for every class']) {
+    assert.equal(asks.filter((ask) => ask.includes(`title: '${title}'`)).length, 1, title);
+    assert.ok(source.includes(`toastWarning('${title}'`), `${title}: still said when the teacher leaves it`);
+  }
+  // The module that decides the steps writes nothing itself and can make no lesson.
+  const module = readFileSync(path.join(repoRoot, 'src/platform/authoring/assignmentClassSaves.js'), 'utf8');
+  assert.doesNotMatch(module, /^import /m);
+  assert.doesNotMatch(executableSource(module), /addDoc|setDoc|collection\(/);
 });
