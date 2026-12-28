@@ -84,7 +84,13 @@ test('C1: the dry run reads the accounts and their records and writes nothing; i
   const auth = accounts();
   const db = school();
   const counts = await countClaims({ auth, db, district: CURRENT });
-  assert.deepEqual(counts, { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, couldNotBeClaimed: 1 });
+  assert.deepEqual(counts, { accounts: 9, wouldClaim: 2, alreadyThisDistrict: 1, anotherDistrict: 0, noRole: 3, noRecord: 2, noRecordDisabled: 0, recordNamesNone: 2, couldNotBeClaimed: 1 });
+  // Of those with no record, the disabled ones apart (nobody can sign in with one); a disabled account with a record is not among them.
+  const all = accounts();
+  const list = all.listUsers.bind(all);
+  all.listUsers = async (...args) => { const page = await list(...args); return { ...page, users: page.users.map((user) => (['h-no-student-record', 'b-student'].includes(user.uid) ? { ...user, disabled: true } : user)) }; };
+  const apart = await countClaims({ auth: all, db: school(), district: CURRENT });
+  assert.deepEqual([apart.noRecord, apart.noRecordDisabled], [2, 1]);
   assert.deepEqual(auth.writes(), []);
   assert.deepEqual([...new Set(db.calls.map((call) => call.op))], ['getAll'], 'the database is only read');
   // The dry run counts the same with the switch off: it is not a write. Since release R2 the switch is on as

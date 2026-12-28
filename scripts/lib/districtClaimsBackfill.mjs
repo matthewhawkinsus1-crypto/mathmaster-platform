@@ -37,7 +37,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { DISTRICT_FIELD, accountDistrictId, signInClaims } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, accountDistrictId, namesNoDistrict, signInClaims } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordReasons } from './districtBackfill.mjs';
 
 export const CLAIMS_JOURNAL_FILE = 'claims-backfill-journal.json';
@@ -118,9 +118,13 @@ const pagesOf = async function* (auth, pageSize, pageToken = undefined) {
   } while (token);
 };
 
-/** DRY RUN (C1): counts only. Reads the account list and each account's record; writes nothing. */
+/**
+ * DRY RUN (C1): counts only. Reads the account list and each account's record; writes nothing. Two are parts of
+ * others: `noRecordDisabled` of noRecord (nobody can sign in with a disabled account), and `recordNamesNone` of
+ * wouldClaim (the account's record names no district).
+ */
 export const countClaims = async ({ auth, db, district, pageSize = DEFAULT_CLAIMS_PACING.pageSize } = {}) => {
-  const counts = { accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, couldNotBeClaimed: 0 };
+  const counts = { accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, noRecordDisabled: 0, recordNamesNone: 0, couldNotBeClaimed: 0 };
   const key = { claim: 'wouldClaim', already: 'alreadyThisDistrict', stop: 'anotherDistrict', noRole: 'noRole', noRecord: 'noRecord', couldNot: 'couldNotBeClaimed' };
   for await (const { users } of pagesOf(auth, pageSize)) {
     for (const user of users) {
@@ -129,7 +133,10 @@ export const countClaims = async ({ auth, db, district, pageSize = DEFAULT_CLAIM
       const needsRecord = isText(claims.role) && claims[DISTRICT_FIELD] === undefined;
       // eslint-disable-next-line no-await-in-loop
       const record = needsRecord ? await readRecord(db, user) : null;
-      counts[key[accountClaimVerdict(user, record, district).verdict]] += 1;
+      const { verdict } = accountClaimVerdict(user, record, district);
+      counts[key[verdict]] += 1;
+      if (verdict === 'noRecord' && user.disabled === true) counts.noRecordDisabled += 1;
+      if (verdict === 'claim' && namesNoDistrict(record[DISTRICT_FIELD])) counts.recordNamesNone += 1;
     }
   }
   return counts;
