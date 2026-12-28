@@ -1,5 +1,19 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 28 Dec, 03:26 UTC: the secure Test step on the shared rig, bare main against row 35's six: no red on either side
+
+- **The lanes lead, 28 Dec, 02:59 UTC, in full:** "one small job, since the chance red in newStudentViewSecureTest.mjs shows on your machine and not on the chance-failures lane's. On the shared sealed rig (308fa23a5, must end "proved"), that step alone, turn about, four times on bare main e621c17f0d0d and four times with row 35's six on it (D3 to D8, chance-failures lane's branch; tree 1b280bbaba57). Report reds by kind for each side ("saved words", the count of events, any other). It tells the integrator what D5 (573448a2eeda) cures on this main. Row 66 of the polish list stays held."
+- **How:** the rig at `308fa23a5`; its `alarm.sh` ended "the alarm is proved" before the first run, and each run's log says "sealed network and page block proved". `ci.mjs` ran the job `pass3-student-screens-2` with every other step taken out of the workflow in a throwaway checkout. One at a time, turn about, a fresh work folder each. No outside address reached.
+
+| Red checks of 193, by kind | Bare main `ed3346ee1ea3` | With the six `1b280bbaba57` |
+|---|---|---|
+| "the saved words are today's" | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| "as many integrity events as today" | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| Any other | 0, 0, 0, 0 | 0, 0, 0, 0 |
+
+- **So this does not show what D5 cures.** Main alone did not go red, and there was nothing to cure. It shows only that the six break nothing in this step.
+- **What differs from the red runs here:** those of 27 December (main alone 2 of 3) were on main `7205e19b49f0` and in this lane's own sealed box, not the shared rig. Which of the two matters, or whether it was chance, is not known.
+
 ## 28 Dec, 02:15 UTC: the eleven on the new order is green and audited; my later patches follow it unchanged
 
 - **Audit two, 28 Dec, 02:03 UTC, in full:** "Audit two: the eleven on the new order, c8f34c47dd21: CONFIRMED, records only. My trees are yours: row 47 1b57d754512e, the set with the mended 0060 79734f098976, the eleven 34256a3192b9. No added or removed line differs from 116dc19acbfa, records included; only context moved. Ledger 0 in one step from main. Its own tests, gradeExportReasonWords, the ledger's and every test that names QuestionEngine.jsx: 2,004, 0 fail. One-Submit, the heading, the step words, row 71 and row 70 go on after it with the same bytes: tree acb2901656cf, ledger 0, 210 tests, 0 fail."
