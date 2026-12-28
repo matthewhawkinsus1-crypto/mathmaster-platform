@@ -2,6 +2,16 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-28 01:21 UTC: ON MAIN e621c17f0d0d (#1024): the fourth set, TAKE AS A WHOLE stands; one fault on main told to the lead
+
+**The fourth set.** claude/lane-polish-fixes-assignments-library at 5c77b487bb, slice-patches/fourth-set-on-main-e621c17f/, 82 files. End tree d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74, rebuilt by me, ledger 0. The tree f80367512598 is void.
+
+- Against the 82 taken on 7205e19b49f0: ledger records in 0039 and 0052, and one assertion in 0060 (gradeExportReasonWords.test.mjs), which follows a line main changed. Read; not looser.
+- Six code files are changed by main and by the set. Read side by side: the changes stand apart.
+- 2,731 tests in 271 files on f80367512598: 2,730 pass, the one red being that assertion, mended in the end tree (25 of 25 there). Emulator groups callable-boundaries 155 of 155 and challenge-finish 874 of 874. The whole unit suite and the browser jobs are the finisher's.
+
+**On main, not the set's:** since b1f0f3d2eb, a student whose only work on a closed lesson is a Recovery is told on the TEAMS card that the other parts are "Turned in, not in TEAMS yet". They were not turned in, and the estimate leaves them out. The grades sent to TEAMS are right. Told to the lanes lead for the integrator.
+
 ## 2026-12-26 23:29 UTC: two files of ledger records, READ RIGHT for one case only
 
 Both are needed only if their patch lands in one pull request with the fourth set (88e52fb3442d on main 7205e19b49f0). Then the ledger from main is 0 with the file and 1 without. If the set merges first, leave the file out: from the set's end tree it is 1 with it and 0 without. No line of code or test is in either; each joins two records into one and keeps both reasons.
