@@ -1,5 +1,15 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
+- **On main `e621c17f0d0d`, 28 December, 01:26 UTC. Every older tree below is void.** The fourth set on it ends at `f80367512598`. The two approved patches go on unchanged, same sha256, on bare main and after the set:
+
+| Patch | sha256 | Tree on bare main | Tree after the set |
+| --- | --- | --- | --- |
+| `TEST-SCRATCHPAD-KEEPS-DRAWING` | `2d6b9f928f42` | `36c9c10d4c5958dc6bbe83f9eb74aace7eb61bf9` | `3cb528e2b95d7367e2a0415efeea0e75764b0cea` |
+| `ASSIGNMENT-SHEET-FOUR-JOINED`, on top | `5aec4bd0007f` | `debe6c83a01b7664289ae514a334bf355a1c0423` | `ac524458c461d88b5e89cfcba55a07630b18a8e5` |
+
+  Switch ledger in one step from main: exit 0 on all four trees. Own and near tests on the last tree: 5,735 of 5,735 (549 files). No browser job and no first-load measure on this main yet.
+  **Walk row 257** applies too, but lands after the question screen lane's eleven: its tree and any new cut wait for that tree. It still waits for the owner's yes.
+
 - **Row 257 behind the question screen lane's final patches, 27 December, 00:10 UTC: the form to take.** `QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT-AND-THE-ELEVEN`, sha256 `2717bcda917db05024d9290282194c1f38d96a4f38c00a70220772c4ebad297c`, records only (it replaces `aad40ca3410b`, whose base is gone). Base: main `7205e19b49f0`, `721e2925d01f`, `a228a77881dc`, the fourth set, the eleven `116dc19acbfa`; tree `c925e7689171`. Tree after `4e58ec431dfee7cfc398d6f58ebb131790c70f87`. With this lane's two approved patches before it, which go on as they are (`74485f40b82d`, `1850a19e9e24`): `611a55335017d85b4d366b4fd3aa496702618254`. Ledger exit 0 in one step from main on both; 16 test files, 128 of 128 on the last tree. No browser job. It waits for audit two's word on this form and the owner's yes.
 - **On the new main, 26 December, 23:13 UTC.** Main is `7205e19b49f0`; the fourth set on it ends at `88e52fb3442d`. All three patches go on after it, in this order, with the same sha256. Nothing in them moved. Every older tree below is void.
 

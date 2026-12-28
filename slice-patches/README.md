@@ -1,5 +1,7 @@
 # Secure Test squeeze lane: patches
 
+**28 December, 01:26 UTC: main is `e621c17f0d0d`.** The two approved patches go on unchanged, alone or after the fourth set; row 257 waits for the eleven's tree. [Trees](../docs/handoffs/lanes/secure-test-squeeze.md). Trees below are void.
+
 **Row 257 behind the question screen lane's final patches:** take `QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT-AND-THE-ELEVEN`, now sha256 `2717bcda917d`.
 
 **26 December, 23:13 UTC: on the new main `7205e19b49f0`, after the fourth set (`88e52fb3442d`), all three go on unchanged:** scratchpad, four sheets, then `QUESTION-NOT-DRAWN-OFFERS-NOTHING`. [Trees and what each waits for](../docs/handoffs/lanes/secure-test-squeeze.md). Trees below are on the old main and void.
