@@ -107,7 +107,7 @@ export function renderAdministration(scope) {
                 left in the build. */}
             {globalThis.__YOUR_SCHOOL__ && adminTab === 'school'
               ? <ClassesAdmin.YourSchool onOpenSection={setAdminTab} onOpenScreen={(tab) => { setTeacherWorkspaceMode('teacher'); setTeacherTab(tab); }} />
-              : adminTab === 'classes' && <><PlatformHealth /><ClassesAdmin /></>}
+              : adminTab === 'classes' && <PlatformHealth><ClassesAdmin /></PlatformHealth>}
             {adminTab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="admin" onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
             {adminTab === 'coverage' && <PathCoverageAudit />}
             {adminTab === 'ai' && <AssignmentAiHealth />}

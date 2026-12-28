@@ -161,6 +161,168 @@ export default function ClassesAdmin() {
       {error && <div ref={answerRef} role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
       {status && <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
 
+      {/* --- Create / edit a class ------------------------------------------- */}
+      <section style={card}>
+        <h3 style={{ margin: '0 0 4px' }}>{draft.classId ? 'Edit class' : 'Create a class'}</h3>
+        <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+          The class decides the course and rigor its students learn under, and the teacher who sees them. Two teachers may
+          each have a third-period class — the period is a schedule label, not the class's identity.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 12, alignItems: 'end' }}>
+          <label style={field}>CLASS NAME
+            <input style={{ ...input, width: '100%', marginTop: 4 }} value={draft.name} placeholder="Algebra I — 3rd Period" onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+          </label>
+          <label style={field}>COURSE
+            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.course} onChange={(event) => setDraft({ ...draft, course: event.target.value })}>
+              {COURSES.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}
+            </select>
+          </label>
+          <label style={field}>COURSE LEVEL
+            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.courseLevel} onChange={(event) => setDraft({ ...draft, courseLevel: event.target.value })}>
+              {COURSE_LEVELS.map((level) => <option key={level.id} value={level.id}>{level.label}</option>)}
+            </select>
+          </label>
+          <label style={field}>PERIOD
+            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.period} onChange={(event) => setDraft({ ...draft, period: event.target.value })}>
+              {DEFAULT_PERIODS.map((period) => <option key={period} value={period}>{period}</option>)}
+              <option value="Unassigned">Unassigned</option>
+            </select>
+          </label>
+          <label style={field}>TEACHER OF RECORD
+            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.teacherOfRecord} onChange={(event) => setDraft({ ...draft, teacherOfRecord: event.target.value })}>
+              <option value="">No teacher yet</option>
+              {teachers.map((email) => <option key={email} value={email}>{email}</option>)}
+            </select>
+          </label>
+        </div>
+        <div style={{ display: 'flex', gap: 9, marginTop: 16, flexWrap: 'wrap' }}>
+          <button type="button" style={{ ...primary, opacity: busy === 'save-class' ? 0.6 : 1 }} disabled={busy === 'save-class'} onClick={saveDraft}>
+            {busy === 'save-class' ? 'Saving…' : draft.classId ? 'Save changes' : 'Create class'}
+          </button>
+          {draft.classId && <button type="button" style={quiet} onClick={() => setDraft(EMPTY_CLASS)}>Cancel</button>}
+          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>Add a teacher under Accounts &amp; sign-in before assigning one.</span>}
+        </div>
+      </section>
+
+      {/* --- The classes ------------------------------------------------------ */}
+      <section style={card}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
+          <h3 style={{ margin: 0 }}>Classes</h3>
+          <div style={{ display: 'flex', gap: 9, alignItems: 'center', flexWrap: 'wrap' }}>
+            <label style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)', display: 'flex', gap: 6, alignItems: 'center' }}>
+              <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
+              Show archived
+            </label>
+            <button type="button" style={quiet} onClick={refresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button>
+          </div>
+        </div>
+
+        {loading && <p style={{ color: 'var(--mm-text-muted)' }}>Loading classes…</p>}
+        {!loading && visibleClasses.length === 0 && <p style={{ color: 'var(--mm-text-muted)' }}>No classes yet. Create one above.</p>}
+
+        <div style={{ display: 'grid', gap: 10 }}>
+          {visibleClasses.map((entry) => {
+            const count = countsByClass[entry.classId] || 0;
+            const archived = entry.status === 'archived';
+            return (
+              <div key={entry.classId} style={{ padding: '13px 15px', border: `1px solid ${selectedClassId === entry.classId ? '#1a73e8' : 'var(--mm-border-soft)'}`, borderRadius: 10, background: archived ? 'var(--mm-surface-sunken)' : 'var(--mm-surface)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>{entry.name}</strong>
+                    <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 3 }}>
+                      {courseLabel(entry.course)} · {courseLevelLabel(entry.courseLevel)} · {entry.period} ·{' '}
+                      {entry.teacherOfRecord || <span style={{ color: 'var(--mm-error-text)' }}>no teacher of record</span>} · {count} student{count === 1 ? '' : 's'}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {archived && <span style={pill('var(--mm-surface-control)', 'var(--mm-text)')}>Archived</span>}
+                    {entry.courseLevel === 'honors' && <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>Honors</span>}
+                    <button type="button" style={quiet} onClick={() => setSelectedClassId(selectedClassId === entry.classId ? '' : entry.classId)}>
+                      {selectedClassId === entry.classId ? 'Hide roster' : 'Manage roster'}
+                    </button>
+                    <button type="button" style={quiet} onClick={() => editClass(entry)}>Edit</button>
+                    {archived
+                      ? <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'restore'), `${entry.name} restored.`)}>Restore</button>
+                      : <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'archive'), `${entry.name} archived. Its roster and history are kept.`)}>Archive</button>}
+                    <button type="button" style={danger} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'delete'), `${entry.name} deleted.`)}>Delete</button>
+                  </div>
+                </div>
+
+                {selectedClassId === entry.classId && (
+                  <div style={{ marginTop: 14, paddingTop: 13, borderTop: '1px solid var(--mm-border-soft)' }}>
+                    <h4 style={{ margin: '0 0 9px', fontSize: 'calc(14 * var(--mm-px))' }}>Roster · {entry.name}</h4>
+                    {roster.length === 0 && <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No students in this class yet. Add one from the unassigned list below, or move one from another class.</p>}
+                    <div style={{ display: 'grid', gap: 7 }}>
+                      {roster.map((student) => (
+                        <StudentRow
+                          key={student.studentId}
+                          student={student}
+                          classes={visibleClasses}
+                          busy={busy}
+                          removalKinds={removalKinds}
+                          confirming={confirming}
+                          setConfirming={setConfirming}
+                          onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} is now in ${classes.find((c) => c.classId === result.classId)?.name || 'no class'}.`)}
+                          onRemove={() => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: '' }), `${formatStudentLabel(student, { includeId: true })} was removed from ${entry.name}. The account and all of its work are untouched.`)}
+                          onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* --- Students nobody has placed --------------------------------------- */}
+      <section style={card}>
+        <h3 style={{ margin: '0 0 4px' }}>Students without a class{unassigned.length ? ` (${unassigned.length})` : ''}</h3>
+        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+          A student with no class receives no assignments and has no course, so My Math Path cannot tell whether they are an
+          Algebra I or Algebra II learner. These need resolving.
+        </p>
+        {unassigned.length === 0 && <p style={{ color: 'var(--mm-success-text)', fontWeight: 700 }}>Every student is in a class.</p>}
+        <div style={{ display: 'grid', gap: 7 }}>
+          {unassigned.map((student) => (
+            <StudentRow
+              key={student.studentId}
+              student={student}
+              classes={visibleClasses.filter((entry) => entry.status !== 'archived')}
+              busy={busy}
+              removalKinds={removalKinds}
+              confirming={confirming}
+              setConfirming={setConfirming}
+              onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} added to ${classes.find((c) => c.classId === result.classId)?.name || 'a class'}.`)}
+              onRemove={null}
+              onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* What each removal actually costs, stated once rather than in a dialog
+          nobody reads. */}
+      <section style={{ ...card, background: 'var(--mm-surface-sunken)' }}>
+        <h3 style={{ margin: '0 0 10px', fontSize: 'calc(15 * var(--mm-px))' }}>What each removal means</h3>
+        <div style={{ display: 'grid', gap: 9 }}>
+          {removalKinds.map((kind) => (
+            <div key={kind.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
+              <strong style={{ minWidth: 150 }}>{kind.label}</strong>
+              <span style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', flex: '1 1 320px', lineHeight: 1.5 }}>{kind.summary}</span>
+              {kind.destroysHistory
+                ? <span style={pill('var(--mm-error-bg)', 'var(--mm-error-text)')}>Cannot be undone</span>
+                : <span style={pill('var(--mm-success-bg)', 'var(--mm-success-text)')}>Reversible</span>}
+            </div>
+          ))}
+        </div>
+        <p style={{ margin: '12px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+          Permanent deletion lives with the student account under Accounts &amp; sign-in, and asks for the student ID to be typed.
+        </p>
+      </section>
+
+      {/* One-off checks and repairs, below the work an administrator comes for. */}
       {/* The migration is the deployment gate for the scoped security rule, so
           it reports rather than just runs, and it can be re-run safely. */}
       <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
@@ -366,167 +528,6 @@ export default function ClassesAdmin() {
           backfill to retiring and stripping the shared copy, with restore
           (docs/architecture/student-assignment-overrides.md §11). */}
       <StudentControlsMigrationCard />
-
-      {/* --- Create / edit a class ------------------------------------------- */}
-      <section style={card}>
-        <h3 style={{ margin: '0 0 4px' }}>{draft.classId ? 'Edit class' : 'Create a class'}</h3>
-        <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
-          The class decides the course and rigor its students learn under, and the teacher who sees them. Two teachers may
-          each have a third-period class — the period is a schedule label, not the class's identity.
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 12, alignItems: 'end' }}>
-          <label style={field}>CLASS NAME
-            <input style={{ ...input, width: '100%', marginTop: 4 }} value={draft.name} placeholder="Algebra I — 3rd Period" onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
-          </label>
-          <label style={field}>COURSE
-            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.course} onChange={(event) => setDraft({ ...draft, course: event.target.value })}>
-              {COURSES.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}
-            </select>
-          </label>
-          <label style={field}>COURSE LEVEL
-            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.courseLevel} onChange={(event) => setDraft({ ...draft, courseLevel: event.target.value })}>
-              {COURSE_LEVELS.map((level) => <option key={level.id} value={level.id}>{level.label}</option>)}
-            </select>
-          </label>
-          <label style={field}>PERIOD
-            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.period} onChange={(event) => setDraft({ ...draft, period: event.target.value })}>
-              {DEFAULT_PERIODS.map((period) => <option key={period} value={period}>{period}</option>)}
-              <option value="Unassigned">Unassigned</option>
-            </select>
-          </label>
-          <label style={field}>TEACHER OF RECORD
-            <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.teacherOfRecord} onChange={(event) => setDraft({ ...draft, teacherOfRecord: event.target.value })}>
-              <option value="">No teacher yet</option>
-              {teachers.map((email) => <option key={email} value={email}>{email}</option>)}
-            </select>
-          </label>
-        </div>
-        <div style={{ display: 'flex', gap: 9, marginTop: 16, flexWrap: 'wrap' }}>
-          <button type="button" style={{ ...primary, opacity: busy === 'save-class' ? 0.6 : 1 }} disabled={busy === 'save-class'} onClick={saveDraft}>
-            {busy === 'save-class' ? 'Saving…' : draft.classId ? 'Save changes' : 'Create class'}
-          </button>
-          {draft.classId && <button type="button" style={quiet} onClick={() => setDraft(EMPTY_CLASS)}>Cancel</button>}
-          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>Add a teacher under Accounts &amp; sign-in before assigning one.</span>}
-        </div>
-      </section>
-
-      {/* --- The classes ------------------------------------------------------ */}
-      <section style={card}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-          <h3 style={{ margin: 0 }}>Classes</h3>
-          <div style={{ display: 'flex', gap: 9, alignItems: 'center', flexWrap: 'wrap' }}>
-            <label style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)', display: 'flex', gap: 6, alignItems: 'center' }}>
-              <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
-              Show archived
-            </label>
-            <button type="button" style={quiet} onClick={refresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button>
-          </div>
-        </div>
-
-        {loading && <p style={{ color: 'var(--mm-text-muted)' }}>Loading classes…</p>}
-        {!loading && visibleClasses.length === 0 && <p style={{ color: 'var(--mm-text-muted)' }}>No classes yet. Create one above.</p>}
-
-        <div style={{ display: 'grid', gap: 10 }}>
-          {visibleClasses.map((entry) => {
-            const count = countsByClass[entry.classId] || 0;
-            const archived = entry.status === 'archived';
-            return (
-              <div key={entry.classId} style={{ padding: '13px 15px', border: `1px solid ${selectedClassId === entry.classId ? '#1a73e8' : 'var(--mm-border-soft)'}`, borderRadius: 10, background: archived ? 'var(--mm-surface-sunken)' : 'var(--mm-surface)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>{entry.name}</strong>
-                    <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 3 }}>
-                      {courseLabel(entry.course)} · {courseLevelLabel(entry.courseLevel)} · {entry.period} ·{' '}
-                      {entry.teacherOfRecord || <span style={{ color: 'var(--mm-error-text)' }}>no teacher of record</span>} · {count} student{count === 1 ? '' : 's'}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' }}>
-                    {archived && <span style={pill('var(--mm-surface-control)', 'var(--mm-text)')}>Archived</span>}
-                    {entry.courseLevel === 'honors' && <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>Honors</span>}
-                    <button type="button" style={quiet} onClick={() => setSelectedClassId(selectedClassId === entry.classId ? '' : entry.classId)}>
-                      {selectedClassId === entry.classId ? 'Hide roster' : 'Manage roster'}
-                    </button>
-                    <button type="button" style={quiet} onClick={() => editClass(entry)}>Edit</button>
-                    {archived
-                      ? <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'restore'), `${entry.name} restored.`)}>Restore</button>
-                      : <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'archive'), `${entry.name} archived. Its roster and history are kept.`)}>Archive</button>}
-                    <button type="button" style={danger} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'delete'), `${entry.name} deleted.`)}>Delete</button>
-                  </div>
-                </div>
-
-                {selectedClassId === entry.classId && (
-                  <div style={{ marginTop: 14, paddingTop: 13, borderTop: '1px solid var(--mm-border-soft)' }}>
-                    <h4 style={{ margin: '0 0 9px', fontSize: 'calc(14 * var(--mm-px))' }}>Roster · {entry.name}</h4>
-                    {roster.length === 0 && <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No students in this class yet. Add one from the unassigned list below, or move one from another class.</p>}
-                    <div style={{ display: 'grid', gap: 7 }}>
-                      {roster.map((student) => (
-                        <StudentRow
-                          key={student.studentId}
-                          student={student}
-                          classes={visibleClasses}
-                          busy={busy}
-                          removalKinds={removalKinds}
-                          confirming={confirming}
-                          setConfirming={setConfirming}
-                          onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} is now in ${classes.find((c) => c.classId === result.classId)?.name || 'no class'}.`)}
-                          onRemove={() => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: '' }), `${formatStudentLabel(student, { includeId: true })} was removed from ${entry.name}. The account and all of its work are untouched.`)}
-                          onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* --- Students nobody has placed --------------------------------------- */}
-      <section style={card}>
-        <h3 style={{ margin: '0 0 4px' }}>Students without a class{unassigned.length ? ` (${unassigned.length})` : ''}</h3>
-        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
-          A student with no class receives no assignments and has no course, so My Math Path cannot tell whether they are an
-          Algebra I or Algebra II learner. These need resolving.
-        </p>
-        {unassigned.length === 0 && <p style={{ color: 'var(--mm-success-text)', fontWeight: 700 }}>Every student is in a class.</p>}
-        <div style={{ display: 'grid', gap: 7 }}>
-          {unassigned.map((student) => (
-            <StudentRow
-              key={student.studentId}
-              student={student}
-              classes={visibleClasses.filter((entry) => entry.status !== 'archived')}
-              busy={busy}
-              removalKinds={removalKinds}
-              confirming={confirming}
-              setConfirming={setConfirming}
-              onMove={(classId) => run(`move:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId }), (result) => `${formatStudentLabel(student, { includeId: true })} added to ${classes.find((c) => c.classId === result.classId)?.name || 'a class'}.`)}
-              onRemove={null}
-              onSetActive={(active) => run(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active }), (result) => accountStatusMessage(formatStudentLabel(student, { includeId: true }), active, result))}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* What each removal actually costs, stated once rather than in a dialog
-          nobody reads. */}
-      <section style={{ ...card, background: 'var(--mm-surface-sunken)' }}>
-        <h3 style={{ margin: '0 0 10px', fontSize: 'calc(15 * var(--mm-px))' }}>What each removal means</h3>
-        <div style={{ display: 'grid', gap: 9 }}>
-          {removalKinds.map((kind) => (
-            <div key={kind.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
-              <strong style={{ minWidth: 150 }}>{kind.label}</strong>
-              <span style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', flex: '1 1 320px', lineHeight: 1.5 }}>{kind.summary}</span>
-              {kind.destroysHistory
-                ? <span style={pill('var(--mm-error-bg)', 'var(--mm-error-text)')}>Cannot be undone</span>
-                : <span style={pill('var(--mm-success-bg)', 'var(--mm-success-text)')}>Reversible</span>}
-            </div>
-          ))}
-        </div>
-        <p style={{ margin: '12px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
-          Permanent deletion lives with the student account under Accounts &amp; sign-in, and asks for the student ID to be typed.
-        </p>
-      </section>
     </div>
   );
 }

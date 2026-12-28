@@ -87,7 +87,7 @@ for (const [label, width, height] of [['laptop', 1366, 768], ['tablet', 820, 118
   await restoreShown.evaluate((node) => node.click());
   const restore = page.getByRole('button', { name: 'Restore', exact: true }).first();
   await restore.waitFor({ timeout: 20000 });
-  await page.locator('h3', { hasText: /No classes exist yet|Roster migration check/ }).first().evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await page.locator('h3', { hasText: /^Create a class$/ }).first().evaluate((node) => node.scrollIntoView({ block: 'center' }));
   await restore.evaluate((node) => node.click());
   await page.getByText(/ restored\.$/).first().waitFor({ timeout: 20000 });
   await page.waitForTimeout(700);

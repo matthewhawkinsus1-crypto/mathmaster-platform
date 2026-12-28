@@ -60,9 +60,10 @@ const where = (issue) => [
   issue.assignmentId ? `assignment ${issue.assignmentId}` : '',
 ].filter(Boolean).join(' · ') || 'not in a question';
 
-export default function PlatformHealth() {
+export default function PlatformHealth({ children = null }) {
   const [mode, setMode] = useState(null);
   const [choice, setChoice] = useState('off');
+  const [changing, setChanging] = useState(false);
   const [days, setDays] = useState([]);
   const [busy, setBusy] = useState('loading');
   const [error, setError] = useState('');
@@ -128,6 +129,19 @@ export default function PlatformHealth() {
 
   return (
     <div>
+      {/* First on the page, above the classes it wraps: the owner sees a crash alert on opening Administration. */}
+      {summary.alerts.length ? (
+        <div role="alert" style={{ border: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-danger-soft)', borderRadius: 10, padding: '12px 14px', marginBottom: 14, textAlign: 'left' }}>
+          <strong style={{ color: 'var(--mm-danger-text)' }}>{summary.alerts.length === 1 ? '1 failure needs a look today' : `${summary.alerts.length} failures need a look today`}</strong>
+          <ul style={{ margin: '6px 0 0', paddingLeft: 20, fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
+            {summary.alerts.slice(0, 5).map((issue) => (
+              <li key={issue.key}>{issue.signals.map((signal) => SIGNAL_LABEL[signal]).join(', ')}: {issue.kind}, {where(issue)} ({issue.today} today)</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {error && mode === null ? <p role="alert" style={{ ...muted, margin: '0 0 14px', textAlign: 'left', color: 'var(--mm-error-text)' }}>Crash counts could not be read: {error}</p> : null}
+      {children}
       <section style={panel} aria-labelledby="platform-health-today">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <h2 id="platform-health-today" style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))' }}>Failures, last {HEALTH_DAYS_SHOWN} days</h2>
@@ -135,18 +149,7 @@ export default function PlatformHealth() {
         </div>
         <p style={{ ...muted, margin: '6px 0 12px' }}>Days are UTC. Today is {today}.</p>
 
-        {summary.alerts.length ? (
-          <div role="alert" style={{ border: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-danger-soft)', borderRadius: 10, padding: '12px 14px', marginBottom: 14 }}>
-            <strong style={{ color: 'var(--mm-danger-text)' }}>{summary.alerts.length === 1 ? '1 failure needs a look today' : `${summary.alerts.length} failures need a look today`}</strong>
-            <ul style={{ margin: '6px 0 0', paddingLeft: 20, fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
-              {summary.alerts.slice(0, 5).map((issue) => (
-                <li key={issue.key}>{issue.signals.map((signal) => SIGNAL_LABEL[signal]).join(', ')}: {issue.kind}, {where(issue)} ({issue.today} today)</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        {!summary.issues.length && busy === '' ? (
+        {!summary.issues.length && busy === '' && mode !== null ? (
           <p style={muted}>{mode === 'off' ? 'Reporting is off, so there is nothing here.' : 'No failures have been reported.'}</p>
         ) : null}
 
@@ -192,7 +195,7 @@ export default function PlatformHealth() {
           When it is on, a device that records a failure sends a <em>count</em> of it. It never sends who the student is, their
           class, what they typed, the question&rsquo;s text, a stack trace or the time of day.
         </p>
-        <details style={{ marginTop: 10 }}>
+        <details style={{ marginTop: 10 }} onToggle={(event) => { if (event.target === event.currentTarget) setChanging(event.currentTarget.open); }}>
           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)', minHeight: 32 }}>Change what devices send</summary>
         <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
           <legend style={{ fontWeight: 800, marginBottom: 6 }}>What devices send</legend>
@@ -203,7 +206,8 @@ export default function PlatformHealth() {
             </label>
           ))}
         </fieldset>
-        <details style={{ ...muted, margin: '10px 0 0' }}>
+        {/* Drawn while the box around it is open: in a closed one it still takes a place, past the end of the page. */}
+        {changing ? <details style={{ ...muted, margin: '10px 0 0' }}>
           <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--mm-text)' }}>Exactly what is sent, who can read it, and how long it is kept</summary>
           <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
             <li>The build (a short commit id), the kind of failure, which boundary caught it, and whether the account is a student or a teacher.</li>
@@ -214,7 +218,7 @@ export default function PlatformHealth() {
             <li>To limit how often one account can report, the server keeps a per-day record named by a hash of the account. Nobody can read it and it is deleted after {CRASH_REPORT_LIMITS.reporterRetentionDays} days.</li>
             <li>Each account can send at most {CRASH_REPORT_LIMITS.callsPerReporterPerDay} reports a day. No student screen reads anything for this.</li>
           </ul>
-        </details>
+        </details> : null}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
           <button type="button" style={primary} onClick={save} disabled={busy !== '' || mode === null || choice === mode}>{busy === 'saving' ? 'Saving…' : 'Save'}</button>
           {confirmPurge ? (
@@ -228,7 +232,7 @@ export default function PlatformHealth() {
         </div>
         </details>
         {notice ? <p role="status" style={{ ...muted, margin: '10px 0 0', color: 'var(--mm-success-text)' }}>{notice}</p> : null}
-        {error ? <p role="alert" style={{ ...muted, margin: '10px 0 0', color: 'var(--mm-error-text)' }}>{error}</p> : null}
+        {error && mode !== null ? <p role="alert" style={{ ...muted, margin: '10px 0 0', color: 'var(--mm-error-text)' }}>{error}</p> : null}
       </section>
 
     </div>
