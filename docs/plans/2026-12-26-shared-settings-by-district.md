@@ -12,7 +12,7 @@ Each step waits for the one before it, and none waits for a date (the owner, 27 
 2. **R3, with these rules, their switch still off.** The screens know whose district a person is, and the rules let a district's own people save its own copy. Without both, a save of two documents is refused whole.
 3. **R4** (`QUERIES_ASK_BY_DISTRICT`), after every record carries a district and the indexes are built. An empty label counts as none. The settings do not need R4, nor R4 them: if its count holds R4 back, step 4 may go first, and the two are then joined again.
 4. **First settings release:** `OWN_SETTINGS` `saveBoth`. Everybody reads the shared documents as before, and each save goes to both.
-5. **The accounts still without a label (readiness line 6), then the copy** (`scripts/copy-district-settings.mjs`), then the checks below.
+5. **The accounts still without a label (readiness line 6), then the copy** (`scripts/copy-district-settings.mjs`), then the checks below. The first district's own record exists and is active: the tool refuses without it.
 6. **Second settings release:** `OWN_SETTINGS` `readOwn` and `readDistrictSettings` on, together. The screens and the server read the first district's own copy; both are still saved.
 7. **The rules' switch on,** naming the district the shared documents belong to (`scripts/set-district-rules-flag.mjs`). It waits for readiness line 3, and that line stays NOT READY while a second district is suspended or ended and has records. So the switch goes on **before any demo record is written**.
 8. **R6, R5, R7.** From R7 a class with no district, or a student in no class, is refused: readiness lines 3, 12 and 19 say READY first.
@@ -36,7 +36,7 @@ This replaces "wait a full school day". That day was for one thing: a page opene
 
 **A teacher who saves on such an older page after the second release:** the save reaches the shared document, which nobody reads any more. The others do not see it, nor does the teacher after a reload. The dry run names it, and the copy with `--overwrite` brings it back, unless somebody has saved the same document since: then the later save stands in both, and nothing shows that the older one was lost. That is why condition 2 matters. Run the dry run right after the second release, an hour later, and before steps 7 and 10.
 
-**Turning back:** the second release back to the first loses nothing. The first release back to R4 loses nothing either, but the copies then fall behind: the copy is made again after it returns.
+**Turning back:** the second release back to the first loses nothing. **While the server reads the copies, the screens never go back past the first settings release.** An older build of the screens saves the shared documents alone, and the server would go on with the settings as they were; no test can see that. So the server's reading (`readDistrictSettings`) goes off first, or in the same step, and only then the screens. The first release back to R4 loses nothing either, but the copies then fall behind: the copy is made again after it returns.
 
 ### What is already done
 
@@ -116,8 +116,8 @@ So a second district's people would not see an error. They would see the built-i
 | Before this change, all off | 650.6 KB | 766.3 KB |
 | As shipped, all off | 650.6 KB | 766.3 KB |
 | R3 and R4 on, this off | 651.1 KB | 766.9 KB |
-| R3 and R4 on, `saveBoth` | 651.8 KB | 767.6 KB |
-| R3 and R4 on, `readOwn` | 651.8 KB | 767.5 KB |
+| R3 and R4 on, `saveBoth`, on R4 (28 December) | 651.8 KB | 769.6 KB |
+| R3 and R4 on, `readOwn`, on R4 (28 December) | 651.8 KB | 769.7 KB |
 
 **On the server** (`readDistrictSettings`, on since the second settings release): the fall-back to the shared document now serves the first district alone. Any other district with no copy gets the built-in values, and its own saves go to its own copy alone.
 

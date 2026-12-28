@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
+import { OWN_SETTINGS_RUNS, AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, NOT_IN_A_DISTRICT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, unknownDistrictCasesAsShipped, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
 // The words a student whose class names no district is refused with (functions/lib/districtRequest.js studentRecordFromClass).
 const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
 
@@ -323,4 +323,10 @@ test('liveChallengeFunctions as shipped (R2 on), one district: every case above 
     assert.deepEqual(shipped.touched, { ...before.touched, reads: before.touched.reads + 1 }, where);
   });
   assert.equal(Object.keys(unknownDistrictCasesAsShipped()).length, AS_SHIPPED_DIFFERENCES.size - 2);
+});
+
+test('the same cases with the district\'s own settings read (the second settings release): each the same, and nobody is newly refused', () => {
+  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings).
+  assert.ok(OWN_SETTINGS_RUNS.same > 0);
+  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), []);
 });

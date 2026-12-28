@@ -235,6 +235,8 @@ export const OWN_SETTINGS_RUNS = { same: 0, withCopies: 0, refused: [] };
  * The second settings release: the same answer, database, log, outside calls and sign-in accounts. A document nobody
  * has stored has no copy, and reading it adds the server's own line saying so (functions/lib/sharedSettings.js); for a
  * document with a copy that line is a finding. One thing may differ: a caller whose sign-in names a district the platform does not have is refused, having written nothing.
+ * The copies are taken out of the database compared, and are equal to the shared documents, so a copy that should have
+ * been read and was not is not seen here: tests/platform/sharedSettingsStep3.test.mjs sees it.
  */
 const sameWithTheDistrictsOwnSettings = ({ own, ownExtra, shipped, shippedExtra, copied, where }) => {
   const logged = own.logged.filter(([, , detail]) => detail?.event !== 'sharedSettingsFallback' || copied.has(detail.document));
@@ -246,7 +248,7 @@ const sameWithTheDistrictsOwnSettings = ({ own, ownExtra, shipped, shippedExtra,
   assert.deepEqual(own.outcome, shipped.outcome, `${where}: the same answer with the district's own settings`);
   // Compared before it is asserted: a failing deepEqual writes out a whole database.
   [['database', own.after, shipped.after], ['log', withoutTestFrames(logged), withoutTestFrames(shipped.logged)], ['outside calls', ownExtra, shippedExtra], ['sign-in accounts', own.auth, shipped.auth]]
-    .forEach(([part, now, before]) => { if (!isUnknownDistrictCase(where) || part !== 'log') assert.ok(isDeepStrictEqual(now, before), `${where}: the same ${part} with the district's own settings`); });
+    .forEach(([part, now, before]) => { assert.ok(isDeepStrictEqual(now, before), `${where}: the same ${part} with the district's own settings`); });
   OWN_SETTINGS_RUNS.same += 1;
   if (copied.size) OWN_SETTINGS_RUNS.withCopies += 1;
 };

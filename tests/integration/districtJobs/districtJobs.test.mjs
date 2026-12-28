@@ -972,26 +972,35 @@ const onlyA = (run) => ({
   writes: run.passes.flatMap((pass) => pass.changed.map((entry) => `${entry.how} ${named(entry.where)}`)).sort(),
 });
 
-// The second settings release: every shared settings document of this world has the current district's own copy,
-// equal to it, as the copy tool leaves them. Reading either is one read of a settings document.
+// The second settings release. In both runs every shared settings document is stored (an empty one where this world
+// has none: a document nobody stored has no copy, and is asked for in both places). As shipped, each has the current
+// district's own copy, equal to it, as the copy tool leaves them. Reading either is one read of a settings document.
+const storeSettings = async () => {
+  for (const name of Object.keys(DISTRICT_SETTINGS_PLACES)) {
+    const shared = db.doc(sharedSettingsPath(name).join('/'));
+    // eslint-disable-next-line no-await-in-loop
+    if (!(await shared.get()).exists) await shared.set({});
+  }
+};
 const copySettings = async () => {
+  await storeSettings();
   for (const [name, place] of Object.entries(DISTRICT_SETTINGS_PLACES)) {
     // eslint-disable-next-line no-await-in-loop
     const shared = await db.doc(sharedSettingsPath(name).join('/')).get();
     // eslint-disable-next-line no-await-in-loop
-    if (shared.exists) await db.doc(`districts/${A}/${place}/${name}`).set(shared.data());
+    await db.doc(`districts/${A}/${place}/${name}`).set(shared.data());
   }
 };
 const settingsReadAlike = ({ queries, writes }) => ({ writes, queries: queries.map((query) => query.replace(/^getAll (settings|disciplineStatus|districts) x1$/, 'a settings document')).sort() });
 
-const oneDistrictAsShipped = async (switches, { prepare = null, alike = (run) => run } = {}) => {
+const oneDistrictAsShipped = async (switches, { prepare = null, prepareOff = null, alike = (run) => run } = {}) => {
   // The records a pass created carrying A as shipped and no district with every switch off: the stamp at work.
   const stampedOnlyAsShipped = [];
   for (const name of Object.keys(JOBS)) {
     // eslint-disable-next-line no-await-in-loop
     const shipped = await runJob(name, { switches, oneDistrict: true, prepare });
     // eslint-disable-next-line no-await-in-loop
-    const off = await runJob(name, { switches: BEFORE_R1, oneDistrict: true });
+    const off = await runJob(name, { switches: BEFORE_R1, oneDistrict: true, prepare: prepareOff });
     assert.equal(shipped.outcome, 'done', `${name}: done`);
     assert.deepEqual(shipped.passes.map((pass) => [pass.district, pass.error]), [[A, null]], `${name}: one pass, the current district's, with no error`);
     const [pass] = shipped.passes;
@@ -1018,5 +1027,5 @@ test('as R2 shipped it, one active district: the same; every job\'s one pass doe
 
 test('as shipped (the second settings release), one active district: the same; each settings document a job reads is the district\'s own copy, one read as before', async () => {
   assert.deepEqual([DISTRICT_TENANCY.readDistrictSettings, DISTRICT_TENANCY.dualWriteDistrictSettings], [true, true]);
-  await oneDistrictAsShipped(AS_SHIPPED, { prepare: copySettings, alike: settingsReadAlike });
+  await oneDistrictAsShipped(AS_SHIPPED, { prepare: copySettings, prepareOff: storeSettings, alike: settingsReadAlike });
 });

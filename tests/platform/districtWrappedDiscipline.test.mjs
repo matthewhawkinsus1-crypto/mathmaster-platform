@@ -10,7 +10,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, runAsShipped, standInR2SwitchesOff, standInSwitches, stateAfter, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { OWN_SETTINGS_RUNS, AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, runAsShipped, standInR2SwitchesOff, standInSwitches, stateAfter, tableOf } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -203,4 +203,11 @@ test('disciplineFunctions as shipped (R2 on), one district: every case above ans
   assert.equal(outside.wrote, false);
   assert.deepEqual(outside.requests.filter(Boolean), [], 'outside any request');
   network.length = 0;
+});
+
+test('the same cases with the district\'s own settings read (the second settings release): each the same, and nobody is newly refused', () => {
+  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings).
+  assert.ok(OWN_SETTINGS_RUNS.same > 0);
+  assert.ok(OWN_SETTINGS_RUNS.withCopies > 0, 'some of them over a database with copies in it');
+  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), []);
 });
