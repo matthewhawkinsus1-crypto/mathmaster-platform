@@ -12,7 +12,7 @@
 
 ## Where it stands
 
-**`main` is now `e621c17f0` (#1024, 28 December).** One patch is cut again, the settings report `5a0c11f74073…`, for one line beside its own in a shared list. Every other live patch applies with the same sha256. No browser job ran on it yet. [The trees](../../../slice-patches/README.md).
+**`main` is now `e621c17f0` (#1024, 28 December).** One patch is cut again, the settings report `5a0c11f74073…`, for one line beside its own in a shared list. Audit two confirms it. Every other live patch applies with the same sha256. No browser job ran on it yet. [The trees](../../../slice-patches/README.md).
 
 **`main` is now `7205e19b4` (District R1, 26 December).** Every live patch applies with the same sha256, with the ledger, the near tests and the emulator suite clean. No browser job ran on it yet. [The trees](../../../slice-patches/README.md).
 

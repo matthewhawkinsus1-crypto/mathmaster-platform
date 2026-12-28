@@ -57,7 +57,8 @@ Each was checked against the server's own function in the emulator, and each has
 | Waiting for the owner, on the water level: ASVAB-2, 3, 6 | `614b0724aac2`, `984a492ca1fc`, `c3dcfa85308b` |
 | Waiting, alone: EXAM-PRACTICE-COMES-LATER | `3346d9c30099` |
 
-- **`REPORT-SAVED-PATH-SETTINGS-ON-E621C17F.patch`**, sha256 `5a0c11f74073645811657fd410e0cbf50c6f5d45f2d250e60645a93c90f4ff09`, replaces `49de86155e80…`. `main` added a line beside this patch's one line in `tests/platform/operatorToolDefaults.test.mjs`. That line goes back in. Every added line is the same as in the audited cut. For audit two.
+- **`REPORT-SAVED-PATH-SETTINGS-ON-E621C17F.patch`**, sha256 `5a0c11f74073645811657fd410e0cbf50c6f5d45f2d250e60645a93c90f4ff09`, replaces `49de86155e80…`. `main` added a line beside this patch's one line in `tests/platform/operatorToolDefaults.test.mjs`. That line goes back in. Every added line is the same as in the audited cut. Audit two: CONFIRMED, TAKE.
+- **For later, from audit two:** `main` now also writes a copy of these settings for each district. If it ever stops writing `settings/classPacing` and its two neighbors, this report must read the new place.
 - **After the fourth set:** it changes no file of these patches.
 - **Ran on tree `d8db578a5863`, the first six patches together:** 2,219 near platform tests pass, 0 fail, in 176 files. The My Math Path emulator suite: 56 pass, 0 fail. Ledger, writing check and lint exit 0.
 - **The four that wait:** 48 of 48 of their own tests pass.
