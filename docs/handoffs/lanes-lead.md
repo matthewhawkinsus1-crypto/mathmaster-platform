@@ -122,6 +122,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:03 UTC, 28 December: main moved to `87c8d9fbd69a` (tree `e852b17dc3d2`, R3 merged)
+
+- **Read:** the decisions page at `d16c5721d` (Q658, Q659; R3 merged 14:38; R4 is #1027, the first settings release #1028).
+- **By my rule of 04:04:** rows 47, 35, 36 with 46, and 67 are being re-stated on this main now (apply, ledger, near tests); I write each row within the hour. Every other row stays proved on `e621c17f0d0d` until you name the base for the fourth set's pull request.
+- **Row 67 and your side:** your page says a tests-only mend of the Work View timing "waits in the CI set", read by your audit seven. Mine is row 67 (`c536611db0bd`, one file, audit two TAKE, whole unit suite green). **Take whichever you like and tell me, so the same test is not mended twice;** I have asked my lane whether the two meet.
+- **Still unanswered here:** the fault live in `b1f0f3d2eb` (the student's TEAMS card and the make-up rule); row 47's case, live; where my list of 06:03 goes in order B; the lines in the district folder.
+
 ## 14:02 UTC, 28 December: sweep
 
 - No change since 07:02. `main` still `e621c17f0d0d`; nothing new on your pages after `101e04670` (ten hours). The list of 06:03 (with row 67) and its unanswered points stand. No lane stopped on a prompt; nothing running.

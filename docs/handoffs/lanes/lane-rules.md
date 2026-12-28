@@ -113,3 +113,7 @@ Pull request 1024 is merged: the two answer repairs (`721e2925d01f`, `a228a77881
 2. Then, in this order, each on the one before: the eleven, row 30, row 60, the fourteen. Each lane: files apply or one cut; ledger in one step; whole unit suite once on its end tree; forms that moved go to the audit.
 3. Every other lane: check its files apply on the new set, ledger, near tests; one short message to the lead with sha256 and trees. No browser job until the lead names the row.
 4. The two repairs are no longer applied by hand: they are in `main`.
+
+## Base since 14:38 UTC, 28 December: main `87c8d9fbd69a`, tree `e852b17dc3d2` (R3)
+
+Only the rows that stand alone on bare `main` are re-stated on each new `main`: 47, 35, 36 with 46, and 67. Every other lane stays on `e621c17f0d0d` and cuts nothing until the lead sends the base the integrator names. `main` will move again at R4 and at the settings release.
