@@ -1,0 +1,257 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-question-editor-left.md b/docs/plans/switch-ledger/notes/walk-question-editor-left.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3a0a26fa1b8c1ab5f24bf60c630ffa2c2e7ddf7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-question-editor-left.md
+@@ -0,0 +1,5 @@
++# The question editor reads from the left
++
++Box **a**, for the owner's yes: a visible change, in both views. No words change. The title, the lines under it and the labels were centred, unlike the screens around them. A question card's row of buttons has one shape and a colour of its own behind it. They took the browser's grey, on which the red words in the light theme, and the blue and brown ones in the dark, were too faint for the contrast rule (WCAG 1.4.3). The red is the one the app keeps for words. An arrow that cannot be pressed stays pale, as before.
++
++Held by the `editorLeft` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md b/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7284dda5c90b1dc86aca11461143ebf0ce421ff1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md
+@@ -0,0 +1,8 @@
++# On a phone, a table that slides says so, and the bell times fit
++
++Box **a**, for the owner's yes: a visible change, in the new teacher view only, on a phone only. No words change.
++
++- **A table wider than the screen** (Students, Gradebook, Weekly Path, Mastery and the rest) was cut at the edge with no sign that it goes on. The side with more of it is now shaded, until its end is reached.
++- **Schedule, bell times:** Start and End are both in sight. The small clock in each time box is left out on a phone, which opens its own when the box is pressed.
++
++Held by the `slides` and `setupFits` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 7d41158de27aa94c1c7c01fe95351fd94b53a6e4..646beb1e7465ff66ecf2d68ec5089386cf5583ec 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -1,12 +1,16 @@
+ [
+ {"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"0c90e6d8351d5277","at":"+106,7","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"1297e0f9f5827a5c","at":"+813","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
+ {"key":"1e98630b6574abb9","at":"+393,2","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"2955e6cf3981e233","at":"+81,9","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"2dfa630f5caa4eae","at":"+462","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
++{"key":"3659f27cdbfe0d0f","at":"+668","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
++{"key":"3ee8a2bb8c96ac53","at":"+819","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
++{"key":"507e3c7f4e49803b","at":"+71,6","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
+ {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"5dd78e92b9834e04","at":"+172","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"601296fb8cb29f4e","at":"+398","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+@@ -24,14 +28,17 @@
+ {"key":"aa8339efe7b90b3c","at":"+153","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#2","at":"+365","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#3","at":"+483","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"aad04ef7dc02445d","at":"+821","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
+ {"key":"b65686c63f179e48","at":"+666","box":"a","what":"The editor's first line says how many questions, once, for the owner's yes (notes/editor-counts-questions.md)"},
+ {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"c1d5e878c5f1397c","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"c338c8254500a58c","at":"+481","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"c556b2f70d1cada4","at":"+808","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"d09d4c9c766f951d","at":"+637","box":"a","what":"One message says Grade Export, as the menu does, for the owner's yes (notes/editor-names-grade-export.md)"},
++{"key":"ed80a2561dc65a66","at":"+804,3","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
+ {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"fd0648f71145abac","at":"+358","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"fd0648f71145abac#2","at":"+447","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 7fcaad160bc123e1299e8cdbbd33e801bfdab569..f48ad2a73a0b9b70e2fe4994d6a28418429e07f9 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -11,6 +11,7 @@
+ {"key":"9374f0058bdc9021","at":"+438,5","box":"a","what":"New teacher view: on Tests and TEKS & Mastery, a button that wears the teacher screens' shared classes keeps their look, so the chosen Mastery tab is marked and Submit is drawn in the danger colour, as in the classic view"},
+ {"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
+ {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
++{"key":"abfcb76130385122","at":"+445,23","box":"a","what":"For the owner's yes. New teacher view, phone only: a table that slides is shaded where it goes on; the bell times fit (notes/walk-tables-on-a-phone.md)"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 8128492d33035dbdba1c1d291bfbe5d1c5a24f63..e33697c8a67bb52a23dcd37049ae5afc70e348bd 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -70,6 +70,12 @@ const promptSummary = (question) => String(
+   question.prompt || question.scenario || question.title || question.mathDisplay?.value || 'No prompt supplied',
+ ).replace(/\s+/g, ' ').trim();
+ 
++// A question card's buttons. With no colour of its own behind it, a button takes the browser's grey, and in the dark
++// theme its words could not be read on it.
++const cardButton = { minHeight: 44, padding: '0 12px', background: 'var(--mm-surface)', color: 'var(--mm-text)', border: '1px solid var(--mm-border)', borderRadius: 8 };
++// One that cannot be pressed is pale, as the browser draws one left to itself.
++const cardButtonThatIs = (shut) => (shut ? { ...cardButton, opacity: 0.4 } : cardButton);
++
+ // The colours of a supersession notice, from the theme's semantic tokens so
+ // it reads in dark mode too.
+ const SUPERSESSION_TONES = Object.freeze({
+@@ -686,7 +692,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+ 
+   return (
+     <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 15000, background: 'rgba(32,33,36,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px' }}>
+-      <Dialog as="section" aria-label="Edit assignment questions" onClose={onClose} closeOnEscape={false} style={{ width: 'min(1080px, 97vw)', maxHeight: '94vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', background: 'var(--mm-surface)', borderRadius: '16px', boxShadow: '0 28px 80px rgba(0,0,0,.4)' }}>
++      <Dialog as="section" aria-label="Edit assignment questions" onClose={onClose} closeOnEscape={false} style={{ textAlign: 'left', width: 'min(1080px, 97vw)', maxHeight: '94vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', background: 'var(--mm-surface)', borderRadius: '16px', boxShadow: '0 28px 80px rgba(0,0,0,.4)' }}>
+         <header style={{ padding: '20px 24px', borderBottom: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'space-between', gap: '16px', alignItems: 'center' }}>
+           <div><h2 style={{ margin: 0 }}>Assignment Question Editor</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{hasLiveProtection ? 'This assignment is live or has student history. Existing question IDs and indexes are protected. Safe live response-entry repairs are allowed; real rewrites are still blocked.' : 'No student records exist. Questions may be removed and reordered permanently.'}</p></div>
+           <button type="button" onClick={onClose} style={{ padding: '9px 13px', borderRadius: '8px', border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', fontWeight: 800 }}>Close</button>
+@@ -822,25 +828,26 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                           Suggest ×{suggestedQuestionWeight(question)}
+                         </button>
+                       )}
+-                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || !canMove(index, -1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
+-                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || !canMove(index, 1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
+-                      <button type="button" onClick={() => duplicateQuestion(index)}>Duplicate</button>
++                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || !canMove(index, -1)} style={cardButtonThatIs(hasLiveProtection || !canMove(index, -1))} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
++                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || !canMove(index, 1)} style={cardButtonThatIs(hasLiveProtection || !canMove(index, 1))} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
++                      <button type="button" onClick={() => duplicateQuestion(index)} style={cardButton}>Duplicate</button>
+                       <button
+                         type="button"
+                         onClick={() => beginRepair(index)}
++                        style={cardButton}
+                         title={hasLiveProtection && originalQuestionById.has(question.questionId)
+                           ? 'Safe live repair: only response-entry mechanics may change; prior student credit and attempts are protected.'
+                           : 'Describe the problem in plain English and use AI to return a checked replacement.'}
+                       >{hasLiveProtection && originalQuestionById.has(question.questionId) ? 'Safe Live Repair' : 'Repair / Rewrite with AI'}</button>
+-                      <button type="button" onClick={() => { setRepairIndex(null); setMetadataEditingIndex(metadataEditingIndex === index ? null : index); setError(''); }} style={{ color: 'var(--mm-primary-text)' }}>Standards & Difficulty</button>
++                      <button type="button" onClick={() => { setRepairIndex(null); setMetadataEditingIndex(metadataEditingIndex === index ? null : index); setError(''); }} style={{ ...cardButton, color: 'var(--mm-primary-text)' }}>Standards & Difficulty</button>
+                       <button
+                         type="button"
+                         onClick={() => toggleExcluded(index)}
+                         aria-disabled={includeBlocked ? 'true' : undefined}
+                         aria-describedby={includeBlocked ? `supersession-note-${index}` : undefined}
+-                        style={{ minHeight: 44, padding: '0 12px', color: includeBlocked ? 'var(--mm-text-muted)' : excluded ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', cursor: includeBlocked ? 'not-allowed' : 'pointer' }}
++                        style={{ ...cardButton, minHeight: 44, padding: '0 12px', color: includeBlocked ? 'var(--mm-text-muted)' : excluded ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', cursor: includeBlocked ? 'not-allowed' : 'pointer' }}
+                       >{excluded ? 'Include' : 'Exclude'}</button>
+-                      <button type="button" onClick={() => removeQuestion(index)} style={{ color: 'var(--mm-danger)' }}>{hasLiveProtection ? 'Throw Out Safely' : 'Remove'}</button>
++                      <button type="button" onClick={() => removeQuestion(index)} style={{ ...cardButton, color: 'var(--mm-danger-text)' }}>{hasLiveProtection ? 'Throw Out Safely' : 'Remove'}</button>
+                     </div>
+                   </div>
+                   {/* Below the question's controls, so a finding that comes or
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 2e610f457a3b520aa789f783b7705d3853dc325f..36ae94838139fa6d5401c437bed4a6c4a332e09d 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -461,6 +461,29 @@ html[data-teacher-view='new'] .rw-button:not([class*='rw-button--']),
+ html[data-teacher-view='new'] .rw-button--small:not(.rw-button--secondary):not(.rw-button--quiet):not(.rw-button--danger) { border-color: var(--mm-primary); background: var(--mm-primary); color: var(--mm-on-primary); }
+ html[data-teacher-view='new'] .rw-button--secondary { border-color: var(--mm-border); background: var(--mm-surface-raised); color: var(--mm-text-strong); }
+ 
++/* On a phone a table wider than its place slides, and was cut with no sign that it goes on. The side with more of it is
++ * shaded. Two covers in the page's colour move with the table and hide the shade at the end that has been reached, so
++ * a table on another colour is left out: the bell times, which fit (below). */
++@media (max-width: 760px) {
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][tabindex='0']:not([aria-label='Class period schedule']) {
++    --tn-shade: color-mix(in srgb, var(--mm-text-strong) 34%, transparent);
++    background:
++      linear-gradient(to right, var(--mm-surface) 40%, transparent) left / 40px 100% no-repeat local,
++      linear-gradient(to left, var(--mm-surface) 40%, transparent) right / 40px 100% no-repeat local,
++      linear-gradient(to right, var(--tn-shade), transparent) left / 14px 100% no-repeat scroll,
++      linear-gradient(to left, var(--tn-shade), transparent) right / 14px 100% no-repeat scroll;
++  }
++}
++/* The bell times fit a phone. Their boxes would cover the shade, and End was out of sight. The clock is left out there:
++ * a phone opens its own when the box is pressed. */
++@media (max-width: 760px) {
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] table { min-width: 0 !important; }
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] th,
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] td { padding: 6px 2px !important; font-size: calc(14 * var(--mm-px)); }
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] input[type='time'] { box-sizing: border-box; width: 92px; padding: 6px 4px !important; }
++  html[data-teacher-view='new'] [aria-label='Class period schedule'] input[type='time']::-webkit-calendar-picker-indicator { display: none; }
++}
++
+ /* Home runs the class in session; the top bar is on another. */
+ .tn-elsewhere {
+   display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 12px; padding: 9px 12px; text-align: left;
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index a5585a15dcdceab6f5e6b06c895863a631bddc6d..e6089ed7bd011f5e3aca43ef1555ae60af3392a1 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -20,6 +20,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
+ import { GRADE_EXPORT_SCALE } from './gradeExportScaleFixture.js';
+ import { RECOVERY_ASSIGNMENT_TITLE } from './recoveryFixture.js';
+ import { newSchoolContext } from './schoolClock.mjs';
++import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ const here = path.dirname(fileURLToPath(import.meta.url));
+@@ -121,6 +122,14 @@ const JOURNEYS = [
+     const over = await table.evaluate((box) => box.scrollWidth - box.clientWidth);
+     if (over > 0) throw new Error(`the course table is ${over}px wider than its place`);
+     await page.getByText('Special bell schedule for today (optional)').click();
++    const times = page.getByRole('region', { name: 'Class period schedule' });
++    for (const box of await times.all()) {
++      const cut = await box.evaluate((node) => node.scrollWidth - node.clientWidth);
++      if (cut > 0) throw new Error(`the bell times are ${cut}px wider than their place`);
++      // And no time is cut inside its own box.
++      const tight = await box.locator('input[type="time"]').evaluateAll((fields) => fields.filter((field) => field.scrollWidth > field.clientWidth + 1).length);
++      if (tight) throw new Error(`${tight} times do not fit their boxes`);
++    }
+     const said = await page.getByText(/^Use this only for an assembly/).innerText();
+     if (/\d{4}-\d{2}-\d{2}/.test(said) || !/for today only, \w+day, \w+ \d+\./.test(said)) throw new Error(`it says: ${said}`);
+     await done('setup-fits');
+@@ -162,6 +171,60 @@ const JOURNEYS = [
+     const chosen = await page.getByRole('combobox', { name: 'Simulation' }).evaluate((list) => list.selectedOptions[0].textContent);
+     if (chosen !== 'A student who is ahead') throw new Error(`the list says ${chosen}`);
+   }],
++  ['editorLeft', 'the question editor reads from the left', async (page, done) => {
++    // The harness's lessons have no course saved, and one without is not edited: give the first its course.
++    await page.evaluate(() => { const store = window.__mmHarnessStore; store.paths('assignments/').filter((entry) => entry.split('/').length === 2).forEach((entry) => store.update(entry, { courseId: 'algebra2', course: 'algebra2' })); });
++    await place(page, 'plan');
++    await tab(page, 'Assignments');
++    await page.getByRole('button', { name: /^More actions for / }).first().click();
++    await page.getByRole('menuitem', { name: 'Edit Questions' }).click();
++    const editor = page.getByRole('dialog', { name: 'Edit assignment questions' });
++    await editor.getByRole('heading', { name: 'Assignment Question Editor' }).waitFor({ timeout: WAIT });
++    const centred = await editor.evaluate((root) => [...root.querySelectorAll('h2, h3, h4, p, label, summary')].filter((node) => node.checkVisibility() && node.innerText.trim() && getComputedStyle(node).textAlign === 'center').map((node) => node.innerText.trim().slice(0, 40)));
++    if (centred.length) throw new Error(`it centres ${JSON.stringify(centred)}`);
++    // An arrow that cannot be pressed (a lesson students have begun shuts them all) is paler than a button that can.
++    const paler = await editor.evaluate((root) => {
++      const ink = (node) => { const pen = document.createElement('canvas').getContext('2d'); const style = getComputedStyle(node); pen.fillStyle = style.color; pen.fillRect(0, 0, 1, 1); return pen.getImageData(0, 0, 1, 1).data[3] / 255 * Number(style.opacity); };
++      const buttons = [...root.querySelectorAll('button')];
++      const shut = buttons.filter((node) => /^[↑↓]$/.test(node.innerText.trim()) && node.disabled);
++      return { shut: shut.length, palest: Math.max(0, ...shut.map(ink)), live: ink(buttons.find((node) => node.innerText.trim() === 'Duplicate')) };
++    });
++    if (!paler.shut) throw new Error('no arrow was shut, so none was checked');
++    if (paler.palest > paler.live * 0.7) throw new Error(`a shut arrow is as strong as a live button: ${JSON.stringify(paler)}`);
++    await done('editor-left');
++  }],
++  ['slides', 'on a phone a table that goes on past its edge is shaded there, until its end is reached', async (page, done) => {
++    // How dark the last pixels before a box's right edge are, beside the middle of the box, on a line with no words.
++    const edge = async (box) => {
++      const at = await box.boundingBox();
++      const picture = (await screenshotKeepingTouch(page, { clip: { x: at.x, y: Math.max(at.y, 110), width: at.width, height: Math.min(at.height, 300) } })).toString('base64');
++      return page.evaluate(async (data) => {
++        const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
++        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
++        const pen = canvas.getContext('2d'); pen.drawImage(image, 0, 0);
++        const inset = 3 * devicePixelRatio;
++        const { data: strip } = pen.getImageData(image.width - inset - 2, 0, 2, image.height);
++        const tones = []; for (let i = 0; i < strip.length; i += 4) tones.push(strip[i] + strip[i + 1] + strip[i + 2]);
++        return tones.sort((a, b) => a - b)[Math.floor(tones.length / 2)] / 3;
++      }, picture);
++    };
++    for (const [at, name, table] of [['students', null, 'Students'], ['plan', 'Weekly Path', 'Weekly path goals by student']]) {
++      await place(page, at);
++      if (name) await tab(page, name);
++      const box = page.getByRole('region', { name: table }).first();
++      await box.waitFor({ timeout: WAIT });
++      await box.scrollIntoViewIfNeeded();
++      const more = await box.evaluate((node) => node.scrollWidth - node.clientWidth);
++      if (more < 20) { if (page.viewportSize().width < 600) throw new Error(`${table} does not slide on a phone, so nothing was checked`); continue; }
++      const before = await edge(box);
++      await box.evaluate((node) => { node.scrollLeft = node.scrollWidth; });
++      await page.waitForTimeout(300);
++      const after = await edge(box);
++      if (Math.abs(after - before) < 15) throw new Error(`${table}: its edge is ${Math.round(before)} while it goes on and ${Math.round(after)} at its end`);
++      await box.evaluate((node) => { node.scrollLeft = 0; });
++      await done(`slides-${at}`);
++    }
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });

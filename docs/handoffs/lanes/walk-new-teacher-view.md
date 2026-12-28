@@ -2,6 +2,24 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-28 01:10 UTC: sets 2 to 7 on the fourth set, rejoined on main e621c17f0d0d
+
+Base: end tree `f80367512598` (`claude/lane-polish-fixes-assignments-library` at `762f0d3f25de`, `slice-patches/fourth-set-on-main-e621c17f/`, 82 files on `main` `e621c17f0d0d`). Files are in `slice-patches/walk-new-teacher-view/on-fourth-set-on-main-e621c17f/`. **They replace every older cut.**
+
+| Patch | Tree after it | What moved | sha256 |
+| --- | --- | --- | --- |
+| `SET-2.patch` | `39270a1cf780` | unchanged | `9a7cc73f3dbd7fa69e272c17a81ff08e6a5b80d064e3c5515788280dbb4fb4fe` |
+| `SET-3-AFTER-SET-2.patch` | `9e5448d1cd98` | unchanged | `6d1f07c1ca6e872429901aa03e9077d2051e82cf0160bf167b166676733b4a58` |
+| `SET-4-AFTER-SETS-2-AND-3.patch` | `bfb483622283` | new cut: one ledger row beside mine in `SignInAccess.jsx.json`; every line of mine is the same | `9a04cdb7e577008f0176a3d3ae548a67f30fff5fbd1efb3fcfcd9e7ecd782066` |
+| `SET-5-AFTER-SETS-2-TO-4.patch` | `d9e6534e82ad` | unchanged | `475ed147095f0f3fbb3ddc83324fa6a85eb1f44e537228e5269e7762640fc06a` |
+| `SET-6-AFTER-SETS-2-TO-5.patch` | `f141ab8c138f` | unchanged | `881af193eeff3dad99e9c4b742c8138e03106aae466a41b1ece8bee52e733c22` |
+| `SET-7-AFTER-SETS-2-TO-6.patch` | `ccda5f0b018b` | unchanged | `978250501af2a71ec8aa05f6d3ef8b2634c05a9d4e1ee2f309a94de7cd614819` |
+| `SETS-2-TO-7.patch` | `ccda5f0b018b` | the six in one file | `8b91b90ef3790ca04fe49ba337b0c274bf3c7c0b70f3b72d18bceae93573b24f` |
+
+- **Ledger, one step:** from `main` exit 0; from the fourth set's end tree exit 0, after set 4, 5, 6 and 7 each.
+- **Near platform tests** on `ccda5f0b018b`, 584 files: running.
+- **Not run on this tree:** any browser job, by the lanes lead's order.
+
 ## 2026-12-26 22:57 UTC: sets 2 to 7 apply unchanged on the fourth set, rejoined on the new main
 
 Base: end tree `88e52fb3442d` (`claude/lane-polish-fixes-assignments-library` at `a6d6a54bd4ae`, `slice-patches/fourth-set-on-main-7205e19b/`, 82 files on `main` `7205e19b49f0`). The files are the same ones, in `slice-patches/walk-new-teacher-view/on-fourth-set-on-main/`; no sha256 changed.
