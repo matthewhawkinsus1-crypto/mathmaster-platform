@@ -44,6 +44,25 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### On `main` `e621c17f0` (#1024, 28 December): one new cut, the rest apply as they are
+
+**REPORT-SAVED-PATH-SETTINGS is cut again. Every other file and sha256 in the `f92c3c218` table below stands.** `main` is `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`, tree `ed3346ee1ea3`. The ledger exits 0 at every step.
+
+| Patch | Tree on `e621c17f0` |
+|---|---|
+| ASVAB-1, then ASVAB-5, then the water level | `6ee32efdbd30`, `c8d1a7ad1194`, `d237e30a7c1e` |
+| on them, WHOLE-BANK-CHECKER | `e3dbfa2604a1` |
+| **REPORT-SAVED-PATH-SETTINGS-ON-E621C17F, new, alone** | `0cf78b1ee50a` |
+| STORED-RECORDS-FIT, alone | `b140f7995cfb` |
+| Waiting for the owner, on the water level: ASVAB-2, 3, 6 | `614b0724aac2`, `984a492ca1fc`, `c3dcfa85308b` |
+| Waiting, alone: EXAM-PRACTICE-COMES-LATER | `3346d9c30099` |
+
+- **`REPORT-SAVED-PATH-SETTINGS-ON-E621C17F.patch`**, sha256 `5a0c11f74073645811657fd410e0cbf50c6f5d45f2d250e60645a93c90f4ff09`, replaces `49de86155e80…`. `main` added a line beside this patch's one line in `tests/platform/operatorToolDefaults.test.mjs`. That line goes back in. Every added line is the same as in the audited cut. For audit two.
+- **After the fourth set:** it changes no file of these patches.
+- **The near tests and the emulator suite are under way** on tree `d8db578a5863`, the first six patches together.
+- **The four that wait:** 48 of 48 of their own tests pass.
+- **Not run on this `main`:** any browser job, and the full platform suite.
+
 ### On `main` `7205e19b4` (District R1, 26 December): every patch applies as it is
 
 **Nothing is cut again. Every file and sha256 in the `f92c3c218` table below stands; only the trees differ.** `main` is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, tree `3e2cb4993522`. No patch here touches a file it changed. The ledger exits 0 at every step.

@@ -12,6 +12,8 @@
 
 ## Where it stands
 
+**`main` is now `e621c17f0` (#1024, 28 December).** One patch is cut again, the settings report `5a0c11f74073…`, for one line beside its own in a shared list. Every other live patch applies with the same sha256. No browser job ran on it yet. [The trees](../../../slice-patches/README.md).
+
 **`main` is now `7205e19b4` (District R1, 26 December).** Every live patch applies with the same sha256, with the ledger, the near tests and the emulator suite clean. No browser job ran on it yet. [The trees](../../../slice-patches/README.md).
 
 **`main` is now `f92c3c218` (26 December), and the owner has answered for three of the ASVAB fixes.** The yes covers ASVAB-1, ASVAB-5 and the water level (O42, O5, O41). ASVAB-2, 3 and 6 still wait. Every audited patch is shown on this `main`; eight are cut again, six of them in ledger records only. Audit two confirms every new cut. One run on tree `67976ca412b7`: 2,214 near tests and 7 of 7 browser jobs pass. The one red was an old cut of our own test, now mended. [The table to use](../../../slice-patches/README.md).
