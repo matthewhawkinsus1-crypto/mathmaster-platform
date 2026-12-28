@@ -1,7 +1,7 @@
 [
 {"key":"14b56c8b27aa46d8","at":"+24","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+{"key":"1b415c3b5c66d4f7","at":"+41,13","box":"d","what":"Each person signed in on a page has an App of their own, and the messages of the one before are cleared (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
 {"key":"5db33d1efe74da7c","at":"+23,2","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
 {"key":"6316a8ca05c5c075","at":"+9,8","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
-{"key":"af78ba4f3192c678","at":"+41,8","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
 {"key":"bd93b34e21c780b1","at":"+87,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
 ]

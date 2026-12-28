@@ -45,7 +45,12 @@ export default function AppShell() {
   if (signedInUid && signedInUid !== person.uid) setPerson({ uid: signedInUid, turn: person.turn + 1 });
   useEffect(() => { if (person.turn > 1) forgetPerson(); }, [person.turn]);
   const { clearMessages } = useToast();
-  useEffect(() => (signedInUid ? clearMessages : undefined), [signedInUid, clearMessages]);
+  useEffect(() => {
+    if (!signedInUid) return undefined;
+    // As they come in too: a late answer to the one who left may have said something since.
+    clearMessages();
+    return clearMessages;
+  }, [signedInUid, clearMessages]);
   const launchAssignment = useClassroomLaunchPreview(!appWanted);
   // WCAG 2.4.2 before App exists: the sign-in screen names itself (App's own
   // pageTitleFor call takes over once it is loaded).

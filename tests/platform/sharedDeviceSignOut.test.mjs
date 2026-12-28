@@ -88,19 +88,16 @@ test('the same person coming back has the App they left', async () => {
   assert.deepEqual(show('ready', 'student:ONE'), one);
 });
 
-test('what the page was telling or asking someone goes when their sign-in ends', async () => {
+test('what the page was telling or asking someone goes when their sign-in ends, and again as the next one comes in', async () => {
   const { messages } = await loader.ssrLoadModule('/src/ui/Toast.jsx');
   const show = await openPage();
-  messages.cleared = 0;
+  const clearedBy = (status, uid) => { messages.cleared = 0; show(status, uid); return messages.cleared > 0; };
   show('ready', 'student:ONE');
-  show('ready', 'student:ONE');
-  assert.equal(messages.cleared, 0, 'nothing while they are signed in');
-  show('signedOut');
-  assert.equal(messages.cleared, 1, 'their session ended');
-  show('ready', 'student:TWO');
-  assert.equal(messages.cleared, 1);
-  show('ready', 'student:THREE');
-  assert.equal(messages.cleared, 2, 'one straight after another');
+  assert.equal(clearedBy('ready', 'student:ONE'), false, 'nothing while they are signed in');
+  assert.equal(clearedBy('signedOut'), true, 'their session ended');
+  assert.equal(clearedBy('loading'), false);
+  assert.equal(clearedBy('ready', 'student:TWO'), true, 'what a late answer said after the first one left');
+  assert.equal(clearedBy('ready', 'student:THREE'), true, 'one straight after another');
 });
 
 test('a question left open is cancelled, never left for the next person to answer', async () => {
