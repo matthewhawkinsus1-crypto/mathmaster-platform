@@ -33,7 +33,11 @@ The integrator's order of landing: R4, the first settings release (`f1d5170ac`),
 
 **Switch ledger on this base.** The base against `c48b82cd3` exit 0; patches 1 to 6 and 8 to 13 each against its parent exit 0; the district set from `c48b82cd3` in one step exit 0, and both sets from it in one step exit 0. Patch 7 holds ledger records only and is measured that way, over the whole set, not against its parent (a correction: the section below says "each of patches 1 to 7 against its parent").
 
-**The gate on this base.** So far, on `af9181d6a9df` (patch 13's commit): lint exit 0; both builds exit 0; the built app's 830 files byte-identical to the base `fed62b15ee0d`'s build; first-load report identical; 287 functions identical to `c48b82cd3`. On patch 14's commit: lint exit 0. The platform suite, the emulator suites and `polish-screens` on patch 14's commit are running; their numbers follow here.
+**The gate on this base.** On `af9181d6a9df` (patch 13's commit): both builds exit 0; the built app's 830 files byte-identical to the base `fed62b15ee0d`'s build; first-load report identical; 287 functions identical to `c48b82cd3`. On patch 14's commit `1711acc1972a` (two test files more): lint exit 0; platform 25,041 tests, 25,038 pass, 0 fail, 3 skipped; emulator suites 45 of 45 exit 0, 2,145 tests, 0 fail; `polish-screens` 27 of 28 (`matrixStudentPanel` with the job's own `AUDIT_ORIGIN`).
+
+**ONE RED, not from these patches: `tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs`.** It fails on the base's `c48b82cd3` alone (the first settings release) and passes on `f383e5cbca1a`, same machine, minutes apart: it waits at line 59 for the class's weekly goal to be stored, the harness's store holds none, and the page says "Weekly goal not saved". Three runs on this end tree and one on `c48b82cd3`, all the same. Not found yet whether it is the harness's stand-in store or the product; the real-app journeys with emulators pass. Told to the rules lane, whose base it is, and to the integrator. Nothing here is ready until it is mended.
+
+NOT RUN: the suites on each patch alone; the builds on patch 14's own commit; nothing against any real project.
 
 ## The district set over the readiness line 6 mend, and the set "before a second district" (2026-12-28; the patches stand, the ids are replaced by the section above)
 
