@@ -1053,6 +1053,17 @@ Ten jobs, named by the lanes lead, once each on row 60's tree `dca25390fcb3` (sh
 
 Every red is the same two checks, a last miss on a phone held sideways: the picture 25% in view during the ride, and picture and result 25 and 100% when it stops. At the top of the work area is the verdict line ("Almost"), just under the "This question is closed" banner, where before B it was the ride's picture. Pictures: `slice-patches/student-screens/pictures-gate-rider-row-60/`. Gate Rider is behind its switch. The cure is the row 167 lane's; nothing is changed here.
 
+## On main e621c17f0d0d (28 December, 02:08 UTC): THE FORMS TO TAKE
+
+Folder `slice-patches/student-screens/on-main-e621c17f/`; its README has the base and the order (row 47 first, then the set, the eleven, row 30). It replaces `on-main-7205e19b/`.
+
+- **Row 30, 11 to 20b: the same bytes, end tree `75bb687a218d`, ledger 0.** The audit: TAKE.
+- Waiting for the owner: 21 to 28 end at `800f1c43f499`, 25's path at `cfa5262901af`, ledger 0 on both. 25, 25a and 28 have one ledger record cut again, no code, test or note line. **26b only if row 30 and 26 land in one pull request.** Applied and ledger only: no test has run on these two trees.
+- **Unit tests on `75bb687a218d`: every test file that names a file row 30 changes (407 files), 4,284 of 4,284**, with `gradeExportReasonWords`, `assignmentAverageSecureAtMost` and the ledger's own test.
+- The whole suite, on the tree before row 47 came in (`5f04b5f8527c`): 27,361 tests, 27,358 pass, 2 skipped, **1 fail**: `gradeExportReasonWords.test.mjs`, the fourth set's, since mended by the finisher; it passes on the tree above.
+- No browser job on this main, by the lanes lead's word.
+- Row 60's five, tried on `75bb687a218d` and not cut: A, B and Bell apply; L (`ee89545d6816`) stops at its record in `QuestionEngine.jsx.json`, beside row 47's. For its lane.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
