@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-28, 03:25 UTC: the fourth set, final, on main `e621c17f0d0d`: 43 of 43 emulator suites pass; the five browser ones are starting
+
+**Tree `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74`**, rebuilt here from the 82 files: 43 asked, 43 ran, 43 pass, 0 red, 2,154 tests, 0 skipped. Every group of `full-platform-suite.yml` is among them.
+
+`test:rules` 499, `test:challenge-finish` 874, `test:live-challenge-launch:emulator` 11, `test:line-graph-launch:emulator` 4, `test:test-cycle-certification` 41, `test:secure-exam-navigation` 26, `test:secure-exam-auto-finalize` 11, `test:district-messaging-switches:emulator` 17, `test:path-release:emulator` 4, `test:path-choice-report:emulator` 5, `test:classroom-regrade-report:emulator` 7, `test:identity-repair:emulator` 4, `test:canonical-persistence` 35, `test:warmup-reopen:emulator` 1, `test:grade-authority` 14, `test:lesson-import:emulator` 6, `test:storage-rules:emulator` 8, `test:district-records:emulator` 7, `test:student-deletion:emulator` 78, `test:student-purge:emulator` 52, `test:roster-link-deleted-student:emulator` 20, `test:my-path-journey:emulator` 54, `test:district-jobs:emulator` 23, `test:demo-people-writer:emulator` 27, `test:classroom-push-drain:emulator` 6, `test:record-district:emulator` 16, `test:district-guard:emulator` 12, `test:district-backfill:emulator` 11, `test:district-settings-copy:emulator` 9, `test:district-readiness:emulator` 12, `test:blank-attempts-count:emulator` 2, `test:unverified-teacher-sign-ins:emulator` 4, `test:outside-ids:emulator` 12, `test:teacher-tokens:emulator` 4, `test:schools:emulator` 7, `test:district-settings-read:emulator` 10, `test:district-backfill-undo:emulator` 3, `test:district-end-mark:emulator` 8, `test:district-export-purge:emulator` 6, `test:account-merge:emulator` 16, `test:two-district-rehearsal:emulator` 28, `test:callable-boundaries:emulator` 155, `test:callable-isolation:emulator` 5.
+
+**The lanes lead, 02:35 UTC:** "The five browser emulator groups: you run them, after the 43, on d7fe73f8391b, on the shared sealed rig (308fa23a5; every non-local request blocked and logged; must end "proved"), once each [...] If one cannot run under the rig, say why and stop; do not open a browser without it. Report each apart, and whether a red is also red on bare main."
+
 ## 2026-12-28, 02:33 UTC: the new order on main `e621c17f0d0d`: row 47, the fourth set, then this lane's rows
 
 **The lanes lead, 02:32 UTC:** the fourth set's end tree is FINAL, `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74` (`claude/lane-polish-fixes-assignments-library` at `5c77b487bbe2`; it differs from `f80367512598` in one test file); run the emulator suites on it once; "Your own rows 53 and 56: re-state their trees on the set after row 47 (79734f098976), files unchanged."
