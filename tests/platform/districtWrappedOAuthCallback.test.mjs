@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { documentDb, httpFunction, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, asShippedSummaryOf, besideClaimRequired, compareCase, standInR2SwitchesOff, standInSwitches, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, asShippedSummaryOf, besideClaimRequired, compareCase, standInR2SwitchesOff, standInSwitches, expectClaimRequiredFindings, expectFromRecordsFindings } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -52,8 +52,10 @@ const STAND_INS = {
   }),
 };
 const load = (wrapped) => httpFunction(loadFunctionsModule('classroomFunctions.js', { wrapped, standIns: STAND_INS }), NAME);
-// `shipped`: a third wrapped copy, for each case's run with the R2 switches as shipped (wrappedFunctionsProof.mjs modulesOf).
-const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), unwrapped: load(false) } };
+// A wrapped copy for each run of a case (wrappedFunctionsProof.mjs modulesOf): as before, with the R2 switches as
+// shipped, with claimRequired on, over stamped records with the walks not scoped and scoped, and with the districts
+// from the program's list and from the records.
+const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), listed: load(true), fromRecords: load(true), unwrapped: load(false) } };
 
 /** The OAuth state getGoogleAuthUrl writes (its own shape), with the district given, or none. */
 const state = ({ expiresAt = NOW + 5 * 60_000, district } = {}) => ({
@@ -77,6 +79,11 @@ const CASES = [
 // RELEASE R5 (claimRequired on): no case of this file breaks the rule in wrappedFunctionsProof.mjs. A state that
 // names no district is run beside a second district in its own test below.
 expectClaimRequiredFindings({});
+// RELEASE R7, the one case that differs: this function begins its request before its district is settled (the
+// district is read from the state it is handed), so the reading of the district records that the switch adds is
+// noted inside that request with no district, not before it. The answer, the database, the calls to Google and
+// what is written are the same.
+expectFromRecordsFindings({ 'oauthCallback, a good state': 'Answered. Wrote. Differs: requests.' });
 
 test('oauthCallback, wrapped, behaves exactly as before with R2\'s switches stood in as off: seven cases', async () => {
   const outcomes = [];

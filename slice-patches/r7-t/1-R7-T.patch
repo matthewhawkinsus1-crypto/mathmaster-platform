@@ -1,0 +1,75 @@
+From 1711acc1972ac7b2510e72595474eda04c74ddaa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 04:30:00 +0000
+Subject: [PATCH] R7-T: the proof of oauthCallback measures release R7, and a
+ proof with a copy missing fails
+
+Tests only. The hand-made module copies of oauthCallback's proof had none
+for the two runs of release R7, so both runs failed alike and compared
+equal. They are added, and the one case that differs is named with why:
+the reading of the district records is noted inside the request, which
+this function begins before its district is settled; the answer, the
+database, the calls to Google and what is written are the same. A proof
+that lacks a copy a run asks for now fails by name.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../platform/districtWrappedOAuthCallback.test.mjs  | 13 ++++++++++---
+ tests/platform/helpers/wrappedFunctionsProof.mjs    |  3 +++
+ 2 files changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/tests/platform/districtWrappedOAuthCallback.test.mjs b/tests/platform/districtWrappedOAuthCallback.test.mjs
+index aa4eb49b5..15c22dbae 100644
+--- a/tests/platform/districtWrappedOAuthCallback.test.mjs
++++ b/tests/platform/districtWrappedOAuthCallback.test.mjs
+@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
+ import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+ import { documentDb, httpFunction, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, asShippedSummaryOf, besideClaimRequired, compareCase, standInR2SwitchesOff, standInSwitches, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
++import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, asShippedSummaryOf, besideClaimRequired, compareCase, standInR2SwitchesOff, standInSwitches, expectClaimRequiredFindings, expectFromRecordsFindings } from './helpers/wrappedFunctionsProof.mjs';
+ 
+ // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
+ // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
+@@ -52,8 +52,10 @@ const STAND_INS = {
+   }),
+ };
+ const load = (wrapped) => httpFunction(loadFunctionsModule('classroomFunctions.js', { wrapped, standIns: STAND_INS }), NAME);
+-// `shipped`: a third wrapped copy, for each case's run with the R2 switches as shipped (wrappedFunctionsProof.mjs modulesOf).
+-const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), unwrapped: load(false) } };
++// A wrapped copy for each run of a case (wrappedFunctionsProof.mjs modulesOf): as before, with the R2 switches as
++// shipped, with claimRequired on, over stamped records with the walks not scoped and scoped, and with the districts
++// from the program's list and from the records.
++const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), listed: load(true), fromRecords: load(true), unwrapped: load(false) } };
+ 
+ /** The OAuth state getGoogleAuthUrl writes (its own shape), with the district given, or none. */
+ const state = ({ expiresAt = NOW + 5 * 60_000, district } = {}) => ({
+@@ -77,6 +79,11 @@ const CASES = [
+ // RELEASE R5 (claimRequired on): no case of this file breaks the rule in wrappedFunctionsProof.mjs. A state that
+ // names no district is run beside a second district in its own test below.
+ expectClaimRequiredFindings({});
++// RELEASE R7, the one case that differs: this function begins its request before its district is settled (the
++// district is read from the state it is handed), so the reading of the district records that the switch adds is
++// noted inside that request with no district, not before it. The answer, the database, the calls to Google and
++// what is written are the same.
++expectFromRecordsFindings({ 'oauthCallback, a good state': 'Answered. Wrote. Differs: requests.' });
+ 
+ test('oauthCallback, wrapped, behaves exactly as before with R2\'s switches stood in as off: seven cases', async () => {
+   const outcomes = [];
+diff --git a/tests/platform/helpers/wrappedFunctionsProof.mjs b/tests/platform/helpers/wrappedFunctionsProof.mjs
+index 202929461..4ec11e242 100644
+--- a/tests/platform/helpers/wrappedFunctionsProof.mjs
++++ b/tests/platform/helpers/wrappedFunctionsProof.mjs
+@@ -235,6 +235,9 @@ export const asShippedWithClassUnstamped = async (spec, name, data, auth, seed,
+ export const compareCase = async (spec, name, input, setup, expected, where, { dump = dumpStore, extra = null } = {}) => {
+   dump ??= dumpStore;
+   const modules = modulesOf(spec);
++  // A hand-made spec.modules must hold every copy a run asks for: a missing one fails both runs of a pair alike,
++  // and they would compare equal with nothing measured.
++  for (const copy of ['wrapped', 'unwrapped', 'shipped', 'required', 'unscoped', 'scoped', 'listed', 'fromRecords']) assert.ok(modules[copy], `${where}: the proof has no "${copy}" copy of the module`);
+   const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0 };
+   // Each run starts with no answer-history capture switch kept from the run before it (harness forgetKeptCaptureSwitch):
+   // the copies share that store, so otherwise only the first would read the switch, and the as-shipped run's reads
+-- 
+2.43.0
+
