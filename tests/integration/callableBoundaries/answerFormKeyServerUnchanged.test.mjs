@@ -24,7 +24,8 @@
  *
  * Since district R1 the server labels what it creates (stampNewWrites), and the
  * record is from before that: the switches R1 turned on are stood in off here,
- * so the record stays the one made before the check.
+ * and those R2 turned on (the caller's own record is read first), so the
+ * record stays the one made before the check.
  *
  * WHEN THE STORED LESSON IS CORRECTED, make the record again, and make it
  * twice: with this folder and the corrected lesson on the code before the
@@ -81,7 +82,9 @@ const recorded = async (run) => {
 
 before(async () => {
   installTouchCounter(repo);
-  restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: false, dualWriteDistrictSettings: false });
+  restoreTenancy = standInDistrictTenancyForTest({
+    stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false,
+  });
   await removeAccounts();
   teacher = await signedIn({ label: 'answer-form-unchanged-teacher', email: EMAILS[0], claims: { role: 'teacher' } });
   administrator = await signedIn({ label: 'answer-form-unchanged-administrator', email: EMAILS[1], claims: { role: 'teacher', admin: true, rootAdmin: true } });

@@ -471,16 +471,23 @@ export const purgeDistrictAccounts = async ({
   }
 
   // ---- List again: is anything provably the district's still there? ----
-  const after = sortOut(await listAccounts(auth), await listFiles(bucket), identities);
-  const remaining = [...after.accounts.map((entry) => `account ${entry.user.uid}`), ...after.files.map((entry) => `file ${entry.file.name}`)];
+  const accountsNow = await listAccounts(auth);
+  const filesNow = await listFiles(bucket);
+  const after = sortOut(accountsNow, filesNow, identities);
+  // STILL THERE is every account and file that exists and was planned, provable or not: one that stopped being
+  // provable during a run is not deleted, and must not be counted as deleted or leave the certificate complete.
+  const existingAccounts = new Set(accountsNow.map((user) => user.uid));
+  const existingFiles = new Set(filesNow.map((file) => file.name));
+  const stillAccounts = [...new Set([...after.accounts.map((entry) => entry.user.uid), ...(journal.accounts ?? []).filter((uid) => existingAccounts.has(uid))])].sort();
+  const stillFiles = [...new Set([...after.files.map((entry) => entry.file.name), ...(journal.files ?? []).filter((name) => existingFiles.has(name))])].sort();
+  const remaining = [...stillAccounts.map((uid) => `account ${uid}`), ...stillFiles.map((name) => `file ${name}`)];
   const allPlanned = [...(journal.accounts ?? []), ...(journal.files ?? [])];
   // Counted from the plan the run began with, less what is still there: the same whether or not it was resumed.
-  const stillThere = new Set([...after.accounts.map((entry) => entry.user.uid), ...after.files.map((entry) => entry.file.name)]);
-  const gone = (names) => names.filter((name) => !stillThere.has(name));
+  const gone = (names, existing) => names.filter((name) => !existing.has(name));
   const deleted = {
-    studentAccounts: gone(journal.accounts ?? []).filter((uid) => !identities.teachersByUid.has(uid)).length,
-    teacherAccounts: gone(journal.accounts ?? []).filter((uid) => identities.teachersByUid.has(uid)).length,
-    files: gone(journal.files ?? []).length,
+    studentAccounts: gone(journal.accounts ?? [], existingAccounts).filter((uid) => !identities.teachersByUid.has(uid)).length,
+    teacherAccounts: gone(journal.accounts ?? [], existingAccounts).filter((uid) => identities.teachersByUid.has(uid)).length,
+    files: gone(journal.files ?? [], existingFiles).length,
   };
   const certificate = {
     kind: ACCOUNT_DELETION_CERTIFICATE_KIND,

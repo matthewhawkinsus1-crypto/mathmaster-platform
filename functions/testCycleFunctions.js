@@ -11,8 +11,10 @@ const { isDeepStrictEqual } = require("util");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { countRun } = require("./lib/scheduledRunRecord");
 const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { listingDistrictFor } = require("./lib/districtReads");
+const { classDocsOf } = require("./lib/oneKnownDistrict");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
@@ -1322,7 +1324,8 @@ exports.finalizeAbandonedSecureExams = onSchedule({
   // public invoker exists for client callables only.
   invoker: "private",
 }, withEachDistrict("finalizeAbandonedSecureExams", undefined, async () => {
-  await finalizeAbandonedSecureExamBatch(getFirestore(), Date.now(), await jobWalkDistrict());
+  const result = await finalizeAbandonedSecureExamBatch(getFirestore(), Date.now(), await jobWalkDistrict());
+  countRun(() => ({ examined: result.examined, ...result.outcomes }));
 }));
 
 /** Teacher-only live monitor summaries. No answer payloads are returned. */
@@ -6035,11 +6038,10 @@ exports.getTestItemAnalysis = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistric
   const { assignmentId, assignment, blueprint, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
 
   const district = await listingDistrictFor(request.auth);
-  let classQuery = db.collection("classes").where("teacherOfRecord", "==", email);
-  if (district) classQuery = classQuery.where("district", "==", district);
+  const classQuery = db.collection("classes").where("teacherOfRecord", "==", email);
   const audience = new Set(assignmentAudience(assignment).classIds.map(String));
-  // (With the district switch on, the query itself keeps to the caller's district.)
-  const ownClasses = (await classQuery.get()).docs.filter((snapshot) => audience.has(snapshot.id));
+  // (With the district switch on, only the caller's district's: classDocsOf.)
+  const ownClasses = (district ? await classDocsOf(classQuery, district) : (await classQuery.get()).docs).filter((snapshot) => audience.has(snapshot.id));
   const ownClassIds = ownClasses.map((snapshot) => snapshot.id);
   const classNames = Object.fromEntries(ownClasses.map((snapshot) => [snapshot.id, String(snapshot.data()?.name || "").slice(0, 120)]));
   if (askedClassId !== null && !ownClassIds.includes(askedClassId)) {

@@ -7,9 +7,11 @@
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
 const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
 const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
+  studentRecordFromClass,
 } = require("./lib/districtSignIn");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
@@ -421,7 +423,10 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // student: no district, no role yet, KG14) is settled in the district of that row, before anything is
   // stamped, so the claim is issued below; and only now is the alias written (the audit's SI4: a guess
   // leaves no alias and is counted in no district). Off: nothing is settled and nothing more is read.
-  await settleFirstSignInFromRecord(record);
+  // The district its class gives, not the row's own (one a browser can write): studentRecordFromClass, refused
+  // when the class has none or the row names another. Off: the record as read.
+  const decided = await studentRecordFromClass(record);
+  await settleFirstSignInFromRecord(decided);
   const stamp = await districtStampFor(request.auth);
   const { rosterRowAcceptsEffects } = await studentDeletionMark();
   // The roster row is read again in one transaction with the three writes
@@ -453,7 +458,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   if (outcome.linkedElsewhere) {
     throw new HttpsError("already-exists", "This Google account is already linked to a different student ID. Ask your teacher to unlink it.");
   }
-  await assignClaims(request.auth.uid, { role: "student", studentId }, record);
+  await assignClaims(request.auth.uid, { role: "student", studentId }, decided);
   await authLib.clearThrottle(db, throttleKey);
 
   return { role: "student", studentId, classPeriod: record.classPeriod || joinCode.classPeriod || "Unassigned" };
@@ -4181,7 +4186,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
   schedule: "every 5 minutes",
   invoker: "private",
 }, withEachDistrict("queueClassroomGradeCheckpoints", undefined, async () => {
-  if (!(await districtFeatureEnabled("lmsSync"))) return;
+  if (!(await districtFeatureEnabled("lmsSync"))) return runIsOff();
   const db = getFirestore();
   const now = Date.now();
   const requestedAt = new Date(now).toISOString();
@@ -4399,5 +4404,6 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
     });
   }
   // An assignment refused or failed above was set aside so the others still ran: the run fails naming it.
+  countRun(() => ({ examined: scheduled.length, refused: refused.length, queuedStudents }));
   classroomCheckpointScan.failIfAnyRefused(logger, "queueClassroomGradeCheckpoints", refused);
 }));

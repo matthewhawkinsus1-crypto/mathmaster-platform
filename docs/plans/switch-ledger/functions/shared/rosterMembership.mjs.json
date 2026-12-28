@@ -1,0 +1,4 @@
+[
+{"key":"001c0bd64f9c2c99","at":"+19,2","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): rosterMembership imports classModel's rosterTeacherEmailOf (both pure, no database); used only by teachersOfStudent"},
+{"key":"d6edc8fe13a464d1","at":"+35,6","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): teachersOfStudent, a new pure helper answering a row's teachers as a list; called only by studentRecordFromClass, i.e. with an R2 switch on; rosterReport.test.mjs"}
+]

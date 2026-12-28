@@ -1943,7 +1943,7 @@ exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQue
       }
       const source = { id: sourceSnapshot.id, ...sourceSnapshot.data() };
       // A record with no label is the current district's (a lesson made in the browser, or before labels began).
-      if ((lesson.district ?? currentDistrict) !== (source.district ?? currentDistrict)) {
+      if ((lesson.district || currentDistrict) !== (source.district || currentDistrict)) {
         throw new HttpsError("permission-denied", "The assignment named as the source is not one of this assignment's district.");
       }
 

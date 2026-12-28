@@ -28,6 +28,8 @@ const scoped = async (run, switches = SCOPED) => {
 
 test('off, as shipped: no walk is scoped, and a selection is left as it is', async () => {
   assert.equal(DISTRICT_TENANCY.scopeJobWalks, false);
+  // Release R2 turned requestDistrictFromAccount on as shipped: with the walks unscoped, that changes nothing here.
+  assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true);
   assert.equal(await jobWalkDistrict(), null);
   const seen = [];
   await withEachDistrict('aJob', async () => ['north-district', 'tx-desoto'], async () => { seen.push(await jobWalkDistrict()); })();
@@ -65,7 +67,8 @@ test('on, with requestDistrictFromAccount off: another district\'s pass is refus
       }
     })();
     return answers;
-  }, { stampNewWrites: true, scopeJobWalks: true });
+  }, { stampNewWrites: true, requestDistrictFromAccount: false, scopeJobWalks: true });
+  // (requestDistrictFromAccount is stood in as off above: it is on as shipped since release R2.)
   assert.equal(requestDistrict(), 'tx-desoto', 'with the switch off a job\'s writes are stamped as the current district\'s');
   assert.deepEqual(passes, {
     'north-district': 'A scoped job walk for north-district would stamp its writes as tx-desoto\'s: scopeJobWalks needs requestDistrictFromAccount on.',

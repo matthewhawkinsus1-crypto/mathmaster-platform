@@ -1,4 +1,4 @@
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import { ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION, OVERRIDE_EVENT_KIND, TEACHER_EXTENSION_CHANGE } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 
 /*
@@ -111,4 +111,26 @@ export const describeOverrideHistory = (events = [], { assignmentId = null } = {
 export const fetchStudentOverrideHistory = async ({ db, studentId, assignmentId, email = '', isRootAdmin = false, read = getDocs } = {}) => {
   const snapshot = await read(overrideHistoryQuery(db, { studentId, assignmentId, email, isRootAdmin }));
   return describeOverrideHistory(snapshot.docs, { assignmentId });
+};
+
+// The whole history where the rules allow it (the current teacher, the root
+// administrator), else what names this teacher (an origin teacher).
+const readOwnOr = async (db, whole, mine, teacherEmail) => {
+  let snapshot;
+  try {
+    snapshot = await getDocs(query(...whole, limit(500)));
+  } catch (error) {
+    const viewer = clean(teacherEmail).toLowerCase();
+    if (error?.code !== 'permission-denied' || !viewer) throw error;
+    snapshot = await getDocs(query(...mine, where('authorizedTeacherEmails', 'array-contains', viewer), limit(500)));
+  }
+  return snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
+};
+
+/** Every change to one student's controls, all assignments: why a last day moved. */
+export const fetchStudentOverrideEvents = async ({ db, studentId, teacherEmail = '' } = {}) => {
+  const sid = clean(studentId);
+  if (!db || !sid) return [];
+  const events = collection(db, 'grades', sid, ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION);
+  return readOwnOr(db, [events], [events], teacherEmail);
 };

@@ -14,6 +14,8 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
+const { unlabelledClassIsOf } = require("./lib/oneKnownDistrict");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 // A new or changed key written outside its box's form is refused, by the check Pre-Flight's screens share.
 const answerFormKeyGate = require("./lib/answerFormKeyGate");
@@ -1617,7 +1619,7 @@ async function goalContext(request) {
   const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
   const known = tenancy.districtTenancy().stampNewWrites === true
     && typeof claimed === "string" && claimed !== ""
-    && classRecord?.[tenancy.DISTRICT_FIELD] === claimed;
+    && (classRecord?.[tenancy.DISTRICT_FIELD] === claimed || await unlabelledClassIsOf(classRecord?.classId ?? student.classId, classRecord, claimed));
   if (!known) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
   const ownWordsAllowed = tenancy.districtProfileOf(claimed).settings?.studentGoalOwnWords === true;
   return { db, studentId, student, classRecord, ownWordsAllowed };
@@ -2096,6 +2098,7 @@ exports.expireAskTeacherQuestions = onSchedule({
     if (expired.size < 400) break;
   }
   logger.info("Ask my teacher questions past their retention removed", { removed });
+  countRun(() => ({ removed }));
 }));
 
 /**
@@ -2114,7 +2117,7 @@ exports.publishWeeklyPathGrades = onSchedule({
   memory: "512MiB",
   invoker: "private",
 }, withEachDistrict("publishWeeklyPathGrades", undefined, async () => {
-  if (!(await districtFeatureEnabled("lmsSync"))) return;
+  if (!(await districtFeatureEnabled("lmsSync"))) return runIsOff();
   const db = getFirestore();
   // With scopeJobWalks on, this district's classes only (the jobs design, decision 1).
   const walkDistrict = await jobWalkDistrict();
@@ -2138,6 +2141,7 @@ exports.publishWeeklyPathGrades = onSchedule({
       weekKey = await closedWeeklyPathWeekKey(now, await loadClassWeekStartsOn(db, classId));
       // eslint-disable-next-line no-await-in-loop
       const report = await runWeeklyPathClassroomSync({ classId, weekKey, now });
+      countRun(() => ({ examined: 1, published: report.published || 0, skipped: report.skipped || 0, refused: report.ok === false ? 1 : 0, failed: (report.results || []).filter((entry) => entry.reason === "classroom_rejected_the_grade_write").length }));
       logger.info("Weekly Path grades published", {
         classId, weekKey, ok: report.ok, published: report.published || 0, skipped: report.skipped || 0,
         reason: report.reason || null,
@@ -2147,6 +2151,7 @@ exports.publishWeeklyPathGrades = onSchedule({
       logger.error("Weekly Path grade publishing failed for one class", {
         classId, weekKey, message: error?.message || String(error),
       });
+      countRun(() => ({ examined: 1, failed: 1 }));
     }
   }
 }));

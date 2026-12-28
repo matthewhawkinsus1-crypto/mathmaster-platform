@@ -3,6 +3,10 @@
 //
 //   - OFF (as shipped): nothing is read or refused, and the records reader is
 //     not even loaded;
+//   - since release R2 a sign-in is given its district (issueDistrictClaim) and
+//     a request's district is read from the account (requestDistrictFromAccount)
+//     as shipped. The cases written before it stand both in as off, so each
+//     means what it says; the as-shipped answer is checked beside them;
 //   - ON: at sign-in (functions/lib/districtClaims.js, before any claim is set
 //     or token minted) and at the request wrapper (before the handler), a
 //     district whose record says it is being set up, suspended or ended is
@@ -24,7 +28,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
 const RECORDS_MODULE = path.join(repoRoot, 'functions/lib/districtRecords.js');
-const { INACTIVE_DISTRICT_REFUSAL, refuseInactiveSignIn, standInDistrictAnswerReaderForTest, withCallerDistrict } = require('../../functions/lib/districtRequest.js');
+const { INACTIVE_DISTRICT_REFUSAL, refuseInactiveSignIn, standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, withCallerDistrict } = require('../../functions/lib/districtRequest.js');
 const { signInClaimsFor } = require('../../functions/lib/districtClaims.js');
 
 const A = resolveDistrictProfile().id;
@@ -68,12 +72,27 @@ const withAnswers = async (reader, run) => {
   }
 };
 const call = (auth) => settle(withCallerDistrict('probe', async () => 'handled')({ auth, data: {} }));
+/** The two switches release R2 turned on, stood in as off: before R2, as shipped. */
+const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
+/**
+ * With requestDistrictFromAccount on, the wrapper reads a caller with no label's own record through firebase-admin,
+ * which has no app in a unit test. Here it reads `records` instead (the production read works); every read recorded.
+ */
+const withAccountRecords = async (records, run) => {
+  const reads = [];
+  const restore = standInAccountRecordReaderForTest(async (place) => { reads.push(place); return records[place] ?? null; });
+  try {
+    return { result: await run(), reads };
+  } finally {
+    restore();
+  }
+};
 
 test('as shipped the switch is off', () => {
   assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false);
 });
 
-test('OFF: no read and no refusal, at the wrapper or at sign-in, and the records reader is not loaded', async () => {
+test('OFF: no read and no refusal, at the wrapper or at sign-in, and the records reader is not loaded', () => withSwitches(BEFORE_R2, async () => {
   for (const auth of [teacher(B), teacher(A), teacher(null), null]) assert.deepEqual(await call(auth), { answer: 'handled' });
   assert.deepEqual(await signInClaimsFor({ role: 'teacher' }, { [DISTRICT_FIELD]: B }), { role: 'teacher' });
   assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'with the switch off the records reader is never required');
@@ -85,6 +104,24 @@ test('OFF: no read and no refusal, at the wrapper or at sign-in, and the records
     assert.equal(await refuseInactiveSignIn({ role: 'teacher' }, { [DISTRICT_FIELD]: B }), undefined);
   });
   assert.deepEqual(reader.reads, [], 'nothing is read with the switch off');
+}));
+
+test('OFF, as shipped (release R2: a sign-in is given its district, a request\'s district read from the account): still no district answer read and no inactive refusal', async () => {
+  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true);
+  assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true);
+  const reader = answers({ [B]: 'suspended', [A]: 'suspended' });
+  const { reads: accountReads } = await withAccountRecords({}, () => withAnswers(reader, async () => {
+    for (const auth of [teacher(B), teacher(A), teacher(null), null]) assert.deepEqual(await call(auth), { answer: 'handled' });
+    // What R2 changes at sign-in: the claims now carry the district of the account's record.
+    assert.deepEqual(await signInClaimsFor({ role: 'teacher' }, { [DISTRICT_FIELD]: A }), { role: 'teacher', [DISTRICT_FIELD]: A });
+    assert.deepEqual(await signInClaimsFor({ role: 'teacher' }, {}), { role: 'teacher', [DISTRICT_FIELD]: A }, 'a record with no district: the current district');
+    // A record naming a district the platform does not have is refused, by the claims, not by this switch.
+    assert.deepEqual(await settle(signInClaimsFor({ role: 'teacher' }, { [DISTRICT_FIELD]: B })), { refused: 'permission-denied: This account is not assigned to a district.' });
+    assert.equal(await refuseInactiveSignIn({ role: 'teacher' }, { [DISTRICT_FIELD]: B }), undefined);
+  }));
+  assert.deepEqual(reader.reads, [], 'no district answer is read with the switch off');
+  assert.deepEqual(accountReads, ['teacherDirectory/teacher@school.example'], 'only the wrapper\'s read of the caller with no label');
+  assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'the records reader is still never required');
 });
 
 test('ON, at the wrapper: a district being set up, suspended or ended is refused before the handler; active, no record and not valid are not', async () => {
@@ -103,15 +140,26 @@ test('ON, at the wrapper: a district being set up, suspended or ended is refused
 
 test('ON, at the wrapper: a caller with no label is asked about the district the request is in (today, the current district)', async () => {
   const reader = answers({ [A]: 'suspended' });
-  await withAnswers(reader, () => withSwitches({ refuseInactiveDistrict: true }, async () => {
+  await withAnswers(reader, () => withSwitches({ ...BEFORE_R2, refuseInactiveDistrict: true }, async () => {
     assert.deepEqual(await call(teacher(null)), REFUSED);
   }));
   assert.deepEqual(reader.reads, [A]);
+  // As shipped (release R2) the request's district is read from the caller's own staff record: a record with no
+  // district is the current district's, and is asked about and refused the same.
+  const shipped = answers({ [A]: 'suspended' });
+  const { reads: accountReads } = await withAccountRecords({ 'teacherDirectory/teacher@school.example': { email: 'teacher@school.example' } },
+    () => withAnswers(shipped, () => withSwitches({ refuseInactiveDistrict: true }, async () => {
+      assert.deepEqual(await call(teacher(null)), REFUSED);
+    })));
+  assert.deepEqual(shipped.reads, [A]);
+  assert.deepEqual(accountReads, ['teacherDirectory/teacher@school.example']);
 });
 
 test('ON, at sign-in: the district the account\'s record names, else its label, else the current district; claims being cleared are not a sign-in', async () => {
   const reader = answers({ [B]: 'suspended', 'district-c': 'active' });
-  await withAnswers(reader, () => withSwitches({ refuseInactiveDistrict: true }, async () => {
+  // The answers handed back are the claims as given: the district claim stood in as off (before R2), so this case
+  // is about the refusal alone. The as-shipped answer is the next test.
+  await withAnswers(reader, () => withSwitches({ ...BEFORE_R2, refuseInactiveDistrict: true }, async () => {
     assert.deepEqual(await settle(signInClaimsFor({ role: 'teacher' }, { [DISTRICT_FIELD]: B })), REFUSED, 'the record names B');
     assert.deepEqual(await settle(signInClaimsFor({ role: 'student', [DISTRICT_FIELD]: B }, {})), REFUSED, 'the label names B');
     assert.deepEqual(await signInClaimsFor({ role: 'teacher' }, { [DISTRICT_FIELD]: 'district-c' }), { role: 'teacher' });
@@ -123,6 +171,22 @@ test('ON, at sign-in: the district the account\'s record names, else its label, 
     assert.equal(reader.reads.length, before, 'clearing claims reads nothing');
   }));
   assert.deepEqual(reader.reads, [B, B, 'district-c', A, 'district-c']);
+});
+
+test('ON, at sign-in, as shipped (release R2: the claims carry the district): one district, active or not', async () => {
+  const active = answers({ [A]: 'active' });
+  await withAnswers(active, () => withSwitches({ refuseInactiveDistrict: true }, async () => {
+    assert.deepEqual(await signInClaimsFor({ role: 'teacher' }, {}), { role: 'teacher', [DISTRICT_FIELD]: A });
+    assert.deepEqual(await signInClaimsFor({ role: 'teacher' }, { [DISTRICT_FIELD]: A }), { role: 'teacher', [DISTRICT_FIELD]: A });
+    assert.deepEqual(await signInClaimsFor({}, { [DISTRICT_FIELD]: A }), {}, 'claims being cleared stay empty');
+  }));
+  assert.deepEqual(active.reads, [A, A]);
+  const suspended = answers({ [A]: 'suspended' });
+  await withAnswers(suspended, () => withSwitches({ refuseInactiveDistrict: true }, async () => {
+    assert.deepEqual(await settle(signInClaimsFor({ role: 'teacher' }, {})), REFUSED);
+    assert.deepEqual(await settle(signInClaimsFor({ role: 'student', [DISTRICT_FIELD]: A }, {})), REFUSED);
+  }));
+  assert.deepEqual(suspended.reads, [A, A]);
 });
 
 test('a read that fails keeps the last answer for that district; an instance that never had one allows', async () => {

@@ -17,6 +17,8 @@ import path from 'node:path';
 import { accountId } from '../../functions/shared/classPoints.mjs';
 import { db, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync } from './canonicalPersistenceHarness.mjs';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const fromFunctions = createRequire(path.join(repo, 'functions/index.js'));
 const fns = fromFunctions('./index.js');
@@ -52,8 +54,9 @@ const teamsDocId = (classId, key) => `${classId}~${createHash('sha256').update(`
 
 before(async () => {
   await Promise.all([A, B].map((email) => db.collection('teacherDirectory').doc(email).set({ email, active: true })));
-  await db.collection('classes').doc(CLASS_A).set({ name: 'Algebra, period 1', period: 'Period 1', teacherOfRecord: A, status: 'active', course: 'algebra1' });
-  await db.collection('classes').doc(CLASS_B).set({ name: 'Algebra, period 4', period: 'Period 4', teacherOfRecord: B, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS_A).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Algebra, period 1', period: 'Period 1', teacherOfRecord: A, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(CLASS_B).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Algebra, period 4', period: 'Period 4', teacherOfRecord: B, status: 'active', course: 'algebra1' });
   const row = (id, classId, teacher) => db.collection('grades').doc(id).set({
     classId, assignedTeacherEmail: teacher, status: 'active', displayName: NAMES[id], sisStudentId: SIS[id], gradesByAssignment: {},
   });
@@ -256,6 +259,31 @@ test('the stored TEAMS copy: a student who left is taken out; one MathMaster doe
   assert.equal(forRoot.copy.gradebook.students.length, 4);
 });
 
+/** The district numbers of the stored copy `asA` is given, while another district's student has the same number as one A's TEAMS section holds. */
+const copyBesideAnotherDistrict = async (sectionRef) => {
+  const SAME = '7300088';
+  const theirs = db.collection('grades').doc(`${RUN}-other-district`);
+  await theirs.set({ [DISTRICT_FIELD]: 'another-district', classId: `${RUN}-other-class`, assignedTeacherEmail: B, status: 'active', sisStudentId: SAME });
+  const classRef = db.collection('teamsSyncClasses').doc(CLASS_A);
+  await classRef.set({ sections: [{ sectionRef }] });
+  await classRef.collection('gradebook').doc(teamsDocId(CLASS_A, sectionRef)).set({
+    readAt: 'r', copy: JSON.stringify({ version: 1, sectionRef, columns: [], students: [SIS[STAYS], SAME].map((sis) => ({ sis, average: 80, grades: {} })) }),
+  });
+  const { sections: [section] } = await fns.getTeamsSyncMirror.run(asA({ classId: CLASS_A }));
+  await theirs.delete();
+  return section.copy.gradebook.students.map((entry) => (entry.sis === SAME ? 'same number' : entry.sis));
+};
+
+test('the stored TEAMS copy: another district\'s student with the same number does not take a student out (R2)', async () => {
+  assert.deepEqual(await copyBesideAnotherDistrict('sec-r2'), [SIS[STAYS], 'same number']);
+  standInDistrictTenancyForTest({ requestDistrictFromAccount: false, issueDistrictClaim: false });
+  try {
+    assert.deepEqual(await copyBesideAnotherDistrict('sec-off'), [SIS[STAYS]], 'with R2 off, as before it');
+  } finally {
+    standInDistrictTenancyForTest(null);
+  }
+});
+
 /* --- Google Classroom ------------------------------------------------------ */
 
 const COURSE_A = `${RUN}-course-a`;
@@ -310,7 +338,7 @@ test('Classroom grades: a new grade goes to the course of the student\'s teacher
 
 test('weekly Path grades: a course mapping left by the class\'s earlier teacher is not used', async () => {
   const classId = `${RUN}-handed-over`;
-  await db.collection('classes').doc(classId).set({ name: 'Handed over', period: 'Period 2', teacherOfRecord: B, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Handed over', period: 'Period 2', teacherOfRecord: B, status: 'active', course: 'algebra1' });
   await mapping(A, `${RUN}-course-old`, classId);
   const run = () => fns.runWeeklyPathClassroomSyncNow.run(asB({ classId, weekKey: '2026-12-14', dryRun: true }));
   assert.equal((await run()).reason, 'class_is_not_linked_to_a_google_classroom_course');

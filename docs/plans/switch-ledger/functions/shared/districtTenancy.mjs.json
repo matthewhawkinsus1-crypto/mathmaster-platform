@@ -1,8 +1,14 @@
 [
+{"key":"12b4309c5a916e7f","at":"+377,2","box":"c","what":"The rule for an empty district, as a function; nothing by itself"},
+{"key":"23b4cfa2a0eb4687","at":"+300","box":"b","what":"R2: an empty district on an account's record is none (the integrator's ruling of 2026-12-27); asked only with issueDistrictClaim or requestDistrictFromAccount on"},
+{"key":"27508417342d5f95","at":"+75","box":"a","what":"R2: requestDistrictFromAccount on (with issueDistrictClaim): each request is in its caller's own record's district; the owner's go-ahead G4 is NOT yet given, so this is cut on the lead's order \"Cut R2\" (2026-12-19) and held until G4; docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
+{"key":"2bc41d9aa30c13ec","at":"+53","box":"c","what":"R2: a comment only, the shipped switches' comment names what R1 and R2 turn on"},
+{"key":"2c0900ac245def9e","at":"+63","box":"a","what":"R2: issueDistrictClaim on, G4 \"Switch on the district label on every sign-in\" (not yet asked; cut on the lead's order \"Cut R2\", 2026-12-19, held until the owner's yes); docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
 {"key":"4d26a52dadfd6559","at":"+9,2","box":"c","what":"R1: a comment only, the module header says the switch is on since release R1"},
 {"key":"59ec21c0883605e3","at":"+139","box":"a","what":"the new scheduled job's collection joins the list the jobs walk (tests/platform/districtJobWalksSwitch.test.mjs)"},
+{"key":"7663bb063691fcbb","at":"+449","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
 {"key":"9cad4dc634a9a5e0","at":"+100","box":"a","what":"R1: dualWriteDistrictSettings on, with stampNewWrites (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); docs/plans/switch-ledger/notes/r1-stamping.md"},
 {"key":"a88f1e6a61c20ad0","at":"+363","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
 {"key":"d96a8fc7a2667a49","at":"+56","box":"a","what":"R1: stampNewWrites on (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); one active district only until scopeJobWalks (R6); docs/plans/switch-ledger/notes/r1-stamping.md"},
-{"key":"f3d364c2e5045db2","at":"+53","box":"c","what":"R1: a comment only, the shipped switches' comment names the two R1 turns on"}
+{"key":"ebe0e687e72e6d35","at":"+418","box":"d","what":"An empty district on a stored record is none (the integrator's ruling of 2026-12-27): a write over such a record is stamped, where it was refused as another district's; every other record as before"}
 ]

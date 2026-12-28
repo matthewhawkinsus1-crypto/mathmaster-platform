@@ -15,6 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, emptyProject, fns } from './journeyHarness.mjs';
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const require = createRequire(import.meta.url);
@@ -85,7 +87,8 @@ const teacherWithClass = async (tag) => {
   const email = `stay-out-${tag}@example.com`;
   const classId = `stay-out-class-${tag}`;
   const studentId = `stay-out-student-${tag}`;
-  await db.collection('classes').doc(classId).set({ teacherOfRecord: email, status: 'active', course: 'algebra2', period: '2', name: `Class ${tag}` });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: email, status: 'active', course: 'algebra2', period: '2', name: `Class ${tag}` });
   await db.collection('grades').doc(studentId).set({ studentId, assignedTeacherEmail: email, classId, classPeriod: '2', firstName: 'Stay', lastName: 'Out' });
   return { email, classId, studentId };
 };

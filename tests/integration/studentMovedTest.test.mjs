@@ -16,6 +16,8 @@ import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import {
   db, fns, refusal, repo, teacherRequest, OTHER_TEACHER_EMAIL, TEACHER_EMAIL,
 } from './testCycleCertificationHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const CLASS_A = 'movedtest-class-a';
 const CLASS_B = 'movedtest-class-b';
@@ -71,7 +73,8 @@ before(() => Promise.all(certFamilies({ prefix: PREFIX }).map((family) => db.doc
 after(() => Promise.all(certFamilies({ prefix: PREFIX }).map((family) => db.doc(`pathQuestionBank/${family.id}`).delete())));
 beforeEach(async () => {
   for (const [id, teacherOfRecord] of Object.entries(CLASSES)) {
-    await db.doc(`classes/${id}`).set({ name: id, period: 'Period 1', course: 'algebra1', teacherOfRecord, status: 'active' });
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    await db.doc(`classes/${id}`).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: id, period: 'Period 1', course: 'algebra1', teacherOfRecord, status: 'active' });
   }
   await db.doc(`assignments/${TEST}`).set(certAssignment({ classIds: [CLASS_A], prefix: PREFIX, assignmentId: TEST }));
   await roster(STAYS, CLASS_A);
@@ -261,7 +264,7 @@ test('a student the administrator added from a class the teacher had then is not
   const CLASS_C = 'movedtest-class-c';
   const mine = async () => (await fns.listTeacherTestCycleRecords.run(asA())).rows.map((row) => row.studentId).sort();
   const act = () => fns.teacherTestCycleAction.run(asA({ studentId: MOVED, action: 'waiveReview' }));
-  const classC = (teacherOfRecord) => db.doc(`classes/${CLASS_C}`).set({ name: CLASS_C, period: 'Period 3', course: 'algebra1', teacherOfRecord, status: 'active' });
+  const classC = (teacherOfRecord) => db.doc(`classes/${CLASS_C}`).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: CLASS_C, period: 'Period 3', course: 'algebra1', teacherOfRecord, status: 'active' });
   const add = async () => {
     await db.doc(recordPath(MOVED)).delete();
     await db.doc(`grades/${MOVED}`).set({ firstName: 'Made', lastName: 'Up Moved', classId: CLASS_C, assignedTeacherEmail: 'set-below', status: 'active', gradesByAssignment: {} });
@@ -287,6 +290,8 @@ test('a student the administrator added from a class the teacher had then is not
     const acted = await act();
     assert.equal(acted.success, true);
     const table = await fns.listTeacherTestCycleRecords.run(asA());
+    // The row names its class's teacher, as the server writes it: R2 refuses the student's own request otherwise.
+    await db.doc(`grades/${MOVED}`).update({ assignedTeacherEmail: OTHER_TEACHER_EMAIL });
     const own = await fns.getStudentTestCycle.run({ auth: { uid: `student:${MOVED}`, token: { role: 'student', studentId: MOVED } }, data: { assignmentId: TEST }, rawRequest: { headers: {} } });
     for (const answer of [acted, table, own]) assert.doesNotMatch(JSON.stringify(answer), new RegExp(`classTeacher|taughtSince|${OTHER_TEACHER_EMAIL}|third.teacher@example.test`));
     assert.equal((await read(MOVED)).audience.classTeacher, OTHER_TEACHER_EMAIL);
@@ -327,7 +332,7 @@ test('a student the administrator added from a class the teacher had then is not
 
     // A move to a third teacher, never this one's student: the administrator's decision stands.
     await add();
-    await db.doc('classes/movedtest-class-d').set({ name: 'D', period: 'Period 4', course: 'algebra1', teacherOfRecord: 'third.teacher@example.test', status: 'active' });
+    await db.doc('classes/movedtest-class-d').set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'D', period: 'Period 4', course: 'algebra1', teacherOfRecord: 'third.teacher@example.test', status: 'active' });
     await moveTo('movedtest-class-d');
     assert.deepEqual((await read(MOVED)).audience.taughtSince, ['third.teacher@example.test']);
     assert.deepEqual(await mine(), [MOVED, STAYS].sort());

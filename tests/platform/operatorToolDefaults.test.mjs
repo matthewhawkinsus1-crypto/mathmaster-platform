@@ -54,6 +54,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/purge-district-data.mjs': 'refuses',
   'scripts/count-leftover-accounts.mjs': 'refuses',
   'scripts/purge-students.mjs': 'refuses',
+  'scripts/repair-match-recognitions.mjs': 'refuses',
   // An offline dry run from the lesson file, which writes its report under
   // recovery-reports/ (git-ignored) in this repository: not run here, so the
   // test leaves no file behind. It opens no project without --project.
@@ -73,6 +74,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/report-record-readers.mjs': 'refuses',
   'scripts/report-roster-file.mjs': 'refuses',
   'scripts/report-sat-factor-regrade.mjs': 'refuses',
+  'scripts/scheduled-runs-report.mjs': 'refuses',
   'scripts/report-step-key-credit-changes.mjs': 'refuses',
   'scripts/report-unfinished-and-long-answers.mjs': 'refuses',
   'scripts/report-unverified-teacher-sign-ins.mjs': 'refuses',
@@ -82,6 +84,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/seal-teacher-tokens.mjs': 'refuses',
   'scripts/set-district-rules-flag.mjs': 'refuses',
   'scripts/student-identity-repair.mjs': 'refuses',
+  'scripts/undo-demo-people.mjs': 'refuses',
   'scripts/undo-district-backfill.mjs': 'refuses',
   'scripts/write-district-record.mjs': 'plan',
   'scripts/set-district-messaging-switches.mjs': 'refuses',
