@@ -133,3 +133,29 @@ Tests: `tests/platform/assignmentClassSaves.test.mjs` (the shares, over every
 shape of up to five versions; the steps from a share) and
 `tests/rules/publishFirstCommitFits.test.mjs` (the planned commits and every
 later step, sent to both rules files, with district enforcement off and on).
+
+## A try that finds nothing missing
+
+While the question "Try the rest again?" stands open, the missing classes can
+get onto the lesson another way: a colleague or a second tab adds them, or the
+last step was saved and only its reply was lost. The try reads the lesson
+first, as before, and writes nothing when the list is not what this save last
+wrote. What it then says depends on what it read:
+
+- every class asked for is on the lesson and no other: the save is finished.
+  No error, no warning;
+- nothing is missing, but a class the teacher took off is still on it, or a
+  colleague's class is there too: the teacher is told which classes have it
+  (and which is still to come off), and is NOT told to "add those classes
+  again", which would make a second lesson when no class lacks the first;
+- a class is still missing: said as before, with the warning about a copy.
+
+`tests/browser/teacherWorkflow/manyClassJourneys.mjs` (M1 to M10) is not part
+of `npm test`. It runs in the `student-teacher-journeys` workflow (job `teacher`,
+which has the time for it) from this change on, and is run by hand after every re-cut of these patches:
+
+    npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
+    node tests/browser/teacherWorkflow/manyClassJourneys.mjs
+
+Its checkboxes are found by class name whether or not the label goes on with
+" · Period N" (the label lost that ending on `main`).

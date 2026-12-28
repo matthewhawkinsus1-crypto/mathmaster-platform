@@ -480,3 +480,59 @@ test('the steps of a version that names fewer than six first: the first step is 
   // A lesson that already has classes is not a publish: the share is not looked at.
   assert.deepEqual(classSaveSteps({ storedClassIds: ['c1'], nextClassIds: asked, firstRoom: 2 }).map((step) => step.length), [6, 11, 13]);
 });
+
+// WHILE THE QUESTION STOOD OPEN THE MISSING CLASSES GOT ONTO THE LESSON ANOTHER WAY (a colleague or a second tab
+// added them, or the last step was saved and only its reply was lost). Nothing is missing, so the teacher is never
+// sent to "add those classes again", which makes a second lesson (audit nine's finding on the retry).
+test('a try that finds every class asked for already on the lesson, and no other, is a finished save: no error, nothing to say', async () => {
+  const refused = new Error('Missing or insufficient permissions.');
+  const asked = ids(8);
+  const steps = classSaveSteps({ storedClassIds: [], nextClassIds: asked });
+  assert.deepEqual(steps.map((step) => step.length), [6, 8]);
+  for (const stored of [asked, [...asked].reverse()]) {
+    const written = [];
+    // eslint-disable-next-line no-await-in-loop
+    const outcome = await saveLaterClassStepsOrAsk({
+      steps, write: async (classIds) => { written.push(classIds); throw refused; }, ask: async () => true, readStored: async () => stored,
+    });
+    assert.deepEqual(outcome, { savedClassIds: stored, notSavedClassIds: [], error: null });
+    assert.equal(written.length, 1, 'the refused step, and nothing after the re-read');
+  }
+  // The same when the change also took a class off and it is off: the lesson is the list asked.
+  const moved = classSaveSteps({ storedClassIds: ['old'], nextClassIds: asked });
+  const done = await saveLaterClassStepsOrAsk({ steps: moved, write: async () => { throw refused; }, ask: async () => true, readStored: async () => asked });
+  assert.deepEqual(done, { savedClassIds: asked, notSavedClassIds: [], error: null });
+});
+
+test('nothing missing but a class still to come off, or a colleague\'s class there too: still said, and never "add those classes again"', async () => {
+  const refused = new Error('Missing or insufficient permissions.');
+  const asked = ids(8);
+  const classes = [...asked, 'old', 'theirs'].map((classId) => ({ classId, name: `Class ${classId}` }));
+  const noAddAgain = (message) => {
+    assert.doesNotMatch(message, /do NOT have it|add (that class|those classes) again|separate copy/);
+    assert.ok(message.endsWith(`\n(${CLASSES_CHANGED_MEANWHILE})`), message);
+  };
+  // The class the teacher took off is held in first place until the last step; here everything asked is on, and so is it.
+  const moved = classSaveSteps({ storedClassIds: ['old'], nextClassIds: asked });
+  assert.equal(moved[0][0], 'old');
+  const held = await saveLaterClassStepsOrAsk({ steps: moved, write: async () => { throw refused; }, ask: async () => true, readStored: async () => ['old', ...asked] });
+  assert.deepEqual(held.notSavedClassIds, []);
+  assert.deepEqual(held.stillOnClassIds, ['old']);
+  assert.equal(held.error.message, CLASSES_CHANGED_MEANWHILE);
+  const heldWords = classesNotSavedMessage({ ...held, classes });
+  noAddAgain(heldWords);
+  assert.equal(heldWords, `These classes have it now: Class old, ${asked.map((id) => `Class ${id}`).join(', ')}. Class old is still on it. Open Dates & Classes and take it off again.\n(${CLASSES_CHANGED_MEANWHILE})`);
+  // A colleague's class is on the lesson as well as every class asked: theirs is not one to take off, and nothing is missing.
+  const steps = classSaveSteps({ storedClassIds: [], nextClassIds: asked });
+  const theirs = await saveLaterClassStepsOrAsk({ steps, write: async () => { throw refused; }, ask: async () => true, readStored: async () => [...asked, 'theirs'] });
+  assert.deepEqual(theirs.notSavedClassIds, []);
+  assert.deepEqual(theirs.stillOnClassIds, []);
+  assert.equal(theirs.error.message, CLASSES_CHANGED_MEANWHILE);
+  const theirWords = classesNotSavedMessage({ ...theirs, classes });
+  noAddAgain(theirWords);
+  assert.equal(theirWords, `These classes have it now: ${[...asked, 'theirs'].map((id) => `Class ${id}`).join(', ')}.\n(${CLASSES_CHANGED_MEANWHILE})`);
+  // A class really missing is still said, with the warning about a second lesson, as before.
+  const missing = await saveLaterClassStepsOrAsk({ steps, write: async () => { throw refused; }, ask: async () => true, readStored: async () => asked.slice(0, 7) });
+  assert.deepEqual(missing.notSavedClassIds, ['c8']);
+  assert.match(classesNotSavedMessage({ ...missing, classes }), /These do NOT have it: Class c8\. Open Dates & Classes on this assignment and add that class again\. MathMaster will make a separate copy of this lesson for it\./);
+});

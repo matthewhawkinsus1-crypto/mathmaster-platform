@@ -385,6 +385,14 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
+      # A lesson given to more classes than one save carries: the three saves that
+      # name a lesson's classes, pressed as a teacher presses them, whole and with
+      # a step refused, and "Try the rest again".
+      - name: A lesson's classes are saved in steps, and a refused step is said
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/manyClassJourneys.mjs
 
   # Case review and held Recovery, on a runner of their own (see teacher).
   teacher-case-review:

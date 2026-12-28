@@ -161,9 +161,15 @@ export const saveLaterClassStepsOrAsk = async ({ steps, write, ask, readStored }
       const wrote = outcome.savedClassIds;
       if (!Array.isArray(stored) || now.length !== wrote.length || now.some((id, index) => id !== wrote[index])) {
         const whole = steps.at(-1);
+        const notSavedClassIds = whole.filter((id) => !now.includes(id));
+        // The lesson already holds every class asked for and no other (a colleague or a second tab added the
+        // rest, or the last step was saved and only its reply was lost): the save is finished, with nothing to say.
+        if (!notSavedClassIds.length && new Set(now).size === new Set(whole).size) {
+          return { savedClassIds: now, notSavedClassIds: [], error: null };
+        }
         return {
           savedClassIds: now,
-          notSavedClassIds: whole.filter((id) => !now.includes(id)),
+          notSavedClassIds,
           // Only a class this save was holding: one a colleague put on is theirs, not one to take off.
           stillOnClassIds: (outcome.stillOnClassIds || []).filter((id) => now.includes(id)),
           error: new Error(CLASSES_CHANGED_MEANWHILE),
@@ -191,8 +197,12 @@ export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, stillO
     : stillOn.length === 1 ? ` ${stillOn[0]} is still on it. Open Dates & Classes and take it off again.`
       : ` ${stillOn.slice(0, -1).join(', ')} and ${stillOn.at(-1)} are still on it. Open Dates & Classes and take them off again.`;
   const one = notSavedClassIds.length === 1;
+  const why = error?.message ? `\n(${error.message})` : '';
+  // No class is missing (one is still to come off, or a colleague's class is on it too): nothing to add again,
+  // so nothing is said about adding, which would make a second lesson.
+  if (!notSavedClassIds.length) return `${has}${still}${why}`;
   // Adding them again there makes a second lesson for them; the teacher is told before they find two.
-  return `${has}${still} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${one ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${one ? 'it' : 'them'}.${error?.message ? `\n(${error.message})` : ''}`;
+  return `${has}${still} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${one ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${one ? 'it' : 'them'}.${why}`;
 };
 
 /**

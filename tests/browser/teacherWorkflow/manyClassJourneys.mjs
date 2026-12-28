@@ -193,8 +193,8 @@ for (const [armed, again] of [[false, false], [true, false], [true, true]]) {
     await menu.click();
     await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
     await page.waitForTimeout(500);
-    await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)} ·`) }).uncheck();
-    for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
+    await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)}( ·|$)`) }).uncheck();
+    for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)}( ·|$)`) }).check();
     const before = await lessons(page);
     await begin(page);
     if (armed) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
@@ -282,8 +282,8 @@ if (wanted('M11')) {
   await menu.click();
   await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
   await page.waitForTimeout(500);
-  await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)} ·`) }).uncheck();
-  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
+  await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)}( ·|$)`) }).uncheck();
+  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)}( ·|$)`) }).check();
   const before = await lessons(page);
   await begin(page);
   await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
@@ -316,7 +316,7 @@ if (wanted('M7')) {
   await menu.click();
   await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
   await page.waitForTimeout(500);
-  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
+  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)}( ·|$)`) }).check();
   const before = await lessons(page);
   const was = JSON.stringify(await store(page, key));
   await begin(page);
