@@ -1634,7 +1634,7 @@ test('47. old games whose rows no record ties to a student: counted in the plan 
   assert.match(run([...VERIFY(planned.sha), '--out', out]).stdout, /information: Live Challenge players that could not be tied to a student: 4 player\(s\) in 2 game\(s\) \(at the plan: 4 player\(s\) in 2 game\(s\)\)\./);
 });
 
-test('27. --during-closing: refused while open; when the closing runs out nothing more is begun, and --resume finishes it', async () => {
+test('29. --during-closing: refused while open; when the closing runs out nothing more is begun, and --resume finishes it', async () => {
   const before = await seedWorld();
   const open = path.join(scratch(), 'plan');
   const openSha = plan(open).sha;
