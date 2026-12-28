@@ -2,6 +2,23 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 28 December 2026, 01:32 UTC: one hold of Enter, and Reset PIN, on main `e621c17f0d0d`: CONFIRMED
+
+**Covers,** each applied from scratch by me; every tree is the lane's:
+
+| File | sha256 | Tree on main | Tree on the fourth set `f80367512598` |
+|---|---|---|---|
+| `HELD-ENTER-ONE-SUBMIT`, `claude/lane-review-accessibility` at `acbcf83986`, `slice-patches/on-main-e621c17f/` | `8a03ecc4083eeaa99a1bc21c3337bdfaa2b59dfa37bcd86dc695b1b4b001180d` | `0b78a6f48d1c` | `e56e4b2c3a8c` |
+| `reset-pin-looks-off`, row 471, `claude/lane-polish-top-twenty` at `9b49435df` | `e592740dbfb275f4c1c4c99ea9656145202f50c08ba60c9351eea81e52271440` | `263db60293a4` | not built |
+
+**Both CONFIRMED.** Against `917bf5edc868` and `6a3e619d6f07`, no line of code, test or note differs; ledger records only. Ledger 0 on each base. `reset-pin-looks-off` still waits for the owner.
+
+**Held Enter beside main's two new answer repairs,** which changed the same file: they touch how a question is made again and what is handed over to be kept; this one touches only the press on Submit. Neither reads the other's state.
+
+**Near tests:** held Enter 3,187 of 3,187 on the fourth set, Reset PIN 256 of 256 on main; none skipped.
+
+**Not run by me on this base:** any browser job, `tests/tools` beyond the near ones, CI's plain checks.
+
 ## 28 December 2026, 01:13 UTC: the keyboard lane's five on main `e621c17f0d0d`: CONFIRMED
 
 **Covers:** `claude/lane-keyboard-names-new-views` at `c9af5cf32`, base main `e621c17f0d0d` with the 82 files of the fourth set as rejoined there. I built that set: tree `f80367512598`, ledger 0. Every tree below is the lane's. This replaces the entry of 26 December for the base; the reading there still holds.
