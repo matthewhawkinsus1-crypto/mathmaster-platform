@@ -22,7 +22,10 @@
 //   7. as R1 shipped it (dualWriteDistrictSettings on, readDistrictSettings off; R2's two switches stood in as
 //      off), one district, the current one: a write reaches the current district's copy and the shared document,
 //      value for value, and every read stays on the shared document, a district copy that differs notwithstanding;
-//   8. as shipped (R2: issueDistrictClaim and requestDistrictFromAccount on as well), one district: the same.
+//   8. from R2 to the second settings release, and as its undo (issueDistrictClaim and requestDistrictFromAccount
+//      on as well, readDistrictSettings off), one district: the same;
+//   9. as shipped (readDistrictSettings on too), one district: a write reaches both, and every read is of the
+//      district's own copy, the shared one only while there is none.
 //
 //   npm run test:district-settings-read:emulator
 //
@@ -263,15 +266,36 @@ const oneDistrictWriteAndRead = async () => {
 test('7. as R1 shipped it, one district: a write reaches the current district\'s copy and the shared document; reads stay on the shared one', async () => {
   // R2's two switches stood in as off: the request is the current district's, as every request is with
   // requestDistrictFromAccount off.
-  await withSwitches(R2_OFF, async () => {
+  await withSwitches({ ...R2_OFF, readDistrictSettings: false }, async () => {
     assert.deepEqual([districtTenancy().dualWriteDistrictSettings, districtTenancy().readDistrictSettings, districtTenancy().requestDistrictFromAccount], [true, false, false], 'as R1 shipped it: dual write on, read off');
     await oneDistrictWriteAndRead();
   });
 });
 
-test('8. as shipped (R2), one district: the same; the request is the record\'s district, the current one', async () => {
-  // No stand-in: the switches as shipped. requestDistrictFromAccount is on, so the request is the triggering
-  // record's district; in one district that is the current one, and nothing changes.
-  assert.deepEqual([DISTRICT_TENANCY.dualWriteDistrictSettings, DISTRICT_TENANCY.readDistrictSettings, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.issueDistrictClaim], [true, false, true, true], 'as shipped: dual write on, read off, R2 on');
-  await oneDistrictWriteAndRead();
+test('8. from R2 to the second settings release, one district: the same; the request is the record\'s district, the current one', async () => {
+  // The read switch stood in as off, the rest as shipped. requestDistrictFromAccount is on, so the request is the
+  // triggering record's district; in one district that is the current one, and nothing changes.
+  await withSwitches({ readDistrictSettings: false }, async () => {
+    assert.deepEqual([districtTenancy().dualWriteDistrictSettings, districtTenancy().readDistrictSettings, districtTenancy().requestDistrictFromAccount, districtTenancy().issueDistrictClaim], [true, false, true, true], 'dual write on, read off, R2 on');
+    await oneDistrictWriteAndRead();
+  });
+});
+
+test('9. as shipped, one district: a write reaches both, and every read is of the district\'s own copy; the shared document only while there is none', async () => {
+  assert.deepEqual([DISTRICT_TENANCY.dualWriteDistrictSettings, DISTRICT_TENANCY.readDistrictSettings, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.issueDistrictClaim], [true, true, true, true]);
+  const ownSchedule = db.doc(`districts/${CURRENT_DISTRICT_ID}/settings/classSchedule`);
+  const readAll = () => asDistrict(CURRENT_DISTRICT_ID, async () => [
+    (await getSharedSetting(db, 'classSchedule')).data()?.v,
+    await db.runTransaction(async (transaction) => (await txGetSharedSetting(db, transaction, 'classSchedule')).data()?.v),
+  ]);
+  await db.doc('settings/classSchedule').set({ v: 'shared' });
+  await ownSchedule.set({ v: 'own' });
+  assert.deepEqual(await readAll(), ['own', 'own']);
+  await ownSchedule.delete();
+  assert.deepEqual(await readAll(), ['shared', 'shared']);
+  await asDistrict(CURRENT_DISTRICT_ID, () => setSharedSetting(db, 'teamsNotices', { mode: 'test' }));
+  for (const where of ['disciplineStatus/teamsNotices', `districts/${CURRENT_DISTRICT_ID}/status/teamsNotices`]) {
+    // eslint-disable-next-line no-await-in-loop
+    assert.deepEqual((await db.doc(where).get()).data(), { mode: 'test' }, where);
+  }
 });

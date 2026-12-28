@@ -52,8 +52,9 @@ const STAND_INS = {
   }),
 };
 const load = (wrapped) => httpFunction(loadFunctionsModule('classroomFunctions.js', { wrapped, standIns: STAND_INS }), NAME);
-// `shipped`: a third wrapped copy, for each case's run with the R2 switches as shipped (wrappedFunctionsProof.mjs modulesOf).
-const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), unwrapped: load(false) } };
+// `shipped`: a third wrapped copy, for each case's run with the R2 switches as shipped (wrappedFunctionsProof.mjs modulesOf);
+// `ownSettings`: one more, for its run with the district's own settings read.
+const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), ownSettings: load(true), unwrapped: load(false) } };
 
 /** The OAuth state getGoogleAuthUrl writes (its own shape), with the district given, or none. */
 const state = ({ expiresAt = NOW + 5 * 60_000, district } = {}) => ({

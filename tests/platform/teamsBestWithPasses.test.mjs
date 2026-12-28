@@ -22,6 +22,7 @@ import { normalizeMyTeamsGrades } from '../../src/platform/student/myTeamsGrades
 import { OUTLOOK_GROUP, compareOutlookRows, outlookRowOf } from '../../functions/shared/classTeamsOutlook.mjs';
 import { buildTeamsOutlookView } from '../../src/platform/gradeTransfer/teamsOutlookModel.js';
 import { buildTeamsNextSteps } from '../../src/platform/student/teamsNextStepsModel.js';
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
 
 const require = createRequire(import.meta.url);
@@ -219,6 +220,9 @@ const grant = (id, code, extra = {}) => ({
 const ACCOUNT = `classPointAccounts/${accountId('s1', CID)}`;
 const world = (extra = {}) => ({
   'grades/s1': { classId: CID, assignedTeacherEmail: TEACHER, gradesByAssignment: {} },
+  // The marking periods, saved both ways as every teacher's save is: the district's own copy is the one read.
+  'settings/gradingPeriods': {},
+  [`districts/${CURRENT_DISTRICT_ID}/settings/gradingPeriods`]: {},
   [`classes/${CID}`]: { teacherOfRecord: TEACHER, status: 'active' },
   [`assignments/${lesson3}`]: LESSON3,
   ...grant('lp1', 'latePass'),

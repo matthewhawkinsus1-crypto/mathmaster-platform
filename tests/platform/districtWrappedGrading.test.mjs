@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { AS_SHIPPED_DIFFERENCES, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, besideClaimRequired, callerRequest, compareCase, isUnknownDistrictCase, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectFromRecordsFindings, expectClaimRequiredFindings, OWN_SETTINGS_RUNS } from './helpers/wrappedFunctionsProof.mjs';
 import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument } from '../../functions/shared/workspaceDraftSchema.mjs';
 import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
 import { recordAssignmentActivity } from '../../src/assignmentLifecycle.js';
@@ -512,4 +512,12 @@ test('gradingFunctions as shipped (R2 on), one district: every case above answer
     // The refusal is logged by the wrapper, outside any request: the handler never runs.
     districts: [null],
   }, where));
+});
+
+test('gradingFunctions with the district\'s own settings read (the second settings release): every case the same, and a caller whose district is unknown is refused', () => {
+  // compareCase holds each case to it (wrappedFunctionsProof.mjs sameWithTheDistrictsOwnSettings); the bell schedule and
+  // the rest are stored in this proof's database, so the copies are what is read.
+  assert.ok(OWN_SETTINGS_RUNS.withCopies > 900, String(OWN_SETTINGS_RUNS.withCopies));
+  assert.deepEqual([...OWN_SETTINGS_RUNS.refused].sort(), ['applyWorkspaceDraftRecovery', 'getStudentPersistenceRecoveryReport', 'sweepStudentResponseCheckpoints']
+    .flatMap((name) => ['root administrator', 'teacher'].map((caller) => `${name} its own input, ${caller}, unknown district`)));
 });

@@ -110,6 +110,8 @@ const fakeDb = (documents) => ({
       .map(([key, data]) => ({ id: key.slice(name.length + 1), data: () => data }));
     return {
       doc: (id) => ({
+        // A district's own copy of a settings document is two levels down; none here has one.
+        collection: (sub) => fakeDb(Object.fromEntries(Object.entries(documents).filter(([key]) => key.startsWith(`${name}/${id}/`)).map(([key, data]) => [key.slice(`${name}/${id}/`.length), data]))).collection(sub),
         get: async () => {
           const data = documents[`${name}/${id}`];
           return { exists: data !== undefined, data: () => data };
