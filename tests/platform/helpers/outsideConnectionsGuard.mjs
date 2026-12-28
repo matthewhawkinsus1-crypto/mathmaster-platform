@@ -21,17 +21,24 @@
 // How it is loaded:
 //   - `npm run test:platform` loads it into every test process
 //     (scripts/explain-test-failures.mjs, `--import`);
-//     after the suite's other guard (scripts/lib/testNetworkGuard.mjs), which
-//     refuses a TCP connection in its own words and lets the test pass: with
-//     both loaded that guard still makes the refusal, and this one fails the test;
+//     beside the suite's other guard (scripts/lib/testNetworkGuard.mjs), which
+//     refuses a TCP connection in its own words and lets the test pass. This
+//     file loads that guard itself, first, so it is below this one in
+//     whichever order the two are asked for: that guard makes the refusal of a
+//     TCP connection, and this one fails the test;
 //   - the helpers that load the app's own modules import it first
 //     (appScreens.mjs, componentImport.mjs, appModuleLoader.mjs), so a single
 //     file run with `node --test` is guarded whenever it mounts a screen;
 //   - a process it is loaded in passes it on to the node processes it starts
 //     (NODE_OPTIONS), and what those try is failed in the test that started them.
 //
-// What it cannot do: stop a program that is not node (curl, a browser), or a
-// child started with an environment that leaves NODE_OPTIONS out.
+// What it cannot do: stop a program that is not node (curl, a browser), a
+// child started with an environment that leaves NODE_OPTIONS out, or a Worker
+// started from a string of code ({ eval: true }): that one loads neither guard
+// (a Worker started from a file loads both).
+// First, always: the suite's other guard. Loaded after this one it would stand in front, make the refusal and never
+// call this one, and the test that tried would pass. Loaded here, it is always below.
+import '../../../scripts/lib/testNetworkGuard.mjs';
 import net from 'node:net';
 import dns from 'node:dns';
 import dgram from 'node:dgram';
@@ -127,19 +134,18 @@ function install() {
 
   // TCP: fetch, http and https (XMLHttpRequest), WebSocket, HTTP/2 and gRPC all open one.
   const connect = net.Socket.prototype.connect;
-  // The platform suite loads another guard before this one (scripts/lib/testNetworkGuard.mjs, in NODE_OPTIONS): it
-  // refuses a TCP connection with its own error (ETESTNETWORK) and its own line, and lets the test pass. Where it is
-  // already in place, the `connect` above is that guard's: this one notes the attempt, so the test that tried still
-  // fails, and hands the refusal itself to it, so code under test meets one error whichever guards are loaded.
-  // A proxy on this machine is not outside to that guard, so that refusal stays here.
-  const suiteGuardBelow = Boolean(net.Socket.prototype[Symbol.for('mathmaster.testNetworkGuard')]);
+  // The suite's other guard is below this one, always (the first import of this file): the `connect` above is that
+  // guard's. It refuses a TCP connection with its own error (ETESTNETWORK) and its own line, and by itself lets the
+  // test pass. This one notes the attempt, so the test that tried fails, and hands the refusal to it, so code under
+  // test meets one error whichever way the guards were loaded. A proxy on this machine is not outside to that
+  // guard, so that refusal is made here.
   net.Socket.prototype.connect = function guardedConnect(...args) {
     const { host, port, path: pipe } = tcpTarget(args);
     if (pipe) return connect.apply(this, args);
     const viaProxy = proxies.has(`${String(host ?? 'localhost').toLowerCase()}:${port}`);
     if (isThisMachine(host) && !viaProxy) return connect.apply(this, args);
     const error = note(viaProxy ? 'a connection through the proxy' : 'a connection', viaProxy ? `${host} (the proxy, which leads outside)` : host, port);
-    if (suiteGuardBelow && !viaProxy) return connect.apply(this, args);
+    if (!viaProxy) return connect.apply(this, args);
     process.nextTick(() => this.destroy(error));
     return this;
   };

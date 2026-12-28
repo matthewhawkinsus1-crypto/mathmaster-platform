@@ -39,7 +39,7 @@ test('the file ends', () => { setTimeout(() => process.exit(process.exitCode || 
 `;
 
 // Run a fixture as the suite would. `load`: 'preload' (--import, the runner's way), 'import' (a helper's way) or 'none'.
-function runFixture(body, { load = 'preload', env = {}, plain = false, tail = TAIL, suiteGuardFirst = false } = {}) {
+function runFixture(body, { load = 'preload', env = {}, plain = false, tail = TAIL, suiteGuardFirst = false, suiteGuardLast = false } = {}) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'outside-guard-'));
   const file = path.join(dir, plain ? 'script.mjs' : 'fixture.test.mjs');
   writeFileSync(file, `${load === 'import' ? `import ${JSON.stringify(GUARD_URL)};\n` : ''}${plain ? body : HEAD + body + tail}`);
@@ -49,7 +49,7 @@ function runFixture(body, { load = 'preload', env = {}, plain = false, tail = TA
   delete childEnv.MATHMASTER_OUTSIDE_CONNECTIONS_LOG;
   childEnv.NODE_OPTIONS = '';
   for (const name of Object.keys(childEnv)) if (/_proxy$/i.test(name) && !(name in env)) delete childEnv[name];
-  const args = [...(suiteGuardFirst ? [`--import=${SUITE_GUARD}`] : []), ...(load === 'preload' ? [`--import=${GUARD}`] : []), ...(plain ? [] : ['--test']), file];
+  const args = [...(suiteGuardFirst ? [`--import=${SUITE_GUARD}`] : []), ...(load === 'preload' ? [`--import=${GUARD}`] : []), ...(suiteGuardLast ? [`--import=${SUITE_GUARD}`] : []), ...(plain ? [] : ['--test']), file];
   return new Promise((resolve) => {
     const child = spawn(process.execPath, args, { env: childEnv, cwd: dir });
     let out = '';
@@ -155,21 +155,27 @@ test('a proxy named in the environment is outside, though it listens on this mac
   assert.equal(code, 0, `with no proxy named, the same port is only a local port\n${out}`);
 });
 
-test('loaded after the suite\'s other guard: that guard makes the refusal, and the test that tried still fails', async () => {
-  const body = "test('tries', async () => { const net = await import('node:net'); const error = await new Promise((done) => net.connect(443, 'both-guards.outside.invalid').on('error', done).on('connect', () => done({ code: 'CONNECTED' }))); console.log('CODE ' + error.code); });";
-  const both = await runFixture(body, { suiteGuardFirst: true });
-  assert.match(both.out, /CODE ETESTNETWORK/, both.out);
-  assert.match(both.out, /A test tried to connect to both-guards\.outside\.invalid\./, 'the suite guard\'s own line');
-  assert.equal(result(both.out, 'tries'), 'not ok', both.out);
-  assert.match(both.out, /Outside connection tried and refused:\n\s+a connection to both-guards\.outside\.invalid:443/);
-  assert.equal(result(both.out, 'after: nothing tried'), 'ok', 'charged to the test that tried, and only to it');
-  assert.notEqual(both.code, 0);
-  // Alone, the refusal is this guard's own.
-  const alone = await runFixture(body);
-  assert.match(alone.out, new RegExp(`CODE ${OUTSIDE_CONNECTION_CODE}`), alone.out);
-  assert.doesNotMatch(alone.out, /A test tried to connect to/);
-  assert.equal(result(alone.out, 'tries'), 'not ok', alone.out);
-});
+// The suite's other guard refuses a TCP connection and lets the test pass. Whichever of the two is asked for first,
+// and when a file asks for the other one late (the harness that runs Cloud Functions imports it), that guard makes
+// the refusal and the test that tried fails. Before 27 December 2026 this held only when that guard came first.
+const BOTH_GUARDS = "test('tries', async () => { const net = await import('node:net'); const error = await new Promise((done) => net.connect(443, 'both-guards.outside.invalid').on('error', done).on('connect', () => done({ code: 'CONNECTED' }))); console.log('CODE ' + error.code); });";
+for (const [order, options, head] of [
+  ['the suite\'s guard first', { suiteGuardFirst: true }, ''],
+  ['this guard first', { suiteGuardLast: true }, ''],
+  ['this guard alone', {}, ''],
+  ['this guard first, and the file imports the Cloud Functions harness', {}, `await import(${JSON.stringify(pathToFileURL(path.join(REPO, 'tests/platform/helpers/wrappedFunctionsHarness.mjs')).href)});\n`],
+  ['a helper imports this guard, then the file imports the suite\'s', { load: 'import' }, `await import(${JSON.stringify(pathToFileURL(SUITE_GUARD).href)});\n`],
+]) {
+  test(`both guards, ${order}: the suite's guard makes the refusal, and the test that tried fails`, async () => {
+    const { code, out } = await runFixture(head + BOTH_GUARDS, options);
+    assert.match(out, /CODE ETESTNETWORK/, out);
+    assert.match(out, /A test tried to connect to both-guards\.outside\.invalid\./, 'the suite guard\'s own line');
+    assert.equal(result(out, 'tries'), 'not ok', out);
+    assert.match(out, /Outside connection tried and refused:\n\s+a connection to both-guards\.outside\.invalid:443/);
+    assert.equal(result(out, 'after: nothing tried'), 'ok', 'charged to the test that tried, and only to it');
+    assert.notEqual(code, 0);
+  });
+}
 
 test('loaded after the suite\'s other guard: a proxy on this machine is still refused here, since that guard would let it through', async () => {
   const body = "test('tries', async () => { const net = await import('node:net'); const error = await new Promise((done) => net.connect(45291, '127.0.0.1').on('error', done).on('connect', () => done({ code: 'CONNECTED' }))); console.log('CODE ' + error.code); });";
@@ -209,7 +215,7 @@ test('what a node process started by a test tries is refused there and failed he
 test('tries', async () => {
   const { spawnSync } = await import('node:child_process');
   const child = spawnSync(process.execPath, ['-e', "fetch('https://child.outside.invalid/x').then(() => console.log('REACHED'), (error) => console.log('child saw: ' + (error.cause?.code || error.message)))"], { encoding: 'utf8' });
-  assert.match(child.stdout, /child saw: EOUTSIDECONNECTION/);
+  assert.match(child.stdout, /child saw: ETESTNETWORK/);
 });`);
   assert.notEqual(code, 0, out);
   assert.equal(result(out, 'tries'), 'not ok', out);
@@ -235,10 +241,10 @@ test('in a process that is not a test it refuses, names the host in the error, a
   const { code, out } = await runFixture("const error = await fetch('https://script.outside.invalid/x').then(() => null, (failure) => failure.cause);\nconsole.log(JSON.stringify({ code: error?.code, host: error?.host, port: error?.port, message: error?.message }));", { plain: true });
   assert.equal(code, 0, out);
   const seen = JSON.parse(out.trim().split('\n').at(-1));
-  assert.equal(seen.code, OUTSIDE_CONNECTION_CODE);
+  // A TCP connection is refused by the suite's guard, in its words (it names the host, not the port).
+  assert.equal(seen.code, 'ETESTNETWORK');
   assert.equal(seen.host, 'script.outside.invalid');
-  assert.equal(seen.port, 443);
-  assert.match(seen.message, /tried to reach outside this machine: a connection to script\.outside\.invalid:443/);
+  assert.match(seen.message, /A test tried to connect to script\.outside\.invalid\. Tests never leave this machine/);
   assert.doesNotMatch(out, /TAP version|# tests/);
 });
 
@@ -315,10 +321,9 @@ test('the helpers that load the app\'s own modules import the guard before anyth
 test('this very run is guarded', async () => {
   // Under `npm run test:platform` the runner loaded it; run alone, the import at the top of this file did.
   const error = await fetch('https://this-run.outside.invalid/x').then(() => null, (failure) => failure.cause);
-  // The suite loads its other guard first (scripts/lib/testNetworkGuard.mjs), and the refusal is then that guard's;
-  // run alone, it is this one's. Either way this guard noted the attempt, which is what fails a test.
-  const suiteGuardBelow = Boolean(net.Socket.prototype[Symbol.for('mathmaster.testNetworkGuard')]);
-  assert.equal(error?.code, suiteGuardBelow ? 'ETESTNETWORK' : OUTSIDE_CONNECTION_CODE);
+  // The refusal of a TCP connection is the suite's other guard's, which this one loads below itself; this guard
+  // noted the attempt, which is what fails a test.
+  assert.equal(error?.code, 'ETESTNETWORK');
   // Take the attempt off the books, or this test would fail itself.
   const noted = globalThis[Symbol.for('mathmaster.outsideConnectionsGuard')].fresh();
   assert.deepEqual(noted.map(({ channel, host, port }) => `${channel} to ${host}:${port}`), ['a connection to this-run.outside.invalid:443']);
