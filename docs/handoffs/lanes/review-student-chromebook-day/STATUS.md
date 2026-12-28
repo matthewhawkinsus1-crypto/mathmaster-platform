@@ -1,7 +1,19 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-28 01:18 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-28 22:23 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## On main `37c44e455586` (tree `d2ba6e58b6b9`), 28 December 2026
+
+Row 47, `HELD-OWN-NUMBERS-KEEP-THE-ANSWER`, `slice-patches/on-e621c17f/`, sha256 `b398cd51a4dc`: applies unchanged, end tree **`988a5217835c`**. The rule kept: a question built again unchanged keeps the answer typed into it.
+
+| Check | Result |
+|---|---|
+| Ledger, one step from `main` | exit 0 |
+| Near tests, 251 files | 2,710 of 2,710 |
+| Its own browser script, shared rig, "the alarm is proved" first | 21 of 21 checks, exit 0 |
+
+Not run on this `main`: the whole suite, the browser jobs and first load. They ran on `e621c17f0d0d`, tree `1b57d754512e`: platform suite 24,926 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; 8 browser jobs, 128 of 128 commands; first load the same content on all three paths.
 
 ## On main `e621c17f0d0d` (tree `ed3346ee1ea3`), 28 December 2026
 
@@ -14,14 +26,7 @@ Two files cut again in `slice-patches/on-e621c17f/`, ledger rows only; every lin
 
 `BOX-BELOW-OPEN-WORK-VIEW` is listed after row 30, so it waits for that tree.
 
-**Main now cures most of what row 47 was for.** `UNCHANGED-QUESTION-KEEPS-WORK` (`2bc5daa2c`) keeps a question that is made again with the same key and content. Measured by running both rules on the app's own question maker, 60 made-up students each time:
-
-| The question has | Main's rule keeps the work | Only row 47 keeps it |
-|---|---|---|
-| Versions enough for the class | 60 of 60 | 0 |
-| Fewer versions than the class needs | 44 of 60 | 16 of 60 |
-
-In those 16 the version handed back says it was not dealt twice (`wrapped`) where the first said it was, so main's comparison sees a different question. Row 47 leaves that out of the comparison. The small set was made small on purpose; how many real questions are like it was not counted. This was not seen in a browser on this `main`.
+`main`'s own rule (`UNCHANGED-QUESTION-KEEPS-WORK`, `2bc5daa2c`) and row 47 sit together: a question built again unchanged keeps the answer typed into it.
 
 ## On the new main, `7205e19b49f0` (tree `3e2cb4993522`), 26 December 2026
 
@@ -386,7 +391,7 @@ which carries its own math fonts. The run on `0d0883f236ff` uses real copies thr
 | BELL-OFFLINE-ANSWER-WORDS | 2 | **Cut again on `0d0883f236ff`, ledger rows only: `on-0d0883f2/BELL-OFFLINE-ANSWER-WORDS.patch`, `02fa00d72c24a10b52347ecd57b2a46a47c89caf4e5a335780222d15ce380478`, tree `15c7a8955632`; suites running.** Before that: Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite exit 0: 22,099 tests, 22,097 pass, 0 failed, 2 skipped, on `4dbae08c01d0` (the patch on `6279164f`). Audit: TAKE.** Then 9 lines added to its note, nothing else (`bell-offline-answer-words.delta.txt`): **the audit confirmed that delta, 19:25 UTC.** Its browser test, `dolCloseCopy.mjs`, must stay in CI: two of the audit's ten mutations are caught only there | `4285d0cb36c3f24d24f0d12e0369ef0eb0aa60ba027c48afcfe5f1d86beb47ee` | `6279164f`, `7b7b870ad5de`; on `4d3a1e29`, `755137034ca1` |
 | WARMUP-CLOSED-WORDS | 21 | **Cut again on `0d0883f236ff`, ledger rows only: `on-0d0883f2/WARMUP-CLOSED-WORDS.patch`, `b89a8a364ef3b0345324de3023a186f2270bfeca51b750ce5873b17cc5900b73`, tree `31573c03492b`; suites running.** Before that: One line. **Q217: the owner said YES ("Accept 213-220", about 20:30 UTC). Audit: TAKE.** The lead's full run on it is queued. Pictures of the closed Warm-Up, the page as the student gets it: `shots/warmup-closed-before.png`, `shots/warmup-closed-after.png`. On `32a5b9bb`: tree `4eb0886fe7a7`. Full suite exit 0: 22,094 tests, 22,092 pass, 0 failed, 2 skipped, on `322991a79d79` | `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691` | `d542afea`, `33626118ddcd` |
 | PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE. **The first re-cut failed the full suite (1 of 22,088, exit 1):** it read old copies past the checked reader, which `moduleDraftDamagedRestore.test.mjs` forbids. Fixed (`path-keeps-typed-answer.delta-2.txt`); **full suite then exit 0: 22,100 tests, 22,098 pass, 0 failed, 2 skipped, on this tree. Audit: CONFIRMED, TAKE. Frozen** | `a916fb11e5f84ccffeaae0cdaaa0880f2e21aa4f814e86d23c81b702c28942cd` | `6279164f`, `b0a9448b84cb` |
-| HELD-OWN-NUMBERS-KEEP-THE-ANSWER | 28 | **HELD, second cut**, with audit three's change: a question with fewer versions than the class needs still went grey on the first. The same step closed the calculator, the hint, the reference sheet and the scratchpad (its unsaved work gone, nothing asked); they stay now, and close for a new problem. Browser test: red on `main` at six checks, on the first cut at one, green here; three mutations red. 2,998 of 2,998 platform tests naming the file; first load identical by content; ledger 0. With the audit | `8e74bf19423f99b3b570b03eddf88037bc983c02738fcbef09d189f4aeff7cd1` | `480698680928`, `c8ab38186395` |
+| HELD-OWN-NUMBERS-KEEP-THE-ANSWER | 28 | **HELD, second cut**, with audit three's change: a question built again unchanged keeps the answer typed into it. The same step closed the calculator, the hint, the reference sheet and the scratchpad (its unsaved work gone, nothing asked); they stay now, and close for a new problem. Browser test: red on `main` at six checks, on the first cut at one, green here; three mutations red. 2,998 of 2,998 platform tests naming the file; first load identical by content; ledger 0. With the audit | `8e74bf19423f99b3b570b03eddf88037bc983c02738fcbef09d189f4aeff7cd1` | `480698680928`, `c8ab38186395` |
 | JOIN-LATE-ANSWERS-AND-RETRY-V9-LEDGER-ROWS | 19, 26 | Records only, for landing both in one pull request, after the owner's yes to the draft's words. Ledger 0 | `7db26328d4e25f1fa22c140077a30519493b6c7c6a506bf576c72ab737fe0f0e` | on both, `52010442687e` |
 | HELD-RETRY-V9-ALONE, and -AFTER-LATE-ANSWERS (each also as -ONLY-AFTER-THE-YES, its two word rows filled in) | 26 | **HELD, version 9; versions 1 to 8 are withdrawn.** Product code as in version 8. Every platform test naming a changed file passes (321 alone, 906 after the slices); browser test 53 of 53 in both cuts, on UTC. CI's browser checks and the full suites are running | `da0e4e2b71aa438062260f7b5b6faf5003e477a9ca07c9d3495e510804677afe`; `f8ca194f5a58220b7597c8271e727f7db57f6627f277c1d86d9839acd4144e6b` | `c9734b4b`, `35882c8fe22b`; + the four, `233f5c9d4154` |
 | on-0d0883f2/LATE-TEST-ANSWERS-1-CALLABLE | 19 | 1 of 4, behind `lateTestAnswers`, off. As `on-c9734b4b6/` in every line of code and test; only ledger rows and the note differ. Suites running on `480698680928` | `1ccae5cb8ff932ee23cd9784bf1269556ed6221558646aee935b5018337f27f6` | `0d0883f2`, `95849ed5276c` |
