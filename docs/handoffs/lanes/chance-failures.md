@@ -15,9 +15,17 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D7 | `58072d77b664…` | `75390a5763b5` |
 | D8 | `e2aec1a8308f…` | `86084f278e79` |
 
-Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,745 pass, 0 fail. **Not run on this main:** the whole suite, any browser job. D9 (row 67) is withdrawn; its file still applies, tree `6f8cbf6577bb`.
+Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,745 pass, 0 fail. **Not run on this main:** the whole suite, any whole browser job. D9 (row 67) is withdrawn; its file still applies, tree `6f8cbf6577bb`.
 
-**R4's switch and renamed test:** none of the six touches a file R4 changed, names the switch, or names the renamed test. **Three meet the switch in the browser only:** D3, D5 and D8 run on the made-up school, whose lists now ask by district and whose records R4 now stamps. Nothing in them depends on that, by reading; a browser run on this main would show it.
+**R4's switch and renamed test:** none of the six touches a file R4 changed, names the switch, or names the renamed test. **Three meet the switch in the browser only:** D3, D5 and D8 run on the made-up school, whose lists now ask by district and whose records R4 now stamps. Shown by a run, asked for by the lanes lead, 28 December, 22:14 to 22:25. Shared sealed rig `308fa23a5`, the seal and the page block proved in both runs, once each and no more:
+
+| Test | Bare main `37c44e455586` | The six, `f80e66fed1fb` |
+|---|---|---|
+| `teamsRemovalJourneys.mjs` | exit 0, all journeys passed, 48 s | exit 0, all journeys passed, 49 s |
+| `noticesAboveFooterJourneys.mjs` | exit 0, 12 ok, 60 s | exit 0, 12 ok, 60 s |
+| `newStudentViewSecureTest.mjs` | exit 0, 193 of 193, 194 s | exit 0, 193 of 193, 196 s |
+
+No page asked for an outside address. The browser program's own background calls (16 in each run, the same on both) were refused and logged. One run each shows that the six work beside R4, not how often a chance failure comes.
 
 **The base before (28 December, 15:03): main `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`** (tree `e852b17dc3d2`). D3 to D9 apply unchanged; every sha256 below stands.
 
