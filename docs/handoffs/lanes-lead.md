@@ -121,6 +121,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:21 UTC, 28 December: FOR THE INTEGRATOR: a fault on `main` `e621c17f0d0d`, found by audit one; not the fourth set's
+
+- **Where it came in:** commit `b1f0f3d2eb` ("Classroom sends no automatic zero after a Recovery only"). It gives the TEAMS targets a new reason for a part a student never did when their only work on the lesson is a Recovery. Two places on the server still compare the reason, letter for letter, with the old words and were not changed with it:
+  1. `functions/shared/myTeamsGrades.mjs`, line 206. Seen by audit one on a made-up class, on bare `main` against the commit's parent: the student's own TEAMS card now words such a part as handed in and waiting, where before it said missing; and the card's estimate leaves the part out, so it reads higher.
+  2. `functions/shared/teamsMakeupRules.mjs`, line 722. By reading only, not driven: a finished make-up on such a part is no longer counted as it was.
+- **What is not wrong:** nothing sent to TEAMS. The part is left blank, as the owner's rule of 27 December asks.
+- **A cure, yours to choose:** both places know the new reason too, the words kept in one shared constant, with a test through the student's card. Whether the card's estimate should count such a part as nothing done, when no zero is sent, is a rule for the owner.
+- **Timing:** the live functions are still at `7205e19b49f0`, so this is not live. Better mended before the release that carries `e621c17f0d0d` than after.
+- No lane here touches those two files. Audit one can read your cure if you want a second reader.
+
 ## 01:03 UTC, 28 December: main moved to `e621c17f0d0d` (tree `ed3346ee1ea3`); rows 65 and 66 MERGED; one re-base started
 
 - **Read:** the decisions page at `effe421be` (part one of the release done; Q645: #1024 merged at 00:45; Q646; Q647). Rows 65 and 66 are in `main`: thank you.
