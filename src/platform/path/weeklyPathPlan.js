@@ -19,6 +19,8 @@ import { REASON, STATUS } from './recommendationEngine.js';
 import { TIMING } from './curriculumPacing.js';
 import { buildStudentLearningProfile } from '../profile/studentLearningProfile.js';
 import { buildWeeklyRecommendations } from './recommendationV2.js';
+import { profileForWeek, reviewNoHarderThan } from '../mastery/aboveLevelRule.js';
+import { weekKeyFor } from '../../../functions/shared/weeklyPathGrade.mjs';
 import { evaluateStudentRetentionSchedule } from '../retention/retentionScheduler.js';
 import { toDisplayCode } from '../../utils/teksUtils.js';
 
@@ -204,6 +206,8 @@ export const buildWeeklyPathPlan = ({
   // the FORMAT of transfer slots; they never add one (weeklyTransferFramework.js).
   ccmrPlan = null,
   ccmrFramework = null,
+  // The day the class's week begins (0 Sunday to 6 Saturday), as weekKeyFor takes it.
+  weekStartsOn = 1,
   now = Date.now(),
 } = {}) => {
   const strandIndex = buildStrandIndex(courseId);
@@ -223,6 +227,8 @@ export const buildWeeklyPathPlan = ({
     eventsSincePreviousChange,
   });
 
+  const ruled = profileForWeek(learningProfile, weekKeyFor(now, weekStartsOn));
+
   const recentFailureByTeks = buildRecentFailureIndex(evidenceEvents);
   const rowsWithHistory = rows.map((row) => ({
     ...row,
@@ -232,6 +238,9 @@ export const buildWeeklyPathPlan = ({
   const week = buildWeeklyRecommendations({
     rows: rowsWithHistory,
     profile: learningProfile,
+    // "Above Level" gets a Challenge only when course-level work holds too (Q613, aboveLevelRule.js).
+    movedToBand: ruled === learningProfile ? null : ruled.instructionalBand,
+    reviewBandCap: reviewNoHarderThan(learningProfile, ruled),
     masteryProfilesByTeks,
     retentionSchedules: schedules,
     lastPracticedByTeks: buildLastPracticedIndex(evidenceEvents),

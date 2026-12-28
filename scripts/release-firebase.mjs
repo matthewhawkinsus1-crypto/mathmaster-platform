@@ -103,6 +103,7 @@ import { TENANCY_SOURCE_FILE, functionsCommitFrom, readinessCommandFor, readines
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { releaseAccessVerdict } from './lib/callableAccess.mjs';
 import { ensureCallableAccess } from './verify-callable-access.mjs';
+import { COURSE_LEVEL_RULE_FILE, courseLevelStartProblem, schoolDay } from './lib/courseLevelStart.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -302,6 +303,13 @@ if (base === 'live') {
 if (spawnSync('git', ['cat-file', '-e', `${base}^{commit}`], { cwd: repoRoot }).status !== 0) {
   fail(`${base} is not a commit in this checkout. Run \`git fetch origin\` or pass --since <commit>.`);
 }
+
+const startProblem = courseLevelStartProblem({
+  live: fileAt(base, COURSE_LEVEL_RULE_FILE),
+  next: fileAt('HEAD', COURSE_LEVEL_RULE_FILE),
+  today: schoolDay(),
+});
+if (startProblem) fail(startProblem);
 
 const changed = git('diff', '--name-only', `${base}..HEAD`).split('\n').filter(Boolean);
 // firebase.json is also each functions codebase's when its settings there changed.

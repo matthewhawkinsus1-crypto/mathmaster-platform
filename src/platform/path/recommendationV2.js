@@ -37,6 +37,9 @@ export { AUTHORED_CEILING, PURPOSE, PURPOSE_LABEL };
 
 const DAY = 24 * 60 * 60 * 1000;
 
+/** A skill the class has not reached is not a review of anything (Q451). */
+const reviewLabel = (ahead) => (ahead ? 'Extra practice' : PURPOSE_LABEL[PURPOSE.RESPONSIVE_REVIEW]);
+
 /**
  * Student-facing sentences. Concise, and about the student's learning rather
  * than about the engine's reasoning.
@@ -341,6 +344,9 @@ export const foundationBridgeCap = (sessions, interventionMode = false) => (
   interventionMode ? sessions : Math.floor(sessions / 2)
 );
 
+/** What a strand or a representation the week already has costs the next session that shares it. */
+const SATURATION = Object.freeze({ strand: 0.35, representation: 0.2 });
+
 /**
  * Choose the WEEK, not the top N.
  *
@@ -356,7 +362,7 @@ export const optimizeWeeklySet = ({
   honors = false,
   interventionMode = false,
   allowTransfer = true,
-  saturation = { strand: 0.35, representation: 0.2 },
+  saturation = SATURATION,
 }) => {
   const wanted = weeklyMixFor({ band, honors, sessions, allowTransfer });
   const bridgeCap = foundationBridgeCap(sessions, interventionMode);
@@ -432,16 +438,45 @@ export const optimizeWeeklySet = ({
     requestedMix: wanted,
     bridgeCount: bridges,
     bridgeCap,
-    // What the week actually looks like, so a teacher screen can show the
-    // spread rather than a list of four codes.
-    diversity: {
-      skills: new Set(chosen.map((entry) => entry.skillId)).size,
-      strands: new Set(chosen.map((entry) => entry.strand)).size,
-      purposes: new Set(chosen.map((entry) => entry.purpose)).size,
-      representations: new Set(chosen.map((entry) => entry.representation)).size,
-    },
+    diversity: diversityOf(chosen),
   };
 };
+
+/**
+ * A WEEK WITH NO CHALLENGE AND NO EXAM PRACTICE, FOR A STUDENT WHOSE COURSE-LEVEL WORK DOES NOT HOLD (Q613).
+ *
+ * The week is chosen first, as it always was; then each Challenge and each transfer session in it becomes review, and no
+ * other session moves: a retention check stays, and there are as many sessions. The review is the best one not in the week
+ * yet, by the same score and variety penalty; with none left, it is the same skill, practised as review. A skill the
+ * teacher pinned stays what it was.
+ */
+export const reviewInsteadOfChallenge = ({ sessions = [], candidates = [], asReview, saturation = SATURATION }) => {
+  const week = [...sessions];
+  week.forEach((session, index) => {
+    if (session.teacherPinned || ![PURPOSE.EXTENSION, PURPOSE.TRANSFER].includes(session.purpose)) return;
+    const others = week.filter((entry) => entry !== session);
+    const alike = (key, value) => (value ? others.filter((entry) => entry[key] === value).length : 0);
+    const [best] = candidates
+      .filter((entry) => entry.purpose === PURPOSE.RESPONSIVE_REVIEW && entry.eligibility?.eligible !== false
+        && !week.some(({ skillId }) => skillId === entry.skillId))
+      .map((entry) => ({
+        ...entry,
+        adjustedScore: Number(((Number(entry.score) || 0) - alike('strand', entry.strand) * saturation.strand
+          - alike('representation', entry.representation) * saturation.representation).toFixed(4)),
+      }))
+      .sort((a, b) => b.adjustedScore - a.adjustedScore || String(a.skillId).localeCompare(String(b.skillId)));
+    week[index] = { ...(best || asReview(session)), slotPurpose: PURPOSE.RESPONSIVE_REVIEW };
+  });
+  return week;
+};
+
+/** What a week looks like, so a teacher screen can show the spread rather than a list of four codes. */
+const diversityOf = (sessions) => ({
+  skills: new Set(sessions.map((entry) => entry.skillId)).size,
+  strands: new Set(sessions.map((entry) => entry.strand)).size,
+  purposes: new Set(sessions.map((entry) => entry.purpose)).size,
+  representations: new Set(sessions.map((entry) => entry.representation)).size,
+});
 
 /**
  * Turn engine rows into full recommendations — TEKS, purpose, context, DOK and
@@ -480,6 +515,10 @@ export const buildWeeklyRecommendations = ({
   // weeklyTransferFramework.js. Absent, the week is exactly what it was.
   ccmrPlan = null,
   teacherFramework = null,
+  // The level the course-level rule moved this student to for this week (aboveLevelRule.js, Q613); null for everyone else.
+  movedToBand = null,
+  // The hardest review is asked at, for a student failing course-level work (the same file, Q619); null for everyone else.
+  reviewBandCap = null,
   now = Date.now(),
 } = {}) => {
   const currentSet = new Set(currentInstructionSkills.map(String));
@@ -494,6 +533,13 @@ export const buildWeeklyRecommendations = ({
     gapFrameworks: transferGaps.map((gap) => gap.framework),
     now,
   });
+
+  const targetFor = (asked) => {
+    const target = resolveTarget({ profile, ...asked });
+    return asked.purpose === PURPOSE.RESPONSIVE_REVIEW && reviewBandCap && target.difficultyBand > reviewBandCap
+      ? { ...target, difficultyBand: reviewBandCap, reason: 'review_at_course_level_until_it_holds' }
+      : target;
+  };
 
   const candidates = list(rows).map((row) => {
     const code = String(row.teksCode || row.code || row.skillId || '');
@@ -527,11 +573,7 @@ export const buildWeeklyRecommendations = ({
       masteryEstimate: masteryEntry?.mastery?.estimate ?? null,
     });
 
-    const target = resolveTarget({
-      purpose,
-      profile,
-      recentFailureBand: row.recentFailureBand ?? null,
-    });
+    const target = targetFor({ purpose, recentFailureBand: row.recentFailureBand ?? null });
 
     // The purpose above was decided by the evidence alone. Only a skill that is
     // already transfer work gets a format chosen, and the evidence's own
@@ -577,8 +619,7 @@ export const buildWeeklyRecommendations = ({
       lifecycle,
       eligibility,
       purpose,
-      // A skill the class has not reached is not a review of anything (Q451).
-      purposeLabel: purpose === PURPOSE.RESPONSIVE_REVIEW && row.curriculumTiming === 'ahead' ? 'Extra practice' : PURPOSE_LABEL[purpose],
+      purposeLabel: purpose === PURPOSE.RESPONSIVE_REVIEW ? reviewLabel(row.curriculumTiming === 'ahead') : PURPOSE_LABEL[purpose],
       studentExplanation: transferExplanationFor(transferChoice) || STUDENT_EXPLANATION[purpose],
       context: purpose === PURPOSE.TRANSFER ? (transferChoice?.framework || transferGapFramework || 'course') : 'course',
       // Why this transfer slot uses this test's format (teacher, test date,
@@ -593,6 +634,31 @@ export const buildWeeklyRecommendations = ({
   });
 
   const week = optimizeWeeklySet({ candidates, sessions, band: profile?.instructionalBand, honors, interventionMode, allowTransfer });
+  // "Above Level" only without the course-level work: the same week, unless the level it moved to has a Challenge of its own
+  // (Honors at "On Level").
+  if (movedToBand && !weeklyMixFor({ band: movedToBand, honors, sessions, allowTransfer }).includes(PURPOSE.EXTENSION)) {
+    const ahead = new Set(list(rows).filter((row) => row.curriculumTiming === 'ahead').map((row) => row.skillId));
+    const target = targetFor({ purpose: PURPOSE.RESPONSIVE_REVIEW });
+    week.sessions = reviewInsteadOfChallenge({
+      sessions: week.sessions,
+      candidates,
+      asReview: (session) => ({
+        ...session,
+        purpose: PURPOSE.RESPONSIVE_REVIEW,
+        purposeLabel: reviewLabel(ahead.has(session.skillId)),
+        studentExplanation: STUDENT_EXPLANATION[PURPOSE.RESPONSIVE_REVIEW],
+        context: 'course',
+        transferFrameworkReason: null,
+        dok: target.dok,
+        difficultyBand: target.difficultyBand,
+        targetReason: target.reason,
+      }),
+    });
+    week.requestedMix = week.requestedMix.map((purpose) => (
+      [PURPOSE.EXTENSION, PURPOSE.TRANSFER].includes(purpose) ? PURPOSE.RESPONSIVE_REVIEW : purpose
+    ));
+    week.diversity = diversityOf(week.sessions);
+  }
 
   return {
     ...week,

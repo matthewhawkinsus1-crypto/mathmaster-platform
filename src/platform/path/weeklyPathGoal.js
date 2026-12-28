@@ -191,6 +191,7 @@ export const weeklyPlanClassInputs = ({ config = {}, honors = false } = {}) => {
     allowTransfer: settings.ccmrExpectation !== CCMR_EXPECTATION.NONE,
     pinnedSkills: config?.pinnedSkills || [],
     ccmrFramework: settings.framework,
+    weekStartsOn: settings.weekStartsOn,
   };
 };
 

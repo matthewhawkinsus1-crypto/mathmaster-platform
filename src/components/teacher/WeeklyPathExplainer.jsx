@@ -4,6 +4,7 @@ import { adaptLegacyMasteryToPhase5 } from '../../platform/profile/legacyMastery
 import { evidenceRowsToEvents } from '../../platform/profile/legacyEvidenceAdapter.js';
 import { buildStudentLearningProfile, diagnoseGaps } from '../../platform/profile/studentLearningProfile.js';
 import { buildStudentPathOptions } from '../../platform/path/studentPathOptions.js';
+import { profileForWeek } from '../../platform/mastery/aboveLevelRule.js';
 import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
 import { buildWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';
 import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
@@ -97,7 +98,7 @@ export default function WeeklyPathExplainer({
       evidenceEvents: events, sessions, honors, now,
     });
     const goal = buildWeeklyGoal({ plan, honors, courseId, now });
-    return { profile, plan, goal, coverage, evidenceCount: events.length };
+    return { profile: profileForWeek(profile, goal.weekKey), plan, goal, coverage, evidenceCount: events.length };
   }, [learner, assignments, courseId, retentionSchedulesByTEKS, honors, sessions, now]);
 
   if (!built) {

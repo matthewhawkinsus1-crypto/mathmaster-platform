@@ -12,10 +12,11 @@ import StudentLearningProfileView from './StudentLearningProfileView.jsx';
 import AdaptationReport from './AdaptationReport.jsx';
 import { fetchEvidenceEventsForTeacher } from '../../platform/history/evidencePersistence.js';
 import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+import { weekStartsOnFor } from '../../platform/path/weeklyPathGoal.js';
 import { compareStudentsByName, formatStudentName, studentSearchText } from '../../platform/studentName';
 import MyMathPathApp from '../student/MyMathPathApp.jsx';
 import { buildStudentPathOptions } from '../../platform/path/studentPathOptions.js';
-import { overridesForClassContext, storedPacingForClassContext } from '../../platform/path/pathStore.js';
+import { overridesForClassContext, storedPacingForClassContext, storedWeeklyGoalForClassContext } from '../../platform/path/pathStore.js';
 import { assignmentIsForStudent } from '../../assignmentLifecycle.js';
 import StudentAssignmentsList from './StudentAssignmentsList.jsx';
 import { useClassPracticePasses } from '../../platform/rewards/useClassPracticePasses.js';
@@ -114,6 +115,8 @@ export default function StudentsRoster({
   assignments = [],
   pacingByClass = {},
   skillOverrides = [],
+  // Each class's weekly settings: the day its week begins.
+  weeklyGoalsByClass = {},
   onChangeClassPeriod,
   // Supports are saved only as immutable, dated revisions (SupportProfileEditor);
   // the parent refreshes its copy of the student's profile when one is saved.
@@ -330,6 +333,7 @@ export default function StudentsRoster({
               profile: learningProfiles[selected.id],
               sessions: classProfile.courseLevel === 'honors' ? 5 : 4,
               honors: classProfile.courseLevel === 'honors',
+              weekStartsOn: weekStartsOnFor(storedWeeklyGoalForClassContext(weeklyGoalsByClass, { classId: selected.classId, classPeriod: selected.classPeriod })),
             })}
           />
         )}

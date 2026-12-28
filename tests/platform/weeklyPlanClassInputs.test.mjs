@@ -25,20 +25,22 @@ const NOW = Date.parse('2026-10-07T15:00:00Z');
 
 test('the class settings become the same planner inputs the student\'s Path uses', () => {
   assert.deepEqual(weeklyPlanClassInputs({ config: {}, honors: false }), {
-    sessions: 4, honors: false, interventionMode: false, allowTransfer: false, pinnedSkills: [], ccmrFramework: 'auto',
+    sessions: 4, honors: false, interventionMode: false, allowTransfer: false, pinnedSkills: [], ccmrFramework: 'auto', weekStartsOn: 1,
   });
   assert.deepEqual(weeklyPlanClassInputs({ config: {}, honors: true }), {
-    sessions: 5, honors: true, interventionMode: false, allowTransfer: true, pinnedSkills: [], ccmrFramework: 'auto',
+    sessions: 5, honors: true, interventionMode: false, allowTransfer: true, pinnedSkills: [], ccmrFramework: 'auto', weekStartsOn: 1,
   });
   const picked = weeklyPlanClassInputs({
     config: { sessions: 6, ccmrExpectation: 'required', framework: 'act', interventionMode: true, pinnedSkills: ['teks:A.5A'] },
     honors: false,
   });
   assert.deepEqual(picked, {
-    sessions: 6, honors: false, interventionMode: true, allowTransfer: true, pinnedSkills: ['teks:A.5A'], ccmrFramework: 'act',
+    sessions: 6, honors: false, interventionMode: true, allowTransfer: true, pinnedSkills: ['teks:A.5A'], ccmrFramework: 'act', weekStartsOn: 1,
   });
   // An Honors class whose teacher expects no CCMR work gets none.
   assert.equal(weeklyPlanClassInputs({ config: { ccmrExpectation: 'none' }, honors: true }).allowTransfer, false);
+  // The day the class's week begins, a Sunday (0) included.
+  assert.equal(weeklyPlanClassInputs({ config: { weekStartsOn: 0 } }).weekStartsOn, 0);
   // Out-of-range counts are clamped exactly as the goal clamps them.
   assert.equal(weeklyPlanClassInputs({ config: { sessions: 40 } }).sessions, weeklyPlanClassInputs({ config: { sessions: 99 } }).sessions);
 });

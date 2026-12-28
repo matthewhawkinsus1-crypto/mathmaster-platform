@@ -1356,6 +1356,7 @@ export default function TeacherWorkspace({
               assignments={assignments}
               pacingByClass={pacingByClass}
               skillOverrides={skillOverrides}
+              weeklyGoalsByClass={weeklyGoalsByClass}
               onChangeClassPeriod={handleChangeClassPeriod}
               teacherEmail={user.email || ''}
               onSupportProfileSaved={handleSupportProfileSaved}
