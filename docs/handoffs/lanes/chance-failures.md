@@ -37,7 +37,7 @@ Ledger 0 on both, in one step from main, measured on commits. Near platform and 
 | Planted: the step is never made | not run | 3 red of 3 |
 | Planted: the step is made once, and never again after Undo | **0 red of 3: main misses it** | 3 red of 3 |
 
-- **What ran:** near tests 3,709 pass, 0 fail; lint and ledger 0. The whole `work-view-matrix` job with the patch: green once, 568 s, every scene at every size. **Not run:** the whole unit suite, which is owed before READY. **Owner:** Q288.
+- **What ran:** near tests 3,709 pass, 0 fail; lint and ledger 0. The whole `work-view-matrix` job with the patch: green once, 568 s, every scene at every size. The whole suite, once, on D9 alone on bare main (28 December, 06:18): platform 24,928 tests, 24,926 pass, 0 fail, 2 skipped (they need an emulator); `tests/tools` 2,165 pass, 0 fail. **Audit two: TAKE, 05:51, no condition.** Its note for the next cut, not done: a second step that takes the button away and changes nothing on the board stays green; comparing the board after the second edit with `beforeEdit` should catch it. **Owner:** Q288.
 
 ### `newStudentViewSecureTest.mjs`, five runs on bare main and five with the six, 28 December, 02:21 to 02:55
 
