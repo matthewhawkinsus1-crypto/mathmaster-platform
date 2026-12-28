@@ -30,6 +30,10 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## A teacher's lesson and another teacher's class, cut again on `54ecf00dc`: TAKE
+
+Tree at the end `6a64ad838201`. It changes the same lines as the cut I took before, and joins what is on main now. One thing is owed when it meets the promoted rules; the lane and the integrator have it by message.
+
 ## District R3 and R4, joined on next main: TAKE both
 
 Branch `claude/lane-district-r3-r4-join`, on `3e95be0f4`. This replaces the R4 verdict further down: what it owed is done.
