@@ -1061,8 +1061,27 @@ Folder `slice-patches/student-screens/on-main-e621c17f/`; its README has the bas
 - Waiting for the owner: 21 to 28 end at `800f1c43f499`, 25's path at `cfa5262901af`, ledger 0 on both. 25, 25a and 28 have one ledger record cut again, no code, test or note line. **26b only if row 30 and 26 land in one pull request.** Applied and ledger only: no test has run on these two trees.
 - **Unit tests on `75bb687a218d`: every test file that names a file row 30 changes (407 files), 4,284 of 4,284**, with `gradeExportReasonWords`, `assignmentAverageSecureAtMost` and the ledger's own test.
 - The whole suite, on the tree before row 47 came in (`5f04b5f8527c`): 27,361 tests, 27,358 pass, 2 skipped, **1 fail**: `gradeExportReasonWords.test.mjs`, the fourth set's, since mended by the finisher; it passes on the tree above.
-- No browser job on this main, by the lanes lead's word.
+- Browser jobs on this main: ten, on row 60's end tree; see the next section.
 - Row 60's five, tried on `75bb687a218d` and not cut: A, B and Bell apply; L (`ee89545d6816`) stops at its record in `QuestionEngine.jsx.json`, beside row 47's. For its lane.
+
+## Browser jobs for rows 39, 30 and 60 on main e621c17f0d0d (28 December, 04:33 UTC): ALL GREEN
+
+Ten jobs, named by the lanes lead, once each on row 60's end tree `41c9f09ae224` (main `e621c17f0d0d`, row 47, the set's 82 files, the eleven, row 30, row 60's five). Shared sealed rig, "proved", nothing got out. Asked 10, ran 10: **10 green, 0 red, 153 steps**. The other browser jobs are CI's.
+
+| Job | Steps | Minutes |
+|---|---|---|
+| polish-screens | 28 | 13 |
+| polish-screens-2 | 31 | 13 |
+| pass3-student-journeys | 8 | 22 |
+| pass3-student-journeys-2 | 11 | 16 |
+| pass3-student-screens | 7 | 25 |
+| pass3-student-screens-2 | 22 | 39 |
+| student-runtime | 15 | 17 |
+| student-runtime-2 | 8 | 23 |
+| teacher-new-view | 4 | 10 |
+| app-urls | 19 | 23 |
+
+The riding check (`ONLY=RIDING SIZE=844x390`), alone, three times: **3 of 3 green** with the new patch B `00cce05e09a5`. The Gate Rider red of 27 December is cured.
 
 ## Polish notes
 
