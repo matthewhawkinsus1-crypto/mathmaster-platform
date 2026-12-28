@@ -78,3 +78,12 @@ once whole and once with the second write refused (M1 to M7). It is not in
   stands beside (a shared lesson included).
 - A step that fails for a reason other than a refusal (the connection drops)
   is reported the same way, with the error's own words after it.
+
+## The words after a save that stopped part-way (owner's yes to Q371, 24 December)
+
+Two things the first words left unsaid, raised by the audit that read this change.
+
+- A class the teacher took off can still be on the lesson when the save stops: the lesson's first class is held in first place until the last step. The message listed it among the classes that have the lesson and said nothing more, so the removal read as done. It now says so by name: "Period 1 is still on it. Open Dates & Classes and take it off again."
+- Adding the left-off classes again in Dates & Classes makes a second lesson for them. The message now says so before the teacher finds two: "MathMaster will make a separate copy of this lesson for them." (for one class, "for it").
+
+Words only. What is saved, in what order, and what is refused are unchanged. Making "add again" finish the same lesson, so that there is one lesson and not two, is a separate change with its own design and is not here.

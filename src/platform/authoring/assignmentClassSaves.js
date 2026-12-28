@@ -59,6 +59,8 @@ export const periodsOfClassIds = (classIds, classes) => [...new Set((Array.isArr
  * Run the steps after the first. `write(classIds)` saves one step. Stops at
  * the first step that is refused, and says what was saved and what was not:
  *   { savedClassIds, notSavedClassIds, error }   (error null when every step was saved)
+ * A save that stopped also says which classes the teacher took off are still on
+ * the lesson (`stillOnClassIds`): the first class is held until the last step.
  */
 export const saveLaterClassSteps = async ({ steps, write }) => {
   let savedClassIds = steps[0] || [];
@@ -69,7 +71,12 @@ export const saveLaterClassSteps = async ({ steps, write }) => {
       await write(step);
     } catch (error) {
       const whole = steps.at(-1);
-      return { savedClassIds, notSavedClassIds: whole.filter((id) => !savedClassIds.includes(id)), error };
+      return {
+        savedClassIds,
+        notSavedClassIds: whole.filter((id) => !savedClassIds.includes(id)),
+        stillOnClassIds: savedClassIds.filter((id) => !whole.includes(id)),
+        error,
+      };
     }
     savedClassIds = step;
   }
@@ -77,12 +84,19 @@ export const saveLaterClassSteps = async ({ steps, write }) => {
 };
 
 /** Words for the teacher when some classes were not saved. */
-export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, classes, error }) => {
+export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, stillOnClassIds, classes, error }) => {
   const nameOf = (classId) => {
     const entry = (Array.isArray(classes) ? classes : []).find((item) => item?.classId === classId);
     return entry?.name || entry?.period || classId;
   };
   // Both lists by name: the classes that have it can already open it.
   const has = savedClassIds.length ? `These classes have it now: ${savedClassIds.map(nameOf).join(', ')}.` : 'No class has it yet.';
-  return `${has} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${notSavedClassIds.length === 1 ? 'that class' : 'those classes'} again.${error?.message ? `\n(${error.message})` : ''}`;
+  // A class the teacher took off that is still on the lesson: said, or the removal reads as done.
+  const stillOn = (Array.isArray(stillOnClassIds) ? stillOnClassIds : []).map(nameOf);
+  const still = !stillOn.length ? ''
+    : stillOn.length === 1 ? ` ${stillOn[0]} is still on it. Open Dates & Classes and take it off again.`
+      : ` ${stillOn.slice(0, -1).join(', ')} and ${stillOn.at(-1)} are still on it. Open Dates & Classes and take them off again.`;
+  const one = notSavedClassIds.length === 1;
+  // Adding them again there makes a second lesson for them; the teacher is told before they find two.
+  return `${has}${still} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${one ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${one ? 'it' : 'them'}.${error?.message ? `\n(${error.message})` : ''}`;
 };

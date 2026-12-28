@@ -132,7 +132,11 @@ const WHOLE = [FIRST, ...ADDED];
 const SWAP_STEP_ONE = [FIRST, ...ADDED.slice(0, 5)];
 const partWordsOf = (stepOne, whole) => {
   const notSaved = whole.filter((classId) => !stepOne.includes(classId));
-  return `These classes have it now: ${stepOne.map(nameOf).join(', ')}. These do NOT have it: ${notSaved.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add those classes again.`;
+  // A class taken off that the stopped save left on is said by name (the held first class).
+  const stillOn = stepOne.filter((classId) => !whole.includes(classId));
+  const still = stillOn.length === 1 ? ` ${nameOf(stillOn[0])} is still on it. Open Dates & Classes and take it off again.` : '';
+  if (stillOn.length > 1) throw new Error('this journey has one held class at most');
+  return `These classes have it now: ${stepOne.map(nameOf).join(', ')}.${still} These do NOT have it: ${notSaved.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${notSaved.length === 1 ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${notSaved.length === 1 ? 'it' : 'them'}.`;
 };
 
 const check = async (journey, page, key, { refused, before, whole = WHOLE, stepOne = whole.slice(0, 6), posted = true }) => {
@@ -235,7 +239,7 @@ for (const refused of [false, true]) {
       expect(journey, same(later.filter((list) => list.length === 7), refused ? [] : [picked]), `the saves after the lesson was made were ${JSON.stringify(later)}`);
       expect(journey, sent.length >= 1 && sent.every((courseIds) => same(sorted(courseIds), sorted(expected.map(courseOf)))), `the Classroom post was sent ${JSON.stringify(sent)}`);
       const text = await said(page);
-      const words = `These classes have it now: ${picked.slice(0, 6).map(nameOf).join(', ')}. These do NOT have it: ${nameOf(picked[6])}. Open Dates & Classes on this assignment and add that class again.`;
+      const words = `These classes have it now: ${picked.slice(0, 6).map(nameOf).join(', ')}. These do NOT have it: ${nameOf(picked[6])}. Open Dates & Classes on this assignment and add that class again. MathMaster will make a separate copy of this lesson for it.`;
       expect(journey, text.includes('Published, but not for every class') === refused && text.includes(words) === refused, refused ? `the teacher is not told which classes have it (${text.slice(-400)})` : 'a whole save says a class was left off');
     }
     await shot(page, journey.toLowerCase());

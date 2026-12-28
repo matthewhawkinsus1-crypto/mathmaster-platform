@@ -110,7 +110,7 @@ test('a refused step stops the rest, and what was saved and what was not is said
   const tried = [];
   const part = await saveLaterClassSteps({ steps, write: async (classIds) => { tried.push(classIds.length); if (classIds.length > 11) throw refused; } });
   assert.deepEqual(tried, [11, 16], 'nothing is tried after a refusal');
-  assert.deepEqual(part, { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), error: refused });
+  assert.deepEqual(part, { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), stillOnClassIds: [], error: refused });
   const first = await saveLaterClassSteps({ steps, write: async () => { throw refused; } });
   assert.deepEqual(first.savedClassIds, ids(6));
   assert.deepEqual(first.notSavedClassIds, ids(17).slice(6));
@@ -118,9 +118,49 @@ test('a refused step stops the rest, and what was saved and what was not is said
   assert.deepEqual(await saveLaterClassSteps({ steps: [ids(3)], write: async () => { throw new Error('never'); } }), { savedClassIds: ids(3), notSavedClassIds: [], error: null });
   const classes = [{ classId: 'c1', name: 'Algebra I, 1st', period: 'P1' }, { classId: 'c7', name: 'Algebra I, 7th', period: 'P7' }, { classId: 'c8', period: 'P8' }];
   const words = classesNotSavedMessage({ savedClassIds: ['c1', 'c2'], notSavedClassIds: ['c7', 'c8', 'c9'], classes, error: refused });
-  assert.equal(words, 'These classes have it now: Algebra I, 1st, c2. These do NOT have it: Algebra I, 7th, P8, c9. Open Dates & Classes on this assignment and add those classes again.\n(Missing or insufficient permissions.)');
-  assert.equal(classesNotSavedMessage({ savedClassIds: ['c1'], notSavedClassIds: ['c7'], classes, error: null }), 'These classes have it now: Algebra I, 1st. These do NOT have it: Algebra I, 7th. Open Dates & Classes on this assignment and add that class again.');
-  assert.equal(classesNotSavedMessage({ savedClassIds: [], notSavedClassIds: ['c7'], classes: null, error: null }), 'No class has it yet. These do NOT have it: c7. Open Dates & Classes on this assignment and add that class again.');
+  assert.equal(words, 'These classes have it now: Algebra I, 1st, c2. These do NOT have it: Algebra I, 7th, P8, c9. Open Dates & Classes on this assignment and add those classes again. MathMaster will make a separate copy of this lesson for them.\n(Missing or insufficient permissions.)');
+  assert.equal(classesNotSavedMessage({ savedClassIds: ['c1'], notSavedClassIds: ['c7'], classes, error: null }), 'These classes have it now: Algebra I, 1st. These do NOT have it: Algebra I, 7th. Open Dates & Classes on this assignment and add that class again. MathMaster will make a separate copy of this lesson for it.');
+  assert.equal(classesNotSavedMessage({ savedClassIds: [], notSavedClassIds: ['c7'], classes: null, error: null }), 'No class has it yet. These do NOT have it: c7. Open Dates & Classes on this assignment and add that class again. MathMaster will make a separate copy of this lesson for it.');
+});
+
+test('a class taken off that is still on the lesson when the save stops is said, by name', async () => {
+  const mine = ids(13).map((id) => `m${id}`);
+  // The first class taken off and thirteen added: it is held in first place until the last step.
+  const steps = classSaveSteps({ storedClassIds: ['t0', 'b'], nextClassIds: ['b', ...mine] });
+  assert.ok(steps.length > 2 && steps.slice(0, -1).every((step) => step[0] === 't0') && !steps.at(-1).includes('t0'));
+  const refused = new Error('Missing or insufficient permissions.');
+  const stopped = await saveLaterClassSteps({ steps, write: async () => { throw refused; } });
+  assert.deepEqual(stopped.stillOnClassIds, ['t0'], 'the class taken off is still on what was saved');
+  assert.ok(stopped.savedClassIds.includes('t0') && !stopped.notSavedClassIds.includes('t0'));
+  // Stopped at the last step only: still on it.
+  const late = await saveLaterClassSteps({ steps, write: async (classIds) => { if (!classIds.includes('t0')) throw refused; } });
+  assert.deepEqual(late.stillOnClassIds, ['t0']);
+  // Every step saved: nothing is still on it, and the outcome is as it was.
+  assert.deepEqual(await saveLaterClassSteps({ steps, write: async () => {} }), { savedClassIds: steps.at(-1), notSavedClassIds: [], error: null });
+  // What counts is what was last saved, not what the first step held.
+  const handMade = await saveLaterClassSteps({ steps: [['x', 'a'], ['a', 'b'], ['a', 'b', 'c']], write: async (classIds) => { if (classIds.length > 2) throw refused; } });
+  assert.deepEqual(handMade, { savedClassIds: ['a', 'b'], notSavedClassIds: ['c'], stillOnClassIds: [], error: refused });
+  // Nothing taken off: nothing to say.
+  const added = await saveLaterClassSteps({ steps: classSaveSteps({ storedClassIds: ['b'], nextClassIds: ['b', ...mine] }), write: async () => { throw refused; } });
+  assert.deepEqual(added.stillOnClassIds, []);
+
+  const classes = [{ classId: 't0', name: 'Period 1' }, { classId: 't4', name: 'Period 4' }, { classId: 't5', period: 'P5' }, { classId: 'c2', name: 'Period 2' }, { classId: 'c7', name: 'Period 7' }, { classId: 'c8', name: 'Period 8' }];
+  assert.equal(
+    classesNotSavedMessage({ savedClassIds: ['t0', 'c2'], stillOnClassIds: ['t0'], notSavedClassIds: ['c7', 'c8'], classes, error: null }),
+    'These classes have it now: Period 1, Period 2. Period 1 is still on it. Open Dates & Classes and take it off again. These do NOT have it: Period 7, Period 8. Open Dates & Classes on this assignment and add those classes again. MathMaster will make a separate copy of this lesson for them.',
+  );
+  assert.equal(
+    classesNotSavedMessage({ savedClassIds: ['t0', 't4', 'c2'], stillOnClassIds: ['t0', 't4'], notSavedClassIds: ['c7'], classes, error: null }),
+    'These classes have it now: Period 1, Period 4, Period 2. Period 1 and Period 4 are still on it. Open Dates & Classes and take them off again. These do NOT have it: Period 7. Open Dates & Classes on this assignment and add that class again. MathMaster will make a separate copy of this lesson for it.',
+  );
+  assert.match(
+    classesNotSavedMessage({ savedClassIds: ['t0', 't4', 't5'], stillOnClassIds: ['t0', 't4', 't5'], notSavedClassIds: ['c7'], classes, error: refused }),
+    /now: Period 1, Period 4, P5\. Period 1, Period 4 and P5 are still on it\. Open Dates & Classes and take them off again\. These do NOT/,
+  );
+  // None still on it, or the list not given: the sentence is not there at all.
+  for (const stillOnClassIds of [[], undefined, null]) {
+    assert.doesNotMatch(classesNotSavedMessage({ savedClassIds: ['c2'], stillOnClassIds, notSavedClassIds: ['c7'], classes, error: null }), /still on it|take (it|them) off/);
+  }
 });
 
 test('the periods of a step are its own classes\', each once, never an archived class\'s', () => {
