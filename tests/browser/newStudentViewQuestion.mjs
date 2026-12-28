@@ -488,7 +488,11 @@ const frame = () => [
       check(box && box.y >= 0 && box.y + box.height <= device.viewport.height && box.height >= 44, `frame: on ${name}, Log Out is on the screen and 44px tall`, JSON.stringify(box));
       await button.focus();
       await page.keyboard.press('Enter');
-      await page.waitForFunction(() => !document.querySelector('.math-tool-workspace'), null, { timeout: 10_000 }).catch(() => {});
+      // Logged out is: the question gone, full screen ended and the question's layout off the page. The browser
+      // ends full screen a moment after the question is gone (22 to 23 ms where it was measured, 28 December 2026):
+      // read as soon as the question went, a laptop in full screen was still in it, 10 runs of 10. So all three
+      // are waited for, ten seconds at most, and then all three are read and held, as before.
+      await page.waitForFunction(() => !document.querySelector('.math-tool-workspace') && !document.fullscreenElement && !document.documentElement.dataset.questionLayout, null, { timeout: 10_000 }).catch(() => {});
       const after = await page.evaluate(() => ({ question: Boolean(document.querySelector('.math-tool-workspace')), full: Boolean(document.fullscreenElement), layout: document.documentElement.dataset.questionLayout || '' }));
       check(!after.question && !after.full && after.layout === '' && errors.length === 0, `frame: on ${name}, it logs out and leaves nothing of the question behind`, JSON.stringify([after, errors]));
       await close();
