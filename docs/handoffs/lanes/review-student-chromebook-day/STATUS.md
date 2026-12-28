@@ -1,11 +1,11 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-28 22:42 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-28 22:46 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 ## On main `37c44e455586` (tree `d2ba6e58b6b9`), 28 December 2026
 
-Row 47, words cut again, `slice-patches/on-37c44e45/`, sha256 `f4f4d0c823c2`, end tree **`d765bdf01837`**. No running app code differs from the cut below. With audit two; until its word, the cut below stays the READY one.
+Row 47, words cut again, `slice-patches/on-37c44e45/`, sha256 `f4f4d0c823c2`, end tree **`d765bdf01837`**. No running app code differs from the cut below. Audit two: **CONFIRMED, TAKE**. This is the READY cut; it replaces the one below.
 
 | Check of the new cut | Result |
 |---|---|
