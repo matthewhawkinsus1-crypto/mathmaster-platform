@@ -35,8 +35,9 @@ Ledger 0 on both, in one step from main, measured on commits. Near platform and 
 | Planted: closing changes a number | not run | 3 red of 3 |
 | Planted: closing loses the step | not run | 3 red of 3 |
 | Planted: the step is never made | not run | 3 red of 3 |
+| Planted: the step is made once, and never again after Undo | **0 red of 3: main misses it** | 3 red of 3 |
 
-- **What ran:** near tests 3,709 pass, 0 fail; lint and ledger 0. **Not finished at this writing:** the whole `work-view-matrix` job with the patch, and one more planted fault. **Owner:** Q288.
+- **What ran:** near tests 3,709 pass, 0 fail; lint and ledger 0. The whole `work-view-matrix` job with the patch: green once, 568 s, every scene at every size. **Not run:** the whole unit suite, which is owed before READY. **Owner:** Q288.
 
 ### `newStudentViewSecureTest.mjs`, five runs on bare main and five with the six, 28 December, 02:21 to 02:55
 
