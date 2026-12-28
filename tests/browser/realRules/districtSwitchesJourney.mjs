@@ -135,6 +135,10 @@ const PEOPLE = {
     await page.waitForTimeout(3000); // what is typed is kept on the server
     await page.getByRole('button', { name: /^Submit/ }).first().click({ timeout: 20_000 });
     await page.waitForTimeout(4000);
+    // What was typed is in the stored draft, whatever became of the save that first made it (tests/support/realRulesPageRefusals.mjs).
+    const draft = (await school.db.doc(`studentWorkspaceDrafts/${STUDENT}__${LESSON}`).get()).data();
+    const typed = (draft?.entries || []).map(({ valueJson }) => String(valueJson));
+    say(typed.some((value) => value.replace(/\\/g, '').includes('frac34')) && draft[DISTRICT_FIELD] === CURRENT_DISTRICT_ID, 'what the student typed is in the stored draft, with the district', JSON.stringify(typed).slice(0, 300));
   },
   asker: async (page, say) => {
     await signInStudent(page, { studentId: ASKER });
