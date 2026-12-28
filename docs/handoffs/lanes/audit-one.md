@@ -2,6 +2,10 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-28 02:00 UTC: the settings guard, cut again on main e621c17f0d0d: the TAKE stands, on the owner's yes
+
+SETTINGS-NOT-SAVED-OVER.patch, sha256 1215e034a5bf0fbbe326d252572e7ec5f9e80768d26db66ca138536303313f3d, claude/lane-empty-loading-error-states at ab6ac2c716, in place of 4cebbb979b4f. Tree 965747edf1a8 on main, a3c75cd59c7d on the fourth set's end tree d7fe73f8391b. Rebuilt by me, ledger 0 on both. One ledger file differs and no line of code, test or note. Its journey 4 of 4, 179 of 179 nearest tests, 17 of 17 plain checks. The settings guard: detail with the owner.
+
 ## 2026-12-28 01:47 UTC: Recovery O80, new cut on main e621c17f0d0d: the TAKE stands
 
 claude/lane-recovery-turn-in-build at 0ee612697dbb, slice-patches/on-main-e621c17f0/O80-recovery-unsaved-answer.patch, sha256 b835aa88756ab55ef7d7ab55fe18ab2d36e8ab9a5a9375397f7a7a77c40ec7d6, in place of 68f3bab9b949. Tree 51194ff7de6d on main, b12b8277eb22 on the fourth set's end tree d7fe73f8391b. Rebuilt by me, ledger 0.
