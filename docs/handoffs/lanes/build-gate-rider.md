@@ -10,7 +10,7 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The page is corrected.
 
-**28 December, 01:27 UTC. Re-based once on main `e621c17f0d0d` (#1024) and the fourth set as joined there (`f80367512598`): `slice-patches/ON-MAIN-e621c17f.md`.** Four files unchanged; the co-teacher patch has a new file, `e84d15021070`, only the places of its ledger records moved. End tree `bf4d6d8274aa`; 4,395 of 4,395 own and near tests. The lanes lead, 01:08 UTC: no browser job and no whole suite until it names the row.
+**28 December, 01:27 UTC. Re-based once on main `e621c17f0d0d` (#1024) and the fourth set as joined there (now `d7fe73f8391b`; `f80367512598` is void, one test file differs): `slice-patches/ON-MAIN-e621c17f.md`.** Four files unchanged; the co-teacher patch has a new file, `e84d15021070`, only the places of its ledger records moved. End tree `e56e8095ea02`; 4,395 of 4,395 own and near tests. The lanes lead, 01:08 UTC: no browser job and no whole suite until it names the row.
 
 **26 December, 23:12 UTC. Re-based once, on the fourth set as joined on the new main (`88e52fb3442d`): `slice-patches/ON-MAIN-7205e19b.md`.** All five files unchanged; end tree `e9ff76d9afeb`; 4,345 of 4,345 own and near tests. The trees there count; those on other pages are of older mains.
 
