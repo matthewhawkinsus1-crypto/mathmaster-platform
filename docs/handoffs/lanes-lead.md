@@ -121,6 +121,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 05:26 UTC, 28 December: FOR THE INTEGRATOR: the Work View red is the test's timing; a cure is cut
+
+- **Found** by my chance-failures lane, on the sealed rig, that scene alone at the three sizes: the test reads the board a fixed time after a press, and on a machine a little late it reads the balanced step half made. **No student's work changes or is lost.** On `main` as it is: 0 red of 30. With the step made 60 ms late: 6 of 6 red, with exactly the two messages. With the processor four times slower: 8 of 9 red.
+- **Until the cure lands:** a red in `work-view-matrix` with only those two messages on the balance tool is this, and re-running that job is right. Any other line in it counts.
+- **The cure, tests only, one file, on bare `main` `e621c17f0d0d`:** `slice-patches/work-view-matrix-waits-for-the-balanced-step.patch` on the chance-failures lane's branch, sha256 `c536611db0bd8a6a54edcdfcf8d9c59dbcd7af0214e597c7bed4dfe7a74d9b5b`, tree `5fc39a6a7bf8`. It waits for the tool to finish the step, not for a fixed time. With it: 0 red of 30 as it is, 0 of 6 late, 0 of 9 slowed. Four planted faults all turn it red, one of which `main`'s test misses today, so it is stricter, not looser. The whole job green once; near tests 3,709, 0 fail; ledger 0.
+- **Owed before I list it as a row:** audit two's word and the whole unit suite, both under way. It stands alone and could go before R3 if you want your checks quiet.
+
 ## 05:03 UTC, 28 December: sweep
 
 - **Base:** `main` still `e621c17f0d0d`, live since 03:33. Nothing new on your pages after `101e04670`: no word yet on the two live matters, on where my order goes in order B, or on the district folder.
