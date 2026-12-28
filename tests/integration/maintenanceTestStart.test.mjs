@@ -31,7 +31,7 @@ let restore = null;
 const closingIn = (minutes) => {
   restore?.();
   const closes = Date.now() + minutes * MINUTE;
-  const flag = { closed: true, kind: 'release', setAt: at(closes - 120 * MINUTE), noticeFrom: at(closes - 60 * MINUTE), closesAt: at(closes), reopensAt: at(closes + 60 * MINUTE) };
+  const flag = { closed: true, kind: 'release', setAt: at(closes - 120 * MINUTE), noticeFrom: at(closes - 60 * MINUTE), closesAt: at(closes), reopensAt: at(closes + 60 * MINUTE), confirmedAt: at(closes - 5 * MINUTE) };
   restore = standInMaintenanceForTest({ read: async (where) => (where === 'platformFlags/maintenance' ? flag : null) });
 };
 const statusOf = async (id) => (await db.collection('examSessions').doc(id).get()).data().status;

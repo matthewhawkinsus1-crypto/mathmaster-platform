@@ -27,7 +27,7 @@ const HOUR = 60 * MIN;
 const CLOSES = Date.parse('2027-01-12T04:30:00Z'); // 10:30 PM in Texas
 const at = (ms) => ({ toMillis: () => ms });
 const closing = (changes = {}) => ({
-  closed: true, kind: 'release', setAt: at(CLOSES - 25 * HOUR), noticeFrom: at(CLOSES - 24 * HOUR), closesAt: at(CLOSES), reopensAt: at(CLOSES + 2 * HOUR), ...changes,
+  closed: true, kind: 'release', setAt: at(CLOSES - 25 * HOUR), noticeFrom: at(CLOSES - 24 * HOUR), closesAt: at(CLOSES), reopensAt: at(CLOSES + 2 * HOUR), confirmedAt: at(CLOSES - 5 * MIN), ...changes,
 });
 const phaseAt = (data, ms) => maintenanceStateOf(data, ms).phase;
 
@@ -97,6 +97,12 @@ test('anything missing, mistyped or too long leaves MathMaster open', () => {
   for (const [what, data] of Object.entries(wrong)) {
     assert.equal(phaseAt(data, during), PHASE.OPEN, what);
     assert.notDeepEqual(maintenanceFlagProblems(data), [], what);
+  }
+  for (const [what, confirmedAt] of Object.entries({
+    'nobody looked again': undefined, 'the last look as a text': '2027-01-12T04:25:00Z', 'a last look too early': at(CLOSES - LAST_CALL_MS - 1), 'a last look after closing': at(CLOSES + 1),
+  })) {
+    assert.equal(phaseAt(closing({ confirmedAt }), during), PHASE.OPEN, what);
+    assert.equal(phaseAt(closing({ confirmedAt }), CLOSES - MIN), PHASE.LAST_CALL, `${what}: the notice still shows before`);
   }
   assert.equal(phaseAt(closing(), Number.NaN), PHASE.OPEN, 'no clock');
   assert.equal(phaseAt(closing({ reopensAt: at(CLOSES + LONGEST_CLOSING_MS.release) }), during), PHASE.CLOSED, 'the limit itself is allowed');

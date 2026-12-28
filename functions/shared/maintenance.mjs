@@ -15,11 +15,14 @@
  *   closesAt    when MathMaster closes
  *   reopensAt   the time people are told
  *   setAt       when this closing was set
+ *   confirmedAt when the tool looked for the last time, in the last 15 minutes before closing, and found nobody in a Test
  *
  * It fails open. Closed only when every one of these holds: `closed` is really
  * true, the kind is known, all four times are database times (never a text or
  * a number), and they are in order and within the limit. So a mistyped record,
- * a missing one, or a date a year away leaves MathMaster open.
+ * a missing one, or a date a year away leaves MathMaster open. So does a closing
+ * nobody looked at again just before it: without confirmedAt the notice goes up,
+ * the time passes, and nothing closes.
  *
  *   release   reopens by itself at reopensAt, at most 4 hours after closing.
  *   data      (a purge, a restore, a labelling) stays closed past reopensAt
@@ -70,6 +73,12 @@ export const maintenanceFlagProblems = (data) => {
   return problems;
 };
 
+/** Whether the last look was made in the last 15 minutes before closing: nothing timed can start after it. */
+export const isConfirmed = (data) => {
+  const [confirmed, closes] = [databaseTimeMs(data?.confirmedAt), databaseTimeMs(data?.closesAt)];
+  return confirmed !== null && closes !== null && confirmed >= closes - LAST_CALL_MS && confirmed <= closes;
+};
+
 /** Where MathMaster stands at `nowMs`, by the server's clock. */
 export const maintenanceStateOf = (data, nowMs) => {
   const now = Number(nowMs);
@@ -78,6 +87,7 @@ export const maintenanceStateOf = (data, nowMs) => {
   const reopensAtMs = databaseTimeMs(data.reopensAt);
   const opensByItselfAtMs = data.kind === MAINTENANCE_KINDS.DATA ? closesAtMs + LONGEST_CLOSING_MS.data : reopensAtMs;
   if (now >= opensByItselfAtMs || now < databaseTimeMs(data.noticeFrom)) return OPEN;
+  if (now >= closesAtMs && !isConfirmed(data)) return OPEN;
   const phase = now >= closesAtMs ? PHASE.CLOSED : now >= closesAtMs - LAST_CALL_MS ? PHASE.LAST_CALL : PHASE.ANNOUNCED;
   return { phase, closesAtMs, reopensAtMs, opensByItselfAtMs, kind: data.kind, overdue: now >= reopensAtMs };
 };
