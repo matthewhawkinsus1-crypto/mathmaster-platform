@@ -142,6 +142,8 @@ test('the class count matches the count the teacher\'s settings give on every sc
 const fakeDb = (documents) => ({
   collection: (name) => ({
     doc: (id) => ({
+      // A district's own copy of a settings document is two levels down.
+      collection: (sub) => fakeDb(Object.fromEntries(Object.entries(documents).filter(([key]) => key.startsWith(`${name}/${id}/`)).map(([key, data]) => [key.slice(`${name}/${id}/`.length), data]))).collection(sub),
       get: async () => {
         const data = documents[`${name}/${id}`];
         return { exists: data !== undefined, data: () => data };

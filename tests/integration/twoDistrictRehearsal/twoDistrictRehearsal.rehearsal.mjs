@@ -26,8 +26,9 @@
 // process, and the tools' emulator-only environment variables, which they
 // refuse anywhere but the emulators with a demo- project. "Today" is every
 // switch off: release R1 ships stampNewWrites and dualWriteDistrictSettings
-// on, and release R2 issueDistrictClaim and requestDistrictFromAccount, so
-// this process stands all four in as off until a step turns one on, and the
+// on, release R2 issueDistrictClaim and requestDistrictFromAccount, and the
+// second settings release readDistrictSettings, so
+// this process stands all five in as off until a step turns one on, and the
 // backfill and its undo are told stamping is off where a step says so.
 //
 //   npm run test:two-district-rehearsal:emulator
@@ -237,9 +238,9 @@ const browserRead = async (firestore, docPath) => {
 /**
  * The switches in force in this process, through the only door that exists for that: the test hook. Each set is
  * laid over today's switches, every one off (null: today's), not over the checkout's: releases R1 and R2 ship
- * four on.
+ * four on, and the second settings release readDistrictSettings.
  */
-const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
+const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, readDistrictSettings: false });
 let restoreSwitches = () => {};
 const switches = (set) => { restoreSwitches(); restoreSwitches = standInDistrictTenancyForTest({ ...TODAY_SWITCHES, ...set }); };
 

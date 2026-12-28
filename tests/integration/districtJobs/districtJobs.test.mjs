@@ -49,6 +49,7 @@ import {
   DISTRICT_FIELD, DISTRICT_TENANCY, jobWalksReadiness, placeIsStamped, standInDistrictProfilesForTest, standInDistrictTenancyForTest,
 } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
+import { DISTRICT_SETTINGS_PLACES, sharedSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
@@ -370,13 +371,14 @@ const worldFor = async (nowMs, { oneDistrict = false } = {}) => {
 // and each job's one-district pass as shipped, are at the end of this file.
 const R1_OFF = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
 // R2's two switches off, R1's on: the switches as R1 shipped them.
-const AS_R1_SHIPPED = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+const AS_R1_SHIPPED = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, readDistrictSettings: false });
+const AS_R2_SHIPPED = Object.freeze({ readDistrictSettings: false });
 // Every measured run lists the districts from their records (the lister's switch); BEFORE_R1 is every switch off.
 const BEFORE_R1 = R1_OFF;
 const SWITCHES_OFF = { ...R1_OFF, knownDistrictsFromRecords: true };
 const TWO_DISTRICTS = { ...SWITCHES_OFF, requestDistrictFromAccount: true, stampNewWrites: true };
 // Every switch as shipped (R1: stampNewWrites and dualWriteDistrictSettings on; R2: issueDistrictClaim and
-// requestDistrictFromAccount on).
+// requestDistrictFromAccount on; the second settings release: readDistrictSettings on).
 const AS_SHIPPED = null;
 // The lead's decision of 2026-12-11 (docs/plans/2026-12-11-jobs-walk-their-own-district.md): under
 // scopeJobWalks each walk takes only its own district's records. The key is the rehearsal lane's to add;
@@ -970,12 +972,24 @@ const onlyA = (run) => ({
   writes: run.passes.flatMap((pass) => pass.changed.map((entry) => `${entry.how} ${named(entry.where)}`)).sort(),
 });
 
-const oneDistrictAsShipped = async (switches) => {
+// The second settings release: every shared settings document of this world has the current district's own copy,
+// equal to it, as the copy tool leaves them. Reading either is one read of a settings document.
+const copySettings = async () => {
+  for (const [name, place] of Object.entries(DISTRICT_SETTINGS_PLACES)) {
+    // eslint-disable-next-line no-await-in-loop
+    const shared = await db.doc(sharedSettingsPath(name).join('/')).get();
+    // eslint-disable-next-line no-await-in-loop
+    if (shared.exists) await db.doc(`districts/${A}/${place}/${name}`).set(shared.data());
+  }
+};
+const settingsReadAlike = ({ queries, writes }) => ({ writes, queries: queries.map((query) => query.replace(/^getAll (settings|disciplineStatus|districts) x1$/, 'a settings document')).sort() });
+
+const oneDistrictAsShipped = async (switches, { prepare = null, alike = (run) => run } = {}) => {
   // The records a pass created carrying A as shipped and no district with every switch off: the stamp at work.
   const stampedOnlyAsShipped = [];
   for (const name of Object.keys(JOBS)) {
     // eslint-disable-next-line no-await-in-loop
-    const shipped = await runJob(name, { switches, oneDistrict: true });
+    const shipped = await runJob(name, { switches, oneDistrict: true, prepare });
     // eslint-disable-next-line no-await-in-loop
     const off = await runJob(name, { switches: BEFORE_R1, oneDistrict: true });
     assert.equal(shipped.outcome, 'done', `${name}: done`);
@@ -985,7 +999,7 @@ const oneDistrictAsShipped = async (switches) => {
     const unstampedWrites = pass.changed.filter((entry) => entry.how !== 'deleted' && placeIsStamped(entry.where) && entry.stampedAfter !== A);
     assert.deepEqual(unstampedWrites.filter((entry) => entry.how === 'created').map((entry) => entry.where), [], `${name}: what it creates carries the current district`);
     assert.deepEqual(pass.changed.filter((entry) => entry.stampedAfter !== null && entry.stampedAfter !== A).map((entry) => entry.where), [], `${name}: nothing is left carrying another district`);
-    assert.deepEqual(onlyA(shipped), onlyA(off), `${name}: the same queries and the same records changed as with every switch off`);
+    assert.deepEqual(alike(onlyA(shipped)), alike(onlyA(off)), `${name}: the same queries and the same records changed as with every switch off`);
     const offCreated = new Map(off.passes[0].changed.filter((entry) => entry.how === 'created').map((entry) => [entry.where, entry.stampedAfter]));
     pass.changed.filter((entry) => entry.how === 'created' && entry.stampedAfter === A && offCreated.get(entry.where) === null)
       .forEach((entry) => stampedOnlyAsShipped.push(`${name}: ${named(entry.where)}`));
@@ -997,7 +1011,12 @@ test('as R1 shipped it (R2\'s switches stood in as off), one active district: ev
   await oneDistrictAsShipped(AS_R1_SHIPPED);
 });
 
-test('as shipped (R2), one active district: the same; every job\'s one pass does its work, stamps what it writes as the current district\'s, and changes what it changes with every switch off', async () => {
+test('as R2 shipped it, one active district: the same; every job\'s one pass does its work, stamps what it writes as the current district\'s, and changes what it changes with every switch off', async () => {
   assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.scopeJobWalks], [true, true, true, false], 'as shipped: stamping and R2 on, scopeJobWalks off');
-  await oneDistrictAsShipped(AS_SHIPPED);
+  await oneDistrictAsShipped(AS_R2_SHIPPED);
+});
+
+test('as shipped (the second settings release), one active district: the same; each settings document a job reads is the district\'s own copy, one read as before', async () => {
+  assert.deepEqual([DISTRICT_TENANCY.readDistrictSettings, DISTRICT_TENANCY.dualWriteDistrictSettings], [true, true]);
+  await oneDistrictAsShipped(AS_SHIPPED, { prepare: copySettings, alike: settingsReadAlike });
 });

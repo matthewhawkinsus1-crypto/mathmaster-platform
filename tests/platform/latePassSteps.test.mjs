@@ -23,6 +23,7 @@ import { buildTeamsNextSteps, realisticBoxes } from '../../src/platform/student/
 import { normalizeMyTeamsGrades } from '../../src/platform/student/myTeamsGrades.js';
 import { practicePassRedemptionId } from '../../functions/shared/classPointRewards.mjs';
 import { latePassUsesPossible } from '../../functions/shared/latePass.mjs';
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
@@ -184,6 +185,9 @@ const programPass = (id, extra = {}) => ({
 const GRADE = { classId: 'c1', assignedTeacherEmail: TEACHER, gradesByAssignment: {} };
 const world = (extra = {}) => ({
   'grades/s1': GRADE,
+  // The marking periods, saved both ways as every teacher's save is: the district's own copy is the one read.
+  'settings/gradingPeriods': {},
+  [`districts/${CURRENT_DISTRICT_ID}/settings/gradingPeriods`]: {},
   'classes/c1': { teacherOfRecord: TEACHER, status: 'active' },
   'assignments/a1': LESSON,
   'assignments/a2': { ...LESSON, title: 'Lesson 4.4' },

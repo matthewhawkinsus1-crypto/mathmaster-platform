@@ -168,7 +168,8 @@ const fakeDb = (collections) => {
   return {
     collection: (name) => ({
       ...query(name),
-      doc: (id) => ({ get: async () => (collections[name]?.[id] ? { exists: true, data: () => collections[name][id] } : { exists: false, data: () => undefined }) }),
+      // No district has a copy of its own here: the shared settings are read.
+      doc: (id) => ({ collection: (sub) => fakeDb(collections[`${name}/${id}`] || {}).collection(sub), get: async () => (collections[name]?.[id] ? { exists: true, data: () => collections[name][id] } : { exists: false, data: () => undefined }) }),
     }),
   };
 };

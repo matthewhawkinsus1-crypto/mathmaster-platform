@@ -125,7 +125,9 @@ So a second district's people would not see an error. They would see the built-i
 
 Held by `tests/platform/ownSettings.test.mjs`, `tests/rules/ownSettingsThroughRules.test.mjs` (the screens' own code through the real rules), `tests/platform/sharedSettingsStep3.test.mjs` and `tests/integration/districtSettingsRead/`.
 
-**Run in the real app once, by hand:** this branch merged with the R3 and R4 branch in a throwaway copy, its district journey with students, a teacher and the root administrator. In `saveBoth` and in `readOwn`, with the rules' switch absent and on: 74 of 74 checks each, nothing refused, and after the teacher's save the two bell schedules are equal. The journey cannot be kept here before the two branches meet, because no sign-in here carries a district.
+**In the real app:** `npm run test:district-switches-browser:emulator` runs the position the build ships, with the rules' switch off and on; `REAL_RULES_OWN_SETTINGS=saveBoth` runs the first release's. Students, a teacher and the root administrator: 74 of 74 checks in each, nothing refused, and after the teacher's save the two bell schedules are equal.
+
+**The server, second release against first** (`tests/platform/helpers/wrappedFunctionsProof.mjs`): 5,299 made-up requests and job runs give the same answer, database, log and outside calls, 1,329 of them over a database with the district's own copies. The other 15 are sign-ins naming a district the platform does not have: now refused, with nothing written. A document nobody has ever stored has no copy, and each read of it adds one line of information to the log (`sharedSettingsFallback`). That line is not an error.
 
 ### With a class's own choices saved by the server (`OWN_CLASS_CHOICES`, off)
 
@@ -150,9 +152,4 @@ When the first district has read its own copy everywhere for a release, the shar
 
 ## For the R3 and R4 branch
 
-`tests/browser/realRules/districtSwitchesJourney.mjs` there turns the switch on by writing `{ enforced: true }` alone, and reads the draft rules file, which the promotion removes. When the branches meet, whichever is second makes these changes:
-
-- `firestore.rules` for both of the journey's sets of rules, and `sharedSettingsDistrict` with the district's id beside `enforced: true`; without it its people see the built-in settings;
-- in `tests/browser/realRules/vite.config.mjs`, keep both branches' `define` lines: `...ownSettingsConstants(...)` first, then the two switches;
-- in `scripts/lib/districtReadiness.mjs`, `facts.switches.browser` holds every browser switch: theirs and `OWN_SETTINGS`;
-- `REAL_RULES_OWN_SETTINGS=saveBoth` or `readOwn` runs the journey in that position.
+Done: the branches have met, and the journey is in `tests/browser/realRules/districtSwitchesJourney.mjs`.
