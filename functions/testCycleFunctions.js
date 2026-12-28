@@ -1501,6 +1501,11 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
       const minutes = Math.max(1, Math.min(120, Math.round(Number(request.data?.minutes) || 5)));
       updated = { ...updated, addedTimeSeconds: Number(session.addedTimeSeconds || 0) + minutes * 60 };
     }
+    // Not in the last minutes before a closing: a clock that goes on again, or time that runs into it (lib/maintenance.js; off: nothing).
+    if (!secureExam.clockPausedSince(updated)) {
+      if (action === "unlock" && secureExam.clockPausedSince(session)) await refuseStartBeforeClosing("a paused Test");
+      if (action === "extendTime") await refuseStartBeforeClosing("the added time", { only: ({ closesAtMs }) => secureExam.deadlineFor(updated, now) + secureExam.AUTO_FINALIZE_GRACE_MS > closesAtMs });
+    }
     // A pause, a resume and added time all move the deadline the finalizer reads.
     if (action !== "forceSubmit") updated = { ...updated, autoFinalizeAt: secureExam.autoFinalizeAtFor(updated, now) };
     // Every open draft is graded exactly as a student's own submit grades it.

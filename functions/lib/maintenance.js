@@ -149,12 +149,17 @@ async function refuseWhileClosed(name, request) {
   throw refusal(closedSentence(state, now), state, now);
 }
 
-/** For a Test about to begin its clock: refused in the last minutes before closing. Off: returns at once. */
-async function refuseStartBeforeClosing(what) {
+/**
+ * For a Test whose clock is about to begin, or to go on after a pause: refused
+ * in the last minutes before closing. `only(state)`: whether it matters for
+ * this one, asked only in those minutes. Off: returns at once.
+ */
+async function refuseStartBeforeClosing(what, { only = null } = {}) {
   if (!holdIsOn()) return;
   const { PHASE, lastCallSentence } = await loadShared();
   const state = await maintenanceState();
-  if (state.phase === PHASE.LAST_CALL) throw refusal(lastCallSentence(what, state, clock()), state, clock());
+  if (state.phase !== PHASE.LAST_CALL || (only && !await only(state))) return;
+  throw refusal(lastCallSentence(what, state, clock()), state, clock());
 }
 
 /**

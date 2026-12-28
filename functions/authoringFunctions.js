@@ -15,6 +15,7 @@ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestor
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict } = require("./lib/districtRequest");
+const { refuseStartBeforeClosing } = require("./lib/maintenance");
 const { ASSIGNMENT_AI_SECRETS, readOpenAiApiKey, readPublicEnv } = require("./lib/config");
 const authLib = require("./lib/auth");
 const secureExam = require("./lib/secureExam");
@@ -2287,6 +2288,14 @@ async function holdCourseTestClocks(db, assignmentId) {
     })));
 }
 
+/** Whether opening this assignment starts a paused Test's clock again (holdCourseTestClocks, before anything is written). */
+async function openingRestartsATest(db, assignmentId, assignment) {
+  if (assignment.archived === true || assignment.unpublished === true) return false;
+  const snapshot = await db.collection("examSessions").where("courseTest.assignmentId", "==", String(assignmentId)).get();
+  return snapshot.docs.map((doc) => doc.data() || {}).some((session) => (session.status === "in_progress" || secureExam.LOCKED_STATES.has(session.status))
+    && secureExam.clockPausedSince(session) && !secureExam.clockPausedSince({ ...session, ...secureExam.withoutPauseHold(session, "assignment") }));
+}
+
 exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("manageAssignmentLifecycle", async (request) => {
   const db = getFirestore();
   const snapshot = await assignmentForTeacherCall(request, db);
@@ -2303,6 +2312,8 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerD
 
   if (action === "archive" || action === "unarchive") {
     const archived = action === "archive";
+    // Off, or not in the last minutes before a closing: nothing.
+    if (!archived) await refuseStartBeforeClosing("a paused Test", { only: () => openingRestartsATest(db, ref.id, { ...assignment, archived }) });
     await ref.update({
       archived,
       archivedAt: archived ? stamp : null,
@@ -2315,6 +2326,8 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerD
   }
   if (action === "unpublish" || action === "publish") {
     const unpublished = action === "unpublish";
+    // Off, or not in the last minutes before a closing: nothing.
+    if (!unpublished) await refuseStartBeforeClosing("a paused Test", { only: () => openingRestartsATest(db, ref.id, { ...assignment, unpublished }) });
     await ref.update({
       unpublished,
       unpublishedAt: unpublished ? stamp : null,

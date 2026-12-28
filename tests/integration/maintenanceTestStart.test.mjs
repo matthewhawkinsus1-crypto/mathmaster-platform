@@ -7,7 +7,9 @@
  * The real Cloud Functions against a real Firestore, with the flag's record
  * stood in: in the last 15 minutes a Test not begun is refused and stays not
  * begun; one already begun goes on; closed, neither is answered; open again,
- * the first one starts.
+ * the first one starts. Nor does a paused Test's clock start again then, by the
+ * proctor's unlock or by opening its assignment, nor a Test get time that runs
+ * into the closing.
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,4 +70,87 @@ test('in the last minutes a Test not begun does not begin, and one already begun
 
   closingIn(30);
   assert.equal((await start(0)).session.status, 'in_progress', 'earlier than the last 15 minutes nothing changes');
+});
+
+const proctor = (id, action, more = {}) => fns.proctorExamAction.run(teacherRequest({ examSessionId: id, action, ...more }));
+const sessionOf = async (id) => (await db.collection('examSessions').doc(id).get()).data();
+
+test('in the last minutes a paused Test is not resumed, and no time is added that runs into the closing', async () => {
+  closingIn(60);
+  const id = sessions[1];
+  await db.collection('examSessions').doc(id).update({ timeLimitSeconds: 300, startedAt: Date.now() });
+  await proctor(id, 'lock');
+  closingIn(12);
+  const refused = await refusal(proctor(id, 'unlock'));
+  assert.equal(refused?.code, 'unavailable');
+  assert.match(refused.message, /so a paused Test cannot start now/);
+  assert.deepEqual([(await sessionOf(id)).status, (await sessionOf(id)).teacherPause.holds], ['locked_proctor', ['proctor']]);
+  // Its clock is stopped: time for later may be given now.
+  assert.equal((await proctor(id, 'extendTime', { minutes: 1 })).success, true);
+
+  closingIn(60);
+  await proctor(id, 'unlock');
+  closingIn(14);
+  assert.equal((await proctor(id, 'extendTime', { minutes: 1 })).success, true, 'it still ends before the closing');
+  const late = await refusal(proctor(id, 'extendTime', { minutes: 6 }));
+  assert.equal(late?.code, 'unavailable');
+  // It would end a minute before the closing, but a Test may be handed in for two minutes after its time.
+  assert.match(late.message, /so the added time cannot start now/);
+  assert.equal((await sessionOf(id)).addedTimeSeconds, 120);
+  // Pausing, and unlocking one the student's own screen locked (its clock never stopped), go on.
+  await db.collection('examSessions').doc(id).update({ status: 'locked_integrity' });
+  assert.equal((await proctor(id, 'unlock')).session.status, 'in_progress');
+  assert.equal((await proctor(id, 'lock')).session.status, 'locked_proctor');
+  // Any time may be added while its clock is stopped; and one pause of two may be lifted, for the other still stops it.
+  assert.equal((await proctor(id, 'extendTime', { minutes: 60 })).success, true);
+  await db.collection('examSessions').doc(id).update({ 'teacherPause.holds': ['proctor', 'assignment'] });
+  assert.equal((await proctor(id, 'unlock')).success, true);
+  assert.deepEqual((await sessionOf(id)).teacherPause.holds, ['assignment']);
+});
+
+test('in the last minutes an assignment whose paused Test would go on is not opened again; any other is', async () => {
+  const [held, plain] = ['maintenance-test-assignment', 'maintenance-plain-assignment'].map((id) => db.collection('assignments').doc(id));
+  const district = { [DISTRICT_FIELD]: resolveDistrictProfile().id };
+  const manage = (ref, action) => fns.manageAssignmentLifecycle.run(teacherRequest({ assignmentId: ref.id, action }));
+  try {
+    closingIn(60);
+    for (const ref of [held, plain]) {
+      // eslint-disable-next-line no-await-in-loop
+      await ref.set({ ...district, title: ref.id, assignedClassIds: [CLASS_ID], teacherOfRecord: TEACHER_EMAIL, createdBy: TEACHER_EMAIL });
+    }
+    const id = sessions[0];
+    await db.collection('examSessions').doc(id).update({ courseTest: { assignmentId: held.id } });
+    for (const [close, open, field] of [['archive', 'unarchive', 'archived'], ['unpublish', 'publish', 'unpublished']]) {
+      closingIn(60);
+      // eslint-disable-next-line no-await-in-loop
+      await Promise.all([manage(held, close), manage(plain, close)]);
+      // eslint-disable-next-line no-await-in-loop
+      assert.deepEqual((await sessionOf(id)).teacherPause.holds, ['assignment']);
+      closingIn(10);
+      // eslint-disable-next-line no-await-in-loop
+      const refused = await refusal(manage(held, open));
+      assert.equal(refused?.code, 'unavailable', open);
+      assert.match(refused.message, /so a paused Test cannot start now/);
+      // eslint-disable-next-line no-await-in-loop
+      assert.deepEqual([(await held.get()).data()[field], (await sessionOf(id)).teacherPause.holds], [true, ['assignment']], 'nothing written');
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal((await manage(plain, open)).success, true, 'one with no Test under way opens as on any day');
+      closingIn(60);
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal((await manage(held, open)).success, true);
+      // eslint-disable-next-line no-await-in-loop
+      assert.deepEqual((await sessionOf(id)).teacherPause.holds, []);
+    }
+    // Archived and unpublished: taking away one of the two starts nothing.
+    await manage(held, 'archive');
+    await manage(held, 'unpublish');
+    closingIn(10);
+    assert.equal((await manage(held, 'unarchive')).success, true);
+    assert.deepEqual((await sessionOf(id)).teacherPause.holds, ['assignment']);
+    // A Test whose clock was never stopped is not started again by it.
+    await db.collection('examSessions').doc(id).update({ teacherPause: null });
+    assert.equal((await manage(held, 'publish')).success, true);
+  } finally {
+    await Promise.allSettled([held.delete(), plain.delete()]);
+  }
 });
