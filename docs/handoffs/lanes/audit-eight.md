@@ -295,6 +295,12 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Demo district patch 07, cut again with the sentence mended (`claude/lane-demo-district-rehearsal` at `2aebf9d34`): TAKE
+
+On the folder: `5ae0cee07e75`, tree `fb8d1ba5df23`. Alone on `54ecf00dcb`: `4d7583e2f5bc`, tree `88be67952b38`. These two replace the cuts below.
+
+Against the cuts I read, each differs in the one sentence and one test line, and nothing else. The sentence is now true. With its exception taken out the test goes red. Ledger 0 and lint 0 on both; the export, purge, completeness and new tests pass, 56 and 57, 0 fail. The rest of the verdict below stands; I did not run its other checks again.
+
 ### Demo district patch 07, a mistyped student ID no longer holds up the emptying (`claude/lane-demo-district-rehearsal` at `9017981e7`): TAKE WITH ONE CHANGE
 
 `07-a-mistyped-id-does-not-hold-up-the-emptying` (`61c878ec4485`), on `4e2e566c76` and 01 to 06 (`701c998225a1`), to tree `23de0072fd9f`. Checksum and trees match; ledger 0, lint 0; every hunk read. Operator scripts and one test; no file of the website or the server.
