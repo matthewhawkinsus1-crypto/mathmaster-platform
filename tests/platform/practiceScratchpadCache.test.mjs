@@ -285,17 +285,27 @@ test('both in-memory scratchpad maps are budgeted stores, read and written only 
     within('] = createScratchpadControls(', ');', 'App\'s call of createScratchpadControls'),
     within('export function createScratchpadControls(', ') {', 'createScratchpadControls\'s parameters'),
   ];
+  // The practice store is also handed, whole, to the hook that keeps it for its own student when
+  // somebody else signs in, and there only put beside that student's id
+  // (usePracticeKeptForReturn.js; what it does with it: sharedDeviceSignOut.test.mjs).
+  const keptForReturn = [
+    within('  usePracticeKeptForReturn(', ');', 'App\'s call of usePracticeKeptForReturn'),
+    within('export function usePracticeKeptForReturn(', ') {', 'usePracticeKeptForReturn\'s parameters'),
+    within('practiceRef.current = {', '}', 'the practice it holds'),
+  ];
+  const kept = (index) => keptForReturn.some(([start, end]) => index > start && index < end);
   const handedOver = (index) => handOvers.some(([start, end]) => index > start && index < end);
   const reads = [...surface.matchAll(/\b(practiceScratchpads|previewScratchpads)\b/g)];
   for (const store of ['practiceScratchpads', 'previewScratchpads']) {
     assert.ok(reads.filter((match) => match[1] === store && !handedOver(match.index)).length >= 3, `${store} is declared and read`);
     assert.equal(reads.filter((match) => match[1] === store && handedOver(match.index)).length, 2, `${store} is handed to createScratchpadControls once, and declared there once`);
   }
+  assert.deepEqual(reads.filter((match) => kept(match.index)).map((match) => match[1]), Array(3).fill('practiceScratchpads'), 'the practice store, once in each');
   for (const match of reads) {
     const before = surface.slice(Math.max(0, match.index - 40), match.index);
     const declared = before.endsWith('const [');
     const storeRead = before.endsWith('readCachedScratchpadPage(');
-    assert.ok(declared || storeRead || handedOver(match.index), `${match[1]} is used outside the store: …${before}${surface.slice(match.index, match.index + 40)}…`);
+    assert.ok(declared || storeRead || handedOver(match.index) || kept(match.index), `${match[1]} is used outside the store: …${before}${surface.slice(match.index, match.index + 40)}…`);
   }
 
   // Every write replaces the store with one the store built: the empty store,
@@ -322,7 +332,7 @@ test('both in-memory scratchpad maps are budgeted stores, read and written only 
     const argument = written.slice(match.index + match[0].length, match.index + match[0].length + 80);
     assert.match(
       argument,
-      /^(?:EMPTY_SCRATCHPAD_CACHE\)|\(current\) => (?:storeCachedScratchpad|touchCachedScratchpad)\(current, )/,
+      /^(?:EMPTY_SCRATCHPAD_CACHE\)|\(current\) => (?:storeCachedScratchpad|touchCachedScratchpad|returnCachedScratchpads)\(current, )/,
       `set${match[1]}Scratchpads(${argument.slice(0, 50)}…) does not go through the store`,
     );
   }

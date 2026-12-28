@@ -33,7 +33,8 @@ export const Fragment = Symbol.for('shim.fragment');
 export const StrictMode = Fragment;
 export const Suspense = Fragment;
 export const createElement = (type, props, ...children) => ({ type, props: { ...props, children } });
-export const jsx = (type, props) => ({ type, props });
+// JSX hands the key beside the props. Kept when there is one: a new key is a new instance.
+export const jsx = (type, props, key) => (key === undefined ? { type, props } : { type, props, key });
 export const jsxs = jsx;
 export const jsxDEV = jsx;
 

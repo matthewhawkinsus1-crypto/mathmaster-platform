@@ -6,17 +6,22 @@
  * about 1.4 MB compressed. The shell renders the sign-in and "finishing sign
  * in" states itself (SessionGate) and loads App only once an account is
  * signed in. App is prefetched as soon as the sign-in screen has painted, so
- * signing in is not slower; and once loaded, App stays mounted for the rest of
- * the page's life, so everything after the first sign-in (Log Out, the next
- * student on a shared Chromebook, another account signing in over this one)
- * behaves exactly as before — App's own SessionGate takes over.
+ * signing in is not slower; and once loaded, App stays mounted for as long as
+ * nobody else signs in: after Log Out, or a session that ends any other way,
+ * App's own SessionGate takes over, and the same person comes back to the same
+ * App. ANOTHER person signing in gets an App of their own (its key, below), so
+ * nothing App remembers, in state or in a ref, passes from one to the next on
+ * a shared Chromebook. Work kept for the first is kept under their own id
+ * (questionDraftStorage.js, app/student/usePracticeKeptForReturn.js).
  *
  * The address the page opened at is untouched until App reads it
  * (app/routes/urlArrival.js), so a deep link still waits through sign-in.
  */
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider.jsx';
+import { useToast } from '../../ui/Toast.jsx';
 import SessionGate from './SessionGate.jsx';
+import { AfterAnotherPerson } from './afterAnotherPerson.js';
 import { pageTitleFor, useDocumentTitle } from '../../components/common/pageChrome.jsx';
 import { useClassroomLaunchPreview } from './useClassroomLaunchPreview.js';
 
@@ -31,6 +36,13 @@ export default function AppShell() {
   // Whether the account has been read once (signed out, linking or signed in):
   // from then on the page shows the sign-in screen or the app.
   const [accountRead, setAccountRead] = useState(() => auth.status !== 'loading');
+  // Who App is for, and whether anybody was here before them. Settled while drawing, so
+  // no frame of one person's App is ever drawn for another.
+  const [person, setPerson] = useState({ uid: null, turn: 0 });
+  const signedInUid = accountPresent(auth.status) ? auth.session.uid : null;
+  if (signedInUid && signedInUid !== person.uid) setPerson({ uid: signedInUid, turn: person.turn + 1 });
+  const { clearMessages } = useToast();
+  useEffect(() => (signedInUid ? clearMessages : undefined), [signedInUid, clearMessages]);
   const launchAssignment = useClassroomLaunchPreview(!appWanted);
   // WCAG 2.4.2 before App exists: the sign-in screen names itself (App's own
   // pageTitleFor call takes over once it is loaded).
@@ -72,7 +84,9 @@ export default function AppShell() {
   if (!appWanted) return gate;
   return (
     <Suspense fallback={<SessionGate authStatus="loading" hydrationError={null} hydrating launchAssignment={null} onSignOut={() => auth.signOut()} />}>
-      <App />
+      <AfterAnotherPerson.Provider value={person.turn > 1}>
+        <App key={person.turn} />
+      </AfterAnotherPerson.Provider>
     </Suspense>
   );
 }

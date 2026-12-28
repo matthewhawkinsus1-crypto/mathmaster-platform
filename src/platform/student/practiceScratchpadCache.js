@@ -91,6 +91,9 @@ export const touchCachedScratchpad = (cache, baseId) => {
   return { ...current, order: [...current.order.filter((entry) => entry !== id), id] };
 };
 
+/** The store a student left on this page, given back to them: what they have drawn since, if anything, stands. */
+export const returnCachedScratchpads = (cache, kept) => (asCache(cache).order.length ? cache : asCache(kept));
+
 /**
  * Store a scratchpad's pages after a save, then evict least-recently-used
  * scratchpads until the store is within budget.

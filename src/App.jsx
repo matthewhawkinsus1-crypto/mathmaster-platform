@@ -348,7 +348,9 @@ import { useTeacherLearningPaths } from './app/teacher/useTeacherLearningPaths.j
 import { useTeacherBrowserHistory } from './app/teacher/useTeacherBrowserHistory.js';
 import { createTeacherPreviewNavigation } from './app/teacher/teacherPreviewNavigation.js';
 import { createStudentNavigation } from './app/student/studentNavigation.js';
+import { useAfterAnotherPerson } from './app/shell/afterAnotherPerson.js';
 import { useStudentBrowserHistory } from './app/student/useStudentBrowserHistory.js';
+import { usePracticeKeptForReturn } from './app/student/usePracticeKeptForReturn.js';
 import { createGradingControls } from './app/student/gradingControls.js';
 import { createScratchpadControls } from './app/student/scratchpadControls.js';
 import { createQuestionNavigation } from './app/student/questionNavigation.js';
@@ -447,6 +449,9 @@ function App() {
     })
   );
 
+  // Somebody else was signed in on this page before (AppShell.jsx): the link and
+  // the address it was opened at were theirs, and this person starts at Home.
+  const afterAnother = useAfterAnotherPerson();
   // Google Classroom launches preserve the server-verified publication and
   // section identity all the way into the browser. Legacy whole-assignment
   // links still parse as sectionKey="whole" and follow the original behavior.
@@ -460,7 +465,7 @@ function App() {
   // until an account has loaded, then opened through the same functions a
   // click calls; until then the history writers leave the address alone.
   const [urlArrival, setUrlArrival] = useState(() => (
-    typeof window === 'undefined'
+    afterAnother || typeof window === 'undefined'
       ? null
       : readUrlArrival({ pathname: window.location.pathname, search: window.location.search })
   ));
@@ -471,12 +476,12 @@ function App() {
   // when it mounts; cleared once the student leaves My Math Path.
   const [mathPathArrival, setMathPathArrival] = useState(null);
   // An account was signed in on this page. If it goes — Log Out, an expired
-  // Classroom lease, another tab — the address it left is not the next
-  // person's deep link.
+  // Classroom lease, another tab, another account signed in over it — the
+  // address it left is not the next person's deep link.
   const signedInOnThisPageRef = useRef(false);
   useEffect(() => {
     if (auth.status === 'ready') signedInOnThisPageRef.current = true;
-    if (auth.status === 'signedOut' && signedInOnThisPageRef.current) {
+    if (auth.status !== 'ready' && signedInOnThisPageRef.current) {
       setUrlArrival(null);
       resetAddressToHome();
     }
@@ -489,6 +494,7 @@ function App() {
   const [activeClassroomSectionKey, setActiveClassroomSectionKey] = useState(null);
 
   useEffect(() => {
+    if (afterAnother) return;
     let launch = null;
     try {
       launch = parseClassroomLaunchSearch(window.location.search);
@@ -502,7 +508,7 @@ function App() {
     getAssignmentByLaunchId({ assignmentId: launch.assignmentId })
       .then((assignment) => setLaunchAssignment(assignment))
       .catch((err) => console.error('Failed to resolve Classroom launch link:', err));
-  }, []);
+  }, [afterAnother]);
 
   const [activeView, setActiveView] = useState('dashboard');
   // Teacher Preview deliberately reuses the student assignment renderer, but the
@@ -735,6 +741,7 @@ function App() {
   // they live here — in budgeted, least-recently-used stores, because a page is
   // an image of up to ~700KB and a day of practice used to keep every one.
   const [practiceScratchpads, setPracticeScratchpads] = useState(EMPTY_SCRATCHPAD_CACHE);
+  usePracticeKeptForReturn(user, practiceTracker, setPracticeTracker, practiceScratchpads, setPracticeScratchpads);
   const [previewTracker, setPreviewTracker] = useState({});
   const [previewScratchpads, setPreviewScratchpads] = useState(EMPTY_SCRATCHPAD_CACHE);
   const [previewSessionId, setPreviewSessionId] = useState(0);
