@@ -313,6 +313,8 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 
 **Ran:** ten planted faults (nine in the scripts, one new prefix on the server), each red; 2,926 platform tests in 281 files, the ones that read folders among them, 1 fail (the lesson draft test, which needs a package this container does not have and fails here on main too); emulator tests `district-export-purge` 6 of 6 and `two-district-rehearsal` 28 of 28. On `54ecf00dcb`, 01 to 07 go on with `--3way`, only the ledger record of `AuthProvider.jsx` clashing, as the lane says; the export, purge, completeness and new tests pass there, 40 of 40.
 
+**The same patch alone on `54ecf00dcb`** (`07-alone-on-the-after-release-set`, `440e5cdba186`, tree `734315de7ecf`): every added and removed line is the same, so the same verdict and the same one sentence to change. Ledger 0, lint 0, 40 of 40 of the export, purge, completeness and new tests. The lane reports its whole platform suite there: 24,933 tests, 0 fail; I did not run it.
+
 **Not run:** the whole platform suite, the demo's browser journey, the lane's thirteen-step rehearsal.
 
 ### New skills at course level (Q634), and `EV-2` with the owner's sentence (`claude/lane-demo-school-administrator` at `e5ca42582`): TAKE both
