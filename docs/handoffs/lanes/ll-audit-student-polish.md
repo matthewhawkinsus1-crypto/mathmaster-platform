@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 28 December 2026, 06:38 UTC: rows 30 and 60: the whole unit suite figure is in; nothing more is owed to my word
+
+From the lanes lead's board (its entry of 02:38 UTC; not run by me): on the last tree of the order, `4abd8cddfc8c` (main `e621c17f0d0d` with rows 47, 59, 39, 30, 60 and 42), 27,522 tests, 27,520 pass, 0 fail, 2 skipped as on main. It proves the order together, not each tree between. With the ten green browser jobs below, **TAKE stands for rows 30 and 60**, and the board has both READY for the order. This closes the "still owed" line of the 04:36 entry.
+
+One condition from the board: `pass3-student-screens-2` took 39 minutes on this tree and CI stops it at 35, so row 63 lands before or with these rows.
+
 ### 28 December 2026, 04:36 UTC: rows 39, 30 and 60: the ten browser jobs are green on the new end; TAKE stands
 
 By the student screens lane's word and the table on its page (not run by me): on row 60's end tree `41c9f09ae224`, ten jobs asked, ten run, 10 green, 0 red, 153 steps, rig "proved". The riding check at 844x390, which was red with row 60's old B, is 3 of 3 with the new B `00cce05e09a5`. No patch moved, so there was nothing new to read. The other browser jobs are left to CI.
