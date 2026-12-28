@@ -17,3 +17,5 @@ End tree **`4abd8cddfc8c`**; in one step with the ALTERNATIVE records `5452de362
 **Audit two, 28 December, 02:13 UTC:** all three CONFIRMED; it rebuilt the whole order, every tree the same.
 
 **The whole unit suite, once, on `4abd8cddfc8c`, the last tree of the order, 02:37 UTC:** 2,955 files, 27,522 tests, 27,520 pass, 0 fail, 2 skipped, the same two gradebook tests as before. No browser job and no emulator suite on it.
+
+**Emulator suites, on the lead's word, 28 December, 02:39 to 03:37 UTC, once each on `4abd8cddfc8c`:** the planner's 39 for the server files the fourteen change. Asked 39, ran 39, 39 pass, 0 red; 2,048 tests counted, 0 fail, 0 skipped. The solver's own server test runs in `test:challenge-finish`. Not run: `accommodation-review`, which also drives a browser. Browser jobs are held for the integrator.
