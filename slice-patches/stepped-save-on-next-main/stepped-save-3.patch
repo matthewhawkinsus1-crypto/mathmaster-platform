@@ -1,0 +1,611 @@
+From e5a8462c9ba33713b6acb37f66b3c3aded93b8cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 04:36:43 +0000
+Subject: [PATCH 3/6] Lesson classes saved in steps: a stopped save can be
+ finished
+
+When a lesson's classes are saved in steps and a later step is refused,
+some classes have the lesson and some do not. The teacher was told to add
+the rest again in Dates & Classes, which makes a second lesson for them.
+
+Now the teacher is asked first, in the confirm dialog the app already has:
+which classes have it, which do not yet, and "Try the rest again? It
+finishes this same lesson; no copy is made." The button writes only the
+steps that were not saved, to the same lesson, with the same writes, and
+asks again if it is refused again. "Not now" leaves the warning and its
+words as they were.
+
+Before each try the lesson is read again. If its classes are not
+exactly what this save last wrote (a colleague changed them while the
+question stood open), or it cannot be read, nothing more is written and
+the warning says what the lesson has now and why.
+
+Nothing is stored for this, no rule changes, and the file every student
+loads first is not touched.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../notes/lesson-classes-saved-in-steps.md    |  13 ++
+ .../workspaceAssignmentActions.js.json        |   8 +
+ .../authoring/assignmentClassSaves.js.json    |   2 +
+ src/app/teacher/workspaceAssignmentActions.js |  18 +-
+ .../authoring/assignmentClassSaves.js         |  63 +++++++
+ .../teacherWorkflow/manyClassJourneys.mjs     |  76 +++++++-
+ tests/platform/assignmentClassSaves.test.mjs  | 168 +++++++++++++++++-
+ 7 files changed, 333 insertions(+), 15 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md b/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
+index 30db5e10c..4fe1b2c8b 100644
+--- a/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
++++ b/docs/plans/switch-ledger/notes/lesson-classes-saved-in-steps.md
+@@ -87,3 +87,16 @@ Two things the first words left unsaid, raised by the audit that read this chang
+ - Adding the left-off classes again in Dates & Classes makes a second lesson for them. The message now says so before the teacher finds two: "MathMaster will make a separate copy of this lesson for them." (for one class, "for it").
+ 
+ Words only. What is saved, in what order, and what is refused are unchanged. Making "add again" finish the same lesson, so that there is one lesson and not two, is a separate change with its own design and is not here.
++
++## "Try the rest again" (owner's yes to Q408, 24 December)
++
++When a save in steps stops part-way, the teacher is now asked before the warning is shown. The question is the confirm dialog the app already has (the passing message at the corner cannot carry a button and goes away after ten seconds); nothing is added to the file every student loads first.
++
++- The question keeps the heading the warning has ("Published / Setup saved / Dates saved, but not for every class") and says, by name, which classes have the lesson and which do not yet, then: "Try the rest again? It finishes this same lesson; no copy is made." A class the teacher took off that is still on it is said too: "Period 1 is still on it and comes off when the rest is saved."
++- "Try the rest again" writes only the steps that were not saved, starting at the first of them, to the same lesson and with the same writes as before, so the rules judge each one exactly as they did. It never makes a lesson. If it is refused again the teacher is asked again.
++- "Not now" (where the dialog opens, and what Escape does) leaves things as they were before this change: the warning with the Q371 words, which still say that adding the classes again in Dates & Classes makes a separate copy.
++- After a try that finishes, the save goes on as a whole save does: the same success message, the same Google Classroom step for the classes it now has.
++
++Before each try the lesson is read again (audit nine's change). A try writes each remaining step as the lesson's whole class list, so written after a colleague changed that list it would undo their change. If the stored list is not exactly what this save last wrote, or it cannot be read, nothing more is written: the teacher gets the same warning, naming the classes the lesson has now, ending "This lesson’s classes were changed while the question was open, so nothing more was saved." A class a colleague put on is never called one still to come off. What is left: the read and the write are two steps, so a change that lands between them (a fraction of a second, not the minutes the question can stand open) is still written over where the rules allow it. Tested in `tests/platform/assignmentClassSaves.test.mjs` and by journey M11 in `tests/browser/teacherWorkflow/manyClassJourneys.mjs`.
++
++Held by `tests/platform/assignmentClassSaves.test.mjs` (the retry, the question's words, the three saves) and by `tests/browser/teacherWorkflow/manyClassJourneys.mjs` M8 to M10 (each save with its second write refused once and the button pressed) and M2, M4, M6 ("Not now").
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 9f09dac7d..07081d391 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -12,6 +12,8 @@
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"30af9ebe03a8b5ed","at":"+24","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"31c800696d657791","at":"+726","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): the create's closing message counts the periods of the classes that were saved, not the ones asked"},
++{"key":"33f1ab0d4db720ac","at":"+924","box":"a","what":"The later steps are run by the function that asks before it gives up; with \"Not now\" the outcome and the warning are what they were (the owner's yes to Q408; notes/lesson-classes-saved-in-steps.md)"},
++{"key":"33f1ab0d4db720ac#2","at":"+1593","box":"a","what":"The later steps are run by the function that asks before it gives up; with \"Not now\" the outcome and the warning are what they were (the owner's yes to Q408; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"3687badf9dfbbd0a","at":"+223","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"370270f7eb9faeab","at":"+37","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { classworkNotesSetting } from '../../platform/notes/classworkNotes.js';"},
+ {"key":"38a0118fe7e886d8","at":"+932","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -23,6 +25,7 @@
+ {"key":"45e1760c36721401","at":"+427","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+ {"key":"48ac196d0b600ab3","at":"+1002,2","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"48b8d9498db0bace","at":"+1426,11","box":"a","what":"owner's yes to Q322, 23 December: a Library lesson saved with no class ticked says to choose a class, and saves nothing (notes/assign-needs-a-class.md)"},
++{"key":"4b887909a8d3b4f4","at":"+928,2","box":"a","what":"The question put to a teacher when a save in steps stopped: which classes have the lesson, which do not yet, and \"Try the rest again? It finishes this same lesson; no copy is made.\"; before a try the lesson is read again (the owner's yes to Q408 and Q417; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"519834f391b7009c","at":"+659","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
+ {"key":"57c5b57a8c897732","at":"+665","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -44,6 +47,7 @@
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"93123e167fff6e91","at":"+1588,12","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): Dates & Classes adds the later steps; a refused step is said and the screen goes on with the classes that were saved"},
++{"key":"97521e4cdf3ce273","at":"+1598,2","box":"a","what":"The question put to a teacher when a save in steps stopped: which classes have the lesson, which do not yet, and \"Try the rest again? It finishes this same lesson; no copy is made.\"; before a try the lesson is read again (the owner's yes to Q408 and Q417; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"97be677cf807a2e6","at":"+27,2","box":"d","what":"The browser no longer empties any question record: the import goes (notes/question-repair-on-the-server.md)"},
+ {"key":"9abc0dbd4610d296","at":"+920,13","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): Review / Edit Setup adds the later steps; a refused step is said and the screen goes on with the classes that were saved"},
+ {"key":"a0651661b3b42218","at":"+1349,3","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+@@ -54,12 +58,15 @@
+ {"key":"bb08392557d15868","at":"+542,2","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): a new lesson is committed with its first step's classes and their periods; within the limit those are the classes and periods it always named"},
+ {"key":"bce1a3ab94da099e","at":"+1264","box":"d","what":"A duplicate of a lesson does not carry the lesson's record of repairs (notes/question-repair-on-the-server.md)"},
+ {"key":"beacd63ea3cab780","at":"+34","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
++{"key":"c02f2aac196d1f91","at":"+633","box":"a","what":"The later steps are run by the function that asks before it gives up; with \"Not now\" the outcome and the warning are what they were (the owner's yes to Q408; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"c03e8c4eee59f826","at":"+1366","box":"d","what":"The toast says the server's count of repaired questions and students (notes/question-repair-on-the-server.md)"},
+ {"key":"c371fa44ce59a2cd","at":"+885,8","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"c621c5a195d4e878","at":"+52,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
++{"key":"ced5c41c89683ba2","at":"+50,3","box":"a","what":"The later steps are run by the function that asks before it gives up; with \"Not now\" the outcome and the warning are what they were (the owner's yes to Q408; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"cf0dd13e871dcda8","at":"+768","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"d1daeed42409bd3d","at":"+1353,7","box":"d","what":"After its own check the screen asks the server once, with the lesson and its source only, and writes nothing itself (notes/question-repair-on-the-server.md)"},
+ {"key":"d6cd135cf6f1ea3a","at":"+53","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"da8d939bb457ecea","at":"+20","box":"a","what":"The import of the one read the retry makes of the lesson before it writes (the owner's yes to Q408 and Q417; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"e35685a7de7b5df3","at":"+1575,3","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): Dates & Classes takes the steps of its class list, after the list is put in the lesson's own order"},
+@@ -71,6 +78,7 @@
+ {"key":"f7c92f5149d3805a","at":"+50","box":"c","what":"import of the step helpers; no behaviour of its own"},
+ {"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f9a84397aae487ae","at":"+951","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"fc22559543a3bf53","at":"+636,2","box":"a","what":"The question put to a teacher when a save in steps stopped: which classes have the lesson, which do not yet, and \"Try the rest again? It finishes this same lesson; no copy is made.\"; before a try the lesson is read again (the owner's yes to Q408 and Q417; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"fcc4376dd84ab305","at":"+1402","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"ff1820c834ddd797","at":"+860","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json b/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
+index c238a7f0b..302657f12 100644
+--- a/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
++++ b/docs/plans/switch-ledger/src/platform/authoring/assignmentClassSaves.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"222fe159ed824922","at":"+94,8","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
++{"key":"23d18846138c3d9b","at":"+124,18","box":"a","what":"The question put to a teacher when a save in steps stopped: which classes have the lesson, which do not yet, and \"Try the rest again? It finishes this same lesson; no copy is made.\" (the owner's yes to Q408; notes/lesson-classes-saved-in-steps.md)"},
++{"key":"2938734dd06d6f40","at":"+86,45","box":"a","what":"The button \"Try the rest again\" and the retry itself: only the steps not saved are written, to the same lesson, with the same writes; asked after every refusal; nothing written if the lesson's classes changed meanwhile, with the sentence that says so (the owner's yes to Q408 and Q417; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"3bf08af3b6535222","at":"+62,2","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
+ {"key":"8c39897f11844c85","at":"+74,6","box":"a","what":"owner's yes to Q371, 24 December (notes/lesson-classes-saved-in-steps.md): after a save that stopped part-way the teacher is also told a class they took off that is still on the lesson, and that adding the left-off classes again makes a separate copy. Words only; a save that finishes says nothing new."},
+ {"key":"a09ba16367b157ce","at":"+1,88 (added)","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): a save of more classes than one save carries is split, and a refused part is said plainly. No change within the limit: one write of the same list and fields when a create names six classes or fewer, or an edit adds five or fewer. A lesson's stored first class stays first until the last step, so the teacher is still its first class's teacher at every step"},
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index c4da20654..46f628d05 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -17,7 +17,7 @@
+  * action that comes first. Once here, an action runs at once, as before; a
+  * request that fails reaches AppErrorBoundary, as the authoring code's does.
+  */
+-import { addDoc, collection, deleteField, doc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
++import { addDoc, collection, deleteField, doc, getDoc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
+ import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform/grades/responseDetailStore.js';
+ import { db } from '../../firebase';
+ import { inLessonClassOrder, lessonSaveRefusal } from '../../platform/teacher/lessonClassSave.js';
+@@ -50,7 +50,9 @@ import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods
+ import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
+ import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
+ import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
+-import { classSaveSteps, classesNotSavedMessage, periodsOfClassIds, saveLaterClassSteps } from '../../platform/authoring/assignmentClassSaves.js';
++import {
++  TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion, periodsOfClassIds, saveLaterClassStepsOrAsk,
++} from '../../platform/authoring/assignmentClassSaves.js';
+ 
+ 
+ // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+@@ -643,9 +645,11 @@ export function createAssignmentActions(scope) {
+       for (const { assignmentRef, payload, classSteps } of plannedWrites) {
+         if (classSteps.length < 2) continue;
+         // eslint-disable-next-line no-await-in-loop
+-        const outcome = await saveLaterClassSteps({
++        const outcome = await saveLaterClassStepsOrAsk({
+           steps: classSteps,
+           write: (classIds) => updateDoc(assignmentRef, { assignedClassIds: classIds, assignedClassPeriods: periodsOfClassIds(classIds, classes) }),
++          readStored: async () => (await getDoc(assignmentRef)).data()?.assignedClassIds,
++          ask: (stopped) => confirmAction({ title: 'Published, but not for every class', message: `“${title}”: ${classesNotSavedQuestion({ ...stopped, classes })}`, confirmLabel: TRY_THE_REST_AGAIN, cancelLabel: 'Not now' }),
+         });
+         payload.assignedClassIds = outcome.savedClassIds;
+         payload.assignedClassPeriods = periodsOfClassIds(outcome.savedClassIds, classes);
+@@ -941,9 +945,11 @@ export function createAssignmentActions(scope) {
+       return;
+     }
+     if (classSteps.length > 1) {
+-      const outcome = await saveLaterClassSteps({
++      const outcome = await saveLaterClassStepsOrAsk({
+         steps: classSteps,
+         write: (classIds) => updateDoc(doc(db, 'assignments', existing.id), { assignedClassIds: classIds, assignedClassPeriods: periodsOfClassIds(classIds, classes) }),
++        readStored: async () => (await getDoc(doc(db, 'assignments', existing.id))).data()?.assignedClassIds,
++        ask: (stopped) => confirmAction({ title: 'Setup saved, but not for every class', message: classesNotSavedQuestion({ ...stopped, classes }), confirmLabel: TRY_THE_REST_AGAIN, cancelLabel: 'Not now' }),
+       });
+       if (outcome.error) {
+         console.error('Saved the assignment setup but could not add every class:', outcome.error);
+@@ -1607,9 +1613,11 @@ export function createAssignmentActions(scope) {
+       return;
+     }
+     if (classSteps.length > 1) {
+-      const outcome = await saveLaterClassSteps({
++      const outcome = await saveLaterClassStepsOrAsk({
+         steps: classSteps,
+         write: (classIds) => updateDoc(doc(db, 'assignments', assignmentId), { assignedClassIds: classIds, assignedClassPeriods: periodsOfClassIds(classIds, classes) }),
++        readStored: async () => (await getDoc(doc(db, 'assignments', assignmentId))).data()?.assignedClassIds,
++        ask: (stopped) => confirmAction({ title: 'Dates saved, but not for every class', message: classesNotSavedQuestion({ ...stopped, classes }), confirmLabel: TRY_THE_REST_AGAIN, cancelLabel: 'Not now' }),
+       });
+       if (outcome.error) {
+         console.error('Saved the dates but could not add every class:', outcome.error);
+diff --git a/src/platform/authoring/assignmentClassSaves.js b/src/platform/authoring/assignmentClassSaves.js
+index 126995dd4..14450c6b2 100644
+--- a/src/platform/authoring/assignmentClassSaves.js
++++ b/src/platform/authoring/assignmentClassSaves.js
+@@ -83,6 +83,51 @@ export const saveLaterClassSteps = async ({ steps, write }) => {
+   return { savedClassIds, notSavedClassIds: [], error: null };
+ };
+ 
++/** The button that finishes a save that stopped (the owner's yes to Q408). */
++export const TRY_THE_REST_AGAIN = 'Try the rest again';
++
++/** Said when a try finds the lesson's classes are no longer what this save last wrote. */
++export const CLASSES_CHANGED_MEANWHILE = 'This lesson’s classes were changed while the question was open, so nothing more was saved.';
++
++/**
++ * The later steps, and when one is refused the teacher is asked (`ask(outcome)`, answering true to try again).
++ * A try writes only the steps that were not saved, from the first of them, with the same `write`: so it is the
++ * same lesson, and the rules judge each step as they did. Asked after every refusal; "not now", or no way to
++ * ask, gives the stopped save's outcome exactly as saveLaterClassSteps does.
++ * Before each try the lesson's stored class list is read again; changed, or unreadable, and nothing is written.
++ */
++export const saveLaterClassStepsOrAsk = async ({ steps, write, ask, readStored }) => {
++  let outcome = await saveLaterClassSteps({ steps, write });
++  while (outcome.error && typeof ask === 'function') {
++    // eslint-disable-next-line no-await-in-loop
++    if (!(await ask(outcome))) break;
++    // The question can stand open for minutes, and each step is the lesson's WHOLE class list: written after a
++    // colleague changed the list, it would undo their change. So the lesson is read again (`readStored`), and
++    // unless it holds exactly what the last saved step wrote, nothing more is written.
++    if (typeof readStored === 'function') {
++      let stored;
++      // eslint-disable-next-line no-await-in-loop
++      try { stored = await readStored(); } catch { break; }
++      const now = Array.isArray(stored) ? stored : [];
++      const wrote = outcome.savedClassIds;
++      if (!Array.isArray(stored) || now.length !== wrote.length || now.some((id, index) => id !== wrote[index])) {
++        const whole = steps.at(-1);
++        return {
++          savedClassIds: now,
++          notSavedClassIds: whole.filter((id) => !now.includes(id)),
++          // Only a class this save was holding: one a colleague put on is theirs, not one to take off.
++          stillOnClassIds: (outcome.stillOnClassIds || []).filter((id) => now.includes(id)),
++          error: new Error(CLASSES_CHANGED_MEANWHILE),
++        };
++      }
++    }
++    // The steps from the last one saved: saveLaterClassSteps takes the first as saved and writes the rest.
++    // eslint-disable-next-line no-await-in-loop
++    outcome = await saveLaterClassSteps({ steps: steps.slice(Math.max(steps.indexOf(outcome.savedClassIds), 0)), write });
++  }
++  return outcome;
++};
++
+ /** Words for the teacher when some classes were not saved. */
+ export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, stillOnClassIds, classes, error }) => {
+   const nameOf = (classId) => {
+@@ -100,3 +145,21 @@ export const classesNotSavedMessage = ({ notSavedClassIds, savedClassIds, stillO
+   // Adding them again there makes a second lesson for them; the teacher is told before they find two.
+   return `${has}${still} These do NOT have it: ${notSavedClassIds.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${one ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${one ? 'it' : 'them'}.${error?.message ? `\n(${error.message})` : ''}`;
+ };
++
++/**
++ * The question put to the teacher when a save stopped and can be tried again. It never sends them to add the
++ * classes again, which makes a second lesson (classesNotSavedMessage says that, for a teacher who says not now).
++ */
++export const classesNotSavedQuestion = ({ notSavedClassIds, savedClassIds, stillOnClassIds, classes, error }) => {
++  const nameOf = (classId) => {
++    const entry = (Array.isArray(classes) ? classes : []).find((item) => item?.classId === classId);
++    return entry?.name || entry?.period || classId;
++  };
++  const has = savedClassIds.length ? `These classes have it now: ${savedClassIds.map(nameOf).join(', ')}.` : 'No class has it yet.';
++  const stillOn = (Array.isArray(stillOnClassIds) ? stillOnClassIds : []).map(nameOf);
++  const still = !stillOn.length ? ''
++    : stillOn.length === 1 ? ` ${stillOn[0]} is still on it and comes off when the rest is saved.`
++      : ` ${stillOn.slice(0, -1).join(', ')} and ${stillOn.at(-1)} are still on it and come off when the rest is saved.`;
++  const not = `${notSavedClassIds.length === 1 ? 'This one does' : 'These do'} NOT have it yet: ${notSavedClassIds.map(nameOf).join(', ')}.`;
++  return `${has}${still} ${not} Try the rest again? It finishes this same lesson; no copy is made.${error?.message ? `\n(${error.message})` : ''}`;
++};
+diff --git a/tests/browser/teacherWorkflow/manyClassJourneys.mjs b/tests/browser/teacherWorkflow/manyClassJourneys.mjs
+index ea45b26c4..da3e86409 100644
+--- a/tests/browser/teacherWorkflow/manyClassJourneys.mjs
++++ b/tests/browser/teacherWorkflow/manyClassJourneys.mjs
+@@ -25,6 +25,11 @@
+ //       and then seven; the Classroom post is sent seven courses
+ //   M6  the same with the second save refused: one lesson, six classes, the
+ //       teacher reads which have it and which do not, six courses
++//   M8 to M10  M2, M4 and M6 with the teacher pressing "Try the rest again": the refused save is tried once
++//       more and taken, and each ends as its whole save does (M1, M3, M5); in M2, M4 and M6 the teacher
++//       says "Not now" to the same question
++//   M11  M8, but a colleague changes the lesson's classes while the question is open: nothing more is written
++//       and the teacher is told why
+ //   M7  Dates & Classes, seven classes added and the lesson's own class kept:
+ //       as on main, that is a new delivery, reviewed and made by Create &
+ //       Assign; the lesson is unchanged and ONE more is made, for the seven
+@@ -139,6 +144,19 @@ const partWordsOf = (stepOne, whole) => {
+   return `These classes have it now: ${stepOne.map(nameOf).join(', ')}.${still} These do NOT have it: ${notSaved.map(nameOf).join(', ')}. Open Dates & Classes on this assignment and add ${notSaved.length === 1 ? 'that class' : 'those classes'} again. MathMaster will make a separate copy of this lesson for ${notSaved.length === 1 ? 'it' : 'them'}.`;
+ };
+ 
++// A save that stopped asks before it gives up (the owner's yes to Q408): the question never sends the teacher to add
++// the classes again, and the answer is one of two buttons.
++const QUESTION = 'Try the rest again? It finishes this same lesson; no copy is made.';
++const answerStopped = async (journey, page, button) => {
++  const dialog = page.getByRole('alertdialog');
++  const asked = await dialog.waitFor({ timeout: 20_000 }).then(() => true, () => false);
++  if (!expect(journey, asked, 'a save that stopped does not ask whether to try the rest again')) return;
++  const text = (await dialog.innerText()).replace(/\s+/g, ' ');
++  expect(journey, text.includes(QUESTION) && text.includes('NOT have it yet') && !text.includes('separate copy') && !text.includes('Dates & Classes'), `the question reads: ${text}`);
++  await dialog.getByRole('button', { name: button, exact: true }).click();
++  await dialog.waitFor({ state: 'detached', timeout: 20_000 }).catch(() => expect(journey, false, 'the question stays open after it is answered'));
++};
++
+ const check = async (journey, page, key, { refused, before, whole = WHOLE, stepOne = whole.slice(0, 6), posted = true }) => {
+   const id = key.split('/')[1];
+   const record = await store(page, key);
+@@ -161,10 +179,14 @@ const check = async (journey, page, key, { refused, before, whole = WHOLE, stepO
+   return text;
+ };
+ 
+-for (const refused of [false, true]) {
++// Each save three ways: whole; the second write refused and the teacher saying "Not now"; the second write refused
++// once and the teacher pressing "Try the rest again" (M8 to M10), which must end as a whole save does: the same
++// lesson, every class, no second lesson, and nothing said of a class left off.
++for (const [armed, again] of [[false, false], [true, false], [true, true]]) {
++  const refused = armed && !again;
+   // Dates & Classes ----------------------------------------------------------
+   dates: {
+-    const journey = refused ? 'M2' : 'M1';
++    const journey = again ? 'M8' : refused ? 'M2' : 'M1';
+     if (!wanted(journey)) break dates;
+     const { context, page, key, menu } = await openWithLesson();
+     const card = page.locator('article').filter({ has: menu }).first();
+@@ -175,8 +197,9 @@ for (const refused of [false, true]) {
+     for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
+     const before = await lessons(page);
+     await begin(page);
+-    if (refused) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
++    if (armed) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
+     await card.getByRole('button', { name: 'Save Dates' }).click();
++    if (armed) await answerStopped(journey, page, again ? 'Try the rest again' : 'Not now');
+     await page.waitForTimeout(2500);
+     const text = await check(journey, page, key, { refused, before, whole: ADDED, stepOne: SWAP_STEP_ONE });
+     expect(journey, text.includes('Dates saved, but not for every class') === refused, 'the heading of a part save');
+@@ -187,7 +210,7 @@ for (const refused of [false, true]) {
+   }
+   // Review / Edit Setup ------------------------------------------------------
+   setup: {
+-    const journey = refused ? 'M4' : 'M3';
++    const journey = again ? 'M9' : refused ? 'M4' : 'M3';
+     if (!wanted(journey)) break setup;
+     const { context, page, key, menu } = await openWithLesson();
+     await menu.click();
+@@ -198,8 +221,9 @@ for (const refused of [false, true]) {
+     for (const classId of ADDED) await review.locator('label', { hasText: nameOf(classId) }).locator('input[type="checkbox"]').check({ timeout: REVIEW_MS });
+     const before = await lessons(page);
+     await begin(page);
+-    if (refused) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
++    if (armed) await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
+     await review.locator('footer').getByRole('button', { name: /^Save Setup$/ }).click({ timeout: REVIEW_MS });
++    if (armed) await answerStopped(journey, page, again ? 'Try the rest again' : 'Not now');
+     await review.waitFor({ state: 'detached', timeout: REVIEW_MS }).catch(() => {});
+     await page.waitForTimeout(2500);
+     const text = await check(journey, page, key, { refused, before, posted: false });
+@@ -212,7 +236,7 @@ for (const refused of [false, true]) {
+   }
+   // Create & Assign ----------------------------------------------------------
+   create: {
+-    const journey = refused ? 'M6' : 'M5';
++    const journey = again ? 'M10' : refused ? 'M6' : 'M5';
+     if (!wanted(journey)) break create;
+     const { context, page } = await open();
+     const review = await importLesson(page);
+@@ -222,8 +246,9 @@ for (const refused of [false, true]) {
+     for (const classId of picked) await review.locator('label', { hasText: nameOf(classId) }).locator('input[type="checkbox"]').check({ timeout: REVIEW_MS });
+     const before = await lessons(page);
+     await begin(page);
+-    if (refused) await page.evaluate(() => window.__mmHarnessStore.refuseNextUpdate());
++    if (armed) await page.evaluate(() => window.__mmHarnessStore.refuseNextUpdate());
+     await review.locator('footer').getByRole('button', { name: /^Create & Assign$/ }).click({ timeout: REVIEW_MS });
++    if (armed) await answerStopped(journey, page, again ? 'Try the rest again' : 'Not now');
+     await review.waitFor({ state: 'detached', timeout: REVIEW_MS }).catch(() => {});
+     await page.waitForTimeout(3000);
+     const made = (await lessons(page)).filter((entry) => !before.includes(entry));
+@@ -247,6 +272,43 @@ for (const refused of [false, true]) {
+   }
+ }
+ 
++// M11: the question stands open, a colleague changes the lesson's classes, and the teacher presses "Try the rest
++// again": the lesson is read again, nothing more is written (the colleague's class is still on it), and the teacher
++// is told why.
++if (wanted('M11')) {
++  const journey = 'M11';
++  const { context, page, key, menu } = await openWithLesson();
++  const card = page.locator('article').filter({ has: menu }).first();
++  await menu.click();
++  await page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
++  await page.waitForTimeout(500);
++  await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(FIRST)} ·`) }).uncheck();
++  for (const classId of ADDED) await card.getByRole('checkbox', { name: new RegExp(`^${nameOf(classId)} ·`) }).check();
++  const before = await lessons(page);
++  await begin(page);
++  await page.evaluate((target) => window.__mmHarnessStore.refuseUpdateOf(target, 2), key);
++  await card.getByRole('button', { name: 'Save Dates' }).click();
++  const dialog = page.getByRole('alertdialog');
++  if (expect(journey, await dialog.waitFor({ timeout: 20_000 }).then(() => true, () => false), 'a save that stopped does not ask')) {
++    const theirs = [...SWAP_STEP_ONE, 'c-colleague'];
++    await page.evaluate(([target, classIds]) => {
++      const stored = window.__mmHarnessStore.exportDoc(target);
++      window.__mmHarnessStore.importDoc(target, { ...stored, assignedClassIds: classIds });
++    }, [key, theirs]);
++    await dialog.getByRole('button', { name: 'Try the rest again', exact: true }).click();
++    await page.waitForTimeout(2500);
++    const record = await store(page, key);
++    const text = await said(page);
++    expect(journey, same(record.assignedClassIds, theirs), `the lesson's classes are ${JSON.stringify(record.assignedClassIds)}: the colleague's change was written over`);
++    expect(journey, same(await classSaves(page, key), [SWAP_STEP_ONE]), `the saves of its classes were ${JSON.stringify(await classSaves(page, key))}`);
++    expect(journey, same(await lessons(page), before), 'the number of lessons changed');
++    expect(journey, await page.getByRole('alertdialog').count() === 0, 'the teacher is asked again after the lesson was found changed');
++    expect(journey, text.includes('Dates saved, but not for every class') && text.includes('This lesson’s classes were changed while the question was open, so nothing more was saved.'), `the teacher is not told why nothing more was saved (${text.slice(-500)})`);
++  }
++  await shot(page, 'm11');
++  await context.close();
++}
++
+ if (wanted('M7')) {
+   // Dates & Classes, classes added and the lesson's own kept: a new delivery, as on main.
+   const { context, page, key, menu } = await openWithLesson();
+diff --git a/tests/platform/assignmentClassSaves.test.mjs b/tests/platform/assignmentClassSaves.test.mjs
+index bd17ee493..af7b1543b 100644
+--- a/tests/platform/assignmentClassSaves.test.mjs
++++ b/tests/platform/assignmentClassSaves.test.mjs
+@@ -9,7 +9,9 @@
+ //   - removing classes never takes a step of its own, and a kept class is never dropped on the way;
+ //   - a step that is refused stops the rest, and the classes that have the lesson and the classes that do not
+ //     are both said, by name;
+-//   - the three saves use it, and the Dates & Classes save says so when it is refused.
++//   - the three saves use it, and the Dates & Classes save says so when it is refused;
++//   - a save that stopped can be finished: the teacher is asked, and "Try the rest again" writes only the steps
++//     that were not saved, to the same lesson; it never makes another (the owner's yes to Q408).
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import path from 'node:path';
+@@ -17,7 +19,8 @@ import test from 'node:test';
+ import { fileURLToPath } from 'node:url';
+ 
+ import {
+-  MOST_CLASSES_ADDED_IN_ONE_SAVE, MOST_CLASSES_IN_ONE_SAVE, classSaveSteps, classesNotSavedMessage, periodsOfClassIds, saveLaterClassSteps,
++  CLASSES_CHANGED_MEANWHILE, MOST_CLASSES_ADDED_IN_ONE_SAVE, MOST_CLASSES_IN_ONE_SAVE, TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion,
++  periodsOfClassIds, saveLaterClassSteps, saveLaterClassStepsOrAsk,
+ } from '../../src/platform/authoring/assignmentClassSaves.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+@@ -181,7 +184,8 @@ test('the three saves that name a lesson\'s classes use the steps, and a refusal
+   assert.match(source, /classSaveSteps\(\{ storedClassIds: existing\.assignedClassIds, nextClassIds: assignedClassIds \}\)/);
+   assert.match(source, /classSaveSteps\(\{ storedClassIds: assignment\.assignedClassIds, nextClassIds: editedClassIds \}\)/);
+   assert.equal(source.match(/\.\.\.\(classSteps\.length > 1 && \{ assignedClassIds: classSteps\[0\], assignedClassPeriods: periodsOfClassIds\(classSteps\[0\], classes\) \}\),/g).length, 2, 'an edit within the limit writes the patch it always wrote');
+-  assert.equal(source.match(/await saveLaterClassSteps\(\{/g).length, 3);
++  assert.equal(source.match(/await saveLaterClassStepsOrAsk\(\{/g).length, 3);
++  assert.doesNotMatch(source, /await saveLaterClassSteps\(\{/, 'each of the three asks before it gives up');
+   // Each of the three says so when a class was left off.
+   for (const title of ['Published, but not for every class', 'Setup saved, but not for every class', 'Dates saved, but not for every class']) assert.ok(source.includes(`toastWarning('${title}'`), title);
+   // The later steps of a create run after the one commit, never inside it, and what is reported is what was saved.
+@@ -212,3 +216,161 @@ test('a refused class list is worded once, and the words hold for both reasons t
+   // The class list unchanged: the other sentence, as it was.
+   assert.equal(lessonSaveRefusal(refused, { storedClassIds: ['a', 't1'], savedClassIds: ['a', 't1'] }), 'Only a teacher of one of this lesson’s classes can change it. Nothing was saved.');
+ });
++
++test('a save that stopped can be finished: "Try the rest again" writes only the steps not saved, to the same lesson', async () => {
++  const steps = classSaveSteps({ storedClassIds: [], nextClassIds: ids(17) });
++  assert.equal(steps.length, 4);
++  const refused = new Error('Missing or insufficient permissions.');
++  // The second write fails once, then is taken.
++  let failures = 1;
++  const written = [];
++  const asked = [];
++  const finished = await saveLaterClassStepsOrAsk({
++    steps,
++    write: async (classIds) => { written.push(classIds); if (classIds.length === 16 && failures) { failures -= 1; throw refused; } },
++    ask: async (outcome) => { asked.push(outcome); return true; },
++  });
++  assert.deepEqual(finished, { savedClassIds: ids(17), notSavedClassIds: [], error: null });
++  assert.deepEqual(written, [steps[1], steps[2], steps[2], steps[3]], 'the step that was saved is not written again; the first step never is');
++  assert.equal(asked.length, 1);
++  assert.deepEqual(asked[0], { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), stillOnClassIds: [], error: refused }, 'the teacher is asked with what was and was not saved');
++  // "Not now": nothing more is written, and the outcome is the stopped save's.
++  const tried = [];
++  const left = await saveLaterClassStepsOrAsk({ steps, write: async (classIds) => { tried.push(classIds.length); if (classIds.length > 11) throw refused; }, ask: async () => false });
++  assert.deepEqual(tried, [11, 16]);
++  assert.deepEqual(left, { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), stillOnClassIds: [], error: refused });
++  // Refused again: asked again, each time with where it stands; it stops when the teacher does.
++  const again = [];
++  let answers = 2;
++  const still = await saveLaterClassStepsOrAsk({
++    steps,
++    write: async (classIds) => { again.push(classIds.length); if (classIds.length > 11) throw refused; },
++    ask: async (outcome) => { assert.deepEqual(outcome.savedClassIds, ids(11)); answers -= 1; return answers >= 0; },
++  });
++  assert.deepEqual(again, [11, 16, 16, 16], 'each try starts at the first step not saved');
++  assert.equal(answers, -1, 'asked after every refusal');
++  assert.deepEqual(still.notSavedClassIds, ids(17).slice(11));
++  // The very first later step refused: the retry starts there, and the save itself (step one) is never repeated.
++  let once = 1;
++  const early = [];
++  const fromFirst = await saveLaterClassStepsOrAsk({ steps, write: async (classIds) => { early.push(classIds.length); if (once) { once -= 1; throw refused; } }, ask: async () => true });
++  assert.deepEqual(early, [11, 11, 16, 17]);
++  assert.equal(fromFirst.error, null);
++  // Nothing refused: nobody is asked. No way to ask: the stopped save's outcome, as before.
++  let never = 0;
++  assert.deepEqual(await saveLaterClassStepsOrAsk({ steps, write: async () => {}, ask: async () => { never += 1; return true; } }), { savedClassIds: ids(17), notSavedClassIds: [], error: null });
++  assert.equal(never, 0);
++  const plain = await saveLaterClassStepsOrAsk({ steps, write: async () => { throw refused; } });
++  assert.deepEqual(plain.savedClassIds, ids(6));
++  assert.equal(plain.error, refused);
++  // A class taken off and held in first place comes off with the last step of the retry.
++  const shared = classSaveSteps({ storedClassIds: ['mine', 'theirs'], nextClassIds: ['theirs', ...ids(7)] });
++  let fail = 1;
++  const held = [];
++  const done = await saveLaterClassStepsOrAsk({
++    steps: shared,
++    write: async (classIds) => { held.push(classIds); if (fail) { fail -= 1; throw refused; } },
++    ask: async (outcome) => { assert.deepEqual(outcome.stillOnClassIds, ['mine']); return true; },
++  });
++  assert.deepEqual(done.savedClassIds, ['theirs', ...ids(7)]);
++  assert.equal(held.at(-1).includes('mine'), false);
++});
++
++test('before a try the lesson is read again: if its classes are not the ones the last saved step wrote, nothing is written', async () => {
++  const steps = classSaveSteps({ storedClassIds: [], nextClassIds: ids(17) });
++  const refused = new Error('Missing or insufficient permissions.');
++  // A yes that gives up: a fault that lets the try go on fails here instead of asking for ever.
++  const yesAFewTimes = () => { let left = 3; return async () => { left -= 1; return left >= 0; }; };
++  const failing = (log) => async (classIds) => { log.push(classIds.length); if (classIds.length > 11) throw refused; };
++  // Unchanged: the try goes on as before, and the lesson is read once for each try.
++  let reads = 0;
++  let failures = 1;
++  const written = [];
++  const fine = await saveLaterClassStepsOrAsk({
++    steps,
++    write: async (classIds) => { written.push(classIds.length); if (classIds.length === 16 && failures) { failures -= 1; throw refused; } },
++    ask: yesAFewTimes(),
++    readStored: async () => { reads += 1; return [...ids(11)]; },
++  });
++  assert.equal(fine.error, null);
++  assert.deepEqual(written, [11, 16, 16, 17]);
++  assert.equal(reads, 1);
++  // A colleague put a class on while the question stood open: no write, no second question, and what is said
++  // is what the lesson has NOW, with the reason.
++  const tried = [];
++  let asked = 0;
++  const changed = await saveLaterClassStepsOrAsk({
++    steps, write: failing(tried), ask: async () => { asked += 1; return asked < 4; }, readStored: async () => [...ids(11), 'theirs'],
++  });
++  assert.deepEqual(tried, [11, 16], 'nothing is written after the lesson was found changed');
++  assert.equal(asked, 1);
++  assert.deepEqual(changed.savedClassIds, [...ids(11), 'theirs']);
++  assert.deepEqual(changed.notSavedClassIds, ids(17).slice(11));
++  assert.deepEqual(changed.stillOnClassIds, [], 'a class a colleague put on is never called one to take off');
++  assert.equal(changed.error.message, CLASSES_CHANGED_MEANWHILE);
++  assert.equal(CLASSES_CHANGED_MEANWHILE, 'This lesson’s classes were changed while the question was open, so nothing more was saved.');
++  // A colleague took one off, or the order is another: changed all the same.
++  for (const stored of [ids(10), [...ids(11)].reverse(), [], null, undefined, 'c1']) {
++    const log = [];
++    // eslint-disable-next-line no-await-in-loop
++    const outcome = await saveLaterClassStepsOrAsk({ steps, write: failing(log), ask: yesAFewTimes(), readStored: async () => stored });
++    assert.deepEqual(log, [11, 16], JSON.stringify(stored));
++    assert.equal(outcome.error.message, CLASSES_CHANGED_MEANWHILE);
++    assert.deepEqual(outcome.savedClassIds, Array.isArray(stored) ? stored : []);
++  }
++  // The held first class: still said when it is still there, not when the colleague's change took it off.
++  const shared = classSaveSteps({ storedClassIds: ['mine', 'theirs'], nextClassIds: ['theirs', ...ids(7)] });
++  const heldThere = await saveLaterClassStepsOrAsk({ steps: shared, write: async () => { throw refused; }, ask: yesAFewTimes(), readStored: async () => [...shared[0], 'new'] });
++  assert.deepEqual(heldThere.stillOnClassIds, ['mine']);
++  const heldGone = await saveLaterClassStepsOrAsk({ steps: shared, write: async () => { throw refused; }, ask: yesAFewTimes(), readStored: async () => shared[0].filter((id) => id !== 'mine') });
++  assert.deepEqual(heldGone.stillOnClassIds, []);
++  // The read itself fails: it cannot be known, so nothing is written and the stopped save's outcome stands.
++  const blind = [];
++  const unread = await saveLaterClassStepsOrAsk({ steps, write: failing(blind), ask: yesAFewTimes(), readStored: async () => { throw new Error('offline'); } });
++  assert.deepEqual(blind, [11, 16]);
++  assert.deepEqual(unread, { savedClassIds: ids(11), notSavedClassIds: ids(17).slice(11), stillOnClassIds: [], error: refused });
++  // "Not now" reads nothing.
++  let none = 0;
++  await saveLaterClassStepsOrAsk({ steps, write: failing([]), ask: async () => false, readStored: async () => { none += 1; return ids(11); } });
++  assert.equal(none, 0);
++  // Each of the three saves gives the retry a read of that same lesson.
++  const source = executableSource(readFileSync(path.join(repoRoot, 'src/app/teacher/workspaceAssignmentActions.js'), 'utf8'));
++  assert.equal(source.match(/readStored: async \(\) => \(await getDoc\([^\n]+\)\)\.data\(\)\?\.assignedClassIds,/g).length, 3);
++  assert.match(source, /readStored: async \(\) => \(await getDoc\(assignmentRef\)\)/);
++  assert.match(source, /readStored: async \(\) => \(await getDoc\(doc\(db, 'assignments', existing\.id\)\)\)/);
++  assert.match(source, /readStored: async \(\) => \(await getDoc\(doc\(db, 'assignments', assignmentId\)\)\)/);
++});
++
++test('the question after a stopped save: what has it, what does not, and that trying again finishes this lesson', () => {
++  assert.equal(TRY_THE_REST_AGAIN, 'Try the rest again');
++  const classes = [{ classId: 'c1', name: 'Algebra I, 1st' }, { classId: 'c7', name: 'Algebra I, 7th' }, { classId: 'c8', name: 'Algebra I, 8th' }, { classId: 'old', name: 'Geometry, 2nd' }];
++  const refused = new Error('Missing or insufficient permissions.');
++  assert.equal(
++    classesNotSavedQuestion({ savedClassIds: ['c1'], notSavedClassIds: ['c7', 'c8'], stillOnClassIds: [], classes, error: refused }),
++    'These classes have it now: Algebra I, 1st. These do NOT have it yet: Algebra I, 7th, Algebra I, 8th. Try the rest again? It finishes this same lesson; no copy is made.\n(Missing or insufficient permissions.)',
++  );
++  assert.equal(
++    classesNotSavedQuestion({ savedClassIds: ['old', 'c1'], notSavedClassIds: ['c7'], stillOnClassIds: ['old'], classes, error: null }),
++    'These classes have it now: Geometry, 2nd, Algebra I, 1st. Geometry, 2nd is still on it and comes off when the rest is saved. This one does NOT have it yet: Algebra I, 7th. Try the rest again? It finishes this same lesson; no copy is made.',
++  );
++  assert.equal(
++    classesNotSavedQuestion({ savedClassIds: [], notSavedClassIds: ['c7'], classes: null, error: null }),
++    'No class has it yet. This one does NOT have it yet: c7. Try the rest again? It finishes this same lesson; no copy is made.',
++  );
++  // The question never tells the teacher to add the classes again, which would make a second lesson.
++  assert.doesNotMatch(classesNotSavedQuestion({ savedClassIds: ['c1'], notSavedClassIds: ['c7'], classes, error: null }), /Dates & Classes|separate copy/);
++});
++
++test('each of the three saves asks with the confirm dialog, and says the stopped save\'s words only when the teacher says not now', () => {
++  const source = executableSource(readFileSync(path.join(repoRoot, 'src/app/teacher/workspaceAssignmentActions.js'), 'utf8'));
++  const asks = source.match(/ask: \(stopped\) => confirmAction\(\{ title: '[^']+', message: [^\n]*classesNotSavedQuestion\(\{ \.\.\.stopped, classes \}\)[^\n]*, confirmLabel: TRY_THE_REST_AGAIN, cancelLabel: 'Not now' \}\),/g) || [];
++  assert.equal(asks.length, 3);
++  for (const title of ['Published, but not for every class', 'Setup saved, but not for every class', 'Dates saved, but not for every class']) {
++    assert.equal(asks.filter((ask) => ask.includes(`title: '${title}'`)).length, 1, title);
++    assert.ok(source.includes(`toastWarning('${title}'`), `${title}: still said when the teacher leaves it`);
++  }
++  // The module that decides the steps writes nothing itself and can make no lesson.
++  const module = readFileSync(path.join(repoRoot, 'src/platform/authoring/assignmentClassSaves.js'), 'utf8');
++  assert.doesNotMatch(module, /^import /m);
++  assert.doesNotMatch(executableSource(module), /addDoc|setDoc|collection\(/);
++});
+-- 
+2.43.0
+
