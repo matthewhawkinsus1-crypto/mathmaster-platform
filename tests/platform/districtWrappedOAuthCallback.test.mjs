@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
 import { documentDb, httpFunction, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, asShippedSummaryOf, besideClaimRequired, compareCase, standInR2SwitchesOff, standInSwitches, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+import { expectFromRecordsFindings, AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, asShippedSummaryOf, besideClaimRequired, compareCase, standInR2SwitchesOff, standInSwitches, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
 
 // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
 // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
@@ -54,7 +54,12 @@ const STAND_INS = {
 const load = (wrapped) => httpFunction(loadFunctionsModule('classroomFunctions.js', { wrapped, standIns: STAND_INS }), NAME);
 // `shipped`: a third wrapped copy, for each case's run with the R2 switches as shipped (wrappedFunctionsProof.mjs modulesOf);
 // `ownSettings`: one more, for its run with the district's own settings read.
-const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), ownSettings: load(true), unwrapped: load(false) } };
+const SPEC = { nowMs: NOW, modules: { wrapped: load(true), shipped: load(true), required: load(true), unscoped: load(true), scoped: load(true), listed: load(true), fromRecords: load(true), ownSettings: load(true), unwrapped: load(false) } };
+
+// Release R7: this function begins its request before it knows whose it is (withRequestBeforeSignIn), so the switch's own
+// reading of the district records is noted inside that request, with no district yet, and not before it. Nothing else
+// differs: the same answer, database, calls to Google and writes.
+expectFromRecordsFindings({ 'oauthCallback, a good state': 'Answered. Wrote. Differs: requests.' });
 
 /** The OAuth state getGoogleAuthUrl writes (its own shape), with the district given, or none. */
 const state = ({ expiresAt = NOW + 5 * 60_000, district } = {}) => ({

@@ -38,7 +38,14 @@ import { plannerClosure, plannerVendorDrift, syncFunctionsWeeklyPlanner } from '
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
 const require = createRequire(import.meta.url);
+
+// R5 (claimRequired on as shipped): these cases call the server's own code outside any request, where it has no
+// district to read settings for once the read switch is on (the second settings release). Every deployed function
+// runs in a request (districtRequestCoverage.test.mjs). Their subject is not the claim: it is stood in as off, by name.
+test.after(standInClaimNotRequired());
 const { loadWeeklyFreezeInputs } = require('../../functions/lib/weeklyPathFreezeInputs.js');
 const serverPlan = require('../../functions/lib/weeklyPathServerPlan.js');
 const { weeklyPathCourseWork } = require('../../functions/lib/weeklyPathClassroom.js');
