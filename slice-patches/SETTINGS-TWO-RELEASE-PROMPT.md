@@ -266,15 +266,20 @@ Every page is loaded again first.
 | 3 | I put the number back, load again | The old number |
 | 4 | A teacher who agreed to it looks at their bell times and folders | As before |
 
-**STOP if anybody reads "Your school's settings could not be read", or sees wrong bell times.** Then, and once more an hour after `release-end.txt`:
+**STOP if anybody reads "Your school's settings could not be read", or sees wrong bell times.** Then, now:
 
 ```
 . ~/mathmaster-settings2/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/walked.txt" | tail -4
+```
+
+**Wait.** At least one hour after `release-end.txt`, and not before:
+
+```
 . ~/mathmaster-settings2/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/hour-after.txt" | tail -4
 . ~/mathmaster-settings2/names.sh && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")"
 ```
 
-(The first now, the other two after the hour.) `Nothing differs.` each time; no refusal and no error with words. A line with `sharedSettingsFallback` is no error: it names a setting nobody has ever saved.
+`Nothing differs.` both times; no refusal and no error with words. A line with `sharedSettingsFallback` is no error: it names a setting nobody has ever saved.
 
 **The way back:** on a new yes, a release of `<SMALL_COMMIT>`, **functions and website together,** through the integrator. Nothing is lost: every save went to both places. **Once a second district has a record, even the made-up one, this release stays on.** Without it the server would write that district's family messages, Teams notices and discipline form status over yours, and show it yours. **Never put back a website older than the first settings release while the functions read the copies:** it would save where the server no longer looks, and no test can see that.
 
