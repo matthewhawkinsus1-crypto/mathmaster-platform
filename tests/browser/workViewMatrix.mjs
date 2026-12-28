@@ -589,6 +589,36 @@ const typeIntoMathField = async (page, selector, value) => {
   return `typed ${value}`;
 };
 
+/*
+ * A BALANCED STEP IS COMMITTED WHEN THE BOARD SAYS SO, NOT AFTER A COUNT OF MILLISECONDS.
+ *
+ * The board plays the step for 620 ms and only then writes the new equation (StepByStepAlgebraCore.jsx,
+ * `commitMove`). This probe used to wait 350 ms after "Keep as written" and 300 ms more before it read the
+ * mathematics: 30 ms to spare on a quiet machine, none on a busy one. Read too early, "before Work View closed" was
+ * the equation still being played (2x+5 = 19, the simplification box still up) and "after" was the committed one
+ * (2x+1+5 = 1+19): reported as "closing Work View changed the mathematics", 6 of 14 runs under load on 27 December
+ * 2026, when closing had changed nothing. Left open, the same board reached the same equation by itself.
+ *
+ * So the edit is finished when the equation the board states has moved on from the one before the edit and the
+ * step's own box is gone. If that never comes, the wait ends and the rules below judge what is on the screen, as
+ * they always did: a step that is never committed still fails "changed nothing the student can see".
+ */
+const READ_COMMITTED_EQUATION = new Function(`
+  const host = document.querySelector('.mathmaster-work-view-host[data-open="true"]') || document;
+  const stated = host.querySelector('[data-math-state]');
+  return stated ? String(stated.getAttribute('data-math-state') || '') : null;
+`);
+const STEP_COMMIT_TIMEOUT_MS = Number(process.env.WORK_VIEW_STEP_COMMIT_TIMEOUT_MS) || 20_000;
+const stepCommitted = (page, equationBefore) => page.waitForFunction(
+  (before) => {
+    const host = document.querySelector('.mathmaster-work-view-host[data-open="true"]') || document;
+    const stated = host.querySelector('[data-math-state]');
+    return Boolean(stated) && String(stated.getAttribute('data-math-state') || '') !== before && !host.querySelector('.algebra-keep-written');
+  },
+  equationBefore,
+  { timeout: STEP_COMMIT_TIMEOUT_MS },
+).then(() => true, () => false);
+
 const makeEdit = async (page, sceneId) => {
   if (sceneId === 'staged-restricted-linear-analysis') {
     // The first production-like stage is a MathInput domain response. Editing
@@ -614,6 +644,7 @@ const makeEdit = async (page, sceneId) => {
   if (sceneId === 'balance-algebra') {
     const chooseAdd = page.locator('.mathmaster-work-view-host[data-open="true"] button[aria-label="Choose Add operation"]').first();
     if (!(await chooseAdd.count())) return null;
+    const equationBefore = await page.evaluate(READ_COMMITTED_EQUATION);
     await chooseAdd.click();
     const typed = await typeIntoMathField(page, '.algebra-operation-composer math-field', '1');
     if (!typed) return null;
@@ -638,6 +669,7 @@ const makeEdit = async (page, sceneId) => {
       await keep.click();
       await page.waitForTimeout(350);
     }
+    await stepCommitted(page, equationBefore);
     return 'committed a balanced Add 1 step';
   }
   if (sceneId === 'split-absolute-algebra') {
