@@ -52,6 +52,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/profile-live-challenge-standings.mjs': 'emulator',
   'scripts/purge-district-accounts.mjs': 'refuses',
   'scripts/purge-district-data.mjs': 'refuses',
+  'scripts/count-labs-not-named-by-lesson.mjs': 'refuses',
   'scripts/count-leftover-accounts.mjs': 'refuses',
   'scripts/purge-students.mjs': 'refuses',
   'scripts/repair-match-recognitions.mjs': 'refuses',

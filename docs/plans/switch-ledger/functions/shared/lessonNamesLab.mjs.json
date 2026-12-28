@@ -1,0 +1,3 @@
+[
+{"key":"32af80053e962535","at":"+1,27 (added)","box":"d","what":"A modeling lab is graded only for the lesson that names it (notes/a-lab-is-graded-for-the-lesson-that-names-it.md): the callable also asks that a question of the lesson carries the lab's id, after the audience check. A lab opened from its lesson is graded as before. Tests: tests/platform/lessonNamesLab.test.mjs, tests/integration/modelingLabAttempts.test.mjs."}
+]
