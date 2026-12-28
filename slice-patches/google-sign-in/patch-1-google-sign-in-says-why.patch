@@ -1,0 +1,688 @@
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index be99d4849..7c16014df 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -481,8 +481,8 @@ jobs:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',real-rules-browser,') }}
+     name: The app in a browser with the real rules and callables
+     runs-on: ubuntu-24.04
+-    # The six steps' own limits add up to 52: the job outlasts them all, so a slow run never loses its last step.
+-    timeout-minutes: 60
++    # The seven steps' own limits add up to 60: the job outlasts them all, so a slow run never loses its last step.
++    timeout-minutes: 68
+     env:
+       PLAYWRIGHT_MODULE: playwright
+     steps:
+@@ -520,6 +520,11 @@ jobs:
+         timeout-minutes: 8
+         run: npm run test:late-sign-in-answer-browser:emulator
+ 
++      - name: Continue with Google, with its window allowed and refused
++        if: ${{ !cancelled() }}
++        timeout-minutes: 8
++        run: npm run test:google-sign-in-browser:emulator
++
+   # The standalone tool tests, the release and content audits, the builds and
+   # lint.
+   audits-and-builds:
+diff --git a/docs/plans/2026-12-08-district-plugin-inventory.md b/docs/plans/2026-12-08-district-plugin-inventory.md
+index 22b3194bd..596273370 100644
+--- a/docs/plans/2026-12-08-district-plugin-inventory.md
++++ b/docs/plans/2026-12-08-district-plugin-inventory.md
+@@ -76,7 +76,7 @@ The allowlist total is pinned at **24** and may only go down.
+ 
+ | What | Where | Class | Status / to make pluggable |
+ | --- | --- | --- | --- |
+-| Google sign-in (popup, redirect fallback, account chooser) | `src/auth/authService.js:136-175`; server `resolveSignedInRole` `functions/accountsFunctions.js:293` | connector (identity) `google` | **Registered.** To make it swappable: the sign-in screen asks `districtConnectors.allForDistrict('identity')` for the methods to offer instead of drawing both buttons unconditionally. |
++| Google sign-in (popup, account chooser) | `src/auth/authService.js:136-175`; server `resolveSignedInRole` `functions/accountsFunctions.js:293` | connector (identity) `google` | **Registered.** To make it swappable: the sign-in screen asks `districtConnectors.allForDistrict('identity')` for the methods to offer instead of drawing both buttons unconditionally. |
+ | Student ID + PIN sign-in, first-time setup with a class join code | `src/auth/authService.js:205`; `studentSignIn` `functions/accountsFunctions.js:369`, `resetStudentPasscode :535`, `issueClassJoinCode :601` | connector (identity) `id-pin`, on by `identity.pinSignInEnabled` | **Registered.** The profile field exists and is validated; the sign-in screen and `studentSignIn` do not read it yet. To finish: hide the PIN form and refuse `studentSignIn` when it is false. |
+ | No email-domain restriction on Google accounts | access is by `teacherDirectory/{email}` and the roster, not by domain (`functions/accountsFunctions.js:293-360`) | setting `identity.allowedEmailDomains` | Declared in the profile (default `[]` = no restriction, which is today's behaviour). Not enforced anywhere. I did **not** put the district's domain in its profile: whether students' Google accounts all share the staff domain is unverified. |
+ | ClassLink, Clever | not present | connector (identity), new | Needs a Firebase Auth OIDC/SAML provider, a connector that maps the provider's subject to a roster record, and the tenancy design's `externalIds`. The slot contract (`externalProvider`, `verifiedEmail`, `staffSignIn`, `signInMethod()`) is the minimum; it will grow when the first one is built. |
+diff --git a/docs/plans/2026-12-12-platform-address.md b/docs/plans/2026-12-12-platform-address.md
+index cbe0c4fee..9dbfb743a 100644
+--- a/docs/plans/2026-12-12-platform-address.md
++++ b/docs/plans/2026-12-12-platform-address.md
+@@ -39,7 +39,7 @@ What happens today for a person on `app.mathmasterlearning.org`, place by place.
+ | The build check (`src/platform/runtime/buildFreshness.js`, `useBuildFreshness.js`) | Fetches `/mathmaster-build.json` from the page's own address; only `*.vercel.app` is a retired copy | **Works**: no "retired copy" banner | none |
+ | Callables (`functions/`) | No `cors` option anywhere, so every callable takes any origin; no App Check | **Works** | none |
+ | Links the app builds | All built from the page's own path and query, never a host | **Works** | none |
+-| Google sign-in (`src/auth/authService.js`) | Pop-up first, redirect when pop-ups are blocked; `authDomain` is `mathmaster-aleks.firebaseapp.com` | **Works** if the new domain is an authorized domain (owner's check above). The redirect fallback crosses domains from either address, so it is no different | none |
++| Google sign-in (`src/auth/authService.js`) | By pop-up only; a browser that blocks it is told so; `authDomain` is `mathmaster-aleks.firebaseapp.com` | **Works** if the new domain is an authorized domain (owner's check above). Corrected on 28 December 2026: this row said a redirect was used when pop-ups are blocked. From either address it cannot sign anyone in with an up-to-date browser, and it is gone (`2026-12-28-google-sign-in-by-redirect.md`) | none |
+ | The browser key (`src/firebaseApp.js`) | Sent with every request to Firebase | **Works** unless the key has referrer restrictions without the new domain (owner's check above) | none |
+ | Server redirects (`functions/lib/config.js` `readStudentAppBaseUrl`) | In production always the canonical address: `oauthCallback`, `resolveLaunchToken`, the section launch token | **Silently differs**: lands on the old address | none (phase 2) |
+ | Links the server writes (Classroom posts, launch links) | `APP_BASE_URL`, pinned to the canonical address | **Silently differs**: open the old address | none (phase 2) |
+diff --git a/docs/plans/2026-12-28-google-sign-in-by-redirect.md b/docs/plans/2026-12-28-google-sign-in-by-redirect.md
+new file mode 100644
+index 000000000..0d6f4954a
+--- /dev/null
++++ b/docs/plans/2026-12-28-google-sign-in-by-redirect.md
+@@ -0,0 +1,33 @@
++# Google sign-in when the browser refuses the window
++
++28 December 2026. What was wrong, and what the site does with this change.
++
++## What was wrong
++
++"Continue with Google" opens Google's own window. When the browser refused the window, the site sent the whole page to Google instead. The person chose their account, came back to the sign-in screen, and was told nothing. It happened every time they tried.
++
++That second way has not been able to sign anyone in on this site in an up-to-date browser. The site is on one address and Firebase's sign-in helper is on another (`authDomain` in `src/firebaseApp.js`). The helper keeps Google's answer under its own address, and browsers no longer let our page read it back from there. [Firebase says so](https://firebase.google.com/docs/auth/web/redirect-best-practices) for a site on a `web.app` address or on its own domain: in Chrome 115 and later (required since 24 June 2024), Firefox 109 and later, and Safari 16.1 and later.
++
++It had been so since the sign-in screen was written (7 August 2026, `105b2c9fc`).
++
++**Who met it:** anyone, student or teacher, whose browser refuses the window.
++
++## What the site does now
++
++It never sends the page to Google. The person stays on the sign-in screen and is told at once:
++
++| What the browser does | What the person reads |
++| --- | --- |
++| It blocks the window | "The browser blocked the Google sign-in window. Allow pop-ups for this site, then try again." (the owner's words, Q591) |
++| It keeps nothing for Google's window, or cannot use it at all | "Google sign-in does not work in this browser. Students can use their student ID and PIN. Or open MathMaster in Chrome." (**proposed words, for the owner to approve**) |
++
++An in-app browser that has no pop-ups answers exactly as one that blocks them, so it gets the first message. A student has the ID and PIN form below it.
++
++Two other ways back to a silent sign-in screen are mended with it:
++
++- **An old two-hour mark.** A student who came through Google Classroom is kept in for two hours by a mark in the browser. One left behind after it had run out signed the next person straight out again, once. It now goes when a person signs in.
++- **An account switched off or deleted while it signs in.** The person is now told. The next person on the page is not.
++
++## Next: signing in without the window
++
++The owner has asked for it (28 December 2026). It can work once the sign-in helper is on the same address as the site, and it needs two return addresses added in the Google Cloud console first. It has its own design, `2026-12-28-google-sign-in-without-pop-ups.md`, which comes with that change. This change stands without it.
+diff --git a/docs/plans/switch-ledger/notes/google-sign-in-window.md b/docs/plans/switch-ledger/notes/google-sign-in-window.md
+new file mode 100644
+index 000000000..6643dad7d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/google-sign-in-window.md
+@@ -0,0 +1,11 @@
++# Continue with Google says why it did not work (lane: district R3 and R4)
++
++Box **d**, a fix with no switch.
++
++**What was wrong:** when the browser refused Google's window, the site sent the whole page to Google, which never signs anyone in here, and the person came back to the sign-in screen with no message. An old two-hour Classroom mark, and an account switched off while it signed in, ended the same way.
++
++**What changes:** the page is never sent to Google. Each of the three either works or says why. One new sentence, for the owner to approve.
++
++**What does not:** a sign-in whose window opens, a student's ID and PIN, a teacher's email and password, and what the server is asked.
++
++Held by `tests/platform/googleSignIn.test.mjs`, `tests/platform/lateSignInAnswer.test.mjs` and, in a real browser, `npm run test:google-sign-in-browser:emulator`. All three fail without the change. Why, and what a later step would need: `docs/plans/2026-12-28-google-sign-in-by-redirect.md`.
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index b71b83945..3838e7b35 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -4,7 +4,11 @@
+ {"key":"2a84dc57ddb090f8","at":"+61","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2ac6ec18fa4003dd","at":"+165","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"4d941128fa667c18","at":"+6,0","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
++{"key":"50a30f32c67849a7","at":"+172,6","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
++{"key":"6cb42357dfd0159f","at":"+187","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"8056db30ed05edf8","at":"+227","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"9f18e88b291cdc5e","at":"+120,3","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/auth/authErrorText.js.json b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+index d137b5999..c1741362a 100644
+--- a/docs/plans/switch-ledger/src/auth/authErrorText.js.json
++++ b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+@@ -1,5 +1,7 @@
+ [
++{"key":"6410dac052e59713","at":"+6,2","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/googleSignIn.test.mjs."},
+ {"key":"8d62a85704a523aa","at":"+16,4","box":"d","what":"Words for two sign-in failures that showed the SDK's own code."},
+ {"key":"a6237c2c1d20a0e8","at":"+32,4","box":"d","what":"Knows the SDK's message that is only its code."},
++{"key":"db6aa95ae94a1ffe","at":"+22,3","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/googleSignIn.test.mjs."},
+ {"key":"dd33db5a8067ccab","at":"+52,4","box":"d","what":"A message that is only the SDK's code goes to the log; the person reads what to try."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/auth/authService.js.json b/docs/plans/switch-ledger/src/auth/authService.js.json
+index 6a1b691db..d807dceda 100644
+--- a/docs/plans/switch-ledger/src/auth/authService.js.json
++++ b/docs/plans/switch-ledger/src/auth/authService.js.json
+@@ -1,7 +1,12 @@
+ [
++{"key":"083800a72e144098","at":"+8,0","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/googleSignIn.test.mjs."},
+ {"key":"26c9bccbbaa0bbc5","at":"+366,2","box":"d","what":"Fix: the page waits as long as the server has for a deletion, in place of 70 seconds."},
+ {"key":"523a28ee671d7f7c","at":"+295,3","box":"d","what":"The browser's name for the new callable repairCollapsedQuestions (notes/question-repair-on-the-server.md)"},
++{"key":"7a82d5c9a82a39f9","at":"+13,0","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/googleSignIn.test.mjs."},
++{"key":"8517f3f68adbcb6b","at":"+145,5","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/googleSignIn.test.mjs."},
+ {"key":"8bb523f3dc3c8868","at":"+34","box":"d","what":"The caller helper takes options, so one call can wait longer; every other call is as it was."},
+ {"key":"a21f8e30bff256fe","at":"+384","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+-{"key":"e04b00da6f8b56cd","at":"+28","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}
++{"key":"a239dce1a11707d1","at":"+131,2","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/googleSignIn.test.mjs."},
++{"key":"e04b00da6f8b56cd","at":"+28","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
++{"key":"fa77dc8ba03e1ecf","at":"+153,2","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/googleSignIn.test.mjs."}
+ ]
+diff --git a/docs/security/web-app-firebase-upgrade-assessment.md b/docs/security/web-app-firebase-upgrade-assessment.md
+index b8c44f021..5259b8a25 100644
+--- a/docs/security/web-app-firebase-upgrade-assessment.md
++++ b/docs/security/web-app-firebase-upgrade-assessment.md
+@@ -140,7 +140,7 @@ In this order, on Node 24, after the repository's CI and the shared setup move t
+    - `student-runtime-browser-gates`, `work-view-browser-matrix` and `interactive-capability-certification`;
+    - the accessibility and theme certifications, since the bundle changes.
+ 5. **Sign-in by every method the app offers,** in a browser against a test project:
+-   - Google with a pop-up, and Google by redirect (the fallback when a pop-up is blocked);
++   - Google with a pop-up, and what the person is told when the pop-up is blocked (there is no redirect since 28 December 2026);
+    - email and password;
+    - a student's ID and PIN (a custom token from `studentSignIn`).
+ 
+diff --git a/package.json b/package.json
+index 95b032031..a11a77b3c 100644
+--- a/package.json
++++ b/package.json
+@@ -91,6 +91,7 @@
+     "test:stored-copy-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/storedCopyJourney.mjs\"",
+     "test:shared-device-supports-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/sharedDeviceSupportRecords.mjs\"",
+     "test:late-sign-in-answer-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/lateSignInAnswer.mjs\"",
++    "test:google-sign-in-browser:emulator": "firebase emulators:exec --only firestore,auth --project demo-real-rules-browser \"node tests/browser/realRules/googleSignInJourney.mjs\"",
+     "test:callable-boundaries:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-boundaries --config tests/integration/callableBoundaries/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableBoundaries/*.test.mjs\"",
+     "test:callable-isolation:emulator": "firebase emulators:exec --only firestore,auth --project demo-callable-isolation --config tests/integration/callableIsolation/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/callableIsolation/*.test.mjs\"",
+     "test:persistence-v3": "node --test tests/platform/persistenceV3.test.mjs",
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 0e4e6aee7..1c0e456b6 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -4,7 +4,6 @@ import { onAuthStateChanged } from 'firebase/auth';
+ // for the Firestore SDK (firebaseApp.js).
+ import { auth } from '../firebaseApp.js';
+ import {
+-  consumeRedirectResult,
+   describeAuthError,
+   hasExpiredTemporaryClassroomStudentSession,
+   linkGoogleAccount,
+@@ -170,7 +169,12 @@ export function AuthProvider({ children }) {
+       sessionUidRef.current = firebaseUser.uid;
+       setState({ status: 'ready', session: toSession(firebaseUser, claims, resolution), linkRequest: null });
+     } catch (caught) {
+-      if (hasLeft()) return;
++      if (hasLeft()) {
++        // Firebase signs an account out itself when it is switched off or deleted.
++        // Nobody else is here yet: the person is told why they are back at the sign-in screen.
++        if (!resolvingRef.current && ['auth/user-disabled', 'auth/user-token-expired'].includes(caught?.code)) setError(describeAuthError(caught));
++        return;
++      }
+       console.error('Could not establish the MathMaster session:', caught);
+       markStartupStage('session-failed', caught?.code);
+       resolvingRef.current = null;
+@@ -180,12 +184,7 @@ export function AuthProvider({ children }) {
+     }
+   }, []);
+ 
+-  useEffect(() => {
+-    // Surfaces errors from the redirect fallback; the auth listener below is
+-    // what actually reacts to a successful one.
+-    consumeRedirectResult();
+-    return onAuthStateChanged(auth, applyFirebaseUser);
+-  }, [applyFirebaseUser]);
++  useEffect(() => onAuthStateChanged(auth, applyFirebaseUser), [applyFirebaseUser]);
+ 
+   /** Wraps a sign-in attempt with the shared busy flag and error surface. */
+   const attempt = useCallback(async (action) => {
+@@ -225,16 +224,7 @@ export function AuthProvider({ children }) {
+       busy,
+       clearError: () => setError(null),
+ 
+-      // The redirect fallback navigates away instead of returning a user, so it
+-      // opts out of the 'loading' hand-off that the other two rely on.
+-      signInWithGoogle: (options) =>
+-        attempt(async () => {
+-          const result = await signInWithGoogle(options);
+-          if (!result.viaRedirect) {
+-            setState((current) => (current.status === 'ready' ? current : { ...current, status: 'loading' }));
+-          }
+-          return result;
+-        }),
++      signInWithGoogle: (options) => attemptSignIn(() => signInWithGoogle(options)),
+       signInWithPassword: (options) => attemptSignIn(() => signInWithPassword(options)),
+       signInWithStudentId: (options) => attemptSignIn(() => signInWithStudentId(options)),
+ 
+diff --git a/src/auth/authErrorText.js b/src/auth/authErrorText.js
+index 66a4f1b0b..1e44ecdfd 100644
+--- a/src/auth/authErrorText.js
++++ b/src/auth/authErrorText.js
+@@ -3,6 +3,8 @@
+  * tests can run it; authService re-exports it). Read by the sign-in screen,
+  * so students see these words (student pass 3, NAV-11).
+  */
++const CANNOT_OPEN_GOOGLE = 'Google sign-in does not work in this browser. Students can use their student ID and PIN. Or open MathMaster in Chrome.';
++
+ export const FRIENDLY_ERRORS = {
+   'auth/invalid-email': 'That does not look like a valid email address.',
+   'auth/invalid-credential': 'That email and password do not match an account.',
+@@ -17,6 +19,9 @@ export const FRIENDLY_ERRORS = {
+   // "Firebase: Error (auth/...)" for these.
+   'auth/internal-error': 'Google sign-in did not open. Check the Wi-Fi and try again. If it keeps happening, tell your teacher.',
+   'auth/popup-blocked': 'The browser blocked the Google sign-in window. Allow pop-ups for this site, then try again.',
++  // PROPOSED WORDS, for the owner to approve. The browser cannot use Google's window at all.
++  'auth/web-storage-unsupported': CANNOT_OPEN_GOOGLE,
++  'auth/operation-not-supported-in-this-environment': CANNOT_OPEN_GOOGLE,
+   'functions/unauthenticated': 'Sign in again to continue.',
+   'functions/permission-denied': 'Those sign-in details are not correct.',
+   'functions/resource-exhausted': 'Too many attempts. Wait a few minutes and try again.',
+diff --git a/src/auth/authService.js b/src/auth/authService.js
+index a60a7c7c5..60c93e0a0 100644
+--- a/src/auth/authService.js
++++ b/src/auth/authService.js
+@@ -6,13 +6,11 @@ import {
+   GoogleAuthProvider,
+   browserLocalPersistence,
+   browserSessionPersistence,
+-  getRedirectResult,
+   sendPasswordResetEmail,
+   setPersistence,
+   signInWithCustomToken,
+   signInWithEmailAndPassword,
+   signInWithPopup,
+-  signInWithRedirect,
+   signOut,
+ } from 'firebase/auth';
+ import { httpsCallable } from 'firebase/functions';
+@@ -130,7 +128,8 @@ export function writeLoginHints({ role, studentId }) {
+ 
+ async function applyPersistence(remember) {
+   writeRememberDevice(remember);
+-  if (remember) clearTemporaryClassroomStudentSessionLease();
++  // A two-hour mark that has run out would sign the next person straight out again.
++  if (remember || hasExpiredTemporaryClassroomStudentSession()) clearTemporaryClassroomStudentSessionLease();
+   await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+ }
+ 
+@@ -143,38 +142,16 @@ function googleProvider() {
+ }
+ 
+ /**
+- * Popup first, because it keeps the app state alive and works in every desktop
+- * and mobile browser we support. Redirect is the fallback for the environments
+- * that block popups outright — in-app webviews, locked-down iOS profiles.
++ * Google signs in through its own window. A browser that refuses the window is
++ * answered on the sign-in screen at once (authErrorText.js). Sending the whole
++ * page to Google instead cannot sign anyone in here: this site and Firebase's
++ * helper are on two addresses, and browsers keep the two apart
++ * (docs/plans/2026-12-28-google-sign-in-by-redirect.md).
+  */
+ export async function signInWithGoogle({ remember = true } = {}) {
+   await applyPersistence(remember);
+-  try {
+-    const credential = await signInWithPopup(auth, googleProvider());
+-    return { user: credential.user, viaRedirect: false };
+-  } catch (error) {
+-    const code = error?.code;
+-    if (
+-      code === 'auth/popup-blocked'
+-      || code === 'auth/operation-not-supported-in-this-environment'
+-      || code === 'auth/cancelled-popup-request'
+-    ) {
+-      await signInWithRedirect(auth, googleProvider());
+-      return { user: null, viaRedirect: true };
+-    }
+-    throw error;
+-  }
+-}
+-
+-/** Completes a redirect sign-in after the browser comes back to the app. */
+-export async function consumeRedirectResult() {
+-  try {
+-    const credential = await getRedirectResult(auth);
+-    return credential?.user || null;
+-  } catch (error) {
+-    console.error('Google redirect sign-in failed:', error);
+-    return null;
+-  }
++  const credential = await signInWithPopup(auth, googleProvider());
++  return credential.user;
+ }
+ 
+ export async function signInWithPassword({ email, password, remember = true }) {
+diff --git a/tests/browser/emulator/firebaseRealRules.js b/tests/browser/emulator/firebaseRealRules.js
+index 235848e5a..77771d068 100644
+--- a/tests/browser/emulator/firebaseRealRules.js
++++ b/tests/browser/emulator/firebaseRealRules.js
+@@ -32,7 +32,7 @@ for (const name of ['firestore', 'auth']) {
+ }
+ if (!LOCAL.test(window.location.host)) throw new Error('The real-rules harness is served from this machine only.');
+ 
+-const app = getApps().length ? getApp() : initializeApp({ projectId: place.project, apiKey: 'emulator-only' });
++const app = getApps().length ? getApp() : initializeApp({ projectId: place.project, apiKey: 'emulator-only', authDomain: place.auth });
+ 
+ export const auth = getAuth(app);
+ connectAuthEmulator(auth, `http://${place.auth}`, { disableWarnings: true });
+diff --git a/tests/browser/realRules/googleSignInJourney.mjs b/tests/browser/realRules/googleSignInJourney.mjs
+new file mode 100644
+index 000000000..531a13e51
+--- /dev/null
++++ b/tests/browser/realRules/googleSignInJourney.mjs
+@@ -0,0 +1,174 @@
++// CONTINUE WITH GOOGLE, WITH THE WINDOW ALLOWED AND WITH IT REFUSED.
++//
++//   npm run test:google-sign-in-browser:emulator
++//
++// The real app, its own sign-in screen, Firebase's own sign-in code, real tokens
++// and the real callables (realRulesSchool.mjs):
++//
++//   1  the window opens: a student linked to their Google account reaches Home,
++//      with an old two-hour Classroom mark left in the browser too
++//   2  Chrome's own pop-up blocker refuses it, for a student and for a teacher:
++//      they are told at once, on the same page, and nobody is sent to Google
++//   3  a browser that keeps nothing for Google's window: a student is pointed to their ID and
++//      PIN, and gets in with them
++//   4  the account is switched off while it signs in: the person is told
++//
++// WHAT IS NOT REAL: Google. No request leaves this machine, so the script Firebase
++// loads from apis.google.com is a stand-in (GOOGLE_SCRIPT), and the journey, not a
++// person in Google's window, hands back the account chosen. The Auth emulator then
++// makes the account and its token as it does for its own window.
++//
++// Exit code 1 on any finding.
++import { PIN, newSchoolPage, openRealRulesSchool, probe } from './realRulesSchool.mjs';
++import { CLASSROOM_STUDENT_SESSION_EXPIRES_KEY } from '../../../src/auth/classroomSession.js';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++
++const STUDENT = '910001';
++const TOLD_BLOCKED = /blocked the Google sign-in window.*Allow pop-ups/;
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++/* The part of Google's script that Firebase uses: it opens a frame that answers and passes on what the sign-in window
++   says. `window.__google.choose(event)` is that window's answer; `keeps`, whether the browser lets the frame keep anything. */
++const GOOGLE_SCRIPT = `(() => {
++  const heard = {};
++  const frame = {
++    restyle: async () => {}, ping: async () => {},
++    register: (name, hear) => { heard[name] = hear; },
++    send: (name, _message, answer) => { try { answer([{ [name]: window.__google.keeps }]); } catch { /* Firebase throws here once it has its answer */ } },
++  };
++  window.__google = { keeps: true, choose: (event) => heard.authEvent({ type: 'authEvent', authEvent: event }) };
++  window.gapi = {
++    load: (_name, { callback }) => callback(),
++    iframes: { CROSS_ORIGIN_IFRAMES_FILTER: {}, Iframe: function Iframe() {}, getContext: () => ({ open: (_options, opened) => opened(frame) }) },
++  };
++  window[new URL(document.currentScript.src).searchParams.get('onload')]();
++})();`;
++
++const school = await openRealRulesSchool({ pinStudents: [STUDENT] });
++// Playwright turns Chrome's pop-up blocker off, and its small headless browser has none; a school's Chrome has it on.
++const launch = { channel: 'chromium', args: ['--no-sandbox'], ignoreDefaultArgs: ['--disable-popup-blocking'] };
++if (process.env.CHROMIUM_PATH) { delete launch.channel; launch.executablePath = process.env.CHROMIUM_PATH; }
++const browser = await chromium.launch(launch);
++
++try {
++  await school.seed();
++  const link = (email) => school.db.doc(`studentDirectory/${email}`).set({ email, studentId: STUDENT });
++
++  const during = async (name, run) => {
++    console.log(`\n== ${name}`);
++    const { context, page } = await newSchoolPage(browser);
++    const windows = [];
++    const left = [];
++    try {
++      await page.route('https://apis.google.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: GOOGLE_SCRIPT }));
++      // The sign-in window's own page: blank. What is asked of it is in its address.
++      await context.route('**/emulator/auth/handler?**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Google</title>' }));
++      context.on('page', (opened) => windows.push(opened));
++      page.on('framenavigated', (frame) => { if (frame === page.mainFrame() && !frame.url().startsWith(`${school.origin}/`)) left.push(frame.url().split('?')[0]); });
++      await page.goto(`${school.origin}/`, { timeout: 180_000 });
++      await page.locator('.mm-login__google').waitFor({ timeout: 180_000 });
++      await run({ context, page, windows, left });
++      check(left.length === 0, 'the page itself never left MathMaster', left.join(' '));
++      check(page.realRules.pageErrors.length === 0, 'no error on the page', page.realRules.pageErrors.slice(0, 3).join(' | '));
++    } catch (error) {
++      check(false, `${name}: ran to its end`, String(error?.message || error).slice(0, 400));
++    } finally { await context.close(); }
++  };
++  const message = async (page) => {
++    const alert = page.locator('.mm-login__alert--error');
++    await alert.waitFor({ timeout: 15_000 }).catch(() => {});
++    return (await alert.allInnerTexts()).join(' ').replace(/\s+/g, ' ');
++  };
++  /** A person presses the button and chooses `email` in Google's window. */
++  const chooseInWindow = async ({ context, page }, email) => {
++    const opened = context.waitForEvent('page', { timeout: 30_000 });
++    await page.locator('.mm-login__google').click();
++    const popup = await opened;
++    await popup.waitForURL(/\/emulator\/auth\/handler\?/, { timeout: 30_000 });
++    const asked = new URL(popup.url());
++    check(asked.searchParams.get('providerId') === 'google.com', 'a window opens for Google');
++    const account = encodeURIComponent(JSON.stringify({ sub: `google-${email}`, email, email_verified: true, name: 'Made Up' }));
++    await page.evaluate((event) => window.__google.choose(event), {
++      type: asked.searchParams.get('authType'), eventId: asked.searchParams.get('eventId'),
++      urlResponse: `${asked.origin}${asked.pathname}?providerId=google.com&id_token=${account}`,
++      sessionId: 'not used by the emulator', postBody: '', tenantId: null, error: null,
++    });
++  };
++  /** The button pressed by a script, with no person's click behind it: what Chrome's blocker refuses. Anything Playwright
++      asks of the page counts as a person's click, so nothing is asked until the browser has had time to answer. */
++  const pressWithNoPerson = async (page) => {
++    await page.evaluate(() => new Promise((done) => {
++      const button = document.querySelector('.mm-login__google');
++      const wait = () => (navigator.userActivation.isActive ? setTimeout(wait, 100) : done(button.click()));
++      wait();
++    }));
++    await new Promise((done) => { setTimeout(done, 4000); });
++  };
++  const home = (page) => page.locator('section[aria-labelledby="what-now-heading"]').first();
++
++  await during('1. the window opens', async (here) => {
++    const { page } = here;
++    const email = 'made.up.one@students.example';
++    await link(email);
++    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [CLASSROOM_STUDENT_SESSION_EXPIRES_KEY, '1000']);
++    await chooseInWindow(here, email);
++    await home(page).waitFor({ timeout: 60_000 }).catch(() => {});
++    check(await home(page).isVisible(), 'the student is at Home on the first try', (await message(page)) || '');
++  });
++
++  for (const who of ['student', 'teacher']) {
++    await during(`2. the pop-up blocker refuses it: a ${who}`, async ({ page, windows }) => {
++      await page.locator('.mm-login__roles button', { hasText: who === 'teacher' ? 'Teacher' : 'Student' }).click();
++      await pressWithNoPerson(page);
++      const said = await message(page);
++      check(windows.length === 0, 'no window opened: the blocker is on');
++      check(TOLD_BLOCKED.test(said), 'they are told the window was blocked and what to do', said || '(nothing)');
++      check(await page.locator('.mm-login__google').isEnabled(), 'and can press again');
++      check(await probe(page, 'signedInAs') === null, 'nobody is signed in');
++    });
++  }
++
++  await during('3. a browser that keeps nothing for Google\'s window', async ({ page }) => {
++    // Google's script is loaded at the first press: set as it arrives.
++    await page.route('https://apis.google.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: `${GOOGLE_SCRIPT.replace('keeps: true', 'keeps: false')}` }));
++    await page.locator('.mm-login__google').click();
++    const said = await message(page);
++    check(/student ID and PIN/.test(said), 'a student is pointed to their ID and PIN', said || '(nothing)');
++    await page.getByPlaceholder('e.g. S1042').first().fill(STUDENT);
++    await page.getByLabel('PIN', { exact: true }).fill(PIN);
++    await page.locator('.mm-login__submit').first().click();
++    await home(page).waitFor({ timeout: 60_000 }).catch(() => {});
++    check(await home(page).isVisible(), 'and gets in with them');
++  });
++
++  await during('4. the account is switched off while it signs in', async (here) => {
++    const { page } = here;
++    const email = 'made.up.two@students.example';
++    await link(email);
++    await page.route(/\/resolveSignedInRole$/, async (route) => {
++      if (route.request().method() !== 'POST') return route.fallback();
++      const answer = await route.fetch();
++      const { uid } = await school.adminAuth.getUserByEmail(email);
++      await school.adminAuth.updateUser(uid, { disabled: true });
++      return route.fulfill({ response: answer });
++    });
++    await chooseInWindow(here, email);
++    const said = await message(page);
++    check(/has been disabled/.test(said), 'they are told, not left at a silent sign-in screen', said || '(nothing)');
++    check(await probe(page, 'signedInAs') === null, 'nobody is signed in');
++  });
++} catch (error) {
++  check(false, 'the journey ran to its end', String(error?.stack || error));
++} finally {
++  await browser.close();
++  await school.close();
++}
++
++console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nContinue with Google signs in, or says why not.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/teacherWorkflow/fakeAuth.js b/tests/browser/teacherWorkflow/fakeAuth.js
+index 9a27865dc..066dcd5db 100644
+--- a/tests/browser/teacherWorkflow/fakeAuth.js
++++ b/tests/browser/teacherWorkflow/fakeAuth.js
+@@ -82,10 +82,8 @@ export const browserSessionPersistence = { type: 'SESSION' };
+ export const setPersistence = async () => {};
+ const signIn = async () => { current = signedInUser; observers.forEach((fn) => fn(current)); return { user: signedInUser }; };
+ export const signInWithPopup = signIn;
+-export const signInWithRedirect = signIn;
+ export const signInWithEmailAndPassword = signIn;
+ export const signInWithCustomToken = signIn;
+-export const getRedirectResult = async () => null;
+ export const sendPasswordResetEmail = async () => {};
+ export const signOut = async () => { current = null; observers.forEach((fn) => fn(null)); };
+ 
+diff --git a/tests/platform/googleSignIn.test.mjs b/tests/platform/googleSignIn.test.mjs
+new file mode 100644
+index 000000000..9a414ca34
+--- /dev/null
++++ b/tests/platform/googleSignIn.test.mjs
+@@ -0,0 +1,65 @@
++// CONTINUE WITH GOOGLE SIGNS IN, OR SAYS WHY NOT (src/auth/authService.js).
++//
++// It opened Google's window and, when the browser refused the window, sent the
++// whole page to Google instead. On this site that way never signs anyone in:
++// the page is on one address, Firebase's helper on another, and browsers keep
++// the two apart. The person came back to the sign-in screen with no word why
++// (docs/plans/2026-12-28-google-sign-in-by-redirect.md).
++//
++// In a real browser: tests/browser/realRules/googleSignInJourney.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { register } from 'node:module';
++import { readFileSync } from 'node:fs';
++import { CLASSROOM_STUDENT_SESSION_EXPIRES_KEY } from '../../src/auth/classroomSession.js';
++import { FRIENDLY_ERRORS, describeAuthError } from '../../src/auth/authErrorText.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++register('./helpers/authServiceIsolation.mjs', import.meta.url);
++const { signInWithGoogle } = await import('../../src/auth/authService.js');
++
++const kept = new Map();
++const memory = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) };
++globalThis.window = { localStorage: memory, sessionStorage: memory };
++globalThis.localStorage = memory;
++globalThis.sessionStorage = memory;
++const refusal = (code) => Object.assign(new Error(`Firebase: Error (${code}).`), { code });
++
++test('the account chosen in the window is signed in', async () => {
++  globalThis.__googleWindow = async () => ({ user: { uid: 'made-up' } });
++  assert.deepEqual(await signInWithGoogle({ remember: false }), { uid: 'made-up' });
++});
++
++test('a window the browser refuses is said, whatever the refusal, and the page is not sent to Google', async () => {
++  for (const code of ['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported', 'auth/cancelled-popup-request']) {
++    globalThis.__googleWindow = async () => { throw refusal(code); };
++    await assert.rejects(signInWithGoogle({ remember: false }), { code });
++  }
++  const source = executableSource(readFileSync(new URL('../../src/auth/authService.js', import.meta.url), 'utf8'));
++  assert.doesNotMatch(source, /signInWithRedirect|getRedirectResult/);
++});
++
++test('a browser that cannot open the window points a student to their ID and PIN, in its own words', () => {
++  const { warn } = console;
++  console.warn = () => {};
++  try {
++    for (const code of ['auth/web-storage-unsupported', 'auth/operation-not-supported-in-this-environment']) {
++      const words = describeAuthError(refusal(code));
++      assert.match(words, /student ID and PIN/, code);
++      assert.notEqual(words, FRIENDLY_ERRORS['auth/popup-blocked'], code);
++    }
++    assert.match(describeAuthError(refusal('auth/popup-blocked')), /Allow pop-ups/);
++  } finally { console.warn = warn; }
++});
++
++test('an old two-hour Classroom mark goes when a person signs in; one still running stays, unless they ask to be kept in', async () => {
++  globalThis.__googleWindow = async () => ({ user: {} });
++  const markAfter = async (mark, remember) => {
++    kept.set(CLASSROOM_STUDENT_SESSION_EXPIRES_KEY, String(mark));
++    await signInWithGoogle({ remember });
++    return kept.has(CLASSROOM_STUDENT_SESSION_EXPIRES_KEY);
++  };
++  assert.equal(await markAfter(Date.now() - 1000, false), false, 'run out: it would sign this person straight out again');
++  assert.equal(await markAfter(Date.now() + 60_000, false), true, 'still running');
++  assert.equal(await markAfter(Date.now() + 60_000, true), false, 'kept in on this device');
++});
+diff --git a/tests/platform/helpers/authServiceFirebaseStub.mjs b/tests/platform/helpers/authServiceFirebaseStub.mjs
+index 97222c054..e701d1fae 100644
+--- a/tests/platform/helpers/authServiceFirebaseStub.mjs
++++ b/tests/platform/helpers/authServiceFirebaseStub.mjs
+@@ -20,11 +20,10 @@ const refused = (name) => async () => { throw new Error(`${name} is not availabl
+ export class GoogleAuthProvider { setCustomParameters() {} }
+ export const browserLocalPersistence = { type: 'LOCAL' };
+ export const browserSessionPersistence = { type: 'SESSION' };
+-export const getRedirectResult = async () => null;
+ export const sendPasswordResetEmail = refused('sendPasswordResetEmail');
+ export const setPersistence = async () => {};
+ export const signInWithCustomToken = refused('signInWithCustomToken');
+ export const signInWithEmailAndPassword = refused('signInWithEmailAndPassword');
+-export const signInWithPopup = refused('signInWithPopup');
+-export const signInWithRedirect = refused('signInWithRedirect');
++/** Google's window: globalThis.__googleWindow() answers it, or refuses, when the test sets it. */
++export const signInWithPopup = async () => (globalThis.__googleWindow || refused('signInWithPopup'))();
+ export const signOut = async () => {};
+diff --git a/tests/platform/lateSignInAnswer.test.mjs b/tests/platform/lateSignInAnswer.test.mjs
+index 40d4e0a02..bd7a9e493 100644
+--- a/tests/platform/lateSignInAnswer.test.mjs
++++ b/tests/platform/lateSignInAnswer.test.mjs
+@@ -43,7 +43,7 @@ const openPage = ({ classroom = false } = {}) => {
+   page.show = (user) => { page.here = user; return apply(user); };
+   /** Answer one wait, or refuse it, and let what follows run. */
+   page.answer = async (name, value) => { page.waiting[name].resolve(value); await settled(); };
+-  page.refuse = async (name) => { page.waiting[name].reject(new Error('Something went wrong.')); await settled(); };
++  page.refuse = async (name, code) => { page.waiting[name].reject(Object.assign(new Error('Something went wrong.'), { code })); await settled(); };
+   /** An account whose labels are read at once, unless `held`: then each read is the wait `<uid> labels`. */
+   page.person = (uid, claims, { held = false } = {}) => ({
+     uid, email: `${uid}@example.test`,
+@@ -161,3 +161,29 @@ test('a student who left while their Classroom visit was being kept is not put b
+     assert.equal(page.error, null, come);
+   }
+ });
++
++/** Firebase signs an account out itself when it is switched off or deleted, and only then refuses its token. */
++const switchedOff = async (code, { next = false } = {}) => {
++  const page = openPage();
++  page.show(page.person('teacher', TEACHER, { held: true }));
++  await settled();
++  await page.answer('teacher labels', { claims: TEACHER });
++  await page.answer('role', { role: 'teacher' });
++  await page.show(null);
++  if (next) { page.show(page.person('student', { role: 'student', studentId: 'S_ONE' })); await settled(); }
++  await page.refuse('teacher labels', code);
++  return page;
++};
++
++test('an account switched off or deleted while it signs in is told, on the sign-in screen', async () => {
++  for (const code of ['auth/user-disabled', 'auth/user-token-expired']) {
++    const page = await switchedOff(code);
++    assert.deepEqual(page.state, { status: 'signedOut', session: null, linkRequest: null }, code);
++    assert.equal(page.error, 'Something went wrong.', code);
++  }
++});
++
++test('but the next person on the page is not told it, and any other late refusal still says nothing', async () => {
++  theStudentIsIn(await switchedOff('auth/user-disabled', { next: true }));
++  assert.equal((await switchedOff('auth/network-request-failed')).error, null);
++});
+diff --git a/tests/platform/realRulesBrowserHarness.test.mjs b/tests/platform/realRulesBrowserHarness.test.mjs
+index aa386139b..b4dc368d9 100644
+--- a/tests/platform/realRulesBrowserHarness.test.mjs
++++ b/tests/platform/realRulesBrowserHarness.test.mjs
+@@ -34,7 +34,7 @@ test('the stand-in loads only under a demo- project, on emulators and a page of
+   assert.match(standIn, /connectAuthEmulator\(auth, `http:\/\/\$\{place\.auth\}`/);
+   assert.match(standIn, /connectFirestoreEmulator\(db, firestoreHost, Number\(firestorePort\)\)/);
+   assert.match(standIn, /connectFunctionsEmulator\(functions, window\.location\.hostname, Number\(window\.location\.port\)\)/);
+-  assert.match(standIn, /initializeApp\(\{ projectId: place\.project, apiKey: 'emulator-only' \}\)/);
++  assert.match(standIn, /initializeApp\(\{ projectId: place\.project, apiKey: 'emulator-only', authDomain: place\.auth \}\)/);
+   const production = read('src/firebaseApp.js');
+   for (const value of [...production.matchAll(/(?:apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId): '([^']+)'/g)].map((match) => match[1])) {
+     for (const file of ['tests/browser/emulator/firebaseRealRules.js', 'tests/browser/realRules/realRulesSchool.mjs', 'tests/browser/realRules/vite.config.mjs', 'tests/browser/realRules/studentLessonJourney.mjs']) {
