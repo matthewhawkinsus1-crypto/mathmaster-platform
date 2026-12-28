@@ -21,7 +21,7 @@ It comes after R4 and before the switch of the two-district rules.
 | Live before it | website `<R4_COMMIT>`, functions `<FUNCTIONS_COMMIT>` |
 | The commit to release | `<SETTINGS1_COMMIT>` |
 | Its tree | starts `a58eea2a5246`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests since R4 | `<SETTINGS1_PULL_REQUESTS>` |
+| Pull request since R4 | `1028` |
 | Program files changed | one: `src/platform/district/ownSettingsSwitch.js` |
 | Functions, rules, index | nothing changes: 287 functions, every definition the same. **The terminal compares them on the day** (step 2) |
 | What is sent | nothing but the website changed → `hosting` alone |
@@ -93,7 +93,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-settings1/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `a58eea2a5246`; the log shows exactly `<SETTINGS1_PULL_REQUESTS>`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`OWN_SETTINGS = 'saveBoth'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting runs `<R4_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `a58eea2a5246`; the log shows exactly `1028`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`OWN_SETTINGS = 'saveBoth'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting runs `<R4_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. The plan, and my yes (reads only)
 
