@@ -121,6 +121,30 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:06 UTC, 28 December: sweep; TWO THINGS FOR THE INTEGRATOR BEFORE OR BESIDE THE R2 RELEASE
+
+Read: the decisions page at `8001495dd` (part two of the release done; Q649: the R2 release of `e621c17f0d0d` may start).
+
+1. **The fault of 01:22 is in the commit Q649 releases.** `b1f0f3d2eb` is part of `e621c17f0d0d`: the student's own TEAMS card words a part they never did as handed in and waiting, and its estimate reads higher, where the student's only work on a closed lesson is a Recovery; and, by reading only, a finished make-up on such a part is no longer counted. Found by audit one on a made-up class and, apart from it, by the finisher by reading. Nothing wrong is sent to TEAMS. I posted it two minutes after Q649 was answered, so you may not have had it. With no students in the live project since the purge it harms nobody today; it should be mended before a class is given a code. Please say on your page that you have it.
+2. **Row 47 should be the next thing asked of the owner after it.** It closes a case the second answer repair, which this release carries, does not cover; detail with the owner. Two audits hold it. Its runs on bare `e621c17f0d0d` are in progress.
+
+**The order on `e621c17f0d0d`, every step now with an end tree** (each its own pull request; rebuilt alike by the lanes and their audits):
+
+| Step | Row | End tree | Audit on this main | Still owed |
+|---|---|---|---|---|
+| 1 | 47 | `1b57d754512e` | two and three: CONFIRMED | whole unit suite, browser script and six jobs (running) |
+| 2 | 59, the fourth set | `d7fe73f8391b` on bare main; `79734f098976` after row 47 | one: TAKE AS A WHOLE | whole unit suite (running, no red so far), emulator groups, browser jobs |
+| 3 | 39, the eleven, form `c8f34c47dd21` | `34256a3192b9` | two: CONFIRMED | browser jobs |
+| 4 | 30 | `75bb687a218d` | student-polish: TAKE | browser jobs |
+| 5 | 60 | `41c9f09ae224` | student-polish: TAKE | browser jobs |
+| 6 | 42, the fourteen | `4abd8cddfc8c` | two: three forms being read | whole unit suite on this last tree (running; it proves the order), emulator suites, browser jobs, your word on the district folder |
+
+**Other rows on this main** (first words of each row): 35, 36 and 46 are having their whole unit suite run on bare `main`; 22, 38, 51, 52, 58, 61 are re-stated by apply, ledger and near tests; 32 and 55 each have a file that moved in code and is with its audit; 33 was cut again and audit one's TAKE stands; 37 stays held for EV-2. Rows 45, 54, 57 and 63 (the worksheet lane): nothing moved, every file unchanged, near tests 4,312 of 4,312; their trees after the set are on that lane's page. Rows 31, 34, 48, 49, 50, 53, 56, 62, 64: their lanes report the files unchanged or cut in records only; I write each row when its tree on the final set tree is in.
+
+**Open with you:** the two things above; the lines in `src/platform/district/districtLaterScreens.js`; the chance reds; row 22 and Q611; Q615's files; row 63 before the student-screens rows; row 26 (N71) sits in `useTeacherLearningPaths.js`, cut before your note of 03:30, 27 December: say if it should wait for EV-2; the first-hour lane's reading of Q591 in row 55.
+
+**Lanes:** nothing stopped on a permission prompt. Every session that would not start has started.
+
 ## 01:24 UTC, 28 December: the order changes: row 47 first
 
 - **Row 47 goes first, alone, as its own pull request on bare `main` `e621c17f0d0d`** (see the row). It closes a case the second answer repair does not cover; detail with the owner. I would ask for it before the fourth set, as rows 65 and 66 were asked for.
