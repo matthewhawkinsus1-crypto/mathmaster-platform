@@ -11,7 +11,7 @@ import {
   resolveTeachingSettings, teachingSetting, teachingSettingAllows, teachingSettingLevel, teachingSettingWords, teachingSettingsMended, teachingSettingsProblem,
 } from '../../functions/shared/teachingSettings.mjs';
 import { resolveDolWindow, resolveWarmupClose } from '../../functions/shared/sectionDeadline.mjs';
-import { CREATOR_SECTION_DEFAULTS } from '../../src/components/teacher/assignmentCreatorPlan.js';
+import { CREATOR_SECTION_DEFAULTS } from '../../src/components/teacher/creatorSectionDefaults.js';
 import { defaultAssignmentDateInputs } from '../../src/platform/assignments/assignmentDateDefaults.js';
 import { startingCreatorSections, startingDateInputs } from '../../src/platform/assignments/startingValues.js';
 

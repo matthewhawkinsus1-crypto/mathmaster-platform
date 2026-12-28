@@ -13,7 +13,7 @@
  * Pure: no React, no Firebase.
  */
 import { TODAY } from '../../../functions/shared/teachingSettings.mjs';
-import { CREATOR_SECTION_DEFAULTS } from '../../components/teacher/assignmentCreatorPlan.js';
+import { CREATOR_SECTION_DEFAULTS } from '../../components/teacher/creatorSectionDefaults.js';
 import { defaultAssignmentDateInputs, toLocalDateTimeInput } from './assignmentDateDefaults.js';
 
 const endOfDay = (nowValue, days) => {
