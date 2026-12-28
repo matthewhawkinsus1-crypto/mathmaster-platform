@@ -2,7 +2,37 @@
 
 Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing here is merged, deployed, or run against any Firebase project. Emulators only. No pull request.
 
-## Where the two sets sit now: with the teacher harness's batch mend under them (2026-12-28, latest)
+## Where the two sets sit now: a harness mend first, so R5 does not turn a teacher journey red (2026-12-28, the cut that stands)
+
+**Found by the rules lane, and missed by this lane's gate:** the gate ran the CI job `polish-screens`, not every browser step of `student-teacher-journeys.yml`. The step "How new lessons start" (`tests/browser/teacherWorkflow/startingValuesJourneys.mjs`, its own server on port 5294) goes red at R5: the harness's stand-in for the `teachingSettings` callable (`fakeTeachingSettings.js`) runs the server's own store in the page, outside any request, and with `claimRequired` on the store's ask for the request's district is refused there. The deployed callable runs in a request; the product is not at fault.
+
+**Patch 0, tests only** (`harness-request/0-HARNESS.patch`, sha256 `3f759d13d4390d1dcf48165b4abf1ccf9013b2f37ec259cb1b7882f2afdd556b`): the stand-in gives each call a request in the fixture's district for as long as it runs. It must be on `main` before R5; it is cut first, before R6, where it changes nothing (the step passes with it on R6's end, `claimRequired` off). The step: red on R5's commit without it (2 findings), green with it at R6's end and at the end of everything. The rules lane is running every step of that workflow on its join, which holds this set, and sends any other red.
+
+Base as in the next section: `840f1fdcb154`. The same fourteen patch files after patch 0, `git am --committer-date-is-author-date`, no conflict:
+
+| # | Patch | Commit | Tree |
+|---|---|---|---|
+| 0 | `harness-request/0-HARNESS.patch` | `ed6e542880185cbce9cbbd87170ee9ddc8369e60` | `3ccc72e20be057ff90ac1065102ed2c60fdf2b2c` |
+| 1 | `district-over-line6/1-*.patch` | `664232c7aef7027a0673152d7fd84d3fba4bc582` | `9d72d8c5572eef7218cfe8bfb2174a71e9638736` |
+| 2 | `district-over-line6/2-*.patch` | `e772042c90278f421e6f89aaa123f787da0def42` | `519f7cb018bab2b9d1da62d27dada88c9913946c` |
+| 3 | `district-over-line6/3-*.patch` | `6e192f3220887870c3bc647891516f31d60d9e3d` | `bc3e611978e9dd8ff98d922db7641efbc9964ee4` |
+| 4 | `district-over-line6/4-*.patch` | `3ba12ca48e558926466d582444e68e76c896583b` | `181be6c815a0450d9a2d6126a89b9993efcc5c6b` |
+| 5 | `district-over-line6/5-*.patch` | `b9cae584fedabf0e89e2669a62d0d1eda07d6ddd` | `830f2dc6a7071f1f87f9c41ed530f5ff9930ead4` |
+| 6 | `district-over-line6/6-*.patch` | `19d43070fd5ac61285dc0bf04e127fb3e68bcfd2` | `eff6fd9816c52cbe3e6dd497ac60d91ddf20f943` |
+| 7 | `district-over-line6/7-*.patch` | `8cc44f328b90ddba9bed51cbd28174f25f67ddcc` | `aee2667489c6284bd27b9ffcae0b67b915887407` |
+| 8 | `before-a-second-district/1-*.patch` | `8a6d4e906f68666e24a53c51d96cb9d84a3295ac` | `71337dcc92ed98989622ac788884a4e173b65af4` |
+| 9 | `before-a-second-district/2-*.patch` | `06ff3fdfbef38f66c208ce7c3e9db57c486e95b4` | `7cd9c41c42b62056f497817326e7f2aef5a246c0` |
+| 10 | `before-a-second-district/3-*.patch` | `763d75088e5e9380c83b6be6b9d1cfe302338ccf` | `8dbef18c79fa7184dcaf4feebe85641d472a2b77` |
+| 11 | `before-a-second-district/4-*.patch` | `f72b2bf55cd28a824fef813be1552902a3ea3421` | `eba60e695963d15e5060ed2fb43eab388238e0e5` |
+| 12 | `before-a-second-district/5-*.patch` | `830a6128216fa373b0992698ee4143eaff41f822` | `61431351c95e10d19f353620131e12b97879ab70` |
+| 13 | `before-a-second-district/6-*.patch` | `c435fec749ca4437eb2397a414c99b5f1b80e224` | `02ff1e122eb92bdb66dd5a5e45923a79b4e453c9` |
+| 14 | `r7-t/1-*.patch` | `52e32656542e5b7cc79fcf2fea4010cbcfee84ff` | `eaf77dfa7b51d990346de0dc486b7969284ccee8` |
+
+Releases: R6 = 0 to 4 (or patch 0 on its own before it: the integrator's to say), R5 = 5, R7 = 6 and 7, the small set = 8 to 14.
+
+Checked on the end commit `52e32656542e` (tree `eaf77dfa7b51`): lint exit 0; the district and harness platform files 674 of 674; ledger whole from `c48b82cd3` exit 0; the step above green. On the same content less patch 0's one test file (`1fe6b13c140e`): `polish-screens` 28 of 28 (`matrixStudentPanel` with the job's own `AUDIT_ORIGIN`), `weeklyCountAsSetJourneys` green. The platform and emulator suites, the builds: in the sections below, on the same content less the two harness mends' three test files. NOT RUN by this lane: the other steps of `student-teacher-journeys.yml`.
+
+## Before patch 0: with the teacher harness's batch mend under them (2026-12-28)
 
 The base holds one more commit, the rules lane's `a63acb8bf` (two test files, on the first settings release): the browser harness's stand-in batch gives itself back from `set`, as Firestore's does. Without it three browser journeys are red on the first settings release (`weeklyCountAsSetJourneys`, `sessionsPerWeekNamed`, `refusedControlsInWords`); the product was not at fault.
 
@@ -27,7 +57,7 @@ Base: `840f1fdcb154ffd9a8c47c6e1cf09b6c924adb32`, tree `6baafbb9f974ae753d593b2f
 
 Releases: R6 = 1 to 4, R5 = 5, R7 = 6 and 7, the small set = 8 to 13 with 14 (tests only). The trees of 4, 5, 7 and 13 are the ones the release-page author computed.
 
-Checked on patch 14's commit here: lint exit 0; `tests/platform/teacherHarnessFakes.test.mjs` 16 of 16; the switch ledger whole from `c48b82cd3` exit 0. Everything in the section below was measured on the same content without the mend's two test files. `polish-screens` on this tree is running; its number follows here.
+Checked on patch 14's commit here: lint exit 0; `tests/platform/teacherHarnessFakes.test.mjs` 16 of 16; the switch ledger whole from `c48b82cd3` exit 0. Everything in the section below was measured on the same content without the mend's two test files. `polish-screens` on this tree: 28 of 28.
 
 ## Before the harness mend: on the first settings release with the line 6 mend (2026-12-28, later)
 

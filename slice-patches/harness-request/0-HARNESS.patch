@@ -1,0 +1,54 @@
+From f11a5c1132a54ca2b0e3bd9ea456c55eae487f5c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 06:50:00 +0000
+Subject: [PATCH] Teacher harness: the settings stand-in runs the server's
+ store inside a request, as the deployed callable does
+
+Tests only. The stand-in for the teachingSettings callable runs the
+server's own store in the page. The store asks the request for the
+teacher's district, so each call is given a request in the fixture's
+district for as long as it runs. The journey "How new lessons start"
+saves again with claimRequired on.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ tests/browser/teacherWorkflow/fakeTeachingSettings.js | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/tests/browser/teacherWorkflow/fakeTeachingSettings.js b/tests/browser/teacherWorkflow/fakeTeachingSettings.js
+index 433ad98eb..7da92f60e 100644
+--- a/tests/browser/teacherWorkflow/fakeTeachingSettings.js
++++ b/tests/browser/teacherWorkflow/fakeTeachingSettings.js
+@@ -4,6 +4,8 @@
+  * Refusals carry the codes the deployed callable gives.
+  */
+ import { listTeachingSettingsChanges, openTeachingSettings, saveTeachingSettings, undoTeachingSettings } from '../../../functions/shared/teachingSettingsStore.mjs';
++import { useRequestContextForDistrict } from '../../../functions/shared/districtTenancy.mjs';
++import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+ import { harnessStore } from './fakeFirestore.js';
+ import { TEACHER_EMAIL } from './fixture.js';
+ 
+@@ -30,11 +32,20 @@ const db = {
+   }),
+ };
+ 
++// The deployed callable runs inside a request, which carries the signed-in teacher's district; the store asks the
++// request for it. Here the store runs in the page, so each call is given a request in the fixture's district for
++// as long as it runs, as the wrapper does (functions/lib/districtRequest.js).
++let callsRunning = 0;
++useRequestContextForDistrict(() => (callsRunning > 0 ? { district: CURRENT_DISTRICT_ID } : null));
++
+ export const teachingSettings = async ({ action, ...given } = {}) => {
+   const act = { open: openTeachingSettings, changes: listTeachingSettingsChanges, save: saveTeachingSettings, undo: undoTeachingSettings }[action];
++  callsRunning += 1;
+   try {
+     return await act(db, { ...given, teacher: { email: TEACHER_EMAIL } });
+   } catch (error) {
+     throw error?.name === 'TeachingSettingsError' ? Object.assign(new Error(error.message), { code: `functions/${error.code}` }) : error;
++  } finally {
++    callsRunning -= 1;
+   }
+ };
+-- 
+2.43.0
+
