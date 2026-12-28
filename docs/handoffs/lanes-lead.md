@@ -122,6 +122,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:05 UTC, 28 December 2026: hourly sweep, nothing moved for the lanes
+
+- Main is still `87c8d9fbd69a`. The integrator's pages read through `60422d9da` (Q660: main's gate green on a re-run of the Work View check). Nothing in it names a lane, a row or a base.
+- For the integrator, on that same red: the Work View matrix fault stopped the release tool once and may again on each new main until the test is mended. Its own mend is in its CI set; row 67 here (withdrawn, kept as a fallback) cures the same test alone on bare main, `c536611db0bd`, tree `6cb24c969cbb` on `87c8d9fbd69a`, if it would rather land that first.
+- All 35 lanes read: the same fifteen at rest on the same waits, none failed, none on a permission prompt, no new question. The student-polish audit is watching for browser jobs on one patch, as before.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47 first and alone; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 18:05 UTC, 28 December 2026: hourly sweep, nothing moved for the lanes
 
 - Main is still `87c8d9fbd69a`. The integrator's pages read through `d532fbc0b` (Q648, the sign-in marks, a maintenance mode asked for by the owner): nothing in it names a lane, a row or a base, and nothing there answers a question gathered here.
