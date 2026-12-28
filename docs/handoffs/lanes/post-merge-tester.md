@@ -2,6 +2,29 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Loading walk: main `87c8d9fbd` (R3), 28 December
+
+Every way a teacher brings students in, on emulators with made-up people, rules' switch off. Scripts for the setup: `post-merge-tester/load/`. The throwaway checkout names a made-up root administrator, answers Google Classroom from memory, and has a made-up lesson written straight to the database.
+
+| Way | Result |
+| --- | --- |
+| 1. One student by hand | Works (root administrator only). Duplicate ID: "That student ID already exists in MathMaster…". Empty name or class: the button stays grey, no words. **Fault A.** |
+| 2. Pasted list, 30 rows | **Off as shipped** (`PASTED_LIST_ROSTERING = false`): no button. Switched on here it works: 25 created; a duplicated ID (both copies), a letter in an ID and an ID already on the roster were each named and not sent. |
+| 3. People-loading tool | **Cannot load real students**: `write-demo-people.mjs` refuses any district but the demo one and any ID outside the made-up block. Dry run only. |
+| 4. Class code, ID and PIN, Google | Works. Wrong code, unknown ID, easy PIN and unmatched PINs each say so plainly. A further finding was sent to the integrator privately. Google's own popup was not walked (its script cannot load here); the credential went to the emulator directly. |
+| 5. Google Classroom | Map course, import roster (3, one with no match shown as NO MATCH), confirm links, post a lesson: works. Google's consent screen not walked. |
+| 6. Move, two classes, remove | Move works and happens as soon as a class is picked. No screen puts a student in two classes. Remove works and says what stays. |
+| 7. PIN reset, lock | Works: "Too many incorrect PINs. Try again in 10 minutes, or ask your teacher to reset it." After Reset PIN the student is walked to a new one. Unlink Google works. |
+| 8. Accommodations at load | Neither load screen has them. Set afterwards on the student's Supports tab ("Source document" required): works. |
+| 9. A second teacher loading the same student | A teacher who is not root has no create form. Root, same ID again: refused as above. |
+| 10. First sign-in, lesson, grade, Classroom | Works: two answers marked by the server, 100%, and 100 sent to the stand-in Classroom. |
+
+**District:** every record made carried it (`grades`, `studentAliases`, `studentCredentials`, `studentDirectory`, `adminAuditLog`, `classes`, `classJoinCodes`, `classroomCourseMappings`, `classroomRosterLinks`, `classroomLinks`, `classroomGradeSyncs`, `assignments`, `assignmentKeys`, `presence`, the submission and session records, `accessMoves`, `growthRewardState`), and so did the sign-in claims.
+
+**Readiness:** lines 6, 19 and 22 stayed READY. Line 12 went to NOTED while a removed student was in no class, and READY again once put back. Lines 1 and 10 read NOT READY only because the emulator has no district record.
+
+**Fault A: a mistyped ID becomes another ID.** Administration → Accounts & sign-in → Create student account → type `93a002` → Create. The letter is dropped and student `93002` is made, with no words. Here that second "Blair Moss" then took the Google roster suggestion meant for `930002`.
+
 ## Round 46: main `87c8d9fbd` (#1026: R3)
 
 Contains #1026 (R3): the browser now puts the district on what it saves, new Firestore rules, and the code for a district's own settings (switch off). Previous round: `e621c17f0`.
