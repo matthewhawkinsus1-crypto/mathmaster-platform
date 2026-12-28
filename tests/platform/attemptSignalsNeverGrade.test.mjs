@@ -183,7 +183,7 @@ test('the tracker is told what was marked; it is never asked what to mark', () =
   const writer = executableSource(read('src/platform/signals/attemptSignalWriter.js'));
   // The signal modules import no grader, no attempt policy and no mastery.
   const imports = (source) => [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
-  assert.deepEqual(imports(facts), ['../../studentSupport.js', '../../../functions/shared/supportProfileModel.mjs', '../../../functions/shared/supportCatalog.mjs', './signalPageNotes.js']);
+  assert.deepEqual(imports(facts), ['../../studentSupport.js', '../../../functions/shared/supportProfileModel.mjs', '../../../functions/shared/supportCatalog.mjs', './signalPageNotes.js', '../runtime/personMemory.js']);
   // Class time is the bell schedule and the district calendar, and nothing of the student's work.
   assert.deepEqual(imports(executableSource(read('src/platform/signals/classTimeFact.js'))), ['../../../functions/shared/classSchedule.mjs', '../../../functions/shared/instructionalCalendar.mjs', '../path/curriculumCalendar.js', '../../curriculum/calendars/schoolYear2026-2027.js']);
   assert.deepEqual(imports(hook), ['react', './attemptSignalFacts.js']);

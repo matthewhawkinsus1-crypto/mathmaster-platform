@@ -7,7 +7,7 @@
  */
 const memories = new Set();
 
-/** `memory`, a Map or a Set, kept for one person at a time. */
+/** `memory`, a Map, a Set or anything else with a `clear`, kept for one person at a time. */
 export const forOnePerson = (memory) => { memories.add(memory); return memory; };
 
 export const forgetPerson = () => memories.forEach((memory) => memory.clear());

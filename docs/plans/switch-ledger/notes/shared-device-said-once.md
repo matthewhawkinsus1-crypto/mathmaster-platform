@@ -9,3 +9,5 @@ Box **d**, a fix with no switch. Nobody sees a new word or a new screen.
 **What does not:** the same student is still told once. A notice put away before this change shows once more.
 
 Held by `tests/platform/sharedDeviceSignOut.test.mjs`, `assignmentChromeWiring.test.mjs` and `assignmentContentVersionUi.test.mjs`.
+
+**Also:** what the page itself noticed (time away, a copy, a link opened) starts afresh with each person.
