@@ -77,6 +77,10 @@ test('failing course-level work: review in place of the Challenge, and as many s
   assert.equal(after.plan.profile.instructionalBand, 'above');
 });
 
+// Current learning and review that were there already: the same session, asked at course level (Q634, Q619). Its key says so.
+const atCourseLevel = (session) => (['currentLearning', 'responsiveReview'].includes(session.purpose)
+  ? { ...session, difficultyBand: 3, ...('targetReason' in session ? { targetReason: 'course_level_until_it_holds' } : {}), ...(session.weeklySlotKey ? { weeklySlotKey: session.weeklySlotKey.replace(/\|4(?=\D*$)/, '|3') } : {}) } : session);
+
 // The owner's yes is "review instead of an extension", and no more.
 test('only the Challenge and the exam session become review: every other session, retention checks too, is the same', () => {
   const MOVED = ['extension', 'transfer'];
@@ -90,9 +94,7 @@ test('only the Challenge and the exam session become review: every other session
     // The options a student may swap in follow what is seated, so they may differ.
     const seated = ({ alternatives, ...session }) => session;
     ruled.forEach((session, index) => {
-      // A review that was there already is the same skill, asked at course level (Q619).
-      const atLevel = today[index].purpose === 'responsiveReview' ? { difficultyBand: session.difficultyBand, targetReason: session.targetReason, weeklySlotKey: session.weeklySlotKey } : {};
-      if (!MOVED.includes(today[index].purpose)) { assert.deepEqual(seated(session), seated({ ...today[index], ...atLevel }), label); return; }
+      if (!MOVED.includes(today[index].purpose)) { assert.deepEqual(seated(session), seated(atCourseLevel(today[index])), label); return; }
       assert.deepEqual([session.purpose, session.context], ['responsiveReview', 'course'], label);
       assert.match(session.purposeLabel, /^(Review|Extra practice)$/);
       assert.match(session.studentExplanation, /Extra practice with a skill from your course/);
@@ -106,10 +108,10 @@ test('only the Challenge and the exam session become review: every other session
   for (const count of [moved, untouched, checks, exams]) assert.ok(count >= 8, JSON.stringify({ moved, untouched, checks, exams }));
 });
 
-test('a standard week of three sessions with a check due keeps the check, and is the week it was', () => {
+test('a standard week of three sessions with a check due keeps the check, and is the week it was, its new skills at course level', () => {
   const week = (unruled) => weekOf({ now: AFTER, work: FAILING, config: { sessions: 3 }, due: true, unruled }).goal.sessions;
   assert.deepEqual(week(false).map(({ purpose }) => purpose), ['currentLearning', 'currentLearning', 'retention']);
-  assert.deepEqual(week(false), week(true));
+  assert.deepEqual(week(false), week(true).map((session) => ({ ...atCourseLevel(session), alternatives: session.alternatives.map(atCourseLevel) })));
 });
 
 test('a Challenge the teacher pinned stays; with no review left, the same skill is practised as review', () => {
@@ -140,25 +142,31 @@ test('too few course-level answers to say: no Challenge in a standard class; Hon
 });
 
 // Q619: review at the level a student is failing, not at the hardest questions they get right.
-test('failing course-level work: review is asked at course level, and nothing else in the week moves', () => {
+test('failing course-level work: new skills and review are asked at course level, and nothing else in the week moves', () => {
   const bands = (week) => week.goal.sessions.map(({ purpose, difficultyBand }) => [purpose, difficultyBand]);
   const failing = weekOf({ now: AFTER, work: FAILING });
-  assert.deepEqual(bands(failing), [['currentLearning', 4], ['currentLearning', 4], ['responsiveReview', 3], ['responsiveReview', 3]]);
-  for (const session of failing.goal.sessions.slice(2)) {
-    assert.equal(session.targetReason, 'review_at_course_level_until_it_holds');
-    assert.ok(session.alternatives.length > 0);
-  }
-  // Every review the week could offer, so the one a student swaps in as well.
-  for (const { purpose, difficultyBand } of failing.plan.considered) assert.equal(difficultyBand, purpose === 'responsiveReview' ? 3 : 4, purpose);
+  assert.deepEqual(bands(failing), [['currentLearning', 3], ['currentLearning', 3], ['responsiveReview', 3], ['responsiveReview', 3]]);
+  for (const session of failing.goal.sessions) assert.equal(session.targetReason, 'course_level_until_it_holds');
+  for (const session of failing.goal.sessions.slice(2)) assert.ok(session.alternatives.length > 0);
+  // The same skills, for the same purposes, at the same depth.
+  const same = (week) => week.goal.sessions.map(({ skillId, purpose, dok }) => [skillId, purpose, dok]);
+  const at4 = weekOf({ now: AFTER, work: FEW });
+  assert.deepEqual(same(failing).slice(0, 2), same(at4).slice(0, 2));
+  // Every such session the week could offer, so the one a student swaps in as well; a retention check and a Challenge are not.
+  const offered = weekOf({ now: AFTER, work: FAILING, due: true }).plan.considered;
+  assert.deepEqual([...new Set(offered.map(({ purpose }) => purpose))].sort(), ['currentLearning', 'extension', 'responsiveReview', 'retention']);
+  for (const { purpose, difficultyBand } of offered) assert.equal(difficultyBand, ['currentLearning', 'responsiveReview'].includes(purpose) ? 3 : 4, purpose);
   // Before the date, with too few course-level answers to say, and where course-level work holds: as it was.
   for (const week of [weekOf({ now: BEFORE, work: FAILING }), weekOf({ now: AFTER, work: FEW }), weekOf({ now: AFTER, work: HOLDS })]) {
-    const reviews = bands(week).filter(([purpose]) => purpose === 'responsiveReview');
-    assert.ok(reviews.length > 0);
-    for (const [, difficultyBand] of reviews) assert.equal(difficultyBand, 4);
+    for (const asked of ['currentLearning', 'responsiveReview']) {
+      const sessions = bands(week).filter(([purpose]) => purpose === asked);
+      assert.ok(sessions.length > 0);
+      for (const [, difficultyBand] of sessions) assert.equal(difficultyBand, 4);
+    }
   }
   // Easier than course level already: not raised.
-  assert.ok(weekOf({ now: AFTER, work: [[2, 14, 15], [3, 12, 39]] }).plan.considered.filter(({ purpose }) => purpose === 'responsiveReview').every(({ difficultyBand }) => difficultyBand === 2));
-  assert.match(readFileSync(new URL('../../src/components/teacher/StudentLearningProfileView.jsx', import.meta.url), 'utf8'), /review_at_course_level_until_it_holds: 'course level, until that work holds',/);
+  assert.ok(weekOf({ now: AFTER, work: [[2, 14, 15], [3, 12, 39]] }).plan.considered.filter(({ purpose }) => ['currentLearning', 'responsiveReview'].includes(purpose)).every(({ difficultyBand }) => difficultyBand === 2));
+  assert.match(readFileSync(new URL('../../src/components/teacher/StudentLearningProfileView.jsx', import.meta.url), 'utf8'), /course_level_until_it_holds: 'course level, until that work holds',/);
 });
 
 test('course-level work that holds keeps the Challenge', () => {

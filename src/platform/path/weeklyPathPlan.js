@@ -19,7 +19,7 @@ import { REASON, STATUS } from './recommendationEngine.js';
 import { TIMING } from './curriculumPacing.js';
 import { buildStudentLearningProfile } from '../profile/studentLearningProfile.js';
 import { buildWeeklyRecommendations } from './recommendationV2.js';
-import { profileForWeek, reviewNoHarderThan } from '../mastery/aboveLevelRule.js';
+import { askedNoHarderThan, profileForWeek } from '../mastery/aboveLevelRule.js';
 import { weekKeyFor } from '../../../functions/shared/weeklyPathGrade.mjs';
 import { evaluateStudentRetentionSchedule } from '../retention/retentionScheduler.js';
 import { toDisplayCode } from '../../utils/teksUtils.js';
@@ -240,7 +240,7 @@ export const buildWeeklyPathPlan = ({
     profile: learningProfile,
     // "Above Level" gets a Challenge only when course-level work holds too (Q613, aboveLevelRule.js).
     movedToBand: ruled === learningProfile ? null : ruled.instructionalBand,
-    reviewBandCap: reviewNoHarderThan(learningProfile, ruled),
+    bandCap: askedNoHarderThan(learningProfile, ruled),
     masteryProfilesByTeks,
     retentionSchedules: schedules,
     lastPracticedByTeks: buildLastPracticedIndex(evidenceEvents),

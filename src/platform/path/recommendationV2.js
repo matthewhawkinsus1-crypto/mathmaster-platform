@@ -517,8 +517,9 @@ export const buildWeeklyRecommendations = ({
   teacherFramework = null,
   // The level the course-level rule moved this student to for this week (aboveLevelRule.js, Q613); null for everyone else.
   movedToBand = null,
-  // The hardest review is asked at, for a student failing course-level work (the same file, Q619); null for everyone else.
-  reviewBandCap = null,
+  // The hardest current learning and review are asked at, for a student failing course-level work (the same file, Q634 and
+  // Q619); null for everyone else.
+  bandCap = null,
   now = Date.now(),
 } = {}) => {
   const currentSet = new Set(currentInstructionSkills.map(String));
@@ -536,8 +537,8 @@ export const buildWeeklyRecommendations = ({
 
   const targetFor = (asked) => {
     const target = resolveTarget({ profile, ...asked });
-    return asked.purpose === PURPOSE.RESPONSIVE_REVIEW && reviewBandCap && target.difficultyBand > reviewBandCap
-      ? { ...target, difficultyBand: reviewBandCap, reason: 'review_at_course_level_until_it_holds' }
+    return bandCap && target.difficultyBand > bandCap && [PURPOSE.CURRENT_LEARNING, PURPOSE.RESPONSIVE_REVIEW].includes(asked.purpose)
+      ? { ...target, difficultyBand: bandCap, reason: 'course_level_until_it_holds' }
       : target;
   };
 

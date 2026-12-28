@@ -103,7 +103,7 @@ const WHY_THIS_LEVEL = Object.freeze({
   exam_style_application: 'asked the way an exam asks it',
   reasoning_evidence_supports_more_demand: 'deeper thinking, because recent work supports it',
   core_expectation_at_stable_band: 'the level the student is steady at now',
-  review_at_course_level_until_it_holds: 'course level, until that work holds',
+  course_level_until_it_holds: 'course level, until that work holds',
 });
 
 function SessionRow({ session }) {

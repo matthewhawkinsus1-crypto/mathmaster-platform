@@ -43,9 +43,10 @@ export const profileForWeek = (profile, weekKey) => (
 );
 
 /**
- * The hardest a week's review is asked at: course level, for a student that rule finds failing there (Q619, the owner's yes,
- * 27 December 2026); null for everyone else, whose review stays at the hardest questions they get right.
+ * The hardest a week's current learning and review are asked at: course level, for a student that rule finds failing there
+ * (Q634 and Q619, the owner's yes, 27 December 2026); null for everyone else, who are asked at the hardest questions they get
+ * right.
  */
-export const reviewNoHarderThan = (profile, ruled) => (
+export const askedNoHarderThan = (profile, ruled) => (
   ruled !== profile && ruled.instructionalBand === INSTRUCTIONAL_BAND.BELOW ? COURSE_LEVEL.difficulty : null
 );
