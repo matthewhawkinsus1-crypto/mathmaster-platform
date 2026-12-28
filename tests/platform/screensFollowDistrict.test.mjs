@@ -213,3 +213,95 @@ test('the screens that draw those words read them when they are drawn', () => {
   assert.match(read('src/components/student/MyMathPathProgress.jsx'), /!\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\)\) && weekly\.rows\.some/);
   assert.match(read('src/components/student/MyMathPathApp.jsx'), /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? 'The student sees their past weekly goals and grades here\.'/);
 });
+
+/** What a teacher reads in the screens' own models: each asks when it is drawn. */
+const teacherWords = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
+  globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
+  const { districtIdSavedMessage } = await import('./src/platform/teacher/studentDistrictIdModel.js');
+  const { EXPORT_STATUS, exportStatusLabel } = await import('./src/platform/gradeTransfer/gradeTransferHistory.js');
+  const { shownGuides } = await import('./src/platform/teacher/guides/guideShelf.js');
+  const { collectLessonLinks } = await import('./src/platform/preflight/lessonLinksPreflight.js');
+  const { normalizeLessonPublishingIntentV5 } = await import('./src/platform/authoring/lessonPublishingIntent.js');
+  globalThis.mathmasterDistrict = ${JSON.stringify(list)};
+  const repairs = [];
+  normalizeLessonPublishingIntentV5({}, { title: 'Lines' }, repairs);
+  console.log(JSON.stringify({
+    id: districtIdSavedMessage({ studentName: 'A Student', previousDistrictId: '1001', districtId: '1002' }),
+    exported: exportStatusLabel({ status: EXPORT_STATUS.CHANGED, lastExportedAt: '2027-01-11T12:00:00Z', changedCount: 1, idOnlyChangedCount: 1, reidentifiedCount: 1 }),
+    guide: shownGuides('preview').find((entry) => entry.id === 'assign-saved-lesson').wrong.map((line) => line.see),
+    links: collectLessonLinks({ classroomIntegration: { additionalLinks: [{ title: 'Video https://video.example/c', url: 'https://video.example/a' }], assignmentPost: { instructions: 'See https://video.example/b' } } }),
+    repairs,
+  }));
+`], { cwd: repo, encoding: 'utf8' }));
+
+test('a teacher of a district without them reads nothing of TEAMS or Google Classroom', () => {
+  const none = { features: Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false])), gradebook: { name: '' }, settings: {} };
+  const theirs = teacherWords(none);
+  assert.doesNotMatch(JSON.stringify(theirs), /TEAMS|Classroom/);
+  assert.match(theirs.id, /A file already exported still has 1001: export it again from Grade Export\.$/);
+  assert.match(theirs.exported.detail, /export again to have the corrected ID in the file\.$/);
+  assert.equal(theirs.guide.length, 2);
+  assert.equal(theirs.links.length, 3);
+  assert.equal(theirs.repairs.length, 1);
+  const before = teacherWords(null, { on: false });
+  assert.match(before.id, /remove any grade that landed under district ID 1001 in TEAMS\.$/);
+  assert.match(before.exported.detail, /so TEAMS gets their grades under the corrected ID\.$/);
+  assert.equal(before.guide.length, 3);
+  assert.equal(before.repairs.length, 2);
+  assert.deepEqual(teacherWords(null), before, 'on, for the current district');
+  assert.deepEqual(teacherWords(none, { on: false }), before, 'off, whatever is left on the page');
+});
+
+/**
+ * Every sentence below stays word for word where the district has the tool, and is the LAST part of `gate ? without : with`,
+ * so a district without it reads the other one.
+ */
+test('the sentences a teacher reads on the screens ask the district first', () => {
+  const T = 'src/components/teacher/';
+  const gate = (what) => `globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacks${what}() ? `;
+  for (const [file, what, words] of [
+    ['src/AssignmentQuestionEditorBase.jsx', 'Classroom', 'MathMaster will queue Google Classroom to reconcile those grades'],
+    ['src/app/teacher/TeacherWorkspace.jsx', 'Classroom', 'publish the saved Google Classroom post'],
+    ['src/app/teacher/TeacherWorkspace.jsx', 'Classroom', 'grade or Classroom post changed.'],
+    ['src/app/teacher/gradebookTabView.jsx', 'Classroom', 'Classroom and Grade Transfer wait.'],
+    ['src/app/teacher/workspaceAssignmentActions.js', 'Classroom', 'with the new weights and queued Google Classroom'],
+    ['src/app/teacher/workspaceAssignmentActions.js', 'Classroom', 'using the new question weights and queued Google Classroom'],
+    [`${T}AssignmentContentUpgradeModal.jsx`, 'Classroom', 'Student work and Classroom links were preserved.'],
+    [`${T}AssignmentContentUpgradeModal.jsx`, 'Classroom', 'attempts, and Classroom posts.'],
+    [`${T}LessonPreflightModal.jsx`, 'Classroom', 'notes and Google Classroom publishing details are ready.'],
+    [`${T}RecoveryUpgradeModal.jsx`, 'Classroom', 'due date or Classroom post changed.'],
+    [`${T}RetroactiveAccommodationReview.jsx`, 'Classroom', 'Google Classroom sync has not been requested.'],
+    [`${T}StudentSupportDashboard.jsx`, 'Gradebook', 'typed into TEAMS for that assignment.'],
+    [`${T}TestCycleControls.jsx`, 'Classroom', 'one Google Classroom grade item.'],
+    [`${T}TestCycleControls.jsx`, 'Classroom', 'and Google Classroom is updated on the same grade item.'],
+    [`${T}TestCycleManagement.jsx`, 'Classroom', 'Google Classroom follows the recorded grade'],
+    [`${T}caseReview/CaseGradebookTab.jsx`, 'Gradebook', '(TEAMS, Skyward or similar)'],
+    [`${T}DistrictIdEditor.jsx`, 'Gradebook', 'DISTRICT_ID_COPY.districtIdHelp'],
+    ['src/platform/supportEvidence/supportEvidenceReport.js', 'Gradebook', 'a separate gradebook entry in TEAMS'],
+    ['src/platform/teacher/testCycleTeacherRows.js', 'Classroom', '(and Google Classroom)'],
+    ['src/platform/recovery/teacherRecoveryAudit.js', 'Classroom', 'sent on to Classroom and Grade Transfer.'],
+  ]) {
+    const lines = read(file).split('\n').filter((line) => line.includes(words));
+    assert.equal(lines.length, 1, `${file}: ${words}`);
+    const before = lines[0].slice(0, lines[0].indexOf(words));
+    const asked = before.slice(before.lastIndexOf(gate(what)) + gate(what).length);
+    assert.ok(before.includes(gate(what)), `${file}: ${words}`);
+    assert.doesNotMatch(asked.split(' : ')[0], /TEAMS|Classroom/, `${file}: ${words}`);
+    assert.ok(asked.includes(' : '), `${file}: ${words}`);
+  }
+  assert.match(read('src/platform/recovery/teacherRecoveryAudit.js'), /lacksClassroom\(\) \? recommendedActionFor\([^)]*\)\.replace\('Classroom and Grade Transfer wait', 'Grade Export waits'\) : recommendedActionFor\(/);
+});
+
+test('without Google Classroom a teacher is offered no post, no topic and no sync', () => {
+  const hidden = '{!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom()) && ';
+  const preflight = read('src/components/teacher/LessonPreflightModal.jsx');
+  for (const what of ['<div><strong>Classroom topic:', '<div><strong>Assignment post:', 'publishingIntent.classroomPackage?.resourcesPost?.enabled !== false && <div>', '(\n      <details style={{ ...fieldsetStyle, padding: 0 }}>']) assert.ok(preflight.includes(hidden + what), what);
+  // The box's first two pieces are the sentence about the post; the other district's own stand in their place, and the rest follows.
+  assert.match(preflight, /const NotesOnlyBox = [^\n]*\.\.\.\(lacksClassroom\(\)\n {2}\? \[createElement\('strong', null, 'Student notes\.'\), ' MathMaster saves the notes plan with this lesson\.[^\n]*, \.\.\.children\.slice\(2\)\]\n {2}: children\)\);/);
+  assert.match(preflight, /const LessonPlanBox = globalThis\.__SCREENS_FOLLOW_DISTRICT__ \? NotesOnlyBox : 'div';/);
+  assert.match(preflight, /<LessonPlanBox [^\n]*>\n {8}<strong>Google Classroom post and student notes\.<\/strong> MathMaster saves [^\n{]*\n {8}\{/);
+  assert.match(preflight, /\{\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? publishingIntent\.lessonResources\?\.notesPdf\?\.enabled : publishingIntent\.classroomPackage \|\| /);
+  const review = read('src/components/teacher/RetroactiveAccommodationReview.jsx');
+  for (const what of ['<p>Classroom sync:', '<p>Classroom delivery:']) assert.ok(review.includes(hidden + what), what);
+  assert.match(review.slice(review.indexOf(`${hidden}<button`)).split('\n')[0], /Request Google Classroom sync<\/button>\}$/);
+});

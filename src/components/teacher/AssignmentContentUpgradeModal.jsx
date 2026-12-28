@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import Dialog from '../../ui/Dialog.jsx';
 import { describeAuthError, teacherAdmin } from '../../auth/authService.js';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 const LABELS = {
   unchanged: 'Unchanged',
@@ -116,7 +117,7 @@ export default function AssignmentContentUpgradeModal({
       setSuccess(
         result?.alreadyUpgraded
           ? `Content V${version} was already saved on this assigned copy. No second upgrade was created.`
-          : `Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
+          : globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? `Content V${version} is saved on this assigned copy. Student work was preserved.` : `Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
       );
 
       try {
@@ -208,7 +209,7 @@ export default function AssignmentContentUpgradeModal({
             </div>
 
             <p style={{ color: 'var(--mm-text)', lineHeight: 1.5 }}>
-              MathMaster will keep this assignment’s existing link, classes, due dates, attempts, and Classroom posts. More-forgiving grading may raise previously saved credit, but this upgrade cannot lower earned credit.
+              {globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'MathMaster will keep this assignment’s existing link, classes, due dates, and attempts. More-forgiving grading may raise previously saved credit, but this upgrade cannot lower earned credit.' : 'MathMaster will keep this assignment’s existing link, classes, due dates, attempts, and Classroom posts. More-forgiving grading may raise previously saved credit, but this upgrade cannot lower earned credit.'}
             </p>
 
             {(preview.recovery || []).length > 0 && (

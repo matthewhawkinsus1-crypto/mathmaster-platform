@@ -6,6 +6,7 @@ import {
   sanitizeDistrictIdDraft,
   validateDistrictIdDraft,
 } from '../../platform/teacher/studentDistrictIdModel.js';
+import { lacksGradebook } from '../../platform/rewards/practicePassWords.js';
 
 /*
  * ADD OR CORRECT ONE STUDENT'S DISTRICT ID.
@@ -99,7 +100,7 @@ export default function DistrictIdEditor({
         </p>
         <p style={fact}>
           <strong style={strong}>{described.districtId ? `Current district ID ${described.districtId}` : 'No district ID on file'}</strong>
-          {DISTRICT_ID_COPY.districtIdHelp}
+          {globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? 'The district’s number for this student. Grade exports use only this number.' : DISTRICT_ID_COPY.districtIdHelp}
         </p>
       </div>
 

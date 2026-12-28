@@ -20,6 +20,8 @@
  * Pure: no React, no Firestore. Teacher-side only.
  */
 
+import { lacksClassroom } from '../rewards/practicePassWords.js';
+
 /** Off as shipped. Turning it on is this one line. */
 export const LESSON_LINK_CHECK = false;
 
@@ -51,10 +53,10 @@ const placesOf = (assignmentV5, honorsQuestion) => {
     const { [CLASSROOM_LINKS]: links, ...posts } = classroom;
     (Array.isArray(links) ? links : []).filter(isObject).forEach((link) => {
       const url = String(link.url || '').trim();
-      if (url) found.push({ url, title: String(link.title || '').trim(), place: 'Posted to Google Classroom', removable: true });
-      walk(link.title, 'Posted to Google Classroom', true);
+      if (url) found.push({ url, title: String(link.title || '').trim(), place: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Links of the lesson' : 'Posted to Google Classroom', removable: true });
+      walk(link.title, globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Links of the lesson' : 'Posted to Google Classroom', true);
     });
-    walk(posts, 'The words of the Google Classroom post', true);
+    walk(posts, globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'The words that go with the lesson' : 'The words of the Google Classroom post', true);
   }
   if (isObject(outputProfiles)) {
     const { lessonNotesPdf, ...others } = outputProfiles;

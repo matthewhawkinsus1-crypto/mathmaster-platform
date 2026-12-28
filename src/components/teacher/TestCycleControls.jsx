@@ -42,6 +42,7 @@ import {
 } from './TestCycleManagement.jsx';
 import { stillTestingList } from './stillTestingList.js';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, resolveRosterStudentName, studentIdOf } from '../../platform/studentName.js';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 // The secure Test item analysis (the recommendations switch): its own chunk,
 // loaded only when a teacher opens it, and offered only when the listing says
@@ -483,7 +484,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
           <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.5, margin: '10px 0 0' }}>
             {external
               ? `Original test in ${scoreSource} → Review → secure Retest. Enter original scores below ${policy?.passingScore ?? 70}% to open retesting. `
-              : 'Review → secure Test → Corrections → secure Retest, as one assignment and one Google Classroom grade item. '}
+              : globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Review → secure Test → Corrections → secure Retest, as one assignment and one grade. ' : 'Review → secure Test → Corrections → secure Retest, as one assignment and one Google Classroom grade item. '}
             Scores stay hidden from students until you release them.
           </p>
 
@@ -655,7 +656,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                 style={{ ...button('primary', !busy), minHeight: 44 }}
                 onClick={() => setPendingConfirm({
                   title: `Release ${readyToRelease.retest} retest result${readyToRelease.retest === 1 ? '' : 's'}?`,
-                  body: `Recorded grades update under the retest policy above, and Google Classroom is updated on the same grade item. A retest never lowers a grade. Students will see their score and their own answers. The correct answers and worked solutions stay closed while any student can still take this retest, counting students in Corrections or yet to take the ${noun}${listing?.answersRelease?.retest?.stillTesting ? ` (right now: ${listing.answersRelease.retest.stillTesting})` : ''}, or until you release them.`,
+                  body: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? `Recorded grades update under the retest policy above. A retest never lowers a grade. Students will see their score and their own answers. The correct answers and worked solutions stay closed while any student can still take this retest, counting students in Corrections or yet to take the ${noun}${listing?.answersRelease?.retest?.stillTesting ? ` (right now: ${listing.answersRelease.retest.stillTesting})` : ''}, or until you release them.` : `Recorded grades update under the retest policy above, and Google Classroom is updated on the same grade item. A retest never lowers a grade. Students will see their score and their own answers. The correct answers and worked solutions stay closed while any student can still take this retest, counting students in Corrections or yet to take the ${noun}${listing?.answersRelease?.retest?.stillTesting ? ` (right now: ${listing.answersRelease.retest.stillTesting})` : ''}, or until you release them.`,
                   confirmLabel: 'Release retest results',
                   work: () => releaseTestCycleResults({ assignmentId, stage: 'retest' }),
                   done: (result) => `Released ${result?.released || 0} retest result${result?.released === 1 ? '' : 's'}.`,

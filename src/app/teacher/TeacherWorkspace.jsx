@@ -60,6 +60,7 @@ import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
 import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
 // Pre-Flight's model, the compiler and the rest of the authoring code, on demand.
 import { loadAssignmentActions, loadAuthoringKit, loadedAssignmentActions, loadedAuthoringKit, prefetchAuthoringKit } from './authoringKitLoader.js';
+import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
 
 
 
@@ -540,7 +541,7 @@ export default function TeacherWorkspace({
     setTeacherTab('assignments');
     answerNotices(toastInfo(
       'Choose the class and dates',
-      'This Library lesson will stay reusable. After you choose a class, Assignment Review will preserve the exact questions and publish the saved Google Classroom post, notes, resources, and grade-passback settings.',
+      globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'This Library lesson will stay reusable. After you choose a class, Assignment Review will preserve the exact questions, notes and resources.' : 'This Library lesson will stay reusable. After you choose a class, Assignment Review will preserve the exact questions and publish the saved Google Classroom post, notes, resources, and grade-passback settings.',
     ));
   };
 
@@ -928,7 +929,7 @@ export default function TeacherWorkspace({
         teacherEmail={user?.email || ''}
         onRecoveryUpgraded={async (result) => {
           await fetchAssignments();
-          if (!result?.alreadyCurrent) toastSuccess('Recovery added', 'No question, student record, grade or Classroom post changed.');
+          if (!result?.alreadyCurrent) toastSuccess('Recovery added', globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'No question, student record or grade changed.' : 'No question, student record, grade or Classroom post changed.');
         }}
       />
 
