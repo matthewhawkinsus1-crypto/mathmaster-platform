@@ -2,6 +2,19 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 46: main `87c8d9fbd` (#1026: R3)
+
+Contains #1026 (R3): the browser now puts the district on what it saves, new Firestore rules, and the code for a district's own settings (switch off). Previous round: `e621c17f0`.
+
+Walk: screens 60 of 60 PASS (Live Challenge passes again, the demo school being mended). Teachers on emulators under the new rules: 30 steps, the same ten as every earlier round (nothing new, nothing gone); rigor check 3 of 3.
+
+**No regression found.** Not walked: a save from the browser under the new rules. The screen walk uses stand-ins with no rules, and the two-teacher walk reads. The repository's own rules tests cover those saves and their CI jobs passed.
+
+**Main's CI is red on this commit (run 52317106720), and neither failure is shown to come from R3:**
+
+- Work View matrix, `desktop · balance-algebra`: "closing Work View changed the mathematics". Intermittent, and the same here on the previous commit: that one scene run six times gave 3 failures on `e621c17f0` and 4 on `87c8d9fbd`. Not known whether a student would see it.
+- Platform tests (1/4): cancelled at the 25-minute job limit, 6,232 tests passed and none failed by then. The same shard took 21 minutes on `e621c17f0`.
+
 ## Round 45: main `e621c17f0` (#1024: R2 and the seven)
 
 Contains #870, #1018 to #1023, joined as #1024. Walk: 60 steps, 57 PASS, 3 FAULT (T302 to T304, Live Challenge). Teachers on emulators: 30 steps, the same ten as every earlier round (nothing new, nothing gone); rigor check 3 of 3.
