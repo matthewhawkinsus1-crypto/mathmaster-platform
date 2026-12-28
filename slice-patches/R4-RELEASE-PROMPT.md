@@ -49,6 +49,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 - One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
 - Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
 - Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`. **The rules never go out alone by hand.**
+- **The made-up class `R2 check` and its two students stay until the rules' switch is on.** Nobody deletes, empties or moves them: the switch's tool refuses while there is no student account at all. No real students are loaded before the integrator says so.
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.

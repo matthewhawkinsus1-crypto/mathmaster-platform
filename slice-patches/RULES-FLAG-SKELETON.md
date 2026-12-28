@@ -32,6 +32,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 - One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
 - Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
+- **The made-up class `R2 check` and its two students stay until the rules' switch is on.** Nobody deletes, empties or moves them: the switch's tool refuses while there is no student account at all. No real students are loaded before the integrator says so.
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
@@ -81,7 +82,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-first.txt" ; grep -E '^[A-Z ]+ +(1|2|6|7|23|24)\.' "$NOTES/ready-first.txt"
 ```
 
-Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_SETTINGS1>` (the mended line 6 and one tests-only change); Hosting `<SETTINGS1_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 (both) READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
+Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_SETTINGS1>` (the mended line 6 and one tests-only change); Hosting `<SETTINGS1_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 (both) READY. **Line 6 for students says `2 carry the district's label`, or more.** NOTED, or no student account at all: STOP, the switch's tool would refuse; the made-up class must be there. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
 
 ```
 . ~/mathmaster-flag/names.sh && git diff --stat "$OLD" "$NEW" -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json package-lock.json functions/package-lock.json ; echo "looked"
@@ -224,7 +225,7 @@ Show me this list, each with yes or no:
 1. **The rules are live for at least one hour**, and the log since then is clean: `REFUSED FOR ITS DISTRICT` `none`, no 403 that is not mine, no warning or error with words. (A save that the rules refuse is not in this log. It shows only on a person's screen; rows 1 to 4 and point 6 stand for that.)
 2. Step 5: all four rows, today, under these rules.
 3. **Line 3: `0 not ready`**, counted now, less than one hour after `hour-start.txt`, with step 4 done before it.
-4. Lines 1, 2 and 6 (both) `ready`; line 7 not enforced.
+4. Lines 1, 2 and 6 (both) `ready`, line 6 for students with 2 or more that carry the label; line 7 not enforced.
 5. **The last line, for staff and for students: `anotherDistrict` is 0, and `noRecord` is the same number as `noRecordDisabled`.** Line 6 can still say READY with an account of another district, and that one is refused everything from then on: STOP if it is not 0.
 6. Step 3: nobody is on; I confirmed all three; nobody told me of a refused save since R3.
 7. `back.sh` stands ready in the second window.
