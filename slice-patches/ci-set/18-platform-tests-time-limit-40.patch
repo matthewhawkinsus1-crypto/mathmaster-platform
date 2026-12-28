@@ -1,31 +1,35 @@
 diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
-index 60a30126a..d9561e5d2 100644
+index 60a30126a..105b34774 100644
 --- a/.github/workflows/full-platform-suite.yml
 +++ b/.github/workflows/full-platform-suite.yml
-@@ -30,7 +30,11 @@ jobs:
+@@ -30,7 +30,13 @@ jobs:
      if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',platform-tests,') }}
      name: Platform tests (${{ matrix.shard }}/4)
      runs-on: ubuntu-24.04
 -    timeout-minutes: 25
-+    # 40, not 25. A quarter takes 11 to 23 minutes on these runners with the same code (fourteen runs of 27
-+    # December 2026), and on a slow one the third quarter was cancelled at 25 with every test so far passing;
-+    # its re-run passed in 23. The limit is for a run that hangs, not for a slow runner: it costs nothing on a
-+    # run that passes. tests/platform/platformSuiteTimeLimit.test.mjs holds it.
++    # 40, not 25. Node deals the test files to the four parts in name order, so every file added moves the
++    # later ones to another part, and by chance the slow files can fall together. On one tree of 27 December
++    # 2026 the third part held about 44 minutes of test time against 20 to 24 in the others, and was cancelled
++    # at 25 with every test so far passing; its re-run passed in 22.8. Any merge can deal them again. The limit
++    # is for a run that hangs, and costs nothing on a run that passes. A split by measured time would be the
++    # cure. tests/platform/platformSuiteTimeLimit.test.mjs holds the limit.
 +    timeout-minutes: 40
      strategy:
        fail-fast: false
        matrix:
 diff --git a/tests/platform/platformSuiteTimeLimit.test.mjs b/tests/platform/platformSuiteTimeLimit.test.mjs
 new file mode 100644
-index 000000000..ecb9d395f
+index 000000000..9fa41eeee
 --- /dev/null
 +++ b/tests/platform/platformSuiteTimeLimit.test.mjs
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,34 @@
 +// The platform suite runs in four parts on GitHub, each with a time limit. The limit is there for a run that
-+// hangs. On 27 December 2026 it was 25 minutes; a part took 11.0 to 23.2 minutes over fourteen runs of the same
-+// day, and on a slow runner the third part was cancelled at 25 with every test so far passing (its re-run passed
-+// in 23). This holds the limit well clear of what a slow runner already takes, and that the four parts are still
-+// the whole suite.
++// hangs. Node deals the test files to the parts in name order, so every file added moves the later ones to
++// another part, and by chance the slow files can fall together: on one tree of 27 December 2026 the third part
++// held about 44 minutes of test time against 20 to 24 in the others (audit seven, from the four logs) and was
++// cancelled at the 25-minute limit with every test so far passing. Its re-run passed in 22.8; on other trees of
++// that day another part was the heavy one. Any merge can deal them again. This holds the limit well clear of the
++// slowest part seen, and that the four parts are still the whole suite.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -34,7 +38,8 @@ index 000000000..ecb9d395f
 +// The job, to the start of the next one.
 +const from = workflow.indexOf('\n  platform-tests:\n');
 +const job = workflow.slice(from, from + 1 + workflow.slice(from + 1).search(/\n {2}[\w-]+:\n/));
-+const SLOWEST_SEEN_MINUTES = 23.2;
++// The part that was cancelled: it was at least this slow.
++const SLOWEST_SEEN_MINUTES = 25.2;
 +
 +test('the platform tests are one job in four parts, each run by the suite\'s own script', () => {
 +  assert.ok(from !== -1 && job.length > 200 && !/\n {2}[\w-]+:\n/.test(job.slice(1)), 'the job is where this test reads it, and one job only');

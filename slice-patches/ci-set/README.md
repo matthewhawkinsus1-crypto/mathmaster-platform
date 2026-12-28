@@ -457,39 +457,53 @@ after 01 to 15 `5fe3e8a6879fc3f2d024647bd90c0d7ff5435cb9`; next main
 `54ecf00dc` alone `027760a31b89a1fa0961109be2ff287434ce112b`, after 01 to 15
 `38815411d298685e83a6d72a68db05fe769488a5`.
 
+Audit seven on 17: TAKE. It tried whether a student is ever left in full
+screen after logging out: no; it ended 43 to 133 ms after the question went,
+at up to 20 times slower, from a question and from Home.
+
 **18, A WORKFLOW CHANGE, for the owner's yes by number: the platform tests'
-limit, 25 minutes to 40.**
+limit, 25 minutes to 40.** (Recut after the audit: the number stands, my
+reason for it was wrong. The first cut, c88bc737186c, is replaced.)
 `18-platform-tests-time-limit-40.patch`, sha256
-`c88bc737186c2e83250e4940fef420a281afc10b63fae09ff7483c4096163320`. One line
+`df4b194948d7a383806a2dd0fadcace8bdbca12187a642a16d43c52609a409bd`. One line
 of `.github/workflows/full-platform-suite.yml` (and its comment), and a new
-platform test. Trees: main alone `f701f37f9ca210aed9f9a2cc8f20450cb2478cfd`,
-after 01 to 15 and 17 `85372ddfe89b1c77bca278e7f146bc63fe604778`; next main
-alone `00e265367c8ea0d4937d793d27ae9c67aa1c1647`, after 01 to 15 and 17
-`0b4b16a6876055dbd06af338e2ef4e7ae96b1a56`.
+platform test. Trees: main alone `07e3590e08f7f5b44795bfc34af7d7d0f0912615`,
+after 01 to 15 and 17 `f83a0f8b4812707a4725887ea3921e2f53de2c65`; next main
+alone `fbb86eb688f8706e0b14ac83d1952d6dad3daa57`, after 01 to 15 and 17
+`3eb79b9342c47ea12a5fec339219bdfbc2a25672`.
 
 What happened. On pull request 1024 (run 52179525043) the third quarter of
 the platform tests was cancelled at its 25-minute limit with every test so
-far passing; the re-run passed in 23. No test hung: the two files at the
-point the log stopped end in under 0.3 s with nothing left open, and the
-whole quarter passes here in 14 minutes. The runner was slow. Over fourteen
-runs of 27 December one quarter took 11.0 to 23.2 minutes with the same code.
+far passing; the re-run passed in 22.8. No test hung (the audit agrees: the
+log's last quiet spell was 106 s, and three longer ones came before it).
+
+The cause, CORRECTED: I wrote "a slow runner". It was not. Audit seven added
+up each file's test time from the four logs: on that tree the third quarter
+held about 44 minutes of test time, the others 24, 24 and 20. Node deals the
+test files to the parts in name order, so every file added moves the later
+ones to another part, and by chance the slow files fell together. On other
+trees of the same day a different part was the heavy one. So the spread I
+measured (a part took 10.2 to 23.2 minutes over the day's runs, the cancelled
+one over 25) is the deal changing with each merge, not the runners; and any
+merge can deal them badly again.
 
 The two mends, and what each costs.
 
 | | runner minutes on a run that passes | on a run that really hangs | what else changes |
 |---|---|---|---|
 | limit 25 to 40 (this patch) | none | up to 15 more, once, for the part that hangs | one number |
-| five parts instead of four (not cut) | about 1 more each run (a fifth job's checkout, setup and install: 50 to 60 s) | none | job names "(n/5)", the matrix, the tests that pin four; each part about a fifth shorter |
+| five parts instead of four (not cut) | about 1 more each run (a fifth job's checkout, setup and install: 50 to 60 s) | none | job names "(n/5)", the matrix, the tests that pin four |
 
-I recommend the limit. Five parts would have brought this run's quarter from
-about 27 minutes to about 22: still within three of 25, so the same thing
-would come back on the next slow runner, and it costs a runner-minute on
-every run for ever. A limit of 40 costs nothing unless a run truly hangs, and
-then fifteen minutes once. Nothing CI runs is shortened or skipped by either.
+I recommend the limit, and so does the audit. Five parts would help more on
+this tree than I first wrote (the audit's estimate: about 14 minutes on the
+clock for the heaviest, not 22), but that is luck as well: the next file
+added deals them again, and it costs a runner-minute on every run. The real
+cure is a split by measured time, so that no part is heavy by chance: a later
+job, not this patch. Nothing CI runs is shortened or skipped by any of these.
 
 The test holds: four parts, each run by the suite's script; one limit on the
-job, at least half as much again as the slowest part seen (23.2 minutes, so
-35 or more) and no more than an hour; no shorter limit on the step. Planted,
-5 of 5 red: the limit back at 25; no limit; a part dropped; a ten-minute
-limit on the step; a limit of 400. The workflow tests beside it 58 of 58,
-lint 0. Not run: the workflow itself.
+job, at least half as much again as the slowest part seen (25.2 minutes, the
+cancelled one, so 38 or more) and no more than an hour; no shorter limit on
+the step. Planted, red: the limit at 25, at 37, at 61, and none; and on the
+first cut a part dropped and a ten-minute limit on the step. Lint 0. Not run:
+the workflow itself.
