@@ -12,6 +12,7 @@ import {
 } from '../../functions/shared/maintenance.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
 import { WRAPPED } from './districtRequestCoverage.test.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -21,6 +22,8 @@ const { withCallerDistrict, withEachDistrict, withRecordDistrict, standInActiveR
 const { withRequestBeforeSignIn } = require('./lib/districtHttpRequest.js');
 const logger = require('firebase-functions/logger');
 standInActiveRecordIdsForTest(async () => []);
+// Release R7: a job told no list reads the districts from their records. None is held here, so the program's own list is stood in.
+test.after(standInDistrictsFromTheList());
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
