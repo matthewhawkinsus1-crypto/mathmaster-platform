@@ -22,7 +22,7 @@ It comes after R3 with both its parts, the same day if that page allows it, and 
 
 | | |
 |---|---|
-| Live before it | `<R3_COMMIT>`: website, rules and functions |
+| Live before it | `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`: website, rules and functions |
 | The commit to release | `<R4_COMMIT>`, merged today |
 | Its tree | starts `d2ba6e58b6b9`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests since R3 | `1027` |
@@ -78,9 +78,9 @@ Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r4"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<R3_COMMIT>'
+export OLD='87c8d9fbd69a7d35b280eb47a101fd0fc2474d13'
 export NEW='<R4_COMMIT>'
-export FUNCS='<R3_COMMIT>'
+export FUNCS='87c8d9fbd69a7d35b280eb47a101fd0fc2474d13'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -103,7 +103,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r4/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `d2ba6e58b6b9`; the log shows exactly `1027`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and **`QUERIES_ASK_BY_DISTRICT`** are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting runs `<R3_COMMIT>`, Functions the same. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `d2ba6e58b6b9`; the log shows exactly `1027`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list `BROWSER_CARRIES_DISTRICT` and **`QUERIES_ASK_BY_DISTRICT`** are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting runs `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`, Functions the same. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 **The two indexes must be READY before the website goes out:**
 
@@ -252,7 +252,7 @@ I load the site again, and compare with step 1: as a teacher the same classes an
 
 **STOP if anything is missing, or if anybody reads "We couldn't load your work".** Write down who and what. Then step 2's count for that kind: not zero → label, load again. Zero → the integrator.
 
-**The way back:** on a new yes, a release of the website of `<R3_COMMIT>` through the integrator. The lists then ask as before, at once. Labels stay.
+**The way back:** on a new yes, a release of the website of `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` through the integrator. The lists then ask as before, at once. Labels stay.
 
 ## 8. The next day, and every day people use it, until the rules' switch is on
 

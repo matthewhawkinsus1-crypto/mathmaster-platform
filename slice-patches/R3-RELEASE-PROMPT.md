@@ -1,6 +1,7 @@
 # R3, the browser writes the district, its rules first: the prompt for the owner's terminal
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**Filled in on 28 December**, after R3 was merged. The integrator gives it to the owner.
+
 **This page is not a yes.** Part one releases R3. Part two, at least an hour later, labels what could not be labelled before. Each has its own typed yes. Not run by anybody yet.
 
 It comes after R2 and after the marks on the existing sign-ins (`CLAIMS-BACKFILL-PROMPT.md`), the same day if that page allows it, and before R4.
@@ -18,7 +19,7 @@ It comes after R2 and after the marks on the existing sign-ins (`CLAIMS-BACKFILL
 | | |
 |---|---|
 | Live before it | `e621c17f0d0d38ef8997d5f501265dc174d9cd1d` |
-| The commit to release | `<R3_COMMIT>` |
+| The commit to release | `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` |
 | Its tree | starts `e852b17dc3d2`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests since R2 | `1026` (it holds 880, the two-district rules) |
 | Functions | 287 live, 287 now. None added, none removed, every definition the same. Two files they read are changed (`functions/lib/sharedSettings.js`, `functions/shared/sharedSettingsDocs.mjs`), so they are sent |
@@ -74,7 +75,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r3"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='e621c17f0d0d38ef8997d5f501265dc174d9cd1d'
-export NEW='<R3_COMMIT>'
+export NEW='87c8d9fbd69a7d35b280eb47a101fd0fc2474d13'
 export FUNCS='e621c17f0d0d38ef8997d5f501265dc174d9cd1d'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
