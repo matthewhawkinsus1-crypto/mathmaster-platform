@@ -295,6 +295,26 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Demo district patch 07, a mistyped student ID no longer holds up the emptying (`claude/lane-demo-district-rehearsal` at `9017981e7`): TAKE WITH ONE CHANGE
+
+`07-a-mistyped-id-does-not-hold-up-the-emptying` (`61c878ec4485`), on `4e2e566c76` and 01 to 06 (`701c998225a1`), to tree `23de0072fd9f`. Checksum and trees match; ledger 0, lint 0; every hunk read. Operator scripts and one test; no file of the website or the server.
+
+**The change: one sentence in the export is no longer true.** `ownershipNote` in `districtExport.mjs` still says "Only records whose "district" field names this district are taken. A record with no "district" field is counted and left out." With 07, a sign-in counter with no label that names one of the district's own people is taken, and then deleted. The sentence is printed for the operator and stands in the manifest that is handed back to the district. It needs that exception, and a test line that holds it.
+
+**The two places the lane asked about**
+
+1. **Taking and deleting a counter that names the district's own student: right.** Deleting one student already deletes that student's counter, whatever its label (`accountsFunctions.js`, the step `identityRecords`). The purge deletes by the export's list, with each record's time, so one cut off and resumed loses none of them.
+2. **The test for a new unlabelled kind:** a new prefix goes red. I also added a writer that uses none of the three patterns, in `functions/lib/auth.js`: this test misses it, but an older one catches it ("in a wired file every create and set goes through the stamp"), for `authThrottle` and for `presence`.
+
+**Two edges, not reasons to wait**
+
+- The one the lane names: a counter that changes in the moment between the purge's check and its delete stays. That purge says it is not complete and lists it for the operator; the next certificate would say nothing is left. A line in the operator's steps, to delete a listed counter by hand, would close it.
+- A roster ID in small letters with no sign-in alias is not recognised, since the counter's ID is in capitals: its counter is left. Every student added today gets an alias, so only an old roster entry could meet it.
+
+**Ran:** ten planted faults (nine in the scripts, one new prefix on the server), each red; 2,926 platform tests in 281 files, the ones that read folders among them, 1 fail (the lesson draft test, which needs a package this container does not have and fails here on main too); emulator tests `district-export-purge` 6 of 6 and `two-district-rehearsal` 28 of 28. On `54ecf00dcb`, 01 to 07 go on with `--3way`, only the ledger record of `AuthProvider.jsx` clashing, as the lane says; the export, purge, completeness and new tests pass there, 40 of 40.
+
+**Not run:** the whole platform suite, the demo's browser journey, the lane's thirteen-step rehearsal.
+
 ### New skills at course level (Q634), and `EV-2` with the owner's sentence (`claude/lane-demo-school-administrator` at `e5ca42582`): TAKE both
 
 **1. `NEW-SKILLS-AT-COURSE-LEVEL-ON-NEXT-MAIN`** (`b1a3ef18f71b`), on `54ecf00dcb` with the My Math Path pair (`ce78330ca70a`), to tree `c53c5e84909f`. Matches; ledger 0, lint 0; every hunk read. No switch: it has the same date as the pair, so release by Saturday 9 January 2027 or move the date first.
