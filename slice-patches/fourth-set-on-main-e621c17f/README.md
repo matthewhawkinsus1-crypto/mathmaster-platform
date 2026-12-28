@@ -19,7 +19,7 @@
 
 ## What ran on this tree
 
-Only the joining and the ledger, when this was published. Results are at the top of `docs/handoffs/lanes/polish-fixes-assignments-library.md`.
+Unit suite 25,152 tests, 1 red that bare main also shows in a shortened clone (`testsAffected`); `tests/tools` 2,201 of 2,201; lint 0; first load against main: sign-in 0, student Home 4 bytes smaller, teacher Home 1,878 smaller. Emulator suites and browser jobs: see the page. Full results are at the top of `docs/handoffs/lanes/polish-fixes-assignments-library.md`.
 
 ## From the older folder's README: sources, release order, what changed
 

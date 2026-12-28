@@ -2,6 +2,37 @@
 
 Newest first.
 
+## 2026-12-28, 02:52 UTC: THE FOURTH SET'S TREE IS FINAL: `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74`; this lane's own pieces apply on it as they are
+
+On main `e621c17f0d0d`, still its head at 02:30 UTC. It moves again only if main moves, a red turns up in the runs still to come, or X6 is answered no.
+
+| Run | Result |
+| --- | --- |
+| Whole unit suite | 25,152 tests: 25,149 pass, 2 skipped, 1 red |
+| The one red | `testsAffected`, "over past pull requests". Red the same on bare main `e621c17f0d0d` here: this clone's history is shortened |
+| `tests/tools` | 2,201 of 2,201 |
+| Lint | 0 |
+| First load against the new main, by content, names held still | sign-in 0, student Home 4 bytes smaller (16 larger before compression), teacher Home 1,878 smaller |
+
+**How the unit suite ran:** its first part (at least 5,821 tests) on `f80367512598`, the rest on `d7fe73f8391b`. The trees differ in one file, `gradeExportReasonWords.test.mjs`, which ran on the new one: it passes there and is red on the old.
+
+- **The lead, 01:18 UTC, in full:** "good. I hold d7fe73f8391b back from the other lanes until your whole unit suite is THROUGH on it (run it on d7fe73f8391b, not f80367512598, from where it makes sense), so they re-state once. Send me: the count, any further red at once, and "final" when the tree will not move again."
+- **The lead, 02:32 UTC, in full:** "thank you; d7fe73f8391b is taken as final. My word for the browser jobs on it, shared sealed rig (308fa23a5, must end "proved"), once: the same seven as on 26 Dec (both halves of polish-screens, of pass3-student-journeys and of pass3-student-screens, and teacher-new-view), plus teacher-case-review, since main changed the case review files under the set. Known chance red: newStudentViewSecureTest.mjs, the two kinds; any other red to me and audit one at once. Report steps and minutes; pass3-student-screens-2's minutes matter (limit 35). The emulator suites go to the teacher data lane."
+- **Running now:** those eight browser jobs.
+
+**This lane's own pieces on that tree: plain `git am`, no new cut, no hash changed, no ledger record joined, ledger 0 for each.**
+
+| Files, in order | Tree | Own and near tests |
+| --- | --- | --- |
+| `HELD-LIBRARY-OPENS-ITS-LESSON` | `1b248bad483413ffceafc079bb84988c2773014a` | 154 of 154 |
+| `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED` | `5c5944699fade7b7210a7bcb99b12d74142c80a4` | 92 of 92 |
+| `MOVE-TO-FOLDER-SAYS-IF-IT-FAILED` (row 277), alone | `227dd184aae33adbbce2e30325739cad7411bc11` | 171 of 171 |
+| the first two, then row 277's `AFTER-THE-TWO` form | `3451e84acd9c97af7e6f0458d4e0d8efe832f692` | 258 of 258 |
+| `AFTER-THE-FOURTH-SET-THREE`, then row 277's `AFTER-THE-TWO` form | `0e15ef140520bbe8ed3c431244836564009d3576` | 1,367 of 1,367 |
+
+- **On the last row:** lint 0; first load against the set 0, 0 and 1 byte smaller. Not measured on the others.
+- **Not run on these trees:** the whole unit suite, emulator suites, browser jobs.
+
 ## 2026-12-28, 01:42 UTC: every reason a grade export can store reads plainly; one question about main's new reason elsewhere
 
 **The lead, 01:41 UTC, in full:** "one more check on the set before "final", raised by the empty-states lane: main's b1f0f3d2e adds new, more exact reasons (noGradeReasonFor; e.g. "Only a Recovery is on record: left blank, no zero sent"). Set F gives each stored reason plain words (transferReasonWords). Check that every reason main can now store has plain words there, or falls back in a way a teacher can read; if one is missing, say which and what a teacher would see, and do not add words yourself: new words on a screen are the owner's. Tell audit one the result."
