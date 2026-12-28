@@ -19,6 +19,7 @@ const { HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const { runtimeIncludedQuestionIndices, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const { weightedQuestionTotals } = require("./lib/questionWeights");
+const { creditAfterLate } = require("./lib/lateCredit");
 const sectionRecoveryGrades = require("./lib/sectionRecoveryGrades");
 // The reduced-item-count accommodation, loaded once (lazily) by this lib.
 const studentWorkloadIndices = require("./lib/studentWorkloadIndices");
@@ -323,13 +324,13 @@ function getQuestionCredit(record, authoritativeOverride = null) {
   if (teacherOverrideAppliesToRecord(record, authoritativeOverride)) {
     return clampPercent(authoritativeOverride.score) / 100;
   }
-  if (record.status === "correct") return 1;
+  if (record.status === "correct") return creditAfterLate(1, record);
   const stored = clampPercent(record.bestPartialCredit ?? record.partialCredit ?? 0);
   // `stepCredit` is what the steps earned, stored on a record's summary when
   // its detail (stepGrades among it) was split off (gradeEntryStorage.mjs):
   // a summary read on its own grades exactly as the full record.
   const derived = Math.max(storedAlgebraStepPartialCredit(record), clampPercent(record.stepCredit ?? 0));
-  return Math.max(stored, derived) / 100;
+  return creditAfterLate(Math.max(stored, derived) / 100, record);
 }
 
 function isQuestionTerminal(record) {

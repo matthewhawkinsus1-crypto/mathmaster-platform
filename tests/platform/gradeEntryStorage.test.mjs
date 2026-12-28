@@ -53,13 +53,13 @@ const grab = (start) => {
   return indexSource.slice(at, indexSource.indexOf('\n}\n', at) + 2);
 };
 const clampLine = indexSource.slice(indexSource.indexOf('const clampPercent = (value) =>'), indexSource.indexOf(';', indexSource.indexOf('const clampPercent = (value) =>')) + 1);
-const indexCredit = new Function(`${clampLine}
+const indexCredit = new Function('creditAfterLate', `${clampLine}
 ${grab('function storedAlgebraStepPartialCredit(record)')}
 ${grab('function teacherOverrideAppliesToRecord(')}
 ${grab('function getQuestionCredit(record, authoritativeOverride = null)')}
 ${grab('function isQuestionTerminal(record)')}
 ${grab('function questionWasAttempted(record)')}
-return { getQuestionCredit, isQuestionTerminal, questionWasAttempted };`)();
+return { getQuestionCredit, isQuestionTerminal, questionWasAttempted };`)(require(path.join(root, 'functions/lib/lateCredit.js')).creditAfterLate);
 
 const step = (overrides) => ({
   kind: 'operation', label: 'Subtract 3', stepNumber: 1, variantIndex: 0, mode: 'guided',

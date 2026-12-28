@@ -10,7 +10,7 @@ import { answerCandidatesForField, matchesFieldAnswer, normalizeMathAnswer, pars
 import './formSpecificFieldGrading.mjs';
 import { withLineFormPolicy } from './lineFormPolicy.mjs';
 import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
-import { getQuestionCredit, normalizeQuestionRecord } from './attemptPolicy.mjs';
+import { beforeLatePoints, creditAfterLate, getQuestionCredit, normalizeQuestionRecord } from './attemptPolicy.mjs';
 import { dolSectionProjection } from './assignmentProjections.mjs';
 import { readWorkspaceDraftEntries } from './workspaceDraftSchema.mjs';
 import { STUDENT_NAME_UNAVAILABLE, studentIdLabel, studentNameForStorage } from './studentIdentity.mjs';
@@ -448,6 +448,9 @@ const gradedPartDifferences = (originalResult, currentResult) => {
     .map((id) => ({ id, original: original.get(id) || null, current: current.get(id) || null }));
 };
 
+/** A replay's score as this answer's grade: its late points still come off (latePoints.mjs), so correcting a key never undoes them. */
+export const scoreAfterLate = (score, record) => (record?.latePoints && Number.isFinite(score) ? Math.round(creditAfterLate(score / 100, record) * 100) : score);
+
 /*
  * The replay, and the question it marked against. The question stays on the
  * server: the inspector's reasons read it (responseInspectorReasons.mjs), and
@@ -528,9 +531,9 @@ const replayWithQuestion = ({
       adapter: 'shared-grading-registry',
       questionSource: authority.source || null,
       originalResult,
-      originalScore,
+      originalScore: scoreAfterLate(originalScore, attemptRecord),
       currentResult,
-      currentScore,
+      currentScore: scoreAfterLate(currentScore, attemptRecord),
       fieldDifferences,
       // A discrepancy is a different VERDICT for the same snapshot: a part
       // marked differently, or the whole. `originalScore` is the question's
@@ -839,7 +842,8 @@ export const buildInspectorModel = ({
       idLabel: studentIdLabel(student?.id) || null,
     },
     attemptNumber: Number(record?.totalAttempts || record?.attemptCount) || null,
-    automaticScore: evidence?.automaticScore ?? automaticQuestionScore(record),
+    automaticScore: evidence?.automaticScore ?? (record?.latePoints ? Math.round(getQuestionCredit(beforeLatePoints(record)) * 100) : automaticQuestionScore(record)),
+    ...(record?.latePoints ? { latePoints: record.latePoints, scoreAfterLate: automaticQuestionScore(record) } : {}),
     assignedScore: effectiveQuestionScore(record, override),
     effectiveStatus: effectiveGradeStatus(record, override),
     override: overrideAppliesToRecord(record, override) ? override : null,

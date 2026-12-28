@@ -384,7 +384,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     teachingSettings teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
     updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
     updateTestCycleAudience updateTestCycleAvailability updateTestCyclePolicy useLatePass
-    voidDisciplineIncident withdrawQuestionFromPathBank writeLessonRules
+    returnLatePointsForPlan voidDisciplineIncident withdrawQuestionFromPathBank writeLessonRules
   `.trim().split(/\s+/)),
 });
 

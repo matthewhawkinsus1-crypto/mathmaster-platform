@@ -1,4 +1,5 @@
 [
+{"key":"007fad1888db08b7","at":"+1216","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
 {"key":"0270905d230b990b","at":"+603,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 {"key":"0271170d5af7a975","at":"+1782,3","box":"a","what":"Q205: a held Recovery given a replacement question is marked, so its saved answers are turned in (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
 {"key":"0b0c13297ab105f7","at":"+710,31","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a date moved either way wakes its rows, those given up on included; only when to look moves (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
@@ -14,6 +15,7 @@
 {"key":"1c2ceb254175d3f4","at":"+3727","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 {"key":"1f5a390443009e29","at":"+4816","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
 {"key":"1f8157e611e3d171","at":"+419,183","box":"a","what":"Q196: time ended, so the saved answers are turned in through the same grading as Submit, (Q196 ends here) and the record says which unanswered questions had their tries used up: this lane's own addition (cut 1C), named in no decision; no score or screen changes (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
+{"key":"228a7edc288f97bb","at":"+899","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
 {"key":"24b98ed19db5da67","at":"+3735,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 {"key":"25c18eea047d4b7d","at":"+625,0","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
 {"key":"277482e528a4b8d2","at":"+685","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
@@ -84,6 +86,7 @@
 {"key":"c376b5e24882ec9a","at":"+4015,4","box":"a","what":"Before a second district, a (docs/plans/switch-ledger/notes/before-a-second-district.md; the owner's go-ahead is asked through the integrator and not yet given): for a student in no class, a late answer whose receipt or roster row names another district is not listed or decided; nothing changes while one district is known"},
 {"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
 {"key":"c8311366db7a514d","at":"+1335,3","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the submission writer asks where the record goes; off, evidenceEvents as before"},
+{"key":"c9a30b1214293e60","at":"+1193,12","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
 {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 {"key":"cd37f99eb9d2714b","at":"+3667","box":"c","what":"No behaviour change: the administrator check no longer takes an address; it asks the one fingerprint file itself"},
@@ -102,5 +105,6 @@
 {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
 {"key":"f3bba623d40213c6","at":"+722,11","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
 {"key":"f7f0bf29fc33edaf","at":"+661,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-{"key":"fbc7f6f9564fc0ef","at":"+1455","box":"c","what":"loads the turn-in module beside the service"}
+{"key":"fbc7f6f9564fc0ef","at":"+1455","box":"c","what":"loads the turn-in module beside the service"},
+{"key":"fd933fc998d55e6f","at":"+2960,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"}
 ]

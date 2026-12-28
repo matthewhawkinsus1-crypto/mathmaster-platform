@@ -196,6 +196,8 @@ const GraphingCalculatorUnavailable = ({ fallback = null, onUnavailable = null }
 // SHOW THE STEP (SP-4): a part's checkpoint, drawn above its answer box by the
 // answer boxes (MultiAnswerGrader's StepComponent). Loaded from here, where
 // the tools it draws with are already loaded, and only for such a part.
+// Late points in words; no file of a build with the switch off holds them.
+const LateWords = globalThis.__LATE_POINTS__ ? lazy(() => import('./components/student/LateWords.jsx')) : null;
 const LazyShowTheStep = lazy(() => import('./platform/supports/showTheStep/ShowTheStep.jsx'));
 // The Step Algebra workspace a `stepMoves` step is done in is the one this
 // engine already holds; it is handed in, so the step's chunk brings none.
@@ -3671,7 +3673,7 @@ function QuestionEngineBody({
                     ? (assignmentLockedMessage || 'This assignment is closed. Your saved response is available for review.')
                     : triesLeftText({ maximumAttempts: resolvedMaximumAttempts, remainingAttempts })}
           </strong>
-          {terminalFeedbackHidden && <span className="mathmaster-attempt-detail">Feedback opens later</span>}
+          {globalThis.__LATE_POINTS__ && !terminalFeedbackHidden ? <Suspense fallback={null}><LateWords part="answer" record={record} /></Suspense> : terminalFeedbackHidden && <span className="mathmaster-attempt-detail">Feedback opens later</span>}
           {!terminalFeedbackHidden && record.bestPartialCredit > 0 && record.status !== 'correct' && (
             <span className="mathmaster-attempt-detail" data-partial-credit="">
               {record.bestPartialCredit}% partial credit so far
@@ -3695,7 +3697,7 @@ function QuestionEngineBody({
       {/* One quiet line in the student's words. It was a full-weight banner in
           grading vocabulary ("records the daily DOL grade during the active
           class window"), louder than the task it sat under. */}
-      {dolMode && <div style={{ margin: '0 auto 12px', maxWidth: '860px', padding: '7px 12px', borderRadius: '10px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 800 }}>Exit ticket · this question counts toward today&apos;s exit ticket grade.</div>}
+      {globalThis.__LATE_POINTS__ && !dolMode && supportPresentation.declutter && !terminalFeedbackHidden ? <Suspense fallback={null}><LateWords part="answer" record={record} /></Suspense> : dolMode && <div style={{ margin: '0 auto 12px', maxWidth: '860px', padding: '7px 12px', borderRadius: '10px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 800 }}>Exit ticket · this question counts toward today&apos;s exit ticket grade.</div>}
       {/* The question's grade weight is not drawn above the work (2026-12-02):
           nothing a student does on the question changes with it. The
           assignment says it in its overview and in the phone's status panel

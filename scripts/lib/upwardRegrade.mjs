@@ -54,6 +54,7 @@ const { runtimeQuestionsFromAssignment, runtimeIncludedQuestionIndicesForSection
 const { studentOmittedFor, studentRequiredIndices } = functionsRequire('./lib/studentWorkloadIndices.js');
 const { weightedQuestionTotals } = functionsRequire('./lib/questionWeights.js');
 const { storedAlgebraStepPartialCredit } = functionsRequire('./lib/classroomGradeRuntime.js');
+const { creditAfterLate } = functionsRequire('./lib/lateCredit.js');
 
 /** The override's source and audit type: a D8 re-grade is told apart from a teacher's own. */
 export const UPWARD_REGRADE_SOURCE = 'regrade-upward';
@@ -171,9 +172,9 @@ export const teacherOverrideApplies = (record, override = null) => {
 export const questionCredit = (record, override = null) => {
   if (!record) return 0;
   if (teacherOverrideApplies(record, override)) return clampPercent(override.score) / 100;
-  if (record.status === 'correct') return 1;
+  if (record.status === 'correct') return creditAfterLate(1, record);
   const stored = clampPercent(record.bestPartialCredit ?? record.partialCredit ?? 0);
-  return Math.max(stored, storedAlgebraStepPartialCredit(record)) / 100;
+  return creditAfterLate(Math.max(stored, storedAlgebraStepPartialCredit(record)) / 100, record);
 };
 
 /* ---------------------------------------------------------------- the plan -- */
@@ -236,7 +237,7 @@ export const planUpwardRegrade = ({
   });
   if (!replay.available) return skip(SKIP.REPLAY_UNAVAILABLE, { oldScore, reason: replay.reason });
   const newScore = Number(replay.currentScore);
-  if (replay.currentResult?.isCorrect !== true || newScore < 100) return skip(SKIP.NOT_RIGHT_NOW, { oldScore, newScore });
+  if (replay.currentResult?.isCorrect !== true || newScore < Math.round(creditAfterLate(1, record) * 100)) return skip(SKIP.NOT_RIGHT_NOW, { oldScore, newScore });
   if (!(newScore > oldScore)) return skip(SKIP.NOT_HIGHER, { oldScore, newScore });
   return {
     outcome: 'raise',

@@ -4,6 +4,7 @@
 // Cloud Functions deadline finalizer apply the SAME attempt accounting to the
 // same response. This file stays as the import path every caller already uses.
 export {
+  beforeLatePoints,
   MAX_ATTEMPTS_PER_QUESTION,
   calculateStepPartialCredit,
   emptyQuestionRecord,

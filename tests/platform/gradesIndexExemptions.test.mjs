@@ -125,6 +125,7 @@ const clauseText = (text, index) => {
 const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/rosterMembership.mjs' };
 const SHARED_FILTER_CALL_SITES = [
   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+  { file: 'functions/shared/latePointsReturn.mjs', clause: 'where(...studentsOfClassFilter(classId))' },
   { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
   { file: 'functions/testCycleFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
 ];

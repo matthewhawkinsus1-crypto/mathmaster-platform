@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { questionAddressFor, studentQuestionEntries } from '../../../app/routes/questionAddress.js';
 import { describeClassroomReceipt } from '../../../platform/classroom/classroomReceiptPresentation.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
@@ -17,6 +17,9 @@ import WorkloadReceipt from '../WorkloadReceipt.jsx';
 import StudentNextAnswerHistory from './StudentNextAnswerHistory.jsx';
 import useStudentNextLatePass from './useStudentNextLatePass.js';
 import { NextChip, NextGrade, NextLatePassDialog, NextTabs, nextSupportClass } from './StudentNextParts.jsx';
+
+// Late points in words; no file of a build with the switch off holds them.
+const LateWords = globalThis.__LATE_POINTS__ ? lazy(() => import('../LateWords.jsx')) : null;
 
 /*
  * ONE ASSIGNMENT, IN THE NEW STUDENT VIEW (design screens 03 and p03; the
@@ -227,7 +230,7 @@ export default function StudentNextAssignment({
       {entry.exclusionText && !late?.headline && <p className="svn-muted">{entry.exclusionText}</p>}
       <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={!hidden && !entry.feedbackHeld && entry.displayGrade !== null} />
       {showsClassroom && !hidden && <p data-classroom-receipt>Google Classroom shows <strong>{receipt.grade}%</strong> · {receipt.isFinal ? 'final' : 'not final'}</p>}
-      {!entry.feedbackHeld && <TestCycleGradeBreakdown entry={entry} hidden={hidden} />}
+      {globalThis.__LATE_POINTS__ && !entry.isTestCycle ? <Suspense fallback={null}><LateWords part="lesson" assignment={entry.assignment} classId={entry.classId} /></Suspense> : !entry.feedbackHeld && <TestCycleGradeBreakdown entry={entry} hidden={hidden} />}
       <button type="button" className="svn-button" onClick={() => onViewAllGrades?.()}>See it in Grades <span aria-hidden="true">→</span></button>
     </section>
   );

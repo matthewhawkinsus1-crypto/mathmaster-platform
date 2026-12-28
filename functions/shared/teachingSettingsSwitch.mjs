@@ -29,3 +29,17 @@ export const teachingSettingsOn = () => (globalThis.__TEACHING_SETTINGS__ ?? TEA
  */
 export const LESSON_RULES = false;
 export const lessonRulesOn = () => (globalThis.__LESSON_RULES__ ?? LESSON_RULES) === true;
+
+/*
+ * LATE_POINTS (step 4; Q576 to Q580, 26 December 2026) lets a teacher take
+ * points off late answers in new lessons (latePoints.mjs). OFF as shipped: the
+ * three choices are not in the list, no answer is marked with late points, and
+ * the build folds the words out. It needs LESSON_RULES: a lesson with no rules
+ * on it has today's.
+ *
+ * IT IS NOT TURNED OFF AGAIN once an answer was marked under it: the server
+ * reads late points off the record whatever the switch says (a stored grade
+ * does not move), and a build with it off would show those answers in full.
+ */
+export const LATE_POINTS = false;
+export const latePointsOn = () => (globalThis.__LATE_POINTS__ ?? LATE_POINTS) === true && lessonRulesOn();

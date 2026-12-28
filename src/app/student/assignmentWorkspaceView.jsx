@@ -3,7 +3,7 @@
  *
  * Moved verbatim from App.jsx. These are plain functions that return what App draws: not components, so React sees the same tree in the same place and nothing remounts. No state, no effects, no hooks. App builds them on every render, as it did when they were written inline, and passes what they read by position (tests/platform/appSplitViews.test.mjs holds the two sides to the same names in the same order). App calls this below the student navigation, the last thing these read; nothing reads them during render before that point.
  */
-import { Fragment, Suspense } from 'react';
+import { Fragment, Suspense, lazy } from 'react';
 import StudentSupportTools from '../../components/student/StudentSupportTools.jsx';
 import { CLOSED_WORK, EXIT_TICKET, EXIT_TICKET_SPELLED_OUT, exitTicketInSentence } from '../../platform/student/studentWords.js';
 import { describeDolClose, DOL_OPEN_NOTICE } from '../../platform/assessment/dolCloseCopy.js';
@@ -57,6 +57,9 @@ import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.j
 import { districtSetting } from '../../platform/district/districtSettings.js';
 import { studentViewOptedIn } from './next/studentFrameSlot.js';
 import { StudentQuestionSlot } from './next/studentQuestionSlot.js';
+
+// Late points in words; no file of a build with the switch off holds them.
+const LateWords = globalThis.__LATE_POINTS__ ? lazy(() => import('../../components/student/LateWords.jsx')) : null;
 
 // No Recovery is open on this assignment: no closed section's tab leads anywhere.
 const NO_SECTION_DOORS = Object.freeze([]);
@@ -711,6 +714,11 @@ export function createAssignmentWorkspaceView(
         text: CLOSED_WORK.bannerText,
       },
     ].filter(Boolean);
+    // The late rule this lesson was given with, on a phone, where the strip above the work is not drawn.
+    const lateRuleHere = globalThis.__LATE_POINTS__ && !preview && !lifecycle.isPracticeOnly && lifecycle.dueAt && lifecycle.lateDueAt > lifecycle.dueAt && Boolean(assignment.lessonRules?.byClassId?.[user?.classId]?.rules?.latePointsEachDay);
+    if (globalThis.__LATE_POINTS__ && lateRuleHere) {
+      assignmentStatusLines.push({ key: 'lateRule', tone: 'late', chip: 'Late work rule', title: 'Late work', text: <Suspense fallback={null}><LateWords part="ruleText" assignment={assignment} classId={user.classId} /></Suspense> });
+    }
     // What this question counts, where it counts double or more: beside the grade
     // (the overview, and the phone's status panel), not above the work.
     const currentQuestionWeight = normalizeQuestionWeight(questions[currentQuestionIndex]);
@@ -1004,7 +1012,8 @@ export function createAssignmentWorkspaceView(
             </AssignmentNotice>
           )}
 
-          {!preview && dolState.status === 'active' && (dolState.questionIndices || [dolState.questionIndex]).some((index) => questionRecordView(workingTracker?.[index]).totalAttempts === 0) && (
+          {/* The lesson's late rule, before the work; an open exit ticket comes first. */}
+          {globalThis.__LATE_POINTS__ && lateRuleHere && dolState.status !== 'active' ? <Suspense fallback={null}><LateWords part="rule" assignment={assignment} classId={user.classId} Notice={AssignmentNotice} /></Suspense> : !preview && dolState.status === 'active' && (dolState.questionIndices || [dolState.questionIndex]).some((index) => questionRecordView(workingTracker?.[index]).totalAttempts === 0) && (
             <section className="mathmaster-assignment-banner" style={{ marginBottom: '16px', padding: '20px 22px', borderRadius: '14px', background: 'var(--mm-accent-soft)', border: '2px solid #9334e6', color: 'var(--mm-text)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '18px', flexWrap: 'wrap', textAlign: 'left' }}>
               <div>
                 <strong style={{ display: 'block', fontSize: 'calc(22 * var(--mm-px))' }}>The {exitTicketInSentence} is open now</strong>

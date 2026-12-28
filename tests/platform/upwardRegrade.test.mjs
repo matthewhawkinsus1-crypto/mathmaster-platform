@@ -23,6 +23,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 import {
   SKIP,
@@ -123,6 +124,16 @@ test('an answer marked wrong that the current grader marks right is raised to 10
   assert.deepEqual([outcomes['c-mirror-right'].oldScore, outcomes['c-mirror-right'].newScore], [0, 100]);
 });
 
+test('a late answer is raised to what a right answer keeps after its late points, and no further', () => {
+  const late = structuredClone(ATTEMPTS['d-right']);
+  late.record.latePoints = { days: 2, keeps: 80, floor: 0 };
+  const plan = planOf(late);
+  assert.deepEqual([plan.outcome, plan.oldScore, plan.newScore], ['raise', 40, 80]);
+  const wrong = structuredClone(ATTEMPTS['d-wrong']);
+  wrong.record.latePoints = { days: 2, keeps: 80, floor: 0 };
+  assert.equal(planOf(wrong).outcome, SKIP.NOT_RIGHT_NOW);
+});
+
 test('a teacher\'s decision stands, and secure work, untrusted evidence and a missing assignment are left alone', () => {
   const attempt = ATTEMPTS['d-right'];
   const teacherOverride = { active: true, score: 60, source: 'teacher-override', submissionId: attempt.record.lastSubmissionId, totalAttempts: attempt.record.totalAttempts, variantIndex: 0 };
@@ -147,7 +158,7 @@ test('the override and credit rules are the server\'s own, case for case', () =>
   const server = functionsBackendSource();
   const clamp = server.match(/^const clampPercent = [\s\S]*?;\n/m)[0];
   // eslint-disable-next-line no-new-func
-  const deployed = new Function(`${clamp}\n${topLevelFunction('storedAlgebraStepPartialCredit')}\n${topLevelFunction('teacherOverrideAppliesToRecord')}\n${topLevelFunction('getQuestionCredit')}\nreturn { teacherOverrideAppliesToRecord, getQuestionCredit };`)();
+  const deployed = new Function('creditAfterLate', `${clamp}\n${topLevelFunction('storedAlgebraStepPartialCredit')}\n${topLevelFunction('teacherOverrideAppliesToRecord')}\n${topLevelFunction('getQuestionCredit')}\nreturn { teacherOverrideAppliesToRecord, getQuestionCredit };`)(createRequire(import.meta.url)('../../functions/lib/lateCredit.js').creditAfterLate);
   const record = { status: 'attempted', totalAttempts: 2, attemptCount: 2, variantIndex: 1, lastSubmissionId: 's-2', lastAttemptAt: '2026-10-14T15:00:00.000Z', bestPartialCredit: 40 };
   const steps = { ...record, bestPartialCredit: 10, stepGrades: [
     { variantIndex: 1, equationBefore: '2x+3=7', equationAfter: '2x=4', earned: 1, possible: 1, expectedTotalPoints: 2 },
@@ -164,13 +175,15 @@ test('the override and credit rules are the server\'s own, case for case', () =>
     { active: false, score: 100, submissionId: 's-2', totalAttempts: 2, variantIndex: 1 },
     { active: true, score: 'not a number', submissionId: 's-2', totalAttempts: 2, variantIndex: 1 },
   ];
-  for (const candidate of [record, steps, { ...record, status: 'correct' }, { ...record, bestPartialCredit: undefined, partialCredit: 30 }, null]) {
+  const late = { ...record, status: 'correct', latePoints: { days: 2, keeps: 80, floor: 0 } };
+  for (const candidate of [record, steps, late, { ...steps, latePoints: { days: 2, keeps: 80, floor: 30 } }, { ...record, status: 'correct' }, { ...record, bestPartialCredit: undefined, partialCredit: 30 }, null]) {
     for (const override of overrides) {
       const label = JSON.stringify({ candidate, override });
       assert.equal(teacherOverrideApplies(candidate, override), deployed.teacherOverrideAppliesToRecord(candidate, override), label);
       assert.equal(questionCredit(candidate, override), deployed.getQuestionCredit(candidate, override), label);
     }
   }
+  assert.equal(questionCredit(late), 0.8, 'a late answer keeps what it was marked with');
   assert.equal(questionCredit(steps), 0.9, 'the step credit is counted (at most 90), as the server counts it');
 });
 

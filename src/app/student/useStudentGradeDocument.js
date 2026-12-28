@@ -17,6 +17,7 @@ import { sameTimingProfile } from '../../platform/assignments/studentAssignmentC
 import { followSupportProfile, rosterMembershipOf, sameRosterMembership } from '../../platform/student/rosterMembership.js';
 import { normalizeStudentProfile } from '../../studentSupport';
 import { keepSame } from '../../platform/performance/renderStability.js';
+import { withServerLatePoints } from '../../platform/persistence/serverLatePoints.js';
 
 export function useStudentGradeDocument({
   toastSuccess, setUser, user, assignmentsRef, setTracker, setDolGradesByAssignment, setClassworkGradesByAssignment,
@@ -70,6 +71,7 @@ export function useStudentGradeDocument({
             baseline.totalAttemptsByIndex = { ...baseline.totalAttemptsByIndex, [questionIndex]: totalAttempts };
           }
         });
+        if (globalThis.__LATE_POINTS__) return withServerLatePoints(grades, serverGrades);
         return grades;
       });
     };

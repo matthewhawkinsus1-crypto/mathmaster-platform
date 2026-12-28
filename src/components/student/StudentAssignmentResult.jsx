@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import WorkloadReceipt from './WorkloadReceipt.jsx';
 import GradeSectionBreakdown from './GradeSectionBreakdown.jsx';
 import TestCycleGradeBreakdown from './TestCycleGradeBreakdown.jsx';
@@ -13,6 +13,9 @@ import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
 import ExtensionNote from './ExtensionNote.jsx';
 import { lateAnswerWords } from '../../platform/student/lateAnswerWords.js';
 import useMyLateAnswers from '../../platform/student/useMyLateAnswers.js';
+
+// Late points in words; no file of a build with the switch off holds them.
+const LateWords = globalThis.__LATE_POINTS__ ? lazy(() => import('./LateWords.jsx')) : null;
 
 /*
  * ONE ASSIGNMENT'S RESULT — AND WHAT TO DO NEXT.
@@ -332,7 +335,7 @@ export default function StudentAssignmentResult({
         )}
 
         <GradeSectionBreakdown sections={entry.sections} />
-        <TestCycleGradeBreakdown entry={entry} />
+        {globalThis.__LATE_POINTS__ && !entry.isTestCycle ? <Suspense fallback={null}><LateWords part="lesson" assignment={entry.assignment} classId={entry.classId} /></Suspense> : <TestCycleGradeBreakdown entry={entry} />}
         {recoveryPanel}
 
         {/* Feedback/release state, said plainly, because "no number yet" and
