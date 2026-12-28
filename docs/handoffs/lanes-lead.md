@@ -122,6 +122,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:05 UTC, 28 December 2026: hourly sweep, every lane read; a correction to 16:02
+
+- Main is still `87c8d9fbd69a` (tree `e852b17dc3d2`). Nothing new on the integrator's pages since `d16c5721d`.
+- Correction: the 16:02 UTC entry said "no lane is stopped on a question" without my having read each lane that hour. This hour all 35 were read. None has failed and none is on a permission prompt. Fifteen are at rest waiting, each for something already gathered here:
+  - the owner's answers already listed for him (E1 to E7, N58, N59, N71, N96, N97, KN1 to KN6, W3 to W16, X6, ASVAB-2, 3 and 6, the one-Submit words, the Gate Rider five, the evidence lane's two, rows 174, 198, 277, 330, 374, 471, 566, 624, and the rule for the estimate on the student's TEAMS card);
+  - my word to run browser jobs and the whole suite (top twenty, first hour, Safari, whole-bank checker): held on purpose until the integrator names the base, so the runs are made once;
+  - the worksheet audit's own question, last in its chat: https://claude.ai/code/session_01L3q7PP6efoy8kwEF3d8emN (may it write its verdicts into its status file and push them to its own branch).
+- No question among them is new, and none is answered on the decisions page as read at `d16c5721d`.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47 first and alone; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 16:05 UTC, 28 December 2026: hourly sweep, nothing moved
 
 - Main is still `87c8d9fbd69a` (tree `e852b17dc3d2`). Nothing new on the integrator's pages since `d16c5721d`.
