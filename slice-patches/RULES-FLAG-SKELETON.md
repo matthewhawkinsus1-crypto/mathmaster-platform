@@ -45,7 +45,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 Ask me to confirm, and wait: R4's page says yes to all its five points; nobody asked for something missing; no class is running.
 
-**Every sign-in account must have a record.** The 27 accounts an earlier deletion left behind and the 7 with no owner were deleted on 27 December, 0 left (the table above): nothing to do for them. New ones can have come since, so line 6 below looks again today. Such an account has no record to take a mark from: the line then says NOT READY, and the switch tool refuses.
+**Every teacher's and student's sign-in account must have a record.** The 27 accounts an earlier deletion left behind and the 7 with no owner were deleted on 27 December, 0 left (the table above): nothing to do for them. New ones can have come since, so line 6 below looks again today. Such an account has no record to take a mark from: the line then says NOT READY, and the switch tool refuses.
 
 ```
 mkdir -m 700 ~/mathmaster-flag
