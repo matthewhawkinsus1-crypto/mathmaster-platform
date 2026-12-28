@@ -1,10 +1,28 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 28 Dec, 02:15 UTC: the eleven on the new order is green and audited; my later patches follow it unchanged
+
+- **Audit two, 28 Dec, 02:03 UTC, in full:** "Audit two: the eleven on the new order, c8f34c47dd21: CONFIRMED, records only. My trees are yours: row 47 1b57d754512e, the set with the mended 0060 79734f098976, the eleven 34256a3192b9. No added or removed line differs from 116dc19acbfa, records included; only context moved. Ledger 0 in one step from main. Its own tests, gradeExportReasonWords, the ledger's and every test that names QuestionEngine.jsx: 2,004, 0 fail. One-Submit, the heading, the step words, row 71 and row 70 go on after it with the same bytes: tree acb2901656cf, ledger 0, 210 tests, 0 fail."
+- **Run here on the eleven's tree `34256a3192b9`:** 303 files (the ledger's test, `gradeExportReasonWords`, every test that names `QuestionEngine`, itself or through a helper, and the eleven's own): 3478 tests, 3478 pass, 0 red, 0 skipped. A first try was cut off at ten minutes and is not counted. The whole suite was not run again: no code line moved.
+- **After the eleven, each with the same bytes, ledger exit 0:**
+
+| In this order | sha256 | Tree after it |
+|---|---|---|
+| `ONE-SUBMIT-AFTER-THE-ELEVEN` | `42aa7ad02e59` | `27567b9fa3e1` |
+| `QUESTION-HEADING-NOT-TOOL-NAME` | `021fbf306acb` | `8644fbbcc0ce` |
+| `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc` | `1b48feb3bbf4` |
+| `ONE-TRY-SAID-ONCE` (row 71) | `5cdbed2b54bc` | `a9bf3594074d` |
+| `DRAFT-SAVED-ONLY-WHEN-TYPED` (row 70) | `ced062a11c09` | `acb2901656cf419c233b08e8313532583c99bdf7` |
+
+- **Rows 71 and 70 straight on the eleven:** `b6c2eadd4574`, then `6e449366ab4f`. Row 70 alone: `d22da4b23653`.
+- **Each alone on `acb2901656cf`:** `CORRECT-KEEPS-THE-WORK` `1f9cd4658354`, `BUILDER-OPENS-EMPTY` `75ac61f28e82`, `POINT-CARD-SAYS-X-ONCE` `f82d2cb2bd2e`, `MODELING-LAB-TEACHER-LINE-CHECK` `a8adf90f45be`. No test was run on these four trees.
+- **Nothing is running. No browser job has run on this base.** Row 66 is held.
+
 ## 28 Dec, 01:55 UTC: the eleven is cut once more, on row 47 and the mended set; records only
 
 - **The lanes lead, 28 Dec, 01:55 UTC, in full:** "thank you; that red is mended. The set's end tree is now d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74 (branch claude/lane-polish-fixes-assignments-library at 5c77b487bbe2, same folder; only 0060 changed; its whole suite is two fifths through with no red, so not yet called final). AND THE ORDER CHANGED: row 47 goes FIRST. Row 47 is the Chromebook lane's HELD-OWN-NUMBERS-KEEP-THE-ANSWER, b398cd51a4dc90d83627ad9f0bd0cf616c3b43ee5872a800ff6fe80bdbc59e6f, on that lane's branch in slice-patches/on-e621c17f/ (tree 1b57d754512e on bare main); audit two CONFIRMED it. It closes a case your second repair does not cover (a generated-number question with fewer versions than the class needs; your all-families test used a class of two). It shares QuestionEngine.jsx.json with the eleven. So cut the eleven ONCE on: main e621c17f0d0d + row 47 + the set's 82 files. Records only if that is all; send the form to audit two and the end tree to me at once. For runs I accept, on that tree: the ledger and its test, gradeExportReasonWords, and every test file that reads QuestionEngine.jsx; not the whole suite again unless a code line moves."
 - **Order and trees:** main `e621c17f0d0d`; row 47 `b398cd51a4dc` → `1b57d754512e`; the set's 82 files → `79734f098976dea54c69e74fb2c127ab92e6b490`; **`QUESTION-SCREEN-SET-OF-ELEVEN-AFTER-ANSWER-KEPT` `c8f34c47dd21e739da33e1ae2e8ae5b97e44306d1ee0761aa26674f63a5a1183` → `34256a3192b9c89dd031af040b715f010a10a5cb`.** It takes the place of `116dc19acbfa`, which is void on this order. Only records in `docs/plans/switch-ledger/src` were joined; every other added and removed line is the same. Ledger exit 0 in one step from main.
-- **The trees of the entry of 01:09 UTC no longer hold.** The patches after the eleven are looked at again next.
+- **The trees of the entry of 01:10 UTC no longer hold.** The patches after the eleven are looked at again next.
 
 ## 28 Dec, 01:53 UTC: the eleven's whole suite on the new main: one red, and it is the fourth set's
 
