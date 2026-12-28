@@ -2,6 +2,22 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 28 December 2026, 01:42 UTC: the evidence lane's two on the fourth set at main `e621c17f0d0d`: CONFIRMED
+
+**Covers:** `claude/lane-demo-evidence-screens` at `ccb3224184`, on the fourth set's end tree `f80367512598`, which I built. Every tree is the lane's.
+
+| File | sha256 | On | Tree |
+|---|---|---|---|
+| `TEKS-FILES-TEXT-COLUMNS` | `28c4a6f51ebe`, unchanged | the set | `c77c02903e64` |
+| `CASE-REVIEW-FOUND-AND-SAID-ONCE` | `1c0809ab45f46e7e0f37e4af24a7dc079471691a0c986034b766695f2a9466a7` | the set, alone | `85666ca13207` |
+| `SET-2-OWNER-GATED-AFTER-ROW-18`, 23 commits | `68efcdc676daf3dbc9e0ee353022a8eda37b74e0a1a07c876ed4a3494ec06d7d` | the text columns | `d6c0fcc2c783` |
+
+**Both CONFIRMED.** Against `5b84528a594c` and `685b2d439e78`, no product, test or note line differs; ledger records only. Ledger 0 for each from the tree under it. Both still wait for the owner.
+
+**Near tests:** Case review 1,381 of 1,381. SET-2 846 of 847, none skipped. The one red, `gradeExportReasonWords.test.mjs`, is red on the fourth set by itself: I ran it there. Main now puts another reason before "No finalized canonical grade" in `gradeTransferModel.js`, and the set's test looks for the older line letter by letter. It is the set's to mend, not this lane's.
+
+**Not run by me on this base:** any browser job, `tests/tools` beyond the near ones, CI's plain checks.
+
 ## 28 December 2026, 01:32 UTC: one hold of Enter, and Reset PIN, on main `e621c17f0d0d`: CONFIRMED
 
 **Covers,** each applied from scratch by me; every tree is the lane's:
