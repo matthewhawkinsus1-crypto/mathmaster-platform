@@ -270,7 +270,10 @@ test('3. a district named by its profile file, with no record: exit 1, with its 
   assert.deepEqual([lines.record.status, lines.record.why], ['not ready', `no record for "${OTHER}"`]);
   assert.equal(lines['known to the server'].status, 'not ready', 'not in the program\'s own list');
   assert.deepEqual([lines[`other record ${CURRENT}`].status, lines[`other record ${CURRENT}`].why], ['ready', 'valid, "active"']);
-  assert.equal(lines['settings copy'].status, 'not ready');
+  // Since the second settings release a district has its own settings, not a copy of the first one's: nothing is
+  // compared, and the line names those it has not set.
+  assert.equal(lines['settings copy'].status, 'noted');
+  assert.match(lines['settings copy'].why, /^this district keeps its own settings, .*nothing to compare\. Not set, so the built-in ones are used: classSchedule, /);
   assert.equal(lines['accounts: staff'].status, 'noted', 'a new district has no accounts before rostering');
   assert.match(lines['accounts: staff'].why, /^no accounts yet: 0 carry the district's label;.* 1 carry another district's;/);
   assertNoPerson(JSON.stringify(report));
