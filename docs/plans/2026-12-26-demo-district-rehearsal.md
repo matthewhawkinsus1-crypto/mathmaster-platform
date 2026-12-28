@@ -303,7 +303,7 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 - **Rehearsed again: 13 of 13,** with an ID mistyped at step 4 and another by group one in step 12. Both counts were still there at the end, unchanged, after every emptying.
 - 16 planted faults each turned a test red. 827 related tests and the export's own emulator test (6 of 6) pass. The whole platform suite passes with this patch alone on the after-release set `54ecf00dc`: 24,933 tests. After that run one sentence changed, with its test; the 84 tests of the export and purge pass again. The browser journey was not run again: only the operator's scripts changed.
 
-- **Audit eight accepted the mend with one change, made since:** the sentence in the export's manifest now says that such a count is taken (`d5f03fc538`). It also noted that an old roster entry with an ID in small letters and no sign-in alias would not be matched; the demo has none, as its IDs are numbers.
+- **Audit eight accepted the mend** (`b3d76e391c`), after one change it asked for: the sentence in the export's manifest now says that such a count is taken (`d5f03fc538`). It also noted that an old roster entry with an ID in small letters and no sign-in alias would not be matched; the demo has none, as its IDs are numbers.
 
 ## Checks on this branch
 
