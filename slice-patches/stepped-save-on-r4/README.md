@@ -21,5 +21,11 @@ listed it, so every case failed, and `tests/platform/rulesOneFile.test.mjs` went
 it. The line is taken out of the list. With it: the rules test 22 of 22, `rulesOneFile` 3 of 3. It is not for next
 `main` `54ecf00dc`, where the draft still exists.
 
-Run so far on the end tree: lint exit 0; the two tests above; the switch ledger from `ed4c212c7` over the whole
-exit 0. The full gate on this base is queued; its numbers follow here. Audit nine has not read patch 7 yet.
+The gate on the end tree `182d139b94e8`: lint exit 0; both builds exit 0; 287 functions identical to `ed4c212c7`; the
+switch ledger from `ed4c212c7` over the whole exit 0; platform 24,982 tests, 24,979 pass, 0 fail, 3 skipped; emulator
+suites 45 of 45 exit 0, 2,144 tests, 0 fail; the rules test 22 of 22, `rulesOneFile` 3 of 3.
+
+Audit nine: TAKE, the whole cut, patch 7 included.
+
+NOT RUN on this base yet: the browser steps of `student-teacher-journeys.yml` (on next `main`, `polish-screens` was
+28 of 28 and the two class-save journeys passed); the suites on each patch alone; nothing against any real project.
