@@ -104,3 +104,12 @@ District R1 (#869) is merged. main is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`
 ## Since 09:01 UTC, 27 December: the whole unit suite before READY
 
 Near tests are not enough. Before a row is called READY, its lane or its audit runs the whole unit suite (`npm test`, and `tests/tools`) on the row's own end tree and reports the count. A row listed on near tests alone is read as waiting for that run. Run it once, when the lead names the row or its order of landing is fixed; not on every re-base.
+
+## Base since 00:45 UTC, 28 December: main `e621c17f0d0d`, tree `ed3346ee1ea3`
+
+Pull request 1024 is merged: the two answer repairs (`721e2925d01f`, `a228a77881dc`) and six other pull requests of the integrator are now on `main`. Everything proved on `7205e19b49f0` is to be re-based once.
+
+1. The finisher rebuilds the fourth set (82 files) on this `main` first and publishes its end tree. Nobody else cuts before the lead sends that tree.
+2. Then, in this order, each on the one before: the eleven, row 30, row 60, the fourteen. Each lane: files apply or one cut; ledger in one step; whole unit suite once on its end tree; forms that moved go to the audit.
+3. Every other lane: check its files apply on the new set, ledger, near tests; one short message to the lead with sha256 and trees. No browser job until the lead names the row.
+4. The two repairs are no longer applied by hand: they are in `main`.
