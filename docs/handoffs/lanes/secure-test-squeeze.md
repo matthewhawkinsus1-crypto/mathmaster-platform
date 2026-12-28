@@ -1,5 +1,9 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
+- **The order of 28 December, 02:04 UTC; trees below this line are void.** Main `e621c17f0d0d`, row 47 (`b398cd51a4dc`), the fourth set (tree `79734f098976`), the eleven (`c8f34c47dd21`, tree `34256a3192b9`).
+  - **Row 257, straight after the eleven:** `QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT-AND-THE-ELEVEN`, sha256 `b8a860cf82e99726bea4c66e590629a76946996621bfc7112b7cae0f4aa34403`, tree after `cf162b9750a1ec4cf7f09920b913b1ab5799dc80`. Records only; it replaces `2717bcda917d`. It waits for audit two's word on this form and the owner's yes.
+  - **The two approved patches, unchanged, on the set:** `TEST-SCRATCHPAD-KEEPS-DRAWING` (`2d6b9f928f42`) `a84b5462a2fd57e30e8136e6b7bf3d6dd878025c`, then `ASSIGNMENT-SHEET-FOUR-JOINED` (`5aec4bd0007f`) `235f259d66c3cd3ba35e47075618829fb68a2f40`. After row 257 instead: `645c5097570b`, then `be81c7e771d7504b0e88a7ec9307bad629dfd7eb`.
+  - Switch ledger in one step from main: exit 0 on all of these. On the last tree, 48 test files, 470 of 470. No browser job.
 - **On main `e621c17f0d0d`, 28 December, 01:26 UTC. Every older tree below is void.** The fourth set on it ends at `f80367512598`. The two approved patches go on unchanged, same sha256, on bare main and after the set:
 
 | Patch | sha256 | Tree on bare main | Tree after the set |
