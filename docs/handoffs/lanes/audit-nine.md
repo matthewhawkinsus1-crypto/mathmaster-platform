@@ -30,6 +30,16 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Continue with Google says why, patch 1 on `5b8c6bb9e`: TAKE WITH CHANGES (one number)
+
+`95ed651eb5ea`, end tree `7e651138d42c`. When the browser refuses Google's window, the person is told on the sign-in screen, and the page is no longer sent to Google.
+
+- **Owed:** `tests/tools/runCiPlanLocally.test.mjs` counts the real-browser journeys and expects 6; this patch adds a seventh. The test passes on the base and fails with the patch, and CI runs it. Change 6 to 7 at `assert.equal(journeys.length, 6)`. With that, all 2,165 tests in the folder pass.
+- **Ran:** the new journey twice, clean both times; 485 related unit tests, of which only the one above fails; switch ledger and lint clean; both builds. First load is 159 bytes smaller on teacher Home and 175 on student Home.
+- **Seven faults planted, six caught.** The one missed: the sign-in form may show again for a moment while the server answers. No test holds that, before this patch or after it. Optional.
+- **Not run:** a full suite, Firefox, Safari, the live site.
+- **For the owner:** is this new sentence right? "Google sign-in does not work in this browser. Students can use their student ID and PIN. Or open MathMaster in Chrome." I recommend adding the teacher's way, since teachers see it too: "Teachers can use their email and password."
+
 ## A teacher's lesson and another teacher's class, cut again on `54ecf00dc`: TAKE
 
 Tree at the end `6a64ad838201`. It changes the same lines as the cut I took before, and joins what is on main now. One thing is owed when it meets the promoted rules; the lane and the integrator have it by message.
