@@ -27,5 +27,10 @@ suites 45 of 45 exit 0, 2,144 tests, 0 fail; the rules test 22 of 22, `rulesOneF
 
 Audit nine: TAKE, the whole cut, patch 7 included.
 
-NOT RUN on this base yet: the browser steps of `student-teacher-journeys.yml` (on next `main`, `polish-screens` was
-28 of 28 and the two class-save journeys passed); the suites on each patch alone; nothing against any real project.
+Every `run` step of `student-teacher-journeys.yml`, job by job, on `49cfe38f38c8` (in a container, not on GitHub's
+runners): 200 steps run on a push, 194 green, 6 red; 9 nightly-only steps NOT RUN. The six red are the six that are red
+in this container on trees without this cut too (see the table in `../README.md`): five fail only on outside files
+refused here (every failing line is a 403), and "The projector shows every Solver Race equation" stops on a network
+error. Those six are not proven green here.
+
+NOT RUN: the nightly-only steps; the suites on each patch alone; nothing against any real project.
