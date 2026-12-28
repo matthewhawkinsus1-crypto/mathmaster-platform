@@ -374,6 +374,19 @@ test('another district with a record: its record valid whatever its status, line
     'The readiness report for district "district-b" (made T): its record is valid, lines 3 and 6 allow it. Its record is "active".');
   assert.equal(dryRunReadinessLine({ district: 'district-a', made: 'T', named: true }), 'The readiness report for district "district-a" (made T) has lines 1, 3 and 6 READY.');
 
+  // An account with neither a label nor a record: the report as line 6 now judges it is refused by its line; one made
+  // before line 6 judged those (READY beside the count) is refused as disagreeing; a disabled one refuses nothing.
+  const withNoRecord = (kind, noRecord, noRecordDisabled, change) => {
+    const made = report({ accounts: { staff: counts(), students: counts(), [kind]: { ...counts(), noRecord, ...(noRecordDisabled === undefined ? {} : { noRecordDisabled }) } } });
+    made.lines = made.lines.map((entry) => (entry.topic === `accounts: ${kind}` ? { ...entry, ...change } : entry));
+    return readinessReasons({ report: made, project: PROJECT, district: DISTRICT, now: NOW }).join(' ');
+  };
+  for (const kind of ['staff', 'students']) {
+    assert.match(withNoRecord(kind, 1, 0, { status: READINESS.NOT_READY, code: 'no-record', why: '1 have no record to read' }), new RegExp(`^Readiness line 6 \\(accounts: ${kind}\\) is NOT READY: 1 have no record to read\\.$`));
+    assert.match(withNoRecord(kind, 1, undefined, {}), new RegExp(`facts and its own lines disagree \\(line 6 \\(accounts: ${kind}\\) is READY, and 1 have neither a label nor a record\\)`));
+    assert.equal(withNoRecord(kind, 2, 2, {}), '');
+    assert.match(withNoRecord(kind, 1, 2, {}), /has no counts/, 'more disabled than there are');
+  }
   // A report whose facts and lines disagree, as a hand edit or a bug would leave it: refused, for the district named or another.
   const flipped = otherReport({ status: 'ended' });
   flipped.record.valid = false;

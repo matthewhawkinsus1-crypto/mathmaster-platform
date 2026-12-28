@@ -1,23 +1,47 @@
 # The shared settings documents, one district's
 
-**Date:** 2026-12-26. **What this is:** the rule that closes the last collection of a district's that the promoted rules left open with the district switch on, what the screens read there, and what must be in place before a second district's people sign in. **Changes nothing on a screen today:** the switch is off, and with it off every decision on these seven documents is the one made before. One thing opens whatever the switch says: a district's own copy, which no screen reads or saves while `OWN_SETTINGS` is off, to that district's own people.
+**Date:** 2026-12-26. **What this is:** the rule that closes the last collection of a district's that the promoted rules left open with the district switch on, what the screens read there, and what must be in place before a second district's people sign in. **The rules' switch is off,** and with it off every decision on these seven documents is the one made before. One thing opens whatever the switch says: a district's own copy, to that district's own people.
 
 **Reads with:** [the rules promotion on December's main](2026-12-26-rules-promotion-on-december-main.md), [a district's own settings](2026-12-10-district-settings-per-district-design.md), [the January switch order](2026-12-14-january-switch-order.md).
 
 ## The safe order
 
-Each step waits for the one before it. On `main` nothing here is on except the server's dual write; release R2 is step 1.
+Each step waits for the one before it, and none waits for a date (the owner, 27 December). Steps 4 and 6 are the two settings releases. **Both come before the demo's record:** the copy tool refuses once a second district has a record.
 
-1. **Release R2, then the labels.** `issueDistrictClaim` and `requestDistrictFromAccount` on: each sign-in is given its district, and the server works for the district of whoever asks. Then the existing accounts are labelled (readiness line 6).
-2. **R3 released** (`BROWSER_CARRIES_DISTRICT`): the screens know whose district the person is.
-3. **The rules released, with their switch still off.** They open a district's own copy to its own people. On this branch R2 is already joined, so steps 1 and 3 go out in one release: rolling one back rolls back the other, and R2's checks before release (readiness lines 14 and 19) hold back the rules too. The rules must be out before step 4: a save of both is refused whole where one half is refused.
-4. **`OWN_SETTINGS` to `saveBoth`, released.** The first district reads the shared documents as today and saves both. Wait a full school day, so that no page opened before the release is still saving the shared one alone.
-5. **The one-time copy** (`scripts/copy-district-settings.mjs`): it copies, then compares. It must say "Nothing differs", then again the next day. Readiness line 4 then says READY.
-6. **`OWN_SETTINGS` to `readOwn`, and `readDistrictSettings` on, released together.** The screens and the server read the first district's own copy. Both documents are still saved, so turning either back loses nothing. Compare again after this step and once more just before step 8, "Nothing differs" both times: until the rules' switch is on, a teacher whose sign-in carries no district still saves the shared document alone, and the others would not see that save.
-7. **R4 released** (`QUERIES_ASK_BY_DISTRICT`), after the backfill says every record carries a district and the indexes are built. An empty label counts as none.
-8. **The rules' switch on**, naming the district the shared documents belong to (`scripts/set-district-rules-flag.mjs`). It waits for readiness line 3, and that line stays NOT READY while a second district is suspended or ended and has records. So the switch goes on **before any demo record is written**: a demo that is written and then ended would hold it back.
-9. **`claimRequired`, then `knownDistrictsFromRecords`, on.** From the second one a class with no district, or a student in no class, is refused: readiness lines 3, 12 and 19 say READY first.
-10. **The demo's record, then its own seven documents, then its people's first sign-in.** Never its record before step 8. With no documents of its own it shows the built-in ones.
+1. **R2, then the labels.** `issueDistrictClaim` and `requestDistrictFromAccount` on; the existing accounts labelled.
+2. **R3, with these rules, their switch still off.** The screens know whose district a person is, and the rules let a district's own people save its own copy. Without both, a save of two documents is refused whole.
+3. **R4** (`QUERIES_ASK_BY_DISTRICT`), after every record carries a district and the indexes are built. An empty label counts as none. The settings do not need R4, nor R4 them: if its count holds R4 back, step 4 may go first, and the two are then joined again.
+4. **First settings release:** `OWN_SETTINGS` `saveBoth`. Everybody reads the shared documents as before, and each save goes to both.
+5. **The accounts still without a label (readiness line 6), then the copy** (`scripts/copy-district-settings.mjs`), then the checks below.
+6. **Second settings release:** `OWN_SETTINGS` `readOwn` and `readDistrictSettings` on, together. The screens and the server read the first district's own copy; both are still saved.
+7. **The rules' switch on,** naming the district the shared documents belong to (`scripts/set-district-rules-flag.mjs`). It waits for readiness line 3, and that line stays NOT READY while a second district is suspended or ended and has records. So the switch goes on **before any demo record is written**.
+8. **R6, R5, R7.** From R7 a class with no district, or a student in no class, is refused: readiness lines 3, 12 and 19 say READY first.
+9. **The last compare,** "Nothing differs". After the next step the tool still compares, and no longer copies.
+10. **The demo's record, then its own seven documents, then its people's first sign-in.** With no documents of its own it shows the built-in ones.
+
+### What must be true between the two settings releases
+
+This replaces "wait a full school day". That day was for one thing: a page opened before the first release saves the shared document alone. All of it can be met in one day of the break.
+
+1. `/mathmaster-build.json` on the live site names the first release's commit.
+2. Every teacher has reloaded, or has no page open. **No tool can show this.** The app offers a reload within 15 minutes to a page that is open and online, and does not force it. So each teacher is asked.
+3. Readiness line 6 is READY for staff, and an hour has passed since the last account was labelled. A teacher with no label saves the shared document alone.
+4. The copy has run after 1 to 3, and its dry run then says "Nothing differs."
+5. The made-up class is walked by a teacher: its pacing, its weekly goal and one skill override are changed, and the course settings are saved as they stand (that save writes its time, so it shows). The dry run again says "Nothing differs.", and those four hashes have changed. All seven documents go through the same one function; the other three are held by the tests.
+6. An hour after that the dry run still says "Nothing differs.", and the functions' log has no new error.
+
+**If the dry run says something differs before the second release:** a page older than the first release saved. The copy is run again with `--overwrite`, and the hour in 6 starts again. The tool's words say the district's copy is newer; here it is not, because nobody reads it yet and every save reaches the shared document. The first copy after step 4 may need `--overwrite` for the same reason, if a copy was made before.
+
+**A teacher who saves between the copy and the second release:** on a page opened since the first release, both documents are saved in one step, both or neither. They stay equal, everybody sees the change at once, and the second release changes nothing for that teacher. On an older page only the shared document is saved: everybody still sees it, the dry run names it, and the copy is run again.
+
+**A teacher who saves on such an older page after the second release:** the save reaches the shared document, which nobody reads any more. The others do not see it, nor does the teacher after a reload. The dry run names it, and the copy with `--overwrite` brings it back, unless somebody has saved the same document since: then the later save stands in both, and nothing shows that the older one was lost. That is why condition 2 matters. Run the dry run right after the second release, an hour later, and before steps 7 and 10.
+
+**Turning back:** the second release back to the first loses nothing. The first release back to R4 loses nothing either, but the copies then fall behind: the copy is made again after it returns.
+
+### What is already done
+
+- **The release of 27 December (R1) is not one of the two.** `dualWriteDistrictSettings` is the server's half. The server saves three status documents to both places; it saves none of the seven, which only the screens save, and they save the shared ones alone until step 4.
+- **A copy made before step 4 does no harm and does not count.** The next save of any of the seven leaves it behind. The copy that counts is step 5.
 
 ## What the rule does
 
@@ -50,7 +74,7 @@ Held by `tests/rules/districtEmptyLabel.test.mjs`, `tests/rules/districtUnlabell
 
 ## Which screens read them
 
-Every browser read and save goes through `src/platform/district/districtSettings.js`. The table is today's, with `OWN_SETTINGS` off: always the shared document. With it on, see the next section.
+Every browser read and save goes through `src/platform/district/districtSettings.js`. The table is for `OWN_SETTINGS` off: always the shared document. With it on, see the next section.
 
 | Document | Read by | Who | If the read is refused |
 | --- | --- | --- | --- |
@@ -72,7 +96,7 @@ So a second district's people would not see an error. They would see the built-i
 
 ## The screens read and save a district's own copy
 
-`OWN_SETTINGS` in `src/platform/district/ownSettingsSwitch.js`, **off as shipped**. Off, the build has none of it, and every request is today's.
+`OWN_SETTINGS` in `src/platform/district/ownSettingsSwitch.js`, **`saveBoth` as shipped** since the first settings release. Off, the build has none of it, and every request is the one made before.
 
 | | `off` | `saveBoth` | `readOwn` |
 | --- | --- | --- | --- |

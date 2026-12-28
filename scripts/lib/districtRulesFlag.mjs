@@ -187,7 +187,9 @@ const HINT = ' (line 6 is judged only when the report is run with --expect issue
  * (line 1, each line 6) disagree. Both are made from the same facts, so they
  * cannot, unless something is wrong: such a report is refused, never read one
  * way or the other. Compared as values: line 1's code against the record's
- * found, valid and active; each line 6's "no-accounts" against its counts.
+ * found, valid and active; each line 6's "no-accounts" against its counts,
+ * and its READY against its accounts that have neither a label nor a record
+ * (a report of before line 6 judged those says READY beside them).
  */
 export const reportFactsReasons = (report) => {
   const older = 'The readiness report holds no `record` and `accounts` facts, or no `code` on line 1 and line 6 (an older scripts/district-readiness.mjs made it): run it again.';
@@ -204,10 +206,13 @@ export const reportFactsReasons = (report) => {
   for (const entry of line6) {
     const kind = kindOfTopic(entry.topic);
     const counts = accounts[kind];
-    if (!kind || !isPlainObject(counts) || !Number.isInteger(counts.carryLabel) || !Number.isInteger(counts.lackLabel)) {
+    const noRecord = (counts?.noRecord ?? NaN) - (counts?.noRecordDisabled ?? 0);
+    if (!kind || !isPlainObject(counts) || !Number.isInteger(counts.carryLabel) || !Number.isInteger(counts.lackLabel) || !Number.isInteger(noRecord) || noRecord < 0) {
       disagree.push(`line 6 (${entry.topic}) has no counts`);
-    } else if ((entry.code === ACCOUNTS_CODES.NO_ACCOUNTS) !== (counts.carryLabel + counts.lackLabel === 0)) {
-      disagree.push(`line 6 (${entry.topic}) says "${entry.code}", its counts are ${counts.carryLabel} with the label and ${counts.lackLabel} without`);
+    } else if ((entry.code === ACCOUNTS_CODES.NO_ACCOUNTS) !== (counts.carryLabel + counts.lackLabel + noRecord === 0)) {
+      disagree.push(`line 6 (${entry.topic}) says "${entry.code}", its counts are ${counts.carryLabel} with the label and ${counts.lackLabel} without${noRecord ? `, and ${noRecord} with no record` : ''}`);
+    } else if (noRecord > 0 && entry.status === READINESS.READY) {
+      disagree.push(`line 6 (${entry.topic}) is READY, and ${noRecord} have neither a label nor a record`);
     }
   }
   return disagree.length ? [`The readiness report's facts and its own lines disagree (${disagree.join('; ')}): it is refused. Run it again; if it repeats, the readiness tool is wrong.`] : [];
