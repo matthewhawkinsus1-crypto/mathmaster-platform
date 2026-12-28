@@ -23,7 +23,7 @@ test('a re-read does not begin by taking the sentence away', () => {
 
 test('the sentence is cleared when the mastery read is answered, and set in its own words when it is refused', () => {
   assert.match(loadState, /if \(masteryResult\.status === 'fulfilled'\) \{ setMasteryData\(masteryResult\.value\); setError\(null\); \}\n\s+else \{/);
-  assert.match(loadState, /setError\(studentErrorSentence\(masteryResult\.reason, 'Mastery data is unavailable\.'\)\);/);
+  assert.match(loadState, /setError\(studentErrorSentence\(masteryResult\.reason, \(globalThis\.__QUERIES_ASK_BY_DISTRICT__ && !readOnly && STUDENT_WORK_LOAD_FAILED\) \|\| 'Mastery data is unavailable\.'\)\);/);
   assert.equal((loadState.match(/setError\(/g) || []).length, 2);
   assert.equal((app.match(/setError\(/g) || []).length, 2, 'nowhere else sets or clears it');
   // The database's own words still go to the console, not the page.
@@ -31,8 +31,8 @@ test('the sentence is cleared when the mastery read is answered, and set in its 
 });
 
 test('the driver watches from before the page loads, and fails on any moment without the sentence', () => {
-  assert.match(driver, /await refuse\(page\);\n {2}await page\.addInitScript\(watchTheSentence, SENTENCE\);/);
-  assert.match(driver, /const SENTENCE = 'Mastery data is unavailable\.';/);
+  assert.match(driver, /await refuse\(page\);\n {2}await page\.addInitScript\(watchTheSentence, SENTENCE\[who\]\);/);
+  assert.match(driver, /const SENTENCE = \{\n {2}teacher: 'Mastery data is unavailable\.',\n {2}student: QUERIES_ASK_BY_DISTRICT \? STUDENT_WORK_LOAD_FAILED : 'Mastery data is unavailable\.',\n\};/);
   assert.match(driver, /if \(there && !now\) window\.__sentence\.left\.push\(/);
   assert.match(driver, /check\(seen\.firstReads !== null && seen\.left\.length === 0, `\$\{who\}: the sentence never leaves the page once shown`/);
   assert.match(driver, /for \(const who of \['teacher', 'student'\]\)/);
@@ -47,7 +47,7 @@ test('the watch is not empty: a read after the sentence shows takes real time, a
 
 test('what the driver checked before, it still checks', () => {
   assert.match(driver, /check\(!\/evaluation error\|@ L\\d\/\.test\(words\), `\$\{who\}: no database text`/);
-  assert.match(driver, /check\(\/Mastery data is unavailable\\\.\/\.test\(words\), `\$\{who\}: the screen's own sentence is there`\);/);
+  assert.match(driver, /check\(words\.includes\(SENTENCE\[who\]\), `\$\{who\}: the screen's own sentence is there`\);/);
   assert.match(driver, /page\.on\('pageerror', \(error\) => failures\.push\(/);
   assert.match(driver, /if \(failures\.length\) \{ console\.log\(`\\n\$\{failures\.length\} finding\(s\)`\); process\.exit\(1\); \}/);
 });

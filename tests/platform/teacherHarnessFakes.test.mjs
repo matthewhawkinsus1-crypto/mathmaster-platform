@@ -259,6 +259,25 @@ test('presence heartbeats come on the harness\'s timer, or with ?presenceBeat=ma
   stop();
 });
 
+test('a record the server or a scenario writes carries the district, as the fixture\'s do; &unstamped= still leaves one without', async () => {
+  const { harnessStore } = await loadFake('fakeFirestore.js', '?reset=1&unstamped=assignments/missed', 'stamped');
+  const district = harnessStore.get('assignments/a-today').district;
+  assert.ok(district, 'premise: the fixture is stamped');
+  const lesson = { title: 'Added by a journey' };
+  harnessStore.set('assignments/added', lesson);
+  assert.deepEqual(harnessStore.get('assignments/added'), { ...lesson, district });
+  assert.deepEqual(lesson, { title: 'Added by a journey' }, 'the caller\'s object is left alone');
+  harnessStore.set('assignments/missed', lesson);
+  assert.deepEqual(harnessStore.get('assignments/missed'), lesson);
+  // Never under a roster row, nor on a record that is no district's; a district already named stays.
+  harnessStore.set('grades/910001/gradeOverrideAudits/one', lesson);
+  assert.deepEqual(harnessStore.get('grades/910001/gradeOverrideAudits/one'), lesson);
+  harnessStore.set('settings/classSchedule', lesson);
+  assert.deepEqual(harnessStore.get('settings/classSchedule'), lesson);
+  harnessStore.set('classes/elsewhere', { name: 'Elsewhere', district: 'another' });
+  assert.equal(harnessStore.get('classes/elsewhere').district, 'another');
+});
+
 test('a callable the harness does not implement fails loudly, never with {}', async () => {
   const functions = await loadFake('fakeFunctions.js');
   const errors = [];

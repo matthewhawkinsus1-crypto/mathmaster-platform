@@ -2,6 +2,7 @@
 {"key":"000388daa89656de","at":"+2686","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
 {"key":"011195c64a265181","at":"+960,2","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
 {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+{"key":"02ddc56068592bfe","at":"+3927","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's value to the student shell; drawn only with QUERIES_ASK_BY_DISTRICT on"},
 {"key":"070db4fba00097c2","at":"+3791","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
 {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 {"key":"0955b734680359dd","at":"+3389","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
@@ -12,6 +13,7 @@
 {"key":"184b699543f6107f","at":"+3626,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
 {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+{"key":"2be1c6c581d79467","at":"+1702","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's setter to useAssignmentListeners; called only with QUERIES_ASK_BY_DISTRICT on"},
 {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
 {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
@@ -39,6 +41,7 @@
 {"key":"80fd9a995a0222bd#3","at":"+2088","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
 {"key":"80fd9a995a0222bd#4","at":"+2106","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
 {"key":"80fd9a995a0222bd#5","at":"+2121","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+{"key":"86b0b9f823133baf","at":"+699,5","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App holds the notice's state; set only with QUERIES_ASK_BY_DISTRICT on (null off)"},
 {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
 {"key":"8e35b0dde147c60d","at":"+3667","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
@@ -65,6 +68,7 @@
 {"key":"e769883936370de9","at":"+3630","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
 {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+{"key":"f1a4f483cca0fe7d","at":"+1696","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App clears the notice with the signed-in account, only with QUERIES_ASK_BY_DISTRICT on"},
 {"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 {"key":"fc8785cac3acf550","at":"+2074","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"}
 ]

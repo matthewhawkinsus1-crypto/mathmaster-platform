@@ -50,7 +50,7 @@ const [firestoreHost, firestorePort] = place.firestore.split(':');
 connectFirestoreEmulator(db, firestoreHost, Number(firestorePort));
 export { app };
 
-// As src/firebase.js ends: off, as shipped, unless the dev server was asked for a switch.
+// As src/firebase.js ends, with the switches as the dev server defines them: as shipped, unless it was asked otherwise.
 if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTRICT__) carryCallerDistrict(db, auth, onIdTokenChanged, where);
 
 /*

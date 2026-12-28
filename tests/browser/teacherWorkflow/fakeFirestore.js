@@ -21,7 +21,7 @@
  * `?notify=every-write` restores the old stress mode (every listener re-emits
  * on any write), which the endurance journey uses on purpose.
  */
-import { buildTeacherWorkflowFixture } from './fixture.js';
+import { buildTeacherWorkflowFixture, stampFixtureDistrict } from './fixture.js';
 
 const STORAGE_KEY = 'mm-teacher-workflow-harness-db-v1';
 
@@ -270,7 +270,11 @@ const loadOrSeed = () => {
     return;
   }
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
-  if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+  if (inspectorScenario) {
+    inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+    // It replaces a record of the school: stamped again, as the rest is.
+    stampFixtureDistrict(fixture, params);
+  }
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   persist();
 };
@@ -679,7 +683,9 @@ export const runTransaction = async (_db, fn) => {
 /* Driver/debug surface for scripted scenarios. */
 export const harnessStore = {
   get: (path) => clone(store.get(path)),
-  set: (path, data) => { put(path, clone(data)); notify(); },
+  // The server's write, or a scenario's: a record of a district carries it, as every server write stamps it and as
+  // the fixture is stamped (fixture.js), or a role-wide list would leave the record out. `&unstamped=` still wins.
+  set: (path, data) => { put(path, stampFixtureDistrict({ [path]: clone(data) }, harnessParams)[path]); notify(); },
   update: (path, patch) => { writeUpdate(new DocumentReference(path), [patch]); notify(); },
   remove: (path) => { remove(path); notify(); },
   paths: (prefix = '') => [...store.keys()].filter((path) => path.startsWith(prefix)),

@@ -8,8 +8,8 @@ import WeeklyPathGoalPanel from './WeeklyPathGoalPanel.jsx';
 import MyMathPathProgress from './MyMathPathProgress.jsx';
 import StudentGlobalNav, { STUDENT_DESTINATION } from './StudentGlobalNav.jsx';
 import { fetchStudentMasteryState } from '../../services/masteryStateService.js';
+import { STUDENT_WORK_LOAD_FAILED, studentErrorSentence } from '../../platform/student/studentErrorWords.js';
 import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
-import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
 import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
 import { fetchEvidenceEventsForTeacher, fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
 import { toCanonicalKey, toDisplayCode } from '../../utils/teksUtils.js';
@@ -1027,7 +1027,10 @@ export const MyMathPathApp = (props) => {
     else {
       // The database's own words ("evaluation error at L1204") are for support, not for the page.
       console.error('Could not load the mastery state:', masteryResult.reason);
-      setError(studentErrorSentence(masteryResult.reason, 'Mastery data is unavailable.'));
+      // With the lists asking by district (row 8 of the district queries plan), the student's class query fails
+      // while its index is missing or still building: the owner's sentence, in place of the plain fallback. A teacher's
+      // view keeps the plain one: the owner's sentence says "tell your teacher".
+      setError(studentErrorSentence(masteryResult.reason, (globalThis.__QUERIES_ASK_BY_DISTRICT__ && !readOnly && STUDENT_WORK_LOAD_FAILED) || 'Mastery data is unavailable.'));
     }
     if (historyResult.status === 'fulfilled') {
       // The waiting ones are for Practice History alone: the Path here is the student's own, which they have not reached.
