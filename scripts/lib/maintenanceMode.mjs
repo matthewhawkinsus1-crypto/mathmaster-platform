@@ -184,10 +184,11 @@ const SCANNED = Object.freeze(['assignments', 'studentAssignmentOverrides', 'tes
 
 /** Everything the look needs, read once. Nothing is written. */
 export const readFacts = async (db, { FieldPath, nowMs }) => {
+  const everyStudent = db.collection('grades').select('classId', 'classPeriod', 'profile', 'status');
   const [scanned, classes, students, sessions, rooms, settings, seen] = await Promise.all([
     Promise.all(SCANNED.map(async (name) => [name, await readAll(db.collection(name), FieldPath)])),
     readAll(db.collection('classes').select('period', 'classPeriod', 'status'), FieldPath),
-    readAll(db.collection('grades').select('classId', 'classPeriod', 'profile', 'status'), FieldPath),
+    readAll(everyStudent, FieldPath),
     db.collection('examSessions').where('status', 'in', ['in_progress', ...secureExam.LOCKED_STATES]).get(),
     db.collection('liveChallengeRooms').where('status', 'in', ['lobby', 'running']).select('status').get(),
     (async () => {
