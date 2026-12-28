@@ -214,6 +214,8 @@ The notice itself is about half a kilobyte and loads after the first screen. Fin
 
 **Closing:** the notice goes up a day ahead if planned, and never less than 30 minutes ahead (question 7). For the last 15 minutes no new Test or Live Challenge can start, no paused Test can go on again (by unlocking it, or by opening its assignment), and no time can be added that runs a Test into the closing. Then the tool looks once more, and closes.
 
+**One narrow case is left open.** If an assignment is both archived and unpublished, with a paused Test, and both are undone at the same instant in those 15 minutes, the Test's clock can go on. Audit ten showed it and asked for no change. To close it, ask again inside `holdCourseTestClocks`, where the clock restarts.
+
 *As built, that is two commands* (`scripts/maintenance-mode.mjs`; each only shows what it would do until it is told to write):
 
 1. `--close` puts the notice up.
