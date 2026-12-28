@@ -4,7 +4,7 @@
 
 **This page is not a yes.** Part one releases the website. Part two copies the settings once more and proves that both places stay the same. Each writing step has its own typed yes. Not run by anybody yet.
 
-It comes after R4 and before the switch of the two-district rules, and **before a second district has a record:** from then on the copy tool refuses.
+It comes after R4 and before the switch of the two-district rules.
 
 ## For the owner: what changes
 
@@ -12,7 +12,7 @@ It comes after R4 and before the switch of the two-district rules, and **before 
 - From now on a teacher's save goes to **both places in one step, both or neither.** Everybody still reads the shared one.
 - **A page that a teacher opened before this release still saves to the shared one alone.** So every teacher reloads once. No tool can see who has not; I ask each of them.
 - One new message, in your words, only if the settings cannot be read: "Your school's settings could not be read".
-- The second settings release, later and on its own page, lets everybody read the district's own copy. This page does not do that.
+- The second settings release, much later and on its own page, lets everybody read the district's own copy. This page does not do that.
 
 ## What the integrator fills in
 
@@ -171,7 +171,7 @@ Expect: Hosting the new commit, `= local HEAD`; Functions the new commit if they
 
 # Part two: the copy, and the proof
 
-The same day, or any later day before the next page.
+The same day, or any later day before the switch of the two-district rules. (Before the second settings release this proof is made once more, on that page.)
 
 ## 4. Before the copy (reads only)
 

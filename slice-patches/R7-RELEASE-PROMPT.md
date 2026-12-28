@@ -4,7 +4,7 @@
 
 **This page is not a yes.** It releases R7, the switch `knownDistrictsFromRecords`, on its own typed yes. It writes no record. Not run by anybody yet.
 
-The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on.
+The order: R4, the first settings release, the mended readiness line 6, the settings copy, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on.
 
 ## For the owner: what changes
 
@@ -18,16 +18,16 @@ The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R
 |---|---|
 | Live before it | `<R5_COMMIT>`: R5 |
 | The commit to release | `<R7_COMMIT>` |
-| Its tree | starts `640a067c1713`. **Another tree means `main` holds something else: this page is measured again first** |
+| Its tree | starts `<R7_TREE>`. **CHECK:** the lane sets its commits again on the first settings release and the mended line 6 (`c48b82cd3`), and names the new trees; then this page is measured again |
 | Pull requests, in order | `<R7_PULL_REQUESTS>` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/oneKnownDistrict.js`, `districtRequest.js`, `districtRecords.js` (a comment) |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
 
-Measured on 28 December on the last-three-switches lane's commit `6c9d74da79dd` (audit four: take), which stands on R4, the mended line 6 and the district claims work.
+Measured on 28 December on the last-three-switches lane's commit `6c9d74da79dd` (audit four: take), which stands on R4, the mended line 6 and the district claims work, joined here with the first settings release (`f1d5170aca4b`): no conflict.
 
-Tried on that commit, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+Tried on that join, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -87,7 +87,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r7/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `640a067c1713`; the log shows exactly `<R7_PULL_REQUESTS>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<R5_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R7_TREE>`; the log shows exactly `<R7_PULL_REQUESTS>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `<R5_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -101,22 +101,23 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 |---|---|
 | **1** | **READY**: the district's own record exists, is valid and is active |
 | **2** | READY: no other district has a record |
-| **9** | **READY** |
+| 8, **9**, 11, 21, 23, 24, 25 | **READY** |
+| **6**, staff and students | READY, as on R6's page |
 | **The last line of the report** | READY |
-| **4** | NOTED (equal, `but OWN_SETTINGS is off …`) |
+| **4** | **READY**, `every settings document the program copies is there and equal to its source` |
 | 10 | NOTED, with the words of R6's page |
 | **7** | **READY**, `platformFlags/districtTenancy.enforced is true, expected true`: the rules' switch is on. STOP otherwise |
 
 **STOP on anything else, and on any line that says NOT READY.** The report is good for today only.
 
-**Only line 4 is NOT READY, with `differs from its source` or `not copied`?** Then a teacher saved the bell schedule, marking periods, folders, pacing or the like since the last copy: the screens save the shared document only. It is put right by step 4 of R2's page, with that step's own checks and its own typed yes, and these two commands in the place of its first and its writing one:
+**Only line 4 is NOT READY, with `differs from its source` or `not copied`?** Then a teacher saved a setting on a page opened before the first settings release. The shared one is right, and nobody reads the copy yet. Step 5 of the first settings release's page puts it right, with that step's own checks and its own typed yes, and these two commands in the place of its first and its writing one:
 
 ```
 . ~/mathmaster-r7/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/copy-plan.txt"
 . ~/mathmaster-r7/names.sh && node scripts/copy-district-settings.mjs --execute --overwrite --project "$LIVE" --confirm-project "$LIVE" --district "$DISTRICT" --plan COPY_PLAN --operator "MY FULL NAME" --out "$NOTES/settings-copy" ; echo "exit $?"
 ```
 
-(The report adds `copy only once the server and the screens write both copies`. That is about the day when somebody reads the copies; nobody does yet.) Then this step's report again: line 4 must then read NOTED. If it happens a second time, `settings-copy-2` in the place of `settings-copy`.
+Then this step's report again: line 4 must then read READY. If it happens a second time, `settings-copy-2` in the place of `settings-copy`.
 
 ## 3. The plan, and my yes (reads only)
 
@@ -195,7 +196,7 @@ Show me the list, each with yes or no:
 2. Step 5: every row is right, and the report after it too.
 3. `. ~/mathmaster-r7/names.sh && cp ~/mathmaster-r2/night.sh "$NOTES/" && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")"`, at least one hour after the release's end and fifteen minutes after DUE, shows no refusal and no error with words.
 4. Nobody reported that they cannot sign in, or that something is missing.
-5. The integrator says what comes next. **A second district is not made active by this page.** Next is the small set for a second district (`BEFORE-SECOND-DISTRICT-RELEASE-PROMPT.md`, no switch), then the two settings releases (`OWN_SETTINGS`, `readDistrictSettings`; no page yet), then the record of the demo district, `DEMO-DISTRICT-SKELETON.md`: the settings copy is refused as soon as a second record exists. Before that record, lines 12, 13, 19, 21, 22, 23 and 24 must be READY too.
+5. The integrator says what comes next. **A second district is not made active by this page.** Next is the small set for a second district (`BEFORE-SECOND-DISTRICT-RELEASE-PROMPT.md`, no switch), then the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), then the record of the demo district, `DEMO-DISTRICT-SKELETON.md`: the settings copy is refused as soon as a second record exists. Before that record, lines 12, 13, 19, 21, 22, 23 and 24 must be READY too.
 
 The same day, when all five say yes.
 

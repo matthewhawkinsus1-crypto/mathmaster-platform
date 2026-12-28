@@ -4,7 +4,7 @@
 
 **This page is not a yes.** It releases R5, the switch `claimRequired`, on its own typed yes. It writes no record. Not run by anybody yet.
 
-The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on.
+The order: R4, the first settings release, the mended readiness line 6, the settings copy, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on.
 
 ## For the owner: what changes
 
@@ -19,16 +19,16 @@ The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R
 |---|---|
 | Live before it | `<R6_COMMIT>`: R6 |
 | The commit to release | `<R5_COMMIT>` |
-| Its tree | starts `3f19708332d0`. **Another tree means `main` holds something else: this page is measured again first** |
+| Its tree | starts `<R5_TREE>`. **CHECK:** the lane sets its commits again on the first settings release and the mended line 6 (`c48b82cd3`), and names the new trees; then this page is measured again |
 | Pull requests, in order | `<R5_PULL_REQUESTS>` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/districtRequest.js`, `districtGuard.js`, `districtStamp.js`, `oneKnownDistrict.js` |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
 
-Measured on 28 December on the last-three-switches lane's commit `a5044a67ff38` (audit four: take), which stands on R4, the mended line 6 and the district claims work.
+Measured on 28 December on the last-three-switches lane's commit `a5044a67ff38` (audit four: take), which stands on R4, the mended line 6 and the district claims work, joined here with the first settings release (`f1d5170aca4b`): no conflict.
 
-Tried on that commit, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The check inside the release tool, alone, took the first report and refused the last. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, the count of addresses, and anything against the real project.
+Tried on that join, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The check inside the release tool, alone, took the first report and refused the last. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, the count of addresses, and anything against the real project.
 
 ---
 
@@ -88,7 +88,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r5/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `3f19708332d0`; the log shows exactly `<R5_PULL_REQUESTS>`. In the first list **six** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks` and `claimRequired`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so is `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<R6_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R5_TREE>`; the log shows exactly `<R5_PULL_REQUESTS>`. In the first list **six** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks` and `claimRequired`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so is `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `<R6_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -102,24 +102,25 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 |---|---|
 | **The last line of the report** | **READY.** The release tool refuses anything else |
 | no line | NOT READY |
-| **21** | **READY** |
+| 1, 2, 8, 9, 11, **21** | **READY** |
+| **6**, staff and students | READY, as on R6's page |
 | **23**, my own administrator's record | **READY.** If it says there is no staff record: I sign out and in once, the record is then labelled (kind `teacherDirectory`, on its own yes, as on R4's page), and the report is made again |
 | **24**, every teacher's record | **READY** |
 | **25** | READY |
-| **4** | NOTED (equal, `but OWN_SETTINGS is off …`) |
+| **4** | **READY**, `every settings document the program copies is there and equal to its source` |
 | 10 | NOTED, with the words of R6's page |
 | **7** | **READY**, `platformFlags/districtTenancy.enforced is true, expected true`: the rules' switch is on. STOP otherwise |
 
 **STOP on anything else, and on any line that says NOT READY.** The report is good for today only.
 
-**Only line 4 is NOT READY, with `differs from its source` or `not copied`?** Then a teacher saved the bell schedule, marking periods, folders, pacing or the like since the last copy: the screens save the shared document only. It is put right by step 4 of R2's page, with that step's own checks and its own typed yes, and these two commands in the place of its first and its writing one:
+**Only line 4 is NOT READY, with `differs from its source` or `not copied`?** Then a teacher saved a setting on a page opened before the first settings release. The shared one is right, and nobody reads the copy yet. Step 5 of the first settings release's page puts it right, with that step's own checks and its own typed yes, and these two commands in the place of its first and its writing one:
 
 ```
 . ~/mathmaster-r5/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/copy-plan.txt"
 . ~/mathmaster-r5/names.sh && node scripts/copy-district-settings.mjs --execute --overwrite --project "$LIVE" --confirm-project "$LIVE" --district "$DISTRICT" --plan COPY_PLAN --operator "MY FULL NAME" --out "$NOTES/settings-copy" ; echo "exit $?"
 ```
 
-(The report adds `copy only once the server and the screens write both copies`. That is about the day when somebody reads the copies; nobody does yet.) Then this step's report again: line 4 must then read NOTED. If it happens a second time, `settings-copy-2` in the place of `settings-copy`.
+Then this step's report again: line 4 must then read READY. If it happens a second time, `settings-copy-2` in the place of `settings-copy`.
 
 **The addresses the functions let in without a staff record.** No report sees them. This prints only how many there are, no address:
 

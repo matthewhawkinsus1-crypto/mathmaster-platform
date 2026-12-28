@@ -4,7 +4,7 @@
 
 **This page is not a yes.** It releases R6, the switch `scopeJobWalks`, on its own typed yes. It writes no record. Not run by anybody yet.
 
-The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on. **The district claims work comes onto `main` only after that switch,** together with this release: it changes a file the functions read, and the switch's page stops when `main` holds one that is not live.
+The order: R4, the first settings release, the mended readiness line 6, the settings copy, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on. **The district claims work comes onto `main` only after that switch,** together with this release: it changes a file the functions read, and the switch's page stops when `main` holds one that is not live.
 
 ## For the owner: what changes
 
@@ -16,18 +16,18 @@ The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R
 
 | | |
 |---|---|
-| Live before it | `<R4_COMMIT>`: R4. The mended line 6 came onto `main` after it, but was never released: it is a tool |
+| Live before it | `<SETTINGS1_COMMIT>`: the first settings release, website only; functions `<FUNCTIONS_COMMIT>`. The mended line 6 came onto `main` after it, but was never released: it is a tool |
 | The commit to release | `<R6_COMMIT>` |
-| Its tree | starts `c396200f8fc2`. **Another tree means `main` holds something else: this page is measured again first** |
+| Its tree | starts `<R6_TREE>`. **CHECK:** the lane sets its commits again on the first settings release and the mended line 6 (`c48b82cd3`), and names the new trees; then this page is measured again |
 | Pull requests, in order | `<R6_PULL_REQUESTS>` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), and `functions/lib/districtRequest.js`, which changes only what R7 turns on later |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
 
-Measured on 28 December on the last-three-switches lane's commit `6b9948989043` (audit four: take), which stands on R4, the mended line 6 and the district claims work.
+Measured on 28 December on the last-three-switches lane's commit `6b9948989043` (audit four: take), which stands on R4, the mended line 6 and the district claims work, joined here with the first settings release (`f1d5170aca4b`): no conflict.
 
-Tried on that commit, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+Tried on that join, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -63,7 +63,7 @@ Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r6"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<R4_COMMIT>'
+export OLD='<SETTINGS1_COMMIT>'
 export NEW='<R6_COMMIT>'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
@@ -87,7 +87,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r6/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `c396200f8fc2`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<R4_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `<R6_TREE>`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting runs `<SETTINGS1_COMMIT>`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -99,10 +99,10 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 
 | Line | Must read |
 |---|---|
-| 1, 2, 8, 21 | READY |
+| 1, 2, 8, 21, 23, 24 | READY |
 | **6**, staff and students | **READY.** `have no record to read` may be more than 0 only when all of them are `disabled, not judged`. NOT READY: STOP |
 | **3**, every kind | **READY.** One record without a label: STOP, label it first as on R4's page |
-| **4** | NOTED (equal, `but OWN_SETTINGS is off …`) |
+| **4** | **READY**, `every settings document the program copies is there and equal to its source` |
 | **9** | **READY** |
 | **10** | NOTED, with the words `every record in the collections the scheduled jobs walk carries an active district, exactly, or none`. This line never says READY. **NOT READY, or other words: STOP.** "Or none" is why line 3 counts too |
 | **11** | **READY** |
@@ -111,14 +111,14 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 
 **STOP on anything else, and on any line that says NOT READY.** The report is good for today only.
 
-**Only line 4 is NOT READY, with `differs from its source` or `not copied`?** Then a teacher saved the bell schedule, marking periods, folders, pacing or the like since the last copy: the screens save the shared document only. It is put right by step 4 of R2's page, with that step's own checks and its own typed yes, and these two commands in the place of its first and its writing one:
+**Only line 4 is NOT READY, with `differs from its source` or `not copied`?** Then a teacher saved a setting on a page opened before the first settings release. The shared one is right, and nobody reads the copy yet. Step 5 of the first settings release's page puts it right, with that step's own checks and its own typed yes, and these two commands in the place of its first and its writing one:
 
 ```
 . ~/mathmaster-r6/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/copy-plan.txt"
 . ~/mathmaster-r6/names.sh && node scripts/copy-district-settings.mjs --execute --overwrite --project "$LIVE" --confirm-project "$LIVE" --district "$DISTRICT" --plan COPY_PLAN --operator "MY FULL NAME" --out "$NOTES/settings-copy" ; echo "exit $?"
 ```
 
-(The report adds `copy only once the server and the screens write both copies`. That is about the day when somebody reads the copies; nobody does yet.) Then this step's report again: line 4 must then read NOTED. If it happens a second time, `settings-copy-2` in the place of `settings-copy`.
+Then this step's report again: line 4 must then read READY. If it happens a second time, `settings-copy-2` in the place of `settings-copy`.
 
 ## 3. The plan, and my yes (reads only)
 
@@ -189,7 +189,7 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 
 Then step 2's three commands once more, with `ready-after.json` in the place of `ready.json`. The same answers.
 
-**The way back:** on a new yes, a release of `<R4_COMMIT>` through the integrator. The jobs then look at every record again. No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
+**The way back:** on a new yes, a release of `<SETTINGS1_COMMIT>` through the integrator. The jobs then look at every record again. No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
 
 ## When may the next R5 start?
 

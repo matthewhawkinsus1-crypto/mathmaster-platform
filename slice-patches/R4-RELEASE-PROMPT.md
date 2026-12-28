@@ -5,7 +5,7 @@
 **For the integrator: R4 is merged only when it is about to be released, on the same day.** From the merge on, every release from `main` turns it on, also one that is made for something else, and then without this page's count.
 **This page is not a yes.** It labels and counts four kinds of records, releases R4 the same day, and counts again. Each writing step has its own typed yes. Not run by anybody yet.
 
-It comes after R3 with both its parts, the same day if that page allows it, and before the switch of the two-district rules, which are live since R3 and switched off. **R4 must be live before any second district is made active.**
+It comes after R3 with both its parts, the same day if that page allows it, and before the first settings release and the switch of the two-district rules, which are live since R3 and switched off. **R4 must be live before any second district is made active.**
 
 ## For the owner: what changes
 
@@ -262,7 +262,7 @@ I load the site again, and compare with step 1: as a teacher the same classes an
 
 Not zero → move the last run aside, and do step 3 the same day, on a new yes. Tell the integrator each time: something still saves without a label.
 
-## When may the next step (the switch of the two-district rules) start?
+## When may the next step (the first settings release) start?
 
 Show me the list, each with yes or no:
 
@@ -272,7 +272,7 @@ Show me the list, each with yes or no:
 4. Nobody asked for something missing.
 5. The integrator has filled in the next page and said it is ready.
 
-The same day, when all five say yes. The switch has its own page, and that page labels and counts everything once more in the hour before it.
+The same day, when all five say yes. After the settings release comes the switch of the two-district rules, on its own page; that page labels and counts everything once more in the hour before it.
 
 Report, then STOP:
 

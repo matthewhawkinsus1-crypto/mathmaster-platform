@@ -6,7 +6,7 @@
 
 **This page is not a yes.** The rules that can keep two districts apart are live since R3, switched off. This page turns the switch on. Nothing is released. It has two typed yeses: one for the last labels, one for the switch. Not run by anybody yet.
 
-It comes after R4, the same day if R4's page allows it. **No date and no waiting day:** the conditions in step 6 are all checked on the day itself.
+It comes after R4 and the first settings release with its copy, the same day if that page allows it. **No date and no waiting day:** the conditions in step 6 are all checked on the day itself.
 
 ## For the owner: what changes
 
@@ -18,7 +18,7 @@ It comes after R4, the same day if R4's page allows it. **No date and no waiting
 
 | | |
 |---|---|
-| Live | website `<R4_COMMIT>`, rules `<RULES_COMMIT>` (the last release that sent them), functions `<FUNCTIONS_COMMIT>` |
+| Live | website `<SETTINGS1_COMMIT>`, rules `<RULES_COMMIT>` (the last release that sent them), functions `<FUNCTIONS_COMMIT>` |
 | Notes folder of the release that sent the rules | `<RULES_NOTES>` (`mathmaster-r3`, or `mathmaster-r4` if R4 sent them again) |
 | The commit of this checkout | `<SWITCH_COMMIT>`: `main` with the mended readiness line 6. It may be newer than the website; then only tools, tests and notes may differ (step 1 looks). **The district claims work (pull request 873) is not in it yet:** it changes a file the functions read, so it comes onto `main` after this switch, with R6 |
 | The accounts an earlier deletion left behind | **settled on 27 December 2026.** The 27 are deleted (one run, 20:39 UTC, exit 0). The 7 with no owner are deleted too; I kept none. The check after it, 21:08:30 UTC: PASS on all five lines, 0 left of either kind |
@@ -43,7 +43,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: R4's page says yes to all its five points; nobody asked for something missing; no class is running.
+Ask me to confirm, and wait: the first settings release's page says yes to all its six points; nobody asked for something missing; no class is running.
 
 **Every teacher's and student's sign-in account must have a record.** The 27 accounts an earlier deletion left behind and the 7 with no owner were deleted on 27 December, 0 left (the table above): nothing to do for them. New ones can have come since, so line 6 below looks again today. Such an account has no record to take a mark from: the line then says NOT READY, and the switch tool refuses.
 
@@ -60,7 +60,7 @@ Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-flag"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<R4_COMMIT>'
+export OLD='<SETTINGS1_COMMIT>'
 export NEW='<SWITCH_COMMIT>'
 export RULES_NOTES="$HOME/<RULES_NOTES>"
 export DISTRICT=tx-desoto
@@ -81,7 +81,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-first.txt" ; grep -E '^[A-Z ]+ +(1|2|6|7|23|24)\.' "$NOTES/ready-first.txt"
 ```
 
-Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_R4>`; Hosting `<R4_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 (both) READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
+Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_SETTINGS1>` (the mended line 6); Hosting `<SETTINGS1_COMMIT>`; Functions `<FUNCTIONS_COMMIT>`. Lines 1, 2 and 6 (both) READY. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
 
 ```
 . ~/mathmaster-flag/names.sh && git diff --stat "$OLD" "$NEW" -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json package-lock.json functions/package-lock.json ; echo "looked"
@@ -144,7 +144,7 @@ Then ask me to confirm, and wait for each:
 
 1. School is out, or it is late in the evening, and I know of nobody who is working in MathMaster.
 2. I asked the teachers to close MathMaster, or to load it again. (A window left open shows by itself, within 15 minutes, that a newer version is there.)
-3. All my own windows are closed or loaded again after R4's release.
+3. All my own windows are closed or loaded again after the first settings release.
 
 **What an old window does after the switch,** so that I can decide: one from before R4 shows no new lists, and one from before R3 is refused when it saves. Loading it again puts it right; what was typed there and not yet saved could be lost. That is why nobody should be in the middle of work.
 
