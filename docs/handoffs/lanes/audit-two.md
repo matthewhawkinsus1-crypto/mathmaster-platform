@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `e621c17f0d0d`:** chance failures, D9, work-view-matrix-waits-for-the-balanced-step `c536611db0bd…`, tree `5fc39a6a7bf8`; on the fourth set `a787495c6392`; tests only | **TAKE** |
 | **Straight after the eleven in that order** (tree `34256a3192b9`)**:** row 257, QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT-AND-THE-ELEVEN `b8a860cf82e9…`, tree `cf162b9750a1`, branch `claude/lane-secure-test-squeeze` | **CONFIRMED: TAKE**, once the owner says yes. Replaces `2717bcda917d`; line numbers in its records and nothing else. Ledger 0 from main `e621c17f0d0d` in one step |
 | **In the last order, main `e621c17f0d0d`: row 47, the fourth set, the eleven, row 30, row 60** (tree `41c9f09ae224`)**:** solver lane, SOLVER-SUPPORT-0 `ff7b7a35599a…`, 3B `896fde63afac…`, 5C `848a0dd598ae…`, head `732336c51c`; the fourteen end at `4abd8cddfc8c`, in one step `5452de362c1c` | **CONFIRMED,** all three. Every tree of the order is mine and the lane's. No added or removed line of code, test, note or record differs from the last cuts; in 0 and 3B and 5C only the lines around them moved. Main's new row and tests stand whole beside slice 0's. Ledger 0 at each step and in one step from that base; 319 of their own tests and 962 that read the district files, 0 fail |
 | **In the lead's new order, main `e621c17f0d0d`, row 47 `b398cd51a4dc`, the fourth set with its mended 0060** (tree `79734f098976`)**:** question screen lane, the eleven `c8f34c47dd21…`, tree `34256a3192b9`; then one-Submit, the heading, the step words, row 71 and row 70, same files, tree `acb2901656cf` | **CONFIRMED: records only.** Replaces `116dc19acbfa`. No added or removed line differs, only the lines around them. Ledger 0 from main in one step; the tests that read the question screen, with the set's mended one, 2,004, 0 fail. On the same base, unchanged and ledger 0: contacts and row 330 `08d894393d16`, ONE-WAY-TO-REVIEW `c14386e805f2`, the heights four `c989ca80866a`, TEST-NOTICE `771f82705f0f`, goal lane's four and row 26 `ebaa7586b429`, D8 `d46a0021a29c`, STORED-RECORDS `2bf3d7b94cb6`, BLANK-SUBMIT `6aa15e589b99`, NUMBER-BOX CI `a1835f74add6`, rows 34 to 36 `44e1edefaecc`. Row 257 `2717bcda917d` needs its one ledger file cut again |
@@ -355,6 +356,18 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 28 December, 05:50 UTC: D9, the Work View matrix waits for the balanced step (chance failures)
+
+**COVERS** branch `claude/lane-chance-failures` at `4fc238e7b6`; patch sha256 `c536611db0bd8a6a54edcdfcf8d9c59dbcd7af0214e597c7bed4dfe7a74d9b5b`; base main `e621c17f0d0d`. My tree, applied from scratch, is `5fc39a6a7bf8`, the lane's. Ledger 0. One file, `tests/browser/workViewMatrix.mjs`.
+
+**VERDICT: TAKE.**
+
+- **The cause is as the lane says.** The tool makes the step 620 ms after "Keep as written" (`StepByStepAlgebraCore.jsx`), and puts the new equation on the board in the same render that takes the button away. The check read the board after a fixed wait.
+- **Nothing is loosened.** No check is taken out or skipped. A button that never comes or never goes is a red; a step that could not be saved leaves a button of the same name, so that is a red too. The second edit's result was not read before and is now, in every scene.
+- **My runs,** the balance scene at all five sizes, every outside request blocked, three of each: main as it is, green; main with the step at 1,400 ms in place of 620, red three of three, with the lane's message; the patch as it is, green; the patch with the late step, green.
+- **One thing it does not catch, on main as well, and no condition:** I planted a fault where the second step takes the button away and changes nothing on the board. The matrix stays green, three of three. If the lane is in this file again: after the second edit, read the board once more and ask that it differs from `beforeEdit`, as the first edit is asked. Not tried.
+- **Not run by me:** the other scenes of the job and the whole suite. The lane ran the whole job green once.
 
 ## 27 December, 09:15 UTC: ruling on the same red step beside UNCHANGED-QUESTION-KEEPS-WORK
 
