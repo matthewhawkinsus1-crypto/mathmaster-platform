@@ -1,12 +1,10 @@
 # R6, each nightly job stays in its own district: the prompt for the owner's terminal
 
-> **SKELETON, not a page to paste.** Written on 27 December from the last-three-switches lane's branch (its commit `4fceb776818a` with the three patches after it, up to `30b90c2212a5`; audit four: take). Every `<…>` is a blank, filled in when the commit is on `main`. A line that starts with **CHECK** is for the integrator or this lane and goes out before the owner sees the page. The lines that say STOP stay.
-
-> **Tried on 27 December** on that commit, on the test emulators with made-up records and a made-up administrator: with the rules' switch on, step 2's report, READY with everything in order; NOT READY with one record without a label. The functions' definitions were compared with R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
 **This page is not a yes.** It releases R6, the switch `scopeJobWalks`, on its own typed yes. It writes no record. Not run by anybody yet.
 
-The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on.
+The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R5, then R7.** The switch is on when this page starts, and it stays on. **The district claims work comes onto `main` only after that switch,** together with this release: it changes a file the functions read, and the switch's page stops when `main` holds one that is not live.
 
 ## For the owner: what changes
 
@@ -20,12 +18,16 @@ The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R
 |---|---|
 | Live before it | `<R4_COMMIT>`: R4. The mended line 6 came onto `main` after it, but was never released: it is a tool |
 | The commit to release | `<R6_COMMIT>` |
-| Its tree | in the lane it starts `5322817728c4`. **CHECK:** **it will be another one on `main`:** the lane joins its set with the mended readiness line 6 and names the new tree. Then this page is measured again |
+| Its tree | starts `c396200f8fc2`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `<R6_PULL_REQUESTS>` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), and `functions/lib/districtRequest.js`, which changes only what R7 turns on later |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
+
+Measured on 28 December on the last-three-switches lane's commit `6b9948989043` (audit four: take), which stands on R4, the mended line 6 and the district claims work.
+
+Tried on that commit, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -85,7 +87,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r6/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `5322817728c4`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<R4_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `c396200f8fc2`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<R4_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -97,7 +99,8 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 
 | Line | Must read |
 |---|---|
-| 1, 2, 6 (both), 8, 21 | READY |
+| 1, 2, 8, 21 | READY |
+| **6**, staff and students | **READY.** `have no record to read` may be more than 0 only when all of them are `disabled, not judged`. NOT READY: STOP |
 | **3**, every kind | **READY.** One record without a label: STOP, label it first as on R4's page |
 | **4** | NOTED (equal, `but OWN_SETTINGS is off …`) |
 | **9** | **READY** |

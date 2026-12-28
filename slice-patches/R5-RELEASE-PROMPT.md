@@ -1,8 +1,6 @@
 # R5, an unmarked sign-in counts only while there is one district: the prompt for the owner's terminal
 
-> **SKELETON, not a page to paste.** Written on 27 December from the last-three-switches lane's branch (its commit `48cfa8a324d9`; audit four: take). Every `<…>` is a blank, filled in when the commit is on `main`. A line that starts with **CHECK** is for the integrator or this lane and goes out before the owner sees the page. The lines that say STOP stay.
-
-> **Tried on 27 December** on that commit, on the test emulators with made-up records and a made-up administrator: with the rules' switch on, step 2's report, READY with everything in order; NOT READY with one record without a label; and the check inside the release tool, alone, took the first report and refused one without the administrator's record. The functions' definitions were compared with R4's. **Not tried:** the release tool, not even its plan, the count of addresses, and anything against the real project.
+**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
 **This page is not a yes.** It releases R5, the switch `claimRequired`, on its own typed yes. It writes no record. Not run by anybody yet.
 
@@ -21,12 +19,16 @@ The order: R4, the mended readiness line 6, **the rules' switch, then R6, then R
 |---|---|
 | Live before it | `<R6_COMMIT>`: R6 |
 | The commit to release | `<R5_COMMIT>` |
-| Its tree | in the lane it starts `aee26c0f9aa1`. **CHECK:** **it will be another one on `main`:** the lane joins its set with the mended readiness line 6 and names the new tree. Then this page is measured again |
+| Its tree | starts `3f19708332d0`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `<R5_PULL_REQUESTS>` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/districtRequest.js`, `districtGuard.js`, `districtStamp.js`, `oneKnownDistrict.js` |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
+
+Measured on 28 December on the last-three-switches lane's commit `a5044a67ff38` (audit four: take), which stands on R4, the mended line 6 and the district claims work.
+
+Tried on that commit, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The check inside the release tool, alone, took the first report and refused the last. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, the count of addresses, and anything against the real project.
 
 ---
 
@@ -86,7 +88,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r5/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `aee26c0f9aa1`; the log shows exactly `<R5_PULL_REQUESTS>`. In the first list **six** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks` and `claimRequired`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so is `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<R6_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `3f19708332d0`; the log shows exactly `<R5_PULL_REQUESTS>`. In the first list **six** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks` and `claimRequired`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so is `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `off`, the other three `false`. Hosting and Functions both run `<R6_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 

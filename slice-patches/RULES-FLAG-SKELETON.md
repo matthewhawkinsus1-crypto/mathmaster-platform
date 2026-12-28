@@ -20,7 +20,7 @@ It comes after R4, the same day if R4's page allows it. **No date and no waiting
 |---|---|
 | Live | website `<R4_COMMIT>`, rules `<RULES_COMMIT>` (the last release that sent them), functions `<FUNCTIONS_COMMIT>` |
 | Notes folder of the release that sent the rules | `<RULES_NOTES>` (`mathmaster-r3`, or `mathmaster-r4` if R4 sent them again) |
-| The commit of this checkout | `<SWITCH_COMMIT>`: `main` with the mended readiness line 6. It may be newer than the website; then only tools, tests and notes may differ (step 1 looks) |
+| The commit of this checkout | `<SWITCH_COMMIT>`: `main` with the mended readiness line 6. It may be newer than the website; then only tools, tests and notes may differ (step 1 looks). **The district claims work (pull request 873) is not in it yet:** it changes a file the functions read, so it comes onto `main` after this switch, with R6 |
 | The accounts an earlier deletion left behind | **settled on 27 December 2026.** The 27 are deleted (one run, 20:39 UTC, exit 0). The 7 with no owner are deleted too; I kept none. The check after it, 21:08:30 UTC: PASS on all five lines, 0 left of either kind |
 | The owner's yes | `<NUMBER>` |
 
