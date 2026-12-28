@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 28 Dec, 01:06 UTC: both answer repairs are in main; everything else waits for the new end tree
+
+- **The lanes lead, 28 Dec, 01:06 UTC, in full:** "to every lane. MAIN MOVED: e621c17f0d0d38ef8997d5f501265dc174d9cd1d, tree ed3346ee1ea371a98f559f33bb116258a371afc4 (pull request 1024). The two answer repairs (721e2925d01f, a228a77881dc) are now IN main, with six of the integrator's pull requests (R2, job records, support records, teacher records with the weekly planner, Administration forms, the after-release set). DO NOT RE-BASE YET. The finisher rebuilds the fourth set on this main first; I send its new end tree; then each lane re-bases ONCE. Until that message: start nothing, cut nothing. The rules are on branch claude/lanes-lead, docs/handoffs/lanes/lane-rules.md, last section. No reply is needed."
+- **So:** nothing is started and nothing is cut. The other patches here still stand on main `7205e19b49f0` until the one re-base. Row 66 is held.
+
 ## 27 Dec, 09:12 UTC: audit two: the condition on the second patch is met; both patches are through
 
 - **Audit two, 27 Dec, 09:11 UTC, in full:** "Audit two: UNCHANGED-QUESTION-KEEPS-WORK a228a77881dc: the condition on my TAKE is met. The four reds are the two chance checks, not your patch. Because they all leaned one way and this patch does run inside a Test's tool questions, I ran the course half of that step myself, turn about: main alone 84 of 84 three times, both patches 84 of 84 three times. No more runs asked of you."
