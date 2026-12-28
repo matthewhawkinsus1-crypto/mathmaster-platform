@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Moving examples and notes",
+    "courseId": "algebra1",
+    "instructionalPurpose": "lesson",
+    "gradingPurpose": "classwork"
+  },
+  "sections": [
+    {
+      "id": "mv-cw",
+      "role": "classwork",
+      "title": "Classwork",
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "questions": [
+        {
+          "questionId": "mv-solve",
+          "standard": "A.5A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5A",
+              "role": "primary"
+            }
+          ],
+          "prompt": "Solve 3x − 5 = 10.",
+          "studentActions": [
+            "solveStepByStep"
+          ],
+          "equation": "3x - 5 = 10",
+          "answer": 5,
+          "hints": [
+            "Which operation is applied to x last?"
+          ]
+        },
+        {
+          "questionId": "mv-graph",
+          "standard": "A.3D",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3D",
+              "role": "primary"
+            }
+          ],
+          "prompt": "Graph the solutions of $y > 2x - 3$. Then test the point (0, 0).",
+          "studentActions": [
+            "solveInequalitySystem"
+          ],
+          "mode": "inequalities",
+          "sourceConstraints": [
+            "y > 2x - 3"
+          ],
+          "expectedConstraints": [
+            {
+              "m": 2,
+              "b": -3,
+              "relation": ">"
+            }
+          ],
+          "studentBuild": {
+            "rewrite": false,
+            "boundary": true,
+            "lineStyle": true,
+            "shading": true
+          },
+          "reasoning": {
+            "testPoint": true,
+            "classifyRegion": false,
+            "vertices": false
+          },
+          "testPoint": {
+            "x": 0,
+            "y": 0
+          },
+          "graph": {
+            "xMin": -10,
+            "xMax": 10,
+            "yMin": -10,
+            "yMax": 10
+          },
+          "hints": [
+            "What are the slope and the y-intercept of the boundary line?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mv-pr",
+      "role": "practice",
+      "title": "Practice",
+      "feedbackMode": "immediate",
+      "hintsAllowed": true,
+      "attemptsAllowed": 3,
+      "questions": [
+        {
+          "questionId": "mv-pr-1",
+          "standard": "A.5A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5A",
+              "role": "primary"
+            }
+          ],
+          "prompt": "Solve 4x + 7 = 23.",
+          "studentActions": [
+            "solveStepByStep"
+          ],
+          "equation": "4x + 7 = 23",
+          "answer": 4,
+          "hints": [
+            "Which operation is applied to x last?"
+          ]
+        }
+      ]
+    }
+  ]
+}

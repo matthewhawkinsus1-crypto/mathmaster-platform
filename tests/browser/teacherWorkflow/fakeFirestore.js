@@ -251,7 +251,9 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
       // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
       : requestedLesson === 'staar' ? await import('./staarLesson.js')
         // `?questions=formats`: one question of every answer format (questionFormatsLesson.js).
-        : requestedLesson === 'formats' ? await import('./questionFormatsLesson.js') : null;
+        : requestedLesson === 'formats' ? await import('./questionFormatsLesson.js')
+          // `?questions=moving`: a moving example and note cards (movingNotesLesson.js).
+          : requestedLesson === 'moving' ? await import('./movingNotesLesson.js') : null;
 const compiledSections = lessonFixtures ? () => lessonFixtures.lessonSectionsFor(requestedLesson) : null;
 // `&inspector=1`: today's lesson answered and graded, for the Response
 // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
@@ -275,6 +277,7 @@ const loadOrSeed = () => {
     // It replaces a record of the school: stamped again, as the rest is.
     stampFixtureDistrict(fixture, params);
   }
+  if (lessonFixtures?.classworkNotes) fixture['assignments/a-today'].classworkNotes = lessonFixtures.classworkNotes;
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   persist();
 };

@@ -259,6 +259,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
         : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
           // `?questions=formats`: every answer format, for the new student view's question frame (questionFormatsLesson.js).
           : questionSet === 'formats' && compiledSections ? compiledSections
+          // `?questions=moving`: a moving example and note cards (movingNotesLesson.js).
+          : questionSet === 'moving' && compiledSections ? compiledSections
           // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
           : questionSet === 'staar' && compiledSections ? compiledSections
           : lessonSections;
