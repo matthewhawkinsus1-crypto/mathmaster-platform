@@ -3,7 +3,9 @@
 {"key":"70f585b40b7e3017","at":"+208,2","box":"c","what":"R1: a comment only, the creation stamp still returns at once: requestDistrictFromAccount is off as shipped"},
 {"key":"8c78b4feebdeceac","at":"+275","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
 {"key":"aa875d1fbad3c438","at":"+139","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+{"key":"b0c92da3fa4e226b","at":"+16","box":"b","what":"Loads the hold's answer for the new callable"},
 {"key":"bfdfb4b52a112cd5","at":"+15","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
 {"key":"c9b561f3f488343a","at":"+153","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+{"key":"d26c7555c91cc841","at":"+44,7","box":"b","what":"New callable maintenanceStatus: called by nothing yet; with holdWhileClosed off it reads nothing and says open"},
 {"key":"fbd0dd543e0c37de","at":"+283,2","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"}
 ]

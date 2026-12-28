@@ -1,3 +1,6 @@
 [
-{"key":"465f4bc2060c6519","at":"+14","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"}
+{"key":"465f4bc2060c6519","at":"+14","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
+{"key":"868156fa6de5038a","at":"+18,5","box":"c","what":"Comment only: what Google's return does while closed"},
+{"key":"cf2c06c801a43534","at":"+43,3","box":"b","what":"Google's return gets a 'closed' page while closed (holdWhileClosed, off: the same call, nothing awaited)"},
+{"key":"fc94687d1ddb385e","at":"+31,8","box":"b","what":"The 'closed' page, used only with holdWhileClosed on"}
 ]
