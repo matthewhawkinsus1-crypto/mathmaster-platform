@@ -16,7 +16,19 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D8 | `e2aec1a8308f…` | `26b71db69b44` | `f5dfef46299b` |
 | All six | | `1b280bbaba57` | `a8fa0df69e93` |
 
-Ledger 0 on both, in one step from main, measured on commits. Near platform and tools tests with all six in: on main 3728 pass, 0 fail; after the fourth set 3742 pass, 0 fail. **Not run, and owed before READY** (the rule of 27 December, 09:01): the whole unit suite once, when the lanes lead names the row. No browser job on this main either. Where READY is written below, it was by the rule before that one.
+Ledger 0 on both, in one step from main, measured on commits. Near platform and tools tests with all six in: on main 3728 pass, 0 fail; after the fourth set 3742 pass, 0 fail. **The whole suite, once, on the six on bare main, tree `1b280bbaba57` (28 December, 02:20):** platform 24,947 tests, 24,945 pass, 0 fail, 2 skipped (they need an emulator; neither is in a file of mine); `tests/tools` 2,165 pass, 0 fail. This repository has no `npm test`: these are CI's own two commands. **Not run on this main:** the whole browser jobs. Where READY is written below, it was by the rule before that of 27 December.
+
+### `newStudentViewSecureTest.mjs`, five runs on bare main and five with the six, 28 December, 02:21 to 02:55
+
+Shared sealed rig `308fa23a5`, the seal proved in each run, turn about, one at a time, nothing beside it. The step was put into a small CI job by one changed workflow line in a throwaway checkout.
+
+| Red checks of 193, by kind | Bare main | With the six |
+|---|---|---|
+| "the saved words are today's" | 0, 0, 0, 0, 0 | 0, 0, 0, 0, 0 |
+| "as many integrity events as today" | 0, 0, 0, 0, 0 | 0, 0, 0, 0, 0 |
+| Any other | 0, 0, 0, 0, 0 | 0, 0, 0, 0, 0 |
+
+**This does not show what D5 does.** Bare main never goes red on this machine (0 of 18 runs before these), so green with the six proves only that they break nothing here. On the question screen lane's machine main alone went red in 2 of 3 runs on 27 December, all of the second kind, and on 25 December in 2 of 2, both kinds. D5's second cut is made for **both** kinds, not one: four of four runs clean on that machine, on an older main (`92c7fee40ce2`). What is left after D5 on this main can only be measured there.
 
 **The base before (27 December): main `7205e19b49f0f362d16bf3020dc7cd93d21679dd`** (tree `3e2cb4993522`), and the fourth set on it, end tree `88e52fb3442d` (rebuilt here from its files, the same tree). D3 to D8 apply unchanged on both; every sha256 below stands.
 
