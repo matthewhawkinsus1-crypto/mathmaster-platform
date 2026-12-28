@@ -1,9 +1,19 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-28 22:23 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-28 22:42 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
 
 ## On main `37c44e455586` (tree `d2ba6e58b6b9`), 28 December 2026
+
+Row 47, words cut again, `slice-patches/on-37c44e45/`, sha256 `f4f4d0c823c2`, end tree **`d765bdf01837`**. No running app code differs from the cut below. With audit two; until its word, the cut below stays the READY one.
+
+| Check of the new cut | Result |
+|---|---|
+| Whole build, the cut below against this one | the same in all 830 files |
+| Ledger, one step from `main` | exit 0 |
+| Near tests, 251 files | 2,710 of 2,710 |
+| Its own browser script, shared rig, "the alarm is proved" first | 21 of 21 with the patch; red on `main` alone |
+| Mutations | 3 of 3 red |
 
 Row 47, `HELD-OWN-NUMBERS-KEEP-THE-ANSWER`, `slice-patches/on-e621c17f/`, sha256 `b398cd51a4dc`: applies unchanged, end tree **`988a5217835c`**. The rule kept: a question built again unchanged keeps the answer typed into it.
 
