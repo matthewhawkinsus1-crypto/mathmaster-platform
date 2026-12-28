@@ -1,0 +1,263 @@
+# Closing MathMaster for maintenance
+
+**Date:** Monday 28 December 2026. **For:** the owner. **By:** the maintenance-mode lane, for the integrator. **Status:** a design. Nothing here is built, merged or released, and nothing on this page asks for a release.
+
+**What the code does was read at `main` `87c8d9fbd`.** File and line numbers are from there. The release pages were read at `d22791500` of `claude/preview-new-student-view` (folder `slice-patches/`), and the district plans at `d16c5721d` of `claude/district-platform-phase2`. "Tried" means tried on this lane's own computer with made-up records. Nothing was tried on the live site. Section 9 lists what was not checked.
+
+**Words used here**
+
+- **Close / reopen:** turn maintenance on / off.
+- **Server function:** a small program on the server that the site calls, for example to sign in or hand in an answer.
+- **Job:** a server program that runs by the clock, for example the one that turns in work at the deadline.
+- **Rules:** the database's own guard. The site reads and saves some things directly, and only the rules stand in between.
+- **Tab:** a browser window with MathMaster open.
+- **First load:** what a browser must download before the first screen shows.
+
+---
+
+## 1. The answer
+
+**Yes, it can be done, and most of it is small.** Every server function already passes through one shared piece of code, and every job through another. One check in each closes nearly the whole server. The flag that closes it is one database record, so closing and reopening need no release.
+
+**Build this first ("the hold"):**
+
+1. A notice that says when MathMaster will close and when it will be back.
+2. Between those times, server functions refuse with a plain sentence, new sign-ins are refused, and jobs wait. The administrator can still get in.
+3. A tool that looks before it closes. It refuses if a Test or Live Challenge is running, or if a deadline or class period falls inside the closing.
+4. It **reopens by itself** at the stated time.
+
+**Do not start by locking the database rules.** It sounds safest, but it can lose work. If a teacher's laptop was offline when it saved a change, and reconnects while the rules are closed, the change is thrown away for good. I tried it, and that is what happened (section 4). Locking the rules is a second step, for the few jobs that need it, after the site has learned to wait.
+
+**What the hold does not do.** A tab already open could still read, and still save the things the site saves directly, until it shows the closed screen. A tab still running an older version never shows it. So the hold replaces most of today's "nobody is on" confirmations, not all of them.
+
+**It costs** 68 to 93 bytes on the first load, in a trial (section 4, trial 5). Your rule is that you approve that by number.
+
+---
+
+## 2. What exists today that is close
+
+| What | What it stops now | Use for maintenance |
+|---|---|---|
+| The wrapper on every server function (`functions/lib/districtRequest.js:140`) | Nothing, as shipped | **The place for the check.** A test names every wrapped function, so a new one cannot be missed (`tests/platform/districtRequestCoverage.test.mjs`) |
+| The wrapper on every job (`functions/lib/districtRequest.js:900`) | Nothing | **The place for "jobs wait"** |
+| "Refuse a district that is not active" (`functions/lib/districtRequest.js:171`, `:303`, `:722`; switched off at `functions/shared/districtTenancy.mjs:96`) | When on: function calls and sign-ins of a suspended district, with "Your district cannot use MathMaster right now." | The closest thing we have, and the start of design (c). It does not touch the rules or the jobs |
+| Emergency stop for AI (`functions/lib/aiSpend.js:36`) | AI calls, by one database record | Shows the pattern works |
+| Live Challenge sweep flag (`functions/shared/liveChallengeServerSweep.mjs:100`) | One part of one job. Only a real true counts, not the word "true" | The same strictness is needed here |
+| Transition flags in the rules (`firestore.rules:117`, `:2188`, `:2217`, `:2323`, `:2785`) | Parts of the rules, with no release | The way to do design (b), step 2 |
+| The rules-flag tool (`scripts/set-district-rules-flag.mjs`) | Turns one flag on or off. It shows first, asks for a typed name, keeps a receipt and can turn back | The model for the maintenance tool |
+| Administrator-only flag changes (`functions/accountsFunctions.js:1636`, `:1883`) | Nothing. They write the flag and an audit record together | The model for a button |
+| A feature turned off for a district | Its jobs return without doing anything (for example `functions/gradingFunctions.js:4829`) | Shows that a job can skip a run |
+| Pausing a Test | Stops the Test clock and gives the time back (`functions/lib/secureExam.js:110`, `:128`, `:145`) | A later step could pause every Test this way |
+| "A newer version is ready" notice (`src/platform/runtime/useBuildFreshness.js`) | Nothing. It never reloads by itself | A place and style for the notice. Its file changes only with a site release, so it cannot carry the closing |
+| The release tool (`scripts/release-firebase.mjs`) | Holds the later parts of a release if the earlier parts cannot be proved | It calls the function `platformBuildInfo` to prove itself. **That one must stay open**, or closing would stop the very release it is for |
+
+There is no maintenance mode under any name. One handoff page says so in those words: "There is no maintenance mode: students and teachers can keep writing during a restore" (`docs/handoffs/lanes/review-restore-deletion.md`, about line 194, on the district branch).
+
+### What the release and purge pages ask you to confirm by hand
+
+| Page and line | What it asks | With the hold |
+|---|---|---|
+| `LIVE-PURGE-PROMPT.md:32` | "Nobody uses the site during steps 2 to 7" | Mostly replaced. Fully only with the rules locked |
+| The same page, its "When" part | Run only between 22:05 and 01:45, because the TEAMS job "could put back what the run has just taken out" | **Replaced:** the job waits |
+| `NEXT-RELEASE-PROMPT.md:64` | Nobody works for three hours, no Live Challenge, TEAMS sync off, no merges | The first two replaced. **"No merges" stays yours. TEAMS sync off stays** |
+| `NEXT-RELEASE-PROMPT.md:120` | All 17 jobs are ENABLED, because two had been paused for the purge | **Replaced:** no job is paused by hand, so none can be forgotten |
+| `R2-WITH-THE-SEVEN-RELEASE-PROMPT.md:196` | "Nobody saves anything in the app" | Mostly replaced |
+| The R3 to R7 pages, the claims, settings and demo-district pages | "No class is running" in many forms, for example `R4-RELEASE-PROMPT.md:66` | Replaced by the tool's own look at the timetable, and by the closing |
+| `RULES-FLAG-SKELETON.md:126-150` | School is out; teachers closed or reloaded; your own windows are closed; nobody in the last 15 minutes of the log | The first is replaced. **The reload stays:** nothing records which version an open tab runs |
+
+---
+
+## 3. What a closing must not break
+
+"At closing" means a person is in the middle of it when MathMaster closes. The middle column is what happens with the hold. The right column is what makes it fair.
+
+| Who or what | At closing, with the hold | What keeps it fair |
+|---|---|---|
+| **Student signing in** | Refused with the sentence and the time. The sign-in screen already shows the server's own words (`src/auth/authErrorText.js`) | Nothing more needed |
+| **Student already signed in** | Coming back calls no server function at the start of the page (`src/auth/AuthProvider.jsx`). They see the closed screen | The screen says their work is safe on this device and to leave it |
+| **Teacher already signed in who reloads** | **A trap.** Every page start asks the server who the teacher is, and any failure signs them out (`AuthProvider.jsx:135`, `:172-178`) and clears the drafts kept in that tab | For somebody whose sign-in already says who they are, the server must keep answering that one question, without writing anything. Costs 0 first-load bytes |
+| **Answers handed in** | Kept on the device and tried again every 10 seconds (`src/App.jsx:3058`; `src/app/student/studentOutbox.js`). They go in after reopening | The refusal must be the "try again later" kind (`unavailable`). Other kinds are taken as a final no by several screens |
+| **Work typed but not handed in** | On the device first, copied to the server when it can be (`src/platform/persistence/workspaceDraftSync.js`) | Same |
+| **A deadline inside the closing** | Nothing is lost. But an answer given before the deadline that arrives more than 10 minutes after it is held for the teacher to decide (`functions/shared/lateArrivals.mjs:18`, `:33`). A long closing over a deadline could mean a pile of those, and students lose the last minutes they were promised | **The tool refuses to close over a deadline.** Moving deadlines by itself is a later step, if ever |
+| **The deadline job** (every minute, `functions/gradingFunctions.js:614`) | Waits. Afterwards it takes everything that came due, judged by when the server had it | Work is turned in late, never lost |
+| **A Quiz or Test in progress** | **Unfair as things stand.** The Test clock is the server's and keeps running. Saves wait on the device, but are refused once time is up (`functions/testCycleFunctions.js:128`), and a job then turns in what the server has (`:1320`) | **The tool refuses while a timed Test is running**, and no new Test can start in the last minutes before closing. Later: pause every Test, using the pause that exists |
+| **Live Challenge** | The round freezes, and the job that ends old rounds (`functions/liveChallengeFunctions.js:3413`) closes it afterwards | The tool refuses while a room is open. No new room in the last minutes |
+| **A teacher's button that asks the server** (publish, grade, import and others) | Refused, with the sentence. Nothing is changed, and the teacher does it again later | The closed screen covers the buttons first, so few will meet this |
+| **Teacher edits saved directly** (lessons, sections, attendance and others; about 60 places) | Still saved. The hold does not touch the rules | This is why the hold loses nothing, and also why it is not a full stop |
+| **A device offline the whole time** | Sends its saves when it reconnects, as today | Safe with the hold. **Not safe if the rules are locked** (section 4) |
+| **Grades to Google Classroom** | The sending job waits. Its waiting list stays (`functions/lib/classroomPushQueue.js`), and the checking jobs look back 14 days (`functions/classroomFunctions.js:4129`, `functions/classroomSectionEntry.js:83`) | Late, not lost |
+| **Programs that run when a record is saved** | **Never stopped.** Most have no second try, so a refused one is lost for good (only `gradingFunctions.js:810` and `teachingSettingsFunctions.js:64` try again) | A few records can still change just after closing. The tool waits for that to settle |
+| **TEAMS publish** (every 30 minutes, 06:00 to 22:00) | Waits. The next run builds the current grades again | Nothing needed |
+| **TEAMS sync from a teacher's browser** | Its next step is refused. One step holds its place for 3 minutes (`functions/shared/teamsSyncServer.mjs:72`) | The tool waits until no step is open. "Automatic sync off" stays on the pages |
+| **Nightly clean-up jobs** (03:17, 03:41, 04:23) | That night's run is skipped | Read from the code, they work from "older than", so the next night catches up |
+| **Weekly Path grades** (Mondays 07:00 only, `functions/mathPathFunctions.js:2112`) | **Skipped for a whole week** | The tool refuses to close over it. It can also be run by hand, class by class, but only in that same week (`:2040`) |
+| **Discipline forms** (07:00 to 18:00) | Wait. The job looks for every form still pending, whatever its day (`functions/lib/disciplineFormBatch.js`) | Late, not lost |
+
+---
+
+## 4. What I tried
+
+**1. Can one check close the whole database? Yes.** Of the 131 rules that can allow anything, all 131 go through one shared line, `signedIn()` (`firestore.rules:9`).
+
+**2. Is that safe? Not yet.** On the test database:
+
+| What the browser did | What happened |
+|---|---|
+| Saved while offline, reconnected while closed | **Refused and thrown away. After reopening it was not on the server** |
+| Saved while offline, reconnected after reopening | Saved |
+| Had a live list open | The list broke, and did **not** come back after reopening until the page was reloaded |
+| Watched the closing flag itself | Saw it close and saw it open |
+
+Teachers are told "It will be sent when the internet is back" (`src/app/teacher/sayIfNotSent.js`). With locked rules that would not be true. The cure is for the site to stop talking to the database while it is closed and to keep its waiting saves. An older tab, or a device that was offline when we closed, cannot be told in time.
+
+**3. The rules have little room left.** The database limits how much each request may look up and work out. I ran the rules tests with the closing check added and MathMaster **open**:
+
+| Where the closing flag lives | Result |
+|---|---|
+| In a new record | An existing test fails: with every district switch on, a teacher can no longer edit a lesson shared by six classes. The rest of the run was stopped before its end |
+| In the record the rules already read (`platformFlags/districtTenancy`) | That works again. Of the 582 tests in `tests/rules`, 581 pass and **one fails:** our own test that keeps every request under 850 of the 1,000 steps the database allows (`tests/rules/heaviestRequests.test.mjs`). Two requests pass that mark: a correction of a support record, and the same six-class lesson. Nobody is refused yet, but the spare room is gone |
+
+Today's rules pass that test. Our rule is not to raise the figure. So before step 2, the check must be made cheaper or those two rules made lighter. The older rules test file (`tests/firestore-rules.test.mjs`) passed with the flag in a new record; I did not run it again with the other.
+
+**4. A mistyped flag can lock everybody out.** In my first try, a return time typed as text or as a number refused everybody with no end. With a check that it is a real date and time, both leave MathMaster open. The build needs that check, and a test for it.
+
+**5. First-load bytes.** I built the site with and without a trial notice that loads by itself after sign-in:
+
+| Screen | Today | With the notice | More |
+|---|---:|---:|---:|
+| Sign-in | 137,716 | 137,784 | **+68** |
+| Student home | 666,475 | 666,568 | **+93** |
+| Teacher home | 787,118 | 787,208 | **+90** |
+
+The notice itself is about half a kilobyte and loads after the first screen. Final wording should not change the table much, but the real build must be measured again.
+
+---
+
+## 5. The designs, smallest first
+
+### (a) A notice, and no new sign-ins
+
+- **What it is:** a banner for everybody signed in ("MathMaster closes at 9:30 PM for an update and is back by 12:30 AM. Finish and submit before then."), and new sign-ins refused from the closing time.
+- **First load:** +68 / +93 / +90 bytes. Without the banner: 0.
+- **Rules:** no change. The record that holds the flag can already be read by anybody signed in, and written only by the server (`firestore.rules:2819`).
+- **Functions:** one new setting, and one check in the sign-in functions.
+- **What it does not do:** stop anybody already in. Jobs keep running.
+- **Honest worth:** good manners. It replaces no confirmation on any release page.
+
+### (b) Really closed
+
+**Step 1, the hold.** Everything in (a), and:
+
+- **Functions:** one check in the shared wrapper. While closed, a function answers "MathMaster is closed for an update. It will be back by 12:30 AM. Nothing was changed." (Only the screens that really keep work on the device may say that it is safe there.) One check in the job wrapper: the job writes "held" in the log and stops.
+- **Always open:** the administrator; `platformBuildInfo`; the two links that only send people on from Google Classroom; and the question "who am I" from a teacher already signed in. If you say yes to question 6, also a short private list of made-up test accounts, so the checks after a release can be done before everybody returns.
+- **What people see:** a full-page closed screen with the return time. It goes away by itself on reopening. It covers the work without removing it, and offers no reload button.
+- **First load:** as (a), because the closed screen would be part of the same late piece.
+- **Other cost:** each running server program looks at the flag about every 15 to 30 seconds and not on every call. Each open tab reads one small record more.
+- **Size:** the wrapper checks, the tool, the closed screen, and their tests. One release to put it in place, switched off.
+
+**Step 2, the rules locked too.** For a purge, a restore, or turning on the district rules, where even one late save matters.
+
+- **Rules:** one shared line changes, and the closing fields go into the record the rules already read. The rules must be made lighter first (section 4, trial 3).
+- **The site first:** it must stop talking to the database on closing and keep its waiting saves. That has to be out long enough that no old tab is left.
+- **Cost if rushed:** lost teacher edits, as tried above.
+- **Extra protection:** the tool locks the rules only after the hold has been on for a while and the log shows no browser at all. A device that is offline shows in no log, so a small risk stays.
+
+### (c) One district at a time
+
+- **What it is:** the same hold for one district only, so that work on one does not close the other.
+- **How:** the same check, asked about the district the request belongs to. Jobs skip that district. Rules look at the district label on the sign-in. The "district not active" switch already does part of this.
+- **When it makes sense:** after R7, with a second district really there. Before that there is nothing to separate.
+- **What it can never do:** cover a release. A release changes the one site and server everybody shares, so it always needs the whole platform closed. (c) is for one district's import, purge or restore.
+- **First load:** the same piece. Not measured.
+- **Extra cost:** a second set of tests, to prove that closing one never touches the other.
+
+---
+
+## 6. How it is turned on, proved and turned off
+
+**Who:** the root administrator only, by a tool like the rules-flag tool, and later perhaps a button. Each use needs your yes at the time and leaves a record of who, when and why.
+
+**Before closing, the tool looks and changes nothing.** It refuses if, between closing time and return time plus 10 minutes, it finds any of these:
+
+- a lesson, section, Quiz, Test, Recovery or late-pass deadline;
+- a timed Test running, or a Live Challenge room open;
+- a class period on the timetable;
+- the Monday 07:00 weekly grades, or the end of the Path week.
+
+It also shows how many browsers used the server in the last 15 minutes. That is a number to look at, not a stop.
+
+**Closing:** the notice goes up at least 30 minutes ahead. For the last 15 minutes no new Test or Live Challenge can start. Then it closes.
+
+**Proved on:** a function called as an ordinary person is refused; the every-minute jobs say "held" in the log; no job started before the closing is still running; the log shows browsers only being refused. A release page stops if any of these is missing.
+
+**Turned off:** by the tool, by the button, or by itself at the return time.
+
+**Proved off:** the same call answers; the every-minute jobs have run again without errors; any skipped job is listed by name; answers that were waiting have arrived.
+
+**If something goes wrong:**
+
+| What | What happens |
+|---|---|
+| Somebody forgets to reopen | It reopens by itself. It counts as closed only while the return time is still ahead, and that time can be at most 4 hours away. For longer work the tool is run again |
+| The flag is mistyped, half filled in or missing | MathMaster is **open**. My first try got this wrong for a mistyped time (section 4, trial 4), so it needs its own test |
+| The server cannot read the flag | It keeps its last answer until the return time. With no last answer, it is open |
+| The tool or the computer fails while closed | Set one field to `false` in the Firebase console. No release. The rules-flag page already has the same way back (`RULES-FLAG-SKELETON.md:128`) |
+| The new check itself has a fault | One line in the code turns it off, but that does need a release. This is why it ships switched off and is rehearsed first |
+
+**Reopening by itself is right for a forgotten closing and wrong in the middle of a purge.** So a purge page must read the return time before every stage, and stop or extend if less than an hour is left.
+
+---
+
+## 7. How it fits the district work
+
+- **The release order.** This is new work beside R3 to R7. It should not ride inside one of them, or a fault could not be traced to one change. The first release that carries it cannot be protected by it.
+- **The first school week.** The plan is no switch changes from Tuesday 5 to Friday 8 January. The break calendar notes that your own words do not say whether that means whole days or school hours. Closing is a kind of switch, so I read it as covered: **not released, and not used for the first time, that week.** Question 5 asks about an emergency.
+- **The switch ledger** (`docs/plans/switch-ledger/`). The code ships off and every changed piece gets its box and its note. The proof for "off" is that nothing reads the flag and nothing is refused.
+- **The two-district rules.** Step 1 does not touch them. Step 2 changes the one line every rule goes through, so it belongs to the integrator and must run the full two-district test tables. It should wait until the district rules are on and settled.
+- **The release pages.** After one good rehearsal, "no class is running", "nobody uses the site" and "pause these jobs" become "close, prove it is closed". "Nobody merges", "TEAMS sync off" and "ask teachers to reload" stay.
+- **The demo district.** Closing the platform closes the demo too. Do not plan a showing over a release.
+
+---
+
+## 8. Recommendation
+
+**Build the hold: (a) and (b) step 1, as one piece, with the looking-first tool and the self-reopening from day one.** (a) alone is not worth its own release. Do not build (b) step 2 or (c) now. The best moment for the hold is after the first school week, in its own release, then one short rehearsed closing in an evening before any real work leans on it.
+
+**Until then,** the hand confirmations on the pages stay as they are. Nothing on this page loosens them.
+
+**Tests it needs**
+
+1. Closed: every wrapped function refuses, except the named open ones. The list comes from the coverage test, so a new function is included by itself.
+2. The refusal is always the "try again later" kind, and carries the return time.
+3. Open, missing, mistyped, expired and unreadable flags: nothing is refused.
+4. `platformBuildInfo` answers while closed, and a practice release completes while closed.
+5. Each of the 17 jobs waits while closed, and catches up afterwards. The weekly one is named as skipped.
+6. Programs that run on a saved record still run.
+7. Browser: a student types and submits while closed; after reopening the answer is in, once, with the right time.
+8. Browser: a teacher reloads while closed, is not signed out, and keeps the draft.
+9. The tool refuses for each reason in section 6, changes nothing when only looking, and turns back.
+10. The closed screen comes and goes without a reload, and works with a keyboard, a screen reader and a phone.
+11. First-load bytes, measured on the real build.
+12. For step 2 only: the offline device from section 4 keeps its save; the full rules tests pass open, closed and expired; the 850-step test passes with its figure unchanged; and the six-class lesson can still be edited with every switch on.
+
+### Questions only the owner can answer (yes or no)
+
+1. **May the first load grow by about 68 bytes on sign-in, 93 on student home and 90 on teacher home?** I recommend yes. With no, people get only the server's sentence when something is refused.
+2. **Should MathMaster always reopen by itself at the stated time, at most 4 hours ahead, even if the work is not finished?** I recommend yes. The work's own page must then extend the time or stop.
+3. **Should the tool refuse to close over a deadline, a class period, a running Test or a Live Challenge?** I recommend yes, with a typed reason needed to go ahead anyway in an emergency.
+4. **Should teachers be kept out too, with only the administrator let in?** I recommend yes. A teacher at work changes the same records a release does.
+5. **In an emergency, may MathMaster be closed between 5 and 8 January, if it has been released and rehearsed by then?** I recommend yes for a real emergency, with your word each time, and no for anything planned.
+6. **May a short private list of made-up test accounts get in while it is closed, to check a release before everybody returns?** I recommend yes.
+7. **Is it right to build the hold first, and lock the database rules only later?** I recommend yes, because locking them now can lose teachers' saved work, and the rules have no spare room for it yet.
+
+---
+
+## 9. What was not checked
+
+- The live site and its settings. Everything here is from the code and from trials with made-up records.
+- Whether all of the roughly 60 places that save directly behave well under the closed screen. They were counted, not each opened.
+- Whether every screen that asks the server shows its sentence well. There are 72 such places in 45 files.
+- What happens in TEAMS if a grade was typed there and the report back to MathMaster is refused. The design avoids it by waiting for open steps. It must be tested.
+- The price of the extra database reads.
+- How long the server's running programs keep an old answer in practice. The 15 to 30 seconds is a design choice, not a measurement.
+- How long the building takes. I have no basis for a number yet.
