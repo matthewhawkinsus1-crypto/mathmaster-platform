@@ -1392,9 +1392,9 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 
 **The check before the write (`openingRestartsATest`):** it can be passed, and I would leave it. I ran it on the emulator. It takes one assignment both archived and unpublished, with a paused Test, and one person unarchiving it in the same instant as another publishes it, in those 15 minutes. Both went through and the clock went on. To close it for certain, ask again inside `holdCourseTestClocks`, where the clock is restarted.
 
-**What I ran:** ledger 0 with nothing unboxed; lint 0; 3,014 related platform tests; the Test-start file on the emulator, 3; the browser check, 22 checks. No test name removed, 53 added since `main`; the edited tests are as strict or stricter. Four faults planted in the new server lines, all red. Switch off, the build is `main`'s but for its time, its commit and file-name hashes (and the order of the manifest that lists them). Switch on, first load is within the budget.
+**What I ran:** ledger 0 with nothing unboxed; lint 0; 3,014 related platform tests; the Test-start file on the emulator, 3; callable boundaries, 154; the browser check, 22 checks. No test name removed, 53 added since `main`; the edited tests are as strict or stricter. Four faults planted in the new server lines, all red. Switch off, the build is `main`'s but for its time, its commit and file-name hashes (and the order of the manifest that lists them). Switch on, first load is within the budget.
 
-**Not run:** the whole platform suite, the rules suite, the other emulator suites again (their code did not change), `build:firebase`, CI.
+**Not run:** the whole platform suite, the rules suite, student purge, callable isolation and export and purge again since the first reading, `build:firebase`, CI.
 
 ## The maintenance hold (28 December): TAKE WITH CHANGES
 
