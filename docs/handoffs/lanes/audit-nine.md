@@ -34,6 +34,8 @@ Raised only; none of these holds a patch unless its row says so.
 
 Tree at the end `6a64ad838201`. It changes the same lines as the cut I took before, and joins what is on main now. One thing is owed when it meets the promoted rules; the lane and the integrator have it by message.
 
+**On R4's head `ed4c212c7`, with a seventh patch (tests only, `150963167bdf`): TAKE.** Tree at the end `182d139b94e8`. What was owed is done, and nothing is owed now.
+
 ## District R3 and R4, joined on next main: TAKE both
 
 Branch `claude/lane-district-r3-r4-join`, on `3e95be0f4`. This replaces the R4 verdict further down: what it owed is done.
