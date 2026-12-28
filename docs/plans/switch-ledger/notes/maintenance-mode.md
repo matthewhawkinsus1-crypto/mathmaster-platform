@@ -35,8 +35,14 @@ One change in the server's check: a closing happens only if the tool looked agai
 
 ## Piece 3: what people see
 
-**Switch:** `SHOW_MAINTENANCE` in `src/platform/maintenance/maintenanceSwitch.js`, **off**. Off, the built files are the same as without it (770 files compared; only the time of the build differs). On, +64 bytes on each first load (Q661 allows 68, 93 and 90). Box (b).
+**Switch:** `SHOW_MAINTENANCE` in `src/platform/maintenance/maintenanceSwitch.js`, **off**. Off, the built files are the same as without it (770 files compared; only the time of the build differs). On, at most +4 bytes on sign-in and about +41 on student home and teacher home (Q661 allows 68, 93 and 90). Box (b).
 
 **Order for turning it on:** the server first (`holdWhileClosed`), then this. The closed screen shows only when the server answers, and goes only when the server says open.
 
 **In a browser:** `tests/browser/maintenanceNotice.mjs`, on the real app with made-up people.
+
+## After audit ten (28 December)
+
+- The closed screen stands apart from the app (`src/App.jsx` loads it; `AppShell.jsx` is as on `main`). If its file does not load, or it breaks, the app is as usual.
+- With no answer from the server, the closed screen goes once the closing's own last moment has passed. A page without an answer waits 30 to 60 seconds before it asks again; before, a page opened during a closing asked without end.
+- In the last 15 minutes no paused Test goes on again, and no time is added that runs into the closing. Off, `refuseStartBeforeClosing` returns at once. Box (b).

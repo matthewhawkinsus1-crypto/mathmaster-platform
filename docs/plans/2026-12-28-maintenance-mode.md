@@ -144,7 +144,7 @@ While MathMaster is open, the ordinary rules are in place, unchanged. The price 
 
 The notice itself is about half a kilobyte and loads after the first screen. Final wording should not change the table much, but the real build must be measured again.
 
-**The real notice and closed screen, as built:** **+64 bytes on each of the three screens.** Any two builds differ by some bytes by chance (file names, the time of the build), so both builds were measured with those made the same. The trial, measured that way, is +75 on each. About 3 kilobytes more load after the first screen. With the switch off, the build is the same as without it.
+**The real notice and closed screen, as built:** **at most +4 bytes on sign-in, and about +41 on student home and teacher home.** Any two builds differ by some bytes by chance (file names, the time of the build), so both builds were measured with those made the same. The trial, measured that way, is +75 on each. About 3 kilobytes more load after the first screen. With the switch off, the build is the same as without it.
 
 ---
 
@@ -212,7 +212,7 @@ The notice itself is about half a kilobyte and loads after the first screen. Fin
 
 **A running Test cannot be overridden,** not even in an emergency, until Tests can be paused: its clock runs on and saves are refused. For the others, see question 4. The tool also shows how many browsers used the server in the last 15 minutes. That is a number to look at, not a stop. If the closing is made longer, the tool looks again.
 
-**Closing:** the notice goes up a day ahead if planned, and never less than 30 minutes ahead (question 7). For the last 15 minutes no new Test or Live Challenge can start. Then the tool looks once more, and closes.
+**Closing:** the notice goes up a day ahead if planned, and never less than 30 minutes ahead (question 7). For the last 15 minutes no new Test or Live Challenge can start, no paused Test can go on again (by unlocking it, or by opening its assignment), and no time can be added that runs a Test into the closing. Then the tool looks once more, and closes.
 
 *As built, that is two commands* (`scripts/maintenance-mode.mjs`; each only shows what it would do until it is told to write):
 
