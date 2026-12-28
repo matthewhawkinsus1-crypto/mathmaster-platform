@@ -1,4 +1,4 @@
-import { PURPOSE } from './recommendationV2.js';
+import { PURPOSE } from './pathPurpose.js';
 import { sameTeks } from '../../utils/teksUtils.js';
 
 /*

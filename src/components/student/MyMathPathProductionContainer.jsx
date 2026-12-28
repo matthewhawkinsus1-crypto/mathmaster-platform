@@ -9,7 +9,7 @@ import { FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentCrosswalk.js';
 import { describeChallengeTier } from '../../platform/ccmr/assessmentFidelity.js';
 import { responseClosesQuestion } from '../../platform/path/pathProgression.js';
 import { coursePathLevelName } from '../../platform/path/pathPassPresentation.js';
-import { PURPOSE_LABEL } from '../../platform/path/recommendationV2.js';
+import { PURPOSE_LABEL } from '../../platform/path/pathPurpose.js';
 import { usePathActiveSeconds } from '../../platform/path/usePathActiveSeconds.js';
 import { describeRetentionCheckOutcome } from '../../platform/retention/retentionCheckPresentation.js';
 import { SESSION_END_STEP, chooseSessionEndNextStep } from '../../platform/path/pathSessionEnd.js';

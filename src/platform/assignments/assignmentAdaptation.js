@@ -40,7 +40,7 @@
 // Pure. No Firestore, no clock.
 
 import { describeAdaptation } from '../../../functions/shared/adaptationNarrative.mjs';
-import { AUTHORED_CEILING } from '../path/recommendationV2.js';
+import { AUTHORED_CEILING } from '../path/pathPurpose.js';
 
 /** How much of a question may vary between two students. */
 export const VARIATION_MODE = Object.freeze({

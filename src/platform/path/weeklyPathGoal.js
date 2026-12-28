@@ -16,7 +16,7 @@
 // Pure: no Firestore, no clock of its own. Persistence and the real clock are
 // the caller's.
 
-import { PURPOSE, PURPOSE_LABEL } from './recommendationV2.js';
+import { PURPOSE, PURPOSE_LABEL } from './pathPurpose.js';
 import { attachWeeklyAlternatives, describeWeeklySlotSwaps } from './weeklyPathChoice.js';
 // The grading half of this module now lives in functions/shared so the Cloud
 // Function that publishes weekly grades to Google Classroom can reach it too.

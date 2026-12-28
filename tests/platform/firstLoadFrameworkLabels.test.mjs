@@ -5,7 +5,8 @@
 // appears on) in front of every student's Home, where only the assessments'
 // names were read: a question card's "Digital SAT practice" (App.jsx) and the
 // weekly plan's transfer reason (weeklyTransferFramework.js, under the
-// recommendation engine). The names now live on their own
+// recommendation engine, which is no longer in the first load either:
+// firstLoadPathCoverage.test.mjs). The names now live on their own
 // (src/platform/ccmr/frameworkLabels.js), which the crosswalk re-exports, so
 // the crosswalk loads with My Math Path, the question screen and the teacher's
 // tools, which resolve skills.
@@ -26,12 +27,11 @@ import { TRANSFER_FRAMEWORK_REASON, transferExplanationFor } from '../../src/pla
 const graph = firstLoadGraph();
 const file = (name) => path.join(repo, name);
 
-test('the walker reaches the first load, and both places Home names an assessment', () => {
+test('the walker reaches the first load, and the names Home reads', () => {
   assert.ok(graph.has(file('src/App.jsx')) && graph.size > 200, `only ${graph.size} modules reached`);
   // What stays, on purpose: Home still names assessments, from the names alone.
-  for (const name of ['src/platform/ccmr/frameworkLabels.js', 'src/platform/path/weeklyTransferFramework.js']) {
-    assert.ok(graph.has(file(name)), `${name} is no longer reached: the walk or the wiring changed, so the absence below proves nothing`);
-  }
+  const name = 'src/platform/ccmr/frameworkLabels.js';
+  assert.ok(graph.has(file(name)), `${name} is no longer reached: the walk or the wiring changed, so the absence below proves nothing`);
 });
 
 test('assessmentCrosswalk.js is not in the first load: Home reads only the names (frameworkLabels.js)', () => {

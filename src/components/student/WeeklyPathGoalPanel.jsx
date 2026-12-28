@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PURPOSE } from '../../platform/path/recommendationV2.js';
+import { PURPOSE } from '../../platform/path/pathPurpose.js';
 import { describeSlotChoice, weeklyGoalOffersSwap } from '../../platform/path/weeklyPathChoice.js';
 import { FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentCrosswalk.js';
 import { describeWeeklyGradeForStudent, publishedWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';

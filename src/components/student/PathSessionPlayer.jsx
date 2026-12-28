@@ -33,7 +33,7 @@ import { ENTER_TO_CONTINUE_HINT, shouldAdvanceOnEnter } from '../../platform/int
 import { gradingClosesQuestion, latestAttemptCount, pathEngineQuestionRecord, sessionHeaderQuestionNumber } from '../../platform/path/pathProgression.js';
 import { forgetPathAnswers, readPathAnswers, savePathAnswers } from '../../platform/path/pathAnswerDraft.js';
 import { coursePathLevelName } from '../../platform/path/pathPassPresentation.js';
-import { PURPOSE_LABEL } from '../../platform/path/recommendationV2.js';
+import { PURPOSE_LABEL } from '../../platform/path/pathPurpose.js';
 import { toneTextColor } from '../../theme/themeColorRoles.js';
 
 // Three ways a path question can arrive, in order of preference.
