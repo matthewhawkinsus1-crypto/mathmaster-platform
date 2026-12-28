@@ -1,0 +1,25 @@
+# Lesson classes saved in steps, on R4's head `ed4c212c7` (where it lands: after R3, R4 and the district chain)
+
+The six patch files of `../stepped-save-on-next-main/` unchanged (they apply on `ed4c212c7` with no conflict), then
+one tests-only patch here.
+
+| # | Patch | Commit | Tree |
+|---|---|---|---|
+| 1 | `../stepped-save-on-next-main/stepped-save-1.patch` | `c865ec75b5933117be1ba0dcdbec5410d86e4ed8` | `188b391e4562a0863c6f2620793e149ea4ed0342` |
+| 2 | `stepped-save-2.patch` (same folder) | `68c30a7f64f487da5f89afc47785b7dd852ae658` | `a3a0e2b5310d2fedce6d4d7944ae476517e2b6eb` |
+| 3 | `stepped-save-3.patch` | `fb97727d9d950aee59abaa41bba03567687dc46b` | `b709c6bcda23b8e1ea872f70d871305d007d344d` |
+| 4 | `stepped-save-4.patch` | `2292bc407e078df04e1e1e0d537ec9005581d6e5` | `c0e2769744f0244d2cf8234c95f8feb3aa0f19e9` |
+| 5 | `stepped-save-5.patch` | `b5ba6d72b351c763094e254fd00c8c1c9c2c52c1` | `2e5e293e22d8b37167a27d907b115be8d468321a` |
+| 6 | `stepped-save-6.patch` (ledger records) | `acd6ab9bf963850818ea4b0d5dbd0ee53f72f1b4` | `3a592fed8529529f64fec7967baa4211080444df` |
+| 7 | `stepped-save-7.patch` (here; tests only) | `49cfe38f38c85ed85a93e7b31706cd6ced393837` | `182d139b94e826739258bd5bce8bcd5108bc7e63` |
+
+Rebuild: `git checkout ed4c212c7`, then `git am --committer-date-is-author-date
+slice-patches/stepped-save-on-next-main/stepped-save-[1-6].patch slice-patches/stepped-save-on-r4/stepped-save-7.patch`.
+
+Patch 7: this base has the promoted rules, which deleted the rules draft file. `tests/rules/publishFirstCommitFits.test.mjs`
+listed it, so every case failed, and `tests/platform/rulesOneFile.test.mjs` went red because a tracked file named
+it. The line is taken out of the list. With it: the rules test 22 of 22, `rulesOneFile` 3 of 3. It is not for next
+`main` `54ecf00dc`, where the draft still exists.
+
+Run so far on the end tree: lint exit 0; the two tests above; the switch ledger from `ed4c212c7` over the whole
+exit 0. The full gate on this base is queued; its numbers follow here. Audit nine has not read patch 7 yet.
