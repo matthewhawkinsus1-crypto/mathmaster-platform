@@ -2,6 +2,15 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-28 01:47 UTC: Recovery O80, new cut on main e621c17f0d0d: the TAKE stands
+
+claude/lane-recovery-turn-in-build at 0ee612697dbb, slice-patches/on-main-e621c17f0/O80-recovery-unsaved-answer.patch, sha256 b835aa88756ab55ef7d7ab55fe18ab2d36e8ab9a5a9375397f7a7a77c40ec7d6, in place of 68f3bab9b949. Tree 51194ff7de6d on main, b12b8277eb22 on the fourth set's end tree d7fe73f8391b. Rebuilt by me, ledger 0.
+
+- One place moved in QuestionEngine.jsx, beside a new option of main's. No added or removed line differs.
+- Main now writes on each answer which question it was typed on. That mark is not saved with a Recovery's answer: only the answer's own fields are read. Read in the code and tried.
+- With its test-only patch and the phone patch on top (f0b546937ce9): recoveryDraftCrossDeviceJourneys, 160 checks, no failure.
+- 913 of 913 of its nearest tests in 63 files, 17 of 17 plain checks. The wider near run is the lane's.
+
 ## 2026-12-28 01:31 UTC: Gate Rider lane's five patches on the fourth set's end tree d7fe73f8391b: the words stand
 
 claude/lane-build-gate-rider at 6a8f544f18. Each rebuilt by me alone on that tree (main e621c17f0d0d), ledger 0. All wait for the owner's yes.
