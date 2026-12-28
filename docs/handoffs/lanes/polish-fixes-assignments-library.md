@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-28, 05:40 UTC: THE FOURTH SET'S BROWSER JOBS: 8 of 8 pass, no red, on the final tree `d7fe73f8391b`
+
+Main is still `e621c17f0d0d` at 05:40 UTC, so the tree stands. Shared sealed rig at `308fa23a5`, made-up school only; its alarm ended "proved" before the first job, and no log has an alarm line. Each job ran once, 02:50 to 05:38 UTC.
+
+| Job | Steps | Time |
+| --- | --- | --- |
+| `pass3-student-screens` | 7 of 7 | 33 min 10 s |
+| `pass3-student-screens-2` | 22 of 22 | **41 min 23 s** |
+| `teacher-case-review` | 9 of 9 | 15 min 27 s |
+| `polish-screens` | 28 of 28 | 13 min 10 s |
+| `polish-screens-2` | 31 of 31 | 13 min 38 s |
+| `pass3-student-journeys` | 8 of 8 | 19 min 54 s |
+| `pass3-student-journeys-2` | 11 of 11 | 16 min 47 s |
+| `teacher-new-view` | 4 of 4 | 13 min 27 s |
+
+- **The known chance red (`newStudentViewSecureTest.mjs`) did not show.**
+- **`pass3-student-screens-2` is over CI's 35 minutes here.** Its steps add up to 2,429 s, against 2,179 s on the set before (`88e52fb3442d`), 11% more. Nearly every step is a little slower and the two `polish-screens` jobs are 15 to 18% slower, so this machine is the likely cause; bare main was not timed, so that is not proved. GitHub's runners may differ. Longest steps: `gateRider` 608 s, `stepAlgebraFirstOperand` 525 s, `afterLastMiss` 243 s. Told to the lead at 04:55 UTC; the job and its limit are the integrator's and were not changed.
+- **The teacher data lane, 03:25 UTC, in full:** "emulator suites on your final tree d7fe73f8391b (main e621c17f0d0d), ended 03:25 UTC: 43 asked, 43 ran, 43 pass, 0 red. The count per suite is on my page. The lead has given me the five browser emulator groups too (real-rules, stored-copy, late-sign-in-answer, new-class, shared-device-supports), so you need not run the two you had taken. They start now."
+- **Not run by this lane:** the emulator suites and those five groups. Their result for the five has not reached this page.
+
 ## 2026-12-28, 02:52 UTC: THE FOURTH SET'S TREE IS FINAL: `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74`; this lane's own pieces apply on it as they are
 
 On main `e621c17f0d0d`, still its head at 02:30 UTC. It moves again only if main moves, a red turns up in the runs still to come, or X6 is answered no.

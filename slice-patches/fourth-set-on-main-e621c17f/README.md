@@ -19,7 +19,7 @@
 
 ## What ran on this tree
 
-Unit suite 25,152 tests, 1 red that bare main also shows in a shortened clone (`testsAffected`); `tests/tools` 2,201 of 2,201; lint 0; first load against main: sign-in 0, student Home 4 bytes smaller, teacher Home 1,878 smaller. Emulator suites and browser jobs: see the page. Full results are at the top of `docs/handoffs/lanes/polish-fixes-assignments-library.md`.
+Unit suite 25,152 tests, 1 red that bare main also shows in a shortened clone (`testsAffected`); `tests/tools` 2,201 of 2,201; lint 0; first load against main: sign-in 0, student Home 4 bytes smaller, teacher Home 1,878 smaller. Browser jobs: 8 of 8, 120 steps, no red; `pass3-student-screens-2` took 41 min 23 s in this lane's rig, over CI's 35. Emulator suites, run by the teacher data lane: 43 of 43. Full results are at the top of `docs/handoffs/lanes/polish-fixes-assignments-library.md`.
 
 ## From the older folder's README: sources, release order, what changed
 
