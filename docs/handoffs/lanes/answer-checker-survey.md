@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-28 03:22 UTC. Rows 46 and 36 together on bare main `e621c17f0d0d`: the whole suite, once, at the lead's word. All green.** `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc`, then `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7`; tree `19c6d70847f90588ae43cb23cd6b3f3c2d000a81`, ledger 0 in one step.
+  - `npm run test:platform`: 24,934 tests, 24,932 pass, 0 fail, 2 skipped. The two need an emulator (`retroactiveAccommodationEmulator.test.mjs`) and pass there. `tests/tools`: 2,165, 0 fail, 0 skipped.
+  - Emulator suites the CI plan names for `functions/shared/serverGrading/blankRules.mjs` in the full platform workflow: 39 asked, 39 ran, 39 exit 0, 2,031 tests, 0 fail, 0 skipped. Run one at a time in a network with loopback only.
+  - No browser job. The CI file is not in this tree.
 - **2026-12-28 01:43 UTC. Everything waiting, on main `e621c17f0d0d` (#1024 merged) and after the fourth set rejoined there (end tree `f80367512598`). No file changed, ledger 0 in one step from main on every tree.**
 
   | Patch | On main | After the fourth set |
