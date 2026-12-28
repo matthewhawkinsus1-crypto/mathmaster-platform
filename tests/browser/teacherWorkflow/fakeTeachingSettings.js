@@ -4,6 +4,8 @@
  * Refusals carry the codes the deployed callable gives.
  */
 import { listTeachingSettingsChanges, openTeachingSettings, saveTeachingSettings, undoTeachingSettings } from '../../../functions/shared/teachingSettingsStore.mjs';
+import { useRequestContextForDistrict } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { harnessStore } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 
@@ -30,11 +32,20 @@ const db = {
   }),
 };
 
+// The deployed callable runs inside a request, which carries the signed-in teacher's district; the store asks the
+// request for it. Here the store runs in the page, so each call is given a request in the fixture's district for
+// as long as it runs, as the wrapper does (functions/lib/districtRequest.js).
+let callsRunning = 0;
+useRequestContextForDistrict(() => (callsRunning > 0 ? { district: CURRENT_DISTRICT_ID } : null));
+
 export const teachingSettings = async ({ action, ...given } = {}) => {
   const act = { open: openTeachingSettings, changes: listTeachingSettingsChanges, save: saveTeachingSettings, undo: undoTeachingSettings }[action];
+  callsRunning += 1;
   try {
     return await act(db, { ...given, teacher: { email: TEACHER_EMAIL } });
   } catch (error) {
     throw error?.name === 'TeachingSettingsError' ? Object.assign(new Error(error.message), { code: `functions/${error.code}` }) : error;
+  } finally {
+    callsRunning -= 1;
   }
 };
