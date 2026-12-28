@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 28 December 2026, 04:36 UTC: rows 39, 30 and 60: the ten browser jobs are green on the new end; TAKE stands
+
+By the student screens lane's word and the table on its page (not run by me): on row 60's end tree `41c9f09ae224`, ten jobs asked, ten run, 10 green, 0 red, 153 steps, rig "proved". The riding check at 844x390, which was red with row 60's old B, is 3 of 3 with the new B `00cce05e09a5`. No patch moved, so there was nothing new to read. The other browser jobs are left to CI.
+
+**Still owed before rows 30 and 60 can be called READY:** the whole unit suite. The lanes lead counts one run, on the later tree `4abd8cddfc8c`, for them all; I have not been sent its figure.
+
 ### 28 December 2026, 03:07 UTC: on main `e621c17f0d0d`, by their own pages, nothing moved in three more lanes
 
 The student walk, the worksheet lane and the sheet's four (`5aec4bd0007f`) say every file I took applies with the same bytes on the new main and after the set, ledger 0. So there is nothing new to read, and my words stand. **Their trees were not rebuilt by me,** and the walk's and the worksheet lane's are after the set alone, not in the new order with row 47 and the eleven under them: each is to be tried once where it lands. The walk's 17 still owes its browser jobs.
