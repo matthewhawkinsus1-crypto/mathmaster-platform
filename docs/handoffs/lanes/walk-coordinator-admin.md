@@ -2,6 +2,28 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 28 December 2026, 01:11 UTC: re-based on `main` `e621c17f0d0d` and the fourth set rejoined on it
+
+`main` is `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`, tree `ed3346ee1ea3`. The fourth set, rebuilt here from its 82 files, is its own end tree `f80367512598`. Trees follow one another down each column.
+
+| Patch, in `slice-patches/` | sha256 | On bare `main` | On the fourth set | What moved |
+| --- | --- | --- | --- | --- |
+| `READINESS-BASELINE-SAID-ONCE` | `18c1416ed6c2a35498b715a5e73c3e827ec431614288aadfa8a7a63d763f8b82` | `5df7404721a5` | `02d617ab24b5` | nothing |
+| `TEACHER-ACCOUNTS-FIRST` | `191f400c75eb2d22794f18da555e44805e87f2b00d88e392a4fa87fe3691031d` | `9fda6379cbc6` | `bbe76ff3944e` | **code**: the section is moved again, whole, from `main`'s new file |
+| `ADMINISTRATION-READS-LEFT` | `e33b78d91f63091294f0a1ef3bf81b8e43af9de9d1161ffe4cde077fb40ea8c3` | `d76bc5ada651` | `f0c353ef7541` | ledger records |
+| `ADMINISTRATION-SAYS-WHAT-HAPPENED` | `72ad4e7f347499224774650cfc17c7de68007fb654696f491edf3085e39f874b` | `8212bb4fd165` | `03e5a9595ccf` | ledger records |
+| `REPORT-EMPTY-WORDS` | `6775a5d517e47f2706a81361324ffd72a4185b29e6c67aea008ff7bf8a981dd9` | `6a0e5d55a04f` | `49dc3e506cd2` | nothing |
+| `after-fourth-set/STUDENT-RECORDS-IN-WORDS` | `6a7394299bad0b7f1c7431fd1e0bf4db374c1611cdf4bd1498400db7d244535d` | not for bare main | `a1558a5230b3` | nothing |
+| `after-fourth-set/CASE-REVIEW-READS-CLEAR` | `247d1546ece2f713e3687f6d21b7ed2acf7213e126f4adc1282f1f9acb593278` | not for bare main | `4cac9ad6f52d` | ledger records |
+| `after-fourth-set/MASTERY-BAND-NEEDS-WORK` | `4fc23c8c3ffe2ebf5f93269f58d14791d26886abb25b58c3ebf501db3b661f3e` | not for bare main | `c25975cbe305` | nothing |
+
+- **`TEACHER-ACCOUNTS-FIRST` must be read again and is not READY until then.** `main` had rewritten the "Grant teacher access" form inside the section this patch moves. The move is redone from `main`'s own file: the same lines, none lost or changed, and one comment added.
+- **Where only records moved,** every added and removed line of code and tests is the same as in the cut before.
+- The three older files of STUDENT-RECORDS, CASE-REVIEW and MASTERY for bare `main` are taken off this branch: the fourth set lands first.
+- **Ledger in one step from `main`:** exit 0 on both end trees; `switchLedger.test.mjs` 14 of 14; lint exit 0.
+- **Near platform tests, own included:** the five on bare `main`: running; the eight on the fourth set: **running**.
+- **No browser job on this `main`,** by the lanes lead's order.
+
 ## 26 December 2026, 22:50 UTC: all eight on the new `main` and on the rejoined fourth set, unchanged
 
 `main` is `7205e19b49f0f362d16bf3020dc7cd93d21679dd` (District R1 merged). The fourth set is rejoined on it; rebuilt here from its 82 files to its own end tree `88e52fb3442d`. No file of mine was cut again. The trees below follow one another down each column.

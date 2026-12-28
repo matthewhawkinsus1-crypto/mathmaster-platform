@@ -26,15 +26,17 @@ index 000000000..7d9c88d44
 +{"key":"72269b68a2829af7","at":"+49","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
-index cc407be61..cc002e635 100644
+index 699a4defd..85cf120ec 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
-@@ -1,4 +1,6 @@
+@@ -1,6 +1,8 @@
  [
  {"key":"164ebc9d603b051e","at":"+51","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
-+{"key":"6ff90c04c5efa6d1","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
-+{"key":"9c51d9b1072de6e1","at":"+5","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
- {"key":"b28fb0211cbff2e8","at":"+16","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
+ {"key":"386e399f2b13f031","at":"+2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"6ff90c04c5efa6d1","at":"+55","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
++{"key":"9c51d9b1072de6e1","at":"+6","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
+ {"key":"b28fb0211cbff2e8","at":"+16","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"d97e58351698d159","at":"+202","box":"d","what":"A report names a reason for a later last day only when one is on record."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json
 new file mode 100644
@@ -56,17 +58,16 @@ index 000000000..13302f12a
 +{"key":"81dad472d5e13ab1","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
-index 9029862d2..a9d8593b8 100644
+index e117be836..5dba681b4 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
-@@ -2,5 +2,7 @@
- {"key":"459e61f5bdaeb0aa","at":"+199","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+@@ -3,5 +3,7 @@
  {"key":"653040a1d3e93328","at":"+188,4","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
  {"key":"6adfcfd5d54ab6f1","at":"+7","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
--{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
-+{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
 +{"key":"c388ef54eb914595","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
-+{"key":"d0de8db7b10225ba","at":"+437","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
++{"key":"d0de8db7b10225ba","at":"+439","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"},
+ {"key":"f13f53f6be7665ef","at":"+224,2","box":"d","what":"A report names a reason for a later last day only when one is on record."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
 index e1f93bd6e..379977f6a 100644
@@ -91,16 +92,16 @@ index 000000000..c7d764175
 +{"key":"f52266a099b719c7","at":"+24,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
-index 842baee80..485481ad9 100644
+index 8904adc44..920b7e9ec 100644
 --- a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
-@@ -1,5 +1,6 @@
- [
- {"key":"05eb86a42f4ebd6a","at":"+248","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
- {"key":"2cb63e07770e5a6e","at":"+228","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
--{"key":"593197a017782e18","at":"+97,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
-+{"key":"593197a017782e18","at":"+97,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
-+{"key":"e29362f59875b177","at":"+270,2","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
+@@ -7,5 +7,6 @@
+ {"key":"593197a017782e18","at":"+97,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
+ {"key":"67672a7fa5a1a7b1","at":"+25","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+ {"key":"bef96629d64e80ad","at":"+175,10","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+-{"key":"cb0a82b6190b0ecb","at":"+189","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++{"key":"cb0a82b6190b0ecb","at":"+189","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"e29362f59875b177","at":"+284,2","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers; the owner's yes, T5 (notes/case-review-reads-clear.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json
 new file mode 100644
@@ -126,10 +127,10 @@ index fe306bf36..86a31794b 100644
        <section className="cr-section" aria-labelledby="cr-dol-assignments">
          <h2 id="cr-dol-assignments">Where DOL sits well below the same lesson&apos;s instruction</h2>
 diff --git a/src/components/teacher/caseReview/CasePrintView.jsx b/src/components/teacher/caseReview/CasePrintView.jsx
-index 041a9ede3..be21aeee5 100644
+index baf5982df..71f39ae2e 100644
 --- a/src/components/teacher/caseReview/CasePrintView.jsx
 +++ b/src/components/teacher/caseReview/CasePrintView.jsx
-@@ -2,7 +2,7 @@ import { absenceDatesText, extensionAmountText } from '../../../../functions/sha
+@@ -3,7 +3,7 @@ import { laterDateLabel } from '../../../platform/caseReview/laterDate.js';
  import { extensionRowsFor } from '../../../platform/caseReview/completionAnalysis.js';
  import { PRINT_SECTIONS, TEACHER_AUTHORED_LABEL, gradeItemLabel } from '../../../platform/caseReview/caseReviewExport.js';
  import { CASE_PROVENANCE_LABEL } from '../../../platform/caseReview/caseProvenance.js';
@@ -138,7 +139,7 @@ index 041a9ede3..be21aeee5 100644
  
  /*
   * PRINT CASE REVIEW — every section of PRINT_SECTIONS, each one expanded,
-@@ -51,7 +51,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
+@@ -52,7 +52,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
          <h1>{CASE_PRINT_TITLE}</h1>
          <h2>{title('overview')}</h2>
          <p>
@@ -205,7 +206,7 @@ index 92503fc3b..c52684934 100644
    );
  }
 diff --git a/src/components/teacher/caseReview/StudentCaseReviewView.jsx b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
-index 09bec7efd..37b252c5a 100644
+index 844b711e2..ff061f362 100644
 --- a/src/components/teacher/caseReview/StudentCaseReviewView.jsx
 +++ b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
 @@ -28,7 +28,7 @@ import CaseGradebookTab from './CaseGradebookTab.jsx';
@@ -217,7 +218,7 @@ index 09bec7efd..37b252c5a 100644
  import { keepTableCellsLabelled } from './tableCellLabels.js';
  import { acceptStudentName, formatStudentName } from '../../../platform/studentName.js';
  import '../teacherWorkspace.css';
-@@ -434,7 +434,7 @@ export default function StudentCaseReviewView({
+@@ -436,7 +436,7 @@ export default function StudentCaseReviewView({
                <h1 id="case-review-title">Student Case Review — Academic Evidence</h1>
                <div className="cr-header__meta">
                  {resolvedStudentName} · ID {student.id} · {classRecord?.name || classRecord?.period || 'No class'}{course ? ` · ${course}` : ''}
@@ -269,10 +270,10 @@ index b115dc178..df2e459fe 100644
    return changed;
  };
 diff --git a/src/platform/caseReview/completionAnalysis.js b/src/platform/caseReview/completionAnalysis.js
-index 58cbeb74a..f2b722545 100644
+index 6101a396a..069d434c5 100644
 --- a/src/platform/caseReview/completionAnalysis.js
 +++ b/src/platform/caseReview/completionAnalysis.js
-@@ -267,7 +267,8 @@ export const analyzeAssignmentCompletion = ({
+@@ -281,7 +281,8 @@ export const analyzeAssignmentCompletion = ({
      time: {
        activeMinutes: finite(engagement.activeMinutes),
        activeSource: engagement.source || 'none',

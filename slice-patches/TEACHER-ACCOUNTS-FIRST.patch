@@ -12,26 +12,28 @@ index 000000000..d99d2a062
 +
 +Held by `tests/platform/teacherAccountsFirst.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 3d916d18d..55bea19c9 100644
+index a06fc6b5e..1378d12ad 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-@@ -12,9 +12,11 @@
- {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
+@@ -16,11 +16,13 @@
  {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
-+{"key":"9755453a4b73f925","at":"+397,90","box":"a","what":"Administration, Accounts & sign-in: teacher accounts stand above the student list; for the owner's yes (notes/teacher-accounts-first.md)"},
++{"key":"9cde5ae79691f91c","at":"+692,0","box":"a","what":"Administration, Accounts & sign-in: teacher accounts stand above the student list; the owner's yes, T8 (notes/teacher-accounts-first.md)"},
+ {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
  {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
-+{"key":"dc3bfd1f478f932c","at":"+683,0","box":"a","what":"Administration, Accounts & sign-in: teacher accounts stand above the student list; for the owner's yes (notes/teacher-accounts-first.md)"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"e583151c015e1513","at":"+404,92","box":"a","what":"Administration, Accounts & sign-in: teacher accounts stand above the student list; the owner's yes, T8 (notes/teacher-accounts-first.md)"},
  {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
- {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
- ]
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+ {"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"}
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index ecf5479cb..47c26271e 100644
+index d389d1751..7adf1f43a 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
-@@ -394,6 +394,96 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -401,6 +401,98 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
          </div>
        </section>}
  
@@ -49,11 +51,13 @@ index ecf5479cb..47c26271e 100644
 +            if (!teacherEmail.trim()) return;
 +            runAction(
 +              'teacher:add',
-+              () => teacherAdmin.setTeacherAccess(teacherEmail.trim(), true),
++              async () => {
++                const added = await teacherAdmin.setTeacherAccess(teacherEmail.trim(), true);
++                setTeacherEmail((current) => (current === teacherEmail ? '' : current));
++                return added;
++              },
 +              (result) => `${result.email} can now sign in as a teacher.`,
-+            ).then((result) => {
-+              if (result) setTeacherEmail('');
-+            });
++            );
 +          }}
 +          style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}
 +        >
@@ -128,7 +132,7 @@ index ecf5479cb..47c26271e 100644
        <section style={card}>
          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '6px' }}>
            <h3 style={{ margin: 0 }}>{adminMode ? 'Student accounts' : 'Student sign-in'}</h3>
-@@ -591,95 +681,6 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -598,97 +690,6 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
          </div>
        </section>
  
@@ -145,11 +149,13 @@ index ecf5479cb..47c26271e 100644
 -            if (!teacherEmail.trim()) return;
 -            runAction(
 -              'teacher:add',
--              () => teacherAdmin.setTeacherAccess(teacherEmail.trim(), true),
+-              async () => {
+-                const added = await teacherAdmin.setTeacherAccess(teacherEmail.trim(), true);
+-                setTeacherEmail((current) => (current === teacherEmail ? '' : current));
+-                return added;
+-              },
 -              (result) => `${result.email} can now sign in as a teacher.`,
--            ).then((result) => {
--              if (result) setTeacherEmail('');
--            });
+-            );
 -          }}
 -          style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}
 -        >

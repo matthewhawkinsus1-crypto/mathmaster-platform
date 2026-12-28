@@ -14,63 +14,66 @@ index 000000000..fe49c0d26
 +
 +Held by `tests/platform/administrationSaysWhatHappened.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 55bea19c9..39753280d 100644
+index 1378d12ad..70e37d070 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-@@ -7,9 +7,11 @@
+@@ -9,10 +9,12 @@
  {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"46775b090642cd8c","at":"+596,2","box":"a","what":"Teacher accounts says what a listed teacher sees, in the owner's words (Q421, Q425)"},
  {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
-+{"key":"4968c931c38a31ac","at":"+698","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
++{"key":"4968c931c38a31ac","at":"+707","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes, C10 (notes/administration-says-what-happened.md)"},
  {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4fda9cbd126f9e36","at":"+345","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
  {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
-+{"key":"75bb785c1e78f934","at":"+93,10","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
++{"key":"75bb785c1e78f934","at":"+93,10","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes, C10 (notes/administration-says-what-happened.md)"},
  {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
- {"key":"9755453a4b73f925","at":"+397,90","box":"a","what":"Administration, Accounts & sign-in: teacher accounts stand above the student list; for the owner's yes (notes/teacher-accounts-first.md)"},
-@@ -17,6 +19,7 @@
+@@ -22,6 +24,7 @@
  {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
- {"key":"dc3bfd1f478f932c","at":"+683,0","box":"a","what":"Administration, Accounts & sign-in: teacher accounts stand above the student list; for the owner's yes (notes/teacher-accounts-first.md)"},
-+{"key":"e2e96f312dacd865","at":"+589,2","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"e2e96f312dacd865","at":"+598,2","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes, C10 (notes/administration-says-what-happened.md)"},
+ {"key":"e583151c015e1513","at":"+404,92","box":"a","what":"Administration, Accounts & sign-in: teacher accounts stand above the student list; the owner's yes, T8 (notes/teacher-accounts-first.md)"},
  {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
- {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
- ]
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-index 2db6c0346..1107c0a75 100644
+index dcaf78a64..2804714c1 100644
 --- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-@@ -1,14 +1,17 @@
+@@ -1,9 +1,11 @@
  [
-+{"key":"0cbf5dd4c5e4e376","at":"+451,4","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
++{"key":"0cbf5dd4c5e4e376","at":"+455,4","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes, C10 (notes/administration-says-what-happened.md)"},
  {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
  {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
  {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
-+{"key":"4879322ba0d8a075","at":"+3","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
++{"key":"4879322ba0d8a075","at":"+3","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes, C10 (notes/administration-says-what-happened.md)"},
  {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
- {"key":"572095bad829d908","at":"+30,2","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; the owner's yes, T9 (notes/administration-reads-left.md)"},
- {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"572095bad829d908","at":"+30,2","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; for the owner's yes, C4 (notes/administration-reads-left.md)"},
+ {"key":"66eb7cfbdce31c3b","at":"+154,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+@@ -12,6 +14,7 @@
  {"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
  {"key":"a57140446ded0c34","at":"+38,13","box":"a","what":"The administrator's answer is seen where they are, approved in batch eight; main does not load the notice here yet, so the join loads it (notes/admin-answer-in-sight.md)"},
-+{"key":"cb61f70a67828275","at":"+8","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
- {"key":"d34563e3b406ac78","at":"+438","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; the owner's yes, T9 (notes/administration-reads-left.md)"},
+ {"key":"bee4c034d6c42ae8","at":"+147,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"cb61f70a67828275","at":"+8","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes, C10 (notes/administration-says-what-happened.md)"},
+ {"key":"d34563e3b406ac78","at":"+442","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; for the owner's yes, C4 (notes/administration-reads-left.md)"},
  {"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json b/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json
-index bd10429d3..20501496c 100644
+index bd10429d3..80e6e662b 100644
 --- a/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json
 +++ b/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"0438e624d3408169","at":"+1,19 (added)","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"}
 +{"key":"0438e624d3408169","at":"+1,19 (added)","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
-+{"key":"635eba18e7a6399b","at":"+20,10","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"}
++{"key":"635eba18e7a6399b","at":"+20,10","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes, C10 (notes/administration-says-what-happened.md)"}
  ]
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index 47c26271e..5e7760b27 100644
+index 7adf1f43a..7a004dfff 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
 @@ -90,6 +90,16 @@ const pill = (background, color) => ({
@@ -90,7 +93,7 @@ index 47c26271e..5e7760b27 100644
  export default function SignInAccess({ signedInEmail, mode = 'teacher', onStudentIdentityChanged = null }) {
    const [access, setAccess] = useState({ students: [], classes: [], teachers: [], bootstrapTeachers: [], authority: {} });
    const [codes, setCodes] = useState([]);
-@@ -576,7 +586,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -585,7 +595,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
  
                  {adminMode && isRootAdmin && <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'end', flex: '1 1 390px' }}>
                    <label style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-muted)', flex: '1 1 250px' }}>CLASS<select value={assignmentDraft.classId} onChange={(event) => setAssignmentDrafts((current) => ({ ...current, [student.studentId]: { classId: event.target.value } }))} style={{ ...inputStyle, display: 'block', width: '100%', marginTop: 3, minHeight: 36, fontSize: 'calc(12 * var(--mm-px))' }}><option value="">No class</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
@@ -100,7 +103,7 @@ index 47c26271e..5e7760b27 100644
                  </div>}
  
                  <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flexWrap: 'wrap' }}>
-@@ -684,7 +695,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -693,7 +704,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
        {adminMode && isRootAdmin && <section style={card}>
          <h3 style={{ margin: '0 0 6px' }}>Administrative audit log</h3>
          <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>Recent privileged account-management actions. Student erasure receipts do not retain deleted instructional data.</p>
@@ -110,7 +113,7 @@ index 47c26271e..5e7760b27 100644
  
        {combineTarget && adminMode && isRootAdmin && (
 diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
-index e5dbe2a47..1b3fbd3ff 100644
+index 25b5e0fe0..197b58117 100644
 --- a/src/components/admin/ClassesAdmin.jsx
 +++ b/src/components/admin/ClassesAdmin.jsx
 @@ -1,11 +1,11 @@
@@ -127,7 +130,7 @@ index e5dbe2a47..1b3fbd3ff 100644
  } from '../../../functions/shared/classModel.mjs';
  import { recordAccessVerdict } from '../../platform/admin/recordAccessVerdict.js';
  import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
-@@ -448,7 +448,10 @@ export default function ClassesAdmin() {
+@@ -452,7 +452,10 @@ export default function ClassesAdmin() {
                      {archived
                        ? <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'restore'), `${entry.name} restored.`)}>Restore</button>
                        : <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'archive'), `${entry.name} archived. Its roster and history are kept.`)}>Archive</button>}
