@@ -1,4 +1,4 @@
-# Lesson classes saved in steps, cut again on next `main` `54ecf00dc` (NOT GATED YET)
+# Lesson classes saved in steps, cut again on next `main` `54ecf00dc` (GATED GREEN, audit nine: TAKE, 2026-12-28)
 
 The six commits of `../stepped-save/`, applied on next `main` `54ecf00dc`. Two files were joined by hand, nothing
 else: `tests/browser/teacherWorkflow/fakeFirestore.js` (next `main` added a held write at the same place; both are
@@ -25,5 +25,10 @@ files both); student home 665,962 then 665,946 (192 files both); teacher home 78
 both). The same files by name on each path; the few bytes are the fingerprints in file names. Nothing joined the
 first load.
 
-NOT RUN on this base yet: the platform suite, the emulator suites, `polish-screens`, the browser journeys.
-Audit nine has not read this cut.
+The rest of the gate, on the end tree: platform 24,947 tests, 24,944 pass, 0 fail, 3 skipped; emulator suites 39 of
+39 exit 0, 2,075 tests, 0 fail; `polish-screens` 28 of 28 (one with the job's own `AUDIT_ORIGIN`); the two class-save
+journeys (`manyClassJourneys`, `colleagueClassJourneys`) pass.
+
+Audit nine read this cut: TAKE. It shows a teacher new words, so it waits for the owner's yes.
+
+NOT RUN: the suites on each patch alone; nothing against any real project.
