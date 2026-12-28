@@ -2,6 +2,16 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 45: main `e621c17f0` (#1024: R2 and the seven)
+
+Contains #870, #1018 to #1023, joined as #1024. Walk: 60 steps, 57 PASS, 3 FAULT (T302 to T304, Live Challenge). Teachers on emulators: 30 steps, the same ten as every earlier round (nothing new, nothing gone); rigor check 3 of 3.
+
+**T302 is the demo school's fault, not the product's.** A student cannot join a Live Challenge there ("Your account's record could not be read just now"); T303 and T304 follow from it. R2 now reads the account record on the server, and that code measures the path with Node's `Buffer`, which a browser page does not have (`functions/lib/oneKnownDistrict.js:72`, bundled into the preview's Live Challenge). A real server has it. With one line added to a throwaway copy of `tests/browser/teacherWorkflow/previewServer/node.js`, T301 to T304 all PASS:
+
+`globalThis.Buffer ??= { byteLength: (text) => new TextEncoder().encode(String(text)).length };`
+
+The mend belongs to the demo school's owner (the preview lane); it does not hold the release. PASS on `7205e19b4` (round 44).
+
 ## Round 10: main `2e9ff54b9`
 
 Adds #929 (a replacement delivery never keeps a device's own verdict; server code, no screen change).
