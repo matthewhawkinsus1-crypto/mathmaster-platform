@@ -4,8 +4,8 @@ Two patches, in this order, on main `37c44e455586319b06a3860d5af0a19aafadc1e7`. 
 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-…` | The server | `49b1e21dbf9b76ecb4896e8c3fb42381510a512a` | `b39fb77b3dc35f68bddd1e374b08cf89c4bbfa26a9d0360134a0ddb03ea9c0aa` |
-| `0002-…` | The screens | `28409bbf72fb1662b227552f271e71d90e2220a4` | `8e6a8043017fac8189156bfda7cdd4de4b9f44b79b6669654ac2ddf86975bad6` |
+| `0001-…` | The server | `374cea84cd81821335eef4378a84b5d05810b225` | `e7436165a55c75a70bea7bceaf85d29fce3ddb8f0e9e632db5e8c4cbba33653b` |
+| `0002-…` | The screens | `01702e694a8e253f5b2c932a8f4e2ee0c39e7016` | `697dad0c589a02de3a1b0a640223d3a4fad2d2906dd0fb96a5d520787fe1fe9d` |
 
 Each was applied with `git apply --index` to a clean checkout and gave the tree above.
 
@@ -23,14 +23,15 @@ The build stamp was held fixed, so the same code always measures the same.
 
 ## Checks
 
-On tree `28409bbf7`:
+On tree `01702e694`:
 
 - Switch ledger: every hunk has a box, after each patch. Lint: no errors.
-- `test:student-first-sign-in:emulator` (new): 19 pass, 0 fail. Before the patches: 3 pass, 16 fail.
-- `test:student-first-sign-in-browser:emulator` (new, a phone and a computer): passed before the last edit to `AuthProvider.jsx`; being run again.
-- `test:roster-link-deleted-student:emulator` and `test:student-deletion:emulator`: green.
-- `test:callable-isolation:emulator`: stopped at fifteen minutes on a machine busy with the full suite; being run again alone.
-- Full platform suite: running.
+- `test:student-first-sign-in:emulator` (new): green. Before the patches: 3 pass, 16 fail.
+- Being run on this tree: the full platform suite, the new browser journey, and the student deletion, roster link, callable boundaries and callable isolation jobs.
+
+## Second cut
+
+The first cut (trees `49b1e21db` and `28409bbf7`) is replaced. The full suite and the callable isolation job found two things in it, both mended here: how the two new records say whose district they are, and an unlink for a student with no Google account, which again changes nothing.
 
 ## Tests changed
 
@@ -45,3 +46,4 @@ Each pinned what a first sign-in did before. No test was skipped or loosened.
 | `studentAuditTargets`, `signInUnderClaimRequired` | The administrator's log has four new kinds of line |
 | `districtWrappedAccounts` | An unlink asked for by someone with no known district is refused before it changes anything, as a PIN reset is; two cases added, and that nothing is written |
 | `ciFirestoreSplit` | The new emulator suite is on its list |
+| `districtStampStoredUnmerged` | Two new log lines are on its list, and the first PIN is off it: it now hands in the stored record |

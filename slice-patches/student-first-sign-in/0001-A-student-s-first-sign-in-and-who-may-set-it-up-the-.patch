@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 28 Dec 2026 22:24:28 +0000
+Date: Mon, 28 Dec 2026 23:06:54 +0000
 Subject: [PATCH] A student's first sign-in and who may set it up: the server
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
@@ -10,13 +10,14 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../functions/classroomFunctions.js.json      |   9 +
  .../switch-ledger/functions/lib/auth.js.json  |  13 +-
  .../notes/student-first-sign-in.md            |  13 +
- functions/accountsFunctions.js                | 183 ++++++++---
+ functions/accountsFunctions.js                | 184 +++++++++---
  functions/classroomFunctions.js               |  48 ++-
  functions/lib/auth.js                         |  44 ++-
  package.json                                  |   1 +
  .../studentFirstSignIn/firebase.json          |  14 +
  .../studentFirstSignIn.test.mjs               | 283 ++++++++++++++++++
  tests/platform/ciFirestoreSplit.test.mjs      |   2 +
+ .../districtStampStoredUnmerged.test.mjs      |   4 +-
  .../platform/districtWrappedAccounts.test.mjs |  12 +-
  .../signInUnderClaimRequired.test.mjs         |   4 +-
  tests/platform/studentAuditTargets.test.mjs   |   2 +-
@@ -26,7 +27,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../studentIdentityServerContract.test.mjs    |   4 +-
  tests/platform/studentSignInDistrict.test.mjs |  20 +-
  .../studentSignInIdNotOnRoster.test.mjs       |  20 +-
- 21 files changed, 645 insertions(+), 58 deletions(-)
+ 22 files changed, 648 insertions(+), 60 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-first-sign-in.md
  create mode 100644 tests/integration/studentFirstSignIn/firebase.json
  create mode 100644 tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
@@ -50,7 +51,7 @@ index be99d48497f4aa2373af0ae616151bdeafa27fb2..70c3f71187eeb4f16188e64bda5de866
        # Firestore: the lease is taken before the queue is read and outlasts a
        # run, and an entry changed since it was read is neither released again
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..6a06389b06ccba406a329ee38cab22d43f5b54a4 100644
+index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..c91d3323885882a4f30c1e42769944c6e380e0be 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 @@ -23,12 +23,15 @@
@@ -69,14 +70,15 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..6a06389b06ccba406a329ee38cab22d4
  {"key":"398c0d72780156ee","at":"+2628,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
  {"key":"3a56555437e90062","at":"+2044,12","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
-@@ -42,11 +45,15 @@
- {"key":"452ea587178486b3","at":"+857,6","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
- {"key":"463a054f5423661d","at":"+133","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
- {"key":"48120cedc979f134","at":"+2655,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
-+{"key":"49f86f73fc12cec6","at":"+844,11","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"4a1599208a521eab","at":"+605,32","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
- {"key":"4bc749c79039a2bb","at":"+2762,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
- {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
+@@ -36,6 +39,7 @@
+ {"key":"405bc100bc934441","at":"+804,2","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"423f6270e871b48e","at":"+840,13","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"42a64b6f58b653b2","at":"+1224","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"43605141ea0446bb","at":"+433","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
+ {"key":"43cc6cd841b5c978","at":"+11","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+@@ -47,6 +51,8 @@
  {"key":"5093123949e3b7b9","at":"+2324,0","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
  {"key":"58f92e64f2770c50","at":"+467","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): studentSignIn's early decision from the class's district; only with requestDistrictFromAccount on"},
  {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
@@ -85,7 +87,7 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..6a06389b06ccba406a329ee38cab22d4
  {"key":"62be7e8899e32496","at":"+2059,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
  {"key":"62cf4250438cd709","at":"+1137,3","box":"a","what":"giving a student another teacher moves their records too, and the job says who (tests/integration/accessMoves.test.mjs)"},
  {"key":"654fc161eba9bcba","at":"+815","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
-@@ -59,6 +66,7 @@
+@@ -59,6 +65,7 @@
  {"key":"72f9336a5b78f9ee","at":"+259","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
  {"key":"74ecddc6a2806d0a","at":"+276,4","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): readStudentRosterPresence's comment says the roster read also takes the teacher the row names; the switch is asked before the mask is chosen, as before"},
  {"key":"754bcccf15629f35","at":"+2779,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
@@ -93,7 +95,7 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..6a06389b06ccba406a329ee38cab22d4
  {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
  {"key":"79c2d13be972fe26","at":"+1336,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
  {"key":"7c8e03509b7cd266","at":"+2285,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
-@@ -68,14 +76,20 @@
+@@ -68,14 +75,21 @@
  {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
  {"key":"9107c73c78b3fe4a","at":"+2318,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"912ce951a79fec4d","at":"+128","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
@@ -106,6 +108,7 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..6a06389b06ccba406a329ee38cab22d4
  {"key":"9d2f5016d8d8d1cb","at":"+3975","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
 +{"key":"9d8363a2599c97d6","at":"+798,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"9d9e45f390aca2ce","at":"+993,3","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"9e637fd15bf68622","at":"+605,31","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"9edc2523532fce9d","at":"+251","box":"a","what":"a recommendation the new teacher made since the move stays (tests/integration/accessMoves.test.mjs)"},
  {"key":"a100cf02387e4a71","at":"+1191,2","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
  {"key":"a2e51dca3e188d2a","at":"+2991,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
@@ -210,7 +213,7 @@ index 0000000000000000000000000000000000000000..68d6b8f91efd3124626406295a10aa1d
 +
 +Held by `npm run test:student-first-sign-in:emulator` and, in a real browser, `npm run test:student-first-sign-in-browser:emulator`.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939bd8fb82f4 100644
+index 2b55449beac97aae18e3155072ad6c5b3b3e875a..e26dbdef638ce0c65cf1d120b4424b674ae0c246 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
 @@ -535,7 +535,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
@@ -240,7 +243,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
      joinMembership = await resolveJoinCodeMembership(db, joinCode);
      classPeriod = joinMembership.classPeriod || null;
      // If an administrator/teacher already placed this ID on a roster, first-
-@@ -587,22 +598,53 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -587,22 +598,52 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
      const rosterSnapshot = await db.collection("grades").select("classPeriod", "classId").get();
      const existingRoster = rosterSnapshot.docs.find((entry) => entry.id.trim().toUpperCase() === key);
      if (!existingRoster) {
@@ -265,7 +268,6 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
 +    // One transaction, as linkGoogleAccount's.
 +    const rosterRef = db.collection("grades").doc(existingRoster.id);
 +    const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
-+    const auditStamp = await districtStampFor();
 +    const refused = await db.runTransaction(async (transaction) => {
 +      const credentialNow = await transaction.get(credentialRef);
 +      const [rosterNow] = await transaction.getAll(rosterRef, { fieldMask: ["googleEmail", "linkedEmail"] });
@@ -284,8 +286,8 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
 +        resetRequired: false,
 +        updatedAt: FieldValue.serverTimestamp(),
 +        createdAt: stored?.createdAt || FieldValue.serverTimestamp(),
-+      }));
-+      transaction.set(auditRef, auditStamp(auditRef, {
++      }, { stored: credentialNow }));
++      transaction.set(auditRef, stamp(auditRef, {
 +        actorUid: null,
 +        actorEmail: null,
 +        action: "student_pin_set",
@@ -302,7 +304,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
    } else if (!authLib.verifyPasscode(passcode, credential)) {
      const result = await authLib.recordFailedAttempt(db, throttleKey);
      if (result.locked) {
-@@ -690,7 +732,63 @@ async function requireStudentsTeacherForAccount(db, request, studentId) {
+@@ -690,7 +731,63 @@ async function requireStudentsTeacherForAccount(db, request, studentId) {
    throw refuse();
  }
  
@@ -367,7 +369,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
  exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode", async (request) => {
    await requireTeacher(request);
    const db = getFirestore();
-@@ -701,7 +799,8 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
+@@ -701,7 +798,8 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
    } catch (error) {
      throw translateAuthError(error);
    }
@@ -377,7 +379,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
    const stamp = await districtStampFor(request.auth);
  
    await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).set(
-@@ -716,11 +815,16 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
+@@ -716,11 +814,16 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
    );
    // Clearing the lockout matters: a reset is usually the fix for a student who
    // just locked themselves out, and they should be able to retry immediately.
@@ -397,7 +399,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
  exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount", async (request) => {
    await requireTeacher(request);
    const db = getFirestore();
-@@ -732,29 +836,30 @@ exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount",
+@@ -732,29 +835,32 @@ exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount",
      throw translateAuthError(error);
    }
    await requireStudentsTeacherForAccount(db, request, studentId);
@@ -431,10 +433,12 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
 +  // An unlink that stopped part-way left the row's address with no link: the button is still there, and finishes it.
 +  const rowEmail = String(rosterRow.data()?.linkedEmail || "").trim().toLowerCase();
 +  const googleLinks = !rowEmail || links.some((link) => link.email === rowEmail) ? links : [...links, { uid: null, email: rowEmail }];
-+  const sessions = await endStudentSessions({ studentId, googleLinks, clearClaims: true });
-+  await writeAdminAudit(db, { uid: request.auth.uid, email: callerEmail(request) }, "student_google_unlinked", studentId, {
-+    googleEmails: googleLinks.map((link) => link.email), sessionsEnded: sessions.ended, sessionsNotEnded: sessions.failed,
-+  });
++  const sessions = googleLinks.length ? await endStudentSessions({ studentId, googleLinks, clearClaims: true }) : { ended: 0, failed: 0 };
++  if (googleLinks.length) {
++    await writeAdminAudit(db, { uid: request.auth.uid, email: callerEmail(request) }, "student_google_unlinked", studentId, {
++      googleEmails: googleLinks.map((link) => link.email), sessionsEnded: sessions.ended, sessionsNotEnded: sessions.failed,
++    });
++  }
 +  if (sessions.failed) {
 +    throw new HttpsError("unavailable", "The Google account was unlinked, but it may still be signed in somewhere. Press Unlink Google again.");
    }
@@ -445,7 +449,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
  }));
  
  /** Teacher action: rotate the join code for one real class. */
-@@ -887,9 +992,12 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+@@ -887,9 +993,12 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
      canonicalByKey[aliasDoc.id] = aliasDoc.data()?.studentId || aliasDoc.id;
    });
    const emailByStudent = {};
@@ -459,7 +463,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..da356fed7889f36dd28a0ca28569939b
    });
    const credentialByStudent = {};
    credentials.docs.forEach((credentialDoc) => {
-@@ -905,9 +1013,14 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+@@ -905,9 +1014,14 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
    const students = roster.docs
      .filter((rosterDoc) => rosterDoc.id !== "test_connection")
      .filter((rosterDoc) => isRootAdmin || String(rosterDoc.data()?.assignedTeacherEmail || "").trim().toLowerCase() === caller)
@@ -1010,18 +1014,40 @@ index e666a9bf1d1ebbd4f1231b7f46d409380f31086e..cd8e2e170ddfb741159f4581df3711de
    // Create from my lesson (switched off) and the Storage rules, added with the lesson-import slice.
    ['test:lesson-import:emulator', 10],
    ['test:storage-rules:emulator', 10],
+diff --git a/tests/platform/districtStampStoredUnmerged.test.mjs b/tests/platform/districtStampStoredUnmerged.test.mjs
+index 59e00638da6906f1f76e6405305a95c966237e93..5eb8148a9e2f25b2dd31730233ee12ec1be07ca8 100644
+--- a/tests/platform/districtStampStoredUnmerged.test.mjs
++++ b/tests/platform/districtStampStoredUnmerged.test.mjs
+@@ -43,8 +43,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
+  */
+ const NOT_HELD_UNMERGED = Object.freeze({
+   "functions/accountsFunctions.js :: archiveDoc.ref": [{ count: 1, kind: 'none', who: 'bulk', why: "read outside the transaction that writes" }],
+-  "functions/accountsFunctions.js :: auditRef": [{ count: 5, kind: 'new' }],
+-  "functions/accountsFunctions.js :: credentialRef": [{ count: 1, kind: 'none', who: 'named', why: "read outside the transaction that writes" }],
++  "functions/accountsFunctions.js :: auditRef": [{ count: 6, kind: 'new' }],
+   "functions/accountsFunctions.js :: db.collection(authLib.JOIN_CODE_COLLECTION).doc(code)": [{ count: 1, kind: 'new' }],
+   "functions/accountsFunctions.js :: mergeRef": [{ count: 1, kind: 'new' }],
+   "functions/accountsFunctions.js :: mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index))": [{ count: 1, kind: 'new' }],
+@@ -57,6 +56,7 @@ const NOT_HELD_UNMERGED = Object.freeze({
+   "functions/authoringFunctions.js :: historyRef": [{ count: 1, kind: 'new' }],
+   "functions/authoringFunctions.js :: issueRef": [{ count: 2, kind: 'new' }],
+   "functions/authoringFunctions.js :: releaseRef": [{ count: 1, kind: 'new' }],
++  "functions/classroomFunctions.js :: auditRef": [{ count: 1, kind: 'new' }],
+   "functions/classroomFunctions.js :: db.doc(`oauthStates/${state}`)": [{ count: 1, kind: 'new' }],
+   "functions/gradingFunctions.js :: auditRef": [{ count: 3, kind: 'new' }],
+   "functions/gradingFunctions.js :: await studentOverrideEventRef(db, studentId, plan.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],
 diff --git a/tests/platform/districtWrappedAccounts.test.mjs b/tests/platform/districtWrappedAccounts.test.mjs
-index 9876af9996e50b3748b1e8205284679bab3f4917..077614437d2712565f036b7555deb95afaa996fd 100644
+index 9876af9996e50b3748b1e8205284679bab3f4917..fe0776ee733ebbc563d24f6c3c16ad5720ea5833 100644
 --- a/tests/platform/districtWrappedAccounts.test.mjs
 +++ b/tests/platform/districtWrappedAccounts.test.mjs
 @@ -397,6 +397,10 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
      'resolveSignedInRole, the teacher': ['sign-in accounts', 'requests'],
      // The sign-in list, the class codes and the administrators' log ask by the caller's district as listClasses does
      // (Q40): the class here names none, so it is listed, and logged; and a caller whose label is unknown is refused.
-+    // An unlink ends the student's sessions and is written in the administrators' log: a caller whose label is unknown
++    // An unlink changes sign-in accounts and the administrators' log: a caller whose label is unknown
 +    // is refused before any of it, as at a PIN reset.
-+    'unlinkStudentAccount the student, teacher, unknown district': ['answer', 'database', 'sign-in accounts', 'touches'],
-+    'unlinkStudentAccount the student, root administrator, unknown district': ['answer', 'database', 'sign-in accounts', 'touches'],
++    'unlinkStudentAccount the student, teacher, unknown district': ['answer', 'database', 'touches'],
++    'unlinkStudentAccount the student, root administrator, unknown district': ['answer', 'database', 'touches'],
      'listSignInAccess access, teacher': ['log', 'requests'],
      'listSignInAccess access, teacher, this district': ['log', 'requests'],
      'listSignInAccess access, teacher, unknown district': ['answer', 'touches'],
