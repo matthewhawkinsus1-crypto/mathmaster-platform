@@ -20,14 +20,14 @@ export const PEOPLE = {
 };
 for (const [key, t] of Object.entries(PEOPLE)) {
   await getAuth().createUser({ uid: `walk-teacher-${key}`, email: t.email, password: 'walk-only-password', emailVerified: true, displayName: t.name }).catch(() => {});
-  await db.doc(`teacherDirectory/${t.email}`).set({ email: t.email, active: true, accessLevel: 'teacher' });
-  await db.doc(`classes/${t.classId}`).set({ classId: t.classId, name: t.className, period: t.period, course: t.course, courseId: t.course, teacherOfRecord: t.email, teacherEmail: t.email, active: true, status: 'active' });
+  await db.doc(`teacherDirectory/${t.email}`).set({ email: t.email, active: true, accessLevel: 'teacher', district: 'tx-desoto' });
+  await db.doc(`classes/${t.classId}`).set({ classId: t.classId, name: t.className, period: t.period, course: t.course, courseId: t.course, teacherOfRecord: t.email, teacherEmail: t.email, active: true, status: 'active', district: 'tx-desoto' });
   for (const [id, firstName, lastName] of t.students) {
-    await db.doc(`grades/${id}`).set({ studentId: id, firstName, lastName, displayName: `${firstName} ${lastName}`, classId: t.classId, classIds: [t.classId], classPeriod: t.period, assignedTeacherEmail: t.email, status: 'active' });
+    await db.doc(`grades/${id}`).set({ studentId: id, firstName, lastName, displayName: `${firstName} ${lastName}`, classId: t.classId, classIds: [t.classId], classPeriod: t.period, assignedTeacherEmail: t.email, status: 'active', district: 'tx-desoto' });
   }
   await db.doc(`assignments/walk-${key}`).set({
     title: t.lesson, assignmentTitle: t.lesson, classIds: [t.classId], assignedClassIds: [t.classId], assignedClassPeriods: [t.period], ownerEmail: t.email, createdBy: t.email,
-    course: t.course, status: 'published', createdAt: Timestamp.fromMillis(now - DAY), releaseAt: Timestamp.fromMillis(now - DAY), dueAt: Timestamp.fromMillis(now + DAY), lateDueAt: Timestamp.fromMillis(now + 3 * DAY), sections: [],
+    course: t.course, status: 'published', district: 'tx-desoto', createdAt: Timestamp.fromMillis(now - DAY), releaseAt: Timestamp.fromMillis(now - DAY), dueAt: Timestamp.fromMillis(now + DAY), lateDueAt: Timestamp.fromMillis(now + 3 * DAY), sections: [],
   });
 }
 console.log('seeded');

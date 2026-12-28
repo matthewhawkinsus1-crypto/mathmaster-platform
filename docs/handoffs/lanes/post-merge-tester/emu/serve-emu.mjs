@@ -18,7 +18,7 @@ const server = await createServer(mergeConfig(base, {
   cacheDir: path.join(root, 'node_modules/.vite-walk-emu'),
   plugins: [swapModules('walk-emulator', [[path.join(root, 'src/firebase.js'), stand], [path.join(root, 'src/firebaseApp.js'), stand]])],
   server: { host: '127.0.0.1', port: Number(port), strictPort: true, fs: { allow: [root, here] } },
-  resolve: { alias: ['app', 'auth', 'firestore', 'functions'].map((name) => ({ find: new RegExp(`^firebase/${name}$`), replacement: path.join(root, `node_modules/firebase/${name}/dist/esm/index.esm.js`) })) },
+  resolve: { alias: [{ find: '@walk-carry', replacement: path.join(root, 'src/platform/district/browserCarriesDistrict.js') }, ...['app', 'auth', 'firestore', 'functions'].map((name) => ({ find: new RegExp(`^firebase/${name}$`), replacement: path.join(root, `node_modules/firebase/${name}/dist/esm/index.esm.js`) }))] },
 }));
 await server.listen();
 console.log(`emulator app on http://127.0.0.1:${port}`);

@@ -2,6 +2,18 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 47: main `37c44e455` (#1027: R4)
+
+Contains #1027 (R4): the role-wide lists ask by district. Previous round: `87c8d9fbd` (its CI has since passed). For this round the two-teacher stand-in puts the district on the browser's requests as `src/firebase.js` does, and its made-up records carry the district.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; each teacher still sees their own students; rigor check 3 of 3. **No regression found.**
+
+**Main's CI is red on this commit**, and none of it is shown to be a fault a user would meet:
+
+- The app in a browser with the real rules: "the district's rules: student: nothing refused" (one commit answered `already-exists`). The same journey passed three of three times here.
+- Work View matrix: `balance-algebra` on two desktop sizes, the intermittent one of round 46.
+- Tool tests, audits, builds and lint: cancelled, no failed test named in its log.
+
 ## Loading walk, second tree: chain's end `2e15628c9e26` (R4 to R7), rules' switch on
 
 Same ten ways, the switch set by `set-district-rules-flag.mjs` and a district record written first (`load/seed-chain-end.mjs`). **Same results as on R3 below, row by row**, Fault A included. No rules refusal seen on screen or in the console. Every record made carries the district (`districts` and `platformFlags` are not stamped collections). Readiness READY at the end, lines 6, 12, 19 and 22 all READY.
