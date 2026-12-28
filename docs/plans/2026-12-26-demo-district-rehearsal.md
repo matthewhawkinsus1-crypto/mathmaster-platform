@@ -104,7 +104,7 @@ A demo teacher can neither read nor save district one's bell schedule, marking p
 | 12 | `mark-district-ended --project <p> --district mathmaster-demo --ended-at <today>`, then with `--execute --confirm-project <p> --plan <n> --operator "<you>" --out <private>/ended --i-understand-this-writes` | Marked ended | 0.7 + 0.7 s |
 | 13 | `export-district-data --district mathmaster-demo --execute --project <p> --out <private>/export --operator "<you>"` | 93 records, complete | 1.3 s |
 | 14 | `verify-district-export <private>/export` | Whole | 0.3 s |
-| 15 | `purge-district-data --district mathmaster-demo --export <private>/export --project <p>`, then with `--execute --i-understand-this-deletes --operator "<you>" --out <private>/purged` | "Deleted 93 records" | 0.7 + 1.7 s |
+| 15 | `purge-district-data --district mathmaster-demo --export <private>/export --project <p>`, then with `--execute --i-understand-this-deletes --operator "<you>" --out <private>/purged` | "Deleted 93 records". If it says NOT COMPLETE, it lists the records left in `<private>/purged/not-deleted-changed-since-export.txt`. **Delete by hand any `authThrottle/` line in it**: the next export may no longer know whose it was. Then export and purge again | 0.7 + 1.7 s |
 | 16 | `purge-district-accounts` with the same `--district`, `--export` and `--project`; then `--execute --bucket <bucket> --i-understand-this-deletes --delete-sign-in-accounts-and-files --operator "<you>" --out <private>/accounts`; then the same with `--plan <n>` | "Deleted 3 student and 3 teacher sign-in accounts and 0 stored files" | 0.9 + 0.8 + 0.8 s |
 | 17 | **An hour later:** steps 13, 14 and 15 again, into new folders | "Deleted 1 records" | 3 s |
 
@@ -301,7 +301,9 @@ Patch 1 is withdrawn: the rules lane's text replaces it, and is merged here so t
 - **Anything else without a district still stops the export:** another kind of count, a count with any other field, or any other collection.
 - **A test fails when the server gains a new kind** that is not on the list.
 - **Rehearsed again: 13 of 13,** with an ID mistyped at step 4 and another by group one in step 12. Both counts were still there at the end, unchanged, after every emptying.
-- 16 planted faults each turned a test red. 827 related tests and the export's own emulator test (6 of 6) pass. The whole platform suite passes with this patch alone on the after-release set `54ecf00dc`: 24,933 tests. The browser journey was not run again: only the operator's scripts changed.
+- 16 planted faults each turned a test red. 827 related tests and the export's own emulator test (6 of 6) pass. The whole platform suite passes with this patch alone on the after-release set `54ecf00dc`: 24,933 tests. After that run one sentence changed, with its test; the 84 tests of the export and purge pass again. The browser journey was not run again: only the operator's scripts changed.
+
+- **Audit eight accepted the mend with one change, made since:** the sentence in the export's manifest now says that such a count is taken (`d5f03fc538`). It also noted that an old roster entry with an ID in small letters and no sign-in alias would not be matched; the demo has none, as its IDs are numbers.
 
 ## Checks on this branch
 

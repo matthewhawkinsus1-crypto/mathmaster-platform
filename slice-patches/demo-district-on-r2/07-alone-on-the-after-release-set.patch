@@ -27,7 +27,7 @@ index ba90faea8..cf72d1efc 100644
  
  /** READS ONLY: every planned collection, counted. */
 diff --git a/scripts/lib/districtExport.mjs b/scripts/lib/districtExport.mjs
-index ae578f602..2d9a50e3c 100644
+index ae578f602..9e3fb7730 100644
 --- a/scripts/lib/districtExport.mjs
 +++ b/scripts/lib/districtExport.mjs
 @@ -22,7 +22,8 @@
@@ -64,6 +64,15 @@ index ae578f602..2d9a50e3c 100644
    [SKIP_REASONS.PARENT_MISSING_UNSTAMPED]: 'The record sits under a document that no longer exists, and does not itself say which district it belongs to.',
    [SKIP_REASONS.OTHER_DISTRICT]: 'The record says it belongs to another district.',
  });
+@@ -258,7 +262,7 @@ export const planDistrictExport = ({ district, assumeSingleDistrict = false, inv
+     ownership: assumeSingleDistrict ? OWNERSHIP_MODES.ASSUMED_SINGLE_DISTRICT : OWNERSHIP_MODES.STAMPED,
+     ownershipNote: assumeSingleDistrict
+       ? 'Every record of a district\'s collection is taken to belong to this district, whether or not it says so. Right only while the platform has one district.'
+-      : `Only records whose "${DISTRICT_FIELD}" field names this district are taken. A record with no "${DISTRICT_FIELD}" field is counted and left out.`,
++      : `Only records whose "${DISTRICT_FIELD}" field names this district are taken. A record with no "${DISTRICT_FIELD}" field is counted and left out, but for a count of wrong sign-in guesses that names one of this district's own people: that is taken with them.`,
+     read,
+     skipped,
+     collectionsToRead: read.length,
 @@ -291,6 +295,7 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
      tally.set(key, (tally.get(key) ?? 0) + count);
    };
@@ -160,10 +169,10 @@ index 000000000..310562405
 +};
 diff --git a/tests/platform/recordsWithoutDistrict.test.mjs b/tests/platform/recordsWithoutDistrict.test.mjs
 new file mode 100644
-index 000000000..6ad3772d8
+index 000000000..c3218ebec
 --- /dev/null
 +++ b/tests/platform/recordsWithoutDistrict.test.mjs
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,155 @@
 +// THE RECORDS THAT CARRY NO DISTRICT BY DESIGN (scripts/lib/recordsWithoutDistrict.mjs).
 +//
 +//   - one list, read by the counting tools and by the export;
@@ -290,6 +299,7 @@ index 000000000..6ad3772d8
 +  const db = world({ 'authThrottle/student_900000001': COUNTER, 'authThrottle/googleLink_uid-ours': COUNTER, 'authThrottle/student_ZZ999': COUNTER });
 +  const { outDir, manifest, counters } = await exported(db);
 +  assert.deepEqual([manifest.complete, counters], [true, 2]);
++  assert.match(manifest.ownershipNote, /left out, but for a count of wrong sign-in guesses that names one of this district's own people: that is taken with them\.$/, 'and the manifest handed back says so');
 +  assert.equal((await purge(db, outDir)).certificate.complete, true);
 +  assert.deepEqual([...db.documents.keys()].filter((entry) => entry.startsWith('authThrottle/')), ['authThrottle/student_ZZ999']);
 +});

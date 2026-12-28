@@ -124,6 +124,7 @@ test('a counter that names one of the district\'s people is theirs: exported, an
   const db = world({ 'authThrottle/student_900000001': COUNTER, 'authThrottle/googleLink_uid-ours': COUNTER, 'authThrottle/student_ZZ999': COUNTER });
   const { outDir, manifest, counters } = await exported(db);
   assert.deepEqual([manifest.complete, counters], [true, 2]);
+  assert.match(manifest.ownershipNote, /left out, but for a count of wrong sign-in guesses that names one of this district's own people: that is taken with them\.$/, 'and the manifest handed back says so');
   assert.equal((await purge(db, outDir)).certificate.complete, true);
   assert.deepEqual([...db.documents.keys()].filter((entry) => entry.startsWith('authThrottle/')), ['authThrottle/student_ZZ999']);
 });

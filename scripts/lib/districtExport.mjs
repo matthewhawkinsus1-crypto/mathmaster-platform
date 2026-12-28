@@ -262,7 +262,7 @@ export const planDistrictExport = ({ district, assumeSingleDistrict = false, inv
     ownership: assumeSingleDistrict ? OWNERSHIP_MODES.ASSUMED_SINGLE_DISTRICT : OWNERSHIP_MODES.STAMPED,
     ownershipNote: assumeSingleDistrict
       ? 'Every record of a district\'s collection is taken to belong to this district, whether or not it says so. Right only while the platform has one district.'
-      : `Only records whose "${DISTRICT_FIELD}" field names this district are taken. A record with no "${DISTRICT_FIELD}" field is counted and left out.`,
+      : `Only records whose "${DISTRICT_FIELD}" field names this district are taken. A record with no "${DISTRICT_FIELD}" field is counted and left out, but for a count of wrong sign-in guesses that names one of this district's own people: that is taken with them.`,
     read,
     skipped,
     collectionsToRead: read.length,
