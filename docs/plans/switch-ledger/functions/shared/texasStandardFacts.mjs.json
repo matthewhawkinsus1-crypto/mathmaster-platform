@@ -1,3 +1,5 @@
 [
+{"key":"35bd85159d5b2c18","at":"+569","box":"c","what":"STAAR wording: two notes on TEXAS_STANDARDS_FRAMEWORK no longer name STAAR; no screen reads them and no number changes (tests/platform/siteClaimsStandards.test.mjs pins the counts)"},
+{"key":"3968b4c875f73df1","at":"+566","box":"c","what":"STAAR wording: two notes on TEXAS_STANDARDS_FRAMEWORK no longer name STAAR; no screen reads them and no number changes (tests/platform/siteClaimsStandards.test.mjs pins the counts)"},
 {"key":"a00b60baec16b3a1","at":"+1,570 (added)","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
 ]
