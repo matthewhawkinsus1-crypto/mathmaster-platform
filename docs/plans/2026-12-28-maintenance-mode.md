@@ -1,6 +1,6 @@
 # Closing MathMaster for maintenance
 
-**Date:** Monday 28 December 2026. **For:** the owner. **By:** the maintenance-mode lane, for the integrator. **Status:** a design, second version, after audit ten's review (`docs/handoffs/lanes/audit-ten.md` on `claude/lane-audit-ten`, `ac652834c`). Nothing here is built, merged or released, and nothing on this page asks for a release.
+**Date:** Monday 28 December 2026. **For:** the owner. **By:** the maintenance-mode lane, for the integrator. **Status:** a design, third version. You said yes to all nine questions on 28 December (Q661 to Q669). The hold is being built on this lane's own branch, switched off. Nothing here is merged or released, and nothing on this page asks for a release. The second version followed audit ten's review (`docs/handoffs/lanes/audit-ten.md` on `claude/lane-audit-ten`, `ac652834c`); the third adds two parts to section 6: what a restore does to the flag, and how each tool goes on after stopping.
 
 **What the code does was read at `main` `87c8d9fbd`.** File and line numbers are from there. The release pages were read at `d22791500` of `claude/preview-new-student-view` (folder `slice-patches/`), and the district plans at `d16c5721d` of `claude/district-platform-phase2`. "Tried" means tried on this lane's own computer with made-up records. Nothing was tried on the live site. Section 9 lists what was not checked.
 
@@ -243,6 +243,39 @@ So about 20 minutes, not a moment. The log cannot shorten it, because it shows w
 - **A purge must never delete the flag's record.**
 - Stopping in time still leaves the work half done. That is why question 3 asks whether these closings should stay closed until you say so. If yes, the flag says which kind it is, and that kind has a longer limit in the check: 12 hours, not none.
 
+### What a restore does to the flag
+
+**What is known** (`docs/handoffs/lanes/review-restore-deletion.md` on the district branch, about line 200; not rehearsed on a real project): an import into the live database writes back every record in the export with the same name, and removes nothing. Google's "restore" and "clone" commands write to a new database that the app does not read, so they do not touch the flag at all.
+
+| When the export was made | What an import does to the flag |
+|---|---|
+| While there was no flag record | Nothing. Today's closing stays |
+| While a flag record existed, from an older closing | **Today's closing is replaced by the old one, whose time is over: MathMaster opens in the middle of the restore** |
+
+Four things together prevent that:
+
+1. **Reopening deletes the record,** so an ordinary export has none. The tool also removes one left behind by a closing that ended by the clock.
+2. **Every closing carries the time it was set.** A server program or a tab that knows a closing does not accept an older one in its place while that closing lasts. A deleted record, or `closed` set to false, still opens at once.
+3. **A guard command runs beside the import.** It watches the record and writes today's closing back within seconds if anything replaces it. A server program that starts in those seconds is why point 2 is not enough alone.
+4. **After the import** the tool shows the flag again, and "proved on" is repeated before the next step.
+
+An import is not stopped by our tools and has no half-way point of ours. If it fails, the same import is run again: it writes the same records. MathMaster stays closed until then, at most 12 hours from closing.
+
+### How each purge and label tool goes on after stopping
+
+All of them write in small steps. With `--during-closing`, each asks before every step: is MathMaster closed for data work, and are at least 15 minutes left? If not, it stops before that step, says so, and exits with an error. Without that word they work as they do today and read nothing more.
+
+| Tool | One step | What it leaves | How it goes on |
+|---|---|---|---|
+| Student purge (`scripts/lib/studentPurge.mjs`) | One student | A journal naming every finished student | The same command with `--resume`. Only unfinished students are sent |
+| District purge (`scripts/lib/districtPurge.mjs:353`) | Up to 250 records | A journal, and the export it works from | `--resume` with the same export. It checks the database again: gone is fine, anything new or changed stops it |
+| Sign-in account purge (`scripts/lib/districtAccountPurge.mjs:445`) | One account or file | A journal of the reviewed list | `--resume`. An account already gone is passed over |
+| Labelling records, both ways (`scripts/lib/districtBackfill.mjs`, `districtBackfillAnchors.mjs`) | One batch (25 or 200 records) | A journal with the last record done, and a list of what was stamped | `--resume` goes on from there. A stamped record is never stamped twice |
+| Labelling sign-ins (`scripts/lib/districtClaimsBackfill.mjs`) | One page (100 accounts) | A journal with the page | `--resume`. An account already labelled is counted and left |
+| Undoing a labelling (`scripts/lib/districtBackfillUndo.mjs`) | One batch | **No journal and no report when it stops** | The same command again with a **new** `--out`. Records already undone no longer carry the label and are left alone. When stopped by the closing it now writes a report that says it is not complete |
+
+**So stopping is safe for the tools.** It is not a finished state for the school: some students are gone and others are not, or some records are labelled and others are not. That is why these closings stay closed until you say so.
+
 ---
 
 ## 7. How it fits the district work
@@ -279,6 +312,8 @@ So about 20 minutes, not a moment. The log cannot shorten it, because it shows w
 13. For step 2 only: the offline device from section 4 keeps its save; the full rules tests pass on the copy with its hours over, and refuse everybody but the administrator inside them; the 850-step test passes with its figure unchanged; and the six-class lesson can still be edited with every switch on.
 
 ### Questions only the owner can answer (yes or no)
+
+**Answered on 28 December: yes to all nine** (Q661 to Q669, in this order). They are kept here as they were asked.
 
 1. **May the first load grow by about 68 bytes on sign-in, 93 on student home and 90 on teacher home?** I recommend yes. With no, people get only the server's sentence when something is refused.
 2. **For a release: should MathMaster always reopen by itself at the stated time, at most 4 hours after closing, even if the work is not finished?** I recommend yes. The person doing the work can make it longer before then.
