@@ -48,6 +48,8 @@ Branch `claude/lane-district-r3-r4-join`, on `3e95be0f4`. This replaces the R4 v
 - **My two earlier points are done.** The browser journey passes with R2 underneath, 64 checks, and now runs in CI. The release steps ask for the count on the day, after the release, and the next day.
 - **The sweep test has one gap, to mend when convenient.** A list that starts using the shared helper is caught, and so is a brand-new list. An existing list with `where('district', '==', …)` written in by hand is not: both checks stay green. No list does that today. In `r4HidesByName.test.mjs`, count that form as well as `callerDistrictWhere`.
 
+**Both small points are closed, in `ed4c212c7b93`: TAKE.** The sweep test now finds a filter written by hand: five ways of adding one to an existing list each turn it red. Step 2 of the January order names the three kinds of record to count on R3's day, in the words line 3 prints. No product code; the ledger and lint are 0.
+
 **Tabs left open from before each release** keep working. The older browser code, with both switches off, passes the student's lesson journey on R4's rules and server.
 
 **Before R4's release:** both indexes finished building. Without them a student's sign-in read fails, not only a list.
