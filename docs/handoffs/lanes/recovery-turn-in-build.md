@@ -2,6 +2,24 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-28, 01:41 UTC: everything held on main `e621c17f0d0d` and on the fourth set there (`f80367512598`)
+
+The set: `claude/lane-polish-fixes-assignments-library` at `762f0d3f25de`, `slice-patches/fourth-set-on-main-e621c17f/`. "Tests": the platform tests that name a changed file, and the ledger's order test; every run exit 0. Ledger from main in one step 0, but for the gradebook words. No browser job (the lead's order).
+
+| File | sha256 | Tree on main | Tests | Tree on the set | Tests |
+| --- | --- | --- | --- | --- | --- |
+| **O80, CUT AGAIN**, `on-main-e621c17f0/` | `b835aa88756ab55ef7d7ab55fe18ab2d36e8ab9a5a9375397f7a7a77c40ec7d6` | `51194ff7de6d` | with the next: 2,814 | `0b052e35259c` | with the next two: 2,949 |
+| test-only, after it | `0d5a87f3214b`, unchanged | `4a243d1c9cb0` | | `1afaace618ab` | |
+| phone, after both | `287a6581a866`, unchanged | set only | | `66c5fd01c5ec` | |
+| plain Recovery words | `b5184399d9fa`, unchanged | set only | | `548caa406327` | 1,418 |
+| gradebook words | `2e9e88b2423e`, unchanged | set only | | `4724ea17e0ab` (from main in one step the ledger is 1: the set merges first) | 151 |
+| who is working now | `5b36523844b6`, unchanged | `79876579558c` | 243 | `42862fa6a45a` | 243 |
+| **sign-in asks first, CUT AGAIN**, `on-main-e621c17f0/`, after the top-twenty lane's `e592740dbfb2` | `5e4f5cb534e51cc52148aa0faaf75e47df6ccc8110417fb7155bd12e8174e44a` | `ac69fd900bd8` | 372 | `756ff3a35e58` | 372 |
+| Export again stays | `169596f2d0ad`, unchanged | `fc4977532c90` | 49 | `584a7df38525` | 49 |
+
+- **O80, what moved: not records only.** Main's answer repair (`ANSWER-KEPT-FOR-ITS-QUESTION`) and O80 each add an optional setting at the same place in `src/QuestionEngine.jsx`; both now stand, main's first. No added or removed line of O80 differs. That repair also puts a label (`typedOn`) on each answer a question reports. By reading: O80 takes the answer out of the report with `normalizeCheckpointResponse`, which reads the answer's own fields only, so the label is not saved with a Recovery's answer. **Not yet seen on a screen on this main:** the Recovery journeys are in the browser job `teacher`.
+- **Sign-in, what moved:** one ledger record. Its 372 tests ran on a form of the two files that differs from this one in one ledger record; the ledger and its order test ran on the trees named.
+
 ## 2026-12-26, 23:29 UTC: audit one's words on everything but one file
 
 They stand on main `7205e19b49f0`, since the files are unchanged. **O80 `68f3bab9b949`: TAKE stands** (records only), its test-only patch too. **Export again `169596f2d0ad`: TAKE on the owner's yes.** Phone `287a6581a866`, plain words `b5184399d9fa`, gradebook words `2e9e88b2423e`: the earlier words stand. The join `8e9869c84dac`: read right, **only for one pull request with the fourth set**; if the set merges first, leave it out (with it the ledger is then 1).
