@@ -16,7 +16,7 @@ index 000000000..cb624310d
 +- Tests: `tests/platform/signInAsksFirst.test.mjs`; N7 in `tests/browser/teacherWorkflow/studentNameJourneys.mjs`.
 +- `resetPinLooksOff.test.mjs` finds the button by `'Reset PIN'}`, because the question now says "Reset PIN" too. What it asks for is unchanged.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 2ed826a63..e183c5239 100644
+index 59bd3364d..19179b2c1 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 @@ -5,13 +5,16 @@
@@ -39,7 +39,7 @@ index 2ed826a63..e183c5239 100644
 @@ -20,6 +23,7 @@
  {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
  {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
- {"key":"b113d07a93a426f0","at":"+525","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"},
+ {"key":"b113d07a93a426f0","at":"+532","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"},
 +{"key":"c088fdd5e515bba6","at":"+106","box":"a","what":"visible change: the owner's yes to the words is asked for and not given yet. Reset PIN and Unlink Google ask first (tests/platform/signInAsksFirst.test.mjs; studentNameJourneys.mjs N7)"},
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
