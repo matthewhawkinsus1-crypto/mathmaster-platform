@@ -67,7 +67,7 @@ As its lane sent it (`claude/lane-polish-fixes-question-screen` at `468a4b9125`,
 
 ## Row 30
 
-As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice-patches/student-screens/on-track-3-line/`, 11 files), the same bytes; 20b, its one file under `functions/` (`functions/shared/weeklyPathGrade.mjs`), goes with the SERVER files. Its lane says: every added and removed line is the same as in the cut its audit took; 398 near test files, 4,153 tests, 0 red. No switch: each piece shows to students as soon as it lands. Its three later patches (31 to 33) wait for the owner and are not here; its lane says they go on after 0097, full end then `583466f13eff`.
+As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice-patches/student-screens/on-track-3-line/`, 11 files), the same bytes; 20b, its one file under `functions/` (`functions/shared/weeklyPathGrade.mjs`), goes with the SERVER files. Its lane says: every added and removed line is the same as in the cut its audit took; 398 near test files, 4,153 tests, 0 red. No switch: each piece shows to students as soon as it lands. Its three later patches (31 to 33) wait for the owner and are not here; its lane says they go on after 0097, full end then `aba186fcb029` (33 was cut again at 23:12 UTC, sha256 `0180bc608a75`; no earlier file of it is to be used).
 
 ## Row 60
 
