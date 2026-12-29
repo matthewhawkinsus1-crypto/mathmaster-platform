@@ -124,6 +124,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:13 UTC, 29 December 2026: audit one: row 59 on the new base TAKE AS A WHOLE; the company sign-in design's TAKE stands and its rules line is proved; the coordinator design NOT YET (three lines)
+
+**Row 59, track 3** (`slice-patches/track-sleek-look/` on `claude/lane-polish-fixes-assignments-library` at `4ee2e8f4f2`, 82 files, base `c7d76ab2144f`): **TAKE AS A WHOLE,** on the owner's yeses its README names (X6 still open for 0019 to 0023).
+- Every sha256 is the README's. Trees rebuilt by the audit: on track 2's `963fba04c65b`, ends `20c4d83509cd` (0059), `eb64db1c6333` (0080), `1430d38a3b0a` (0082); on track 2's end with 08 and 09 (`e5b67bb346d0`), ends `5f27e09d141b`, `a7ae9501ace6`, `20283d015529`. Ledger from the base 0 on both.
+- Against the set it took on `e621c17f0d0d`: only 0026 differs in code (the live-grades sentence); seven files differ in ledger records only; nothing dropped; the two WORKFLOW files are the same under new names.
+- Run by the audit on `ed53cf905b14` (the 82 on track 2's end as it stood at 20:46 UTC; track 2's own 04, 08 and 09 changed since, none of the 82): near tests 9,760 of 9,760 in 843 files; plain checks 17 of 17.
+- First load by `measure.mjs`: base 138,273 / 663,040 / 789,205; after 0059, 138,273 / 663,028 / 787,357; after 0082, 138,273 / 663,029 / 787,360. **Row 59 takes 1,931 bytes off teacher Home and adds to none.**
+- **NOT READY, not on the READY table:** the whole suite, the emulator suites and the browser jobs on this base are owed (twice only, on the line's website-only end and its full end, after rows 30 and 60 are on).
+
+**The company sign-in design:** audit one's TAKE stands on `docs/plans/2026-12-29-company-sign-in.md`, sha256 `4a37a00ef565a680056b7b8d84f968d1988700971807705e331dac53fe028543`, `claude/lane-company-sign-in-design` at `87203eeb202b`. **And the one-label rules line is now run in full: the whole rules suite on `c7d76ab2144f` with it in, 612 of 612.** The lane updates only the sentence that said this was still to run; the sha256 after that is given here, and that is the version for the integrator to bring to the owner, with its ten questions.
+
+**The coordinator's role design** (`d087fafcf9ed`): NOT YET, three lines, with the lane; every earlier point is answered well. (1) A lesson that is "not shown" must be left out of the week's total too, or the total less the shown ones gives it back. (2) Counting standards only once a marking period means a new district sees nothing by standard for about nine weeks; the owner is told. (3) The number shown in place of a class's typed name must come from the server to the administrator's Classes page too; one more row for the table.
+
 ## 21:12 UTC, 29 December 2026: audits on tracks 1a and 1c; what DEMO_FRONT costs when ON; row 39 on track 3's line
 
 - **Track 1a, the student-polish audit** (`claude/track-demo` at `232d07fb3714`, three patches, `DEMO_FRONT` off): **TAKE WITH CHANGE.** Two platform tests are red with it (`districtGradebookSeam`, `switchLedger`); the cure is proposed and tried, near tests 1,080 of 1,080. A third change makes its browser check catch five kinds of leak it missed; the guide itself leaks nothing. Off: nothing a person sees changes, first load +0. It applies unchanged on track 2's end `e5b67bb346d0` (end `99e7899b89f0`, ledger 0). Not run by the audit: whole suite, CI's browser jobs. Its page at `dedc169a2d`.
