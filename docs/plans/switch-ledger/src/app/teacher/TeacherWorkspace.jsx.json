@@ -72,6 +72,7 @@
 {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
 {"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
 {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+{"key":"acdd00d53ab8b89d","at":"+753","box":"d","what":"a fix: Home offers Open Administration only to someone who has that screen; for anyone else the press did nothing"},
 {"key":"b0b6dfac4cb03dae","at":"+1149","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
 {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},

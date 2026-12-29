@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
 import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
+import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
 
 const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
 const all = (node, want, found = []) => {
@@ -62,4 +63,22 @@ test('a teacher with no class is told so, once, and only a root administrator is
   assert.match(text(belled), /No classes meet today/);
   // Not "Needs you": the students in the class now on who "need you" are another count, in the boxes above it.
   assert.equal(text(all(belled, (node) => node.props?.id === 'tn-needs')[0]).trim(), 'Waiting for you');
+});
+
+test('the classic Home offers "Open Administration" only to someone who has it: for anyone else the button did nothing', async (t) => {
+  const loader = await startAppModuleLoader({ components: true });
+  t.after(() => loader.close());
+  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+  const NeedsAttentionQueue = (await loader.ssrLoadModule('/src/components/teacher/NeedsAttentionQueue.jsx')).default;
+  const alerts = ['noClasses', 'unplaceableStudents'].map((rule) => ({ id: rule, rule, kind: 'system', urgency: 'today', headline: rule, detail: 'Why.', studentId: null }));
+  const buttons = (onOpenAdministration) => all(mount(NeedsAttentionQueue, { queue: alerts, onOpenAdministration }).output, (node) => node.type === 'button' && /Administration/.test(text(node)));
+  assert.equal(buttons(null).length, 0);
+  const opened = [];
+  const offered = buttons(() => opened.push('admin'));
+  assert.equal(offered.length, 2);
+  offered[0].props.onClick();
+  assert.deepEqual(opened, ['admin']);
+  // Home's own, the classic and the new: Administration opens only for a root administrator (TeacherWorkspace).
+  const workspace = teacherWorkspaceSource();
+  assert.match(workspace, /onOpenWeeklyPath=\{\(\) => setTeacherTab\('weeklyPath'\)\}\s*onOpenAdministration=\{rootAdminUiEligible \? \(\) => setTeacherWorkspaceMode\('administration'\) : null\}/);
 });
