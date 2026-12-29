@@ -2,6 +2,23 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-29 17:58 UTC: setting up a new district: the first patch TAKE (switched off), the second NOT YET, the design NOT YET
+
+claude/lane-new-district-setup at 7cb10a73e, on 9c9f13f819e7.
+
+| What | sha256 | Tree | Word |
+| --- | --- | --- | --- |
+| DISTRICT-ADMIN-SCREENS.patch | 9d58940b0fe1717e2f6fe403ece82b537ef7896df959f2dfbc943e0c02ed171f | 8928132ad854 | TAKE, switched off |
+| DISTRICT-SETUP-SCREENS.patch, on the first | b5d0bd5fa85d66a0ed3636fc3be96a342a08fe36ca7779ba5531cb21e6f71d01 | f4d96fc65f9c | NOT YET, two mends |
+| docs/plans/2026-12-29-new-district-setup.md | | | NOT YET, detail with the lead |
+
+- Run by me: with both switches off, 830 built files, 0 differ from the base. Ledger 0 from the base in one step; the second patch's ledger fails when measured from the first alone, so both go in one pull request. 1,740 of 1,740 nearest tests, 17 of 17 plain checks. The lane's browser journey, 72 checks, exit 0.
+- Not run by me: the whole unit suite, districtAdminScreens.mjs and CI's browser jobs. The server is not proven by anyone: its part is not written, and three answers in the browser check are stand-ins.
+- Mend 1: when the lists fail to load, a district full of people is told it has none and is asked to start setting up.
+- Mend 2: a student put in "No class" leaves the administrator's list, and the sentence saying who can still see them is not true for a second district.
+- Design: it must follow the owner's answer to Q686, and name the student account ids a new district needs before its first student. The rest is with the lead.
+- Tests on main edited: the first patch, adminTabList, administrationPlainWords, appShellSplit, districtSettings, firstLoadTeacherHeadroom, firstLoadTeacherHome, firstLoadTeacherWorkspace, phase8DemoAdminPractice, studentAccountMergeUiWiring, teacherHomeStudentIdentity, teacherIdentityArchitecture, teacherLargeTextAndTargets, teacherMainLandmark; the second, pastedRosterSwitch. Moved text, none weakened. Two harness helpers gain lines.
+
 ## 2026-12-28 02:00 UTC: the settings guard, cut again on main e621c17f0d0d: the TAKE stands, on the owner's yes
 
 SETTINGS-NOT-SAVED-OVER.patch, sha256 1215e034a5bf0fbbe326d252572e7ec5f9e80768d26db66ca138536303313f3d, claude/lane-empty-loading-error-states at ab6ac2c716, in place of 4cebbb979b4f. Tree 965747edf1a8 on main, a3c75cd59c7d on the fourth set's end tree d7fe73f8391b. Rebuilt by me, ledger 0 on both. One ledger file differs and no line of code, test or note. Its journey 4 of 4, 179 of 179 nearest tests, 17 of 17 plain checks. The settings guard: detail with the owner.
