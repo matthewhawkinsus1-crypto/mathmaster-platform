@@ -1,0 +1,9 @@
+const S=process.env.S,T=S+'/wt/tests/browser/teacherWorkflow/';const {chromium}=await import(S+'/rig/docs/handoffs/lanes/safari-firefox-walk/rig/engine.mjs');const {newSchoolContext}=await import(T+'schoolClock.mjs');
+const TAG=process.env.TAG||'before';const b=await chromium.launch({args:['--no-sandbox']});const U='http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html';
+const said=async(p,w)=>{const t=await p.locator('main').innerText();console.log(w,'|',(t.match(/Live Class\s*\n?[^\n]*/)||[''])[0].replace(/\n/g,' '),'| red cards:',await p.evaluate(()=>[...document.querySelectorAll('main *')].filter(e=>/rgb\(217, 48, 37\)/.test(getComputedStyle(e).borderTopColor)&&e.offsetWidth>150&&e.offsetHeight>80).length),'| "Check the device":',(t.match(/Check the device/g)||[]).length,'| tabs:',(await p.getByRole('tab').allInnerTexts()).join(', '),'| in session line:',/No class is in session right now/.test(t));};
+for(const view of ['new','usual']){const c=await newSchoolContext(b,{viewport:{width:1366,height:768}});const p=await c.newPage();p.setDefaultTimeout(30000);await p.goto(U+'?reset=1');await p.getByText('IN SESSION NOW').waitFor({timeout:60000});
+if(view==='new'){await p.getByRole('button',{name:'Try the new teacher view'}).click();await p.getByRole('button',{name:'Live room',exact:true}).click();await p.getByRole('heading',{name:'Live Class'}).waitFor();}
+await p.waitForTimeout(1500);await said(p,view+' in class');
+await p.evaluate(()=>{const O=Date,plus=105*60000;const N=class extends O{constructor(...a){a.length?super(...a):super(O.now()+plus);}static now(){return O.now()+plus;}};globalThis.Date=N;});
+await p.waitForTimeout(34000);await said(p,view+' after the bell');await p.screenshot({path:`${S}/bell-${TAG}-${view}.png`,fullPage:true});await c.close();}
+await b.close();
