@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index fe66240b5..2aec16fd4 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -752,6 +752,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
++      - name: A teacher's first five minutes in Demo Experience
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs
+ 
+   # Its own runner: the teacher job is near its time limit. A radical equation
+   # solved on Step Algebra in the real App (#548), the harness's server
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index cde430a57..0f00ace6d 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -115,6 +115,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
+   // Polish walk: The Math Tools list is never under the tool.
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/mathToolsListStaysPutJourneys']],
++  // A teacher's first five minutes in Demo Experience, its switch turned on by the driver itself.
++  ['student-teacher-journeys.yml', 'honors-ccmr', 'teacher', ['teacherWorkflow/demoTeacherTourJourneys']],
+   // The demo school names the skill.
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/demoPathNamedJourneys']],
+   // The upgrade dialog shows questions, not the lesson file.
