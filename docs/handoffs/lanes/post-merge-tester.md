@@ -2,6 +2,12 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 48: main `f151716d8` (#1028: the first settings release)
+
+Contains #1028: the seven shared settings are saved to the shared copy and the district's own (`OWN_SETTINGS` = `saveBoth`). Previous round: `37c44e455`.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. Also on emulators in the real app, rules' switch off: a teacher's **Save Course Settings** and **Save A/B Schedule** each wrote `settings/…` and `districts/tx-desoto/settings/…`, with no console error. The other five settings were not saved by hand. **No regression found.**
+
 ## Round 47: main `37c44e455` (#1027: R4)
 
 Contains #1027 (R4): the role-wide lists ask by district. Previous round: `87c8d9fbd` (its CI has since passed). For this round the two-teacher stand-in puts the district on the browser's requests as `src/firebase.js` does, and its made-up records carry the district.
