@@ -8,13 +8,13 @@
 - **Most of this was designed, approved and built in December, then never merged.** The owner approved the district administrator's screens on 18 December (`docs/design/district-admin-2026-12/design.md`, with W2). The server gates and the screens are 14 audited patches on `claude/lane-roles-district-admins`, cut on a `main` of 19 December. This page does not design them again.
 - **What was left out then is what a new district needs first:** a district administrator could not add a teacher, a class or a student. The reason given was that new records did not carry their district. They have since release R1.
 - **So this piece is:** the December screens brought to today's base, plus adding people and classes, plus a short list that says what to do next.
-- **After it,** the company does four steps at a terminal, and the district's own administrator does the rest alone.
+- **After it,** the company does the first steps and the district's own administrator does the rest alone. The company's steps are at a terminal **only until the company's own account exists** (Q686, 29 December).
 
 ## 1. Who may create whom
 
 | | Creates | Where | Today |
 | --- | --- | --- | --- |
-| **The owner, through an operator** | the district's record; the district's **first** administrator | the owner's terminal | the record: a tool exists. The administrator: **no tool** |
+| **The company** | the district's record; the district's **first** administrator, a person the district names in writing | the company's own account, in its "setup" power (Q686). Until that account exists: the owner's terminal | the record: a tool exists. The administrator: **no tool** |
 | **District administrator** | teachers, classes and students **of their own district** | Administration, on screen | cannot: the role is off, and the audited patches refuse all three |
 | **District administrator** | another administrator | not on screen (question 2) | cannot |
 | **Teacher** | nothing here. They hand out their class's code, as today | Student Access | as today |
@@ -25,7 +25,7 @@ Nobody creates anything in a district that is not on their own sign-in. No scree
 
 ## 2. The whole path, step by step
 
-**At the owner's terminal, before anyone signs in:**
+**The company's steps, before anyone signs in.** At the owner's terminal only until the company's account exists. Then T1, T3 and T4 are that account's "setup", and X3 is no longer the way.
 
 | Step | What | Reads | Writes | State |
 | --- | --- | --- | --- | --- |
@@ -33,6 +33,8 @@ Nobody creates anything in a district that is not on their own sign-in. No scree
 | T2 | Readiness for the new district | that district's records and sign-ins, counted | nothing | tool exists (`district-readiness.mjs`) |
 | T3 | Appoint the first administrator | the district's record; the staff record at that address | one staff record with its district and the role; one line in that district's log | **to be built** (section 7, X3) |
 | T4 | Tell that person to sign in with that address | | nothing | a person does it |
+
+**Where the two designs meet:** "setup" ends for a district when its first administrator signs in, which is S1 below. Everything from S1 on is that person's, here. Both leave the same thing behind: one staff record that names its district and holds the role, and one line in that district's log. The company account is designed on `claude/lane-company-sign-in-design`, not here.
 
 **On screen, by the district's administrator, alone:**
 
@@ -63,6 +65,7 @@ Shown while any of the first three lines is not done. Each line has a tick or a 
 > 3. **Add students to their classes.** · *Add students*
 > 4. **Teachers do the rest.** Each teacher finds their class code under Student Access. Students use it once, the first time they sign in.
 
+- It is drawn only once the lists have been read. A load that failed says so and calls nothing empty.
 - A line is done when the lists the screen already holds say so: one teacher besides the administrator, or a class with a teacher; one class with a teacher; one student. Nothing extra is read or stored.
 - A line that cannot be done yet says why in place of its button: "Add a teacher first." and "Create a class first."
 - An administrator who also teaches may choose themselves as a class's teacher.
@@ -75,7 +78,7 @@ They are today's forms, with today's checks, on the same tabs. What changes for 
 | --- | --- |
 | Accounts, **Add a teacher** | "Your teacher signs in with this Google address. They see the students in the classes you give them." |
 | Classes, **Create a class** | today's form. The teacher list is their own district's |
-| Accounts, **Create student account** | today's form. A class must be chosen |
+| Accounts, **Create student account** | today's form. A class must be chosen. A student already there can be moved to a class, never out of every class |
 
 ### 3.3 Home, for an administrator with no class
 
@@ -93,7 +96,7 @@ The server refuses; the screen shows its sentence, then "Nothing was changed."
 | --- | --- | --- |
 | Anyone who is not an administrator | "This action is restricted to the MathMaster root administrator. …" | today |
 | A student, class or teacher of another district | "A district administrator acts on the students, classes and staff of their own district only." | audited patch C1 |
-| Adding a teacher whose address is already in another district | the sentence above. It does not say which district, or that there is one | **new, X2** |
+| Adding a teacher whose address is already in another district | the sentence above | **new, X2** |
 | Changing another administrator's access, or one's own | "A district administrator cannot change another district administrator's access." | audited patch B7 |
 | A class for a teacher who is not added or is turned off | "… is not an active MathMaster teacher. Add them under Teachers first." | today |
 | A student with no class | "Choose a class for this student." | **new, X2** |
@@ -112,13 +115,13 @@ The server refuses; the screen shows its sentence, then "Nothing was changed."
 | **`DISTRICT_SETUP_SCREENS`** | website, **new** | the approved screens, with "added by the MathMaster administrator for now" | sections 3.1 to 3.3 |
 
 - The new one does nothing unless `DISTRICT_ADMIN_SCREENS` is on too; the build refuses it alone.
-- **Order:** X1 and X2 released, then the index in patch N1 of December finished building, then the two server switches, then the two website switches, then T3. Each is the owner's yes.
+- **Order:** X1 and X2 released, then the index in patch N1 of December finished building, then the two server switches, then the two website switches, then the first administrator is appointed. Each is the owner's yes.
 - **The current district notices nothing** at any step until one of its own staff records is given the role.
 - **Way back:** turn the website switches off (the screens go; what was created stays), or turn `districtAdminGates` off (every action is refused at once).
 
 ## 6. What must be true before a second district adds its first student
 
-- **How a new district's students sign in** must be live before a second district adds students. The lanes lead has it. This piece builds nothing for it.
+- **How a new district's students sign in** must be live before a second district adds students (section 7, X4). This piece builds nothing for it.
 - **Teachers without a Google account** have no way in: no screen makes one. The first administrator should know before they list their teachers.
 - **Bell times, marking periods and course settings** start as the built-in ones for a new district. Each is that district's own copy already.
 
@@ -127,8 +130,9 @@ The server refuses; the screen shows its sentence, then "Nothing was changed."
 | # | Where | What | Why |
 | --- | --- | --- | --- |
 | **X1** | `functions/`, one rules block, one index | the 13 audited server patches of December (A2a, B1 to B7, C1 to C3, N1, W2), brought to today's `main` | without them no gate admits a district administrator. They do not apply as they are: the files have moved |
-| **X2** | `functions/accountsFunctions.js` | lift three refusals those patches make "for now": a new teacher, a new class, a new student. Allowed only while `stampNewWrites` is on. A new student's class must be the caller's own district's, and is required. A new teacher's address must have no staff record, or one of the caller's own district | the first thing a new district needs. The checks are the same ones the patches already make for existing records |
-| **X3** | `scripts/` | `set-district-admin.mjs`: gives or takes the role for one address in one named district. Dry run first, plan fingerprint, project typed twice, a receipt, a line in that district's log. Refuses a district with no active record, an address in another district, and removing the last administrator | listed in the December plan (A4, script 1) and never built |
+| **X2** | `functions/accountsFunctions.js` | lift three refusals those patches make "for now": a new teacher, a new class, a new student. **The full list of rules it must hold is on the lanes lead's board** (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`, the entry of 29 December on X2). It also names the server side of permanent deletion, if the owner says yes to question 5 | the first thing a new district needs. |
+| **X3** | `scripts/` | `set-district-admin.mjs`: gives or takes the role for one address in one named district. Dry run first, plan fingerprint, project typed twice, a receipt, a line in that district's log. Refuses a district with no active record, an address in another district, and removing the last administrator | listed in the December plan (A4, script 1) and never built. **Only until the company's account exists** |
+| **X4** | `functions/` | a second district's students get ids of the kind decided on 10 December (decision I3), from its first student | needed before that first student. The integrator has the detail |
 
 No change to `firestore.rules` beyond the block already in A2a: the rules on the base know the district administrator (slice R).
 
@@ -136,13 +140,13 @@ No change to `firestore.rules` beyond the block already in A2a: the rules on the
 
 Each is yes or no. The build goes on as recommended.
 
-1. **Is a new district's first administrator always named by you, and entered at your terminal, never on a screen?** Recommended: yes. It is the one step that opens a district's records to a person.
-2. **At launch, is a second administrator for a district also entered only at your terminal?** Recommended: yes. In December you accepted that administrators may later appoint others themselves; that can follow once one district has used this.
+1. **Until the company's account exists, may a new district's first administrator be entered at your terminal, once the district has named that person in writing?** Recommended: yes. It lets a district start before that account is built. You have already decided who appoints (Q686); this is only about the time before.
+2. **At launch, if a district wants a second administrator, is that person entered at your terminal on the district's written request, until administrators can appoint one another on screen?** Recommended: yes. The company account's "setup" ends when the first administrator signs in, so it does not cover a second one.
 3. **May a district's administrator add teachers, classes and students of their own district without anyone at MathMaster approving each one?** Recommended: yes. Every addition is in their district's log.
 4. **Should the first administrator be entered only after you have confirmed the district's agreement is signed?** Recommended: yes. The tool would ask the operator to type that you have.
-5. **At launch, should permanent deletion of a student be left off the district administrator's screen?** Recommended: yes. They can turn an account off, which keeps its records. In December you approved a page that shows it; this would hold it back until you decide whether a second person must agree. **The build follows this recommendation: OWNER-GATED.**
+5. **At launch, should permanent deletion of a student be left off the district administrator's screen?** Recommended: yes. They can turn an account off, which keeps its records. In December you approved a page that shows it; this would hold it back until you decide whether a second person must agree. **The build follows this recommendation, on the screen only: OWNER-GATED.** The server side is part of X2.
 
-Not asked: company staff access. Your answers stand (no standing access; one district at a time, logged). Setting up a district this way needs nobody at MathMaster to see a student.
+Not asked: company staff access. Your answers stand (Q685: view-only, one district at a time, logged). Setting up a district this way needs nobody at MathMaster to see a student.
 
 ## 9. Not in this piece
 

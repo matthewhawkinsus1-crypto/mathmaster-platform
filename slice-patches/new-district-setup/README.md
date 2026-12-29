@@ -1,18 +1,22 @@
 # Setting up a new district on screen: the two patches
 
-Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tree `3e6118ccb1e2`). Website and tests only. **Both switches are off. HELD: not audited, and every word a person reads is the owner's to approve.**
+Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tree `3e6118ccb1e2`). Website and tests only. **Both switches are off. HELD: every word a person reads is the owner's to approve.** Audit one, 29 December: patch 1 TAKE, switched off; patch 2 NOT YET, two mends, made in this cut and not yet read again.
 
 | # | Patch | Switch | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
 | 1 | `DISTRICT-ADMIN-SCREENS.patch` | `DISTRICT_ADMIN_SCREENS` | `9d58940b0fe1717e2f6fe403ece82b537ef7896df959f2dfbc943e0c02ed171f` | `8928132ad85465c1e602a417cb81abdb2832a867` |
-| 2 | `DISTRICT-SETUP-SCREENS.patch`, on 1 | `DISTRICT_SETUP_SCREENS` | `b5d0bd5fa85d66a0ed3636fc3be96a342a08fe36ca7779ba5531cb21e6f71d01` | `f4d96fc65f9ce27a8880065aa1d5f03f2965fa5b` |
+| 2 | `DISTRICT-SETUP-SCREENS.patch`, on 1 | `DISTRICT_SETUP_SCREENS` | `dc42bbc441251ba2e16eb2aa656734b1e8cc9a7f02032b25d761724a26d00a55` | `4c15b95e34afff7bb510aadfab8f790206b3a87b` |
 
-`git apply --index`, in this order. Both also apply on `main` `5196b9014aee`; nothing was run there.
+**Both go in ONE pull request:** patch 2's ledger records replace some of patch 1's, so the ledger is right only over the two together. `git apply --index`, in this order. Both also apply on `main` `5196b9014aee`; nothing was run there.
 
 ## What each does when on
 
 1. The two tabs the owner approved on 18 December, brought from the audited patch S. **Left out:** S's screen for the company's own account, because what that account may see is the owner's open question. **Changed from S:** "Every change is checked by the server, which acts on your own district only." became "You can change people of your own district only." **OWNER-GATED (question 5):** "Permanently delete" is not on this screen, though the approved page shows it; a no puts it back.
 2. An administrator adds teachers, classes and students of their own district, with "Set up your district" above. Home sends an administrator with no class to Administration.
+
+**Audit one's two mends, in patch 2:**
+- **Nothing is called empty until it was read.** When the lists could not be loaded, a full district was told it had no people. Now both tabs say the load failed, and show the list, the counts and "no … yet" only after one that worked. The teachers and the audit log too.
+- **A student is moved to a class, never out of every class,** on this screen with the setup switch on.
 
 ## What was run, on the end tree
 
@@ -21,12 +25,12 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 | Off: every built file, by content, against the base | 830 files, 0 differ |
 | First load, off | unchanged |
 | First load, both on (gzip, names held still) | sign-in +16, student +25, teacher +185 bytes. The owner accepted up to 285 for the December screens; part 2 is inside that |
-| Switch ledger from the base, one step | exit 0: 76 hunks, all box (b) |
+| Switch ledger from the base, one step | exit 0: 79 hunks, all box (b) |
 | `districtSetupJourneys.mjs` (new), both on: an empty made-up district, from the first teacher to the first student; desktop, Chromebook, phone | exit 0 |
 | `districtAdminScreens.mjs` (from S), off and on; laptop, phone | exit 0 |
-| 12 of CI's drivers that open the changed screens | each exit 0 |
+| 12 of CI's drivers that open the changed screens | each exit 0, on the cut before the mends |
 | Lint, `functions-manifest --compare`, and nine of CI's plain checks | each exit 0 |
-| 13 deliberate breaks | each turned a new test red (run on the cut before the last: this one takes one button away and adds its test) |
+| Deliberate breaks | 13 on an earlier cut and 10 on this one's mends: each turned a new test red |
 | Whole unit suite | see the lane's status file |
 
 Browsers ran in the shared sealed rig, "proved", in CI's fonts.
@@ -52,18 +56,18 @@ By the lanes lead's ruling of 29 December, `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` lan
 | 1 | `STUDENT-ID-KEEPS-WHAT-WAS-TYPED.patch` | `469040f67cf862e1eddc4621b0366e5014ad69a42c3b8e96f4f6b35c031dbd62` | `31290373edf807a35fe7d761cbf19e8e3bdeb934` |
 | 2 | `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS.patch` | `6d972fd0b1a9dd5da24e81f3fb6afc19d95fa2e68df1a7d2f9981e1adb48c1d3` | `436be588657bdeebc91a9356744d5f75758d0800` |
 | 3 | `DISTRICT-ADMIN-SCREENS-2.patch` | `024a29f2ff4386269ca05cb0c8a7d78691181cc5cee393e7dcf56cfdbfbe73ad` | `c570b98cf924084185764a7e81be254b210593b0` |
-| 4 | `DISTRICT-SETUP-SCREENS-2.patch` | `4eb51c65b2904ff47895f6550f73d0e543a389144346b77ef3b2a7e5de00701e` | `913c9c0274a113f9d4aba0182298c36d0e2f2ef5` |
+| 4 | `DISTRICT-SETUP-SCREENS-2.patch` | `8333fc93d0d642e0c523a1795a967db0e7fe93de4ec61336679dbf86821f615d` | `b6f91016d221b87594d8f6836bbe053dd83b0fc9` |
 
 3 and 4 are in `after-the-walk-patches/`.
 
-**Whoever joins them needs this line.** Patch 2 gives the classic Home's "Open Administration" to the root administrator only. In `TeacherWorkspace.jsx` it must read `(globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)`, or a district administrator loses the button. Patch 3 has it. Taking the line out was tried: `newTeacherViewFirstHour` and `districtAdminScreens` go red, and `districtSetupJourneys` goes red at all three sizes.
+**Whoever joins them needs this line.** Patch 2 gives the classic Home's "Open Administration" to the root administrator only. In `TeacherWorkspace.jsx` it must read `(globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)`, or a district administrator loses the button. Patch 3 has it. Taking the line out was tried: `newTeacherViewFirstHour` and `districtAdminScreens` go red, and `districtSetupJourneys` goes red at all three sizes (tried on the cut before the mends).
 
-**Run on this form's end tree:** off, 830 built files, 0 differ from the two walk patches alone; ledger from those two, exit 0, 77 hunks, all (b); lint 0; 83 near tests; `districtSetupJourneys` (75 checks), `districtAdminScreens` (44), `districtIdJourneys`, `homeBeforeFirstClass`, `accountsTabNamed` and `adminAnswerInSight`, each exit 0. `districtIdJourneys` failed once while the unit suite ran beside it, on a page still opening; alone it passed, on this form and on the two walk patches alone. Whole unit suite: see the status file.
+**Run on this form's end tree:** off, 830 built files, 0 differ from the two walk patches alone; ledger from those two, exit 0, 80 hunks, all (b); lint 0; `districtSetupJourneys` (96 checks), `districtAdminScreens` (44), each exit 0. On the cut before the mends: 83 near tests, `districtIdJourneys`, `homeBeforeFirstClass`, `accountsTabNamed` and `adminAnswerInSight`, right. `districtIdJourneys` failed once while the unit suite ran beside it, on a page still opening; alone it passed, on this form and on the two walk patches alone. Whole unit suite: run on this form, the one that would land; see the status file.
 
 ## WORKFLOW: `WORKFLOW-district-setup.patch`, for the integrator to place
 
-Apart from the rest, because it changes `.github/workflows/student-teacher-journeys.yml` and `scripts/lib/ciAreas.mjs`. It adds the two browser checks as two steps at the end of the job `district-id` (five steps, limit 20 minutes; about a minute each here), and the first check's file to that workflow's area. sha256 `d958ee393c126fb605a4fddba4f556fd58a0221a4543c2edd26d944f231b73ea`. It applies on either form: tree `fe9dd97b851876a5c6b6bac75d1029d0f5d6fff0` on the first, `59ce450a1c33aeec43b10c60add106ae03f9f1f3` on the second. The 547 tests of the files that read the workflows pass with it (on the first form).
+Apart from the rest, because it changes `.github/workflows/student-teacher-journeys.yml` and `scripts/lib/ciAreas.mjs`. It adds the two browser checks as two steps at the end of the job `district-id` (five steps, limit 20 minutes; about a minute each here), and the first check's file to that workflow's area. sha256 `d958ee393c126fb605a4fddba4f556fd58a0221a4543c2edd26d944f231b73ea`. It applies on either form: tree `bd137d68e2644bc86fc64a0d3482e711d084c9e6` on the first, `c887e9661898dfbaa7db18603db28aa7422dbcc1` on the second. The 547 tests of the files that read the workflows pass with it (on the first form).
 
 ## Pictures
 
-`pictures/`: Home, the list, a refusal, a class made, a student made, Home after. Chromebook and phone. All people are made up.
+`pictures/`: Home, the list, a refusal, a class made, a student made, Home after, and each tab when the lists could not be loaded. Chromebook and phone. All people are made up.

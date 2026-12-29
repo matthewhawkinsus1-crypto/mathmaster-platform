@@ -11,10 +11,10 @@ index ec717cabd..2e53b9e2f 100644
  | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
  | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
 diff --git a/docs/plans/switch-ledger/notes/new-district-setup.md b/docs/plans/switch-ledger/notes/new-district-setup.md
-index 00d017142..fb821eaae 100644
+index 00d017142..9ea5f87c8 100644
 --- a/docs/plans/switch-ledger/notes/new-district-setup.md
 +++ b/docs/plans/switch-ledger/notes/new-district-setup.md
-@@ -11,3 +11,11 @@ Lane `claude/lane-new-district-setup`. Design: `docs/plans/2026-12-29-new-distri
+@@ -11,3 +11,12 @@ Lane `claude/lane-new-district-setup`. Design: `docs/plans/2026-12-29-new-distri
  - **Every hunk is box (b).** Off, each folds to today's code. A build with the switch off has the same content, file by file, as the base's.
  - **Tests whose pins moved with the code,** each asserting the same thing of the new text: `appShellSplit`, `firstLoadTeacherHome`, `firstLoadTeacherHeadroom`, `firstLoadTeacherWorkspace`, `phase8DemoAdminPractice`, `teacherLargeTextAndTargets`, `teacherMainLandmark` (four mains, not three), `districtSettings` (`claims.district\b`), `studentAccountMergeUiWiring`, `teacherHomeStudentIdentity`, `teacherIdentityArchitecture` (three Sign-in Access screens), `adminTabList`.
  - **No server function, rule, index or callable input.**
@@ -26,15 +26,17 @@ index 00d017142..fb821eaae 100644
 +- **Every hunk is box (b).** Off, each folds to the code before it: a property read through `arguments[0]`, never a new name among a component's own, because an unused default stays in the build.
 +- **Each new module has one importer,** or it would be a file of its own in every build.
 +- **The server refuses the three additions today.** The forms call the callables they always called, with the same input. The browser check's answers are stand-ins (`fakeDistrictSetup.js`).
++- **Audit one's two mends (29 December).** A: on both tabs, with either switch, nothing is called empty until it was read: the list, the counts, "no students / teachers / classes yet", the audit log. B: with this switch on, a student is moved to a class and never out of every class.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index ff2cf7f11..ead26054b 100644
+index ff2cf7f11..083d8c9bd 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-@@ -1,10 +1,10 @@
+@@ -1,10 +1,11 @@
  [
  {"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
 -{"key":"01f33519bfaacdea","at":"+649","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"02984b29de9dea58","at":"+668,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"0439f185240fe87e","at":"+713,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
 +{"key":"058dfcbfa9dfdc5d","at":"+342","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
 +{"key":"0d92f756e4cda217","at":"+217","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"0ee1006df49e5b65","at":"+688","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
@@ -43,7 +45,7 @@ index ff2cf7f11..ead26054b 100644
  {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
  {"key":"17bdd9079a0bbb35","at":"+645","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"18412c6c879261b8","at":"+177","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
-@@ -12,8 +12,10 @@
+@@ -12,41 +13,47 @@
  {"key":"19b87578395ba80e","at":"+610","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"19b87578395ba80e#2","at":"+702","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"1d5d717238b38c83","at":"+620","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
@@ -55,8 +57,9 @@ index ff2cf7f11..ead26054b 100644
  {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
  {"key":"3da72db96e62bcd5","at":"+309","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
-@@ -21,10 +23,11 @@
+ {"key":"46775b090642cd8c","at":"+596,2","box":"a","what":"Teacher accounts says what a listed teacher sees, in the owner's words (Q421, Q425)"},
  {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"4b71c74ae91c7585","at":"+657,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"4fda9cbd126f9e36","at":"+345","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
 -{"key":"51884204c792ef4a","at":"+572,3","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
@@ -66,27 +69,37 @@ index ff2cf7f11..ead26054b 100644
  {"key":"5bd08cd5cf9d88d1","at":"+552","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
 +{"key":"5c60e3992f9a5d74","at":"+418,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"5fcfc2a474d5c107","at":"+708","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
- {"key":"6b84b2ccfe561184","at":"+704,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+-{"key":"6b84b2ccfe561184","at":"+704,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"6dc86c50c26faf5d","at":"+363","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
-@@ -32,8 +35,7 @@
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
++{"key":"7c61770672607774","at":"+160","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
++{"key":"7ce15f1b07ed00d0","at":"+153,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
 -{"key":"898e0cad643b2e0d","at":"+613,3","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
 -{"key":"92436c0641fa2155","at":"+447,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
-+{"key":"8dae7870f87046bf","at":"+365","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"93754af44c13ef57","at":"+94,4","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"9e4acfdcdcce40c9","at":"+456,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"a0696f811f7039e5","at":"+149","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"a21d2c0653282c63","at":"+673","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
-@@ -45,6 +47,8 @@
+ {"key":"a51c1f425abc2567","at":"+569","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"b65cc60a9a3ce411","at":"+368","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"c8ef594e5a79c6f4","at":"+156","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
- {"key":"cafc1996587fd650","at":"+500","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+-{"key":"cafc1996587fd650","at":"+500","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
-+{"key":"cffef77d940f4b01","at":"+656","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
-+{"key":"d0f36972bccac07b","at":"+453,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"d8210fcb1ea6256b","at":"+415","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
++{"key":"f05c31db566addec","at":"+509,3","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+-{"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"}
++{"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"ff4286f94b7f2962","at":"+429","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 index 409f38fe2..8ed857747 100644
 --- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
@@ -138,39 +151,43 @@ index cd545fbdc..eadbd5846 100644
  {"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-index 99ae8734f..c7df6c80e 100644
+index 99ae8734f..8eacf58cc 100644
 --- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-@@ -11,16 +11,18 @@
+@@ -5,20 +5,22 @@
+ {"key":"04c15cc918e9b1e4#4","at":"+424","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"04c15cc918e9b1e4#5","at":"+522","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"04c15cc918e9b1e4#6","at":"+542","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"1147e7509b79363a","at":"+86","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
+ {"key":"1a269d4d55ba36e9","at":"+466","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"1ea4df32a42e1838","at":"+33,5","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"23c6835c0c5fa790","at":"+373","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"2d50d6214d8deabf","at":"+43,4","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
 -{"key":"3935edc4e3ae2d56","at":"+376,9","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
-+{"key":"32fd2d480cca3cd6","at":"+43,3","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
  {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
 -{"key":"3d00bfadbdb7b9b7","at":"+422","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
-+{"key":"48fbc53dc669ccde","at":"+447","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
-+{"key":"4cbc02d24c894d31","at":"+429","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"66eb7cfbdce31c3b","at":"+154,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"6a234ec49a5e53a3","at":"+145","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
 -{"key":"71084aefe9b4f5af","at":"+171","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"6bdbf0d05645f71c","at":"+448","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
++{"key":"73eab9f27f0b78dd","at":"+177,3","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
 +{"key":"75cf09593df38c5d","at":"+13","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"7fb7f711e3a237c4","at":"+83","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"8eae59cddc7abab2","at":"+459","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
-+{"key":"95d2ce1a520116b0","at":"+176,3","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"9e06a5ef866291f2","at":"+250","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
- {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
- {"key":"9fd7aa1a6a10d1dc","at":"+499","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
 @@ -30,7 +32,8 @@
  {"key":"bac4ae143084d4ab","at":"+461","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
  {"key":"bee4c034d6c42ae8","at":"+147,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"bfa413fb67ff3c9f","at":"+290","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
 -{"key":"e49b01314695e366","at":"+440","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"c88b738f840d6767","at":"+430","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
 +{"key":"ccf0e39fa3c310b7","at":"+383,9","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
-+{"key":"f7150bfd9d2a8819","at":"+85","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
  {"key":"ffb6635077574ec6","at":"+526","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/admin/DistrictSetupSteps.jsx.json b/docs/plans/switch-ledger/src/components/admin/DistrictSetupSteps.jsx.json
@@ -234,7 +251,7 @@ index 000000000..c5a9e309d
 +{"key":"146adc5a88a9dbfc","at":"+1,14 (added)","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"}
 +]
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index 4e57f934d..f9df11603 100644
+index 4e57f934d..0cdbf3e81 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
 @@ -129,6 +129,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
@@ -250,7 +267,22 @@ index 4e57f934d..f9df11603 100644
  
    const refresh = useCallback(async () => {
      setLoading(true);
-@@ -208,7 +214,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -144,11 +150,14 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         teachers: accessResult.teachers || [],
+         bootstrapTeachers: accessResult.bootstrapTeachers || [],
+         authority: accessResult.authority || {},
++        // A district administrator is told a list is empty only once it was read (off: folded away).
++        ...(districtView ? { loaded: true } : null),
+       });
+       setCodes(codeResult.codes || []);
+       if (districtView || (mode === 'admin' && accessResult.authority?.isRootAdmin === true)) {
+         const audit = await teacherAdmin.listAdminAuditLog(40);
+         setAuditEvents(audit.events || []);
++        if (districtView) setAccess((current) => ({ ...current, auditLoaded: true }));
+       } else {
+         setAuditEvents([]);
+       }
+@@ -208,7 +217,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
    const adminMode = mode === 'admin';
    // Who may create a student here: the single form's condition, and "Paste a
    // list" uses this same one (it follows whoever the server's gate admits).
@@ -259,7 +291,7 @@ index 4e57f934d..f9df11603 100644
    const newStudentCheck = checkNewStudentAccount(newStudent);
    const activeClasses = useMemo(
      () => access.classes
-@@ -333,7 +339,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -333,7 +342,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
          </div>
        )}
  
@@ -268,16 +300,16 @@ index 4e57f934d..f9df11603 100644
          <h3 style={{ margin: '0 0 6px' }}>Create student account</h3>
          <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>Use the student&apos;s official district/SIS student ID (digits only), then enter the first and last name and place the student in a class. Students can no longer create a new roster identity by typing an email or made-up ID during first sign-in. The number becomes both the student&apos;s MathMaster ID (which never changes) and their district ID; if it later turns out to be wrong, correct the district ID on the student&apos;s row.</p>
          <form onSubmit={(event) => {
-@@ -356,7 +362,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -356,7 +365,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
            <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
            <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
          </form>
 -        {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>Create an active class under Classes &amp; rosters before adding a student.</p>}
-+        {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>{globalThis.__DISTRICT_SETUP_SCREENS__ && districtView ? 'Create a class under Classes before adding a student.' : 'Create an active class under Classes & rosters before adding a student.'}</p>}
++        {(districtView ? access.loaded && !activeClasses.length : !activeClasses.length) && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>{globalThis.__DISTRICT_SETUP_SCREENS__ && districtView ? 'Create a class under Classes before adding a student.' : 'Create an active class under Classes & rosters before adding a student.'}</p>}
          {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}
        </section>}
  
-@@ -410,7 +416,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -410,14 +419,14 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
        <section style={card}>
          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '6px' }}>
            <h3 style={{ margin: 0 }}>{districtView || adminMode ? 'Student accounts' : 'Student sign-in'}</h3>
@@ -286,16 +318,37 @@ index 4e57f934d..f9df11603 100644
              {loading ? 'Refreshing…' : 'Refresh'}
            </button>}
          </div>
-@@ -445,7 +451,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
+           {loading
+             ? 'Loading roster…'
+-            : `${access.students.length} student${access.students.length === 1 ? '' : 's'} on the roster · ${needingSetup} still to set a PIN`}
++            : districtView && !access.loaded ? 'The students could not be loaded. Press Refresh to try again.' : `${access.students.length} student${access.students.length === 1 ? '' : 's'} on the roster · ${needingSetup} still to set a PIN`}
+         </p>
+ 
+         {!loading && namelessCount > 0 && (
+@@ -444,8 +453,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         />
  
          {/* Only about a search: an empty roster is counted above ("0 students on the roster"). */}
-         {!loading && (districtView ? search.trim() || !access.students.length : search.trim()) && filteredStudents.length === 0 && (
+-        {!loading && (districtView ? search.trim() || !access.students.length : search.trim()) && filteredStudents.length === 0 && (
 -          <p style={{ color: 'var(--mm-text-muted)' }}>{districtView && !access.students.length ? 'Your district has no students yet. The MathMaster administrator adds them. Students in no class, or in a class not yet labelled with your district, are not shown here. The MathMaster administrator can see them.' : 'No students match that search.'}</p>
-+          <p style={{ color: 'var(--mm-text-muted)' }}>{districtView && !access.students.length ? globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no students yet. Create the first account above. Students in no class are not shown here. The MathMaster administrator can see them.' : 'Your district has no students yet. The MathMaster administrator adds them. Students in no class, or in a class not yet labelled with your district, are not shown here. The MathMaster administrator can see them.' : 'No students match that search.'}</p>
++        {!loading && (districtView ? access.loaded && (search.trim() || !access.students.length) : search.trim()) && filteredStudents.length === 0 && (
++          <p style={{ color: 'var(--mm-text-muted)' }}>{districtView && !access.students.length ? globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no students yet. Create the first account above.' : 'Your district has no students yet. The MathMaster administrator adds them. Students in no class, or in a class not yet labelled with your district, are not shown here. The MathMaster administrator can see them.' : 'No students match that search.'}</p>
          )}
  
          <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-@@ -610,11 +616,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -498,8 +507,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                 </div>
+ 
+                 {(districtView || (adminMode && isRootAdmin)) && <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'end', flex: '1 1 390px' }}>
+-                  <label style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-muted)', flex: '1 1 250px' }}>CLASS<select value={assignmentDraft.classId} onChange={(event) => setAssignmentDrafts((current) => ({ ...current, [student.studentId]: { classId: event.target.value } }))} style={{ ...inputStyle, display: 'block', width: '100%', marginTop: 3, minHeight: 36, fontSize: 'calc(12 * var(--mm-px))' }}><option value="">No class</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
+-                  <button type="button" disabled={assigning} onClick={() => runAction(`assign:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: assignmentDraft.classId }), () => { const target = activeClasses.find((entry) => entry.classId === assignmentDraft.classId); return `${studentLabel} was ${target ? `moved to ${target.name}` : 'removed from their class'}.`; })} style={{ ...quietButton, minHeight: 36, color: 'var(--mm-primary-text)', opacity: assigning ? 0.6 : 1 }}>{assigning ? 'Saving…' : 'Save class'}</button>
++                  <label style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-muted)', flex: '1 1 250px' }}>CLASS<select value={globalThis.__DISTRICT_SETUP_SCREENS__ && districtView && !activeClasses.some((entry) => entry.classId === assignmentDraft.classId) ? '' : assignmentDraft.classId} onChange={(event) => setAssignmentDrafts((current) => ({ ...current, [student.studentId]: { classId: event.target.value } }))} style={{ ...inputStyle, display: 'block', width: '100%', marginTop: 3, minHeight: 36, fontSize: 'calc(12 * var(--mm-px))' }}>{globalThis.__DISTRICT_SETUP_SCREENS__ && districtView ? <option value="" disabled>Choose a class…</option> : <option value="">No class</option>}{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
++                  <button type="button" disabled={globalThis.__DISTRICT_SETUP_SCREENS__ && districtView ? assigning || !activeClasses.some((entry) => entry.classId === assignmentDraft.classId) : assigning} onClick={() => runAction(`assign:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: assignmentDraft.classId }), () => { const target = activeClasses.find((entry) => entry.classId === assignmentDraft.classId); return `${studentLabel} was ${target ? `moved to ${target.name}` : 'removed from their class'}.`; })} style={{ ...quietButton, minHeight: 36, color: 'var(--mm-primary-text)', opacity: assigning ? 0.6 : 1 }}>{assigning ? 'Saving…' : 'Save class'}</button>
+                 </div>}
+ 
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flexWrap: 'wrap' }}>
+@@ -610,11 +619,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
          <h3 style={{ margin: '0 0 6px' }}>Teacher accounts</h3>
          <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
            {districtView
@@ -310,15 +363,26 @@ index 4e57f934d..f9df11603 100644
            onSubmit={(event) => {
              event.preventDefault();
              if (!teacherEmail.trim()) return;
-@@ -645,7 +652,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -644,8 +654,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         </form>}
  
          <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-           {access.teachers.length === 0 && !loading && (
+-          {access.teachers.length === 0 && !loading && (
 -            <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>{districtView ? 'Your district has no teachers yet. The MathMaster administrator adds them.' : 'No teachers have been added in-app yet.'}</p>
++          {(districtView ? access.loaded && access.teachers.length === 0 && !loading : access.teachers.length === 0 && !loading) && (
 +            <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no teachers yet. Add the first one above.' : 'Your district has no teachers yet. The MathMaster administrator adds them.') : 'No teachers have been added in-app yet.'}</p>
            )}
            {access.teachers.map((teacher) => {
              const isSelf = signedInEmail && teacher.email === signedInEmail.toLowerCase();
+@@ -701,7 +711,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+       {(districtView || (adminMode && isRootAdmin)) && <section style={card}>
+         <h3 style={{ margin: '0 0 6px' }}>Administrative audit log</h3>
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>{districtView ? 'Your district\u2019s changes only, newest first. Changes made before your district\u2019s records were labelled are not shown.' : 'Recent privileged account-management actions. Student erasure receipts do not retain deleted instructional data.'}</p>
+-        {auditEvents.length === 0 ? <p style={{ color: 'var(--mm-text-muted)' }}>{districtView ? 'No changes recorded for your district yet.' : 'No administrative actions recorded yet.'}</p> : <div role="region" aria-label="Administrative audit log entries" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 9 }}>When</th><th style={{ textAlign: 'left' }}>Actor</th><th style={{ textAlign: 'left' }}>Action</th><th style={{ textAlign: 'left' }}>Target / receipt</th></tr></thead><tbody>{auditEvents.map((event) => <tr key={event.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 9 }}>{event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}</td><td>{event.actorEmail || '—'}</td><td>{String(event.action || '').replaceAll('_', ' ')}</td><td>{event.target || '—'}</td></tr>)}</tbody></table></div>}
++        {auditEvents.length === 0 ? <p style={{ color: 'var(--mm-text-muted)' }}>{districtView ? (loading ? 'Loading your district\u2019s changes…' : access.auditLoaded ? 'No changes recorded for your district yet.' : 'The changes could not be loaded. Press Refresh to try again.') : 'No administrative actions recorded yet.'}</p> : <div role="region" aria-label="Administrative audit log entries" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 9 }}>When</th><th style={{ textAlign: 'left' }}>Actor</th><th style={{ textAlign: 'left' }}>Action</th><th style={{ textAlign: 'left' }}>Target / receipt</th></tr></thead><tbody>{auditEvents.map((event) => <tr key={event.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 9 }}>{event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}</td><td>{event.actorEmail || '—'}</td><td>{String(event.action || '').replaceAll('_', ' ')}</td><td>{event.target || '—'}</td></tr>)}</tbody></table></div>}
+       </section>}
+ 
+       {(districtView ? combineTarget : combineTarget && adminMode && isRootAdmin) && (
 diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
 index 0f07e1a4c..44212eaf1 100644
 --- a/src/TeacherHome.jsx
@@ -415,7 +479,7 @@ index 2af44579f..fd7d081ea 100644
            </main>
    );
 diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
-index dfa37b837..916b8b549 100644
+index dfa37b837..58d3bfd43 100644
 --- a/src/components/admin/ClassesAdmin.jsx
 +++ b/src/components/admin/ClassesAdmin.jsx
 @@ -10,6 +10,7 @@ import {
@@ -426,36 +490,37 @@ index dfa37b837..916b8b549 100644
  
  // Where an administrator establishes the school: classes, who teaches them,
  // what course they are, and who is in them.
-@@ -39,6 +40,9 @@ export default function ClassesAdmin() {
+@@ -39,6 +40,10 @@ export default function ClassesAdmin() {
    const [students, setStudents] = useState([]);
    const [teachers, setTeachers] = useState([]);
    const [loading, setLoading] = useState(true);
-+  // The staff rows as the server answered them, for "Set up your district" (roles/districtSetupScreens.js; off: folded away).
++  // The staff rows as the server answered them, for "Set up your district"; null until a load has worked, and until
++  // then a district administrator is told nothing is empty (roles/districtAdminScreens.js; off: folded away).
 +  // eslint-disable-next-line react/rules-of-hooks -- a build constant: the same on every draw
-+  const staffRef = globalThis.__DISTRICT_SETUP_SCREENS__ ? useRef(null) : null;
++  const staffRef = globalThis.__DISTRICT_ADMIN_SCREENS__ ? useRef(null) : null;
    const [busy, setBusy] = useState(null);
    const [error, setError] = useState(null);
    const [status, setStatus] = useState(null);
-@@ -78,6 +82,7 @@ export default function ClassesAdmin() {
+@@ -78,6 +83,7 @@ export default function ClassesAdmin() {
        const access = await teacherAdmin.listSignInAccess();
        setClasses(access.classes || []);
        setStudents(access.students || []);
-+      if (globalThis.__DISTRICT_SETUP_SCREENS__) staffRef.current = access.teachers || [];
++      if (globalThis.__DISTRICT_ADMIN_SCREENS__) staffRef.current = access.teachers || [];
        setTeachers((access.teachers || []).filter((entry) => entry.active !== false).map((entry) => entry.email));
      } catch (caught) {
        setError(districtView ? 'Loading your district failed. Try again in a moment.' : describeAuthError(caught));
-@@ -168,7 +173,9 @@ export default function ClassesAdmin() {
+@@ -168,7 +174,9 @@ export default function ClassesAdmin() {
  
        {/* The migration is the deployment gate for the scoped security rule, so
            it reports rather than just runs, and it can be re-run safely. */}
 -      {!districtView && <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
-+      {districtView ? globalThis.__DISTRICT_SETUP_SCREENS__ && !loading && <DistrictSetupSteps teachers={staffRef.current} classes={classes} students={students}
++      {districtView ? globalThis.__DISTRICT_SETUP_SCREENS__ && !loading && staffRef.current && <DistrictSetupSteps teachers={staffRef.current} classes={classes} students={students}
 +        // eslint-disable-next-line prefer-rest-params
 +        onOpenForm={arguments[0].onOpenForm} /> : <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
          <h3 style={{ margin: 0, color: migration?.readyForScopedRule ? 'var(--mm-success-text)' : 'var(--mm-warning-text)' }}>
            {classes.length === 0 ? 'No classes exist yet' : 'Roster migration check'}
          </h3>
-@@ -373,7 +380,7 @@ export default function ClassesAdmin() {
+@@ -373,7 +381,7 @@ export default function ClassesAdmin() {
        {!districtView && <StudentControlsMigrationCard />}
  
        {/* --- Create / edit a class ------------------------------------------- */}
@@ -464,7 +529,7 @@ index dfa37b837..916b8b549 100644
          <section style={card}>
            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
              <h3 style={{ margin: 0 }}>Your district&rsquo;s classes</h3>
-@@ -381,7 +388,7 @@ export default function ClassesAdmin() {
+@@ -381,7 +389,7 @@ export default function ClassesAdmin() {
            </div>
            <p id="district-add-class-reason" style={{ margin: '10px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>New classes are added by the MathMaster administrator for now.</p>
          </section>
@@ -473,21 +538,21 @@ index dfa37b837..916b8b549 100644
          <h3 style={{ margin: '0 0 4px' }}>{draft.classId ? 'Edit class' : 'Create a class'}</h3>
          <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
            The class decides the course and rigor its students learn under, and the teacher who sees them. Two teachers may
-@@ -419,7 +426,7 @@ export default function ClassesAdmin() {
+@@ -419,7 +427,7 @@ export default function ClassesAdmin() {
              {busy === 'save-class' ? 'Saving…' : draft.classId ? 'Save changes' : 'Create class'}
            </button>
            {draft.classId && <button type="button" style={quiet} onClick={() => setDraft(EMPTY_CLASS)}>Cancel</button>}
 -          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{districtView ? 'Ask the MathMaster administrator to hand this class to another teacher.' : 'Add a teacher under Accounts & sign-in before assigning one.'}</span>}
-+          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Add a teacher under Accounts first.' : 'Ask the MathMaster administrator to hand this class to another teacher.') : 'Add a teacher under Accounts & sign-in before assigning one.'}</span>}
++          {(districtView ? staffRef.current && !teachers.length : !teachers.length) && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Add a teacher under Accounts first.' : 'Ask the MathMaster administrator to hand this class to another teacher.') : 'Add a teacher under Accounts & sign-in before assigning one.'}</span>}
          </div>
        </section>}
  
-@@ -437,7 +444,7 @@ export default function ClassesAdmin() {
+@@ -437,7 +445,7 @@ export default function ClassesAdmin() {
          </div>
  
          {loading && <p style={{ color: 'var(--mm-text-muted)' }}>Loading classes…</p>}
 -        {!loading && visibleClasses.length === 0 && <p style={{ color: 'var(--mm-text-muted)' }}>{districtView ? 'Your district has no classes yet. The MathMaster administrator adds them.' : 'No classes yet. Create one above.'}</p>}
-+        {!loading && visibleClasses.length === 0 && <p style={{ color: 'var(--mm-text-muted)' }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no classes yet. Create one above.' : 'Your district has no classes yet. The MathMaster administrator adds them.') : 'No classes yet. Create one above.'}</p>}
++        {(districtView ? !loading && staffRef.current && visibleClasses.length === 0 : !loading && visibleClasses.length === 0) && <p style={{ color: 'var(--mm-text-muted)' }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no classes yet. Create one above.' : 'Your district has no classes yet. The MathMaster administrator adds them.') : 'No classes yet. Create one above.'}</p>}
  
          <div style={{ display: 'grid', gap: 10 }}>
            {visibleClasses.map((entry) => {
@@ -666,10 +731,10 @@ index 000000000..6b98c299e
 +};
 diff --git a/tests/browser/teacherWorkflow/districtSetupJourneys.mjs b/tests/browser/teacherWorkflow/districtSetupJourneys.mjs
 new file mode 100644
-index 000000000..60102e8d2
+index 000000000..36abddbc7
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/districtSetupJourneys.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,158 @@
 +// A NEW DISTRICT, SET UP ON SCREEN BY ITS OWN ADMINISTRATOR (docs/plans/2026-12-29-new-district-setup.md).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/districtSetup.vite.config.mjs --port 5294 &
@@ -785,6 +850,20 @@ index 000000000..60102e8d2
 +  await tab('Accounts');
 +  await page.waitForTimeout(900);
 +  check(await focused() === null, `${name}: a tab the person chose does not move them into a form`);
++
++  check(!(await page.locator('select option').allTextContents()).includes('No class'), `${name}: a student cannot be taken out of every class here`);
++
++  // The lists cannot be read: neither tab says this district, which has people, is empty.
++  for (const [tabName, word] of [['Classes', 'classes'], ['Accounts', 'accounts']]) {
++    await page.evaluate(() => { window.__mmHarness.failCallables = { listSignInAccess: 1 }; });
++    await tab(tabName);
++    await says(`${word} that cannot be read say so`, 'Loading your district failed. Try again in a moment.');
++    const said = await text(page);
++    check(!/Set up your district|no (?:students|teachers|classes) yet|\b0 students|Add a teacher|Create a class under/.test(said), `${name}: and nothing is called empty (${word})`);
++    await shot(`8-could-not-load-${word}`);
++    await page.getByRole('button', { name: 'Refresh', exact: true }).first().click();
++    await says(`Refresh brings the ${word} back`, tabName === 'Classes' ? 'Algebra I, 2nd Period' : '1 student on the roster');
++  }
 +
 +  // Home again: the district has a class, and this administrator teaches none.
 +  await page.goto(`${PAGE}?districtAdmin=1&emptyDistrict=1`, { waitUntil: 'domcontentloaded' });
@@ -917,9 +996,18 @@ index ec37f1762..063ff961f 100644
  
  export const getFunctions = () => ({ region: 'harness' });
 diff --git a/tests/platform/districtAdminScreens.test.mjs b/tests/platform/districtAdminScreens.test.mjs
-index eb8082b6f..5e4c70a68 100644
+index eb8082b6f..183565296 100644
 --- a/tests/platform/districtAdminScreens.test.mjs
 +++ b/tests/platform/districtAdminScreens.test.mjs
+@@ -28,7 +28,7 @@ const ASKS = {
+   // Today's administrator's page also draws the district administrator's, so the one dark header is written once
+   // (audit:theme-colors); each word, tab row and panel that differs is folded on the switch where it is drawn.
+   'src/app/teacher/administrationView.jsx': 7,
+-  'src/components/admin/ClassesAdmin.jsx': 1,
++  'src/components/admin/ClassesAdmin.jsx': 3,
+   'src/SignInAccess.jsx': 1,
+ };
+ 
 @@ -66,10 +66,10 @@ test('a district administrator\'s Administration is never today\'s administrator
    assert.match(view, /const DISTRICT_SECTIONS = \[\['classes', 'Classes'\], \['accounts', 'Accounts'\]\];/);
    assert.equal(view.split('<header ').length - 1, 1, 'one header, today\'s');
@@ -935,10 +1023,10 @@ index eb8082b6f..5e4c70a68 100644
    // A section of today's administrator's in the address opens Classes, never that section.
 diff --git a/tests/platform/districtSetupScreens.test.mjs b/tests/platform/districtSetupScreens.test.mjs
 new file mode 100644
-index 000000000..e4867135e
+index 000000000..ffab77583
 --- /dev/null
 +++ b/tests/platform/districtSetupScreens.test.mjs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,191 @@
 +// SETTING UP A NEW DISTRICT ON SCREEN (docs/plans/2026-12-29-new-district-setup.md; the switch
 +// src/platform/roles/districtSetupScreens.js).
 +//
@@ -1071,6 +1159,54 @@ index 000000000..e4867135e
 +  assert.ok(theirs.includes('Turn off'));
 +  assert.ok(!theirs.includes('Permanently delete'));
 +  assert.ok(words(await draw(t, SignInAccess, { setup: true, mode: 'admin', access: { classes: [CLASS], students: [STUDENT] } })).includes('Permanently delete'));
++});
++
++const EMPTY = /Set up your district|no (?:students|teachers|classes) yet|\b0 students|No changes recorded|Create a class under Classes|Add a teacher under Accounts/;
++
++test('a load that failed says so, and calls nothing empty; one that worked says what is there', async (t) => {
++  const read = auth.teacherAdmin.listSignInAccess;
++  t.after(() => { auth.teacherAdmin.listSignInAccess = read; });
++  for (const setup of [true, false]) {
++    for (const Screen of [SignInAccess, ClassesAdmin]) {
++      auth.teacherAdmin.listSignInAccess = async () => { throw new Error('out of reach'); };
++      const view = await draw(t, Screen, { setup });
++      assert.match(text(view.output), /Loading your district failed\. Try again in a moment\./);
++      assert.doesNotMatch(text(view.output), EMPTY, `${Screen.name}, setup ${setup}`);
++      assert.equal(stepsOf(view), null);
++      auth.teacherAdmin.listSignInAccess = read;
++      all(view.output, (node) => node.type === 'button' && text(node).trim() === 'Refresh')[0].props.onClick();
++      await settle();
++      assert.match(text(view.output), EMPTY, `${Screen.name}: once read, an empty district is called empty`);
++      delete globalThis.__DISTRICT_SETUP_SCREENS__;
++    }
++  }
++});
++
++test('Accounts: the audit log that could not be read is not called empty', async (t) => {
++  const read = auth.teacherAdmin.listAdminAuditLog;
++  t.after(() => { auth.teacherAdmin.listAdminAuditLog = read; });
++  auth.teacherAdmin.listAdminAuditLog = async () => { throw new Error('out of reach'); };
++  const view = await draw(t, SignInAccess, { setup: true });
++  assert.match(text(view.output), /The changes could not be loaded/);
++  assert.doesNotMatch(text(view.output), /No changes recorded/);
++});
++
++test('Accounts: a district administrator moves a student to a class, never out of every class', async (t) => {
++  const old = { ...CLASS, classId: 'old', name: 'Last year', status: 'archived' };
++  const rowOf = async (mode, classId) => {
++    const view = await draw(t, SignInAccess, { setup: true, mode, access: { classes: [CLASS, old], students: [{ ...STUDENT, classId }] } });
++    const select = all(view.output, (node) => node.type === 'select' && !text(node).includes('Course')).at(-1);
++    return { select, options: all(select, (node) => node.type === 'option'), save: button(view, 'Save class') };
++  };
++  const theirs = await rowOf('districtAdmin', CLASS.classId);
++  assert.ok(!theirs.options.some((option) => /No class/.test(text(option))));
++  assert.equal(theirs.options[0].props.disabled, true, 'the empty line cannot be chosen');
++  assert.equal(theirs.save.props.disabled, false);
++  // In a class that is archived: no class is shown as chosen, and nothing can be saved until one is.
++  const archived = await rowOf('districtAdmin', old.classId);
++  assert.equal(archived.select.props.value, '');
++  assert.equal(archived.save.props.disabled, true);
++  assert.ok((await rowOf('admin', CLASS.classId)).options.some((option) => text(option) === 'No class'), 'today\'s administrator still may');
 +});
 +
 +test('Accounts: off, or for a teacher, neither form is drawn', async (t) => {
