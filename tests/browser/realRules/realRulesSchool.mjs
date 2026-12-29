@@ -31,6 +31,9 @@
  * No Firestore trigger fires (the functions are hosted here, not in the
  * Functions emulator), and there is no Storage emulator.
  */
+// First: against an emulator nobody asks the cloud metadata service who they are, and a transaction the emulator
+// closes is re-run, as in every other driver that runs against it (the package.json script loads nothing itself).
+import '../../integration/support/emulatorTransactions.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
