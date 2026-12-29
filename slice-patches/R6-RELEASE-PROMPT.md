@@ -19,7 +19,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | Live before it | `f151716d8ab1e6f6e3592993fe17b2447763e4cf`: the first settings release, website only; functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. The mended line 6 came onto `main` after it, but was never released: it is a tool |
 | The commit to release | `<R6_COMMIT>` |
 | Its tree | starts `4da7f16bd098`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in order | `<R6_PULL_REQUESTS>` |
+| Pull requests, in order | `1031` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), and `functions/lib/districtRequest.js`, which changes only what R7 turns on later |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
@@ -87,7 +87,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r6/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `4da7f16bd098`; the log shows exactly `<R6_PULL_REQUESTS>`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting runs `f151716d8ab1e6f6e3592993fe17b2447763e4cf`, Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `4da7f16bd098`; the log shows exactly `1031`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting runs `f151716d8ab1e6f6e3592993fe17b2447763e4cf`, Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
