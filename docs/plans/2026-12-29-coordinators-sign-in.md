@@ -71,17 +71,17 @@ Both in one commit, `slice-patches/coordinators-sign-in/`, on `9c9f13f819e7`. It
 | Where | Now | With the patch |
 | --- | --- | --- |
 | Details of a lesson only colleagues' classes have | "Not assigned", "This is a Library copy ..." | Its true status, and "Assigned to Algebra I, Room 14, taught by another teacher. Its students, grades and live activity are for that teacher, and only a teacher of a class that has it can change it." |
-| Saving its questions | The database's error text | "Only a teacher of one of this lesson's classes can change it. Nothing was saved." |
+| Saving its questions | The database's error text | "Only a teacher of one of this lesson's classes can change it. Nothing was saved." An administrator, a teacher of the lesson, and anybody saving a Library copy may change it, so a refusal of theirs keeps its own text |
 
 - Every teacher in the district sees this, and only for lessons of colleagues' classes. What is refused is the same as before.
-- First load: 0 at sign-in, 0 at student Home, +2 bytes at teacher Home (gzip, `measure.mjs`).
+- First load: 0 at sign-in, −1 byte at student Home, +1 at teacher Home (gzip, `measure.mjs`).
 - The full platform run on both patches together is under way; the result is added here when it ends.
 - Seen in the browser with the real rules: Isolde is refused in those words and the stored lesson does not change; Tobias, whose lesson it is, saves as before. Two new tests in `teacherScreenClasses.test.mjs`.
 
-| File | sha256 | Tree on `9c9f13f819e7` | On `main` `5196b9014aee` |
+| File | sha256 | Tree on `9c9f13f819e7` | On `main` `9c66336b559e` |
 | --- | --- | --- | --- |
-| `A-COLLEAGUES-LESSON-IS-ASSIGNED.patch` | `d79f19a7629a` | `8179bfcb6150` | `379c72d2c8df` |
-| `...after-new-district-walk.patch`, to go after that walk's four | `da3e5c8add91` | `dd97da714bbb` | `1b073029d41a` |
+| `A-COLLEAGUES-LESSON-IS-ASSIGNED.patch` | `6f35be97af4a` | `8a3b45a781b1` | `2348f30e92f6` |
+| `...after-new-district-walk.patch`, to go after that walk's four | `06cf45a244ba` | `8781dac5dfb9` | `561ee5d26cec` |
 
 The two files are the same code. Only the switch ledger's records differ.
 

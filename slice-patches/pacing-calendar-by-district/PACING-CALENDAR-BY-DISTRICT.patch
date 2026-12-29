@@ -1,4 +1,4 @@
-From 19c561dd7b552f604d775896589ea90455880e54 Mon Sep 17 00:00:00 2001
+From 83428d8b0c2ae22cfe6e3e196f0abdf0b0e501c9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 17:27:41 +0000
 Subject: [PATCH] PACING-CALENDAR-BY-DISTRICT: a district is paced by its own
@@ -31,14 +31,14 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
  .../platform/path/studentPathOptions.js.json  |   6 +-
  functions/lib/favourableMastery.js            |   6 +-
  functions/lib/weeklyPathServerPlan.js         |  32 ++-
- functions/shared/pacingCalendars.mjs          |  34 ++++
+ functions/shared/pacingCalendars.mjs          |  34 +++
  src/auth/AuthProvider.jsx                     |   7 +
  src/components/teacher/PacingControls.jsx     |  14 +-
  src/platform/path/districtUnits.js            |  31 ++-
  src/platform/path/studentPathOptions.js       |   9 +-
- .../pacingCalendarByDistrict.test.mjs         | 189 ++++++++++++++++++
+ .../pacingCalendarByDistrict.test.mjs         | 196 ++++++++++++++++++
  vite.config.js                                |   4 +
- 18 files changed, 363 insertions(+), 20 deletions(-)
+ 18 files changed, 370 insertions(+), 20 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/favourableMastery.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/pacingCalendars.mjs.json
@@ -143,17 +143,14 @@ index b71b83945..6c1481b4f 100644
  {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
-index ab91eeecc..f432e5bf8 100644
+index ab91eeecc..b42f01e3c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
-@@ -2,12 +2,15 @@
- {"key":"010ef4a066d24974","at":"+203,2","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
- {"key":"0e8d0a8471b18fc4","at":"+226","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
- {"key":"2062f67b3d17f9a5","at":"+370","box":"a","what":"Batch twelve, for the owner's yes (notes/pacing-preview-in-words.md)"},
-+{"key":"290b71731f0e42c0","at":"+65,3","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
+@@ -5,9 +5,12 @@
  {"key":"3fc3c9efdbbfc5e7","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
  {"key":"4739329368e80f56","at":"+385","box":"a","what":"The preview says in words how each step was chosen, and when no calendar is in use; two patches change this line (notes/pacing-plain-words.md, notes/pacing-preview-in-words.md)"},
  {"key":"5b855a1c931ee905","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"7115b911e636824b","at":"+65,3","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
 +{"key":"825ad48ea7a21492","at":"+223,7","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
  {"key":"9744f9dd1e83120c","at":"+217,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
  {"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
@@ -382,7 +379,7 @@ index 0e4e6aee7..8f4ad5ded 100644
        setState({ status: 'ready', session: toSession(firebaseUser, claims, resolution), linkRequest: null });
      } catch (caught) {
 diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
-index fcef2b4cc..16de30ed9 100644
+index fcef2b4cc..d917f4e32 100644
 --- a/src/components/teacher/PacingControls.jsx
 +++ b/src/components/teacher/PacingControls.jsx
 @@ -5,6 +5,7 @@ import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle
@@ -398,7 +395,7 @@ index fcef2b4cc..16de30ed9 100644
  const PREVIEW_ORDER = ['required', 'remediation', 'priority', 'recommended', 'available', 'extension', 'future', 'locked'];
  
 +// What a teacher in a district with no teaching calendar reads, in the owner's words (Q324).
-+export const NO_DISTRICT_CALENDAR_SENTENCE = 'This district has no teaching calendar in MathMaster yet. Windows are spread evenly across the year until one is added.';
++const NO_DISTRICT_CALENDAR_SENTENCE = 'This district has no teaching calendar in MathMaster yet. Windows are spread evenly across the year until one is added.';
 +
  export default function PacingControls({
    // The fallback for a class with no course set, not a global setting.
@@ -509,10 +506,10 @@ index 208bd503d..fc287fc3b 100644
    const assignedWindows = collectRequiredSkillIds(assignments, nowValue)
 diff --git a/tests/platform/pacingCalendarByDistrict.test.mjs b/tests/platform/pacingCalendarByDistrict.test.mjs
 new file mode 100644
-index 000000000..b3b6bb471
+index 000000000..2fd1ca939
 --- /dev/null
 +++ b/tests/platform/pacingCalendarByDistrict.test.mjs
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,196 @@
 +// A DISTRICT IS PACED BY ITS OWN CALENDARS, OR BY NONE: NEVER BY ANOTHER DISTRICT'S DATES.
 +//
 +// The teaching calendars the program ships are one district's 2026-27 dates, and the look-up chose one by COURSE
@@ -648,6 +645,13 @@ index 000000000..b3b6bb471
 +  assert.equal(serverPlan.planWeeklySessions(planner, { studentId: 'S1', courseId: 'grade8', requestedSessions: 4, now: OCTOBER, calendarSet: NO_CALENDAR_SET }), null, 'a course the program ships no calendar for is refused as before');
 +  // In a district with none the week is timed by the even spread, not by the shipped dates.
 +  const seen = [];
++  // The whole way through: the set the record's district has reaches the plan (loadServerPlannedSessions keeps the planner it loads).
++  await withSwitchOn(async () => {
++    const { options } = planner;
++    planner.options = { ...options, buildStudentPathOptions: (args) => { seen.push(districtHasNoCalendar()); return options.buildStudentPathOptions(args); } };
++    try { await planned({ district: OTHER }); await planned({ district: CURRENT_DISTRICT_ID }); } finally { planner.options = options; }
++  });
++  assert.deepEqual(seen.splice(0), [true, false]);
 +  const watched = { ...planner, options: { ...planner.options, buildStudentPathOptions: (args) => { seen.push(districtHasNoCalendar()); return planner.options.buildStudentPathOptions(args); } } };
 +  serverPlan.planWeeklySessions(watched, { studentId: 'S1', courseId: 'algebra1', requestedSessions: 4, now: OCTOBER, calendarSet: NO_CALENDAR_SET });
 +  assert.deepEqual(seen, [true]);

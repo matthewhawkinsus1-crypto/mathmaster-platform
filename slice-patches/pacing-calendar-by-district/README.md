@@ -1,6 +1,6 @@
 # A calendar for each district, switched off (29 December 2026)
 
-`PACING-CALENDAR-BY-DISTRICT.patch`, cut on `9c9f13f819e7` (tree `3e6118ccb1e2`). It applies unchanged to `main` at `5196b9014aee`. Built on the owner's yes (Q684), off. Turning it on is a separate yes.
+`PACING-CALENDAR-BY-DISTRICT.patch`, cut on `9c9f13f819e7` (tree `3e6118ccb1e2`). **It goes only after the "after release" set.** It applies to `main` today, but its test file does not load there: `setOnlyKnownDistrict` comes with that set. Built on the owner's yes (Q684), off. Turning it on is a separate yes.
 
 **What is wrong today:** the program ships one district's 2026-27 teaching calendars and picks one by course alone. Any district's Algebra class is timed by them, and its teacher reads "2026-27 district calendar is active."
 
@@ -30,24 +30,24 @@ That cut (`d19016e5314f`, 23 December) had no switch of its own. It went by `BRO
 - The full platform run on both patches together is under way; the result is added here when it ends.
 - My Path Journey, the server's own week plan on a test database: 54 of 54, with the switch off and with it on.
 - In a browser, with the switch on in a local copy only, the real rules and server functions and a made-up second district: a teacher and a student in each district saw what the table says. No page error.
-- Eleven faults planted one at a time, all caught by `tests/platform/pacingCalendarByDistrict.test.mjs`.
+- Eleven faults planted one at a time, and a twelfth that audit eight found uncaught: all are caught now by `tests/platform/pacingCalendarByDistrict.test.mjs`.
 - The switch ledger is complete. All boxes are (b), switched off.
 
 | First load, gzip bytes | Sign-in | Student Home | Teacher Home |
 | --- | --- | --- | --- |
 | Before | 137,745 | 667,382 | 788,059 |
-| With this patch, off | 0 | −1 | −1 |
+| With this patch, off | 0 | 0 | 0 |
 | With it on | +75 | +155 | +155 |
 
-| Tree | On `9c9f13f819e7` | On `main` `5196b9014aee` |
+| Tree | On `9c9f13f819e7` | On `main` `9c66336b559e`, to compare only |
 | --- | --- | --- |
-| This patch | `5b4c5707d3bd` | `9e2a64deca9d` |
-| After `A-COLLEAGUES-LESSON-IS-ASSIGNED` | `80ec81d16ebe` | `64b2f0382c62` |
-| After the four of the new district walk, then that one | `1a5a675e64cc` | `6e68bec8b2ce` |
+| This patch | `1f86c73ee4bf` | `bf2030a30f66` |
+| After `A-COLLEAGUES-LESSON-IS-ASSIGNED` | `62b02622863b` | `ece6668b3c81` |
+| After the four of the new district walk, then that one | `a9e8d55260db` | `180d84be9df2` |
 
 ## Before turning it on
 
 - The owner's sentence says "Windows". The rest of that screen now says "parts". One word to choose.
 - Not run: the other emulator suites.
 
-`sha256 dcb1f84f3825bdee6325668b0e8db65ac29b57efeb4d42099083bc00a67b9e8e`
+`sha256 64304cb3ade2f06475e6ee4e103eaeb463d0f0f65b8714b90b3822ed2e71bd7a`
