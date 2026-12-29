@@ -6,8 +6,8 @@
 
 | Piece | State |
 | --- | --- |
-| The design: `docs/plans/2026-12-29-company-sign-in.md` | Pushed. Audit one: TAKE, for the owner to read |
-| The second design: `docs/plans/2026-12-29-coordinator-role.md` (Q689) | Pushed, for audit one. Read, not run. Asks for K1 to K12, R4, R5 and I2 (its section 10). Eight questions for the owner (its section 13) |
+| The design: `docs/plans/2026-12-29-company-sign-in.md` | Pushed. Audit one: TAKE, for the owner to read. **Changed since that TAKE:** its rows R1 and R3 are one row now (one label, `rulesUntil`), with the words about them in sections 3 and 10. Being read again |
+| The second design: `docs/plans/2026-12-29-coordinator-role.md` (Q689) | Pushed, for audit one. Read, not run. First reading: NOT YET; all its points and the lanes lead's are in, for a second reading. Asks for K1 to K12, R1 (shared with the company design), R5 and I2 (its section 10). Ten questions for the owner (its section 13) |
 | Code, patches | None. This lane builds nothing |
 
 ## How the facts were read
@@ -18,7 +18,7 @@
 
 ## Asked for, not written here
 
-C1 to C9, R1 to R3 and I1: section 10 of the design.
+C1 to C9, R1, R2 and I1: section 10 of the design.
 
 ## For the new-district lane
 
