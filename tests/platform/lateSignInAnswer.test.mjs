@@ -43,7 +43,7 @@ const openPage = ({ classroom = false } = {}) => {
   page.show = (user) => { page.here = user; return apply(user); };
   /** Answer one wait, or refuse it, and let what follows run. */
   page.answer = async (name, value) => { page.waiting[name].resolve(value); await settled(); };
-  page.refuse = async (name) => { page.waiting[name].reject(new Error('Something went wrong.')); await settled(); };
+  page.refuse = async (name, code) => { page.waiting[name].reject(Object.assign(new Error('Something went wrong.'), { code })); await settled(); };
   /** An account whose labels are read at once, unless `held`: then each read is the wait `<uid> labels`. */
   page.person = (uid, claims, { held = false } = {}) => ({
     uid, email: `${uid}@example.test`,
@@ -160,4 +160,30 @@ test('a student who left while their Classroom visit was being kept is not put b
     assert.deepEqual(page.hints, [], come);
     assert.equal(page.error, null, come);
   }
+});
+
+/** Firebase signs an account out itself when it is switched off or deleted, and only then refuses its token. */
+const switchedOff = async (code, { next = false } = {}) => {
+  const page = openPage();
+  page.show(page.person('teacher', TEACHER, { held: true }));
+  await settled();
+  await page.answer('teacher labels', { claims: TEACHER });
+  await page.answer('role', { role: 'teacher' });
+  await page.show(null);
+  if (next) { page.show(page.person('student', { role: 'student', studentId: 'S_ONE' })); await settled(); }
+  await page.refuse('teacher labels', code);
+  return page;
+};
+
+test('an account switched off or deleted while it signs in is told, on the sign-in screen', async () => {
+  for (const code of ['auth/user-disabled', 'auth/user-token-expired']) {
+    const page = await switchedOff(code);
+    assert.deepEqual(page.state, { status: 'signedOut', session: null, linkRequest: null }, code);
+    assert.equal(page.error, 'Something went wrong.', code);
+  }
+});
+
+test('but the next person on the page is not told it, and any other late refusal still says nothing', async () => {
+  theStudentIsIn(await switchedOff('auth/user-disabled', { next: true }));
+  assert.equal((await switchedOff('auth/network-request-failed')).error, null);
 });

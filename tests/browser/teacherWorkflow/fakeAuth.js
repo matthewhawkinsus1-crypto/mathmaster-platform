@@ -82,10 +82,8 @@ export const browserSessionPersistence = { type: 'SESSION' };
 export const setPersistence = async () => {};
 const signIn = async () => { current = signedInUser; observers.forEach((fn) => fn(current)); return { user: signedInUser }; };
 export const signInWithPopup = signIn;
-export const signInWithRedirect = signIn;
 export const signInWithEmailAndPassword = signIn;
 export const signInWithCustomToken = signIn;
-export const getRedirectResult = async () => null;
 export const sendPasswordResetEmail = async () => {};
 export const signOut = async () => { current = null; observers.forEach((fn) => fn(null)); };
 

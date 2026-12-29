@@ -4,7 +4,6 @@ import { onAuthStateChanged } from 'firebase/auth';
 // for the Firestore SDK (firebaseApp.js).
 import { auth } from '../firebaseApp.js';
 import {
-  consumeRedirectResult,
   describeAuthError,
   hasExpiredTemporaryClassroomStudentSession,
   linkGoogleAccount,
@@ -170,7 +169,12 @@ export function AuthProvider({ children }) {
       sessionUidRef.current = firebaseUser.uid;
       setState({ status: 'ready', session: toSession(firebaseUser, claims, resolution), linkRequest: null });
     } catch (caught) {
-      if (hasLeft()) return;
+      if (hasLeft()) {
+        // Firebase signs an account out itself when it is switched off or deleted.
+        // Nobody else is here yet: the person is told why they are back at the sign-in screen.
+        if (!resolvingRef.current && ['auth/user-disabled', 'auth/user-token-expired'].includes(caught?.code)) setError(describeAuthError(caught));
+        return;
+      }
       console.error('Could not establish the MathMaster session:', caught);
       markStartupStage('session-failed', caught?.code);
       resolvingRef.current = null;
@@ -180,12 +184,7 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  useEffect(() => {
-    // Surfaces errors from the redirect fallback; the auth listener below is
-    // what actually reacts to a successful one.
-    consumeRedirectResult();
-    return onAuthStateChanged(auth, applyFirebaseUser);
-  }, [applyFirebaseUser]);
+  useEffect(() => onAuthStateChanged(auth, applyFirebaseUser), [applyFirebaseUser]);
 
   /** Wraps a sign-in attempt with the shared busy flag and error surface. */
   const attempt = useCallback(async (action) => {
@@ -225,16 +224,7 @@ export function AuthProvider({ children }) {
       busy,
       clearError: () => setError(null),
 
-      // The redirect fallback navigates away instead of returning a user, so it
-      // opts out of the 'loading' hand-off that the other two rely on.
-      signInWithGoogle: (options) =>
-        attempt(async () => {
-          const result = await signInWithGoogle(options);
-          if (!result.viaRedirect) {
-            setState((current) => (current.status === 'ready' ? current : { ...current, status: 'loading' }));
-          }
-          return result;
-        }),
+      signInWithGoogle: (options) => attemptSignIn(() => signInWithGoogle(options)),
       signInWithPassword: (options) => attemptSignIn(() => signInWithPassword(options)),
       signInWithStudentId: (options) => attemptSignIn(() => signInWithStudentId(options)),
 
