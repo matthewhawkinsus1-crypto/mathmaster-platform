@@ -364,7 +364,7 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
 
-## 29 December, 21:00 UTC: track 2's line on `c7d76ab2144f`: 01 and 02 CONFIRMED; 03, 04, 08, 09 TAKE WITH CHANGES
+## 29 December, 20:45 UTC: track 2's line on `c7d76ab2144f`: 01 and 02 CONFIRMED; 03, 04, 08, 09 TAKE WITH CHANGES
 
 **Covers.** Branch `claude/lane-new-teacher-first-day` at `ac5062e73`, `slice-patches/track-first-day/`, base `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`). Each tree was rebuilt here from scratch and equals the lane's. 05, 06 and 07 are piece 3's: applied to reach the end, not read; audit three has them.
 
@@ -399,7 +399,7 @@ The edited expectation (the new view's own no-class card gives way to the step) 
 
 and in `nobodyLateBetweenClasses.test.mjs` the "no bell times" line becomes two: every period together is calm, "Period 3" picked by hand is not. Tried: 2 of 2 pass, red with the change undone in either direction.
 
-Breaks of mine: five red. Two stay green and do no harm: a Test's line needs a class, and so does the record of a lesson left. In the browser, made-up school, both views, 1366x768: in class nothing changes (4 "Check the device" before the bell, as on the base). After the bell, the room left open: none, 8 "Not in a lesson", and the one stuck student still in "need a look".
+Breaks of mine: five red. Two stay green and do no harm: a Test's line needs a class, and so does the record of a lesson left. In the browser, made-up school, both views, 1366x768: in class the red cards are there (4 "Check the device"; that this is as on the base I read in the code, I did not drive the base). After the bell, the room left open: none, 8 "Not in a lesson", and the one stuck student still in "need a look".
 
 What it still takes away, and the owner should know: when a class meets outside its bell times (an early release day nobody entered), the room is calm unless the teacher opens it by "Live view" from the assignment.
 
