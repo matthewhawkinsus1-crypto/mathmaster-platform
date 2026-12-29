@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 05 and `06-AUDIT-CHANGES` `8f4230319cf2…`, tree `a3f55fdd6a25`, branch `claude/lane-demo-school-filled` at `c19a79109` | **CONFIRMED: TAKE**, once the lane's whole suite and browser jobs are green |
-| **The same branch:** `07-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `cd27235803d7` | **TAKE once the owner says yes**, and on the same runs |
+| **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 06 and `07-ACTION-CENTER-WAITS` `c86e4c1a191b…`, tree `a3f55fdd6a25`, branch `claude/lane-demo-school-filled` at `9bc9502b7` | **CONFIRMED: TAKE**, once the lane's whole suite and browser jobs are green |
+| **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `cd27235803d7` | **TAKE once the owner says yes**, and on the same runs |
 | **On `c7d76ab2144f`, track 3's line (Q691):** row 39, the eleven, files 0060 to 0082 of `slice-patches/track-sleek-look/`, tree `ca951fc7cd5f`, branch `claude/lane-polish-fixes-assignments-library` at `bb9a4e875` | **CONFIRMED: my word on `c8f34c47dd21` stands.** No added or removed line differs |
 | **On `c7d76ab2144f`, track 2's line (Q691), second cuts:** 03 `afc90ec31027…`, 04 `4f020f7ca818…`, 08 `5fa1d371d0e9…`, 09 `09-OPENED-THEN-LEFT` `b2b48c0db59b…`; line's end `e5b67bb346d0` | **TAKE, each, once the owner says yes** and the lane's whole suite and browser jobs are green. My changes are in. Replace `709dcf5966a1`, `18360009c880`, `eec0817af7bd`, `485f12447719` |
 | **On `c7d76ab2144f`, track 2's line (Q691):** `01-NEW-TEACHER-FIRST-DAY` `b7df0209a70b…` and `02-VITE-SWITCH-LINE` `32743edb2f54…`, tree `b2730caa2174` | **CONFIRMED: TAKE once the owner says yes.** Replaces `dcb967fc9e67` |
@@ -363,6 +363,10 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 29 December, 22:48 UTC: track 1b, the same line as a patch of its own: CONFIRMED
+
+**Covers.** Branch `claude/lane-demo-school-filled` at `9bc9502b7`, base `c7d76ab2144f`. The section below named a joined 06 (`8f4230319cf2`); that file is dead. Now 01 to 06 are the bytes I read, 06 being `5c56aed05452`, tree `689f7b71f5e6`. `07-ACTION-CENTER-WAITS` `c86e4c1a191bfd9c09f9c60439cd78d3065bfd8298048b47351e4ccc86b35795` holds the one line and nothing else, tree `a3f55fdd6a25`. `08-OWNER-GATED-DEMO-EXPERIENCE` is the old 07, same bytes (`d605d4231f3f`), end tree `cd27235803d7`. Both end trees are the ones confirmed below, rebuilt again here. The words stand: 01 to 07 TAKE; 08 TAKE once the owner says yes; both on the lane's runs still owed.
 
 ## 29 December, 22:47 UTC: track 1b, the last line in: 01 to 06 CONFIRMED, TAKE
 
