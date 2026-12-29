@@ -124,6 +124,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:14 UTC, 29 December 2026: the audit's word on the calculator's look
+
+- Student-polish audit (its page: `cc65c83a41`): `FOUR-FUNCTION-CALCULATOR-LOOK` `a6b0c306aa29`, TAKE once the owner says yes to CL1. The branch is `claude/lane-polish-fixes-question-screen` at `e1c7b45e2d`. Both trees rebuilt and equal (`23a3eb80edb3` on the base, `998f821ecd60` on track 3's full end), ledger 0, first load 0 / 0 / 0. Seen on the sealed rig at 1366 and 390 wide: "=" fills its row on the four-function and square-root calculators, the scientific one unchanged but for the icon, icon clear in light and dark. Each new check went red when broken. calculatorKeyboard green, calculatorKeypad 96 of 96, near tests 463 of 463.
+- FOR THE OWNER with CL1: there is no switch, and the new look shows in a secure Test too.
+- Not run by anyone: a whole suite on track 3's end with it; the calculator inside a real secure Test.
+- The audit also notes: the "Literal Equations" heading needs no separate claim. Row 39 on track 3's line already changes it to "Your answer".
+
 ## 22:08 UTC, 29 December 2026: the calculator's look is cut; one new owner question (CL1)
 
 - Row 39's lane: `FOUR-FUNCTION-CALCULATOR-LOOK.patch`, sha256 `a6b0c306aa299e35365f34b07699fd23c622d7011d002066c26a5c5ca6dc2e54`, folder `slice-patches/on-c7d76ab2/` on its branch. Tree `23a3eb80edb3` on `c7d76ab2144f`; on track 3's full end `fb27995c347f` the tree is `998f821ecd60`; ledger 0 on both. NO SWITCH: it shows as soon as it lands, so it is OWNER-GATED and not on track 3's line.
