@@ -10,6 +10,7 @@
 // resolve to an empty module, so nothing connects anywhere and a function that
 // would read or write Firebase fails if a test calls it. Only for code whose
 // behaviour under test is its own (navigation, state), never for a read.
+import './outsideConnectionsGuard.mjs'; // first: no test reaches outside this machine
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
