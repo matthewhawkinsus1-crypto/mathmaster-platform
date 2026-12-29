@@ -1,4 +1,4 @@
-From a70c9ca4151c0f7adefffd38c6f0c27462b511a4 Mon Sep 17 00:00:00 2001
+From 7e213aecb049a1635e747925a705b5e33de43466 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 06:50:30 +0000
 Subject: [PATCH] STUDENT-ID-KEEPS-WHAT-WAS-TYPED: a student ID with a letter
@@ -23,8 +23,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
  .../teacher/GradeTransferCenter.jsx           |  7 +++--
  .../teacher/studentDistrictIdModel.js         | 13 +++++++---
  .../teacherWorkflow/districtIdJourneys.mjs    |  6 +++--
+ .../studentAccountGradebookWiring.test.mjs    | 10 ++++++-
  .../studentDistrictIdUiWiring.test.mjs        | 26 ++++++++++++++++---
- 11 files changed, 81 insertions(+), 19 deletions(-)
+ 12 files changed, 90 insertions(+), 20 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-id-keeps-what-was-typed.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/DistrictIdEditor.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/studentDistrictIdModel.js.json
@@ -297,6 +298,34 @@ index cbb2a6714..9f63283b1 100644
  
    await input.fill(DISTRICT);
    const preview = await text(form).catch(() => '');
+diff --git a/tests/platform/studentAccountGradebookWiring.test.mjs b/tests/platform/studentAccountGradebookWiring.test.mjs
+index 3dd83283c..ae81f0b78 100644
+--- a/tests/platform/studentAccountGradebookWiring.test.mjs
++++ b/tests/platform/studentAccountGradebookWiring.test.mjs
+@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+ import { positionalHookSource } from './helpers/appScreens.mjs';
++import { checkNewStudentAccount } from '../../src/platform/admin/newStudentAccountInput.js';
+ 
+ const read = (path) => fs.readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+ 
+@@ -42,7 +43,14 @@ test('new student accounts require a numeric district SIS id before sign-in setu
+   const server = functionsBackendSource();
+   assert.match(ui, /District\/SIS Student ID/);
+   assert.match(ui, /inputMode="numeric"/);
+-  assert.match(ui, /replace\(\/\\D\/g, ''\)/);
++  // An ID that is not digits is never sent: the form's check refuses it, and the
++  // submit and the button both wait for that check. (It once dropped the letters.)
++  const typed = { firstName: 'Juno', lastName: 'Vantreese', classId: 'c1' };
++  assert.equal(checkNewStudentAccount({ ...typed, studentId: '1042' }).ok, true);
++  for (const studentId of ['S-1042', '10 42', '10.42', '1'.repeat(21)]) assert.deepEqual(checkNewStudentAccount({ ...typed, studentId }), { ok: false, problem: 'studentId' }, studentId);
++  assert.match(ui, /const newStudentCheck = checkNewStudentAccount\(newStudent\);/);
++  assert.match(ui, /if \(!newStudentCheck\.ok\) return;/);
++  assert.match(ui, /disabled=\{pendingAction === 'student:create' \|\| !newStudentCheck\.ok\}/);
+   assert.match(server, /New student accounts must use the district SIS student ID \(digits only\)/);
+   assert.match(server, /sisStudentId: studentId/);
+ });
 diff --git a/tests/platform/studentDistrictIdUiWiring.test.mjs b/tests/platform/studentDistrictIdUiWiring.test.mjs
 index 68d9aab37..0eaaa0bf3 100644
 --- a/tests/platform/studentDistrictIdUiWiring.test.mjs

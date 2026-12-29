@@ -6,9 +6,9 @@ From findings 1, 2 and 7 of [the walk](2026-12-29-first-day-in-a-new-district.md
 | --- | --- | --- |
 | A. `LESSON-SAVES-WITHOUT-EMPTY-FIELDS` | `cc82c1564b7d` | `e539b9b7fe45` |
 | B. `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS` | `952a367b6283` | `476e9b13eb12` |
-| C. `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` | `3fc3e25c71f4` | `ec27d83235f9` |
+| C. `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` | `443fce404c93` | `1aa74244bacf` |
 | A and B | `a7b7a00e8a04` | `04d600b5fbd7` |
-| All three | `40aeb9413004` | |
+| All three | `2b65225e700d` | `e27e211068cc` |
 
 ## A. A lesson that passed review can be saved
 
@@ -61,7 +61,7 @@ The server accepts digits only for a new account, and says so. The box hides tha
 
 > A district student ID is 1–20 digits, with no letters, spaces or punctuation.
 
-It is the sentence the server already gives for a district ID. Spaces around a number are allowed, and a number longer than 20 digits is no longer cut short. The server is unchanged. Two tests held the old dropping, one of them in a browser; they now hold the new rule.
+It is the sentence the server already gives for a district ID. Spaces around a number are allowed, and a number longer than 20 digits is no longer cut short. The server is unchanged. Three tests held the old dropping, one of them in a browser; they now hold the new rule, each with a stricter check than before.
 
 ![](2026-12-29-first-day-in-a-new-district/9-student-id-boxes.jpg)
 
@@ -89,4 +89,6 @@ No patch changes code that a student or the sign-in page loads: those few bytes 
 - **The full platform run on the first cut of A with B found one failure.** `assignmentExistingSetupEditor` holds that "Review / Edit Setup" writes the whole reviewed patch, and A had changed that line. A now takes the empty fields out one step earlier and that test is unchanged. The browser walk was on the first cut; creating a lesson is the same in both.
 - The full platform run on both patches (tree `a7b7a00e8a04`): 25,068 tests, 25,066 pass, 0 fail, 2 skipped.
 - C in a browser: Edit district ID on the fakes; Create student account and Grade Export with the real server functions and database rules. "S-1042" was kept and refused in all three; a number with spaces around it was saved without them.
-- The full platform run on all three (tree `40aeb9413004`): running.
+- Audit eight: TAKE on A and B. All three also apply unchanged to the newer `main`, `5196b9014aee` (tree `7dc95568f281`; C alone `667cf1f300a1`).
+- The full platform run on all three found one failure, on the first cut of C: `studentAccountGradebookWiring` held the line that dropped the letters. It now checks that an ID that is not digits is never sent. Only that test file differs in the second cut.
+- The full platform run on the second cut (tree `2b65225e700d`): running.
