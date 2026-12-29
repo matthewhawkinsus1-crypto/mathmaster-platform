@@ -2,11 +2,11 @@
 
 Lane of the lanes lead. Branch `claude/lane-demo-student-five-minutes`. Audit: the student polish audit. Finisher: lane 1a, line `claude/track-demo`.
 
-## Now (29 December 2026, about 21:12 UTC): the final cut, not ready yet
+## Now (29 December 2026, 21:11 UTC): the final cut, not ready yet
 
 **Owed:** the whole platform suite, the audit's word, and the owner's yes to the words (DS1, all of them in `demo-student-five-minutes/STUDENT-FIVE-MINUTES.md`).
 
-**The suite** is still running on the cut before this one (tree `62b11991ac27`), with no failure so far. It is run again on this cut's tree after that.
+**The suite** is running on this cut with the button placed (tree `a97d7ef5b731`). The run on the cut before it was stopped for this one at 8,330 passed, none failed.
 
 **What changed since the first cut** (patch 1 was `4150d7363530`; use it no more):
 
@@ -54,6 +54,8 @@ At every step the guide can be left, by its button or by Escape.
 | With the button placed, switch off | 138,273 / 663,040 / 789,203 | 0 / 0 / -2; by content only Demo Experience's own file and the manifest differ |
 | Switch on, new student view off | 138,386 / 665,059 / 791,224 | +113 / +2,019 / +2,019 |
 | Switch on after the new student view | 138,616 / 668,062 / 794,227 | +22 / +162 / +162 over the new view alone |
+
+**Expected once track 4's cut 1 lands** (measured by track 4, not by this lane; its cut is not ready yet): switch off 0 / 0 / 0, switch on 0 / +389 / +410.
 
 **The cost when on is the owner's to accept when the switch is asked for.** Recommended order: after the new student view.
 
