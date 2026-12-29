@@ -11,7 +11,7 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 
 ## THE FORM FOR THE NEW BASE (29 December, Q691): `on-c7d76ab21/`
 
-**Its own checks are right. No audit has read it yet, and it is cut once more when its turn to land comes.** Base: `c7d76ab2144fbb693adca84636d7f500e1953a82` on `claude/lane-after-release-set`, which holds both walk patches. In this order, one pull request:
+**Its own checks are right. Audit one, 29 December: TAKE, switched off, one pull request.** **It is cut once more when its turn to land comes, with the one sentence audit one named (status file).** Base: `c7d76ab2144fbb693adca84636d7f500e1953a82` on `claude/lane-after-release-set`, which holds both walk patches. In this order, one pull request:
 
 | # | Patch | sha256 | Tree after |
 | --- | --- | --- | --- |
