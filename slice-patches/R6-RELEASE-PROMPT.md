@@ -18,7 +18,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 |---|---|
 | Live before it | `f151716d8ab1e6f6e3592993fe17b2447763e4cf`: the first settings release, website only; functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. The mended line 6 came onto `main` after it, but was never released: it is a tool |
 | The commit to release | `<R6_COMMIT>` |
-| Its tree | starts `4da7f16bd098`. **Another tree means `main` holds something else: this page is measured again first** |
+| Its tree | starts `1ed10363a8a9`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `1031` |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), and `functions/lib/districtRequest.js`, which changes only what R7 turns on later |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
@@ -26,6 +26,8 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | The owner's yes | `<NUMBER>` |
 
 Measured on 28 December on the last-three-switches lane's commit `a90dd7daead7`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
+
+The commit to be merged, `cc396c10894a`, adds one patch to it: four tests' own records get their district; two test files, nothing else.
 
 Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
@@ -87,7 +89,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r6/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `4da7f16bd098`; the log shows exactly `1031`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting runs `f151716d8ab1e6f6e3592993fe17b2447763e4cf`, Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `1ed10363a8a9`; the log shows exactly `1031`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting runs `f151716d8ab1e6f6e3592993fe17b2447763e4cf`, Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -192,6 +194,16 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 **STOP on anything refused or missing.** Write the words and the time down.
 
 Then step 2's three commands once more, with `ready-after.json` in the place of `ready.json`. The same answers.
+
+**Lines 3 and 11 are the ones that show whether a job missed a record:** line 3 counts records without a label, line 11 those that waited past their job's time. Both must read READY here as before the release.
+
+**Once more in the evening of the first day a class has used MathMaster.** The next release does not wait for this:
+
+```
+. ~/mathmaster-r6/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true > "$NOTES/ready-class-day.txt" ; grep -E '^[A-Z ]+ +11[.]|^(NOT READY|NOTED) +3[.]' "$NOTES/ready-class-day.txt" ; grep -cE '^READY +3[.]' "$NOTES/ready-class-day.txt"
+```
+
+Expect two lines: line 11 READY, then a number that is not 0. **NOT READY, or any line 3 above the number: STOP and tell the integrator, before the next class day.** A record was saved without a label, and its job does not find it.
 
 **The way back:** on a new yes, a release of `f151716d8ab1e6f6e3592993fe17b2447763e4cf` through the integrator. The jobs then look at every record again. No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
 
