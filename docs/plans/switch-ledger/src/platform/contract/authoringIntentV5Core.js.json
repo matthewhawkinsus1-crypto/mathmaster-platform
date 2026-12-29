@@ -12,6 +12,7 @@
 {"key":"71dc7db0fd506beb","at":"+2394","box":"d","what":"the import refuses a curve or mode it would lose"},
 {"key":"73d3669d548e8691","at":"+1202,35","box":"d","what":"the import keeps four marking fields"},
 {"key":"8b12ff7126f0bdc2","at":"+506","box":"d","what":"the import refuses a curve or mode it would lose"},
+{"key":"8d4565d57e150992","at":"+2661,5","box":"d","what":"a fix: a graph line is written with only the parts the author wrote"},
 {"key":"9c982296a0e3e583","at":"+20,3","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
 {"key":"a532e10ad17f8961","at":"+2374","box":"d","what":"the import refuses a curve or mode it would lose"},
 {"key":"a7575bcd11e5d53c","at":"+2332","box":"d","what":"the import keeps four marking fields"},

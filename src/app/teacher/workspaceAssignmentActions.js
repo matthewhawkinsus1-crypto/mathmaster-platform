@@ -284,7 +284,7 @@ export function createAssignmentActions(scope) {
     try {
       const {
         assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate, ensurePreflightAnswerForms,
-        creationRecoveryContent, markIncompleteAssignmentDraftPublished, normalizeLabDefinition, validateAssignmentQuestions,
+        creationRecoveryContent, markIncompleteAssignmentDraftPublished, normalizeLabDefinition, validateAssignmentQuestions, withoutEmptyFields,
       } = await authoringKit();
       if (!teacherReview || typeof teacherReview !== 'object') {
         throw new Error('Publishing requires the completed Assignment Review settings.');
@@ -582,7 +582,7 @@ export function createAssignmentActions(scope) {
         if (recoveryContent) payload.recoveryContent = recoveryContent;
         else delete payload.recoveryContent;
         assertFirestoreSafeAssignmentPayload(payload);
-        return { assignmentRef, payload, privateLabWrites, classSteps };
+        return { assignmentRef, payload: withoutEmptyFields(payload), privateLabWrites, classSteps };
       };
 
       const destinationVariants = destinationGroups.map((destination) => {
@@ -768,13 +768,15 @@ export function createAssignmentActions(scope) {
         toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${error.message} Refresh the page to see it.`);
         classroomNotices.forEach((tell) => tell());
       } else {
-        toastError('Could not create assignment', `${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
+        // Shown in the review, which stays open, until the next press: a notice
+        // left by itself after a few seconds, and "Ready to create" stood alone.
+        throw Object.assign(new Error(`${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`), { saveTitle: 'Could not create assignment', cause: error });
       }
     }
   };
 
   const updateExistingAssignmentFromReview = async ({ draft, assignmentV5 }) => {
-    const { assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms } = await authoringKit();
+    const { assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms, withoutEmptyFields } = await authoringKit();
     const assignmentId = assignmentPreflight?.existingAssignmentId;
     const existing = assignments.find((item) => item.id === assignmentId);
     if (!assignmentId || !existing) throw new Error('The assignment being edited could not be found.');
@@ -844,7 +846,7 @@ export function createAssignmentActions(scope) {
     const contractEdit = planTestCycleContractEdit({ stored: existing, reviewed: model.assignmentV5 });
     if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.REFUSE) throw new Error(contractEdit.message);
 
-    const persistence = canonicalV5PersistencePatch(model.assignmentV5);
+    const persistence = withoutEmptyFields(canonicalV5PersistencePatch(model.assignmentV5));
     // Firestore stores sections[] only. Derive the temporary flat runtime view
     // from the validated V5 object instead of reading a removed persistence field.
     const persistedQuestions = flattenV5Sections(model.assignmentV5);
@@ -1046,7 +1048,7 @@ export function createAssignmentActions(scope) {
       // The review stays open with every choice kept, and says why it is still
       // open: its button does not wait for this, so nothing else would.
       console.error('Assignment Review could not save:', error);
-      const saveProblem = { title: error.setupSaved ? 'The setup was saved, but its test settings were not' : 'Nothing was saved', message: error.message };
+      const saveProblem = { title: error.saveTitle || (error.setupSaved ? 'The setup was saved, but its test settings were not' : 'Nothing was saved'), message: error.message };
       setAssignmentPreflight((current) => (current ? { ...current, saveProblem } : current));
     } finally {
       setAssignmentPreflightBusy(false);

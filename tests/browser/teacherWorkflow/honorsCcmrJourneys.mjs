@@ -318,6 +318,9 @@ const SCENARIOS = {
     const toast = await textOf(page.getByText(/Nothing was created/).first());
     expect(label, /Your review is still open with every choice kept/.test(toast), `the failure says nothing was created (${toast.slice(0, 200)})`);
     expect(label, (await newAssignments(page, before)).length === 0, 'a failed save leaves no assignment behind');
+    // The answer stays in the review until the next press: a notice left after ten seconds.
+    await page.waitForTimeout(12000);
+    expect(label, /The connection dropped while saving/.test(await textOf(reviewDialog(page).locator('[data-preflight-save-problem]'))), 'the failure is still in the review twelve seconds later');
     expect(label, await reviewDialog(page).isVisible(), 'the review stays open');
     if (device.name === 'phone') await goToStep(page, 'Classes');
     expect(label, (await honorsState(page)) === 'ready' && JSON.stringify(await sourcedIds(page)) === JSON.stringify(swapped), 'the prepared Honors version is kept');

@@ -751,7 +751,7 @@ export default function TeacherWorkspace({
       onRecommendPersonalPath={handlePersonalPathRecommendation}
       pathInterventionBusyStudentId={pathInterventionBusyStudentId}
       onOpenWeeklyPath={() => setTeacherTab('weeklyPath')}
-      onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
+      onOpenAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
       onUnlockDOL={handleUnlockDOLForClass}
       dolUnlockBusyKey={dolUnlockBusyKey}
       onGrantDOLAttempt={handleGrantDOLAttemptForClass}

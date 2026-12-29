@@ -18,7 +18,7 @@
  *
  * Only re-exports: the logic stays in its own module, where its tests are.
  */
-export { parseAssignmentBlueprintText, validateAssignmentQuestions, assertFirestoreSafeAssignmentPayload } from '../../assignmentBlueprint.js';
+export { parseAssignmentBlueprintText, validateAssignmentQuestions, assertFirestoreSafeAssignmentPayload, withoutEmptyFields } from '../../assignmentBlueprint.js';
 export { markIncompleteAssignmentDraftPublished } from '../../platform/preflight/incompleteAssignmentDraftStore.js';
 export { validateQuestionsSemantics } from '../../platform/contract/semanticValidation.js';
 export { buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
