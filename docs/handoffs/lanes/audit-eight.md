@@ -295,6 +295,30 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### A lesson that passed review can be saved, and "Open Administration" only for administrators (`claude/lane-demo-school-administrator` at `16a292306f`): TAKE both
+
+`LESSON-SAVES-WITHOUT-EMPTY-FIELDS` (`148bcb7eb15d`) and `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS` (`6d972fd0b1a9`). On main `f151716d8ab1` the trees match: `e539b9b7fe45` with the first, `476e9b13eb12` with the second, `04d600b5fbd7` with both. Main has moved since: on `5196b9014a` they apply unchanged, to `8e95276b0523`, and that is where I ran the rest. Ledger 0 each way, lint 0; every hunk read. Both wait for the owner's yes: neither has a switch.
+
+**The lesson that could not be saved**
+
+- **The fault first:** the lane's test, put on main without the patch, fails for all four files.
+- **Mended for every file, not only those four:** I handed all 55 lesson files, compiled, to Firestore's own browser library. It takes all 55; on main it refused four.
+- **Leaving empty fields out of the save is right.** Only `undefined` goes. `null`, zero, an empty text, dates and Firestore's own values stay. An empty place in a list is refused instead, since taking it out would move the rest.
+- **A graph question with no family and no line is still refused in review,** in the same words; so is one with only a slope or only an intercept. A slope or an intercept of 0 is kept.
+- **Nothing reads the missing line:** I looked for every place in the website and the server that reads a graph question's slope and intercept. The one that needs them is review's own check, which does not hold up a family's question.
+- **The message in the open review:** it is announced to a screen reader, keeps its line breaks, scrolls when long, and goes at the next press. Review is the only thing that calls Create, so nothing else meets the new refusal. The words are the same; the place is new for every teacher.
+
+**The button:** an ordinary teacher with no class no longer gets one that does nothing. The other "Open Administration", on a student's Account tab, was already for root administrators only.
+
+**Ran:** nine planted faults, all red; 5,125 platform tests in 478 files, 0 fail; the Honors review journey, with its new twelve-second check, on three devices, exit 0. First load: sign-in 1 byte more, a student's Home 23, a teacher's 60, inside the budget. The built files that differ belong to the teacher's screens, and to nothing a student opens.
+
+**Two small things, not reasons to wait**
+
+- The lane's test holds the four files. Handing it all 55 would meet the next such file in the test.
+- Adding questions to a stored lesson and copying a lesson are saved without the clean-up. No question I know of needs it there now that the compiler is mended.
+
+**Not run:** the whole platform suite (the lane reports 25,068 tests, 0 fail, on its base), the emulator suites, a walk against a real database.
+
 ### Four lesson files say "Ready to create" and cannot be created: REPRODUCED on main (`f151716d8ab1`)
 
 Asked for by the integrator; the finding is the demo-school administrator lane's (their page `2026-12-29-first-day-in-a-new-district.md`, finding 2).
