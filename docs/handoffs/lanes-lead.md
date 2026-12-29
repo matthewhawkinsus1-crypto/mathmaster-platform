@@ -125,6 +125,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:17 UTC, 29 December 2026: track 4, patch 01 tested in both forms and with audit three (owner-gated on LW1)
+
+- `claude/track-lightweight` at `a09f3d256293`, note `slice-patches/track-lightweight/01-NOTE.md`. Base `c7d76ab2144f` (138,273 / 663,040 / 789,205).
+- MIDDLE form (recommended), 01c + 01b, tree `eec6d6c81701`: sign-in 133,888, student Home 629,887, teacher Home 759,119; smaller by 4,385 / 33,153 / 30,086.
+- FULL JOIN, 01a + 01b, tree `a77511c397ec`: 132,181 / 604,793 / 733,825; smaller by 6,092 / 58,247 / 55,380. Never 01a and 01c together.
+- Whole platform suite on each form (25,335 and 25,334 tests): 0 fail, 2 skipped as on the base. tests/tools 2,165 of 2,165 on each. Ledger 0.
+- SLOW LINE (real app, first visit, processor slowed four times, median of six loads; builds compared on one machine, not a Chromebook's own times). Student Home, today / full / middle: no limit 2.5 / 2.1 / 2.3 s; 10 Mbit/s 3.0 / 2.7 / 2.8 s; 1.6 Mbit/s 7.1 / 5.9 / 6.6 s. Teacher Home at 1.6 Mbit/s: 10.2 / 8.7 / 9.3 s. Home is not later than today in either form. NOT measured: a returning student's time (only the bytes).
+- The integrator's landing-set patches 81, 82 and 91 apply on top of this without a conflict in the shared files; their own numbers must be measured again after it.
+- RULED: cut 2 is dropped for today's view (91 already does most of it in the new view). Cut 3 stays blocked by `useTeacherLearningPaths.js`. Owed: audit three's word; the owner's choice on LW1.
+
 ## 23:14 UTC, 29 December 2026: track 1, the line as it now stands (not READY)
 
 - `claude/track-demo` (README has every hash): end `1bfa6728027e`, or `3faf8d2f65ec` without the owner-gated 07 (DM4). The earlier ends `7fca1392eefb`, `13b3aac85276` and `535bf9a1f815` are DEAD.
