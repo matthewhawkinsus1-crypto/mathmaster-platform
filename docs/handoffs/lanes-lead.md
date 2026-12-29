@@ -122,6 +122,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:49 UTC, 29 December 2026: piece 2, a correction about August, and the cut in its landing order (NOT READY)
+
+- **Correction to 17:41 UTC:** only the FIRST cut brought the first-day step back each school year for the current district; audit two caught it. From the second cut on it does not: any lesson in any class of the teacher's, archived ones included, ends it for good. In the current district it can reach only a new colleague whose classes have never had a lesson, or a teacher whose lessons or old classes were all deleted (not archived), and only with the switch on. A test holds this.
+- **The cut now, in landing order on the lane's branch head (the hashes given at 17:48 UTC are void; screens and lesson the same):**
+  1. the walk's Administration-button patch (the integrator's);
+  2. `NEW-TEACHER-FIRST-DAY-AFTER-ADMINISTRATION-BUTTON.patch`, sha256 `352214ce893d5f96781fbc576caa693cb167ec9dd43a5aaa7a487b89b6e728a0`;
+  3. `VITE-SWITCH-LINE.patch`, sha256 `32743edb2f549accd7c84619675db7374cd7c9b5fa24f86951d8f2350707f9f0`, end tree `20b06f6abe9e`;
+  4. the WORKFLOW file, unchanged.
+- **2 and 3 must land together.** 2 alone is still switched off but adds 859 bytes to teacher Home's first load and 31 to student Home's; with both it is +0.
+- NOT READY: the whole unit suite is running on `20b06f6abe9e`; the other checks and audit two's word follow.
+
 ## 17:47 UTC, 29 December 2026: piece 2's second cut replaces the first (NOT READY); FD1 and FD3 changed
 
 - The first cut (`0a11df1f298f`, `8001b1b0a5a4`) is void. Second cut at `4486e3113` on `claude/lane-new-teacher-first-day`, with every change audit two's first read asked for:
