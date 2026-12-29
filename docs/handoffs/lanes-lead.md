@@ -125,6 +125,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:12 UTC, 29 December 2026: SP3's patch is cut again after the audit's wide scan
+
+- The student-polish audit's wider scan found that SP3's own browser check turned one existing unit test red (`touchSurvivesScreenshots.test.mjs`). Row 30's lane has cured it with the audit's exact change; no app line and no word of SP3 changes. New sha256 `0180bc608a75`, replacing `c7c1678d80f8`; tree after row 60 with 31 and 32: `54123633fa30`. 3,724 of 3,724 tests that read the browser checks; its own browser check green.
+- SP1 (`ccb33737428b`) and SP2 (`79b2443437d3`) are unchanged. The audit is asked for its word on the new hash. All three still wait on the owner's yes.
+
 ## 23:09 UTC, 29 December 2026: track 5, piece 1's re-cut on the new base is with audit one (not READY)
 
 - `claude/lane-new-district-setup` at `7eff40d79`, end tree `7c67c007133d` on bare `c7d76ab2144f`. Whole suite 25,338 of 25,340, 0 failed, 2 skipped; tests/tools 2,165; its two browser checks 102 and 44, no alarm; with the switch off, 830 built files and 0 differ; first load 138,273 / 663,040 / 789,205 before and after (0 / 0 / 0).
