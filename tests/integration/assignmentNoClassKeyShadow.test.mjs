@@ -16,7 +16,9 @@
  *     and released then: its Classroom passback queued, as main (queueReleasedAssessmentGrades);
  *   - the absorber (absorbSharedStudentControls) on a library item: absorbed and stamped, as main;
  *   - an assignment IN a class naming a teacher whose account gives no district: its shadow, as main;
- *   - with knownDistrictsFromRecords on (R7), a library item still gets none: R7's precondition (readiness).
+ *   - with knownDistrictsFromRecords on (R7), a library item with no district still gets none: R7's
+ *     precondition (readiness line 22); one carrying its district gets its shadow, as main, only while
+ *     platformFlags/districtTenancy reads enforced (the owner's choice (C), Q93), the flag read as written.
  *   - on this tree nothing but the trigger touches assignmentKeys: no grader or student path reads it.
  * The fourth trigger, expediteCheckpointsOnSectionClose, is the wrapper's alone here: that it runs for these
  * shapes is tests/platform/districtRequest.test.mjs ("an assignment in no class ...").
@@ -80,6 +82,7 @@ const keysRef = (id) => db.collection(ASSIGNMENT_KEYS_COLLECTION).doc(id);
 const IDS = [
   'akn-library', 'akn-in-class', 'akn-main-library', 'akn-release', 'akn-main-release', 'akn-unassigned', 'akn-main-unassigned',
   'akn-stranger', 'akn-main-stranger', 'akn-absorb-lib', 'akn-main-absorb-lib', 'akn-r7-library',
+  'akn-r7-stamped', 'akn-r7-unenforced', 'akn-main-r7-stamped',
 ];
 const PUSH_QUEUE = 'classroomPushQueue';
 
@@ -232,6 +235,50 @@ test('with knownDistrictsFromRecords on (R7), a library item still gets no key s
     restore();
   }
   assert.equal(await keyDocument('akn-r7-library'), null);
+});
+
+test('with knownDistrictsFromRecords on (R7) and the rules enforced, a library item carrying its district gets its key shadow, as main; not enforced, none (the owner\'s choice (C), Q93)', async () => {
+  const FLAG = db.doc('platformFlags/districtTenancy');
+  const flagBefore = await FLAG.get();
+  const stamped = () => ({ ...storedLesson(), [DISTRICT_FIELD]: DISTRICT });
+  await onMainSwitches(async () => {
+    await assignmentRef('akn-main-r7-stamped').set(stamped());
+    await fireShadow('akn-main-r7-stamped');
+  });
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  const restoreProfiles = districtRequest.standInDistrictRecordProfilesForTest(async () => ({ [DISTRICT]: {} }));
+  try {
+    // Not enforced: no flag, then the flag saying false. Refused, as before.
+    await FLAG.delete();
+    await assignmentRef('akn-r7-unenforced').set(stamped());
+    await fireShadow('akn-r7-unenforced');
+    assert.equal(await keyDocument('akn-r7-unenforced'), null, 'no flag: refused');
+    await FLAG.set({ enforced: false });
+    await fireShadow('akn-r7-unenforced');
+    assert.equal(await keyDocument('akn-r7-unenforced'), null, 'enforced false: refused');
+    // The enforced rules need exactly true (districtEnforced()): any other value the server refuses too.
+    for (const enforced of ['true', 1, 'yes', {}]) {
+      // eslint-disable-next-line no-await-in-loop
+      await FLAG.set({ enforced });
+      // eslint-disable-next-line no-await-in-loop
+      await fireShadow('akn-r7-unenforced');
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await keyDocument('akn-r7-unenforced'), null, `enforced ${JSON.stringify(enforced)}: not true, refused`);
+    }
+    // Enforced: the stamped one runs as its own district, the same shadow as main's; one with none is refused still.
+    await FLAG.set({ enforced: true });
+    await assignmentRef('akn-r7-stamped').set(stamped());
+    await fireShadow('akn-r7-stamped');
+    await fireShadow('akn-r7-library');
+  } finally {
+    await (flagBefore.exists ? FLAG.set(flagBefore.data()) : FLAG.delete());
+    restoreProfiles();
+    restore();
+  }
+  const shadow = await keyDocument('akn-r7-stamped');
+  assert.equal(shadow?.status, 'split');
+  assert.deepEqual(shadow, await keyDocument('akn-main-r7-stamped'));
+  assert.equal(await keyDocument('akn-r7-library'), null, 'no district of its own: refused while enforced');
 });
 
 test('(b) on this tree nothing but the shadow trigger touches assignmentKeys: no grader or student path reads it', () => {

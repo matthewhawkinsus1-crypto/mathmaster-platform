@@ -153,9 +153,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
   assert.equal(lines['switches (this checkout)'].status, 'noted');
   // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout; release R2: issueDistrictClaim and
-  // requestDistrictFromAccount on as well; the rest off. (The tool reads the checkout's switches: no stand-in reaches it.)
+  // requestDistrictFromAccount on as well; release R6: scopeJobWalks on; the rest off. (The tool reads the checkout's
+  // switches: no stand-in reaches it.)
   assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: stampNewWrites on, issueDistrictClaim on, .*requestDistrictFromAccount on, .*refuseInactiveDistrict off, readDistrictSettings off, dualWriteDistrictSettings on[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
-  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'requestDistrictFromAccount', 'dualWriteDistrictSettings']);
+  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'requestDistrictFromAccount', 'dualWriteDistrictSettings', 'scopeJobWalks']);
   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
@@ -415,12 +416,12 @@ test('10. line 20, one active district until the rules enforce (audit four\'s F1
   }
 });
 
-test('11. line 23, the root administrator\'s staff record (the lead\'s order of 2026-12-21): with claimRequired expected on, no record, one with no district and one naming another are NOT READY, this district\'s is READY; read from the record itself, the address never printed, nothing written', async () => {
+test('11. line 23, the root administrator\'s staff record (the lead\'s order of 2026-12-21; LINE23B): only the district it names is judged. With claimRequired expected on, no record, one with no district, one naming a district with no record or one not active are NOT READY; one naming another active district is NOTED, not judged; this district\'s is READY; read from the record itself, the address never printed, nothing written', async () => {
   const LINE_23 = 'the root administrator\'s staff record exists and carries this district';
   const record = db.doc(`teacherDirectory/${ROOT_ADMIN_EMAIL}`);
   const recordBefore = await record.get();
   const AFTER = ': with claimRequired on, the root administrator\'s sign-in is refused. Before claimRequired goes on, that record must exist '
-    + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)';
+    + '(their own sign-in writes it, with no district) and carry their own district (the backfill stamps it: scripts/backfill-district.mjs)';
   const judged = (expect) => {
     const { report, stdout } = json(['--district', CURRENT, '--project', PROJECT, ...(expect ? ['--expect', expect] : [])]);
     assert.ok(!stdout.includes(ROOT_ADMIN_EMAIL) && !stdout.includes(ROOT_ADMIN_EMAIL.toUpperCase()), 'the address is never printed');
@@ -428,11 +429,16 @@ test('11. line 23, the root administrator\'s staff record (the lead\'s order of 
     const entry = byTopic(report)[LINE_23];
     return [entry.number, entry.status, entry.why];
   };
+  const adminRecord = (district) => ({ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', ...(district && { district }) });
+  // Another district's record, written past the record tools (as test 10 does), first active, then in setup.
+  const second = buildDistrictProfile('readiness-admin-elsewhere', { name: 'Elsewhere', shortName: 'Elsewhere', state: 'TX' });
+  const writes = districtRecordWrites(second);
+  const recordPath = `${writes[0].path.split('/')[0]}/${second.id}`;
   try {
     for (const [data, state] of [
       [null, 'the root administrator has no staff record'],
-      [{ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin' }, 'the root administrator\'s staff record carries no district'],
-      [{ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: OTHER }, `the root administrator's staff record carries the district "${OTHER}", not "${CURRENT}"`],
+      [adminRecord(null), 'the root administrator\'s staff record carries no district'],
+      [adminRecord(OTHER), `the root administrator's staff record carries the district "${OTHER}", which has no record`],
     ]) {
       if (data) await seedEmulator(db, { [record.path]: data }, { project: PROJECT });
       else await record.delete();
@@ -441,9 +447,22 @@ test('11. line 23, the root administrator\'s staff record (the lead\'s order of 
       assert.deepEqual(judged(null), [23, DISTRICT_TENANCY.claimRequired === true ? 'not ready' : 'noted', `${state}${AFTER}`], `${state}: as this checkout has claimRequired`);
       assert.deepEqual(await everything(), before, 'nothing was written');
     }
-    await seedEmulator(db, { [record.path]: { email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: CURRENT } }, { project: PROJECT });
+    // Their own district is another one with an active record: not judged here, with claimRequired expected on or not.
+    await seedEmulator(db, { ...Object.fromEntries(writes.map((entry) => [entry.path, entry.data])), [record.path]: adminRecord(second.id) }, { project: PROJECT });
+    const ELSEWHERE = `not judged here: the root administrator's staff record carries the district "${second.id}", their own, and their sign-in is judged by readiness for that district. `
+      + 'It does not depend on this one. In this district they have no standing access (decision Q4): they come in only through a staff entry, which is not built';
+    const before = await everything();
+    assert.deepEqual(judged('claimRequired=true'), [23, 'noted', ELSEWHERE]);
+    assert.deepEqual(judged(null), [23, 'noted', ELSEWHERE]);
+    assert.deepEqual(await everything(), before, 'nothing was written');
+    // The same district in setup: their sign-in would be refused there, so NOT READY.
+    assert.ok((await db.doc(recordPath).get()).exists, `the record is at ${recordPath}`);
+    await db.doc(recordPath).update({ status: 'setup' });
+    assert.deepEqual(judged('claimRequired=true'), [23, 'not ready', `the root administrator's staff record carries the district "${second.id}", whose record says "setup", not active${AFTER}`]);
+    await seedEmulator(db, { [record.path]: adminRecord(CURRENT) }, { project: PROJECT });
     assert.deepEqual(judged('claimRequired=true'), [23, 'ready', `the root administrator's staff record carries "${CURRENT}"`]);
   } finally {
+    for (const entry of [...writes].reverse()) await db.doc(entry.path).delete(); // eslint-disable-line no-await-in-loop
     if (recordBefore.exists) await seedEmulator(db, { [record.path]: recordBefore.data() }, { project: PROJECT });
     else await record.delete();
   }
@@ -521,5 +540,61 @@ test('line 6: an account with neither the label nor a record is NOT READY, staff
   } finally {
     for (const { uid } of Object.values(PLANTED)) await auth.deleteUser(uid).catch(() => {}); // eslint-disable-line no-await-in-loop
     await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
+  }
+});
+
+test('15. line 25, the scoped walks\' indexes, through the tool itself (audit four on the release guard): --indexes <file> is handed on and judged; without it the line is only noted', async () => {
+  const { SCOPED_WALK_INDEXES } = await import('../../../scripts/lib/scopedWalkIndexes.mjs');
+  const LINE_25 = 'the scoped walks\' indexes are built';
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'readiness-indexes-'));
+  const listed = (state = () => 'READY') => SCOPED_WALK_INDEXES.map(({ collectionGroup, fields }, at) => ({
+    name: `projects/${PROJECT}/databases/(default)/collectionGroups/${collectionGroup}/indexes/CICAgOjXh4E${at}`,
+    queryScope: 'COLLECTION',
+    fields: [...fields.map((fieldPath) => ({ fieldPath, order: 'ASCENDING' })), { fieldPath: '__name__', order: 'ASCENDING' }],
+    state: state(collectionGroup),
+  }));
+  const withList = (name, content) => {
+    const file = path.join(folder, name);
+    fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
+    return ['--district', CURRENT, '--project', PROJECT, '--indexes', file];
+  };
+  try {
+    const before = await everything();
+    assert.equal(DISTRICT_TENANCY.scopeJobWalks, true, 'this checkout scopes the walks, so a missing index is NOT READY');
+
+    // Not handed in: noted, and it says how to have it judged.
+    const none = byTopic(json(['--district', CURRENT, '--project', PROJECT]).report)[LINE_25];
+    assert.equal(none.number, 25);
+    assert.equal(none.status, 'noted');
+    assert.match(none.why, /^not read: the tool reads no index\. Hand in the project's own list \(--indexes <file>\) to have the 7 judged$/);
+
+    // All seven, built.
+    const all = byTopic(json(withList('all.json', listed())).report)[LINE_25];
+    assert.equal(all.status, 'ready');
+    assert.equal(all.why, 'all 7 are in the project\'s list and built');
+    assert.match(run(withList('all.json', listed())).stdout, /^READY\s+25\. the scoped walks' indexes are built: all 7 are in the project's list and built$/m);
+
+    // One missing, one still building: NOT READY, each named; and the tool's exit says so.
+    const partial = listed((collectionGroup) => (collectionGroup === 'examSessions' ? 'CREATING' : 'READY')).filter(({ name }) => !name.includes('/collectionGroups/presence/'));
+    const short = json(withList('partial.json', partial));
+    const entry = byTopic(short.report)[LINE_25];
+    assert.equal(entry.status, 'not ready');
+    assert.match(entry.why, /^missing: presence; not built yet: examSessions \(CREATING\)\. /);
+    assert.equal(short.report.ready, false);
+    assert.equal(short.status, 1);
+
+    // A file that is JSON and not an index list: NOT READY. A file that is not JSON, or is not there: refused before anything is read.
+    assert.equal(byTopic(json(withList('other.json', { indexes: [] })).report)[LINE_25].status, 'not ready');
+    const unreadable = run(withList('broken.json', '{ not json'));
+    assert.equal(unreadable.status, 2);
+    assert.match(unreadable.stderr, /^--indexes .*broken\.json cannot be read as JSON\.$/m);
+    assert.equal(unreadable.stdout, '');
+    const absent = run(['--district', CURRENT, '--project', PROJECT, '--indexes', path.join(folder, 'no-such-file.json')]);
+    assert.equal(absent.status, 2);
+    assert.equal(absent.stdout, '');
+
+    assert.deepEqual(await everything(), before, 'nothing was written');
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
   }
 });

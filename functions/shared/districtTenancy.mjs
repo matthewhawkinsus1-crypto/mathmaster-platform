@@ -50,7 +50,7 @@ import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platfor
 
 export { DISTRICT_FIELD };
 
-/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); the rest are off: a caller needs no claim. */
+/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; R2 turns on issueDistrictClaim and requestDistrictFromAccount (each sign-in is given its district, and a request is in its caller's own record's district); R6 turns on scopeJobWalks (each scheduled job's pass walks only its own district's records); the rest are off: a caller needs no claim. */
 export const DISTRICT_TENANCY = Object.freeze({
   /** Add `district` to the records the wired writers create. */
   stampNewWrites: true,
@@ -112,7 +112,9 @@ export const DISTRICT_TENANCY = Object.freeze({
    * pass finds them) and requestDistrictFromAccount on: off, every pass's
    * writes are stamped as the current district's (jobWalkDistrict refuses such a pass;
    * jobWalksReadiness answers all of these, for the readiness report).
-   * IT MUST NOT GO ON YET: four walked collections are created by the browser
+   * ON since release R6 (it shipped off before), after releases R1 to R3 and
+   * the readiness report's jobs line reading READY. What had to be true first:
+   * four walked collections are created by the browser
    * with no district (studentResponseCheckpoints, presence,
    * askTeacherQuestions, liveSpotlightFrames). A scoped walk never finds a
    * record with none, so such a record is invisible to its job (no finalize,
@@ -124,9 +126,11 @@ export const DISTRICT_TENANCY = Object.freeze({
    * the browser carries it (BROWSER_CARRIES_DISTRICT, with issueDistrictClaim
    * giving the token its district). It needs those two on, with
    * requestDistrictFromAccount and stampNewWrites, and readiness line 11
-   * saying no record is overdue.
+   * saying no record is overdue. The way back is a release with it off:
+   * every walk is the unscoped one again (tests/platform/jobWalkScope.test.mjs
+   * and tests/platform/districtJobWalksSwitch.test.mjs hold it off).
    */
-  scopeJobWalks: false,
+  scopeJobWalks: true,
 });
 
 /**

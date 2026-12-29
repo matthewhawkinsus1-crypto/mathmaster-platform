@@ -49,6 +49,8 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 // PLAYWRIGHT_MODULE, else the project's playwright (CI installs it), else
@@ -187,7 +189,8 @@ const STUDENTS = [
   { id: `${CLASS_ID}-s05`, first: 'Eli', last: 'Brooks' },
 ];
 const [ANA, BEN, ...BOTS] = STUDENTS.map((student) => student.id);
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P2', name: 'Period 2 Algebra I' });
+// Stamped as the backfill stamps every class: a student's district is read from their class.
+await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P2', name: 'Period 2 Algebra I', [DISTRICT_FIELD]: resolveDistrictProfile().id });
 for (const student of STUDENTS) {
   await db.collection('grades').doc(student.id).set({
     assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: 'P2', firstName: student.first, lastName: student.last,

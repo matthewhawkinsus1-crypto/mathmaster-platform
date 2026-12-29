@@ -556,11 +556,17 @@ async function anchorsOf(where, data) {
  * email with no stamped staff record) is no evidence against the classes' district. In no class (a library
  * item, the server's own content release, an assignment whose classes were all removed), while there is one
  * known district (onlyKnownDistrict), it is that district: there is no other an author could be in. The record's own district, if any, must equal it (the caller checks, as
- * for every record). With knownDistrictsFromRecords on, in no class it has none and is refused: a document
- * trigger does not see its writer, and no author field is written by the server on every save path (the
- * finding in docs/plans/switch-ledger/notes/r2-sign-in-district.md). Null when refused.
+ * for every record). With knownDistrictsFromRecords on, a document trigger does not see its writer and no
+ * author field is written on every save path (docs/plans/switch-ledger/notes/r2-sign-in-district.md), so in
+ * no class it is its OWN district, `own`, and only while the two-district rules are enforced (the owner's
+ * choice (C), Q93, 2026-12-21; docs/plans/2026-12-21-assignment-district-without-a-class.md). Enforced, a
+ * browser creates an assignment only with the caller's own district and updates one only when it already
+ * carries the caller's district and keeps it (firestore.rules recordInCallerDistrict), and the
+ * server stamps its own writes (R1), so the field is proof. Not enforced, or carrying none: refused, as
+ * before. The flag is read fresh each time (only for an assignment in no class with that switch on). Null
+ * when refused.
  */
-async function assignmentAnchorsDistrict(anchors, tenancy) {
+async function assignmentAnchorsDistrict(anchors, tenancy, own = undefined) {
   const classes = [];
   for (const anchor of anchors) {
     // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
@@ -572,8 +578,13 @@ async function assignmentAnchorsDistrict(anchors, tenancy) {
     district = await anchorsDistrict(classes, tenancy);
     if (!district) return null;
   } else {
-    district = await onlyKnownDistrict(tenancy);
-    if (!district) return null;
+    if (tenancy.districtTenancy().knownDistrictsFromRecords) {
+      if (typeof own !== "string" || own === "" || !(await readRulesEnforced())) return null;
+      district = own;
+    } else {
+      district = await onlyKnownDistrict(tenancy);
+      if (!district) return null;
+    }
   }
   for (const teacher of teachers) {
     // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
@@ -581,6 +592,22 @@ async function assignmentAnchorsDistrict(anchors, tenancy) {
     if (given && given !== district) return null;
   }
   return district;
+}
+/**
+ * Whether the two-district rules are enforced: platformFlags/districtTenancy says `enforced: true` (the flag
+ * the enforced rules themselves read, districtEnforced(); written by scripts/set-district-rules-flag.mjs).
+ * Read fresh each time: a flag turned off is honoured at once.
+ */
+let readRulesEnforced = async () => {
+  const { getFirestore } = require("firebase-admin/firestore");
+  const flag = await getFirestore().doc("platformFlags/districtTenancy").get();
+  return flag.exists && flag.get("enforced") === true;
+};
+/** TESTS ONLY: answer whether the rules are enforced with `reader()` until the returned function is called. */
+function standInRulesEnforcedForTest(reader) {
+  const original = readRulesEnforced;
+  readRulesEnforced = reader;
+  return () => { readRulesEnforced = original; };
 }
 /**
  * The district of a roster row in no class: the one known district, unless something about the row names another:
@@ -819,7 +846,7 @@ function withRecordDistrict(name, handler) {
       const anchors = await anchorsOf(where, record);
       if (anchors !== undefined) {
         const anchor = anchors.length ? anchors.join(", ") : null;
-        const anchored = String(where).startsWith("assignments/") ? await assignmentAnchorsDistrict(anchors, loaded)
+        const anchored = String(where).startsWith("assignments/") ? await assignmentAnchorsDistrict(anchors, loaded, found)
           : await (anchors.length ? anchorsDistrict(anchors, loaded) : rowInNoClassDistrict(record, loaded));
         if (!anchored) {
           const none = "no class";
@@ -979,6 +1006,7 @@ module.exports = {
   standInDistrictRecordProfilesForTest,
   standInDistrictRecordProblemsForTest,
   standInProgramDistrictIdsForTest,
+  standInRulesEnforcedForTest,
   standInRecordAnchorReaderForTest,
   standInAccountEmailReaderForTest,
   standInStampFromAnchorForTest,

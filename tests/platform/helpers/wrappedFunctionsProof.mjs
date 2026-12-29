@@ -26,7 +26,7 @@ import { appendFileSync } from 'node:fs';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { requiresRootAdmin } from '../../../functions/shared/rolePolicy.mjs';
-import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { documentDb, forgetKeptCaptureSwitch, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
 
 const require = createRequire(import.meta.url);
@@ -74,12 +74,16 @@ export const modulesOf = (spec) => {
   if (spec.fresh) {
     const wrapped = load(spec, true);
     const shipped = load(spec, true);
-    return { wrapped, shipped, unwrapped: load(spec, false) };
+    const unscoped = load(spec, true);
+    const scoped = load(spec, true);
+    return { wrapped, shipped, unscoped, scoped, unwrapped: load(spec, false) };
   }
   if (!spec.modules) {
     const wrapped = load(spec, true);
     const shipped = load(spec, true);
-    spec.modules = { wrapped, shipped, unwrapped: load(spec, false) };
+    const unscoped = load(spec, true);
+    const scoped = load(spec, true);
+    spec.modules = { wrapped, shipped, unscoped, scoped, unwrapped: load(spec, false) };
   }
   return spec.modules;
 };
@@ -93,7 +97,7 @@ export const modulesOf = (spec) => {
  * switches as shipped, and compared with the wrapped run as before
  * (asShippedDifferences, below): one district, the same callers.
  */
-export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+export const R2_SWITCHES_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false });
 const R2_SWITCHES_AS_SHIPPED = Object.freeze({
   issueDistrictClaim: DISTRICT_TENANCY.issueDistrictClaim,
   requestDistrictFromAccount: DISTRICT_TENANCY.requestDistrictFromAccount,
@@ -234,6 +238,25 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
     restoreShipped();
   }
   const shippedExtra = extra ? extra() : null;
+  // The same case twice more, wrapped, over the same database with every record of a district's collections
+  // stamped with this district (what the backfill leaves): the job walks not scoped, then scoped (release R6).
+  const stampedSetUp = async () => {
+    // The set-up itself as for the other runs (the walks not scoped), then the stamps.
+    const restoreSetUp = standInSwitches({ scopeJobWalks: false });
+    try { return await stampEveryRecord(await setup()); } finally { restoreSetUp(); }
+  };
+  const walks = async (copy, scopeJobWalks) => {
+    const restoreWalks = standInSwitches({ ...R2_SWITCHES_AS_SHIPPED, scopeJobWalks });
+    try {
+      forgetKeptCaptureSwitch();
+      const ran = await runOnce(modules[copy], name, input, { ...options, makeDb: stampedSetUp });
+      return { ran, ranExtra: extra ? extra() : null };
+    } finally {
+      restoreWalks();
+    }
+  };
+  const unscoped = await walks('unscoped', false);
+  const scoped = await walks('scoped', true);
   assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
   if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
   assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
@@ -269,7 +292,62 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
     const kept = ({ after: _after, ...run }, runExtra) => ({ ...run, extra: runExtra });
     AS_SHIPPED_RUNS.set(where, { before: kept(wrapped, wrappedExtra), shipped: kept(shipped, shippedExtra), documents });
   }
+  noteScopedRun(where, { unscoped, scoped });
   return { ...wrapped, extra: wrappedExtra };
+};
+
+/*
+ * RELEASE R6: scopeJobWalks ON (functions/shared/districtTenancy.mjs). Each case is run twice more, wrapped, with
+ * the switches as shipped before R6 (releases R1 and R2), over the case's own database with every record of a district's
+ * collections (placeIsStamped) stamped with this district, which is what the backfill leaves and what the
+ * readiness report's jobs line counts before the switch may go on: once with the job walks not scoped, once
+ * scoped. THE RULE, held for every case of every file of these proofs (the `after` below):
+ *
+ *   one district, every record stamped: NOTHING differs between the two (answer, database, log, outside calls,
+ *   sign-in accounts, requests, touches), for a callable, a trigger and a scheduled job alike.
+ *
+ * A case that breaks the rule is a FINDING. A file names each of its findings, and why, with
+ * expectScopedWalkFindings; a finding not named, or a named one that no longer occurs, fails the file.
+ */
+const SCOPED_WALK_FINDINGS = new Map();
+let scopedWalkCases = 0;
+let expectedScopedWalkFindings = {};
+/** How many cases were run with the walks scoped (a file may assert its proof was not empty). */
+export const scopedWalkCasesRun = () => scopedWalkCases;
+/** The findings so far: `${where}` -> what it answers with the walks scoped, and what differs. */
+export const scopedWalkFindings = () => Object.fromEntries(SCOPED_WALK_FINDINGS);
+/** Name this file's findings (see THE RULE): `${where}` -> exactly what scopedWalkFindings() gives for it. */
+export const expectScopedWalkFindings = (findings) => { expectedScopedWalkFindings = { ...expectedScopedWalkFindings, ...findings }; };
+after(() => {
+  assert.deepEqual(scopedWalkFindings(), expectedScopedWalkFindings, 'with scopeJobWalks on (release R6): the cases that break the rule in wrappedFunctionsProof.mjs, each named by its file');
+});
+
+/** Every record of a district's collections in a test's database, stamped with this district where it names none. */
+const stampEveryRecord = async (db) => {
+  const entries = db?.store instanceof Map ? [...db.store] : (db?.dump ? db.dump() : []);
+  for (const [docPath, data] of entries) {
+    if (!data || typeof data !== 'object' || data[DISTRICT_FIELD] !== undefined || !placeIsStamped(docPath)) continue;
+    if (db.store instanceof Map) db.store.set(docPath, { ...db.store.get(docPath), [DISTRICT_FIELD]: CURRENT });
+    else await db.doc(docPath).set({ [DISTRICT_FIELD]: CURRENT }, { merge: true });
+  }
+  return db;
+};
+
+const noteScopedRun = (where, { unscoped, scoped }) => {
+  scopedWalkCases += 1;
+  const same = isDeepStrictEqual;
+  const differs = [
+    ['answer', !same(scoped.ran.outcome, unscoped.ran.outcome) || scoped.ran.outcome.failed?.class !== unscoped.ran.outcome.failed?.class],
+    ['database', !same(scoped.ran.after, unscoped.ran.after)],
+    ['log', !same(withoutTestFrames(scoped.ran.logged), withoutTestFrames(unscoped.ran.logged))],
+    ['outside calls', !same(scoped.ranExtra, unscoped.ranExtra)],
+    ['sign-in accounts', !same(scoped.ran.auth, unscoped.ran.auth)],
+    ['requests', !same(scoped.ran.requests, unscoped.ran.requests)],
+    ['touches', !same(scoped.ran.touched, unscoped.ran.touched)],
+  ].filter(([, different]) => different).map(([part]) => part);
+  if (!differs.length) return;
+  const now = scoped.ran.outcome.failed ? scoped.ran.outcome.failed.message : 'Answered.';
+  SCOPED_WALK_FINDINGS.set(where, `${now} ${scoped.ran.wrote ? 'Wrote.' : 'Wrote nothing.'} Differs: ${differs.join(', ')}.`);
 };
 
 /**

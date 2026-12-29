@@ -4,6 +4,8 @@ import { createRequire } from 'node:module';
 import { canonicalPresentedAssignmentGrade, canonicalPresentedSectionGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
 import { studentRequiredQuestions } from '../../src/assignmentLifecycle.js';
 import { buildWorkloadReceipt } from '../../functions/shared/workloadReceipt.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 // CI runs this against the emulator (the accommodation-review job, before its
 // browser driver): its transactions are re-run as production re-runs them, as
@@ -29,7 +31,8 @@ test('real callable transaction: approved grade, canonical export, receipt, reve
   const gradeRef = db.collection('grades').doc(studentId);
   const assignment = { id: assignmentId, schemaVersion: 5, title: 'Synthetic historical classwork', assignedClassIds: [`${prefix}-class`], dueAt: '2026-09-15T18:00:00Z', sections: [{ id: 'classwork', role: 'classwork', questions: Array.from({ length: 20 }, (_, i) => ({ questionId: `synthetic-q${i}`, type: 'numeric', standard: 'A.5A', questionWeight: i === 0 ? 2 : 1 })) }] };
   const original = { classId: `${prefix}-class`, assignedTeacherEmail: teacherEmail, profile: {}, gradesByAssignment: { [assignmentId]: { 0: { status: 'attempted', totalAttempts: 1, bestPartialCredit: 50, partialCredit: 25, lastSubmissionId: 'synthetic-submit' } } }, teacherGradeOverridesByAssignment: { [assignmentId]: { 0: { active: true, score: 25, totalAttempts: 1, variantIndex: 0, submissionId: 'synthetic-submit' } } } };
-  await db.collection('classes').doc(`${prefix}-class`).set({ teacherOfRecord: teacherEmail });
+  // Stamped as the backfill stamps every class: the grade sync reads the record's district from its class.
+  await db.collection('classes').doc(`${prefix}-class`).set({ teacherOfRecord: teacherEmail, [DISTRICT_FIELD]: resolveDistrictProfile().id });
   await db.collection('assignments').doc(assignmentId).set(assignment);
   await gradeRef.set(original);
   const input = { percent: 20, sourceDescriptor: 'Synthetic documented review', effectiveDate: '2026-08-01', fromDate: '2026-09-01', toDate: '2026-09-30', appliesTo: ['classwork'] };

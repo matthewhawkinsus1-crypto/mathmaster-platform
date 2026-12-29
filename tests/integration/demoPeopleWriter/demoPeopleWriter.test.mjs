@@ -159,7 +159,12 @@ test('the command line, with this checkout\'s switches as shipped, refuses and w
     '--operator-email', 'operator@example.org', '--readiness', readiness, '--out', path.join(work, 'out'),
   ], { cwd: repo, encoding: 'utf8', env: { ...process.env } });
   assert.equal(result.status, 1, result.stderr);
+  // claimRequired is still off in this checkout (release R5 is not on), so the tool names it. Release R6 turned
+  // scopeJobWalks on, so the scheduled jobs' rule for two districts no longer names that; what the rule still
+  // says is that the districts are not yet listed from their records (R7 is not on).
   assert.match(result.stderr, /claimRequired is off in this checkout/);
+  assert.doesNotMatch(result.stderr, /scopeJobWalks is off/);
+  assert.match(result.stderr, /2 districts are active, and knownDistrictsFromRecords is off/);
   assert.equal(fs.existsSync(path.join(work, 'out', 'demo-people-plan.json')), false, 'a refused dry run writes no plan');
   assert.deepEqual(await dump(), before);
 });

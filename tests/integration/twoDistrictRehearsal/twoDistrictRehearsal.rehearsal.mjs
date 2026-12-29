@@ -239,7 +239,8 @@ const browserRead = async (firestore, docPath) => {
  * laid over today's switches, every one off (null: today's), not over the checkout's: releases R1 and R2 ship
  * four on.
  */
-const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
+// (scopeJobWalks, on as shipped since release R6, is one of them: off today.)
+const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false });
 let restoreSwitches = () => {};
 const switches = (set) => { restoreSwitches(); restoreSwitches = standInDistrictTenancyForTest({ ...TODAY_SWITCHES, ...set }); };
 
@@ -580,12 +581,15 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
   };
   const before = await everything();
   // The report judges this checkout's switches (line 9 included), not the test hook. Since release R1 the checkout
-  // stamps new records, so with two active districts and scopeJobWalks off, line 9 (the scheduled jobs) is not
-  // ready, for A and for B, with exactly the switches' own rule's reasons (jobWalksReadiness). Every other line of
-  // A's is ready or noted, as it was with stamping off in the checkout.
+  // stamps new records, so with two active districts line 9 (the scheduled jobs) is not ready, for A and for B,
+  // with exactly the switches' own rule's reasons (jobWalksReadiness). Since release R6 the checkout scopes the
+  // jobs' walks (scopeJobWalks on), so the rule no longer says that every pass walks every district's records
+  // (it did from R1 until R6: 'Stamping is on with 2 active districts, and scopeJobWalks is off: ...'); what is
+  // left is that the jobs do not list their districts from the records. Every other line of A's is ready or
+  // noted, as it was with stamping off in the checkout.
   assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
-  const SCHEDULED_JOBS = ['scheduled jobs', 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records. '
-    + '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.'];
+  assert.equal(DISTRICT_TENANCY.scopeJobWalks, true);
+  const SCHEDULED_JOBS = ['scheduled jobs', '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.'];
   const forA = readiness(A);
   assert.equal(forA.status, 1, forA.stderr);
   assert.equal(forA.report.ready, false);
@@ -619,6 +623,27 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
   assert.deepEqual([line8.topic, line8.status], ['known to the server', 'ready'], line8.why);
   assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS], 'with B known, only the scheduled jobs stop it');
   assert.equal(knownB.ready, false);
+  // Line 23 for B (LINE23B, the switches lane's finding): the root administrator's staff record carries A, their
+  // own, a sound active district. For B it is not judged: NOTED, never READY, and with claimRequired on as well
+  // (before LINE23B it read NOT READY there, and could never clear: one administrator, one record). For A, READY.
+  const ADMIN_TOPIC = 'the root administrator\'s staff record exists and carries this district';
+  const ELSEWHERE = `not judged here: the root administrator's staff record carries the district "${A}", their own, and their sign-in is judged by readiness for that district. `
+    + 'It does not depend on this one. In this district they have no standing access (decision Q4): they come in only through a staff entry, which is not built';
+  const line23 = (report) => { const entry = report.lines.find((each) => each.number === 23); return [entry.topic, entry.status, entry.why]; };
+  assert.deepEqual(line23(knownB), [ADMIN_TOPIC, 'noted', ELSEWHERE]);
+  assert.deepEqual(line23(forB.report), [ADMIN_TOPIC, 'noted', ELSEWHERE]);
+  assert.deepEqual(line23(forA.report).slice(0, 2), [ADMIN_TOPIC, 'ready']);
+  switches({ stampNewWrites: true, issueDistrictClaim: true, knownDistrictsFromRecords: true, requestDistrictFromAccount: true, claimRequired: true });
+  let requiredB;
+  let requiredA;
+  try {
+    requiredB = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: B, project: PROJECT }));
+    requiredA = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: A, project: PROJECT }));
+  } finally {
+    switches({ stampNewWrites: true, issueDistrictClaim: true });
+  }
+  assert.deepEqual(line23(requiredB), [ADMIN_TOPIC, 'noted', ELSEWHERE], 'claimRequired on: B does not judge the administrator');
+  assert.deepEqual(line23(requiredA).slice(0, 2), [ADMIN_TOPIC, 'ready'], 'claimRequired on: A does, and it is ready');
   assert.deepEqual(await everything(), before, 'the second run wrote nothing either');
   saw('3b2 readiness', { A: 'not ready: scheduled jobs', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'not ready: scheduled jobs (line 8 ready)' });
 });

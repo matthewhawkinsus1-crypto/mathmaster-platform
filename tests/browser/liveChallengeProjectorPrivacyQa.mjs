@@ -57,6 +57,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 // PLAYWRIGHT_MODULE, else the project's playwright (CI installs it), else
@@ -253,7 +255,8 @@ const STUDENTS = FIRST.map((first, index) => ({
 const IDS = STUDENTS.map((student) => student.id);
 const SILENT = IDS[6]; // never answers: last on every board
 const EXTENDED = IDS[7];
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P5', name: 'Period 5 Algebra I' });
+// Stamped as the backfill stamps every class: a student's district is read from their class.
+await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: 'P5', name: 'Period 5 Algebra I', [DISTRICT_FIELD]: resolveDistrictProfile().id });
 for (const student of STUDENTS) {
   await db.collection('grades').doc(student.id).set({
     assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: 'P5', firstName: student.first, lastName: student.last,

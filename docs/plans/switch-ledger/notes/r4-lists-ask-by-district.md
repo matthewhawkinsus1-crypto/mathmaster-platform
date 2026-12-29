@@ -74,3 +74,8 @@ A draft saved as a student logs out goes out after the sign-out, so with no dist
 - **Left as they are (for the owner):**
   - A class that really had no assignments shows the notice above its empty list.
   - When offline, My Math Path shows the offline sentence instead.
+- **As first cut, before the re-cut on main `7205e19b4`** (kept as the record of that cut):
+  - **Off:** the App chunk grew by 133 bytes raw (under 0.1 KB gzip).
+  - **First load, on (`npm run budget:exact`):** sign-in 133.7 KB, unchanged; student 691.1 → 691.3 KB; teacher 803.4 → 803.5 KB.
+  - **Tests and ledger:** 6 tests in `tests/platform/studentWorkLoadFailed.test.mjs`, ten mutations, each turning a test red; the 13 hunks were box (b).
+  - **Also left for the owner then, and no longer so:** a teacher viewing a student's My Math Path also read "tell your teacher" (the teacher's view now keeps the plain line, above); My Math Path's practice-history error showed the raw message, outside row 8 (on main it now goes through `studentErrorSentence`).

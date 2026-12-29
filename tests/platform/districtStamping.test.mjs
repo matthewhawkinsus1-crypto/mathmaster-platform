@@ -41,7 +41,7 @@ const STAMPING = { stampNewWrites: true };
 // Stamping off: the undo of release R1 (a release with the switch off), which must stay proven.
 const NOT_STAMPING = { stampNewWrites: false };
 
-test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), every other switch off, and nothing in the program can change them at run time', () => {
+test('as shipped stamping is on and the shared settings are written twice (R1), sign-ins carry their district and a request\'s district is read from the account (R2), each scheduled pass walks only its own district (R6), every other switch off, and nothing in the program can change them at run time', () => {
   // Turning stamping on writes a new field on live records. Before it did:
   //   1. no rule refuses the browser's next save of a stamped document (held below, and in the emulator by
   //      tests/rules/districtStampRules.test.mjs: it needed no rules change);
@@ -60,11 +60,14 @@ test('as shipped stamping is on and the shared settings are written twice (R1), 
   // off. Their own test is tests/platform/districtRequestDistrict.test.mjs.
   // `refuseInactiveDistrict` (moved here from functions/lib/districtRecords.js; gap 12) is off too; its own test is
   // tests/platform/districtRecords.test.mjs.
-  // `scopeJobWalks` (each scheduled job's pass walks only its own district) is off too; its own test is
-  // tests/platform/districtJobWalksSwitch.test.mjs.
+  // `scopeJobWalks` (each scheduled job's pass walks only its own district) is on since release R6. A scoped walk
+  // asks for its district's records by a where, so a walked record with no district is found by no pass: before
+  // it went on, the readiness report's jobs line read READY (every walked collection counted at zero records
+  // without a district; functions/shared/districtTenancy.mjs jobWalksReadiness). Its own tests are
+  // tests/platform/districtJobWalksSwitch.test.mjs and tests/platform/jobWalkScope.test.mjs.
   const SHIPPED = {
     stampNewWrites: true, issueDistrictClaim: true, claimRequired: false, requestDistrictFromAccount: true, knownDistrictsFromRecords: false,
-    refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: true, scopeJobWalks: false,
+    refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: true, scopeJobWalks: true,
   };
   assert.deepEqual(DISTRICT_TENANCY, SHIPPED);
   assert.ok(Object.isFrozen(DISTRICT_TENANCY));

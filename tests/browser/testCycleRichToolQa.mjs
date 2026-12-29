@@ -49,6 +49,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -184,7 +186,8 @@ const studentFor = (toolId, device, theme) => `RICHQA_${toolId}_${device}_${them
 
 const seed = async () => {
   const bank = await loadBankFamilies();
-  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Rich Tools', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+  // Stamped as the backfill stamps every class: a student's district is read from their class.
+  await db.collection('classes').doc(CLASS_ID).set({ name: 'Algebra I — Rich Tools', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', [DISTRICT_FIELD]: resolveDistrictProfile().id });
   for (const toolId of TOOLS) {
     const source = bank.find((entry) => entry.id === BANK_FAMILY_BY_TOOL[toolId]);
     const { id: _id, ...fields } = source;

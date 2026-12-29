@@ -350,7 +350,10 @@ test('Classroom: the class\'s final wake-up is not returned to a student whose o
   // gradePassbackEnabled as publishOneCourse writes it: the checkpoint
   // scheduler asks Firestore for `gradePassbackEnabled == true` (issue #545,
   // tests/platform/classroomCheckpointScans.test.mjs).
+  // The publications carry their district, as the publishing callable has stamped them since release R1: with
+  // scopeJobWalks on (release R6) the checkpoint schedulers ask for their own district's links only.
   await db.collection('classroomLinks').doc(`${P}publication`).set({
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     schemaVersion: 2, publicationId: `${P}publication`, assignmentId: A_CLASSROOM, courseId: COURSE, courseName: 'D7',
     courseworkId: `${P}coursework`, teacherUid: `uid-${TEACHER}`, status: 'published', maxPoints: 100, sectionKey: 'whole',
     gradePassbackEnabled: true,
@@ -451,6 +454,7 @@ test('Classroom: the class\'s due wake-up and a manual retry wait for an individ
     dueAt: new Date(NOW - HOUR).toISOString(), lateDueAt: new Date(NOW + 5 * DAY).toISOString(),
   });
   await db.collection('classroomLinks').doc(`${P}publication-due`).set({
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     schemaVersion: 2, publicationId: `${P}publication-due`, assignmentId: A_DUE, courseId: COURSE, courseName: 'D7',
     courseworkId: `${P}coursework-due`, teacherUid: `uid-${TEACHER}`, status: 'published', maxPoints: 100, sectionKey: 'whole',
   });
@@ -488,6 +492,7 @@ test('Classroom (split section): the class\'s final wake-up is deferred for a la
   const assignment = { ...classroomAssignment(), title: 'D7 section columns' };
   await db.collection('assignments').doc(A_SECTION).set(assignment);
   await db.collection('classroomLinks').doc(`${P}publication-section`).set({
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     schemaVersion: 2, publicationId: `${P}publication-section`, assignmentId: A_SECTION, courseId: COURSE, courseName: 'D7',
     courseworkId: `${P}coursework-section`, teacherUid: `uid-${TEACHER}`, status: 'published', maxPoints: 100,
     sectionKey: 'classwork', publicationKind: 'section', gradePassbackEnabled: false, sectionGradePassbackEnabled: true,

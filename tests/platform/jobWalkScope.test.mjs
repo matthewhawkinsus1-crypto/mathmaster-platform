@@ -26,16 +26,29 @@ const scoped = async (run, switches = SCOPED) => {
   }
 };
 
-test('off, as shipped: no walk is scoped, and a selection is left as it is', async () => {
-  assert.equal(DISTRICT_TENANCY.scopeJobWalks, false);
+test('off (release R6\'s undo, stood in): no walk is scoped, and a selection is left as it is', async () => {
   // Release R2 turned requestDistrictFromAccount on as shipped: with the walks unscoped, that changes nothing here.
   assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true);
-  assert.equal(await jobWalkDistrict(), null);
   const seen = [];
-  await withEachDistrict('aJob', async () => ['north-district', 'tx-desoto'], async () => { seen.push(await jobWalkDistrict()); })();
+  await scoped(async () => {
+    assert.equal(await jobWalkDistrict(), null);
+    await withEachDistrict('aJob', async () => ['north-district', 'tx-desoto'], async () => { seen.push(await jobWalkDistrict()); })();
+  }, { scopeJobWalks: false });
   assert.deepEqual(seen, [null, null]);
   const fields = ['assignmentId'];
   assert.equal(withDistrictField(fields, null), fields);
+});
+
+test('as shipped (release R6, no stand-in): each pass walks its own district, and a walk outside a pass is refused', async () => {
+  assert.equal(DISTRICT_TENANCY.scopeJobWalks, true);
+  const seen = [];
+  await withEachDistrict('aJob', async () => ['north-district', 'tx-desoto'], async () => { seen.push(await jobWalkDistrict()); })();
+  assert.deepEqual(seen, ['north-district', 'tx-desoto']);
+  // The one current district, the list every job is given as shipped (knownDistrictsFromRecords off).
+  const current = [];
+  await withEachDistrict('aJob', undefined, async () => { current.push(await jobWalkDistrict()); })();
+  assert.deepEqual(current, ['tx-desoto']);
+  await assert.rejects(jobWalkDistrict(), /needs the pass's district/);
 });
 
 test('on: each pass walks its own district; a selection names the district too', async () => {
