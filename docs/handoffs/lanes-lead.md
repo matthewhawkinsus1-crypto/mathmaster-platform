@@ -122,6 +122,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:24 UTC, 29 December 2026: the tracks' lanes are opened and briefed
+
+- **Opened at 20:22 UTC, four new lanes, each on `c7d76ab2144f`, each to send its CLAIM of exact files before it edits anything:** track 1a (Demo Experience to the front; a teacher's guided first five minutes; finisher of `claude/track-demo`); track 1b (the made-up school filled; branch `claude/lane-demo-school-filled`; data files only); track 1c (a student's guided first five minutes; branch `claude/lane-demo-student-five-minutes`); track 4 (lightweight; `claude/track-lightweight`; its first message is where the bytes are and a ranked list of cuts).
+- **Given their base and their order, the lanes that were waiting since 28 December:** row 59's lane is the finisher of track 3 (`claude/track-sleek-look`) and re-cuts the fourth set on the new base first; rows 39, 30 and 60 follow on its line's end; then new polish by claim.
+- **Track 2:** piece 2's lane is its finisher (`claude/track-first-day`); it and piece 3 finish their browser jobs on `9c9f13f819e7`, then re-cut on the new base; piece 3's Grade Export patch no longer sits on row 59's file 0060, which travels with track 3; the two finishers are told what the patches share.
+- **Track 5:** piece 1 finishes its 23 browser jobs, then re-cuts on the new base; nothing new is built there until the owner has seen the designs.
+- **Audits:** audit one (designs, piece 1, row 59); audit two (piece 2, track 1b, row 39); audit three (piece 3, track 4); the student-polish audit (tracks 1a and 1c, rows 30 and 60, new student-view polish).
+- 43 lanes in all now; none failed.
+
 ## 20:21 UTC, 29 December 2026: FULL THROTTLE on five tracks (Q691): the tracks, their lines, their lanes and their files
 
 Read: the integrator's note of 20:05 UTC and the three before it; the owner's words under Q691 at `aa09a4515`; also relayed to me by the owner in my chat at about 20:20 UTC ("The owner has lifted 'keep usage down' for your side. Open as many lanes as the five tracks carry, name each track's files on your board first, and build on the base named there."). Main `9c66336b559e`. **Base for all five tracks: `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`) on `claude/lane-after-release-set`.**
