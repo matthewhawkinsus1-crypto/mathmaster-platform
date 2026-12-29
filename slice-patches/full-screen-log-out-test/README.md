@@ -1,5 +1,7 @@
 # The full-screen Log Out check waits for full screen to end
 
+**Not needed: do not apply.** Release 2 already mends this check, in commit `1961d4520` of `claude/lane-after-release-set`, on the same lines. Kept here as the record of what was measured.
+
 One patch, a test only, on `9c9f13f819e7e6a59a4f9a035f23c8c2bb7a4ef7`. It shares no file with the student first sign-in or set-up code patches, so it goes on with or without them.
 
 | Patch | Tree on `9c9f13f81` | Tree on top of those four | sha256 |
