@@ -1,0 +1,64 @@
+# 3. Pictures and clips
+
+> **DRAFT for the owner, 29 December 2026.** Everything shown is made up: the school, the teacher, the students, the work and the scores. No live screen was used.
+
+**Taken on the launch version** (`d2f9ed119`). Every picture says whether a client has the screen. **Put this under any picture you publish:** *"Made-up school, students and results."*
+
+**The invented names** (Devon Hale, Oakley Garza, Finley Flores and others) may match a real person by chance. Never present one as a real student, and never write a quote for one.
+
+## The best four
+
+| File | Shows | A client has it |
+| --- | --- | --- |
+| [clips/balance.mp4](clips/balance.mp4), 24 seconds | A student solves 4x + 7 = 31. The board tips when 7 is taken from one side only | **Now** |
+| [clips/planes.mp4](clips/planes.mp4), 16 seconds | Three planes turned in space, and one hidden and shown again | **Now** |
+| [pictures/teacher-student-steps.jpg](pictures/teacher-student-steps.jpg) | The steps a student took, as the teacher reads them | **Now** |
+| [pictures/teacher-home.jpg](pictures/teacher-home.jpg) | The class in session. The exit ticket is waiting to open by itself | **Now** |
+
+## Student
+
+| File | Shows | A client has it |
+| --- | --- | --- |
+| [student-balance-step](pictures/student-balance-step.jpg) | "Balance not restored": a move on one side only | **Now** |
+| [student-three-planes](pictures/student-three-planes.jpg) | A system of three equations as three planes | **Now** |
+| [student-elimination](pictures/student-elimination.jpg) | One step of elimination, finished | **Now** |
+| [student-help-choices](pictures/student-help-choices.jpg) | Show a hint, try a similar one, or ask the teacher | **Now** |
+| [student-worked-example](pictures/student-worked-example.jpg) | A similar problem, worked out | **Now** |
+| [clips/worked-example.mp4](clips/worked-example.mp4), 20 seconds | The same example, step by step, with a reason for each step | **Now** |
+| [student-home](pictures/student-home.jpg) | What to do next | **Now** |
+| [student-home-phone](pictures/student-home-phone.jpg) | The same page at phone size | **Now.** Do not name a phone model: none was tested |
+| [student-math-path](pictures/student-math-path.jpg) | A week of practice, half done | **Now** |
+| [student-grades](pictures/student-grades.jpg) | The grade, and a way to raise it | **Now** |
+| [student-test-results](pictures/student-test-results.jpg) | A test by skill, with practice for each | **Now** |
+
+## Teacher
+
+| File | Shows | A client has it |
+| --- | --- | --- |
+| [teacher-new-view](pictures/teacher-new-view.jpg) | Home in the newer teacher view: who needs help now | **Now.** The teacher chooses it with a button; the older view opens first |
+| [teacher-class-grades](pictures/teacher-class-grades.jpg) | One lesson at a glance: finished, started, not started | **Now** |
+| [teacher-student-matrix](pictures/teacher-student-matrix.jpg) | Each student by state standard. **The levels are estimates, not STAAR scores: say so beside it** | **Now** |
+| [teacher-item-analysis](pictures/teacher-item-analysis.jpg) | Each question, its standard, and how many were right first time | **Now** |
+| [teacher-test-corrections](pictures/teacher-test-corrections.jpg) | A test, with corrections and retests | **Now** |
+| [teacher-game-setup](pictures/teacher-game-setup.jpg) | Setting up a class game. Made-up player names are the default | **Now** |
+
+## Coordinator
+
+| File | Shows | A client has it |
+| --- | --- | --- |
+| [coordinator-algebra1-coverage](pictures/coordinator-algebra1-coverage.jpg) | All 49 Algebra I standards can be practised. The counts are real | **At launch, but only MathMaster's administrator can open it.** Do not show it as a coordinator's screen. Say "our own count" |
+
+## Not to publish
+
+| File | Why |
+| --- | --- |
+| [OFF-new-student-view](pictures/OFF-new-student-view.jpg) | **Switched off.** No client has it at launch. It is here so the writer can recognise it |
+
+## Left out on purpose
+
+- **Goal setting.** There is no screen to photograph.
+- **The STAAR-style screen.** It looks like the state's own test. The owner decides (README, decision 3).
+- **The student's Rewards page.** It names one gradebook system.
+- **The teacher's side menu.** It lists optional features a new district does not have, so every teacher picture is cut to the page beside it.
+- **Accounts screens.** They show email addresses.
+- **A class game being played.** The made-up school has a finished game and no live one.
