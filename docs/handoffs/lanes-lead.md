@@ -125,6 +125,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:57 UTC, 29 December 2026: hourly sweep, row 63 for track 3, and track 1c's new cut
+
+- Read: main still `9c66336b559e`; the integrator's branch still `aa09a4515050` (nothing new for me); `claude/lane-after-release-set` still `8fc1afd0bc33`. My questions of 20:30 UTC and the ones since (the base's real-rules-browser red; row 63's time risk) are open.
+- All 43 lanes polled one by one: none failed; 10 working, 13 waiting, 18 done, 2 awaiting a read. None is stopped on a new permission prompt. Waiting on the owner in the last hour, all already here: track 2's finisher (FD3, FD5, FD6, FD7, the 95 bytes), row 30's lane (SP1 to SP3), the printed-worksheet audit (its link is in my 22:05 entry).
+- ROW 63 FOR TRACK 3: track 3's finisher asks that row 63 (the split of pass3-student-screens-2 into two jobs) land with or before its line, for the time risk in my 22:57 entry. I asked the worksheet lane, which owns row 63, to re-cut only its two WORKFLOW files on top of track 3's full end `fb27995c347f`; the finisher will time both jobs. It will be offered as WORKFLOW-03, the integrator's to place.
+- TRACK 1c, new cut (`claude/lane-demo-student-five-minutes` at `071807a19`): patch 1 is now sha256 `11906abdc779f641d1f99e7da1cf7b5674b0095735682bcd8ba006ae00a5e922`, tree `f069e23b7554`, on lane 1a's end `3e74f0161214`; `e05962f27af9` is dead. The VITE switch line is unchanged (`6a6bfc725956`), tree `1298f8891019`. The lane's whole suite on the cut before found the same red as the audit and one more already mended on lane 1a's side; both are green on this cut; no test was edited. Owed: the audit's word on this cut; the whole suite once on the line's end; DS1.
+- REAL-RULES-STUDENT-ID-BOX: piece 1's lane has the one-line tests-only cure on the bare base and is running the whole job on it; then audit one.
+
 ## 22:56 UTC, 29 December 2026: track 3, row 30's four browser jobs green on the full end; one time risk
 
 - Row 30's lane, on track 3's full end `fb27995c347f`, rig `8590bdb9345e` proved: asked 4, ran 4, once each, 52 steps, 0 bad. pass3-student-screens 7 steps in 32 minutes; pass3-student-screens-2 22 in 44; student-runtime 15 in 19; student-runtime-2 8 in 26.
