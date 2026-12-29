@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-29 06:26 UTC. Rows 46 and 36 on main `5196b9014aee` (#1030 merged): no file changed, ledger 0 in one step.** `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc` alone: tree `61cdb1d1993e`. `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` alone: `7f600d2a90f9`. Both, 46 then 36: `7b64b4294cbbe550eec7a366f8a2015dbece1502`.
+  - Own and near tests on both together, once: 7,325 in 624 files, 0 fail, 0 skipped. The whole suite, the emulator suites and the browser jobs were last run on main `e621c17f0d0d`; they wait for the rows' turn.
 - **2026-12-29 03:26 UTC. Rows 46 and 36 on main `f151716d8ab1` (#1028 merged): no file changed, ledger 0 in one step.** `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc` alone: tree `a487bfde7491`. `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` alone: `7922fa0c6904`. Both, 46 then 36: `e1bdabbf305c8fcb00232f5e8375863a0dd96dda`.
   - Own and near tests on both together, once: 7,307 in 622 files, 0 fail, 0 skipped. The whole suite, the emulator suites and the browser jobs were last run on main `e621c17f0d0d`; they wait for the rows' turn.
 - **2026-12-28 22:25 UTC. Rows 46 and 36 on main `37c44e455586` (#1027 merged): no file changed, ledger 0 in one step.** `BLANK-SUBMIT-INEQUALITY-REWRITE.on-28507a816` `95e9757c70fc` alone: tree `80a3a5df9644`. `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` alone: `f4d9d1c434c9`. Both, 46 then 36: `15dcbc3ad0a5ffce1e10019fc7fe8636b609a65b`.
