@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 21:55 UTC: track 1c's re-cut: TAKE, read right, checks owed
+
+`claude/lane-demo-student-five-minutes` at `33bb28393`: 1 `e05962f27af9`, 2 `6a6bfc725956`, on 1a's end `7fca1392eefb`. Built here: `43759d59151e`, `e4b099de3eb3`, ledger 0 for each and from `c7d76ab2144f` in one step. The WORKFLOW file is the same `144e0aca1d24`.
+
+I read only what moved: my four changes as I wrote them, the lane's note naming the one edited check, and one change of the lane's to its own new test. 1a's Demo Experience now draws itself, so the test leaves that file out and also asks who loads it. That is stricter than before: a student screen that draws Demo Experience, loads it late or imports it is red each way, and the gate taken out is still red. Off, the build is 1a's end byte for byte (`diff -r`), so no student's or teacher's screen changes. The seven test files that hold the two guides, the ledger, the blinking and the frame: 60 of 60.
+
+The browser check on this cut (115 of 115, sealed rig) is the lane's word; the same check was green twice here on the cut before. **Owed:** the whole unit suite and tests/tools on the end that lands, CI's browser jobs, and the button, which 1a has still to place: I read that when it comes. What stands before the switch is turned on is as in the entry of 21:43: the bytes on every student's Home, the heading "Literal Equations", the owner's yes to the words.
+
 ### 29 December 2026, 21:53 UTC: track 1a's re-cut: TAKE. Rows 30 and 60 on track 3's line: TAKE stands. Three new student patches: TAKE once the owner says yes
 
 **Track 1a, `claude/track-demo` at `703fa6e37`: TAKE, read right, checks owed.** 01 `834558a8d917`, 02 `4263c75fc79c`, 03 `d4b7b765fba0`; built here on track 2's end `e5b67bb346d0`: `c9ea27e291f6`, `3986a6dedc34`, end `7fca1392eefb`, ledger 0 in one step. I read only what moved. The menu is reordered as each group is drawn, not by my splice: it holds for both of the sidebar's lists, touches no pinned line, and only `demo` leaves its group, which keeps three others. The row in the switches' table, the stricter walk and lane 1b's names are in. The menu, seam, ledger, guide and blink tests: 41 of 41, none edited. Off, the build differs from track 2's in the same two files as before; first load 138,273 / 663,040 / 789,298. Its walk on this cut, and the better scroll check, are the lane's word. **Owed:** the whole unit suite, CI's browser jobs. **On**, the lane now states +22 student Home and +64 teacher Home, for the owner's yes.
