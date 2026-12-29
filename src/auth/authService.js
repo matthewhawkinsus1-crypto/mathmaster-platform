@@ -212,10 +212,12 @@ export async function resolveSignedInRole() {
   return response.data || {};
 }
 
-export async function linkGoogleAccount({ studentId, classCode }) {
+/** `passcode` is only sent for a student who has a PIN; the server says so with the `needs-pin` reason. */
+export async function linkGoogleAccount({ studentId, classCode, passcode = '' }) {
   const response = await callable('linkGoogleAccount')({
     studentId: studentId.trim(),
     classCode: classCode.trim(),
+    ...(passcode ? { passcode: String(passcode).trim() } : {}),
   });
   return response.data || {};
 }
@@ -392,6 +394,11 @@ export async function signOutSession() {
 /** True when the server is telling us this student has no PIN yet. */
 export function isSetupRequired(error) {
   return error?.details?.reason === 'needs-setup';
+}
+
+/** True when the server is telling us this student has a PIN, to be typed as their Google account is connected. */
+export function isPinRequired(error) {
+  return error?.details?.reason === 'needs-pin';
 }
 
 export { describeAuthError } from './authErrorText.js';

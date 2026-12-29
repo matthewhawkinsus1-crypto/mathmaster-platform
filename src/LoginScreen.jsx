@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './LoginScreen.css';
 import { useAuth } from './auth/AuthProvider';
-import { isSetupRequired, readLoginHints, readRememberDevice, sendTeacherPasswordReset } from './auth/authService';
+import { isPinRequired, isSetupRequired, readLoginHints, readRememberDevice, sendTeacherPasswordReset } from './auth/authService';
 import { exitTicketInSentence } from './platform/student/studentWords.js';
 
 const GoogleMark = () => (
@@ -20,6 +20,7 @@ const BRAND_POINTS = [
 ];
 
 const PINS_DIFFER = 'The two PINs do not match. Type the same one twice.';
+const SIGNED_OUT = 'You were signed out. Sign in again to carry on.';
 // What was pressed last. This screen is taken down while an account is checked, and a teacher whose email is not
 // added yet comes back to it: without this it took them for a student.
 let chosenRole = '';
@@ -51,12 +52,16 @@ export default function LoginScreen({ launchAssignment }) {
   const [password, setPassword] = useState('');
   const [showPasswordForm, setShowPasswordForm] = useState(false);
 
-  const [notice, setNotice] = useState(null);
+  const [notice, setNotice] = useState(() => (auth.endedByItself ? SIGNED_OUT : null));
   const [localError, setLocalError] = useState(null);
 
   const linking = auth.status === 'linking';
   const [linkStudentId, setLinkStudentId] = useState('');
   const [linkClassCode, setLinkClassCode] = useState('');
+  // Shown once the server says this student has a PIN.
+  const [linkAsksPin, setLinkAsksPin] = useState(false);
+  const [linkPasscode, setLinkPasscode] = useState('');
+  const linkPinRef = useRef(null);
 
   const classCodeRef = useRef(null);
   const errorMessage = localError || auth.error;
@@ -76,6 +81,10 @@ export default function LoginScreen({ launchAssignment }) {
   useEffect(() => {
     if (setupMode) classCodeRef.current?.focus();
   }, [setupMode]);
+
+  useEffect(() => {
+    if (linkAsksPin) linkPinRef.current?.focus();
+  }, [linkAsksPin]);
 
   // A teacher's two ways in replace each other, and the button pressed goes with
   // the one it was in: the keyboard goes on to the way chosen (WCAG 2.4.3).
@@ -133,7 +142,7 @@ export default function LoginScreen({ launchAssignment }) {
         auth.clearError();
         setNotice(
           error.message
-            || 'First time here? Enter the class code from your teacher and choose a PIN.',
+            || 'First time here, or was your PIN reset? Enter the class code from your teacher and choose a PIN.',
         );
       }
     }
@@ -164,7 +173,18 @@ export default function LoginScreen({ launchAssignment }) {
   const handleLinkSubmit = async (event) => {
     event.preventDefault();
     resetMessages();
-    await auth.linkAccount({ studentId: linkStudentId, classCode: linkClassCode }).catch(() => {});
+    try {
+      await auth.linkAccount({ studentId: linkStudentId, classCode: linkClassCode, passcode: linkAsksPin ? linkPasscode : '' });
+    } catch (error) {
+      if (!isPinRequired(error)) return;
+      if (!linkAsksPin) {
+        // Nothing the student did wrong: the box appears, with why.
+        setLinkAsksPin(true);
+        auth.clearError();
+        setNotice('This student ID has a PIN. Type your PIN too, and your Google account is connected.');
+      }
+      setLinkPasscode('');
+    }
   };
 
   const rememberToggle = (
@@ -400,7 +420,7 @@ export default function LoginScreen({ launchAssignment }) {
             className="mm-login__input"
             type="text"
             value={linkStudentId}
-            onChange={(event) => setLinkStudentId(event.target.value)}
+            onChange={(event) => { setLinkStudentId(event.target.value); setLinkAsksPin(false); setLinkPasscode(''); }}
             placeholder="e.g. S1042"
             autoComplete="off"
             autoCapitalize="characters"
@@ -423,11 +443,31 @@ export default function LoginScreen({ launchAssignment }) {
             autoCapitalize="characters"
             autoCorrect="off"
             spellCheck="false"
-            enterKeyHint="go"
+            enterKeyHint={linkAsksPin ? 'next' : 'go'}
             required
           />
           <p className="mm-login__help">Ask your teacher for the code for your class period.</p>
         </label>
+
+        {linkAsksPin && (
+          <label className="mm-login__field">
+            <span className="mm-login__label">PIN</span>
+            <input
+              ref={linkPinRef}
+              className="mm-login__input mm-login__pin"
+              type="password"
+              name="linkPasscode"
+              value={linkPasscode}
+              onChange={(event) => setLinkPasscode(event.target.value.replace(/\D/g, '').slice(0, 8))}
+              placeholder="••••"
+              inputMode="numeric"
+              autoComplete="current-password"
+              enterKeyHint="go"
+              required
+            />
+            <p className="mm-login__help">The PIN you sign in with. Forgot it? Ask your teacher to reset it.</p>
+          </label>
+        )}
 
         <button type="submit" className="mm-login__submit" disabled={auth.busy}>
           {auth.busy ? 'Connecting…' : 'Connect my account'}

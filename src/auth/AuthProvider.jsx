@@ -72,6 +72,9 @@ export function AuthProvider({ children }) {
   const resolvingRef = useRef(null);
   // The account the current session belongs to.
   const sessionUidRef = useRef(null);
+  // Log Out was pressed on this page: the sign-in screen then has nothing to explain.
+  const loggingOutRef = useRef(false);
+  const [endedByItself, setEndedByItself] = useState(false);
 
   const applyFirebaseUser = useCallback(async (firebaseUser) => {
     // Each wait below has no time limit; the stages say which one a stuck
@@ -184,7 +187,15 @@ export function AuthProvider({ children }) {
     // Surfaces errors from the redirect fallback; the auth listener below is
     // what actually reacts to a successful one.
     consumeRedirectResult();
-    return onAuthStateChanged(auth, applyFirebaseUser);
+    return onAuthStateChanged(auth, (firebaseUser) => {
+      if (!firebaseUser) {
+        // Without Log Out here: a teacher reset the PIN or unlinked the Google
+        // account, the session ran out, or another tab signed out.
+        setEndedByItself(Boolean(sessionUidRef.current) && !loggingOutRef.current);
+        loggingOutRef.current = false;
+      }
+      return applyFirebaseUser(firebaseUser);
+    });
   }, [applyFirebaseUser]);
 
   /** Wraps a sign-in attempt with the shared busy flag and error surface. */
@@ -221,6 +232,7 @@ export function AuthProvider({ children }) {
       status: state.status,
       session: state.session,
       linkRequest: state.linkRequest,
+      endedByItself,
       error,
       busy,
       clearError: () => setError(null),
@@ -251,10 +263,16 @@ export function AuthProvider({ children }) {
       signOut: async () => {
         resolvingRef.current = null;
         setError(null);
-        await signOutSession();
+        loggingOutRef.current = true;
+        try {
+          await signOutSession();
+        } catch (caught) {
+          loggingOutRef.current = false;
+          throw caught;
+        }
       },
     }),
-    [state, error, busy, attempt, attemptSignIn, applyFirebaseUser],
+    [state, endedByItself, error, busy, attempt, attemptSignIn, applyFirebaseUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

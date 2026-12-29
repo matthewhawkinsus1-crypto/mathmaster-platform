@@ -79,6 +79,13 @@ const pill = (background, color) => ({
   letterSpacing: '0.04em',
 });
 
+const day = (value) => new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+/** When the student's PIN and Google account were set. */
+const signInSetWords = (student) => [
+  student.pinSetAt && `PIN set ${day(student.pinSetAt)}`,
+  student.googleLinkedAt && `Google account linked ${day(student.googleLinkedAt)}`,
+].filter(Boolean).join(' · ');
+
 /**
  * Everything a teacher needs to get a class signed in, in one tab.
  *
@@ -358,7 +365,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         <h3 style={{ margin: '0 0 6px' }}>Class join codes</h3>
         <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
           Show the class&apos;s code on the board on day one. A student needs it once — to set their PIN or to connect a
-          Google account. Codes belong to the real class, not just its bell period, so two classes that meet in the same period remain separate. Rotating a code never signs anyone out.
+          Google account. Codes belong to the real class, not just its bell period, so two classes that meet in the same period remain separate. Rotating a code never signs anyone out. If the class is told to wait because too many IDs were typed wrong, a new code ends the wait.
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))', gap: '12px' }}>
@@ -459,6 +466,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
             return (
               <div
                 key={student.studentId}
+                data-sign-in-row
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -478,6 +486,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                     {student.assignedTeacherEmail && (adminMode || student.assignedTeacherEmail.toLowerCase() !== String(signedInEmail || '').toLowerCase()) && <> · Teacher: {student.assignedTeacherEmail}</>}
                     {student.linkedEmail && <> · {student.linkedEmail}</>}
                   </div>
+                  {signInSetWords(student) && <div data-sign-in-set style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: '3px' }}>{signInSetWords(student)}</div>}
                   {/* The district ID is printed only when it is not the
                       MathMaster ID, so a difference stands out and the same
                       number never appears twice on one row. */}
@@ -530,13 +539,13 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                   <button
                     type="button"
                     style={{ ...quietButton, opacity: resetting ? 0.6 : 1 }}
-                    disabled={resetting || !student.hasPasscode}
-                    title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'This student has no PIN to reset'}
+                    disabled={resetting}
+                    title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'Let this student choose a PIN with the class code'}
                     onClick={() =>
                       runAction(
                         `reset:${student.studentId}`,
                         () => teacherAdmin.resetStudentPasscode(student.studentId),
-                        `${studentLabel} can now set a new PIN with the class code.`,
+                        `${studentLabel} can now set a new PIN with the class code, in the next 7 days. They are signed out everywhere within the hour.${student.linkedEmail ? ' Their Google account still works: if your student did not link it, press Unlink Google too.' : ''} If someone else used this account, make a new class code first.`,
                       )
                     }
                   >
@@ -553,7 +562,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                         runAction(
                           `unlink:${student.studentId}`,
                           () => teacherAdmin.unlinkStudentAccount(student.studentId),
-                          `${studentLabel} is no longer linked to a Google account.`,
+                          `${studentLabel} is no longer linked to a Google account. They are signed out everywhere within the hour.${student.hasPasscode ? ' Their PIN still works: if your student did not choose it, press Reset PIN too.' : ''} If someone else used this account, make a new class code first.`,
                         )
                       }
                     >

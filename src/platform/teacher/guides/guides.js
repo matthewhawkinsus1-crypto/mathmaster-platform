@@ -59,7 +59,7 @@ export const GUIDES = Object.freeze([
     ],
     after: 'Their work and grades do not change.',
     wrong: [
-      { see: 'You press {access.reset} and nothing happens.', fix: 'Look for {access.noPin} on their row. There is no PIN to reset. They only need the class code.' },
+      { see: 'The row says {access.noPin}, and the student uses Google.', fix: 'Press {access.reset}. Then they can choose a first PIN with the class code, in the next 7 days.' },
       { see: 'The class has no code.', fix: 'Press {access.create} under the class.' },
       { see: 'The student signs in with the wrong Google account.', fix: 'Press {access.unlink} on their row. Then they can connect the right one.' },
     ],
