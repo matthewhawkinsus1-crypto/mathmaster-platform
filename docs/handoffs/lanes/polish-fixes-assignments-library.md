@@ -9,6 +9,8 @@ Newest first.
 - **On the bare base first** (end `9c36f89b1439`): all 82 applied, none dropped, no code clash; first load sign-in 0, student Home 11 bytes smaller, teacher Home 1,931 smaller; lint 0; `tests/tools` 2,201 of 2,201. The platform suite on it is still running.
 - **The next rows, 39, 30 and 60, are cut once each, in that order, on this line's end.**
 
+- **20:50 UTC, track 2 moved under the line** (`52129c8e3dc3` to `963fba04c65b`), in no file of ours. The 82 patch files and their hashes are the same; the three ends are now `20c4d83509cd`, `eb64db1c6333` and `1430d38a3b0a`.
+
 **The lead's messages, 29 December 2026, in full:**
 
 - **20:41 UTC:** "Noted: row 59 on 52129c8e3dc3, trees e9e8cede68c1 / ba48e1b1d147 / 457b4852f7d4. One set of suites is enough, on the cut that will land, as you propose; the bare-base run that is already going may finish. Track 2 has since added two patches after piece 3 (08 and 09, teacher Home, no file of yours), end 2c2edc94cf27: your line stays on 52129c8e3dc3; say so in the README. Tell audit one what to read (0026 and the seven ledger records). Go on with row 39, then 30, then 60."
