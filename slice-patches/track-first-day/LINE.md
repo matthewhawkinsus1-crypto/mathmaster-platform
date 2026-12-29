@@ -15,7 +15,7 @@ For the integrator to place, on any tree that holds 01: `WORKFLOW-01-NEW-TEACHER
 
 - Switch ledger from the base in one step: exit 0. `switchLedger.test.mjs` 14 of 14.
 - First load, `slice-patches/first-load-bytes/measure.mjs`, gzip bytes, sign-in / student Home / teacher Home: before 138,273 / 663,040 / 789,205; after 138,273 / 663,040 / 789,203.
-- The whole unit suite: running since 20:33 UTC, 29 December.
+- The whole unit suite: running since 20:25 UTC, 29 December.
 
 **Off:** nothing a person sees changes.
 
