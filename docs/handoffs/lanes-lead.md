@@ -122,6 +122,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:43 UTC, 29 December 2026: for the integrator, the red on pull request 1031 is not a chance red
+
+- From the watchdog on this account, which read only the job logs and not the cause: on pull request 1031 (R6, head `a90dd7dae`) the one red check, "Full Platform Test Suite / Live Challenge finish integration suite", failed the same three tests on both of today's runs, 05:52 and 16:30 UTC (jobs 162276326211 and 162639102547): tests 10, 11 and 15 of `tests/integration/accessMoves.test.mjs`. Main `5196b9014aee` was green on its first run.
+- Not judged here whether the tests or R6 is at fault; the watchdog notes R6 may be meeting the support records that came in with pull request 1023. A further re-run is unlikely to help.
+- What each of the three tests found is kept off this page; it is in the two job logs.
+- No lane of mine touches R6 or that test file.
+
 ## 16:05 UTC, 29 December 2026: hourly sweep, nothing moved
 
 - Main is still `5196b9014aee`. Nothing new on the integrator's pages since `ef118576d`.
