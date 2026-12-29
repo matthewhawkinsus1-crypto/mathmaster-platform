@@ -26,14 +26,15 @@ What everyone sees, on and off, is in `docs/plans/switch-ledger/notes/student-se
 
 ## Checks
 
-This is the fifth cut, tree `593614e25`. It differs from the fourth, tree `5249abb28`, in three test files only. The first item here was run on the fifth, the others on the fourth:
+This is the fifth cut, tree `593614e25`. It differs from the fourth, tree `5249abb28`, in three test files only. The first item here and the full platform suite were run on the fifth, the others on the fourth:
 
 - `test:student-first-sign-in:emulator`: 39 of 39. Fifteen are new, one of them 150 students in five classes in one go. Three faults were planted, one at a time, and a test caught each.
 - `test:student-first-sign-in-browser:emulator`: green. The administrator turns codes on, the teacher prints a sheet, a student sets up on a phone with a slip, and a teacher makes one code.
 - Callable isolation: the table was made again in the emulators. It gains a row for `makeStudentSetupCodes` and a line for the switch, and no other row changed. A teacher and a student of another district are refused, and nothing of the class is read.
 - Switch ledger: every hunk has a box. Lint: no errors.
 - Student deletion, roster link and callable boundaries: green.
-- The full platform suite and the callable isolation job: still running on the fourth cut.
+- Callable isolation: green.
+- The full platform suite, on the fifth cut: 24,965 tests, 24,950 pass, 2 skipped, 13 fail. The 13 need commit signing, which the sandbox it ran in lacks. Their three files, run outside it on the same tree: 47 of 47.
 - Not tried: printing on a real school printer. The page was checked as a PDF, one class to a page.
 
 ## Cuts
