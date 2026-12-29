@@ -122,6 +122,23 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:46 UTC, 29 December 2026: audit two on track 2's line; FD7's words CHANGE and are not to be put to the owner as written at 20:40 UTC
+
+Audit two, `claude/lane-new-teacher-first-day` at `ac5062e73`, base `c7d76ab2144f`; every tree rebuilt and equal to the lane's; ledger from the base 0 (05 to 07 are audit three's):
+
+| Patch | Word |
+|---|---|
+| 01 `b7df0209a70b` + 02 `32743edb2f54`, tree `b2730caa2174` | **CONFIRMED, TAKE once the owner says yes** to FD1, FD2 and FD3. 4,406 near tests, 0 fail. |
+| 03 `709dcf5966a1` (FD4; switch off) | TAKE WITH CHANGES: one test (an administrator with no class keeps "Open Administration" in the new view). Then the owner's yes. |
+| 04 `18360009c880` (FD5; no switch) | TAKE WITH CHANGES: one line and its test: a period picked by hand that has no bell times must still show "Not started" (a new school starts with every bell off). Then the owner's yes. |
+| 08 `eec0817af7bd` (FD6; no switch) | TAKE WITH CHANGES: one test (a class that is not the teacher's own). Then the owner's yes. |
+| 09 `485f12447719` (FD7; no switch) | TAKE WITH CHANGES: **"Opened, no answer" can be untrue.** The record counts only finished questions, so a student with two wrong tries and tries left would read as having given none (run by the audit through the real summary builder). It should read **"Opened, then left"**; plus one test and one line of note. |
+
+- **FD7 as it must now read:** "May a student who opened a lesson in this class and has finished no question read 'Opened, then left' in place of 'Not started', with no advice to check the device?" Still red, counted exactly as before; both teacher views. The wording of 20:40 UTC is withdrawn.
+- First load by the audit's own `measure.mjs`, teacher Home against 789,205: after 02 and 03, 789,203; after 04, 789,258; after 08, 789,256; after 09, 789,350 (+145). Sign-in and student Home do not move. The 145 bytes need the owner's yes too.
+- The lane has all the changes; the patches' sha256 will move and are given again when mended. Owed: the audit's browser run of 08 and 09 on the mended cut; the lane's whole suite and CI's browser jobs on the line. NOT READY.
+- The audit's page: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`.
+
 ## 20:44 UTC, 29 December 2026: the coordinator's role design, audit one: NOT YET; and one change to the company design's rules rows BEFORE ANYONE BUILDS
 
 - Audit one on `docs/plans/2026-12-29-coordinator-role.md` (`bb5b8a5e0fd3`, `claude/lane-company-sign-in-design` at `ef9c0bb86c47`): **NOT YET.** It answers everything Q689 and the note of 19:20 UTC ask and its base is right; seven corrections, with the lane. The integrator should wait for the next sha256.
