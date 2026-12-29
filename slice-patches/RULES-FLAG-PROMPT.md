@@ -1,8 +1,6 @@
 # The switch of the two-district rules: the prompt for the owner's terminal
 
-> **SKELETON, not a page to paste.** Written on 27 December from the rules lane's branch of 27 December (commit `3e95be0f4`) and its page `2026-12-26-rules-promotion-on-december-main.md`. Every `<…>` is a blank. A line that starts with **CHECK** is for the integrator or this lane when the commit has its name; it goes out before the owner sees the page. The lines that say STOP stay.
->
-> **Tried on 27 December**, on the test emulators with made-up records: on the rules lane's tree, the count and the labels, the readiness report, the switch's dry run, turning it on, line 7 after it, and `back.sh` before and after it. **Not tried:** the release steps, and anything against the real project. The step orders are read out of the release tool's code.
+**Filled in on 29 December.** The integrator gives it to the owner. **It is used only after the owner's own yes to Q680.**
 
 **This page is not a yes.** The rules that can keep two districts apart are live since R3, switched off. This page turns the switch on. Nothing is released. It has two typed yeses: one for the last labels, one for the switch. Not run by anybody yet.
 
@@ -20,9 +18,11 @@ It comes after R4 and the first settings release with its copy, the same day if 
 |---|---|
 | Live | website `f151716d8ab1e6f6e3592993fe17b2447763e4cf`, rules `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` (the last release that sent them), functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` |
 | Notes folder of the release that sent the rules | `mathmaster-r3` |
-| The commit of this checkout | `<SWITCH_COMMIT>`: `main` with the mended readiness line 6. It may be newer than the website; then only tools, tests and notes may differ (step 1 looks). **The district claims work (pull request 873) is not in it yet:** it changes a file the functions read, so it comes onto `main` after this switch, with R6 |
+| The commit of this checkout | `5196b9014aee2c44ae5d5e078370b7119adb4045`: `main` with the mended readiness line 6. It may be newer than the website; then only tools, tests and notes may differ (step 1 looks). **The district claims work (pull request 873) is not in it yet:** it changes a file the functions read, so it comes onto `main` after this switch, with R6 |
 | The accounts an earlier deletion left behind | **settled on 27 December 2026.** The 27 are deleted (one run, 20:39 UTC, exit 0). The 7 with no owner are deleted too; I kept none. The check after it, 21:08:30 UTC: PASS on all five lines, 0 left of either kind |
-| The owner's yes | `<NUMBER>` |
+| The owner's yes | Q680 |
+
+Tried on 29 December on this same commit, on the test emulators with made-up records, with the commands of this page: the first look, with and without an account that has no record; the count and the labels; the report; the dry run; the switch; line 7 after it; `back.sh` before the switch, with a wrong word, and turning it back. **Not tried:** the look for people who are on (step 3), the log, anything a person does in the app, and anything against the real project.
 
 ---
 
@@ -32,7 +32,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 - One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
 - Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
-- **The made-up class `R2 check` and its two students stay until the rules' switch is on.** Nobody deletes, empties or moves them: the switch's tool refuses while there is no student account at all. No real students are loaded before the integrator says so.
+- **The made-up class `R2 check` and its two students stay until the rules' switch is on, and for the pages after it.** Nobody deletes, empties or moves them: the switch's tool refuses while there is no student account at all. No real students are loaded before the integrator says so.
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
@@ -62,7 +62,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-flag"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='f151716d8ab1e6f6e3592993fe17b2447763e4cf'
-export NEW='<SWITCH_COMMIT>'
+export NEW='5196b9014aee2c44ae5d5e078370b7119adb4045'
 export RULES_NOTES="$HOME/mathmaster-r3"
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
@@ -82,7 +82,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-first.txt" ; grep -E '^[A-Z ]+ +(1|2|6|7|23|24)\.' "$NOTES/ready-first.txt"
 ```
 
-Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_SETTINGS1>` (the mended line 6 and one tests-only change); Hosting `f151716d8ab1e6f6e3592993fe17b2447763e4cf`; Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. Lines 1, 2 and 6 (both) READY. **Line 6 for students says `2 carry the district's label`, or more.** NOTED, or no student account at all: STOP, the switch's tool would refuse; the made-up class must be there. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
+Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `5196b9014aee2c44ae5d5e078370b7119adb4045`; the log shows only `1030` (the mended line 6 and one tests-only change); Hosting `f151716d8ab1e6f6e3592993fe17b2447763e4cf`; Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. Lines 1, 2 and 6 (both) READY. **Line 6 for students says `2 carry the district's label`, or more.** NOTED, or no student account at all: STOP, the switch's tool would refuse; the made-up class must be there. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
 
 ```
 . ~/mathmaster-flag/names.sh && git diff --stat "$OLD" "$NEW" -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json package-lock.json functions/package-lock.json ; echo "looked"
@@ -100,7 +100,7 @@ It must print only `looked`, then `1`. **STOP otherwise:** `0` means that this c
 | NOT READY, `… have no record to read. Nothing can label an account with no record: put its record back, or disable or delete the account` | **STOP.** Its code should be in `~/mathmaster-claims/claims/claims-backfill-report.md`, from the day the sign-ins were marked; if not, the integrator. I decide for each: record back, disabled, or deleted. If it is my own administrator's account, I sign out and in once, and look again |
 | NOT READY, `… belong to it by their record and do not`, with a number that is not 0 | **STOP.** A sign-in was made without the mark; the integrator says how it gets one |
 
-**The rules are live:** I open the Firebase console, Firestore, Rules. The newest version is from the release of `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`, and a search finds `function districtEnforced()`. **STOP if not: the switch would do nothing, and nobody would know.**
+**The rules are live:** I open the Firebase console, Firestore, Rules. The newest version is from R3's release on 28 December (it ended at 20:09 UTC; the console may show my own time), and a search finds `function districtEnforced()`. **STOP if not: the switch would do nothing, and nobody would know.**
 
 ## 2. The way back, written first
 
@@ -159,7 +159,7 @@ Then ask me to confirm, and wait for each:
 . ~/mathmaster-flag/names.sh && cd "$NOTES" && { grep -vxE 'assignments|grades' all.txt ; grep -xE 'assignments|grades' all.txt ; } > labels.txt ; cat left.txt
 ```
 
-The third shows only the heading and the closing lines. **STOP if it shows a collection.** If `labels.txt` is empty, nothing is left: go to step 5. Otherwise somebody saved without a label since R3's labels. Show me which and how many, and **ask the integrator whether it was an old window or a mistake, before anything is labelled.** Then wait until I type exactly:
+The third shows only the heading and the closing lines. **STOP if it shows a collection.** If `labels.txt` is empty, nothing is left: go to step 5. Otherwise somebody saved without a label since R3's labels of 28 December, 21:25 UTC. Show me which and how many, and **ask the integrator whether it was an old window or a mistake, before anything is labelled.** Then wait until I type exactly:
 
 `yes, label these <number of lines in labels.txt> collections before the switch`
 
@@ -244,7 +244,7 @@ I have ready: my own teacher window and a private window with made-up student on
 
 STOP here. The report is good for 30 minutes from its time. PLAN is the code after `PLAN FINGERPRINT:`. Wait until I type exactly:
 
-`yes, turn the district rules on (<NUMBER>)`
+`yes, turn the district rules on (Q680)`
 
 ## 8. The switch (this writes one record; it works at once)
 
@@ -276,7 +276,7 @@ Line 7 reads READY. The log shows no refusal.
 
 ## When may the next step start?
 
-The next is **R6** (`scopeJobWalks`), then R5 (`claimRequired`), then R7 (`knownDistrictsFromRecords`), then the record of the demo district. Each has its own page and its own yes. Show me the list, each with yes or no:
+The next is **R6** (`scopeJobWalks`), then R5 (`claimRequired`), then R7 (`knownDistrictsFromRecords`), then the small set for a second district, then the second settings release, then the record of the demo district. Each has its own page and its own yes. Show me the list, each with yes or no:
 
 1. Step 9 was right in all four, and line 7 is READY.
 2. The log of at least one hour after the switch is clean.
