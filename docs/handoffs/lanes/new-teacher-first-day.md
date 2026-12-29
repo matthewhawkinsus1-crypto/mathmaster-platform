@@ -2,7 +2,7 @@
 
 Branch `claude/lane-new-teacher-first-day`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`). Audit: audit two. The design: `docs/plans/2026-12-29-new-teacher-first-day.md`.
 
-## 29 December 2026, 18:40 UTC: the fourth cut, after the whole unit suite found four faults in the third. NOT READY: the whole unit suite is running again
+## 29 December 2026, 18:40 UTC: the fourth cut, after the whole unit suite found four faults in the third. NOT READY: CI's browser jobs are running, and audit two's word is owed
 
 **The order, all in `slice-patches/new-teacher-first-day/` but the first:**
 
@@ -24,9 +24,13 @@ Without the walk's patch, on `9c9f13f819e7`: `NEW-TEACHER-FIRST-DAY.patch`, sha2
 **The whole unit suite on the third cut** (tree `20b06f6abe9e`, 17:50 to 18:28 UTC): 25,070 tests, 25,061 pass, 7 fail, 2 skipped.
 
 - **Four were this patch's,** green on the bare base: `firstLoadBudget`, `newTeacherView`, `singleClassGuard`, `studentSupportMonitoring`. Each holds a rule of the repository's. The code was changed to keep the rule; no existing test was edited.
-- **Three were this machine's:** `myTeamsGradeRender` and `hintPanelRoom` ran out of a 60-second limit for loading a file, and `districtWrappedTestCycle` was killed when memory ran out (sixteen test files at once on four cores). All three pass alone, on that tree and on the bare base. The run now under way does four files at once.
+- **Three were this machine's:** `myTeamsGradeRender` and `hintPanelRoom` ran out of a 60-second limit for loading a file, and `districtWrappedTestCycle` was killed when memory ran out (sixteen test files at once on four cores). All three pass alone, on that tree and on the bare base.
 
 **What ran on this cut**
+
+- **The whole unit suite,** tree `dee4e7d03df1`, 18:32 to 19:13 UTC, four shards with one file at a time in each: 25,075 tests, 25,073 pass, 0 fail, 2 skipped (the two callable tests that need the emulators).
+- **CI's plain checks:** 20 of 20 exit 0, build, first-load check and lint among them.
+- **Emulator suites:** none reads a file this patch changes (looked for by name in `tests/integration`), so none was run. The rules journeys that open the app are among the browser jobs.
 
 - **First load, switch off, by content:** 0 bytes on sign-in, student Home and teacher Home.
 - **Own tests, and the seven files above:** 81 of 81. Twelve breaks were tried on the earlier cuts, each red. Lint 0.
@@ -38,7 +42,7 @@ Without the walk's patch, on `9c9f13f819e7`: `NEW-TEACHER-FIRST-DAY.patch`, sha2
 
 **Needs the integrator's go-ahead by file:** `vite.config.js`, `src/app/teacher/TeacherWorkspace.jsx`, `src/components/teacher/next/NewTeacherHome.jsx`.
 
-**Not run yet on this cut:** the whole unit suite (running), `tests/tools`, CI's plain checks, the emulator suites, CI's browser jobs. **Not tried:** a student doing the lesson from start to end, a screen reader, dark mode, Safari, Firefox.
+**Running:** `tests/tools`, and 13 of CI's browser jobs, those that open a screen this patch changes, on tree `b93fb4e67a86` (the WORKFLOW file on top, so its own step runs too). CI would run more, since a workflow file changes; with the switch off one built file differs, by 3 characters. **Not tried:** a student doing the lesson from start to end, a screen reader, dark mode, Safari, Firefox.
 
 ## Words for the owner
 
