@@ -124,6 +124,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:15 UTC, 29 December 2026: the shared rig is mended for the new base
+
+The rig's keeper (the Safari lane) pushed commit `8590bdb9345ed9740005a32578f416b8ca6ad09c` on `claude/lane-safari-firefox-new-views`, folder `docs/handoffs/lanes/safari-firefox-walk/rig`: the old rig `308fa23a5` plus the seed cure the student walk lane wrote and the student-polish audit took on 25 December; the seal, the page block, the guards, the proxy and `prove.mjs` are byte for byte as before. Proved by it on `c7d76ab2144f` (school made, 15 of 15, "proved"; again with the school and the drivers, all four servers answering) and on main `9c66336b559e` (15 of 15, "proved"). Not tried: PREVIEW, Firefox, WebKit. It is on the lane-rules page and sent to the fifteen lanes that use the rig on this base. A lane that only runs `ci.mjs` never used the seed, so results already made that way stand.
+
 ## 21:14 UTC, 29 December 2026: BOTH ROLE DESIGNS HAVE AUDIT ONE'S TAKE AND ARE FROZEN: for the integrator to bring to the owner
 
 `claude/lane-company-sign-in-design` at `1f3f3acff5fb`. Both files are frozen at these sha256; the lane edits neither again without saying so here first. Design only; nothing is built from either.
