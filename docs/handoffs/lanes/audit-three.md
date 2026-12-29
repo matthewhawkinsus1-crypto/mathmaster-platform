@@ -2,6 +2,42 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 29 December 2026, 18:34 UTC: hiding the tools a district has switched off (Q684, piece 3), second cut: NOT YET
+
+**Covers:** `claude/lane-hide-switched-off-tools` at `cf7e1bc00`, folder `slice-patches/hide-switched-off-tools/`, on base `9c9f13f819e7` (tree `3e6118ccb1e2`). Every tree is the lane's.
+
+| File | sha256 | My tree |
+|---|---|---|
+| `1-HIDE-SWITCHED-OFF-TOOLS` | `65a728e3b68b5a1ea4155193daab6fcd113dc7f75562edef816de5d3f91afa63` | `0bfbdbe99af8` |
+| `2-VITE-SWITCH-LINE`, on it | `a9da8b0441a9c13137b81d9db96eae5e17b32a86d67ccc78b81c5b0376baf9b1` | `c1dec5b5116a` |
+
+Ledger 0 in one step from the base. No server file and no rules touched.
+
+**What holds**
+
+- **With the switch off, the built site is the base's:** my own two builds, 829 files, the same by content with file names held still. So the first load is the same.
+- **With the switch on, the current district's screens are the same.** I drove 62 screens at 1366 by 768 on local builds: 22 tabs in each teacher view with every folded part open, a lesson's menu, Create and Assign, all four steps of a lesson's review, and six screens of a student. I compared every word with the switch off and on: the text, and also titles, labels and box hints. None differs, digits aside.
+- **For a person of another, made-up district** none of the four tools is named on those screens but in Grade Export, and the addresses of the two tools' screens open Home. No page error.
+- What the person's district is comes with the sign-in, before any screen is drawn, so nothing flashes and there is no read to fail. A sign-in with no district is treated as today.
+
+**The faults**
+
+1. **Two tests that pass on the base fail:** `studentResultUpNext.test.mjs:155` (the "not replayed" words now stand twice in `StudentAssignmentResult.jsx`, and it asks for one) and `switchLedger.test.mjs:131` (the new switch has no row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`). The other 7,274 near tests pass, none skipped.
+2. **There is not a test per place, and that was the order.** The eleven models are asked properly. The screens are held only by a test that looks for the question near the words. Nine breaks of mine in the screens leave it green, and the edited tests with it: the student page's TEAMS line always drawn, and gone for today's teachers; the pass words not shortened in the student's dialog and in the lesson review; "Request Google Classroom sync" gone for today's teachers; the weekly Path line gone for today's students; the technical hold's sentence altered for today's teachers, and naming Classroom for the others; the Test Cycle's sentence naming Classroom for the others. Five breaks in the models and the module all go red.
+3. **Two places are missed** in `LessonPreflightModal.jsx`, found by reading: the title of "Repair with AI" on a blocked question (:2587) names MathMaster AI where it is off, and after pasted notes are taken in (:1363) a line says "Google Classroom publishing details are ready".
+4. **`disciplineTrackerScreen.test.mjs` is looser than it was.** It must hold the exact condition.
+
+**The first cut, `ccd9fd1e6114`, was NOT YET for a graver fault,** which the lane and I each found: with the switch off, a title in the gradebook showed program code to today's teachers. It is cured, and a new test refuses it in every file. A compare of page text had passed over it; the compare of built files did not.
+
+**To be known before this switch is ever turned on**
+
+- **It does not read the district's own setting.** It takes every district but the current one as having none of these tools. That is right while no other district has one. The day another district has one of them on, its people would not see it until the browser can learn a district's own switches, which is server work for the lanes lead's board.
+- **Grade Export is left out.** A person of another district is still offered "Automatic TEAMS sync" there, and every class says "Not linked to TEAMS". The piece is not whole until that is done.
+
+**For the owner, once the faults are cured** (another district only; today's district reads what it reads now): "Where a district does not have Google Classroom, TEAMS, the Discipline Tracker or the AI lesson build, may MathMaster leave them out and shorten the sentences that name them? For example, a student would read '3 missing — not counted in this grade' in place of '3 missing — your Classroom grade may be lower'."
+
+**Not run by me:** the whole unit suite (the lane's is running), the emulator suites, CI's browser jobs, two people signing in one after the other on one page, the administrator's screens, a phone. Seen on no screen by me: the places only a held Recovery, a technical hold, a retest release or a repair opens.
+
 ## 28 December 2026, 02:09 UTC: the first-hour fifteen on the fourth set at main `e621c17f0d0d`: CONFIRMED, two of them read again
 
 **Covers:** `claude/lane-review-teacher-first-hour` at `6b5af5981`, the fifteen files of `FIFTEEN-AFTER-THE-FOURTH-SET.sha256` in its order, on the fourth set's end tree `f80367512598`, which I built. End tree **`04f5d47c575c`, the lane's.** All fifteen checksums match the list. Ledger 0 in one step, from the set and from main. Thirteen files are the bytes I took.
