@@ -31,7 +31,7 @@ X1 to X4 in section 7 of the design: `functions/`, one rules block, one index, o
 - **Answered the same day:** patch 2 cut again (`7f1a3a746bc7`; second form `292d255af56c`), and the design corrected, with the owner's Q686. Then cut once more (`292d255af56c`), below.
 - **Audit one, 29 December, on `f01ed4a6ed02`:** the second form (`024a29f2ff43`, `292d255af56c`, end tree `c2584f456f22`) **TAKE, switched off**, both in one pull request, after the two walk patches are on `main`. Run by it there: ledger 0; 830 built files, 0 differ; 1,745 near tests; 17 plain checks; both browser checks. The first form: patch 1 stands, patch 2 read right, no tests run. The design **TAKE**, for the owner to read; its one point on X3 is made.
 
-- **Audit one, 29 December, on `7eff40d79`:** `REAL-RULES-STUDENT-ID-BOX` (`5b8824ff74ac`) **TAKE**. The cut on the new base (`93b6c87aa15c`, `512f8d9f4431`, end tree `7c67c007133d`) **TAKE, switched off**, one pull request. For the next cut, before the switch goes on: the setup list's sentence on class codes (`src/platform/roles/districtSetup.js:28`) must be chosen by whether set-up codes are on for the district, with a test for each.
+- **Audit one, 29 December, on `7eff40d79`:** `REAL-RULES-STUDENT-ID-BOX` (`5b8824ff74ac`) **TAKE**. The cut on the new base (`93b6c87aa15c`, `512f8d9f4431`, end tree `7c67c007133d`) **TAKE, switched off**, one pull request. For the next cut, before the switch goes on: the setup list's sentence on class codes (`src/platform/roles/districtSetup.js:28`) must be chosen by whether set-up codes are on for the district, with a test for each. The owner's yes to both sentences is ND6 (lanes lead's board). Written, with its test, for the last cut; not in the audited one.
 
 ## Polish notes
 
