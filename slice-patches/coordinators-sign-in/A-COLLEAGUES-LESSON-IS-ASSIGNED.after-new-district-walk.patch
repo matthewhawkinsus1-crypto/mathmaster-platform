@@ -1,0 +1,276 @@
+From 5df24aa7fffe9cef47431a8e16457ab56a92ccef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 17:24:10 +0000
+Subject: [PATCH] A-COLLEAGUES-LESSON-IS-ASSIGNED: a lesson other teachers'
+ classes have is not called a Library copy
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+An assignment's details said "Not assigned" and "This is a Library copy — it is
+not assigned to a class yet" to anybody who teaches none of its classes, while
+the list beside it named the class. They now show its real status and name the
+class. Saving its questions was refused with the database's own error text; it
+now says "Only a teacher of one of this lesson's classes can change it.
+Nothing was saved." What is refused is unchanged.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/a-colleagues-lesson-is-assigned.md  |  6 +++++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  1 +
+ .../workspaceAssignmentActions.js.json        |  4 ++++
+ .../components/teacher/AssignmentHub.jsx.json |  5 ++++
+ .../platform/teacher/lessonClassSave.js.json  |  4 +++-
+ src/app/teacher/TeacherWorkspace.jsx          |  1 +
+ src/app/teacher/workspaceAssignmentActions.js |  9 +++++---
+ src/components/teacher/AssignmentHub.jsx      | 11 +++++++--
+ src/platform/teacher/lessonClassSave.js       | 11 ++++++++-
+ tests/platform/teacherScreenClasses.test.mjs  | 23 ++++++++++++++++++-
+ 10 files changed, 67 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/a-colleagues-lesson-is-assigned.md
+
+diff --git a/docs/plans/switch-ledger/notes/a-colleagues-lesson-is-assigned.md b/docs/plans/switch-ledger/notes/a-colleagues-lesson-is-assigned.md
+new file mode 100644
+index 000000000..ab400ce91
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/a-colleagues-lesson-is-assigned.md
+@@ -0,0 +1,6 @@
++# A colleague's lesson is assigned
++
++A lesson only other teachers' classes have was shown in its details as "Not assigned ... a Library copy". It now says
++which classes have it and that another teacher teaches them. A change to its questions, refused by the database rules as
++before, now says who can make it, not the database's own text. What is refused is unchanged. No switch: a fault mended
++(box d).
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 2211f25b3..a047eef0f 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"0728aa446e0537da","at":"+467","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+ {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
++{"key":"0b4d399d13903a0c","at":"+900","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 2a1524e69..b95a5e74e 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"0aea57ad6b991013","at":"+740","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
++{"key":"0ce0aaaeee3e8ed4","at":"+1071,3","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"0ceb7a712518ac0b","at":"+645,4","box":"a","what":"owner's yes to Q322, 23 December: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"},
++{"key":"0dee6f0847e06bf1","at":"+1238","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
+ {"key":"139cd9d9885b7e23","at":"+1212,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"17afda8a21976864","at":"+875,2","box":"d","what":"Fix: a Warm-Up set to open 0 minutes before class stays 0 when the lesson is edited (warmupZeroLeadKept.test.mjs). Beside it, behind TEACHING_SETTINGS, which is off: its closing minutes (notes/teacher-settings-step-1.md)."},
+@@ -40,9 +42,11 @@
+ {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"89539258af9fab4a","at":"+344,2","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"8efab04c0485e832","at":"+23","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"90ccd6bcba88e618","at":"+577","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"960a341b4f41c8a4","at":"+1262","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"97be677cf807a2e6","at":"+27,2","box":"d","what":"The browser no longer empties any question record: the import goes (notes/question-repair-on-the-server.md)"},
+ {"key":"a0651661b3b42218","at":"+1349,3","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+index ceb02d826..63e0ce5dd 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+@@ -2,11 +2,16 @@
+ {"key":"1f6b5e65b954cc5a","at":"+408,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"2b2500eaf224ab9e","at":"+543","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"3192577a2dfedef8","at":"+296","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"47b47de4631badfb","at":"+17","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
++{"key":"4850e1e34a4cf919","at":"+396,2","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"49189bdecf423728","at":"+184,6","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
+ {"key":"51b3a3b1818e3a79","at":"+189,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"5e7e016e056e4632","at":"+590","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"714e3d84b0fa3f0c","at":"+298","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
++{"key":"980a040c5f195933","at":"+513,4","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
++{"key":"bb3d724506519b0c","at":"+28","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"c58e49db41290efe","at":"+241","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
+ {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"f4e40b88fc97e7dd","at":"+333","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/lessonClassSave.js.json b/docs/plans/switch-ledger/src/platform/teacher/lessonClassSave.js.json
+index fb611ebd3..12e34dc63 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/lessonClassSave.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/lessonClassSave.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"6edd43feef516fda","at":"+1,31 (added)","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"}
++{"key":"4e72046b21411dc6","at":"+9","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
++{"key":"6edd43feef516fda","at":"+1,31 (added)","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"75f4c9c02fbf0d23","at":"+32,9","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"}
+ ]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 18ff46608..333ac7861 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -897,6 +897,7 @@ export default function TeacherWorkspace({
+         assignment={assignmentHubTarget ? assignments.find((entry) => entry.id === assignmentHubTarget.assignmentId) || null : null}
+         initialClassId={assignmentHubTarget?.classId || null}
+         classes={classes}
++        allClasses={allClasses}
+         students={allStudents}
+         presenceById={presenceById}
+         classSchedule={classSchedule}
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 36af765dd..9304e07eb 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -20,7 +20,7 @@
+ import { addDoc, collection, deleteField, doc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
+ import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform/grades/responseDetailStore.js';
+ import { db } from '../../firebase';
+-import { inLessonClassOrder, lessonSaveRefusal } from '../../platform/teacher/lessonClassSave.js';
++import { inLessonClassOrder, lessonSaveRefusal, questionSaveRefusal } from '../../platform/teacher/lessonClassSave.js';
+ import { classDolFieldPatch } from '../../platform/assessment/dolAttemptGrantClient.js';
+ import { exitTicketTimingSaved } from '../../platform/assessment/exitTicketTimingSetting.js';
+ import { updateAssignmentClassroomPublications } from '../../classroomApi';
+@@ -1070,6 +1070,9 @@ export function createAssignmentActions(scope) {
+     const needsStudentGradeMigration = weightChanges.length > 0
+       || (Array.isArray(liveRepairs) && liveRepairs.length > 0 && !presentationOnlyLiveRepair);
+ 
++    const refused = (error) => {
++      throw questionSaveRefusal(error, { assignedClassIds: questionEditorAssignment.assignedClassIds, classes, teacherEmail: user?.email });
++    };
+     if (needsLiveGradeTransaction) {
+       const assignmentId = questionEditorAssignment.id;
+       const assignmentRef = doc(db, 'assignments', assignmentId);
+@@ -1234,7 +1237,7 @@ export function createAssignmentActions(scope) {
+         }
+ 
+         transaction.update(assignmentRef, assignmentPatch);
+-      });
++      }).catch(refused);
+ 
+       if (weightChanges.length > 0 && Array.isArray(liveRepairs) && liveRepairs.length > 0) {
+         toastSuccess(
+@@ -1258,7 +1261,7 @@ export function createAssignmentActions(scope) {
+         );
+       }
+     } else {
+-      await updateDoc(doc(db, 'assignments', questionEditorAssignment.id), assignmentPatch);
++      await updateDoc(doc(db, 'assignments', questionEditorAssignment.id), assignmentPatch).catch(refused);
+     }
+     if (exitTicketTimingEnds) {
+       toastInfo(
+diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
+index 2935ef3af..f1b8b5eb7 100644
+--- a/src/components/teacher/AssignmentHub.jsx
++++ b/src/components/teacher/AssignmentHub.jsx
+@@ -25,6 +25,7 @@ import {
+ import Dialog from '../../ui/Dialog.jsx';
+ import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
+ import RecoveryUpgradeModal from './RecoveryUpgradeModal.jsx';
++import { otherTeachersClasses } from '../../platform/teacher/teacherScreenClasses.js';
+ import './teacherWorkspace.css';
+ 
+ /*
+@@ -292,7 +293,9 @@ export default function AssignmentHub({
+   open = false,
+   assignment = null,
+   initialClassId = null,
++  // The classes this teacher's screens offer, and every class: a lesson only other teachers' classes have is assigned.
+   classes = [],
++  allClasses = classes,
+   students = [],
+   presenceById = {},
+   classSchedule,
+@@ -390,7 +393,8 @@ export default function AssignmentHub({
+   const classContext = classRecord ? { classId: classRecord.classId, classPeriod: classRecord.period || null } : null;
+   const classLabel = classRecord ? (classRecord.name || classRecord.period) : '';
+   const lifecycle = getAssignmentLifecycle(assignment, nowValue);
+-  const status = statusPill(lifecycle, assignedClasses.length > 0);
++  const othersClasses = assignedClasses.length ? [] : otherTeachersClasses({ assignedClassIds: assignment.assignedClassIds, classes, allClasses });
++  const status = statusPill(lifecycle, assignedClasses.length > 0 || othersClasses.length > 0);
+   const period = resolveAssignmentGradingPeriod(assignment, gradingPeriodSettings || {});
+   const roleCounts = projectCurrentAssignmentContent(assignment).entries.reduce((counts, entry) => ({ ...counts, [entry.logicalRole]: (counts[entry.logicalRole] || 0) + 1 }), {});
+   const sections = SECTION_ORDER.filter(([key]) => roleCounts[key]).map(([key, label]) => `${label} ${roleCounts[key]}`);
+@@ -506,7 +510,10 @@ export default function AssignmentHub({
+             </details>
+           </nav>
+ 
+-          {!assignedClasses.length && (
++          {othersClasses.length > 0 && (
++            <div className="tw-notice">Assigned to {othersClasses.map((entry) => entry.name || entry.period || 'a class').join(', ')}, taught by another teacher. Its students, grades and live activity are for that teacher, and only a teacher of a class that has it can change it.</div>
++          )}
++          {!assignedClasses.length && !othersClasses.length && (
+             <div className="tw-notice">This is a Library copy — it is not assigned to a class yet, so there are no students, grades or live activity. Use “Dates &amp; classes” to assign it.</div>
+           )}
+ 
+diff --git a/src/platform/teacher/lessonClassSave.js b/src/platform/teacher/lessonClassSave.js
+index f051288cf..20969bcf7 100644
+--- a/src/platform/teacher/lessonClassSave.js
++++ b/src/platform/teacher/lessonClassSave.js
+@@ -6,7 +6,7 @@
+  * it last, and so handed a shared lesson to the other teacher unseen: a class
+  * that stays keeps its place, and an added one goes after.
+  */
+-import { otherTeachersClasses } from './teacherScreenClasses.js';
++import { classesOnTeacherScreens, otherTeachersClasses } from './teacherScreenClasses.js';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ 
+@@ -29,3 +29,12 @@ export const lessonSaveRefusal = (error, { storedClassIds, savedClassIds } = {})
+     ? 'Only a teacher of one of this lesson’s classes can change it. Nothing was saved.'
+     : 'Only the teacher of this lesson’s first class can change which classes have it. Nothing was saved. To change only the dates, put the classes back as they were.';
+ };
++
++/**
++ * The question editor's refused save, thrown again in words. Only for a lesson none of whose classes this teacher
++ * teaches: a live repair writes students' records too, so a teacher of the lesson may be refused for another reason.
++ */
++export const questionSaveRefusal = (error, { assignedClassIds, classes, teacherEmail } = {}) => {
++  const theirs = classesOnTeacherScreens({ classes, teacherEmail }).some((entry) => list(assignedClassIds).includes(entry.classId));
++  return theirs || !/permission-denied/.test(String(error?.code || '')) ? error : new Error(lessonSaveRefusal(error));
++};
+diff --git a/tests/platform/teacherScreenClasses.test.mjs b/tests/platform/teacherScreenClasses.test.mjs
+index 6fe046854..13eb71f4c 100644
+--- a/tests/platform/teacherScreenClasses.test.mjs
++++ b/tests/platform/teacherScreenClasses.test.mjs
+@@ -4,7 +4,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { studentsInClass } from '../../functions/shared/classModel.mjs';
+-import { inLessonClassOrder, lessonClassesAfterPick, lessonSaveRefusal } from '../../src/platform/teacher/lessonClassSave.js';
++import { inLessonClassOrder, lessonClassesAfterPick, lessonSaveRefusal, questionSaveRefusal } from '../../src/platform/teacher/lessonClassSave.js';
+ import { readFile } from 'node:fs/promises';
+ 
+ import { classesOnTeacherScreens, otherTeachersClasses, otherTeachersClassesSentence, teachesNoClass } from '../../src/platform/teacher/teacherScreenClasses.js';
+@@ -70,6 +70,27 @@ test('a refused save says who may make it; any other failure keeps its own words
+   assert.equal(lessonSaveRefusal(new Error('offline')), 'offline');
+ });
+ 
++test('the question editor says who may change a lesson, and only to somebody who teaches none of its classes', () => {
++  const refused = Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
++  const lesson = { classes: all, teacherEmail: me };
++  assert.equal(questionSaveRefusal(refused, { ...lesson, assignedClassIds: ['theirs'] }).message, 'Only a teacher of one of this lesson’s classes can change it. Nothing was saved.');
++  assert.equal(questionSaveRefusal(refused, { ...lesson, assignedClassIds: ['theirs', 'mine'] }), refused, 'a teacher of the lesson was refused for something else');
++  const changed = new Error('This assignment changed after you opened the editor.');
++  assert.equal(questionSaveRefusal(changed, { ...lesson, assignedClassIds: ['theirs'] }), changed, 'any other failure keeps its own words');
++});
++
++test('a lesson only other teachers\' classes have is shown as assigned, not as a Library copy', async () => {
++  const hub = await read('components/teacher/AssignmentHub.jsx');
++  assert.match(hub, /const othersClasses = assignedClasses\.length \? \[\] : otherTeachersClasses\(\{ assignedClassIds: assignment\.assignedClassIds, classes, allClasses \}\);/);
++  assert.match(hub, /statusPill\(lifecycle, assignedClasses\.length > 0 \|\| othersClasses\.length > 0\)/);
++  assert.match(hub, /\{!assignedClasses\.length && !othersClasses\.length && \(\s*<div className="tw-notice">This is a Library copy/);
++  assert.match(await read('app/teacher/TeacherWorkspace.jsx'), /<AssignmentHub\s[\s\S]{0,600}?\sclasses=\{classes\}\s*allClasses=\{allClasses\}/);
++  const actions = await read('app/teacher/workspaceAssignmentActions.js');
++  assert.match(actions, /const refused = \(error\) => \{\s*throw questionSaveRefusal\(error, /);
++  assert.match(actions, /transaction\.update\(assignmentRef, assignmentPatch\);\s*\}\)\.catch\(refused\);/, 'a live repair');
++  assert.match(actions, /updateDoc\(doc\(db, 'assignments', questionEditorAssignment\.id\), assignmentPatch\)\.catch\(refused\);/, 'any other save');
++});
++
+ test('a student with no class record, in a period a colleague teaches too, goes on no roster', () => {
+   const mine = { classId: 'mine', period: 'Period 1', teacherOfRecord: 'a@example.test', status: 'active' };
+   const quiet = { classId: 'quiet', period: 'Period 2', teacherOfRecord: 'a@example.test', status: 'active' };
