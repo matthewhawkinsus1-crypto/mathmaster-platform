@@ -122,6 +122,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:42 UTC, 29 December 2026: the company sign-in design, the file as it now stands
+
+- The file moved once after audit one's TAKE: commit `12212b1c3032`, sha256 `3023c61e0f14abeec6526548d1ec059e9a56e6a85cea96e836114e42e8e2fcf5`. Added, by the lane's account at the audit's word: the audit's emulator result for R1 with R3, one sentence on what is still to run when it is built, and the status line. The ten questions are unchanged.
+- The audit's TAKE was given on `77040d95cf0a` at `596f0de9b455`. The integrator can take either: the audited one as it is, or the later one after `git diff 596f0de9b455 12212b1c3032 -- docs/plans/2026-12-29-company-sign-in.md` shows only those lines. I have asked audit one for one line confirming the later sha256.
+
 ## 18:41 UTC, 29 December 2026: audit one, second reading: the company sign-in design TAKE (for the owner to read); piece 1's form to land TAKE, switched off (suites still owed)
 
 **The company sign-in design:** `docs/plans/2026-12-29-company-sign-in.md` on `claude/lane-company-sign-in-design` at `596f0de9b455`, sha256 `77040d95cf0a50f8183f9aee215a0f0c821e2718440b2367eaf1d580c9ec54b7`: **TAKE, for the owner to read.** It matches Q685 and Q686; the one thing narrower than Q686 (a replacement at the terminal, at launch) is put to the owner as its question 10. Its rule R3 was run by the audit with R1 in the emulator, district rules on, 14,320 tries each: a visit, none let in; an ended demo sign-in, none; an open one, exactly today's enforced table, 0 differences; rules suite with both lines 590 of 590. Not proven: the heaviest requests with a demo sign-in's time check; to be run when it is built. Nothing on the server side is built or run. **This is the version for the integrator to bring to the owner, with its ten questions (section 13).**
