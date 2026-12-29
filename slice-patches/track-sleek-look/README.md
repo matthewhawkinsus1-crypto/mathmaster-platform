@@ -18,7 +18,18 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 **The order changed at 21:33 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
-**State, 29 December 2026, 21:38 UTC: all four rows are on. NOT FINAL.** The whole suite is running on the website end `6b3a99816a7a`, then on the full end `fb27995c347f`. Emulator suites and browser jobs on the full end: not run yet.
+**State, 29 December 2026, 21:38 UTC: all four rows are on. NOT FINAL.** The whole suite is running on the website end `6b3a99816a7a`, then on the full end `fb27995c347f`. The emulator suites on the full end, under the district's rules, are the teacher data lane's.
+
+**Browser jobs, on the full end `fb27995c347f`, shared sealed rig at `8590bdb9345e`, each once. 13 of the 88 the planner names; none has reported yet:**
+
+| Run by | Jobs |
+| --- | --- |
+| this lane | `teacher-new-view`, `app-urls`, `teacher-case-review` |
+| row 39's lane | `question-editor`, `step-algebra-operand`, `pass3-student-journeys`, `pass3-student-journeys-2` |
+| row 30's lane | `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2` |
+| row 60's lane | `polish-screens`, `polish-screens-2` |
+
+**The other 75 are left to CI:** nearly all are named only because `src/App.css` changes, and they are too many for these machines; the 13 are the ones that open the screens these rows change.
 
 **Near tests of rows 59 and 39 together,** on `8405d596fa76` (974 test files: those the rows change and those that name a source file they change): 10,471 tests, 10,470 passed. The one red, `testsAffected`, "over past pull requests", needs the repository's whole history, which this clone did not have; with the history fetched, its file passes there, 5 of 5, and on the bare base.
 
