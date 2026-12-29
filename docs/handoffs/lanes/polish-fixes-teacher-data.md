@@ -2,6 +2,37 @@
 
 Newest first.
 
+## 2026-12-29, 23:12 UTC: track 3's full end: 51 of 52 emulator suites pass; the one red is the base's, and green with its cure
+
+**Tree `fb27995c347f2593cf0bc9b4fc08b32bca174cc3`**, rebuilt here from base `c7d76ab2144f`, track 2's files 01 to 07 and track 3's 122 files; the district's rules on, as that base has them. No file of the line was edited.
+
+**44 ordinary suites: 44 asked, 44 ran, 44 pass, 2,334 tests, 0 fail**, one at a time with no network. `test:rules` 612, `test:challenge-finish` 877, `test:live-challenge-launch:emulator` 11, `test:line-graph-launch:emulator` 4, `test:test-cycle-certification` 41, `test:secure-exam-navigation` 26, `test:secure-exam-auto-finalize` 11, `test:district-messaging-switches:emulator` 17, `test:path-release:emulator` 4, `test:path-choice-report:emulator` 5, `test:classroom-regrade-report:emulator` 7, `test:identity-repair:emulator` 6, `test:canonical-persistence` 35, `test:warmup-reopen:emulator` 1, `test:grade-authority` 14, `test:lesson-import:emulator` 6, `test:storage-rules:emulator` 8, `test:district-records:emulator` 7, `test:student-deletion:emulator` 78, `test:student-purge:emulator` 52, `test:roster-link-deleted-student:emulator` 20, `test:student-first-sign-in:emulator` 39, `test:my-path-journey:emulator` 54, `test:district-jobs:emulator` 29, `test:demo-people-writer:emulator` 27, `test:classroom-push-drain:emulator` 6, `test:record-district:emulator` 16, `test:district-guard:emulator` 12, `test:district-backfill:emulator` 11, `test:district-settings-copy:emulator` 9, `test:district-readiness:emulator` 14, `test:blank-attempts-count:emulator` 2, `test:unverified-teacher-sign-ins:emulator` 4, `test:outside-ids:emulator` 12, `test:teacher-tokens:emulator` 4, `test:schools:emulator` 7, `test:district-settings-read:emulator` 11, `test:district-backfill-undo:emulator` 3, `test:district-end-mark:emulator` 8, `test:district-export-purge:emulator` 6, `test:account-merge:emulator` 16, `test:two-district-rehearsal:emulator` 28, `test:callable-boundaries:emulator` 169, `test:callable-isolation:emulator` 5.
+
+**8 browser suites**, each once by its own npm command in the shared sealed rig; "the alarm is proved" first, 0 alarms after.
+
+| Suite | Exit | Its checks |
+| --- | --- | --- |
+| `test:district-switches-browser:emulator` | 0 | 76 ok |
+| `test:late-sign-in-answer-browser:emulator` | 0 | 18 ok |
+| `test:new-class-browser:emulator` | **1** | 2 ok, 1 FAIL |
+| `test:real-rules-browser:emulator` | 0 | 25 ok |
+| `test:shared-device-sign-out-browser:emulator` | 0 | 50 ok |
+| `test:shared-device-supports-browser:emulator` | 0 | 9 ok |
+| `test:stored-copy-browser:emulator` | 0 | 25 ok |
+| `test:student-first-sign-in-browser:emulator` | 0 | 32 ok |
+
+- **The red's first failing line:** `FAIL the journey ran to its end — Error: 1-administrator: locator.waitFor: Timeout 60000ms exceeded.`, at `tests/browser/realRules/newClassJourney.mjs:118`.
+- **It is the base's.** Base commit `4f978af2da` took the `pattern` attribute off the student ID box in `src/SignInAccess.jsx`; the check found the box by it. The same suite is red in the same way on the bare base (tree `eb25ffd68496`), on base + track 2 (`963fba04c65b`), and a second time on the full end. Main at `9c66336b559e` still has the attribute.
+- **With the cure it is green.** `REAL-RULES-STUDENT-ID-BOX.patch` (`5b8824ff74ac`, of `claude/lane-new-district-setup`, tests only, one line) on top of the full end is tree `982004e850225bddaf0578f67d312cef7f1e096e`: exit 0, **17 ok, 0 fail**, the whole journey to its end, 0 alarms. Only this one suite was run on that tree.
+- **Not run:** `test:platform`, builds, first load, the ordinary browser jobs, the `profile:*` scripts.
+- **A correction.** This lane told the lanes lead that CI names every emulator suite but `test:platform`. It does not: `full-platform-suite.yml` leaves out `test:canonical-persistence`, `test:grade-authority`, `test:secure-exam-navigation` and `test:test-cycle-certification` too. All eight browser suites are in CI on this base. A workflow change is the integrator's.
+
+**The lanes lead, 21:40 UTC:** "Please run ALL the emulator suites on that tree, with the district's rules ON as that base has them [...] no edit to any file of the line: a red is reported, not mended."
+
+**The lanes lead, 23:07 UTC:** "Received 51 of 52; on the board. The red is known and is the base's: same file and line as real-rules-browser, already proved on the bare base by two lanes. [...] Let your confirming runs finish and send one line. [...] Your note on the four suites CI does not name is on the board for the integrator."
+
+**The lanes lead, 23:10 UTC:** "Apply it on top of track 3's full end fb27995c347f (say the tree you get), run test:new-class-browser:emulator once on the sealed rig, and send me the result in one line, with whether the whole journey ran to its end."
+
 ## 2026-12-28, 03:31 UTC: the five browser emulator suites pass on the fourth set's final tree, under the sealed rig
 
 **Tree `d7fe73f8391b5aa703cdc5b67e9bf726af3d6b74`.** Shared rig `308fa23a5` with the audited cure for the made-up administrator (`18a5faafce7c`); each suite once, by its own npm command, in the rig's own sealed job machine (`ci-job.sh`, unchanged), started by a small launcher of this lane's because no workflow names these suites. The alarm's self-test ended "the alarm is proved"; before each suite the page block was proved by a refused and logged call.
