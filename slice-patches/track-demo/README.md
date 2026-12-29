@@ -56,6 +56,15 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## What ran
 
+**On the third cut:**
+
+- `demoTeacherTourJourneys.mjs` on the line's end `535bf9a1f815`, sealed rig ("proved"), CI's fonts: 60 of 60, classic, new view and phone. With the scroll taken out, the new step is red in classic and on the phone; at 1366x768 in the new view the page is too short to show it.
+- `pxFontSizeRatchet`, the own tests, lane 1c's and `districtGradebookSeam`: 35 of 35. Switch ledger from the base in one step: 0 after every patch.
+
+**On the second cut, `7fca1392eefb`:** the whole platform suite, 25,381 tests: 25,378 pass, 2 skipped, 1 fail (`pxFontSizeRatchet`, mended in the third cut). `tests/tools`: 2,165 of 2,165.
+
+**Also on the second cut or before it:**
+
 - Own tests: 9 of 9. Every platform test that names a changed file, and the switch ledger's: 438 of 438, on a cut whose only later changes are the browser walk and one table cell.
 - `demoTeacherTourJourneys.mjs` on the end tree, sealed rig ("proved"), CI's fonts: 57 of 57, classic view, new view at 1366x768, and a phone. Eight breaks, each red: something kept under a key that holds the teacher's id, under an ordinary key, in sessionStorage, in IndexedDB, in a cookie; a web request; a record written; the question drawn over the top bar. The ordinary key was tried on the walk before its last change.
 - Switch ledger from the base in one step: exit 0 for patch 1 alone and for the whole line.
@@ -65,7 +74,6 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- What ran, above, was run on the second cut unless it says otherwise.
 - CI's browser jobs that open Demo Experience or the new teacher view, and the plain checks again, on the end tree.
 - The whole suite on the line's end, once, after lane 1b's patches. Ran so far on 6 and on 7: lane 1c's own tests and the guide's (18 of 18), ledger 0 from the base in one step. First load after 7, both switches off: 138,273 / 663,040 / 789,300, which is 2 bytes more at teacher Home than after 3 and the same as track 2's end.
 - The owner's word on DM4 (patch 7).
