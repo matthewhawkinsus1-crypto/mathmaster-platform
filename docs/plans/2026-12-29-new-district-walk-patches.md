@@ -70,4 +70,4 @@ Neither patch changes code that a student or the sign-in page loads: those few b
 - Switch ledger: every hunk has a box (all are fixes), after each patch. Lint: no errors.
 - The Honors review journey in the browser is green on three devices, with the new check that the failure stays.
 - **The full platform run on the first cut of A with B found one failure.** `assignmentExistingSetupEditor` holds that "Review / Edit Setup" writes the whole reviewed patch, and A had changed that line. A now takes the empty fields out one step earlier and that test is unchanged. The browser walk was on the first cut; creating a lesson is the same in both.
-- The full platform run on both patches (tree `a7b7a00e8a04`): running.
+- The full platform run on both patches (tree `a7b7a00e8a04`): 25,068 tests, 25,066 pass, 0 fail, 2 skipped.
