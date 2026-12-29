@@ -125,6 +125,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:18 UTC, 29 December 2026: one new owner question, ND6 (wording on the new-district set-up list; not urgent)
+
+- From piece 1's lane, for its last cut, switched off. The set-up list's last line says: "Each teacher finds their class code under Student Access. Students use it once, the first time they sign in." That is wrong for a district with set-up codes on.
+- ND6: "Where a district has set-up codes on, may that line read: 'Each teacher prints their students' set-up codes under Student Access. Each student uses their own code once, the first time they sign in.'?" Where set-up codes are off, today's sentence stays. The lane, audit one and I recommend yes.
+
 ## 23:18 UTC, 29 December 2026: track 1's line is joined, 15 patches, every one with an audit word (not READY)
 
 - `claude/track-demo`, hashes in `slice-patches/track-demo/README.md`. Order: 1 to 3 lane 1a's; 4 and 5 lane 1c's (4 is the new cut `11906abdc779`, 5 is `6a6bfc725956`); 6 the student guide's button; 7 to 13 lane 1b's 01 to 07; then the two owner-gated ones LAST: 14 (1b's 08, DM3) and 15 (DM4). Every file applies unchanged.
