@@ -895,7 +895,7 @@ test('4d. a B teacher gives a B student a reward, written by a shared store that
   }
 });
 
-test('4e. stamping on, a district-A request over a record stored as district B: a writer that hands in the record it read is refused, with nothing written, and succeeds on an A record; one that holds no usable copy is not refused (piece 4b)', async () => {
+test('4e. stamping on, a district-A request over a record stored as district B: a writer that hands in the record it read is refused, with nothing written, and succeeds on an A record (piece 4b)', async () => {
   // Stamping and the label are on (as 4d leaves them). Each record below is where an A caller's own request writes,
   // stored as B's. Three writers that hand the stamp the record they read in the same transaction, one for each kind
   // of caller: an administrator's, a teacher's and a student's.
@@ -944,26 +944,31 @@ test('4e. stamping on, a district-A request over a record stored as district B: 
   assert.deepEqual([await districtOf(override), await districtOf(catalog), await districtOf(plan)], [A, A, A]);
   assert.deepEqual((await data(plan)).goals.map((goal) => goal.framework), ['act'], 'the plan is written');
 
-  // One of the 16 that read a copy but do not hand it in (read outside the transaction that writes): a PIN setup
-  // rewrites the student's sign-in credential. Stored as B, it is NOT refused: the stamp is not told, and the
-  // credential is moved to A. This is the gap enforcement must cover, measured.
+  // A PIN setup rewrites the student's sign-in credential. It was one of those that read a copy and did not hand it
+  // in; now it reads the credential in the transaction that writes it, and is refused like the three above.
   const credential = `studentCredentials/${A_STUDENTS[1]}`;
   const credentialBefore = await data(credential);
   try {
-    await db.doc(credential).set({ ...credentialFor(A_STUDENTS[1], { resetRequired: true }), [DISTRICT_FIELD]: B });
+    // Reset today: a reset stands for a week.
+    await db.doc(credential).set({ ...credentialFor(A_STUDENTS[1], { resetRequired: true, updatedAt: new Date() }), [DISTRICT_FIELD]: B });
+    const credentialB = await data(credential);
     const { code: classCode } = await S.teacherA3.call('issueClassJoinCode', { classId: A_CLASS });
     const setup = browser('student-a-pin-4e');
     // A new PIN, as a student whose PIN was reset chooses one (the shared PIN is too easy for a new one).
-    const signedInAnswer = await setup.call('studentSignIn', { studentId: A_STUDENTS[1], passcode: '5813', classCode });
-    assert.equal(typeof signedInAnswer.token, 'string', 'the setup signs the student in');
+    const setUp = () => setup.call('studentSignIn', { studentId: A_STUDENTS[1], passcode: '5813', classCode });
+    assert.deepEqual(await refusalOf(setUp()), refusedAsB, 'the PIN setup over a B credential');
+    await unchanged(credential, credentialB, 'the credential');
+    // The same credential stored as A: the student is set up, and it stays A.
+    await db.doc(credential).update({ [DISTRICT_FIELD]: A });
+    assert.equal(typeof (await setUp()).token, 'string', 'the setup signs the student in');
     const credentialAfter = await data(credential);
-    assert.deepEqual([credentialAfter[DISTRICT_FIELD], credentialAfter.resetRequired], [A, false], 'MEASURED: the B credential is rewritten as A, not refused');
+    assert.deepEqual([credentialAfter[DISTRICT_FIELD], credentialAfter.resetRequired], [A, false]);
   } finally {
     // Put back what this part changed: the credential as it was (later steps sign in with it), and no join code left.
     await db.doc(credential).set(credentialBefore);
     for (const entry of (await db.collection(authLib.JOIN_CODE_COLLECTION).where('classId', '==', A_CLASS).get()).docs) await entry.ref.delete();
   }
-  saw('4e stored-record refusal', { admin: refusedAsB.message, teacher: refusedAsB.message, student: refusedAsB.message, onA: [A, A, A], credentialNotHandedIn: A });
+  saw('4e stored-record refusal', { admin: refusedAsB.message, teacher: refusedAsB.message, student: refusedAsB.message, pinSetup: refusedAsB.message, onA: [A, A, A, A] });
 });
 
 /* ---- 5. backward: each undo as the runbooks state it --------------------- */

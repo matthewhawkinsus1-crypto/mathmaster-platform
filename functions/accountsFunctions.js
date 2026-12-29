@@ -68,6 +68,7 @@ const {
   classPoints,
   districtFeatureEnabled,
   joinCodeMatchesRoster,
+  rosterRowHasNoClass,
   liveChallengeClassPoints,
   liveChallengeEngine,
   liveChallengeReportRules,
@@ -535,7 +536,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
     // No roster record: nothing to decide from; the sign-in refuses such an ID itself, further on.
     if (roster.exists) await settleRequestDistrictFromRecord(await studentRecordFromClass(roster));
   }
-  const throttleKey = `student_${key}`;
+  const throttleKey = authLib.studentThrottleKey(key);
   const throttle = await authLib.checkThrottle(db, throttleKey);
   if (throttle.locked) {
     throw new HttpsError("resource-exhausted", authLib.describeLockout(throttle.retryAfterMs));
@@ -546,6 +547,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
   const credential = credentialSnapshot.exists ? credentialSnapshot.data() : null;
   const needsSetup = !credential || credential.resetRequired === true;
 
+  const DEACTIVATED = "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.";
   let classPeriod = null;
   let joinMembership = null;
   // `beforeSignIn`: an ID with no roster record gets this sign-in's own refusals (functions/lib/districtStamp.js).
@@ -557,9 +559,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
       // Not an error the student caused — the UI reveals the setup fields.
       throw new HttpsError(
         "failed-precondition",
-        credential
-          ? "Your teacher reset your PIN. Enter your class code and choose a new one."
-          : "First time here? Enter your class code and choose a PIN.",
+        "First time here, or was your PIN reset? Enter your class code and choose a PIN.",
         { reason: "needs-setup" },
       );
     }
@@ -579,6 +579,17 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
       throw new HttpsError("permission-denied", "That class code is not valid. Ask your teacher for the current one.");
     }
 
+    // A student who has a PIN never comes here.
+    const setupKey = authLib.classSetupThrottleKey(code);
+    const setupThrottle = await authLib.checkThrottle(db, setupKey);
+    if (setupThrottle.locked) {
+      throw new HttpsError("resource-exhausted", authLib.describeClassSetupPause(setupThrottle.retryAfterMs));
+    }
+    const countMiss = async () => {
+      await authLib.recordFailedAttempt(db, throttleKey);
+      await authLib.recordFailedAttempt(db, setupKey, Date.now(), { maxFailures: authLib.MAX_CLASS_SETUP_MISSES });
+    };
+
     joinMembership = await resolveJoinCodeMembership(db, joinCode);
     classPeriod = joinMembership.classPeriod || null;
     // If an administrator/teacher already placed this ID on a roster, first-
@@ -587,22 +598,58 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
     const rosterSnapshot = await db.collection("grades").select("classPeriod", "classId").get();
     const existingRoster = rosterSnapshot.docs.find((entry) => entry.id.trim().toUpperCase() === key);
     if (!existingRoster) {
+      await countMiss();
       throw new HttpsError(
         "failed-precondition",
         "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in.",
       );
     }
+    if (rosterRowHasNoClass(existingRoster.data())) {
+      await countMiss();
+      throw new HttpsError("failed-precondition", authLib.NOT_IN_A_CLASS);
+    }
     if (!joinCodeMatchesRoster(existingRoster.data() || {}, joinMembership)) {
-      await authLib.recordFailedAttempt(db, throttleKey);
+      await countMiss();
       throw new HttpsError("permission-denied", "That class code does not match the class assigned to this student ID.");
     }
-    await credentialRef.set(stamp(credentialRef, {
-      studentIdKey: key,
-      ...authLib.hashPasscode(chosenPasscode),
-      resetRequired: false,
-      updatedAt: FieldValue.serverTimestamp(),
-      createdAt: credential?.createdAt || FieldValue.serverTimestamp(),
-    }));
+    // One transaction, as linkGoogleAccount's.
+    const rosterRef = db.collection("grades").doc(existingRoster.id);
+    const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
+    const disabled = (await classModel()).ACCOUNT_STATUS.DISABLED;
+    const refused = await db.runTransaction(async (transaction) => {
+      const credentialNow = await transaction.get(credentialRef);
+      const [rosterNow] = await transaction.getAll(rosterRef, { fieldMask: ["googleEmail", "linkedEmail", "status"] });
+      const linkNow = await transaction.get(db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", existingRoster.id).limit(1));
+      const stored = credentialNow.exists ? credentialNow.data() : null;
+      if (rosterNow.data()?.status === disabled) return DEACTIVATED;
+      if (authLib.pinIsSet(stored)) return "This student ID has a PIN already. Sign in with it, or ask your teacher to reset it.";
+      const usesGoogle = !linkNow.empty || Boolean(rosterNow.data()?.linkedEmail) || Boolean(authLib.rosterGoogleEmail(rosterNow.data()));
+      if (stored?.resetRequired === true ? !authLib.pinResetStands(stored) : usesGoogle) {
+        return stored?.resetRequired === true
+          ? `${authLib.PIN_RESET_TOO_OLD}${usesGoogle ? ", or press Continue with Google" : ""}.`
+          : "This student ID signs in with Google. Press Continue with Google. To use a PIN too, ask your teacher to press Reset PIN first.";
+      }
+      transaction.set(credentialRef, stamp(credentialRef, {
+        studentIdKey: key,
+        ...authLib.hashPasscode(chosenPasscode),
+        resetRequired: false,
+        updatedAt: FieldValue.serverTimestamp(),
+        createdAt: stored?.createdAt || FieldValue.serverTimestamp(),
+      }, { stored: credentialNow }));
+      transaction.set(auditRef, stamp(auditRef, {
+        actorUid: null,
+        actorEmail: null,
+        action: "student_pin_set",
+        target: existingRoster.id,
+        details: { by: "student", afterReset: stored?.resetRequired === true },
+        createdAt: FieldValue.serverTimestamp(),
+      }));
+      return null;
+    });
+    if (refused) {
+      await authLib.recordFailedAttempt(db, throttleKey);
+      throw new HttpsError("permission-denied", refused);
+    }
   } else if (!authLib.verifyPasscode(passcode, credential)) {
     const result = await authLib.recordFailedAttempt(db, throttleKey);
     if (result.locked) {
@@ -629,7 +676,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
     );
   }
   if (existingRecord.data()?.status === model.ACCOUNT_STATUS.DISABLED) {
-    throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
+    throw new HttpsError("permission-denied", DEACTIVATED);
   }
 
   // The district its class gives (studentRecordFromClass); off, the record as read.
@@ -690,7 +737,63 @@ async function requireStudentsTeacherForAccount(db, request, studentId) {
   throw refuse();
 }
 
-/** Teacher action: force a student to choose a new PIN at their next sign-in. */
+/**
+ * Ends every session a student has open: the ID-and-PIN account's and each
+ * Google account's given. A page already open goes on until its sign-in is
+ * next refreshed, within the hour. `clearClaims`: the Google accounts are no
+ * longer this student's (an unlink). A Google account the link names that is
+ * gone is looked for by its address, and changed only when it is this
+ * student's. An account that does not exist is nothing to end; anything else
+ * that goes wrong is counted, for the caller to say.
+ */
+async function endStudentSessions({ studentId, googleLinks = [], clearClaims = false }) {
+  const auth = getAuth();
+  let ended = 0;
+  let failed = 0;
+  const attempt = async (work) => {
+    try {
+      await work();
+      ended += 1;
+      return true;
+    } catch (error) {
+      if (error?.code === "auth/user-not-found") return false;
+      failed += 1;
+      logger.error("A student's sessions could not be ended", { code: error?.code || null });
+      return true;
+    }
+  };
+  const end = async (uid) => {
+    if (clearClaims) await assignClaims(uid, {});
+    await auth.revokeRefreshTokens(uid);
+  };
+  await attempt(() => auth.revokeRefreshTokens(`student:${authLib.studentIdKey(studentId)}`));
+  for (const { uid, email } of googleLinks) {
+    // eslint-disable-next-line no-await-in-loop
+    if (uid && await attempt(() => end(uid))) continue;
+    if (!email) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await attempt(async () => {
+      const user = await auth.getUserByEmail(email);
+      if (user.customClaims?.role !== "student" || user.customClaims?.studentId !== studentId) {
+        throw Object.assign(new Error("not this student's account"), { code: "auth/user-not-found" });
+      }
+      await end(user.uid);
+    });
+  }
+  return { ended, failed };
+}
+
+/** The Google accounts linked to a student: { uid, email, ref }. */
+async function studentGoogleLinks(db, studentId) {
+  const links = await db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).get();
+  return links.docs.map((entry) => ({ uid: entry.data()?.uid || null, email: entry.id, ref: entry.ref }));
+}
+
+/**
+ * Teacher action: the student chooses a new PIN at their next sign-in, and is
+ * signed out of every page they have open. Also for a student with no PIN: a
+ * student who uses Google may choose a first one only after this.
+ */
 exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
@@ -701,7 +804,8 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
   } catch (error) {
     throw translateAuthError(error);
   }
-  await requireStudentsTeacherForAccount(db, request, authLib.normalizeStudentId(request.data?.studentId));
+  const studentId = authLib.normalizeStudentId(request.data?.studentId);
+  await requireStudentsTeacherForAccount(db, request, studentId);
   const stamp = await districtStampFor(request.auth);
 
   await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).set(
@@ -716,11 +820,16 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
   );
   // Clearing the lockout matters: a reset is usually the fix for a student who
   // just locked themselves out, and they should be able to retry immediately.
-  await authLib.clearThrottle(db, `student_${key}`);
-  return { studentIdKey: key, resetRequired: true };
+  await authLib.clearThrottle(db, authLib.studentThrottleKey(key));
+  const sessions = await endStudentSessions({ studentId, googleLinks: await studentGoogleLinks(db, studentId) });
+  await writeAdminAudit(db, { uid: request.auth.uid, email: callerEmail(request) }, "student_pin_reset", studentId, { sessionsEnded: sessions.ended, sessionsNotEnded: sessions.failed });
+  if (sessions.failed) {
+    throw new HttpsError("unavailable", "The PIN was reset, but the student may still be signed in somewhere. Press Reset PIN again.");
+  }
+  return { studentIdKey: key, resetRequired: true, sessionsEnded: sessions.ended };
 }));
 
-/** Teacher action: unlink a Google account so a student can re-link a new one. */
+/** Teacher action: unlink a Google account so a student can re-link a new one, and sign the student out everywhere. */
 exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
@@ -732,29 +841,32 @@ exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount",
     throw translateAuthError(error);
   }
   await requireStudentsTeacherForAccount(db, request, studentId);
+  // Before the first write, as a PIN reset's stamp is.
+  await refuseUnissuedDistrict(request.auth);
 
-  const links = await db
-    .collection(authLib.DIRECTORY_COLLECTION)
-    .where("studentId", "==", studentId)
-    .get();
-
-  await Promise.all(
-    links.docs.map(async (linkDoc) => {
-      const uid = linkDoc.data()?.uid;
-      await linkDoc.ref.delete();
-      // Drop the claim too, otherwise the old ID token keeps working until it expires.
-      if (uid) await assignClaims(uid, {}).catch(() => {});
-    }),
-  );
+  const links = await studentGoogleLinks(db, studentId);
+  // The links first, then the accounts.
+  await Promise.all(links.map((link) => link.ref.delete()));
   // update() on a row that exists, never set(merge): clearing the link on an
   // ID with no roster row must not create one — a ghost row with no name that
   // the roster would then show as a bare ID.
-  const rosterRow = await readStudentRosterPresence(db, studentId);
-  if (rosterRow.exists) {
-    await db.collection("grades").doc(studentId).update({ linkedEmail: FieldValue.delete() });
+  const rosterRef = db.collection("grades").doc(studentId);
+  const [rosterRow] = await db.getAll(rosterRef, { fieldMask: ["linkedEmail"] });
+  // An unlink that stopped part-way left the row's address with no link: the button is still there, and finishes it.
+  const rowEmail = String(rosterRow.data()?.linkedEmail || "").trim().toLowerCase();
+  const googleLinks = !rowEmail || links.some((link) => link.email === rowEmail) ? links : [...links, { uid: null, email: rowEmail }];
+  const sessions = googleLinks.length ? await endStudentSessions({ studentId, googleLinks, clearClaims: true }) : { ended: 0, failed: 0 };
+  if (googleLinks.length) {
+    await writeAdminAudit(db, { uid: request.auth.uid, email: callerEmail(request) }, "student_google_unlinked", studentId, {
+      googleAccounts: googleLinks.map((link) => ({ googleEmail: link.email })), sessionsEnded: sessions.ended, sessionsNotEnded: sessions.failed,
+    });
   }
+  if (sessions.failed) {
+    throw new HttpsError("unavailable", "The Google account was unlinked, but it may still be signed in somewhere. Press Unlink Google again.");
+  }
+  if (rosterRow.exists) await rosterRef.update({ linkedEmail: FieldValue.delete() });
 
-  return { studentId, unlinked: links.size };
+  return { studentId, unlinked: links.length, sessionsEnded: sessions.ended };
 }));
 
 /** Teacher action: rotate the join code for one real class. */
@@ -887,9 +999,12 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
     canonicalByKey[aliasDoc.id] = aliasDoc.data()?.studentId || aliasDoc.id;
   });
   const emailByStudent = {};
+  const linkedAtByStudent = {};
   directory.docs.forEach((linkDoc) => {
     const studentId = linkDoc.data()?.studentId;
-    if (studentId) emailByStudent[studentId] = linkDoc.id;
+    if (!studentId) return;
+    emailByStudent[studentId] = linkDoc.id;
+    linkedAtByStudent[studentId] = linkDoc.data()?.linkedAt;
   });
   const credentialByStudent = {};
   credentials.docs.forEach((credentialDoc) => {
@@ -905,9 +1020,14 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
   const students = roster.docs
     .filter((rosterDoc) => rosterDoc.id !== "test_connection")
     .filter((rosterDoc) => isRootAdmin || String(rosterDoc.data()?.assignedTeacherEmail || "").trim().toLowerCase() === caller)
-    .map((rosterDoc) => identity.buildTeacherRosterSummaryRow(rosterDoc.id, rosterDoc.data() || {}, {
-      credential: credentialByStudent[rosterDoc.id],
-      linkedEmail: emailByStudent[rosterDoc.id],
+    .map((rosterDoc) => ({
+      ...identity.buildTeacherRosterSummaryRow(rosterDoc.id, rosterDoc.data() || {}, {
+        credential: credentialByStudent[rosterDoc.id],
+        linkedEmail: emailByStudent[rosterDoc.id],
+      }),
+      // When each was set.
+      pinSetAt: authLib.pinIsSet(credentialByStudent[rosterDoc.id]) ? serializableDate(credentialByStudent[rosterDoc.id].updatedAt) : null,
+      googleLinkedAt: serializableDate(linkedAtByStudent[rosterDoc.id]),
     }))
     .sort(identity.compareStudentIdentities);
 

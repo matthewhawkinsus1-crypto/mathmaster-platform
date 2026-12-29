@@ -145,9 +145,18 @@ const BEFORE = Object.freeze({
       'get authThrottle/student_1500101',
       'get studentCredentials/1500101',
       'get classJoinCodes/CCCCCC',
+      // Since "a student's first sign-in and who may set it up": the PIN is written
+      // with its line in the administrators' log.
+      'get authThrottle/classSetup_CCCCCC',
       'get classes/c1',
       'query grades',
-      'set studentCredentials/1500101',
+      'transaction',
+      'transaction.get studentCredentials/1500101',
+      'transaction.get grades/1500101',
+      'transaction.query',
+      'query studentDirectory',
+      'transaction.set studentCredentials/1500101',
+      'transaction.set adminAuditLog/auto-1',
       'delete authThrottle/student_1500101',
       'get studentAliases/1500101',
       'query grades',
@@ -187,7 +196,7 @@ const BEFORE = Object.freeze({
     'auth': []
   },
   'not on the roster': {
-    'answer': 'failed-precondition: First time here? Enter your class code and choose a PIN.',
+    'answer': 'failed-precondition: First time here, or was your PIN reset? Enter your class code and choose a PIN.',
     'calls': [
       'get authThrottle/student_1599999',
       'get studentCredentials/1599999'
@@ -200,8 +209,15 @@ const BEFORE = Object.freeze({
       'get authThrottle/student_1599999',
       'get studentCredentials/1599999',
       'get classJoinCodes/CCCCCC',
+      'get authThrottle/classSetup_CCCCCC',
       'get classes/c1',
-      'query grades'
+      'query grades',
+      'transaction',
+      'transaction.get authThrottle/student_1599999',
+      'transaction.set authThrottle/student_1599999',
+      'transaction',
+      'transaction.get authThrottle/classSetup_CCCCCC',
+      'transaction.set authThrottle/classSetup_CCCCCC'
     ],
     'auth': []
   }

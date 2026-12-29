@@ -16,7 +16,7 @@ const { TARGET_IS_NO_STUDENT } = createRequire(import.meta.url)('../../functions
 /** The target is a student's id, `<studentId>__<assignmentId>`, or a deletion's receipt; `outsideIdLinked` and the script's entries have none. */
 const ABOUT_A_STUDENT = [
   'outsideIdLinked', 'sis_student_id_set', 'student_account_created', 'student_account_deactivated', 'student_account_reactivated', 'student_accounts_combined',
-  'student_class_assigned', 'student_name_set', 'student_permanently_deleted', 'student_persistence_hold_resolved', 'student_removed_from_class', 'student_teacher_assignment_changed',
+  'student_class_assigned', 'student_google_linked', 'student_google_unlinked', 'student_name_set', 'student_permanently_deleted', 'student_persistence_hold_resolved', 'student_pin_reset', 'student_pin_set', 'student_removed_from_class', 'student_teacher_assignment_changed',
 ];
 
 const filesUnder = (folder) => fs.readdirSync(path.join(root, folder), { withFileTypes: true }).flatMap((entry) => {

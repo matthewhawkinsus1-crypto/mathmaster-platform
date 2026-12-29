@@ -27,6 +27,7 @@
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
 
 import { db, fns, refusal, teacherRequest } from './canonicalPersistenceHarness.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
@@ -83,7 +84,14 @@ before(async () => {
   await db.collection('studentDirectory').doc('secrev.student2@example.test').set({ email: 'secrev.student2@example.test', studentId: STUDENT_2, uid: 'uid-s2' });
 });
 
-test('A2: only the student\'s own teacher resets their PIN', async () => {
+// A PIN reset also ends the student's sessions, which is asked of Auth. This suite starts Firestore alone, so
+// that one call is answered here, and what it was asked is kept. Against a real Auth emulator it is measured in
+// tests/integration/studentFirstSignIn.
+const { getAuth } = createRequire(new URL('../../functions/index.js', import.meta.url))('firebase-admin/auth');
+
+test('A2: only the student\'s own teacher resets their PIN', async (t) => {
+  const endSessions = t.mock.method(getAuth(), 'revokeRefreshTokens', async () => {});
+  const sessionsEnded = () => endSessions.mock.calls.map((call) => call.arguments[0]);
   const other = await refusal(fns.resetStudentPasscode.run(teacherRequest({ studentId: STUDENT_1 }, TEACHER_B)));
   assert.equal(other?.code, 'permission-denied', 'another teacher is refused');
   const credential = await read(`studentCredentials/${STUDENT_1.toUpperCase()}`);
@@ -92,10 +100,12 @@ test('A2: only the student\'s own teacher resets their PIN', async () => {
 
   const unknown = await refusal(fns.resetStudentPasscode.run(teacherRequest({ studentId: `${P}-nobody` }, TEACHER_B)));
   assert.equal(unknown?.code, 'permission-denied', 'a student who is on no roster is nobody\'s to reset');
+  assert.deepEqual(sessionsEnded(), [], 'a refused reset ends nobody\'s sessions');
 
   const own = await fns.resetStudentPasscode.run(teacherRequest({ studentId: STUDENT_1 }, TEACHER_A));
   assert.equal(own.resetRequired, true, 'the student\'s teacher still can');
   assert.equal((await read(`studentCredentials/${STUDENT_1.toUpperCase()}`)).resetRequired, true);
+  assert.deepEqual(sessionsEnded(), [`student:${STUDENT_1.toUpperCase()}`], 'and that student\'s sessions, no one else\'s, were asked to end');
 });
 
 test('A2: only the student\'s own teacher unlinks their Google account', async () => {

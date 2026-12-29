@@ -31,6 +31,12 @@ const PASSCODE_PATTERN = /^\d{4,8}$/;
 const MAX_FAILED_ATTEMPTS = 8;
 const LOCKOUT_MS = 10 * 60 * 1000;
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+// A whole class sets up together and mistypes: several mistakes for every
+// student of a large class.
+const MAX_CLASS_SETUP_MISSES = 100;
+// A teacher's Reset PIN lets a student choose a PIN for this long.
+const PIN_RESET_STANDS_MS = 7 * 24 * 60 * 60 * 1000;
+const PIN_RESET_TOO_OLD = "Your teacher reset your PIN more than 7 days ago. Ask them to press Reset PIN again";
 
 // Join codes are read aloud in a classroom and typed on phones, so the
 // alphabet drops every character pair that sounds or looks alike
@@ -168,7 +174,7 @@ async function checkThrottle(db, key, now = Date.now()) {
   return { locked: false, retryAfterMs: 0 };
 }
 
-async function recordFailedAttempt(db, key, now = Date.now()) {
+async function recordFailedAttempt(db, key, now = Date.now(), { maxFailures = MAX_FAILED_ATTEMPTS } = {}) {
   const ref = db.collection(THROTTLE_COLLECTION).doc(key);
   const stamp = await districtStampFor(null, { guessCounter: true });
   return db.runTransaction(async (transaction) => {
@@ -177,7 +183,7 @@ async function recordFailedAttempt(db, key, now = Date.now()) {
     const windowStart = Number(data.windowStart || 0);
     const withinWindow = now - windowStart < ATTEMPT_WINDOW_MS;
     const failures = (withinWindow ? Number(data.failures || 0) : 0) + 1;
-    const locked = failures >= MAX_FAILED_ATTEMPTS;
+    const locked = failures >= maxFailures;
 
     transaction.set(ref, stamp(ref, {
       failures: locked ? 0 : failures,
@@ -188,7 +194,7 @@ async function recordFailedAttempt(db, key, now = Date.now()) {
 
     return {
       locked,
-      attemptsRemaining: Math.max(0, MAX_FAILED_ATTEMPTS - failures),
+      attemptsRemaining: Math.max(0, maxFailures - failures),
       retryAfterMs: locked ? LOCKOUT_MS : 0,
     };
   });
@@ -203,6 +209,34 @@ function describeLockout(retryAfterMs) {
   return `Too many incorrect PINs. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}, or ask your teacher to reset it.`;
 }
 
+/** The counter of a student's own wrong tries, however they were made. */
+const studentThrottleKey = (key) => `student_${key}`;
+/** The counter of a class code's first-time set-ups. */
+const classSetupThrottleKey = (code) => `classSetup_${code}`;
+
+const minutesFrom = (retryAfterMs) => {
+  const minutes = Math.max(1, Math.ceil(retryAfterMs / 60000));
+  return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+};
+function describeClassSetupPause(retryAfterMs) {
+  return `Too many student IDs were typed wrong with this class code. Ask your teacher for a new class code, or try again in ${minutesFrom(retryAfterMs)}.`;
+}
+
+/** Whether this credential holds a PIN the student signs in with now. */
+const pinIsSet = (credential) => Boolean(credential?.hash) && credential.resetRequired !== true;
+
+/** A stored time in milliseconds; NaN for none. */
+const storedMillis = (value) => (typeof value?.toMillis === "function" ? value.toMillis() : Date.parse(value));
+
+/** Whether the teacher's Reset PIN is recent enough to choose a new PIN. */
+const pinResetStands = (credential, now = Date.now()) => credential?.resetRequired === true
+  && now - storedMillis(credential.updatedAt) <= PIN_RESET_STANDS_MS;
+
+const NOT_IN_A_CLASS = "This student ID is not in a class yet. Ask your teacher to add you to their class.";
+
+/** The Google address the roster has for a student (from the Classroom roster); "" for none. */
+const rosterGoogleEmail = (record) => String(record?.googleEmail || "").trim().toLowerCase();
+
 module.exports = {
   AuthInputError,
   ALIAS_COLLECTION,
@@ -214,10 +248,15 @@ module.exports = {
   THROTTLE_COLLECTION,
   LOCKOUT_MS,
   MAX_FAILED_ATTEMPTS,
+  MAX_CLASS_SETUP_MISSES,
+  NOT_IN_A_CLASS,
+  PIN_RESET_TOO_OLD,
   assertPasscodeShape,
   bootstrapTeacherEmails,
   checkThrottle,
+  classSetupThrottleKey,
   clearThrottle,
+  describeClassSetupPause,
   describeLockout,
   generateJoinCode,
   hashPasscode,
@@ -225,7 +264,11 @@ module.exports = {
   normalizeEmail,
   normalizeJoinCode,
   normalizeStudentId,
+  pinIsSet,
+  pinResetStands,
   recordFailedAttempt,
+  rosterGoogleEmail,
   studentIdKey,
+  studentThrottleKey,
   verifyPasscode,
 };

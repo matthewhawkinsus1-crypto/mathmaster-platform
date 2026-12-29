@@ -259,7 +259,9 @@ test('signing in never creates a roster row', () => {
 test('unlinking a Google account never creates a ghost roster row', () => {
   const unlink = callable('unlinkStudentAccount');
   assert.doesNotMatch(unlink, /collection\("grades"\)\.doc\(studentId\)\.set\(/);
-  assert.match(unlink, /const rosterRow = await readStudentRosterPresence\(db, studentId\);\s*if \(rosterRow\.exists\) \{\s*await db\.collection\("grades"\)\.doc\(studentId\)\.update\(\{ linkedEmail: FieldValue\.delete\(\) \}\);/);
+  assert.match(unlink, /const rosterRef = db\.collection\("grades"\)\.doc\(studentId\);\s*const \[rosterRow\] = await db\.getAll\(rosterRef, \{ fieldMask: \["linkedEmail"\] \}\);/);
+  assert.match(unlink, /if \(rosterRow\.exists\) await rosterRef\.update\(\{ linkedEmail: FieldValue\.delete\(\) \}\);/);
+  assert.doesNotMatch(unlink, /rosterRef\.(?:set|create)\(/);
 });
 
 test('firestore.rules pins exactly the shared server-owned identity fields on client writes', () => {

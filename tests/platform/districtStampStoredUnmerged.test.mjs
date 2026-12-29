@@ -43,8 +43,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
  */
 const NOT_HELD_UNMERGED = Object.freeze({
   "functions/accountsFunctions.js :: archiveDoc.ref": [{ count: 1, kind: 'none', who: 'bulk', why: "read outside the transaction that writes" }],
-  "functions/accountsFunctions.js :: auditRef": [{ count: 5, kind: 'new' }],
-  "functions/accountsFunctions.js :: credentialRef": [{ count: 1, kind: 'none', who: 'named', why: "read outside the transaction that writes" }],
+  "functions/accountsFunctions.js :: auditRef": [{ count: 6, kind: 'new' }],
   "functions/accountsFunctions.js :: db.collection(authLib.JOIN_CODE_COLLECTION).doc(code)": [{ count: 1, kind: 'new' }],
   "functions/accountsFunctions.js :: mergeRef": [{ count: 1, kind: 'new' }],
   "functions/accountsFunctions.js :: mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index))": [{ count: 1, kind: 'new' }],
@@ -57,6 +56,7 @@ const NOT_HELD_UNMERGED = Object.freeze({
   "functions/authoringFunctions.js :: historyRef": [{ count: 1, kind: 'new' }],
   "functions/authoringFunctions.js :: issueRef": [{ count: 2, kind: 'new' }],
   "functions/authoringFunctions.js :: releaseRef": [{ count: 1, kind: 'new' }],
+  "functions/classroomFunctions.js :: auditRef": [{ count: 1, kind: 'new' }],
   "functions/classroomFunctions.js :: db.doc(`oauthStates/${state}`)": [{ count: 1, kind: 'new' }],
   "functions/gradingFunctions.js :: auditRef": [{ count: 3, kind: 'new' }],
   "functions/gradingFunctions.js :: await studentOverrideEventRef(db, studentId, plan.eventId)": [{ count: 1, kind: 'under', parent: "grades/{studentId}", parentHeld: 'same-transaction' }],

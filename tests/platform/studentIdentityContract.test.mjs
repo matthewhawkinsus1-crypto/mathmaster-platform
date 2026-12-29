@@ -288,6 +288,8 @@ const ROSTER_ROW_KEYS = Object.freeze([
   // Account state too: the account this one was combined into
   // (combineStudentAccounts), so Sign-in Access can say so. Null for everyone else.
   'mergedInto',
+  // When the PIN and the Google link were set.
+  'pinSetAt', 'googleLinkedAt',
 ]);
 
 const history = (seed) => ({

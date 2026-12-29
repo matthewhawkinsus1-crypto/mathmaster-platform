@@ -65,6 +65,8 @@ const ADDED_SINCE = [
   // A permanently deleted student stays deleted when a teacher links the Classroom roster
   // (tests/integration/rosterLinkDeletedStudent), beside the student deletion it races.
   ['test:roster-link-deleted-student:emulator', 10],
+  // A student's first sign-in and who may set it up (tests/integration/studentFirstSignIn).
+  ['test:student-first-sign-in:emulator', 10],
   // Create from my lesson (switched off) and the Storage rules, added with the lesson-import slice.
   ['test:lesson-import:emulator', 10],
   ['test:storage-rules:emulator', 10],
