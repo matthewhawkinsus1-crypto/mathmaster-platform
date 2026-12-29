@@ -124,6 +124,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:32 UTC, 29 December 2026: row 30 delivered to track 3's line; three student-screen items built, with questions SP1 to SP3; the trial re-base of the integrator's landing set works
+
+On the student screens lane's branch at `b1ab81741`, `slice-patches/student-screens/`. Lane: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+
+- **Row 30 on track 3's line,** sent to the finisher: cut on `e54ed1843f92`, end tree `ed68036daa38`, ledger 0, near tests 4,153 of 4,153, student Home -81 bytes; the same lines the audit took. Not run: whole suite, browser jobs (the line's two runs come after row 60).
+- **Three items built, no switch, each owner-gated, with the student-polish audit** (`on-track-3-line/waits-for-the-owner/`, end `8164d0c1268c`; near tests 1,104 of 1,104; five browser checks green on the sealed rig and each patch's own check red without it; student Home -13 bytes; pictures in `pictures-grades-path/`). **For the owner, through the integrator, each recommended yes:**
+  - **SP1:** "On a student's Grades, the boxes 'What changed' and 'Ways to raise your grade' touch and their titles differ. May they look alike, with a space between them; may 'Past Marking Periods' start at the left in bold like the other titles; and may a new lesson read 'New' and its name, not 'New' and then 'New: Lesson 4'?"
+  - **SP2:** "In College and Career, a skill marked 'Not available' also says 'Not started · Start assessment practice'. May it say only 'Not started'?"
+  - **SP3:** "On My Math Path, when a session cannot start, the reason is shown at the top of the page, out of sight on a phone. May it stay at the top of the screen, under the student's name, until it is dismissed?"
+- **The integrator's own landing set for the new student view (question of 20:30 UTC, still unanswered), trial re-base on `c7d76ab2144f`,** in the folder `integrators-landing-set-rebased-PENDING-ITS-WORD/`: all 22 go on, tree `c598a71bf65b`, near tests 3,463 of 3,463; without the first-load patches 81, 82, 91 and the owner-gated 94 (and 92, which needs 91), tree `2079f00f6bf4`, 3,430 of 3,430. Product lines unchanged; switched off, the built site is identical byte for byte in 830 files. Owed if the integrator says yes: ledger in one step, the workflow and vite lines split off, browser checks, whole suite, audit. The most visible cures for the new student view are in it; nothing of it is on track 3's line.
+
 ## 21:28 UTC, 29 December 2026: track 4: two forms of cut 1 on the table, and the owner's question LW1 as it now reads
 
 `claude/track-lightweight`, `slice-patches/track-lightweight/`. Lane: https://claude.ai/code/session_01L3q7PQicAaYmPrYWsThYo9. Both NOT READY (suites and the slow-line timing running; then audit three).
