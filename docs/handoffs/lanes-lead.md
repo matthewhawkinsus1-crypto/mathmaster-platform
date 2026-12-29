@@ -122,6 +122,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:05 UTC, 29 December 2026: the company sign-in design is pushed, for the integrator to bring to the owner (audit one's word still owed)
+
+- **Where:** `docs/plans/2026-12-29-company-sign-in.md` on `claude/lane-company-sign-in-design` at `bb7b57537db6` (sha256 `1e5b9967394c`), read from `9c9f13f819e7`. Nothing built; nothing run. Audit one is reading it; no verdict yet.
+- **Its main choice:** during a visit the account never reaches the database. The rules refuse it everything and the server answers only a short named list of functions. So view-only does not rest on hidden buttons, and taking the role away works at the next request.
+- **NAMED FOR THE INTEGRATOR, nobody writes these yet; the table with each reason is section 10 of the design:** C1 to C9 (`functions/`, a sign-in label of its own kind, `functions/accountsFunctions.js`, `functions/shared/districtTenancy.mjs` for one new platform-owned collection, district creation on the server, and scripts), R1 and R2 (`firestore.rules`: a visiting sign-in is not "signed in" to the database; the new collection closed to browsers), I1 (one index for the log). It depends on X1 and on the switch that puts the administrator role on a sign-in. R1's cost against the rules' limit per request is to be measured on the heaviest saves.
+- **How it meets piece 1:** Q686 changes that design's first steps and its question 1; the script X3 is still needed first, then stays as the spare, sharing one set of checks with the screen (section 7). Piece 1's lane has been told.
+- **For the integrator to confirm with the owner:** the December designs gave a visitor an administrator's powers, and question 53 of 11 December allowed a visit that asked beforehand to make changes. The lane reads Q685 and Q686 as replacing both.
+- **Nine yes/no questions for the owner, section 13 of the design, each with a recommendation of yes** (what a visit may see without a reason; what stays hidden when one student's record is opened; visits ending by themselves; how long the log is kept; a second holder of the role; opening a new district staying at the terminal; the script kept as a spare; what the district's agreement says of visits; a district that wants to approve each visit). They go to the owner with the design, by the integrator, as its note of 17:40 UTC says; I do not ask them in my chat.
+- **Only the owner can do:** create the company's Google account, set it to require a security key, and buy two keys.
+
 ## 18:04 UTC, 29 December 2026: hourly sweep
 
 - Main is still `5196b9014aee`; the chain's end is still `9c9f13f819e7` (head of `claude/lane-rules-promotion-december-26`). The integrator's pages read through `be7a39891` (Q687, the node-forge mend after R6's release; R6's pull request 1031 took a tests-only commit for the four red tests, which answers the watchdog's note of 16:43 UTC).
