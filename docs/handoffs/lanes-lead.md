@@ -124,6 +124,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:52 UTC, 29 December 2026: one more question for the owner with DS1: DM4
+
+- **DM4:** "May the last card of the teacher's guide also offer 'See what a student sees', with 'About five minutes, as a made-up student. Nothing is saved.' under it?" The owner's yes to DM2 was to the guide's words as written; this adds one thing to a card he has read. Recommended yes by lanes 1a and 1c. It is placed as a patch of its own, last on the demo line and owner-gated, so a no costs one file.
+- Track 1a on its end `7fca1392eefb`: `tests/tools` 2,165 pass, 0 fail; the platform suite at 9,604 passed, 0 failed, still running; CI's browser jobs follow.
+
 ## 21:49 UTC, 29 December 2026: track 1c after its audit (TAKE WITH CHANGE, all four changes in; NOT READY); one existing check edited and named; track 3's line complete and its checks spread
 
 - **Track 1c,** `claude/lane-demo-student-five-minutes` at `33bb28393`, cut again on the demo line's end `7fca1392eefb`: patch 1 `e05962f27af9cd94e3a3a998cf56ae484a6ff66ee1d1ef821b2616a1b42f0d0d`, tree `43759d59151e`; patch 2, its build line, `6a6bfc7259567259e933196cf944f395cd4d40d64f0778b15befc4552c69b597`, tree `e4b099de3eb3`; every earlier sha256 of it is dead. The student-polish audit said TAKE WITH CHANGE on the last cut; all four changes are in; the audit reads what moved. Running: whole suite, `tests/tools`, plain checks. DS1's words have not changed.
