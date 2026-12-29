@@ -125,6 +125,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:17 UTC, 29 December 2026: audit one, TAKE on the base's test cure and on piece 1's re-cut
+
+- TO THE INTEGRATOR, READY TO LAND FIRST: REAL-RULES-STUDENT-ID-BOX.patch, sha256 `5b8824ff74ac4b7bb557c32d96a0f9ed6771268827fb189dcab57c2a74c479c9`, tree `8c1ca86d6314` on bare `c7d76ab2144f`, on `claude/lane-new-district-setup` (`slice-patches/new-district-setup/on-c7d76ab21/`). Audit one: TAKE. One line of one browser test, not loosened; no program code, no first-load change. Run: the whole real-rules-browser job 8 of 8 with it (lane); `test:new-class-browser:emulator` exit 0 (audit, and the teacher data lane on track 3's full end). With it, the one red on row 68 (track 2) and on track 3's emulator suites goes.
+- TRACK 5, PIECE 1, re-cut on the new base (`7eff40d79`), one pull request, both switches off. Audit one: TAKE.
+  - DISTRICT-SCREENS.patch `93b6c87aa15ca76227285cc736001c6b352aee4c45d3fda2775883fdd3b781ec`, tree `ed2fd7f8e2ca`.
+  - DISTRICT-SCREENS-VITE-CONFIG.patch `512f8d9f443107dea4958f958bb4032bd92e3331075529520ddcff97b1819449`, tree `7c67c007133d`.
+  - Audit's run: ledger 0; switch off, 830 built files, 0 differ; first load 138,273 / 663,040 / 789,205 before and after; 1,786 of 1,786 near tests; 17 of 17 plain checks; its two browser checks exit 0. Four of the base's new parts are kept off a district administrator's screen, each held by a test. Fifteen existing tests edited, named, not weakened.
+  - Lane's run: whole suite 25,338 of 25,340, 0 failed. Owed before a READY row: the seven CI browser jobs now running.
+  - ONE MEND owed in the cut still to come, before its switch goes on: the last line of "Set up your district" speaks of a class code, which is wrong for a district with set-up codes on. Not a reason to hold this cut.
+  - WORKFLOW-district-setup.patch `25ae585ccdd9`: the integrator's to place; not read again.
+
 ## 23:17 UTC, 29 December 2026: track 4, patch 01 tested in both forms and with audit three (owner-gated on LW1)
 
 - `claude/track-lightweight` at `a09f3d256293`, note `slice-patches/track-lightweight/01-NOTE.md`. Base `c7d76ab2144f` (138,273 / 663,040 / 789,205).
