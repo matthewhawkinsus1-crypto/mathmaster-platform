@@ -4,6 +4,35 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 21:43 UTC: track 1c, a student's guided five minutes in Demo Experience: TAKE WITH CHANGE
+
+Read: `claude/lane-demo-student-five-minutes` at `961e9865b1`: 1 `22ae4d6c1cdc`, 2 `9bed4d129bfe`; WORKFLOW `144e0aca1d24` read, not run. Built here on `c7d76ab2144f`: `f82699a19432`, `3c8940846cd5`, each the lane's, ledger 0. With the button placed as its example says, my tree is `7ab6ca011c0c` (the lane's is `a97d7ef5b731`; I placed the lines by hand). `4150d7363530` is dropped.
+
+**The two that mattered most hold.**
+
+- **No real student ever sees it.** It opens only from Demo Experience, which only the teacher's workspace draws, and only behind the switch. Six breaks of mine are each red: the gate let anyone through, the page ignored the gate, the button asked no switch, a student screen imported it, a student screen drew Demo Experience, the screens were given a student's id. In the browser with the switch on, a made-up student who signs in meets and fetches none of it.
+- **The secure Test is untouched.** No file on its path is in the patch, and off, the whole build is the base's byte for byte (`diff -r`, mine).
+
+**Changes, exact, in `ll-audit-student-polish/track-1c-proposed.diff`:**
+
+1. **`marksStopBlinking.test.mjs` is red:** the guide's ring pulses without end. Three times is enough (4.8 seconds, under the test's five).
+2. **`studentQuestionFrame.test.mjs` is red:** it allows one importer of the question's frame, and the path is a second. The path needs the real frame, and off it is in no build, so this expectation may change, under the rule for editing a check. Named here: old, the workspace alone; new, the workspace and `FirstFiveQuestion.jsx`, those two and no other. It must be named in the lane's note too.
+3. **"Nothing was saved" is too narrow.** It misses a cookie, IndexedDB, a record read and a server call, each planted by me. The harness can turn its 15-second refresh off (`presenceBeat=manual`), so the exception for simulated students goes, and the check also reads what the database and the server were asked. All four are then red, an ordinary key still is, and the clean path is green twice, 115 of 115.
+4. **Cut it again on the line's end.** After track 2 and 1a it does not apply: `vite.config.js` and the switches' table, neighbouring lines only.
+
+1 and 2 are red with patches 1 and 2 alone and green on the bare base. With the cures the two and the lane's own test are 30 of 30. I also ran every platform and tools test that names a changed file or reads the source folders: 3,304 of 3,306, the two reds being these.
+
+**Tried and could not break:** I pressed every control on Home, Assignments, Grades and the question, languages changed too, from both teacher views and on a phone. No record written or read, no server call, nothing kept on the device; what went out was the site's own math code and a key's sound. Closed on the laptop, no attribute, style or part of the student's view is left, and the teacher's page is back.
+
+**Before the switch is turned on, not before landing:**
+
+- **On, every student's Home is 2,018 bytes larger, and only teachers use this.** Sign-in +113, teacher Home +2,018. The lane says so and has tried to bring it down; I took the borrowed screens out one at a time and about half comes from Home and Assignments. The owner's yes, with that said, or track 4 first.
+- The question is headed "Literal Equations" here too (`LiteralGrader.jsx:46`).
+- On a phone the line "Nothing you do here is saved" and "Back to the demo" are hidden while a question is open, and the guide's card lies over the arrow back to Home: out is "Leave the guide", then the arrow. A choice of the lane's, not a fault.
+- The words are the owner's.
+
+**Not run by me:** the whole unit suite (the lane's run on its first cut will show the two reds), CI's browser jobs, the WORKFLOW patch, Safari and Firefox.
+
 ### 29 December 2026, 21:11 UTC: track 1a, Demo Experience in front and a teacher's five minutes: TAKE WITH CHANGE
 
 Read: `claude/track-demo` at `232d07fb3714`: 01 `12aba4e36cc9`, 02 `4263c75fc79c`, 03 `39c1f30ce280`. All three trees are the lane's, rebuilt here (`c09fb081e811`, `382650e5732e`, `f27b2034fa4c`; 01 alone on the base `261eee55f918`).

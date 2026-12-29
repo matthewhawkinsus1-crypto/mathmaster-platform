@@ -1,0 +1,65 @@
+diff --git a/src/components/demo/firstFive/firstFive.css b/src/components/demo/firstFive/firstFive.css
+index ef95badcb3..303f2d74f0 100644
+--- a/src/components/demo/firstFive/firstFive.css
++++ b/src/components/demo/firstFive/firstFive.css
+@@ -45,7 +45,7 @@ html[data-first-five] #root { display: none; }
+ .dff-scrim { position: fixed; inset: 0; z-index: 1003; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, 0.45); }
+ 
+ @media (prefers-reduced-motion: no-preference) {
+-  .dff-ring { animation: dff-ring 1.6s ease-in-out infinite; }
++  .dff-ring { animation: dff-ring 1.6s ease-in-out 3; }
+   @keyframes dff-ring { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--mm-primary) 25%, transparent); } }
+ }
+ @media (forced-colors: active) { .dff-ring { border-color: Highlight; } .dff-card { border: 2px solid CanvasText; } }
+diff --git a/tests/browser/demoStudentFirstFive.mjs b/tests/browser/demoStudentFirstFive.mjs
+index 7d1758818d..39e205558b 100644
+--- a/tests/browser/demoStudentFirstFive.mjs
++++ b/tests/browser/demoStudentFirstFive.mjs
+@@ -62,16 +62,17 @@ const check = (ok, label, detail = '') => {
+ 
+ const seen = (page, selector) => page.locator(selector).locator('visible=true').first();
+ const press = (page, name) => page.locator('.dff-page').getByRole('button', { name }).locator('visible=true').first();
+-// Everything a visit could leave behind on this device, the made-up school's records among it. The harness keeps its
+-// own made-up students "still here" every 15 seconds, whatever the page does (fakeFirestore.js beatSimulatedPresence):
+-// the two times it moves are left out, on the records it marks as its own, and nothing else is.
+-const kept = (page) => page.evaluate(() => {
+-  const settle = (key, value) => (value?.__simulated === true ? { ...value, lastInteractionAt: 0, updatedAt: 0 } : value);
+-  const read = (text) => { try { return JSON.parse(text, settle); } catch { return text; } };
+-  return JSON.stringify([localStorage, sessionStorage].map((store) => Object.fromEntries(Object.keys(store).sort().map((key) => [key, read(store.getItem(key))]))));
++// Everything a visit could leave behind or ask for: this device's storage, the made-up school's records among it, and
++// what the school's database and server were asked. The harness's own "still here" beat is off (presenceBeat=manual), so
++// nothing has to be left out.
++const kept = (page) => page.evaluate(async () => {
++  const { clientWrites, callables, reads, queries, subscriptions } = window.__mmHarnessStore.stats();
++  const stores = [localStorage, sessionStorage].map((store) => Object.entries(store).sort());
++  const databases = (await indexedDB.databases()).map(({ name }) => name).sort();
++  return JSON.stringify([stores, databases, document.cookie, { clientWrites, callables, reads, queries, subscriptions }]);
+ });
+ const openDemo = async (page) => {
+-  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.goto(`${PAGE}?reset=1&presenceBeat=manual`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+   await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
+   const item = page.locator('nav, aside').getByRole('button', { name: /Demo Experience/ }).first();
+   if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
+@@ -122,6 +123,7 @@ for (const [size, viewport, mobile] of [['laptop', { width: 1366, height: 768 },
+ 
+   await openDemo(page);
+   await shot('entry');
++  await wait(1500);
+   const before = await kept(page);
+   await page.getByRole('button', { name: 'See what a student sees' }).click();
+   await press(page, /^Continue as /).waitFor();
+diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
+index 7067b95914..8fdbd10d3d 100644
+--- a/tests/platform/studentQuestionFrame.test.mjs
++++ b/tests/platform/studentQuestionFrame.test.mjs
+@@ -75,7 +75,8 @@ test('today\'s files reach the frame in two folded places only', () => {
+ test('no file of today\'s imports the frame but the workspace: a second importer renames a shared file of the build', () => {
+   const importers = sourceFiles('src').filter((file) => !file.startsWith(NEXT) && /(studentQuestionSlot|questionFrameStore|questionFrameModel|StudentQuestionFrame|studentQuestion\.css)/.test(
+     raw(file).split('\n').filter((line) => /\bfrom '|import\(|^import '/.test(line)).join('\n')));
+-  assert.deepEqual(importers, [WORKSPACE]);
++  // And Demo Experience's guided path of a made-up student, which is in no build while its switch is off (demoStudentFirstFive.test.mjs).
++  assert.deepEqual(importers, [WORKSPACE, 'src/components/demo/firstFive/FirstFiveQuestion.jsx']);
+ });
+ 
+ test('the slot and its store leave nothing behind with the switch off', () => {
