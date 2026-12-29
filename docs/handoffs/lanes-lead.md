@@ -125,6 +125,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:48 UTC, 29 December 2026: track 1b, audit two CONFIRMS 01 to 06
+
+- Audit two (its page at `dc966bb083`): track 1b's 01 to 06 CONFIRMED, TAKE, no owner's yes needed. `claude/lane-demo-school-filled` at `c19a79109`, 06 `8f4230319cf2`, tree `a3f55fdd6a25`, rebuilt and equal, ledger 0; only the one line asked for differs from the tree it read. 07 (`d605d4231f3f`), end tree `cd27235803d7`: TAKE once the owner says yes to DM3.
+- Both wait only on the lane's whole suite and 27 browser jobs on `cd27235803d7`, running now.
+
 ## 22:47 UTC, 29 December 2026: track 1b, new hashes after the audit's one line (not READY)
 
 - `claude/lane-demo-school-filled` at `c19a79109`. The walk's check now waits for the Action Center to draw. The lane put the line inside 06 rather than in a patch of its own, so 06 has new bytes: sha256 `8f4230319cf24bee2c1fb1458802cd6a8de4c9a2ea68f28c623cd160a17ecfaf`, tree `a3f55fdd6a25` (replaces `5c56aed05452`, tree `689f7b71f5e6`). 01 to 05 unchanged.
