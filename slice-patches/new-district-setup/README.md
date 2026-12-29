@@ -11,7 +11,7 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 
 ## What each does when on
 
-1. The two tabs the owner approved on 18 December, brought from the audited patch S. **Left out:** S's screen for the company's own account, because what that account may see is the owner's open question. **Changed from S:** "Every change is checked by the server, which acts on your own district only." became "You can change people of your own district only." **OWNER-GATED (question 5):** "Permanently delete" is not on this screen, though the approved page shows it; a no puts it back.
+1. The two tabs the owner approved on 18 December, brought from the audited patch S. **Left out:** S's screen for the company's own account, because what that account may see is the owner's open question. **Changed from S:** "Every change is checked by the server, which acts on your own district only." became "You can change people of your own district only." **"Permanently delete" is not on this screen,** though the page approved in December shows it: the owner's yes to question 5, 29 December 2026 (lanes lead's board, 20:59 UTC). Questions 3 and 4 have their yes there too.
 2. An administrator adds teachers, classes and students of their own district, with "Set up your district" above. Home sends an administrator with no class to Administration.
 
 **Audit one's two mends, in patch 2:**

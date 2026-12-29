@@ -130,7 +130,7 @@ The server refuses; the screen shows its sentence, then "Nothing was changed."
 | # | Where | What | Why |
 | --- | --- | --- | --- |
 | **X1** | `functions/`, one rules block, one index | the 13 audited server patches of December (A2a, B1 to B7, C1 to C3, N1, W2), brought to today's `main` | without them no gate admits a district administrator. They do not apply as they are: the files have moved |
-| **X2** | `functions/accountsFunctions.js` | lift three refusals those patches make "for now": a new teacher, a new class, a new student. **The full list of rules it must hold is on the lanes lead's board** (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`, the entry of 17:59 UTC, 29 December). It also names the server side of permanent deletion, if the owner says yes to question 5 | the first thing a new district needs. |
+| **X2** | `functions/accountsFunctions.js` | lift three refusals those patches make "for now": a new teacher, a new class, a new student. **The full list of rules it must hold is on the lanes lead's board** (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`, the entry of 17:59 UTC, 29 December). It also names the server side of permanent deletion, now that the owner said yes to question 5 | the first thing a new district needs. |
 | **X3** | `scripts/` | `set-district-admin.mjs`: gives or takes the role for one address in one named district. Dry run first, plan fingerprint, project typed twice, a receipt, a line in that district's log. Refuses an address in another district, and a district that is neither active nor open for the company account's setup. **It can turn off a district's last administrator only to replace them:** on the district's written request, which the operator types that they hold. Turning that person off is its own step, and they are told. The new one is refused while any administrator of that district is still on. Otherwise the last one cannot be removed | listed in the December plan (A4, script 1) and never built. It is needed first, and it **stays after the company's account exists**, as the spare for the first administrator, and for what that account may not do: a second administrator, taking the role away, and replacing a sole administrator who has left. The rule for the last is the owner's question 10 on `claude/lane-company-sign-in-design` |
 | **X4** | `functions/` | a second district's students get ids of the kind decided on 10 December (decision I3), from its first student | needed before that first student. The integrator has the detail |
 
@@ -138,13 +138,13 @@ No change to `firestore.rules` beyond the block already in A2a: the rules on the
 
 ## 8. Questions for the owner
 
-Three are asked here, 3 to 5. Each is yes or no. The build goes on as recommended.
+Three were asked here, 3 to 5. The owner said yes to all three on 29 December 2026, as worded: to the choices and to building them switched off, not to a merge, a release or a switch.
 
 1. *Asked with the company sign-in design* (`claude/lane-company-sign-in-design`, its questions 7 and 10), so that you are asked once: how a first administrator is entered before the company's account exists.
 2. *Asked with the company sign-in design*, the same: a second administrator. Nothing lets the company account appoint one.
-3. **May a district's administrator add teachers, classes and students of their own district without anyone at MathMaster approving each one?** Recommended: yes. Every addition is in their district's log.
-4. **Should the first administrator be entered only after you have confirmed the district's agreement is signed?** Recommended: yes. The tool would ask the operator to type that you have.
-5. **At launch, should permanent deletion of a student be left off the district administrator's screen?** Recommended: yes. They can turn an account off, which keeps its records. In December you approved a page that shows it; this would hold it back until you decide whether a second person must agree. **The build follows this recommendation, on the screen only: OWNER-GATED.** The server side is part of X2.
+3. **May a district's administrator add teachers, classes and students of their own district without anyone at MathMaster approving each one?** Recommended: yes. Every addition is in their district's log. **Answered: yes, the owner, 29 December 2026 (lanes lead's board, 20:59 UTC).**
+4. **Should the first administrator be entered only after you have confirmed the district's agreement is signed?** Recommended: yes. The tool would ask the operator to type that you have. **Answered: yes, the owner, 29 December 2026 (lanes lead's board, 20:59 UTC).**
+5. **At launch, should permanent deletion of a student be left off the district administrator's screen?** Recommended: yes. They can turn an account off, which keeps its records. In December you approved a page that shows it; this would hold it back until you decide whether a second person must agree. **Answered: yes, the owner, 29 December 2026 (lanes lead's board, 20:59 UTC).** The build leaves it off the screen; the server side is part of X2.
 
 Not asked: company staff access. Your answers stand (Q685: view-only, one district at a time, logged). Setting up a district this way needs nobody at MathMaster to see a student.
 
