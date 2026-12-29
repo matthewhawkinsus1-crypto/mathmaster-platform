@@ -2658,7 +2658,11 @@ const compileIntent = (q, index, repairs) => {
       const l = q.lineIntent || q.line || {};
       let mode = q.mode || l.mode;
       if (!mode) mode = q.givenPoints || l.givenPoints ? 'throughPoints' : q.point || l.point ? 'pointSlope' : q.standardForm || l.standard ? 'standardForm' : q.orientation || l.orientation ? 'verticalHorizontal' : 'slopeIntercept';
-      out = copyCommon(q, { type, mode, line: q.line || (mode === 'slopeIntercept' ? { m: q.m ?? l.m, b: q.b ?? l.b } : undefined), factored: q.factored || l.factored, givenPoints: q.givenPoints || l.givenPoints, point: q.point || l.point, slope: q.slope ?? l.slope, standard: q.standardForm || l.standard, orientation: q.orientation || l.orientation, value: q.value ?? l.value, constructionPolicy: q.constructionPolicy || l.constructionPolicy, graphBounds: q.graphBounds || l.graphBounds, snapStep: q.snapStep ?? l.snapStep, tolerance: q.tolerance ?? l.tolerance, referenceLine: q.referenceLine || l.referenceLine, lineReadout: q.lineReadout ?? l.lineReadout });
+      // Only what was written. A question whose family draws the line names
+      // neither m nor b, and `{ m: undefined, b: undefined }` passed review and
+      // then could not be saved (Firestore refuses an undefined value).
+      const writtenLine = Object.fromEntries(Object.entries({ m: q.m ?? l.m, b: q.b ?? l.b }).filter(([, value]) => value != null));
+      out = copyCommon(q, { type, mode, line: q.line || (mode === 'slopeIntercept' && Object.keys(writtenLine).length ? writtenLine : undefined), factored: q.factored || l.factored, givenPoints: q.givenPoints || l.givenPoints, point: q.point || l.point, slope: q.slope ?? l.slope, standard: q.standardForm || l.standard, orientation: q.orientation || l.orientation, value: q.value ?? l.value, constructionPolicy: q.constructionPolicy || l.constructionPolicy, graphBounds: q.graphBounds || l.graphBounds, snapStep: q.snapStep ?? l.snapStep, tolerance: q.tolerance ?? l.tolerance, referenceLine: q.referenceLine || l.referenceLine, lineReadout: q.lineReadout ?? l.lineReadout });
       break;
     }
     case 'stepAlgebra2':

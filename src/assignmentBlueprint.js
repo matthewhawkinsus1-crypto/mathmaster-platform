@@ -722,22 +722,54 @@ export const parseAssignmentBlueprintText = (rawValue) => {
   }
 };
 
+/** Each question of an assignment, by the name Assignment Review gives it. */
+const questionNamesOf = (assignment) => {
+  const names = new Map();
+  (Array.isArray(assignment?.sections) ? assignment.sections : []).forEach((section) => {
+    (Array.isArray(section?.questions) ? section.questions : []).forEach((question) => {
+      const where = String(section.title || section.role || '').trim();
+      names.set(question, `Question ${names.size + 1}${where ? ` (${where})` : ''}`);
+    });
+  });
+  return names;
+};
+
 export const assertFirestoreSafeAssignmentPayload = (value) => {
-  const visit = (current, path = '$') => {
+  const names = questionNamesOf(value);
+  const visit = (current, path = '$', name = '') => {
     if (Array.isArray(current)) {
       current.forEach((item, index) => {
+        const refused = `${names.get(item) || name || 'This assignment'} cannot be saved.`;
         if (Array.isArray(item)) {
-          throw new Error(`Firestore cannot save an array directly inside another array (found at ${path}[${index}]). Wrap the inner list in an object instead.`);
+          throw new Error(`${refused} Firestore cannot save an array directly inside another array (found at ${path}[${index}]). Wrap the inner list in an object instead.`);
         }
-        visit(item, `${path}[${index}]`);
+        if (item === undefined) {
+          throw new Error(`${refused} A list in it has an empty place (found at ${path}[${index}]). Fill that place or take it out.`);
+        }
+        visit(item, `${path}[${index}]`, names.get(item) || name);
       });
       return;
     }
     if (!current || typeof current !== 'object') return;
-    Object.entries(current).forEach(([key, item]) => visit(item, `${path}.${key}`));
+    Object.entries(current).forEach(([key, item]) => visit(item, `${path}.${key}`, name));
   };
   visit(value);
   return value;
+};
+
+/**
+ * The same content without its empty fields. Firestore refuses a document with
+ * an undefined value anywhere in it; to every reader a field that is undefined
+ * and one that is not there are the same, and review judged it as not there.
+ * Dates and Firestore's own values are kept as they are. An empty place in a
+ * list is left for assertFirestoreSafeAssignmentPayload to refuse: taking it
+ * out would move the items after it.
+ */
+export const withoutEmptyFields = (value) => {
+  if (Array.isArray(value)) return value.map(withoutEmptyFields);
+  const prototype = value && typeof value === 'object' ? Object.getPrototypeOf(value) : undefined;
+  if (prototype !== Object.prototype && prototype !== null) return value;
+  return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined).map(([key, item]) => [key, withoutEmptyFields(item)]));
 };
 
 // The single list of what a question may be. The authoring contract shown to an
