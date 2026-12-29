@@ -1,0 +1,147 @@
+diff --git a/docs/plans/switch-ledger/notes/opened-no-answer.md b/docs/plans/switch-ledger/notes/opened-no-answer.md
+new file mode 100644
+index 000000000..ff2cc9142
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/opened-no-answer.md
+@@ -0,0 +1,7 @@
++# Opened a lesson, answered nothing: why each hunk has its box
++
++Lane `claude/lane-new-teacher-first-day`, track 2 of Q691; polish walk row 108, what #995 left. **No switch: every teacher sees it, so box (a), and it needs the owner's yes.**
++
++A student who opened a lesson in this class and left it with nothing answered read "Not started", and the live room said to check the device and the sign-in, which had both worked. The server already keeps a record of each visit and Home already reads it. Such a student now reads "Opened, no answer", with no advice and no "Not started" chip. Everything that counts is as before: red, in the "not started" number, in "need a look", with the same quick buttons and the same grace after the bell. Work from another time of day is still nothing.
++
++Held by `tests/platform/leftTheLesson.test.mjs`, where one case of "still Not started" (a visit with nothing answered) moved to a test of its own.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index ef7abcbbd..9c3e4301a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -18,6 +18,7 @@
+ {"key":"75b0627157bed6d3","at":"+15","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"7c6761fc8f60b4bc","at":"+249,2","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
+ {"key":"86afa6b6198bfbd5","at":"+252","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
++{"key":"8b3ac8542590d7ed","at":"+321","box":"a","what":"PROPOSED, needs the owner's yes: a student who opened a lesson in this class and answered nothing reads Opened, no answer, still red and still counted as not started, with no advice to check the device (notes/opened-no-answer.md)"},
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"92d910496e3c266d","at":"+297","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"9db34a0767689684","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json b/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
+index a40f1bfc3..6e7b5c838 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/leftTheLesson.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"4465b6f16be01919","at":"+1,45 (added)","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
++{"key":"26574ec37bae5184","at":"+13,4","box":"a","what":"PROPOSED, needs the owner's yes: a student who opened a lesson in this class and answered nothing reads Opened, no answer, still red and still counted as not started, with no advice to check the device (notes/opened-no-answer.md)"},
++{"key":"4465b6f16be01919","at":"+1,45 (added)","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"53a8dd4d799f1465","at":"+19","box":"a","what":"PROPOSED, needs the owner's yes: a student who opened a lesson in this class and answered nothing reads Opened, no answer, still red and still counted as not started, with no advice to check the device (notes/opened-no-answer.md)"},
++{"key":"5d9acce3d9ec4f2d","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a student who opened a lesson in this class and answered nothing reads Opened, no answer, still red and still counted as not started, with no advice to check the device (notes/opened-no-answer.md)"},
++{"key":"747414bc938e55ac","at":"+39,6","box":"a","what":"PROPOSED, needs the owner's yes: a student who opened a lesson in this class and answered nothing reads Opened, no answer, still red and still counted as not started, with no advice to check the device (notes/opened-no-answer.md)"},
++{"key":"86633395d8d715b7","at":"+31,2","box":"a","what":"PROPOSED, needs the owner's yes: a student who opened a lesson in this class and answered nothing reads Opened, no answer, still red and still counted as not started, with no advice to check the device (notes/opened-no-answer.md)"},
++{"key":"bbdd9e59daba7b4f","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a student who opened a lesson in this class and answered nothing reads Opened, no answer, still red and still counted as not started, with no advice to check the device (notes/opened-no-answer.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+index e42652397..c7446e7d6 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/liveCoaching.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"16864649934115d9","at":"+55","box":"a","what":"PROPOSED, needs the owner's yes: a student who opened a lesson in this class and answered nothing reads Opened, no answer, still red and still counted as not started, with no advice to check the device (notes/opened-no-answer.md)"},
+ {"key":"8d66bb656e99bc1a","at":"+55","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"}
+ ]
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index d7f734bef..e9980307e 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -318,7 +318,7 @@ function StudentTile({
+ 
+       {(row.flags.length > 0 || integritySignal) && (
+         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+-          {row.flags.map((flag) => (
++          {(row.openedOnly ? [] : row.flags).map((flag) => (
+             <span key={flag} style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 600, padding: '2px 7px', borderRadius: 999, background: 'var(--mm-surface)', border: `1px solid ${style.border}`, color: style.chip }}>
+               {FLAG_LABEL[flag] || flag}
+             </span>
+diff --git a/src/platform/teacher/leftTheLesson.js b/src/platform/teacher/leftTheLesson.js
+index 258a89677..6952cb15c 100644
+--- a/src/platform/teacher/leftTheLesson.js
++++ b/src/platform/teacher/leftTheLesson.js
+@@ -10,11 +10,13 @@
+  *   leftRow: what classifyLiveStudent (livePresence.js) says of them instead
+  *   of "Not started", with leftLesson: { assignmentTitle, answered }
+  *
+- * only when they answered something since the class began. Opening a lesson and
+- * closing it is still "Not started", and so is work from another time of day.
++ * when they answered something since the class began. One who opened a lesson and
++ * closed it with nothing answered still counts as not started, in red, but reads
++ * "Opened, no answer", with no advice to check a device that works. Work
++ * from another time of day is nothing.
+  * A student with a lesson open is untouched.
+  */
+-import { LIVE_SEVERITY } from '../../livePresence.js';
++import { LIVE_FLAGS, LIVE_SEVERITY } from '../../livePresence.js';
+ 
+ // The Warm-Up opens a few minutes before class (minutesBeforeClass), so work
+ // done then belongs to this class.
+@@ -24,15 +26,22 @@ export const withLeftLessons = (students, sessionSummaries, classStartMs) => {
+   if (!classStartMs || !sessionSummaries?.length) return students;
+   const since = classStartMs - BEFORE_CLASS_MS;
+   const byStudent = new Map();
++  const opened = new Set();
+   sessionSummaries.forEach((visit) => {
+-    if (!(Number(visit?.endedAt) >= since) || !(Number(visit.answered) > 0)) return;
++    if (!(Number(visit?.endedAt) >= since)) return;
++    if (!(Number(visit.answered) > 0)) { opened.add(visit.studentId); return; }
+     if (!byStudent.has(visit.studentId)) byStudent.set(visit.studentId, []);
+     byStudent.get(visit.studentId).push(visit);
+   });
+-  if (!byStudent.size) return students;
++  if (!byStudent.size && !opened.size) return students;
+   return students.map((student) => {
+     const visits = byStudent.get(student.id);
+-    if (!visits || student.liveStatus?.assignmentId) return student;
++    if (student.liveStatus?.assignmentId) return student;
++    if (!visits) {
++      return opened.has(student.id)
++        ? { ...student, leftRow: { flags: [LIVE_FLAGS.NOT_STARTED], severity: LIVE_SEVERITY.ALERT, headline: 'Opened, no answer', openedOnly: true } }
++        : student;
++    }
+     const last = visits.reduce((latest, visit) => (Number(visit.endedAt) > Number(latest.endedAt) ? visit : latest));
+     // A visit counts what was answered in it, so visits to one lesson add up.
+     const answered = visits.filter((visit) => visit.assignmentId === last.assignmentId)
+diff --git a/src/platform/teacher/liveCoaching.js b/src/platform/teacher/liveCoaching.js
+index 17037c9f0..a4451303d 100644
+--- a/src/platform/teacher/liveCoaching.js
++++ b/src/platform/teacher/liveCoaching.js
+@@ -52,7 +52,7 @@ export const suggestMove = ({ row = null, profile = null } = {}) => {
+ 
+   // Not a teaching problem. A student who is not in the room does not need a
+   // different question; they need to be here.
+-  if (has(row, LIVE_FLAGS.OFFLINE) || row.leftLesson) return null;
++  if (has(row, LIVE_FLAGS.OFFLINE) || row.leftLesson || row.openedOnly) return null;
+ 
+   if (has(row, LIVE_FLAGS.NOT_STARTED)) {
+     return {
+diff --git a/tests/platform/leftTheLesson.test.mjs b/tests/platform/leftTheLesson.test.mjs
+index 71c217e0d..678c7f99f 100644
+--- a/tests/platform/leftTheLesson.test.mjs
++++ b/tests/platform/leftTheLesson.test.mjs
+@@ -24,8 +24,18 @@ test('work in this class, then nothing open: said so, in amber, with no advice a
+   assert.equal(suggestMove({ row }), null);
+ });
+ 
+-test('still "Not started": nothing answered, work before class, or no visit at all', () => {
+-  for (const visits of [[], [visit({ answered: 0 })], [visit({ endedAt: START - 3 * 60 * MIN })], [visit({ studentId: 's2' })]]) {
++test('opened, and nothing answered: still red and still counted as not started, but not sent to check a device that works', () => {
++  const visits = [visit({ answered: 0 })];
++  const row = read(visits);
++  assert.deepEqual([row.headline, row.severity, row.flags, row.leftLesson], ['Opened, no answer', LIVE_SEVERITY.ALERT, [LIVE_FLAGS.NOT_STARTED], undefined]);
++  assert.equal(suggestMove({ row }), null);
++  assert.match(suggestMove({ row: read([]) }).why, /Check the device/, 'one who never came: as before');
++  assert.equal(read([visit({ answered: 0 }), visit()]).leftLesson.answered, 3, 'an answer in any visit wins');
++  assert.equal(read([visit({ answered: 0, endedAt: START - 3 * 60 * MIN })]).headline, 'Not started', 'this morning is not this class');
++});
++
++test('still "Not started": work before class, or no visit at all', () => {
++  for (const visits of [[], [visit({ endedAt: START - 3 * 60 * MIN })], [visit({ studentId: 's2' })]]) {
+     const row = read(visits);
+     assert.equal(row.headline, 'Not started');
+     assert.deepEqual(row.flags, [LIVE_FLAGS.NOT_STARTED]);
