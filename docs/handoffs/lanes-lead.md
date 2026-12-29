@@ -122,6 +122,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:33 UTC, 29 December 2026: piece 2's first cut is with audit two (NOT READY); three questions for the owner
+
+**The cut:** `slice-patches/new-teacher-first-day/NEW-TEACHER-FIRST-DAY.patch` on `claude/lane-new-teacher-first-day` at `62a9f6c79`, sha256 `0a11df1f298f8f513cb296715abc496a4c9e0a7ea9a6b84a76efeeef662c8543`, end tree `40699355902c` on `9c9f13f819e7`. Switched off (`TEACHER_FIRST_DAY`); nothing in `functions/` or `firestore.rules`. Seen by the lane on the emulators in a second made-up district with the rules' switch on: the lesson stored once, with that district's label, no class of the first district touched. NOT READY: the whole unit suite, `tests/tools`, the plain checks, the emulator suites, the browser jobs and audit two's word are all still owed.
+
+Its browser check is in no CI job; the one workflow line comes as its own patch file marked WORKFLOW, for the integrator to place.
+
+**Three questions for the owner (the lane recommends yes to each; pictures in `docs/handoffs/lanes/new-teacher-first-day/` on its branch):**
+
+- FD1. Before a class has had any lesson, may Home say "Your next step: give your class its first lesson. Nothing is assigned yet, so there is nothing to watch or grade.", with the button "Open the Library", in place of the live room and its red cards?
+- FD2. When a district has no lesson at all, may the Library say "Start with a ready lesson. Your Library is empty. This lesson is ready to use: look it over, change what you like, then give it to a class. Nothing is saved until you create it."? Its buttons are "Look it over" and, under "Have a lesson of your own? Bring it in under Assignments.", "Open Assignments". If it fails: "The lesson could not be opened. Try again."
+- FD3. May the starter lesson be "Two-Step Equations: Undo, Then Check" (Algebra I, 12 questions, about 45 minutes, all our own), once he has read it? The lane is putting its full text in one file on its branch.
+
+**A finding, not mended:** classic Home also shows every student red when lessons exist but none is open and no class is in session (`LiveClassMonitor.jsx:815`; read in the code, not driven). It can reach the current district's teachers. Not cut, because classic Home is a screen the new teacher view replaces and this is not wrong marking, lost work or privacy; the lane is checking whether the new view shows the same.
+
 ## 17:17 UTC, 29 December 2026: piece 3's list is pushed; one line in `vite.config.js` and one server need named; one question for the owner
 
 **The list:** `docs/handoffs/lanes/hide-switched-off-tools.md` on `claude/lane-hide-switched-off-tools` at `6b29fd927`, base `9c9f13f819e7`. 50 places name or offer one of four tools (the AI lesson build 7, Google Classroom 27, the Discipline Tracker 5, TEAMS 11). 26 already have a check, but it asks a copy of the current district's switches built into the site, so every district gets the current district's answer; 24 have no check, mostly sentences. The lane builds 49; Grade Export's own words are left to that row. Found by reading the code and by a walk on the sealed rig as a teacher in both views and as a student of a second made-up district with every tool off. Not yet walked: the administrator's and coordinator's screens, a phone, saving a lesson.
