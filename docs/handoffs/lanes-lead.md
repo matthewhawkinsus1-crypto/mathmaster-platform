@@ -122,6 +122,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:47 UTC, 29 December 2026: piece 2's second cut replaces the first (NOT READY); FD1 and FD3 changed
+
+- The first cut (`0a11df1f298f`, `8001b1b0a5a4`) is void. Second cut at `4486e3113` on `claude/lane-new-teacher-first-day`, with every change audit two's first read asked for:
+  - on the base alone: `NEW-TEACHER-FIRST-DAY.patch`, sha256 `d5bcabce40648fcdf573047dceba4e417e4d8fdf9e25ed742f105605ac1ab849`, end tree `a8053f6e5f70`;
+  - after the walk's Administration-button patch: `NEW-TEACHER-FIRST-DAY-AFTER-ADMINISTRATION-BUTTON.patch`, sha256 `df7691413bcae47e90412ba17539bbd95b7fb47014c5a19b2aa99286ab316293`, end tree `3560e5c21108`;
+  - the WORKFLOW file is unchanged.
+  NOT READY: the whole unit suite is running; the other checks and audit two's word follow.
+- **FD1 has one more line for the owner:** under "Open the Library", the usual view says "Attendance:" and the teacher's classes by name, so a class with no bell times can still take attendance. Picture `attendance-laptop-usual.jpg` beside the others.
+- **FD3:** `STARTER-LESSON.md` is new (exit ticket question 2 and classwork question 5 changed); only this version goes to the owner.
+- The go-ahead by file asked of the integrator stands as named at 17:41 UTC: `vite.config.js` (one import, one define), `src/app/teacher/TeacherWorkspace.jsx`, `src/components/teacher/next/NewTeacherHome.jsx`; all behind the switch, +0 to the first load with it off.
+
 ## 17:47 UTC, 29 December 2026: piece 1, both parts cut and with audit one (NOT READY); two collisions for the integrator
 
 - **The cut:** `slice-patches/new-district-setup/` on `claude/lane-new-district-setup` at `7cb10a73e73e` (its README has each sha256, the trees, what ran and what did not), base `9c9f13f819e7`, switched off. NOT READY: the whole unit suite is running on the end tree and neither patch is audited.
