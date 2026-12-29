@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 05, tree `2b19d5ee93fc`, branch `claude/lane-demo-school-filled` at `2e5a96501` | **TAKE WITH CHANGES:** the staff's surnames; three comments. No owner's yes needed |
+| **The same branch:** `06-OWNER-GATED-DEMO-EXPERIENCE` `6e25c280ea43…`, tree `01c2523f1ca2` | **TAKE WITH CHANGES** (one test's name), then the owner's yes |
 | **On `c7d76ab2144f`, track 3's line (Q691):** row 39, the eleven, files 0060 to 0082 of `slice-patches/track-sleek-look/`, tree `ca951fc7cd5f`, branch `claude/lane-polish-fixes-assignments-library` at `bb9a4e875` | **CONFIRMED: my word on `c8f34c47dd21` stands.** No added or removed line differs |
 | **On `c7d76ab2144f`, track 2's line (Q691), second cuts:** 03 `afc90ec31027…`, 04 `4f020f7ca818…`, 08 `5fa1d371d0e9…`, 09 `09-OPENED-THEN-LEFT` `b2b48c0db59b…`; line's end `e5b67bb346d0` | **TAKE, each, once the owner says yes** and the lane's whole suite and browser jobs are green. My changes are in. Replace `709dcf5966a1`, `18360009c880`, `eec0817af7bd`, `485f12447719` |
 | **On `c7d76ab2144f`, track 2's line (Q691):** `01-NEW-TEACHER-FIRST-DAY` `b7df0209a70b…` and `02-VITE-SWITCH-LINE` `32743edb2f54…`, tree `b2730caa2174` | **CONFIRMED: TAKE once the owner says yes.** Replaces `dcb967fc9e67` |
@@ -361,6 +363,45 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 29 December, 22:25 UTC: track 1b, the made-up school filled: TAKE WITH CHANGES, 01 to 05 and 06
+
+**Covers.** Branch `claude/lane-demo-school-filled` at `2e5a96501401`, `slice-patches/demo-school-filled/`, base `c7d76ab2144f`. Rebuilt here from scratch; every tree equals the lane's. Ledger from the base in one step: 0.
+
+| # | sha256 | Tree after |
+| --- | --- | --- |
+| 01 | `b2677f2ea0427fa1c552dfdf5e996a5c211839b4c2347f4ab3dd86d30c5ff5d6` | `9236ee0bb3dd` |
+| 02 | `caf74996ecf56336403de9c52b456816b2a91bcf38cc4c6e0ec738a2a2bc8324` | `e977c7a65cc7` |
+| 03 | `9429fb652d24b9749b888eeb9018f30eca735eb75a3b320775a6b18ad2e46944` | `4218709c7bd3` |
+| 04 | `08349fa5c48acad32c890cd8629dfa04192b21c3850d0c3f4f024ba1f3247c65` | `f45683e5bd6c` |
+| 05 | `46c2c475884c85dc48d7cee69af199aa3a0a05c5b6984c5d41820b762a69a227` | `2b19d5ee93fc` |
+| 06 | `6e25c280ea43c96305c3a1ba190251fc7a1c70eef630b3f5232d161b44c991d3` | `01c2523f1ca2` |
+
+### Changes, 01 to 05
+
+1. **The staff need invented surnames, as the students have.** The order is plainly made-up names of no real person. The administrator and seven of the eight teachers in `demoDistrict.js` have ordinary surnames (`DEMO_STAFF`, `DEMO_ADMINISTRATOR`, their addresses and their class ids; also `demoDistrictSeed.js` and `demoAdministratorJourneys.mjs`). The demo script names none of them. Add a test beside the students' in `demoSchoolFilled.test.mjs`: every surname on the staff is an invented one, but for the teacher whose page the demo opens. Tried with eight surnames from the checked list and that test: 79 of 79 pass; with the old names back it is red. Better eight new ones, looked for in the same census list, so that no teacher shares a student's surname.
+2. **Three comments name a page that is not on this base:** `docs/plans/2026-12-27-administrator-walk-through.md`, in `scripts/demo-school.mjs`, `demoDistrict.js` and `demoAdministratorJourneys.mjs`. Bring the page or drop the reference.
+
+The teacher whose page the demo opens and the four students the script calls by name keep ordinary names. That is the lanes lead's to rule on; the script would change with them.
+
+### Change, 06
+
+**One test's name says more than it holds.** In `demoExperienceWholeClasses.test.mjs`, "the work is all of their own course" only checks that the work exists. It is not all of their own course: Algebra II students have "College Readiness Quick Check", which the bank files under Algebra I. Two had it before; their new classmates copy it. Say "is work that is there", or leave that one out for the new Algebra II classmates and check the course.
+
+**Owner:** may Demo Experience show whole classes of 9 to 15 made-up students, in place of 5, 2, 1 and 1, with invented surnames for all, the eight there now included? No switch: teachers see it as soon as it lands.
+
+### What holds
+
+- **Nobody in the app sees 01 to 05.** They change tests, the demo's own files, four script lines and one ignored folder.
+- **First load:** 138,273 / 663,040 / 789,205 before and after. In the whole build one file differs, the Demo Experience screen, 2,613 characters longer.
+- **Other pages of the test school are the same:** the school built for nine kinds of page, before and after, hash for hash.
+- **Labels:** all 9,495 records of the kinds the platform labels carry the demo district's, none another's. The 77 without one are settings and records kept under a student's own, which the platform does not label either. Built at nine moments, from winter break to August: each time a full school, nothing dated later than now, every address on the demo's own domain.
+- **Kept apart, in the emulator with the district rules on:** 4 of 4.
+- **The Tests:** I worked all 30 questions by hand. Every answer, wrong answer and explanation is right, and prices draw as money. The row sorting copied from the server matches it line by line for the cases this school has.
+- **Tests:** the demo's and the ledger's, 92, 0 fail. The one check edited that the base has is as strict as before; the base's own copy is red at that one line. Of eight breaks of mine, five are red. One of the others does no harm; one is 06's change above. The third: the demo administrator's page takes the live project's name, for how one screen looks, and no test holds that no other page does. Not a condition; a check is worth adding.
+- **In the browser,** sealed, made-up school, from `npm run demo:administrator`: the lane's walk of administrator, teacher and student, and the older demo journeys, both pass on the final tree. My own look at 1366x768, eleven teacher screens and the student's Home and opened Tests: full, believable, nothing sideways, no error. Nothing reached a real host.
+
+**Not run here:** the whole platform suite, `tests/tools`, the whole rules suite and CI's browser jobs. The first three are the lane's, green; the browser jobs are still running there and are owed.
 
 ## 29 December, 22:06 UTC: row 39 (the question screen's eleven) on track 3's line: CONFIRMED
 
