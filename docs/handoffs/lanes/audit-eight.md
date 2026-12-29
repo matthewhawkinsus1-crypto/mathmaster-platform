@@ -295,7 +295,9 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
-### The two patches below, recut (`claude/lane-demo-school-administrator` at `143d84dfc`): TAKE both when the lane's full platform run is reported with 0 fail; the calendar only after the "after release" set
+### The two patches below, recut (`claude/lane-demo-school-administrator` at `143d84dfc`): TAKE both; the calendar only after the "after release" set
+
+The lane reported its full platform run on both together on 29 December (tree `62b02622863b`): 25,073 tests, 0 fail, 2 skipped. I did not run it again. The patches are unchanged at `5b5f27de2`.
 
 `A-COLLEAGUES-LESSON-IS-ASSIGNED` `6f35be97af4a` (after the new district walk: `06cf45a244ba`) and `PACING-CALENDAR-BY-DISTRICT` `64304cb3ade2`. On `9c9f13f819e7`: `8a3b45a781b1`, `1f86c73ee4bf`, both `62b02622863b`, all six `a9e8d55260db`; the first alone on main `9c66336b55`: `2348f30e92f6`. All match. Ledger 0, lint 0. I checked only the difference.
 
@@ -303,7 +305,7 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **The server's week:** the fault that passed is now red.
 - **Switched off, one built file still differs, by 33 bytes:** the teacher's Curriculum Pacing puts an empty wrapper (a React fragment) round the same words. The screen is the same, and the new sentence is no longer in the file. Every other file is the same.
 
-**Ran:** 1,247 platform tests in 123 files on both together, 0 fail; two planted faults, both red; the builds. **Not run:** the browser journeys again, the whole platform suite (the lane's is going), the emulator suites.
+**Ran:** 1,247 platform tests in 123 files on both together, 0 fail; two planted faults, both red; the builds. **Not run:** the browser journeys again, the whole platform suite, the emulator suites.
 
 ### A colleague's lesson is shown as assigned: TAKE WITH ONE CHANGE. A calendar for each district, switched off: TAKE, but only after the "after release" set (`claude/lane-demo-school-administrator` at `2a34de263`)
 
