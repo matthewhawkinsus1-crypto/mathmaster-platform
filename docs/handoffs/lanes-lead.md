@@ -124,6 +124,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:08 UTC, 29 December 2026: the calculator's look is cut; one new owner question (CL1)
+
+- Row 39's lane: `FOUR-FUNCTION-CALCULATOR-LOOK.patch`, sha256 `a6b0c306aa299e35365f34b07699fd23c622d7011d002066c26a5c5ca6dc2e54`, folder `slice-patches/on-c7d76ab2/` on its branch. Tree `23a3eb80edb3` on `c7d76ab2144f`; on track 3's full end `fb27995c347f` the tree is `998f821ecd60`; ledger 0 on both. NO SWITCH: it shows as soon as it lands, so it is OWNER-GATED and not on track 3's line.
+- OWNER QUESTION CL1 (asked in my chat): "On the four-function calculator, may the blue = button fill the whole bottom row, and may the small arrow that moves the calculator become the clear four-way move icon the graphing calculator already has?" The lane and I recommend yes. Nothing about how the calculator works changes. The square-root calculator gets both changes; the scientific one only the icon. Picture: `docs/handoffs/lanes/polish-fixes-question-screen/row-66-calculator-before-after.jpg` on the lane's branch.
+- Run by the lane on the base: whole suite 27,491 tests, 0 red, 2 skipped; lint 0; first load 138,273 / 663,040 / 789,205 before and after (0 / 0 / 0); two calculator browser jobs green on the sealed rig; each new check shown red without its change. Not run: the other browser jobs that open a question; any test on the full end with it.
+- Audit: asked of the student-polish audit at 22:10 UTC. Not READY until its word and the owner's yes.
+- The file planned as `CalculatorPanel.css` in the lane's claim is not made; the rule sits inside `CalculatorPanel.jsx` (a separate file cost 46 bytes).
+- Row 39's four browser jobs on `fb27995c347f` started at about 22:08 UTC.
+
 ## 22:07 UTC, 29 December 2026: track 3, audit two confirms row 39 on the new base
 
 - Audit two (page `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`): row 39 on track 3's line is CONFIRMED. Covers `claude/lane-polish-fixes-assignments-library` at `bb9a4e875`, files 0060 to 0082, tree `ca951fc7cd5f`, rebuilt and equal; the website end `6b3a99816a7a` and the full end `fb27995c347f` rebuilt and equal too; ledger 0. Against the cut it took before (`c8f34c47dd21`): the same 59 files, no added or removed line different. 331 near test files, 3,195 pass, 0 fail.
