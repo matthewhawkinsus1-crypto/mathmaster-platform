@@ -1,0 +1,283 @@
+diff --git a/docs/plans/switch-ledger/notes/demo-experience-whole-classes.md b/docs/plans/switch-ledger/notes/demo-experience-whole-classes.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2e66e6390eb3e6fab9ddffad626b9667c75475d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/demo-experience-whole-classes.md
+@@ -0,0 +1,8 @@
++# Demo Experience shows whole classes
++
++`src/demo/demoExperienceData.js`. Box a: a teacher who opens Demo Experience sees it, so it waits for the owner's yes. No switch.
++
++- **Seen:** the four made-up classes have 15, 12, 11 and 9 students in place of 5, 2, 1 and 1, and each student an invented surname. The eight students with a story keep their first names, levels and work. No word of the screen changes.
++- **A browser that opened it before** starts on the new school: what a visitor answered in the old one is left behind in that browser (the key is `:v3`).
++- **Nothing else reads this file**, nothing is sent anywhere, and it loads with the Demo Experience screen, on no first load.
++- Tests: `tests/platform/demoExperienceWholeClasses.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/demo/demoExperienceData.js.json b/docs/plans/switch-ledger/src/demo/demoExperienceData.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fae2bcb5a1d4596e137d1fab13c2fd99fb038122
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/demo/demoExperienceData.js.json
+@@ -0,0 +1,17 @@
++[
++{"key":"0476740d7aded3e6","at":"+41","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"064f01658b53263e","at":"+55","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"0aec7bdae5e01aac","at":"+248","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"111e1d1bf8eb610b","at":"+91,37","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"1d0c52350acdf94d","at":"+263","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"1d38940c8b72c491","at":"+221","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"7b4175e33d81fdd5","at":"+62","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"854433b33e5a95d3","at":"+48","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"89dfa3f465f77bc2","at":"+27","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"8ceab10fcf230e6c","at":"+232","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"96d3ca04aba31aa0","at":"+3,4","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"9d850ac9fa3062ae","at":"+34","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"baf5402d100a939b","at":"+76","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"e85c67ba120b266a","at":"+255","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"efdf28f19c358aa7","at":"+69","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"}
++]
+diff --git a/src/demo/demoExperienceData.js b/src/demo/demoExperienceData.js
+index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78de76a0f2 100644
+--- a/src/demo/demoExperienceData.js
++++ b/src/demo/demoExperienceData.js
+@@ -1,6 +1,9 @@
+ import demoAssignmentBank from './demoAssignmentBank.json' with { type: 'json' };
+ 
+-export const DEMO_STORAGE_KEY = 'mathmaster:demoData/showcase:v2';
++export const DEMO_STORAGE_KEY = 'mathmaster:demoData/showcase:v3';
++
++// 3: whole classes (Q691). A browser that kept an earlier school in its storage starts on this one.
++const SEED_VERSION = 3;
+ 
+ export const DEMO_TEACHER = Object.freeze({
+   id: 'demo-teacher-avery-daniels',
+@@ -21,56 +24,56 @@ const assignmentState = (score, status = 'Completed') => ({ status, score });
+ 
+ const STUDENT_PROFILES = Object.freeze([
+   Object.freeze({
+-    id: 'alex', name: 'Alex Rivera', classId: 'demo-a1-standard', purpose: 'On grade level', supportLabel: '—', overallMastery: 72,
++    id: 'alex', name: 'Alex Quillmere', classId: 'demo-a1-standard', purpose: 'On grade level', supportLabel: '—', overallMastery: 72,
+     domainReadiness: { 'Linear Functions': 'onTrack', Systems: 'onTrack', Exponents: 'developing' },
+     mathPath: { current: 'Systems of Equations', next: 'Elimination', recommendation: 'Build independent accuracy with elimination.', history: ['Linear equations · Secure', 'Slope and rate of change · Secure', 'Systems graphing · Developing'] },
+     readiness: { sat: 66, act: 64, tsia2: 72, confidence: 'Medium' },
+     assignments: { 'linear-warmup': assignmentState(80), 'equations-classwork': assignmentState(80), 'systems-dol': assignmentState(60), 'exponents-adaptive': assignmentState(60, 'In Progress'), 'phone-modeling-lab': assignmentState(80), 'systems-quiz': assignmentState(80, 'Feedback Released'), 'retention-check': assignmentState(null, 'Needs Retention'), 'college-readiness': assignmentState(60), 'ccmr-practice': assignmentState(60) },
+   }),
+   Object.freeze({
+-    id: 'jordan', name: 'Jordan Lee', classId: 'demo-a1-standard', purpose: 'Foundations / remediation', supportLabel: 'Targeted prerequisite repair', overallMastery: 49,
++    id: 'jordan', name: 'Jordan Fennabrook', classId: 'demo-a1-standard', purpose: 'Foundations / remediation', supportLabel: 'Targeted prerequisite repair', overallMastery: 49,
+     domainReadiness: { 'Linear Functions': 'developing', Systems: 'developing', Exponents: 'developing' },
+     mathPath: { current: 'Solving Multi-Step Equations', next: 'Equation verification', recommendation: 'Repair prerequisite equation fluency before returning to systems.', history: ['Integer operations · Rebuilt', 'Two-step equations · Developing', 'Multi-step equations · Active'] },
+     readiness: { sat: 42, act: 44, tsia2: 48, confidence: 'Medium' },
+     assignments: { 'linear-warmup': assignmentState(60), 'equations-classwork': assignmentState(40), 'systems-dol': assignmentState(40), 'exponents-adaptive': assignmentState(20, 'In Progress'), 'phone-modeling-lab': assignmentState(60), 'systems-quiz': assignmentState(40, 'Feedback Released'), 'retention-check': assignmentState(null, 'Needs Retention'), 'college-readiness': assignmentState(40) },
+   }),
+   Object.freeze({
+-    id: 'sam', name: 'Sam Garcia', classId: 'demo-a1-standard', purpose: 'Language / access supports', supportLabel: 'EB · authored Spanish support', overallMastery: 67,
++    id: 'sam', name: 'Sam Brindlequay', classId: 'demo-a1-standard', purpose: 'Language / access supports', supportLabel: 'EB · authored Spanish support', overallMastery: 67,
+     domainReadiness: { 'Linear Functions': 'onTrack', Systems: 'developing', Exponents: 'onTrack' },
+     mathPath: { current: 'Systems Context Interpretation', next: 'Context-to-equation translation', recommendation: 'Continue grade-level systems work with language/context scaffolds.', history: ['Slope · Secure', 'Linear models · Secure', 'Systems vocabulary · Active'] },
+     readiness: { sat: 61, act: 63, tsia2: 68, confidence: 'Medium' },
+     assignments: { 'linear-warmup': assignmentState(80), 'equations-classwork': assignmentState(80), 'systems-dol': assignmentState(60), 'exponents-adaptive': assignmentState(80), 'phone-modeling-lab': assignmentState(80), 'systems-quiz': assignmentState(60, 'Feedback Released'), 'retention-check': assignmentState(80), 'college-readiness': assignmentState(60) },
+   }),
+   Object.freeze({
+-    id: 'morgan', name: 'Morgan Brooks', classId: 'demo-a1-standard', purpose: 'Advanced readiness in Standard', supportLabel: '—', overallMastery: 91,
++    id: 'morgan', name: 'Morgan Larkenfold', classId: 'demo-a1-standard', purpose: 'Advanced readiness in Standard', supportLabel: '—', overallMastery: 91,
+     domainReadiness: { 'Linear Functions': 'advanced', Systems: 'advanced', Exponents: 'onTrack' },
+     mathPath: { current: 'Multi-Representation Modeling', next: 'College-readiness linear modeling', recommendation: 'Individual CCMR enrichment; course placement remains Standard.', history: ['Linear functions · Advanced', 'Systems · Advanced', 'Nonroutine modeling · Active'] },
+     readiness: { sat: 88, act: 86, tsia2: 92, confidence: 'High' },
+     assignments: { 'linear-warmup': assignmentState(100), 'equations-classwork': assignmentState(100), 'systems-dol': assignmentState(100), 'exponents-adaptive': assignmentState(80), 'phone-modeling-lab': assignmentState(100), 'systems-quiz': assignmentState(100, 'Feedback Released'), 'retention-check': assignmentState(100), 'college-readiness': assignmentState(80), 'ccmr-practice': assignmentState(100) },
+   }),
+   Object.freeze({
+-    id: 'taylor', name: 'Taylor Nguyen', classId: 'demo-a1-honors', purpose: 'Honors / strong mastery', supportLabel: '—', overallMastery: 87,
++    id: 'taylor', name: 'Taylor Emberlough', classId: 'demo-a1-honors', purpose: 'Honors / strong mastery', supportLabel: '—', overallMastery: 87,
+     domainReadiness: { 'Linear Functions': 'advanced', Systems: 'onTrack', Exponents: 'advanced' },
+     mathPath: { current: 'Nonlinear Modeling / CCMR', next: 'Algebra II connection', recommendation: 'Preserve Honors target and extend with nonroutine modeling.', history: ['Linear functions · Advanced', 'Systems · Secure', 'CCMR modeling · Active'] },
+     readiness: { sat: 85, act: 84, tsia2: 90, confidence: 'High' },
+     assignments: { 'linear-warmup': assignmentState(100), 'equations-classwork': assignmentState(80), 'systems-dol': assignmentState(80), 'exponents-adaptive': assignmentState(100), 'phone-modeling-lab': assignmentState(100), 'systems-quiz': assignmentState(80, 'Feedback Released'), 'retention-check': assignmentState(100), 'college-readiness': assignmentState(80), 'honors-modeling': assignmentState(null, 'Assigned'), 'ccmr-practice': assignmentState(80) },
+   }),
+   Object.freeze({
+-    id: 'riley', name: 'Riley Johnson', classId: 'demo-a1-honors', purpose: 'Honors / one struggling domain', supportLabel: '504 · extra time', overallMastery: 74,
++    id: 'riley', name: 'Riley Hazelquist', classId: 'demo-a1-honors', purpose: 'Honors / one struggling domain', supportLabel: '504 · extra time', overallMastery: 74,
+     domainReadiness: { 'Linear Functions': 'onTrack', Systems: 'developing', Exponents: 'onTrack' },
+     mathPath: { current: 'Systems Prerequisite Repair', next: 'Guided elimination → Honors systems modeling', recommendation: 'Repair the weak systems prerequisite while preserving the Honors destination target.', history: ['Linear functions · Secure', 'Systems DOL · Needs attention', 'Elimination repair · Active'] },
+     readiness: { sat: 70, act: 68, tsia2: 74, confidence: 'Medium' },
+     assignments: { 'linear-warmup': assignmentState(80), 'equations-classwork': assignmentState(80), 'systems-dol': assignmentState(40), 'exponents-adaptive': assignmentState(80), 'phone-modeling-lab': assignmentState(80), 'systems-quiz': assignmentState(60, 'Feedback Released'), 'retention-check': assignmentState(null, 'Needs Retention'), 'college-readiness': assignmentState(80), 'honors-modeling': assignmentState(null, 'Assigned'), 'ccmr-practice': assignmentState(60) },
+   }),
+   Object.freeze({
+-    id: 'casey', name: 'Casey Williams', classId: 'demo-a2-standard', purpose: 'Algebra II / on track', supportLabel: '—', overallMastery: 79,
++    id: 'casey', name: 'Casey Thistlequay', classId: 'demo-a2-standard', purpose: 'Algebra II / on track', supportLabel: '—', overallMastery: 79,
+     domainReadiness: { 'Functions & Inverses': 'onTrack', 'Systems & Models': 'onTrack', 'Exponential / Logarithmic': 'developing' },
+     mathPath: { current: 'Exponential & Logarithmic Models', next: 'Logarithmic equation verification', recommendation: 'Continue Algebra II modeling with targeted exponential/log connections.', history: ['Inverse functions · Secure', 'Linear–quadratic systems · Secure', 'Exponential/log models · Active'] },
+     readiness: { sat: 78, act: 76, tsia2: 84, confidence: 'Medium' },
+     assignments: { 'a2-inverse-functions': assignmentState(80), 'a2-linear-quadratic': assignmentState(80), 'a2-exponential-log': assignmentState(60, 'In Progress'), 'college-readiness': assignmentState(80), 'ccmr-practice': assignmentState(80) },
+   }),
+   Object.freeze({
+-    id: 'drew', name: 'Drew Carter', classId: 'demo-a2-honors', purpose: 'Algebra II Honors / advanced modeling', supportLabel: '—', overallMastery: 90,
++    id: 'drew', name: 'Drew Silverquill', classId: 'demo-a2-honors', purpose: 'Algebra II Honors / advanced modeling', supportLabel: '—', overallMastery: 90,
+     domainReadiness: { 'Functions & Inverses': 'advanced', 'Systems & Models': 'advanced', 'Data Modeling': 'advanced' },
+     mathPath: { current: 'Model Selection & Critical Judgment', next: 'Honors CCMR data-model extension', recommendation: 'Extend strong Algebra II evidence through multi-model comparison and college-readiness reasoning.', history: ['Inverse functions · Advanced', 'Linear–quadratic systems · Advanced', 'Regression/model selection · Active'] },
+     readiness: { sat: 91, act: 89, tsia2: 94, confidence: 'High' },
+@@ -85,6 +88,43 @@ const STUDENT_PROFILES = Object.freeze([
+   }),
+ ]);
+ 
++/*
++ * THE REST OF EACH CLASS (Q691). The students above are the ones a visitor opens, each with a story; a class of one is no
++ * class, so each has classmates here. A classmate's level decides everything else, by a fixed rule: the scores around it, a
++ * piece of work not started now and then, and the path that level is on, taken from the student above who shares it.
++ * [first name, surname, level in percent, what is not started]. Surnames are invented ones.
++ */
++const CLASSMATES = Object.freeze({
++  'demo-a1-standard': [['Aaliyah', 'Tarnwistle', 84], ['Mateo', 'Cobblewick', 76], ['Imani', 'Dapplestow', 71], ['Kenji', 'Fallowmint', 68, ['linear-warmup']], ['Rosalind', 'Inkerdale', 79], ['Omar', 'Kettlemoor', 58, ['systems-dol', 'college-readiness']], ['Willa', 'Marrowfield', 88], ['Darius', 'Pebblestow', 73], ['Itzel', 'Rushenby', 64], ['Hugo', 'Saffronley', 45, ['equations-classwork', 'systems-quiz']]],
++  'demo-a1-honors': [['Beatriz', 'Umberlow', 92], ['Caleb', 'Willowmarch', 81], ['Nadia', 'Yarrowstead', 89], ['Vihaan', 'Applemere', 85], ['Esperanza', 'Birchenday', 77, ['ccmr-practice']], ['Tariq', 'Cloverstoke', 83], ['Jocelyn', 'Driftwell', 94], ['Isaac', 'Elderquill', 66, ['systems-quiz']], ['Mei', 'Foxenbury', 87], ['Trevor', 'Gladmere', 79]],
++  'demo-a2-standard': [['Camila', 'Heatherstow', 74], ['Elias', 'Ivoryknoll', 82], ['Leila', 'Jasperfield', 69], ['Malik', 'Kindlebrook', 61, ['a2-linear-quadratic']], ['Thalia', 'Lilacombe', 86], ['Dominic', 'Meadowquist', 77], ['Zoe', 'Nimblewood', 71], ['Samir', 'Orchardby', 48, ['a2-inverse-functions', 'college-readiness']], ['Ximena', 'Plumwhistle', 80], ['Ezra', 'Quaverley', 90]],
++  'demo-a2-honors': [['Adriana', 'Riddlemarsh', 88], ['Chidi', 'Teaselwick', 93], ['Paloma', 'Underbriar', 82], ['Yusuf', 'Violetstone', 76, ['ccmr-practice']], ['Dahlia', 'Wrenfeather', 91], ['Benicio', 'Yonderly', 85], ['Gabriela', 'Zinniaford', 79], ['Rashad', 'Amberquist', 95]],
++});
++const LIKE = Object.freeze({
++  'demo-a1-standard': { advanced: 'morgan', onTrack: 'alex', developing: 'jordan' }, 'demo-a1-honors': { advanced: 'taylor', onTrack: 'riley', developing: 'riley' },
++  'demo-a2-standard': { advanced: 'casey', onTrack: 'casey', developing: 'casey' }, 'demo-a2-honors': { advanced: 'drew', onTrack: 'drew', developing: 'drew' },
++});
++const PURPOSE = Object.freeze({ advanced: 'Ready for more', onTrack: 'On grade level', developing: 'Building foundations' });
++const levelBand = (level) => (level >= 85 ? 'advanced' : level >= 65 ? 'onTrack' : 'developing');
++
++const classmatesOf = (classId) => CLASSMATES[classId].map(([first, last, level, notStarted = []], place) => {
++  const band = levelBand(level);
++  const like = STUDENT_PROFILES.find((student) => student.id === LIKE[classId][band]);
++  // Each piece of work a step of 20 above or below the level, by a fixed turn.
++  const around = (index) => Math.max(20, Math.min(100, Math.round((level + [8, -12, 4, 14, -6, 0][(place + index) % 6]) / 20) * 20));
++  const done = (index, state) => (state.score === null ? { ...state } : { ...state, score: around(index) });
++  const readiness = (index) => Math.max(30, Math.min(97, level + [2, -3, 4][index]));
++  return {
++    id: `${classId}-${place + 1}`, name: `${first} ${last}`, classId, purpose: PURPOSE[band], supportLabel: place % 5 === 3 ? 'Extra time' : '—', overallMastery: level,
++    domainReadiness: Object.fromEntries(Object.keys(like.domainReadiness).map((domain, index) => [domain, levelBand(level + [6, -7, 2][(place + index) % 3])])),
++    mathPath: { ...like.mathPath, history: [...like.mathPath.history] },
++    readiness: { sat: readiness(0), act: readiness(1), tsia2: readiness(2), confidence: band === 'advanced' ? 'High' : 'Medium' },
++    assignments: Object.fromEntries(Object.entries(like.assignments).map(([id, state], index) => [id, notStarted.includes(id) ? assignmentState(null, 'Assigned') : done(index, state)])),
++  };
++});
++
++const WHOLE_CLASSES = Object.freeze([...STUDENT_PROFILES, ...DEMO_CLASSES.flatMap(({ id }) => classmatesOf(id))]);
++
+ const addDays = (base, days, endOfDay = false) => {
+   const date = new Date(base);
+   date.setDate(date.getDate() + Number(days || 0));
+@@ -178,7 +218,7 @@ export const buildDemoPathQuestions = (student) => pathQuestionSet(student).map(
+ export const createDemoSeed = (nowValue = Date.now()) => {
+   const assignments = demoAssignmentBank.map((assignment) => resolveAssignmentDates(assignment, nowValue));
+   const assignmentById = Object.fromEntries(assignments.map((assignment) => [assignment.id, assignment]));
+-  const students = STUDENT_PROFILES.map((student) => ({
++  const students = WHOLE_CLASSES.map((student) => ({
+     ...student,
+     domainReadiness: { ...student.domainReadiness },
+     mathPath: { ...student.mathPath, history: [...student.mathPath.history], questions: buildDemoPathQuestions(student) },
+@@ -189,7 +229,7 @@ export const createDemoSeed = (nowValue = Date.now()) => {
+     ])),
+   }));
+   return {
+-    version: 2,
++    version: SEED_VERSION,
+     generatedAt: new Date(nowValue).toISOString(),
+     teacher: { ...DEMO_TEACHER },
+     classes: DEMO_CLASSES.map((item) => ({ ...item })),
+@@ -205,14 +245,14 @@ export const loadDemoSeed = () => {
+     const stored = window.localStorage.getItem(DEMO_STORAGE_KEY);
+     if (!stored) return createDemoSeed();
+     const parsed = JSON.parse(stored);
+-    return parsed?.version === 2 && parsed?.localOnly === true ? parsed : createDemoSeed();
++    return parsed?.version === SEED_VERSION && parsed?.localOnly === true ? parsed : createDemoSeed();
+   } catch {
+     return createDemoSeed();
+   }
+ };
+ 
+ export const saveDemoSeed = (state) => {
+-  const safeState = { ...state, version: 2, localOnly: true };
++  const safeState = { ...state, version: SEED_VERSION, localOnly: true };
+   if (typeof window !== 'undefined') window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(safeState));
+   return safeState;
+ };
+@@ -220,4 +260,4 @@ export const saveDemoSeed = (state) => {
+ export const resetDemoSeed = () => saveDemoSeed(createDemoSeed());
+ 
+ export const DEMO_ASSIGNMENTS = demoAssignmentBank;
+-export const DEMO_STUDENTS = STUDENT_PROFILES;
++export const DEMO_STUDENTS = WHOLE_CLASSES;
+diff --git a/tests/platform/demoExperiencePlainWords.test.mjs b/tests/platform/demoExperiencePlainWords.test.mjs
+index c19a23b6ebb41b6deca4cdcc323c07c971ee5270..c29e536d587a3ded0e2cb10bbe801e25d7da6562 100644
+--- a/tests/platform/demoExperiencePlainWords.test.mjs
++++ b/tests/platform/demoExperiencePlainWords.test.mjs
+@@ -14,9 +14,19 @@ const load = async (path) => {
+ 
+ test('the opening page has no word only its builders use, and counts one student as one', async () => {
+   const { default: Demo } = await load('/src/components/demo/DemoExperience.jsx');
+-  const text = renderToStaticMarkup(React.createElement(Demo)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
++  const { createDemoSeed } = await load('/src/demo/demoExperienceData.js');
++  const words = () => renderToStaticMarkup(React.createElement(Demo)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
++  const text = words();
+   assert.doesNotMatch(text, /synthetic|production|JSON|Seeded|rigor contract/i);
+   assert.doesNotMatch(text, /\b1 students\b/);
+-  assert.match(text, /\b1 student\b/);
++  // The classes are whole ones now, so a class of one is a school this browser kept with one student in each.
++  const seed = createDemoSeed();
++  const kept = { ...seed, students: seed.classes.map(({ id }) => seed.students.find((student) => student.classId === id)) };
++  globalThis.window = { localStorage: { getItem: () => JSON.stringify(kept), setItem: () => {} } };
++  try {
++    const small = words();
++    assert.match(small, /\b1 student\b/);
++    assert.doesNotMatch(small, /\b1 students\b/);
++  } finally { delete globalThis.window; }
+   assert.match(text, /made up/i, 'it still says that nobody here is real');
+ });
+diff --git a/tests/platform/demoExperienceWholeClasses.test.mjs b/tests/platform/demoExperienceWholeClasses.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4131aeee279148d8ac1ad6521bb47fe418907d92
+--- /dev/null
++++ b/tests/platform/demoExperienceWholeClasses.test.mjs
+@@ -0,0 +1,49 @@
++// DEMO EXPERIENCE SHOWS WHOLE CLASSES (Q691, track 1). A visitor opens it inside the app; it had classes of five, two, one
++// and one. src/demo/demoExperienceData.js; made up, and kept in the visitor's own browser.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { DEMO_STORAGE_KEY, DEMO_STUDENTS, createDemoSeed } from '../../src/demo/demoExperienceData.js';
++import { DEMO_LAST_NAMES } from '../browser/teacherWorkflow/demoSchool.js';
++
++const seed = createDemoSeed(Date.parse('2027-01-20T17:00:00Z'));
++const membersOf = (classId) => seed.students.filter((student) => student.classId === classId && !student.isFreshAccount);
++const scoresOf = (student) => Object.values(student.assignments).map(({ score }) => score).filter((score) => score !== null);
++const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
++
++test('each class is a class, and none is at the top or the bottom', () => {
++  const middles = seed.classes.map(({ id, name }) => {
++    const members = membersOf(id);
++    assert.ok(members.length >= 9 && members.length <= 15, `${name}: ${members.length}`);
++    const middle = mean(members.flatMap(scoresOf));
++    assert.ok(middle > 60 && middle < 92, `${name}: ${middle}`);
++    return Math.round(middle);
++  });
++  assert.equal(new Set(middles).size, middles.length, middles.join(' '));
++  const everyone = seed.students.filter(({ isFreshAccount }) => !isFreshAccount);
++  assert.ok(everyone.filter(({ overallMastery }) => overallMastery >= 85).length >= 8, 'strong');
++  assert.ok(everyone.filter(({ overallMastery }) => overallMastery < 65).length >= 5, 'struggling');
++  assert.ok(everyone.filter((student) => Object.values(student.assignments).some(({ status, score }) => status === 'Assigned' && score === null)).length >= 8, 'work not started');
++});
++
++test('a student\'s level and scores tell one story, and the work is all of their own course', () => {
++  seed.students.filter(({ isFreshAccount }) => !isFreshAccount).forEach((student) => {
++    assert.ok(Math.abs(mean(scoresOf(student)) - student.overallMastery) < 16, `${student.name}: ${mean(scoresOf(student))} beside ${student.overallMastery}`);
++    Object.keys(student.assignments).forEach((id) => assert.ok(seed.assignments.some((assignment) => assignment.id === id), id));
++  });
++});
++
++test('every student has an id and a name of their own, and an invented surname', () => {
++  assert.equal(new Set(seed.students.map(({ id }) => id)).size, seed.students.length);
++  assert.equal(new Set(seed.students.map(({ name }) => name)).size, seed.students.length);
++  assert.equal(DEMO_STUDENTS.length, seed.students.length);
++  seed.students.filter(({ isFreshAccount }) => !isFreshAccount).forEach(({ name }) => assert.ok(DEMO_LAST_NAMES.includes(name.split(' ').at(-1)), name));
++});
++
++test('it stays out of every first load, and a browser that kept the smaller school starts on this one', () => {
++  const lazyScreens = fs.readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8');
++  assert.match(lazyScreens, /DemoExperience = lazy\(\(\) => import\(/);
++  assert.match(DEMO_STORAGE_KEY, /:v3$/);
++  assert.equal(seed.version, 3);
++});

@@ -2,6 +2,54 @@
 
 Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`). Newest first.
 
+## 29 December 2026: BUILT, NOT READY YET. The whole platform suite is running on the end tree
+
+Claimed at 20:26 UTC. Six patches in `slice-patches/demo-school-filled/`, in this order, cut on `c7d76ab2144f`:
+
+| Patch | sha256 | Tree after it |
+| --- | --- | --- |
+| `01-MADE-UP-SCHOOL.patch` | `b2677f2ea0427fa1c552dfdf5e996a5c211839b4c2347f4ab3dd86d30c5ff5d6` | `9236ee0bb3dd` |
+| `02-NAMES-SIZES-SPREAD.patch` | `caf74996ecf56336403de9c52b456816b2a91bcf38cc4c6e0ec738a2a2bc8324` | `e977c7a65cc7` |
+| `03-DAILY-RECORDS.patch` | `9429fb652d24b9749b888eeb9018f30eca735eb75a3b320775a6b18ad2e46944` | `4218709c7bd3` |
+| `04-TEST-AND-CHALLENGE.patch` | `08349fa5c48acad32c890cd8629dfa04192b21c3850d0c3f4f024ba1f3247c65` | `f45683e5bd6c` |
+| `05-KEPT-APART-PROOF.patch` | `46c2c475884c85dc48d7cee69af199aa3a0a05c5b6984c5d41820b762a69a227` | `2b19d5ee93fc` |
+| `06-OWNER-GATED-DEMO-EXPERIENCE.patch` | `6e25c280ea43c96305c3a1ba190251fc7a1c70eef630b3f5232d161b44c991d3` | `01c2523f1ca2` |
+
+- **01 to 05 change tests and the demo's own files only.** Nobody in the app sees anything; no first load holds any of it.
+- **06 is OWNER-GATED:** Demo Experience is inside the app, so a teacher of today sees it. The question: "Do you say yes to Demo Experience showing whole classes of 9 to 15 made-up students, in place of 5, 2, 1 and 1?" Recommended: yes. No switch. Picture: `demo-school-filled/demo-experience.jpg`.
+
+**The school now** (20 January 2027 as "today"): 13 classes of 10 to 30; class middles 51% to 88%; not started 4% to 19%; of 252 students about 1 in 4 strong (88% or more) and 1 in 6 under 60%.
+
+| Screen | What is in it |
+| --- | --- |
+| Home, Classes, Grades, TEKS & Mastery, Weekly Path | Eight weeks of lessons, a class meeting now |
+| Action Center | Returned after absence, retests, two calls due, one export waiting for each class |
+| Attendance, Parent Contacts, Discipline Tracker | Six days of roll, calls home, one student late three times |
+| Tests | A unit Test in each course: about 7 in 10 passed, the rest correcting or retested. Six practice tests |
+| Live Challenge | Three classes' last game, with what to try next; points paid to students |
+| Supports | Three full plans, tools used, minutes of support |
+| Student | Home, assignments, grades, rewards, My Math Path, and a Test opened with their own answers |
+
+**Two students a teacher should notice:** Logan Orchardby (did well, then stopped handing work in, out three days of five, missed the Test) and Rashad Lumenfield (does nearly everything, gets most of it wrong, has a support plan).
+
+**A new address.** Attendance, calls home and conduct belong to the teacher who recorded them, so an administrator's own lists are empty, as in the product. `&school=full` opens the same school as its teacher, or with `&as=student&studentId=910029` as a student. `npm run demo:administrator` prints all three.
+
+**The script's line that changes** (the integrator owns the script): "Search *Adeyemi*" becomes "Search *Quaverley*" (four students). Devon Hale, Finley Flores, Tatum Lopez and Oakley Garza keep their names.
+
+**Names to use** (lanes 1a and 1c): the invented surnames are `DEMO_LAST_NAMES` in `tests/browser/teacherWorkflow/demoSchool.js` (72; none is among the 162,254 surnames of the 2010 US census). In Demo Experience: Alex Quillmere, Jordan Fennabrook, Sam Brindlequay, Morgan Larkenfold, Taylor Emberlough, Riley Hazelquist, Casey Thistlequay, Drew Silverquill. Their first names, ids and lessons are as they were; `equations-classwork` and its questions are not touched.
+
+| Ran | Result |
+| --- | --- |
+| The walk of every screen in the script, sealed network, administrator, teacher and student (before the last change to 04, which took a repeated sentence out of a solution) | 36 steps, all pass |
+| The demo school's own tests and Demo Experience's | pass; 18 planted breaks, all caught |
+| Under the district rules, in the emulator (`tests/rules/demoSchoolKeptApart.test.mjs`) | 4 of 4: whatever the demo's people open is refused to another district, and the other way round |
+| Ledger, in one step from the base | exit 0 |
+| Whole platform suite, `tests/tools` | running |
+| First-load bytes, CI's plain checks, the whole rules suite, the audit | not run yet |
+| CI's browser jobs that use the teacher harness | not run |
+
+**Edited checks:** `demoSchoolFixture.test.mjs` (surnames: the invented list, was the harness's); `demoSchoolAdministrator.test.mjs` (the two Tests' titles are allowed beside MathMaster's own lessons); `demoExperiencePlainWords.test.mjs` ("1 student" is now read from a school kept with one student in each class, as no class has one any more); `demoAdministratorJourneys.mjs` (254 students, was 240; *Quaverley*, was *Adeyemi*).
+
 ## 29 December 2026: the claim. Nothing is edited until the lanes lead answers "claimed"
 
 **Where demo data lives today: two places.**
@@ -34,3 +82,7 @@ Over all: eight weeks of lessons; about one in six strong, two in three middling
 
 | where | what a visitor sees | embarrassing in a demo | who sees it | file and line | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Analytics; TEKS & Mastery, Demand & Complexity and CCMR Readiness; Students, Mastery; Weekly Path, Academic profile | Empty, or "Establishing Baseline" for everyone. They do not read today's lessons; EV-1 and EV-2 do, behind a switch that is off | yes | teacher, administrator | `src/masteryEngine.js:168` | the whole school |
+| Curriculum Pacing | The first district's calendar, for every class, whatever the class's own pacing says | yes | teacher, administrator | the calendar for each district is built, off | the whole school |
+| Grade Export | "Needs review" on a finished lesson when one student never started it: 12 lessons here | no | teacher | `src/platform/gradeTransfer/gradeTransferModel.js:327` | the whole school |
+| Secure Exams, a Test | "Secure preflight passed", "randomized from approved families" | yes | teacher | `src/components/teacher/TestCycleControls.jsx` | the unit Tests |
