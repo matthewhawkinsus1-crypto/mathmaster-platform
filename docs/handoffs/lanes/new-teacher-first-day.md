@@ -2,6 +2,10 @@
 
 Branch `claude/lane-new-teacher-first-day`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`). Audit: audit two. The design: `docs/plans/2026-12-29-new-teacher-first-day.md`.
 
+## 29 December 2026, 23:27 UTC: where it stands
+
+Nine patches, end tree `e5b67bb346d0` on `c7d76ab2144f`, all in `slice-patches/track-first-day/LINE.md`. Both audits: TAKE. Whole unit suite, tools, plain checks and ledger green; 20 of 20 browser jobs green once the base has its own one-line test cure. The owner's yes (words and building; no merge, release or switch): FD1, FD2, FD4, FD5, FD6, FD7, HT1, HT2 and the 95 bytes on the teacher Home. **Waiting: FD3, the starter lesson, which the owner reads first; the integrator's go-ahead for three files; the cure in the base.**
+
 ## 29 December 2026: on the new base (Q691). The line is `slice-patches/track-first-day/LINE.md`
 
 **Audit two on the fourth cut below: TAKE once the owner says yes** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, `c284d9fff`). The patch is cut again on `c7d76ab2144f`: one ledger record, no other line. The walk's button patch is in that base, so one form is left; the files in `slice-patches/new-teacher-first-day/` are for the old base only.
