@@ -4,7 +4,7 @@ Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e
 
 ## 29 December 2026: TAKE WITH CHANGES from audit two; the changes are made. NOT READY YET
 
-Claimed at 20:26 UTC; the files found later were claimed at 21:04, after I had changed them, which is the wrong order: the claim comes first. Seven patches in `slice-patches/demo-school-filled/`, in this order, cut on `c7d76ab2144f`:
+Claimed at 20:26 UTC; the files found later were claimed at 21:04, after I had changed them, which is the wrong order: the claim comes first. Eight patches in `slice-patches/demo-school-filled/`, in this order, cut on `c7d76ab2144f`:
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
@@ -13,13 +13,14 @@ Claimed at 20:26 UTC; the files found later were claimed at 21:04, after I had c
 | `03-DAILY-RECORDS.patch` | `9429fb652d24b9749b888eeb9018f30eca735eb75a3b320775a6b18ad2e46944` | `4218709c7bd3` |
 | `04-TEST-AND-CHALLENGE.patch` | `08349fa5c48acad32c890cd8629dfa04192b21c3850d0c3f4f024ba1f3247c65` | `f45683e5bd6c` |
 | `05-KEPT-APART-PROOF.patch` | `46c2c475884c85dc48d7cee69af199aa3a0a05c5b6984c5d41820b762a69a227` | `2b19d5ee93fc` |
-| `06-AUDIT-CHANGES.patch` | `8f4230319cf24bee2c1fb1458802cd6a8de4c9a2ea68f28c623cd160a17ecfaf` | `a3f55fdd6a25` |
-| `07-OWNER-GATED-DEMO-EXPERIENCE.patch` | `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657` | `cd27235803d7` |
+| `06-AUDIT-CHANGES.patch` | `5c56aed05452c409bf99f1e7b2382774e90c9ce05d3722d809401f9eda61942c` | `689f7b71f5e6` |
+| `07-ACTION-CENTER-WAITS.patch` | `c86e4c1a191bfd9c09f9c60439cd78d3065bfd8298048b47351e4ccc86b35795` | `a3f55fdd6a25` |
+| `08-OWNER-GATED-DEMO-EXPERIENCE.patch` | `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657` | `cd27235803d7` |
 
-- **The audit, 22:26 UTC** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`): 01 to 05 TAKE WITH CHANGES, Demo Experience TAKE WITH CHANGES and then the owner's yes. The changes are **06** (the staff's surnames are invented too, but Elena Navarro's; no file names a document that is not on this base; a check that only the administrator's page takes the live project's name) and inside **07** (the new Algebra II classmates have only their own course's work). 01 to 05 are the bytes it read. **22:46 UTC, its second reading:** 07 TAKE once the owner says yes; 01 to 06 TAKE WITH CHANGES, one line of the walk: Action Center was read before it had drawn, red in two of its four runs. That line is in 06 now, and its confirmation is asked for.
-- **On the end tree `cd27235803d7`:** the teacher's walk with the new line, 3 of 3. **On `46e3c5b09b72`, which differs in that one line of a browser driver:** the whole walk, 36 steps; first load +0 / +0 / +0; the rules suite; the 18 plain checks. **On 06's tree before that line, `689f7b71f5e6`** (the end if the owner says no to 07): the demo's own tests and the 18 plain checks. **Running on `cd27235803d7`:** the whole suite, then the 27 browser jobs. The table below is the run on `01c2523f1ca2`, before the audit's changes.
-- **01 to 06 change tests and the demo's own files only.** Nobody in the app sees anything; no first load holds any of it.
-- **07 is OWNER-GATED, last, and the others stand without it:** Demo Experience is inside the app, so a teacher of today sees it. The question: "Do you say yes to Demo Experience showing whole classes of 9 to 15 made-up students, in place of 5, 2, 1 and 1?" Recommended: yes. No switch. Picture: `demo-school-filled/demo-experience.jpg`.
+- **The audit, 22:26 UTC** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`): 01 to 05 TAKE WITH CHANGES, Demo Experience TAKE WITH CHANGES and then the owner's yes. The changes are **06** (the staff's surnames are invented too, but Elena Navarro's; no file names a document that is not on this base; a check that only the administrator's page takes the live project's name) and inside **08**, then 07 (the new Algebra II classmates have only their own course's work). 01 to 05 are the bytes it read. **22:46 UTC, its second reading:** 08, then 07, TAKE once the owner says yes; 01 to 06 TAKE WITH CHANGES, one line of the walk: Action Center was read before it had drawn, red in two of its four runs. That line is **07**, a patch of its own, so 01 to 06 keep the bytes it read.
+- **On the end tree `cd27235803d7`:** the teacher's walk with the new line, 3 of 3. **On `46e3c5b09b72`, which differs in that one line of a browser driver:** the whole walk, 36 steps; first load +0 / +0 / +0; the rules suite; the 18 plain checks. **On 06's tree before that line, `689f7b71f5e6`** (the end if the owner says no to 08): the demo's own tests and the 18 plain checks. **Running on `cd27235803d7`:** the whole suite, then the 27 browser jobs. The table below is the run on `01c2523f1ca2`, before the audit's changes.
+- **01 to 07 change tests and the demo's own files only.** Nobody in the app sees anything; no first load holds any of it.
+- **08 is OWNER-GATED, last, and the others stand without it:** Demo Experience is inside the app, so a teacher of today sees it. The question: "Do you say yes to Demo Experience showing whole classes of 9 to 15 made-up students, in place of 5, 2, 1 and 1?" Recommended: yes. No switch. Picture: `demo-school-filled/demo-experience.jpg`.
 
 **The school now** (20 January 2027 as "today"): 13 classes of 10 to 30; class middles 51% to 88%; not started 4% to 19%; of 252 students about 1 in 4 strong (88% or more) and 1 in 6 under 60%.
 
@@ -88,9 +89,9 @@ Over all: eight weeks of lessons; about one in six strong, two in three middling
 
 **Not known yet:** whether Analytics, Demand & Complexity and CCMR Readiness fill on this base (they were empty on the school's old base). Checked first after the claim.
 
-## The one check edited for patch 07
+## The one check edited for patch 08
 
-`tests/platform/demoExperiencePlainWords.test.mjs`. **Old, line 20:** the opening page, as it first opens, says "1 student". **New, line 28:** the same words are asked of the page opened on a school kept with one student in each class, and "1 students" is refused there too. Why: no class has one student any more. No looser: "1 students" is still refused on the page as it first opens. On patch 07 the base's own copy is red at that one line and nowhere else.
+`tests/platform/demoExperiencePlainWords.test.mjs`. **Old, line 20:** the opening page, as it first opens, says "1 student". **New, line 28:** the same words are asked of the page opened on a school kept with one student in each class, and "1 students" is refused there too. Why: no class has one student any more. No looser: "1 students" is still refused on the page as it first opens. On patch 08 the base's own copy is red at that one line and nowhere else.
 
 ## Polish notes
 

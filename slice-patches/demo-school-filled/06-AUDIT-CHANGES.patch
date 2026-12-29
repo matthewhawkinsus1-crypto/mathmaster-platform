@@ -13,7 +13,7 @@ index b2f03588ccc64f8ba9e61fdab48dd9026d6dd219..022b0fdae7846f6c84c079e2fb30a3f0
   *                                        is switched OFF in what is shipped
   *
 diff --git a/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs b/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
-index d71f9d1d9eddcf5b5d63b00d0ab4f3df543d9b4f..99f8e4850272a7c07142a1e6924b8d131124eab6 100644
+index d71f9d1d9eddcf5b5d63b00d0ab4f3df543d9b4f..4f901f4fe945fffd6cfd2ed27fd704e497bf63da 100644
 --- a/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
 @@ -1,5 +1,4 @@
@@ -49,15 +49,6 @@ index d71f9d1d9eddcf5b5d63b00d0ab4f3df543d9b4f..99f8e4850272a7c07142a1e6924b8d13
    if (event?.action !== 'teacher_access_granted' || event.actorEmail !== DEMO_ADMINISTRATOR.email) failures.push(`the audit log has ${JSON.stringify(event)}`);
  });
  
-@@ -157,7 +156,7 @@ const FULL = PAGE.replace('&as=administrator', '&school=full');
- await step('Teacher: Home', () => page.goto(FULL, { waitUntil: 'load', timeout: 180000 }).then(() => page.locator('nav button').filter({ hasText: /Library/ }).first().waitFor({ timeout: 180000 })), { says: ['4 classes today', 'IN SESSION NOW'], never: [/13 classes/] });
- await step('Teacher: Students', () => rail('Students'), { says: ['Orchardby, Logan', 'Lumenfield, Rashad', 'Hale, Devon'], never: [/Tarnwick/] });
- await step('Teacher: Weekly Path', () => rail('Weekly Path'), { says: [/ [1-4] [0-4] /], never: [/No students/] });
--await step('Teacher: Action Center', () => rail('Action Center'), { says: ['Retest', 'Returned after absence', 'Parent follow-up', 'Prepare grade export'] });
-+await step('Teacher: Action Center', () => rail('Action Center').then(() => page.getByText('What needs attention across your classes').first().waitFor({ timeout: 20000 })), { says: ['Retest', 'Returned after absence', 'Parent follow-up', 'Prepare grade export'] });
- await step('Teacher: Attendance History', async () => {
-   await rail('Attendance History');
-   await page.locator('main select').first().selectOption({ label: 'Quillfen · Algebra II, Period 3' });
 diff --git a/tests/browser/teacherWorkflow/demoDistrict.js b/tests/browser/teacherWorkflow/demoDistrict.js
 index c178bc8e42f5ff995bfa4b4e335083bf03abb8b8..56b69c16b8fb2488218431acbe3a6097a155b735 100644
 --- a/tests/browser/teacherWorkflow/demoDistrict.js

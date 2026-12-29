@@ -1,0 +1,13 @@
+diff --git a/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs b/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
+index 4f901f4fe945fffd6cfd2ed27fd704e497bf63da..99f8e4850272a7c07142a1e6924b8d131124eab6 100644
+--- a/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
++++ b/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
+@@ -156,7 +156,7 @@ const FULL = PAGE.replace('&as=administrator', '&school=full');
+ await step('Teacher: Home', () => page.goto(FULL, { waitUntil: 'load', timeout: 180000 }).then(() => page.locator('nav button').filter({ hasText: /Library/ }).first().waitFor({ timeout: 180000 })), { says: ['4 classes today', 'IN SESSION NOW'], never: [/13 classes/] });
+ await step('Teacher: Students', () => rail('Students'), { says: ['Orchardby, Logan', 'Lumenfield, Rashad', 'Hale, Devon'], never: [/Tarnwick/] });
+ await step('Teacher: Weekly Path', () => rail('Weekly Path'), { says: [/ [1-4] [0-4] /], never: [/No students/] });
+-await step('Teacher: Action Center', () => rail('Action Center'), { says: ['Retest', 'Returned after absence', 'Parent follow-up', 'Prepare grade export'] });
++await step('Teacher: Action Center', () => rail('Action Center').then(() => page.getByText('What needs attention across your classes').first().waitFor({ timeout: 20000 })), { says: ['Retest', 'Returned after absence', 'Parent follow-up', 'Prepare grade export'] });
+ await step('Teacher: Attendance History', async () => {
+   await rail('Attendance History');
+   await page.locator('main select').first().selectOption({ label: 'Quillfen · Algebra II, Period 3' });
