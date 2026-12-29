@@ -16,3 +16,10 @@ Cut on the line's end **`78f0e0246c8626baea9ef17f5e14357673c2e286`** (base `c7d7
 - Ledger from `c7d76ab2144f` in one step at the end: exit 0. Off, all 784 built files are the line's, byte for byte.
 - First load, `measure.mjs`, sign-in / student Home / teacher Home: 138,273 / 663,040 / 789,258 before and after.
 - Near tests, the first-day lane's too: 533, 0 fail. Not run on it: the whole suite, any browser job.
+
+## On the line's end, `e5b67bb346d00a47420ae89b5a1e5b8194704459`
+
+- **Audit three:** 05, 06 and 07 CONFIRMED, TAKE.
+- **Browser jobs, this lane's share** (the finisher runs the other 13), sealed rig at `8590bdb9345e`, 21:17 to 22:13 UTC, 29 December: 7 asked, 7 ran, 7 pass; 36 commands, every exit 0, no alarm. `live-challenge-option-b/browser`, `teacher-case-review`, `teacher-drafts`, `question-editor`, `district-id`, `honors-ccmr`, `student-grade-journeys`. The switch is off in all of them, as shipped.
+- **Whole suite and the other 13 jobs:** the finisher's, on `LINE.md`.
+- 04 waits for the owner. Without it 05, 06 and 07 apply unchanged, ledger 0.
