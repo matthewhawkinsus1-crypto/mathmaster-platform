@@ -5,7 +5,7 @@ The owner's Q670 (yes, 28 December 2026). Two patches, in this order, on top of 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
 | `0001-…` | The server | `07c591f468c1582e8d1580e15a7ac385c983decb` | `353ae4af6c1ea49d4677847350bf33da2ffa973bc170a2bef0b3297b80a63f2d` |
-| `0002-…` | The screens | `fd72ae8a57f2835b692f6deb2a1047c26cd187a5` | `55b7194b74e63826044a0c1e60a6d9adc9f8030dea7efa8e4361bc08db730037` |
+| `0002-…` | The screens | `3b8a28450dd35b865b9696ab6b8923188ba8aff5` | `9a843632177df206200fdec6d2613afd458e8cf0c7e1d75fab12313883d837fa` |
 
 All four patches were applied in order with `git apply --index` to a clean checkout of `9c9f13f81` and gave these trees.
 
@@ -26,7 +26,7 @@ What everyone sees, on and off, is in `docs/plans/switch-ledger/notes/student-se
 
 ## Checks
 
-**The sixth cut is the fifth on a newer base**, `9c9f13f81`, tree `3e6118ccb1e2`. Every line it adds or removes is the same. On it: switch ledger clean, lint no errors, and every test file these patches change is green. The seventh cut mends one count in a tool test, `runCiPlanLocally`, which the platform suite does not run; nothing else differs. All 2,165 tool tests pass on it. The full platform suite and the emulator and browser jobs are running.
+**The sixth cut is the fifth on a newer base**, `9c9f13f81`, tree `3e6118ccb1e2`. Every line it added or removed was the same. On it: switch ledger clean, lint no errors, and every test file these patches change is green. The seventh cut mends one count in a tool test, `runCiPlanLocally`, which the platform suite does not run; nothing else differs. All 2,165 tool tests pass on it. The eighth cut changes the colours of the slips and nothing else. The full platform suite and the emulator and browser jobs are running.
 
 On `37c44e455`, before that, the fifth cut was tree `593614e25`. It differs from the fourth, tree `5249abb28`, in three test files only. The first item here and the full platform suite were run on the fifth, the others on the fourth:
 
@@ -47,6 +47,7 @@ On `37c44e455`, before that, the fifth cut was tree `593614e25`. It differs from
 - The fifth mends two tests that hold the same line as `studentIdentityServerContract`, and checks that the whole answer to the teacher's list holds no Google address from the roster.
 - The sixth moves both patches to the newer base, with no line changed.
 - The seventh follows the seventh cut of the first series, with no line changed.
+- The eighth takes the slips' colours from the theme, as `audit:theme-colors` asks. On a dark screen the slips are dark; on paper they are dark on white.
 
 ## Tests changed
 

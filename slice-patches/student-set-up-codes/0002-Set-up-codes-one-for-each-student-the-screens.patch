@@ -6,19 +6,19 @@ Subject: [PATCH] Set-up codes, one for each student: the screens
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
  .../switch-ledger/src/LoginScreen.jsx.json    |  8 +-
- .../switch-ledger/src/SignInAccess.jsx.json   | 20 +++--
+ .../switch-ledger/src/SignInAccess.jsx.json   | 20 +++-
  .../src/auth/authService.js.json              |  1 +
  .../teacher/SetupCodeSheet.jsx.json           |  3 +
  .../teacher/guides/guideNames.js.json         |  4 +-
  .../platform/teacher/guides/guides.js.json    |  5 +-
- src/LoginScreen.jsx                           | 11 ++-
- src/SignInAccess.jsx                          | 82 ++++++++++++++---
+ src/LoginScreen.jsx                           | 11 +--
+ src/SignInAccess.jsx                          | 82 +++++++++++++++--
  src/auth/authService.js                       |  3 +
- src/components/teacher/SetupCodeSheet.jsx     | 90 +++++++++++++++++++
+ src/components/teacher/SetupCodeSheet.jsx     | 91 +++++++++++++++++++
  src/platform/teacher/guides/guideNames.js     |  4 +-
  src/platform/teacher/guides/guides.js         |  2 +
- .../browser/realRules/studentFirstSignIn.mjs  | 50 ++++++++++-
- 13 files changed, 254 insertions(+), 29 deletions(-)
+ .../browser/realRules/studentFirstSignIn.mjs  | 50 +++++++++-
+ 13 files changed, 255 insertions(+), 29 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
  create mode 100644 src/components/teacher/SetupCodeSheet.jsx
 
@@ -129,12 +129,12 @@ index cd9e87da4ebc1c8f214ac9ee141a0d0d3ab6e470..6ab8e19939dbbc04669a802421928f23
  {"key":"a21f8e30bff256fe","at":"+384","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..468a2f3380abed52c4b13702863750cf4fb02f2a
+index 0000000000000000000000000000000000000000..141961f43fd6e04329e497137e43599a1bd90e42
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c78ae44f9564c799","at":"+1,90 (added)","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
++{"key":"20c7d0e68d50281f","at":"+1,91 (added)","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guideNames.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guideNames.js.json
 index eb107407c667cee1f90ffd31f98bb43d8ea54df7..145fb9f160494767239a76e9d1a274c91271c309 100644
@@ -399,16 +399,17 @@ index d6c050e3d77c525e3bfe46faf302ea59957bfa2d..cb2a106cf4ac5f662ed6209ca34734c5
    unlinkStudentAccount: (studentId) =>
 diff --git a/src/components/teacher/SetupCodeSheet.jsx b/src/components/teacher/SetupCodeSheet.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..a217f4f3491ea73716f825eb0b1c3dea3fa26801
+index 0000000000000000000000000000000000000000..ec2d51eafb9479166fafb79fef9e5a34a9950d1a
 --- /dev/null
 +++ b/src/components/teacher/SetupCodeSheet.jsx
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,91 @@
 +/*
 + * SET-UP CODES ON PAPER (docs/plans/2026-12-28-student-set-up-code-design.md).
 + *
 + * One slip for each student, a class to a page. The codes are in this answer
 + * and nowhere else, so the window says they cannot be shown again before it is
 + * closed. What prints is a copy of the slips beside the app, not the window.
++ * Paper takes the light colours whatever the screen's (src/theme/tokens.css).
 + */
 +import { useState } from 'react';
 +import { createPortal } from 'react-dom';
@@ -421,13 +422,13 @@ index 0000000000000000000000000000000000000000..a217f4f3491ea73716f825eb0b1c3dea
 +const PRINT = `
 +.mm-slips-paper { display: none; }
 +.mm-slips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0; }
-+.mm-slip { border: 1px dashed #777; padding: 10px 12px; color: #000; background: #fff; font: calc(13 * var(--mm-px))/1.4 system-ui, sans-serif; break-inside: avoid; }
++.mm-slip { border: 1px dashed var(--mm-border-strong); padding: 10px 12px; color: var(--mm-text-strong); background: var(--mm-surface); font: calc(13 * var(--mm-px))/1.4 system-ui, sans-serif; break-inside: avoid; }
 +.mm-slip strong { font-size: calc(15 * var(--mm-px)); overflow-wrap: anywhere; }
 +.mm-slip-code { font: 700 calc(22 * var(--mm-px))/1.3 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.08em; margin: 4px 0; }
 +.mm-slip ol { margin: 4px 0 0; padding-left: 18px; }
 +@media print {
 +  body > *:not(.mm-slips-paper) { display: none !important; }
-+  .mm-slips-paper { display: block; color: #000; background: #fff; }
++  .mm-slips-paper { display: block; color: var(--mm-text-strong); background: var(--mm-surface); }
 +  .mm-slips-paper h2 { font: 700 calc(16 * var(--mm-px))/1.3 system-ui, sans-serif; margin: 0 0 8px; }
 +  .mm-slips-paper section + section { break-before: page; }
 +  .mm-slips-paper .mm-slips { grid-template-columns: 1fr 1fr; }
