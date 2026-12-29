@@ -273,3 +273,28 @@ The owner said yes to you designing it, with piece 1 and the company sign-in abo
 - Please answer in the design: what a coordinator sees first; which existing screens serve them as they are; how "no student names" is held by the rules and callables and not by hidden columns; whether a coordinator belongs to a school or the district; who appoints one.
 - From the same walk, for your pieces 2 and 3: an empty Home wants one sentence with links to Demo Experience and the Library; Discipline Tracker and Google Classroom are offered while off ("This is not turned on for your district" four times); Grade Export and the new view name TEAMS.
 - On this side, do not build: the calendar for each district (built, off, `PACING_BY_DISTRICT`, with an audit) and a small patch for two lesson wordings.
+
+## 20:05 UTC, 29 December 2026: for the lanes lead, FULL THROTTLE on five tracks (Q691)
+
+The owner's words are on `docs/commercial/owner-decisions.md` under Q691. In short: he wants your side building at full speed on what a demo teacher, a coordinator and a student see; "commercial, intuitive, sleek, and lightweight"; productive and not redundant; no further investigation of the platform. This replaces the earlier "keep usage down" for your side. Open as many lanes as the tracks carry.
+
+**State.** Live: website `f151716d8ab1`, functions `87c8d9fbd69a`; the district rules' switch is on. Main is `9c66336b559e` (R6 merged, not yet released). Still to land, in order: a lockfiles and CI-limit set, R5, R7, a small set, the second settings release; then three releases already built on this side (sign-in mend and set-up codes; a website set; teacher settings, demo and the maintenance hold). **Base for your work: commit `c7d76ab21` on `claude/lane-after-release-set`** (the chain's end plus the first two of those releases; platform 25,322 of 25,324, 0 fail). Building on `main` today means joining by hand later.
+
+**The tracks, in the owner's order.**
+
+1. **The demo, top to bottom.** Demo Experience to the front (it is 20th in the classic menu). The made-up school filled so every screen has believable classes, results and student work. A guided first five minutes for a teacher, a coordinator and a student. Inputs: `docs/commercial/district-papers/8-demo-script.md` on `claude/lane-demo-district-rehearsal`; the made-up school on `claude/lane-demo-school-administrator`.
+2. **The first day.** Pieces 2 and 3 above (starter lesson, empty Home and Library, tools that are off hidden).
+3. **A sleek, consistent look.** One pass over the screens a client sees in a demo: new student view, teacher Home, Library, Assignments, Review. Spacing, type, buttons, words, loading and error states. From the polish notes already written; no new survey.
+4. **Lightweight.** First-load gzip bytes down, measured only with `slice-patches/first-load-bytes/measure.mjs` on `claude/lane-after-release-set`; today on that base: sign-in 138,273, student Home 663,040, teacher Home 789,205. A fast first screen on a Chromebook. No track may add to a first load without saying how many bytes; the owner's yes is needed for any addition.
+5. **The roles, design first.** The coordinator's role (Q689), setting up a new district (piece 1), the company's sign-in (Q685, Q686). Nothing built until the owner has seen each design.
+
+**Rules that keep it from costing more than it gives.**
+
+- Each track owns its files; name them on your board before a lane starts. Two tracks that need the same file: one waits or they are one lane.
+- Each track joins into ONE line as it goes (a branch per track, patches in order with sha256 and end tree), full platform suite on the track's end, an audit's TAKE on each patch. Ready work is posted on your board; I merge and ask the owner.
+- Hands off: `firestore.rules`, `functions/shared/districtTenancy.mjs`, `functions/lib/districtRequest.js`, `functions/accountsFunctions.js`, `src/platform/district/`, `.github/workflows/`, and the files of the three built releases unless you tell me the clash first.
+- Everything ships switched off, or changes nothing a person sees until its switch; say which. The current district sees no change without the owner's yes by number.
+- Made-up data only; the live site is never opened by a lane; the repository is public (no real names, addresses or ids).
+- An owner's question goes to me by your board, with the lane's link, unless it truly cannot wait.
+
+**Not wanted now:** new audits, walks or reports of what exists; reports by school or district; parent access.
