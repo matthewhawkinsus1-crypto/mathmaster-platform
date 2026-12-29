@@ -1,0 +1,190 @@
+# The starter lesson, in full, for the owner to read (FD3)
+
+**Two-Step Equations: Undo, Then Check.** Algebra I (7.11A, with A.5A beside it). 12 questions, about 45 minutes. Every sentence is ours. This page is written from the lesson file itself, so it says what a student reads.
+
+Seven questions have numbers that change. In Practice and the exit ticket each student gets their own; in Classwork the whole class gets the same ones. Three examples of each are shown.
+
+## Warm-Up: What makes an equation true?
+
+6 minutes. 3 tries, hints allowed, answers checked at once.
+
+### Question 1
+
+A solution is a number that makes an equation true. Test two numbers in 3x + 4 = 19.
+
+- Value of 3x + 4 when x = 4 **Answer:** 16
+- Value of 3x + 4 when x = 5 **Answer:** 19
+- Which number is the solution? *Choices: x = 4; x = 5; Both numbers; Neither number.* **Answer:** x = 5
+
+Hints: (1) Replace x with the number, then multiply before you add. (2) 3x means 3 times x. (3) The solution is the number that makes the left side equal the right side.
+
+If stuck: Let’s back up. When x = 4, 3x means… *3 times 4; 34.* **Answer:** 3 times 4
+
+The worked answer, afterwards: When x = 4: 3(4) + 4 = 12 + 4 = 16. That is not 19. When x = 5: 3(5) + 4 = 15 + 4 = 19. That is 19. Only x = 5 makes the equation true, so x = 5 is the solution. Usual mistake: Reading 3x with x = 4 as the number 34.
+
+### Question 2
+
+A climbing gym charges \$7 once to rent shoes, and \$5 for each hour of climbing. Priya paid \$27 in all. Let h be the number of hours she climbed.
+
+- Which equation matches the story? *Choices: 7h + 5 = 27; 12h = 27; 5h + 7 = 27; 5h − 7 = 27.* **Answer:** 5h + 7 = 27
+- What does the term with h stand for? *Choices: The cost of the climbing without the shoes; The cost of the shoes; Everything Priya paid; The number of hours.* **Answer:** The cost of the climbing without the shoes
+
+Hints: (1) Which cost happens once, and which happens again every hour? (2) The cost that repeats is multiplied by the number of hours. (3) The two costs together make the total.
+
+If stuck: Let’s back up. Which cost depends on how long Priya climbs? *The $5 for each hour; The $7 for shoes.* **Answer:** The $5 for each hour
+
+The worked answer, afterwards: Each hour costs $5, so h hours cost 5h dollars. The shoes cost $7 once, so 7 is added one time. Together they make $27: 5h + 7 = 27. Usual mistake: Multiplying the cost that happens only once by the number of hours.
+
+## Classwork: Undo in order
+
+18 minutes. 3 tries, hints allowed, answers checked at once.
+
+### Question 3
+
+Solve 4x + 2 = 18. Use the workspace: one step at a time, the same on both sides.
+
+**Examples of the numbers it can have:**
+
+- 4x + 2 = 18 **Answer:** x = 4
+- 4x + 11 = 23 **Answer:** x = 3
+- 3x + 12 = 27 **Answer:** x = 5
+
+Hints: (1) What was done to the variable last? Undo that first. (2) Whatever you do to one side, do to the other side too. (3) Put your answer back into the equation to check it.
+
+If stuck: Let’s back up. To keep an equation true, what you do to one side you must… *do to the other side too; undo on the other side.* **Answer:** do to the other side too
+
+Notes: **Undo.** To undo an operation is to do its opposite. Adding and subtracting undo each other. Multiplying and dividing undo each other. **Order.** Undo the last thing that was done to the variable first, the way you take off your shoes before your socks. **Check.** Put your answer back into the first equation. If both sides are equal, it is the solution.
+
+The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
+
+### Question 4
+
+Rowan solved 4x − 6 = 22 and wrote:  
+Step 1: 4x = 16  
+Step 2: x = 4  
+Find the first step that is wrong, then solve the equation correctly.
+
+- Which step is the first wrong one? *Choices: Step 1; Step 2; Both steps are right.* **Answer:** Step 1
+- Step 1 should say 4x =  **Answer:** 28
+- The correct solution is x =  **Answer:** 7
+
+Hints: (1) Put Rowan’s answer back into 4x − 6. Do you get 22? (2) What undoes subtracting 6? (3) After the first step is right, divide both sides by 4.
+
+If stuck: Let’s back up. To undo “subtract 6”, you… *add 6 to both sides; subtract 6 from both sides.* **Answer:** add 6 to both sides
+
+The worked answer, afterwards: Rowan’s answer does not check: 4(4) − 6 = 10, not 22. To undo “subtract 6”, add 6 to both sides: 4x = 22 + 6 = 28. Divide both sides by 4: x = 7. Check: 4(7) − 6 = 28 − 6 = 22. Usual mistake: Subtracting again instead of doing the opposite.
+
+### Question 5
+
+A phone is at 18% when it is plugged in. Every 5 minutes it gains 6%. It is unplugged at 78%. Let b be the number of 5-minute blocks it was plugged in.
+
+- Which equation matches the story? *Choices: 6b + 18 = 78; 18b + 6 = 78; 5b + 18 = 78; 6b − 18 = 78.* **Answer:** 6b + 18 = 78
+- b =  **Answer:** 10
+- How many minutes was it plugged in? **Answer:** 50
+
+Hints: (1) What is the same amount again and again? That number multiplies b. (2) Solve for b first. b counts blocks, not minutes. (3) Each block is 5 minutes long.
+
+If stuck: Let’s back up. After 2 blocks the phone has gained… *12%; 10%.* **Answer:** 12%
+
+The worked answer, afterwards: Each block adds 6%, so b blocks add 6b. It began at 18%: 6b + 18 = 78. Subtract 18 from both sides: 6b = 60. Divide both sides by 6: b = 10 blocks. Each block is 5 minutes: 10 × 5 = 50 minutes. Usual mistake: Stopping at b = 10 and calling it 10 minutes.
+
+### Question 6
+
+Solve 2(x + 4) = 22. Multiply through first or divide first: your choice.
+
+**Examples of the numbers it can have:**
+
+- 2(x + 4) = 22 **Answer:** x = 7
+- 6(x + 3) = 24 **Answer:** x = 1
+- 2(x + 3) = 18 **Answer:** x = 6
+
+Hints: (1) The number outside the parentheses multiplies everything inside. (2) You can multiply it through, or divide both sides by it first. (3) Put your answer back into the equation to check it.
+
+If stuck: Let’s back up. In 2(x + 5), the 2 multiplies… *both x and 5; only x.* **Answer:** both x and 5
+
+The worked answer, afterwards: The number outside the parentheses multiplies everything inside. Multiply it by each term, or divide both sides by it first. Both ways work. Undo the adding or subtracting that is left, then get the variable alone. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Multiplying only the first term inside the parentheses.
+
+## Practice: On your own
+
+15 minutes. 3 tries, hints allowed, answers checked at once.
+
+### Question 7
+
+Solve 3x + 10 = 43, then check your answer.
+
+**Three students’ versions, each with its own numbers:**
+
+- 3x + 10 = 43 **Answer:** x = 11
+- 9x + 7 = 43 **Answer:** x = 4
+- 3x + 3 = 15 **Answer:** x = 4
+
+Hints: (1) What was done to the variable last? Undo that first. (2) Whatever you do to one side, do to the other side too. (3) Put your answer back into the equation to check it.
+
+The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
+
+### Question 8
+
+Solve 3x - 3 = -12. Watch the signs.
+
+**Three students’ versions, each with its own numbers:**
+
+- 3x - 3 = -12 **Answer:** x = -3
+- -5x - 12 = 8 **Answer:** x = -4
+- 5x + 10 = 25 **Answer:** x = 3
+
+Hints: (1) What was done to the variable last? Undo that first. (2) Whatever you do to one side, do to the other side too. (3) Put your answer back into the equation to check it.
+
+The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
+
+### Question 9
+
+Solve 4(x + 3) = 16.
+
+**Three students’ versions, each with its own numbers:**
+
+- 4(x + 3) = 16 **Answer:** x = 1
+- 5(x + 4) = 45 **Answer:** x = 5
+- 6(x + 2) = 60 **Answer:** x = 8
+
+Hints: (1) The number outside the parentheses multiplies everything inside. (2) You can multiply it through, or divide both sides by it first. (3) Put your answer back into the equation to check it.
+
+The worked answer, afterwards: The number outside the parentheses multiplies everything inside. Multiply it by each term, or divide both sides by it first. Both ways work. Undo the adding or subtracting that is left, then get the variable alone. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Multiplying only the first term inside the parentheses.
+
+### Question 10
+
+Lena had 62 stickers. She gave the same number, s, to each of 7 friends and kept 6.
+
+- How many stickers did each friend get? **Answer:** 8
+- If each friend had been given one sticker fewer, how many would Lena have kept? **Answer:** 13
+
+Hints: (1) The stickers given away and the stickers kept make 62. (2) Write 7s + 6 = 62, then undo in order. (3) One fewer for each friend: how many stickers is that altogether?
+
+The worked answer, afterwards: 7 friends get s stickers each and 6 are kept: 7s + 6 = 62. Subtract 6 from both sides: 7s = 56. Divide both sides by 7: s = 8. One sticker fewer for each of 7 friends leaves Lena 7 more: 6 + 7 = 13. Usual mistake: Adding 1 instead of 7: there are 7 friends, and each gets one fewer.
+
+## Exit ticket: Undo, then check
+
+6 minutes. One try, no hints, results after the student hands it in.
+
+### Question 11
+
+Solve 3x + 10 = 37.
+
+**Three students’ versions, each with its own numbers:**
+
+- 3x + 10 = 37 **Answer:** x = 9
+- 4x + 7 = 39 **Answer:** x = 8
+- 3x + 10 = 16 **Answer:** x = 2
+
+The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
+
+### Question 12
+
+Is x = −3 a solution of −21 − 6x = −2x − 5? Put it into each side and compare.
+
+**Three students’ versions, each with its own numbers:**
+
+- Is x = −3 a solution of −21 − 6x = −2x − 5? **Answers:** left side -3, right side 1. "No — the two sides have different values."
+- Is x = 3 a solution of 2x − 12 = −3x + 3? **Answers:** left side -6, right side -6. "Yes — both sides have the same value."
+- Is x = −2 a solution of −5x − 25 = 2x + 3? **Answers:** left side -15, right side -1. "No — the two sides have different values."
+
+The worked answer, afterwards: Put the number in place of the variable on the left side, and multiply before you add or subtract. Do the same on the right side. If the two values are equal, the number is a solution. If they are not, it is not. Usual mistake: Trusting an answer without putting it back into the equation.

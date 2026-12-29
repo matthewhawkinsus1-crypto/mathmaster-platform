@@ -22,7 +22,7 @@ Branch `claude/lane-new-teacher-first-day`. Base `9c9f13f819e7` (tree `3e6118ccb
 - **First load, switch off, by content:** 0 bytes on sign-in, student Home and teacher Home. Of the whole build one file differs: `NewTeacherHome`, fetched later, 3 characters. Measured before one line moved within the same element of `TeacherWorkspace.jsx`; to be measured again on the final cut.
 - **Own tests:** 13 of 13 (`starterLesson.test.mjs`, `teacherFirstDay.test.mjs`). Seven breaks tried, each red. `switchLedger.test.mjs` 14 of 14 and lint 0, both before that line moved.
 - **The lesson:** the authoring validator passes it with no error and no warning. The server's grader marks every key right and a usual slip wrong, over 24 students' versions of each changing question.
-- **In a browser, made-up school, sealed rig after "proved", CI's fonts:** both views, laptop and phone, no finding: `tests/browser/teacherFirstDay/journeys.mjs`. It is not a CI step: that needs a line in `.github/`, which is not mine to write.
+- **In a browser, made-up school, sealed rig after "proved", CI's fonts:** both views, laptop and phone, no finding: `tests/browser/teacherFirstDay/journeys.mjs`. Its CI step is a patch of its own, **WORKFLOW**, for the integrator to place: `WORKFLOW-NEW-TEACHER-FIRST-DAY.patch`, sha256 `5bedd690ac4f18d186c872dfa44ec0532f016eea39551c1684cbf532b15c84b4`, in the job `submit-and-finish`, on either form (tree `e585e3597e2c` on the second). The three tests that read the workflows pass with it, 161 of 161; the job itself is not run yet.
 - **In a second, made-up district, on the emulators, real sign-in, real rules with the district switch on:** Home showed the step; looking the lesson over stored nothing; creating it stored one lesson with the new district's label; no class of the first district was touched. Google Classroom answered "This is not turned on for your district", as the new-district walk found for every lesson given (its finding 4, piece 3 of Q684). The script: `new-teacher-first-day/second-district-walk.mjs`. Its class was written by hand, since no screen can make one.
 
 **Not run yet:** CI's browser jobs, `tests/tools`, CI's plain checks, the emulator suites. **Not tried:** a student doing the lesson, a screen reader, dark mode, Safari, Firefox.
@@ -33,7 +33,13 @@ Pictures: `docs/handoffs/lanes/new-teacher-first-day/`, switch on.
 
 1. Home: "Your next step: give your class its first lesson. Nothing is assigned yet, so there is nothing to watch or grade." Button "Open the Library".
 2. Library: "Start with a ready lesson. Your Library is empty. This lesson is ready to use: look it over, change what you like, then give it to a class. Nothing is saved until you create it." Button "Look it over". Below: "Have a lesson of your own? Bring it in under Assignments." Button "Open Assignments". If it fails: "The lesson could not be opened. Try again."
-3. The starter lesson, all 12 questions: `src/platform/teacher/firstDay/starterLesson.js` in the patch.
+3. The starter lesson, all 12 questions with their answers, to read: [`new-teacher-first-day/STARTER-LESSON.md`](new-teacher-first-day/STARTER-LESSON.md).
+
+On the lanes lead's board they are FD1, FD2 and FD3.
+
+## A finding, not cut (the lanes lead's ruling)
+
+Classic Home shows every student red when lessons exist, none is open and no class is in session: `src/components/teacher/LiveClassMonitor.jsx:815` calms the room only when a class is chosen, and outside class time none is. **The new teacher view does not show it:** its Home draws no student outside class time (`NewTeacherHome.jsx`, the section behind `current && roomModel`), and in class it is calm when nothing is open. One way in is left: "Live view" on a lesson opens the classic Home whole inside the new view, but for a chosen class, which is calm. From the code; not driven.
 
 ## Polish notes
 

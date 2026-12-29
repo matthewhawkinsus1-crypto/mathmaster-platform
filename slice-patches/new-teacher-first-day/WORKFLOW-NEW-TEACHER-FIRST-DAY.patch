@@ -1,0 +1,23 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 5a7c20aca..88dcd97cb 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -774,6 +774,18 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
++      # A new teacher's first day, which ships off: the same made-up school with its switch on, on a port of its own.
++      - name: Start the first-day harness
++        if: ${{ !cancelled() }}
++        run: |
++          npx vite --config tests/browser/teacherFirstDay/vite.config.mjs --host 127.0.0.1 --port 5191 --strictPort >/tmp/first-day-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5191/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/first-day-harness.log; exit 1
++      - name: Before the first lesson, a teacher has one next step and a starter lesson
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherFirstDay/journeys.mjs
+ 
+   # Its own runner: the teacher job is near its time limit, and these journeys
+   # run every device size in both storage states (mirrored, retired).
