@@ -26,8 +26,10 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 | --- | --- | --- |
 | this lane | `teacher-new-view`, `app-urls`, `teacher-case-review` | waits for the two suites |
 | row 39's lane | `question-editor`, `step-algebra-operand`, `pass3-student-journeys`, `pass3-student-journeys-2` | **pass:** 5 of 5, 1 of 1, 8 of 8 and 12 of 12 steps |
-| row 30's lane | `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2` | not in yet |
+| row 30's lane | `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2` | **pass:** 7, 22, 15 and 8 steps, none bad; 32, **44**, 19 and 26 minutes |
 | row 60's lane | `polish-screens`, `polish-screens-2`, and its own ride at 844 by 390 | **pass:** 28 of 28 steps, 31 of 31 steps, and the ride 3 of 3 |
+
+**`pass3-student-screens-2` took 44 minutes on that lane's machine; CI stops it at 35.** Row 63 (the split of that job) has to land with this line or before it.
 
 **The other 75 are left to CI:** the planner names most of the 88 because `src/App.css` changes. They are too many for these machines; the 13 are the ones that open the screens these rows change.
 
@@ -62,7 +64,7 @@ As its lane sent it (`claude/lane-polish-fixes-question-screen` at `468a4b9125`,
 
 ## Row 30
 
-As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice-patches/student-screens/on-track-3-line/`, 11 files), the same bytes; 20b, its one file under `functions/` (`functions/shared/weeklyPathGrade.mjs`), goes with the SERVER files. Its lane says: every added and removed line is the same as in the cut its audit took; 398 near test files, 4,153 tests, 0 red. No switch: each piece shows to students as soon as it lands. Its three later patches (31 to 33) wait for the owner and are not here.
+As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice-patches/student-screens/on-track-3-line/`, 11 files), the same bytes; 20b, its one file under `functions/` (`functions/shared/weeklyPathGrade.mjs`), goes with the SERVER files. Its lane says: every added and removed line is the same as in the cut its audit took; 398 near test files, 4,153 tests, 0 red. No switch: each piece shows to students as soon as it lands. Its three later patches (31 to 33) wait for the owner and are not here; its lane says they go on after 0097, full end then `583466f13eff`.
 
 ## Row 60
 
