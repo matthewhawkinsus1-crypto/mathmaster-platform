@@ -2,6 +2,12 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 50: main `9c66336b5` (#1031: R6)
+
+Contains #1031 (R6): `scopeJobWalks` on (each scheduled job walks its own district's records only) and, with it, the district of an assignment in no class. Previous round: `5196b9014`.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** The walk runs no scheduled job, so what R6 changes is not exercised here; CI's integration tests are what cover it.
+
 ## Round 49: main `5196b9014` (#1030: readiness line 6)
 
 Contains #1030: the readiness, claims and rules'-switch tools (`scripts/lib/`), their tests and one real-rules journey. No product screen or rule changed. Previous round: `f151716d8` (its CI has since passed).
