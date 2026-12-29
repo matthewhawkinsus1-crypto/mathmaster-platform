@@ -1518,7 +1518,7 @@ index 73c109bbf8f6e910a97bbcbc14ab455a6169e5ba..ed86b1f49a11a3af69ee80a5c7196f95
  });
  
 diff --git a/tests/platform/studentIdentityContract.test.mjs b/tests/platform/studentIdentityContract.test.mjs
-index 066c17bedf2ecce2235f8bacd0d7747cd2266810..ad0dd10198284e42611f35e058c07c64f54a7518 100644
+index 7d8612c22090951e55865c7cff9389c41c5ed7c0..4dbb0e3df2da4264b2dd1a354c09e441ec8623e7 100644
 --- a/tests/platform/studentIdentityContract.test.mjs
 +++ b/tests/platform/studentIdentityContract.test.mjs
 @@ -92,6 +92,11 @@ class FakeDocRef {
@@ -1547,10 +1547,10 @@ index 4033587ef61a7771d250572ff3b782ee531921ed..b1eb9ff671f662164c6256237889fecc
    assert.match(roster, /identity\.buildTeacherRosterSummaryRow\(rosterDoc\.id,/);
    assert.match(roster, /\.sort\(identity\.compareStudentIdentities\)/);
 diff --git a/tests/platform/studentSignInDistrict.test.mjs b/tests/platform/studentSignInDistrict.test.mjs
-index 5de92be34e38815422056ea376b0994bbe52cebc..2460f403ddb5562a09536957bfee3ef86a399a3d 100644
+index 2fdd8f2b97747a7a1864b8c450939f86c516faa9..0054746c9f8a9ac07029198499ed064a9eada206 100644
 --- a/tests/platform/studentSignInDistrict.test.mjs
 +++ b/tests/platform/studentSignInDistrict.test.mjs
-@@ -124,6 +124,7 @@ const BEFORE = Object.freeze({
+@@ -144,6 +144,7 @@ const BEFORE = Object.freeze({
      'calls': [
        'get authThrottle/student_1500101',
        'get studentCredentials/1500101',
@@ -1558,7 +1558,7 @@ index 5de92be34e38815422056ea376b0994bbe52cebc..2460f403ddb5562a09536957bfee3ef8
        'get classJoinCodes/CCCCCC',
        // Since "a student's first sign-in and who may set it up": the PIN is written
        // with its line in the administrators' log.
-@@ -179,7 +180,8 @@ const BEFORE = Object.freeze({
+@@ -199,7 +200,8 @@ const BEFORE = Object.freeze({
      'answer': 'failed-precondition: First time here, or was your PIN reset? Enter your class code and choose a PIN.',
      'calls': [
        'get authThrottle/student_1599999',
@@ -1568,7 +1568,7 @@ index 5de92be34e38815422056ea376b0994bbe52cebc..2460f403ddb5562a09536957bfee3ef8
      ],
      'auth': []
    },
-@@ -188,6 +190,7 @@ const BEFORE = Object.freeze({
+@@ -208,6 +210,7 @@ const BEFORE = Object.freeze({
      'calls': [
        'get authThrottle/student_1599999',
        'get studentCredentials/1599999',

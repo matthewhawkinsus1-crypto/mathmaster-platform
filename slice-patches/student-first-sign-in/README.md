@@ -1,11 +1,11 @@
 # A student's first sign-in and who may set it up
 
-Two patches, in this order, on main `37c44e455586319b06a3860d5af0a19aafadc1e7`. They go out together: the server and the screens.
+Two patches, in this order, on `9c9f13f819e7e6a59a4f9a035f23c8c2bb7a4ef7`, the end of the district releases. They go out together: the server and the screens.
 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-…` | The server | `b1b9e5a80c189ae7a23c1c8289e8255576938547` | `52c004d2faa0887a7d0f4c3c6439ef6119e591c828f0ccb3902198e18eef20ee` |
-| `0002-…` | The screens | `6e8bc90bd90ac103cafff2dc817aeaa5259d06b8` | `27ad353276139a2510b183ce0d5c65ae1ad66a0319f1bd027c6f6af4bf807b5f` |
+| `0001-…` | The server | `412ac9d5b88aa58e14250bcb76b4bd2698910f7a` | `16cb083bf4d7122015707aa06dcc7185d1c4024d947400ed0adb7a4ef00453ec` |
+| `0002-…` | The screens | `8691dff2187d0236f2efd1fdb1d1f8b45816a5b5` | `27ad353276139a2510b183ce0d5c65ae1ad66a0319f1bd027c6f6af4bf807b5f` |
 
 Each was applied with `git apply --index` to a clean checkout and gave the tree above.
 
@@ -17,11 +17,15 @@ The build stamp was held fixed, so the same code always measures the same.
 
 | | Sign-in | Student Home | Teacher Home |
 |---|---|---|---|
-| `37c44e455` | 137,756 | 666,730 | 787,393 |
-| With both patches | 138,030 | 666,980 | 787,626 |
-| Added | 274 | 250 | 233 |
+| `9c9f13f81` | 137,753 | 667,385 | 788,034 |
+| With both patches | 138,030 | 667,662 | 788,312 |
+| Added | 277 | 277 | 278 |
 
 ## Checks
+
+**The sixth cut is the fifth on a newer base**, `9c9f13f81`, tree `3e6118ccb1e2`. Every line it adds or removes is the same, but for the tests named under Cuts. On it: switch ledger clean, lint no errors, and every test file these patches change is green. The full platform suite and the emulator and browser jobs are running on it.
+
+On `37c44e455`, before that:
 
 The fifth cut, tree `6e8bc90bd`, differs from the fourth, tree `ebb92c687`, by one number and two comments in the workflow file. On the fourth:
 
@@ -33,7 +37,7 @@ The fifth cut, tree `6e8bc90bd`, differs from the fourth, tree `ebb92c687`, by o
 
 ## Cuts
 
-This is the fifth cut; the four before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
+This is the sixth cut; the five before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
 
 - A student who is in no class yet is told to ask their teacher to add them. Before, they could set up; now they cannot until they are in a class.
 - A deactivated student sets nothing up.
@@ -48,6 +52,8 @@ The fourth takes in audit six's second list:
 - The browser journey waits for the right form before it types. It could fail on a busy machine.
 
 The fifth gives the browser job in the workflow ten more minutes, for its new step.
+
+The sixth moves both patches to the newer base. `signInUnderClaimRequired` clashed there and keeps both sides: the base's switches and this list of log lines. `studentSignInIdNotOnRoster` had gained a line that expects one count of wrong tries; it now checks each count.
 
 **On the day it goes out:** a student whose PIN was reset more than seven days before, and who has not chosen a new one, needs Reset PIN pressed again. The page tells them so.
 
