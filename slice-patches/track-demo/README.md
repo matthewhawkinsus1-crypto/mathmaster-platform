@@ -59,17 +59,20 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 - Switch ledger from the base in one step: exit 0 for patch 1 alone and for the whole line.
 - Lint, `validate:authoring-v5`, the two assignment-source audits, `audit:theme-colors`, `release:path:verify`: exit 0, on the first cut.
 - No existing check was edited.
+- **The audit's word (student-polish audit): TAKE on 1 to 6; TAKE on 7 once the owner says yes to DM4.** It also drove `13b3aac85276` on the sealed rig: the teacher's walk 57 of 57, lane 1c's check 115 of 115, and with both switches on, in classic, new view and phone, into the student's guide from the last card and back to it with focus on the button, nothing left behind.
 
 ## Owed
 
 - The whole platform suite and `tests/tools` on the end tree: running.
 - CI's browser jobs that open Demo Experience or the new teacher view, and the plain checks again, on the end tree.
-- 4 to 7: the whole suite on the line's end, and 6 and 7 seen in a browser. Ran so far on 6 and on 7: lane 1c's own tests and the guide's (18 of 18), ledger 0 from the base in one step. First load after 7, both switches off: 138,273 / 663,040 / 789,300, which is 2 bytes more at teacher Home than after 3 and the same as track 2's end.
-- The audit's word on 6 and 7. It said TAKE on 1 to 3 (this cut) and on 4 and 5.
+- The whole suite on the line's end, once, after lane 1b's patches. Ran so far on 6 and on 7: lane 1c's own tests and the guide's (18 of 18), ledger 0 from the base in one step. First load after 7, both switches off: 138,273 / 663,040 / 789,300, which is 2 bytes more at teacher Home than after 3 and the same as track 2's end.
+- The owner's word on DM4 (patch 7).
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
 ## Before the switch is turned on
 
+- A mend, to come in the next cut: "Look around on your own" on the last card leaves the demo page scrolled part-way down (found by the audit).
+- With **both** switches on the three first loads grow by 113 / 2,018 / 2,062 bytes (the audit's measure): most of it is lane 1c's, and it needs the owner's yes too.
 - The owner's yes to the 22 and 64 bytes (on the lanes lead's board, to be asked with the switch).
 - Track 3's line lands: the player heads the guide's system of equations "Literal Equations" (`src/LiteralGrader.jsx:46`), as `new-4-answer-wrong.jpg` shows. Track 3 makes that heading "Your answer" (row 59, file 0038; Q541). Nothing is owed here.
 - `newTeacherViewParityJourneys.mjs:242` looks for a tab named "Demo" under Setup.
