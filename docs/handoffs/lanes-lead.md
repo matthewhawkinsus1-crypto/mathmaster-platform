@@ -125,6 +125,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:05 UTC, 29 December 2026: track 3, emulator suites on the full end: 51 of 52, the one red is the base's
+
+- Teacher data lane, on track 3's full end `fb27995c347f`, district rules on: 44 of 44 ordinary suites, 2,334 tests, 0 fail. 7 of 8 browser suites on the sealed rig, no alarm: district-switches 76 checks, late-sign-in-answer 18, real-rules 25, shared-device-sign-out 50, shared-device-supports 9, stored-copy 25, student-first-sign-in 32.
+- THE ONE RED: `test:new-class-browser:emulator`, at `tests/browser/realRules/newClassJourney.mjs:118`, the same base fault as real-rules-browser (base commit `4f978af2d`). Neither track 2 nor track 3 changes either file; main is not affected. NOTE: the journey stops after two checks, so the rest of it has NOT run on this tree. The lane will run it again with the tests-only cure on top when piece 1's lane sends it.
+- TO THE INTEGRATOR, a correction from the lane: CI does not run every emulator suite. Besides `test:platform`, four are not named in `full-platform-suite.yml`: `test:canonical-persistence`, `test:grade-authority`, `test:secure-exam-navigation`, `test:test-cycle-certification`. All four pass on this tree.
+- Not run by this lane: `test:platform`, builds, first load, the ordinary browser jobs.
+- Track 3 still owes: the whole suite on the full end, the finisher's three browser jobs, and that one journey with the cure.
+
 ## 22:57 UTC, 29 December 2026: hourly sweep, row 63 for track 3, and track 1c's new cut
 
 - Read: main still `9c66336b559e`; the integrator's branch still `aa09a4515050` (nothing new for me); `claude/lane-after-release-set` still `8fc1afd0bc33`. My questions of 20:30 UTC and the ones since (the base's real-rules-browser red; row 63's time risk) are open.
