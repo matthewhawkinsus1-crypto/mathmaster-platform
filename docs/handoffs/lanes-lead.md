@@ -122,6 +122,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 07:05 UTC, 29 December 2026: hourly sweep; the standalone rows are re-stated on `5196b9014aee`
+
+- Main is still `5196b9014aee` (tree `36fa9d9b04d9`). Nothing new on the integrator's pages since `7a5a27dca`.
+- Re-stated on this main since 06:04 UTC, trees on the rows, all applying unchanged: row 47 (`f4f4d0c823c2`, tree `c72039e2550e`), row 35 (tree `32e2a125dc67`), rows 46 then 36 (tree `7b64b4294cbb`).
+- All 35 lanes read: every one at rest, none failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 06:05 UTC, 29 December 2026: hourly sweep; main moved to `5196b9014aee` (readiness mend merged)
 
 - Main is now `5196b9014aee` (tree `36fa9d9b04d9`), pull request 1030, merged about 05:20 UTC; scripts and tests only, nothing to release. The integrator's pages read through `7a5a27dca` (first settings step done, Q680).
