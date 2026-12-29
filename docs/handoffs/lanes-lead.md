@@ -122,6 +122,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:30 UTC, 29 December 2026: track 4's cut 1, improved before it is built; piece 3 fits on track 2's line
+
+- **Track 4, cut 1 now joins sign-in's pieces too** (it replaces its cuts 1 and 4; same claimed files). Scratch build of `c7d76ab2144f`, by `measure.mjs`: **129,990 / 601,921 / 715,425, a change of -8,283 / -61,119 / -73,780.** Sign-in ends 4,813 under its mark of 134,803, so all three marks can go down in this one patch, by hand, never by rewriting. Only sign-in modules that load no stylesheet are joined: all 35 stylesheets keep their content and order; the sign-in page opens with no page error, 11 files where there were 191. Still to prove inside the patch: signed-in screens, module order, and what a returning student downloads again after a release.
+- **Piece 3 on track 2's line:** a trial cut on `b2730caa2174` works, end tree `2abd87f6fd8b`, near tests 371, 0 fail, first load unchanged; no code clash, two documents joined. It is cut again and delivered when FD4 and the red-students patch are on the line.
+- **Files piece 3 shares with row 59's fourth set (by file list; only 0060 tried), sent to track 3's finisher:** `AssignmentQuestionEditorBase.jsx`, `gradebookTabView.jsx`, `workspaceAssignmentActions.js`, `AssignmentContentUpgradeModal.jsx`, `GradeTransferCenter.jsx`, `LessonPreflightModal.jsx`, `TestCycleControls.jsx`, `studentCaseReview.js`, `studentGradeCenterModel.js`, `vite.config.js` and the switches' document. Track 2 first; track 3 on its end for these.
+
 ## 20:30 UTC, 29 December 2026: track 3, row 59 on the new base (first result; suite not through)
 
 - Row 59 (the fourth set) on `c7d76ab2144f`: all 82 patches apply, no code clash, ledger 0 in one step, end tree `9c36f89b14396751dc38cd826cff5d42078a0130`. None is already in the base. No line meets the integrator's district-ID, Review and lesson-wording work in the eight shared source files read on both sides; one file joined by git is still to be read. Running: first-load numbers, lint, `tests/tools`, the platform suite.
