@@ -4,7 +4,7 @@
 
 **Track 2 still moves; these 82 files have not.** Its audits are open. It moved from `52129c8e3dc3` to `963fba04c65b` in five files, none of them changed here, so every patch file and hash below stayed the same and only the trees are new. Its 08 and 09 change no file of this line either: with them in first, the three ends are `5f27e09d141b`, `a7ae9501ace6` and `20283d015529`, ledger 0.
 
-Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into landing order. The switch ledger is measured from `c7d76ab2144f` in one step: 0 at the website end and at the full end.
+Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into landing order. All of them, the offered WORKFLOW-03 and 04 too, end at `15721e4313bc`; the runs below were made on the full end before those two, `fb27995c347f`. The switch ledger is measured from `c7d76ab2144f` in one step: 0 at the website end and at the full end.
 
 | Part | Files | End tree |
 | --- | --- | --- |
@@ -14,7 +14,8 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 | row 30, student screens 11 to 20 | 0083 to 0092 | `dae5fd6a8098bafd6c58a82b80e08a4736a0c745` |
 | row 60, its five with the owner's yes | 0093 to 0097 | **`6b3a99816a7af435ec67513669a9e19132c615c2`** |
 | **With server files:** row 59's (the content upgrade, the late-work words, ten lines of the Test checks, Gate Rider whole), then row 30's 20b (one word), then one check of row 60's that needs Gate Rider's file | SERVER-01 to SERVER-23 | `ec566e4ecc71485a0707b1f43eba05091b0c6e8c` |
-| **For the integrator to place** | WORKFLOW-01, WORKFLOW-02 | **`fb27995c347f2593cf0bc9b4fc08b32bca174cc3`** |
+| **For the integrator to place** | WORKFLOW-01, WORKFLOW-02 | **`fb27995c347f2593cf0bc9b4fc08b32bca174cc3`**, the full end |
+| **Offered to the integrator, not part of the line's own patches:** row 63, the split of `pass3-student-screens-2`. The two land together | WORKFLOW-03, WORKFLOW-04 | `15721e4313bcad6b1c7b60f231a8a74e12f30805` |
 
 **The order changed at 21:33 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
@@ -31,7 +32,7 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 | row 30's lane | `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2` | **pass:** 7, 22, 15 and 8 steps, none bad; 32, **44**, 19 and 26 minutes |
 | row 60's lane | `polish-screens`, `polish-screens-2`, and its own ride at 844 by 390 | **pass:** 28 of 28 steps, 31 of 31 steps, and the ride 3 of 3 |
 
-**`pass3-student-screens-2` took 44 minutes on that lane's machine; CI stops it at 35.** Row 63 (the split of that job) has to land with this line or before it.
+**`pass3-student-screens-2` took 44 minutes on that lane's machine; CI stops it at 35.** Row 63 splits that job in two and has to land with this line or before it. It is here as WORKFLOW-03 and 04, as the worksheet lane sent it (`claude/lane-worksheet-whole` at `e43d6e38c2`). Checked on this line: the planner names `pass3-student-screens-2` with 17 steps and the new `pass3-student-screens-3` with 5, and the file's 78 `run: node` lines are the same before and after. Not yet timed here. `pass3-student-screens-3` is a new check name, for the integrator's list of required checks.
 
 **The other 75 are left to CI:** the planner names most of the 88 because `src/App.css` changes. They are too many for these machines; the 13 are the ones that open the screens these rows change.
 
@@ -197,3 +198,5 @@ As its lane sent it (`claude/lane-polish-row-167-action-center-phone` at `825835
 | `SERVER-23-Row-60-The-verdict-s-step-aside-held` | `468ec81fae8e8ce1c0b85b9ab9c272ec30437118bcace3b609964f1ab9b19e82` | `ec566e4ecc71` | none needed (a test only) |
 | `WORKFLOW-01-CI-runs-the-check-that-a-Learning-` | `fef5b7683464007949aadfececcec6548848c19bb51aebbce7dddea5bb71b4c9` | `22fd7d1b1634` | Q541 |
 | `WORKFLOW-02-Gate-Rider-4-its-browser-checks-ru` | `d138b201ade88e871c1edf937ee6992c8691836943d3e045ab6286e9d9c8b7b1` | `fb27995c347f` | O88, Q543 |
+| `WORKFLOW-03-The-student-screens-second-job-is-` | `bf16dc607025c399701a10a215a65e50e71971166dfa8c7be945201bf1e8b04b` | `2dc0472e11db` | none needed (CI) |
+| `WORKFLOW-04-Tests-that-hold-the-two-jobs.patch` | `7745b6548bb0c56f6562ad044fd5458dd1c71fff8cce432ac46aaaf110a5e16a` | `15721e4313bc` | none needed (tests) |
