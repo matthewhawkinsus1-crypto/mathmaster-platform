@@ -4,11 +4,12 @@ From findings 1, 2 and 7 of [the walk](2026-12-29-first-day-in-a-new-district.md
 
 | Patch | Tree on `9c9f13f819e7` | Tree on `main` `f151716d8ab1` |
 | --- | --- | --- |
-| A. `LESSON-SAVES-WITHOUT-EMPTY-FIELDS` | `cc82c1564b7d` | `e539b9b7fe45` |
+| A. `LESSON-SAVES-WITHOUT-EMPTY-FIELDS` | `eb7748b326e7` | `be8b6d9f51f2` |
 | B. `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS` | `952a367b6283` | `476e9b13eb12` |
 | C. `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` | `31290373edf8` | `1137b6166a94` |
-| A and B | `a7b7a00e8a04` | `04d600b5fbd7` |
-| All three | `f39c8617b2e1` | `4fed1329dc43` |
+| All three | `72ad6874d83a` | `40021f54ab7b` |
+
+On the newer `main`, `5196b9014aee`: A alone `a6992a7e5486`, C alone `f379005914f5`, all three `548432fc75af`. The owner said yes to the words of A (Q682) and C (Q681) on 29 December.
 
 ## A. A lesson that passed review can be saved
 
@@ -29,15 +30,20 @@ By hand: as a teacher with a class, Assignments, upload `teacher-import-jsons/al
 
 **Could a stored lesson already hold such a line?** Not an undefined one: the browser and the server both refuse it, and neither is told to ignore it. One other shape is possible: a question corrected through the question repair travels to the server, and on the way undefined becomes `null`, so a stored line could read "slope null, intercept null". No student is harmed by that: a question family writes its own line over the stored one for each student. This is from the code; no stored lesson was read.
 
-**The words, exactly.** In a red box at the foot of the open review, until the next press. The first line depends on what is wrong:
+**The words, exactly** (Q682). In a red box at the foot of the open review, until the next press:
 
 > **Could not create assignment**
-> Question 3 (Practice) cannot be saved. A list in it has an empty place (found at $.sections[1].questions[0].choices[1]). Fill that place or take it out.
+> Question 3 (Practice) cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question, then create again.
 > Nothing was created. Your review is still open with every choice kept, so you can fix this and create again.
 
-> Question 3 (Practice) cannot be saved. Firestore cannot save an array directly inside another array (found at $.sections[1].questions[0].table.rows[0]). Wrap the inner list in an object instead.
+Two cases the owner's sentence does not cover:
 
-The second was there before; only the question's name is new. Both are written for whoever made the file, not for a teacher. **Plainer words, if the owner prefers them** (not in the patch): "Question 3 (Practice) cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question, then create again."
+- "Review / Edit Setup" says "then **save** again", because nothing is created there. Its title is "Nothing was saved", as before.
+- If the fault is not in a question: "This assignment cannot be saved: part of it is written in a way MathMaster cannot store."
+
+Where in the question the fault is (for example "question.table.rows[0]") goes to the browser's console only. For a fault outside a question nothing is written there, because a stored assignment has keys that are students' IDs.
+
+**Not changed:** a list inside a list in an uploaded file is normally caught earlier, in review, and that message still has the technical words ("Firestore cannot save an array directly inside another array…").
 
 **Seen in a browser**, on both patches together with the database rules on: Lessons 1 and 4 were created for a class. The Honors files were checked by the test only. The review's failure message was still there after 12 seconds on a desktop, a Chromebook and a phone.
 
@@ -73,16 +79,14 @@ It is the sentence the server already gives for a district ID. Spaces around a n
 
 ## Checks
 
-**First load, gzip bytes** (the build stamp held fixed):
+**First load, gzip bytes**, by `slice-patches/first-load-bytes/measure.mjs` on `claude/lane-after-release-set`:
 
 | | Sign-in | Student Home | Teacher Home |
 | --- | --- | --- | --- |
-| `9c9f13f819e7` | 137,753 | 667,385 | 788,034 |
-| With A | +1 | +14 | +25 |
-| With B | −1 | −21 | −28 |
-| With C | +3 | +14 | +22 |
+| `9c9f13f819e7` | 137,745 | 667,382 | 788,059 |
+| With A, B, C, or all three | 0 | −1 | −1 |
 
-No patch changes code that a student or the sign-in page loads: those few bytes are file names that changed.
+Nothing is added: every file the patches change loads later than the first load. Earlier figures here (up to +25) were noise from file names; this measure takes that out, and building the base twice gives the same number.
 
 - Switch ledger: every hunk has a box (all are fixes), after each patch. Lint: no errors.
 - The Honors review journey in the browser is green on three devices, with the new check that the failure stays.
@@ -92,6 +96,8 @@ No patch changes code that a student or the sign-in page loads: those few bytes 
 - Audit eight: TAKE on A and B. All three also apply unchanged to the newer `main`, `5196b9014aee` (tree `2eedaf098b67`; C alone `f379005914f5`).
 - The full platform run on all three found one failure, on the first cut of C: `studentAccountGradebookWiring` held the line that dropped the letters. It now checks that an ID that is not digits is never sent. Only that test file differs in the second cut.
 - The full platform run on the second cut (tree `2b65225e700d`): 25069 tests, 25067 pass, 0 fail, 2 skipped.
-- Audit eight: TAKE on the second cut of C (sha256 `e833ece274fd`), with two small points. The third cut takes both: in Create student account the sentence stands directly under the ID box, not below the button, where a phone's keyboard would hide it; and a test now fails if Grade Export's sentence is taken away (tried: it does). Seen at 1366, 820 and 390 wide. The byte table is the third cut's; the second was −1, −15, −15.
+- Audit eight: TAKE on the second cut of C (sha256 `e833ece274fd`), with two small points. The third cut takes both: in Create student account the sentence stands directly under the ID box, not below the button, where a phone's keyboard would hide it; and a test now fails if Grade Export's sentence is taken away (tried: it does). Seen at 1366, 820 and 390 wide.
 - The full platform run on the third cut (all three, tree `f39c8617b2e1`): 25069 tests, 25067 pass, 0 fail, 2 skipped.
 - Audit eight: TAKE on the third cut of C (sha256 `469040f67cf8`), in place of the second.
+- The second cut of A has the owner's words, and its test now holds every lesson file in the repository (55): each passes review and is accepted by the Firestore client's own check. The Honors review journey is green again on three devices. The new sentence itself is held by a test, not seen in a browser: review catches the ordinary cases first.
+- The full platform run on all three with it (tree `72ad6874d83a`): running.
