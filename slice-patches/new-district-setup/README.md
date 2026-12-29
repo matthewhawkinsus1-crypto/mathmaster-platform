@@ -9,6 +9,23 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 
 **Both go in ONE pull request:** patch 2's ledger records replace some of patch 1's, so the ledger is right only over the two together. `git apply --index`, in this order. Both also apply on `main` `5196b9014aee`; nothing was run there.
 
+## THE FORM FOR THE NEW BASE (29 December, Q691): `on-c7d76ab21/`
+
+**Not ready: the whole unit suite and the two browser checks have not run on it, and no audit has read it.** Base: `c7d76ab2144fbb693adca84636d7f500e1953a82` on `claude/lane-after-release-set`, which holds both walk patches. In this order, one pull request:
+
+| # | Patch | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 1 | `DISTRICT-SCREENS.patch`: both switches, off, and their tests | `93b6c87aa15ca76227285cc736001c6b352aee4c45d3fda2775883fdd3b781ec` | `ed2fd7f8e2cac57e61fe737c3a04b93542c0f368` |
+| 2 | `DISTRICT-SCREENS-VITE-CONFIG.patch`: the two build constants | `512f8d9f443107dea4958f958bb4032bd92e3331075529520ddcff97b1819449` | `7c67c007133df000927bcb3ed0d9607ab3a3c4c9` |
+| later | `WORKFLOW-district-setup.patch`, cut again, for the integrator to place | `25ae585ccdd99e1b0f1fd7e563d7ab8b871a728ece301c90246a4760cef253b8` | `9a96a0ab443e9d0f69df8df365e7610532787984` |
+
+- **Off:** 830 built files, 0 differ. First load by `measure.mjs`: before 138,273 / 663,040 / 789,205, after the same. Both on: +14 / +22 / +183 bytes.
+- **Ledger** from the base in one step: exit 0, 77 hunks, all box (b). 16 plain checks: each exit 0. The 631 tests of the files that read the workflows, with the WORKFLOW patch: right.
+- **Joined by hand:** `SignInAccess.jsx` and `ClassesAdmin.jsx`, from the base's files. A district administrator is offered none of the base's new parts for others: "Maintenance", "More…", the set-up codes' switch, the class sheet of codes. A new test holds that; taking each guard out turns a test red.
+- **It lands last on the shared files** (the lanes lead's order), so one more cut is expected. With the made-up school's patch 01 in front, `fakeFunctions.js` clashes once: both sides' lines stay.
+
+**`REAL-RULES-STUDENT-ID-BOX.patch`** is apart from this piece: tests only, one line of `tests/browser/realRules/newClassJourney.mjs`, for the integrator to take or leave. sha256 `ef93d234283511bccc23e5219e5aa920de01c4c41a4d5a0dce14e4bd17e0eba8`, tree on the base `c24ff773c8c452d02dc4f3f1413c9fabaef3b8d1`. Not yet run.
+
 ## What each does when on
 
 1. The two tabs the owner approved on 18 December, brought from the audited patch S. **Left out:** S's screen for the company's own account, because what that account may see is the owner's open question. **Changed from S:** "Every change is checked by the server, which acts on your own district only." became "You can change people of your own district only." **"Permanently delete" is not on this screen,** though the page approved in December shows it: the owner's yes to question 5, 29 December 2026 (lanes lead's board, 20:59 UTC). Questions 3 and 4 have their yes there too.
@@ -68,11 +85,16 @@ By the lanes lead's ruling of 29 December, `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` lan
 
 For the form to land, `c2584f456f22`. The planner names all 76.
 
-**The 23**, those that open teacher Home, the class bar, Administration or the accounts screens, and the walk under the real rules. **Running; results to come:**
+**The 23**, those that open teacher Home, the class bar, Administration or the accounts screens, and the walk under the real rules. **Ended 29 December, 21:38 UTC: 19 passed, 4 red, no alarm from the seal:**
 - `accessibility-certification`: `browser-accessibility-keyboard-and-names`, `browser-accessibility-new-teacher-view`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-teacher-large-text/1`, `browser-teacher-large-text/2`, `browser-teacher-large-text/3`
 - `full-platform-suite`: `real-rules-browser`
 - `student-teacher-journeys`: `app-urls`, `district-id`, `polish-screens`, `polish-screens-2`, `private-controls`, `question-editor`, `teacher`, `teacher-case-review`, `teacher-drafts`, `teacher-new-view`, `teams-family-emails`
 - `theme-certification`: `browser-readability`, `forced-colours/desktop`, `forced-colours/phone`
+
+**The four reds:**
+- `forced-colours/desktop`, `forced-colours/phone`: the shared rig's known local row and nothing else (`forcedColorsSelfTest.mjs`, one case of 46: this container's browser is newer than CI's). The certification itself passes in both. CI decides.
+- `real-rules-browser`: one of its six commands, `newClassJourney.mjs`, red twice at the same line. It waits for the student ID box by a pattern that `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` took off the box. Not this lane's patches. A cure in the check alone is `REAL-RULES-STUDENT-ID-BOX`, below.
+- `private-controls`: 871 checks passed, 1 failed, at phone size: after one student replaced another, the tab's storage still held one time stamp under the first one's ID. Seen once. Being run again; not called chance until then.
 
 **The 53 not run**, so CI will be the first to show them. The reason: with the switches off no built file differs, and the planner names them only for files that fold away or for the test harness.
 - `accessibility-certification`: `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-ratchet`, `browser-focus-not-obscured`, `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`

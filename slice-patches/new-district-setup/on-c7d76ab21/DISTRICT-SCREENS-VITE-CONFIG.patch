@@ -1,0 +1,25 @@
+diff --git a/vite.config.js b/vite.config.js
+index c93cec336..fb856f40a 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -21,6 +21,8 @@ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
++import { DISTRICT_ADMIN_SCREENS } from './src/platform/roles/districtAdminScreens.js'
++import { districtSetupConstant } from './src/platform/roles/districtSetupScreens.js'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -99,6 +101,11 @@ export default defineConfig(() => {
+       'globalThis.__MASTERED_NEEDS_HARDER_RIGHT__': JSON.stringify(MASTERED_NEEDS_HARDER_RIGHT),
+       // Held Quiz and Test results wait for the release (the same module), OFF as shipped: folded out.
+       'globalThis.__HELD_RESULTS_WAIT__': JSON.stringify(HELD_RESULTS_WAIT),
++      // The district administrators' screens (src/platform/roles/districtAdminScreens.js): off, every screen builds
++      // to exactly today's code.
++      'globalThis.__DISTRICT_ADMIN_SCREENS__': JSON.stringify(DISTRICT_ADMIN_SCREENS),
++      // Adding a new district's teachers, classes and students on those tabs (districtSetupScreens.js), OFF as shipped.
++      'globalThis.__DISTRICT_SETUP_SCREENS__': districtSetupConstant({ tabs: DISTRICT_ADMIN_SCREENS }),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
