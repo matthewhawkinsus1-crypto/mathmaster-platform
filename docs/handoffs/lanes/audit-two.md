@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 05, tree `2b19d5ee93fc`, branch `claude/lane-demo-school-filled` at `2e5a96501` | **TAKE WITH CHANGES:** the staff's surnames; three comments. No owner's yes needed |
-| **The same branch:** `06-OWNER-GATED-DEMO-EXPERIENCE` `6e25c280ea43…`, tree `01c2523f1ca2` | **TAKE WITH CHANGES** (one test's name), then the owner's yes |
+| **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 05 and `06-AUDIT-CHANGES` `5c56aed05452…`, tree `689f7b71f5e6`, branch `claude/lane-demo-school-filled` at `fe815a2e0` | **TAKE WITH CHANGES, one line:** the walk's own check of the Action Center fails by chance. All my earlier changes are in |
+| **The same branch:** `07-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `46e3c5b09b72` | **TAKE once the owner says yes.** Replaces `6e25c280ea43` |
 | **On `c7d76ab2144f`, track 3's line (Q691):** row 39, the eleven, files 0060 to 0082 of `slice-patches/track-sleek-look/`, tree `ca951fc7cd5f`, branch `claude/lane-polish-fixes-assignments-library` at `bb9a4e875` | **CONFIRMED: my word on `c8f34c47dd21` stands.** No added or removed line differs |
 | **On `c7d76ab2144f`, track 2's line (Q691), second cuts:** 03 `afc90ec31027…`, 04 `4f020f7ca818…`, 08 `5fa1d371d0e9…`, 09 `09-OPENED-THEN-LEFT` `b2b48c0db59b…`; line's end `e5b67bb346d0` | **TAKE, each, once the owner says yes** and the lane's whole suite and browser jobs are green. My changes are in. Replace `709dcf5966a1`, `18360009c880`, `eec0817af7bd`, `485f12447719` |
 | **On `c7d76ab2144f`, track 2's line (Q691):** `01-NEW-TEACHER-FIRST-DAY` `b7df0209a70b…` and `02-VITE-SWITCH-LINE` `32743edb2f54…`, tree `b2730caa2174` | **CONFIRMED: TAKE once the owner says yes.** Replaces `dcb967fc9e67` |
@@ -363,6 +363,22 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 29 December, 22:45 UTC: track 1b, second cut: 01 to 06 TAKE WITH ONE CHANGE; 07 TAKE once the owner says yes
+
+**Covers.** Branch `claude/lane-demo-school-filled` at `fe815a2e03d4`, base `c7d76ab2144f`. 01 to 05 are the same bytes as below. `06-AUDIT-CHANGES` `5c56aed05452c409bf99f1e7b2382774e90c9ce05d3722d809401f9eda61942c`, tree `689f7b71f5e6`; `07-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657`, tree `46e3c5b09b72`. Both trees rebuilt here and equal to the lane's; ledger from the base in one step 0.
+
+**All my earlier changes are in.** The staff have invented surnames, none a student's, with addresses and class ids to match, and a test holds it. The comments no longer name the missing page. The live project's name is held to the demo administrator's page alone. In 07 the new Algebra II classmates have only their own course's work, and the test checks it; the two who had the other check keep it, and the test says so.
+
+**The one change, 06.** `npm run test:demo-administrator` fails by chance at "Teacher: Action Center": two of four runs here, on this tree. The screen is blank for about a second after the press, and the walk takes a page that has not changed for half a second as ready. The school is right; the check does not wait. In `demoAdministratorJourneys.mjs` the step's action becomes
+
+`() => rail('Action Center').then(() => page.getByText('What needs attention across your classes').first().waitFor({ timeout: 20000 }))`
+
+Tried: six runs of six pass. It was there before this cut; it did not show in my one earlier run.
+
+**Tests:** the demo's, 79, 0 fail; three breaks of mine, one for each new check, all red. First load 138,273 / 663,040 / 789,205, as on the base. In the browser, sealed: every other step of the walk, and the older demo journeys, pass on the end tree. Nothing reached a real host.
+
+**Not run here:** the whole platform suite and CI's browser jobs, owed by the lane on the new tree. That the eight surnames are in no census list is the lane's word.
 
 ## 29 December, 22:25 UTC: track 1b, the made-up school filled: TAKE WITH CHANGES, 01 to 05 and 06
 
