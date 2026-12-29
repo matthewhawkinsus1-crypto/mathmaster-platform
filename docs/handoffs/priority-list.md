@@ -263,3 +263,13 @@ This goes with piece 1 above (setting up a new district on screen). The owner ha
 4. **Every entry to a real district and every setup act is logged where that district's administrator can see it.** A hardware key; for now only the owner holds the role.
 
 The design should answer: how the active district is chosen and changed, and what happens to an open session, a queued save and an open tab when it changes; how view-only is held by the rules and callables and not by hidden buttons; where the log lives and who reads it; how the role is given and taken away; what of this needs `functions/`, `firestore.rules` or a claim, named on your board. On record from 9 December (`docs/plans/2026-12-09-district-platform-decisions.md`, Q4, Q6, Q7): one active district at a time for platform staff; the platform appoints the first administrator; one person, one district in the first version.
+
+## 19:20 UTC, 29 December 2026: for the lanes lead, a coordinator's own role (Q689)
+
+The owner said yes to you designing it, with piece 1 and the company sign-in above. Design first; nothing built until he has seen it.
+
+- The walk: `docs/plans/2026-12-29-coordinators-sign-in.md` on `claude/lane-demo-school-administrator` (commit `2a34de263`). In short: there is no coordinator today; they are a teacher with no class and see nothing of their district.
+- Wanted: a read-only role of its own. Results per class, no student names; the Library as now (their lessons reach the district's teachers; they cannot change a teacher's). Not the administrator's role, which gives far more.
+- Please answer in the design: what a coordinator sees first; which existing screens serve them as they are; how "no student names" is held by the rules and callables and not by hidden columns; whether a coordinator belongs to a school or the district; who appoints one.
+- From the same walk, for your pieces 2 and 3: an empty Home wants one sentence with links to Demo Experience and the Library; Discipline Tracker and Google Classroom are offered while off ("This is not turned on for your district" four times); Grade Export and the new view name TEAMS.
+- On this side, do not build: the calendar for each district (built, off, `PACING_BY_DISTRICT`, with an audit) and a small patch for two lesson wordings.
