@@ -122,6 +122,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:30 UTC, 29 December 2026: track 3, row 59 on the new base (first result; suite not through)
+
+- Row 59 (the fourth set) on `c7d76ab2144f`: all 82 patches apply, no code clash, ledger 0 in one step, end tree `9c36f89b14396751dc38cd826cff5d42078a0130`. None is already in the base. No line meets the integrator's district-ID, Review and lesson-wording work in the eight shared source files read on both sides; one file joined by git is still to be read. Running: first-load numbers, lint, `tests/tools`, the platform suite.
+- **Track 3's line also lives on its finisher's own branch** (its session may push nowhere else): `slice-patches/track-sleek-look/` on `claude/lane-polish-fixes-assignments-library`. There is no branch `claude/track-sleek-look`; the table of 20:20 UTC is corrected by this line.
+- Its two patches that change `.github/workflows/` (0050 and 0069) are moved to the end of the line and marked WORKFLOW for the integrator to place; the 80 before them stand alone at tree `2549d733783c`, ledger 0.
+- **TO BE NAMED FOR THE INTEGRATOR, list coming:** the set changes 17 files under `functions/` (Gate Rider's marking, the late-work line, the content upgrade), as it did when audit one took it on `e621c17f0d0d`. The paths go on this board as soon as the lane sends them, with a check that none is on the hands-off list. Since R3, R4 and R6 changed the server after those emulator runs, the emulator suites are run again on this line's end under the district's rules.
+- An open point between two lanes, being settled: whether file 0060 applies on the new base as it stands (piece 3's lane says its ledger record meets the district-ID patch's).
+
 ## 20:29 UTC, 29 December 2026: track 4 (lightweight): where the bytes are, and the first cut claimed
 
 From scratch builds of `c7d76ab2144f`; `measure.mjs` gives the published 138,273 / 663,040 / 789,205. Nothing edited yet.
