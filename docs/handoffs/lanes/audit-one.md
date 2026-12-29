@@ -2,6 +2,22 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-29 23:17 UTC: track 5 on the new base: a browser test's one line, and the new-district screens: TAKE
+
+Base c7d76ab2144f, claude/lane-new-district-setup at 97594bab0 and 7eff40d79.
+
+| Patch | sha256 | Tree | Word |
+| --- | --- | --- | --- |
+| REAL-RULES-STUDENT-ID-BOX.patch | 5b8824ff74ac4b7bb557c32d96a0f9ed6771268827fb189dcab57c2a74c479c9 | 8c1ca86d6314 | TAKE, tests only |
+| DISTRICT-SCREENS.patch | 93b6c87aa15ca76227285cc736001c6b352aee4c45d3fda2775883fdd3b781ec | ed2fd7f8e2ca | TAKE, switched off |
+| DISTRICT-SCREENS-VITE-CONFIG.patch, on the last | 512f8d9f443107dea4958f958bb4032bd92e3331075529520ddcff97b1819449 | 7c67c007133d | TAKE, switched off |
+
+- The first edits one browser test on main, newClassJourney: the same box found by its label, still waited for until it is empty. Its emulator run, exit 0.
+- The screens, against the form taken on 9c9f13f819e7: the base's own lines stand, and four of its new parts are not offered on this screen, each held by a test.
+- Run by me: ledger 0; off, 830 built files, 0 differ; first load 138,273 / 663,040 / 789,205 before and after; 1,786 of 1,786 nearest tests; 17 of 17 plain checks; districtSetupJourneys, 102 checks, and districtAdminScreens, each exit 0.
+- To mend in the next cut, before its switch goes on: the last line of "Set up your district" speaks of a class code; with set-up codes on there is none.
+- Tests on main edited: the 15 named in the entries above, not weakened. Not run by me: the whole suite and CI's browser jobs.
+
 ## 2026-12-29 21:14 UTC: the coordinator's role design: TAKE, for the owner to read; the company sign-in design stands
 
 claude/lane-company-sign-in-design at 1f3f3acff5fb.
