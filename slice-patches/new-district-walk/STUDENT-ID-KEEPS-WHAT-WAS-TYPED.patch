@@ -1,4 +1,4 @@
-From 7e213aecb049a1635e747925a705b5e33de43466 Mon Sep 17 00:00:00 2001
+From 9509c06939f7d27a61d804e5c2ff7e02aa8a10fe Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 06:50:30 +0000
 Subject: [PATCH] STUDENT-ID-KEEPS-WHAT-WAS-TYPED: a student ID with a letter
@@ -13,19 +13,19 @@ accepts is unchanged.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
 ---
- .../notes/student-id-keeps-what-was-typed.md  |  3 +++
+ .../notes/student-id-keeps-what-was-typed.md  |  3 ++
  .../switch-ledger/src/SignInAccess.jsx.json   |  4 +++
  .../teacher/DistrictIdEditor.jsx.json         | 10 +++++++
  .../teacher/GradeTransferCenter.jsx.json      |  7 ++++-
  .../teacher/studentDistrictIdModel.js.json    |  4 +++
- src/SignInAccess.jsx                          |  5 +++-
- src/components/teacher/DistrictIdEditor.jsx   | 15 ++++++-----
+ src/SignInAccess.jsx                          | 11 ++++++--
+ src/components/teacher/DistrictIdEditor.jsx   | 15 ++++++----
  .../teacher/GradeTransferCenter.jsx           |  7 +++--
- .../teacher/studentDistrictIdModel.js         | 13 +++++++---
- .../teacherWorkflow/districtIdJourneys.mjs    |  6 +++--
+ .../teacher/studentDistrictIdModel.js         | 13 +++++++--
+ .../teacherWorkflow/districtIdJourneys.mjs    |  6 ++--
  .../studentAccountGradebookWiring.test.mjs    | 10 ++++++-
- .../studentDistrictIdUiWiring.test.mjs        | 26 ++++++++++++++++---
- 12 files changed, 90 insertions(+), 20 deletions(-)
+ .../studentDistrictIdUiWiring.test.mjs        | 28 ++++++++++++++++---
+ 12 files changed, 96 insertions(+), 22 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-id-keeps-what-was-typed.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/DistrictIdEditor.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/studentDistrictIdModel.js.json
@@ -40,7 +40,7 @@ index 000000000..2aff7c024
 +
 +All boxes are (d), a fix. There is no switch, and the server is unchanged: it always refused an ID that is not 1 to 20 digits, but the three boxes dropped the other characters first, so it never saw them. The sentence shown is the one the server already gives for a district ID. `studentDistrictIdUiWiring.test.mjs` holds the three boxes, and `districtIdJourneys.mjs` types letters in a browser. Both held the old dropping before.
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index a06fc6b5e..d5f074b13 100644
+index a06fc6b5e..4a1013d40 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 @@ -2,6 +2,7 @@
@@ -51,15 +51,12 @@ index a06fc6b5e..d5f074b13 100644
  {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
  {"key":"1d5d717238b38c83","at":"+620","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
-@@ -13,14 +14,17 @@
- {"key":"4fda9cbd126f9e36","at":"+345","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
- {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
- {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
-+{"key":"79f556213c453e0e","at":"+349","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
+@@ -16,11 +17,14 @@
  {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
-+{"key":"a0a03d52ad152e85","at":"+354","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
++{"key":"9d82b850611e171f","at":"+356","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
++{"key":"a31731db0bcaa6d5","at":"+348,5","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
  {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
  {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
@@ -121,7 +118,7 @@ index 000000000..78435a499
 +{"key":"ae360ae506f6e989","at":"+79,10","box":"d","what":"a fix: studentIdDraftProblem in place of dropping every character but digits"}
 +]
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index d389d1751..9acb26fa9 100644
+index d389d1751..66d2d1802 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
 @@ -13,6 +13,7 @@ import {
@@ -140,17 +137,22 @@ index d389d1751..9acb26fa9 100644
    const activeClasses = useMemo(
      () => access.classes
        .filter((entry) => entry.status !== 'archived')
-@@ -344,11 +346,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -343,12 +345,15 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+             },
              (result) => `${formatStudentLabel(result, { includeId: true })} was created and is ready for sign-in setup.`,
            );
-         }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
+-        }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
 -          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" pattern="[0-9]{1,20}" maxLength={20} value={newStudent.studentId} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value.replace(/\D/g, '').slice(0, 20) }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
-+          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" value={newStudent.studentId} aria-invalid={newStudentIdProblem ? 'true' : undefined} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
++        }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: newStudentIdProblem ? 'start' : 'end' }}>
++          <div>
++            <label style={{ display: 'block', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" value={newStudent.studentId} aria-invalid={newStudentIdProblem ? 'true' : undefined} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
++            {newStudentIdProblem && <p role="alert" style={{ margin: '5px 0 0', color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45, fontWeight: 700 }}>{newStudentIdProblem}</p>}
++          </div>
            <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Marlowe" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
            <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Exampleton" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
            <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
-           <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
-+          {newStudentIdProblem && <p role="alert" style={{ gridColumn: '1 / -1', margin: 0, color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>{newStudentIdProblem}</p>}
+-          <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
++          <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, marginTop: newStudentIdProblem ? 'calc(31 * var(--mm-px))' : undefined, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
          </form>
          {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>Create an active class under Classes &amp; rosters before adding a student.</p>}
          {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}
@@ -327,7 +329,7 @@ index 3dd83283c..ae81f0b78 100644
    assert.match(server, /sisStudentId: studentId/);
  });
 diff --git a/tests/platform/studentDistrictIdUiWiring.test.mjs b/tests/platform/studentDistrictIdUiWiring.test.mjs
-index 68d9aab37..0eaaa0bf3 100644
+index 68d9aab37..9afafafd9 100644
 --- a/tests/platform/studentDistrictIdUiWiring.test.mjs
 +++ b/tests/platform/studentDistrictIdUiWiring.test.mjs
 @@ -21,7 +21,7 @@ import {
@@ -339,7 +341,7 @@ index 68d9aab37..0eaaa0bf3 100644
  } from '../../src/platform/teacher/studentDistrictIdModel.js';
  
  const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-@@ -59,8 +59,26 @@ test('the words a teacher reads: what each ID is for, what a change does not do,
+@@ -59,8 +59,28 @@ test('the words a teacher reads: what each ID is for, what a change does not do,
    // The preview makes a change deliberate, with every number labelled.
    assert.equal(districtIdChangePreview({ currentDistrictId: '111111', draft: '222222' }), 'Future grade exports will use district ID 222222 instead of district ID 111111.');
    assert.equal(districtIdChangePreview({ currentDistrictId: '111111', draft: '22a' }), '');
@@ -356,7 +358,8 @@ index 68d9aab37..0eaaa0bf3 100644
 +  // The three boxes: what is typed goes in as it is, the sentence is shown, and the button waits.
 +  const access = region(read('src/SignInAccess.jsx'), '{canCreateStudents && <section', '</section>}', 'Create student account');
 +  assert.match(access, /studentId: event\.target\.value \}\)\)/);
-+  assert.match(access, /\{newStudentIdProblem && <p role="alert"/);
++  // Directly under its own box, where an open keyboard does not cover it.
++  assert.match(access, /<div>\s*<label [^\n]*District\/SIS Student ID[^\n]*<\/label>\s*\{newStudentIdProblem && <p role="alert"[^\n]*\{newStudentIdProblem\}<\/p>\}\s*<\/div>/);
 +  const editor = read('src/components/teacher/DistrictIdEditor.jsx');
 +  assert.match(editor, /const cannotSave = saving \|\| !draft\.trim\(\) \|\| Boolean\(typedProblem\);/);
 +  assert.match(editor, /<button type="submit" disabled=\{cannotSave\}/);
@@ -364,11 +367,12 @@ index 68d9aab37..0eaaa0bf3 100644
 +  const transfer = region(read('src/components/teacher/GradeTransferCenter.jsx'), 'sisProblems.map((problem) => (', '[sisProblems, sisDrafts, busy, saveSisId]', 'invalid district IDs');
 +  assert.match(transfer, /\[problem\.studentId\]: event\.target\.value,/);
 +  assert.match(transfer, /disabled=\{busy \|\| !sisDrafts\[problem\.studentId\]\?\.trim\(\) \|\| Boolean\(studentIdDraftProblem\(sisDrafts\[problem\.studentId\]\)\)\}/);
++  assert.match(transfer, /\{studentIdDraftProblem\(sisDrafts\[problem\.studentId\]\) && <p role="alert"[^\n]*\{studentIdDraftProblem\(sisDrafts\[problem\.studentId\]\)\}<\/p>\}/);
 +  for (const source of [access, editor, transfer]) assert.doesNotMatch(source, /replace\(\/\\D\/g|maxLength=\{20\}/);
  });
  
  test('each student reads as same, differs (a calm note), or cannot export (a warning)', () => {
-@@ -118,7 +136,7 @@ test('the editor validates like the server before it saves, and explains the cha
+@@ -118,7 +138,7 @@ test('the editor validates like the server before it saves, and explains the cha
    const refuse = submit.indexOf('if (!checked.ok)');
    const save = submit.indexOf('onSave?.(checked.value)');
    assert.ok(validate > 0 && refuse > validate && save > refuse, 'only a validated, digits-only ID reaches onSave');
