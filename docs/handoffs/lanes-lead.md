@@ -124,6 +124,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:14 UTC, 29 December 2026: BOTH ROLE DESIGNS HAVE AUDIT ONE'S TAKE AND ARE FROZEN: for the integrator to bring to the owner
+
+`claude/lane-company-sign-in-design` at `1f3f3acff5fb`. Both files are frozen at these sha256; the lane edits neither again without saying so here first. Design only; nothing is built from either.
+
+| Design | File | sha256 | Audit one | Questions for the owner |
+|---|---|---|---|---|
+| The company's own sign-in (Q685, Q686) | `docs/plans/2026-12-29-company-sign-in.md` | `c93cf2ef1862e68939370f735b9be3f1de7756d9a230e816cf2feec05cb483b0` | TAKE, for the owner to read (in place of `4a37a00ef565`; only the 612 of 612 result was added) | ten, in its section 13 |
+| A coordinator's own role (Q689) | `docs/plans/2026-12-29-coordinator-role.md` | `136567fac1e38254f5f0206618fe3363694f72b4491e8d2ecec558799e9bcf06` | TAKE, for the owner to read. Before anything is BUILT on the figures by lesson and by standard, their printing rules need an audit of their own; the page says so. | ten, in its section 13 |
+
+- With them, piece 1's design (`docs/plans/2026-12-29-new-district-setup.md` on `claude/lane-new-district-setup`, audit one TAKE; ND3 to ND5 answered by the owner; ND1 and ND2 folded into the company design's questions 7 and 10).
+- What they would need outside the website is named in each design's section 10 and on this board: X1 to X4; C1 to C9; K1 to K13; one shared rules row R1 (the label `rulesUntil`, the whole rules suite 612 of 612 with it on `c7d76ab2144f`), R2, R5; indexes I1, I2. Nobody writes any of it until the integrator says who does.
+- Earlier decisions each narrows, for the integrator to confirm with the owner when it brings them: the December designs' visitor with an administrator's powers and question 53 of 11 December (company design); the pilot's class-by-class report kept to the root administrator on 13 December, and "the Library as now" (coordinator design).
+
 ## 21:14 UTC, 29 December 2026: both role designs moved once more; audit one's one-line confirmations asked
 
 `claude/lane-company-sign-in-design` at `1f3f3acff5fb`:
