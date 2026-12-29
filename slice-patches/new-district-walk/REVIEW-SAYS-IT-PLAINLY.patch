@@ -1,0 +1,385 @@
+From 83c9726ac5df9a96509a4a5287785d9c3f0a9566 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 14:40:44 +0000
+Subject: [PATCH] REVIEW-SAYS-IT-PLAINLY: a question that cannot be stored is
+ named in plain words in review
+
+Review said "Firestore cannot save an array directly inside another array
+(found at $.sections[1].questions[0]...)". It now says, in the words Create
+uses: "Question 3 (Practice) cannot be saved: part of it is written in a way
+MathMaster cannot store. Replace that question." The fault is shown on its
+question, which can be repaired there, and the repair request tells the AI
+where to look. What review refuses is unchanged.
+
+Goes on top of LESSON-SAVES-WITHOUT-EMPTY-FIELDS.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/review-says-it-plainly.md           |  7 +++
+ .../src/assignmentBlueprint.js.json           |  2 +-
+ .../teacher/LessonPreflightModal.jsx.json     |  1 +
+ .../assignmentV5PreflightModel.js.json        |  3 ++
+ .../preflight/preflightDiagnostics.js.json    |  5 +++
+ .../preflight/questionRepairImport.js.json    |  4 ++
+ src/assignmentBlueprint.js                    |  2 +-
+ .../teacher/LessonPreflightModal.jsx          |  2 +
+ .../preflight/assignmentV5PreflightModel.js   | 23 +++++++---
+ .../preflight/preflightDiagnostics.js         |  6 ++-
+ .../preflight/questionRepairImport.js         |  4 +-
+ tests/platform/assignmentV5Preflight.test.mjs | 43 ++++++++++++++++---
+ tests/platform/honorsExtensionSwap.test.mjs   |  3 +-
+ tests/platform/planeSpaceTeacherSide.test.mjs |  2 +-
+ tests/platform/questionRepairImport.test.mjs  |  2 +-
+ ...estionRepairImportPartialProgress.test.mjs | 15 ++++++-
+ 16 files changed, 105 insertions(+), 19 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/review-says-it-plainly.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/preflightDiagnostics.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/review-says-it-plainly.md b/docs/plans/switch-ledger/notes/review-says-it-plainly.md
+new file mode 100644
+index 000000000..b94e888b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-says-it-plainly.md
+@@ -0,0 +1,7 @@
++# Review says plainly that a question cannot be stored
++
++All boxes are (d), a fix. There is no switch. What review refuses is unchanged; the words are the owner's (Q683).
++
++- The sentence starts with the question's name, so the fault is now shown on its question, with "Repair with AI". It was a general blocker before.
++- The place of the fault goes in the repair request the AI is given, and in the diagnostic, not on the teacher's screen. For a fault outside a question it goes nowhere: a key there can be a student's ID.
++- One sentence can now stand for two faults in one question, so the Repair Center compares the places: another fault in place of the first is still refused, and one of two mended is still progress. `questionRepairImportPartialProgress.test.mjs` holds that, and passes on the old code too.
+diff --git a/docs/plans/switch-ledger/src/assignmentBlueprint.js.json b/docs/plans/switch-ledger/src/assignmentBlueprint.js.json
+index d3e041e32..1e45c533d 100644
+--- a/docs/plans/switch-ledger/src/assignmentBlueprint.js.json
++++ b/docs/plans/switch-ledger/src/assignmentBlueprint.js.json
+@@ -2,5 +2,5 @@
+ {"key":"0ddd14431a45d22c","at":"+760,15","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
+ {"key":"4611c1b079914aef","at":"+753,4","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named in plain words"},
+ {"key":"7a2ee4c144f2ac53","at":"+754","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
+-{"key":"a48f2872d637b2b4","at":"+725,26","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named in plain words"}
++{"key":"83f2029e1c528a5f","at":"+725,26","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named in plain words"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index a1990551e..dfb3e317c 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -54,6 +54,7 @@
+ {"key":"c1c9e187ec1c3138","at":"+732","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"c9f94ee90da84200","at":"+2792","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"cee14d603ed65a83","at":"+812,2","box":"d","what":"a fix: the repair request tells the AI where the question cannot be stored"},
+ {"key":"cf04b3188b925dc9","at":"+378,21","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"cfe762dfdb96e63f","at":"+110,3","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+ {"key":"d3dc0ffb221a22b8","at":"+2685","box":"a","what":"NEEDS THE OWNER'S YES. F8: Close's ring is white on the blue bar (WCAG 2.4.7)"},
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+index 397fbd972..e5e8fbdf8 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+@@ -1,8 +1,11 @@
+ [
+ {"key":"0e74ecb0fae30bc0","at":"+105,3","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"16a80a7ee92aa923","at":"+18","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"2bad2461f81fcc99","at":"+267,16","box":"d","what":"a fix: review names a question that cannot be stored in plain words"},
++{"key":"589bf795f8e8422c","at":"+6","box":"d","what":"a fix: review names a question that cannot be stored in plain words"},
+ {"key":"625ee94be107674d","at":"+35,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The Plane Space check is pushed onto Pre-Flight's groups only inside `if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE))`; off, there is no such group. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7395c82ae168eadc","at":"+321,3","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The Plane Space check is pushed onto Pre-Flight's groups only inside `if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE))`; off, there is no such group. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) diagnosticGroups.push({ source: 'planeSpace', severity: 'b Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"c97cd3a651ce62fa","at":"+306","box":"d","what":"a fix: review names a question that cannot be stored in plain words"},
+ {"key":"d853a5e877380e30","at":"+305,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"e92bc3abba177042","at":"+201","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/preflightDiagnostics.js.json b/docs/plans/switch-ledger/src/platform/preflight/preflightDiagnostics.js.json
+new file mode 100644
+index 000000000..bc5110188
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/preflightDiagnostics.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3c2718d4b352767f","at":"+148","box":"d","what":"a fix: a finding can carry the place a repair needs"},
++{"key":"5bf3a347d0049882","at":"+120,2","box":"d","what":"a fix: a finding can carry the place a repair needs"},
++{"key":"a6b46354cdbf6b42","at":"+99,2","box":"d","what":"a fix: a finding can carry the place a repair needs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+new file mode 100644
+index 000000000..4a3e79a67
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5b7224434cfab0cb","at":"+112,2","box":"d","what":"a fix: a fault at a new place in the same question is still a new blocker"},
++{"key":"efdbf87932aa246a","at":"+126","box":"d","what":"a fix: a fault at a new place in the same question is still a new blocker"}
++]
+diff --git a/src/assignmentBlueprint.js b/src/assignmentBlueprint.js
+index 9af9f5a67..5b18c7eb8 100644
+--- a/src/assignmentBlueprint.js
++++ b/src/assignmentBlueprint.js
+@@ -723,7 +723,7 @@ export const parseAssignmentBlueprintText = (rawValue) => {
+ };
+ 
+ /** Each question of an assignment, by the name Assignment Review gives it. */
+-const questionNamesOf = (assignment) => {
++export const questionNamesOf = (assignment) => {
+   const names = new Map();
+   (Array.isArray(assignment?.sections) ? assignment.sections : []).forEach((section) => {
+     (Array.isArray(section?.questions) ? section.questions : []).forEach((question) => {
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index e66f30c38..577334585 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -809,6 +809,8 @@ export const LessonPreflightModal = ({
+     const lines = [
+       'MathMaster found these blockers for this question:',
+       ...(issue?.errors || []).map((message) => `- ${message}`),
++      // Where a question cannot be stored: the screen says only that it cannot.
++      ...preflightModel.diagnostics.filter((entry) => entry.source === 'persistence' && entry.severity === 'blocking' && entry.questionIndex === repairTargetIndex).map((entry) => `- ${entry.repairRequirement}`),
+     ];
+     if (String(repairInstruction || '').trim()) {
+       lines.push('', 'Teacher note:', String(repairInstruction).trim());
+diff --git a/src/platform/preflight/assignmentV5PreflightModel.js b/src/platform/preflight/assignmentV5PreflightModel.js
+index ff88af844..96e26cfb7 100644
+--- a/src/platform/preflight/assignmentV5PreflightModel.js
++++ b/src/platform/preflight/assignmentV5PreflightModel.js
+@@ -3,7 +3,7 @@ import { referenceCardSkillWarnings, validateLessonSupportsV5 } from '../contrac
+ import { stepAlgebraReplayErrors } from '../supports/workedExample/stepAlgebraReplay.js';
+ import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js';
+ import { checkpointSourceErrors } from '../supports/showTheStep/checkpointSource.js';
+-import { validateAssignmentQuestions } from '../../assignmentBlueprint.js';
++import { questionNamesOf, validateAssignmentQuestions } from '../../assignmentBlueprint.js';
+ import { validateQuestionsSemantics } from '../contract/semanticValidation.js';
+ import { validateAlignments, auditAlignmentSpecificity } from '../contract/alignments.js';
+ import { prepareAssignmentForRuntime } from '../contract/storedAssignmentV5.js';
+@@ -264,9 +264,22 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+   // offers the safe repair that makes the saved assignment match.
+   const toolContract = auditAssignmentToolContracts({ ...source, sections: persistenceSections });
+ 
+-  const persistenceErrors = firestoreUnsafePaths.map((path) => (
+-    `Firestore cannot save an array directly inside another array (found at ${path}). MathMaster cannot safely auto-repair this structure because it is not a recognized coordinate-pair list.`
+-  ));
++  // One sentence for each question that cannot be stored, by the name Create
++  // gives it. Where the fault is goes in the repair request an AI is given, not
++  // on the teacher's screen; for a fault outside a question it goes nowhere.
++  const storedNames = [...questionNamesOf({ sections: persistenceSections }).values()];
++  const persistenceDetails = {};
++  firestoreUnsafePaths.forEach((path) => {
++    const [, section, question, place] = path.match(/^\$\.sections\[(\d+)\]\.questions\[(\d+)\](.+)$/) || [];
++    const before = persistenceSections.slice(0, Number(section)).reduce((total, entry) => total + entry.questions.length, 0);
++    const said = `${place ? storedNames[before + Number(question)] : 'This assignment'} cannot be saved: part of it is written in a way MathMaster cannot store.${place ? ' Replace that question.' : ''}`;
++    const places = [...(persistenceDetails[said]?.places || []), ...(place ? [`question${place}`] : [])];
++    persistenceDetails[said] = places.length ? {
++      places,
++      repairRequirement: `A list is directly inside another list at ${places.join(', ')}. That cannot be stored: write each inner list as an object with named fields, in the shape this question type reads.`,
++    } : null;
++  });
++  const persistenceErrors = Object.keys(persistenceDetails);
+   const persistenceWarnings = firestoreRepair.repairCount > 0
+     ? [`MathMaster auto-repaired ${firestoreRepair.repairCount} coordinate pair${firestoreRepair.repairCount === 1 ? '' : 's'} into Firestore-safe point objects before save.`]
+     : [];
+@@ -290,7 +303,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+   const alignmentSpecificityWarnings = asMessages(auditAlignmentSpecificity(deliveredQuestions).warnings);
+ 
+   const diagnosticGroups = [
+-    { source: 'persistence', severity: 'blocking', messages: persistenceErrors },
++    { source: 'persistence', severity: 'blocking', messages: persistenceErrors, details: persistenceDetails },
+     { source: 'structural', severity: 'blocking', messages: asMessages(structural.errors) },
+     { source: 'runtimeContract', severity: 'blocking', messages: runtimeContractErrors },
+     { source: 'semantic', severity: 'blocking', messages: asMessages(semantic.errors) },
+diff --git a/src/platform/preflight/preflightDiagnostics.js b/src/platform/preflight/preflightDiagnostics.js
+index 84237ccd2..fe96994e0 100644
+--- a/src/platform/preflight/preflightDiagnostics.js
++++ b/src/platform/preflight/preflightDiagnostics.js
+@@ -96,6 +96,8 @@ export const buildPreflightDiagnostic = ({
+   identitySections = null,
+   componentId = null,
+   issueKind = 'assignmentIssue',
++  // What a repair has to change and where, when the message a teacher reads does not say it: { repairRequirement, places }.
++  detail = null,
+ } = {}) => {
+   const text = clean(message);
+   if (!text) return null;
+@@ -115,7 +117,8 @@ export const buildPreflightDiagnostic = ({
+     source: normalizedSource,
+     code: `${normalizedSource}.${stableHash(normalizeForCode(text))}`,
+     message: text,
+-    repairRequirement: stripQuestionPrefix(text) || text,
++    repairRequirement: clean(detail?.repairRequirement) || stripQuestionPrefix(text) || text,
++    ...(detail?.places ? { places: detail.places } : {}),
+     questionIndex: context?.flatIndex ?? null,
+     questionNumber: context ? context.flatIndex + 1 : null,
+     questionId: clean(identityQuestion?.questionId || question?.questionId) || null,
+@@ -142,6 +145,7 @@ export const buildPreflightDiagnostics = ({
+         identitySections,
+         componentId: group.componentId,
+         issueKind: group.issueKind,
++        detail: group.details?.[message],
+       });
+       if (diagnostic) diagnostics.push(diagnostic);
+     });
+diff --git a/src/platform/preflight/questionRepairImport.js b/src/platform/preflight/questionRepairImport.js
+index 189c9f635..af7f602de 100644
+--- a/src/platform/preflight/questionRepairImport.js
++++ b/src/platform/preflight/questionRepairImport.js
+@@ -109,6 +109,8 @@ const validationSummary = (beforeModel, afterModel) => {
+   const beforeBlocking = blockingDiagnostics(beforeModel);
+   const afterBlocking = blockingDiagnostics(afterModel);
+   const beforeKeys = new Set(beforeBlocking.map(diagnosticKey));
++  // One sentence can stand for several places in a question: a fault at a new place is a new blocker.
++  const beforePlaces = new Set(beforeBlocking.flatMap((item) => list(item?.places).map((place) => `${diagnosticKey(item)}|${place}`)));
+   const afterKeys = new Set(afterBlocking.map(diagnosticKey));
+ 
+   return {
+@@ -121,7 +123,7 @@ const validationSummary = (beforeModel, afterModel) => {
+       blocking: afterBlocking.length,
+       warnings: list(afterModel?.warnings).length,
+     },
+-    newBlockingDiagnostics: uniqueByDiagnosticKey(afterBlocking.filter((item) => !beforeKeys.has(diagnosticKey(item)))),
++    newBlockingDiagnostics: uniqueByDiagnosticKey(afterBlocking.filter((item) => !beforeKeys.has(diagnosticKey(item)) || list(item?.places).some((place) => !beforePlaces.has(`${diagnosticKey(item)}|${place}`)))),
+     resolvedBlockingDiagnostics: uniqueByDiagnosticKey(beforeBlocking.filter((item) => !afterKeys.has(diagnosticKey(item)))),
+     remainingBlockingDiagnostics: uniqueByDiagnosticKey(afterBlocking),
+   };
+diff --git a/tests/platform/assignmentV5Preflight.test.mjs b/tests/platform/assignmentV5Preflight.test.mjs
+index 262c2a354..754eb765c 100644
+--- a/tests/platform/assignmentV5Preflight.test.mjs
++++ b/tests/platform/assignmentV5Preflight.test.mjs
+@@ -1,8 +1,10 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
+ import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
+ import { canonicalV5PersistencePatch } from '../../src/platform/contract/storedAssignmentV5.js';
+ import { planClassroomPublication } from '../../src/platform/publishing/publicationPlanner.js';
++import { region } from './helpers/sourceContract.mjs';
+ 
+ const question = (prompt, role) => ({
+   type: 'algebra',
+@@ -75,7 +77,7 @@ test('Preflight auto-repairs known coordinate-pair nested arrays before Firestor
+     { x: 1, y: 3 },
+   ]);
+   assert.ok(model.warnings.some((warning) => /auto-?repaired.*coordinate/i.test(warning)));
+-  assert.equal(model.errors.some((error) => /Firestore.*array directly inside another array/i.test(error)), false);
++  assert.equal(model.errors.some((error) => /cannot store/i.test(error)), false);
+ });
+ 
+ test('Preflight accepts raw V5 scatterplot-correlation intent before renderer compilation', () => {
+@@ -126,17 +128,46 @@ test('Preflight blocks missing renderer contracts before the teacher presses Sav
+   );
+ });
+ 
+-test('Preflight blocks unknown nested arrays and reports the path before Save to Library', () => {
++test('Preflight blocks unknown nested arrays and names the question before Save to Library', () => {
+   const candidate = structuredClone(assignmentV5);
+   candidate.sections[0].questions[0].xIntercepts = [[3, 0, 99]];
+ 
+   const model = buildAssignmentV5PreflightModel(candidate);
+ 
+   assert.equal(model.isValid, false);
+-  assert.ok(model.errors.some((error) => (
+-    /Firestore cannot save an array directly inside another array/i.test(error)
+-    && error.includes('$.sections[0].questions[0].xIntercepts[0]')
+-  )));
++  const name = `Question 1 (${model.assignmentV5.sections[0].title})`;
++  const said = `${name} cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question.`;
++  assert.ok(model.errors.includes(said), model.errors.join('\n'));
++  // The question is the one that can be repaired, and the repair is told where to look.
++  const diagnostic = model.diagnostics.find((entry) => entry.message === said);
++  assert.equal(diagnostic.source, 'persistence');
++  assert.equal(diagnostic.severity, 'blocking');
++  assert.equal(diagnostic.questionNumber, 1);
++  assert.match(diagnostic.repairRequirement, /list is directly inside another list at question\.xIntercepts\[0\]\./);
++});
++
++test('a question that cannot be stored is said once, by its number across sections; a fault outside a question names none', () => {
++  const candidate = structuredClone(assignmentV5);
++  const [first] = candidate.sections;
++  candidate.sections.push({ ...structuredClone(first), id: 'more', role: 'practice', title: 'Practice', questions: [structuredClone(first.questions[0]), { ...structuredClone(first.questions[0]), scratch: [[1], [2]] }] });
++  const count = candidate.sections.reduce((total, section) => total + section.questions.length, 0);
++  const cannotStore = (entries) => entries.filter((entry) => /cannot store/.test(entry));
++  const model = buildAssignmentV5PreflightModel(candidate);
++  assert.deepEqual(cannotStore(model.errors), [`Question ${count} (Practice) cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question.`]);
++  const diagnostic = model.diagnostics.find((entry) => /cannot store/.test(entry.message));
++  assert.equal(diagnostic.questionNumber, count);
++  assert.match(diagnostic.repairRequirement, /question\.scratch\[0\], question\.scratch\[1\]/);
++
++  const outside = buildAssignmentV5PreflightModel({ ...structuredClone(assignmentV5), notes: { 1500123: [[1]] } });
++  assert.equal(outside.isValid, false);
++  assert.deepEqual(cannotStore(outside.errors), ['This assignment cannot be saved: part of it is written in a way MathMaster cannot store.']);
++  assert.doesNotMatch(JSON.stringify(outside.diagnostics), /1500123/, 'a key outside a question can be a student\'s ID');
++  for (const entry of [...model.errors, ...outside.errors]) assert.doesNotMatch(entry, /Firestore|array|\$\./);
++});
++
++test('the repair request an AI is given says where the question cannot be stored', () => {
++  const instruction = region(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'), 'const repairInstructionText = () => {', 'const copyQuestionRepairRequest', 'the repair request');
++  assert.match(instruction, /preflightModel\.diagnostics\.filter\(\(entry\) => entry\.source === 'persistence' && entry\.severity === 'blocking' && entry\.questionIndex === repairTargetIndex\)\.map\(\(entry\) => `- \$\{entry\.repairRequirement\}`\)/);
+ });
+ 
+ test('canonical V5 persistence also repairs known coordinate pairs as a save-path safety net', () => {
+diff --git a/tests/platform/honorsExtensionSwap.test.mjs b/tests/platform/honorsExtensionSwap.test.mjs
+index 1ac6ee4e9..b819eb070 100644
+--- a/tests/platform/honorsExtensionSwap.test.mjs
++++ b/tests/platform/honorsExtensionSwap.test.mjs
+@@ -136,7 +136,8 @@ test('a retired question must still be storable: Firestore safety is judged on e
+   ));
+   const { model } = saveThroughEditor(stored, questions);
+   assert.equal(model.isValid, false, 'an unsaveable record is still refused');
+-  assert.match(model.errors.join('\n'), /Firestore cannot save an array directly inside another array/);
++  const number = questions.findIndex((question) => question.questionId === LEGACY_ID) + 1;
++  assert.match(model.errors.join('\n'), new RegExp(`^Question ${number} \\([^)]+\\) cannot be saved: part of it is written in a way MathMaster cannot store\\. Replace that question\\.$`, 'm'));
+ });
+ 
+ /* ------------------------------ Part 4: swap ------------------------------ */
+diff --git a/tests/platform/planeSpaceTeacherSide.test.mjs b/tests/platform/planeSpaceTeacherSide.test.mjs
+index d68f2b810..c749e28d0 100644
+--- a/tests/platform/planeSpaceTeacherSide.test.mjs
++++ b/tests/platform/planeSpaceTeacherSide.test.mjs
+@@ -137,7 +137,7 @@ test('planes written as a list of lists cannot be stored, and Pre-Flight says so
+   listed.sections[0].questions[0].planeSpace.startPlanes = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
+   const refused = reviewLesson(listed);
+   assert.equal(refused.isValid, false);
+-  assert.ok(refused.errors.some((error) => /Firestore cannot save an array directly inside another array/.test(error)), refused.errors.join(' | '));
++  assert.ok(refused.errors.some((error) => /^Question 1 \([^)]+\) cannot be saved: part of it is written in a way MathMaster cannot store\. Replace that question\.$/.test(error)), refused.errors.join(' | '));
+ });
+ 
+ test('a block whose activity is not one the tool has is blocked, not quietly given as a build', () => {
+diff --git a/tests/platform/questionRepairImport.test.mjs b/tests/platform/questionRepairImport.test.mjs
+index fd6cd3121..35441df7d 100644
+--- a/tests/platform/questionRepairImport.test.mjs
++++ b/tests/platform/questionRepairImport.test.mjs
+@@ -159,7 +159,7 @@ test('staging rejects stale/id-mismatched repair input and blocks a replacement
+   });
+ 
+   assert.equal(unsafe.canCommit, false);
+-  assert.ok(unsafe.validation.newBlockingDiagnostics.some((item) => /Firestore/i.test(item.message)));
++  assert.ok(unsafe.validation.newBlockingDiagnostics.some((item) => /^Question \d+ \([^)]+\) cannot be saved: part of it is written in a way MathMaster cannot store\./.test(item.message)));
+   assert.equal(source.sections[0].questions[0].xIntercepts, undefined);
+ });
+ 
+diff --git a/tests/platform/questionRepairImportPartialProgress.test.mjs b/tests/platform/questionRepairImportPartialProgress.test.mjs
+index 9711a00fa..06031d1bc 100644
+--- a/tests/platform/questionRepairImportPartialProgress.test.mjs
++++ b/tests/platform/questionRepairImportPartialProgress.test.mjs
+@@ -92,7 +92,7 @@ test('a replacement that introduces a NEW failure is still refused on an already
+   });
+ 
+   assert.equal(staged.canCommit, false, 'a new blocking issue must block even when the assignment was already invalid');
+-  assert.ok(staged.validation.newBlockingDiagnostics.some((entry) => /Firestore/i.test(entry.message)));
++  assert.ok(staged.validation.newBlockingDiagnostics.some((entry) => /^Question \d+ \([^)]+\) cannot be saved: part of it is written in a way MathMaster cannot store\./.test(entry.message)));
+   assert.throws(() => commitStagedQuestionRepairImport({
+     stagedImport: staged,
+     currentRevision: 12,
+@@ -100,4 +100,17 @@ test('a replacement that introduces a NEW failure is still refused on an already
+   }), /cannot be committed|blocking/i);
+ });
+ 
++test('a question that cannot be stored: another fault in its place is refused, and one of two mended is progress', () => {
++  const source = brokenAssignment();
++  const [question] = source.sections[0].questions;
++  const withFaults = (faults) => ({ ...source, sections: source.sections.map((section, at) => (at ? section : { ...section, questions: section.questions.map((entry, index) => (index ? entry : { ...entry, ...faults })) })) });
++  const stage = (from, to) => stageSingleQuestionRepairImport({ assignmentV5: withFaults(from), questionId: 'q-cw-1', replacementQuestion: { ...question, ...to }, baseRevision: 12, currentRevision: 12 });
++  const x = { xIntercepts: [[3, 0, 99]] };
++  const y = { yIntercepts: [[0, 7, 42]] };
++  assert.equal(stage(x, y).canCommit, false, 'the sentence is the same, the fault is not');
++  assert.equal(stage(x, { ...x, ...y }).canCommit, false);
++  assert.equal(stage({ ...x, ...y }, x).canCommit, true);
++  assert.equal(stage(x, {}).canCommit, true);
++});
++
+ console.log('questionRepairImportPartialProgress.test.mjs: all assertions passed');

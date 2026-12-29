@@ -7,9 +7,11 @@ From findings 1, 2 and 7 of [the walk](2026-12-29-first-day-in-a-new-district.md
 | A. `LESSON-SAVES-WITHOUT-EMPTY-FIELDS` | `eb7748b326e7` | `be8b6d9f51f2` |
 | B. `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS` | `952a367b6283` | `476e9b13eb12` |
 | C. `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` | `31290373edf8` | `1137b6166a94` |
-| All three | `72ad6874d83a` | `40021f54ab7b` |
+| D. `REVIEW-SAYS-IT-PLAINLY`, on top of A | `b0cceca1abf2` | |
+| All four | `b00ae3c3b36a` | |
+| A, B and C | `72ad6874d83a` | `40021f54ab7b` |
 
-On the newer `main`, `5196b9014aee`: A alone `a6992a7e5486`, C alone `f379005914f5`, all three `548432fc75af`. The owner said yes to the words of A (Q682) and C (Q681) on 29 December.
+On the newer `main`, `5196b9014aee`: A alone `a6992a7e5486`, C alone `f379005914f5`, A, B and C `548432fc75af`, A with D `5e3c4df70edc`, all four `2ed105ecd41c`. The owner said yes to the words of A (Q682) and C (Q681) on 29 December.
 
 ## A. A lesson that passed review can be saved
 
@@ -43,7 +45,7 @@ Two cases the owner's sentence does not cover:
 
 Where in the question the fault is (for example "question.table.rows[0]") goes to the browser's console only. For a fault outside a question nothing is written there, because a stored assignment has keys that are students' IDs.
 
-**Not changed:** a list inside a list in an uploaded file is normally caught earlier, in review, and that message still has the technical words ("Firestore cannot save an array directly inside another array…").
+A list inside a list in an uploaded file is normally caught earlier, in review: see D. The owner said yes to these two cases and to D's words on 29 December (Q683).
 
 **Seen in a browser**, on both patches together with the database rules on: Lessons 1 and 4 were created for a class. The Honors files were checked by the test only. The review's failure message was still there after 12 seconds on a desktop, a Chromebook and a phone.
 
@@ -77,6 +79,22 @@ It is the sentence the server already gives for a district ID. Spaces around a n
 
 **How it sits with the support-records lane.** With all three patches on, its first-sign-in series applies but for one bookkeeping file, `docs/plans/switch-ledger/src/SignInAccess.jsx.json`, where both add records: keep both. No code clashes there. Part 2 waits for that series, because its browser journey finds the ID box by the words "e.g. S1042".
 
+## D. Review says it plainly
+
+Goes on top of A. Review said "Firestore cannot save an array directly inside another array (found at $.sections…)". It now says:
+
+> Question 3 (Practice) cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question.
+
+What review refuses is unchanged. Three things follow from the new words:
+
+- The fault now shows on its question, with "Repair with AI". Before, it was a general message and the question had no repair button for it.
+- The copied repair request, and the request to MathMaster AI, say where the fault is, because the sentence no longer does: "A list is directly inside another list at question.table.rows[0]…". The teacher's screen does not show it. A fault outside a question gives no place at all, because a key there can be a student's ID.
+- Two faults in one question are now one sentence. The Repair Center compares the places, so a repair that swaps one fault for another is still refused.
+
+Five test files held the old words, not three. Each now holds the exact sentence.
+
+![](2026-12-29-first-day-in-a-new-district/10-review-says-it-plainly.jpg)
+
 ## Checks
 
 **First load, gzip bytes**, by `slice-patches/first-load-bytes/measure.mjs` on `claude/lane-after-release-set`:
@@ -102,3 +120,4 @@ Nothing is added: every file the patches change loads later than the first load.
 - The second cut of A has the owner's words, and its test now holds every lesson file in the repository (55): each passes review and is accepted by the Firestore client's own check. The Honors review journey is green again on three devices. The new sentence itself is held by a test, not seen in a browser: review catches the ordinary cases first.
 - The full platform run on all three with it (tree `72ad6874d83a`): 25070 tests, 25068 pass, 0 fail, 2 skipped.
 - Audit eight: TAKE on the second cut of A (sha256 `9ca9a46e6771`), in place of the first, and the place in the console may stay. It is key names and list positions; some key names inside a question are the lesson's own words, so it can show a few of them to the teacher who is saving. Nothing about a student.
+- D in the real app, with the real functions and database rules: a lesson with a list inside a list in Question 1 shows the sentence on that question, and the copied request names the place. The full platform run on all four (tree `b00ae3c3b36a`): running.
