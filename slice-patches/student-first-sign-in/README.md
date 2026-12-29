@@ -27,7 +27,8 @@ On tree `ebb92c687`:
 
 - Switch ledger: every hunk has a box, after each patch. Lint: no errors.
 - `test:student-first-sign-in:emulator` (new): green. Before the patches: 3 pass, 16 fail.
-- Being run on this tree: the full platform suite and the new browser journey.
+- The new browser journey: green.
+- The full platform suite: still running. So far its only failures are seven that need commit signing, which pass where they can sign.
 - On the third cut, by this lane and again by audit six: the student deletion, roster link, callable boundaries and callable isolation jobs were green, and the isolation table did not change.
 
 ## Cuts

@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 29 Dec 2026 00:11:07 +0000
+Date: Tue, 29 Dec 2026 01:10:20 +0000
 Subject: [PATCH] Set-up codes, one for each student: the server, off as
  shipped
 
@@ -27,10 +27,11 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../studentFirstSignIn.test.mjs               | 141 ++++++++++++++++
  .../platform/districtRequestCoverage.test.mjs |   4 +-
  .../districtStampStoredUnmerged.test.mjs      |   2 +-
+ tests/platform/gradesIndexExemptions.test.mjs |   1 +
  .../platform/studentIdentityContract.test.mjs |   5 +
  tests/platform/studentSignInDistrict.test.mjs |   5 +-
  tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
- 24 files changed, 656 insertions(+), 68 deletions(-)
+ 25 files changed, 657 insertions(+), 68 deletions(-)
  create mode 100644 docs/plans/2026-12-28-student-set-up-code-design.md
  create mode 100644 docs/plans/switch-ledger/notes/student-set-up-codes.md
 
@@ -1375,6 +1376,18 @@ index 5eb8148a9e2f25b2dd31730233ee12ec1be07ca8..d615cf9f6918410afab94cf1eab50d76
    "functions/accountsFunctions.js :: db.collection(authLib.JOIN_CODE_COLLECTION).doc(code)": [{ count: 1, kind: 'new' }],
    "functions/accountsFunctions.js :: mergeRef": [{ count: 1, kind: 'new' }],
    "functions/accountsFunctions.js :: mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index))": [{ count: 1, kind: 'new' }],
+diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
+index 841f6bd8993141653521b4269bc077c670c3c113..a7b43e256411f66cba5a953fbd5aae805e06e4ee 100644
+--- a/tests/platform/gradesIndexExemptions.test.mjs
++++ b/tests/platform/gradesIndexExemptions.test.mjs
+@@ -124,6 +124,7 @@ const clauseText = (text, index) => {
+ // "must name its field". A new call site is a reviewed edit to this list.
+ const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/rosterMembership.mjs' };
+ const SHARED_FILTER_CALL_SITES = [
++  { file: 'functions/accountsFunctions.js', clause: 'where(...studentsOfClassFilter(entry.id))' },
+   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+   { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
+   { file: 'functions/testCycleFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
 diff --git a/tests/platform/studentIdentityContract.test.mjs b/tests/platform/studentIdentityContract.test.mjs
 index 066c17bedf2ecce2235f8bacd0d7747cd2266810..ad0dd10198284e42611f35e058c07c64f54a7518 100644
 --- a/tests/platform/studentIdentityContract.test.mjs

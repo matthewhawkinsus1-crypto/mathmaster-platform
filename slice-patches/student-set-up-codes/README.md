@@ -4,8 +4,8 @@ The owner's Q670 (yes, 28 December 2026). Two patches, in this order, on top of 
 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-…` | The server | `6ac7182b9772300f9f73a379dfde7676795dd3cc` | `aeb3c85f334b6da885bf74d37651c846c340466b126bee8ac108948d634d1de3` |
-| `0002-…` | The screens | `a51a6f807d757fb268295421d8ff4e8a58f08ee8` | `436951e10ee57610fd98f07093a376184c7c0de07f4d669351bc56ff3113c711` |
+| `0001-…` | The server | `b87bfd80e8dabb4b1cfced7b47d3f7733e1ef668` | `36162734a60d54f531a30737a8053b8479b9affd3afd10cc885475547d00d865` |
+| `0002-…` | The screens | `57416593e51fd775fbe293bf5e26bfa3aee072f5` | `f7cf27bb55bf9d570558ecce919cbc49fa65eafc615b2be5106d05b341e2e959` |
 
 All four patches were applied in order with `git apply --index` to a clean checkout of `37c44e455586` and gave these trees.
 
@@ -26,15 +26,14 @@ What everyone sees, on and off, is in `docs/plans/switch-ledger/notes/student-se
 
 ## Checks
 
-This is the second cut. It sits on the fourth cut of the first series, and mends an error when a student whose class has no period connected Google with a code.
-
-On tree `a51a6f807`:
+This is the third cut. It sits on the fourth cut of the first series. The second mended an error when a student whose class has no period connected Google with a code. The third adds one line to one test's list (`gradesIndexExemptions`, below) and changes nothing else, so the checks here were run on the second cut, tree `a51a6f807`:
 
 - `test:student-first-sign-in:emulator`: 36 of 36. Twelve are new, one of them 150 students in five classes in one go.
 - `test:student-first-sign-in-browser:emulator`: green. New in it: the administrator turns codes on, the teacher prints a sheet, a student sets up on a phone with a slip, and a teacher makes one code.
-- Callable isolation: on the cut before, the table was made again in the emulators. It gains one row, for the new function, and no other row changed. A teacher and a student of another district are refused, and nothing of the class is read.
+- Callable isolation: green. On the first cut the table was made again in the emulators. It gains one row, for the new function, and no other row changed. A teacher and a student of another district are refused, and nothing of the class is read.
 - Switch ledger: every hunk has a box, after each patch. Lint: no errors.
-- Being run on this tree: the full platform suite, and the student deletion, roster link, callable boundaries and callable isolation jobs.
+- Student deletion, roster link and callable boundaries: green.
+- The full platform suite: still running. So far its only failures are seven that need commit signing, which pass where they can sign, and seven in `gradesIndexExemptions`, which the added line mends (25 of 25 with `singleClassGuard`).
 - Not tried: printing on a real school printer. The page was checked as a PDF, one class to a page.
 
 ## Tests changed
@@ -43,4 +42,5 @@ None was skipped or loosened.
 
 - `tenancyInventory`, `districtRequestCoverage`, `districtStampStoredUnmerged`, and the callable isolation cases and tables: lists that the new function or its log line joins.
 - `studentSignInDistrict`: a first set-up now also reads the switch, so its exact list of reads has one more. An ordinary PIN sign-in reads nothing more.
+- `gradesIndexExemptions`: it lists each place that asks for a class's students through the shared filter. The new function is one more.
 - `studentIdentityContract`: its stand-in database can now read a single record, as the teacher's list does for the switch.
