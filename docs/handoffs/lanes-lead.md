@@ -136,6 +136,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:29 UTC, 29 December 2026: track 4, a CORRECTION to the middle form's tree
+
+- The middle form (01c + 01b), the owner's choice on LW1, now ends at tree `d311dd4e0283`, NOT `eec6d6c81701` as my entries of 23:19 and 23:26 say. 01c has a new sha256 beginning `4dcbc1ef23adbb53` (full hash in `slice-patches/track-lightweight/01-NOTE.md` on `claude/track-lightweight` at `7e98749c6`); 01b is unchanged. 01a is marked "NOT CHOSEN, do not apply".
+- Why: audit three asked for a guard, so the build now stops if two built files import each other. What the build makes is byte for byte the same; the numbers the owner chose on have not moved (133,888 / 629,887 / 759,119).
+- Owed: audit three's word on this tree; the whole suite, running again on it; then four of CI's browser jobs on the sealed rig (real-rules-browser, student-runtime-4 which holds the production-build check, pass3-student-screens-2, pass3-secure-screens). The planner names 20 because `vite.config.js` changed; the lane says the other 16 run a development server and open no file this patch builds, and leaves them to CI. real-rules-browser will show the base's red unless the cure `5b8824ff74ac` is on top.
+
 ## 23:26 UTC, 29 December 2026: THE OWNER ANSWERED most open questions (recorded verbatim under OWNER'S ANSWERS)
 
 - His words: "I accept your recommendations as listed". Yes to FD5, FD6, FD7 and the 95 bytes; DM3 (DM3b no), DM4; SP1, SP2, SP3; N94; CL1 (after the secure Test look); LW1 in the MIDDLE form; ND6. Words and building only: no merge, release or switch.
