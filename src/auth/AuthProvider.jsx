@@ -187,6 +187,13 @@ export function AuthProvider({ children }) {
 
       writeLoginHints({ role: claims.role });
       markStartupStage('session', claims.role);
+      // The set of teaching calendars this person's district paces by, held before any screen draws
+      // (platform/path/districtUnits.js reads it; a person with no district keeps the shipped set). Nothing is
+      // fetched for it, so it cannot stop a sign-in. Folded away while PACING_BY_DISTRICT is off, as shipped.
+      if (globalThis.__PACING_CALENDARS__) {
+        const { district } = toSession(firebaseUser, claims);
+        globalThis.__PACING_CALENDAR_SET__ = district ? globalThis.__PACING_CALENDARS__[district] || 'none' : undefined;
+      }
       sessionUidRef.current = firebaseUser.uid;
       setState({ status: 'ready', session: toSession(firebaseUser, claims, resolution), linkRequest: null });
     } catch (caught) {

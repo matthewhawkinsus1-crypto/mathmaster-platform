@@ -18,6 +18,7 @@ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculator
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
 import { SHOW_MAINTENANCE } from './src/platform/maintenance/maintenanceSwitch.js'
 import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+import { DISTRICT_CALENDAR_SETS, PACING_BY_DISTRICT } from './functions/shared/pacingCalendars.mjs'
 import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
 import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
@@ -84,6 +85,9 @@ export default defineConfig(() => {
       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+      // Each district paced by its own teaching calendars, or by none (functions/shared/pacingCalendars.mjs), OFF as
+      // shipped: folded out. On, it is the list itself: the browser asks no server and fetches no file for it.
+      'globalThis.__PACING_CALENDARS__': JSON.stringify(PACING_BY_DISTRICT ? DISTRICT_CALENDAR_SETS : false),
       // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
       // Points placed on a number line (functions/shared/placePointSwitch.mjs).

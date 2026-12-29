@@ -9,7 +9,7 @@
 import { getSkillGraph, teksSkillId } from './skillGraph.js';
 import { DEFAULT_CLASS_PACING, normalizeClassPacing, sequenceProvider } from './curriculumPacing.js';
 import { calendarPacingProvider, toEngineTiming } from './curriculumCalendar.js';
-import { DISTRICT_CALENDAR_COURSES } from './districtUnits.js';
+import { DISTRICT_CALENDAR_COURSES, districtHasNoCalendar } from './districtUnits.js';
 import { getStudentPathOptions } from './recommendationEngine.js';
 import { buildMasteryBySkillForStudent, collectAssignmentSkillIds } from './masteryAdapter.js';
 import { toDisplayCode } from '../../utils/teksUtils.js';
@@ -39,7 +39,8 @@ export const calendarHasStarted = (calendar, nowValue = Date.now()) => {
 };
 
 export const resolvePacingProvider = ({ courseId, skills, pacing, nowValue = Date.now() }) => {
-  const configured = CALENDAR_COURSES[courseId];
+  // The calendar of the person's own district, or none (districtUnits.js).
+  const configured = globalThis.__PACING_CALENDARS__ !== false && districtHasNoCalendar() ? null : CALENDAR_COURSES[courseId];
 
   // A CALENDAR THAT HAS NOT STARTED YET MUST NOT EMPTY THE PATH.
   //
@@ -127,12 +128,12 @@ export const deriveAutomaticClassPacing = ({
   const base = normalizeClassPacing({
     ...DEFAULT_CLASS_PACING,
     pacingFramework: 'automatic',
-    pacingVariant: CALENDAR_COURSES[courseId] ? 'district-calendar' : 'assignment-anchored-provisional',
+    pacingVariant: CALENDAR_COURSES[courseId] && !(globalThis.__PACING_CALENDARS__ !== false && districtHasNoCalendar()) ? 'district-calendar' : 'assignment-anchored-provisional',
     automatic: true,
   });
 
   // Calendar-backed courses derive timing from dates inside the provider.
-  if (CALENDAR_COURSES[courseId]) return base;
+  if (CALENDAR_COURSES[courseId] && !(globalThis.__PACING_CALENDARS__ !== false && districtHasNoCalendar())) return base;
 
   const provisional = sequenceProvider({ skills: courseSkills, windowCount: base.windowCount });
   const assignedWindows = collectRequiredSkillIds(assignments, nowValue)

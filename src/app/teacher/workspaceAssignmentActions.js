@@ -20,7 +20,7 @@
 import { addDoc, collection, deleteField, doc, getDoc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
 import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform/grades/responseDetailStore.js';
 import { db } from '../../firebase';
-import { inLessonClassOrder, lessonSaveRefusal } from '../../platform/teacher/lessonClassSave.js';
+import { inLessonClassOrder, lessonSaveRefusal, questionSaveRefusal } from '../../platform/teacher/lessonClassSave.js';
 import { classDolFieldPatch } from '../../platform/assessment/dolAttemptGrantClient.js';
 import { exitTicketTimingSaved } from '../../platform/assessment/exitTicketTimingSetting.js';
 import { updateAssignmentClassroomPublications } from '../../classroomApi';
@@ -1130,6 +1130,12 @@ export function createAssignmentActions(scope) {
     const needsStudentGradeMigration = weightChanges.length > 0
       || (Array.isArray(liveRepairs) && liveRepairs.length > 0 && !presentationOnlyLiveRepair);
 
+    const refused = (error) => {
+      throw questionSaveRefusal(error, {
+        assignedClassIds: questionEditorAssignment.assignedClassIds, classes, teacherEmail: user?.email,
+        administrator: user?.isRootAdmin === true || user?.canAdminister === true,
+      });
+    };
     if (needsLiveGradeTransaction) {
       const assignmentId = questionEditorAssignment.id;
       const assignmentRef = doc(db, 'assignments', assignmentId);
@@ -1294,7 +1300,7 @@ export function createAssignmentActions(scope) {
         }
 
         transaction.update(assignmentRef, assignmentPatch);
-      });
+      }).catch(refused);
 
       if (weightChanges.length > 0 && Array.isArray(liveRepairs) && liveRepairs.length > 0) {
         toastSuccess(
@@ -1318,7 +1324,7 @@ export function createAssignmentActions(scope) {
         );
       }
     } else {
-      await updateDoc(doc(db, 'assignments', questionEditorAssignment.id), assignmentPatch);
+      await updateDoc(doc(db, 'assignments', questionEditorAssignment.id), assignmentPatch).catch(refused);
     }
     if (exitTicketTimingEnds) {
       toastInfo(

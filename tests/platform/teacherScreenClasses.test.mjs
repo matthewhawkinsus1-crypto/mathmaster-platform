@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { studentsInClass } from '../../functions/shared/classModel.mjs';
-import { inLessonClassOrder, lessonClassesAfterPick, lessonSaveRefusal } from '../../src/platform/teacher/lessonClassSave.js';
+import { inLessonClassOrder, lessonClassesAfterPick, lessonSaveRefusal, questionSaveRefusal } from '../../src/platform/teacher/lessonClassSave.js';
 import { readFile } from 'node:fs/promises';
 
 import { classesOnTeacherScreens, otherTeachersClasses, otherTeachersClassesSentence, teachesNoClass } from '../../src/platform/teacher/teacherScreenClasses.js';
@@ -68,6 +68,29 @@ test('a refused save says who may make it; any other failure keeps its own words
   assert.match(lessonSaveRefusal(refused, { storedClassIds: ['a', 'b'], savedClassIds: ['a'] }), /first class can change which classes have it/);
   assert.match(lessonSaveRefusal(refused, { storedClassIds: ['a'], savedClassIds: ['a'] }), /Only a teacher of one of this lesson’s classes/);
   assert.equal(lessonSaveRefusal(new Error('offline')), 'offline');
+});
+
+test('the question editor says who may change a lesson, and only to somebody who teaches none of its classes', () => {
+  const refused = Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
+  const lesson = { classes: all, teacherEmail: me };
+  assert.equal(questionSaveRefusal(refused, { ...lesson, assignedClassIds: ['theirs'] }).message, 'Only a teacher of one of this lesson’s classes can change it. Nothing was saved.');
+  assert.equal(questionSaveRefusal(refused, { ...lesson, assignedClassIds: ['theirs', 'mine'] }), refused, 'a teacher of the lesson was refused for something else');
+  assert.equal(questionSaveRefusal(refused, { ...lesson, assignedClassIds: ['theirs'], administrator: true }), refused, 'an administrator may change any lesson');
+  for (const none of [[], undefined]) assert.equal(questionSaveRefusal(refused, { ...lesson, assignedClassIds: none }), refused, 'any teacher may change a lesson with no class');
+  const changed = new Error('This assignment changed after you opened the editor.');
+  assert.equal(questionSaveRefusal(changed, { ...lesson, assignedClassIds: ['theirs'] }), changed, 'any other failure keeps its own words');
+});
+
+test('a lesson only other teachers\' classes have is shown as assigned, not as a Library copy', async () => {
+  const hub = await read('components/teacher/AssignmentHub.jsx');
+  assert.match(hub, /const othersClasses = assignedClasses\.length \? \[\] : otherTeachersClasses\(\{ assignedClassIds: assignment\.assignedClassIds, classes, allClasses \}\);/);
+  assert.match(hub, /statusPill\(lifecycle, assignedClasses\.length > 0 \|\| othersClasses\.length > 0\)/);
+  assert.match(hub, /\{!assignedClasses\.length && !othersClasses\.length && \(\s*<div className="tw-notice">This is a Library copy/);
+  assert.match(await read('app/teacher/TeacherWorkspace.jsx'), /<AssignmentHub\s[\s\S]{0,600}?\sclasses=\{classes\}\s*allClasses=\{allClasses\}/);
+  const actions = await read('app/teacher/workspaceAssignmentActions.js');
+  assert.match(actions, /const refused = \(error\) => \{\s*throw questionSaveRefusal\(error, \{\s*assignedClassIds: questionEditorAssignment\.assignedClassIds, classes, teacherEmail: user\?\.email,\s*administrator: user\?\.isRootAdmin === true \|\| user\?\.canAdminister === true,\s*\}\);/);
+  assert.match(actions, /transaction\.update\(assignmentRef, assignmentPatch\);\s*\}\)\.catch\(refused\);/, 'a live repair');
+  assert.match(actions, /updateDoc\(doc\(db, 'assignments', questionEditorAssignment\.id\), assignmentPatch\)\.catch\(refused\);/, 'any other save');
 });
 
 test('a student with no class record, in a period a colleague teaches too, goes on no roster', () => {

@@ -26,6 +26,7 @@ import {
 import Dialog from '../../ui/Dialog.jsx';
 import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
 import RecoveryUpgradeModal from './RecoveryUpgradeModal.jsx';
+import { otherTeachersClasses } from '../../platform/teacher/teacherScreenClasses.js';
 import './teacherWorkspace.css';
 
 /*
@@ -293,7 +294,9 @@ export default function AssignmentHub({
   open = false,
   assignment = null,
   initialClassId = null,
+  // The classes this teacher's screens offer, and every class: a lesson only other teachers' classes have is assigned.
   classes = [],
+  allClasses = classes,
   students = [],
   presenceById = {},
   classSchedule,
@@ -391,7 +394,8 @@ export default function AssignmentHub({
   const classContext = classRecord ? { classId: classRecord.classId, classPeriod: classRecord.period || null } : null;
   const classLabel = classRecord ? (classRecord.name || classRecord.period) : '';
   const lifecycle = getAssignmentLifecycle(assignment, nowValue);
-  const status = statusPill(lifecycle, assignedClasses.length > 0);
+  const othersClasses = assignedClasses.length ? [] : otherTeachersClasses({ assignedClassIds: assignment.assignedClassIds, classes, allClasses });
+  const status = statusPill(lifecycle, assignedClasses.length > 0 || othersClasses.length > 0);
   const period = resolveAssignmentGradingPeriod(assignment, gradingPeriodSettings || {});
   const roleCounts = projectCurrentAssignmentContent(assignment).entries.reduce((counts, entry) => ({ ...counts, [entry.logicalRole]: (counts[entry.logicalRole] || 0) + 1 }), {});
   const sections = SECTION_ORDER.filter(([key]) => roleCounts[key]).map(([key, label]) => `${label} ${roleCounts[key]}`);
@@ -507,7 +511,10 @@ export default function AssignmentHub({
             </details>
           </nav>
 
-          {!assignedClasses.length && (
+          {othersClasses.length > 0 && (
+            <div className="tw-notice">Assigned to {othersClasses.map((entry) => entry.name || entry.period || 'a class').join(', ')}, taught by another teacher. Its students, grades and live activity are for that teacher, and only a teacher of a class that has it can change it.</div>
+          )}
+          {!assignedClasses.length && !othersClasses.length && (
             <div className="tw-notice">This is a Library copy — it is not assigned to a class yet, so there are no students, grades or live activity. Use “Dates &amp; classes” to assign it.</div>
           )}
 

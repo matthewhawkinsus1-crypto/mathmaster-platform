@@ -40,7 +40,8 @@
  *     has shown it, and the floor is still the server's own plan.
  *   - For a course on the provisional sequence with no saved pacing the open
  *     assignments' dates anchor the current window. The server does not plan
- *     that case at all, and the short week is refused as before.
+ *     that case at all, and the short week is refused as before (but see
+ *     planWeeklySessions for a district with no teaching calendars).
  *
  * The planner lives in src/ (the browser bundle). Firebase uploads only
  * functions/, so scripts/sync-functions-weekly-planner.mjs copies the
@@ -184,11 +185,16 @@ function planWeeklySessions(planner, {
   serverProfiles = {},
   retentionSchedules = {},
   now,
+  // The set of calendars the record's own district paces by (pacingCalendarFor below).
+  calendarSet,
 } = {}) {
   const course = text(courseId);
   if (!planner || !course || !(Number(requestedSessions) > 0)) return null;
   // Provisional pacing with nothing saved is anchored to the class's open
-  // assignments, which the server does not read.
+  // assignments, which the server does not plan for a course the program ships
+  // no calendar for. A course it does ship one for is planned in every
+  // district, on the even spread where the district has no calendars: refused,
+  // no student there could have a short week until a teacher saved a position.
   if (!planner.districtUnits.districtCalendarFor(course) && !(pacing && typeof pacing === "object")) return null;
   const { normalizeWeeklyGoalConfig, weeklyPlanClassInputs, buildWeeklyGoal } = planner.goal;
   // As App.jsx hands the class's settings to My Math Path
@@ -208,7 +214,7 @@ function planWeeklySessions(planner, {
     serverProfiles,
     retentionSchedulesByTEKS: retentionSchedules,
   });
-  const options = planner.options.buildStudentPathOptions({
+  const options = planner.districtUnits.withCalendarSet(calendarSet, () => planner.options.buildStudentPathOptions({
     student: {
       id: studentId,
       gradesByAssignment: record.gradesByAssignment || {},
@@ -220,7 +226,7 @@ function planWeeklySessions(planner, {
     teacherOverrides,
     serverMasteryProfiles: serverProfiles,
     nowValue: now,
-  });
+  }));
   const profile = planner.profile.buildStudentLearningProfile({
     courseId: course,
     masteryProfilesByTeks,
@@ -254,13 +260,24 @@ async function loadClassAssignments(db, classRecord = null) {
 }
 
 /**
+ * The set of teaching calendars the plan is timed by: the one the record's own district has
+ * (shared/pacingCalendars.mjs; with its switch off, always the shipped set, as before). The district is the
+ * class's own stamp, else the student's. No read: the stamp is on records already in hand.
+ */
+async function pacingCalendarFor({ classRecord = null, studentData = null } = {}) {
+  const { calendarSetOfDistrict } = await import("../shared/pacingCalendars.mjs");
+  return calendarSetOfDistrict(classRecord?.district || studentData?.district);
+}
+
+/**
  * Everything the student's Path options are built from that the server
  * reads, as the student client reads it: the class's saved pacing, its skill
  * overrides plus the student's live teacher recommendation, and the class's
  * assignments. Shared by the short-week plan and the one-rule decisions
  * (favourableMastery.js). Throws on a failed read; callers decide.
  */
-async function loadServerPathInputs({ db, studentId, classRecord = null, planner, now = Date.now() } = {}) {
+async function loadServerPathInputs({ db, studentId, classRecord = null, studentData = null, planner, now = Date.now() } = {}) {
+  const calendarSet = await pacingCalendarFor({ classRecord, studentData });
   const [pacingSnapshot, overridesSnapshot, interventionSnapshot, assignments] = await Promise.all([
     getSharedSetting(db, PACING_DOC),
     getSharedSetting(db, OVERRIDES_DOC),
@@ -277,6 +294,7 @@ async function loadServerPathInputs({ db, studentId, classRecord = null, planner
     pacing,
     teacherOverrides: personal ? [...classOverrides, personal] : classOverrides,
     assignments,
+    calendarSet,
   };
 }
 
@@ -304,7 +322,7 @@ async function loadServerPlannedSessions({
       console.warn("weeklyPathServerPlan: the weekly planner is not deployed; a short week is refused.");
       return null;
     }
-    const { pacing, teacherOverrides, assignments } = await loadServerPathInputs({ db, studentId, classRecord, planner, now });
+    const { pacing, teacherOverrides, assignments, calendarSet } = await loadServerPathInputs({ db, studentId, classRecord, studentData, planner, now });
     const wholeRecord = await wholeStudentRecord(db, studentId, studentData);
     return planWeeklySessions(planner, {
       studentId,
@@ -319,6 +337,7 @@ async function loadServerPlannedSessions({
       serverProfiles,
       retentionSchedules,
       now,
+      calendarSet,
     });
   } catch (error) {
     console.warn("weeklyPathServerPlan: could not plan the week; a short week is refused.", error?.message || error);
@@ -327,6 +346,7 @@ async function loadServerPlannedSessions({
 }
 
 module.exports = {
+  pacingCalendarFor,
   wholeStudentRecord,
   PLANNER_ENTRIES,
   REPO_ROOT,

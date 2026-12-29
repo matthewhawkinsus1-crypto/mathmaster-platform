@@ -49,7 +49,33 @@ export const DISTRICT_CALENDAR_COURSES = Object.freeze({
   'algebra2-honors': ALGEBRA_II,
 });
 
-export const districtCalendarFor = (courseId) => DISTRICT_CALENDAR_COURSES[courseId] || null;
+/**
+ * WHOSE CALENDARS THESE ARE. The calendars this file ships are one district's dates. Which district paces by them
+ * is a list (functions/shared/pacingCalendars.mjs, whose name this is): a district that is not in it has none,
+ * every look-up below answers "no calendar", and its pacing is the even spread every course without a calendar
+ * already has. The shipped set is the answer wherever nothing says otherwise. What can say otherwise:
+ *
+ *   the server     names the set of the record's own district around each Path it builds (withCalendarSet);
+ *   the browser    holds the signed-in person's set at sign-in (src/auth/AuthProvider.jsx), in a build with
+ *                  PACING_BY_DISTRICT on. Off, as shipped, the constant is `false`, and it is asked at
+ *                  every use so that the build drops the question and this with it.
+ */
+export const SHIPPED_CALENDAR_SET = 'calendars-2026-2027';
+let namedSet = null;
+
+/** Run `run`, which must not wait for anything, with every look-up answered from `calendarSet`. */
+export const withCalendarSet = (calendarSet, run) => {
+  const before = namedSet;
+  namedSet = calendarSet;
+  try { return run(); } finally { namedSet = before; }
+};
+
+/** Whether the district paces by no set of calendars that ships here. */
+export const districtHasNoCalendar = () => (namedSet ?? (globalThis.__PACING_CALENDARS__ ? globalThis.__PACING_CALENDAR_SET__ : null) ?? SHIPPED_CALENDAR_SET) !== SHIPPED_CALENDAR_SET;
+
+export const districtCalendarFor = (courseId) => (
+  globalThis.__PACING_CALENDARS__ !== false && districtHasNoCalendar() ? null : DISTRICT_CALENDAR_COURSES[courseId] || null
+);
 
 export const hasDistrictUnits = (courseId) => Boolean(districtCalendarFor(courseId));
 
@@ -122,7 +148,8 @@ export const buildDistrictUnitIndex = ({ calendar, links = {} } = {}) => {
 
 const INDEX_CACHE = new Map();
 const indexFor = (courseId) => {
-  if (!courseId) return null;
+  // Asked first: a district with no calendar is never answered from the units another's calendar made.
+  if (!courseId || (globalThis.__PACING_CALENDARS__ !== false && districtHasNoCalendar())) return null;
   if (!INDEX_CACHE.has(courseId)) {
     const entry = districtCalendarFor(courseId);
     INDEX_CACHE.set(courseId, entry ? buildDistrictUnitIndex({ calendar: entry.calendar, links: entry.links() }) : null);
