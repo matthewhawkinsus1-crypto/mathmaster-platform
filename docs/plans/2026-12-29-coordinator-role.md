@@ -77,7 +77,7 @@ None of the unused pages is loaded for a coordinator. Hiding them is tidiness. S
 
 ## 4. How "no student names" is held
 
-**The database refuses this sign-in everything.** The company design puts one label on a sign-in that says until when it may use the database. A coordinator's says "never", as a visit's does. Audit one ran that in the rules emulator, and nobody carrying it was let in anywhere. The full rules suite is still to be run on it.
+**The database refuses this sign-in everything.** The company design puts one label on a sign-in that says until when it may use the database. A coordinator's says "never", as a visit's does. Audit one ran that in the rules emulator, and nobody carrying it was let in anywhere. The full rules suite passed with it, 612 of 612, on commit `c7d76ab2144f`.
 
 **The server refuses it everything but these.** All 256 functions a page can call run inside one wrapper. For a coordinator's sign-in, the wrapper asks for the function's name on this list and refuses the rest before they start. A function added next year is refused until someone puts it on the list.
 
@@ -107,7 +107,7 @@ None of the unused pages is loaded for a coordinator. Hiding them is tidiness. S
 - **A share that comes to none or all is not shown.** It would say something about every student in the class. (This one is stricter than the pilot's.)
 - **"Not shown" is the only word used,** whether it was too few, none or all, so the word itself says nothing. The stored record does not say which either.
 - **Each thing is counted once, at a set time, and never again** (below). A student who joins, leaves or is deleted does not change what is already counted.
-- **No totals.** No line adds the classes together, so nothing can be worked out by taking one from another.
+- **No totals across classes.** No line adds the classes together. The one total inside a class, work finished that week, is made only from lessons that are shown.
 - **No choosing** dates, groups of students or supports.
 
 What this gives is a coarse number about at least ten students. It does not promise that someone who already knows a class well could never guess more.
@@ -118,11 +118,12 @@ What this gives is a coarse number about at least ten students. It does not prom
 | --- | --- | --- | --- |
 | Active this week | Students on the roster with an answered question that week | Once, the Sunday the week ends | Every week |
 | A lesson: finished, and at the passing score | The students it was given to, and the gradebook's own meaning of finished | Once, the first Sunday after its last day to turn in. If part of it waits for the teacher's release, the first Sunday after that; if that has not come in four weeks, never | Every lesson |
-| Assigned work finished | The lessons counted that Sunday, added together | The same Sunday | Every week |
+| Assigned work finished | The lessons counted that Sunday **that are shown**, added together. A lesson that is "not shown" is left out, and so is its work | The same Sunday | Every week |
 | Secure or Mastered, by standard | Each student's mastery record, leaving out those without enough work. The page says so | Once, the Sunday after a marking period ends | **The latest only.** The one before is deleted |
 
 - **Why standards are not weekly.** They are running totals: each week holds all the weeks before it. Two counts a week apart would differ by a few students' work. Two counts a marking period apart differ by the whole class's.
 - **Work finished after a lesson is counted is not added.** The page says so.
+- **A hidden lesson is not in the week's total either.** Otherwise it could be worked out from the total and the lessons shown. The page says: "Lessons that are not shown are not in this figure."
 - **The pilot's audits covered weekly activity and finished work. They did not cover lessons one by one, or standards.** Those two are new here. The rules for them must be attacked by an audit, as the pilot's were, before anything is built on them. If they do not hold, the page opens with the first and third rows only.
 
 ## 5. The Library
@@ -228,11 +229,12 @@ Nobody writes these yet. The lanes lead names them on the board for the integrat
 | **K10** | `districtTenancy.mjs`' lists, the tenancy inventory, the data map, the export and the deletion | Two new collections, both the district's own: `classResultCounts` (counts, and each class's number) and `coordinatorLessons` (whose lesson it is, and whether it is still as they saved it) | They leave with the district and are deleted with it |
 | **K11** | `functions/shared/districtFeatures.mjs` | A feature, `coordinatorResults`, off for every district. No existing setting may need it | A district is not counted until it is turned on for it |
 | **K12** | `scripts/` | The operator's form of K9; a readiness line | Until an administrator can do it on screen |
+| **K13** | `listSignInAccess` and `listClasses`, `functions/accountsFunctions.js` | Send each class's number to an administrator of its own district, and to nobody else. The number is given when a class is first counted, or when the administrator's page first asks | The administrator's Classes page shows it, so a coordinator can ask which class is number 14 |
 | **R1** | `firestore.rules`, `signedIn()` | The company design's row, the same one: a sign-in whose `rulesUntil` has passed is not "signed in". A coordinator's is 0 | One label for a visit, a demo sign-in and a coordinator. A condition for each was too heavy |
 | **R5** | `firestore.rules` | The two new collections: no browser reads or writes them | Said outright |
 | **I2** | `firestore.indexes.json` | `classResultCounts` by district and date | The list is one question, not one for each class |
 
-- **R1 was run by audit one:** with 0 nobody was let in anywhere; without the label, exactly today's answers; the heaviest requests passed both ways. The full rules suite is still to be run on it.
+- **R1 was run by audit one:** with 0 nobody was let in anywhere; without the label, exactly today's answers; the heaviest requests passed both ways; the full rules suite passed, 612 of 612, on commit `c7d76ab2144f`. Run it again on the commit R1 lands on.
 - **A difference from the school administrators' design,** which stays as approved: its sign-in may read a few things any student can read, and waits for two settings. With R1 a coordinator reads none of them and waits for neither.
 - **The website:** the pages above, loaded only for this role, so nobody's first page grows. The start of the app must ask the server again for this role, as it does for a teacher.
 - **Order:** K1 to K5 released off; R1 and R5 in a rules release; the index; the counting for one made-up district; K6 to K9; the pages; then the role and the feature, each on the owner's yes. The demo district first.
@@ -252,6 +254,7 @@ Each is broken once on purpose, to see it fail.
 | No name in any answer | A made-up district whose names, ID numbers, addresses and typed answers are all marked words. None is in any answer, under any field. The fields are fixed by name. Class names, lesson titles and folder names are marked too, and none is in a result |
 | The page reads no student | `coordinatorResults` runs with students' records made unreadable, and still answers |
 | The printing rule | Hundreds of made-up districts, worked out again by separate code: no figure on fewer than 10, no count that is not a multiple of 5, no 0% or 100%. Too few, none and all give the same answer, and the same stored record |
+| Nothing hidden can be worked out | In those made-up districts, everything on a class's page is taken together: the week's figure, every lesson, every earlier week. No lesson that is "not shown" can be worked out from the rest. A lesson given to 7 students is left out of the week's total |
 | A small class | Classes of 1, 9 and 10; one that drops to 9 and grows again; a class of 25 where 7 have work on a standard |
 | Each thing is counted once | A student leaves, moves or is deleted: every earlier week and lesson is the same. The count run twice stores once. Late work changes nothing. A lesson released in week 2 is counted then; one never released, never. A new standards count leaves none of the old one |
 | Nothing unreleased | A finished Test not yet released is in no figure |
@@ -263,6 +266,7 @@ Each is broken once on purpose, to see it fail.
 | Never a teacher by accident | Switch off: refused. "Restore": refused. The checks of the release before this one, given such a record: refused |
 | From teacher to coordinator | A coordinator sign-in inside the hour: refused, with the time. After it: given |
 | A teacher who coordinates | Every teacher answer as before; Class results answers, with no names; after the role is taken, it is refused and the rest is unchanged |
+| The class's number | An administrator gets their own district's; a teacher, a student and another district's administrator get none. It never changes |
 | Who may appoint | A district administrator, own district: yes. A teacher, a coordinator, a company visit, another district's administrator: refused |
 | No one else gains | Class results asked as a teacher, administrator, student and company visit: refused |
 | Off means off | Switches off: today's answers from every function, the same built website, nothing counted |
@@ -289,7 +293,7 @@ Each is yes or no. The design is written as if each answer is yes.
 2. **Should the name someone typed for a class be left off too, and a number shown in its place?** Recommended: yes. That name often holds the teacher's name. The cost: a coordinator asks their administrator which class is number 14.
 3. **In the Library, should a coordinator see only lessons that no class has, and their own?** Recommended: yes. A lesson in use is a teacher's work with their students. The cost: they do not see what is being taught, only what is on the shelf. Today a teacher sees both.
 4. **Should a class with fewer than 10 students show no numbers at all?** Recommended: yes. It is the rule you accepted for the pilot report. The cost: small classes stay blank.
-5. **May the server count each class at set times and keep those counts, with no student in them?** Recommended: yes. It is new stored information, and it is what keeps one student's leaving from showing.
+5. **May the server count each class at set times and keep those counts, with no student in them?** Recommended: yes. It is new stored information, and it is what keeps one student's leaving from showing. The cost: results by standard are counted only when a marking period ends, so a new district sees nothing by standard for about nine weeks.
 6. **Should those counts be kept as long as the district is with MathMaster, then deleted with its other records 30 days after its contract ends?** Recommended: yes. For standards, only the latest is kept.
 7. **May a district's own administrator appoint a coordinator and take the role away, without asking MathMaster?** Recommended: yes. They can already add teachers, who see names. Every change is in their log.
 8. **At launch, should a coordinator see every class in the district, with "only some schools" added once classes record their school?** Recommended: yes.

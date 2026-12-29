@@ -66,7 +66,7 @@ The rules: **the database refuses this sign-in everything, and the server refuse
 
 **The database.** One label on a sign-in, `rulesUntil`, says until when it may use the database. A visit's says "never". A demo sign-in's says when it ends. Everyone else's sign-in has no such label, and nothing changes for them. The label is read once, in the check that every open rule already passes through ("is anyone signed in?"). A visit also carries its number, its district and its end, for the server, and no role. On this commit 130 rules let somebody in, 51 of them for writing. All 130 pass through that check, and all 51 for writing also ask for a role a visit does not have.
 
-Audit one ran this in the rules emulator. With "never", a time gone by, or something that is not a time, nobody was let in anywhere. With no label, or one still open, the answers were exactly today's. The heaviest requests passed with the label and without it. **The full rules suite is still to be run on this wording.**
+Audit one ran this in the rules emulator. With "never", a time gone by, or something that is not a time, nobody was let in anywhere. With no label, or one still open, the answers were exactly today's. The heaviest requests passed with the label and without it. The full rules suite with this one line in, run by audit one on commit `c7d76ab2144f`, passed 612 of 612.
 
 **The server.** All 256 functions a page can call already run inside one wrapper that settles the district first. The wrapper gains one question before that: is this a visit? If so, the function's name must be on the visit list (section 10), or it is refused before it starts. A function added next year is refused until someone puts it on the list.
 
@@ -266,7 +266,7 @@ Nobody writes these yet. The lanes lead names them on the board for the integrat
 | **I1** | `firestore.indexes.json` | The administrative log by district, company line or not, newest first | So visits are not buried among other lines. It is separate from December's N1 |
 | **Exists** | `districts/{id}/status` | The setup mark lives here | Already refused to every browser |
 
-- **The limit to watch for R1:** the database weighs at most 1,000 things in one request, and our own tests stop at 850. The three separate conditions went past 850 on two of the fullest saves. The one label does not, with it or without it. The full rules suite must be run on it, and again on the commit it lands on.
+- **The limit to watch for R1:** the database weighs at most 1,000 things in one request, and our own tests stop at 850. The three separate conditions went past 850 on two of the fullest saves. The one label does not, with it or without it. The full rules suite passed with it (section 3). Run it again on the commit it lands on.
 - **One switch to fit:** when "refuse a district that is not open" goes on, C2 must still let a visit into a district being set up.
 - **The website:** the company page, loaded only at its own address, so nobody's first page grows; and the **Visits from MathMaster** list.
 - **The calendar** waits for the integrator's calendar for each district.
