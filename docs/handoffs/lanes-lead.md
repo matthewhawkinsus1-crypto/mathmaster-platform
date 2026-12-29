@@ -122,6 +122,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:03 UTC, 29 December 2026: hourly sweep; main moved to `9c66336b559e` (R6 merged)
+
+- Main is now `9c66336b559e` (tree `1ed10363a8a9`), R6, pull request 1031, merged 18:44 UTC, not released. The chain's end is still `9c9f13f819e7`, so the four new lanes go on cutting on it. The integrator's pages read through `dd1023d85` (Q688, R6 merged).
+- The standalone rows (47, 35, 46 then 36) are asked to re-state on the new main now; trees go on the rows when they answer. The older READY rows stay proved on `e621c17f0d0d` until the integrator names their base.
+- All 39 lanes read. Working: pieces 1, 2 and 3 (each running its whole unit suite) and audit two. Finished for now: the company sign-in design (audit one TAKE) and audit one. Audit three waits on piece 3's suites. None failed, none on a permission prompt. The 33 older lanes at rest.
+- Where the new pieces stand, each with its audit's word and its suites still owed, so none is on the READY table: piece 1, the form to land TAKE, switched off; piece 2, fourth cut with audit two; piece 3, fourth cut TAKE once the owner says yes to HT1; the Grade Export patch of piece 3 begun.
+- Owner's questions open from this work: ND3, ND4, ND5; HT1 (wording of 19:01 UTC); FD1 (with its attendance line), FD2, FD3. The company design's ten go with the design, by the integrator.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; the base for the older READY list; the lines in the district folder that hold row 42's browser jobs; who builds X1 to X4 and the company design's C1 to C9, R1 to R3, I1; the files piece 2 touches; the collisions with the walk's patches.
+
 ## 19:01 UTC, 29 December 2026: piece 3, audit three on the fourth cut: TAKE once the owner says yes to HT1 (suites still owed)
 
 `claude/lane-hide-switched-off-tools` at `9e48ea421`, base `9c9f13f819e7`, the two together, ledger 0:
