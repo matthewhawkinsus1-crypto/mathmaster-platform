@@ -124,6 +124,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:55 UTC, 29 December 2026: the student-polish audit's five words (its page at `7f9c64a46b`); the whole suite and CI's browser jobs are owed on every one
+
+| What | Cut | Word |
+|---|---|---|
+| Track 1a, re-cut (Demo Experience in front; a teacher's five minutes) | `claude/track-demo` at `703fa6e37`; patches `834558a8d917`, `4263c75fc79c`, `d4b7b765fba0`; end `7fca1392eefb` on track 2's `e5b67bb346d0` | **TAKE.** Off: nothing seen, first load +0. On: +22 student Home, +64 teacher Home. |
+| Track 1c, re-cut (a student's five minutes) | at `33bb28393`; `e05962f27af9`, `6a6bfc725956`; on 1a's end, tree `e4b099de3eb3` | **TAKE.** No real student can reach it; the secure Test untouched; off, the build byte for byte the same; one existing check edited on the audit's word and named. 1a's placing of its button is read when it comes. |
+| Rows 30 and 60 on track 3's line | line at `bb9a4e8750`: row 30 `dae5fd6a8098`, row 60 `6b3a99816a7a`, full end `fb27995c347f`, ledger 0 | **TAKE stands.** The whole line rebuilt, every tree its own; no line of code differs from what it took. |
+| New student screens 31, 32, 33 (SP1, SP2, SP3) | `ccb33737428b`, `79b2443437d3`, `c7c1678d80f8` | **TAKE once the owner says yes.** No switch. |
+| Row 583 (N94) | `e1975e65bc69` | **TAKE once the owner says yes.** No switch. |
+
+- **So every row of track 3's line has its audit's word on the new base:** row 59 audit one (TAKE AS A WHOLE), row 39 unchanged from what audit two took (its lane's statement; audit two's one line asked for), rows 30 and 60 the student-polish audit.
+- Notes from the audit: if track 3 lands before track 1, 1a's third patch needs one ledger record cut again (`teacherNext.css.json`), no code. Before 1c's switch is turned on the owner should know every student's Home grows about 2,018 bytes (389 after track 4's cut 1). "Literal Equations" heads the question in both guides until track 3 lands (row 59's patch makes it "Your answer").
+
 ## 21:52 UTC, 29 December 2026: one more question for the owner with DS1: DM4
 
 - **DM4:** "May the last card of the teacher's guide also offer 'See what a student sees', with 'About five minutes, as a made-up student. Nothing is saved.' under it?" The owner's yes to DM2 was to the guide's words as written; this adds one thing to a card he has read. Recommended yes by lanes 1a and 1c. It is placed as a patch of its own, last on the demo line and owner-gated, so a no costs one file.
