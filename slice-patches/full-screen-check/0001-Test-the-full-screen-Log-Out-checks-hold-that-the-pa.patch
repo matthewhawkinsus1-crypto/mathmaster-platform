@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 29 Dec 2026 18:01:34 +0000
+Date: Tue, 29 Dec 2026 18:20:46 +0000
 Subject: [PATCH] Test: the full-screen Log Out checks hold that the page is in
  full screen
 
@@ -8,12 +8,14 @@ In full Chromium run headless the browser refused full screen, so the checks
 of Log Out from full screen passed on a page that was never in it: Tab had
 run off the end of the page. The button is now reached backwards, before
 anything else on the page, and the page must be in full screen before Log
-Out and, with work not sent, while it asks first. Found by audit six.
+Out and, with work not sent, while it asks first. The platform test of this
+driver pins the new way in and both checks. Found by audit six.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiV7kuvmZiDHvj3Kno
 ---
- tests/browser/newStudentViewQuestion.mjs | 15 +++++++++++----
- 1 file changed, 11 insertions(+), 4 deletions(-)
+ tests/browser/newStudentViewQuestion.mjs         | 15 +++++++++++----
+ .../logOutCheckWaitsForFullScreen.test.mjs       | 16 +++++++++++++++-
+ 2 files changed, 26 insertions(+), 5 deletions(-)
 
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
 index e11dd6cd9b51962082d4be1d920e74de16a4826f..ec333a9435d01c73ee1e0555073980e581d28849 100644
@@ -67,6 +69,31 @@ index e11dd6cd9b51962082d4be1d920e74de16a4826f..ec333a9435d01c73ee1e0555073980e5
        await page.keyboard.press('Escape');
        await page.waitForTimeout(300);
        check(await page.locator('[data-logout-confirm]').count() === 0 && await page.evaluate(() => /Log Out/.test(document.activeElement.innerText) && Boolean(document.querySelector('.math-tool-workspace'))), `frame: on ${name}, Escape stays, back on Log Out`);
+diff --git a/tests/platform/logOutCheckWaitsForFullScreen.test.mjs b/tests/platform/logOutCheckWaitsForFullScreen.test.mjs
+index 64b2c1dc188cbdaca1136ee5b27d87cffe79a7e8..1ce85d109cc3cc875e21638f29af36949fe8e656 100644
+--- a/tests/platform/logOutCheckWaitsForFullScreen.test.mjs
++++ b/tests/platform/logOutCheckWaitsForFullScreen.test.mjs
+@@ -18,5 +18,19 @@ test('logging out from a question is read once the question, full screen and its
+   assert.ok(press < wait && wait < read && read < held, 'pressed, waited for, read, held');
+   // The laptop is still put in full screen first, so there is a full screen to end.
+   assert.match(part, /\['a laptop in full screen', LAPTOP, true\]/);
+-  assert.match(part, /if \(full\) await press\(page, \/Full screen\$\/\);/);
++  assert.ok(part.includes('if (full) await toFullScreen(page, `frame: on ${name}, the page is in full screen before Log Out`);'), 'put in full screen');
++});
++
++// In full Chromium the browser refused full screen, and the checks above passed on a page that was never in it
++// (audit six, 29 December 2026). This holds that the page is checked to be in full screen, in both Log Out cases.
++test('a page that is not in full screen never passes for one that is', () => {
++  const driver = executableSource(readFileSync('tests/browser/newStudentViewQuestion.mjs', 'utf8'));
++  const enter = region(driver, 'const toFullScreen = async (page, label) => {', '\n};', 'the way into full screen');
++  assert.ok(enter.includes("await press(page, /Full screen$/, 'Enter', { key: 'Shift+Tab' });"), 'reached backwards');
++  assert.ok(enter.includes('check(await page.evaluate(() => Boolean(document.fullscreenElement)), label);'), 'and held');
++  const asks = region(driver, 'prepare: installDeviceStorageFault', "with work not sent, Log Out asks first, in the window`", 'the case that asks first');
++  const full = asks.indexOf('if (full) await toFullScreen(page, `frame: on ${name}, with work not sent, the page is in full screen before it is typed`);');
++  const typed = asks.indexOf("await typeIn(page, '.mathmaster-question-stage math-field', '8');");
++  assert.ok(full !== -1 && typed !== -1 && full < typed, 'full screen first, then the answer is typed');
++  assert.ok(asks.includes('full: Boolean(document.fullscreenElement) };') && asks.includes('asked.full === full'), 'still in full screen while it asks');
+ });
 -- 
 2.43.0
 
