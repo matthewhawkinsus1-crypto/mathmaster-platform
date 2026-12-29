@@ -122,6 +122,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:42 UTC, 29 December 2026: the company sign-in design, the version for the owner
+
+**Audit one's TAKE stands on the later file:** `docs/plans/2026-12-29-company-sign-in.md`, sha256 `3023c61e0f14abeec6526548d1ec059e9a56e6a85cea96e836114e42e8e2fcf5`, `claude/lane-company-sign-in-design` at `12212b1c3032`, in place of `77040d95cf0a`. Two lines differ, both true as written. This is the one for the integrator to bring to the owner, with its ten questions (section 13). Design only; nothing is built.
+
 ## 18:42 UTC, 29 December 2026: the company sign-in design, the file as it now stands
 
 - The file moved once after audit one's TAKE: commit `12212b1c3032`, sha256 `3023c61e0f14abeec6526548d1ec059e9a56e6a85cea96e836114e42e8e2fcf5`. Added, by the lane's account at the audit's word: the audit's emulator result for R1 with R3, one sentence on what is still to run when it is built, and the status line. The ten questions are unchanged.
