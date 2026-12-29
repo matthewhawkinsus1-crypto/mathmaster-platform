@@ -4,7 +4,20 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (29 December, 03:05): main `f151716d8ab1e6f6e3592993fe17b2447763e4cf`** (tree `5cfc0c4172da`, the first settings step). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `4b81ebbe3a49f6a629fef9577944eeb07f408b69`.**
+**THE BASE NOW (29 December, 06:05): main `5196b9014aee2c44ae5d5e078370b7119adb4045`** (tree `36fa9d9b04d9`, #1030). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `32e2a125dc67c47f2fbf765d8f1596914bafd9a5`.**
+
+| Patch | sha256 | Tree on main, alone |
+|---|---|---|
+| D3 | `ab985cbd55e3…` | `571c2cc0ed8c` |
+| D4 | `bc55ca198373…` | `0060f4f9fee5` |
+| D5 | `573448a2eeda…` | `746f9d13a75f` |
+| D6 | `d20ac2f2205d…` | `b8af66d1e13a` |
+| D7 | `58072d77b664…` | `9724351e1f5a` |
+| D8 | `e2aec1a8308f…` | `087c3c49bff0` |
+
+Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,746 pass, 0 fail. #1030 changes nothing in `src/`, none of the six patches' files and none of the made-up school's files, so the three browser tests were not run again. **Not run on this main:** the whole suite, any browser test.
+
+**The base before (29 December, 03:05): main `f151716d8ab1e6f6e3592993fe17b2447763e4cf`** (tree `5cfc0c4172da`, the first settings step). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `4b81ebbe3a49f6a629fef9577944eeb07f408b69`.**
 
 | Patch | sha256 | Tree on main, alone |
 |---|---|---|
