@@ -24,8 +24,8 @@ For the integrator to place, on any tree that holds 01: `WORKFLOW-01-NEW-TEACHER
 
 - Switch ledger from the base in one step: exit 0.
 - First load, `slice-patches/first-load-bytes/measure.mjs`, gzip bytes. Sign-in 138,273 and student Home 663,040 at every step, as on the base. Teacher Home: base 789,205; after 04 and after 08, 789,254; **after 09, 789,300: 95 more than the base** (04 adds about 50, 09 adds 46). The first cuts added 145. The rest cannot go without risk: the live room is in the teacher Home's first load, and these are its own rule and words.
-- The whole unit suite: running on this tree; no result yet.
-- CI's browser jobs on this base: not run yet.
+- The whole unit suite on this tree, 29 December: 25,372 tests, 25,370 pass, 0 fail, 2 skipped.
+- CI's browser jobs on this tree, 20, each once: 13 by this lane (WORKFLOW-01 on top), 7 by piece 3's lane; no result yet. The same for tests/tools and the plain checks.
 - Audit two drove 04, 08 and 09 on this cut, both views. The pictures below were made with the first cuts of 04 and 09.
 - For a later patch, not a condition: audit two gave two more cases for `nobodyLateBetweenClasses.test.mjs` (a class with nothing it can open; a class sitting a Test), rules older than 04 that no test holds.
 
