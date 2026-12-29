@@ -1,0 +1,38 @@
+From 3090f85cf28e29b75388c46e8c26adb3e48af1c0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 17:21:02 +0000
+Subject: [PATCH] R6-UNLABELLED: an access-move job that names no district is
+ left by a scoped pass
+
+One more job in the test of the scheduled job's walk: written with no
+district, it is not taken when the walk is for a district, and is taken
+by the unscoped walk. Tests only.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ tests/integration/accessMoves.test.mjs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/tests/integration/accessMoves.test.mjs b/tests/integration/accessMoves.test.mjs
+index 85b575884..48ee0a235 100644
+--- a/tests/integration/accessMoves.test.mjs
++++ b/tests/integration/accessMoves.test.mjs
+@@ -268,10 +268,14 @@ test('the scheduled job takes due jobs only, and only its own district\'s when t
+   await job('due', { district: RUN });
+   await job('later', { district: RUN, nextAtMs: at + 60_000 });
+   await job('elsewhere', { district: 'another' });
++  // A job that names no district is no district's: a scoped pass leaves it, and the unscoped walk takes it.
++  await job('unlabelled');
++  assert.equal(Object.hasOwn((await jobRef(`${RUN}-unlabelled`).get()).data(), 'district'), false, 'written with no district');
+   assert.deepEqual(await moves.dueAccessMoves(db, { nowMs: at + 5000, walkDistrict: RUN }), [`${RUN}-due`]);
+   const every = await moves.dueAccessMoves(db, { nowMs: at + 5000 });
+   assert.ok(every.includes(`${RUN}-due`) && every.includes(`${RUN}-elsewhere`) && !every.includes(`${RUN}-later`));
+-  await Promise.all(['due', 'later', 'elsewhere'].map((name) => jobRef(`${RUN}-${name}`).delete()));
++  assert.ok(every.includes(`${RUN}-unlabelled`), 'the unscoped walk takes a job with no district');
++  await Promise.all(['due', 'later', 'elsewhere', 'unlabelled'].map((name) => jobRef(`${RUN}-${name}`).delete()));
+ });
+ 
+ test('an administrator puts right something in the class a student has left: it is their teacher now who reads it', async () => {
+-- 
+2.43.0
+
