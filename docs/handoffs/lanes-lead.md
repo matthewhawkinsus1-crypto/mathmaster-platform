@@ -138,6 +138,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:35 UTC, 29 December 2026: FD3's two points: a new patch 10, and one choice for the owner (FD3a)
+
+- Track 2's finisher: the mend will be a NEW patch 10 after 09. 01 to 09 keep their bytes and every existing tree stays; track 3's base `963fba04c65b` does not move. Row 68's nine stand; the line's end will become patch 10's tree.
+- POINT 1, the facts from the platform's own lists: 7.11A, 7.11B and 7.10A are grade 7 standards for two-step equations; A.5A is Algebra I's standard for solving linear equations in one variable, distribution included. Ten of the twelve questions already carry A.5A SECOND; the page the owner read showed only each question's first standard. The mastery engine credits only the FIRST standard, so as cut an Algebra I class earns nothing toward A.5A from this lesson.
+- FD3a, FOR THE OWNER: "May the starter lesson stay Algebra I, with its ten solving questions counted toward Algebra I's standard for solving linear equations (A.5A), and its two warm-up questions marked as grade 7 review?" The lane and I recommend yes. It changes the first tag on ten questions; no word a student reads, no name, no card. The other choice: make it a Grade 7 lesson (the Library card would say "Grade 7"; three questions use parentheses, which the grade 7 standard does not name; and the create screen offers only Algebra I and Algebra II).
+- POINT 2 (question 8's versions without a negative) is under way. A catch the lane found: for a student with the reduce-complexity support the platform replaces a lesson's number ranges with its own, so limiting the lesson's numbers is not enough for those students. It is looking for a way that holds for them too. The whole suite runs once, on the real end, after FD3a is answered.
+
 ## 23:35 UTC, 29 December 2026: the printed-worksheet audit's question is CLEARED by the owner in its own chat; other news
 
 - The printed-worksheet audit reports that the owner answered in its own session, and it has pushed its verdicts (patch 22 and later): commit `ce0720daa` on `claude/lane-ll-audit-worksheets`, page `docs/handoffs/lanes/ll-audit-worksheets.md`, newest entry on top, one table of where each piece stands. Each new verdict goes there from now on. The link in my 22:05 entry is no longer needed. Still open on its page: the worksheet, new-view and workflow files are not tried by it on a main newer than `e621c17f0d0d`.
