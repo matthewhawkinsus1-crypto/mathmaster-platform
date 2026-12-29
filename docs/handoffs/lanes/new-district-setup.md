@@ -9,7 +9,8 @@
 | A. Design: `docs/plans/2026-12-29-new-district-setup.md` | Pushed, for audit one |
 | B1. `DISTRICT-ADMIN-SCREENS`, off | Cut. `slice-patches/new-district-setup/README.md` |
 | B2. `DISTRICT-SETUP-SCREENS`, off, on B1 | Cut, the same page |
-| Whole unit suite, on the second form's end tree `c2584f456f22` | Running. It is not run on the first form |
+| Whole unit suite, on the second form's end tree `c2584f456f22` | **Right.** `tests/platform`: 25,075 tests, 25,073 passed, 0 failed, 2 skipped (they need an emulator; not this lane's file). `tests/tools`: 2,165 passed, 0 failed. Not run on the first form |
+| CI's browser jobs on that tree | Running: 23 of the 76 the planner names, those that open teacher Home, the class bar, Administration or the accounts screens, and the walk under the real rules |
 | Second form, after the integrator's two walk patches | Cut, the same page. This is the one that would land |
 | `WORKFLOW-district-setup.patch` | Cut, for the integrator to place |
 | Audit | Below |
