@@ -122,6 +122,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:36 UTC, 29 December 2026: piece 3, audit three on the second cut: NOT YET; a fourth cut is being tested
+
+- Audit three on `claude/lane-hide-switched-off-tools` at `cf7e1bc00` (its page at `19a91fb8bb`): **NOT YET.** Holds: with the switch off the audit's own build is the base's in all 829 files; with it on, 62 screens driven at 1366 by 768 and the current district reads the same in every word, title and label; a made-up district sees none of the four tools except in Grade Export. Faults: two red tests, no true test per place, two missed places, one test made looser. The lane's fourth cut (`9e48ea421`, sha256 `8077195fe606`) answers them on reading and is being tested.
+- **Two things to know before this switch is ever turned on:** (1) it does not read a district's own setting; it treats every district but the current one as having none of these tools, and reading the setting needs the server work named at 17:18 UTC. (2) Grade Export was left out: in another district it would still offer "Automatic TEAMS sync". Ruled: piece 3's lane does it as its own small patch after its main cut is taken, cut to sit after the integrator's district-ID box work (Q681) and after row 59's file 0060.
+
 ## 18:21 UTC, 29 December 2026: the company sign-in design, corrected and back with audit one (no verdict yet)
 
 - `docs/plans/2026-12-29-company-sign-in.md` on `claude/lane-company-sign-in-design` at `596f0de9b455`, sha256 `77040d95cf0a50f8183f9aee215a0f0c821e2718440b2367eaf1d580c9ec54b7`. Every point of the audit is in. It replaces `1e5b9967394c`, which is not to be shown to the owner. Audit one's word on this one is still owed.
