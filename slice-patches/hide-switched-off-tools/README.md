@@ -1,17 +1,20 @@
 # Hiding the tools a district has switched off: the patches
 
-**OWNER-GATED** (the shortened and reworded sentences below). Off as shipped. The audit's word: TAKE once the owner says yes. CI's browser jobs are still running: this is not READY.
+**OWNER-GATED** (the shortened and reworded sentences below, HT1). Off as shipped. Not READY: on the new base only near tests have run.
 
-Base: commit `9c9f13f819e7` (tree `3e6118ccb1e2`). Apply in order.
+**Base: commit `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`).** Apply in order.
 
 | File | sha256 | Tree after |
 | --- | --- | --- |
-| `1-HIDE-SWITCHED-OFF-TOOLS.patch` | `8077195fe606a1ca69b2fae3c687d607d9032396762e59c1c98ecbfa37e17a95` | `519026985ea1e7ebe600d90e7eba5f70f2907b0f` |
-| `2-VITE-SWITCH-LINE.patch` | `a9da8b0441a9c13137b81d9db96eae5e17b32a86d67ccc78b81c5b0376baf9b1` | `ec8cabcfb650d40278760fe0b00483fc1b5514f8` |
+| `1-HIDE-SWITCHED-OFF-TOOLS.patch` | `abb54691bb51590736a61a6fe47962e9d87f385ea7b283032b2852dca4aa6e1c` | `c5c146746032b630f531ee6d6de713cfc1bdd296` |
+| `2-VITE-SWITCH-LINE.patch` | `a9da8b0441a9c13137b81d9db96eae5e17b32a86d67ccc78b81c5b0376baf9b1` | `c4b42510f42f686899037df10a25ed7aee259659` |
+| `3-GRADE-EXPORT-WITHOUT-THE-SYNC.patch` | `80779c26d5b6595690fef70668efd3c692bff4265d60a762d30592a3bf957cf2` | `50175fc2da6fe809ccb02f3cff92ee9c80e714d1` |
 
-The second touches `vite.config.js`, an integrator's file; the lanes lead said yes to that one line, apart. The first must not land without it: the switch would still be off, but the build would no longer be the base's.
+The second touches `vite.config.js`, an integrator's file; the lanes lead said yes to that one line, apart. The first must not land without it. The third has its own page: `grade-export/README.md`.
 
-**Fourth cut.** The first (`ccd9fd1e6114…`) is withdrawn: in the gradebook, the title of a held Recovery would have shown code in place of its last words, with the switch off too. The audit and the byte comparison below each found it; a test now refuses it anywhere. The second (`65a728e3b68b…`) lacked five sentences of the lesson review, two of them found by the audit, and had a test looser than the base's; that test now holds the exact condition. The third (`7db29d3eab1b…`) lacked the switch's row in the switches' document, wrote one sentence twice where an existing test wants it once, and had a source test that did not notice a place turned round.
+**On this base:** the first three first-load numbers are the same before and after each patch, by the integrator's `measure.mjs`: sign-in 138,273, student Home 663,040, teacher Home 789,205. Switch off, all 784 built files are the base's byte for byte. Ledger from this base in one step: 120 hunks after the second, 128 after the third, all box (b), exit 0. Near tests: 355, 0 fail. Nothing that landed since the old base names a tool anywhere new.
+
+**Against the cuts the audit took** (kept in `on-9c9f13f819e7/`): two import lines of `workspaceAssignmentActions.js` are one line now, and the ledger records are cut again. Nothing else. What is under "Shown" was run on those.
 
 Server functions touched: none. `firestore.rules`: not touched. `src/platform/district/`: not touched.
 
@@ -35,7 +38,7 @@ The walk was made on the third cut. The only product change since is how one sen
 - **Whole unit suite** (`test:platform`, four parts, alone on the machine): 25,080 tests, 25,078 pass, 0 fail, 2 skipped. **`tests/tools`:** 2,165, 0 fail. **CI's plain checks:** 17, all exit 0.
 - **Every place, by test:** `tests/platform/fixtures/hideSwitchedOffPlaces.json` holds what each place asks and both its sides, word for word. A place turned round, altered, gone or new goes red: tried with the audit's nine breaks, each red.
 - **By test only, not seen on a screen:** C13 to C20, C24 to C31, A8, D5, T8, T10's dialog, T11.
-- **Ledger** from the base in one step: 120 hunks, all box (b), exit 0.
+- **Ledger** from the base in one step: on the old base, 120 hunks, all box (b), exit 0.
 
 ## Tests edited, each because the form it read is what this patch changes
 

@@ -25,22 +25,22 @@ index 000000000..0d8424467
 +- **On, for any other district,** all optional tools are off: the platform's default. A browser cannot read a district's record, so a tool turned on for another district stays hidden until it can.
 +- **Not hidden here:** Grade Export's own words, the district-ID boxes, sign-in, and the administrator's screens.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 676ac2703..f60581c04 100644
+index b87d4f27b..23edc774a 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -7,6 +7,7 @@
  {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"0955b734680359dd","at":"+3389","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
  {"key":"0d6577a3b5953b8c","at":"+3632","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
-+{"key":"1073c9145f8784e2","at":"+374,2","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"1073c9145f8784e2","at":"+376,2","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"1237da6f8a4f1d0b","at":"+4646,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"13d5da5f262bbe58","at":"+3779","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
-@@ -59,6 +60,7 @@
+@@ -69,6 +70,7 @@
  {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"c937e53ede85d8ac","at":"+2657,2","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
-+{"key":"d3eda2728763cb2b","at":"+361","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"d3eda2728763cb2b","at":"+363","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"d59d461950c073e2","at":"+3988","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
@@ -76,20 +76,21 @@ index 603993be1..d6903eb1e 100644
  {"key":"8e3b0585e08be352","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES. F19: a name wraps rather than being cut (WCAG 1.4.12)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 7d6a112f3..d0a27884f 100644
+index a7b568e7b..43dd4f26a 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -7,7 +7,9 @@
+@@ -7,8 +7,10 @@
  {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
  {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
 +{"key":"15b8bec2d83710b1","at":"+63","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"1c78360510f49129","at":"+1724","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"1c42fa7dd2c28f07","at":"+1366","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"1c78360510f49129","at":"+1725","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
  {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"26f59f45550ac44d","at":"+520","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-@@ -31,6 +33,7 @@
+@@ -32,6 +34,7 @@
  {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"5a6b1ebc24cba36d","at":"+605","box":"d","what":"Administration's Log Out goes through the same sign-out"},
@@ -97,23 +98,23 @@ index 7d6a112f3..d0a27884f 100644
  {"key":"5eb5a17ce8cc5f92","at":"+1061","box":"d","what":"the new view's Log Out goes through the same sign-out"},
  {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
-@@ -63,6 +66,7 @@
+@@ -64,6 +67,7 @@
  {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"a05f964162f03a67","at":"+375,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"a13a7823f3588e00","at":"+1428","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"a13a7823f3588e00","at":"+1429","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"a24946a3a57f3e0d","at":"+469,0","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
  {"key":"a2abe7296e738a2c","at":"+1091","box":"d","what":"the classic header's Log Out goes through the same sign-out"},
-@@ -71,6 +75,7 @@
- {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+@@ -73,6 +77,7 @@
  {"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
  {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"acdd00d53ab8b89d","at":"+753","box":"d","what":"a fix: Home offers Open Administration only to someone who has that screen; for anyone else the press did nothing"},
 +{"key":"af9096e45bef9a98","at":"+934","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"b0b6dfac4cb03dae","at":"+1149","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
-@@ -100,6 +105,7 @@
+@@ -102,6 +107,7 @@
  {"key":"f06ccff05a104b51","at":"+455","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && assignment.classworkNotes ? { classworkNotes: assignment.classworkNotes } : {}),"},
  {"key":"f26f5bfdb7fd0046","at":"+1486","box":"a","what":"NEEDS THE OWNER'S YES. The classic Schedule stands aside for the new view's Class settings; nv is null in the classic view, which draws it always"},
  {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
@@ -188,36 +189,37 @@ index 000000000..8083d721b
 +{"key":"89604bd767e8215d","at":"+15","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 57bbf0259..52c230a3e 100644
+index 36f575f07..9a4727c67 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -3,6 +3,7 @@
- {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
- {"key":"139cd9d9885b7e23","at":"+1212,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
- {"key":"17afda8a21976864","at":"+875,2","box":"d","what":"Fix: a Warm-Up set to open 0 minutes before class stays 0 when the lesson is edited (warmupZeroLeadKept.test.mjs). Beside it, behind TEACHING_SETTINGS, which is off: its closing minutes (notes/teacher-settings-step-1.md)."},
-+{"key":"18cfeb86c370a6c3","at":"+53,2","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
- {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
- {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
- {"key":"25e2dcf22886edbc","at":"+1432","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-@@ -41,8 +42,10 @@
+@@ -24,6 +24,7 @@
+ {"key":"3d5a0967a3bd96c5#2","at":"+653","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"3d5a0967a3bd96c5#3","at":"+658","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"3ed6e896157fd255","at":"+1510,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"3ffff3a72704529f","at":"+56","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"45e1760c36721401","at":"+427","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+ {"key":"48ac196d0b600ab3","at":"+1002,2","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"48b8d9498db0bace","at":"+1426,11","box":"a","what":"owner's yes to Q322, 23 December: a Library lesson saved with no class ticked says to choose a class, and saves nothing (notes/assign-needs-a-class.md)"},
+@@ -55,9 +56,11 @@
  {"key":"a0651661b3b42218","at":"+1349,3","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
  {"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-+{"key":"ad6d7d1d3a492d0c","at":"+1250,3","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"ad6d7d1d3a492d0c","at":"+1310,3","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"b0a5cc19e0d0f09f","at":"+903","box":"d","what":"a fix: saves without empty fields, and a failure stays in the open review"},
  {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"b49220257fca5c82","at":"+697","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-+{"key":"b9532a28600261ad","at":"+1243,3","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"b9532a28600261ad","at":"+1303,3","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"bb08392557d15868","at":"+542,2","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): a new lesson is committed with its first step's classes and their periods; within the limit those are the classes and periods it always named"},
+ {"key":"bcbc220910679a00","at":"+950,15","box":"a","what":"A lesson's classes are saved in steps: after a version's first save, its later steps are tried and a refused step is said (the owner's yes to Q312, Q408 and Q417)"},
  {"key":"bce1a3ab94da099e","at":"+1264","box":"d","what":"A duplicate of a lesson does not carry the lesson's record of repairs (notes/question-repair-on-the-server.md)"},
- {"key":"beacd63ea3cab780","at":"+34","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
- {"key":"c03e8c4eee59f826","at":"+1366","box":"d","what":"The toast says the server's count of repaired questions and students (notes/question-repair-on-the-server.md)"},
-@@ -54,6 +57,7 @@
- {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
- {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+@@ -75,6 +78,7 @@
+ {"key":"e35685a7de7b5df3","at":"+1575,3","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): Dates & Classes takes the steps of its class list, after the list is put in the lesson's own order"},
+ {"key":"e7cec56f1003e5ad","at":"+520","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
  {"key":"e8eec75e3d9694a2","at":"+662","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-+{"key":"e8f722978829be6c","at":"+58,2","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"e8f722978829be6c","at":"+60,2","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"ec076468762065b2","at":"+645","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"ef213f043571b34f","at":"+967,2","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): the green 'Assignment setup updated' is not said after 'Setup saved, but not for every class'; after a whole save it is said as before"},
  {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"f8a49889b88ae389","at":"+1558","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 index cdf59ae93..2c8959a6d 100644
 --- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
@@ -306,14 +308,14 @@ index f4abbfd9e..94ced8cb5 100644
  {"key":"8f746341d7e93c4f","at":"+52,2","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
  {"key":"a27ff42333a1dadd","at":"+238,2","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index a1990551e..640df1da5 100644
+index dfb3e317c..ab4638956 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -5,6 +5,7 @@
  {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"0f02bdf778945bc9","at":"+2871","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
-+{"key":"1d46303e4f6e2846","at":"+2075","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"1d46303e4f6e2846","at":"+2077","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"1e8f33e95a3c5f7d","at":"+72","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
@@ -321,12 +323,12 @@ index a1990551e..640df1da5 100644
  {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"4140f2ff675e3513","at":"+1395,7","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
-+{"key":"46a0bc7a11176126","at":"+1363","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"46a0bc7a11176126","at":"+1365","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"4aec79ea1f105a18","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
  {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"52f0ecba86ed9246","at":"+724","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
-+{"key":"5540401657ed8ac4","at":"+2057","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"5540401657ed8ac4","at":"+2059","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
  {"key":"581a6104ec923618","at":"+1179,2","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
  {"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
@@ -334,39 +336,40 @@ index a1990551e..640df1da5 100644
  {"key":"730723d3cf21bea6","at":"+261,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
  {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
-+{"key":"75c16f3d0df6e7c7","at":"+1954","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"75c16f3d0df6e7c7","at":"+1956","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
  {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
-@@ -44,18 +48,23 @@
+@@ -44,19 +48,24 @@
  {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
  {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
  {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
-+{"key":"9cdb3f0c68a73954","at":"+2587","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"9cdb3f0c68a73954","at":"+2589","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
-+{"key":"a6e999f4c7d62612","at":"+1445","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
-+{"key":"ab269e40e0f82d10","at":"+1437,4","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"a6e999f4c7d62612","at":"+1447","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"ab269e40e0f82d10","at":"+1439,4","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b0099c8827549b77","at":"+1654","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
  {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
  {"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
  {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"c13104b59463d320","at":"+1442,2","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"c13104b59463d320","at":"+1444,2","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"c1c9e187ec1c3138","at":"+732","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"c9f94ee90da84200","at":"+2792","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
  {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"cee14d603ed65a83","at":"+812,2","box":"d","what":"a fix: the repair request tells the AI where the question cannot be stored"},
  {"key":"cf04b3188b925dc9","at":"+378,21","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"cfe762dfdb96e63f","at":"+110,3","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
 +{"key":"d1320ec2669805ae","at":"+109,2","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"d3dc0ffb221a22b8","at":"+2685","box":"a","what":"NEEDS THE OWNER'S YES. F8: Close's ring is white on the blue bar (WCAG 2.4.7)"},
  {"key":"d52a9420236db237","at":"+2757,3","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
  {"key":"e178cd2cdc0ed7f3","at":"+1416","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the title box is marked"},
-@@ -67,5 +76,6 @@
+@@ -68,5 +77,6 @@
  {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
  {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
  {"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
-+{"key":"f9dc7e2ad02e9d13","at":"+1958","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"f9dc7e2ad02e9d13","at":"+1960","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json
@@ -680,10 +683,10 @@ index b91a862e2..6480c3a95 100644
  {"key":"edafe713be716b7a","at":"+11,7","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +export const HONORS_AI_BUILDER_ON = false;"}
  ]
 diff --git a/src/App.jsx b/src/App.jsx
-index b51b4a2f1..4d28e8553 100644
+index d1c078861..6832cf8c5 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -358,6 +358,7 @@ import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspace
+@@ -360,6 +360,7 @@ import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspace
  import { createStudentShellViews } from './app/student/studentShellViews.jsx';
  import { watchSharedSetting, readSharedSetting, saySettingsUnread } from './platform/district/districtSettings.js';
  import { markStartupStage } from './platform/runtime/startupStages.js';
@@ -691,7 +694,7 @@ index b51b4a2f1..4d28e8553 100644
  
  // What a teacher's controls are before the teacher kit has loaded, and for a
  // student always: none. Only the teacher's screen reads them, and it waits for
-@@ -370,6 +371,8 @@ const NO_TRACKER = {};
+@@ -372,6 +373,8 @@ const NO_TRACKER = {};
  
  function App() {
    const auth = useAuth();
@@ -755,7 +758,7 @@ index 3e1a3620b..681cb0996 100644
            {collapsed ? (
              // A hairline keeps the grouping legible once labels are hidden.
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 2c9d8aa48..0bc7d24ab 100644
+index a8e3946a9..443eee4df 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -60,6 +60,7 @@ import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
@@ -795,7 +798,7 @@ index 2c9d8aa48..0bc7d24ab 100644
              key={`${assignmentPreflight.assignmentV5.assignment?.title || 'assignment-v5'}-${assignmentPreflight.sourceLabel}`}
              assignmentV5={assignmentPreflight.assignmentV5}
              initialDraft={assignmentPreflight.initialDraft}
-@@ -1422,7 +1425,7 @@ export default function TeacherWorkspace({
+@@ -1423,7 +1426,7 @@ export default function TeacherWorkspace({
              />
            )}
  
@@ -804,7 +807,7 @@ index 2c9d8aa48..0bc7d24ab 100644
              <DisciplineTracker
                classes={classes}
                students={allStudents}
-@@ -1718,7 +1721,7 @@ export default function TeacherWorkspace({
+@@ -1719,7 +1722,7 @@ export default function TeacherWorkspace({
              </div>
            )}
  
@@ -906,15 +909,14 @@ index 766321323..5929b82fa 100644
        return undefined;
      }
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 06b20a238..061cfa43c 100644
+index d1408ddb4..6e041274a 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
-@@ -50,10 +50,13 @@ import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods
- import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
- import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
- import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
-+import { followDistrictTools } from '../../platform/districtTools/districtTools.js';
-+import { districtLacks } from '../../platform/districtTools/districtTools.js';
+@@ -53,10 +53,12 @@ import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewa
+ import {
+   TRY_THE_REST_AGAIN, classSaveSteps, classesNotSavedMessage, classesNotSavedQuestion, periodsOfClassIds, publishFirstRooms, saveLaterClassStepsOrAsk,
+ } from '../../platform/authoring/assignmentClassSaves.js';
++import { districtLacks, followDistrictTools } from '../../platform/districtTools/districtTools.js';
  
  
  // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
@@ -924,7 +926,7 @@ index 06b20a238..061cfa43c 100644
  
  // Does the lesson, as students get it, hold an exit ticket question? What the timer itself looks for first
  // (assignmentLifecycle.js resolveDOLQuestionIndices).
-@@ -1237,12 +1240,16 @@ export function createAssignmentActions(scope) {
+@@ -1298,12 +1300,16 @@ export function createAssignmentActions(scope) {
        if (weightChanges.length > 0 && Array.isArray(liveRepairs) && liveRepairs.length > 0) {
          toastSuccess(
            'Live repairs and grade weights saved',
@@ -1106,7 +1108,7 @@ index c7303082d..5629d1968 100644
  
              {(preview.recovery || []).length > 0 && (
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index e66f30c38..90d6cbce9 100644
+index 577334585..f6e51910b 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -106,6 +106,8 @@ import { scrollMotion } from '../../motionPreference.js';
@@ -1118,7 +1120,7 @@ index e66f30c38..90d6cbce9 100644
  
  const ReviewStartingValues = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/ReviewStartingValues.jsx')) : null;
  const WarmupCloseMinutes = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/WarmupCloseMinutes.jsx')) : null;
-@@ -1358,7 +1360,7 @@ export const LessonPreflightModal = ({
+@@ -1360,7 +1362,7 @@ export const LessonPreflightModal = ({
        classroomIntegration: mergedClassroom,
      }));
  
@@ -1127,7 +1129,7 @@ index e66f30c38..90d6cbce9 100644
    };
  
    const buildMissingPublishingPackageWithAi = async () => {
-@@ -1432,13 +1434,15 @@ export const LessonPreflightModal = ({
+@@ -1434,13 +1436,15 @@ export const LessonPreflightModal = ({
        </div>
  
        <div style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
@@ -1148,7 +1150,7 @@ index e66f30c38..90d6cbce9 100644
            </div>
          )}
          {notesNeedAuthoring && (
-@@ -1947,11 +1951,11 @@ export const LessonPreflightModal = ({
+@@ -1949,11 +1953,11 @@ export const LessonPreflightModal = ({
              />
              <span>
                <strong style={{ display: 'block', color: 'var(--mm-text-strong)' }}>Students can use a Practice Pass on this assignment</strong>
@@ -1162,7 +1164,7 @@ index e66f30c38..90d6cbce9 100644
            </p>
          </fieldset>
        )}
-@@ -2050,6 +2054,7 @@ export const LessonPreflightModal = ({
+@@ -2052,6 +2056,7 @@ export const LessonPreflightModal = ({
        </fieldset>
        )}
  
@@ -1170,7 +1172,7 @@ index e66f30c38..90d6cbce9 100644
        <details style={{ ...fieldsetStyle, padding: 0 }}>
          <summary style={{ ...legendStyle, padding: 15, cursor: 'pointer', minHeight: 44, boxSizing: 'border-box' }}>
            Google Classroom preview ({posts.length} {posts.length === 1 ? 'post' : 'posts'})
-@@ -2067,6 +2072,7 @@ export const LessonPreflightModal = ({
+@@ -2069,6 +2074,7 @@ export const LessonPreflightModal = ({
            ))}
          </div>
        </details>
@@ -1178,7 +1180,7 @@ index e66f30c38..90d6cbce9 100644
      </section>
    );
  
-@@ -2578,7 +2584,7 @@ export const LessonPreflightModal = ({
+@@ -2580,7 +2586,7 @@ export const LessonPreflightModal = ({
                      type="button"
                      onClick={() => beginQuestionRepair(issue.questionIndex)}
                      disabled={!allowQuestionRepair}

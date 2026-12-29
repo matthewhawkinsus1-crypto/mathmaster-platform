@@ -2,19 +2,13 @@
 
 **OWNER-GATED**, with the main cut's question. Off as shipped, behind the same switch and the same one function (`toolsOfDistrict`). The audit's word: TAKE once the owner says yes; it would rather read "in your gradebook" and "These files" than "in Gradebook" and "Gradebook files", which were written before this patch. **Not READY:** the whole suite and the browser jobs are to run.
 
-**It sits on this stack, in this order,** on base `9c9f13f819e7`:
+**The patch is `../3-GRADE-EXPORT-WITHOUT-THE-SYNC.patch`,** on base `c7d76ab2144f` after files 1 and 2. The integrator's district-ID patch (Q681) is already in that base (`4f978af2d`). It no longer sits on row 59's file 0060.
 
-1. `../1-HIDE-SWITCHED-OFF-TOOLS.patch`, `../2-VITE-SWITCH-LINE.patch` (fourth cut, tree `ec8cabcfb650`)
-2. the integrator's `STUDENT-ID-KEEPS-WHAT-WAS-TYPED.patch` (Q681, sha256 `469040f67cf8…`)
-3. row 59's `0060-Set-F-10-GRADE-EXPORT-REASON-WORDS.patch` (sha256 `6174b6e12220…`), **alone, not the whole set of 82**. Its code applies. Its ledger record meets Q681's in one file and was joined by hand, both kept.
+## What it shares with file 0060 (track 3), for whoever joins them
 
-| | |
-| --- | --- |
-| `GRADE-EXPORT-WITHOUT-THE-SYNC.patch` | sha256 `c6c933b3ef38b7366e32038a57b90cc0869f4f035c270806b143f527082b2041` |
-| Tree before | `507af9e261c907153149a9fa0098f54f1355b8e8` |
-| Tree after | `2c80ee6690e243ddd1267d3a6632329ee753fb94` |
-
-Without 0060 its ledger record does not apply; the code does not depend on it.
+- **`src/components/teacher/GradeTransferCenter.jsx`:** both change it, in different places, and both apply in either order. 0060 adds one import after `useGradeTransferUnits` and changes the "Held back, excused or needing review" line of `ExportRow`. This patch adds one import after `districtScreenOn`, and changes the three constants above `ExportRow`, `syncClasses`, and the "In TEAMS" row of the review.
+- **`docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json`: the only clash.** Whichever lands second does not apply there. Keep every entry of both, sorted by `key`, one to a line, a comma after all but the last; then run the ledger once.
+- Nothing else: 0060's other files (`transferReasonWords.js`, its test, its note, `teacherSurfaceStudentIdentity.test.mjs`) are not touched here.
 
 ## What a district without the sync sees
 
@@ -25,10 +19,9 @@ Without 0060 its ledger record does not apply; the code does not depend on it.
 
 ## Shown
 
-- Switch off, all 784 built files are the stack's, byte for byte.
+- Switch off, all 784 built files are the base's, byte for byte.
 - `hideSwitchedOffGradeExport.test.mjs` draws the screen in four views: off and on are the same for the current district; no TEAMS anywhere in it, titles and labels too, for another. The review before a download is held by source only.
-- Ledger from the base in one step, the whole stack: exit 0.
-- Near tests: 400, none red.
+- Ledger and near tests: in `../README.md`.
 - **One expectation changed**, being what this patch changes: `tests/platform/gradeExportDistrict.test.mjs:95`, `const EXPORT_WORDS = gradeExportWords();` is now `let EXPORT_WORDS = gradeExportWords();`.
 
 ## Not changed, for the lead
