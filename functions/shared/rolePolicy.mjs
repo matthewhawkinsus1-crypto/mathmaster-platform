@@ -120,6 +120,8 @@ export const ADMIN_ONLY_OPERATIONS = /* @__PURE__ */ Object.freeze([
   'managePlatformHealthReporting',
   // The student data capture switches (captures C1 and C2; shared/studentAnswerHistory.mjs).
   'setStudentDataCaptureSwitch',
+  // Whether each student needs a set-up code of their own to first sign in.
+  'setStudentSetupCodesSwitch',
   // The district's family-messaging mode and the Teams notice switch: the
   // server always refused all but the administrator (requireRootAdmin after the
   // teacher and feature checks); they were missing from this list.

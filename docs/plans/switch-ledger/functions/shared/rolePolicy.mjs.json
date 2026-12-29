@@ -1,4 +1,5 @@
 [
+{"key":"123644c375a5c5a8","at":"+123,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 {"key":"299e473a807a634e","at":"+25","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
 {"key":"3589927f39710115","at":"+15,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
 {"key":"42202c5e5c35e8e3","at":"+121","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},

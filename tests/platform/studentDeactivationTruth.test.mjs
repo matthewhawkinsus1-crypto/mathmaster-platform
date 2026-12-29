@@ -201,7 +201,7 @@ for (const [label, status] of [['active', 'active'], ['with no status', null]]) 
 test('2e. linking an active row still works, and records the link', async () => {
   const db = seed({ directoryUids: [] });
   const auth = fakeAdminAuth();
-  const linked = await runServerCallable('linkGoogleAccount', { db, auth, request: { auth: { uid: GOOGLE_UID, token: { email: EMAIL, email_verified: true, firebase: { sign_in_provider: 'google.com' } } }, data: { studentId: STUDENT, classCode: JOIN_CODE } } });
+  const linked = await runServerCallable('linkGoogleAccount', { db, auth, request: { auth: { uid: GOOGLE_UID, token: { email: EMAIL, email_verified: true, firebase: { sign_in_provider: 'google.com' } } }, data: { studentId: STUDENT, classCode: JOIN_CODE, passcode: PIN } } });
   assert.equal(linked.studentId, STUDENT);
   assert.equal(db.data(authLib.DIRECTORY_COLLECTION, EMAIL).uid, GOOGLE_UID);
 });

@@ -92,6 +92,11 @@ class FakeDocRef {
   constructor(db, collection, id) {
     Object.assign(this, { db, collection, id });
   }
+
+  async get() {
+    this.db.reads.push({ collection: this.collection, id: this.id, fields: null, via: 'doc.get' });
+    return this.db.snapshot(this.collection, this.id, null);
+  }
 }
 
 class FakeQuery {
@@ -288,6 +293,8 @@ const ROSTER_ROW_KEYS = Object.freeze([
   // Account state too: the account this one was combined into
   // (combineStudentAccounts), so Sign-in Access can say so. Null for everyone else.
   'mergedInto',
+  // When the PIN and the Google link were set.
+  'pinSetAt', 'googleLinkedAt',
 ]);
 
 const history = (seed) => ({

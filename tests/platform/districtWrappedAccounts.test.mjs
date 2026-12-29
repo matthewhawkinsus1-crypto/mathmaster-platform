@@ -429,6 +429,10 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
     'resolveSignedInRole, the teacher': ['sign-in accounts', 'requests'],
     // The sign-in list, the class codes and the administrators' log ask by the caller's district as listClasses does
     // (Q40): the class here names none, so it is listed, and logged; and a caller whose label is unknown is refused.
+    // An unlink changes sign-in accounts and the administrators' log: a caller whose label is unknown
+    // is refused before any of it, as at a PIN reset.
+    'unlinkStudentAccount the student, teacher, unknown district': ['answer', 'database', 'touches'],
+    'unlinkStudentAccount the student, root administrator, unknown district': ['answer', 'database', 'touches'],
     'listSignInAccess access, teacher': ['log', 'requests'],
     'listSignInAccess access, teacher, this district': ['log', 'requests'],
     'listSignInAccess access, teacher, unknown district': ['answer', 'touches'],
@@ -624,8 +628,14 @@ test('accountsFunctions as shipped (R2 on), one district: every case above answe
       districts: [null],
     }, where);
   });
+  // An unlink asked for by a caller whose label is unknown: refused, nothing written, no sign-in account touched.
+  const unlinks = ['teacher', 'root administrator'].map((caller) => `unlinkStudentAccount the student, ${caller}, unknown district`);
+  unlinks.forEach((where) => {
+    const { shipped } = AS_SHIPPED_RUNS.get(where);
+    assert.deepEqual([shipped.outcome.failed?.code, shipped.outcome.failed?.message, shipped.touched.writes], ['permission-denied', NOT_IN_A_DISTRICT, 0], where);
+  });
   // Nothing else differs.
-  assert.equal(signIns.length + 2 + STUDENT_AT_A_STAFF_CALLABLE.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
+  assert.equal(signIns.length + 2 + STUDENT_AT_A_STAFF_CALLABLE.length + unlinks.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
 });
 
 test('the same cases with the district\'s own settings read (the second settings release): each the same, and nobody is newly refused', () => {

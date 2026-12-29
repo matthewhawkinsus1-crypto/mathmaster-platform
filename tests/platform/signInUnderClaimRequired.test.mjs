@@ -205,7 +205,9 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
   // a student's district is their class's (studentRecordFromClass).
   const shipped = january({ teacherDistrict: null, studentDistrict: null, classDistrict: HERE });
   await withSwitches(BEFORE_R5, () => shipped, () => firstSignIns(shipped, { [DISTRICT_FIELD]: HERE }, 2));
-  assert.deepEqual(districtsWritten(shipped).filter(([, district]) => district !== null), [
+  assert.deepEqual(districtsWritten(shipped).filter(([, district]) => district !== null).map(([place, district]) => [place.replace(/^(adminAuditLog)\/.*/, '$1'), district]), [
+    // The administrators' log says when a student's Google account was linked.
+    ['adminAuditLog', HERE],
     ['grades/555002', HERE], ['studentAliases/555002', HERE], [`studentDirectory/${NEW_STUDENT_EMAIL}`, HERE],
   ]);
   assert.equal(Object.hasOwn(shipped.docsOf('teacherDirectory').get(NEW_TEACHER), DISTRICT_FIELD), false);
