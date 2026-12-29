@@ -11,7 +11,7 @@
 
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { deleteApp, initializeApp } from 'firebase/app';
 import { deleteField, doc, getFirestore, terminate, writeBatch } from 'firebase/firestore';
 import {
@@ -48,6 +48,16 @@ for (const name of LESSONS) {
     assert.doesNotThrow(() => savedByFirestore({ questions: validateAssignmentQuestions(flattenV5Sections(model.assignmentV5)) }));
   });
 }
+
+test('every lesson file in the repository passes review, and Firestore accepts it', () => {
+  const files = readdirSync('teacher-import-jsons', { recursive: true }).filter((file) => file.endsWith('.json'));
+  assert.ok(files.length >= 55, `${files.length} files`);
+  for (const file of files) {
+    const model = review(readFileSync(`teacher-import-jsons/${file}`, 'utf8'));
+    assert.equal(model.isValid, true, `${file}: ${model.errors.join('\n')}`);
+    assert.doesNotThrow(() => savedByFirestore(canonicalV5PersistencePatch(model.assignmentV5)), undefined, file);
+  }
+});
 
 const LESSON = LESSONS[0];
 const withQuestionTwo = (change) => {
@@ -93,9 +103,22 @@ test('a question that cannot be saved is named as review names it', () => {
     { title: 'Warm-Up', questions: [{ prompt: 'One' }, { prompt: 'Two' }] },
     { role: 'practice', questions: [{ prompt: 'Three', ...bad }] },
   ] });
-  assert.throws(() => assertFirestoreSafeAssignmentPayload(lesson({ table: { rows: [[1, 2]] } })), /^Error: Question 3 \(practice\) cannot be saved\. .*sections\[1\]\.questions\[0\]\.table\.rows\[0\]/);
-  assert.throws(() => assertFirestoreSafeAssignmentPayload(lesson({ choices: ['a', undefined] })), /^Error: Question 3 \(practice\) cannot be saved\. A list in it has an empty place/);
-  assert.throws(() => assertFirestoreSafeAssignmentPayload({ notes: [[1]] }), /^Error: This assignment cannot be saved\./);
+  const refusal = (payload, options) => {
+    try { assertFirestoreSafeAssignmentPayload(payload, options); } catch (error) { return error; }
+    return assert.fail('it was not refused');
+  };
+  const said = 'Question 3 (practice) cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question, then create again.';
+  // The teacher reads the question's name and what to do; the console gets the place in it.
+  for (const [bad, place] of [[{ table: { rows: [[1, 2]] } }, 'question.table.rows[0]'], [{ choices: ['a', undefined] }, 'question.choices[1]']]) {
+    const error = refusal(lesson(bad));
+    assert.equal(error.message, said);
+    assert.ok(error.cause.message.endsWith(` at ${place}`), error.cause.message);
+  }
+  assert.equal(refusal(lesson({ choices: [[1]] }), { thenDo: 'save' }).message, said.replace('create again', 'save again'), 'Edit Setup saves, it does not create');
+  // Outside a question a key can be a student's ID: neither the teacher nor the console is given the place.
+  const outside = refusal({ grants: { 1500123: [[1]] } });
+  assert.equal(outside.message, 'This assignment cannot be saved: part of it is written in a way MathMaster cannot store.');
+  assert.equal(outside.cause, undefined);
   assert.doesNotThrow(() => assertFirestoreSafeAssignmentPayload(lesson({ empty: undefined })));
 });
 
@@ -108,6 +131,7 @@ test('Create and Edit Setup save without empty fields, and a failure stays in th
   assert.doesNotMatch(failure, /toastError/, 'not a notice that leaves by itself');
   const edit = region(source, 'const updateExistingAssignmentFromReview = async', 'const confirmAssignmentPreflight', 'edit setup');
   assert.match(edit, /const persistence = withoutEmptyFields\(canonicalV5PersistencePatch\(model\.assignmentV5\)\);/);
+  assert.match(edit, /assertFirestoreSafeAssignmentPayload\(\{ \.\.\.existing, \.\.\.patch \}, \{ thenDo: 'save' \}\);/);
   const confirm = region(source, 'const confirmAssignmentPreflight = async', 'const saveQuestionEditor', 'confirm');
   assert.match(confirm, /const saveProblem = \{ title: error\.saveTitle \|\|/);
 });
