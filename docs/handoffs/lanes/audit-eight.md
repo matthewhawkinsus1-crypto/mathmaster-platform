@@ -295,6 +295,15 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### A student ID box keeps what was typed, recut (`claude/lane-demo-school-administrator` at `30c816ec4`): TAKE, in place of the cut below
+
+`469040f67cf8`. On main `5196b9014a`: tree `f379005914f5` alone, `2eedaf098b67` with the first two; both match. Ledger 0, lint 0. Three files differ from `e833ece274fd`; I read and checked only that difference.
+
+- **The sentence stands directly under the ID box.** Typed by keyboard at 1366 and 820 wide (light) and 390 (dark): the row stays level with the boxes to within a few pixels, the cursor stays in the box, nothing scrolls sideways. On the phone there is a slightly larger gap above the button while the sentence shows.
+- **The fault that passed is now red:** with Grade Export's sentence taken away the test fails. So it does with the Create form's sentence away, or the letters dropped again.
+
+**Ran:** 610 platform tests, 0 fail; the administration answers journey, exit 0. **Not run:** the builds and first load again, the whole platform suite (the lane reports 25,069 tests, 0 fail, on its base), the emulator suites.
+
 ### A student ID box keeps what was typed (`claude/lane-demo-school-administrator` at `e334ab665`): TAKE
 
 `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` (`e833ece274fd`). On main `5196b9014a`: tree `667cf1f300a1` alone, `7dc95568f281` with the two patches in the next entry; both match. I ran everything on the second. Ledger 0, lint 0, every hunk read. No switch: it changes what an administrator or a teacher sees in three boxes.
