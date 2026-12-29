@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `9c9f13f819e7`:** a new teacher's first day (Q684, piece 2), fourth cut, `dcb967fc9e67…` then `VITE-SWITCH-LINE` `32743edb2f54…`, tree `dee4e7d03df1`, branch `claude/lane-new-teacher-first-day` at `ed4b9db7d` | **TAKE once the owner says yes.** The two files land together. On the newer base `c7d76ab2144f` one ledger file must be cut again |
 | **On main `37c44e455586`:** Chromebook-day lane, row 47, HELD-OWN-NUMBERS-KEEP-THE-ANSWER, words only `f4f4d0c823c2…`, tree `d765bdf01837` | **CONFIRMED: TAKE.** Replaces `b398cd51a4dc` |
 | **On main `e621c17f0d0d`:** chance failures, D9, work-view-matrix-waits-for-the-balanced-step `c536611db0bd…`, tree `5fc39a6a7bf8`; on the fourth set `a787495c6392`; tests only | **TAKE** |
 | **Straight after the eleven in that order** (tree `34256a3192b9`)**:** row 257, QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT-AND-THE-ELEVEN `b8a860cf82e9…`, tree `cf162b9750a1`, branch `claude/lane-secure-test-squeeze` | **CONFIRMED: TAKE**, once the owner says yes. Replaces `2717bcda917d`; line numbers in its records and nothing else. Ledger 0 from main `e621c17f0d0d` in one step |
@@ -357,6 +358,56 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 29 December, 20:35 UTC: NEW-TEACHER-FIRST-DAY, fourth cut (Q684, piece 2): TAKE once the owner says yes
+
+**Covers.** Branch `claude/lane-new-teacher-first-day` at `ed4b9db7df04`, base `9c9f13f819e7` (tree `3e6118ccb1e2`). Every tree below was rebuilt here from scratch and equals the lane's.
+
+| Patch, in order | sha256 | Tree after |
+| --- | --- | --- |
+| the walk's `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS` | `6d972fd0b1a9dd5da24e81f3fb6afc19d95fa2e68df1a7d2f9981e1adb48c1d3` | `952a367b6283` |
+| `NEW-TEACHER-FIRST-DAY-AFTER-ADMINISTRATION-BUTTON` | `dcb967fc9e672b72080934defb3a84f73b1ffb6d14d93c11161376ed9c4b93bb` | `bde184f3449e` |
+| `VITE-SWITCH-LINE` | `32743edb2f549accd7c84619675db7374cd7c9b5fa24f86951d8f2350707f9f0` | `dee4e7d03df15a924903262c14d70b6e0a210f9a` |
+| `WORKFLOW-NEW-TEACHER-FIRST-DAY`, the integrator's to place | `5bedd690ac4f18d186c872dfa44ec0532f016eea39551c1684cbf532b15c84b4` | `b93fb4e67a86` |
+
+Without the walk's patch: `NEW-TEACHER-FIRST-DAY` `ab7bd93692d8446d30e3b095fcb5bd4e2f0787f7806ce4362d8edb4ebc4baf5a`, tree `e91c5c69fa6f`; with the VITE file, `e66c24211fa7`. This word does not cover the walk's patch itself.
+
+**Conditions**
+
+1. The owner's yes to the words, the Library's empty screen and the starter lesson (FD1 to FD3, below).
+2. The patch and the VITE file land together. Without the VITE file teacher Home's first load grows by 859 bytes (and student Home's by 31, the lane's figure).
+3. The integrator's go-ahead for `vite.config.js`, `src/app/teacher/TeacherWorkspace.jsx` and `src/components/teacher/next/NewTeacherHome.jsx`. The three are named and unanswered.
+4. On the newer base `c7d76ab2144f` the patch must be cut again. The walk's patch is already in there, and one file refuses: the ledger record `docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json`. With that file left out everything else applies and 64 of 64 near tests pass. The new cut needs its own ledger run and a CONFIRMED.
+
+**Switch off**
+
+- First load, by content with names held still: 0 bytes on sign-in, student Home and teacher Home.
+- The whole build is not quite byte for byte the same. One file, `NewTeacherHome`, is 3 characters longer: `!1,`, an empty child that draws nothing. I accept it.
+- No file under `functions/` and no rule or index changes. No existing test is edited.
+
+**What I ran on the fourth cut**
+
+- Ledger from the base in one step: 0 on the four trees that hold the patch without the WORKFLOW file.
+- Whole platform suite on `dee4e7d03df1`: 25,067 pass, 0 fail, 2 skipped (they need the emulators; the patch adds no skip). `districtWrappedMathPath` was run alone, for memory: 6 of 6. `tests/tools`: 2,165 of 2,165.
+- Browser, sealed rig, made-up school, switch on, both teacher views, laptop at 1366x768 and phone: the lane's journeys, 54 checks, no finding, nothing reached a real host.
+
+**What I tried on earlier cuts**
+
+- A class with no bell times: Attendance opened that class's own room, and "Absent" was saved for the right class (second cut).
+- A teacher whose lessons are all from last year sees the usual Home, not the first-day step (second cut).
+- Lessons slow by 6 seconds, or refused: the loading or error page, no false step (first cut).
+- Eleven breaks of my own: ten red. The eleventh, Attendance names also shown while a class is in session, stays green and does no harm.
+- The starter lesson, read whole on the second cut and unchanged since: the exit ticket now asks only what the lesson teaches, and each question names its own standard first.
+
+**The lane's results, not repeated here:** CI's plain checks, 20 of 20; 13 of CI's browser jobs on `b93fb4e67a86`, all pass; the walk in a second made-up district, where the lesson was stored once with that district's label. CI's other browser jobs were not run.
+
+**Not run by anyone:** a student doing the lesson from start to end, a screen reader, dark mode, Safari, Firefox.
+
+**For the owner**
+
+- **FD1, Home.** May a teacher who has given no lesson see "Your next step: give your class its first lesson. Nothing is assigned yet, so there is nothing to watch or grade.", a button "Open the Library", and, in the usual view, "Attendance:" with the class names?
+- **FD2, Library.** May an empty Library say "Start with a ready lesson. Your Library is empty. This lesson is ready to use: look it over, change what you like, then give it to a class. Nothing is saved until you create it.", with "Look it over", and below it "Have a lesson of your own? Bring it in under Assignments." with "Open Assignments"? If it fails: "The lesson could not be opened. Try again."
+- **FD3, the lesson.** May the 12-question lesson "Two-Step Equations: Undo, Then Check" be the one offered? It is in full in the lane's `STARTER-LESSON.md`.
 
 ## 28 December, 22:50 UTC: HELD-OWN-NUMBERS-KEEP-THE-ANSWER, row 47, words only (Chromebook-day lane)
 
