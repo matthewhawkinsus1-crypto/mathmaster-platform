@@ -181,9 +181,11 @@ const run = async (page, context, viewport) => {
   expect('D1', refusal.includes(`${classmateId} is another MathMaster student's account ID`) && refusal.includes('Nothing was changed'), `a number another student answers to is refused (${refusal})`);
   expect('D1', same((await store(page))[`grades/${ACCOUNT}`], accountBefore), 'the refusal wrote nothing');
 
-  // Letters cannot even be typed; the box keeps digits only.
+  // What was typed stays; the form says why it cannot be saved, and does not offer to.
   await input.fill('22a2-22');
-  expect('D1', await input.inputValue() === '22222', 'the box keeps digits only');
+  expect('D1', await input.inputValue() === '22a2-22', 'the box keeps what was typed');
+  expect('D1', /1–20 digits, with no letters, spaces or punctuation/.test(await form.getByRole('alert').innerText()), 'the form says what a district ID is');
+  expect('D1', await form.getByRole('button', { name: 'Save district ID' }).isDisabled(), 'a district ID with letters cannot be saved');
 
   await input.fill(DISTRICT);
   const preview = await text(form).catch(() => '');

@@ -13,6 +13,7 @@ import {
   DISTRICT_ID_STATUS,
   describeStudentDistrictId,
   districtIdSavedMessage,
+  studentIdDraftProblem,
 } from './platform/teacher/studentDistrictIdModel.js';
 import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
 import { checkNewStudentAccount } from './platform/admin/newStudentAccountInput.js';
@@ -208,6 +209,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   // list" uses this same one (it follows whoever the server's gate admits).
   const canCreateStudents = adminMode && isRootAdmin;
   const newStudentCheck = checkNewStudentAccount(newStudent);
+  const newStudentIdProblem = studentIdDraftProblem(newStudent.studentId);
   const activeClasses = useMemo(
     () => access.classes
       .filter((entry) => entry.status !== 'archived')
@@ -345,12 +347,15 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
             },
             (result) => `${formatStudentLabel(result, { includeId: true })} was created and is ready for sign-in setup.`,
           );
-        }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
-          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" pattern="[0-9]{1,20}" maxLength={20} value={newStudent.studentId} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value.replace(/\D/g, '').slice(0, 20) }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+        }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: newStudentIdProblem ? 'start' : 'end' }}>
+          <div>
+            <label style={{ display: 'block', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" value={newStudent.studentId} aria-invalid={newStudentIdProblem ? 'true' : undefined} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+            {newStudentIdProblem && <p role="alert" style={{ margin: '5px 0 0', color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45, fontWeight: 700 }}>{newStudentIdProblem}</p>}
+          </div>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Marlowe" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Exampleton" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
-          <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
+          <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, marginTop: newStudentIdProblem ? 'calc(31 * var(--mm-px))' : undefined, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
         </form>
         {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>Create an active class under Classes &amp; rosters before adding a student.</p>}
         {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}

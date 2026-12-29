@@ -12,7 +12,6 @@
 
 import {
   DISTRICT_ID_SOURCE,
-  DISTRICT_STUDENT_ID_MAX_LENGTH,
   districtStudentIdSource,
   effectiveDistrictStudentId,
   storedDistrictStudentId,
@@ -77,8 +76,16 @@ export const describeStudentDistrictId = (student = {}) => {
   return describe(DISTRICT_ID_STATUS.DIFFERS, DISTRICT_ID_COPY.differsNote, 'info');
 };
 
-/** What the district ID box keeps of what was typed: digits, at most 20. */
-export const sanitizeDistrictIdDraft = (value) => String(value ?? '').replace(/\D/g, '').slice(0, DISTRICT_STUDENT_ID_MAX_LENGTH);
+/**
+ * What a box for a student ID says while what is in it cannot be one; '' when
+ * it can, or is empty. The box keeps exactly what was typed: it once dropped
+ * every character but the digits without a word, so "S-1042" was saved as 1042.
+ */
+export const studentIdDraftProblem = (value) => {
+  if (!String(value ?? '').trim()) return '';
+  const checked = validateDistrictStudentIdInput(value);
+  return checked.ok ? '' : checked.error;
+};
 
 /** The same validation the server runs, for the form: { ok, value } | { ok, error }. */
 export const validateDistrictIdDraft = (value) => validateDistrictStudentIdInput(value);
