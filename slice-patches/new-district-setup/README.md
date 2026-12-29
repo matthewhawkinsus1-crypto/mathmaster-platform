@@ -1,6 +1,6 @@
 # Setting up a new district on screen: the two patches
 
-Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tree `3e6118ccb1e2`). Website and tests only. **Both switches are off. HELD: every word a person reads is the owner's to approve.** Audit one, 29 December: patch 1 TAKE, switched off; patch 2 NOT YET, two mends, made in this cut and not yet read again.
+Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tree `3e6118ccb1e2`). Website and tests only. **Both switches are off. HELD: every word a person reads is the owner's to approve.** **The form to land is the second one, below:** audit one, 29 December, TAKE, switched off. It read the first form too: patch 1 TAKE, patch 2 read right with no tests run.
 
 | # | Patch | Switch | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ By the lanes lead's ruling of 29 December, `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` lan
 | 3 | `DISTRICT-ADMIN-SCREENS-2.patch` | `024a29f2ff4386269ca05cb0c8a7d78691181cc5cee393e7dcf56cfdbfbe73ad` | `c570b98cf924084185764a7e81be254b210593b0` |
 | 4 | `DISTRICT-SETUP-SCREENS-2.patch` | `292d255af56caaa077196f1320ccbde3190396ee743432f8d88f9c810c06d8f9` | `c2584f456f2265436f47c2c89b4ab0c2f14272ad` |
 
-3 and 4 are in `after-the-walk-patches/`.
+3 and 4 are in `after-the-walk-patches/`. **They go in one pull request, AFTER 1 and 2 are on `main`.** All four in one pull request fail the switch ledger: in `TeacherWorkspace.jsx`, 3 rewrites a line that 2 recorded (one hunk with no box, two records gone).
 
 **Whoever joins them needs this line.** Patch 2 gives the classic Home's "Open Administration" to the root administrator only. In `TeacherWorkspace.jsx` it must read `(globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)`, or a district administrator loses the button. Patch 3 has it. Taking the line out was tried: `newTeacherViewFirstHour` and `districtAdminScreens` go red, and `districtSetupJourneys` goes red at all three sizes (tried on the cut before the mends).
 

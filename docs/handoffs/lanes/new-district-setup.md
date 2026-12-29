@@ -25,7 +25,8 @@ X1 to X4 in section 7 of the design: `functions/`, one rules block, one index, o
 ## Verdicts
 
 - **Audit one, 29 December, on `7cb10a73e`:** patch 1 (`9d58940b0fe1`) TAKE, switched off. Patch 2 (`b5d0bd5fa85d`) NOT YET, two mends: nothing called empty after a failed load; no "No class" for this administrator. The design NOT YET, corrections.
-- **Answered the same day:** patch 2 cut again (`7f1a3a746bc7`; second form `292d255af56c`), and the design corrected, with the owner's Q686. Not yet read again.
+- **Answered the same day:** patch 2 cut again (`7f1a3a746bc7`; second form `292d255af56c`), and the design corrected, with the owner's Q686. Then cut once more (`292d255af56c`), below.
+- **Audit one, 29 December, on `f01ed4a6ed02`:** the second form (`024a29f2ff43`, `292d255af56c`, end tree `c2584f456f22`) **TAKE, switched off**, both in one pull request, after the two walk patches are on `main`. Run by it there: ledger 0; 830 built files, 0 differ; 1,745 near tests; 17 plain checks; both browser checks. The first form: patch 1 stands, patch 2 read right, no tests run. The design **TAKE**, for the owner to read; its one point on X3 is made.
 
 ## Polish notes
 
