@@ -63,4 +63,4 @@ These ship off and stay off. Each needs its own go-ahead later:
 - sealing teachers' Google tokens;
 - the pilot report.
 
-No plan places them yet, except `readDistrictSettings`: [the shared settings page](2026-12-26-shared-settings-by-district.md) gives its place, with `OWN_SETTINGS` (the screens' half), in ten steps. Before either reads a district's own copy, readiness line 4 must be READY.
+No plan places them yet, except `readDistrictSettings`: [the shared settings page](2026-12-26-shared-settings-by-district.md) gives its place, with `OWN_SETTINGS` (the screens' half), in ten steps, two of them releases. Both come before a second district's record. Before either reads a district's own copy, readiness line 4 must be READY.
