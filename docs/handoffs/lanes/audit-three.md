@@ -2,6 +2,34 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 29 December 2026, 19:00 UTC: hiding the tools a district has switched off (Q684, piece 3), fourth cut: TAKE once the owner says yes
+
+**Covers:** `claude/lane-hide-switched-off-tools` at `9e48ea421`, folder `slice-patches/hide-switched-off-tools/`, on base `9c9f13f819e7` (tree `3e6118ccb1e2`). Both trees are the lane's.
+
+| File | sha256 | My tree |
+|---|---|---|
+| `1-HIDE-SWITCHED-OFF-TOOLS` | `8077195fe606a1ca69b2fae3c687d607d9032396762e59c1c98ecbfa37e17a95` | `519026985ea1` |
+| `2-VITE-SWITCH-LINE`, on it, the two together | `a9da8b0441a9c13137b81d9db96eae5e17b32a86d67ccc78b81c5b0376baf9b1` | `ec8cabcfb650` |
+
+Ledger 0 in one step from the base. No server file and no rules touched; no callable, trigger, server write or list of a whole role added. Off as shipped.
+
+**The four faults of the entry below are cured.** The two tests pass again and neither was edited. `disciplineTrackerScreen.test.mjs` holds the exact condition. The two missed places are in, and four more sentences the lane found in the same review. Every place in `src/` that asks is now held word for word on both sides, in a list of 133 entries read by a parser.
+
+**What I ran on this cut**
+
+- **Switch off:** my own build is the base's in all 829 files, by content with names held still. The first load is therefore the same.
+- **Switch on, today's district:** 62 screens at 1366 by 768, both teacher views, a lesson's review and a student. Every word, title and label is the same as with it off, digits aside.
+- **Switch on, a made-up other district:** none of the four tools is named but in Grade Export; the two tools' addresses open Home; no page error.
+- **Tests:** 7,284 of 7,284 near tests in 690 files, none skipped. Eighteen breaks of mine: seventeen go red, the nine that passed before among them. The one that does not: a button's name past the first 220 characters of a long drawn block ("Request Google Classroom sync"). The lane says so itself. Not a condition; keeping a short digest of the whole block would close it.
+
+**Two things stand before this switch is ever turned on,** as in the entry below: it takes every district but the current one as having none of these tools, and does not read the district's own setting; and Grade Export still offers TEAMS there.
+
+**For the owner,** another district only: "Where a district does not have Google Classroom, TEAMS, the Discipline Tracker or the AI lesson build, may MathMaster leave them out and shorten the sentences that name them? For example, a student would read '3 missing — not counted in this grade' in place of '3 missing — your Classroom grade may be lower'. Your district's screens stay as they are."
+
+**The lane's, before READY:** the whole unit suite, CI's browser jobs, and two people of different districts signing in one after the other on one page.
+
+**Not run by me:** those three, the emulator suites, the administrator's screens, a phone. Seen on no screen by me: the places only a held Recovery, a technical hold, a retest release or a repair opens; the test holds their words.
+
 ## 29 December 2026, 18:34 UTC: hiding the tools a district has switched off (Q684, piece 3), second cut: NOT YET
 
 **Covers:** `claude/lane-hide-switched-off-tools` at `cf7e1bc00`, folder `slice-patches/hide-switched-off-tools/`, on base `9c9f13f819e7` (tree `3e6118ccb1e2`). Every tree is the lane's.
