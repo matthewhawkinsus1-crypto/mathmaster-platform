@@ -295,6 +295,29 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### A colleague's lesson is shown as assigned: TAKE WITH ONE CHANGE. A calendar for each district, switched off: TAKE, but only after the "after release" set (`claude/lane-demo-school-administrator` at `2a34de263`)
+
+`A-COLLEAGUES-LESSON-IS-ASSIGNED` (`d79f19a7629a`; `da3e5c8add91` is the same code for after the new district walk) and `PACING-CALENDAR-BY-DISTRICT` (`dcb1f84f3825`). Trees on the lane's base `9c9f13f819e7`: `8179bfcb6150` with the first, `80ec81d16ebe` with both, `1a5a675e64cc` with all six. On `5196b9014a`: `379c72d2c8df` the first alone, `9e2a64deca9d` the second alone. All match. Main has moved to `9c66336b55`: they apply unchanged, `e5abe1d3d45c`, `1c5c025b6bc0` for both, `cbef84ea9d9b` for all six. Ledger 0 on main, lint 0, every hunk read. Both also wait for the lane's full platform run, which was still going.
+
+**The colleague's lesson: the one change.** `questionSaveRefusal` answers "Only a teacher of one of this lesson's classes can change it" to anyone who teaches none of the lesson's classes. For two kinds of person that is false:
+
+- **An administrator.** The rules let them change any lesson, so their refusal was for another reason, and a live repair also writes students' records. That is the case the lane wanted kept in its own words.
+- **Any teacher saving a Library lesson.** It has no class, and the rules let any teacher change it.
+
+I ran the function for both and got that sentence. The original error should stay for an administrator and for a lesson with no class. The same words already stand on main for Edit Setup and Dates & Classes, through `lessonSaveRefusal`; I ask for no change there.
+
+The rest is right. By keyboard at 1366 light and 390 dark, a colleague's lesson reads "Open" and names the class, for a teacher with classes and for one with none. The colleague class journey, C1 to C12, exit 0.
+
+**The calendar for each district**
+
+- **It cannot go on main as it stands.** Its own test file does not load there: it needs `setOnlyKnownDistrict`, which came with the "after release" set. On the lane's base it is green. The product code runs on main.
+- **`withCalendarSet` is safe.** The call it wraps waits for nothing, so two students' plans cannot mix, and it is put back after a failure. I trapped every look-up during a planned week: the only one outside it is the deliberate question whether to plan at all, which is meant to read the shipped list.
+- **Switched off, a student's and the sign-in page's files are the same.** One built file differs, the teacher's Curriculum Pacing, which carries the new sentence unused because it is exported. Not exporting it should bring the file back; optional.
+- **Switched on, in my copy:** a district with no calendar reads the owner's sentence, sees no "Module" and no "calendar is active"; the first district reads as today. My Path Journey on the emulator: 54 of 54.
+- **One test to add before it is switched on.** Of thirteen planted faults over both patches, one passed: leave `calendarSet` out of the call to `planWeeklySessions` in `loadServerPlannedSessions`, and the server would time another district's week by the first district's dates, with no test red.
+
+**Ran:** all six on `5196b9014a`: 6,641 platform tests in 620 files, 2 red, the test file above and one that is red in this container without these patches; both on the lane's base: 1,298 tests in 121 files, 0 fail; both together add 20 bytes to a student's Home and 27 to a teacher's, inside the budget. **Not run:** the whole platform suite, the other emulator suites, a second district signed in for real.
+
 ### Review says it plainly (`claude/lane-demo-school-administrator` at `c63f83cdf`): TAKE
 
 The lane reported its full platform run on all four patches on 29 December (its tree `b00ae3c3b36a`): 25,073 tests, 0 fail, 2 skipped. I did not run it again. The patch is unchanged.
