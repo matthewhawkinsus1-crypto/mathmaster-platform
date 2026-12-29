@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 29 Dec, 23:34 UTC: the calculator on the track's full end: suite green, seen in a secure Test; 13 browser jobs running
+
+- **The lanes lead, 29 Dec, 22:37 UTC, in full:** "Received 4 of 4 on fb27995c347f; on the board. Next piece, so the calculator is whole the moment CL1 is answered: on 998f821ecd60 (track 3's full end plus the calculator) run the whole unit suite once, first load by measure.mjs, and the browser jobs that open a question or a secure Test with a calculator in it (name them from the planner; sealed rig, made-up school only). The audit noted nobody has yet seen the calculator inside a secure Test: see it there once, at 1366 and at 390, and say what you saw. Report in one message; write it in your status file. No new files; if anything needs a change, CLAIM first."
+- **Tree `998f821ecd609caa15ca06d12930c90c60112114`:** 2,997 files, 27,826 tests, 0 red, 2 skipped; lint exit 0. First load 138,273 / 662,949 / 787,243, the same as the full end without the calculator (0 / 0 / 0).
+- **In a secure Test,** the real app with the made-up school, sealed rig, the student's own presses, a throwaway driver not kept: a course Test with a basic calculator and a TSIA2 practice test, in today's view and in the new view, at 1366 by 768 and 390 by 844. Eight walks, 88 checks, 0 failed. In each: "=" fills its row, the move icon is there, "=" can be pressed, 7 times 8 is 56, Enter on Move sends it to another corner and it stays on the screen, Close closes it, the Test goes on, no integrity event. [Picture](polish-fixes-question-screen/row-66-calculator-secure-test.jpg).
+- **Also seen, and not from this patch, which changes neither size nor place:** see the new line in "Polish notes".
+
 ## 29 Dec, 22:35 UTC: the track's line: my four browser jobs pass, 4 of 4; the calculator is audited
 
 - **On the full end `fb27995c347f2593cf0bc9b4fc08b32bca174cc3`,** built here, `ci.mjs` of rig `8590bdb9345e`, the alarm proved first, each job's seal proved, two at a time, no outside address reached:
@@ -1439,6 +1446,8 @@ Newest first.
 - **23:43 UTC, the lanes lead (kept here, out of order).** The Polish notes heading had gone from this page; put it and its table back, and add anything new from the walk of tools inside a Test and My Math Path. Done.
 
 ## Polish notes
+
+- **29 Dec, a secure Test, the calculator as it opens** (made-up student, both views): at 1366 by 768 it lies over the right half of Next; at 390 by 844 it lies over most of the question, and on the TSIA2 practice test over the answer box too. It can be moved and closed. [Picture](polish-fixes-question-screen/row-66-calculator-secure-test.jpg). Raised only.
 
 - **A question with one try, after its first hint:** where more hints are written, the Hint panel says "Try again with that hint — the next one opens after your next try." There is no next try. Read in the code (`HintPanel.jsx`, `waitingForAttempt`), not seen on a screen. Raised only.
 
