@@ -731,10 +731,10 @@ index 000000000..6b98c299e
 +};
 diff --git a/tests/browser/teacherWorkflow/districtSetupJourneys.mjs b/tests/browser/teacherWorkflow/districtSetupJourneys.mjs
 new file mode 100644
-index 000000000..36abddbc7
+index 000000000..24eee1d55
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/districtSetupJourneys.mjs
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,161 @@
 +// A NEW DISTRICT, SET UP ON SCREEN BY ITS OWN ADMINISTRATOR (docs/plans/2026-12-29-new-district-setup.md).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/districtSetup.vite.config.mjs --port 5294 &
@@ -854,13 +854,16 @@ index 000000000..36abddbc7
 +  check(!(await page.locator('select option').allTextContents()).includes('No class'), `${name}: a student cannot be taken out of every class here`);
 +
 +  // The lists cannot be read: neither tab says this district, which has people, is empty.
++  // (Every read fails until Refresh: the harness draws a screen twice, and one failure would leave the other's answer.)
 +  for (const [tabName, word] of [['Classes', 'classes'], ['Accounts', 'accounts']]) {
-+    await page.evaluate(() => { window.__mmHarness.failCallables = { listSignInAccess: 1 }; });
++    await page.evaluate(() => { window.__mmHarness.failCallables = { listSignInAccess: 99 }; });
 +    await tab(tabName);
 +    await says(`${word} that cannot be read say so`, 'Loading your district failed. Try again in a moment.');
 +    const said = await text(page);
 +    check(!/Set up your district|no (?:students|teachers|classes) yet|\b0 students|Add a teacher|Create a class under/.test(said), `${name}: and nothing is called empty (${word})`);
 +    await shot(`8-could-not-load-${word}`);
++    check(!/student on the roster|Algebra I, 2nd Period/.test(said), `${name}: the lists really were not read (${word})`);
++    await page.evaluate(() => { window.__mmHarness.failCallables = {}; });
 +    await page.getByRole('button', { name: 'Refresh', exact: true }).first().click();
 +    await says(`Refresh brings the ${word} back`, tabName === 'Classes' ? 'Algebra I, 2nd Period' : '1 student on the roster');
 +  }

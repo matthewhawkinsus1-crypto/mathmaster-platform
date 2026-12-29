@@ -5,7 +5,7 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 | # | Patch | Switch | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
 | 1 | `DISTRICT-ADMIN-SCREENS.patch` | `DISTRICT_ADMIN_SCREENS` | `9d58940b0fe1717e2f6fe403ece82b537ef7896df959f2dfbc943e0c02ed171f` | `8928132ad85465c1e602a417cb81abdb2832a867` |
-| 2 | `DISTRICT-SETUP-SCREENS.patch`, on 1 | `DISTRICT_SETUP_SCREENS` | `dc42bbc441251ba2e16eb2aa656734b1e8cc9a7f02032b25d761724a26d00a55` | `4c15b95e34afff7bb510aadfab8f790206b3a87b` |
+| 2 | `DISTRICT-SETUP-SCREENS.patch`, on 1 | `DISTRICT_SETUP_SCREENS` | `7f1a3a746bc7702caab70c499a8361f3914e60e1621729ba1bc3dd58f48d6f6f` | `90c75d9954a25efdcf2542fa060fcbed3125ac93` |
 
 **Both go in ONE pull request:** patch 2's ledger records replace some of patch 1's, so the ledger is right only over the two together. `git apply --index`, in this order. Both also apply on `main` `5196b9014aee`; nothing was run there.
 
@@ -30,7 +30,7 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 | `districtAdminScreens.mjs` (from S), off and on; laptop, phone | exit 0 |
 | 12 of CI's drivers that open the changed screens | each exit 0, on the cut before the mends |
 | Lint, `functions-manifest --compare`, and nine of CI's plain checks | each exit 0 |
-| Deliberate breaks | 13 on an earlier cut and 10 on this one's mends: each turned a new test red |
+| Deliberate breaks | 13 on an earlier cut and 10 on this one's mends: each turned a new test red. Without mend A the browser walk goes red too, at all three sizes |
 | Whole unit suite | see the lane's status file |
 
 Browsers ran in the shared sealed rig, "proved", in CI's fonts.
@@ -56,17 +56,17 @@ By the lanes lead's ruling of 29 December, `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` lan
 | 1 | `STUDENT-ID-KEEPS-WHAT-WAS-TYPED.patch` | `469040f67cf862e1eddc4621b0366e5014ad69a42c3b8e96f4f6b35c031dbd62` | `31290373edf807a35fe7d761cbf19e8e3bdeb934` |
 | 2 | `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS.patch` | `6d972fd0b1a9dd5da24e81f3fb6afc19d95fa2e68df1a7d2f9981e1adb48c1d3` | `436be588657bdeebc91a9356744d5f75758d0800` |
 | 3 | `DISTRICT-ADMIN-SCREENS-2.patch` | `024a29f2ff4386269ca05cb0c8a7d78691181cc5cee393e7dcf56cfdbfbe73ad` | `c570b98cf924084185764a7e81be254b210593b0` |
-| 4 | `DISTRICT-SETUP-SCREENS-2.patch` | `8333fc93d0d642e0c523a1795a967db0e7fe93de4ec61336679dbf86821f615d` | `b6f91016d221b87594d8f6836bbe053dd83b0fc9` |
+| 4 | `DISTRICT-SETUP-SCREENS-2.patch` | `292d255af56caaa077196f1320ccbde3190396ee743432f8d88f9c810c06d8f9` | `c2584f456f2265436f47c2c89b4ab0c2f14272ad` |
 
 3 and 4 are in `after-the-walk-patches/`.
 
 **Whoever joins them needs this line.** Patch 2 gives the classic Home's "Open Administration" to the root administrator only. In `TeacherWorkspace.jsx` it must read `(globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)`, or a district administrator loses the button. Patch 3 has it. Taking the line out was tried: `newTeacherViewFirstHour` and `districtAdminScreens` go red, and `districtSetupJourneys` goes red at all three sizes (tried on the cut before the mends).
 
-**Run on this form's end tree:** off, 830 built files, 0 differ from the two walk patches alone; ledger from those two, exit 0, 80 hunks, all (b); lint 0; `districtSetupJourneys` (96 checks), `districtAdminScreens` (44), each exit 0. On the cut before the mends: 83 near tests, `districtIdJourneys`, `homeBeforeFirstClass`, `accountsTabNamed` and `adminAnswerInSight`, right. `districtIdJourneys` failed once while the unit suite ran beside it, on a page still opening; alone it passed, on this form and on the two walk patches alone. Whole unit suite: run on this form, the one that would land; see the status file.
+**Run on this form's end tree:** off, 830 built files, 0 differ from the two walk patches alone; ledger from those two, exit 0, 80 hunks, all (b); lint 0; `districtSetupJourneys` (102 checks), `districtAdminScreens` (44), each exit 0. On the cut before the mends: 83 near tests, `districtIdJourneys`, `homeBeforeFirstClass`, `accountsTabNamed` and `adminAnswerInSight`, right. `districtIdJourneys` failed once while the unit suite ran beside it, on a page still opening; alone it passed, on this form and on the two walk patches alone. Whole unit suite: run on this form, the one that would land; see the status file.
 
 ## WORKFLOW: `WORKFLOW-district-setup.patch`, for the integrator to place
 
-Apart from the rest, because it changes `.github/workflows/student-teacher-journeys.yml` and `scripts/lib/ciAreas.mjs`. It adds the two browser checks as two steps at the end of the job `district-id` (five steps, limit 20 minutes; about a minute each here), and the first check's file to that workflow's area. sha256 `d958ee393c126fb605a4fddba4f556fd58a0221a4543c2edd26d944f231b73ea`. It applies on either form: tree `bd137d68e2644bc86fc64a0d3482e711d084c9e6` on the first, `c887e9661898dfbaa7db18603db28aa7422dbcc1` on the second. The 547 tests of the files that read the workflows pass with it (on the first form).
+Apart from the rest, because it changes `.github/workflows/student-teacher-journeys.yml` and `scripts/lib/ciAreas.mjs`. It adds the two browser checks as two steps at the end of the job `district-id` (five steps, limit 20 minutes; about a minute each here), and the first check's file to that workflow's area. sha256 `d958ee393c126fb605a4fddba4f556fd58a0221a4543c2edd26d944f231b73ea`. It applies on either form: tree `e9d27f904c454969c3e9e6834d6b4137a672d4f2` on the first, `6a3291b048881f17cba7e7b24ca9813f13aee945` on the second. The 547 tests of the files that read the workflows pass with it (on the first form).
 
 ## Pictures
 

@@ -9,7 +9,7 @@
 | A. Design: `docs/plans/2026-12-29-new-district-setup.md` | Pushed, for audit one |
 | B1. `DISTRICT-ADMIN-SCREENS`, off | Cut. `slice-patches/new-district-setup/README.md` |
 | B2. `DISTRICT-SETUP-SCREENS`, off, on B1 | Cut, the same page |
-| Whole unit suite, on the second form's end tree `b6f91016d221` | Running. It is not run on the first form |
+| Whole unit suite, on the second form's end tree `c2584f456f22` | Running. It is not run on the first form |
 | Second form, after the integrator's two walk patches | Cut, the same page. This is the one that would land |
 | `WORKFLOW-district-setup.patch` | Cut, for the integrator to place |
 | Audit | Below |
@@ -25,7 +25,7 @@ X1 to X4 in section 7 of the design: `functions/`, one rules block, one index, o
 ## Verdicts
 
 - **Audit one, 29 December, on `7cb10a73e`:** patch 1 (`9d58940b0fe1`) TAKE, switched off. Patch 2 (`b5d0bd5fa85d`) NOT YET, two mends: nothing called empty after a failed load; no "No class" for this administrator. The design NOT YET, corrections.
-- **Answered the same day:** patch 2 cut again (`dc42bbc44125`; second form `8333fc93d0d6`), and the design corrected, with the owner's Q686. Not yet read again.
+- **Answered the same day:** patch 2 cut again (`7f1a3a746bc7`; second form `292d255af56c`), and the design corrected, with the owner's Q686. Not yet read again.
 
 ## Polish notes
 
