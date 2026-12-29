@@ -122,6 +122,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:21 UTC, 29 December 2026: the company sign-in design, corrected and back with audit one (no verdict yet)
+
+- `docs/plans/2026-12-29-company-sign-in.md` on `claude/lane-company-sign-in-design` at `596f0de9b455`, sha256 `77040d95cf0a50f8183f9aee215a0f0c821e2718440b2367eaf1d580c9ec54b7`. Every point of the audit is in. It replaces `1e5b9967394c`, which is not to be shown to the owner. Audit one's word on this one is still owed.
+- **Named for the integrator, changed since 18:06 UTC (section 10 of the design):** one new row, R3 (`firestore.rules`: a demo sign-in past its end is not signed in), new and not in the audit's emulator run; C2, C3, C5, C6, C8 and C9 grew.
+- **One limit to weigh with X1:** reading the staff record afresh stops a removed administrator at the SERVER at once; the database rules still go by the sign-in's label until it runs out, up to an hour, as is already so for teachers. The design claims only the server half.
+- **Replacement of an administrator:** at launch, at the owner's terminal with X3, and only when the one leaving is already switched off and is told. X3 must therefore be able to switch off a district's last administrator on written request; piece 1's lane has been told to say so in its design. The company account can never appoint a second administrator.
+- **Ten yes/no questions for the owner** now (section 13; 1 to 9 as before, 10 new: at launch, replacing a sole administrator who has left is done at his terminal, not on screen). They go to him with the design, by the integrator.
+
 ## 18:19 UTC, 29 December 2026: the company sign-in design, audit one: NOT YET (the base is sound); it is NOT to go to the owner as pushed
 
 - Audit one on `docs/plans/2026-12-29-company-sign-in.md` at `bb7b57537db6` (sha256 `1e5b9967394c`): **NOT YET**, corrections first. The integrator should wait for the next sha256 before bringing it to the owner.
