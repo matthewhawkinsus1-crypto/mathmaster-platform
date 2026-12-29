@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `c7d76ab2144f`, track 3's line (Q691):** row 39, the eleven, files 0060 to 0082 of `slice-patches/track-sleek-look/`, tree `ca951fc7cd5f`, branch `claude/lane-polish-fixes-assignments-library` at `bb9a4e875` | **CONFIRMED: my word on `c8f34c47dd21` stands.** No added or removed line differs |
 | **On `c7d76ab2144f`, track 2's line (Q691), second cuts:** 03 `afc90ec31027…`, 04 `4f020f7ca818…`, 08 `5fa1d371d0e9…`, 09 `09-OPENED-THEN-LEFT` `b2b48c0db59b…`; line's end `e5b67bb346d0` | **TAKE, each, once the owner says yes** and the lane's whole suite and browser jobs are green. My changes are in. Replace `709dcf5966a1`, `18360009c880`, `eec0817af7bd`, `485f12447719` |
 | **On `c7d76ab2144f`, track 2's line (Q691):** `01-NEW-TEACHER-FIRST-DAY` `b7df0209a70b…` and `02-VITE-SWITCH-LINE` `32743edb2f54…`, tree `b2730caa2174` | **CONFIRMED: TAKE once the owner says yes.** Replaces `dcb967fc9e67` |
 | **On `9c9f13f819e7`:** a new teacher's first day (Q684, piece 2), fourth cut, `dcb967fc9e67…` then `VITE-SWITCH-LINE` `32743edb2f54…`, tree `dee4e7d03df1`, branch `claude/lane-new-teacher-first-day` at `ed4b9db7d` | **TAKE once the owner says yes.** The two files land together. On the newer base `c7d76ab2144f` one ledger file must be cut again |
@@ -360,6 +361,18 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 29 December, 22:06 UTC: row 39 (the question screen's eleven) on track 3's line: CONFIRMED
+
+**Covers.** Branch `claude/lane-polish-fixes-assignments-library` at `bb9a4e87509b`, `slice-patches/track-sleek-look/`, files 0060 to 0082, on base `c7d76ab2144f` with track 2's 01 to 07 (`963fba04c65b`) and row 59's 0001 to 0059 (`20c4d83509cd`). Rebuilt here from scratch, each tree the lane's: after 0082 `ca951fc7cd5f3df9a65c534251131174f9188844`; the website end `6b3a99816a7a`; the full end `fb27995c347f`. Ledger from the base in one step: 0 after 0082 and at the full end.
+
+**Against the cut I took** (`c8f34c47dd21`, tree `34256a3192b9`): the whole change of the 23 files, before and after, was laid beside the whole change of that cut. The same 59 files, and in every one the same added and removed lines, records included.
+
+**Where the new base touches it.** Of the source files row 39 changes, the base moved two since: `MathInput.jsx` (sets and absolute value bars as typed; a wrong answer's box says so) and `StepByStepAlgebraCore.jsx` (a step kept as the student leaves). I read both beside row 39's lines: they do not meet, and row 39's move of the cursor is dropped when the board closes. Tracks 2 and row 59 change none of row 39's source files.
+
+**Tests:** 331 near files on `ca951fc7cd5f`, 3,195 tests, 0 fail, 0 skipped.
+
+**Not run here:** a browser on this tree, first load, and rows 59, 30 and 60, which other audits read. The four browser jobs named for row 39 on the line's page are its lane's, and owed. No switch: each piece shows as soon as it lands, on the owner's yeses the line's table names.
 
 ## 29 December, 20:52 UTC: track 2's line, second cuts of 03, 04, 08 and 09: TAKE, each, once the owner says yes
 
