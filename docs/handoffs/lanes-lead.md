@@ -124,6 +124,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:38 UTC, 29 December 2026: piece 1's 23 browser jobs on the old base ended (19 pass, 4 red, none placed on its patches yet); its re-cut on the new base
+
+- **Piece 1, form on the old base (`c2584f456f22`), 23 browser jobs:** 19 pass (keyboard-and-names, accessibility-new-teacher-view, teacher-a11y-sweep 1 to 3, teacher-large-text 1 to 3, app-urls, district-id, polish-screens, polish-screens-2, question-editor, teacher, teacher-case-review, teacher-drafts, teacher-new-view, teams-family-emails, browser-readability). 4 red, no alarm in any: forced-colours desktop and phone (the known local self-test row only; the certification command passes in both; CI decides); `real-rules-browser`, twice at the same line, the student ID box's old pattern (the integrator's base, entry of 20:27 UTC); and `private-controls`, 871 checks pass and 1 fails at phone size, seen once, cause not known: detail with the owner. The lane does not call it chance until it has run again; it is running `real-rules-browser` and `private-controls` on `c7d76ab2144f` alone now.
+- **Piece 1 re-cut on `c7d76ab2144f`, NOT READY:** two files (the screens, and `vite.config.js` apart), end tree `7c67c007133d`; ledger 0; switched off, 830 built files, 0 differ; first load before and after 138,273 / 663,040 / 789,205. **With both its switches ON: +14 / +22 / +183,** to be asked with the switches. Its WORKFLOW patch was cut again. Owed: the two reruns on the bare base, the whole unit suite, its two browser checks, audit one, and one more cut on the end of tracks 2 and 3 when its turn comes.
+
 ## 21:34 UTC, 29 December 2026: track 3's line with rows 59, 39 and 30 on it; its parts renamed (this replaces the numbers of 20:36 UTC)
 
 `slice-patches/track-sleek-look/` on `claude/lane-polish-fixes-assignments-library` at `127098338a`, sitting on track 2's line; no patch file changed, only names and order:
