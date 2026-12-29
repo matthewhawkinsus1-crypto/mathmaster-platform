@@ -124,6 +124,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:00 UTC, 29 December 2026: hourly sweep
+
+- Read: main is still `9c66336b559e`; the integrator's branch is still `aa09a4515050` (nothing new for me); `claude/lane-after-release-set` is still at `8fc1afd0bc33`. Lanes keep cutting on `c7d76ab2144f`. My questions of 20:30 UTC are still open.
+- All 43 lanes polled one by one. None failed. None is stopped on a permission prompt.
+- Working now: track 1a (re-cutting two patches), 1b, 1c (whole suite on its re-cut), track 4, track 3's finisher (suite and browser jobs), rows 39 and 30 (browser jobs), teacher data (52 suites), piece 3 (seven jobs), piece 1 (re-running four checks), audit two.
+- Waiting only on the owner, all already on this board: track 2's finisher (FD3, FD5, FD6, FD7 and the 95 bytes), and the older lanes with their listed questions. Nothing new to ask.
+- The printed-worksheet audit asked whether it may write its verdicts into its status file on its own branch. Ruled: yes, that is the standing rule of 20 December.
+
 ## 21:58 UTC, 29 December 2026: track 3, row 60's browser runs green on the full end
 
 - Row 60's lane ran its three browser jobs on track 3's full end `fb27995c347f` in the shared sealed rig (ended "proved", no alarm): the ride at 844 by 390, 3 of 3; polish-screens, 28 of 28; polish-screens-2, 31 of 31. No red.
