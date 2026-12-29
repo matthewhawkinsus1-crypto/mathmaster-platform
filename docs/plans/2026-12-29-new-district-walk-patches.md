@@ -91,4 +91,4 @@ No patch changes code that a student or the sign-in page loads: those few bytes 
 - C in a browser: Edit district ID on the fakes; Create student account and Grade Export with the real server functions and database rules. "S-1042" was kept and refused in all three; a number with spaces around it was saved without them.
 - Audit eight: TAKE on A and B. All three also apply unchanged to the newer `main`, `5196b9014aee` (tree `7dc95568f281`; C alone `667cf1f300a1`).
 - The full platform run on all three found one failure, on the first cut of C: `studentAccountGradebookWiring` held the line that dropped the letters. It now checks that an ID that is not digits is never sent. Only that test file differs in the second cut.
-- The full platform run on the second cut (tree `2b65225e700d`): running.
+- The full platform run on the second cut (tree `2b65225e700d`): 25069 tests, 25067 pass, 0 fail, 2 skipped.
