@@ -17,7 +17,20 @@ Then plain `git am slice-patches/track-sleek-look/0*.patch`, and last the two `W
 
 On the bare base, row 59's earlier cut (`9c36f89b1439`, which will not land) had 15,317 tests pass and 0 red when its platform suite was stopped, unfinished.
 
+**First load, gzip bytes, `measure.mjs`, sign-in / student Home / teacher Home** (track 2's 04 adds the 49 bytes under this line):
+
+| Tree | Bytes | Against the tree under this line |
+| --- | --- | --- |
+| base `c7d76ab2144f` | 138,273 / 663,040 / 789,205 | |
+| track 2 after 07, under this line | 138,273 / 663,040 / 789,254 | |
+| 0059, website only | 138,273 / 663,029 / 787,323 | 0 / 11 smaller / 1,931 smaller |
+| `8405d596fa76`, after 0103 and WORKFLOW | 138,273 / 663,029 / 787,323 | 0 / 11 smaller / 1,931 smaller |
+
+Lint on `8405d596fa76`: 0.
+
 ## Row 59
+
+- **Audit one, 29 December, 21:13 UTC: TAKE AS A WHOLE**, on the owner's yeses in the table (at `4ee2e8f4f2`; the patch files are the same since).
 
 - **None of the 82 is dropped:** neither the base nor track 2 holds any of them.
 - **One line of code met track 2:** 0026, the sentence about recalculating live grades in `AssignmentQuestionEditorBase.jsx`. Track 2 keeps two versions of it, for a district with Google Classroom and one without; both now say Grade Export. Track 2's table of its own places (`hideSwitchedOffPlaces.json`) is printed again: those two lines and no other.

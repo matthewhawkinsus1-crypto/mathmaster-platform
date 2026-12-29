@@ -13,6 +13,8 @@ Newest first.
 
 - **21:15 UTC, row 39 is on the line** as 0081 to 0103, its files unchanged. End `e54ed1843f92`; with the two WORKFLOW patches, now last of all, `8405d596fa76`. Ledger 0. Row 30's lane is called next.
 
+**Audit one, 29 December 2026, 21:13 UTC, in full:** "AUDIT ONE: row 59, slice-patches/track-sleek-look/ at 4ee2e8f4f2, 82 files: TAKE AS A WHOLE, on the owner's yeses the README names. All hashes and the six end trees rebuilt (1430d38a3b0a on track 2 after 07, 20283d015529 with 08 and 09), ledger 0 on both. 0026 and the seven ledger files are right; nothing else changed. Run on these 82 over track 2's end of 20:46 (ed53cf905b14): 9,760 of 9,760 near tests, 17 of 17 plain checks. First load after 0082: 138,273 / 663,029 / 787,360, against 138,273 / 663,040 / 789,291 under it. The whole suite, emulator suites and browser jobs stay yours; send their counts to the lead."
+
 **The lead's messages, 29 December 2026, in full:**
 
 - **21:09 UTC:** "Row 39 on the line noted (end e54ed1843f92; with WORKFLOW last, 8405d596fa76). To stop the suites queueing behind each other: STOP the bare-base run now (that tree will never land). Do not run the whole suite after each row. Run it TWICE in all: once on the line's website-only end after rows 30 and 60 are on, and once on the full end with the server pieces and WORKFLOW; near tests and ledger per row as the lanes already do. The emulator suites (under the district's rules) and the browser jobs run on that final full end too. If a red appears, find its row by the near tests. Say the trees they ran on."
