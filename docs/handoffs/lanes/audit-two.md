@@ -359,7 +359,7 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
 
-## 29 December, 20:35 UTC: NEW-TEACHER-FIRST-DAY, fourth cut (Q684, piece 2): TAKE once the owner says yes
+## 29 December, 20:25 UTC: NEW-TEACHER-FIRST-DAY, fourth cut (Q684, piece 2): TAKE once the owner says yes
 
 **Covers.** Branch `claude/lane-new-teacher-first-day` at `ed4b9db7df04`, base `9c9f13f819e7` (tree `3e6118ccb1e2`). Every tree below was rebuilt here from scratch and equals the lane's.
 
