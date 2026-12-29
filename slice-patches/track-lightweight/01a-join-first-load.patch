@@ -1,0 +1,394 @@
+diff --git a/scripts/first-load-baseline.json b/scripts/first-load-baseline.json
+index 39376e65f..af5947c63 100644
+--- a/scripts/first-load-baseline.json
++++ b/scripts/first-load-baseline.json
+@@ -4,16 +4,16 @@
+   "allowanceBytes": 8192,
+   "paths": {
+     "signIn": {
+-      "bytes": 134803,
+-      "files": 19
++      "bytes": 132198,
++      "files": 8
+     },
+     "studentHome": {
+-      "bytes": 698455,
+-      "files": 190
++      "bytes": 604760,
++      "files": 20
+     },
+     "teacherHome": {
+-      "bytes": 812815,
+-      "files": 230
++      "bytes": 733776,
++      "files": 66
+     }
+   }
+ }
+diff --git a/scripts/lib/firstLoadChunks.mjs b/scripts/lib/firstLoadChunks.mjs
+new file mode 100644
+index 000000000..e7f86855c
+--- /dev/null
++++ b/scripts/lib/firstLoadChunks.mjs
+@@ -0,0 +1,171 @@
++/*
++ * THE FIRST LOAD IS JOINED, NOT SCATTERED.
++ *
++ * The bundler gives every set of modules that the same screens share a file of
++ * its own. That is right for a screen opened later: it brings only what is
++ * missing. For the first load it only costs: a student's Home came as 191
++ * files, all of them always fetched together, each compressed without sight of
++ * the others and each carrying the lines that tie it to the rest. Joined, the
++ * same code is about 58 KB gzip smaller.
++ *
++ * A module is joined ONLY where joining cannot make anyone download more. Each
++ * group is what one arrival always loads in full:
++ *
++ *   start        everything the sign-in screen loads;
++ *   home         everything src/App.jsx loads: nobody signed in is without it;
++ *   teacher      what the teacher kit and the workspace load (App asks for both
++ *                as a teacher signs in, always together);
++ *   teacherHome  what a teacher's Home, its sidebar and its class bar load.
++ *
++ * and a module leaves a teacher group when any way through the app reaches it
++ * without that group's own files (My Math Path, for one, uses the weekly plan
++ * the teacher kit uses): in the group, a student opening that screen would
++ * download the teacher's file with it. It keeps the file the bundler gives it.
++ *
++ * EACH GROUP IS UP TO FOUR FILES, so that a release does not send a returning
++ * student all of it again. A file whose words change gets a new name, and so
++ * does every file that names it:
++ *
++ *   …Library   packages, and what they import: new when a package is;
++ *   …Steady    modules that hold neither the build's stamp nor an import()
++ *              (which writes the names of other files into the code), nor
++ *              import one that does: new when their own code is;
++ *   …Shared    the steady modules of functions/shared, which import nothing of
++ *              the browser's: a release that edits only screens leaves it be;
++ *   the rest   new in every release, as it was before.
++ *
++ * STYLESHEETS ARE NEVER JOINED, nor is a module that brings one with it. Rules
++ * of equal weight win by coming later, so the order the sheets link in is part
++ * of how a page looks: joined, uiKit.css and rewards.css moved behind rules
++ * they used to come before.
++ *
++ * tests/platform/firstLoadChunks.test.mjs drives planFirstLoadChunks with a
++ * miniature graph, and the plugin with a small build.
++ */
++import path from 'node:path';
++
++/** The modules each arrival starts from, from the repository root. */
++export const FIRST_LOAD_ROOTS = Object.freeze({
++  start: Object.freeze(['index.html', 'src/main.jsx']),
++  home: Object.freeze(['src/App.jsx']),
++  teacher: Object.freeze(['src/app/teacher/teacherKit.js', 'src/app/teacher/TeacherWorkspace.jsx']),
++  teacherHome: Object.freeze(['src/TeacherHome.jsx', 'src/TeacherSidebar.jsx', 'src/components/teacher/ClassContextBar.jsx']),
++});
++
++/**
++ * Modules Home's code names in an import and uses nothing of (or a constant the
++ * bundler writes in place), so Home never fetched them. Which code of a module
++ * is used is not in the graph a plan is made from, so they are named here: in
++ * the group they were 6 KB gzip of every first load. Naming one is always safe:
++ * should Home come to use it, it is a file of its own again.
++ */
++export const NAMED_BUT_NOT_USED = Object.freeze([
++  'functions/shared/pathQuestionGeneration.mjs',
++  'functions/shared/legacyFieldGrading.mjs',
++  'functions/shared/graphReadingAccessibility.mjs',
++  'src/platform/mobile/mobileInteractionFoundation.js',
++]);
++
++/**
++ * Whether a module's code holds the commit and time of its build
++ * (vite.config.js, fillBuildIdentity), which are new in every release: by name,
++ * or because it takes the whole of `import.meta.env`, which Vite writes out
++ * with both in it.
++ */
++export const carriesStamp = (code) => /import\.meta\.env(?!\??\.\w)|VITE_MATHMASTER_(?:GIT_SHA|BUILT_AT)/.test(code || '');
++
++const isStylesheet = (id) => /\.css(?:$|\?)/.test(id);
++
++/**
++ * module id → the group it is joined into. `graph` is every module of the
++ * build: id → { imports: static import ids, dynamicImports: import() ids,
++ * stamped: carriesStamp of its code }.
++ * `roots` as FIRST_LOAD_ROOTS and `leftOut` as NAMED_BUT_NOT_USED, in the
++ * graph's own ids; one the build does not hold is passed over. The roots are in
++ * no group, so each keeps a chunk under its own name (what
++ * scripts/lib/firstLoadBudget.mjs measures by).
++ */
++export const planFirstLoadChunks = (graph, roots, leftOut = []) => {
++  const walk = (starts, next, without = []) => {
++    const seen = new Set();
++    const stack = [...starts];
++    while (stack.length) {
++      const id = stack.pop();
++      if (seen.has(id) || !graph.has(id) || without.includes(id)) continue;
++      seen.add(id);
++      stack.push(...next(graph.get(id)));
++    }
++    return seen;
++  };
++  const loads = (starts) => walk(starts, (entry) => entry.imports);
++  const reachedWithout = (without) => walk(roots.start, (entry) => [...entry.imports, ...entry.dynamicImports], without);
++
++  const start = loads(roots.start);
++  const home = loads(roots.home);
++  const teacher = loads(roots.teacher);
++  const teacherHome = loads(roots.teacherHome);
++  const withoutTeacher = reachedWithout(roots.teacher);
++  const withoutTeacherHome = reachedWithout(roots.teacherHome);
++  const groupOf = (id) => {
++    if (start.has(id)) return 'start';
++    if (home.has(id)) return 'home';
++    if (teacher.has(id)) return withoutTeacher.has(id) ? null : 'teacher';
++    if (teacherHome.has(id)) return withoutTeacherHome.has(id) ? null : 'teacherHome';
++    return null;
++  };
++
++  // What a library imports is the library's too: firestore's re2js is a stub of ours (vite.config.js).
++  const library = loads([...graph.keys()].filter((id) => id.includes('/node_modules/')));
++  const changesByItself = (id) => graph.get(id).stamped || graph.get(id).dynamicImports.length > 0;
++  const layerOf = (id) => {
++    if (library.has(id)) return 'Library';
++    const loaded = [...loads([id])];
++    if (loaded.some(changesByItself)) return '';
++    return loaded.every((one) => one.includes('/functions/shared/')) ? 'Shared' : 'Steady';
++  };
++
++  const alone = new Set([...Object.values(roots).flat(), ...leftOut]);
++  const plan = new Map();
++  for (const id of graph.keys()) {
++    const group = alone.has(id) ? null : groupOf(id);
++    if (group && ![...loads([id])].some(isStylesheet)) plan.set(id, `${group}${layerOf(id)}`);
++  }
++  return plan;
++};
++
++/** For vite.config.js: a plugin that reads the finished module graph, and the codeSplitting that follows it. */
++export const joinFirstLoad = () => {
++  let root = process.cwd();
++  let plan = new Map();
++  return {
++    plugin: {
++      name: 'mathmaster:join-first-load',
++      apply: 'build',
++      configResolved(config) { root = config.root; },
++      buildStart() { plan = new Map(); },
++      buildEnd(error) {
++        if (error) return;
++        const graph = new Map([...this.getModuleIds()].map((id) => {
++          const info = this.getModuleInfo(id);
++          return [id, {
++            imports: [...(info?.importedIds || [])],
++            dynamicImports: [...(info?.dynamicallyImportedIds || [])],
++            stamped: carriesStamp(info?.code),
++          }];
++        }));
++        const idsOf = (files) => files.map((file) => path.join(root, file).split(path.sep).join('/'));
++        plan = planFirstLoadChunks(
++          graph,
++          Object.fromEntries(Object.entries(FIRST_LOAD_ROOTS).map(([name, files]) => [name, idsOf(files)])),
++          idsOf(NAMED_BUT_NOT_USED),
++        );
++      },
++    },
++    codeSplitting: {
++      // A group holds the modules named for it and no others: by default the
++      // bundler would add everything they import, whatever arrival it is for.
++      includeDependenciesRecursively: false,
++      groups: [{ name: (id) => plan.get(id) || null }],
++    },
++  };
++};
+diff --git a/tests/platform/firstLoadChunks.test.mjs b/tests/platform/firstLoadChunks.test.mjs
+new file mode 100644
+index 000000000..31dc8e233
+--- /dev/null
++++ b/tests/platform/firstLoadChunks.test.mjs
+@@ -0,0 +1,184 @@
++/*
++ * THE FIRST LOAD IS JOINED (scripts/lib/firstLoadChunks.mjs), and joining makes
++ * nobody download more.
++ *
++ * A student's Home came as 191 files that are always fetched together; joined,
++ * they are about 58 KB gzip smaller. What must stay true: a student never gets
++ * the teacher's file with a screen of their own, the stylesheets keep the order
++ * they link in, and vite.config.js really asks for the join. That the saved
++ * bytes stay saved is scripts/check-first-load-budget.mjs's to say, against
++ * scripts/first-load-baseline.json: the last test holds those marks down.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { build } from 'vite';
++import { FIRST_LOAD_ROOTS, NAMED_BUT_NOT_USED, carriesStamp, joinFirstLoad, planFirstLoadChunks } from '../../scripts/lib/firstLoadChunks.mjs';
++import { TEACHER_HOME_KEYS } from '../../scripts/lib/firstLoadBudget.mjs';
++import { firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
++
++const ROOTS = { start: ['main'], home: ['App'], teacher: ['kit', 'Workspace'], teacherHome: ['TeacherHome'] };
++const graphOf = (entries) => new Map(Object.entries(entries)
++  .map(([id, [imports = [], dynamicImports = [], stamped = false]]) => [id, { imports, dynamicImports, stamped }]));
++const GRAPH = graphOf({
++  main: [['react', 'Dialog', 'words'], ['App']],
++  react: [],
++  Dialog: [['react', 'dialog.css', 'focus']],
++  focus: [],
++  'dialog.css': [],
++  words: [],
++  App: [['react', 'firestore', 'outbox', 'Badge', 'unused', 'loader', 'App.css']],
++  firestore: [],
++  outbox: [['firestore']],
++  Badge: [['badge.css?inline']],
++  'badge.css?inline': [],
++  'App.css': [],
++  unused: [],
++  loader: [[], ['kit', 'Workspace', 'MathPath']],
++  // A student's own screen, which plans with the module the teacher kit uses.
++  MathPath: [['weeklyPlan', 'pathOnly']],
++  pathOnly: [],
++  kit: [['weeklyPlan', 'dialogs']],
++  weeklyPlan: [],
++  dialogs: [],
++  Workspace: [['panels', 'live'], ['TeacherHome', 'NewView']],
++  panels: [[], ['Hub']],
++  // Opened from the teacher's workspace only: whoever is there has the teacher's file.
++  Hub: [['dialogs']],
++  live: [],
++  TeacherHome: [['tiles', 'queue']],
++  tiles: [],
++  queue: [],
++  // The new teacher view draws without TeacherHome and shares one part of it.
++  NewView: [['queue']],
++});
++
++test('each arrival\'s always-loaded modules are joined, and only those', () => {
++  const plan = planFirstLoadChunks(GRAPH, ROOTS, ['unused']);
++  assert.deepEqual(Object.fromEntries([...plan].sort()), {
++    dialogs: 'teacherSteady', firestore: 'homeSteady', focus: 'startSteady', live: 'teacherSteady', loader: 'home',
++    outbox: 'homeSteady', panels: 'teacher', react: 'startSteady', tiles: 'teacherHomeSteady', words: 'startSteady',
++  });
++});
++
++test('what a release always changes is kept apart from what it need not', () => {
++  const plan = planFirstLoadChunks(graphOf({
++    main: [['/node_modules/react', 'buildInfo', 'readsBuild', 'words', 'shell'], ['App']],
++    '/node_modules/react': [],
++    buildInfo: [[], [], true],
++    readsBuild: [['buildInfo']],
++    words: [['/node_modules/react']],
++    // An import() writes the names of other files into the code that holds it.
++    shell: [[], ['App']],
++    App: [['/node_modules/firestore', '/functions/shared/rule', '/functions/shared/reads', 'model', 'usesShell']],
++    '/node_modules/firestore': [['stubOfOurs']],
++    stubOfOurs: [],
++    '/functions/shared/rule': [['/functions/shared/fact']],
++    '/functions/shared/fact': [],
++    '/functions/shared/reads': [['model']],
++    model: [['/functions/shared/fact']],
++    usesShell: [['shell']],
++  }), ROOTS);
++  assert.deepEqual(Object.fromEntries(plan), {
++    '/node_modules/react': 'startLibrary', buildInfo: 'start', readsBuild: 'start', words: 'startSteady', shell: 'start',
++    '/node_modules/firestore': 'homeLibrary', stubOfOurs: 'homeLibrary',
++    '/functions/shared/rule': 'homeShared', '/functions/shared/fact': 'homeShared', '/functions/shared/reads': 'homeSteady',
++    model: 'homeSteady', usesShell: 'home',
++  });
++});
++
++test('the stamp is found by name and in a whole import.meta.env, not in one setting of it', () => {
++  assert.equal(carriesStamp(readFileSync(path.join(repo, 'src/platform/runtime/buildInfo.js'), 'utf8')), true);
++  assert.equal(carriesStamp('const env = import.meta.env;\nreturn env.DEV;'), true);
++  assert.equal(carriesStamp('if (import.meta.env?.DEV) warn(); if (import.meta.env.PROD) go();'), false);
++  assert.equal(carriesStamp(null), false);
++});
++
++test('a module a student\'s screen also uses is not joined into the teacher\'s file', () => {
++  const plan = planFirstLoadChunks(GRAPH, ROOTS);
++  assert.equal(plan.get('weeklyPlan'), undefined, 'My Math Path would bring the teacher\'s file with it');
++  assert.equal(plan.get('pathOnly'), undefined, 'a screen opened later is not part of an arrival');
++  assert.equal(plan.get('queue'), undefined, 'the new teacher view would bring the whole of TeacherHome with it');
++});
++
++test('no stylesheet is joined, nor a module that brings one', () => {
++  const plan = planFirstLoadChunks(GRAPH, ROOTS);
++  for (const id of ['dialog.css', 'Dialog', 'badge.css?inline', 'Badge', 'App.css']) assert.equal(plan.get(id), undefined, id);
++});
++
++test('a build without these screens joins nothing it does not hold', () => {
++  assert.equal(planFirstLoadChunks(graphOf({ other: [['react']], react: [] }), ROOTS).size, 0);
++});
++
++test('every module named here is in the repository, and the roots are the ones the budget measures', () => {
++  for (const file of [...Object.values(FIRST_LOAD_ROOTS).flat(), ...NAMED_BUT_NOT_USED]) {
++    assert.ok(existsSync(path.join(repo, file)), `${file} is gone: name the module that took its place`);
++  }
++  assert.deepEqual([...FIRST_LOAD_ROOTS.teacher, ...FIRST_LOAD_ROOTS.teacherHome].sort(), [...TEACHER_HOME_KEYS].sort());
++  // Named because Home's imports reach them: one they no longer reach needs no naming.
++  const graph = firstLoadGraph();
++  for (const file of NAMED_BUT_NOT_USED) assert.ok(graph.has(path.join(repo, file)), `${file} is not reached by Home any more: take it off NAMED_BUT_NOT_USED`);
++});
++
++test('a real build joins what it is told to and keeps the stylesheets in order', async () => {
++  const root = mkdtempSync(path.join(os.tmpdir(), 'mathmaster-join-'));
++  try {
++    const files = {
++      'index.html': '<!doctype html><div id="root"></div><script type="module" src="/src/main.jsx"></script>',
++      'src/main.jsx': "import './index.css';\nimport { a } from './a.js';\nimport { b } from './b.js';\nconsole.log(a, b);\nimport('./App.jsx');\nimport('./later.js');",
++      'src/index.css': '.x { color: red }',
++      'src/a.js': 'export const a = globalThis.a1 ?? "a";',
++      'src/b.js': 'export const b = globalThis.b1 ?? "b";',
++      'src/App.jsx': "import './App.css';\nimport { a } from './a.js';\nimport { c } from './c.js';\nimport { d } from './d.js';\nimport { styled } from './styled.js';\nconsole.log(a, c, d, styled);\nimport('./later.js');\nimport('./later2.js');",
++      'src/App.css': '.x { color: blue }',
++      'src/c.js': 'export const c = globalThis.c1 ?? "c";',
++      'src/d.js': 'export const d = globalThis.d1 ?? "d";',
++      'src/styled.js': "import './styled.css';\nexport const styled = globalThis.s1 ?? 's';",
++      'src/styled.css': '.x { color: green }',
++      // Each shares another part of Home, so the bundler alone gives every part a file of its own.
++      'src/later.js': "import { c } from './c.js';\nimport { styled } from './styled.js';\nconsole.log(c, styled);",
++      'src/later2.js': "import { d } from './d.js';\nimport { b } from './b.js';\nconsole.log(d, b);",
++    };
++    mkdirSync(path.join(root, 'src'));
++    for (const [name, text] of Object.entries(files)) writeFileSync(path.join(root, name), text);
++    const built = async (join) => {
++      const { output } = await build({
++        root, configFile: false, logLevel: 'silent', plugins: join ? [join.plugin] : [],
++        build: { write: false, rolldownOptions: { output: join ? { codeSplitting: join.codeSplitting } : {} } },
++      });
++      const chunks = output.filter((item) => item.type === 'chunk');
++      const holding = (file) => chunks.find((chunk) => chunk.moduleIds.some((id) => id.endsWith(`/src/${file}`)));
++      return { chunks, holding, css: output.filter((item) => item.fileName.endsWith('.css')).map((item) => String(item.source)).sort() };
++    };
++    const apart = await built(null);
++    const joined = await built(joinFirstLoad());
++    assert.notEqual(apart.holding('c.js'), apart.holding('d.js'), 'the bundler alone keeps them apart, so the next line proves the join');
++    assert.equal(joined.holding('c.js'), joined.holding('d.js'));
++    assert.equal(joined.holding('c.js').name, 'homeSteady');
++    assert.equal(joined.holding('b.js').name, 'startSteady');
++    assert.ok(!joined.holding('styled.js').name.startsWith('home'));
++    assert.deepEqual(joined.css, apart.css, 'every stylesheet is the file it was');
++  } finally {
++    rmSync(root, { recursive: true, force: true });
++  }
++});
++
++test('vite.config.js asks for the join', async () => {
++  const { default: config } = await import('../../vite.config.js');
++  const { plugins, build: options } = config();
++  assert.ok(plugins.flat().some((plugin) => plugin?.name === 'mathmaster:join-first-load'), 'the plan is never made');
++  const { codeSplitting } = options.rolldownOptions.output;
++  assert.equal(codeSplitting.groups.length, 1);
++  assert.equal(codeSplitting.includeDependenciesRecursively, false, 'a group would take in what its modules import, whatever arrival it is for');
++});
++
++test('the budget\'s marks stay where the join put them', () => {
++  const { paths, allowanceBytes } = JSON.parse(readFileSync(path.join(repo, 'scripts/first-load-baseline.json'), 'utf8'));
++  // Scattered again, each Home is far more than the allowance over its mark.
++  for (const [name, most] of Object.entries({ signIn: 132_500, studentHome: 605_500, teacherHome: 734_500 })) {
++    assert.ok(paths[name].bytes <= most, `${name}'s mark went up to ${paths[name].bytes}: lower it again, or say here why it may not be`);
++  }
++  assert.equal(allowanceBytes, 8192);
++});

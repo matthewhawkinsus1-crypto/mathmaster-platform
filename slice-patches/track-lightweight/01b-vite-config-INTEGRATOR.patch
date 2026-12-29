@@ -1,0 +1,33 @@
+diff --git a/vite.config.js b/vite.config.js
+index c93cec336..8a8e9a237 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
+ import { defineConfig } from 'vite'
+ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
++import { joinFirstLoad } from './scripts/lib/firstLoadChunks.mjs'
+ import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+@@ -52,8 +53,11 @@ export default defineConfig(() => {
+   // runs (scripts/lib/modulePreload.mjs): the rest were bytes on every
+   // student's first load that told the browser nothing.
+   const preload = preloadOnlyWhatIsMissing()
++  // What sign-in, Home and a teacher's Home always load in full comes as a few
++  // joined files, not two hundred (scripts/lib/firstLoadChunks.mjs).
++  const firstLoad = joinFirstLoad()
+   return {
+-    plugins: [printedOnItsOwn(), react(), preload.plugin],
++    plugins: [printedOnItsOwn(), react(), preload.plugin, firstLoad.plugin],
+     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
+     // folds (src/platform/district/browserCarriesDistrict.js). On as shipped
+     // since R3; off, every one of the 22 writes builds to exactly the code
+@@ -106,6 +110,7 @@ export default defineConfig(() => {
+       // dot-directories, so it is never deployed.
+       manifest: true,
+       modulePreload: { resolveDependencies: preload.resolveDependencies },
++      rolldownOptions: { output: { codeSplitting: firstLoad.codeSplitting } },
+     },
+     resolve: {
+       // The shared graders under functions/shared import mathjs, and so does
