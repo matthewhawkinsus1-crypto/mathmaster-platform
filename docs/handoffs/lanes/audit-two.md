@@ -4,6 +4,11 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `c7d76ab2144f`, track 2's line (Q691):** `09-OPENED-NO-ANSWER` `485f12447719…`, tree `2c2edc94cf27` | **TAKE WITH CHANGES**, then the owner's yes: the words can be untrue; one test |
+| **The same line:** `08-LATE-ANSWERS-CHECKED-AFTER-CLASS` `eec0817af7bd…`, tree `d58571cf661b` | **TAKE WITH CHANGES** (one test), then the owner's yes |
+| **The same line:** `04-NOBODY-LATE-BETWEEN-CLASSES` `18360009c880…`, tree `78f0e0246c86` | **TAKE WITH CHANGES** (one line and its test), then the owner's yes |
+| **The same line:** `03-FD4-LOOK-AROUND-WITH-NO-CLASS` `709dcf5966a1…`, tree `95728b5e5a36` | **TAKE WITH CHANGES** (one test), then the owner's yes |
+| **The same line:** `01-NEW-TEACHER-FIRST-DAY` `b7df0209a70b…` and `02-VITE-SWITCH-LINE` `32743edb2f54…`, tree `b2730caa2174` | **CONFIRMED: TAKE once the owner says yes.** Replaces `dcb967fc9e67` |
 | **On `9c9f13f819e7`:** a new teacher's first day (Q684, piece 2), fourth cut, `dcb967fc9e67…` then `VITE-SWITCH-LINE` `32743edb2f54…`, tree `dee4e7d03df1`, branch `claude/lane-new-teacher-first-day` at `ed4b9db7d` | **TAKE once the owner says yes.** The two files land together. On the newer base `c7d76ab2144f` one ledger file must be cut again |
 | **On main `37c44e455586`:** Chromebook-day lane, row 47, HELD-OWN-NUMBERS-KEEP-THE-ANSWER, words only `f4f4d0c823c2…`, tree `d765bdf01837` | **CONFIRMED: TAKE.** Replaces `b398cd51a4dc` |
 | **On main `e621c17f0d0d`:** chance failures, D9, work-view-matrix-waits-for-the-balanced-step `c536611db0bd…`, tree `5fc39a6a7bf8`; on the fourth set `a787495c6392`; tests only | **TAKE** |
@@ -358,6 +363,69 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 29 December, 21:00 UTC: track 2's line on `c7d76ab2144f`: 01 and 02 CONFIRMED; 03, 04, 08, 09 TAKE WITH CHANGES
+
+**Covers.** Branch `claude/lane-new-teacher-first-day` at `ac5062e73`, `slice-patches/track-first-day/`, base `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`). Each tree was rebuilt here from scratch and equals the lane's. 05, 06 and 07 are piece 3's: applied to reach the end, not read; audit three has them.
+
+| # | sha256 | Tree after | Teacher Home, gzip bytes against the base |
+| --- | --- | --- | --- |
+| 01 | `b7df0209a70b154897cbddf4cebdc38c7bf03201e58487b95a6c68a04c83c5cf` | `214bf30d50c3` | with 02 |
+| 02 | `32743edb2f549accd7c84619675db7374cd7c9b5fa24f86951d8f2350707f9f0` | `b2730caa2174` | −2 |
+| 03 | `709dcf5966a12023e6ef173e0e924856350a5b6248c7ae4fb9d1d9fbeeb7b9a3` | `95728b5e5a36` | −2 |
+| 04 | `18360009c880fbea72b388c4fd7c0964cb8e29105120949ce5599bd282aa738f` | `78f0e0246c86` | +53 |
+| 08 | `eec0817af7bdef14f6880c694ee10e3ff26be88ee75aa5dac68657c06c41af6b` | `d58571cf661b` | +51 |
+| 09 | `485f12447719a7069ff4c6b3763e9bb912ca7d4b57a4dd5deebfdc8e44e57696` | `2c2edc94cf27` | +145 |
+
+First load by the integrator's `measure.mjs`, my own builds: base 138,273 / 663,040 / 789,205; sign-in and student Home do not move at any step. Ledger from the base in one step: 0 after 01, 02, 03, 04 and 09.
+
+### 01 and 02: CONFIRMED, TAKE once the owner says yes
+
+Against the cut I took, one file differs: the ledger record for `TeacherWorkspace.jsx`, and in it only the lines around the change. With the switch off one built file differs, `NewTeacherHome`, by the same 3 characters. 4,406 near tests in 395 files pass, 0 fail. The conditions of the first verdict stand: the owner's yes on FD1 to FD3, 01 and 02 together, the integrator's go-ahead for the three files.
+
+### 03, a sentence and two links for a person with no class (switch off): TAKE WITH CHANGES
+
+The code is right. **One change, a test:** with `isRootAdmin` and `onOpenAdministration` taken off `FirstDayStep` in `NewTeacherHome.jsx`, every test stays green, and an administrator with no class would lose "Open Administration" in the new view. In `teacherFirstDay.test.mjs`, "the new view's Home", draw the no-class Home with both and assert the step gets them. Tried: green, and red with the props dropped.
+
+The edited expectation (the new view's own no-class card gives way to the step) is right: with the switch off, and for a teacher who taught before, the old card is still held. Four other breaks of mine are red. In the browser, 62 checks, no finding: both views, laptop and phone, both buttons open what they say.
+
+**Owner (FD4):** may a person with no class also read "You do not need a class to look around: try a made-up class in Demo Experience, or see the lessons in the Library.", with "Open Demo Experience" and "Open the Library"?
+
+### 04, nobody is late with no class in session (NO switch): TAKE WITH CHANGES
+
+**The change.** A period a teacher picks in the live room's own "Class period" list, when that period has no bell times, would never show "Not started" again. A new school starts with every bell off. In `LiveClassMonitor.jsx`:
+
+`const betweenClasses = !activeClassId && (bell ? Number(nowValue) < bell.start.getTime() || Number(nowValue) > bell.end.getTime() : classPeriod === 'all');`
+
+and in `nobodyLateBetweenClasses.test.mjs` the "no bell times" line becomes two: every period together is calm, "Period 3" picked by hand is not. Tried: 2 of 2 pass, red with the change undone in either direction.
+
+Breaks of mine: five red. Two stay green and do no harm: a Test's line needs a class, and so does the record of a lesson left. In the browser, made-up school, both views, 1366x768: in class nothing changes (4 "Check the device" before the bell, as on the base). After the bell, the room left open: none, 8 "Not in a lesson", and the one stuck student still in "need a look".
+
+What it still takes away, and the owner should know: when a class meets outside its bell times (an early release day nobody entered), the room is calm unless the teacher opens it by "Live view" from the assignment.
+
+**Owner:** when no class is in session, may the live room say "Not in a lesson" in place of a red "Not started, check the device"? Every teacher sees it at once; teacher Home's first load grows by 55 bytes.
+
+### 08, when late answers are checked (NO switch): TAKE WITH CHANGES
+
+The code is right. **One change, a test:** with `Boolean(lateClassIds || isRootAdmin)` taken off `afterClass` in `NewTeacherHome.jsx`, every test stays green, and a person in a class that is not theirs would be promised a check that never comes. Add that case to `newTeacherViewLateAnswers.test.mjs`.
+
+The edited expectation is as strict as before: the card must say when the answers are checked, and must give no count. Three other breaks are red.
+
+**Owner:** while a class is in session, may the Grading card add "Late answers are checked after class"?
+
+### 09, a student who opened a lesson and left (NO switch): TAKE WITH CHANGES
+
+**1. The words can be untrue.** The record of a visit counts questions finished: right, or out of tries. A student with two wrong tries and tries left is stored as 0 answered; run through the real summary builder, the card says "Opened, no answer". It must say only what the record holds: "Opened, then left", in `leftTheLesson.js`, its comments, the test, the note and the owner's question. Tried: green.
+
+**2. A test.** With the "Not started" chip put back (`row.openedOnly ? [] : row.flags`, `LiveClassMonitor.jsx`), every test stays green, and the card would say two things. One assertion on the drawn card.
+
+**3. The note.** In Walkthrough the same student changes from "Not started" to "No assignment open" (`walkthroughMonitor.js:47`). True, but a teacher sees it and the note does not name it.
+
+The edited expectation is as strict as before: the case moved to a test of its own that holds the red, the count and the missing advice. Five breaks are red; one is harmless.
+
+**Owner:** may such a student read "Opened, then left", still red and still counted as not started, with no advice to check the device? Teacher Home's first load grows by 94 bytes.
+
+**Not run here:** the whole suite and CI's browser jobs on this line (the lane's are owed), and 08 and 09 in my own browser. Those two I drive on the cut with the changes in.
 
 ## 29 December, 20:25 UTC: NEW-TEACHER-FIRST-DAY, fourth cut (Q684, piece 2): TAKE once the owner says yes
 
