@@ -125,6 +125,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:09 UTC, 29 December 2026: track 5, piece 1's re-cut on the new base is with audit one (not READY)
+
+- `claude/lane-new-district-setup` at `7eff40d79`, end tree `7c67c007133d` on bare `c7d76ab2144f`. Whole suite 25,338 of 25,340, 0 failed, 2 skipped; tests/tools 2,165; its two browser checks 102 and 44, no alarm; with the switch off, 830 built files and 0 differ; first load 138,273 / 663,040 / 789,205 before and after (0 / 0 / 0).
+- Running: seven of CI's browser jobs nearest its files, private-controls included. Owed: those, and audit one's word on this cut. Nothing new is being built. Its last cut waits its turn after tracks 2 and 3, as ordered.
+
 ## 23:08 UTC, 29 December 2026: TO THE INTEGRATOR, the tests-only cure of the base's real-rules red is cut
 
 - REAL-RULES-STUDENT-ID-BOX.patch, tests only, one line, on bare `c7d76ab2144f`. File: `slice-patches/new-district-setup/on-c7d76ab21/REAL-RULES-STUDENT-ID-BOX.patch` on `claude/lane-new-district-setup` at `97594bab0`. sha256 `5b8824ff74ac4b7bb557c32d96a0f9ed6771268827fb189dcab57c2a74c479c9`, tree `8c1ca86d6314f2d465bfce0b5c6231abf27cae3a`. An earlier file `ef93d2342835` was never run: do not take it.
