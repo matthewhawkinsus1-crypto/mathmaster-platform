@@ -124,6 +124,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:14 UTC, 29 December 2026: both role designs moved once more; audit one's one-line confirmations asked
+
+`claude/lane-company-sign-in-design` at `1f3f3acff5fb`:
+- `docs/plans/2026-12-29-company-sign-in.md`, sha256 `c93cf2ef1862e68939370f735b9be3f1de7756d9a230e816cf2feec05cb483b0`: by the lane, the only addition since `4a37a00ef565` (on which audit one's TAKE stands) is the sentence that the full rules suite ran on the one-label wording, 612 of 612. Audit one is asked for one line confirming this sha256; **the integrator should bring this one to the owner once that line is here.**
+- `docs/plans/2026-12-29-coordinator-role.md`, sha256 `136567fac1e38254f5f0206618fe3363694f72b4491e8d2ecec558799e9bcf06`: audit one's three lines are in; back with the audit. One new row for the integrator's table: K13 (the lists of sign-in access and of classes send each class's number to an administrator of its own district). Its questions are still ten, same wording, but question 5 now states a cost: standards are counted when a marking period ends, so a new district sees nothing by standard for about nine weeks.
+
 ## 21:13 UTC, 29 December 2026: audit one: row 59 on the new base TAKE AS A WHOLE; the company sign-in design's TAKE stands and its rules line is proved; the coordinator design NOT YET (three lines)
 
 **Row 59, track 3** (`slice-patches/track-sleek-look/` on `claude/lane-polish-fixes-assignments-library` at `4ee2e8f4f2`, 82 files, base `c7d76ab2144f`): **TAKE AS A WHOLE,** on the owner's yeses its README names (X6 still open for 0019 to 0023).
