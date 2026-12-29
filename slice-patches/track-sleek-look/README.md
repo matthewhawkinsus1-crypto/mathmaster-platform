@@ -25,7 +25,7 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 | Run by | Jobs | Result |
 | --- | --- | --- |
 | this lane | `teacher-new-view`, `app-urls`, `teacher-case-review` | waits for the two suites |
-| row 39's lane | `question-editor`, `step-algebra-operand`, `pass3-student-journeys`, `pass3-student-journeys-2` | not in yet |
+| row 39's lane | `question-editor`, `step-algebra-operand`, `pass3-student-journeys`, `pass3-student-journeys-2` | **pass:** 5 of 5, 1 of 1, 8 of 8 and 12 of 12 steps |
 | row 30's lane | `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2` | not in yet |
 | row 60's lane | `polish-screens`, `polish-screens-2`, and its own ride at 844 by 390 | **pass:** 28 of 28 steps, 31 of 31 steps, and the ride 3 of 3 |
 
