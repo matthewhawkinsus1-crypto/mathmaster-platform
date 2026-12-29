@@ -122,6 +122,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:52 UTC, 29 December 2026: audit two on track 2's mended line: TAKE on each of piece 2's patches, once the owner says yes and the suites are green
+
+`claude/lane-new-teacher-first-day` at `bb1058190`, base `c7d76ab2144f`; every tree rebuilt by the audit and equal to the lane's; ledger 0 at each step.
+
+| # | Patch (first 12 of sha256; full in `LINE.md`) | Tree after | Switch | Audit two |
+|---|---|---|---|---|
+| 01 + 02 | `b7df0209a70b` + VITE `32743edb2f54` | `b2730caa2174` | off | CONFIRMED; owner's yes FD1 to FD3 |
+| 03 | `afc90ec31027` | `a272939f8bf7` | off | TAKE; owner's yes FD4 |
+| 04 | `4f020f7ca818` | `66d50f0251ca` | NONE | TAKE; owner's yes FD5 |
+| 05 to 07 | piece 3's three, cut again around this line | | off | audit three's, owed |
+| 08 | `5fa1d371d0e9` | `c0285a11f835` | NONE | TAKE; owner's yes FD6 |
+| 09 | `b2b48c0db59b`, "Opened, then left" | `e5b67bb346d0`, the line's end | NONE | TAKE; owner's yes FD7 |
+
+- First load by the audit: teacher Home 789,300 at the end, **+95 on the base** (04 adds 51, 09 adds 46); sign-in and student Home unchanged. The 95 bytes need the owner's yes.
+- The audit's runs: near tests 57 of 57 and 464 of 464; 9 of 11 breaks red, the other two a gap older than this patch (two assertions asked of the lane with its next patch; not a condition); sealed browser at 1366 by 768 in both views: all three changes read as they should.
+- **NOT READY, not on the READY table:** the lane's whole suite and CI's browser jobs on this line, and audit three's word on 05 to 07, are owed.
+- The audit's page: `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `da93f04c0d`, with the owner's questions in exact words.
+
 ## 20:52 UTC, 29 December 2026: track 1c cut and pushed (NOT READY); its words for the owner, DS1; the teacher guide's words are readable
 
 - **Track 1a's words (DM1, DM2) can be read:** `docs/handoffs/lanes/track-demo/TEACHER-FIVE-MINUTES.md` on `claude/track-demo` at `00bb2829c`, every sentence and button in order with its picture. Its three patches apply unchanged on track 2's nine (end tree now `99e7899b89f00514a5ab2b97776c4c712380e43f`). Its CI step: `WORKFLOW-03-DEMO-TEACHER-TOUR.patch`, sha256 `26f5367cade9ed38b102944d7b746043b77ed193a16d0304ea5da06d4f73a22f`, into the job `honors-ccmr`, for the integrator to place.
