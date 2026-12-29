@@ -3,6 +3,19 @@
 Piece 3 of 3 of Q684. Branch `claude/lane-hide-switched-off-tools`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`).
 Status: **built, off, with the audit; the full suite and the browser jobs are not finished.** Patches: `slice-patches/hide-switched-off-tools/`, read its README first. Found while building and added: T12, the student page of the new view, "No TEAMS average yet" (`src/components/teacher/next/StudentPageParts.jsx:169`; nothing decided it). All line numbers are on the base.
 
+## Where the answer comes from
+
+Checked on the base: a browser cannot learn what the signed-in person's own district has. Its record is closed to browsers; of its settings only seven can be read (bell times, courses, marking periods, folders, pacing, weekly goals, skill overrides), and none carries a tool. The sign-in carries the district's id and nothing about its tools.
+
+| Choice | Needs | Good | Bad |
+|---|---|---|---|
+| **1. The current district: the built-in copy. Any other: everything off** (built) | nothing new | right for a new district and for the demo district's design; known with the sign-in, so nothing flashes and no read can fail | a tool turned **on** for another district stays hidden |
+| 2. A table in the site, one row per district | a release for each change | right for every district | every visitor's site lists the customers and what each bought; two copies to keep equal |
+| 3. A readable eighth setting | rules, and a server step that writes it | right for every district | a read that can fail or arrive late |
+| 4. The server's answer at sign-in | server work | right for every district, and known before a screen is drawn | not this piece's to write |
+
+**Recommended: 1 now, 4 before another district turns one of these tools on.** The lanes lead has ruled 1 for this piece and has the server need on its board. It is one function, `toolsOfDistrict` in `src/platform/districtTools/districtTools.js`; only that function changes later. A sign-in whose district is not known is asked as today, so nothing unread hides a tool from the current district.
+
 ## In short
 
 - **50 places** offer or name one of the four tools: AI lesson build, Google Classroom, the Discipline Tracker, TEAMS.
@@ -58,7 +71,7 @@ With every tool on, each place stays exactly as it is.
 | C18 | Test Cycle: "… and one Google Classroom grade item"; release and recorded-grade sentences | `src/components/teacher/TestCycleControls.jsx:486`, `:658`; `TestCycleManagement.jsx:499`; `src/platform/teacher/testCycleTeacherRows.js:263` | nothing | code | Shorter |
 | C19 | Practice-based Recovery: "Classroom and Grade Transfer wait" | `src/app/teacher/gradebookTabView.jsx:230`; `src/platform/recovery/teacherRecoveryAudit.js:169`, `:170`, `:187`, `:325` | nothing | code | Shorter: "Grade Transfer waits" |
 | C20 | Technical hold: "Only the safety hold on the final Google Classroom passback is released" | `src/components/teacher/StudentPersistenceRecoveryPanel.jsx:466` | nothing | code | Words: "Only the safety hold on the final grade is released, …" |
-| C21 | Points and passes: "TEAMS, Google Classroom and Grade Transfer get the grade once the 24 hours end"; "In MathMaster and Google Classroom, Practice is excused" | `functions/shared/rewardGrants.mjs:110`, `:140`, drawn by the student record and the lesson review | nothing | seen | Shorter. **The words are in a file the server shares: see "Needs a decision"** |
+| C21 | Points and passes: "TEAMS, Google Classroom and Grade Transfer get the grade once the 24 hours end"; "In MathMaster and Google Classroom, Practice is excused" | `functions/shared/rewardGrants.mjs:110`, `:140`, drawn by the student record and the lesson review | nothing | seen | Shorter. **The stored sentence, in a file the server shares, still names them; the screens shorten it** |
 | C22 | Teacher help: "It says the lesson was not posted in Google Classroom" | `guides.js:105` | nothing | code | Nothing |
 | C23 | Student, a closed lesson: "… or your Google Classroom score" | `src/components/student/StudentAssignmentResult.jsx:362`, `:367` | nothing | seen | Shorter: "… changes this grade." / "… not this grade." |
 | C24 | Student, Grades: "3 missing — your Classroom grade may be lower" | `src/platform/student/studentGradeCenterModel.js:378` | nothing | code | Words: "3 missing — not counted in this grade" |
@@ -88,7 +101,7 @@ With every tool on, each place stays exactly as it is.
 | T6 | Class settings: "Grades and TEAMS" and its rows | `classSettingsModel.js:32-38` | rows follow T1, the title nothing | code | Title "Grades" |
 | T7 | **Grade Export itself:** "(TEAMS format)", "Automatic TEAMS sync", "TEAMS files use each student's district ID" | `src/components/teacher/GradeTransferCenter.jsx:87-93`, `:907-921`, `:968` | built-in copy | seen | **Left alone: Grade Export's own words are another lane's.** Its lane needs the same answer this piece builds |
 | T8 | Support dashboard: "While a review is open, TEAMS Sync does not raise …" | `src/components/teacher/StudentSupportDashboard.jsx:402` | nothing | code | Shorter: "A review is not a finding." |
-| T9 | Points and passes: "puts 100 on that Practice in TEAMS", "In TEAMS, the Practice counts as 100" | `functions/shared/rewardGrants.mjs:106-109`, drawn by the student record, the lesson review and the student's Rewards | nothing | seen | Shorter. Shared file: see "Needs a decision" |
+| T9 | Points and passes: "puts 100 on that Practice in TEAMS", "In TEAMS, the Practice counts as 100" | `functions/shared/rewardGrants.mjs:106-109`, drawn by the student record, the lesson review and the student's Rewards | nothing | seen | Shorter. The stored sentence still names it |
 | T10 | Student, Rewards and the pass dialog: "In TEAMS it counts as 100 where your class sends that Practice"; "If your class sends this Practice to TEAMS …" | `src/components/student/rewards/StudentRewardsCenter.jsx:356`; `src/platform/rewards/rewardWallet.js:270` | nothing | code | Shorter |
 | T11 | Support evidence report: "Each item is a separate gradebook entry in TEAMS; its category and weight are set in TEAMS" | `src/platform/supportEvidence/supportEvidenceReport.js:240` | nothing | code | Shorter: "Item scores use MathMaster question weights." |
 
@@ -127,12 +140,12 @@ S1 is the same check as T1 and would come almost free. Recommended: S1 and S5 ne
 - **Behind one build switch, off as shipped,** so that with it off the built app is what it is today.
 - **Proof per place:** the same screen with the tools on, before and after, held equal by a test; and with them off, the tool's name absent.
 
-## Needs a decision
+## Decided by the lanes lead, 29 December
 
-1. **Where the browser reads another district's own switches.** No screen can read them today: the record is the server's alone. Needed before any *second* district turns one of these tools on, not before this piece. Server work, so named here and not written.
-2. **`vite.config.js`, one line,** for the build switch. An integrator's file.
-3. **`functions/shared/rewardGrants.mjs` (C21, T9).** Recommended: leave that file alone and shorten the sentences where the screens draw them.
-4. **For the owner:** the rewritten sentences C9, C20, C24, D5, and the shortened ones as a group.
+1. Another district's switches: the server need is on the lead's board. Not written here.
+2. `vite.config.js`: one line, as its own patch, `2-VITE-SWITCH-LINE.patch`.
+3. `functions/shared/rewardGrants.mjs` is left alone; the screens shorten what they draw.
+4. The sentences are the owner's question HT1. Built on the recommendation; OWNER-GATED.
 
 ## Polish notes
 
