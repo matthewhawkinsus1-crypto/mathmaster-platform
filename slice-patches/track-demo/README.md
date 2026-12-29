@@ -61,6 +61,8 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 **On the third cut:**
 
 - `demoTeacherTourJourneys.mjs` on the line's end as it was with the old 4, `535bf9a1f815`, sealed rig ("proved"), CI's fonts: 60 of 60, classic, new view and phone. With the scroll taken out, the new step is red in classic and on the phone; at 1366x768 in the new view the page is too short to show it.
+- **CI's browser jobs**, those that load the two built files 1 to 3 change with the switches off, by the rig's `ci.mjs` on `535bf9a1f815` (the line's end with the old 4): 4 of 4 green, 57 commands, no alarm. `browser-accessibility-keyboard-and-names`, `browser-accessibility-new-teacher-view`, `polish-screens`, `teacher-new-view`. The other browser jobs are left to CI.
+- **CI's plain checks** on the line's end `1bfa6728027e`: 20 of 20 exit 0 (the seeds' and releases' `--check` and `--strict` scripts, `release:path:verify`, `validate:authoring-v5`, the four audits, lint, build, the first-load check, `build:firebase`).
 - With the new 4, on the line's end: `singleClassGuard`, `pxFontSizeRatchet`, the own tests and lane 1c's, 29 of 29; ledger 0. Lane 1c's browser check there, by its word: 115 of 115.
 - Before it: `pxFontSizeRatchet`, the own tests, lane 1c's and `districtGradebookSeam`: 35 of 35. Switch ledger from the base in one step: 0 after every patch.
 
@@ -71,14 +73,13 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 - Own tests: 9 of 9. Every platform test that names a changed file, and the switch ledger's: 438 of 438, on a cut whose only later changes are the browser walk and one table cell.
 - `demoTeacherTourJourneys.mjs` on the end tree, sealed rig ("proved"), CI's fonts: 57 of 57, classic view, new view at 1366x768, and a phone. Eight breaks, each red: something kept under a key that holds the teacher's id, under an ordinary key, in sessionStorage, in IndexedDB, in a cookie; a web request; a record written; the question drawn over the top bar. The ordinary key was tried on the walk before its last change.
 - Switch ledger from the base in one step: exit 0 for patch 1 alone and for the whole line.
-- Lint, `validate:authoring-v5`, the two assignment-source audits, `audit:theme-colors`, `release:path:verify`: exit 0, on the first cut.
 - No existing check was edited.
 - **The audit's word on the second cut (student-polish audit): TAKE on 1 to 6; TAKE on 7 once the owner says yes to DM4.** It also drove `13b3aac85276` on the sealed rig: the teacher's walk 57 of 57, lane 1c's check 115 of 115, and with both switches on, in classic, new view and phone, into the student's guide from the last card and back to it with focus on the button, nothing left behind.
 
 ## Owed
 
-- CI's browser jobs that open Demo Experience or the new teacher view, and the plain checks again, on the end tree.
 - The whole suite on the line's end, once, after lane 1b's patches. Ran so far on 6 and on 7: lane 1c's own tests and the guide's (18 of 18), ledger 0 from the base in one step. First load after 7, both switches off: 138,273 / 663,040 / 789,300, which is 2 bytes more at teacher Home than after 3 and the same as track 2's end.
+- The audit's word on the new 4.
 - The owner's word on DM4 (patch 7).
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
