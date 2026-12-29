@@ -75,18 +75,26 @@ With one file for each arrival, any release cost a returning student Home 578 KB
 ## Proof
 
 1. **Signed-in first screens** (shared rig `308fa23a5`, "proved" first; built files, not a dev server). At 1366 and 390 wide, base and patched build opened at the same moment: student Home usual and new, teacher Home usual and new, a lesson, the secure Test's start rules, and inside the Test. Fourteen pairs for each form: no page error, the same words (running clocks set aside), 0 pixels different. The new student view and the Test's sandbox were switched on for these two scratch builds only.
-   Real sign-in on the emulators, patched build (full join at both widths, middle form at 1366): first time with a class code, reload, Log Out, wrong PIN, ID and PIN, teacher by password: all pass. Google sign-in cannot be tried in the rig. **"Every kind of storage refused" is red on the base too**, at the same screen.
-   Changed in the scratch copy of the rig: its seed read the administrator's address from an export this base no longer has. A made-up administrator was used instead, in the scratch trees only.
+   Real sign-in on the emulators, patched build (both forms, both widths): first time with a class code, reload, Log Out, wrong PIN, ID and PIN, teacher by password: all pass. Google sign-in cannot be tried in the rig. **"Every kind of storage refused" is red on the base too**, at the same screen.
+   The middle form's sign-in and the timing ran on the mended rig (`8590bdb9345e`), unchanged, on a clean checkout of the patch. For the runs before it, changed in the scratch copy of the rig: its seed read the administrator's address from an export this base no longer has. A made-up administrator was used instead, in the scratch trees only.
 2. **Module order** (the same result in both forms). Read from the finished bundles: the same 598 modules run on the first load. None runs before a module it imports (on the base one does, harmlessly). There is no import cycle between files. Eight of the app's own modules do something as they run, not only declare. Two of them moved (`masteryRule.mjs`, `lazyScreens.js`), and each touches only its own exports.
 3. **Stylesheets.** All 35 have the same content; the eight on the first loads link in the same order.
 4. **Returning student:** the tables above.
 5. **Cache lists.** The app has no service worker and no cache list. `mathmaster-build.json` names no code file. Hosting's cache rules go by folder and are unchanged.
-6. **Slow connection:** PENDING. One early reading only, on a busy machine: do not use it. To be measured when the suite is done.
+6. **Slow connection: Home is not later than today, on any line, in either form.** The real app, built, on the rig's emulators; a student and a teacher already signed in, their browser cache empty; HTTP/2 and gzip, as Hosting serves; Chromium's own throttle, processor slowed four times; 1366 wide. Six loads of each, the three builds taking turns, nothing else running. Time until student Home shows its places and greeting, or teacher Home its live class; median, in seconds:
+
+   | Line | Student: today | full join | middle form | Teacher: today | full join | middle form |
+   |---|---|---|---|---|---|---|
+   | No limit | 2.5 | 2.1 | **2.3** | 3.9 | 3.3 | **3.5** |
+   | 10 Mbit/s, 40 ms | 3.0 | 2.7 | **2.8** | 4.2 | 4.0 | **4.0** |
+   | 1.6 Mbit/s, 150 ms | 7.1 | 5.9 | **6.6** | 10.2 | 8.7 | **9.3** |
+
+   At 10 Mbit/s single loads overlap between the builds, so read that row as "not later", no more. On the slowest line no load of today's build was as fast as the slowest of the middle form's for the student. The rig has no slow-machine setting; these figures compare builds on one machine and are not a Chromebook's own times. A first visit was timed. A returning student was measured in bytes only.
 7. **The integrator's unlanded 81, 82 and 91:** they do not meet it. Their changes to `vite.config.js`, `scripts/check-first-load-budget.mjs` and `scripts/lib/` were applied on top of this patch in a scratch tree, in order, without a conflict; the rest of those patches touches no file of this one. The join is worked out from each build's own imports, so what 81 and 91 take out of Home leaves the joined file too. Their numbers must be measured again on this patch. 91 already loads the open assignment's screen on demand in the new view, which is most of what I had listed as my cut 2.
 
 **CI's browser jobs.** The rig lists 20 jobs because `vite.config.js` changed. All of them run on dev servers, or build with a configuration of their own (`harnessProduction.config.mjs`), and none opens a file this patch changes. Shown by resolving the dev configuration before and after: the same plugins in the same order, and no difference but the build-only option. So none was run again.
 
-**Tests.** PENDING: the whole platform suite and tests/tools are running on tree `a77511c397ec`; no result yet.
+**Tests.** Full join (tree `a77511c397ec`): platform suite 25,334 tests, 25,332 pass, 0 fail, 2 skipped (the base: 25,324, of which 2 skipped); `tests/tools` 2,165 of 2,165. Middle form (tree `eec6d6c81701`): RUNNING, no result yet.
 CI's plain checks, 21 commands, all exit 0 (release, seed and audit checks, both builds, first-load budget after each build, lint). `node scripts/switch-ledger.mjs --base c7d76ab21`: exit 0.
 New test: 10 cases (middle form 11). Each rule was broken in turn, 21 ways (middle form 25): every one goes red.
 The plain checks above ran on the full join. The middle form differs only in the plan, its test and the marks; its build, first-load check and ledger were run again: exit 0.
