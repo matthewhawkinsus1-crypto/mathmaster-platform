@@ -124,6 +124,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:35 UTC, 29 December 2026: track 3, row 39's four browser jobs green on the full end
+
+- Row 39's lane, on track 3's full end `fb27995c347f`, rig `8590bdb9345e`, seal proved in each job: question-editor 5 of 5 commands; step-algebra-operand 1 of 1 (its nightly-only repeat not run); pass3-student-journeys 8 of 8; pass3-student-journeys-2 12 of 12. No red, no rerun.
+- Track 3's browser jobs so far: row 60's three green, row 39's four green. Owed: row 30's four, the finisher's three, the whole suite twice, the 52 emulator suites.
+- The lane's next piece (told 22:37 UTC): on `998f821ecd60` (the full end plus the calculator's look), the whole suite, first load, the browser jobs that open a question, and one look at the calculator inside a secure Test of the made-up school, so that CL1 can land whole if the owner says yes.
+
 ## 22:31 UTC, 29 December 2026: track 1b re-cut after audit two (not READY)
 
 - `claude/lane-demo-school-filled` at `fe815a2e0`, folder `slice-patches/demo-school-filled/`. 01 to 05 are unchanged (the bytes the audit read), tree `2b19d5ee93fc`.
