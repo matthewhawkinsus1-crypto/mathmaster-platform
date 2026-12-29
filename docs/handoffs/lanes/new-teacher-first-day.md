@@ -39,7 +39,7 @@ On the lanes lead's board they are FD1, FD2 and FD3.
 
 ## A finding, not cut (the lanes lead's ruling)
 
-Classic Home shows every student red when lessons exist, none is open and no class is in session: `src/components/teacher/LiveClassMonitor.jsx:815` calms the room only when a class is chosen, and outside class time none is. **The new teacher view does not show it:** its Home draws no student outside class time (`NewTeacherHome.jsx`, the section behind `current && roomModel`), and in class it is calm when nothing is open. One way in is left: "Live view" on a lesson opens the classic Home whole inside the new view, but for a chosen class, which is calm. From the code; not driven.
+Classic Home shows every student red when lessons exist, none is open and no class is in session: `src/components/teacher/LiveClassMonitor.jsx:815` calms the room only when a class is chosen, and outside class time none is. **The new teacher view can show it too, one way:** its own Home draws no student outside class time, but its "Live room" is the classic Home whole, and it stays open when the bell ends the class (`NewTeacherHome.jsx`, `room` is set and nothing closes it). A teacher who leaves the Live room open past the bell then has no class in session and no class chosen for the room, so every student in no lesson turns red until they press Home. From the code; not driven.
 
 ## Polish notes
 
