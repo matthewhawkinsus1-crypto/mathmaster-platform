@@ -2,8 +2,10 @@ name: CI queue
 
 # Clears pull requests' runs of ci.yml out of the queue (docs/ci.md).
 #
-# - When a pull request is closed or merged, its unfinished runs are cancelled:
-#   nobody is waiting for them, and main's run needs the runners.
+# - On every push to main (a merge is one), the unfinished runs of CLOSED pull
+#   requests are cancelled: nobody is waiting for them, and main's run needs
+#   the runners. That is the pull request the push merged, and any pull
+#   request closed without merging since the last push.
 # - "Run workflow" (or the API) cancels every pull-request run older than a
 #   number of minutes, or one pull request's runs, for the day the queue is
 #   full and nobody can cancel runs one at a time.
@@ -12,21 +14,26 @@ name: CI queue
 # `pull_request` runs, and every deploy waits for main's
 # (scripts/check-deploy-provenance.mjs).
 #
-# `pull_request_target`, not `pull_request`: a closed pull request with a merge
-# conflict sends no `pull_request` event, and a fork's has a read-only token.
-# This workflow checks out and runs the BASE branch's script only, never the
-# pull request's code, and uses the event for nothing but the pull request's
-# number. It cancels only runs that GitHub lists under that number AND whose
-# head branch is in this repository (scripts/lib/ciQueue.mjs), so it can never
-# cancel another open pull request's runs. It reports no check on the pull
-# request.
+# WHY A PUSH, AND NOT THE PULL REQUEST'S OWN "CLOSED" EVENT. Until 2026-12-22
+# this ran on `pull_request_target` (closed). GitHub blocks that event in a
+# public repository unless a repository setting allows it (enforced from
+# 2026-12-02): every run from 2026-12-07 to 2026-12-22, 135 of 135, ended in
+# "startup failure" with no job. The owner's ruling of 2026-12-22: no
+# repository setting is changed, so the trigger is gone. `pull_request`
+# (closed) is no substitute: it would run for every pull request as a check of
+# its own, outside the one entry point (AGENTS.md), and a fork's has a
+# read-only token.
+#
+# So a pull request closed WITHOUT merging keeps its unfinished runs until the
+# next push to main, which sweeps them (or until someone runs this by hand).
+#
+# It checks out and runs main's scripts only, never a pull request's code. It
+# runs no test, and its job on main's commit is not the check a deploy or
+# branch protection reads (those read ci.yml's).
 
 on:
-  pull_request_target:
-    # Only pull requests into main: those are the only ones ci.yml runs for,
-    # so a closed pull request into any other branch has nothing to cancel.
+  push:
     branches: [main]
-    types: [closed]
   workflow_dispatch:
     inputs:
       older_than_minutes:
@@ -45,8 +52,10 @@ on:
 permissions:
   contents: read
 
+# One at a time is not needed: cancelling a run twice is harmless (the second
+# is told it has finished).
 concurrency:
-  group: ci-queue-${{ github.event.pull_request.number || github.run_id }}
+  group: ci-queue-${{ github.run_id }}
 
 jobs:
   cancel:
@@ -57,18 +66,20 @@ jobs:
       contents: read
       # Cancelling a workflow run.
       actions: write
+      # Whether a pull request is closed, and its branch and head commit: a
+      # closed pull request's runs no longer list it (scripts/lib/ciQueue.mjs).
+      pull-requests: read
     steps:
-      # The base branch (the default for pull_request_target), scripts only.
+      # The branch that was pushed (main) or chosen by hand, scripts only.
       - uses: actions/checkout@v6
         with:
           sparse-checkout: scripts
           persist-credentials: false
-      - name: Cancel the closed pull request's unfinished runs
-        if: github.event_name == 'pull_request_target'
+      - name: Cancel closed pull requests' unfinished runs
+        if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: node scripts/ci-cancel-pr-runs.mjs --pr "$PR_NUMBER"
+        run: node scripts/ci-cancel-pr-runs.mjs --closed
       - name: Cancel pull-request runs (on demand)
         if: github.event_name == 'workflow_dispatch'
         env:
