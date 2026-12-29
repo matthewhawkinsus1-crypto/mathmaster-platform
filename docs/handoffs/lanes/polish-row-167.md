@@ -6,6 +6,12 @@
 
 Files, trees, hashes and results: [`slice-patches/track-3-row-60/README.md`](../../../slice-patches/track-3-row-60/README.md). The line's full end is `fb27995c347f`; the finisher (row 59's lane) runs the whole suite. Row 583 waits for the owner's answer to N94.
 
+- **On `fb27995c347f`, sealed rig, proved, no alarm:** the ride at 844 by 390, 3 of 3; `polish-screens` 28 of 28 steps; `polish-screens-2` 31 of 31.
+- **First load,** sign-in / student Home / teacher Home: 138,273 / 662,952 / 787,246, which is 0 / 1 / 1 bytes smaller than before row 60.
+- **The student-polish audit:** TAKE stands on row 60 (21:55 UTC). On row 583, TAKE once the owner says yes.
+- **Row 583 is parked:** it is not applied anywhere until N94 is answered.
+- **Nothing else is claimed.** These notes hold no other polish item in the files this lane has on the board.
+
 ## Track 3, "a sleek, consistent look": the new base, 29 December, 20:30 UTC
 
 Base by the lanes lead: `c7d76ab2144f` (tree `eb25ffd68496`) on `claude/lane-after-release-set`. The track's one line is `claude/track-sleek-look`; its finisher is row 59's lane; these patches are cut last, on that line's end, when the finisher calls. **On the bare base, first look:** it holds none of the six. B, Bar and Late answers apply unchanged. A and L stop only at ledger records. The Bell Schedule stops in code, in its test edit and in its record, because the heading row it joins comes with the fourth set, which is not in the base.
