@@ -4,9 +4,9 @@ From findings 1, 2 and 7 of [the walk](2026-12-29-first-day-in-a-new-district.md
 
 | Patch | Tree on `9c9f13f819e7` | Tree on `main` `f151716d8ab1` |
 | --- | --- | --- |
-| A. `LESSON-SAVES-WITHOUT-EMPTY-FIELDS` | `e30c41c86e95` | `a28205dd24b4` |
+| A. `LESSON-SAVES-WITHOUT-EMPTY-FIELDS` | `cc82c1564b7d` | `e539b9b7fe45` |
 | B. `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS` | `952a367b6283` | `476e9b13eb12` |
-| Both, in either order | `2e0d657032e1` | |
+| Both, in either order | `a7b7a00e8a04` | `04d600b5fbd7` |
 
 ## A. A lesson that passed review can be saved
 
@@ -57,4 +57,17 @@ The server accepts digits only for a new account, and says so. The box hides tha
 
 ## Checks
 
-The full platform run on both patches together is still going; first-load bytes follow it.
+**First load, gzip bytes** (the build stamp held fixed):
+
+| | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| `9c9f13f819e7` | 137,753 | 667,385 | 788,034 |
+| With A | +1 | +14 | +25 |
+| With B | −1 | −21 | −28 |
+
+Neither patch changes code that a student or the sign-in page loads: those few bytes are file names that changed.
+
+- Switch ledger: every hunk has a box (all are fixes), after each patch. Lint: no errors.
+- The Honors review journey in the browser is green on three devices, with the new check that the failure stays.
+- **The full platform run on the first cut of A with B found one failure.** `assignmentExistingSetupEditor` holds that "Review / Edit Setup" writes the whole reviewed patch, and A had changed that line. A now takes the empty fields out one step earlier and that test is unchanged. The browser walk was on the first cut; creating a lesson is the same in both.
+- The full platform run on both patches (tree `a7b7a00e8a04`): running.

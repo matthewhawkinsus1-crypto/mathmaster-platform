@@ -1,4 +1,4 @@
-From 7595ebd386120191476e734f78c181d230672ff2 Mon Sep 17 00:00:00 2001
+From 86e2651f2149901aad2d70f7198f690ef72d4645 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 04:56:18 +0000
 Subject: [PATCH] LESSON-SAVES-WITHOUT-EMPTY-FIELDS: a lesson that passed
@@ -60,10 +60,10 @@ index 1c901b90b..d41746170 100644
 +{"key":"f9e8ea206ee07b02","at":"+21","box":"d","what":"a fix: the authoring code also gives withoutEmptyFields"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 57bbf0259..6348f2f63 100644
+index 57bbf0259..8655f4bb2 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -1,9 +1,11 @@
+@@ -1,10 +1,13 @@
  [
 +{"key":"0aea57ad6b991013","at":"+740","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
  {"key":"0ceb7a712518ac0b","at":"+645,4","box":"a","what":"owner's yes to Q322, 23 December: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"},
@@ -73,9 +73,11 @@ index 57bbf0259..6348f2f63 100644
  {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"20b40c1e4a2f4f7c","at":"+732,3","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
  {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"224a32ddb09a111e","at":"+810","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
  {"key":"25e2dcf22886edbc","at":"+1432","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"25e2dcf22886edbc#2","at":"+1469","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-@@ -23,6 +25,8 @@
+ {"key":"2b435c237137f1e4","at":"+43","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+@@ -23,6 +26,8 @@
  {"key":"519834f391b7009c","at":"+659","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
  {"key":"57c5b57a8c897732","at":"+665","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
@@ -84,11 +86,10 @@ index 57bbf0259..6348f2f63 100644
  {"key":"5c57ab464363787e","at":"+263","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"5c5a2de0be8bb438","at":"+841,3","box":"d","what":"Fix: a Warm-Up set to open 0 minutes before class stays 0 when the lesson is edited (warmupZeroLeadKept.test.mjs)."},
  {"key":"68ee130bc6f46ccc","at":"+655","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-@@ -35,6 +39,8 @@
+@@ -35,6 +40,7 @@
  {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"89539258af9fab4a","at":"+344,2","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
  {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"8c35dfb6a98321ef","at":"+906","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
 +{"key":"90ccd6bcba88e618","at":"+577","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
  {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
  {"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
@@ -134,7 +135,7 @@ index 2fa5abe77..7fd54945d 100644
  export { validateQuestionsSemantics } from '../../platform/contract/semanticValidation.js';
  export { buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 06b20a238..24f01a403 100644
+index 06b20a238..a5879d775 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
 @@ -280,7 +280,7 @@ export function createAssignmentActions(scope) {
@@ -173,15 +174,15 @@ index 06b20a238..24f01a403 100644
      const assignmentId = assignmentPreflight?.existingAssignmentId;
      const existing = assignments.find((item) => item.id === assignmentId);
      if (!assignmentId || !existing) throw new Error('The assignment being edited could not be found.');
-@@ -901,7 +903,7 @@ export function createAssignmentActions(scope) {
-     assertFirestoreSafeAssignmentPayload({ ...existing, ...patch });
-     // `dol` as the fields this edit changed, not the whole map from this tab's
-     // copy (which would carry students' grants with it).
--    const { dol: editedDol, ...patchWithoutDol } = patch;
-+    const { dol: editedDol, ...patchWithoutDol } = withoutEmptyFields(patch);
-     try {
-       await updateDoc(doc(db, 'assignments', existing.id), {
-         ...patchWithoutDol,
+@@ -805,7 +807,7 @@ export function createAssignmentActions(scope) {
+     const contractEdit = planTestCycleContractEdit({ stored: existing, reviewed: model.assignmentV5 });
+     if (contractEdit.kind === TEST_CYCLE_CONTRACT_EDIT.REFUSE) throw new Error(contractEdit.message);
+ 
+-    const persistence = canonicalV5PersistencePatch(model.assignmentV5);
++    const persistence = withoutEmptyFields(canonicalV5PersistencePatch(model.assignmentV5));
+     // Firestore stores sections[] only. Derive the temporary flat runtime view
+     // from the validated V5 object instead of reading a removed persistence field.
+     const persistedQuestions = flattenV5Sections(model.assignmentV5);
 @@ -986,7 +988,7 @@ export function createAssignmentActions(scope) {
        // The review stays open with every choice kept, and says why it is still
        // open: its button does not wait for this, so nothing else would.
@@ -289,7 +290,7 @@ index 73c085b7d..b6c0b8bdf 100644
      expect(label, (await honorsState(page)) === 'ready' && JSON.stringify(await sourcedIds(page)) === JSON.stringify(swapped), 'the prepared Honors version is kept');
 diff --git a/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs b/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs
 new file mode 100644
-index 000000000..b962884bf
+index 000000000..ec6b7dda2
 --- /dev/null
 +++ b/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs
 @@ -0,0 +1,113 @@
@@ -402,7 +403,7 @@ index 000000000..b962884bf
 +  assert.match(failure, /throw Object\.assign\(new Error\([\s\S]*Nothing was created[\s\S]*saveTitle: 'Could not create assignment'/);
 +  assert.doesNotMatch(failure, /toastError/, 'not a notice that leaves by itself');
 +  const edit = region(source, 'const updateExistingAssignmentFromReview = async', 'const confirmAssignmentPreflight', 'edit setup');
-+  assert.match(edit, /\.\.\.patchWithoutDol \} = withoutEmptyFields\(patch\);/);
++  assert.match(edit, /const persistence = withoutEmptyFields\(canonicalV5PersistencePatch\(model\.assignmentV5\)\);/);
 +  const confirm = region(source, 'const confirmAssignmentPreflight = async', 'const saveQuestionEditor', 'confirm');
 +  assert.match(confirm, /const saveProblem = \{ title: error\.saveTitle \|\|/);
 +});
