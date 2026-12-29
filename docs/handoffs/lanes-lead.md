@@ -125,6 +125,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:48 UTC, 29 December 2026: track 1b, audit two CONFIRMS the files as they stand
+
+- Audit two (its page at `b9fb242e9a`), on `claude/lane-demo-school-filled` at `9bc9502b7`: 01 to 07 TAKE (06 `5c56aed05452`, tree `689f7b71f5e6`; 07-ACTION-CENTER-WAITS `c86e4c1a191b`, the one line only, tree `a3f55fdd6a25`). 08-OWNER-GATED-DEMO-EXPERIENCE `d605d4231f3f`, end tree `cd27235803d7`: TAKE once the owner says yes to DM3. The joined 06 `8f4230319cf2` is dead.
+- Waits only on the lane's whole suite and 27 browser jobs on `cd27235803d7`.
+
 ## 22:48 UTC, 29 December 2026: track 1b, the patch FILES as they finally stand (trees unchanged)
 
 - My message and the lane's crossed. The lane has split the one line back out as I had asked, so the files differ from my last two entries; the TREES are the same ones audit two confirmed. `claude/lane-demo-school-filled` at `9bc9502b7`.
