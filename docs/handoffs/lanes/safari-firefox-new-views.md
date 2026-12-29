@@ -2,6 +2,23 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-29, 21:14 UTC: THE SHARED RIG STARTS ON THE NEW BASE
+
+`docs/handoffs/lanes/safari-firefox-walk/rig/` is now on this branch: the rig at `308fa23a5`, with the student walk lane's cure `RIG-MADE-UP-ADMINISTRATOR.patch` (`18a5faafce7c`, the student polish audit's TAKE of 25 December) and nothing else. One new file, `administrator.cjs`; `seed.mjs` and `inside.sh` changed; every other file is byte for byte `308fa23a5`, the seal, the page block, the guards, the proxy and `prove.mjs` among them.
+
+**Why it stopped:** the app keeps only a fingerprint of the administrator's address, so the seed had nobody to sign in as. The rig's emulators, in memory only, take a made-up one.
+
+| Checkout | Rig | School | Proof |
+|---|---|---|---|
+| `c7d76ab2144f` | `308fa23a5` as it was | "Sign in first" | not reached |
+| `c7d76ab2144f` | this one | made | 15 of 15 ok, "proved" |
+| `c7d76ab2144f`, `SCHOOL=1 DRIVERS=1` | this one | made | 15 of 15 ok; 5188, 5199, 5197 and 5420 answer |
+| main `9c66336b559e` | this one | made | 15 of 15 ok, "proved" |
+
+Both checkouts were clean after `stop`. `ci.mjs` never used the seed and is unchanged; here it only listed its jobs. Not tried: `PREVIEW=1`, Firefox, WebKit.
+
+**To take it:** `git fetch origin claude/lane-safari-firefox-new-views && git worktree add --detach <scratch>/rig FETCH_HEAD`, then `RIG_TREE=<your checkout> RIG_WORK=<scratch>/work bash start.sh` in that folder. With no `RIG_TREE` the rig would serve this branch, not your work. Run `npm ci` in your checkout and in its `functions/` first.
+
 ## 2026-12-28, 01:09 UTC: the four on main `e621c17f0d0d`; one cut again, ledger records only
 
 | Patch | File, sha256 | Alone on main | Alone after the fourth set (`f80367512598`) | State |
