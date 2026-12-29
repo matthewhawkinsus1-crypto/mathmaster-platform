@@ -124,6 +124,7 @@ const clauseText = (text, index) => {
 // "must name its field". A new call site is a reviewed edit to this list.
 const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/rosterMembership.mjs' };
 const SHARED_FILTER_CALL_SITES = [
+  { file: 'functions/accountsFunctions.js', clause: 'where(...studentsOfClassFilter(entry.id))' },
   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
   { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
   { file: 'functions/testCycleFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },

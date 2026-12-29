@@ -69,6 +69,7 @@ const {
   districtFeatureEnabled,
   joinCodeMatchesRoster,
   rosterRowHasNoClass,
+  rosterTeacherOf,
   liveChallengeClassPoints,
   liveChallengeEngine,
   liveChallengeReportRules,
@@ -545,7 +546,8 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
   const credentialRef = db.collection(authLib.CREDENTIALS_COLLECTION).doc(key);
   const credentialSnapshot = await credentialRef.get();
   const credential = credentialSnapshot.exists ? credentialSnapshot.data() : null;
-  const needsSetup = !credential || credential.resetRequired === true;
+  const needsSetup = !authLib.pinIsSet(credential);
+  const setupCodesOn = needsSetup && await authLib.setupCodesOn(db);
 
   const DEACTIVATED = "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.";
   let classPeriod = null;
@@ -559,7 +561,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
       // Not an error the student caused — the UI reveals the setup fields.
       throw new HttpsError(
         "failed-precondition",
-        "First time here, or was your PIN reset? Enter your class code and choose a PIN.",
+        `First time here, or was your PIN reset? Enter ${setupCodesOn ? "the code your teacher gave you" : "your class code"} and choose a PIN.`,
         { reason: "needs-setup" },
       );
     }
@@ -567,36 +569,40 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
     let code;
     let chosenPasscode;
     try {
-      code = authLib.normalizeJoinCode(rawCode);
+      if (!setupCodesOn) code = authLib.normalizeJoinCode(rawCode);
       chosenPasscode = authLib.assertPasscodeShape(passcode);
     } catch (error) {
       throw translateAuthError(error);
     }
 
-    const joinCode = await lookupJoinCode(db, code);
-    if (!joinCode) {
+    const joinCode = setupCodesOn ? null : await lookupJoinCode(db, code);
+    if (!joinCode && !setupCodesOn) {
       await authLib.recordFailedAttempt(db, throttleKey);
       throw new HttpsError("permission-denied", "That class code is not valid. Ask your teacher for the current one.");
     }
 
     // A student who has a PIN never comes here.
-    const setupKey = authLib.classSetupThrottleKey(code);
-    const setupThrottle = await authLib.checkThrottle(db, setupKey);
-    if (setupThrottle.locked) {
+    const setupKey = setupCodesOn ? null : authLib.classSetupThrottleKey(code);
+    const setupThrottle = setupKey ? await authLib.checkThrottle(db, setupKey) : null;
+    if (setupThrottle?.locked) {
       throw new HttpsError("resource-exhausted", authLib.describeClassSetupPause(setupThrottle.retryAfterMs));
     }
     const countMiss = async () => {
       await authLib.recordFailedAttempt(db, throttleKey);
-      await authLib.recordFailedAttempt(db, setupKey, Date.now(), { maxFailures: authLib.MAX_CLASS_SETUP_MISSES });
+      if (setupKey) await authLib.recordFailedAttempt(db, setupKey, Date.now(), { maxFailures: authLib.MAX_CLASS_SETUP_MISSES });
     };
 
-    joinMembership = await resolveJoinCodeMembership(db, joinCode);
-    classPeriod = joinMembership.classPeriod || null;
+    if (joinCode) joinMembership = await resolveJoinCodeMembership(db, joinCode);
+    classPeriod = joinMembership?.classPeriod || null;
     // If an administrator/teacher already placed this ID on a roster, first-
     // time setup must use that exact class code. A period match is only a
     // compatibility path for roster rows that do not have a classId yet.
-    const rosterSnapshot = await db.collection("grades").select("classPeriod", "classId").get();
+    const rosterSnapshot = await db.collection("grades").select("classPeriod", "classId", ...(setupCodesOn ? ["assignedTeacherEmail"] : [])).get();
     const existingRoster = rosterSnapshot.docs.find((entry) => entry.id.trim().toUpperCase() === key);
+    if (setupCodesOn && !(await authLib.setupCodeOpens(existingRoster ? credential : null, await rosterTeacherOf(existingRoster?.data()), rawCode))) {
+      await countMiss();
+      throw new HttpsError("permission-denied", authLib.SETUP_CODE_REFUSED);
+    }
     if (!existingRoster) {
       await countMiss();
       throw new HttpsError(
@@ -608,7 +614,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
       await countMiss();
       throw new HttpsError("failed-precondition", authLib.NOT_IN_A_CLASS);
     }
-    if (!joinCodeMatchesRoster(existingRoster.data() || {}, joinMembership)) {
+    if (!setupCodesOn && !joinCodeMatchesRoster(existingRoster.data() || {}, joinMembership)) {
       await countMiss();
       throw new HttpsError("permission-denied", "That class code does not match the class assigned to this student ID.");
     }
@@ -624,7 +630,9 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
       if (rosterNow.data()?.status === disabled) return DEACTIVATED;
       if (authLib.pinIsSet(stored)) return "This student ID has a PIN already. Sign in with it, or ask your teacher to reset it.";
       const usesGoogle = !linkNow.empty || Boolean(rosterNow.data()?.linkedEmail) || Boolean(authLib.rosterGoogleEmail(rosterNow.data()));
-      if (stored?.resetRequired === true ? !authLib.pinResetStands(stored) : usesGoogle) {
+      if (setupCodesOn) {
+        if (stored?.setupCode?.hash !== credential.setupCode.hash) return authLib.SETUP_CODE_REFUSED;
+      } else if (stored?.resetRequired === true ? !authLib.pinResetStands(stored) : usesGoogle) {
         return stored?.resetRequired === true
           ? `${authLib.PIN_RESET_TOO_OLD}${usesGoogle ? ", or press Continue with Google" : ""}.`
           : "This student ID signs in with Google. Press Continue with Google. To use a PIN too, ask your teacher to press Reset PIN first.";
@@ -641,7 +649,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
         actorEmail: null,
         action: "student_pin_set",
         target: existingRoster.id,
-        details: { by: "student", afterReset: stored?.resetRequired === true },
+        details: { by: "student", afterReset: stored?.resetRequired === true, ...(setupCodesOn ? { withSetupCode: true } : {}) },
         createdAt: FieldValue.serverTimestamp(),
       }));
       return null;
@@ -789,6 +797,113 @@ async function studentGoogleLinks(db, studentId) {
   return links.docs.map((entry) => ({ uid: entry.data()?.uid || null, email: entry.id, ref: entry.ref }));
 }
 
+/** While set-up codes are on, a PIN reset makes the student's new one. A student in no class, or deactivated, gets none. */
+async function setupCodeAtReset(db, studentId) {
+  if (!(await authLib.setupCodesOn(db))) return { made: null, answer: {} };
+  const row = (await db.collection("grades").doc(studentId).get()).data();
+  if (!row || rosterRowHasNoClass(row) || row.status === (await classModel()).ACCOUNT_STATUS.DISABLED) return { made: null, answer: { setupCode: null } };
+  const made = await authLib.makeSetupCode(await rosterTeacherOf(row), { lastsMs: authLib.SETUP_CODE_ONE_MS });
+  return { made, answer: { setupCode: made.code, setupCodeExpiresAt: new Date(made.stored.setupCode.expiresAtMs).toISOString() } };
+}
+
+/** How a student stands: "setUp", "usesGoogle" (their school Google account needs no code), "code" (needs one), or null for none to be made. */
+function setupNeedOf(row, credential, disabled) {
+  if (row.status === disabled || row.mergedInto || rosterRowHasNoClass(row)) return null;
+  if (authLib.pinIsSet(credential) || row.linkedEmail) return "setUp";
+  return authLib.rosterGoogleEmail(row) ? "usesGoogle" : "code";
+}
+
+/** Set-up codes on or off for everyone (docs/plans/2026-12-28-student-set-up-code-design.md): the administrator's. */
+exports.setStudentSetupCodesSwitch = onCall(withCallerDistrict("setStudentSetupCodesSwitch", async (request) => {
+  const actor = await requireRootAdmin(request);
+  const db = getFirestore();
+  const on = request.data?.on === true;
+  const stamp = await districtStampFor(request.auth);
+  const flagRef = db.collection("platformFlags").doc(authLib.SETUP_CODES_FLAG);
+  const flagNow = await flagRef.get();
+  await flagRef.set(stamp(flagRef, { on, updatedAt: FieldValue.serverTimestamp() }, { stored: flagNow }), { merge: true });
+  await writeAdminAudit(db, actor, "setup_codes_switched", authLib.SETUP_CODES_FLAG, { on });
+  return { on };
+}));
+
+/**
+ * A teacher's sheet: a new set-up code for every student of `classIds` who is not set up yet (`alsoGoogle`: and for
+ * those who use Google). Codes made before for them stop working. The codes are in the answer and nowhere else: what
+ * is stored cannot be read back.
+ */
+exports.makeStudentSetupCodes = onCall(withCallerDistrict("makeStudentSetupCodes", async (request) => {
+  const uid = await requireTeacher(request);
+  const db = getFirestore();
+  if (!(await authLib.setupCodesOn(db))) throw new HttpsError("failed-precondition", "Set-up codes are not turned on.");
+  const teacherEmail = callerEmail(request);
+  const isRoot = authLib.isRootAdminEmail(teacherEmail);
+  const asked = Array.isArray(request.data?.classIds) ? request.data.classIds : [];
+  const classIds = [...new Set(asked.map((id) => String(id || "").trim()))].filter((id) => id && !id.includes("/"));
+  if (!classIds.length || classIds.length > 20) throw new HttpsError("invalid-argument", "Choose between 1 and 20 classes.");
+  const model = await classModel();
+  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
+  const classes = await db.getAll(...classIds.map((id) => db.collection(CLASS_COLLECTION).doc(id)));
+  classes.forEach((entry) => {
+    const record = entry.exists && !inAnotherDistrict(entry) ? entry.data() : null;
+    if (!record) throw new HttpsError("not-found", "That MathMaster class no longer exists.");
+    if (!isRoot && String(record.teacherOfRecord || "").trim().toLowerCase() !== teacherEmail) {
+      throw new HttpsError("permission-denied", "You can only make set-up codes for a class you teach.");
+    }
+    if (record.status === model.CLASS_STATUS.ARCHIVED) throw new HttpsError("failed-precondition", "Archived classes have no set-up codes.");
+  });
+
+  const { TEACHER_ROSTER_SELECT_FIELDS, buildTeacherRosterSummaryRow, compareStudentIdentities } = await studentIdentity();
+  const { studentsOfClassFilter } = await import("./shared/rosterMembership.mjs");
+  const alsoGoogle = request.data?.alsoGoogle === true;
+  const sheets = await Promise.all(classes.map(async (entry) => {
+    const rows = await db.collection("grades").where(...studentsOfClassFilter(entry.id)).select(...new Set([...TEACHER_ROSTER_SELECT_FIELDS, "googleEmail", "district"])).get();
+    const students = rows.docs.filter((row) => row.id !== "test_connection" && !inAnotherDistrict(row)
+      && setupNeedOf(row.data(), null, model.ACCOUNT_STATUS.DISABLED));
+    const credentials = students.length
+      ? await db.getAll(...students.map((row) => db.collection(authLib.CREDENTIALS_COLLECTION).doc(authLib.studentIdKey(row.id)))) : [];
+    return { entry, students: students.map((row, index) => ({ row, credential: credentials[index] })) };
+  }));
+  const ways = ({ row, credential }) => (authLib.pinIsSet(credential.data()) ? "setUp"
+    : alsoGoogle ? "code" : setupNeedOf(row.data(), credential.data(), model.ACCOUNT_STATUS.DISABLED));
+  const forCode = sheets.flatMap(({ students }) => students.filter((student) => ways(student) === "code"));
+  if (forCode.length > 400) throw new HttpsError("invalid-argument", "That is more than 400 students. Choose fewer classes.");
+
+  const stamp = await districtStampFor(request.auth);
+  const now = Date.now();
+  // All of them, or none.
+  const batch = db.batch();
+  const codes = new Map();
+  await Promise.all(forCode.map(async ({ row, credential }) => {
+    const made = await authLib.makeSetupCode(await rosterTeacherOf(row.data()), { lastsMs: authLib.SETUP_CODE_CLASS_MS, now });
+    codes.set(row.id, made.code);
+    batch.set(credential.ref, stamp(credential.ref, { studentIdKey: authLib.studentIdKey(row.id), ...made.stored }, { stored: credential }), { merge: true });
+  }));
+  const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
+  batch.set(auditRef, stamp(auditRef, {
+    actorUid: uid,
+    actorEmail: teacherEmail,
+    action: "setup_codes_made",
+    target: "classes",
+    details: { classIds, codes: forCode.length },
+    createdAt: FieldValue.serverTimestamp(),
+  }));
+  await batch.commit();
+  return {
+    expiresAt: new Date(now + authLib.SETUP_CODE_CLASS_MS).toISOString(),
+    sheets: sheets.map(({ entry, students }) => ({
+      classId: entry.id,
+      name: entry.data().name || null,
+      period: entry.data().period || null,
+      setUp: students.filter((student) => ways(student) === "setUp").length,
+      usesGoogle: students.filter((student) => ways(student) === "usesGoogle").length,
+      slips: students.filter(({ row }) => codes.has(row.id)).map(({ row }) => {
+        const { studentId, firstName, lastName, displayName, nameMissing } = buildTeacherRosterSummaryRow(row.id, row.data(), {});
+        return { studentId, firstName, lastName, displayName, nameMissing, code: codes.get(row.id) };
+      }).sort(compareStudentIdentities),
+    })),
+  };
+}));
+
 /**
  * Teacher action: the student chooses a new PIN at their next sign-in, and is
  * signed out of every page they have open. Also for a student with no PIN: a
@@ -807,11 +922,13 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
   const studentId = authLib.normalizeStudentId(request.data?.studentId);
   await requireStudentsTeacherForAccount(db, request, studentId);
   const stamp = await districtStampFor(request.auth);
+  const setup = await setupCodeAtReset(db, studentId);
 
   await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).set(
     stamp(authLib.CREDENTIALS_COLLECTION, {
       studentIdKey: key,
       resetRequired: true,
+      setupCode: setup.made?.stored.setupCode ?? FieldValue.delete(),
       hash: FieldValue.delete(),
       salt: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
@@ -822,11 +939,11 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
   // just locked themselves out, and they should be able to retry immediately.
   await authLib.clearThrottle(db, authLib.studentThrottleKey(key));
   const sessions = await endStudentSessions({ studentId, googleLinks: await studentGoogleLinks(db, studentId) });
-  await writeAdminAudit(db, { uid: request.auth.uid, email: callerEmail(request) }, "student_pin_reset", studentId, { sessionsEnded: sessions.ended, sessionsNotEnded: sessions.failed });
+  await writeAdminAudit(db, { uid: request.auth.uid, email: callerEmail(request) }, "student_pin_reset", studentId, { ...(setup.made ? { withSetupCode: true } : {}), sessionsEnded: sessions.ended, sessionsNotEnded: sessions.failed });
   if (sessions.failed) {
     throw new HttpsError("unavailable", "The PIN was reset, but the student may still be signed in somewhere. Press Reset PIN again.");
   }
-  return { studentIdKey: key, resetRequired: true, sessionsEnded: sessions.ended };
+  return { studentIdKey: key, resetRequired: true, sessionsEnded: sessions.ended, ...setup.answer };
 }));
 
 /** Teacher action: unlink a Google account so a student can re-link a new one, and sign the student out everywhere. */
@@ -982,12 +1099,14 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
   const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
   const districtField = inAnotherDistrict.active ? ["district"] : [];
   const ours = (snapshot) => (inAnotherDistrict.active ? { docs: snapshot.docs.filter((entry) => !inAnotherDistrict(entry)) } : snapshot);
+  const setupCodesOn = await authLib.setupCodesOn(db);
+  const disabled = setupCodesOn ? (await classModel()).ACCOUNT_STATUS.DISABLED : null;
   const [roster, credentials, directory, aliases, teachers, classes] = await Promise.all([
     // Only the shared roster fields — names (every field the name resolver
     // reads, googleName included), class membership, account state and the
     // small support profile. The rest of a grades document is the student's
     // entire attempt history and has no business in this payload.
-    db.collection("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS, ...districtField).get().then(ours),
+    db.collection("grades").select(...identity.TEACHER_ROSTER_SELECT_FIELDS, ...districtField, ...(setupCodesOn ? ["googleEmail"] : [])).get().then(ours),
     db.collection(authLib.CREDENTIALS_COLLECTION).get().then(ours),
     db.collection(authLib.DIRECTORY_COLLECTION).get().then(ours),
     db.collection(authLib.ALIAS_COLLECTION).get().then(ours),
@@ -1028,11 +1147,13 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
       // When each was set.
       pinSetAt: authLib.pinIsSet(credentialByStudent[rosterDoc.id]) ? serializableDate(credentialByStudent[rosterDoc.id].updatedAt) : null,
       googleLinkedAt: serializableDate(linkedAtByStudent[rosterDoc.id]),
+      ...(setupCodesOn ? { setupCode: authLib.setupCodeDates(credentialByStudent[rosterDoc.id]), setupNeed: setupNeedOf(rosterDoc.data() || {}, credentialByStudent[rosterDoc.id], disabled) } : {}),
     }))
     .sort(identity.compareStudentIdentities);
 
   return {
     students,
+    setupCodesOn,
     // The classes every roster row refers to, so no screen has to guess what a
     // classId means or fetch them separately.
     classes: classes

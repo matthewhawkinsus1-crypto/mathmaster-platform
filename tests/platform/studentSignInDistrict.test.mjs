@@ -144,6 +144,7 @@ const BEFORE = Object.freeze({
     'calls': [
       'get authThrottle/student_1500101',
       'get studentCredentials/1500101',
+      'get platformFlags/studentSetupCodes',
       'get classJoinCodes/CCCCCC',
       // Since "a student's first sign-in and who may set it up": the PIN is written
       // with its line in the administrators' log.
@@ -199,7 +200,8 @@ const BEFORE = Object.freeze({
     'answer': 'failed-precondition: First time here, or was your PIN reset? Enter your class code and choose a PIN.',
     'calls': [
       'get authThrottle/student_1599999',
-      'get studentCredentials/1599999'
+      'get studentCredentials/1599999',
+      'get platformFlags/studentSetupCodes'
     ],
     'auth': []
   },
@@ -208,6 +210,7 @@ const BEFORE = Object.freeze({
     'calls': [
       'get authThrottle/student_1599999',
       'get studentCredentials/1599999',
+      'get platformFlags/studentSetupCodes',
       'get classJoinCodes/CCCCCC',
       'get authThrottle/classSetup_CCCCCC',
       'get classes/c1',

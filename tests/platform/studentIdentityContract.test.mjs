@@ -92,6 +92,11 @@ class FakeDocRef {
   constructor(db, collection, id) {
     Object.assign(this, { db, collection, id });
   }
+
+  async get() {
+    this.db.reads.push({ collection: this.collection, id: this.id, fields: null, via: 'doc.get' });
+    return this.db.snapshot(this.collection, this.id, null);
+  }
 }
 
 class FakeQuery {

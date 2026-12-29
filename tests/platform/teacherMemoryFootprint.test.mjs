@@ -119,8 +119,9 @@ test('compact roster callable explicitly excludes attempt history fields', () =>
     'compact grades projection',
   );
   // Exactly the shared list: nothing listed locally, and beside it only the field that says whose the record is,
-  // once districts are kept apart (`district`, a word; it is not sent to the browser).
-  const spread = projection.match(/^db\.collection\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS, \.\.\.districtField\s*$/);
+  // once districts are kept apart (`district`, a word; it is not sent to the browser),
+  // and, while set-up codes are on, the roster's Google address (only that there is one is sent).
+  const spread = projection.match(/^db\.collection\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS, \.\.\.districtField, \.\.\.\(setupCodesOn \? \["googleEmail"\] : \[\]\)\s*$/);
   assert.ok(callable.includes('const districtField = inAnotherDistrict.active ? ["district"] : [];'));
   assert.ok(spread, 'listSignInAccess must select exactly ...TEACHER_ROSTER_SELECT_FIELDS and nothing else');
   assert.match(callable, new RegExp(`const ${spread[1]} = await studentIdentity\\(\\);`));

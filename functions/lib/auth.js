@@ -44,6 +44,13 @@ const PIN_RESET_TOO_OLD = "Your teacher reset your PIN more than 7 days ago. Ask
 const JOIN_CODE_ALPHABET = "ACDEFGHJKMNPQRTUVWXY34679";
 const JOIN_CODE_LENGTH = 6;
 
+// A set-up code: one student's own, from their teacher, used once (docs/plans/2026-12-28-student-set-up-code-design.md).
+const SETUP_CODE_LENGTH = 8;
+const SETUP_CODE_CLASS_MS = 14 * 24 * 60 * 60 * 1000;
+const SETUP_CODE_ONE_MS = 7 * 24 * 60 * 60 * 1000;
+const SETUP_CODES_FLAG = "studentSetupCodes";
+const SETUP_CODE_REFUSED = "That code did not work. Check it, or ask your teacher for a new one.";
+
 // PINs a student would pick in three seconds and an attacker would guess in
 // one. Rejected at the point they are chosen rather than at sign-in.
 const BANNED_PASSCODES = new Set([
@@ -125,14 +132,15 @@ function assertPasscodeShape(value) {
   return cleaned;
 }
 
-function generateJoinCode() {
-  const bytes = crypto.randomBytes(JOIN_CODE_LENGTH);
+function randomCode(length) {
+  const bytes = crypto.randomBytes(length);
   let code = "";
-  for (let index = 0; index < JOIN_CODE_LENGTH; index += 1) {
+  for (let index = 0; index < length; index += 1) {
     code += JOIN_CODE_ALPHABET[bytes[index] % JOIN_CODE_ALPHABET.length];
   }
   return code;
 }
+const generateJoinCode = () => randomCode(JOIN_CODE_LENGTH);
 
 /**
  * scrypt with a per-credential salt. PINs have a tiny keyspace, so the work
@@ -237,6 +245,46 @@ const NOT_IN_A_CLASS = "This student ID is not in a class yet. Ask your teacher 
 /** The Google address the roster has for a student (from the Classroom roster); "" for none. */
 const rosterGoogleEmail = (record) => String(record?.googleEmail || "").trim().toLowerCase();
 
+/* ------------------------------ set-up codes ------------------------------ */
+
+/** Whether set-up codes are in use (platformFlags/studentSetupCodes, the administrator's switch). Off with no record. */
+async function setupCodesOn(db) {
+  const flag = await db.collection("platformFlags").doc(SETUP_CODES_FLAG).get();
+  return flag.exists && flag.data()?.on === true;
+}
+
+const scryptText = (text, salt) => new Promise((resolve, reject) => {
+  crypto.scrypt(String(text), salt, 64, (error, derived) => (error ? reject(error) : resolve(derived)));
+});
+
+/** A new code for a student of `teacher`: as printed, and what is stored of it. */
+async function makeSetupCode(teacher, { lastsMs, now = Date.now() }) {
+  const code = randomCode(SETUP_CODE_LENGTH);
+  const salt = crypto.randomBytes(16).toString("hex");
+  return {
+    code: `${code.slice(0, 4)}-${code.slice(4)}`,
+    stored: {
+      setupCode: { hash: (await scryptText(code, salt)).toString("hex"), salt, expiresAtMs: now + lastsMs, madeAtMs: now, teacher },
+    },
+  };
+}
+
+/** Whether `typed` is the student's code, not yet used, in date, and from the teacher they still have. */
+async function setupCodeOpens(credential, teacher, typed, now = Date.now()) {
+  const held = credential?.setupCode;
+  const cleaned = String(typed ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  // Worked out whether or not there is a code.
+  const derived = await scryptText(cleaned, held?.salt || "no-code");
+  const stored = Buffer.from(String(held?.hash || ""), "hex");
+  return stored.length === derived.length && crypto.timingSafeEqual(stored, derived)
+    && Number(held.expiresAtMs) > now && held.teacher === teacher;
+}
+
+/** The code a student has been given and not used, for their teacher's list: its dates, never the code. */
+const setupCodeDates = (credential, now = Date.now()) => (credential?.setupCode && Number(credential.setupCode.expiresAtMs) > now
+  ? { madeAt: new Date(credential.setupCode.madeAtMs).toISOString(), expiresAt: new Date(credential.setupCode.expiresAtMs).toISOString() }
+  : null);
+
 module.exports = {
   AuthInputError,
   ALIAS_COLLECTION,
@@ -251,6 +299,10 @@ module.exports = {
   MAX_CLASS_SETUP_MISSES,
   NOT_IN_A_CLASS,
   PIN_RESET_TOO_OLD,
+  SETUP_CODES_FLAG,
+  SETUP_CODE_CLASS_MS,
+  SETUP_CODE_ONE_MS,
+  SETUP_CODE_REFUSED,
   assertPasscodeShape,
   bootstrapTeacherEmails,
   checkThrottle,
@@ -268,6 +320,10 @@ module.exports = {
   pinResetStands,
   recordFailedAttempt,
   rosterGoogleEmail,
+  makeSetupCode,
+  setupCodeDates,
+  setupCodeOpens,
+  setupCodesOn,
   studentIdKey,
   studentThrottleKey,
   verifyPasscode,

@@ -338,3 +338,197 @@ test('the administrator\'s log keeps each of the four', async () => {
   const text = JSON.stringify(entries);
   for (const secret of [PIN, classCode]) assert.ok(!text.includes(`"${secret}"`), 'no PIN and no class code in the log');
 });
+
+/* SET-UP CODES (docs/plans/2026-12-28-student-set-up-code-design.md): one student's own, from their teacher. */
+
+const codesOn = () => asRoot('setStudentSetupCodesSwitch', { on: true });
+const sheet = async (more = {}) => (await asTeacher('makeStudentSetupCodes', { classIds: [classId], ...more })).sheets[0];
+const codeOn = (made, id) => made.slips.find((slip) => slip.studentId === id)?.code;
+const REFUSED = /^That code did not work\. Check it, or ask your teacher for a new one\.$/;
+
+test('switched off, no set-up code can be made', async () => {
+  assert.equal((await answer(sheet())).code, 'failed-precondition');
+  assert.equal((await asTeacher('listSignInAccess', {})).setupCodesOn, false);
+  assert.equal((await answer(call('setStudentSetupCodesSwitch', { on: true }, TEACHER_AUTH))).code, 'permission-denied', 'only the administrator turns them on');
+});
+
+test('a sheet has a slip for every student still to set up, and each code opens its own student once', async () => {
+  await withPin(PERRIN, PIN, classCode);
+  await codesOn();
+  let made = await sheet();
+  assert.deepEqual([made.name, made.period, made.setUp, made.slips.length], ['First Sign-in Algebra', made.period, 1, 1]);
+  const names = (await sheet({ alsoGoogle: true })).slips.map((slip) => slip.lastName);
+  assert.deepEqual(names, [...names].sort(), 'in the order of their names');
+  made = await sheet();
+  const code = codeOn(made, NOVA);
+  assert.match(code, /^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+  assert.equal((await listed(NOVA)).setupCode.expiresAt.slice(0, 10), new Date(Date.now() + 14 * DAY).toISOString().slice(0, 10));
+  assert.equal((await withPin(NOVA, PIN, code.toLowerCase().replace('-', ' '))).studentId, NOVA, 'typed in small letters with a space');
+  assert.equal((await listed(NOVA)).setupCode, null);
+  assert.equal((await withPin(NOVA, PIN)).studentId, NOVA);
+  await asTeacher('resetStudentPasscode', { studentId: NOVA });
+  assert.match((await answer(withPin(NOVA, PIN, code))).message, REFUSED, 'used once');
+  assert.ok(!JSON.stringify([await stored(`studentCredentials/${NOVA}`), (await db.collection('adminAuditLog').get()).docs.map((entry) => entry.data())]).includes(code.slice(0, 4)), 'the code is kept nowhere');
+});
+
+test('a set-up code connects a Google account, once', async () => {
+  await db.doc(`grades/${NOVA}`).update({ classPeriod: null });
+  await codesOn();
+  const code = codeOn(await sheet(), NOVA);
+  const nova = await google(NOVA_MAIL);
+  const joined = await call('linkGoogleAccount', { studentId: NOVA, classCode: code }, nova.caller);
+  assert.deepEqual([joined.studentId, joined.classPeriod], [NOVA, 'Unassigned'], 'a class with no period too');
+  assert.equal((await stored(`studentCredentials/${NOVA}`)).setupCode, undefined);
+  assert.equal((await sheet()).setUp, 1);
+});
+
+test('a code that is not this student\'s, a finished one and an old one are answered in the same words', async () => {
+  await codesOn();
+  const first = await sheet();
+  const second = await sheet();
+  await db.doc(`grades/${PERRIN}`).update({ assignedTeacherEmail: 'another.teacher@district.example.test' });
+  const tries = [[NOVA, codeOn(first, NOVA)], [NOVA, codeOn(second, PERRIN)], [NOVA, classCode], [NOVA, 'x'], ['7419999', codeOn(second, NOVA)], [PERRIN, codeOn(second, PERRIN)]];
+  const nova = await google(NOVA_MAIL);
+  for (const [id, code] of tries) {
+    for (const run of [() => withPin(id, PIN, code), () => call('linkGoogleAccount', { studentId: id, classCode: code }, nova.caller)]) {
+      const said = await answer(run()); // eslint-disable-line no-await-in-loop
+      assert.deepEqual([said.code, REFUSED.test(said.message)], ['permission-denied', true], `${id} ${code}: ${said.message}`);
+    }
+    await db.doc(`authThrottle/googleLink_${nova.caller.uid}`).delete(); // eslint-disable-line no-await-in-loop
+  }
+  await db.doc(`studentCredentials/${NOVA}`).update({ 'setupCode.expiresAtMs': Date.now() - 1000 });
+  assert.match((await answer(withPin(NOVA, PIN, codeOn(second, NOVA)))).message, REFUSED);
+  assert.equal((await listed(NOVA)).setupCode, null);
+});
+
+/** Runs `between` once, when the next transaction starts: after a call's checks and before its write. */
+const beforeNextWrite = (between) => {
+  const { Firestore } = createRequire(path.join(repo, 'functions/index.js'))('firebase-admin/firestore');
+  const own = Firestore.prototype.runTransaction;
+  Firestore.prototype.runTransaction = async function once(...args) {
+    Firestore.prototype.runTransaction = own;
+    await between();
+    return own.apply(this, args);
+  };
+  return () => { Firestore.prototype.runTransaction = own; };
+};
+
+test('a new code made while the old one is being used: the old one sets nothing', async () => {
+  await codesOn();
+  const nova = await google(NOVA_MAIL);
+  const ways = {
+    'a PIN': (code) => withPin(NOVA, PIN, code),
+    'a Google account': (code) => call('linkGoogleAccount', { studentId: NOVA, classCode: code }, nova.caller),
+  };
+  for (const [way, use] of Object.entries(ways)) {
+    const old = codeOn(await sheet(), NOVA); // eslint-disable-line no-await-in-loop
+    let newer = null;
+    const back = beforeNextWrite(async () => { newer = codeOn(await sheet(), NOVA); });
+    const said = await answer(use(old)).finally(back); // eslint-disable-line no-await-in-loop
+    assert.ok(newer, `${way}: the newer code was made in between`);
+    assert.equal(said.ok, undefined, way);
+    const held = await stored(`studentCredentials/${NOVA}`); // eslint-disable-line no-await-in-loop
+    assert.deepEqual([held.hash, Boolean(held.setupCode), await linkedTo(NOVA_MAIL)], [undefined, true, null], way); // eslint-disable-line no-await-in-loop
+    assert.equal((await use(newer)).studentId, NOVA, `${way}: the newer one works`); // eslint-disable-line no-await-in-loop
+    await db.doc(`studentCredentials/${NOVA}`).delete(); // eslint-disable-line no-await-in-loop
+  }
+});
+
+test('a deactivated student has no slip, and none is said to need one', async () => {
+  await codesOn();
+  await asRoot('setStudentAccountStatus', { studentId: NOVA, active: false });
+  const made = await sheet({ alsoGoogle: true });
+  assert.deepEqual(made.slips.map((slip) => slip.studentId), [PERRIN]);
+  assert.equal(await stored(`studentCredentials/${NOVA}`), null);
+  assert.equal((await listed(NOVA)).setupNeed, null);
+});
+
+test('the teacher\'s list says who needs a code, who uses Google and who is set up, as the sheet does', async () => {
+  await db.doc(`grades/${NOVA}`).update({ googleEmail: NOVA_MAIL });
+  assert.equal((await listed(NOVA)).setupNeed, undefined, 'not said while codes are off');
+  await codesOn();
+  assert.deepEqual([(await listed(NOVA)).setupNeed, (await listed(PERRIN)).setupNeed], ['usesGoogle', 'code']);
+  assert.ok(!JSON.stringify(await asTeacher('listSignInAccess', {})).includes(NOVA_MAIL), 'and the address is nowhere in the answer');
+  const [slip] = (await sheet()).slips;
+  await withPin(PERRIN, PIN, slip.code);
+  assert.equal((await listed(PERRIN)).setupNeed, 'setUp');
+});
+
+test('with set-up codes on, a student in no class gets no code, and is answered as anyone with no code is', async () => {
+  await codesOn();
+  await db.doc(`grades/${NOVA}`).update({ classId: null, classPeriod: 'Unassigned', assignedTeacherEmail: TEACHER });
+  assert.equal(codeOn(await sheet(), NOVA), undefined);
+  assert.equal((await asTeacher('resetStudentPasscode', { studentId: NOVA })).setupCode, null);
+  const nova = await google(NOVA_MAIL);
+  for (const run of [() => withPin(NOVA, PIN, 'AAAA-AAAA'), () => call('linkGoogleAccount', { studentId: NOVA, classCode: 'AAAA-AAAA' }, nova.caller)]) {
+    assert.match((await answer(run())).message, REFUSED); // eslint-disable-line no-await-in-loop
+  }
+});
+
+test('with set-up codes on, a wrong code is counted for the student ID', async () => {
+  await codesOn();
+  const code = codeOn(await sheet(), NOVA);
+  for (let tries = 0; tries < 8; tries += 1) await answer(withPin(NOVA, PIN, 'AAAA-AAAA')); // eslint-disable-line no-await-in-loop
+  assert.equal((await answer(withPin(NOVA, PIN, code))).code, 'resource-exhausted');
+});
+
+test('Reset PIN gives the student a new set-up code, good for seven days', async () => {
+  await withPin(NOVA, PIN, classCode);
+  await codesOn();
+  const reset = await asTeacher('resetStudentPasscode', { studentId: NOVA });
+  assert.equal(Math.round((Date.parse(reset.setupCodeExpiresAt) - Date.now()) / DAY), 7);
+  assert.equal((await answer(withPin(NOVA, PIN))).reason, 'needs-setup');
+  assert.equal((await withPin(NOVA, OTHER_PIN, reset.setupCode)).studentId, NOVA);
+});
+
+test('a student whose Google address is on the roster needs no code for it, and is on the sheet only when asked for', async () => {
+  await db.doc(`grades/${NOVA}`).update({ googleEmail: NOVA_MAIL });
+  await codesOn();
+  const made = await sheet();
+  assert.deepEqual([made.usesGoogle, codeOn(made, NOVA)], [1, undefined]);
+  assert.equal((await call('linkGoogleAccount', { studentId: NOVA, classCode: '' }, (await google(NOVA_MAIL)).caller)).studentId, NOVA);
+  const code = codeOn(await sheet({ alsoGoogle: true }), NOVA);
+  assert.equal((await withPin(NOVA, PIN, code)).studentId, NOVA);
+});
+
+test('a student with a PIN connects Google with it, and needs no code', async () => {
+  await withPin(NOVA, PIN, classCode);
+  await codesOn();
+  const nova = await google(NOVA_MAIL);
+  assert.equal((await answer(call('linkGoogleAccount', { studentId: NOVA, classCode: '' }, nova.caller))).reason, 'needs-pin');
+  assert.equal((await call('linkGoogleAccount', { studentId: NOVA, classCode: '', passcode: PIN }, nova.caller)).studentId, NOVA);
+});
+
+test('a teacher makes codes only for a class they teach', async () => {
+  await codesOn();
+  const { classId: other } = await asRoot('saveClass', { name: 'Another Class', period: '4', course: 'algebra1', teacherOfRecord: ROOT_ADMIN_EMAIL });
+  assert.equal((await answer(asTeacher('makeStudentSetupCodes', { classIds: [classId, other] }))).code, 'permission-denied');
+  assert.equal(await stored(`studentCredentials/${NOVA}`), null, 'and none is made for the other class asked for with it');
+  assert.equal((await asRoot('makeStudentSetupCodes', { classIds: [classId] })).sheets[0].slips.length, 2, 'the administrator can');
+});
+
+test('a hundred and fifty students in five classes, in one go', async () => {
+  await codesOn();
+  const classIds = [];
+  const batch = db.batch();
+  for (let at = 0; at < 5; at += 1) {
+    const { classId: id } = await asRoot('saveClass', { name: `Class ${at + 1}`, period: String(at + 1), course: 'algebra1', teacherOfRecord: TEACHER }); // eslint-disable-line no-await-in-loop
+    classIds.push(id);
+    for (let one = 0; one < 30; one += 1) batch.set(db.doc(`grades/75${at}${String(one).padStart(3, '0')}`), { classId: id, classPeriod: String(at + 1), assignedTeacherEmail: TEACHER, firstName: 'Ash', lastName: `Student ${one}`, status: 'active' });
+  }
+  await batch.commit();
+  const started = Date.now();
+  const { sheets } = await asTeacher('makeStudentSetupCodes', { classIds });
+  assert.deepEqual(sheets.map((made) => made.slips.length), [30, 30, 30, 30, 30]);
+  assert.equal(new Set(sheets.flatMap((made) => made.slips.map((slip) => slip.code))).size, 150);
+  assert.ok(Date.now() - started < 30_000);
+  const slip = sheets[3].slips[7];
+  assert.equal((await withPin(slip.studentId, PIN, slip.code)).studentId, slip.studentId);
+});
+
+test('switched off again, class codes work as before, for a student with an unused set-up code too', async () => {
+  await codesOn();
+  await sheet();
+  await asRoot('setStudentSetupCodesSwitch', { on: false });
+  assert.equal((await withPin(NOVA, PIN, classCode)).studentId, NOVA);
+});
