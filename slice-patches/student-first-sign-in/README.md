@@ -25,7 +25,12 @@ The build stamp was held fixed, so the same code always measures the same. Measu
 
 **The sixth cut is the fifth on a newer base**, `9c9f13f81`, tree `3e6118ccb1e2`. Every line it adds or removes is the same, but for the tests named under Cuts. On it: switch ledger clean, lint no errors, and every test file these patches change is green. The seventh cut mends one count in a tool test, `runCiPlanLocally`, which the platform suite does not run; nothing else differs. All 2,165 tool tests pass on it.
 
-On the eighth cut the full platform suite ran 25,058 tests: 25,036 pass, 2 skipped, 20 fail. The 20 need commit signing, which the sandbox lacks; their four files, run outside it on the same tree, are 56 of 56. On the ninth, `test:challenge-finish` and the last emulator and browser jobs are running.
+On the eighth cut the full platform suite ran 25,058 tests: 25,036 pass, 2 skipped, 20 fail. The 20 need commit signing, which the sandbox lacks; their four files, run outside it on the same tree, are 56 of 56.
+
+On the ninth cut, which differs by one test file:
+
+- `test:challenge-finish`: 870 of 870. `test:student-first-sign-in:emulator`: 24 of 24.
+- The emulator and browser jobs were run with the set-up codes on top; `../student-set-up-codes/README.md` lists them.
 
 On `37c44e455`, before that:
 
